@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-import importlib.util
 import subprocess
 from pathlib import Path
-from types import ModuleType
 from typing import Dict
+
+from erp_harness.docs.readme_checker import ReadmeChecker
+from erp_harness.docs.readme_sources import ReadmeSources
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / ".claude" / "scripts" / "docs" / "readmes.py"
@@ -44,16 +45,6 @@ outbox/
 """
 
 
-def readmes() -> ModuleType:
-    """Load ``.claude/scripts/docs/readmes.py``, which is no package, by its path."""
-    spec = importlib.util.spec_from_file_location("readmes", SCRIPT)
-    assert spec
-    assert spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def write(root: Path, files: Dict[str, str]) -> None:
     for name, text in files.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -67,8 +58,19 @@ def repository(root: Path, files: Dict[str, str]) -> Path:
     return root
 
 
-def stamp_graph(module: ModuleType, root: Path, folder: str, nodes: int) -> None:
+def sources(root: Path) -> ReadmeSources:
+    """Return the READMEs' sources of the tree at ``root``."""
+    return ReadmeSources(root)
+
+
+def checker(root: Path) -> ReadmeChecker:
+    """Return the README checker of the tree at ``root``."""
+    return ReadmeChecker(ReadmeSources(root))
+
+
+def stamp_graph(root: Path, folder: str, nodes: int) -> None:
     """Write the graph graphify would draw, stamped with the digest of the folder's current sources."""
-    files = module.sources(folder, root)
-    stamp = f"<!-- graphify sources sha256:{module.digest(folder, files, root)} nodes:{nodes} -->"
+    tree = sources(root)
+    files = tree.sources(folder)
+    stamp = f"<!-- graphify sources sha256:{tree.digest(folder, files)} nodes:{nodes} -->"
     write(root, {f"{folder}/.graphify/graph.svg": f'<?xml version="1.0"?>\n{stamp}\n<svg></svg>\n'})

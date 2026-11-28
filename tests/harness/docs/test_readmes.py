@@ -2,23 +2,34 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from tests.harness.docs.helpers import CODE, FOLDER, GOOD_README, ROOT, readmes, repository, stamp_graph, write
+from tests.harness.docs.helpers import (
+    CODE,
+    FOLDER,
+    GOOD_README,
+    ROOT,
+    SCRIPT,
+    checker,
+    repository,
+    sources,
+    stamp_graph,
+    write,
+)
 
 
 class TestReadmes:
     def test_every_readme_of_the_repository_has_its_shape_and_a_fresh_graph(self) -> None:
-        module = readmes()
-        assert module.check(module.readme_folders(ROOT), ROOT) == []
+        assert checker(ROOT).check(sources(ROOT).readme_folders()) == []
 
     def test_a_readme_in_shape_with_a_fresh_graph_passes(self, tmp_path: Path) -> None:
-        module = readmes()
         root = repository(tmp_path, {**CODE, f"{FOLDER}/README.md": GOOD_README})
-        stamp_graph(module, root, FOLDER, nodes=3)
-        assert module.check([FOLDER], root) == []
+        stamp_graph(root, FOLDER, nodes=3)
+        assert checker(root).check([FOLDER]) == []
 
     @pytest.mark.parametrize(
         ("removed", "problem"),
@@ -31,61 +42,67 @@ class TestReadmes:
         ids=["section", "mermaid", "graph-image", "tree"],
     )
     def test_a_readme_missing_a_part_is_refused(self, tmp_path: Path, removed: str, problem: str) -> None:
-        module = readmes()
         assert removed in GOOD_README
         root = repository(tmp_path, {**CODE, f"{FOLDER}/README.md": GOOD_README.replace(removed, "")})
-        stamp_graph(module, root, FOLDER, nodes=3)
-        assert any(problem in line for line in module.check([FOLDER], root))
+        stamp_graph(root, FOLDER, nodes=3)
+        assert any(problem in line for line in checker(root).check([FOLDER]))
 
     def test_sections_out_of_order_are_refused(self, tmp_path: Path) -> None:
-        module = readmes()
         overview = "## 🔭 Overview\n\nThe outbox.\n\n"
         logic = "## 💼 Business logic\n\nNo event is lost.\n\n"
         swapped = GOOD_README.replace(overview, "@@").replace(logic, overview).replace("@@", logic)
         root = repository(tmp_path, {**CODE, f"{FOLDER}/README.md": swapped})
-        stamp_graph(module, root, FOLDER, nodes=3)
-        assert any("not in the order" in line for line in module.check([FOLDER], root))
+        stamp_graph(root, FOLDER, nodes=3)
+        assert any("not in the order" in line for line in checker(root).check([FOLDER]))
 
     def test_a_missing_graph_is_refused(self, tmp_path: Path) -> None:
-        module = readmes()
         root = repository(tmp_path, {**CODE, f"{FOLDER}/README.md": GOOD_README})
-        assert any(".graphify/graph.svg: missing" in line for line in module.check([FOLDER], root))
+        assert any(".graphify/graph.svg: missing" in line for line in checker(root).check([FOLDER]))
 
     def test_a_graph_drawn_before_the_code_changed_is_stale(self, tmp_path: Path) -> None:
-        module = readmes()
         root = repository(tmp_path, {**CODE, f"{FOLDER}/README.md": GOOD_README})
-        stamp_graph(module, root, FOLDER, nodes=3)
+        stamp_graph(root, FOLDER, nodes=3)
         write(root, {f"{FOLDER}/src/erp_outbox/outbox_relay.py": "class OutboxRelay:\n    pass\n"})
-        assert any(".graphify/graph.svg: stale" in line for line in module.check([FOLDER], root))
+        assert any(".graphify/graph.svg: stale" in line for line in checker(root).check([FOLDER]))
 
     def test_tests_and_documents_do_not_make_a_graph_stale(self, tmp_path: Path) -> None:
-        module = readmes()
         root = repository(tmp_path, {**CODE, f"{FOLDER}/README.md": GOOD_README})
-        stamp_graph(module, root, FOLDER, nodes=3)
+        stamp_graph(root, FOLDER, nodes=3)
         write(
             root, {f"{FOLDER}/tests/test_outbox_store.py": "def test_x() -> None: ...\n", f"{FOLDER}/NOTES.md": "x\n"}
         )
-        assert module.check([FOLDER], root) == []
+        assert checker(root).check([FOLDER]) == []
 
     def test_an_empty_graph_needs_the_reason_instead_of_the_image(self, tmp_path: Path) -> None:
-        module = readmes()
         image = "![graphify graph of backend/shared/outbox](.graphify/graph.svg)\n"
         root = repository(tmp_path, {**CODE, f"{FOLDER}/README.md": GOOD_README.replace(image, "")})
-        stamp_graph(module, root, FOLDER, nodes=0)
-        assert any("does not say why" in line for line in module.check([FOLDER], root))
+        stamp_graph(root, FOLDER, nodes=0)
+        assert any("does not say why" in line for line in checker(root).check([FOLDER]))
         reason = "> No code graph: graphify extracts no symbol from these files.\n"
         write(root, {f"{FOLDER}/README.md": GOOD_README.replace(image, reason)})
-        assert module.check([FOLDER], root) == []
+        assert checker(root).check([FOLDER]) == []
 
     def test_a_folder_without_code_needs_no_graph_but_says_why(self, tmp_path: Path) -> None:
-        module = readmes()
         image = "![graphify graph of backend/shared/outbox](.graphify/graph.svg)\n"
         reason = "> No code graph: this folder holds no code yet.\n"
         root = repository(tmp_path, {"plugins/README.md": GOOD_README.replace(image, reason)})
-        assert module.check(["plugins"], root) == []
+        assert checker(root).check(["plugins"]) == []
 
     def test_the_root_readme_and_the_documentation_folders_are_left_out(self, tmp_path: Path) -> None:
-        module = readmes()
         files = {name: "# x\n" for name in ("README.md", "docs/README.md", ".claude/x/README.md", ".github/README.md")}
         root = repository(tmp_path, {**files, "sdk/README.md": "# x\n", "sdk/tests/README.md": "# x\n"})
-        assert module.readme_folders(root) == ["sdk"]
+        assert sources(root).readme_folders() == ["sdk"]
+
+    def test_the_command_lists_the_folders_of_the_repository(self) -> None:
+        result = subprocess.run([sys.executable, str(SCRIPT), "folders"], capture_output=True, text=True, check=False)
+        assert result.returncode == 0
+        assert result.stdout.splitlines() == sources(ROOT).readme_folders()
+
+    def test_the_command_checks_the_readmes_of_the_repository_and_prints_nothing(self) -> None:
+        result = subprocess.run([sys.executable, str(SCRIPT), "check"], capture_output=True, text=True, check=False)
+        assert (result.returncode, result.stdout) == (0, "")
+
+    def test_the_command_refuses_an_unknown_action(self) -> None:
+        result = subprocess.run([sys.executable, str(SCRIPT), "draw"], capture_output=True, text=True, check=False)
+        assert result.returncode == 2
+        assert result.stderr.startswith("usage: readmes.py folders | graph")
