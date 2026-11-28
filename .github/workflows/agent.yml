@@ -1,0 +1,165 @@
+name: Agent
+
+# Reusable workflow: runs the Claude Code action on the isolated runners (D437, D442).
+on:
+  workflow_call:
+    inputs:
+      stable_prompt:
+        description: The part of the prompt that never changes between runs, placed first so that it is cached.
+        type: string
+        required: true
+      prompt:
+        description: The part of the prompt that changes with each run, placed last.
+        type: string
+        required: true
+      model:
+        description: The model the agent uses.
+        type: string
+        required: true
+      max_turns:
+        description: The most turns the agent may take.
+        type: number
+        required: true
+      max_budget_usd:
+        description: The most the run may spend, in US dollars.
+        type: number
+        required: true
+    secrets:
+      AGENTS_APP_PRIVATE_KEY:
+        description: The private key of the agents' GitHub App.
+        required: true
+    outputs:
+      stop_reason:
+        description: Why the agent stopped.
+        value: ${{ jobs.run.outputs.stop_reason }}
+      turns:
+        description: The number of turns the agent took.
+        value: ${{ jobs.run.outputs.turns }}
+      cost_usd:
+        description: What the run cost, in US dollars.
+        value: ${{ jobs.run.outputs.cost_usd }}
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ${{ vars.AGENTS_RUNNER_SET }}
+    concurrency:
+      group: agents-${{ github.repository }}
+      cancel-in-progress: false
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      stop_reason: ${{ steps.report.outputs.stop_reason }}
+      turns: ${{ steps.report.outputs.turns }}
+      cost_usd: ${{ steps.report.outputs.cost_usd }}
+    steps:
+      - name: Check the model route
+        env:
+          BASE_URL: ${{ vars.AGENTS_MODEL_BASE_URL }}
+          VAULT_ADDR: ${{ vars.VAULT_ADDR }}
+          VAULT_ROLE: ${{ vars.AGENTS_VAULT_ROLE }}
+          KEY_PATH: ${{ vars.AGENTS_MODEL_KEY_PATH }}
+        run: |
+          missing=0
+          if [ -z "$BASE_URL" ]; then
+            echo "::error::The repository variable AGENTS_MODEL_BASE_URL is empty."
+            missing=1
+          fi
+          if [ -z "$VAULT_ADDR" ]; then
+            echo "::error::The repository variable VAULT_ADDR is empty."
+            missing=1
+          fi
+          if [ -z "$VAULT_ROLE" ]; then
+            echo "::error::The repository variable AGENTS_VAULT_ROLE is empty."
+            missing=1
+          fi
+          if [ -z "$KEY_PATH" ]; then
+            echo "::error::The repository variable AGENTS_MODEL_KEY_PATH is empty."
+            missing=1
+          fi
+          exit "$missing"
+      - name: Create the agents' App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENTS_APP_ID }}
+          private-key: ${{ secrets.AGENTS_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: pnpm
+      - name: Read the model key from the vault
+        id: vault
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        with:
+          url: ${{ vars.VAULT_ADDR }}
+          method: jwt
+          role: ${{ vars.AGENTS_VAULT_ROLE }}
+          secrets: |
+            ${{ vars.AGENTS_MODEL_KEY_PATH }} key | ANTHROPIC_API_KEY
+      - name: Run the agent
+        id: claude
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        env:
+          ANTHROPIC_BASE_URL: ${{ vars.AGENTS_MODEL_BASE_URL }}
+        with:
+          github_token: ${{ steps.app-token.outputs.token }}
+          anthropic_api_key: ${{ steps.vault.outputs.ANTHROPIC_API_KEY }}
+          show_full_output: false
+          allowed_bots: simpleerp-intake[bot]
+          prompt: |
+            ${{ inputs.stable_prompt }}
+
+            ${{ inputs.prompt }}
+          claude_args: |
+            --model ${{ inputs.model }}
+            --max-turns ${{ inputs.max_turns }}
+            --max-budget-usd ${{ inputs.max_budget_usd }}
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)"
+            --disallowedTools "WebFetch,WebSearch"
+      - name: Report the run
+        id: report
+        if: always()
+        env:
+          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+          MAX_TURNS: ${{ inputs.max_turns }}
+        run: |
+          uv run --no-project python .github/scripts/agent_run_report.py run \
+            --outcome "$CLAUDE_OUTCOME" \
+            --execution-file "$EXECUTION_FILE" \
+            --max-turns "$MAX_TURNS"
+
+  report:
+    needs: run
+    if: always()
+    runs-on: ${{ vars.AGENTS_RUNNER_SET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Give the verdict
+        env:
+          RUN_RESULT: ${{ needs.run.result }}
+          STOP_REASON: ${{ needs.run.outputs.stop_reason }}
+          MAX_TURNS: ${{ inputs.max_turns }}
+        run: |
+          uv run --no-project python .github/scripts/agent_run_report.py verdict \
+            --result "$RUN_RESULT" \
+            --stop-reason "$STOP_REASON" \
+            --max-turns "$MAX_TURNS"

@@ -1,0 +1,14 @@
+$ uv run ruff check tests/ci/agent_run_report/helpers.py tests/ci/agent_run_report/test_agent_run_report.py tests/ci/workflows/agent/test_agent_check_workflow.py tests/ci/workflows/agent/test_agent_claude_step.py tests/ci/workflows/agent/test_agent_model_route.py tests/ci/workflows/agent/test_agent_workflow.py tests/ci/workflows/test_workflow_security.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1699620-85xjkkmi/backend/shared/config
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1699620-85xjkkmi/backend/shared/lifecycle
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1699620-85xjkkmi/backend/shared/logging
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1699620-85xjkkmi/backend/shared/config
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1699620-85xjkkmi/backend/shared/logging
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1699620-85xjkkmi/backend/shared/lifecycle
+Installed 26 packages in 13ms

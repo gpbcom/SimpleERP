@@ -122,6 +122,14 @@ The pipeline below comes with the CI/CD change that follows the harness port. Un
 | `automerge.yml` | A pull request labelled `automerge` whose checks passed | Merges it with a merge commit once every check passed on its head commit, which closes its issue, then deletes its head branch unless it moved. For a release: tags `v<version>`, publishes the GitHub release and brings the branch back to `develop` |
 | `release.yml` | By hand on `develop` (`/release`) | Runs every suite of CI, writes the changelog, the release notes and the test reports on `release/<version>`, and opens its pull request to `master` labelled `automerge` |
 | `stage.yml` | `develop` (dev), `release/**` and `hotfix/**` (QA), or by hand | The ephemeral stage, below |
+| `agent.yml` | Called by the DevOps agents' workflows | Runs the Claude Code GitHub Action on the isolated runners ([D437](../../specs/06-decisions/f25-devops-agents/d437-devops-agents-in-the-ci.md), [D442](../../specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md)). The prompt puts its stable part first, so that it is cached, then the part that changes. `claude_args` sets the model, the turn and budget limits, and an allow-list of tools in which Bash only runs the test, lint and specs-check commands. The job has one concurrency group per repository, queued and never cancelled in progress ([BR-F25-30](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md)), a 30-minute timeout and the full output switched off. Each job mints its own GitHub App token and reads the model key from the vault. The model route is `AGENTS_MODEL_BASE_URL`, the gateway of [REQ-T07-02](../../specs/03-technical/t07-ai-providers-and-models/requirements/req-t07-02-messages-api.md) once it exists. A report job then says how the run stopped (completed, turn limit, budget, error or timeout) |
+| `agent-check.yml` | By hand, once | Runs one agent job on a runner pod, with a fixed one-sentence prompt that changes no file, to check that the action runs on a self-hosted runner ([D437](../../specs/06-decisions/f25-devops-agents/d437-devops-agents-in-the-ci.md)). It calls `agent.yml` |
+
+`agent.yml` reads the repository variables `AGENTS_RUNNER_SET`, `AGENTS_APP_ID`, `VAULT_ADDR`, `AGENTS_VAULT_ROLE`,
+`AGENTS_MODEL_KEY_PATH` and `AGENTS_MODEL_BASE_URL`, and the secret `AGENTS_APP_PRIVATE_KEY`. A run with any of the
+model-route variables `AGENTS_MODEL_BASE_URL`, `VAULT_ADDR`, `AGENTS_VAULT_ROLE` or `AGENTS_MODEL_KEY_PATH` empty refuses
+to start: its first step names each empty variable and fails before the agent runs.
+
 
 A change in `backend/models/`, `backend/shared/`, `frontend/packages/`, `uv.lock` or `pnpm-lock.yaml` selects every
 service and front end (`AGENT.md`, "CI/CD"). A change to a service's committed OpenAPI document, `backend/services/<service>/openapi.json`, selects its service and image, and also every front-end project and front-end image, so that the stale check of the generated client in `frontend/packages/api-client` runs on the regenerated document. A change under `bruno/<service>/` selects that service and the repository-level tests of `tests/`. A change under `infra/terraform/` selects every Terraform folder, because
@@ -194,4 +202,4 @@ QA stages stay ephemeral runs on runners (`stage.yml`); a long-lived staging and
 
 Decided in [D419](../../specs/06-decisions/technical/d419-ci-cd-and-registry.md).
 
-Last reviewed: 2026-11-28 (T0.24)
+Last reviewed: 2026-11-28 (T1.04)

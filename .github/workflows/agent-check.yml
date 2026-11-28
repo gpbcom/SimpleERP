@@ -1,0 +1,45 @@
+name: Agent check
+
+# First check of the phase risk: the Claude Code action runs on one runner pod (D437, D442).
+# If it fails, the Claude Agent SDK in workflow steps is the option D437 kept; it is not built here.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: The model the agent uses.
+        type: choice
+        required: true
+        options:
+          - claude-opus-5-5
+          - claude-sonnet-5-5
+          - claude-haiku-5-5
+      max_turns:
+        description: The most turns the agent may take.
+        type: number
+        required: true
+      max_budget_usd:
+        description: The most the run may spend, in US dollars.
+        type: number
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/agent.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      stable_prompt: >-
+        This run follows CLAUDE.md and AGENT.md.
+      prompt: >-
+        Run uv run pytest tests/ci/workflows -n 2.
+        Do not change any file.
+        Answer in one sentence.
+      model: ${{ inputs.model }}
+      max_turns: ${{ inputs.max_turns }}
+      max_budget_usd: ${{ inputs.max_budget_usd }}
+    secrets:
+      AGENTS_APP_PRIVATE_KEY: ${{ secrets.AGENTS_APP_PRIVATE_KEY }}
