@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "runners.proxyName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "runners.labels" . | nindent 4 }}
+data:
+  envoy.yaml: |
+    static_resources:
+      listeners:
+        - name: egress
+          address:
+            socket_address:
+              address: 0.0.0.0
+              port_value: {{ .Values.egressProxy.port }}
+          filter_chains:
+            - filters:
+                - name: envoy.filters.network.http_connection_manager
+                  typed_config:
+                    "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                    stat_prefix: egress
+                    strip_any_host_port: true
+                    http2_protocol_options:
+                      allow_connect: true
+                    upgrade_configs:
+                      - upgrade_type: CONNECT
+                    route_config:
+                      name: egress
+                      virtual_hosts:
+                        {{- range $index, $host := splitList "\n" (include "runners.allowedHosts" .) }}
+                        - name: allowed-{{ $index }}
+                          domains:
+                            - {{ $host | toJson }}
+                          routes:
+                            - match:
+                                connect_matcher: {}
+                              route:
+                                cluster: dynamic_forward_proxy
+                                upgrade_configs:
+                                  - upgrade_type: CONNECT
+                                    connect_config: {}
+                        {{- end }}
+                        - name: refused
+                          domains:
+                            - "*"
+                          routes:
+                            - match:
+                                prefix: /
+                              direct_response:
+                                status: 403
+                                body:
+                                  inline_string: "Host not allowed.\n"
+                    http_filters:
+                      - name: envoy.filters.http.dynamic_forward_proxy
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.dynamic_forward_proxy.v3.FilterConfig
+                          dns_cache_config:
+                            name: egress_dns_cache
+                            dns_lookup_family: V4_ONLY
+                          save_upstream_address: true
+                      - name: envoy.filters.http.router
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+      clusters:
+        - name: dynamic_forward_proxy
+          lb_policy: CLUSTER_PROVIDED
+          cluster_type:
+            name: envoy.clusters.dynamic_forward_proxy
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.clusters.dynamic_forward_proxy.v3.ClusterConfig
+              dns_cache_config:
+                name: egress_dns_cache
+                dns_lookup_family: V4_ONLY

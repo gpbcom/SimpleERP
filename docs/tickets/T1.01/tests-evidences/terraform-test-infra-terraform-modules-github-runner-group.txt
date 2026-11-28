@@ -1,0 +1,15 @@
+$ terraform test
+(cwd infra/terraform/modules/github-runner-group, on the ticket's own files only)
+
+tests/github-runner-group.tftest.hcl... [37min progress[0m
+[0m  run "only_this_repository_may_use_the_group"... [32mpass[0m[0m
+  run "the_group_is_restricted_to_workflows_and_closed_to_public_repositories"... [32mpass[0m[0m
+  run "the_workflows_are_taken_from_the_develop_branch_by_default"... [32mpass[0m[0m
+  run "the_output_carries_the_same_values"... [32mpass[0m[0m
+  run "an_empty_workflow_list_is_refused"... [32mpass[0m[0m
+  run "a_workflow_outside_the_workflows_folder_is_refused"... [32mpass[0m[0m
+  run "the_ref_of_a_pull_request_is_refused"... [32mpass[0m[0m
+tests/github-runner-group.tftest.hcl... [37mtearing down[0m
+[0mtests/github-runner-group.tftest.hcl... [32mpass[0m[0m
+
+[32mSuccess![0m[0m 7 passed, 0 failed.

@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-egress-proxy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "runners.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{ include "runners.roleKey" . }}: egress-proxy
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{ include "runners.roleKey" . }}: runner
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.controllerNamespace }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.egressProxy.port }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.dns.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml .Values.dns.podLabels | nindent 14 }}
+      ports:
+        - protocol: UDP
+          port: {{ .Values.dns.port }}
+        - protocol: TCP
+          port: {{ .Values.dns.port }}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              {{- toYaml .Values.egressProxy.deniedCidrs | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 443
+        {{- if and .Values.aiGateway.host (ne (int .Values.aiGateway.port) 443) }}
+        - protocol: TCP
+          port: {{ .Values.aiGateway.port }}
+        {{- end }}

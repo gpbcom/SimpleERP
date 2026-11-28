@@ -1,0 +1,61 @@
+# DNS domain of the cluster, which ends the fully qualified name of the egress proxy Service.
+clusterDomain: cluster.local
+
+# Namespace of the ARC controller, which the runners' network policies let reach the cluster.
+controllerNamespace: arc-systems
+
+dns:
+  # Namespace of the cluster DNS.
+  namespace: kube-system
+  # Labels of the cluster DNS pods.
+  podLabels:
+    k8s-app: kube-dns
+  # Port the cluster DNS listens on.
+  port: 53
+
+egressProxy:
+  image:
+    # Image of the egress proxy.
+    repository: envoyproxy/envoy
+    # Pinned Envoy release, never latest.
+    tag: v1.40.2
+    # When Kubernetes pulls the image.
+    pullPolicy: IfNotPresent
+  # Port the egress proxy listens on.
+  port: 3128
+  # Number of egress proxy pods.
+  replicas: 1
+  # Resource requests and limits of the egress proxy pods.
+  resources: {}
+  # Hosts the runners may reach through the proxy.
+  allowedHosts:
+    - github.com
+    - "*.github.com"
+    - "*.githubusercontent.com"
+    - ghcr.io
+  # Address ranges the proxy never connects to, whatever the host resolves to.
+  deniedCidrs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - 100.64.0.0/10
+
+aiGateway:
+  # Host of the AI gateway the runners may reach. Empty means no AI gateway is allowed.
+  host: ""
+  # Port of the AI gateway.
+  port: 443
+
+tests:
+  image:
+    # Image of the helm test pods.
+    repository: curlimages/curl
+    # Pinned image tag, never latest.
+    tag: 8.23.0
+    # When Kubernetes pulls the image.
+    pullPolicy: IfNotPresent
+  # Host the proxy must refuse.
+  refusedHost: example.com
+  # URL the proxy must allow.
+  allowedUrl: https://api.github.com
