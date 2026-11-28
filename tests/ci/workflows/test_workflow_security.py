@@ -20,6 +20,8 @@ class TestWorkflowSecurity:
     READ_ONLY: ClassVar[Dict[str, str]] = {"contents": "read"}
     WRITE_SCOPES: ClassVar[List[str]] = ["write", "write-all"]
     EXPECTED: ClassVar[List[str]] = [
+        "agent-check.yml",
+        "agent.yml",
         "approval-guard.yml",
         "automerge.yml",
         "ci.yml",
