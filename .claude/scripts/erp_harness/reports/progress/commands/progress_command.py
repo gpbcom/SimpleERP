@@ -1,0 +1,263 @@
+from __future__ import annotations
+
+# Standard library imports
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, List, Optional
+
+# First-party imports
+from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.reports.progress.coordinator.coordinator_page import CoordinatorPage
+from erp_harness.reports.progress.coordinator.coordinator_work import CoordinatorWork
+from erp_harness.reports.progress.events.events_log import EventsLog
+from erp_harness.reports.progress.live.workflow_report import WorkflowReport
+from erp_harness.reports.progress.models.events.event_row import EventRow
+from erp_harness.reports.progress.models.exceptions import SEProgressRowInvalid
+from erp_harness.reports.progress.progress_paths import ProgressPaths
+from erp_harness.reports.progress.timings.timings_report import TimingsReport
+from erp_harness.reports.progress.timings.timings_writer import TimingsWriter
+from erp_harness.reports.progress.transcripts.transcript_reader import TranscriptReader
+
+
+class ProgressCommand(HarnessCommand):
+    """The command ``progress.py``: report the progress of the running workflow, the timings of a ticket and its events.
+
+    Attributes:
+        USAGE (str): What the command prints to stderr when its arguments are wrong.
+        STALL_S (int): The seconds without change after which ``watch`` reports a stall and stops.
+        DEFAULT_EVERY_S (int): The seconds between two reports of ``watch``.
+        TICKET_PATTERN (re.Pattern[str]): A ticket ID, such as ``T1.07``.
+        PHASE_PATTERN (re.Pattern[str]): A phase, such as ``P1``.
+        paths (ProgressPaths): Finds the runs and the tickets' folders.
+        reader (TranscriptReader): Reads the journals and the transcripts.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - ``watch`` and ``once`` print the report relayed to the person every two minutes during a ticket run (TKT-9):
+          **their output, icons included, never changes**.
+        - ``timings``, ``event``, ``review`` and ``coordinator`` write the figures and the rows of TKT-10, TKT-18 and
+          TKT-30.
+        - It exits 2 on wrong arguments, 1 when no workflow is found or a run stalls, and 0 otherwise.
+    """
+
+    USAGE: ClassVar[
+        str
+    ] = """Report the progress of the running Claude Code workflow (ticket harness), exhaustively, with colour icons.
+
+Usage, from the repository root:
+    python3 .claude/scripts/reports/progress.py watch [--every 120] [--run <run id>]
+    python3 .claude/scripts/reports/progress.py once [--run <run id>]
+
+``watch`` prints one report every ``--every`` seconds (default 120, rule TKT-9) and exits when the workflow ends (an end
+event, or every agent returned and the journal quiet for 90 seconds), or
+after 20 minutes without any change (stalled). Arm it with the Monitor tool: each report is one notification.
+``once`` prints a single report. Without ``--run``, the most recently changed workflow of this project is used.
+
+    python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write] [--file <PROGRESS.md>]
+
+``timings`` measures a ticket from the transcripts of every workflow run that worked on it (ticket-plan, ticket-run,
+re-runs): the overall time, the time agents worked, the time waiting between runs, and per run, per phase and per step
+the start, end and elapsed time (rule TKT-10). ``--write`` puts the result into ``docs/tickets/<ID>/PROGRESS.md``
+between the ``<!-- timings -->`` markers (appended at the end if missing), or into the ``--file`` given (a harness
+worktree measuring finished tickets writes its own copy, never the main checkout's); without it, the Markdown is printed.
+
+    python3 .claude/scripts/reports/progress.py event --ticket <ID> --step <event> --result <result> [--by <who>] [--at <time>]
+    python3 .claude/scripts/reports/progress.py event --ticket <ID> --row "| <event> | <by> | <result> |" [--row ...]
+
+``event`` appends timed rows to the 📝 Events table of ``PROGRESS.md`` (``| Time | Event | By | Result |``, TKT-10),
+with the time of ``--at`` or the current minute, ``--by`` defaulting to ``workflow``. A row already in the table
+(same time, event, by and result) is not added again, so the same command can run twice (TKT-23). ``--file``
+names another ``PROGRESS.md`` than the ticket's (the tests use it), for ``review`` too.
+
+    python3 .claude/scripts/reports/progress.py review --ticket <ID> --start | --end
+
+``review`` records the person's code review of TKT-18: ``--start`` when the person starts reading the diff, ``--end``
+when they are done (before or as they approve the push). Run twice, it adds nothing.
+
+    python3 .claude/scripts/reports/progress.py coordinator --phase P1 [--since <time>] [--until <time>] [--write]
+
+``coordinator`` measures the work of the main session and of the agents it started outside the ticket workflows
+(the Agent tool), from their transcripts: the active time and the tokens by model, split by the branch they worked
+on (harness and fix branches, the tickets' branch, the rest). The window starts at the first ticket of the phase
+(its timings) unless ``--since`` says otherwise, and ends now unless ``--until`` does. ``--write`` puts it into
+``docs/tickets/HARNESS-WORK-P<n>.md``, which ``efficiency.py collect`` reads (TKT-30).
+
+Tokens count each API call once: a transcript writes one row per content block of a reply, each with the reply's
+whole usage, so the rows of one message id are counted once.
+
+Legend: 🏁 ended · ⏳ running · ❌ failed · ⚠️ stalled | phases ✅ done 🔄 running ⬜ waiting |
+models 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable ⚪ other | 🪙 tokens (input + output, cache reads excluded).
+"""  # noqa: E501
+    STALL_S: ClassVar[int] = 20 * 60
+    DEFAULT_EVERY_S: ClassVar[int] = 120
+    TICKET_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
+    PHASE_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"P\d+")
+    TIMINGS_USAGE: ClassVar[str] = "usage: progress.py timings --ticket T0.01 [--write] [--file <PROGRESS.md>]"
+    COORDINATOR_USAGE: ClassVar[str] = (
+        "usage: progress.py coordinator --phase P1 [--since <time>] [--until <time>] [--write]"
+    )
+    REVIEW_USAGE: ClassVar[str] = "usage: progress.py review --ticket T0.01 --start | --end"
+    EVENT_USAGE: ClassVar[str] = (
+        "usage: progress.py event --ticket T0.01 --step <event> --result <result> [--by <who>] [--at <time>]"
+    )
+
+    def __init__(self, paths: Optional[ProgressPaths] = None, logger: Optional[Logger] = None) -> None:
+        """Create the command.
+
+        Args:
+            paths (Optional[ProgressPaths]): Finds the runs and the tickets' folders. Defaults to a new one.
+            logger (Optional[Logger]): Logger instance.
+        """
+        super().__init__(logger if logger else getLogger(__name__))
+        self.reader = TranscriptReader(self.logger)
+        self.paths = paths if paths else ProgressPaths(self.reader, self.logger)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _option(self, args: List[str], name: str) -> str:
+        """Return the value that follows an option, empty when the option is missing or last."""
+        return args[args.index(name) + 1] if name in args and args.index(name) + 1 < len(args) else ""
+
+    def _refuse(self, usage: str) -> int:
+        """Print a usage to stderr and return the exit code of wrong arguments."""
+        self.logger.info("Refused the arguments of progress.py.")
+        print(usage, file=sys.stderr)
+        return 2
+
+    def _timings(self, args: List[str]) -> int:
+        """Print or write the timings of a ticket."""
+        ticket = args[args.index("--ticket") + 1] if "--ticket" in args else ""
+        if not self.TICKET_PATTERN.fullmatch(ticket):
+            return self._refuse(self.TIMINGS_USAGE)
+        text = TimingsReport(self.paths, self.reader, logger=self.logger).render(ticket)
+        target = Path(self._option(args, "--file")) if self._option(args, "--file") else None
+        if "--write" in args:
+            print(f"wrote {TimingsWriter(self.paths, self.logger).write(ticket, text, target)}")
+        else:
+            print(text)
+        return 0
+
+    def _coordinator(self, args: List[str]) -> int:
+        """Print or write the coordinator's work of a phase."""
+        phase = self._option(args, "--phase")
+        if not self.PHASE_PATTERN.fullmatch(phase):
+            return self._refuse(self.COORDINATOR_USAGE)
+        top = Path(
+            subprocess.run(
+                ["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False
+            ).stdout.strip()
+            or "."
+        )
+        work = CoordinatorWork(self.paths, self.reader, self.logger)
+        since_text, until_text = self._option(args, "--since"), self._option(args, "--until")
+        since = datetime.fromisoformat(since_text).timestamp() if since_text else work.phase_start(top, int(phase[1:]))
+        if since is None:
+            self.logger.info("No ticket of %s has timings yet.", phase)
+            print(f"No ticket of {phase} has timings yet: give --since.", file=sys.stderr)
+            return 1
+        until = datetime.fromisoformat(until_text).timestamp() if until_text else time.time()
+        page = CoordinatorPage(work, logger=self.logger)
+        text = page.render(phase, work.measure(since, until))
+        if "--write" not in args:
+            print(text)
+            return 0
+        path = top / "docs" / "tickets" / page.WORK_FILE.format(number=phase[1:])
+        path.write_text(text, encoding="utf-8")
+        print(f"wrote {path}")
+        return 0
+
+    def _record(self, args: List[str]) -> int:
+        """Run ``event``, ``review`` or ``coordinator``: what the progress script records besides the timings."""
+        command = args[0]
+        if command == "coordinator":
+            return self._coordinator(args)
+        ticket = self._option(args, "--ticket")
+        if not self.TICKET_PATTERN.fullmatch(ticket):
+            return self._refuse(self.USAGE)
+        target = Path(self._option(args, "--file")) if self._option(args, "--file") else None
+        events = EventsLog(self.paths, logger=self.logger)
+        if command == "review":
+            if ("--start" in args) == ("--end" in args):
+                return self._refuse(self.REVIEW_USAGE)
+            added = events.review_event(ticket, "--start" in args, target)
+        else:
+            when = self._option(args, "--at") or time.strftime(events.EVENT_TIME)
+            try:
+                rows = [
+                    events.parse_row(args[i + 1]) for i, arg in enumerate(args) if arg == "--row" and i + 1 < len(args)
+                ]
+            except SEProgressRowInvalid as error:
+                self.logger.info("Refused a row of progress.py: %s", error)
+                print(str(error), file=sys.stderr)
+                return 2
+            if self._option(args, "--step"):
+                by = self._option(args, "--by") or "workflow"
+                rows.append((self._option(args, "--step"), by, self._option(args, "--result")))
+            if not rows or not all(event and result for event, _, result in rows):
+                return self._refuse(self.EVENT_USAGE)
+            added = events.add_events(ticket, [EventRow(when, event, by, result) for event, by, result in rows], target)
+        print("\n".join(added) if added else "already recorded")
+        return 0
+
+    def _follow(self, run: Path, started_at: float, every: int) -> int:
+        """Print a report every ``every`` seconds until the run ends or stalls."""
+        report = WorkflowReport(self.paths, self.reader, logger=self.logger)
+        last_change, last_size = time.time(), -1
+        while True:
+            text, ended = report.render(run, started_at)
+            print(text, flush=True)
+            if ended:
+                return 0
+            size = (run / "journal.jsonl").stat().st_size
+            if size != last_size:
+                last_size, last_change = size, time.time()
+            elif time.time() - last_change > self.STALL_S:
+                self.logger.warning("No progress in %s for %d minutes.", run.name, self.STALL_S // 60)
+                print(
+                    f"⚠️ No progress for {self.STALL_S // 60} min: "
+                    "the workflow may be stalled or waiting for an approval.",
+                    flush=True,
+                )
+                return 1
+            time.sleep(every)
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def handle(self, argv: List[str]) -> int:
+        """Run the command the arguments name.
+
+        Args:
+            argv (List[str]): The action (``watch``, ``once``, ``timings``, ``event``, ``review``,
+                ``coordinator``), then its options.
+
+        Returns:
+            int: 0 when done, 1 when no workflow is found, a run stalls or a phase has no timings, 2 on wrong arguments.
+        """
+        args = list(argv)
+        if args and args[0] in ("event", "review", "coordinator"):
+            return self._record(args)
+        if args and args[0] == "timings":
+            return self._timings(args)
+        if not args or args[0] not in ("watch", "once"):
+            return self._refuse(self.USAGE)
+        every = int(args[args.index("--every") + 1]) if "--every" in args else self.DEFAULT_EVERY_S
+        run_id = args[args.index("--run") + 1] if "--run" in args else None
+        run = self.paths.find_run(run_id)
+        if run is None:
+            self.logger.info("No workflow found for this project.")
+            print("⚠️ No workflow found for this project.")
+            return 1
+        started_at = min(f.stat().st_mtime for f in run.iterdir())
+        if args[0] == "once":
+            print(WorkflowReport(self.paths, self.reader, logger=self.logger).render(run, started_at)[0], flush=True)
+            return 0
+        return self._follow(run, started_at, every)
