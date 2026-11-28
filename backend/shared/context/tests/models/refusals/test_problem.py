@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_context.models.refusals.exceptions import (
     SEProblemInvalidAction,
     SEProblemInvalidCode,
@@ -14,7 +16,6 @@ from erp_context.models.refusals.exceptions import (
     SEProblemInvalidType,
 )
 from erp_context.models.refusals.problem import Problem
-from pydantic import JsonValue, ValidationError
 
 
 class TestProblem:

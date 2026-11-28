@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.base.opaque_id import OpaqueId
 from erp_models.ids.exceptions import SEInvalidRecordIdException, SERecordIdInvalidValue
 from erp_models.ids.record_id import RecordId
-from pydantic import JsonValue, ValidationError
 
 
 class TestRecordId:

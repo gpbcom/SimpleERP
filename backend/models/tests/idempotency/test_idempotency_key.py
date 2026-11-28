@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.base.opaque_id import OpaqueId
 from erp_models.idempotency.exceptions import SEIdempotencyKeyInvalidValue, SEInvalidIdempotencyKeyException
 from erp_models.idempotency.idempotency_key import IdempotencyKey
-from pydantic import JsonValue, ValidationError
 
 
 class TestIdempotencyKey:

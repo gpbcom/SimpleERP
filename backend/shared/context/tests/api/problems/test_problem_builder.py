@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import pytest
+
 from erp_context.api.problems.problem_builder import ProblemBuilder
 from erp_context.models.refusals.enums import RefusalReason
 from erp_context.models.refusals.exceptions import SEAccessError
 from erp_context.models.refusals.refusal_catalog import RefusalCatalog
-
 from tests.api.middleware.helpers import load_catalog
 
 

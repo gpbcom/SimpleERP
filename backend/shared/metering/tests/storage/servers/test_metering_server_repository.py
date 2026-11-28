@@ -6,6 +6,8 @@ from typing import Awaitable, Callable, Dict
 
 import httpx
 import pytest
+
+from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_metering.models.calls.settlement import Settlement
 from erp_metering.models.metering.exceptions import (
@@ -14,8 +16,6 @@ from erp_metering.models.metering.exceptions import (
 )
 from erp_metering.storage.servers.metering_server_repository import MeteringServerRepository
 from erp_models.money.money import Money
-
-from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer
 
 
 class TestMeteringServerRepository:

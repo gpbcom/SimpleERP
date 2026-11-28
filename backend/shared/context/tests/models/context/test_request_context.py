@@ -3,11 +3,12 @@ from __future__ import annotations
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_context.models.context.exceptions import SERequestContextInvalidRequestId, SERequestContextInvalidUser
 from erp_context.models.context.request_context import RequestContext
 from erp_context.models.context.user_context import UserContext
 from erp_models.ids.company_id import CompanyId
-from pydantic import JsonValue, ValidationError
 
 
 class TestRequestContext:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from erp_context.storage.context.request_context_store import RequestContextStore
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId

@@ -3,10 +3,11 @@ from __future__ import annotations
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue
+
 from erp_platform.service.contracts.contract_comparator import ContractComparator
 from erp_platform.service.contracts.contract_service import ContractService
 from erp_platform.storage.contracts.open_api_document_repository import OpenApiDocumentRepository
-from pydantic import JsonValue
 
 
 @pytest.fixture

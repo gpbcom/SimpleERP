@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from erp_models.exceptions import SEError
-
 from erp_context.models.refusals.enums import RefusalReason
+from erp_models.exceptions import SEError
 
 
 class SEAccessError(SEError):

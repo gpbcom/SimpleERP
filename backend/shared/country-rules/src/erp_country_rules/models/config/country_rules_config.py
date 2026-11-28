@@ -3,13 +3,12 @@ from __future__ import annotations
 # Standard library imports
 from pathlib import Path
 
-from erp_models.base.frozen_erp_model import FrozenErpModel
-
 # Third-party imports
 from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
 from erp_country_rules.models.exceptions import SECountryRulesConfigInvalidPacksDir
+from erp_models.base.frozen_erp_model import FrozenErpModel
 
 
 class CountryRulesConfig(FrozenErpModel):

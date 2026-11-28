@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from erp_platform.models.contracts.exceptions import SEOpenApiDocumentError, SEOpenApiDocumentUnreadableError
 from erp_platform.storage.contracts.open_api_document_repository import OpenApiDocumentRepository
 

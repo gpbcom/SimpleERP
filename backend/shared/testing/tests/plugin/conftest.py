@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from erp_testing.plugin.testing_plugin import TestingPlugin
 
 

@@ -3,9 +3,10 @@ from __future__ import annotations
 import json
 
 import pytest
+from starlette.responses import JSONResponse
+
 from erp_context.api.problems.problem_response import ProblemResponse
 from erp_context.models.refusals.problem import Problem
-from starlette.responses import JSONResponse
 
 
 class TestProblemResponse:

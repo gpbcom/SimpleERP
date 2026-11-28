@@ -3,13 +3,14 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_testing.models.stand_in.exceptions import (
     SEStandInAnswerInvalidBody,
     SEStandInAnswerInvalidHeaders,
     SEStandInAnswerInvalidStatus,
 )
 from erp_testing.models.stand_in.stand_in_answer import StandInAnswer
-from pydantic import JsonValue, ValidationError
 
 
 class TestStandInAnswer:

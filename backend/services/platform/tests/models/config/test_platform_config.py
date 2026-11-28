@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, List, Union
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_config.models.config_section import ConfigSection
 from erp_platform.models.config.exceptions import (
     SEInvalidPlatformConfigException,
@@ -10,7 +12,6 @@ from erp_platform.models.config.exceptions import (
     SEPlatformConfigInvalidPublicPaths,
 )
 from erp_platform.models.config.platform_config import PlatformConfig
-from pydantic import JsonValue, ValidationError
 
 
 class TestPlatformConfig:

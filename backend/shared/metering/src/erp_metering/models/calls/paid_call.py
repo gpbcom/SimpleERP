@@ -4,16 +4,10 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Optional, Union
 
-# First-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
-from erp_models.ids.company_id import CompanyId
-from erp_models.ids.exceptions import SECompanyIdInvalidValue
-from erp_models.money.exceptions import SEInvalidMoneyException
-from erp_models.money.money import Money
-
 # Third-party imports
 from pydantic import Field, JsonValue, ValidationError, field_validator
 
+# First-party imports
 from erp_metering.models.calls.exceptions import (
     SEPaidCallInvalidCompanyId,
     SEPaidCallInvalidConnector,
@@ -23,6 +17,11 @@ from erp_metering.models.calls.exceptions import (
     SEPaidCallInvalidModule,
     SEPaidCallInvalidUserId,
 )
+from erp_models.base.frozen_erp_model import FrozenErpModel
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.exceptions import SECompanyIdInvalidValue
+from erp_models.money.exceptions import SEInvalidMoneyException
+from erp_models.money.money import Money
 
 
 class PaidCall(FrozenErpModel):

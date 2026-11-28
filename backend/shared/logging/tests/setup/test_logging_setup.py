@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List
 
 import pytest
+
 from erp_logging.context.log_context import LogContext
 from erp_logging.models.exceptions import SELoggingConfigInvalidError, SELoggingConfigUnreadableError
 from erp_logging.setup.logging_setup import LoggingSetup

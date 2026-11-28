@@ -5,13 +5,12 @@ import sqlite3
 from logging import Logger, getLogger
 from typing import Optional
 
-# Third-party imports
+# First-party imports
+from erp_metering.models.events.usage_event import UsageEvent
+from erp_metering.models.metering.exceptions import SEMeteringUsageEventNotWrittenError
 from erp_models.events.event_envelope import EventEnvelope
 from erp_outbox.models.exceptions import SEOutboxStoreError
 from erp_outbox.storage.outbox_store import OutboxStore
-
-from erp_metering.models.events.usage_event import UsageEvent
-from erp_metering.models.metering.exceptions import SEMeteringUsageEventNotWrittenError
 
 
 class UsageEventWriter:

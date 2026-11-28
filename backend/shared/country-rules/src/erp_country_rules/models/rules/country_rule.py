@@ -5,7 +5,6 @@ from collections.abc import Mapping
 from typing import List
 
 # Third-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
 from pydantic import Field, JsonValue, field_validator, model_validator
 
 # First-party imports
@@ -15,6 +14,7 @@ from erp_country_rules.models.exceptions import (
     SECountryRuleOverlappingVersions,
 )
 from erp_country_rules.models.rules.rule_version import RuleVersion
+from erp_models.base.frozen_erp_model import FrozenErpModel
 
 
 class CountryRule(FrozenErpModel):

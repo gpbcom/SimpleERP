@@ -6,7 +6,6 @@ from collections.abc import Mapping
 from typing import ClassVar, List, Pattern, Type
 
 # Third-party imports
-from erp_models.catalogs.yaml_catalog import YamlCatalog
 from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
@@ -17,6 +16,7 @@ from erp_country_rules.models.exceptions import (
     SECountryPackUnreadable,
 )
 from erp_country_rules.models.rules.country_rule import CountryRule
+from erp_models.catalogs.yaml_catalog import YamlCatalog
 
 
 class CountryPack(YamlCatalog):

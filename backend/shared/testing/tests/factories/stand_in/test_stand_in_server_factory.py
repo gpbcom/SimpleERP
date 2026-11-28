@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 import pytest
+
 from erp_lifecycle.factories.runnable_factory import RunnableFactory
 from erp_testing.factories.stand_in.stand_in_server_factory import StandInServerFactory
 from erp_testing.models.stand_in.exceptions import SEStandInServerNotStartedError

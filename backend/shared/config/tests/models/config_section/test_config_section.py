@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 import pytest
-from erp_config.models.exceptions import SEConfigSectionInvalidKey
 from pydantic import JsonValue, ValidationError
 
 from backend.shared.config.tests.models.config_section.sample_mail_section import SampleMailSection
+from erp_config.models.exceptions import SEConfigSectionInvalidKey
 
 
 class TestConfigSection:

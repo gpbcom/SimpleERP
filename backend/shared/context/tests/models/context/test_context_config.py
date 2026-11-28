@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import List
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_context.models.context.context_config import ContextConfig
 from erp_context.models.context.exceptions import (
     SEContextConfigInvalidCompanyHeader,
@@ -10,7 +12,6 @@ from erp_context.models.context.exceptions import (
     SEContextConfigInvalidRequestHeader,
     SEContextConfigInvalidUserHeader,
 )
-from pydantic import JsonValue, ValidationError
 
 
 class TestContextConfig:

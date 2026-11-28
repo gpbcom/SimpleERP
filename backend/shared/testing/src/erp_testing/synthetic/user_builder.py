@@ -7,10 +7,8 @@ from logging import Logger
 from random import Random
 from typing import ClassVar, Optional
 
-# Third-party imports
-from erp_models.ids.record_id import RecordId
-
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_testing.models.synthetic.synthetic_catalog import SyntheticCatalog
 from erp_testing.models.synthetic.synthetic_company import SyntheticCompany
 from erp_testing.models.synthetic.synthetic_user import SyntheticUser

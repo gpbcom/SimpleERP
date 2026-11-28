@@ -5,8 +5,9 @@ from pathlib import Path
 from typing import Dict
 
 import pytest
-from erp_platform.service.contracts.contract_service import ContractService
 from pydantic import JsonValue
+
+from erp_platform.service.contracts.contract_service import ContractService
 
 
 class TestContractBaseline:

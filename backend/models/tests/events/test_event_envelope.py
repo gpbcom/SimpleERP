@@ -4,6 +4,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.events.event_envelope import EventEnvelope
 from erp_models.events.exceptions import (
@@ -17,7 +19,6 @@ from erp_models.events.exceptions import (
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.times.utc_timestamp import UtcTimestamp
-from pydantic import JsonValue, ValidationError
 
 
 class TestEventEnvelope:

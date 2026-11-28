@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from erp_models.events.event_envelope import EventEnvelope
 from erp_models.ids.company_id import CompanyId
 from erp_outbox.storage.publishers.publisher import Publisher

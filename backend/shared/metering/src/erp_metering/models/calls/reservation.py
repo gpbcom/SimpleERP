@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-# First-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
-
 # Third-party imports
 from pydantic import Field, JsonValue, field_validator
 
+# First-party imports
 from erp_metering.models.calls.exceptions import SEReservationInvalidReservationId
+from erp_models.base.frozen_erp_model import FrozenErpModel
 
 
 class Reservation(FrozenErpModel):

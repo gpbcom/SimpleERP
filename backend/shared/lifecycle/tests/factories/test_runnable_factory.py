@@ -3,10 +3,10 @@ from __future__ import annotations
 from logging import getLogger
 
 import pytest
-from erp_lifecycle.factories.runnable_factory import RunnableFactory
 
 from backend.shared.lifecycle.tests.factories.stand_in_runnable import StandInRunnable
 from backend.shared.lifecycle.tests.factories.stand_in_runnable_factory import StandInRunnableFactory
+from erp_lifecycle.factories.runnable_factory import RunnableFactory
 
 
 class TestRunnableFactory:

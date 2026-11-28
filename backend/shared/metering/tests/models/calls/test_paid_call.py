@@ -4,6 +4,8 @@ from decimal import Decimal
 from typing import Dict, Type
 
 import pytest
+from pydantic import ValidationError
+
 from erp_metering.models.calls.exceptions import (
     SEInvalidPaidCallException,
     SEPaidCallInvalidCompanyId,
@@ -17,7 +19,6 @@ from erp_metering.models.calls.exceptions import (
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_models.ids.company_id import CompanyId
 from erp_models.money.money import Money
-from pydantic import ValidationError
 
 
 class TestPaidCall:

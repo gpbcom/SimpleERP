@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-# First-party imports
-from erp_config.models.config_section import ConfigSection
-
 # Third-party imports
 from pydantic import Field
+
+# First-party imports
+from erp_config.models.config_section import ConfigSection
 
 
 class SampleServerSection(ConfigSection):

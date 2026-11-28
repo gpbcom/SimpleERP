@@ -4,13 +4,13 @@ from __future__ import annotations
 from typing import ClassVar, List, Self, Type
 
 # Third-party imports
-from erp_models.catalogs.yaml_catalog import YamlCatalog
 from pydantic import Field, model_validator
 
 # First-party imports
 from erp_context.models.refusals.enums import RefusalReason
 from erp_context.models.refusals.exceptions import SERefusalCatalogInvalidEntries, SERefusalCatalogUnreadable
 from erp_context.models.refusals.refusal_code import RefusalCode
+from erp_models.catalogs.yaml_catalog import YamlCatalog
 
 
 class RefusalCatalog(YamlCatalog):

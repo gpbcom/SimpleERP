@@ -4,9 +4,10 @@ from pathlib import Path
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_country_rules.models.config.country_rules_config import CountryRulesConfig
 from erp_country_rules.models.exceptions import SECountryRulesConfigInvalidPacksDir
-from pydantic import JsonValue, ValidationError
 
 
 class TestCountryRulesConfig:

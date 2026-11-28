@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_testing.models.postgres.exceptions import (
     SEPostgresServerConfigInvalidDatabase,
     SEPostgresServerConfigInvalidSearchDirs,
@@ -10,7 +12,6 @@ from erp_testing.models.postgres.exceptions import (
     SEPostgresServerConfigInvalidUser,
 )
 from erp_testing.models.postgres.postgres_server_config import PostgresServerConfig
-from pydantic import JsonValue, ValidationError
 
 
 class TestPostgresServerConfig:

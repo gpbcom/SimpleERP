@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import httpx
 import pytest
+from fastapi import FastAPI
+
 from erp_platform.api.http.health_router import HealthRouter
 from erp_platform.service.health.health_service import HealthService
-from fastapi import FastAPI
 
 
 class TestHealthRouter:

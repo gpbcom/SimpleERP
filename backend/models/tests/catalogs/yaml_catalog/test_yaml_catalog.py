@@ -5,10 +5,10 @@ from typing import Type
 
 import pytest
 import yaml
-from erp_models.catalogs.exceptions import SEInvalidYamlCatalogException, SEYamlCatalogUnreadable
-from erp_models.catalogs.yaml_catalog import YamlCatalog
 from pydantic import JsonValue, ValidationError, create_model
 
+from erp_models.catalogs.exceptions import SEInvalidYamlCatalogException, SEYamlCatalogUnreadable
+from erp_models.catalogs.yaml_catalog import YamlCatalog
 from tests.catalogs.yaml_catalog.sample_catalog import SampleCatalog
 from tests.catalogs.yaml_catalog.se_sample_catalog_invalid_names import SESampleCatalogInvalidNames
 from tests.catalogs.yaml_catalog.se_sample_catalog_unreadable import SESampleCatalogUnreadable

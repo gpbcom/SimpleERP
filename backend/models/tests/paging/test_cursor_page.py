@@ -3,13 +3,14 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.paging.cursor_page import CursorPage
 from erp_models.paging.exceptions import (
     SECursorPageInvalidItems,
     SECursorPageInvalidNextCursor,
     SEInvalidCursorPageException,
 )
-from pydantic import JsonValue, ValidationError
 
 
 class TestCursorPage:

@@ -7,9 +7,9 @@ from logging import getLogger
 from typing import Dict
 
 import pytest
-from erp_lifecycle.runnables.async_runnable import AsyncRunnable
 
 from backend.shared.lifecycle.tests.runnables.recording_async_runnable import RecordingAsyncRunnable
+from erp_lifecycle.runnables.async_runnable import AsyncRunnable
 
 
 class TestAsyncRunnable:

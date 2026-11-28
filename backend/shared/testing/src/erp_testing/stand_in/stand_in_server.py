@@ -5,12 +5,11 @@ from logging import Logger
 from threading import Event, Thread
 from typing import Dict, List, Optional, Tuple
 
-# First-party imports
-from erp_lifecycle.runnables.runnable import Runnable
-
 # Third-party imports
 from pydantic import ValidationError
 
+# First-party imports
+from erp_lifecycle.runnables.runnable import Runnable
 from erp_testing.models.stand_in.enums import HttpMethod
 from erp_testing.models.stand_in.exceptions import (
     SEStandInServerNoEmptyValueError,

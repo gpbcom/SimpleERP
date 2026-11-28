@@ -3,12 +3,11 @@ from __future__ import annotations
 # Standard library imports
 from typing import List
 
-# First-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
-
 # Third-party imports
 from pydantic import Field, JsonValue, field_validator
 
+# First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_platform.models.contracts.contract_change import ContractChange
 from erp_platform.models.contracts.exceptions import (
     SEContractReportInvalidBreakingChanges,

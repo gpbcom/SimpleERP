@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler
 from typing import TYPE_CHECKING, Optional, Tuple
 from uuid import uuid4
 
-# Third-party imports
+# First-party imports
 from erp_metering.models.calls.budget_check import BudgetCheck
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_metering.models.calls.reservation import Reservation

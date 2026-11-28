@@ -7,6 +7,9 @@ from typing import ClassVar, Dict, Optional
 
 # Third-party imports
 import pytest
+
+# First-party imports
+from backend.shared.config.tests.loading.app_config_loader.sample_app_config import SampleAppConfig
 from erp_config.loading.app_config_loader import AppConfigLoader
 from erp_config.loading.environment_overrides import EnvironmentOverrides
 from erp_config.models.exceptions import (
@@ -16,9 +19,6 @@ from erp_config.models.exceptions import (
     SEAppConfigUnreadableError,
     SEConfigSectionInvalidKey,
 )
-
-# First-party imports
-from backend.shared.config.tests.loading.app_config_loader.sample_app_config import SampleAppConfig
 
 
 class TestAppConfigLoader:

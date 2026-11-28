@@ -6,10 +6,9 @@ from __future__ import annotations
 from logging import Logger
 from typing import Optional
 
-from erp_lifecycle.factories.runnable_factory import RunnableFactory
-
 # First-party imports
 from backend.shared.lifecycle.tests.factories.stand_in_runnable import StandInRunnable
+from erp_lifecycle.factories.runnable_factory import RunnableFactory
 
 
 class StandInRunnableFactory(RunnableFactory[StandInRunnable]):

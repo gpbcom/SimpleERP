@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import ClassVar
 
 import pytest
+
 from erp_testing.models.synthetic.exceptions import SESyntheticCatalogUnreadable
 from erp_testing.models.synthetic.synthetic_catalog import SyntheticCatalog
 

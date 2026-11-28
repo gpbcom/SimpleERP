@@ -4,6 +4,7 @@ from decimal import Decimal
 from typing import List
 
 import pytest
+
 from erp_models.money.exceptions import SEMoneyCurrencyMismatch, SEMoneyInvalidCurrency
 from erp_models.money.money import Money
 

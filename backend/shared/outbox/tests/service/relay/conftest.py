@@ -5,10 +5,10 @@ from pathlib import Path
 from typing import Iterator
 
 import pytest
-from erp_outbox.storage.publishers.recording_publisher import RecordingPublisher
-from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
 
 from backend.shared.outbox.tests.service.relay.helpers import create_customers
+from erp_outbox.storage.publishers.recording_publisher import RecordingPublisher
+from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
 
 
 @pytest.fixture

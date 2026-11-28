@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import ClassVar, Dict
 
-# Third-party imports
+# First-party imports
 from tests.ci.release.helpers import (
     GITHUB_TOKEN,
     HEAD_SHA,
@@ -15,8 +15,6 @@ from tests.ci.release.helpers import (
     run_automerge,
     scenario,
 )
-
-# First-party imports
 from tests.ci.workflows.helpers import jobs
 
 

@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_context.models.refusals.enums import RefusalReason
 from erp_context.models.refusals.exceptions import (
     SERefusalCodeInvalidActionKey,
@@ -14,7 +16,6 @@ from erp_context.models.refusals.exceptions import (
     SERefusalCodeInvalidWhyKey,
 )
 from erp_context.models.refusals.refusal_code import RefusalCode
-from pydantic import JsonValue, ValidationError
 
 
 class TestRefusalCode:

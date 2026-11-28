@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+# Standard library imports
+from typing import Union
+
 # Third-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
-from erp_models.ids.company_id import CompanyId
-from erp_models.ids.record_id import RecordId
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_testing.models.synthetic.exceptions import (
     SESyntheticUserInvalidCompanyId,
     SESyntheticUserInvalidEmail,
@@ -37,14 +40,14 @@ class SyntheticUser(FrozenErpModel):
     email: str = Field(description="The e-mail address, on a reserved domain.")
 
     @field_validator("id", mode="before")
-    def validate_id(cls, value: JsonValue | RecordId) -> JsonValue | RecordId:
+    def validate_id(cls, value: Union[JsonValue, RecordId]) -> Union[JsonValue, RecordId]:
         """Validate ``id``.
 
         Args:
-            value (JsonValue | RecordId): The raw input.
+            value (Union[JsonValue, RecordId]): The raw input.
 
         Returns:
-            JsonValue | RecordId: The identifier, unchanged.
+            Union[JsonValue, RecordId]: The identifier, unchanged.
 
         Raises:
             SESyntheticUserInvalidId: When it is neither a ``RecordId`` nor its mapping.
@@ -57,14 +60,14 @@ class SyntheticUser(FrozenErpModel):
         return value
 
     @field_validator("company_id", mode="before")
-    def validate_company_id(cls, value: JsonValue | CompanyId) -> JsonValue | CompanyId:
+    def validate_company_id(cls, value: Union[JsonValue, CompanyId]) -> Union[JsonValue, CompanyId]:
         """Validate ``company_id``.
 
         Args:
-            value (JsonValue | CompanyId): The raw input.
+            value (Union[JsonValue, CompanyId]): The raw input.
 
         Returns:
-            JsonValue | CompanyId: The identifier, unchanged.
+            Union[JsonValue, CompanyId]: The identifier, unchanged.
 
         Raises:
             SESyntheticUserInvalidCompanyId: When it is neither a ``CompanyId`` nor its mapping.

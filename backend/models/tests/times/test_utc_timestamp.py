@@ -4,10 +4,11 @@ from datetime import UTC, datetime, timedelta, timezone
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.times.exceptions import SEInvalidUtcTimestampException, SEUtcTimestampInvalidInstant
 from erp_models.times.utc_timestamp import UtcTimestamp
-from pydantic import JsonValue, ValidationError
 
 
 class TestUtcTimestamp:

@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import Optional
+from typing import Optional, Union
 
 # Third-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
-from erp_models.ids.company_id import CompanyId
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
@@ -14,6 +12,8 @@ from erp_context.models.context.exceptions import (
     SERecordRefInvalidRecordId,
     SERecordRefInvalidRecordType,
 )
+from erp_models.base.frozen_erp_model import FrozenErpModel
+from erp_models.ids.company_id import CompanyId
 
 
 class RecordRef(FrozenErpModel):
@@ -50,14 +50,14 @@ class RecordRef(FrozenErpModel):
         return value.strip()
 
     @field_validator("company_id", mode="before")
-    def validate_company_id(cls, value: JsonValue | CompanyId) -> JsonValue | CompanyId:
+    def validate_company_id(cls, value: Union[JsonValue, CompanyId]) -> Union[JsonValue, CompanyId]:
         """Validate ``company_id``.
 
         Args:
-            value (JsonValue | CompanyId): The raw input.
+            value (Union[JsonValue, CompanyId]): The raw input.
 
         Returns:
-            JsonValue | CompanyId: The company id, or its raw form for Pydantic to build.
+            Union[JsonValue, CompanyId]: The company id, or its raw form for Pydantic to build.
 
         Raises:
             SERecordRefInvalidCompanyId: When it is neither a ``CompanyId`` nor its mapping.

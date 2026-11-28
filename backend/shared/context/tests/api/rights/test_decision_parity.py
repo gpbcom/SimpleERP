@@ -4,10 +4,10 @@ import logging
 from typing import List
 
 import pytest
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
-from erp_context.service.rights.policy import Policy
 from fastapi.testclient import TestClient
 
+from erp_context.models.refusals.refusal_catalog import RefusalCatalog
+from erp_context.service.rights.policy import Policy
 from tests.api.rights.allow_action_policy import AllowActionPolicy
 from tests.api.rights.helpers import (
     COMPANY_ID,

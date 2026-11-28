@@ -6,7 +6,6 @@ from typing import List, Optional
 
 # First-party imports
 from erp_models.events.event_envelope import EventEnvelope
-
 from erp_outbox.storage.publishers.publisher import Publisher
 
 

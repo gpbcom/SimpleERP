@@ -8,6 +8,7 @@ import urllib.request
 from typing import Dict, Iterator, List, Optional, Tuple
 
 import pytest
+
 from erp_testing.logs.log_capture import LogCapture
 from erp_testing.models.stand_in.enums import HttpMethod
 from erp_testing.models.stand_in.exceptions import (

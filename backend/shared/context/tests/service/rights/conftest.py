@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 
 import pytest
+
 from erp_context.models.context.record_ref import RecordRef
 from erp_context.models.context.user_context import UserContext
 from erp_context.models.refusals.refusal_catalog import RefusalCatalog

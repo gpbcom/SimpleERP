@@ -6,11 +6,11 @@ from typing import Dict
 
 # Third-party imports
 import pytest
-from erp_config.loading.app_config_loader import AppConfigLoader
-from erp_config.loading.environment_overrides import EnvironmentOverrides
 
 # First-party imports
 from backend.shared.config.tests.loading.app_config_loader.sample_app_config import SampleAppConfig
+from erp_config.loading.app_config_loader import AppConfigLoader
+from erp_config.loading.environment_overrides import EnvironmentOverrides
 
 
 @pytest.fixture

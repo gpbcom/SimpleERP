@@ -57,8 +57,10 @@ convention = "google"
 
 [tool.ruff.lint.isort]
 # Tests are written before the code they import: pinning ``tests`` as first-party keeps the import order the same
-# whether or not the imported module exists yet.
-known-first-party = ["tests"]
+# whether or not the imported module exists yet. Every package of the workspace (``erp_*``) and the ``backend``
+# namespace of the packages' test helpers are first-party too, wherever they are imported from, so that ruff sorts them
+# under ``# First-party imports`` (AGENT.md, "Imports").
+known-first-party = ["tests", "backend", "erp_*"]
 
 [tool.ruff.format]
 quote-style = "double"

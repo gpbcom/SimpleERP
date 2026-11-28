@@ -5,6 +5,8 @@ from decimal import Decimal
 from typing import Dict, Union
 
 import pytest
+from pydantic import ValidationError
+
 from erp_country_rules.models.exceptions import (
     SERuleVersionEndsBeforeStart,
     SERuleVersionInvalidValidFrom,
@@ -13,7 +15,6 @@ from erp_country_rules.models.exceptions import (
 )
 from erp_country_rules.models.rules.rule_version import RuleVersion
 from erp_models.money.money import Money
-from pydantic import ValidationError
 
 
 class TestRuleVersion:

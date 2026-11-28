@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.errors.entries.error_code_entry import ErrorCodeEntry
 from erp_models.errors.entries.exceptions import (
     SEErrorCodeEntryInvalidAction,
@@ -12,7 +14,6 @@ from erp_models.errors.entries.exceptions import (
     SEInvalidErrorCodeEntryException,
 )
 from erp_models.exceptions import SEInvalidModelException
-from pydantic import JsonValue, ValidationError
 
 
 class TestErrorCodeEntry:

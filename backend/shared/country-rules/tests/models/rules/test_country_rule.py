@@ -5,6 +5,8 @@ from decimal import Decimal
 from typing import Dict, List
 
 import pytest
+from pydantic import ValidationError
+
 from erp_country_rules.models.exceptions import (
     SECountryRuleInvalidRule,
     SECountryRuleInvalidVersions,
@@ -12,7 +14,6 @@ from erp_country_rules.models.exceptions import (
     SEInvalidCountryRuleException,
 )
 from erp_country_rules.models.rules.country_rule import CountryRule
-from pydantic import ValidationError
 
 
 class TestCountryRule:

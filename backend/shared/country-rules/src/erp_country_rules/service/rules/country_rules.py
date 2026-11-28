@@ -6,15 +6,13 @@ from decimal import Decimal
 from logging import Logger, getLogger
 from typing import Optional, Union
 
-# Third-party imports
-from erp_models.money.money import Money
-
 # First-party imports
 from erp_country_rules.models.exceptions import SECountryRuleNotFoundError, SECountryRuleNotInForceError
 from erp_country_rules.models.packs.country_pack import CountryPack
 from erp_country_rules.models.rules.country_rule import CountryRule
 from erp_country_rules.models.rules.rule_version import RuleVersion
 from erp_country_rules.storage.packs.country_pack_repository import CountryPackRepository
+from erp_models.money.money import Money
 
 
 class CountryRules:

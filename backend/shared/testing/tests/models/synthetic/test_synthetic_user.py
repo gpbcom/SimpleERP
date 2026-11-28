@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from typing import Union
+
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
@@ -12,11 +16,10 @@ from erp_testing.models.synthetic.exceptions import (
     SESyntheticUserInvalidName,
 )
 from erp_testing.models.synthetic.synthetic_user import SyntheticUser
-from pydantic import JsonValue, ValidationError
 
 
 class TestSyntheticUser:
-    def valid(self) -> dict[str, JsonValue | CompanyId | RecordId]:
+    def valid(self) -> dict[str, Union[JsonValue, CompanyId, RecordId]]:
         return {
             "id": RecordId(value="U-1"),
             "company_id": CompanyId(value="C-1"),

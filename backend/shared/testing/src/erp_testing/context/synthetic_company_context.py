@@ -6,13 +6,11 @@ from logging import Logger, getLogger
 from types import TracebackType
 from typing import List, Optional, Type
 
-# Third-party imports
+# First-party imports
 from erp_context.models.context.request_context import RequestContext
 from erp_context.models.context.user_context import UserContext
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
-
-# First-party imports
 from erp_testing.models.synthetic import SyntheticCompany, SyntheticUser
 
 

@@ -5,6 +5,7 @@ from datetime import date
 from typing import List, Tuple
 
 import pytest
+
 from erp_country_rules.models.exceptions import (
     SECountryPackNotFoundError,
     SECountryRuleNotFoundError,

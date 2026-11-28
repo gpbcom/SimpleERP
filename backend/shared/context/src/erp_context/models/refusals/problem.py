@@ -5,7 +5,6 @@ import re
 from typing import ClassVar, Optional
 
 # Third-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
@@ -19,6 +18,7 @@ from erp_context.models.refusals.exceptions import (
     SEProblemInvalidTitle,
     SEProblemInvalidType,
 )
+from erp_models.base.frozen_erp_model import FrozenErpModel
 
 
 class Problem(FrozenErpModel):

@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import Dict, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.errors.catalogs.error_catalog import ErrorCatalog
 from erp_models.errors.catalogs.exceptions import (
     SEErrorCatalogInvalidCodes,
@@ -14,7 +16,6 @@ from erp_models.errors.catalogs.exceptions import (
 from erp_models.errors.entries.error_code_entry import ErrorCodeEntry
 from erp_models.errors.entries.exceptions import SEErrorCodeEntryInvalidTitle
 from erp_models.exceptions import SEInvalidModelException
-from pydantic import JsonValue, ValidationError
 
 
 class TestErrorCatalog:

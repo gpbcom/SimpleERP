@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Iterator
 
 import pytest
+
 from erp_lifecycle.runnables.runnable import Runnable
 from erp_testing.models.postgres.exceptions import (
     SEPostgresBinariesNotFoundError,
@@ -14,7 +15,6 @@ from erp_testing.models.postgres.exceptions import (
 from erp_testing.models.postgres.postgres_server_config import PostgresServerConfig
 from erp_testing.postgres.postgres_binaries import PostgresBinaries
 from erp_testing.postgres.postgres_test_server import PostgresTestServer
-
 from tests.postgres.fake_postgres_binaries import FakePostgresBinaries
 
 

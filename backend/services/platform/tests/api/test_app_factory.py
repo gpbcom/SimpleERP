@@ -10,8 +10,9 @@ from typing import ClassVar, Dict, Optional
 
 import httpx
 import pytest
-from erp_platform.api.app_factory import AppFactory
 from fastapi import FastAPI
+
+from erp_platform.api.app_factory import AppFactory
 
 
 class TestAppFactory:

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import List
 
 import pytest
+
 from erp_context.models.rights.enums import PolicyEffect
 
 

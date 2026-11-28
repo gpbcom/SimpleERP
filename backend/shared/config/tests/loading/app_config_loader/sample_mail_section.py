@@ -5,11 +5,11 @@ from __future__ import annotations
 # Standard library imports
 from typing import Optional
 
-# First-party imports
-from erp_config.models.config_section import ConfigSection
-
 # Third-party imports
 from pydantic import Field
+
+# First-party imports
+from erp_config.models.config_section import ConfigSection
 
 
 class SampleMailSection(ConfigSection):

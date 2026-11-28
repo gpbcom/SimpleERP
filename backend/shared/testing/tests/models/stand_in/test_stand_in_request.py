@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
+from pydantic import ValidationError
+
 from erp_testing.models.stand_in.enums import HttpMethod
 from erp_testing.models.stand_in.exceptions import (
     SEStandInRequestInvalidBody,
@@ -11,7 +13,6 @@ from erp_testing.models.stand_in.exceptions import (
     SEStandInRequestInvalidPath,
 )
 from erp_testing.models.stand_in.stand_in_request import StandInRequest
-from pydantic import ValidationError
 
 
 class TestStandInRequest:

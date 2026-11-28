@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import Dict
 
 import pytest
+
 from erp_platform.models.contracts.enums import ContractChangeKind
 
 

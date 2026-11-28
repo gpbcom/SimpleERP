@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, Optional, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_context.models.refusals.enums import RefusalReason
 from erp_context.models.rights.exceptions import (
     SERightsDecisionInconsistent,
@@ -10,7 +12,6 @@ from erp_context.models.rights.exceptions import (
     SERightsDecisionInvalidReason,
 )
 from erp_context.models.rights.rights_decision import RightsDecision
-from pydantic import JsonValue, ValidationError
 
 
 class TestRightsDecision:

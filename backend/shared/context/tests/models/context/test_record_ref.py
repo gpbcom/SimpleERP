@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_context.models.context.exceptions import (
     SERecordRefInvalidCompanyId,
     SERecordRefInvalidRecordId,
@@ -10,7 +12,6 @@ from erp_context.models.context.exceptions import (
 )
 from erp_context.models.context.record_ref import RecordRef
 from erp_models.ids.company_id import CompanyId
-from pydantic import JsonValue, ValidationError
 
 
 class TestRecordRef:

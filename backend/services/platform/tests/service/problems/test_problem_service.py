@@ -6,6 +6,7 @@ from re import fullmatch
 from typing import Dict
 
 import pytest
+
 from erp_models.errors.entries.error_code_entry import ErrorCodeEntry
 from erp_platform.models.problems.problem_details import ProblemDetails
 from erp_platform.service.problems.exceptions import SEProblemError, SEProblemUnknownCodeError
