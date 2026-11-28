@@ -1,7 +1,7 @@
 """Read the facts a worker needs from an approved work contract (BR-F25-22, BR-F25-24, UC-F25-31, D567).
 
 This file is the only reader of T1.07's work contract in T1.10. It reuses the lifecycle gate of
-``.claude/scripts/contracts/contract_lifecycle.py`` and never parses the contract rules a second time.
+``ContractLifecycle`` of ``erp_harness.contracts`` and never parses the contract rules a second time.
 """
 
 from __future__ import annotations
@@ -13,11 +13,10 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
-sys.path.insert(0, str(CONTRACTS))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # First-party imports
-import contract_lifecycle  # noqa: E402
+from erp_harness.contracts.contract_lifecycle import ContractLifecycle  # noqa: E402
 
 READY = "Ready"
 
@@ -39,7 +38,7 @@ def read_contract(path: str) -> Dict:
 
 def refuse_unapproved(contract: Dict) -> None:
     """Raise ``ContractFactsError`` unless the contract is Approved and unedited since its approval."""
-    verdict = contract_lifecycle.gate(contract, [], READY)
+    verdict = ContractLifecycle().gate(contract, [], READY)
     if not verdict["may_start"]:
         raise ContractFactsError("The work contract is not usable. " + " ".join(verdict["reasons"]))
 

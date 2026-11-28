@@ -13,11 +13,13 @@ from typing import Dict, List, Optional
 # Third-party imports
 from pydantic import JsonValue
 
+# First-party imports
+from erp_harness.contracts.contract_lifecycle import ContractLifecycle
+
 NOW = "2026-11-28T10:00:00Z"
 LATER = "2026-11-29T10:00:00Z"
 MAINTAINER = "maintainer-1"
 ROOT = Path(__file__).resolve().parents[3]
-CONTRACTS = ROOT / ".claude" / "scripts" / "contracts"
 FACTS_PATH = ROOT / ".claude" / "scripts" / "team" / "worker_contract.py"
 
 ROLES: Dict[str, str] = {
@@ -32,14 +34,8 @@ FILES: Dict[str, str] = {
 }
 
 
-@cache
-def lifecycle() -> ModuleType:
-    spec = spec_from_file_location("contract_lifecycle", CONTRACTS / "contract_lifecycle.py")
-    assert spec is not None
-    assert spec.loader is not None
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def lifecycle() -> ContractLifecycle:
+    return ContractLifecycle()
 
 
 @cache

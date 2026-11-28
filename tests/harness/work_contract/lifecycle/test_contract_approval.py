@@ -7,6 +7,7 @@ from copy import deepcopy
 import pytest
 
 # First-party imports
+from erp_harness.contracts.models.exceptions import SEContractTransitionRefusedError
 from tests.harness.work_contract.lifecycle.helpers import (
     LATER,
     MAINTAINER,
@@ -34,13 +35,13 @@ class TestContractApproval:
         assert dig(proposed, "flags", 0, "kind") == "overlap"
 
     def test_a_proposed_contract_cannot_be_proposed_again(self) -> None:
-        with pytest.raises(lifecycle().ContractTransitionRefused):
+        with pytest.raises(SEContractTransitionRefusedError):
             lifecycle().propose(a_proposed(), NOW)
 
     def test_a_contract_with_field_errors_cannot_be_proposed(self) -> None:
         draft = a_draft()
         draft["required_checks"] = []
-        with pytest.raises(lifecycle().ContractTransitionRefused):
+        with pytest.raises(SEContractTransitionRefusedError):
             lifecycle().propose(draft, NOW)
 
     def test_the_digest_is_a_sha256_hex_of_the_content(self) -> None:

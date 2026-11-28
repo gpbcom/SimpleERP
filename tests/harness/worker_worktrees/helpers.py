@@ -6,12 +6,14 @@ import os
 import re
 import subprocess
 import sys
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from typing import Dict, List
 
 # Third-party imports
 from pydantic import JsonValue
+
+# First-party imports
+from erp_harness.contracts.contract_lifecycle import ContractLifecycle
 
 TICKET = "T9.01"
 GIT_ENV: Dict[str, str] = {
@@ -96,14 +98,7 @@ def add_commit(main: Path) -> str:
 
 
 def lifecycle_digest(contract: Dict[str, JsonValue]) -> str:
-    path = repo_root() / ".claude" / "scripts" / "contracts" / "contract_lifecycle.py"
-    spec = spec_from_file_location("contract_lifecycle", path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = module_from_spec(spec)
-    sys.path.insert(0, str(path.parent))
-    spec.loader.exec_module(module)
-    digest: str = module.digest(contract)
+    digest: str = ContractLifecycle().digest(contract)
     return digest
 
 
