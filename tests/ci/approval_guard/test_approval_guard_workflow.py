@@ -57,7 +57,7 @@ class TestApprovalGuardWorkflow:
 
     def test_the_run_calls_the_guard_script_with_the_event(self) -> None:
         script = runs(self.NAME, "guard")
-        assert ".github/scripts/approval_guard.py" in script
+        assert ".github/scripts/agents/approval_guard.py" in script
         assert '--repo "$REPO"' in script
         assert '--event-name "$GITHUB_EVENT_NAME"' in script
         assert '--event-path "$GITHUB_EVENT_PATH"' in script

@@ -21,7 +21,7 @@ class OpenApiDocumentRepository:
 
     Notes:
         - Storage reads data and nothing else: it compares nothing and applies no rule.
-        - **There is no ``write``**: ``.github/scripts/export_openapi.py`` writes the committed document.
+        - **There is no ``write``**: ``.github/scripts/api/export_openapi.py`` writes the committed document.
         - The messages never quote the content of the file.
     """
 

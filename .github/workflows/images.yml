@@ -161,7 +161,7 @@ jobs:
         run: |
           needed="$(docker compose -f compose.e2e.yaml config --images)"
           built="$(echo "$IMAGES" | jq -r '.[].name')"
-          all="$(python3 .github/scripts/detect_changes.py --all < /dev/null | sed -n 's/^images=//p')"
+          all="$(python3 .github/scripts/changes/detect_changes.py --all < /dev/null | sed -n 's/^images=//p')"
           echo "$all" | jq -r '.[] | "\(.folder) \(.name)"' | while read -r folder name; do
             image="${ERP_IMAGE_PREFIX}-${name}:${ERP_IMAGE_TAG}"
             if echo "$built" | grep -qxF "$name" || ! echo "$needed" | grep -qxF "$image"; then

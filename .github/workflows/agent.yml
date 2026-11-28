@@ -156,7 +156,7 @@ jobs:
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           MAX_TURNS: ${{ inputs.max_turns }}
         run: |
-          uv run --no-project python .github/scripts/agent_run_report.py run \
+          uv run --no-project python .github/scripts/agents/agent_run_report.py run \
             --outcome "$CLAUDE_OUTCOME" \
             --execution-file "$EXECUTION_FILE" \
             --max-turns "$MAX_TURNS"
@@ -176,7 +176,7 @@ jobs:
           STOP_REASON: ${{ needs.run.outputs.stop_reason }}
           MAX_TURNS: ${{ inputs.max_turns }}
         run: |
-          uv run --no-project python .github/scripts/agent_run_report.py verdict \
+          uv run --no-project python .github/scripts/agents/agent_run_report.py verdict \
             --result "$RUN_RESULT" \
             --stop-reason "$STOP_REASON" \
             --max-turns "$MAX_TURNS"

@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+# Standard library imports
+import importlib
+import json
+import os
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, List, Optional
+
+# First-party imports
+from erp_ci.api.models.exceptions import SEOpenapiExportFailedError, SEOpenapiPackageCountError
+
+
+class OpenapiExporter:
+    """Write the committed OpenAPI document of a service from its FastAPI application (REQ-T05-01, D406, D419).
+
+    Attributes:
+        DOCUMENT (str): The file the document is written to, in the service folder.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - A service has no command line: its application serves its OpenAPI, and this class writes the committed
+          copy. It finds the one package of ``<service folder>/src/``, changes the working folder to the service
+          folder, imports ``<package>.api.app_factory``, calls ``AppFactory.create()`` and writes ``app.openapi()``,
+          indented, unescaped, in UTF-8 and ending with a newline.
+        - **The package comes from the environment** (``uv run --package <service>``), not from ``sys.path``: the
+          export never edits the import path of the process.
+        - **Any failure of the import or of the factory is reported**, whatever its type, because the service's own
+          code runs here and the CI needs one line, not a traceback. Both failures are logged at ``INFO``: the
+          command prints the message itself.
+    """
+
+    DOCUMENT: ClassVar[str] = "openapi.json"
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Create the exporter.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _find_packages(self, folder: Path) -> List[str]:
+        """List the packages of ``<folder>/src/``."""
+        source = folder / "src"
+        if not source.is_dir():
+            return []
+        return sorted(path.name for path in source.iterdir() if path.is_dir() and not path.name.startswith((".", "_")))
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def export(self, folder: Path, argument: str) -> None:
+        """Write ``<folder>/openapi.json`` from the application of the service.
+
+        Args:
+            folder (Path): The service folder, resolved.
+            argument (str): The service folder as the caller wrote it, for the messages.
+
+        Raises:
+            SEOpenapiPackageCountError: ``<folder>/src`` does not hold exactly one package.
+            SEOpenapiExportFailedError: The import, the factory or the document failed.
+        """
+        packages = self._find_packages(folder)
+        if len(packages) != 1:
+            self.logger.info("The service folder holds %d packages.", len(packages))
+            raise SEOpenapiPackageCountError(f"Expected one package under {argument}/src, found {len(packages)}.")
+        try:
+            os.chdir(folder)
+            module = importlib.import_module(f"{packages[0]}.api.app_factory")
+            document = module.AppFactory.create().openapi()
+            text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+        except Exception as error:
+            self.logger.info("The export failed on %s.", type(error).__name__)
+            raise SEOpenapiExportFailedError(
+                f"Cannot export {argument}: {type(error).__name__}: {' '.join(str(error).split())}"
+            ) from error
+        (folder / self.DOCUMENT).write_text(text, encoding="utf-8", newline="\n")
+        self.logger.info("Wrote the OpenAPI document of %s.", packages[0])

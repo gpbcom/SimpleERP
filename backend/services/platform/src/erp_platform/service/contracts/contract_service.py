@@ -24,7 +24,7 @@ class ContractService:
         logger (Logger): Logger instance.
 
     Notes:
-        - **There is no ``export``**: ``.github/scripts/export_openapi.py`` writes the committed document.
+        - **There is no ``export``**: ``.github/scripts/api/export_openapi.py`` writes the committed document.
         - A document is stale when it differs from the live one by JSON equality, so formatting never matters.
     """
 

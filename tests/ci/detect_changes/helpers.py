@@ -74,7 +74,7 @@ REPO_FILES: Dict[str, str] = {
 
 
 def script_path() -> Path:
-    return Path(__file__).resolve().parents[3] / ".github" / "scripts" / "detect_changes.py"
+    return Path(__file__).resolve().parents[3] / ".github" / "scripts" / "changes" / "detect_changes.py"
 
 
 def write_repo(root: Path) -> None:

@@ -33,7 +33,7 @@ def run_script(tmp_path: Path, *args: str) -> Tuple[subprocess.CompletedProcess[
     summary = tmp_path / "step_summary"
     output.write_text("", encoding="utf-8")
     summary.write_text("", encoding="utf-8")
-    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "agent_run_report.py"
+    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "agents" / "agent_run_report.py"
     env = {
         **os.environ,
         "GITHUB_OUTPUT": str(output),

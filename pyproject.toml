@@ -74,15 +74,6 @@ allowed-confusables = ["➖"]
 ".claude/scripts/tickets/planning/planner_facts.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/tickets/ticket_tree.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/tickets/tickets.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".github/scripts/agent_run_report.py" = []
-".github/scripts/agents_token_probe.py" = []
-".github/scripts/approval_guard.py" = []
-".github/scripts/bruno_collection.py" = []
-".github/scripts/close_done.py" = []
-".github/scripts/detect_changes.py" = []
-".github/scripts/export_openapi.py" = []
-".github/scripts/release_notes.py" = []
-".github/scripts/rulesets.py" = []
 ".github/scripts/work_contract_github.py" = []
 
 [tool.ruff.lint.pep8-naming]
@@ -110,8 +101,9 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# `.claude/scripts` holds the harness package `erp_harness`, which the harness tests import (TKT-33).
-pythonpath = [".", ".claude/scripts"]
+# `.claude/scripts` holds the harness package `erp_harness` and `.github/scripts` the CI package `erp_ci`, which the
+# harness and CI tests import (TKT-33).
+pythonpath = [".", ".claude/scripts", ".github/scripts"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "--strict-markers --timeout=300"

@@ -57,9 +57,9 @@ jobs:
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
             || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "No usable base commit, selecting everything."
-            python3 .github/scripts/detect_changes.py --all >> "$GITHUB_OUTPUT"
+            python3 .github/scripts/changes/detect_changes.py --all >> "$GITHUB_OUTPUT"
           else
-            git diff --name-only "$BASE" "$HEAD_SHA" | python3 .github/scripts/detect_changes.py >> "$GITHUB_OUTPUT"
+            git diff --name-only "$BASE" "$HEAD_SHA" | python3 .github/scripts/changes/detect_changes.py >> "$GITHUB_OUTPUT"
           fi
           echo "Selected:"
           cat "$GITHUB_OUTPUT"

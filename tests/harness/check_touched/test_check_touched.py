@@ -11,15 +11,14 @@ from pydantic import JsonValue
 # First-party imports
 from tests.harness.check_touched.helpers import (
     COUNTER_NAME,
-    DETECT_CHANGES,
     add_worktree,
     catalogue_text,
+    detector_files,
     echo_rule,
     failing_rule,
     git,
     git_dir,
     make_repo,
-    repository_file,
     run_hook,
     run_ticket_tree,
 )
@@ -135,7 +134,7 @@ class TestCheckTouched:
     def test_a_harness_script_change_lists_the_repository_tests_once_they_exist(
         self, tmp_path: Path, path: str
     ) -> None:
-        main = make_repo(tmp_path, None, {DETECT_CHANGES: repository_file(DETECT_CHANGES)})
+        main = make_repo(tmp_path, None, detector_files())
         worker = add_worktree(main, tmp_path)
         script = worker / path
         script.parent.mkdir(parents=True, exist_ok=True)

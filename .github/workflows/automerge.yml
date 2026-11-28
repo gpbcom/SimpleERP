@@ -123,7 +123,7 @@ jobs:
           # TKT-15, TKT-17: GitHub closes the issues a pull request names only when a person merges it, never when
           # GITHUB_TOKEN does, and it never closes a parent issue or a milestone. Close the ticket's issues, then every
           # epic and phase whose sub-issues are all closed, then every milestone left with no open issue.
-          python3 "${GITHUB_WORKSPACE:-.}/.github/scripts/close_done.py" --repo "$REPO" --pr "$pr"
+          python3 "${GITHUB_WORKSPACE:-.}/.github/scripts/releases/close_done.py" --repo "$REPO" --pr "$pr"
           # TKT-25: a branch lives as long as its work. Never develop or master; never one that moved or is still used.
           case "$HEAD_BRANCH" in
             develop|master|main) echo "$HEAD_BRANCH is never deleted." ;;

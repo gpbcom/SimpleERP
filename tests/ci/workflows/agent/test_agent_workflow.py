@@ -107,13 +107,13 @@ class TestAgentWorkflow:
     def test_the_last_step_of_the_run_job_always_writes_the_run_report(self) -> None:
         last = steps(NAME, "run")[-1]
         assert last["if"] == "always()"
-        assert ".github/scripts/agent_run_report.py run" in str(last["run"])
+        assert ".github/scripts/agents/agent_run_report.py run" in str(last["run"])
 
     def test_the_report_job_waits_for_the_run_and_always_gives_its_verdict(self) -> None:
         report = self.job("report")
         assert report["needs"] == "run"
         assert report["if"] == "always()"
-        assert ".github/scripts/agent_run_report.py verdict" in runs(NAME, "report")
+        assert ".github/scripts/agents/agent_run_report.py verdict" in runs(NAME, "report")
 
     @pytest.mark.parametrize("name", ["run", "report"])
     def test_values_reach_the_scripts_through_env_never_inside_a_command(self, name: str) -> None:

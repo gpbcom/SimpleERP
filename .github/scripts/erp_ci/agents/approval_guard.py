@@ -1,39 +1,14 @@
-"""Report and revert every removal of the approval label and every status move made while it is on (D441)."""
-
 from __future__ import annotations
 
 # Standard library imports
-import argparse
 import json
-import os
-import subprocess
-import sys
+from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Callable, ClassVar, Dict, List, Optional, Tuple
 
-USAGE = """Report and revert every removal of the approval label and every status move made while it is on (D441).
-
-Usage:
-    python3 .github/scripts/approval_guard.py --repo <owner/name> --event-name <name> --event-path <file>
-
-The event name is issues, repository_dispatch, schedule or workflow_dispatch.
-Environment: GH_TOKEN (the repository), PROJECT_TOKEN (the board), GITHUB_STEP_SUMMARY (the report, when set).
-
-While ``needs-maintainer-approval`` is on an issue (BR-F25-07), its card may only rest in ``📥 Backlog``. Only a
-maintainer (a ``User`` whose role is admin or maintain, D452) may remove the label. The guard answers four events:
-
-- ``issues`` ``unlabeled`` of the label, by someone else: the label is put back, a report is commented, and any card
-  of the board outside Backlog goes back to it. A maintainer's removal writes nothing.
-- ``issues`` ``labeled`` with the label: any card outside Backlog goes back to it, and a report is commented.
-- ``repository_dispatch`` ``projects_v2_item``: a labelled open issue whose card left Backlog is moved back, whoever
-  moved it, because Backlog is the only status allowed while the label is on.
-- ``schedule`` and ``workflow_dispatch``: the same check over every open labelled issue.
-
-An empty PROJECT_TOKEN skips the board calls, still puts the label back, prints an error naming it and exits 1.
-Running it again writes nothing twice.
-"""
-
-Json = Union[None, bool, int, float, str, List["Json"], Dict[str, "Json"]]
+# First-party imports
+from erp_ci.agents.models.exceptions import SEApprovalBoardOptionMissing
+from erp_ci.github.gh_client import GhClient
 
 
 class ApprovalGuard:
@@ -58,6 +33,15 @@ class ApprovalGuard:
         project_token (str): The token that reads and writes the board, possibly empty.
         summary (Optional[str]): The step summary file, when set.
         board (Optional[Dict[str, str]]): The board's id, field id and Backlog option id, once read.
+        emit (Callable[[str], None]): Where each line of the report goes, as it is made.
+        gh (GhClient): The client of ``gh``.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - **The two tokens are never mixed**: the repository's is the environment's ``GH_TOKEN``, the board's is
+          passed to the calls that read or write the board, and never logged.
+        - What ends a run on an error the command prints (a failed ``gh`` call, a board with no Backlog option) is
+          logged at ``INFO``: a log line at ``ERROR`` would add a second line to the command's stderr.
     """
 
     LABEL: ClassVar[str] = "needs-maintainer-approval"
@@ -94,17 +78,31 @@ class ApprovalGuard:
         "projectV2Item{ id } } }"
     )
 
-    def __init__(self, repo: str, project_token: str, summary: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        repo: str,
+        project_token: str,
+        harness_file: Path,
+        emit: Callable[[str], None],
+        summary: Optional[str] = None,
+        gh: Optional[GhClient] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Initialise the guard of one repository and its board.
 
         Args:
             repo (str): The repository, ``owner/name``.
             project_token (str): The token of the board, possibly empty.
+            harness_file (Path): The ``harness.json`` that names the owner of the board and its title.
+            emit (Callable[[str], None]): Where each line of the report goes.
             summary (Optional[str]): The step summary file to append each report to.
+            gh (Optional[GhClient]): The client of ``gh``. A new one by default.
+            logger (Optional[Logger]): Logger instance.
         """
-        harness = json.loads(
-            (Path(__file__).resolve().parents[2] / ".claude" / "harness.json").read_text(encoding="utf-8")
-        )
+        harness = json.loads(harness_file.read_text(encoding="utf-8"))
+        self.logger = logger if logger else getLogger(__name__)
+        self.gh = gh if gh else GhClient()
+        self.emit = emit
         self.repo = repo
         self.owner = str(harness["owner"])
         self.owner_type = "organization" if harness.get("owner_type") == "organization" else "user"
@@ -117,49 +115,35 @@ class ApprovalGuard:
     # Internal Helpers Methods #
     ############################
 
-    def _run(self, args: List[str], token: Optional[str]) -> subprocess.CompletedProcess[str]:
-        """Run ``gh``, with ``token`` as GH_TOKEN when given."""
-        env = dict(os.environ)
-        if token is not None:
-            env["GH_TOKEN"] = token
-        return subprocess.run(["gh", *args], capture_output=True, text=True, check=False, env=env)
-
-    def _gh(self, args: List[str], token: Optional[str] = None) -> str:
-        """Run ``gh`` and return its output, or stop with its stderr."""
-        result = self._run(args, token)
-        if result.returncode != 0:
-            raise SystemExit(f"gh {' '.join(args[:3])} failed: {result.stderr.strip()}")
-        return result.stdout
-
-    def _dict(self, value: Json) -> Dict[str, Json]:
+    def _dict(self, value: object) -> Dict[str, object]:
         """Return ``value`` when it is an object, else an empty one."""
         return value if isinstance(value, dict) else {}
 
-    def _list(self, value: Json) -> List[Json]:
+    def _list(self, value: object) -> List[object]:
         """Return ``value`` when it is an array, else an empty one."""
         return value if isinstance(value, list) else []
 
-    def _graphql(self, query: str, strings: Dict[str, str], token: Optional[str] = None) -> Dict[str, Json]:
+    def _graphql(self, query: str, strings: Dict[str, str], token: Optional[str] = None) -> Dict[str, object]:
         """Run a GraphQL query or mutation and return its ``data``."""
         args = ["api", "graphql", "-f", f"query={query}"]
         for key, value in strings.items():
             args += ["-f", f"{key}={value}"]
-        return self._dict(self._dict(json.loads(self._gh(args, token))).get("data"))
+        return self._dict(self._dict(json.loads(self.gh.output(args, token))).get("data"))
 
-    def _issue_query(self, number: int) -> Dict[str, Json]:
+    def _issue_query(self, number: int) -> Dict[str, object]:
         """Read an issue's labels and cards with the board's token."""
         owner, name = self.repo.split("/", 1)
         args = ["api", "graphql", "-f", f"query={self.ISSUE}", "-f", f"owner={owner}", "-f", f"name={name}"]
         args += ["-F", f"number={number}"]
-        data = self._dict(self._dict(json.loads(self._gh(args, self.project_token))).get("data"))
+        data = self._dict(self._dict(json.loads(self.gh.output(args, self.project_token))).get("data"))
         return self._dict(self._dict(data.get("repository")).get("issue"))
 
-    def _labels(self, issue: Dict[str, Json]) -> List[str]:
+    def _labels(self, issue: Dict[str, object]) -> List[str]:
         """Return the names of an issue's labels."""
         nodes = self._list(self._dict(issue.get("labels")).get("nodes"))
         return [str(self._dict(node).get("name")) for node in nodes]
 
-    def _off_backlog(self, card: Dict[str, Json]) -> Optional[str]:
+    def _off_backlog(self, card: Dict[str, object]) -> Optional[str]:
         """Return the status of a card of the board that is outside Backlog, else ``None``."""
         if self._dict(card.get("project")).get("title") != self.project_title:
             return None
@@ -168,7 +152,7 @@ class ApprovalGuard:
             return None
         return str(name) if name else "no status"
 
-    def _cards_outside(self, issue: Dict[str, Json]) -> List[Tuple[str, str]]:
+    def _cards_outside(self, issue: Dict[str, object]) -> List[Tuple[str, str]]:
         """Return the id and status of each card of the issue on the board outside Backlog."""
         found: List[Tuple[str, str]] = []
         for node in self._list(self._dict(issue.get("projectItems")).get("nodes")):
@@ -178,12 +162,12 @@ class ApprovalGuard:
                 found.append((str(card.get("id")), status))
         return found
 
-    def _is_maintainer(self, sender: Dict[str, Json]) -> bool:
+    def _is_maintainer(self, sender: Dict[str, object]) -> bool:
         """Return whether the sender is a User with the role admin or maintain: a Bot never is."""
         login = sender.get("login")
         if sender.get("type") != "User" or not isinstance(login, str):
             return False
-        result = self._run(["api", f"repos/{self.repo}/collaborators/{login}/permission"], None)
+        result = self.gh.run(["api", f"repos/{self.repo}/collaborators/{login}/permission"])
         if result.returncode != 0:
             return False
         return self._dict(json.loads(result.stdout)).get("role_name") in self.ROLES
@@ -191,12 +175,16 @@ class ApprovalGuard:
     def _put_label(self, number: int) -> None:
         """Put the approval label back on an issue."""
         path = f"repos/{self.repo}/issues/{number}/labels"
-        self._gh(["api", "-X", "POST", path, "-f", f"labels[]={self.LABEL}", "--silent"])
+        self.gh.output(["api", "-X", "POST", path, "-f", f"labels[]={self.LABEL}", "--silent"])
+        self.logger.info("Put the approval label back on #%d.", number)
 
     def _report(self, number: int, text: str) -> None:
-        """Comment a report on the issue, print it and append it to the step summary."""
-        self._gh(["api", "-X", "POST", f"repos/{self.repo}/issues/{number}/comments", "-f", f"body={text}", "--silent"])
-        print(text)
+        """Comment a report on the issue, emit it and append it to the step summary."""
+        self.gh.output(
+            ["api", "-X", "POST", f"repos/{self.repo}/issues/{number}/comments", "-f", f"body={text}", "--silent"]
+        )
+        self.logger.info("Reported on #%d.", number)
+        self.emit(text)
         if self.summary:
             with open(self.summary, "a", encoding="utf-8") as handle:
                 handle.write(text + "\n\n")
@@ -218,14 +206,16 @@ class ApprovalGuard:
                 if found.get("name") == self.BACKLOG:
                     self.board = {"project": str(project["id"]), "field": str(field["id"]), "option": str(found["id"])}
                     return self.board
-        raise SystemExit(f"The board {self.project_title!r} has no {self.BACKLOG!r} option.")
+        self.logger.info("The board %r has no %r option.", self.project_title, self.BACKLOG)
+        raise SEApprovalBoardOptionMissing(f"The board {self.project_title!r} has no {self.BACKLOG!r} option.")
 
     def _move_back(self, card: str) -> None:
         """Move one card to Backlog."""
         board = self._board()
         strings = {"project": board["project"], "item": card, "field": board["field"], "option": board["option"]}
         self._graphql(self.MOVE, strings, self.project_token)
-        print(f"Moved card {card} back to {self.BACKLOG}.")
+        self.logger.info("Moved a card back to Backlog.")
+        self.emit(f"Moved card {card} back to {self.BACKLOG}.")
 
     def _revert(self, number: int, cause: str, restore_label: bool, cards: List[Tuple[str, str]]) -> None:
         """Put the label back and the cards in Backlog, and report it once."""
@@ -241,10 +231,11 @@ class ApprovalGuard:
 
     def _missing_token(self) -> int:
         """Print the error of an empty PROJECT_TOKEN and return the failing exit code."""
-        print("::error::PROJECT_TOKEN is empty, so the board was not read or changed.")
+        self.logger.info("PROJECT_TOKEN is empty.")
+        self.emit("::error::PROJECT_TOKEN is empty, so the board was not read or changed.")
         return 1
 
-    def _on_label(self, event: Dict[str, Json]) -> int:
+    def _on_label(self, event: Dict[str, object]) -> int:
         """Answer an ``issues`` event."""
         action = event.get("action")
         label = self._dict(event.get("label")).get("name")
@@ -255,7 +246,7 @@ class ApprovalGuard:
         actor = str(sender.get("login"))
         if action == "unlabeled":
             if self._is_maintainer(sender):
-                print(f"`{actor}` is a maintainer: the removal stands.")
+                self.emit(f"`{actor}` is a maintainer: the removal stands.")
                 return 0
             issue = self._issue_query(number) if self.project_token else {}
             restore = not issue or self.LABEL not in self._labels(issue)
@@ -271,7 +262,7 @@ class ApprovalGuard:
             self._revert(number, cause, False, cards)
         return 0
 
-    def _on_status(self, event: Dict[str, Json]) -> int:
+    def _on_status(self, event: Dict[str, object]) -> int:
         """Answer a ``projects_v2_item`` event relayed by ``repository_dispatch``."""
         payload = self._dict(event.get("client_payload"))
         item = self._dict(payload.get("projects_v2_item"))
@@ -332,12 +323,12 @@ class ApprovalGuard:
     # Publicly Exposed Methods #
     ############################
 
-    def guard(self, event_name: str, event: Dict[str, Json]) -> int:
+    def guard(self, event_name: str, event: Dict[str, object]) -> int:
         """Answer one event.
 
         Args:
             event_name (str): ``issues``, ``repository_dispatch``, ``schedule`` or ``workflow_dispatch``.
-            event (Dict[str, Json]): The event payload.
+            event (Dict[str, object]): The event payload.
 
         Returns:
             int: The exit code: 1 when PROJECT_TOKEN is empty and the board had to be read, else 0.
@@ -346,6 +337,7 @@ class ApprovalGuard:
             - **Backlog is the only status allowed while the label is on**, so a maintainer's move is reverted too.
             - An event the guard does not know makes no gh call.
         """
+        self.logger.debug("Answering a %s event.", event_name)
         match event_name:
             case "issues":
                 return self._on_label(event)
@@ -354,20 +346,3 @@ class ApprovalGuard:
             case "schedule" | "workflow_dispatch":
                 return self._sweep()
         return 0
-
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Guard the approval label for one event."""
-    parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
-    parser.add_argument("--repo", required=True)
-    parser.add_argument("--event-name", required=True)
-    parser.add_argument("--event-path", required=True)
-    args = parser.parse_args(argv)
-    raw = json.loads(Path(args.event_path).read_text(encoding="utf-8"))
-    event: Dict[str, Json] = raw if isinstance(raw, dict) else {}
-    guard = ApprovalGuard(args.repo, os.environ.get("PROJECT_TOKEN", ""), os.environ.get("GITHUB_STEP_SUMMARY") or None)
-    return guard.guard(args.event_name, event)
-
-
-if __name__ == "__main__":
-    sys.exit(main())

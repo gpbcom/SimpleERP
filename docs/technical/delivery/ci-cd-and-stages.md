@@ -95,15 +95,15 @@ The person's steps, once, to put the Apps and the ruleset in place:
 2. Install each App on this repository only.
 3. Store `AGENTS_APP_ID` as a repository variable and the agents' private key as the secret `AGENTS_APP_PRIVATE_KEY`.
    The intake App's key goes to the intake service's secret store (T1.08). No key is ever in the repository.
-4. Run `python3 .github/scripts/rulesets.py apply --repo gpbcom/SimpleERP --dry-run`, then the same command without
-   `--dry-run`, then `python3 .github/scripts/rulesets.py check --repo gpbcom/SimpleERP`.
-5. Run [`.github/scripts/agents_token_probe.py`](../../../.github/scripts/agents_token_probe.py) with an agents' token
-   (`GH_TOKEN=<token> python3 .github/scripts/agents_token_probe.py --repo gpbcom/SimpleERP`). It exits 0 only when
+4. Run `python3 .github/scripts/repository/rulesets.py apply --repo gpbcom/SimpleERP --dry-run`, then the same command without
+   `--dry-run`, then `python3 .github/scripts/repository/rulesets.py check --repo gpbcom/SimpleERP`.
+5. Run [`.github/scripts/agents/agents_token_probe.py`](../../../.github/scripts/agents/agents_token_probe.py) with an agents' token
+   (`GH_TOKEN=<token> python3 .github/scripts/agents/agents_token_probe.py --repo gpbcom/SimpleERP`). It exits 0 only when
    GitHub refuses each approve, merge and push, and it deletes what it made.
 
 Facts of the files:
 
-- GitHub refuses rulesets on a private repository of a free plan. [`rulesets.py`](../../../.github/scripts/rulesets.py)
+- GitHub refuses rulesets on a private repository of a free plan. [`rulesets.py`](../../../.github/scripts/repository/rulesets.py)
   stops with GitHub's own message when a call fails, so the refusal is reported, and nothing is written.
 
 ## Workflows

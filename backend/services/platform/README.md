@@ -134,7 +134,7 @@ Each layer calls only the one below it: `api` calls `service`, `service` calls `
    returns a [`ContractReport`](src/erp_platform/models/contracts/contract_report.py) of
    [`ContractChange`](src/erp_platform/models/contracts/contract_change.py) entries.
 6. **Committed document.** There is no `export` in the service. The script
-   [`.github/scripts/export_openapi.py`](../../../.github/scripts/export_openapi.py) writes
+   [`.github/scripts/api/export_openapi.py`](../../../.github/scripts/api/export_openapi.py) writes
    [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
 
 ## 🕸️ Code graph
@@ -208,7 +208,7 @@ docker run -p 8000:8000 simpleerp-platform
 To write the committed OpenAPI document again after an API change:
 
 ```bash
-uv run --package platform python .github/scripts/export_openapi.py backend/services/platform
+uv run --package platform python .github/scripts/api/export_openapi.py backend/services/platform
 ```
 
 ## ✅ Testing

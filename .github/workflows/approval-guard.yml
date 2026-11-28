@@ -40,4 +40,4 @@ jobs:
           PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          python3 "${GITHUB_WORKSPACE:-.}/.github/scripts/approval_guard.py" --repo "$REPO" --event-name "$GITHUB_EVENT_NAME" --event-path "$GITHUB_EVENT_PATH"
+          python3 "${GITHUB_WORKSPACE:-.}/.github/scripts/agents/approval_guard.py" --repo "$REPO" --event-name "$GITHUB_EVENT_NAME" --event-path "$GITHUB_EVENT_PATH"

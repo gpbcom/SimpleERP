@@ -38,7 +38,7 @@ class TestSharedChanges:
             "pnpm-workspace.yaml",
             "compose.e2e.yaml",
             ".dockerignore",
-            ".github/scripts/detect_changes.py",
+            ".github/scripts/changes/detect_changes.py",
             ".github/workflows/ci.yml",
             ".github/workflows/python.yml",
             ".github/workflows/typescript.yml",

@@ -54,7 +54,7 @@ The API level is one Bruno collection per service, `bruno/<service>/`, run headl
 ([D426](../../specs/06-decisions/technical/d426-testing-strategy.md)).
 
 - **Generated, not written.** The collection's `bruno.json`, `collection.bru` and `requests/` are generated from the
-  service's committed OpenAPI by `python3 .github/scripts/bruno_collection.py generate --service backend/services/<service>`.
+  service's committed OpenAPI by `python3 .github/scripts/api/bruno_collection.py generate --service backend/services/<service>`.
   They must not be edited by hand: a change to the API changes the OpenAPI, then the collection is generated again.
 - **Hand-written tests.** The tests written by hand live in the collection's `tests/` folder. For `platform`, they are
   the health call and one refused call, which must answer problem+json with its code

@@ -15,7 +15,7 @@ GitHub Action on the isolated runners ([D437](../../specs/06-decisions/f25-devop
 from the hosting cluster as [D440](../../specs/06-decisions/vision/d440-local-by-default-outside-by-choice.md) requires.
 One run is active per repository, and a run has a 30-minute timeout, a turn limit and a budget limit
 ([BR-F25-30](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md)).
-`.github/scripts/agent_run_report.py` reports the stop reason, the turns and the cost of each run
+`.github/scripts/agents/agent_run_report.py` reports the stop reason, the turns and the cost of each run
 ([BR-F25-11](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md)).
 `.github/workflows/agent-check.yml` is the first check: a manual run that checks once, on one runner pod, that the action
 runs on a self-hosted runner. If it fails, the Claude Agent SDK in workflow steps is the fallback that D437 kept, which is

@@ -105,7 +105,7 @@ def run_probe(
     gh.chmod(0o755)
     (bin_dir / "world.json").write_text(json.dumps(state), encoding="utf-8")
     (bin_dir / "calls.jsonl").write_text("", encoding="utf-8")
-    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "agents_token_probe.py"
+    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "agents" / "agents_token_probe.py"
     base = {key: value for key, value in os.environ.items() if key not in ("GITHUB_RUN_ID", "GH_TOKEN")}
     environment = {**base, "PATH": f"{bin_dir}{os.pathsep}{base['PATH']}", "GH_TOKEN": TOKEN, **(env or {})}
     options = args if args else ("--suffix", SUFFIX)
