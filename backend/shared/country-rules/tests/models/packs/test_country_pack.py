@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Dict, List, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_country_rules.models.exceptions import (
     SECountryPackInvalidCountry,
     SECountryPackInvalidRules,
@@ -14,7 +16,6 @@ from erp_country_rules.models.exceptions import (
 )
 from erp_country_rules.models.packs.country_pack import CountryPack
 from erp_models.money.money import Money
-from pydantic import JsonValue, ValidationError
 
 
 class TestCountryPack:

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.base.exceptions import SEInvalidOpaqueIdException, SEOpaqueIdInvalidValue
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.base.opaque_id import OpaqueId
-from pydantic import JsonValue, ValidationError
 
 
 class TestOpaqueId:

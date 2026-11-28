@@ -4,6 +4,7 @@ from logging import Filter, Handler, Logger, getLogger
 from typing import Iterator, List
 
 import pytest
+
 from erp_logging.context.log_context import LogContext
 
 

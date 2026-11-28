@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import ClassVar, List
 
@@ -8,6 +9,10 @@ import pytest
 
 class TestFolderReadmes:
     ROOT: ClassVar[Path] = Path(__file__).resolve().parents[2]
+    # A title is a Markdown heading, or the centred ``<h1>`` of the root README's header (TKT-29), which sits inside a
+    # ``<p align="center">`` wrapper.
+    TITLE: ClassVar[re.Pattern[str]] = re.compile(r"^(?:# (?P<markdown>.*)|<h1[^>]*>(?P<html>.*?)</h1>)$")
+    WRAPPER: ClassVar[re.Pattern[str]] = re.compile(r"^</?p\b[^>]*>$")
     D438: ClassVar[Path] = ROOT / "docs" / "specs" / "06-decisions" / "technical" / "d438-repository-layout.md"
     FOLDERS: ClassVar[List[str]] = [
         "backend",
@@ -40,10 +45,11 @@ class TestFolderReadmes:
 
     @pytest.mark.parametrize("folder", FOLDERS, ids=lambda folder: folder)
     def test_the_readme_starts_with_a_title(self, folder: str) -> None:
-        lines = self.readme_lines(folder)
+        lines = [line for line in self.readme_lines(folder) if not self.WRAPPER.match(line)]
         assert lines
-        assert lines[0].startswith("# ")
-        assert lines[0][2:].strip()
+        title = self.TITLE.match(lines[0])
+        assert title
+        assert (title.group("markdown") or title.group("html") or "").strip()
 
     @pytest.mark.parametrize("folder", FOLDERS, ids=lambda folder: folder)
     def test_the_readme_says_what_the_folder_holds(self, folder: str) -> None:

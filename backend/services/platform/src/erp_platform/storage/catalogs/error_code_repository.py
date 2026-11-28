@@ -5,13 +5,12 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import Optional
 
-# First-party imports
-from erp_models.errors.catalogs.error_catalog import ErrorCatalog
-from erp_models.errors.catalogs.exceptions import SEInvalidErrorCatalogException
-
 # Third-party imports
 from pydantic import ValidationError
 
+# First-party imports
+from erp_models.errors.catalogs.error_catalog import ErrorCatalog
+from erp_models.errors.catalogs.exceptions import SEInvalidErrorCatalogException
 from erp_platform.storage.catalogs.exceptions import SEErrorCodeCatalogUnreadableError
 
 

@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List
 
+from fastapi import FastAPI, Request
+
 from erp_context.api.middleware.company_context_middleware import CompanyContextMiddleware
 from erp_context.api.problems.problem_builder import ProblemBuilder
 from erp_context.api.problems.refusal_handler import RefusalHandler
@@ -17,7 +19,6 @@ from erp_context.service.rights.policy import Policy
 from erp_context.service.rights.rights_service import RightsService
 from erp_context.storage.context.request_context_store import RequestContextStore
 from erp_models.ids.company_id import CompanyId
-from fastapi import FastAPI, Request
 
 USER_ID = "user-9b2c"
 COMPANY_ID = "company-7f3a"

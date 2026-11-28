@@ -2,14 +2,14 @@ from __future__ import annotations
 
 # Standard library imports
 import re
-from typing import ClassVar
+from typing import ClassVar, Union
 
 # Third-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
-from erp_models.ids.company_id import CompanyId
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
+from erp_models.ids.company_id import CompanyId
 from erp_testing.models.synthetic.exceptions import (
     SESyntheticCompanyInvalidId,
     SESyntheticCompanyInvalidName,
@@ -38,14 +38,14 @@ class SyntheticCompany(FrozenErpModel):
     sector: str = Field(description="The sector code, such as sc01.")
 
     @field_validator("id", mode="before")
-    def validate_id(cls, value: JsonValue | CompanyId) -> JsonValue | CompanyId:
+    def validate_id(cls, value: Union[JsonValue, CompanyId]) -> Union[JsonValue, CompanyId]:
         """Validate ``id``.
 
         Args:
-            value (JsonValue | CompanyId): The raw input.
+            value (Union[JsonValue, CompanyId]): The raw input.
 
         Returns:
-            JsonValue | CompanyId: The identifier, unchanged.
+            Union[JsonValue, CompanyId]: The identifier, unchanged.
 
         Raises:
             SESyntheticCompanyInvalidId: When it is neither a ``CompanyId`` nor its mapping.

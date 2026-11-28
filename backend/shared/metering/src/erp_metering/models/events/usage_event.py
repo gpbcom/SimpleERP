@@ -4,16 +4,10 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import ClassVar, Optional, Union
 
-# First-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
-from erp_models.money.exceptions import SEInvalidMoneyException
-from erp_models.money.money import Money
-from erp_models.times.exceptions import SEInvalidUtcTimestampException
-from erp_models.times.utc_timestamp import UtcTimestamp
-
 # Third-party imports
 from pydantic import Field, JsonValue, ValidationError, field_validator
 
+# First-party imports
 from erp_metering.models.calls.exceptions import SEInvalidPaidCallException
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_metering.models.events.exceptions import (
@@ -23,6 +17,11 @@ from erp_metering.models.events.exceptions import (
     SEUsageEventInvalidReservationId,
     SEUsageEventInvalidSettledAt,
 )
+from erp_models.base.frozen_erp_model import FrozenErpModel
+from erp_models.money.exceptions import SEInvalidMoneyException
+from erp_models.money.money import Money
+from erp_models.times.exceptions import SEInvalidUtcTimestampException
+from erp_models.times.utc_timestamp import UtcTimestamp
 
 
 class UsageEvent(FrozenErpModel):

@@ -7,12 +7,10 @@ from http.server import ThreadingHTTPServer
 from threading import Lock, Thread
 from typing import Dict, List, Optional, Tuple
 
-# Third-party imports
-from erp_metering.models.calls.paid_call import PaidCall
-from erp_metering.models.calls.settlement import Settlement
-
 # First-party imports
 from backend.shared.metering.tests.stand_in.stand_in_metering_handler import StandInMeteringHandler
+from erp_metering.models.calls.paid_call import PaidCall
+from erp_metering.models.calls.settlement import Settlement
 
 
 class StandInMeteringServer:

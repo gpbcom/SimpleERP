@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import List
 
 import pytest
+
 from erp_testing.models.synthetic.exceptions import SESyntheticDataError, SESyntheticSectorUnknownError
 from erp_testing.models.synthetic.synthetic_catalog import SyntheticCatalog
 from erp_testing.synthetic.company_builder import CompanyBuilder

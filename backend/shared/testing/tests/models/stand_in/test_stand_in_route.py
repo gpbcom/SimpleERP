@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
+from pydantic import ValidationError
+
 from erp_testing.models.stand_in.enums import HttpMethod
 from erp_testing.models.stand_in.exceptions import (
     SEStandInRouteInvalidMany,
@@ -12,7 +14,6 @@ from erp_testing.models.stand_in.exceptions import (
 )
 from erp_testing.models.stand_in.stand_in_answer import StandInAnswer
 from erp_testing.models.stand_in.stand_in_route import StandInRoute
-from pydantic import ValidationError
 
 
 class TestStandInRoute:

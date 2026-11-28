@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_metering.models.calls.budget_check import BudgetCheck
 from erp_metering.models.calls.exceptions import SEBudgetCheckInvalidWithinBudget, SEInvalidBudgetCheckException
-from pydantic import JsonValue, ValidationError
 
 
 class TestBudgetCheck:

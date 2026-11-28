@@ -6,10 +6,6 @@ from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
 from typing import Optional, Union
 
-from erp_models.base.frozen_erp_model import FrozenErpModel
-from erp_models.exceptions import SEInvalidModelException
-from erp_models.money.money import Money
-
 # Third-party imports
 from pydantic import Field, JsonValue, ValidationError, field_validator, model_validator
 
@@ -20,6 +16,9 @@ from erp_country_rules.models.exceptions import (
     SERuleVersionInvalidValidTo,
     SERuleVersionInvalidValue,
 )
+from erp_models.base.frozen_erp_model import FrozenErpModel
+from erp_models.exceptions import SEInvalidModelException
+from erp_models.money.money import Money
 
 
 class RuleVersion(FrozenErpModel):

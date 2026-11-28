@@ -4,6 +4,8 @@ from datetime import UTC, datetime
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_metering.models.events.exceptions import (
     SEInvalidUsageEventException,
@@ -17,7 +19,6 @@ from erp_metering.models.events.usage_event import UsageEvent
 from erp_models.ids.company_id import CompanyId
 from erp_models.money.money import Money
 from erp_models.times.utc_timestamp import UtcTimestamp
-from pydantic import JsonValue, ValidationError
 
 
 class TestUsageEvent:

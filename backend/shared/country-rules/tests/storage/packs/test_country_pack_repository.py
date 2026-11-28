@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import ClassVar, Optional
 
 import pytest
+
 from erp_country_rules.models.config.country_rules_config import CountryRulesConfig
 from erp_country_rules.models.exceptions import SECountryPackNotFoundError, SECountryPackUnreadable
 from erp_country_rules.storage.packs.country_pack_repository import CountryPackRepository

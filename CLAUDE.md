@@ -52,6 +52,9 @@ the code, in `.claude/`.
   `automerge` label without asking first: `feature/tickets` by `ticket_tree.py finish`, any other `feature/`, `bugfix/`
   or `hotfix/` branch by `python3 .claude/scripts/github/publish.py --title "<title>" --body-file <file>`. A release
   and a push to `develop` or `master` still ask.
+- **READMEs** (TKT-29): every folder's `README.md` is as professional as the root one, with a Mermaid diagram, its
+  graphify graph (`.graphify/graph.svg`, drawn and checked by `python3 .claude/scripts/docs/readmes.py graph|check`)
+  and the prose of how it works: technical, business logic and tree. Use the `readme` skill.
 - **Releases** (TKT-26): `/release` starts `.github/workflows/release.yml` on `develop`; every suite runs, the
   changelog, release notes and test reports are written on `release/<version>`, and `automerge.yml` merges it into
   `master`, tags it, publishes it and brings it back to `develop`. No commit or merge by hand.

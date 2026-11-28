@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 import pytest
+
 from erp_logging.context.log_context import LogContext
 from erp_logging.filters.context_filter import ContextFilter
 from erp_logging.models.exceptions import SELoggingConfigInvalidError

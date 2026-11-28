@@ -1,44 +1,160 @@
-# erp_logging
+<p align="center">
+  <h1 align="center">🪵 erp_logging</h1>
+</p>
 
-`erp_logging` is the logging library every SimpleERP back-end service uses. It configures the logs once at start-up
-and tags every line with the service, the company and the request it belongs to.
+<p align="center">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
+  <img alt="colorlog" src="https://img.shields.io/badge/console-colorlog-2E8B57">
+  <img alt="YAML" src="https://img.shields.io/badge/config-YAML-CB171E?logo=yaml&logoColor=white">
+  <img alt="Tests: pytest" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
+  <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-663399">
+</p>
 
-## What it holds
+<p align="center">
+  <b>erp_logging</b> is the <b>logging library</b> every SimpleERP back-end service shares. It configures the logs once,
+  at start-up, from the service's <b>conf/logger.yaml</b>, and tags every line with the <b>service</b>, the
+  <b>company</b> and the <b>request</b> it belongs to. A person reads the coloured console and file, and a collector
+  reads the <b>JSON lines</b>.
+</p>
 
-- `LoggingSetup`: applies a service's `conf/logger.yaml`. Calling `LoggingSetup(config_path, service, logs_dir).configure()`
-  writes three outputs:
-  - a coloured console;
-  - a coloured rotating file, `logs/simpleerp.log`;
-  - the JSON lines of `logs/simpleerp.jsonl`, for machines.
-- `ContextFilter`: adds `service`, `company` (an opaque identifier) and `request` to every log record. A field that is
-  not set shows `-`.
-- `LogContext.bind(company, request)`: sets the company and the request for the current call. The request middleware
-  of T0.09 calls it for every HTTP request.
+> [!NOTE]
+> **Status:** built by [T0.06](../../../docs/tickets/T0.06/TICKET.md) and used today by the platform service
+> ([T0.14](../../../docs/tickets/T0.14/TICKET.md)), which calls `LoggingSetup` in its application factory. No service
+> calls `LogContext.bind` yet, so `company` and `request` show `-` until a request middleware binds them. The
+> collection stack (Loki, Prometheus, Tempo, Grafana) is not built yet: this library only writes the lines it will
+> collect.
 
-The library holds no business rules. It follows [D406](../../../docs/specs/06-decisions/technical/d406-back-end.md) and
-sits in the shared libraries of the layout fixed by
-[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md).
+## 📑 Table of contents
 
-## How a service uses it
+- [🔭 Overview](#-overview)
+- [💼 Business logic](#-business-logic)
+- [⚙️ How it works](#️-how-it-works)
+- [🕸️ Code graph](#️-code-graph)
+- [📁 Structure](#-structure)
+- [🚀 Usage](#-usage)
+- [✅ Testing](#-testing)
+- [📖 Related documentation](#-related-documentation)
 
-Each service keeps its own `conf/logger.yaml`, copied from the default in this library, and configures logging when it
-starts:
+## 🔭 Overview
+
+`erp_logging` sits in `backend/shared/`, the service kit of the layout fixed by
+[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md). It holds no business rules
+([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports no service and no other library of the
+kit. Each service imports it, calls `LoggingSetup` once when it starts, and then logs with the standard `logging`
+module.
+
+| Delivers | Specification |
+| --- | --- |
+| One logging set-up for every service: coloured console, coloured rotating file, JSON lines | [D416](../../../docs/specs/06-decisions/technical/d416-observability-design.md), [Observability](../../../docs/technical/operations/observability.md) |
+| Every line tagged with the service, the company as an opaque id, and the request | [Observability requirement](../../../docs/specs/05-non-functional/observability.md) |
+| Logs that never carry a secret | [D240](../../../docs/specs/06-decisions/security-and-compliance/d240-credential-vault.md) |
+
+## 💼 Business logic
+
+- **One line, one owner.** Whoever reads a line can tell which service wrote it, for which company and in which
+  request. An operator hosting many companies ([D1](../../../docs/specs/06-decisions/foundations/d01-runs-for-a-company-or-a-provider.md))
+  filters one company's lines out of a shared stream without opening any data.
+- **Opaque company id.** The company is written as the identifier it is given, never a name or a number a person could
+  read as personal data.
+- **No secret in a log.** The JSON formatter writes only a fixed list of keys, so an extra field of a record, such as a
+  `_key` entry, never leaks ([D240](../../../docs/specs/06-decisions/security-and-compliance/d240-credential-vault.md)).
+- **No record is lost to the tagging.** The filter always lets a record through. A request with no company shows `-`.
+- **Same set-up everywhere.** A service never writes outside its own `logs/` folder, and keeps a rotating file of 10 MiB
+  and five backups, so a log never fills a disk unnoticed.
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    yaml[conf/logger.yaml] --> setup[LoggingSetup.configure]
+    setup --> dict[dictConfig]
+    dict --> filter[ContextFilter]
+    ctx[LogContext: company, request] --> filter
+    filter --> console[Coloured console]
+    filter --> file[Coloured file simpleerp.log]
+    filter --> json[JsonLinesFormatter simpleerp.jsonl]
+```
+
+1. **Read the file.** [`LoggingSetup`](src/erp_logging/setup/logging_setup.py) reads the YAML with `yaml.safe_load`. A
+   file that cannot be read, or that is not a mapping, raises
+   [`SELoggingConfigUnreadableError`](src/erp_logging/models/exceptions/se_logging_config_unreadable_error.py).
+2. **Inject the service.** It writes the service name into the `context` filter, so one reference file serves every
+   service. A file with no `context` filter raises
+   [`SELoggingConfigInvalidError`](src/erp_logging/models/exceptions/se_logging_config_invalid_error.py).
+3. **Move the files.** Every handler file is moved into the `logs_dir` folder, which is created, so a service never
+   writes elsewhere.
+4. **Apply it.** `dictConfig` installs the console, file and JSON handlers on the root logger at `DEBUG`. A refusal is
+   reported as `SELoggingConfigInvalidError`, with its cause kept.
+5. **Tag each record.** [`ContextFilter`](src/erp_logging/filters/context_filter.py) is attached to the handlers, so
+   every propagated record is tagged, those of third-party libraries included. It sets `service`, `company` and
+   `request`, reading the last two from [`LogContext`](src/erp_logging/context/log_context.py).
+6. **Bind the context.** `LogContext` keeps the company and the request in `contextvars`, so each asyncio task and each
+   thread reads its own values, and a value bound in a child task never leaks to its caller. A request middleware is meant to call
+   `LogContext.bind(company, request)` for each HTTP request. The company context middleware of
+   [T0.09](../../../docs/tickets/T0.09/TICKET.md) does not call it yet.
+7. **Write the line.** The console and file use `colorlog`, with colour forced in the file (read it with `less -R`).
+   [`JsonLinesFormatter`](src/erp_logging/formatters/json_lines_formatter.py) writes one JSON object per line, with the
+   keys `time` (UTC, milliseconds), `level`, `logger`, `message`, `service`, `company` and `request`, plus `exception`
+   when there is one.
+
+## 🕸️ Code graph
+
+![graphify graph of backend/shared/logging](.graphify/graph.svg)
+
+The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
+out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are the exceptions
+`SELoggingConfigInvalidError` and `SELoggingSetupError`, `LogContext` and `LoggingSetup`, and the `console` and `file`
+handlers of the YAML. The one inferred link is `ContextFilter` using `LogContext`. The
+[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+
+```bash
+python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/logging
+```
+
+## 📁 Structure
+
+```text
+backend/shared/logging/
+├── pyproject.toml                    # The uv package erp-logging (colorlog, pyyaml)
+├── conf/
+│   └── logger.yaml                   # The reference configuration every service copies
+├── src/erp_logging/
+│   ├── setup/                        # LoggingSetup: reads, adapts and applies the YAML
+│   ├── context/                      # LogContext: company and request in contextvars
+│   ├── filters/                      # ContextFilter: tags each record
+│   ├── formatters/                   # JsonLinesFormatter: one JSON object per line
+│   └── models/exceptions/            # SELoggingSetupError and its two children
+└── tests/                            # Mirrors src/erp_logging/
+```
+
+## 🚀 Usage
+
+Each service keeps its own `conf/logger.yaml`, copied from the reference of this library, and configures logging when
+it starts. Its application factory does it, as [AGENT.md](../../../AGENT.md) describes.
 
 ```python
 LoggingSetup(Path("conf/logger.yaml"), "customers", Path("logs")).configure()
 ```
 
-The design is in [D416](../../../docs/specs/06-decisions/technical/d416-observability-design.md), and the operating
-view is in [observability](../../../docs/technical/operations/observability.md). The requirements are in
-[observability](../../../docs/specs/05-non-functional/observability.md).
+| Output | Where | For |
+| --- | --- | --- |
+| Console | standard output | a person, in a terminal or a container |
+| Coloured file | `logs/simpleerp.log`, 10 MiB, 5 backups | a person, with `tail -f` or `less -R` |
+| JSON lines | `logs/simpleerp.jsonl`, 10 MiB, 5 backups | a collector, and any tool that parses logs |
 
-## Reading the logs
-
-- `tail -f logs/simpleerp.log` follows the coloured file. Use `less -R` to keep the colours.
-- `logs/simpleerp.jsonl` holds one JSON object per line, for tools that parse the logs.
-
-## Tests
+## ✅ Testing
 
 ```bash
-uv run pytest backend/shared/logging/tests -n 2
+uv run --package erp-logging pytest backend/shared/logging/tests -n 2
 ```
+
+## 📖 Related documentation
+
+- [D416 Observability design](../../../docs/specs/06-decisions/technical/d416-observability-design.md) and
+  [Observability](../../../docs/technical/operations/observability.md), the design and the operating view.
+- [Observability requirement](../../../docs/specs/05-non-functional/observability.md), the tags every signal carries.
+- [Configuration](../../../docs/technical/architecture/configuration.md), where `conf/logger.yaml` is described.
+- [T0.06 ticket](../../../docs/tickets/T0.06/TICKET.md), which built this library with [`config`](../config/README.md).
+
+<p align="center"><sub>Part of <a href="../../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

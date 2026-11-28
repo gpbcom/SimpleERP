@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import ClassVar
 
 import pytest
+
 from erp_models.errors.catalogs.error_catalog import ErrorCatalog
 from erp_models.exceptions import SEError, SEException, SEInvalidModelException
 

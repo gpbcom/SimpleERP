@@ -4,6 +4,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+
 from erp_models.events.event_envelope import EventEnvelope
 from erp_models.ids.company_id import CompanyId
 from erp_outbox.service.factories.relay_factory import RelayFactory

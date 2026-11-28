@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, List
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_platform.models.contracts.contract_change import ContractChange
 from erp_platform.models.contracts.contract_report import ContractReport
 from erp_platform.models.contracts.enums import ContractChangeKind
@@ -11,7 +13,6 @@ from erp_platform.models.contracts.exceptions import (
     SEContractReportInvalidStale,
     SEInvalidContractReportException,
 )
-from pydantic import JsonValue, ValidationError
 
 
 class TestContractReport:

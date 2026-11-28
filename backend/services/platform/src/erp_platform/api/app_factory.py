@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import ClassVar
 
 # Third-party imports
-from erp_config.loading.app_config_loader import AppConfigLoader
-from erp_config.loading.environment_overrides import EnvironmentOverrides
-from erp_logging.setup.logging_setup import LoggingSetup
 from fastapi import FastAPI
 
 # First-party imports
+from erp_config.loading.app_config_loader import AppConfigLoader
+from erp_config.loading.environment_overrides import EnvironmentOverrides
+from erp_logging.setup.logging_setup import LoggingSetup
 from erp_platform.api.http.app_builder import AppBuilder
 from erp_platform.models.config.platform_config import PlatformConfig
 

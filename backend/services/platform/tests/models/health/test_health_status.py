@@ -4,10 +4,11 @@ import json
 from typing import Dict
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_platform.models.health.enums import HealthState
 from erp_platform.models.health.exceptions import SEHealthStatusInvalidStatus, SEInvalidHealthStatusException
 from erp_platform.models.health.health_status import HealthStatus
-from pydantic import JsonValue, ValidationError
 
 
 class TestHealthStatus:

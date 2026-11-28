@@ -9,14 +9,14 @@ from typing import AsyncIterator, Callable, Iterator, List
 import httpx
 import pytest
 import pytest_asyncio
+
+# First-party imports
+from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_models.events.event_envelope import EventEnvelope
 from erp_models.ids.company_id import CompanyId
 from erp_models.money.money import Money
 from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
-
-# First-party imports
-from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer
 
 
 @pytest.fixture

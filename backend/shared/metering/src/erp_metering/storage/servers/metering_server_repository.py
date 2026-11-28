@@ -6,9 +6,9 @@ from typing import ClassVar, Optional, Set
 
 # Third-party imports
 import httpx
-from erp_models.exceptions import SEInvalidModelException
 from pydantic import ValidationError
 
+# First-party imports
 from erp_metering.models.calls.budget_check import BudgetCheck
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_metering.models.calls.reservation import Reservation
@@ -17,6 +17,7 @@ from erp_metering.models.metering.exceptions import (
     SEMeteringReservationRefusedError,
     SEMeteringServerUnavailableError,
 )
+from erp_models.exceptions import SEInvalidModelException
 
 
 class MeteringServerRepository:

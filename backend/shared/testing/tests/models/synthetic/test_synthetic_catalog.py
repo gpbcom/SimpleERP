@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import Optional
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.catalogs.yaml_catalog import YamlCatalog
 from erp_testing.models.synthetic.exceptions import (
     SEInvalidSyntheticCatalogException,
@@ -15,7 +17,6 @@ from erp_testing.models.synthetic.exceptions import (
     SESyntheticCatalogUnreadable,
 )
 from erp_testing.models.synthetic.synthetic_catalog import SyntheticCatalog
-from pydantic import JsonValue, ValidationError
 
 
 class TestSyntheticCatalog:

@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Dict, List, Tuple, Union
 
-# Third-party imports
+# First-party imports
 from erp_models.money.money import Money
 
 VALUE_CASES: List[Tuple[str, date, Union[Money, Decimal]]] = [

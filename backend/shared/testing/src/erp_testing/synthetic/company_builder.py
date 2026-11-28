@@ -5,10 +5,8 @@ from logging import Logger
 from random import Random
 from typing import ClassVar, Optional
 
-# Third-party imports
-from erp_models.ids.company_id import CompanyId
-
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_testing.models.synthetic.exceptions import SESyntheticSectorUnknownError
 from erp_testing.models.synthetic.synthetic_catalog import SyntheticCatalog
 from erp_testing.models.synthetic.synthetic_company import SyntheticCompany

@@ -7,7 +7,6 @@ from typing import Optional
 
 # First-party imports
 from erp_lifecycle.runnables.runnable import Runnable
-
 from erp_outbox.models.exceptions import SEOutboxPublishError, SEOutboxStoreError
 from erp_outbox.storage.outbox_store import OutboxStore
 from erp_outbox.storage.publishers.publisher import Publisher

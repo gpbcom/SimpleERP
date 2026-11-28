@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import Field, JsonValue, ValidationError, create_model
+
 from erp_models.base.erp_model import ErpModel
 from erp_models.base.frozen_erp_model import FrozenErpModel
-from pydantic import Field, JsonValue, ValidationError, create_model
 
 
 class TestFrozenErpModel:

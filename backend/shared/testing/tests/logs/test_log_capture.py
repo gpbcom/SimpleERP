@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 import pytest
+
 from erp_testing.logs.log_capture import LogCapture
 
 

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import Type
 
-import erp_models.exceptions as exceptions
 import pytest
+
+import erp_models.exceptions as exceptions
 from erp_models.exceptions import SEError, SEException
 
 

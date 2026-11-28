@@ -7,10 +7,10 @@ from typing import Iterator
 
 # Third-party imports
 import pytest
-from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
 
 # First-party imports
 from backend.shared.outbox.tests.storage.sqlite.helpers import create_customers_table
+from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
 
 
 @pytest.fixture

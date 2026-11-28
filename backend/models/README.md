@@ -1,53 +1,129 @@
-# Shared models
+<p align="center">
+  <h1 align="center">📐 Shared models</h1>
+</p>
 
-The shared Pydantic models of every public contract: API resources, events, plugin and connector contracts, enums and
-their `SE` exceptions. Each is defined once here. The package is `erp_models`, imported by the services, `plugins/` and
-`sdk/`.
+<p align="center">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
+  <img alt="Pydantic" src="https://img.shields.io/badge/models-Pydantic%202-E92063">
+  <img alt="Tests: pytest" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
+  <img alt="mypy" src="https://img.shields.io/badge/types-mypy-2A6DB2">
+  <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-663399">
+</p>
 
-See [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md), the
-[Repository layout](../../docs/technical/architecture/repository-layout.md) page, and the
-[Backend](../../docs/technical/architecture/backend.md) page.
+<p align="center">
+  <b>erp_models</b> holds the <b>shared Pydantic models</b> of every <b>public contract</b> of SimpleERP: API
+  resources, events, money, paging, error codes, enums and their <b>SE exceptions</b>. Each contract is defined once
+  here, and the services, <code>plugins/</code> and <code>sdk/</code> import it, so that no two of them read a
+  different shape.
+</p>
 
-## Sub-packages
+> [!NOTE]
+> **Status:** the base is built: the base models, ids, UTC timestamps, money, paging, idempotency keys, the YAML
+> catalogue loader and the event envelope (T0.03), the `SE` exception bases and the error-code catalogue (T0.04). The
+> resources of each business area (customers, invoices and the others) are not here yet: each arrives with the ticket
+> that builds its service, from phase P2 onwards ([roadmap](../../docs/specs/00-vision/roadmap/phases/README.md)).
 
-`erp_models` imports no service and no library of `backend/shared/`. Each sub-package holds the models of one concern.
+## 📑 Table of contents
+
+- [🔭 Overview](#-overview)
+- [💼 Business logic](#-business-logic)
+- [⚙️ How it works](#️-how-it-works)
+- [🕸️ Code graph](#️-code-graph)
+- [📁 Structure](#-structure)
+- [🚀 Usage](#-usage)
+- [✅ Testing](#-testing)
+- [📖 Related documentation](#-related-documentation)
+
+## 🔭 Overview
+
+`erp_models` is the bottom of the [back end](../README.md). It imports no service and no library of
+[`backend/shared/`](../shared/README.md), only Pydantic and PyYAML ([`pyproject.toml`](pyproject.toml)). Services, the
+shared libraries, `plugins/` and `sdk/` import it, as the layout of
+[D438](../../docs/specs/06-decisions/technical/d438-repository-layout.md) says. Its rules are those of a service's
+`models` layer: a model loads and validates, and never logs.
 
 | Sub-package | Models | Import path | Specification |
-|---|---|---|---|
-| `base` | `ErpModel`, a Pydantic model that forbids unknown keys; `FrozenErpModel`, the same and also frozen; `OpaqueId`, the base of opaque texts | `erp_models.base.erp_model`, `erp_models.base.frozen_erp_model`, `erp_models.base.opaque_id` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `ids` | `RecordId`, the id of a record; `CompanyId`, the opaque id of a company | `erp_models.ids.record_id`, `erp_models.ids.company_id` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
-| `times` | `UtcTimestamp`, an aware instant converted to UTC; naive times are refused | `erp_models.times.utc_timestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `money` | `Money`, an exact `Decimal` with an ISO 4217 alphabetic currency code; floats are refused and nothing is rounded (the country pack rounds, D293); with `zero`, `add` and `total`; sums in different currencies are refused | `erp_models.money.money` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
+| --- | --- | --- | --- |
+| `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, and `OpaqueId`, the base of opaque texts | `erp_models.base.erp_model`, `erp_models.base.frozen_erp_model`, `erp_models.base.opaque_id` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `ids` | `RecordId`, the id of a record, and `CompanyId`, the opaque id of a company | `erp_models.ids.record_id`, `erp_models.ids.company_id` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
+| `times` | `UtcTimestamp`, an aware instant converted to UTC, naive times being refused | `erp_models.times.utc_timestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `money` | `Money`, an exact `Decimal` with an ISO 4217 code, with `zero`, `add` and `total` | `erp_models.money.money` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
 | `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more` | `erp_models.paging.cursor_page` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
 | `idempotency` | `IdempotencyKey`, equal and hashable by value | `erp_models.idempotency.idempotency_key` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
-| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; the `UNREADABLE` exception that each catalogue sets | `erp_models.catalogs.yaml_catalog` | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `events` | `EventEnvelope`: event id, type, company, UTC instant and a JSON payload, frozen | `erp_models.events.event_envelope` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `errors` | `ErrorCatalog` and `ErrorCodeEntry`, the catalogue of error codes | `erp_models.errors.catalogs.error_catalog`, `erp_models.errors.entries.error_code_entry` | [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
+| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping | `erp_models.catalogs.yaml_catalog` | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `exceptions` | `SEException`, `SEError` and `SEInvalidModelException`, the bases of every `SE` exception | `erp_models.exceptions` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
 
-## Exceptions
+## 💼 Business logic
 
-The `SE` exceptions of a model live in its sub-package's `exceptions/` folder, and the folder's `__init__.py` re-exports
-them through a sorted `__all__`, so callers import from the package (`erp_models.money.exceptions`). The shared `SE`
-base classes and the error codes are described in [Exceptions and error codes](#exceptions-and-error-codes).
+Shared models enforce, in one place, the rules a company cannot afford to see differ between two services.
 
-## Exceptions and error codes
+- **An amount is exact.** `Money` is a `Decimal` with an ISO 4217 code. Floats are refused, nothing is rounded here
+  (the country pack rounds, [D293](../../docs/specs/06-decisions/country-packs/d293-capabilities-take-legal-rules-from-the-pack.md)),
+  and a sum of two currencies is refused, so an invoice never adds euros to dollars
+  ([REQ-T10-03](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md)).
+- **Time is UTC.** `UtcTimestamp` refuses a naive time and converts an aware one to UTC, so two services never
+  disagree about when something happened.
+- **A company is an opaque id.** `CompanyId` carries no meaning a caller could rely on, which keeps each company's
+  data apart ([E-T01-01](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md)).
+- **A list is paged by cursor and a command is safe to repeat.** `CursorPage` and `IdempotencyKey` are the API's
+  contract ([REQ-T05-02](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md)).
+- **An event that happened never changes.** `EventEnvelope` is frozen, and its payload schema belongs to the service
+  that publishes the event type.
+- **An error always has a message a person can act on.** Each code has a title, a reason and an action, and an unknown
+  code is refused, so no screen shows a bare code
+  ([D122](../../docs/specs/06-decisions/ux/d122-error-message-standard.md),
+  [Error messages pattern](../../docs/specs/04-ux/design-system/patterns/error-messages.md)).
 
-Every error raised by a shared contract derives from one of three bases in `erp_models.exceptions`. Each class carries a
-stable `CODE`, which the API reports with the message, and each message text comes from a translation key.
+## ⚙️ How it works
+
+```mermaid
+flowchart TD
+    ErpModel --> FrozenErpModel
+    FrozenErpModel --> Money & CursorPage & EventEnvelope & ErrorCodeEntry & YamlCatalog & OpaqueId
+    OpaqueId --> CompanyId & RecordId
+    CompanyId & RecordId & UtcTimestamp --> EventEnvelope
+    YamlCatalog --> ErrorCatalog
+    ErrorCatalog -->|resolve code| ErrorCodeEntry
+    SEException --> SEError & SEInvalidModelException
+    SEInvalidModelException --> Field[SE Model Invalid Field]
+```
+
+1. **Base models.** [`ErpModel`](src/erp_models/base/erp_model.py) forbids unknown keys, and
+   [`FrozenErpModel`](src/erp_models/base/frozen_erp_model.py) adds immutability. Money, paging, the event envelope,
+   the error entries and the catalogues all derive from them, which makes `FrozenErpModel` the most connected node of
+   the graph.
+2. **Validators.** Every field has its own `@field_validator`, in mode `before`, that raises the field's own `SE`
+   exception, for example [`Money`](src/erp_models/money/money.py). `None` becomes the default, a `bool` is refused
+   where a number is expected, and strings are stripped.
+3. **Exceptions.** An exception lives in its sub-package's `exceptions/` folder, and the folder's `__init__.py`
+   re-exports it through a sorted `__all__`, so callers import from the package (`erp_models.money.exceptions`).
+4. **Catalogues.** [`YamlCatalog.load(path)`](src/erp_models/catalogs/yaml_catalog.py) reads a UTF-8 YAML mapping and
+   raises the catalogue's `UNREADABLE` exception, so data stays out of Python code.
+
+### Exceptions and error codes
+
+Every error raised by a shared contract derives from one of three bases in
+[`erp_models.exceptions`](src/erp_models/exceptions/__init__.py). Each class carries a stable `CODE`, which the API
+reports with the message, and each message text comes from a translation key.
 
 | Base | `CODE` | Parent of |
-|---|---|---|
-| `SEException` | `UNEXPECTED-ERROR-01` | The root of every `SE` exception |
-| `SEError` | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error` |
-| `SEInvalidModelException` | `INVALID-INPUT-01` | Every model exception, `SEInvalid<Model>Exception` |
+| --- | --- | --- |
+| [`SEException`](src/erp_models/exceptions/se_exception.py) | `UNEXPECTED-ERROR-01` | The root of every `SE` exception |
+| [`SEError`](src/erp_models/exceptions/se_error.py) | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error` |
+| [`SEInvalidModelException`](src/erp_models/exceptions/se_invalid_model_exception.py) | `INVALID-INPUT-01` | Every model exception, `SEInvalid<Model>Exception` |
 
 - **An `SE` exception never subclasses `ValueError`.** Pydantic catches a `ValueError` raised inside a validator and
   wraps it in its own `ValidationError`, so the specific exception would be lost to the caller. The bases derive from
   `Exception`, and a validator raises the specific class directly.
-- A subclass sets its own `CODE`; a subclass that sets none keeps the code of its base.
+- A subclass sets its own `CODE`, and a subclass that sets none keeps the code of its base.
 - An exception raised from a cause keeps it: `raise SEError(...) from error`.
 
 ### The error code catalogue
 
-`backend/models/conf/catalogs/error_codes.yaml` lists every error code the platform reports, as a mapping under `codes`:
+[`conf/catalogs/error_codes.yaml`](conf/catalogs/error_codes.yaml) lists every error code the platform reports, as a
+mapping under `codes`:
 
 ```yaml
 codes:
@@ -61,8 +137,6 @@ codes:
 - `title`, `why` and `action` are translation keys, not texts. The texts belong to the translation catalogues of P2.
 - `reference` repeats the code and points to the specification that defines it.
 
-The model `erp_models.errors.catalogs.error_catalog.ErrorCatalog` reads the file:
-
 ```mermaid
 flowchart LR
     YAML[error_codes.yaml] -->|load path| CAT[ErrorCatalog]
@@ -70,37 +144,76 @@ flowchart LR
     CAT -->|unknown code| ERR[SEErrorCatalogUnknownCode]
 ```
 
-- `ErrorCatalog.load(path)` reads the YAML as UTF-8 and validates it. A missing or malformed file raises
-  `SEErrorCatalogUnreadable`.
+- [`ErrorCatalog.load(path)`](src/erp_models/errors/catalogs/error_catalog.py) reads the YAML as UTF-8 and validates
+  it. A missing or malformed file raises `SEErrorCatalogUnreadable`.
 - `ErrorCatalog.resolve(code)` returns the entry of a known code. An unknown code, including an empty one or one in
   lower case, raises `SEErrorCatalogUnknownCode`, so no caller shows a code without an entry.
 
-### Adding an error code
+**Adding an error code** takes two places in one change: a new entry in `error_codes.yaml`, with its three translation
+keys and its `reference`, and the exception that raises it, which sets `CODE` to the same value.
+[`test_error_codes_data.py`](tests/errors/catalogs/test_error_codes_data.py) loads the file and checks every entry, so
+an entry with a missing field fails the build.
 
-A later ticket adds a code in two places, in the same change:
+### StrEnum conventions
 
-1. a new entry in `backend/models/conf/catalogs/error_codes.yaml`, with its three translation keys and its `reference`;
-2. the exception that raises it, which sets `CODE` to the same value.
+[`test_str_enum_conventions.py`](tests/test_str_enum_conventions.py) enforces these rules on every `StrEnum`:
 
-`backend/models/tests/errors/catalogs/test_error_codes_data.py` loads the file and checks every entry, so an entry with a
-missing field fails the build.
+- the class carries `@unique`
+- each enum is in its own file, named after it in snake case (`PaymentStatus` in `payment_status.py`)
+- its members are listed under `Attributes:` in the docstring
+- the `enums/` package's `__init__.py` re-exports it
 
-Specifications: [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md),
-the [Error messages pattern](../../docs/specs/04-ux/design-system/patterns/error-messages.md) and
-[REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md).
-The design is in the [Back end](../../docs/technical/architecture/backend.md) and [API](../../docs/technical/interfaces/api.md)
-pages.
+## 🕸️ Code graph
 
-## StrEnum conventions
+![graphify graph of backend/models](.graphify/graph.svg)
 
-`backend/models/tests/test_str_enum_conventions.py` enforces these rules on every `StrEnum` of the package:
+The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
+out: each node is a module, a class, a function or a method, each colour a community of code that works together,
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `FrozenErpModel`,
+`SEInvalidEventEnvelopeException`, `SEInvalidErrorCodeEntryException`, `EventEnvelope`, `OpaqueId`,
+`SEInvalidErrorCatalogException`, `ErrorCodeEntry` and `SEInvalidMoneyException`. Its main communities are the event
+envelope with the ids and times, money, the error catalogue, paging and the YAML catalogue. The
+[graph report](.graphify/GRAPH_REPORT.md) lists every community.
 
-- the class carries `@unique`;
-- each enum is in its own file, named after it in snake case (`PaymentStatus` in `payment_status.py`);
-- its members are listed under `Attributes:` in the docstring;
-- the `enums/` package's `__init__.py` re-exports it.
+```bash
+python3 .claude/scripts/docs/readmes.py graph --folder backend/models
+```
 
-## Checks
+## 📁 Structure
+
+```text
+backend/models/
+├── pyproject.toml              # The uv package erp-models (Pydantic, PyYAML)
+├── conf/catalogs/
+│   └── error_codes.yaml        # The error-code catalogue: keys only
+├── src/erp_models/
+│   ├── base/                   # ErpModel, FrozenErpModel, OpaqueId
+│   ├── catalogs/               # YamlCatalog
+│   ├── errors/                 # catalogs/ (ErrorCatalog) and entries/ (ErrorCodeEntry)
+│   ├── events/                 # EventEnvelope
+│   ├── exceptions/             # SEException, SEError, SEInvalidModelException
+│   ├── idempotency/            # IdempotencyKey
+│   ├── ids/                    # RecordId, CompanyId
+│   ├── money/                  # Money
+│   ├── paging/                 # CursorPage
+│   └── times/                  # UtcTimestamp
+└── tests/                      # Mirrors src/erp_models/, plus the StrEnum conventions
+```
+
+Each sub-package holds its models and an `exceptions/` folder with one file per exception.
+
+## 🚀 Usage
+
+```python
+from erp_models.money.money import Money
+
+total = Money.total("EUR", [Money(amount="10.50", currency="EUR"), Money(amount="2.00", currency="EUR")])
+```
+
+A service imports a model from its full path and an exception from its package, for example
+`from erp_models.money.exceptions import SEMoneyCurrencyMismatch`.
+
+## ✅ Testing
 
 Run the package's tests and type checks from the repository root:
 
@@ -108,3 +221,16 @@ Run the package's tests and type checks from the repository root:
 uv run pytest backend/models/tests -n 2
 uv run mypy backend/models/src
 ```
+
+Every model has the same set of tests: defaults, full construction, `None` becoming the default, bad values, unknown
+keys and a round trip.
+
+## 📖 Related documentation
+
+- [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md), the
+  [Repository layout](../../docs/technical/architecture/repository-layout.md) and
+  [Backend](../../docs/technical/architecture/backend.md) pages.
+- [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) and the [API](../../docs/technical/interfaces/api.md) design page.
+- [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md).
+
+<p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

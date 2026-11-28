@@ -4,6 +4,8 @@ from decimal import Decimal
 from typing import Dict
 
 import pytest
+from pydantic import ValidationError
+
 from erp_models.money.exceptions import (
     SEInvalidMoneyException,
     SEMoneyCurrencyMismatch,
@@ -11,7 +13,6 @@ from erp_models.money.exceptions import (
     SEMoneyInvalidCurrency,
 )
 from erp_models.money.money import Money
-from pydantic import ValidationError
 
 
 class TestMoney:

@@ -13,7 +13,6 @@ from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_lifecycle.runnables.runnable import Runnable
-
 from erp_testing.models.postgres.exceptions import (
     SEPostgresTestServerNotStartedError,
     SEPostgresTestServerStartFailedError,

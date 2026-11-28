@@ -4,13 +4,14 @@ from pathlib import Path
 from typing import Dict
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import JsonValue
+
 from erp_platform.api.app_factory import AppFactory
 from erp_platform.service.contracts.contract_comparator import ContractComparator
 from erp_platform.service.contracts.contract_service import ContractService
 from erp_platform.storage.contracts.open_api_document_repository import OpenApiDocumentRepository
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-from pydantic import JsonValue
 
 
 @pytest.fixture

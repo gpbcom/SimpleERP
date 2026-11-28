@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from erp_models.exceptions import SEError
 from erp_outbox.models import exceptions
 from erp_outbox.models.exceptions import SEOutboxError, SEOutboxPublishError, SEOutboxStoreError

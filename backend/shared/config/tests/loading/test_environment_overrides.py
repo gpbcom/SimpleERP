@@ -4,9 +4,10 @@ import logging
 from typing import Dict, List
 
 import pytest
+from pydantic import JsonValue
+
 from erp_config.loading.environment_overrides import EnvironmentOverrides
 from erp_config.models.exceptions import SEAppConfigUnknownOverrideError
-from pydantic import JsonValue
 
 
 class TestEnvironmentOverrides:

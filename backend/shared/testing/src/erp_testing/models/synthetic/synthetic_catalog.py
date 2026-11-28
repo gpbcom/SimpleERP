@@ -6,10 +6,10 @@ from pathlib import Path
 from typing import ClassVar, List, Optional, Tuple, Type
 
 # Third-party imports
-from erp_models.catalogs.yaml_catalog import YamlCatalog
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.catalogs.yaml_catalog import YamlCatalog
 from erp_testing.models.synthetic.exceptions import (
     SESyntheticCatalogInvalidCompanyWords,
     SESyntheticCatalogInvalidEmailDomain,

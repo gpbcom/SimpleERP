@@ -177,6 +177,12 @@ Each step must pass before the next one starts:
 - A sync method declared after an async method of the same banner section of its class. See
   [File shape](#file-shape).
 - A `package.json` under `frontend/` whose package name is not in the `@simpleerp` scope, outside `node_modules`.
+- A type written with `|` (`int | None`, `str | int`) in any Python file of the repository, the harness's included.
+  See [Typing](#typing).
+- An import under the comment of another group, in a file that writes the group comments. See [Imports](#imports).
+
+`tests/harness/docs/test_readmes.py` fails on a `README.md` of a folder that lacks the shape of the root one, its
+Mermaid diagram or a fresh graphify graph. See [READMEs](#readmes).
 
 ## File shape
 
@@ -282,6 +288,13 @@ import yaml
 from models.customers.exceptions import SECustomerCatalogUnreadable
 ```
 
+- **Every import sits under the comment of its own group.** Standard library: a module of Python itself. Third-party:
+  a module installed from a package index (`pydantic`, `fastapi`, `yaml`). First-party: a module of this repository,
+  whichever package imports it: every workspace package (`erp_models`, `erp_outbox`, `erp_platform`...), `tests`,
+  the `backend` namespace of the packages' test helpers, and a relative import. `erp_models` imported from
+  `erp_country_rules` is first-party, never third-party.
+- ruff sorts the imports (`known-first-party = ["tests", "backend", "erp_*"]` in `pyproject.toml`) but moves a
+  comment with the import below it: after `ruff check --fix`, check that each comment still heads its own group.
 - Imports are absolute, at the top of the file, never inside a function.
 - Import exceptions from their package (`models.customers.exceptions`), not from the file that defines them.
 - Test files, `__init__.py` files and most exception files have no group comments.
@@ -290,6 +303,9 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 
 - Annotate every signature, including `-> None`.
 - Use `Optional`, `List`, `Dict`, `Tuple`, `Set` and `Union` from `typing`, not `X | None` or `list[str]`.
+- **Never write a union with `|`**, in a signature, a variable, a string annotation, a docstring or an `isinstance`:
+  `Union[JsonValue, CompanyId]`, `Optional[str]`, `isinstance(value, (int, str))`. This holds in every Python file of
+  the repository, `.claude/` and `.github/` included. A `|` between sets, dictionaries or numbers is no type and stays.
 - Use `JsonValue` for raw input in validators.
 - Use `object` only for something truly opaque, or a parameter a third-party signature forces on you.
 
@@ -458,6 +474,28 @@ class TestDatabaseConfig:
     def test_rejects_unknown_keys(self) -> None: ...
     def test_round_trip(self) -> None: ...
 ```
+
+## READMEs
+
+**Every `README.md` of a folder is as professional as the root `README.md`**, its model: every service, shared
+library, front end, package, infra module, pack, `plugins/` and `sdk/`, and every container folder above them
+(`backend/`, `frontend/packages/`). The root one and those of `docs/`, `.claude/` and `.github/` are left out. A new
+package gets its README in the ticket that creates it, and a ticket that changes a folder's code updates its README
+and redraws its graph (TKT-29). The `readme` skill (`.claude/skills/readme/`) and its template give the shape:
+
+- the header of the root README: centred title, badges for what the folder really uses, a pitch, a status callout;
+- then, in this order, the sections 📑 Table of contents, 🔭 Overview, 💼 Business logic, ⚙️ How it works, 🕸️ Code
+  graph and 📁 Structure, then Usage, Configuration, Testing and Related documentation as they apply;
+- **prose that explains how it works**: the technical mechanism step by step, each step linked to its file; the
+  business logic, the rules it enforces and why a company needs them, with the specification IDs; the tree of the
+  folder, one comment per entry;
+- **a Mermaid diagram** in How it works;
+- **a graphify graph** in Code graph: `.graphify/graph.svg`, drawn from the folder's code without its tests by
+  `python3 .claude/scripts/docs/readmes.py graph --folder <folder>` with a pinned graphify, and stamped with the digest
+  of its sources. When the graph is empty (no code yet, or only Terraform), a line `> No code graph: <why>` replaces
+  the image.
+
+`python3 .claude/scripts/docs/readmes.py check` prints every README that lacks a section, its diagram or a fresh graph.
 
 ## Formatting and prose
 

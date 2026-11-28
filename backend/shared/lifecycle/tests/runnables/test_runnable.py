@@ -4,9 +4,9 @@ from logging import Logger, getLogger
 from typing import Callable, Dict
 
 import pytest
-from erp_lifecycle.runnables.runnable import Runnable
 
 from backend.shared.lifecycle.tests.runnables.recording_runnable import RecordingRunnable
+from erp_lifecycle.runnables.runnable import Runnable
 
 
 class TestRunnable:

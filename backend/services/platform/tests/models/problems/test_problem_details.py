@@ -4,6 +4,8 @@ import json
 from typing import Dict, Union
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_platform.models.problems.exceptions import (
     SEInvalidProblemDetailsException,
     SEProblemDetailsInvalidCode,
@@ -12,7 +14,6 @@ from erp_platform.models.problems.exceptions import (
     SEProblemDetailsInvalidTitle,
 )
 from erp_platform.models.problems.problem_details import ProblemDetails
-from pydantic import JsonValue, ValidationError
 
 
 class TestProblemDetails:

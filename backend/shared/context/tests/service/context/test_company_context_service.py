@@ -5,6 +5,7 @@ import logging
 from typing import Optional
 
 import pytest
+
 from erp_context.models.context.request_context import RequestContext
 from erp_context.models.context.user_context import UserContext
 from erp_context.models.refusals.enums import RefusalReason

@@ -9,6 +9,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import Optional
 
 USAGE = """Report the progress of the running Claude Code workflow (ticket harness), exhaustively, with colour icons.
 
@@ -78,7 +79,7 @@ def project_dir() -> Path:
     return claude_config_dir() / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(main_checkout()))
 
 
-def find_run(run_id: str | None) -> Path | None:
+def find_run(run_id: Optional[str]) -> Optional[Path]:
     journals = list(project_dir().glob("*/subagents/workflows/*/journal.jsonl"))
     if run_id:
         journals = [j for j in journals if j.parent.name == run_id]
@@ -105,7 +106,7 @@ def read_jsonl(path: Path) -> list[dict[str, object]]:
     return rows
 
 
-def agent_stats(run: Path, agent_id: str) -> tuple[str, int, float | None]:
+def agent_stats(run: Path, agent_id: str) -> tuple[str, int, Optional[float]]:
     meta_file = run / f"agent-{agent_id}.meta.json"
     model = json.loads(meta_file.read_text(encoding="utf-8")).get("model", "") if meta_file.exists() else ""
     transcript = run / f"agent-{agent_id}.jsonl"
@@ -132,7 +133,7 @@ def model_icon(model: str) -> str:
     return next((icon for key, icon in MODEL_ICONS if key in model), f"⚪ {model or 'model?'}")
 
 
-def short(seconds: float | None) -> str:
+def short(seconds: Optional[float]) -> str:
     if seconds is None:
         return "?"
     minutes, secs = divmod(int(seconds), 60)
@@ -228,11 +229,11 @@ TOKEN_KINDS = (
 )
 
 
-def agent_window(run: Path, agent_id: str) -> tuple[float | None, float | None, dict[str, int], str]:
+def agent_window(run: Path, agent_id: str) -> tuple[Optional[float], Optional[float], dict[str, int], str]:
     meta_file = run / f"agent-{agent_id}.meta.json"
     model = json.loads(meta_file.read_text(encoding="utf-8")).get("model", "") if meta_file.exists() else ""
-    first: float | None = None
-    last: float | None = None
+    first: Optional[float] = None
+    last: Optional[float] = None
     used = {short_name: 0 for _, short_name in TOKEN_KINDS}
     transcript = run / f"agent-{agent_id}.jsonl"
     for row in read_jsonl(transcript) if transcript.exists() else []:
@@ -252,11 +253,11 @@ def agent_window(run: Path, agent_id: str) -> tuple[float | None, float | None, 
     return first, last, used, model
 
 
-def clock(moment: float | None) -> str:
+def clock(moment: Optional[float]) -> str:
     return datetime.fromtimestamp(moment).strftime("%Y-%m-%d %H:%M:%S") if moment else "?"
 
 
-def span(seconds: float | None) -> str:
+def span(seconds: Optional[float]) -> str:
     if seconds is None:
         return "?"
     hours, rest = divmod(int(seconds), 3600)

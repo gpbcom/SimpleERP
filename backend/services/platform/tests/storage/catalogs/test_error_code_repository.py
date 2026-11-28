@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 
 import pytest
+
 from erp_models.errors.catalogs.error_catalog import ErrorCatalog
 from erp_platform.storage.catalogs.error_code_repository import ErrorCodeRepository
 from erp_platform.storage.catalogs.exceptions import SEErrorCodeCatalogUnreadableError, SEErrorCodeStorageError

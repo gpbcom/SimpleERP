@@ -1,7 +1,131 @@
-# infra
+<p align="center">
+  <h1 align="center">🏗️ infra</h1>
+</p>
 
-The deployment of SimpleERP, made of Compose, Helm and Terraform: `compose/`, `helm/` and `terraform/`.
-Its files come with later tickets of phase P0.
+<p align="center">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/one%20server-Docker%20Compose-2496ED?logo=docker&logoColor=white">
+  <img alt="Helm" src="https://img.shields.io/badge/cluster-Helm-0F1689?logo=helm&logoColor=white">
+  <img alt="Kubernetes" src="https://img.shields.io/badge/runs%20on-Kubernetes-326CE5?logo=kubernetes&logoColor=white">
+  <img alt="Terraform" src="https://img.shields.io/badge/clouds-Terraform-844FBA?logo=terraform&logoColor=white">
+  <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-663399">
+</p>
 
-See [D438, the repository layout](../docs/specs/06-decisions/technical/d438-repository-layout.md) and the
-[repository layout design page](../docs/technical/architecture/repository-layout.md).
+<p align="center">
+  <b>infra</b> holds how <b>SimpleERP is installed</b>: a <b>Compose</b> stack for a laptop or one server, a <b>Helm</b>
+  chart for any <b>Kubernetes</b>, and <b>Terraform</b> for two European clouds. All three install the <b>same images</b>,
+  so a company can start small and move up without changing what it runs.
+</p>
+
+> [!NOTE]
+> **Status:** the Compose profiles, the laptop check and the Helm umbrella chart exist and install the `platform`
+> service and the back office (`T0.21`, `T0.25`, `T0.19`). The Terraform modules are interfaces with no resource yet
+> (`T0.08`). The full stack, backups, upgrades and the working Terraform deployment come in phase P2, epic
+> [E2.9](../docs/specs/00-vision/roadmap/phases/README.md).
+
+## 📑 Table of contents
+
+- [🔭 Overview](#-overview)
+- [💼 Business logic](#-business-logic)
+- [⚙️ How it works](#️-how-it-works)
+- [🕸️ Code graph](#️-code-graph)
+- [📁 Structure](#-structure)
+- [🚀 Usage](#-usage)
+- [📖 Related documentation](#-related-documentation)
+
+## 🔭 Overview
+
+`infra/` is a container. It has no code of its own, and each of its three folders is a way to install the same
+product. It sits beside `backend/` and `frontend/` in the layout of
+[D438](../docs/specs/06-decisions/technical/d438-repository-layout.md) and imports nothing from them: it only runs the
+images they build.
+
+| Folder | Installs with | For | README |
+| --- | --- | --- | --- |
+| `compose/` | Docker Compose | A laptop, or one company on one server | [infra/compose](compose/README.md) |
+| `helm/` | Helm | Any Kubernetes, self-managed or managed | [infra/helm](helm/README.md) |
+| `terraform/` | Terraform | An empty OVHcloud or Scaleway account | [infra/terraform](terraform/README.md) |
+
+| Delivers | Specification |
+| --- | --- |
+| Compose and Helm from the same images | [REQ-T09-02](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-02-compose-and-helm.md) |
+| The laptop profile within 8 GB | [REQ-T09-03](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-03-laptop-profile.md) |
+| A Terraform project for OVHcloud and Scaleway | [REQ-T09-08](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-08-terraform-ovhcloud-scaleway.md) |
+| Fully CNCF, on self-managed and European managed Kubernetes | [REQ-T09-01](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-01-fully-cncf.md) |
+
+## 💼 Business logic
+
+- **Self-hosting for everyone.** A company with no IT staff installs on a laptop or one server with one command. An
+  IT provider or a larger company installs on a cluster ([D1](../docs/specs/06-decisions/foundations/d01-runs-for-a-company-or-a-provider.md)).
+- **No lock-in.** The stack is fully CNCF and works on self-managed Kubernetes as well as on managed European clouds
+  ([D421](../docs/specs/06-decisions/technical/d421-infrastructure-cncf.md), [REQ-T09-01](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-01-fully-cncf.md)).
+- **Sovereignty.** The Terraform project targets OVHcloud and Scaleway, two European clouds, so data can stay under
+  European law ([REQ-T09-08](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-08-terraform-ovhcloud-scaleway.md)).
+- **One product, three doors.** What runs on a laptop is what runs on a cluster, so a test on one proves the other.
+- **A modest machine.** The laptop profile must fit in 8 GB of memory, with the AI optional
+  ([D408](../docs/specs/06-decisions/technical/d408-performance-and-profiles.md),
+  [D22](../docs/specs/06-decisions/foundations/d22-no-graphics-card-needed.md)).
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    ci[CI: images workflow] --> img[(Images by commit SHA)]
+    img --> compose[compose/: one server, laptop]
+    img --> helm[helm/: umbrella chart]
+    tf[terraform/: network, cluster, registry, DNS] --> helm
+    compose --> run[SimpleERP running]
+    helm --> run
+```
+
+1. **CI publishes the images.** [`images.yml`](../.github/workflows/images.yml) builds one image per service and front
+   end and tags it with the commit SHA.
+2. **Compose installs on one machine.** [`compose.yaml`](compose/compose.yaml) starts PostgreSQL, the platform service
+   and the back office. The [laptop overlay](compose/compose.laptop.yaml) keeps the ports on the loopback address.
+3. **Helm installs on a cluster.** The [umbrella chart](helm/Chart.yaml) pulls one chart per image, with the same prefix
+   and tag as Compose.
+4. **Terraform prepares the cloud.** The [roots](terraform/README.md) call six modules for network, cluster, storage,
+   registry, DNS and the Helm release. The last one is meant to install the chart, once phase P2 fills the modules.
+5. **The same images are tested.** [`compose.e2e.yaml`](../compose.e2e.yaml) starts them for Playwright, so what is
+   tested is what ships.
+
+**Not built yet:** Milvus and the other services in the stacks (phase P2), backups, safe upgrades and GitOps
+(REQ-T09-04 to REQ-T09-06), and the resources of the Terraform modules (T9, phase P2).
+
+## 🕸️ Code graph
+
+![graphify graph of infra](.graphify/graph.svg)
+
+The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the files of this folder: each node is a
+key of a YAML file or a script, each colour a community of files that work together, and a dashed edge a link graphify
+inferred rather than read. Its most connected nodes are `postgres`, `platform`, `backoffice` and their `healthcheck`
+keys, from the Compose files, then `image` and `dependencies` of the Helm charts. Its communities are the Helm
+`values.yaml` files, the Compose services, the charts and the two scripts. The [graph report](.graphify/GRAPH_REPORT.md)
+lists them all.
+
+```bash
+python3 .claude/scripts/docs/readmes.py graph --folder infra
+```
+
+## 📁 Structure
+
+```text
+infra/
+├── compose/       # Docker Compose profiles, the laptop installer and its checks
+├── helm/          # The umbrella chart and one chart per image
+└── terraform/     # Cloud-neutral modules, provider modules and the two cloud roots
+```
+
+## 🚀 Usage
+
+Pick the folder that fits where SimpleERP runs, and follow its README: [Compose](compose/README.md) for a machine,
+[Helm](helm/README.md) for a cluster, [Terraform](terraform/README.md) for a cloud account.
+
+## 📖 Related documentation
+
+- [D438, the repository layout](../docs/specs/06-decisions/technical/d438-repository-layout.md) and its
+  [design page](../docs/technical/architecture/repository-layout.md)
+- [T9 Install, backups and updates](../docs/specs/03-technical/t09-install-backups-and-updates/README.md)
+- [Infrastructure deployment](../docs/technical/infrastructure/infrastructure.md) and
+  [deployment](../docs/technical/infrastructure/deployment.md)
+
+<p align="center"><sub>Part of <a href="../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

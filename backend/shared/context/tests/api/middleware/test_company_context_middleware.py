@@ -4,12 +4,12 @@ import logging
 from typing import Dict, Optional
 
 import pytest
-from erp_context.models.refusals.enums import RefusalReason
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
-from erp_context.storage.context.request_context_store import RequestContextStore
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from erp_context.models.refusals.enums import RefusalReason
+from erp_context.models.refusals.refusal_catalog import RefusalCatalog
+from erp_context.storage.context.request_context_store import RequestContextStore
 from tests.api.middleware.helpers import (
     COMPANY_HEADER,
     LOGGER_NAME,

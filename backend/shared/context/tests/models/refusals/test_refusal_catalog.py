@@ -5,13 +5,14 @@ from pathlib import Path
 from typing import Dict, List
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_context.models.refusals.enums import RefusalReason
 from erp_context.models.refusals.exceptions import SERefusalCatalogInvalidEntries, SERefusalCatalogUnreadable
 from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_context.models.refusals.refusal_code import RefusalCode
 from erp_models.catalogs.yaml_catalog import YamlCatalog
 from erp_models.exceptions import SEInvalidModelException
-from pydantic import JsonValue, ValidationError
 
 
 class TestRefusalCatalog:

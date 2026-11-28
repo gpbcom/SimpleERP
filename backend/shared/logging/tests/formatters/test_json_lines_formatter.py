@@ -7,6 +7,7 @@ import sys
 from typing import Dict, Optional, Tuple
 
 import pytest
+
 from erp_logging.formatters.json_lines_formatter import JsonLinesFormatter
 
 

@@ -49,3 +49,20 @@ FRONTEND_FOLDER = "frontend"
 NPM_SCOPE = "@simpleerp"
 FOLDER_LIMIT = 5
 FOLDER_LIMIT_IGNORES = {"__init__.py", "conftest.py"}
+# Folders that hold installed, generated or copied code, never read by a rule that scans the whole repository: the
+# virtual environments, the npm packages, git's own folder, the agents' worktrees and the tools' caches.
+SKIPPED_FOLDERS: FrozenSet[str] = frozenset(
+    {
+        ".git",
+        ".venv",
+        "node_modules",
+        "worktrees",
+        "__pycache__",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".pytest_cache",
+        "graphify-out",
+        "dist",
+        "build",
+    }
+)

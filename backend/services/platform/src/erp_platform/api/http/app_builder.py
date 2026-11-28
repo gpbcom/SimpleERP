@@ -6,6 +6,9 @@ from pathlib import Path
 from typing import ClassVar, Optional
 
 # Third-party imports
+from fastapi import FastAPI
+
+# First-party imports
 import erp_context
 from erp_context.api.middleware.company_context_middleware import CompanyContextMiddleware
 from erp_context.api.problems.problem_builder import ProblemBuilder
@@ -13,9 +16,6 @@ from erp_context.models.context.context_config import ContextConfig
 from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
-from fastapi import FastAPI
-
-# First-party imports
 from erp_platform.api.http.health_router import HealthRouter
 from erp_platform.api.http.problem_handler import ProblemHandler
 from erp_platform.models.config.platform_config import PlatformConfig

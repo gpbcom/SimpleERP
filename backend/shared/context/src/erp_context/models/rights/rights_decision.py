@@ -3,8 +3,6 @@ from __future__ import annotations
 # Standard library imports
 from typing import Optional
 
-from erp_models.base.frozen_erp_model import FrozenErpModel
-
 # Third-party imports
 from pydantic import Field, JsonValue, field_validator, model_validator
 
@@ -15,6 +13,7 @@ from erp_context.models.rights.exceptions import (
     SERightsDecisionInvalidAllowed,
     SERightsDecisionInvalidReason,
 )
+from erp_models.base.frozen_erp_model import FrozenErpModel
 
 
 class RightsDecision(FrozenErpModel):

@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+
 from erp_country_rules.service.rules.country_rules import CountryRules
 from erp_models.money.money import Money
 

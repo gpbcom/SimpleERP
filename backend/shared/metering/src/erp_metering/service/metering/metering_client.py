@@ -5,9 +5,6 @@ from logging import Logger, getLogger
 from typing import Awaitable, Callable, Optional, Tuple
 
 # First-party imports
-from erp_models.money.money import Money
-from erp_models.times.utc_timestamp import UtcTimestamp
-
 from erp_metering.models.calls.paid_call import PaidCall
 from erp_metering.models.calls.settlement import Settlement
 from erp_metering.models.events.usage_event import UsageEvent
@@ -18,6 +15,8 @@ from erp_metering.models.metering.exceptions import (
 )
 from erp_metering.storage.events.usage_event_writer import UsageEventWriter
 from erp_metering.storage.servers.metering_server_repository import MeteringServerRepository
+from erp_models.money.money import Money
+from erp_models.times.utc_timestamp import UtcTimestamp
 
 
 class MeteringClient:

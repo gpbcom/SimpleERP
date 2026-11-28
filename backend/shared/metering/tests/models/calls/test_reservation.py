@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_metering.models.calls.exceptions import SEInvalidReservationException, SEReservationInvalidReservationId
 from erp_metering.models.calls.reservation import Reservation
-from pydantic import JsonValue, ValidationError
 
 
 class TestReservation:

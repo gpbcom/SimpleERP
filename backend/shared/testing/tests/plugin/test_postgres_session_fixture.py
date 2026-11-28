@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from erp_testing.models.postgres.exceptions import SEPostgresBinariesNotFoundError
 from erp_testing.models.postgres.postgres_server_config import PostgresServerConfig
 from erp_testing.postgres.postgres_binaries import PostgresBinaries

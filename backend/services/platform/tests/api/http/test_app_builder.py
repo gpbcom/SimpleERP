@@ -5,11 +5,12 @@ from typing import Dict
 
 import httpx
 import pytest
+from fastapi import FastAPI
+
 from erp_context.models.refusals.enums import RefusalReason
 from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_platform.api.http.app_builder import AppBuilder
 from erp_platform.models.config.platform_config import PlatformConfig
-from fastapi import FastAPI
 
 PLATFORM_FOLDER = Path(__file__).resolve().parents[3]
 ERROR_CODES_PATH = PLATFORM_FOLDER / "conf" / "catalogs" / "error_codes.yaml"

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Iterator
 
 import pytest
+
 from erp_logging.context.log_context import LogContext
 
 

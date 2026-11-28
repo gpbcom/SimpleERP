@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import re
-
 # Standard library imports
+import re
 from decimal import Decimal, InvalidOperation
 from typing import ClassVar, List
 

@@ -4,6 +4,7 @@ import logging
 from typing import List
 
 import pytest
+
 from erp_context.models.context.record_ref import RecordRef
 from erp_context.models.context.user_context import UserContext
 from erp_context.models.refusals.enums import RefusalReason
@@ -11,7 +12,6 @@ from erp_context.models.refusals.exceptions import SEAccessDeniedError
 from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_context.service.rights.policy import Policy
 from erp_context.service.rights.rights_service import RightsService
-
 from tests.service.rights.allow_action_policy import AllowActionPolicy
 from tests.service.rights.deny_action_policy import DenyActionPolicy
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 from typing import List
 
 # Third-party imports
-from erp_models.base.erp_model import ErpModel
 from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
@@ -14,6 +13,7 @@ from erp_context.models.context.exceptions import (
     SEContextConfigInvalidRequestHeader,
     SEContextConfigInvalidUserHeader,
 )
+from erp_models.base.erp_model import ErpModel
 
 
 class ContextConfig(ErpModel):

@@ -6,9 +6,10 @@ from typing import Dict
 
 import httpx
 import pytest
+from fastapi import FastAPI
+
 from erp_platform.api.http.problem_handler import ProblemHandler
 from erp_platform.service.problems.problem_service import ProblemService
-from fastapi import FastAPI
 
 
 class TestProblemHandler:

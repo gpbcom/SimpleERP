@@ -3,6 +3,8 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_metering.models.calls.exceptions import (
     SEInvalidSettlementException,
     SESettlementInvalidActualCost,
@@ -10,7 +12,6 @@ from erp_metering.models.calls.exceptions import (
 )
 from erp_metering.models.calls.settlement import Settlement
 from erp_models.money.money import Money
-from pydantic import JsonValue, ValidationError
 
 
 class TestSettlement:

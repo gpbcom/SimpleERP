@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from typing import Union
+
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_testing.models.synthetic.exceptions import (
@@ -10,11 +14,10 @@ from erp_testing.models.synthetic.exceptions import (
     SESyntheticCompanyInvalidSector,
 )
 from erp_testing.models.synthetic.synthetic_company import SyntheticCompany
-from pydantic import JsonValue, ValidationError
 
 
 class TestSyntheticCompany:
-    def valid(self) -> dict[str, JsonValue | CompanyId]:
+    def valid(self) -> dict[str, Union[JsonValue, CompanyId]]:
         return {"id": CompanyId(value="C-1"), "name": "Acme", "sector": "sc01"}
 
     def test_defaults(self) -> None:

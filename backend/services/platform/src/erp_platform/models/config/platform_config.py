@@ -3,12 +3,11 @@ from __future__ import annotations
 # Standard library imports
 from typing import List
 
-# First-party imports
-from erp_config.models.config_section import ConfigSection
-
 # Third-party imports
 from pydantic import Field, JsonValue, field_validator
 
+# First-party imports
+from erp_config.models.config_section import ConfigSection
 from erp_platform.models.config.exceptions import (
     SEPlatformConfigInvalidErrorCodesPath,
     SEPlatformConfigInvalidPublicPaths,

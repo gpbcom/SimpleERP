@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
+from pydantic import JsonValue, ValidationError
+
 from erp_testing.models.postgres.exceptions import (
     SEPostgresConnectionInvalidDatabase,
     SEPostgresConnectionInvalidHost,
@@ -10,7 +12,6 @@ from erp_testing.models.postgres.exceptions import (
     SEPostgresConnectionInvalidUser,
 )
 from erp_testing.models.postgres.postgres_connection import PostgresConnection
-from pydantic import JsonValue, ValidationError
 
 
 class TestPostgresConnection:

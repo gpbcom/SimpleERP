@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+# Standard library imports
+from typing import Union
+
 # Third-party imports
-from erp_models.base.frozen_erp_model import FrozenErpModel
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
 from erp_context.models.context.exceptions import SERequestContextInvalidRequestId, SERequestContextInvalidUser
 from erp_context.models.context.user_context import UserContext
+from erp_models.base.frozen_erp_model import FrozenErpModel
 
 
 class RequestContext(FrozenErpModel):
@@ -21,14 +24,14 @@ class RequestContext(FrozenErpModel):
     request_id: str = Field(description="The identifier of the request, a non-empty text.")
 
     @field_validator("user", mode="before")
-    def validate_user(cls, value: JsonValue | UserContext) -> JsonValue | UserContext:
+    def validate_user(cls, value: Union[JsonValue, UserContext]) -> Union[JsonValue, UserContext]:
         """Validate ``user``.
 
         Args:
-            value (JsonValue | UserContext): The raw input.
+            value (Union[JsonValue, UserContext]): The raw input.
 
         Returns:
-            JsonValue | UserContext: The user context, or its raw form for Pydantic to build.
+            Union[JsonValue, UserContext]: The user context, or its raw form for Pydantic to build.
 
         Raises:
             SERequestContextInvalidUser: When it is neither a ``UserContext`` nor its mapping.

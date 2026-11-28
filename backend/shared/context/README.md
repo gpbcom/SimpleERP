@@ -1,91 +1,197 @@
-# erp_context: company context and rights
+<p align="center">
+  <h1 align="center">🛡️ erp_context</h1>
+</p>
 
-`erp_context` is the shared library that every SimpleERP service uses for two things: knowing which company and which
-user a request is for, and deciding whether that user may do an action on a record. It holds no business rule of its
-own. A service imports it, registers its policies and calls it on each request.
+<p align="center">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white">
+  <img alt="Pydantic" src="https://img.shields.io/badge/models-Pydantic%202-E92063">
+  <img alt="Tests: pytest" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
+  <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-663399">
+</p>
 
-The library is in `backend/shared/context/` (package `erp_context`, [pyproject](pyproject.toml)). It follows the
-repository layout of [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md) and the back-end
-decision [D406](../../../docs/specs/06-decisions/technical/d406-back-end.md).
+<p align="center">
+  <b>erp_context</b> is the shared library through which every SimpleERP service knows <b>which company and which
+  user</b> a request is for, and decides whether that user <b>may do an action</b> on a record. Every refusal is
+  <b>coded, logged and answered as <code>application/problem+json</code></b>.
+</p>
 
-## What the library holds
+> [!NOTE]
+> **Status:** built by `T0.09`. The library reads the company and user from request headers and evaluates the policies
+> a service registers. It ships **no allowing policy**, so every action is denied until a service registers one.
+> Signing in and checking tokens (the identity engine, [T2](../../../docs/specs/03-technical/t02-identity-and-access/README.md))
+> are not part of it and are not built yet.
 
-| Layer | Holds |
-|---|---|
-| `api/` | The entry points a service mounts: `CompanyContextMiddleware`, `RightsGuard` and `RefusalHandler` |
-| `service/` | The business rules: `CompanyContextService` reads the headers, `RightsService` evaluates the policies, `Policy` is the contract a policy implements |
-| `storage/` | `RequestContextStore`, which keeps the request's context for the code below the routes |
-| `models/` | The Pydantic models and enums: `ContextConfig`, `RequestContext`, `UserContext`, `RecordRef`, `RightsDecision`, `PolicyEffect`, `RefusalReason`, `RefusalCode`, `RefusalCatalog` and `Problem`, and their `SE` exceptions |
-| `conf/catalogs/refusal_codes.yaml` | The refusal catalogue, one code per reason a request is refused |
+## 📑 Table of contents
 
-The layers follow [AGENT.md](../../../AGENT.md#layout): `api` calls `service`, `service` calls `storage`, and all three
-import `models`.
+- [🔭 Overview](#-overview)
+- [💼 Business logic](#-business-logic)
+- [⚙️ How it works](#️-how-it-works)
+- [🕸️ Code graph](#️-code-graph)
+- [📁 Structure](#-structure)
+- [🚀 Usage](#-usage)
+- [🔧 Configuration](#-configuration)
+- [✅ Testing](#-testing)
+- [📖 Related documentation](#-related-documentation)
 
-## How a service uses it
+## 🔭 Overview
 
-**1. Add the company context middleware.** `CompanyContextMiddleware` reads each request's headers, with a
-`ContextConfig`:
+`erp_context` sits in [`backend/shared/`](../README.md), in the layout of
+[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md). It imports `erp_models` (for `CompanyId`)
+and FastAPI, and every service imports it. It has the layers `api`, `service`, `storage` and `models` of
+[AGENT.md](../../../AGENT.md#layout).
 
-| Field | Default | Meaning |
-|---|---|---|
-| `company_header` | `X-Company-Id` | The request header that carries the company |
-| `user_header` | `X-User-Id` | The request header that carries the user |
-| `request_header` | `X-Request-Id` | The request header that carries the request id |
-| `public_paths` | a list of paths | The paths that need no company and no user |
+| Delivers | Specification |
+| --- | --- |
+| The company context at every layer | [REQ-T01-02](../../../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md) |
+| Rights as policies in one library | [REQ-T02-02](../../../docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md) |
+| The decision interface | [I-T02-02](../../../docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md) |
+| Refusals logged for the audit trail | [REQ-T02-06](../../../docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md) |
+| Errors as problem documents | [REQ-T05-03](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md), [D122](../../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
 
-A request without a company or a user, on a path that is not public, is refused.
+## 💼 Business logic
 
-**2. Register the refusal handler.** `RefusalHandler` turns every `SEAccessError` into an `application/problem+json`
-response, with the code of the refusal catalogue. Register it once on the FastAPI application, for `SEAccessError`.
+A company that shares one platform with others needs a proof that its data stays its own.
 
-**3. Give the rights service its policies.** `RightsService` evaluates the policies of the service, each a `Policy`
-that answers `PolicyEffect` for an action on a `RecordRef`. Then decide in one of two ways:
+- **Company isolation.** A request names its company once. The library binds it for the whole request, so that
+  storage code filters every query on that company and never reads the request object
+  ([REQ-T01-02](../../../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)).
+- **A record of another company is always refused,** whatever the policies say.
+- **Deny by default, and deny wins.** With no policy that allows the action, the answer is no. When one policy denies
+  it, no other policy can allow it ([D414](../../../docs/specs/06-decisions/technical/d414-security-design.md)).
+- **One place decides.** A route and a background job get the same answer, because both call the same decision
+  ([REQ-T02-02](../../../docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md)).
+  A test of `tests/api/rights/` checks that parity.
+- **Every refusal is traceable.** It has a code, its HTTP status and translation keys, and it is logged with who asked,
+  what and why ([REQ-T02-06](../../../docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md)).
+  The problem document names the request id as its `instance`, so support can find the exact occurrence.
 
-- in a route, call `RightsGuard.check(action, record)`, which raises `SEAccessError` when the action is refused;
-- anywhere else, call `RightsService.allowed(user, action, record)`, which returns a `RightsDecision`.
+## ⚙️ How it works
 
-Both give the same answer: the guard calls the same `allowed` decision. A test of `tests/api/rights/` checks that parity.
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant M as CompanyContextMiddleware
+    participant S as CompanyContextService
+    participant R as Route
+    participant G as RightsGuard
+    participant RS as RightsService
+    C->>M: request with X-Company-Id and X-User-Id
+    M->>M: public path? pass through
+    M->>S: bind(RequestContext)
+    S-->>M: token
+    M->>R: call the route
+    R->>G: check(action, record)
+    G->>S: current()
+    G->>RS: enforce(user, action, record)
+    RS-->>G: allowed, or SEAccessDeniedError
+    G-->>R: answer
+    M->>S: release(token)
+```
 
-**Notes:**
+1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/middleware/company_context_middleware.py)
+   lets a path of `ContextConfig.public_paths` through, answers a websocket with a close, and otherwise reads the
+   company, user and request headers. A missing request id is replaced by a generated one.
+2. **Refuse when the identity is missing.** No or invalid company raises `SEAccessNoCompanyError` (400), and no user
+   raises `SEAccessNoUserError` (401). The middleware logs it and answers with the problem document.
+3. **Bind the context.** [`CompanyContextService.bind`](src/erp_context/service/context/company_context_service.py)
+   stores a `RequestContext` in [`RequestContextStore`](src/erp_context/storage/context/request_context_store.py), a
+   `ContextVar`, and `release` resets it when the request ends, even on failure.
+4. **Read it below the routes.** `CompanyContextService.current` returns the context, or raises
+   `SEAccessNoCompanyError` when none is bound. `peek` returns `None` instead.
+5. **Decide a right.** [`RightsService.decide`](src/erp_context/service/rights/rights_service.py) first compares the
+   company of the record with the user's (`other-company`). It then asks every [`Policy`](src/erp_context/service/rights/policy.py)
+   to vote `ALLOW`, `DENY` or `ABSTAIN`. A deny wins, an allow without a deny passes, and no vote at all is `no-policy`.
+6. **Enforce in a route.** [`RightsGuard.check`](src/erp_context/api/rights/rights_guard.py) takes the user from the
+   bound context and calls `RightsService.enforce`, which raises `SEAccessDeniedError`.
+7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/problems/refusal_handler.py) turns an `SEAccessError`
+   into a `Problem` through the `ProblemBuilder`, using the [`RefusalCatalog`](conf/catalogs/refusal_codes.yaml).
 
-- **The library ships no allowing policy.** Every action is denied until the service registers a policy that allows it.
-- **Deny by default, and deny wins.** When no policy allows the action, the decision is a refusal. When one policy
-  denies it, no other policy can allow it.
-- **A record of another company is refused,** whatever the policies say.
-- **Every refusal is logged** with its code, who asked, what was asked and why, so that the audit trail can hold it
-  ([REQ-T02-06](../../../docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md)).
+## 🕸️ Code graph
 
-**4. Read the context in storage.** The routes put the request's company and user in `RequestContextStore`. Storage
-code reads them from there, and never from the request object, so that every query filters on the company of the
-request ([REQ-T01-02](../../../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)).
+![graphify graph of backend/shared/context](.graphify/graph.svg)
 
-## Refusal codes
+The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
+out: each node is a module, a class, a function or a method, each colour a community of code that works together,
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `RequestContext`,
+`UserContext`, `SEInvalidProblemException`, `RecordRef`, `SEInvalidRefusalCodeException`, `CompanyContextService`,
+`SEAccessError`, `Problem`, `RefusalReason` and `RightsService`. Its communities are the refusal exceptions, the
+context models, the middleware, the rights decision and the problem document. The
+[graph report](.graphify/GRAPH_REPORT.md) lists them all.
 
-Each refusal has one code, its HTTP status and the keys of its messages. The codes are in
-`conf/catalogs/refusal_codes.yaml`:
+```bash
+python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/context
+```
+
+## 📁 Structure
+
+```text
+backend/shared/context/
+├── pyproject.toml                    # The uv package erp-context (erp-models, fastapi, pydantic)
+├── conf/catalogs/
+│   └── refusal_codes.yaml            # One code per refusal reason
+├── src/erp_context/
+│   ├── api/
+│   │   ├── middleware/               # CompanyContextMiddleware
+│   │   ├── problems/                 # ProblemBuilder, ProblemResponse, RefusalHandler
+│   │   └── rights/                   # RightsGuard
+│   ├── service/
+│   │   ├── context/                  # CompanyContextService
+│   │   └── rights/                   # RightsService and the Policy contract
+│   ├── storage/context/              # RequestContextStore, a ContextVar
+│   └── models/                       # Context, refusals and rights models, enums and SE exceptions
+└── tests/                            # Mirrors src/erp_context/: api, service, storage, models
+```
+
+## 🚀 Usage
+
+1. **Add the middleware.** `CompanyContextMiddleware` takes the application, a `ContextConfig`, the
+   `CompanyContextService` and a `ProblemBuilder`.
+2. **Register the refusal handler** once on the FastAPI application, for `SEAccessError`.
+3. **Give `RightsService` its policies,** each a `Policy` that answers a `PolicyEffect` for an action on a
+   `RecordRef`. In a route call `RightsGuard.check(action, record)`. Anywhere else call
+   `RightsService.allowed(user, action, record)`, or `decide` for a `RightsDecision`.
+4. **Read the context in storage** from `CompanyContextService`, never from the request.
+
+### Refusal codes
 
 | Reason | Code | Status |
-|---|---|---|
+| --- | --- | --- |
 | `no-company` | `CONTEXT-COMPANY-01` | 400 |
 | `no-user` | `CONTEXT-USER-01` | 401 |
 | `no-policy` | `RIGHTS-DENIED-01` | 403 |
 | `policy-denied` | `RIGHTS-DENIED-02` | 403 |
 | `other-company` | `RIGHTS-COMPANY-01` | 403 |
 
-The problem document carries the code, the status, the translation keys of the title, the reason and the action, and a
-`reference`. Its `instance` is the request id, so that a support request can name the exact occurrence
-([REQ-T05-03](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md),
-[D122](../../../docs/specs/06-decisions/ux/d122-error-message-standard.md)).
+The problem document carries the code, the status, the translation keys of the title, the reason and the action, and
+a `reference`.
 
-The interface of the decision is [I-T02-02](../../../docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md),
-and the security design is [D414](../../../docs/specs/06-decisions/technical/d414-security-design.md).
-The HTTP style is [D410](../../../docs/specs/06-decisions/technical/d410-api-style-and-auth.md).
+## 🔧 Configuration
 
-## Tests
+`ContextConfig` is a section a service writes in its `conf/app.yaml`:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `company_header` | `X-Company-Id` | The request header that carries the company |
+| `user_header` | `X-User-Id` | The request header that carries the user |
+| `request_header` | `X-Request-Id` | The request header that carries the request id |
+| `public_paths` | a list of paths | The paths that need no company and no user |
+
+## ✅ Testing
 
 ```bash
 uv run --package erp-context pytest backend/shared/context/tests -n 2
 ```
 
-The tests mirror the layers: `tests/api/`, `tests/service/`, `tests/storage/` and `tests/models/`. They use real
-policies, such as an allowing test policy, and no mocks.
+The tests use real policies, such as an allowing test policy, and no mocks.
+
+## 📖 Related documentation
+
+- [T1 Companies and data isolation](../../../docs/specs/03-technical/t01-companies-and-data-isolation/README.md) and
+  [T2 Identity and access](../../../docs/specs/03-technical/t02-identity-and-access/README.md)
+- [D406 Back end](../../../docs/specs/06-decisions/technical/d406-back-end.md),
+  [D410 API style](../../../docs/specs/06-decisions/technical/d410-api-style-and-auth.md) and
+  [D414 Security design](../../../docs/specs/06-decisions/technical/d414-security-design.md)
+- [Ticket T0.09](../../../docs/tickets/T0.09/TICKET.md) and its [EXPLAIN](../../../docs/tickets/T0.09/EXPLAIN.md)
+
+<p align="center"><sub>Part of <a href="../../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

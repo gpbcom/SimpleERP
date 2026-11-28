@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Type
 
 import pytest
+
 from erp_context.models.refusals.enums import RefusalReason
 from erp_context.models.refusals.exceptions import (
     SEAccessDeniedError,
