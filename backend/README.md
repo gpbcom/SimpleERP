@@ -20,7 +20,8 @@
 > [!NOTE]
 > **Status:** phase P0 built the base: [`models/`](models/README.md) (`erp_models`, T0.03 and T0.04), seven libraries
 > in [`shared/`](shared/README.md) (T0.05 to T0.13) and the first service, [`platform`](services/platform/README.md)
-> (T0.14 and T0.18). The business services (customers, accounting, stock and the others) are not built yet: they come
+> (T0.14 and T0.18). Phase P1 staged the closed [`devops`](services/devops/README.md) service (T1.06), which imports
+> neither `erp_models` nor `shared/`. The business services (customers, accounting, stock and the others) are not built yet: they come
 > from phase P2 onwards, following the [roadmap](../docs/specs/00-vision/roadmap/phases/README.md).
 
 ## 📑 Table of contents
@@ -45,7 +46,7 @@ The back end is a Python mono-repo part of the layout of
 | --- | --- | --- |
 | [`models/`](models/) | `erp_models`: the Pydantic models of every public contract (resources, events, money, paging, errors), with their `SE` exceptions | [models](models/README.md) |
 | [`shared/`](shared/) | Libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, event outbox, metering client, country-pack rules, test helpers | [shared](shared/README.md) |
-| [`services/`](services/) | One micro-service per folder, each layered `api`, `service`, `storage` and `models` | [services](services/README.md) |
+| [`services/`](services/) | One micro-service per folder, each layered `api`, `service`, `storage` and `models`: `platform`, and the closed `devops` | [services](services/README.md) |
 
 The libraries of `shared/` are [`config`](shared/config/README.md), [`context`](shared/context/README.md),
 [`country-rules`](shared/country-rules/README.md), [`lifecycle`](shared/lifecycle/README.md),
@@ -88,6 +89,7 @@ The back end carries the guarantees a company relies on, whatever the business a
 flowchart LR
     subgraph SV["services/"]
         PLAT[platform]
+        DEV[devops, closed: no shared import]
         NEXT[Business services, from P2]
     end
     subgraph SH["shared/"]
@@ -127,7 +129,11 @@ The dependencies point one way, down to the contracts:
 5. **One application each.** A service builds its FastAPI application in `api/app_factory.py`, and uvicorn serves it.
    There is no `cli`, no `__main__.py` and no console script in any package of `backend/`.
 
-Today the only service is [`platform`](services/platform/README.md), the skeleton the next services copy.
+Today the services are [`platform`](services/platform/README.md), the skeleton the next services copy, and the closed
+[`devops`](services/devops/README.md) service, which depends on third-party packages only and copies no AGPL code
+([D388](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)). Its code belongs in a separate private
+repository, as the [repository layout](../docs/technical/architecture/repository-layout.md) states, and it is staged
+here until then.
 
 ## 🕸️ Code graph
 
@@ -160,6 +166,7 @@ backend/
 │   ├── outbox/         # erp_outbox: the event outbox and its relay
 │   └── testing/        # erp_testing: helpers for the tests of every package
 └── services/           # One micro-service per folder
+    ├── devops/         # The closed DevOps service of the hosted edition, third-party imports only
     └── platform/       # The first service, the skeleton of the next ones
 ```
 
