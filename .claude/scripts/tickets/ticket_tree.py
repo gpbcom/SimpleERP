@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import importlib.util
 import json
 import os
 import re
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from types import ModuleType
 from typing import Dict, List, Optional, Tuple, Union
 
 USAGE = """Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5, TKT-16).
@@ -64,7 +66,11 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   remote, it merges the branch into ``develop`` in the main checkout with ``--no-ff``. Once the commit is pushed or
   merged, it removes the state whatever the pull request step did: a failed pull request step is reported under
   ``pull_request_error`` and in the exit code, for the person to finish by hand. The home stays until
-  ``tickets.py prune`` finds the branch merged.
+  ``tickets.py prune`` finds the branch merged. When the ticket changed a ``pyproject.toml`` or a ``package.json``
+  (or the lock itself), the commit holds ``uv.lock`` and ``pnpm-lock.yaml`` rebuilt (``uv lock``, ``pnpm install
+  --lockfile-only``) in a clean tree of ``HEAD`` with the ticket's own files only, never the shared checkout's lock,
+  which holds every running ticket's changes; that working copy is left as it is. A missing ``uv`` or ``pnpm`` leaves
+  the lock as it is, with a note.
 
 Each command prints JSON (or the diff or table asked for) on stdout, and a failure on stderr with exit code 1.
 """
@@ -123,6 +129,19 @@ PLAIN_PATH_PATTERN = re.compile(r"(?<![\w/.:@-])(?P<path>[\w.@-]+(?:/[\w.@-]+)*\
 TEXT_LINE_PATTERN = re.compile(r":(\d+)(?:-(\d+))?`?$")
 SCHEME_PATTERN = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
 STATUS_NAMES = {"A": "Added", "M": "Modified", "D": "Deleted", "R": "Renamed", "C": "Copied", "T": "Type changed"}
+# The lock files ``finish`` rebuilds from the ticket's own tree (TKT-5, TKT-16), the files whose change calls for it,
+# and the command that rebuilds it. The shared checkout's lock holds every running ticket's changes at once, so it is
+# never committed as it is.
+LOCK_FILES: Tuple[Tuple[str, Tuple[str, ...], Tuple[str, ...]], ...] = (
+    ("uv.lock", ("pyproject.toml",), ("uv", "lock")),
+    (
+        "pnpm-lock.yaml",
+        ("package.json", "pnpm-workspace.yaml"),
+        ("pnpm", "install", "--lockfile-only", "--prefer-offline"),
+    ),
+)
+CHECKS_SCRIPT = Path(__file__).resolve().with_name("checks.py")
+LOCK_TIMEOUT_S = 600
 
 
 class TicketTreeError(Exception):
@@ -976,11 +995,94 @@ def merge_locally(home: Path, ticket: str) -> str:
             git(main, "worktree", "remove", "--force", str(target), check=False)
 
 
-def commit_paths(home: Path, paths: List[str], title: str, body: str) -> str:
+def load_checks() -> Optional[ModuleType]:
+    """Load ``checks.py`` beside this script, which makes and removes the clean trees, or None when it cannot."""
+    try:
+        spec = importlib.util.spec_from_file_location("erp_ticket_tree_checks", CHECKS_SCRIPT)
+        if spec is None or spec.loader is None:
+            raise ImportError(str(CHECKS_SCRIPT))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    except (ImportError, OSError, SyntaxError) as error:
+        print(f"note: {CHECKS_SCRIPT.name} could not be loaded ({type(error).__name__}).", file=sys.stderr)
+        return None
+    return module
+
+
+def locks_to_rebuild(home: Path, own: List[str]) -> List[Tuple[str, Tuple[str, ...]]]:
+    """Return the lock files the ticket's own changes call for rebuilding, each with its command.
+
+    A lock is rebuilt when the ticket changed a file it is computed from (a ``pyproject.toml``, a ``package.json``) or
+    the lock itself, and the repository has that lock.
+    """
+    found = []
+    for lock, sources, command in LOCK_FILES:
+        calls = any(Path(name).name in sources or name == lock for name in own)
+        exists = (home / lock).is_file() or bool(git(home, "ls-tree", "HEAD", "--", lock)[1])
+        if calls and exists:
+            found.append((lock, command))
+    return found
+
+
+def rebuilt_locks(home: Path, paths: List[str]) -> Tuple[Dict[str, bytes], List[str]]:
+    """Rebuild the lock files from the ticket's own tree: ``HEAD`` and the ticket's own files only (TKT-5, TKT-16).
+
+    Several tickets share the main checkout (TKT-16), so its ``uv.lock`` and ``pnpm-lock.yaml`` hold every running
+    ticket's changes at once: committed as they are, they carry another ticket's half-built package, or miss the
+    ticket's own (T0.03, T0.05, T0.10, T0.12). Each lock is rebuilt in a clean tree of ``HEAD`` holding only the
+    ticket's own files (``uv lock``, ``pnpm install --lockfile-only``), and its content is returned for the commit;
+    the shared checkout's lock is left as it is, for the other tickets.
+
+    Returns:
+        Tuple[Dict[str, bytes], List[str]]: The content of each rebuilt lock, and a note for each lock left as it is
+        because its tool is missing (TKT-24).
+
+    Raises:
+        TicketTreeError: When a lock cannot be rebuilt from the ticket's own files: CI would refuse it too.
+    """
+    own = [
+        name for name in git(home, "diff", "--name-only", "HEAD", snapshot(home), "--", *paths)[1].splitlines() if name
+    ]
+    wanted = locks_to_rebuild(home, own)
+    notes = [
+        f"{lock} is not rebuilt: {command[0]} is not installed."
+        for lock, command in wanted
+        if not shutil.which(command[0])
+    ]
+    wanted = [(lock, command) for lock, command in wanted if shutil.which(command[0])]
+    checks = load_checks() if wanted else None
+    if checks is None:
+        return {}, notes + [f"{lock} is not rebuilt: no clean tree can be made." for lock, _ in wanted]
+    tree = Path(checks.isolated_tree(own, home))
+    rebuilt: Dict[str, bytes] = {}
+    try:
+        for lock, command in wanted:
+            try:
+                result = subprocess.run(
+                    list(command), cwd=tree, capture_output=True, text=True, timeout=LOCK_TIMEOUT_S, check=False
+                )
+            except subprocess.TimeoutExpired as error:
+                raise TicketTreeError(f"{' '.join(command)} timed out after {LOCK_TIMEOUT_S} s.") from error
+            if result.returncode != 0:
+                tail = "\n".join((result.stdout + result.stderr).strip().splitlines()[-12:])
+                raise TicketTreeError(
+                    f"{lock} could not be rebuilt from the ticket's own files with {' '.join(command)}. "  # noqa: E501
+                    f"Fix the ticket's manifests first:\n{tail}"
+                )
+            rebuilt[lock] = (tree / lock).read_bytes()
+    finally:
+        checks.remove_tree(tree, home)
+    return rebuilt, notes
+
+
+def commit_paths(
+    home: Path, paths: List[str], title: str, body: str, contents: Optional[Dict[str, bytes]] = None
+) -> str:
     """Commit only ``paths`` of the working tree on the current branch; every other change stays uncommitted (TKT-16).
 
     The commit is built on a temporary index from ``HEAD`` and these paths, so the other tickets' work is never
-    staged; the real index then follows the new ``HEAD`` for these paths only.
+    staged; the real index then follows the new ``HEAD`` for these paths only. A file of ``contents`` is committed
+    with that content instead of the working tree's (a rebuilt lock file), and its working copy is left as it is.
     """
     present = [
         path for path in paths if path == "." or (home / path).exists() or git(home, "ls-tree", "HEAD", "--", path)[1]
@@ -990,10 +1092,15 @@ def commit_paths(home: Path, paths: List[str], title: str, body: str) -> str:
         index = Path(folder) / "index"
         git(home, "read-tree", "HEAD", index=index)
         git(home, "add", "-A", "--", *present, index=index)
+        for name, content in (contents or {}).items():
+            blob_file = Path(folder) / "blob"
+            blob_file.write_bytes(content)
+            blob_id = git(home, "hash-object", "-w", str(blob_file))[1]
+            git(home, "update-index", "--add", "--cacheinfo", f"100644,{blob_id},{name}", index=index)
         tree = git(home, "write-tree", index=index)[1]
     commit = git(home, "commit-tree", tree, "-p", old, "-m", title, "-m", body)[1]
     git(home, "update-ref", "-m", f"ticket_tree finish: {title}", f"refs/heads/{current_branch(home)}", commit, old)
-    git(home, "reset", "--quiet", "--", *present)
+    git(home, "reset", "--quiet", "--", *present, *(contents or {}))
     return commit
 
 
@@ -1095,8 +1202,12 @@ def finish(top: Path, ticket: str, open_pull_request: bool = True) -> Dict[str, 
             raise TicketTreeError("Fix the ticket's documents before its commit (TKT-14):\n" + "\n".join(problems))
         title = ticket_title(home, ticket)
         tasks = integrated_ids(state)
-        commit = commit_paths(home, paths, title, f"Tasks: {', '.join(tasks) or 'none recorded'}.")
+        locks, notes = rebuilt_locks(home, paths)
+        for note in notes:
+            print(f"note: {note}", file=sys.stderr)
+        commit = commit_paths(home, paths, title, f"Tasks: {', '.join(tasks) or 'none recorded'}.", locks)
         result: Dict[str, JsonData] = {"commit": commit, "home": str(home), "tasks": list(tasks)}
+        result["locks"] = {name: "rebuilt from the ticket's own files" for name in sorted(locks)}
         if has_remote(home):
             result.update(publish(home, ticket, open_pull_request))
         else:

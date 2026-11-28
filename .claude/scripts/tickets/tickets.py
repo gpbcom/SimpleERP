@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -22,6 +23,7 @@ from roadmap_gantt import areas, key, known_folders, roadmap_rows  # noqa: E402
 from ticket_tree import (  # noqa: E402
     BRANCH_PREFIX,
     DEVELOP,
+    LOCK_FILES,
     REMOTE,
     SHARED_BRANCH,
     TICKET_SUBJECT,
@@ -58,7 +60,8 @@ its own worktree on ``feature/<ID>`` until ``prune`` removes it once merged.
   committed on ``feature/tickets`` with its pull request open), an open ticket that changes one of the same areas (a
   service, a front end, a shared package, an infrastructure folder: see ``roadmap_gantt.areas``), a ticket open or
   committed and not merged yet whose plan changes one of the files of this ticket's plan (file lock: the ``files`` of
-  the tasks of the json block of ``PLAN.md``, such as ``uv.lock``, which areas do not cover), or a ticket that
+  the tasks of the json block of ``PLAN.md``, such as ``uv.lock``, which areas do not cover, and the lock file that a
+  ``pyproject.toml``, a ``package.json`` or a package folder of the plan changes with it), or a ticket that
   follows an external item (its ``field`` entry: a partner, a real company, a certification) before that item has
   happened. It exits 1 when it prints anything, unless ``--force``.
 - ``list`` prints the open tickets, the files each owns and its areas.
@@ -118,6 +121,12 @@ JOURNAL_QUIET_S = 90
 RUN_STALLED_S = 20 * 60
 ICON = {name: icon for name, icon, _ in STATES}
 LABEL = {name: label for name, _, label in STATES}
+# The package folders of the layout (D438) whose manifest a lock file is computed from: a plan that creates one of
+# them changes that lock too.
+LOCKED_PACKAGES = {
+    "uv.lock": ("backend/models", "backend/shared/*", "backend/services/*", "plugins/*", "sdk"),
+    "pnpm-lock.yaml": ("frontend/*", "frontend/portals/*", "frontend/packages/*"),
+}
 
 
 ######################
@@ -220,14 +229,36 @@ def plan_files(main: Path, ticket: str) -> Set[str]:
     for task in tasks if isinstance(tasks, list) else []:
         files = task.get("files") if isinstance(task, dict) else None
         found |= {str(name).strip().removeprefix("./") for name in files or [] if str(name).strip()}
-    return {name for name in found if not name.startswith(ticket_folder(ticket))}
+    return with_lock_files({name for name in found if not name.startswith(ticket_folder(ticket))})
+
+
+def with_lock_files(names: Set[str]) -> Set[str]:
+    """Return ``names`` with the lock files they change without naming them (TKT-16, LV-P0-02).
+
+    A ticket that changes a ``pyproject.toml`` changes ``uv.lock``, and one that changes a ``package.json`` changes
+    ``pnpm-lock.yaml``, whether or not its plan says so; so does a plan that creates a whole package folder. Two such
+    tickets running at once leave the shared checkout's lock holding both their packages, which neither can commit
+    (T0.09, T0.10 and T0.12 stopped on it in P0): the file lock keeps them apart.
+    """
+    implied: Set[str] = set()
+    for name in names:
+        bare = name.rstrip("/")
+        for lock, sources, _ in LOCK_FILES:
+            folders = LOCKED_PACKAGES.get(lock, ())
+            if Path(bare).name in sources or any(
+                bare.count("/") == folder.count("/") and fnmatch(bare, folder) for folder in folders
+            ):
+                implied.add(lock)
+    return names | implied
 
 
 def held_files(main: Path, ticket: str) -> Set[str]:
     """Return the files an open ticket holds: those of its plan, and those its tasks changed (``state.json``)."""
     recorded = load_state(main, ticket).get("paths")
     changed = {str(path) for path in recorded} if isinstance(recorded, list) else set()
-    return plan_files(main, ticket) | {path for path in changed if path not in (".", ticket_folder(ticket))}
+    return plan_files(main, ticket) | with_lock_files(
+        {path for path in changed if path not in (".", ticket_folder(ticket))}
+    )
 
 
 def plan_state(main: Path, ticket: str) -> str:

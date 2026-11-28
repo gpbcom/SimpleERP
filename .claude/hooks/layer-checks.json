@@ -30,41 +30,66 @@
       "run": [
         "uv",
         "run",
+        "--all-packages",
         "mypy",
         "{1}/src"
-      ]
+      ],
+      "env": {
+        "MYPYPATH": "{1}/src"
+      }
     },
     {
-      "name": "pytest {1}/tests/{2}",
-      "match": "^(backend/models|backend/shared/[^/]+|backend/services/[^/]+|plugins/[^/]+|sdk)/src/[^/]+/(.+)/[^/]+\\.py$",
+      "name": "pytest {1}",
+      "match": "(?!)",
+      "select": "python-tests",
       "run": [
         "uv",
         "run",
+        "--all-packages",
         "pytest",
-        "{1}/tests/{2}",
+        "{1}",
+        "-q",
         "-n",
-        "2"
+        "2",
+        "{basetemp}"
       ],
-      "needs": "{1}/tests/{2}",
-      "skip_when_only_tests": true
+      "skip_when_only_tests": true,
+      "classify": "pytest"
     },
     {
-      "name": "pytest harness {1}",
-      "match": "^\\.claude/(?:hooks|scripts(?:/[^/]+)?|skills/[^/]+/scripts)/([^/]+)\\.py$",
+      "name": "pytest collect {1}",
+      "match": "(?!)",
+      "select": "test-roots",
       "run": [
         "uv",
         "run",
+        "--all-packages",
         "pytest",
-        "tests/harness/{1}",
-        "-n",
-        "2"
+        "--collect-only",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "{files}"
       ],
-      "needs": "tests/harness/{1}",
-      "skip_when_only_tests": true
+      "only_when_only_tests": true,
+      "classify": "pytest-collect"
+    },
+    {
+      "name": "pnpm install",
+      "match": "(?!)",
+      "select": "pnpm-workspace",
+      "run": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--prefer-offline"
+      ],
+      "needs": "pnpm-workspace.yaml"
     },
     {
       "name": "pnpm lint {1}",
       "match": "^(frontend/(?:portals/|packages/)?[^/]+)/",
+      "select": "frontends",
       "run": [
         "pnpm",
         "--filter",
@@ -78,6 +103,7 @@
     {
       "name": "pnpm typecheck {1}",
       "match": "^(frontend/(?:portals/|packages/)?[^/]+)/",
+      "select": "frontends",
       "run": [
         "pnpm",
         "--filter",
@@ -86,11 +112,13 @@
         "--if-present",
         "typecheck"
       ],
-      "needs": "{1}/package.json"
+      "needs": "{1}/package.json",
+      "classify": "typescript"
     },
     {
       "name": "pnpm test {1}",
       "match": "^(frontend/(?:portals/|packages/)?[^/]+)/",
+      "select": "frontends",
       "run": [
         "pnpm",
         "--filter",
@@ -101,6 +129,23 @@
       ],
       "needs": "{1}/package.json",
       "skip_when_only_tests": true
+    },
+    {
+      "name": "playwright list {1}",
+      "match": "^(frontend/(?:portals/)?[^/]+)/e2e/",
+      "run": [
+        "pnpm",
+        "--filter",
+        "./{1}",
+        "exec",
+        "playwright",
+        "test",
+        "--list",
+        "--config",
+        "e2e/playwright.config.ts"
+      ],
+      "needs": "{1}/e2e/playwright.config.ts",
+      "classify": "typescript"
     },
     {
       "name": "terraform fmt {1}",
@@ -163,6 +208,18 @@
         ".claude/skills/ticket/scripts/check_plan.py",
         "{1}"
       ]
+    },
+    {
+      "name": "files of other open tickets",
+      "match": "(?!)",
+      "run": [],
+      "builtin": "ownership"
+    },
+    {
+      "name": "folder limit with open tickets",
+      "match": "(?!)",
+      "run": [],
+      "builtin": "structure"
     }
   ]
 }

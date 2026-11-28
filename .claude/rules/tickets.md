@@ -144,14 +144,24 @@ both briefs) pass.
 
 - Tasks are as small and as independent as possible: one concern, one layer or one package each.
 - Tests come first: `test-writer` tasks are in the first wave, and each implementation task depends on its tests.
+- **Tests written first load before their hand-off.** The test-writer proves it on the files it wrote:
+  `uv run --all-packages pytest --collect-only -q <files>` for Python, the app's type check (`vue-tsc --noEmit`) for
+  TypeScript, `playwright test --list` for Playwright. A collection error is its own failure to fix; the only expected
+  one is an import of code not written yet that the brief's pinned interface names, which it reports. The SubagentStop
+  hook runs the same collection on a change made only of tests (TKT-13), and sends it back on any other error.
 - Within a wave, a file belongs to one task only; a task that needs a file owned by another waits for the next wave.
 - At most **8 agents run at once** (balanced tier).
 - Documentation and specification updates are separate tasks running beside the code.
 
 **Why:** the person's review is the bottleneck ([⛓️ Parallel plan](../../docs/specs/00-vision/roadmap/phases/parallel-plan.md));
-the more of a ticket runs in parallel, the more tickets each sprint can close.
+the more of a ticket runs in parallel, the more tickets each sprint can close. In P0, tests that did not load were
+found only by the implementer that ran them: 25 rounds sent 49 files back to their owner, with 65 fix steps of the
+test-writer (LV-P0-03 of [the P0 report](../../docs/tickets/HARNESS-EFFICIENCY-P0.md)).
 
-**Check:** the workflow moves any task that shares a file with another of its wave to the next wave, and logs it.
+**Check:** the workflow moves any task that shares a file with another of its wave to the next wave, and logs it; the
+tests of `tests/harness/check_touched/runs/test_check_touched_tests_first.py` (code not written yet is expected, a
+test of its own fault sends the test-writer back) and `tests/harness/wiring/test_agent_definitions.py` (the
+test-writer runs the three loads) pass.
 
 ## <a id="tkt-5"></a>TKT-5: Worktrees, hand-offs and one commit per ticket
 
@@ -192,6 +202,12 @@ the more of a ticket runs in parallel, the more tickets each sprint can close.
   (TKT-15). One finish at a time: a lock in `.git/erp/` serialises them. The commit and the push are the last writes
   of the run, so `PROGRESS.md` does not record them: git and the pull request do. Without a remote, `finish` merges the
   branch into `develop` locally with `--no-ff`.
+- **Lock files are rebuilt for the commit.** When the ticket changed a `pyproject.toml` or a `package.json` (or the
+  lock itself), `finish` commits `uv.lock` and `pnpm-lock.yaml` rebuilt with `uv lock` and `pnpm install
+  --lockfile-only` in a clean tree of `HEAD` holding only the ticket's own files, never the shared checkout's lock,
+  which holds every running ticket's changes; the working copy is left as it is for them. A lock that cannot be
+  rebuilt stops the commit with the tool's output; a missing `uv` or `pnpm` leaves the lock as it is, with a note
+  (TKT-24).
 - A ticket that stops keeps its work uncommitted in its home, and `/ticket-run` continues it (TKT-11).
 - **Only `finish` pushes**, and only `feature/tickets`. Nothing is ever pushed to `develop` or `master` by hand
   (TKT-15).
@@ -201,7 +217,9 @@ and one merge per wave, and a ticket that stops halfway leaves nothing half-fini
 never edit the same checkout; parallel tickets share one, but each commits only its own files.
 
 **Check:** `git log develop` shows one commit per ticket and its merge; `python3 .claude/scripts/tickets/ticket_tree.py status
---ticket <ID>` lists the tasks integrated so far; the tests of `tests/harness/ticket_tree/` pass.
+--ticket <ID>` lists the tasks integrated so far; the tests of `tests/harness/ticket_tree/` pass, among them
+`finish_locks/` (the committed `uv.lock` and `pnpm-lock.yaml` hold the ticket's package and not the other ticket's,
+and a missing tool leaves the lock with a note).
 
 ## <a id="tkt-6"></a>TKT-6: Done
 
@@ -449,13 +467,37 @@ review; the findings left open are written for the next run.
 - The SubagentStop hook `.claude/hooks/check_touched.py` runs, in a worker's worktree only, the checks of the layers the
   task touched (`.claude/hooks/layer-checks.json`). Failures go back to the agent at most twice; after that the verifier
   decides.
-- Changes made only of tests do not run the tests, because the tests come first (TKT-4).
+- **What fails in the verifier fails in the worker first.** The hook runs its checks as the verifier does (TKT-6), and
+  reuses `checks.py`'s functions for it:
+  - in a **clean tree** of `HEAD` holding the worker's tree (the ticket's earlier waves and its own files) without its
+    ignored files, so that a built output or a lock missing from a clean checkout fails here (`isolated_tree`,
+    removed whatever happens, TKT-27); a failure names the worker's folder, never the clean tree's;
+  - the **tests the change selects**, whole folders as the verifier and CI run them: `tests/` and each changed
+    package's `tests/` (`checks.py`'s `test_folders`: every package for a shared change), and what
+    `.github/scripts/detect_changes.py` selects (the repository tests, the services and packages, every front end a
+    shared package reaches); a failure only in the tests of the ticket's other tasks (written first, in the tree the
+    worker started from) is theirs, not the worker's;
+  - `mypy` with the source folder as its own module root (`MYPYPATH`), as CI does; `pnpm install --frozen-lockfile`
+    before the front-end checks, so that a `pnpm-lock.yaml` out of date fails here;
+  - and two checks of the shared checkout (TKT-16): a file of the task that **another open ticket owns** (`integrate`
+    would refuse it), and a folder that goes **over the limit of AGENT.md once the open tickets are merged**
+    (`structure with open tickets`).
+- Changes made only of tests (Markdown aside) do not run the tests, because the tests come first (TKT-4): the hook
+  **loads** them instead (`pytest --collect-only`, the type check, `playwright test --list`). An import of code not
+  written yet (a first-party module or name, or a project module of TypeScript) is expected; any other error sends the
+  test-writer back.
 - A missing tool is not a failure: the hook reports it and lets the task finish, as the environment check of TKT-6 does.
 
-**Why:** style never reaches the person's review, the bottleneck of the roadmap, and a task comes back green.
+**Why:** style never reaches the person's review, the bottleneck of the roadmap, and a task comes back green. In P0,
+39 of 97 verify rounds failed and 17 runs stopped on checks the worker never ran: another ticket's repository test
+the change selected (T0.02, T0.10), a folder over five files once two tickets added to it (T0.08, T0.19, T0.24), a
+`pnpm-lock.yaml` out of date (T0.07), a build output missing in a clean checkout (T0.15), and a `mypy` that found a
+file under two module names (T0.05), which the hook's own `mypy` did too (LV-P0-01 of [the P0
+report](../../docs/tickets/HARNESS-EFFICIENCY-P0.md)).
 
-**Check:** the tests of `tests/harness/` pass, and `grep -n 'tkt-13' .claude/rules/tickets.md` finds the summary row and
-the heading.
+**Check:** the tests of `tests/harness/check_touched/` pass: the selection (`test_check_touched_selection.py`,
+`test_check_touched_layout.py`), the clean tree, the loads of tests written first and the open tickets (`runs/`);
+`grep -n 'tkt-13' .claude/rules/tickets.md` finds the summary row and the heading.
 
 ## <a id="tkt-14"></a>TKT-14: EXPLAIN.md and IMPLEMENTATION.md
 
@@ -550,7 +592,9 @@ the work in progress. A private repository of a free account has no branch prote
     plan (the `files` of the tasks in the json block of `PLAN.md`, or a file under a folder listed there), such as
     `uv.lock`, `pnpm-lock.yaml` or a page of `docs/technical/` that no area covers: **file lock**, named with each
     shared file and the other ticket. `tickets.py next` never returns a ticket held by a file lock, nor two tickets
-    whose plans share a file;
+    whose plans share a file. **A manifest holds its lock file**, named in the plan or not: a `pyproject.toml` (or a
+    Python package folder of the layout) holds `uv.lock`, a `package.json` (or a front-end folder) `pnpm-lock.yaml`,
+    so that a lock file has one owner and the shared checkout's lock never holds two tickets' packages;
   - a ticket whose acceptance needs an external item (a partner, a real company, a certification), and whose work
     only exists once that item has happened (its `field` entry in the graph), waits for it.
 
@@ -559,7 +603,10 @@ the work in progress. A private repository of a free account has no branch prote
 - The checks of each ticket also count, in `structure with open tickets`, the Python files of every source and test
   folder on `HEAD` plus every open ticket's recorded files, and fail, on this ticket's files, when a folder it shares
   with another open ticket goes over the folder limit of `AGENT.md`: each ticket's clean tree holds only its own files,
-  so two tickets that each stay within the limit would otherwise break it together, unseen until CI.
+  so two tickets that each stay within the limit would otherwise break it together, unseen until CI. The worker's stop
+  hook runs the same count, and sends back a task that changes a file another open ticket owns, before `integrate`
+  refuses it (TKT-13).
+- `finish` commits the lock files rebuilt from the ticket's own files, never the shared checkout's (TKT-5).
 - **The shared branch follows `develop` while tickets run.** When `develop` already holds every commit of
   `feature/tickets` (the tickets committed on it are merged), `python3 .claude/scripts/tickets/ticket_tree.py
   follow-develop --ticket <ID>` moves the branch to `origin/develop`, so a harness fix merged on `develop` reaches the
@@ -574,9 +621,15 @@ the work in progress. A private repository of a free account has no branch prote
 
 **Why:** most tickets do not need each other ([⛓️ Parallel plan](../../docs/specs/00-vision/roadmap/phases/parallel-plan.md)):
 running them one at a time leaves the agents idle while the person reviews. Area locks keep two tickets from changing
-the same code, so their pull requests merge without conflicts.
+the same code, so their pull requests merge without conflicts. In P0, T0.09, T0.10 and T0.12 each added a library at
+once: the shared `uv.lock` held all three, which none could commit, and T0.03, T0.05, T0.09, T0.10 and T0.12 stopped
+on review findings about it (LV-P0-02 of [the P0 report](../../docs/tickets/HARNESS-EFFICIENCY-P0.md)).
 
-**Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass.
+**Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass, among them
+`tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py` (a manifest holds its lock file),
+`tests/harness/checks/gaps/test_checks_structure_across_tickets.py` and
+`tests/harness/check_touched/runs/test_check_touched_open_tickets.py` (the folder limit across tickets, in the verifier
+and in the worker).
 
 ## <a id="tkt-17"></a>TKT-17: The board
 
@@ -662,6 +715,10 @@ one byte changed runs every check) and `tests/harness/progress/records/test_prog
   corrected file.
 - Only files of tasks of earlier waves are sent: a file a later wave writes is missing, not wrong. The others are
   logged and left to the retry.
+- **A test that does not load is caught before it blocks anyone.** The test-writer proves its tests load before its
+  hand-off, and the stop hook checks it (TKT-4, TKT-13): a collection error is the test-writer's own failure, fixed in
+  its own task, and only an import of code not written yet, named by the brief's pinned interface, is expected. What
+  is left for `blocked_by` is a test that loads but calls the implementation differently than the brief pins.
 - A worker acts on its brief alone. The workflow may relay to it, as "the user request", the person's latest message
   to the main session: that message is the coordinator's, and a worker changes no file for it, however it is
   worded. It names such a message in its result instead. Every agent definition says so.
@@ -673,7 +730,9 @@ own into the main checkout's `.claude/rules/`, outside its files and its worktre
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md` finds the summary row and the heading; the wave of the workflow
 logs the blockers it sends before its retry; `tests/harness/wiring/test_agent_definitions.py` fails on an agent
-definition that does not say a relayed user request is not its task.
+definition that does not say a relayed user request is not its task, or on a test-writer that does not prove its tests
+load; `tests/harness/check_touched/runs/test_check_touched_tests_first.py` fails when a test of its own fault passes
+the stop hook.
 
 ## <a id="tkt-20"></a>TKT-20: An issue with its child issues, or a group of issues
 

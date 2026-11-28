@@ -28,6 +28,9 @@ FAILING_RULE: Dict[str, JsonValue] = {
     "run": [sys.executable, "-c", FAIL_CODE, "{files}"],
 }
 ECHO_RULE: Dict[str, JsonValue] = {"name": "seen", "match": r"\.txt$", "run": ["echo", "{files}"]}
+CATALOGUE = ".claude/hooks/layer-checks.json"
+DETECT_CHANGES = ".github/scripts/detect_changes.py"
+TICKET = "T9.99"
 
 
 def repo_root() -> Path:
@@ -57,8 +60,8 @@ def echo_rule() -> Dict[str, JsonValue]:
     return copy.deepcopy(ECHO_RULE)
 
 
-def make_repo(base: Path, catalogue: Optional[str]) -> Path:
-    """Create a repository on ``develop`` with one commit, and return its path."""
+def make_repo(base: Path, catalogue: Optional[str], committed: Optional[Dict[str, str]] = None) -> Path:
+    """Create a repository on ``develop`` with one commit, holding ``committed`` too, and return its path."""
     main = base / "main"
     main.mkdir()
     git(main, "init", "-b", "develop")
@@ -67,9 +70,42 @@ def make_repo(base: Path, catalogue: Optional[str]) -> Path:
         hooks = main / ".claude" / "hooks"
         hooks.mkdir(parents=True)
         (hooks / "layer-checks.json").write_text(catalogue, encoding="utf-8")
+    for relative, text in (committed or {}).items():
+        path = main / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
     git(main, "add", "-A")
     git(main, "commit", "-m", "initial")
     return main
+
+
+def repository_file(relative: str) -> str:
+    """Return the text of a file of this repository, to commit in a test repository as it is."""
+    return (repo_root() / relative).read_text(encoding="utf-8")
+
+
+def real_catalogue() -> str:
+    """Return the catalogue of this repository."""
+    return repository_file(CATALOGUE)
+
+
+def write(root: Path, files: Dict[str, str]) -> None:
+    """Write ``files`` under ``root``, their folders made."""
+    for relative, text in files.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def start_ticket_worker(main: Path, base: Path, earlier: Dict[str, str]) -> Path:
+    """Return a worker of ``TICKET`` started from a home whose uncommitted work (earlier waves) is ``earlier``."""
+    home = base / "main-tickets" / TICKET
+    git(main, "worktree", "add", "-b", f"feature/{TICKET}", str(home), "develop")
+    write(home, earlier)
+    worker = add_worktree(main, base)
+    started = run_ticket_tree(worker, "start", "--ticket", TICKET)
+    assert started.returncode == 0, started.stderr
+    return worker
 
 
 def add_worktree(main: Path, base: Path) -> Path:
