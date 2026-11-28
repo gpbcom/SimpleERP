@@ -2,16 +2,43 @@
  "about": "Ticket graph of the SimpleERP roadmap, read by .claude/scripts/reports/roadmap_gantt.py and board.py. deps: the tickets whose merged output a ticket needs before it can be built and tested (transitively reduced). external: the items its acceptance needs. size: S, M or L. Assembled from the phase pages on 2026-11-27: an estimate, to correct when a ticket is planned.",
  "hours": {
   "agent": {
-   "S": 0.4,
-   "M": 0.8,
-   "L": 1.6
+   "S": 0.28,
+   "M": 0.57,
+   "L": 0.8
   },
   "human": {
    "S": 0.3,
    "M": 0.5,
    "L": 1.0
   },
-  "per_day": 6.0
+  "per_day": 6.0,
+  "calibration": {
+   "phase": "P0",
+   "tickets": 25,
+   "measured_h": 15.86,
+   "estimated_h": 22.4,
+   "ratio": 0.71,
+   "sizes": {
+    "S": {
+     "tickets": 2,
+     "estimate_h": 0.4,
+     "median_h": 0.53,
+     "rule": "ratio"
+    },
+    "M": {
+     "tickets": 19,
+     "estimate_h": 0.8,
+     "median_h": 0.57,
+     "rule": "median"
+    },
+    "L": {
+     "tickets": 4,
+     "estimate_h": 1.6,
+     "median_h": 0.8,
+     "rule": "median"
+    }
+   }
+  }
  },
  "lanes": [
   [

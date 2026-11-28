@@ -23,7 +23,9 @@ The arguments are references: `#12` (a ticket issue, or an epic or phase issue w
    - which `PLAN.md` files to read (`docs/tickets/<ID>/PLAN.md`) and any plan check that failed;
    - that one command approves them all: `python3 .claude/scripts/tickets/tickets.py approve <refs>`; it approves only the plans
      that pass `check_plan.py`, records it and moves the cards;
-   - then `/issue-run <refs>` runs the group.
+   - then `/issue-run <refs>` runs the group, the pilots of a new phase first:
+     `python3 .claude/scripts/reports/roadmap_gantt.py pilots --phase P<n>` names them (one ticket per kind of new
+     area, LV-P0-10), so the person may read their plans first.
 
 **Never run `tickets.py approve` on your own initiative, and never edit a `**Plan:**` line:** the approval is the
 person's (TKT-3). If the person asks you to approve, run the command; the hook asks them to confirm.

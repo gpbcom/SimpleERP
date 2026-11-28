@@ -13,18 +13,26 @@ The arguments are references: `#12` (a ticket issue, or an epic or phase issue w
    nothing is started twice. When it prints "nothing to do", say so and stop. Name the tickets that are not
    approved yet (⬜ no plan, 📝 plan awaits approval): they do not run; `/issue-plan <refs>` and
    `python3 .claude/scripts/tickets/tickets.py approve <refs>` come first.
-2. Run `python3 .claude/scripts/tickets/tickets.py next <refs>`: one ticket ID per line, the approved tickets that may start
+2. **Rehearse a new phase with its pilots first (LV-P0-10).** When the group holds tickets of a phase `P<n>` whose
+   pilots are not all rehearsed, run `python3 .claude/scripts/reports/roadmap_gantt.py pilots --phase P<n>`: one line
+   per kind of area that no earlier phase built (a new service image, a front end, Compose, Helm, Terraform, the
+   harness...), with its pilot ticket. Start **only those pilots** (the ones `tickets.py next` allows), each alone in
+   its kind, and nothing else of that phase. Each harness gap a pilot meets (a check, a CI job, an image, a README the
+   harness does not handle yet) is closed the harness way, on a `feature/harness-*` branch with its test and its rule
+   (TKT-22), before the rest starts. Once `pilots` prints `no pilot left` (each kind has a ticket merged), go on with
+   step 3 for the rest of the group. The person may skip the rehearsal by asking for it; say so in the report.
+3. Run `python3 .claude/scripts/tickets/tickets.py next <refs>`: one ticket ID per line, the approved tickets that may start
    now. Call the **Workflow** tool with the saved workflow `ticket-run` and each ID as `args`, **all in the same
    message**, so that they run at once. The person asked for this command, which allows the Workflow tool. Keep the
    list of tickets already started, and never start one twice.
-3. Arm the **Monitor** tool (`timeout_ms` 1800000, re-armed at each expiry until the watch ends) with
+4. Arm the **Monitor** tool (`timeout_ms` 1800000, re-armed at each expiry until the watch ends) with
    `python3 .claude/scripts/tickets/tickets.py watch <refs> --every 120`. Relay each report to the person in full, keeping its
    icons (TKT-9).
-4. On each line `▶️ CAN START <ID>` of a report, for a ticket not started yet, call the Workflow tool with
+5. On each line `▶️ CAN START <ID>` of a report, for a ticket not started yet, call the Workflow tool with
    `ticket-run` and that ID. Each run stops for the person's code review (TKT-18): its card shows 🔍; when the person
    approves the push in its `PLAN.md`, run `ticket-run` for it again.
-5. A run that stops (checks, review, environment) is reported to the person with its `next` step; the others go on.
-6. The watch ends when the group is merged (🏁) or waits for the person (✋): give the last report, then what is left
+6. A run that stops (checks, review, environment) is reported to the person with its `next` step; the others go on.
+7. The watch ends when the group is merged (🏁) or waits for the person (✋): give the last report, then what is left
    to do, and once everything is merged suggest `python3 .claude/scripts/tickets/tickets.py prune`. **When the group
    finishes a phase** (every ticket of a phase `P<n>` is done, so its milestone closes), run the analysis at once
    (TKT-30): `python3 .claude/scripts/reports/efficiency.py check --phase P<n>` names the missing report; give the

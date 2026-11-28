@@ -181,6 +181,16 @@
         "kind": "test",
         "path": "tests/ci/detect_changes/repository_layout/test_layout_follows_the_files.py",
         "what": "the layout test still passes on a fixture repository where a folder gains a marker file"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/pre_push/test_checks_e2e.py",
+        "what": "a ticket changing an image folder, compose.e2e.yaml or a front end starts the stack of compose.e2e.yaml from the clean tree on free ports, runs each front end's Playwright tests against it, and removes the stack and its images (LV-P0-11)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/pre_push/test_checks_reuse.py",
+        "what": "a verdict that passed is reused while the ticket's code is unchanged; one byte changed, --no-reuse or a failed verdict runs every check again; the documents are always checked again (LV-P0-13)"
       }
     ],
     "TKT-7": [
@@ -224,6 +234,21 @@
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
         "what": "the scribe writes the timings at the end of every run"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/records/test_progress_events.py",
+        "what": "progress.py event appends timed rows to the Events table, makes it when missing, and never writes the same row twice (LV-P0-09)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_tokens.py",
+        "what": "the timings and the progress report count each API call once, and measure the context of each step's first call (LV-P0-15)"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/scribe.md",
+        "what": "the scribe writes event rows with progress.py event, never by hand"
       }
     ],
     "TKT-11": [
@@ -460,6 +485,21 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_ticket_workflows.py",
         "what": "the push gate is wired"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/checks.py",
+        "what": "the push run reuses the verdict that passed while the key of the code it checked is unchanged (verified.json)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/pre_push/test_checks_reuse.py",
+        "what": "the code checks are not run again on an unchanged tree, and run again when one byte changed"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/records/test_progress_review.py",
+        "what": "progress.py review records the start and the end of the person's code review, once each (LV-P0-15)"
       }
     ],
     "TKT-19": [
@@ -494,6 +534,16 @@
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
         "what": "groups, done sub-issues left out, the watch that keeps going while the plans of a group are written"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/reports/roadmap_gantt.py",
+        "what": "pilots names the pilot ticket of each kind of new area of a phase, until a ticket of that kind is merged (LV-P0-10)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_pilots.py",
+        "what": "one pilot per kind of new area, the ticket that can start first; an area an earlier phase built needs none; a kind merged once is rehearsed"
       }
     ],
     "TKT-21": [
@@ -809,6 +859,21 @@
         "kind": "agent",
         "path": ".claude/agents/efficiency-analyst.md",
         "what": "writes the report from the collector's facts and the template, then runs the check"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/measures/test_efficiency_measures.py",
+        "what": "the collector reads the code review time, the first-call context, the coordinator's work of HARNESS-WORK-P<n>.md and the pull requests left to a person (LV-P0-12, LV-P0-15)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_coordinator.py",
+        "what": "progress.py coordinator measures the main session and its helper agents by branch, each call once, the workflows left out"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_calibrate.py",
+        "what": "calibrate sets the agent hours of each size from a finished phase: the median with enough tickets, else the phase's ratio (LV-P0-14)"
       }
     ]
   }

@@ -12,12 +12,23 @@ lives at `docs/tickets/HARNESS-EFFICIENCY-P<n>.md`, one per phase, next to the t
 The analysis is the `efficiency-analyst` agent's work (opus, high effort, TKT-7): give it this skill and the phase.
 The main session may also follow these steps itself.
 
-1. **Collect the facts.** Run `python3 .claude/scripts/reports/efficiency.py collect --phase <P>` (and `--json` when
+1. **Record the coordinator's work first**, on the machine that holds the transcripts: `python3
+   .claude/scripts/reports/progress.py coordinator --phase <P> --write` writes `docs/tickets/HARNESS-WORK-P<n>.md`,
+   the active time and the tokens of the main session and of the agents it started outside the ticket workflows, by
+   the branch they worked on (harness and fix branches, the tickets' branch, the rest). Without it, the coordinator's
+   work is **not known** (LV-P0-15).
+2. **Collect the facts.** Run `python3 .claude/scripts/reports/efficiency.py collect --phase <P>` (and `--json` when
    a figure is easier to read there). It reads only the repository: every ticket's `PROGRESS.md` (timings, events,
    follow-ups), `REVIEW.md`, `PLAN.md`, `tests-evidences/`, the ticket graph and the first-parent history of
    `origin/develop`, plus GitHub's pull requests and check runs when `gh` is logged in (else "not known", TKT-24).
-   Keep its output: it is the only source of the report's numbers.
-2. **Write the report** from `.claude/skills/harness-efficiency/templates/HARNESS-EFFICIENCY.md`, every section in
+   It also reads the person's code review time (the `Code review started` and `ended` events of
+   `progress.py review`, TKT-18), the context of each step's first call (`📦` of the timings: the fixed context every
+   step loads), the coordinator's work of `HARNESS-WORK-P<n>.md`, and which pull requests were left to a person
+   (`needs-person`, TKT-15). Keep its output: it is the only source of the report's numbers. Token figures written
+   before 2026-11-28 counted each reply two or three times (one transcript row per content block, each with the
+   whole usage): compare them with later phases only after `progress.py timings --ticket <ID> --write` measured them
+   again, or say so.
+3. **Write the report** from `.claude/skills/harness-efficiency/templates/HARNESS-EFFICIENCY.md`, every section in
    its order, every `{{...}}` replaced:
    - **Exhaustive and colourised:** each figure with its 🟢🟡🔴 verdict, models as 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable,
      ⏱️ 🪙 🔁 ❌ 🧱 🔜 👤 icons, at least one Mermaid chart (the tokens by model, the time by workflow phase).
@@ -31,9 +42,9 @@ The main session may also follow these steps itself.
      already closed by a harness merge after the phase says so, with its pull request, and stays in the table so the
      next report can measure it.
    - Compare with the previous phase's report when there is one: what each of its levers changed.
-3. **Check it.** Run `python3 .claude/scripts/reports/efficiency.py check --phase <P>` and fix the report until it
+4. **Check it.** Run `python3 .claude/scripts/reports/efficiency.py check --phase <P>` and fix the report until it
    prints nothing (sections in order, a status callout, levers with an ID and a priority, no placeholder left).
-4. The report is a harness document: publish it on a `feature/harness-*` branch with
+5. The report is a harness document: publish it on a `feature/harness-*` branch with
    `python3 .claude/scripts/github/publish.py` (TKT-28), never on `feature/tickets`.
 
 `python3 .claude/scripts/tickets/tickets.py check` (the start rule) refuses every ticket of a later phase while a done
