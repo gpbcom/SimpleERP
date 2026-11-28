@@ -318,7 +318,12 @@
       {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
-        "what": "the scribe writes the timings at the end of every run"
+        "what": "writes the event rows it noted and the timings with progress.py in a runner step, each --row shell-quoted; the scribe only as the fallback of a checkout without the event command"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-plan.js",
+        "what": "writes the Plan written and Plan check failed rows with progress.py event, and the references, the timings and the board move, in runner steps"
       },
       {
         "kind": "test",
@@ -333,7 +338,22 @@
       {
         "kind": "agent",
         "path": ".claude/agents/scribe.md",
-        "what": "the scribe writes event rows with progress.py event, never by hand"
+        "what": "the scribe writes event rows with progress.py event, never by hand, only when a workflow asks it to; it keeps TICKET.md's status, PLAN.md's Push line, REVIEW.md and the follow-ups"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/events/test_scripted_event_rows.py",
+        "what": "ticket-run.js and ticket-plan.js write their event rows with progress.py event and the scribe appends none; a checkout without the command gets its rows from the scribe (LV-P0-09, TKT-11)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/events/test_shell_quoted_rows.py",
+        "what": "a row with quotes, $ and backticks reaches the Events table unchanged through the shell-quoted --row of both workflows"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/records/test_progress_timings_file.py",
+        "what": "progress.py timings --write --file writes the timings into the file given, never the main checkout's"
       }
     ],
     "TKT-11": [

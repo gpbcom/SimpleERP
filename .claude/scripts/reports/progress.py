@@ -22,12 +22,13 @@ event, or every agent returned and the journal quiet for 90 seconds), or
 after 20 minutes without any change (stalled). Arm it with the Monitor tool: each report is one notification.
 ``once`` prints a single report. Without ``--run``, the most recently changed workflow of this project is used.
 
-    python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write]
+    python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write] [--file <PROGRESS.md>]
 
 ``timings`` measures a ticket from the transcripts of every workflow run that worked on it (ticket-plan, ticket-run,
 re-runs): the overall time, the time agents worked, the time waiting between runs, and per run, per phase and per step
 the start, end and elapsed time (rule TKT-10). ``--write`` puts the result into ``docs/tickets/<ID>/PROGRESS.md``
-between the ``<!-- timings -->`` markers (appended at the end if missing); without it, the Markdown is printed.
+between the ``<!-- timings -->`` markers (appended at the end if missing), or into the ``--file`` given (a harness
+worktree measuring finished tickets writes its own copy, never the main checkout's); without it, the Markdown is printed.
 
     python3 .claude/scripts/reports/progress.py event --ticket <ID> --step <event> --result <result> [--by <who>] [--at <time>]
     python3 .claude/scripts/reports/progress.py event --ticket <ID> --row "| <event> | <by> | <result> |" [--row ...]
@@ -454,8 +455,9 @@ def context_cell(runs: list[dict[str, object]]) -> str:
     return " · ".join(f"{value // 1000}k" for value in (sizes[0], middle, sizes[-1]))
 
 
-def write_timings(ticket: str, text: str) -> Path:
-    path = ticket_folder(ticket) / "PROGRESS.md"
+def write_timings(ticket: str, text: str, path: Optional[Path] = None) -> Path:
+    """Write ``text`` between the timings markers of the ticket's ``PROGRESS.md``, or of ``path`` when given."""
+    path = path if path is not None else ticket_folder(ticket) / "PROGRESS.md"
     current = path.read_text(encoding="utf-8") if path.exists() else f"# {ticket}: Progress\n"
     block = f"<!-- timings -->\n{text}\n<!-- /timings -->"
     if "<!-- timings -->" in current:
@@ -699,10 +701,11 @@ def main() -> int:
     if args and args[0] == "timings":
         ticket = args[args.index("--ticket") + 1] if "--ticket" in args else ""
         if not re.fullmatch(r"T\d{1,2}\.\d{2}", ticket):
-            print("usage: progress.py timings --ticket T0.01 [--write]", file=sys.stderr)
+            print("usage: progress.py timings --ticket T0.01 [--write] [--file <PROGRESS.md>]", file=sys.stderr)
             return 2
         text = timings(ticket)
-        print(f"wrote {write_timings(ticket, text)}" if "--write" in args else text)
+        target = Path(option(args, "--file")) if option(args, "--file") else None
+        print(f"wrote {write_timings(ticket, text, target)}" if "--write" in args else text)
         return 0
     if not args or args[0] not in ("watch", "once"):
         print(USAGE, file=sys.stderr)

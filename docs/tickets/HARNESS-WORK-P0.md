@@ -6,30 +6,30 @@ Measured from the transcripts by `python3 .claude/scripts/reports/progress.py co
 | Measure | Value |
 | --- | --- |
 | 🕒 From | 2026-11-27 18:07:04 |
-| 🕒 To | 2026-11-28 19:14:01 |
-| 💬 Main sessions | 3 |
+| 🕒 To | 2026-11-28 18:52:28 |
+| 💬 Main sessions | 2 |
 | 🤖 Helper agents (outside the workflows) | 15 |
-| ⏱️ Active time (rows at most 5 minutes apart) | 14h25m19s |
-| 🪙 Tokens (input, output, cache write, cache read) | 797.90M |
+| ⏱️ Active time (rows at most 5 minutes apart) | 13h14m30s |
+| 🪙 Tokens (input, output, cache write, cache read) | 754.30M |
 
 | Work | Active time | Input | Output | Cache write | Cache read | Total |
 | --- | --- | --- | --- | --- | --- | --- |
-| 🧰 Harness and fix branches (feature/harness-*, bugfix/*, hotfix/*) | 1h34m29s | 0k | 242k | 769k | 105.39M | 106.41M |
+| 🧰 Harness and fix branches (feature/harness-*, bugfix/*, hotfix/*) | 1h15m09s | 0k | 203k | 667k | 92.60M | 93.47M |
 | 🎫 Tickets' branch (feature/tickets) | 8h41m38s | 2k | 484k | 1.22M | 473.37M | 475.08M |
-| ⚪ Other branches (develop, specifications, none) | 4h09m11s | 1k | 746k | 3.94M | 211.72M | 216.41M |
+| ⚪ Other branches (develop, specifications, none) | 3h17m42s | 1k | 643k | 3.58M | 181.52M | 185.75M |
 
 | Branch | Kind | Active time | Tokens |
 | --- | --- | --- | --- |
 | `feature/tickets` | tickets | 8h41m38s | 475.08M |
-| `develop` | other | 3h48m50s | 188.64M |
+| `develop` | other | 2h57m21s | 157.97M |
 | `feature/harness-guard-follows-cd` | harness | 7m28s | 20.49M |
 | `feature/harness-mypy-path` | harness | 11m26s | 18.74M |
-| `feature/harness-close-done` | harness | 32m03s | 17.41M |
 | `feature/harness-gaps` | harness | 8m35s | 17.01M |
-| `feature/harness-milestone-efficiency` | harness | 19m01s | 14.41M |
+| `feature/harness-close-done` | harness | 27m08s | 14.92M |
 | `feature/harness-prune-lfs` | harness | 10m25s | 7.96M |
 | `worktree-wf_1bce942e-627-9` | other | 2m44s | 6.34M |
 | `worktree-wf_c735482e-7f8-29` | other | 2m41s | 5.33M |
+| `feature/harness-milestone-efficiency` | harness | 4m36s | 3.97M |
 | `feature/harness-no-cli` | harness | 2m09s | 3.69M |
 | `feature/harness-typing-imports-readmes` | harness | 1m49s | 3.55M |
 | `worktree-wf_0dee7d77-dcc-22` | other | 2m51s | 3.17M |

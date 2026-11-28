@@ -25,7 +25,8 @@ const PUSH_AWAITING = '**Push:** 🟡 Awaiting code review'
 const PUSH_APPROVED = '**Push:** 🟢 Approved'
 // TKT-10: the timings are written by the main checkout's progress.py, which finds every run's transcripts and writes
 // into the ticket's home (the main checkout, or the worktree of a ticket started before TKT-16).
-const TIMINGS = `python3 "$(git worktree list --porcelain | sed -n '1s/^worktree //p')/.claude/scripts/reports/progress.py" timings --ticket ${ID} --write`
+const PROGRESS_PY = `python3 "$(git worktree list --porcelain | sed -n '1s/^worktree //p')/.claude/scripts/reports/progress.py"`
+const TIMINGS = `${PROGRESS_PY} timings --ticket ${ID} --write`
 // TKT-14: an implementation choice where a reasonable alternative existed, for IMPLEMENTATION.md.
 const DECISION = {
   type: 'object',
@@ -143,6 +144,12 @@ async function runSteps(dir, steps, opts) {
   if (!ran) return null
   return parseSteps(ran.output, steps.map(s => s.name), ran.exit_code)
 }
+// LV-P0-09, TKT-10: a text given to a command as one shell word, in single quotes, each quote of its own written '\''.
+// The rows of the Events table hold quotes, $ and backticks (file names, commands, findings): in double quotes the
+// shell would expand them. A row is put on one line first, because the runner gets one command line (L-35).
+function shellQuote(text) {
+  return `'${String(text).replace(/\s+/g, ' ').trim().replace(/'/g, "'\\''")}'`
+}
 async function runExactly(dir, command, expect, opts) {
   const ran = await runSteps(dir, [{ name: 'command', command }], opts)
   return ran ? verdictOf(ran.command, expect) : null
@@ -215,6 +222,25 @@ function verifyPrompt() {
 // The tree of the integrated, uncommitted work after the last integration (TKT-5): the confirm-fixes review diffs from it.
 let currentTree = ''
 function note(event, by, result) { progress.push(`| ${event} | ${by} | ${result} |`) }
+// LV-P0-09, TKT-10: the rows noted during the run go to the 📝 Events table through progress.py event, in one runner
+// step with the fixed commands that follow them (the timings), never through the scribe's hands: in P0 the scribe
+// spent 136 steps and 29.38M haiku tokens on it. Each row is one --row, shell-quoted. TKT-11: a home whose progress.py
+// has no event command yet (a ticket started before it) exits non-zero, and the scribe writes the rows as before.
+function eventsCommand(rows) {
+  return `${PROGRESS_PY} event --ticket ${ID} ${rows.map(r => `--row ${shellQuote(r)}`).join(' ')}`
+}
+async function recordEvents(rows, after, opts) {
+  const steps = [...(rows.length ? [{ name: 'events', command: eventsCommand(rows) }] : []), ...after]
+  if (!steps.length) return {}
+  const ran = await runSteps(HOME, steps, opts)
+  if (rows.length && (!ran || ran.events.exit_code !== 0)) {
+    log(`progress.py event did not write the rows (exit ${ran ? ran.events.exit_code : '?'}): the scribe writes them (TKT-11)`)
+    await agent(inHome(`Append to the Events table of docs/tickets/${ID}/PROGRESS.md these events (Event | By | Result), in this order: ${rows.join(' ')}` +
+      (!ran && after.length ? ` Then run ${after.map(a => a.command).join(', then ')}.` : '')),
+    { agentType: 'scribe', phase: opts.phase, label: `scribe events ${ID}` })
+  }
+  return ran || {}
+}
 
 function workerPrompt(t, extra) {
   return `Ticket ${ID}, task ${t.id}: ${t.title}.\nThe ticket's work lives uncommitted in the main checkout ${HOME || 'on feature/tickets'} (TKT-5, TKT-16), not in yours. ` +
@@ -519,9 +545,8 @@ for (let w = 1; w <= waveCount; w++) {
   const failed = results.filter(r => !r.result || r.result.status !== 'done')
   await integrate(results, 'Waves')
   if (failed.length) {
-    await agent(inHome(`Append to the Events table of docs/tickets/${ID}/PROGRESS.md these events (Event | By | Result): ${progress.join(' ')} and "Stopped in wave ${w}: ${failed.map(f => f.task.id).join(', ')} not done" (❌). ` +
-      `Then run ${TIMINGS}.`),
-      { agentType: 'scribe', label: `scribe ${ID}` })
+    note(`Stopped in wave ${w}: ${failed.map(f => f.task.id).join(', ')} not done`, 'workflow', '❌')
+    await recordEvents(progress, [{ name: 'timings', command: TIMINGS }], { phase: 'Waves', label: `events ${ID}` })
     return { ticket: ID, stopped: `Wave ${w}: ${failed.map(f => f.task.id).join(', ')} not done after one retry`, assumptions,
       next: `The integrated work stays uncommitted in ${HOME} on feature/tickets; /ticket-run ${ID} continues from wave ${w} (TKT-11).` }
   }
@@ -614,23 +639,37 @@ if (followUps.length) log(`${followUps.length} follow-up(s) recorded, not blocki
 phase('Finish')
 const done = Boolean(verdict && verdict.passed && (pushOnly || (review && blocking.length === 0)))
 const followUpRows = followUps.map(f => ({ file: f.file, change: f.change }))
-const scribeWork = agent(inHome(
-  `Ticket ${ID}: append to the Events table of docs/tickets/${ID}/PROGRESS.md these events (Event | By | Result): ${progress.join(' ')}. ` +
-  (done
-    ? (pushOnly
-      ? ''
-      : `Set TICKET.md status to "✅ Done". In docs/tickets/${ID}/PLAN.md, put the line "${PUSH_AWAITING}" on its own paragraph right after ` +
-        `the "**Plan:**" status line, replacing any line that starts with "**Push:**" (TKT-18). ` +
-        `Add a row "Waiting for the person's code review: nothing is committed or pushed until PLAN.md says ${PUSH_APPROVED} (TKT-18)" (👀).`)
-    : `Add a row "Stopped: ${environmentFailure ? 'environment problem (missing tool or module), the person fixes the environment and re-runs' : verdict && !verdict.passed ? 'checks failing' : 'blocking review findings left after the fix rounds; the person decides'}" (❌) with the open failures or findings: ${JSON.stringify(verdict && !verdict.passed ? verdict.failures : blocking)}. ` +
-      `Add a row "Work left uncommitted in ${HOME} on feature/tickets; /ticket-run ${ID} continues it" (⚠️).`) +
-  (review ? ` Write docs/tickets/${ID}/REVIEW.md exactly from the note of the last review: ${JSON.stringify(review.note)}.` : '') +
+// LV-P0-09: the closing rows are noted like every other, and progress.py event writes them all in one runner step,
+// with the timings when the run stops here. It runs before the scribe, which adds the follow-ups to the same file.
+if (done && !pushOnly) note(`Waiting for the person's code review: nothing is committed or pushed until PLAN.md says ${PUSH_APPROVED} (TKT-18)`, 'workflow', '👀')
+if (!done) {
+  const reason = environmentFailure ? 'environment problem (missing tool or module), the person fixes the environment and re-runs'
+    : !verdict ? 'the verifier did not report'
+    : !verdict.passed ? 'checks failing'
+    : 'blocking review findings left after the fix rounds; the person decides'
+  const open = verdict && !verdict.passed
+    ? verdict.failures.map(f => `${f.check} ${f.file}: ${f.detail}`)
+    : blocking.map(f => `${f.file}: ${f.change}`)
+  note(`Stopped: ${reason}${open.length ? `. Open: ${open.map(o => o.slice(0, 300)).join('; ')}` : ''}`, 'workflow', '❌')
+  note(`Work left uncommitted in ${HOME} on feature/tickets; /ticket-run ${ID} continues it`, 'workflow', '⚠️')
+}
+await recordEvents(progress, done ? [] : [{ name: 'timings', command: TIMINGS }], { phase: 'Finish', label: `events ${ID}` })
+// The scribe keeps what needs writing rather than appending: TICKET.md's status, PLAN.md's Push line, REVIEW.md, the
+// review state and the follow-ups. A run with none of them (a push run, a stop in Verify) calls no scribe.
+const scribeTasks = [
+  done && !pushOnly
+    ? `Set TICKET.md status to "✅ Done". In docs/tickets/${ID}/PLAN.md, put the line "${PUSH_AWAITING}" on its own paragraph right after ` +
+      `the "**Plan:**" status line, replacing any line that starts with "**Push:**" (TKT-18).`
+    : '',
+  review ? `Write docs/tickets/${ID}/REVIEW.md exactly from the note of the last review: ${JSON.stringify(review.note)}.` : '',
   // TKT-12, LV-P0-07: the blocking findings left open and the tree the last review saw, read back at the next gate.
-  (review ? ` Write ${REVIEW_STATE} with exactly this JSON and nothing else, replacing the file if it exists: ${JSON.stringify({ tree: lastReviewedTree, blocking })}.` : '') +
-  (followUps.length ? ` Add a section "## 🔜 Follow-ups" to PROGRESS.md listing these non-blocking findings, one row each (file, what to change): ${JSON.stringify(followUpRows)}.` : '') +
-  (done ? '' : ` Finally run ${TIMINGS}.`)),
-  { agentType: 'scribe', phase: 'Finish', label: `scribe ${ID}` },
-)
+  review ? `Write ${REVIEW_STATE} with exactly this JSON and nothing else, replacing the file if it exists: ${JSON.stringify({ tree: lastReviewedTree, blocking })}.` : '',
+  followUps.length ? `Add a section "## 🔜 Follow-ups" to PROGRESS.md listing these non-blocking findings, one row each (file, what to change): ${JSON.stringify(followUpRows)}.` : '',
+].filter(Boolean)
+const scribeWork = scribeTasks.length
+  ? agent(inHome(`Ticket ${ID}: ${scribeTasks.join(' ')} The Events table is already written: add no row to it.`),
+    { agentType: 'scribe', phase: 'Finish', label: `scribe ${ID}` })
+  : Promise.resolve(null)
 let finished = null
 let awaitingReview = false
 if (done) {
