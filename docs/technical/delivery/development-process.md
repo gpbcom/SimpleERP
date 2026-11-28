@@ -17,7 +17,18 @@ are in [docs/harness/rules/](../../harness/rules/README.md), one page per rule, 
   open tickets and the counts.
 - **Customer issues** are the only issues outside the roadmap: a customer's request, from the issue forms or brought
   by the DevOps agents (F25), is labelled `USER-FEATURE-REQUEST` or `USER-REPORTED-BUG`. One created by an agent
-  carries `needs-maintainer-approval` and stays in Backlog until a maintainer removes the label.
+  carries `needs-maintainer-approval` and stays in Backlog until a maintainer removes the label. The workflow
+  `.github/workflows/approval-guard.yml` and its script `.github/scripts/approval_guard.py` enforce it
+  ([D441](../../specs/06-decisions/f25-devops-agents/d441-approval-label-reported-and-reverted.md),
+  [BR-F25-07](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md)): when anyone
+  but a repository maintainer (U47, a collaborator with the admin or maintain role,
+  [D452](../../specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md)) removes the label, the guard
+  puts it back and reports it in a comment on the issue and in the job summary, and the Apps of the agents and of the
+  intake are never maintainers. While the label is on, any card moved out of 📥 Backlog is moved back. The guard runs on
+  the label events, on the `projects_v2_item` event forwarded as a `repository_dispatch`, and on a sweep every hour (a sweep every 5 minutes would use up the 2,000 free minutes a month of a private repository). Only a status move that no event reports waits for the sweep.
+  It needs the secret `PROJECT_TOKEN` to reach the board, and fails with a message naming it when the secret is missing.
+  The decisions are [D434](../../specs/06-decisions/f25-devops-agents/d434-maintainer-approval-label.md) and
+  [UC-F25-12](../../specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-12-approve-or-refuse-agents-tickets.md).
 - A ticket's working folder `docs/tickets/<ID>/` holds `TICKET.md`, `PLAN.md`, `PROGRESS.md` (events, timings and
   tokens), then `EXPLAIN.md`, `IMPLEMENTATION.md`, `REVIEW.md` and `tests-evidences/` (TKT-1).
 

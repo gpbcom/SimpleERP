@@ -16,8 +16,11 @@
 </p>
 
 > [!NOTE]
-> **Status:** one service exists, [`platform`](platform/README.md), built by T0.14 as the skeleton the others copy and
-> extended by T0.18 with the OpenAPI contract check. The domain services (sales, purchasing and stock, accounting, HR,
+> **Status:** two services exist. [`platform`](platform/README.md), built by T0.14 as the skeleton the others copy and
+> extended by T0.18 with the OpenAPI contract check, and [`devops`](devops/README.md), the closed DevOps service of
+> the hosted edition, staged here by T1.06 with its skeleton and request models. Unlike `platform`, `devops` imports
+> neither `erp_models` nor [`backend/shared/`](../shared/README.md): its code is closed
+> ([D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)). The domain services (sales, purchasing and stock, accounting, HR,
 > AI and the others) are added from phase P2 onwards, each by its own tickets
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/README.md)).
 
@@ -43,6 +46,7 @@ service.
 | Service | Role | Built by |
 | --- | --- | --- |
 | [`platform`](platform/README.md) | The skeleton: health check, problem+json errors, company context, OpenAPI contract check | T0.14, T0.18 |
+| [`devops`](devops/README.md) | The closed DevOps service of the hosted edition: request models and skeleton, imports neither `erp_models` nor `backend/shared/` | T1.06 |
 | Domain services | Business areas of phases P2 to P8 | not built yet |
 
 | Delivers | Specification |
@@ -122,7 +126,9 @@ backend/services/
     └── tests/              # Mirrors src/<service_pkg>/
 ```
 
-Today the only `<service>` is [`platform`](platform/README.md).
+Today the services are [`platform`](platform/README.md) and the closed [`devops`](devops/README.md). `devops` differs
+from the layout above in one respect: it depends on third-party packages only, never on `erp_models` or on
+`backend/shared/`, as its `pyproject.toml` states.
 
 ## 🚀 Usage
 

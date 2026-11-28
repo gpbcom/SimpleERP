@@ -11,7 +11,7 @@ COPY pyproject.toml uv.lock .python-version ./
 COPY sdk/pyproject.toml sdk/pyproject.toml
 COPY backend/models/ backend/models/
 COPY backend/shared/ backend/shared/
-COPY backend/services/platform/ backend/services/platform/
+COPY backend/services/ backend/services/
 RUN uv sync --locked --no-dev --package platform --no-editable
 
 FROM python:3.13-slim AS runtime

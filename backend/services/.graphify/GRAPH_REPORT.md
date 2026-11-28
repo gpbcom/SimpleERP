@@ -1,114 +1,165 @@
 # Graph Report - services
 
 ## Corpus Check
-- 69 files · ~6,052 words
+- 160 files · ~11,800 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 405 nodes · 670 edges · 31 communities (9 shown, 22 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.93)
+- 795 nodes · 1351 edges · 61 communities (19 shown, 42 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- app_builder.py
-- AppBuilder
-- app_factory.py
-- file
-- SEInvalidProblemDetailsException
-- ContractChange
-- log_colors
+- requests/exceptions/__init__.py
+- github/exceptions/__init__.py
+- SEInvalidVulnerabilityCaseException
+- problem_service.py
 - contracts/exceptions/__init__.py
+- erp_platform/api/http/app_builder.py
+- typing
+- erp_platform/api/app_factory.py
+- ContractChange
+- SEInvalidProblemDetailsException
+- file
 - codes
-- ContractReport
-- ProblemHandler
-- ContractService
-- SEHealthStatusInvalidStatus
-- SEErrorCodeCatalogUnreadableError
-- SEProblemError
+- DevopsConfig
+- contract_service.py
+- platform/conf/logger.yaml
+- ConfigFileRepository
+- LoggingService
+- file
+- file
+- json
+- SEDevopsConfigError
+- SELoggingConfigInvalidError
+- SEConfigStorageError
+- log_colors
+- console
+- console
 - app.yaml
 
 ## God Nodes (most connected - your core abstractions)
-1. `ContractChange` - 17 edges
-2. `ContractComparator` - 17 edges
-3. `AppBuilder` - 13 edges
-4. `ProblemHandler` - 12 edges
-5. `SEInvalidProblemDetailsException` - 12 edges
-6. `ProblemService` - 12 edges
-7. `HealthService` - 11 edges
-8. `HealthRouter` - 10 edges
-9. `PlatformConfig` - 10 edges
-10. `ContractReport` - 10 edges
+1. `SEInvalidVulnerabilityCaseException` - 25 edges
+2. `ContractChange` - 17 edges
+3. `ContractComparator` - 17 edges
+4. `AppBuilder` - 13 edges
+5. `SEInvalidBugOrFeatureRequestException` - 12 edges
+6. `SEInvalidRequestStatusException` - 12 edges
+7. `ProblemHandler` - 12 edges
+8. `SEInvalidProblemDetailsException` - 12 edges
+9. `ProblemService` - 12 edges
+10. `AppBuilder` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `AppFactory` --uses--> `AppBuilder`  [INFERRED]
-  platform/src/erp_platform/api/app_factory.py → platform/src/erp_platform/api/http/app_builder.py
-- `AppBuilder` --uses--> `ProblemHandler`  [INFERRED]
-  platform/src/erp_platform/api/http/app_builder.py → platform/src/erp_platform/api/http/problem_handler.py
-- `AppBuilder` --uses--> `PlatformConfig`  [INFERRED]
-  platform/src/erp_platform/api/http/app_builder.py → platform/src/erp_platform/models/config/platform_config.py
-- `AppBuilder` --uses--> `ProblemService`  [INFERRED]
-  platform/src/erp_platform/api/http/app_builder.py → platform/src/erp_platform/service/problems/problem_service.py
-- `ProblemHandler` --uses--> `ProblemService`  [INFERRED]
-  platform/src/erp_platform/api/http/problem_handler.py → platform/src/erp_platform/service/problems/problem_service.py
+  devops/src/erp_devops/api/app_factory.py → devops/src/erp_devops/api/http/app_builder.py
+- `AppFactory` --uses--> `LoggingService`  [INFERRED]
+  devops/src/erp_devops/api/app_factory.py → devops/src/erp_devops/service/logs/logging_service.py
+- `AppBuilder` --uses--> `DevopsConfig`  [INFERRED]
+  devops/src/erp_devops/api/http/app_builder.py → devops/src/erp_devops/models/config/devops_config.py
+- `ConfigService` --uses--> `ConfigFileRepository`  [INFERRED]
+  devops/src/erp_devops/service/config/config_service.py → devops/src/erp_devops/storage/config/config_file_repository.py
+- `LoggingService` --uses--> `ConfigFileRepository`  [INFERRED]
+  devops/src/erp_devops/service/logs/logging_service.py → devops/src/erp_devops/storage/config/config_file_repository.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (31 total, 22 thin omitted)
+## Communities (61 total, 42 thin omitted)
 
-### Community 0 - "app_builder.py"
-Cohesion: 0.08
-Nodes (3): ContractChangeKind, ProblemService, ErrorCodeRepository
+### Community 0 - "requests/exceptions/__init__.py"
+Cohesion: 0.05
+Nodes (14): BugOrFeatureRequest, RequestKind, RequestState, SEBugOrFeatureRequestInvalidCompany, SEBugOrFeatureRequestInvalidKind, SEBugOrFeatureRequestInvalidReporter, SEBugOrFeatureRequestInvalidText, SEInvalidBugOrFeatureRequestException (+6 more)
 
-### Community 1 - "AppBuilder"
+### Community 1 - "github/exceptions/__init__.py"
+Cohesion: 0.06
+Nodes (12): UserFeatureLabel, UserTicketLabel, SEInvalidUserFeatureException, SEUserFeatureInvalidIssue, SEUserFeatureInvalidLabel, SEUserFeatureInvalidTicket, SEInvalidUserTicketException, SEUserTicketInvalidComponentLabel (+4 more)
+
+### Community 2 - "SEInvalidVulnerabilityCaseException"
 Cohesion: 0.07
-Nodes (5): AppBuilder, HealthRouter, HealthState, HealthStatus, HealthService
+Nodes (13): VulnerabilitySeverity, SEVulnerabilityCaseInvalidEarlyWarning, SEVulnerabilityCaseInvalidFinalReport, SEVulnerabilityCaseInvalidNotification, SEVulnerabilityCaseInvalidAdvisory, SEVulnerabilityCaseInvalidDisclosed, SEVulnerabilityCaseInvalidExploited, SEVulnerabilityCaseInvalidFix (+5 more)
 
-### Community 2 - "app_factory.py"
-Cohesion: 0.10
+### Community 3 - "problem_service.py"
+Cohesion: 0.05
+Nodes (7): ProblemHandler, SEProblemError, SEProblemUnknownCodeError, ProblemService, ErrorCodeRepository, SEErrorCodeCatalogUnreadableError, SEErrorCodeStorageError
+
+### Community 4 - "contracts/exceptions/__init__.py"
+Cohesion: 0.06
+Nodes (10): ContractReport, ContractChangeKind, SEContractChangeInvalidKind, SEContractChangeInvalidLocation, SEInvalidContractChangeException, SEContractReportInvalidBreakingChanges, SEContractReportInvalidStale, SEInvalidContractReportException (+2 more)
+
+### Community 5 - "erp_platform/api/http/app_builder.py"
+Cohesion: 0.05
+Nodes (7): AppBuilder, HealthRouter, HealthState, SEHealthStatusInvalidStatus, SEInvalidHealthStatusException, HealthStatus, HealthService
+
+### Community 6 - "typing"
+Cohesion: 0.06
+Nodes (8): AppBuilder, AppLifespan, HealthRouter, ServiceHealthState, SEInvalidServiceHealthException, SEServiceHealthInvalidStatus, ServiceHealth, HealthService
+
+### Community 7 - "erp_platform/api/app_factory.py"
+Cohesion: 0.09
 Nodes (5): AppFactory, SEInvalidPlatformConfigException, SEPlatformConfigInvalidErrorCodesPath, SEPlatformConfigInvalidPublicPaths, PlatformConfig
 
-### Community 3 - "file"
-Cohesion: 0.06
-Nodes (30): level, service, disable_existing_loggers, backupCount, class, encoding, filename, filters (+22 more)
-
-### Community 4 - "SEInvalidProblemDetailsException"
+### Community 9 - "SEInvalidProblemDetailsException"
 Cohesion: 0.13
 Nodes (6): SEInvalidProblemDetailsException, SEProblemDetailsInvalidCode, SEProblemDetailsInvalidDetail, SEProblemDetailsInvalidStatus, SEProblemDetailsInvalidTitle, ProblemDetails
 
-### Community 6 - "log_colors"
-Cohesion: 0.09
-Nodes (28): class, datefmt, filters, format, formatter, level, log_colors, secondary_log_colors (+20 more)
+### Community 10 - "file"
+Cohesion: 0.07
+Nodes (29): level, class, class, datefmt, format, formatter, stream, disable_existing_loggers (+21 more)
 
-### Community 7 - "contracts/exceptions/__init__.py"
-Cohesion: 0.14
-Nodes (5): SEContractChangeInvalidKind, SEContractChangeInvalidLocation, SEInvalidContractChangeException, SEOpenApiDocumentError, SEOpenApiDocumentUnreadableError
-
-### Community 8 - "codes"
+### Community 11 - "codes"
 Cohesion: 0.09
 Nodes (21): codes, PLATFORM-INTERNAL-01, PLATFORM-METHOD-01, PLATFORM-REQUEST-01, PLATFORM-ROUTE-01, action, reference, title (+13 more)
 
-### Community 9 - "ContractReport"
+### Community 12 - "DevopsConfig"
 Cohesion: 0.14
-Nodes (4): ContractReport, SEContractReportInvalidBreakingChanges, SEContractReportInvalidStale, SEInvalidContractReportException
+Nodes (3): AppFactory, DevopsConfig, ConfigService
+
+### Community 14 - "platform/conf/logger.yaml"
+Cohesion: 0.15
+Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
+
+### Community 18 - "file"
+Cohesion: 0.22
+Nodes (9): backupCount, class, encoding, filename, filters, formatter, level, maxBytes (+1 more)
+
+### Community 19 - "file"
+Cohesion: 0.22
+Nodes (9): datefmt, force_color, format, secondary_log_colors, file, CRITICAL, ERROR, WARNING (+1 more)
+
+### Community 20 - "json"
+Cohesion: 0.22
+Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
+
+### Community 24 - "log_colors"
+Cohesion: 0.48
+Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
+
+### Community 25 - "console"
+Cohesion: 0.33
+Nodes (6): class, filters, formatter, level, stream, console
+
+### Community 26 - "console"
+Cohesion: 0.33
+Nodes (6): datefmt, format, secondary_log_colors, formatters, console, json
 
 ## Knowledge Gaps
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ContractChange` connect `ContractChange` to `app_builder.py`, `ContractReport`, `ContractService`, `contracts/exceptions/__init__.py`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Why does `ContractComparator` connect `ContractChange` to `contracts/exceptions/__init__.py`, `contract_service.py`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `ContractChange` (e.g. with `ContractReport` and `ContractComparator`) actually correct?**
   _`ContractChange` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `app_builder.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.07878787878787878 - nodes in this community are weakly interconnected._
-- **Why does `ContractComparator` connect `ContractChange` to `app_builder.py`, `ContractService`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `ContractComparator` (e.g. with `ContractChange` and `ContractService`) actually correct?**
-  _`ContractComparator` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `AppBuilder` be split into smaller, more focused modules?**
-  _Cohesion score 0.06866002214839424 - nodes in this community are weakly interconnected._
-- **Why does `ProblemHandler` connect `ProblemHandler` to `app_builder.py`, `AppBuilder`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Should `requests/exceptions/__init__.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.05109218807848945 - nodes in this community are weakly interconnected._
+- **Why does `ContractChange` connect `ContractChange` to `contracts/exceptions/__init__.py`, `contract_service.py`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Should `github/exceptions/__init__.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.05961538461538462 - nodes in this community are weakly interconnected._
+- **Why does `ProblemHandler` connect `problem_service.py` to `erp_platform/api/http/app_builder.py`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Should `SEInvalidVulnerabilityCaseException` be split into smaller, more focused modules?**
+  _Cohesion score 0.06656426011264721 - nodes in this community are weakly interconnected._
