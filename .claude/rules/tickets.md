@@ -596,7 +596,10 @@ definition that does not say a relayed user request is not its task.
   `/issue-run` again on the same references never plans or starts them twice; `tickets.py next` never returns a
   ticket that is running, in review or done.
 - **`/issue-plan <refs>`** plans every ticket of the group that has no `PLAN.md` yet, all at once (one `ticket-plan`
-  workflow each), then stops.
+  workflow each), then stops. While the plans are written, `tickets.py watch <refs>` shows each ticket whose
+  `ticket-plan` workflow still runs as 🛠️ plan being written, read from the workflows' journals under
+  `CLAUDE_CONFIG_DIR` (TKT-24), and keeps reporting every 2 minutes (TKT-9) until no plan is being written; a run
+  whose agents have all returned, or whose files have not changed for 20 minutes, no longer counts.
 - **One approval for the group:** the person reads the plans, then runs `python3 .claude/scripts/tickets/tickets.py approve
   <refs>`, which approves every plan of the group that awaits approval and passes `check_plan.py`, records it in each
   `PROGRESS.md` and moves the cards. The PreToolUse hook asks the person before Claude runs it: the approval stays
@@ -610,8 +613,8 @@ definition that does not say a relayed user request is not its task.
 start rule pace the runs, keeps the agents busy while the person reviews ([⛓️ Parallel
 plan](../../docs/specs/00-vision/roadmap/phases/parallel-plan.md)).
 
-**Check:** the tests of `tests/harness/tickets/test_groups.py` pass; `grep -n 'tkt-20' .claude/rules/tickets.md` finds the
-summary row and the heading.
+**Check:** the tests of `tests/harness/tickets/test_groups.py` pass, among them the watch that keeps going while the
+plans of the group are written; `grep -n 'tkt-20' .claude/rules/tickets.md` finds the summary row and the heading.
 
 ## <a id="tkt-21"></a>TKT-21: Front-end tickets list their screens and test them with Playwright
 

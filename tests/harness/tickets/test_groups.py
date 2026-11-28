@@ -2,6 +2,9 @@ from __future__ import annotations
 
 # Standard library imports
 import json
+import os
+import re
+import time
 from pathlib import Path
 from typing import List
 
@@ -39,6 +42,22 @@ def resolved(main: Path, *refs: str) -> List[str]:
     result = run(main, "resolve", "--json", *refs)
     assert result.returncode == 0, result.stderr
     return [row["ticket"] for row in json.loads(result.stdout)]
+
+
+def plan_run(config: Path, main: Path, ticket: str, returned: bool, age_s: float) -> None:
+    """Write the transcripts of a ``ticket-plan`` workflow run planning a ticket, as Claude Code keeps them."""
+    session = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(main.resolve())) / "session"
+    (session / "workflows" / "scripts").mkdir(parents=True, exist_ok=True)
+    (session / "workflows" / "scripts" / "ticket-plan-wf_1.js").write_text("export const meta = {}\n", encoding="utf-8")
+    run = session / "subagents" / "workflows" / "wf_1"
+    run.mkdir(parents=True, exist_ok=True)
+    events = [{"type": "launched"}, {"type": "started", "key": "k1", "label": f"planner {ticket}"}]
+    if returned:
+        events.append({"type": "result", "key": "k1", "result": {}})
+    journal = run / "journal.jsonl"
+    journal.write_text("\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8")
+    moment = time.time() - age_s
+    os.utime(journal, (moment, moment))
 
 
 class TestGroups:
@@ -173,3 +192,29 @@ class TestGroups:
         for ticket in (NEXT, SAME_AREA, OTHER_AREA):
             assert ticket in report
         assert f"▶️ CAN START {NEXT}" in report
+
+    def test_watch_keeps_going_while_the_plans_of_the_group_are_written(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = make_repo(tmp_path)
+        monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+        plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0)
+        report = run(main, "watch", PHASE, "--once").stdout
+        assert f"🛠️ {NEXT}" in report
+        assert "plan being written" in report
+        assert "Waiting for the person" not in report
+
+    @pytest.mark.parametrize(
+        ("returned", "age_s"),
+        [(True, 200), (False, 30 * 60)],
+        ids=["every agent returned", "stalled"],
+    )
+    def test_a_plan_run_that_ended_or_stalled_leaves_the_group_waiting_for_the_person(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, returned: bool, age_s: float
+    ) -> None:
+        main = make_repo(tmp_path)
+        monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+        plan_run(tmp_path / "config", main, NEXT, returned=returned, age_s=age_s)
+        report = run(main, "watch", PHASE, "--once").stdout
+        assert f"⬜ {NEXT}" in report
+        assert "Waiting for the person" in report
