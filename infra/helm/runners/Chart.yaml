@@ -1,0 +1,10 @@
+apiVersion: v2
+name: runners
+description: What runs in the isolated cluster of the DevOps runners, apart from the SimpleERP umbrella chart.
+type: application
+version: 0.1.0
+appVersion: 0.1.0
+annotations:
+  # Release of the actions-runner-controller charts (gha-runner-scale-set-controller and gha-runner-scale-set,
+  # oci://ghcr.io/actions/actions-runner-controller-charts) this chart is written against.
+  simpleerp.io/arc-chart-version: "0.15.1"

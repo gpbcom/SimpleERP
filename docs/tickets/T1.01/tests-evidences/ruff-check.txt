@@ -1,0 +1,14 @@
+$ uv run ruff check tests/infra/helm/runners/test_runners_chart.py tests/infra/helm/runners/test_runners_egress_proxy.py tests/infra/helm/runners/test_runners_helm_tests.py tests/infra/helm/runners/test_runners_network_policies.py tests/infra/helm/runners/test_runners_scale_set_values.py tests/infra/terraform/runners/test_runners_roots.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1260059-9mcn2k_a/backend/shared/config
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1260059-9mcn2k_a/backend/shared/lifecycle
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1260059-9mcn2k_a/backend/shared/logging
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1260059-9mcn2k_a/backend/shared/config
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1260059-9mcn2k_a/backend/shared/lifecycle
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1260059-9mcn2k_a/backend/shared/logging
+Installed 26 packages in 12ms

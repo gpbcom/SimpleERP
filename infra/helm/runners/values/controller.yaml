@@ -1,0 +1,10 @@
+# Values of the gha-runner-scale-set-controller chart, installed as release "arc" in the arc-systems namespace.
+
+# One controller pod is enough: the scale set runs at most one runner.
+replicaCount: 1
+
+flags:
+  # Watch only the namespace of the runners, so that the controller reaches nothing else of the cluster.
+  watchSingleNamespace: arc-runners
+  # Log level of the controller.
+  logLevel: info

@@ -10,12 +10,15 @@
 
 <p align="center">
   <b>infra/helm</b> is the <b>Helm umbrella chart</b> of SimpleERP: <b>one chart per image</b> and one command to install
-  them on <b>any Kubernetes</b>. It uses the same images as Compose, so a cluster runs what a laptop runs.
+  them on <b>any Kubernetes</b>. It uses the same images as Compose, so a cluster runs what a laptop runs. It also
+  holds the chart of the <b>isolated cluster</b> where the DevOps agents run their jobs, apart from the umbrella.
 </p>
 
 > [!NOTE]
 > **Status:** the umbrella chart and the charts of the `platform` service and the back office exist (`T0.19`). Each
 > new service adds its own chart in its own ticket, and the full stack, the gateway and the operators come in phase P2.
+> The runners' chart [`runners/`](runners/README.md) exists (`T1.01`), and it is not part of the umbrella. Its cluster's
+> own resources come with `T9` in P2.
 
 ## 📑 Table of contents
 
@@ -26,6 +29,7 @@
 - [📁 Structure](#-structure)
 - [🚀 Usage](#-usage)
 - [🔧 Configuration](#-configuration)
+- [✅ Testing](#-testing)
 - [📖 Related documentation](#-related-documentation)
 
 ## 🔭 Overview
@@ -34,10 +38,16 @@ The chart `simpleerp` ([`Chart.yaml`](Chart.yaml)) has no template of its own. I
 [`charts/`](charts), which sit unpacked there, so `helm lint` and `helm template` work without
 `helm dependency build`. It is the Helm side of [`infra/`](../README.md).
 
+The chart [`runners/`](runners/README.md) is a second, separate chart. It is installed in the namespace `arc-runners` of
+the isolated cluster, never with the umbrella: [`.helmignore`](.helmignore) lists `runners/`, so the umbrella package
+leaves it out. It holds the default deny of its namespace, the egress proxy that is the only way out of a runner, and
+the helm tests that prove those limits hold.
+
 | Delivers | Specification |
 | --- | --- |
 | Compose and Helm from the same images | [REQ-T09-02](../../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-02-compose-and-helm.md) |
 | Fully CNCF, on any Kubernetes | [REQ-T09-01](../../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-01-fully-cncf.md) |
+| Runners in a separate, isolated cluster | [D442](../../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md) |
 
 ## 💼 Business logic
 
@@ -47,6 +57,11 @@ The chart `simpleerp` ([`Chart.yaml`](Chart.yaml)) has no template of its own. I
 - **The same images as everywhere.** A version is a commit SHA, and the chart installs exactly that one.
 - **Services private to the cluster.** Each Service is a `ClusterIP`, to be exposed through the gateway of the
   design ([D421](../../docs/specs/06-decisions/technical/d421-infrastructure-cncf.md)).
+- **Agent-written code stays away from production.** The runners of the DevOps agents live in their own cluster, with
+  no route to the production one ([D442](../../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md)).
+  The chart keeps them apart by its own namespace, its own default deny and its own egress proxy.
+- **Operated as code.** The DevOps practice keeps every cluster change in reviewed files, applied by the pipeline
+  ([D420](../../docs/specs/06-decisions/technical/d420-devops-practice.md)).
 
 ## ⚙️ How it works
 
@@ -59,6 +74,7 @@ flowchart TB
     platform --> dep1[Deployment + Service ClusterIP :8000]
     backoffice --> dep2[Deployment + Service ClusterIP :8080]
     dep2 -->|ERP_PLATFORM_URL| dep1
+    runners[runners chart, own cluster] -.->|not in the umbrella| umbrella
 ```
 
 1. **The umbrella.** [`Chart.yaml`](Chart.yaml) lists `platform` and `backoffice`, each behind a `condition`
@@ -77,12 +93,18 @@ flowchart TB
    `http://<release>-platform.<namespace>.svc.<clusterDomain>:<platformPort>`, fully qualified because nginx resolves
    it without the pod's search domains. `backoffice.platformUrl` overrides it, and an `ERP_PLATFORM_URL` in `env` wins
    over both.
+7. **The runners have their own chart.** [`runners/`](runners/README.md) is installed in its own cluster. Its
+   [default deny](runners/templates/networkpolicy-default-deny.yaml) blocks all traffic, its
+   [runner egress policy](runners/templates/networkpolicy-runner-egress.yaml) lets the runners reach only the egress
+   proxy, and the [egress proxy](runners/templates/egress-proxy-deployment.yaml) forwards only the allowed hosts. The
+   Actions Runner Controller values are in [`controller.yaml`](runners/values/controller.yaml) and
+   [`runner-scale-set.yaml`](runners/values/runner-scale-set.yaml).
 
 The images are built and published by [`images.yml`](../../.github/workflows/images.yml) under `global.image.prefix`
 and tagged with the commit SHA.
 
 **Not built yet:** PostgreSQL, Milvus and the other services, the gateway, operators and Ingress, backups, GitOps and
-upgrades (REQ-T09-04 to REQ-T09-06, phase P2).
+upgrades (REQ-T09-04 to REQ-T09-06, phase P2). The cluster resources of the runners come with `T9` in P2.
 
 ## 🕸️ Code graph
 
@@ -90,9 +112,10 @@ upgrades (REQ-T09-04 to REQ-T09-06, phase P2).
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the files of this folder: each node is a
 key of a YAML file, each colour a community of keys that work together, and a dashed edge a link graphify inferred
-rather than read. Its most connected nodes are `dependencies` of the umbrella and the `image` keys of the values
-files, then `service`. Its communities are the two `values.yaml` of the sub-charts, the `Chart.yaml` files and the
-shared `global.image` block. The [graph report](.graphify/GRAPH_REPORT.md) lists them all.
+rather than read. Its most connected nodes are `egressProxy` of the runners, `containers`, `dependencies` of the
+umbrella, and the `image` keys of the values files. Its communities are the two `values.yaml` of the umbrella
+sub-charts, the egress proxy of the runners, the ARC scale set, the `Chart.yaml` files and the `dns` block. The
+[graph report](.graphify/GRAPH_REPORT.md) lists them all.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder infra/helm
@@ -104,11 +127,17 @@ python3 .claude/scripts/docs/readmes.py graph --folder infra/helm
 infra/helm/
 ├── Chart.yaml              # The umbrella chart and its two dependencies
 ├── values.yaml             # Global image settings and the enabled switches
-├── .helmignore
+├── .helmignore             # Keeps runners/ out of the umbrella package
 ├── templates/              # Empty: the umbrella renders nothing itself
-└── charts/
-    ├── platform/           # Chart.yaml, values.yaml, Deployment, Service, helpers
-    └── backoffice/         # Chart.yaml, values.yaml, Deployment, Service, helpers
+├── charts/
+│   ├── platform/           # Chart.yaml, values.yaml, Deployment, Service, helpers
+│   └── backoffice/         # Chart.yaml, values.yaml, Deployment, Service, helpers
+└── runners/                # The isolated cluster's chart, apart from the umbrella
+    ├── README.md           # Its own README
+    ├── Chart.yaml          # The runners chart
+    ├── values.yaml         # Its defaults
+    ├── values/             # The ARC controller and runner scale set values
+    └── templates/          # Network policies, egress proxy, helm tests
 ```
 
 ## 🚀 Usage
@@ -116,6 +145,9 @@ infra/helm/
 ```bash
 helm install simpleerp infra/helm --namespace simpleerp --create-namespace --set global.image.tag=<commit SHA>
 ```
+
+The runners' chart is installed on its own cluster, with its own release and namespace, as its
+[README](runners/README.md) describes.
 
 ## 🔧 Configuration
 
@@ -133,12 +165,16 @@ helm install simpleerp infra/helm --namespace simpleerp --create-namespace --set
 bash .github/scripts/check_helm.sh infra/helm <tag> reports
 ```
 
+The runners' chart carries its own helm tests in [`runners/templates/tests/`](runners/templates/tests), which check
+that a runner is refused any host but GitHub and the AI gateway, and that GitHub is reachable through the proxy.
+
 ## 📖 Related documentation
 
 - [T9 Install, backups and updates](../../docs/specs/03-technical/t09-install-backups-and-updates/README.md)
 - [D438, the repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) and its
   [design page](../../docs/technical/architecture/repository-layout.md)
-- [Ticket T0.19](../../docs/tickets/T0.19/TICKET.md)
+- [D442, the runners in an isolated cluster](../../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md)
+- [Ticket T0.19](../../docs/tickets/T0.19/TICKET.md) and [Ticket T1.01](../../docs/tickets/T1.01/TICKET.md)
 - [Compose](../compose/README.md) and [Terraform](../terraform/README.md), the other ways to install
 
 <p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

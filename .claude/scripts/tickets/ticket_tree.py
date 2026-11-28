@@ -951,6 +951,9 @@ def publish(home: Path, ticket: str, open_pull_request: bool) -> Dict[str, JsonD
     branch = current_branch(home)
     code, output = git(home, "push", "--quiet", "--set-upstream", REMOTE, branch, check=False)
     if code != 0:
+        git(home, "fetch", "--quiet", "--prune", REMOTE, check=False)
+        code, output = git(home, "push", "--quiet", "--set-upstream", REMOTE, branch, check=False)
+    if code != 0:
         code, output = git(home, "push", "--quiet", "--force-with-lease", "--set-upstream", REMOTE, branch, check=False)
     if code != 0:
         raise TicketTreeError(f"git push {REMOTE} {branch} failed: {output}")
@@ -1182,6 +1185,30 @@ def three_way(base: bytes, ours: bytes, theirs: bytes) -> Optional[bytes]:
     return result.stdout if result.returncode == 0 else None
 
 
+def cleanup_ticket(home: Path, ticket: str) -> None:
+    """Remove a finished ticket's state and the worktrees of its hand-offs (TKT-27)."""
+    folder = state_dir(home, ticket)
+    for meta_path in sorted((folder / PENDING).glob("*.json")) if (folder / PENDING).is_dir() else []:
+        remove_worktree(home, json.loads(meta_path.read_text(encoding="utf-8")))
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def unpublished_commit(home: Path, ticket: str) -> str:
+    """Return the ticket's commit on the shared branch when no remote branch holds it yet, else an empty string.
+
+    Notes:
+        - ``finish`` commits, then pushes. When the push fails (on 2026-11-28 GitHub refused it while ``automerge``
+          merged and deleted ``feature/tickets``), the commit stays local and a second ``finish`` found nothing to
+          commit and stopped: the ticket could never be published again by the harness (TKT-23).
+    """
+    code, listed = git(home, "log", "--format=%H %s", "HEAD", "--not", f"--remotes={REMOTE}", check=False)
+    for line in listed.splitlines() if code == 0 else []:
+        sha, _, subject = line.partition(" ")
+        if subject.startswith(f"{ticket}:"):
+            return sha
+    return ""
+
+
 def finish(top: Path, ticket: str, open_pull_request: bool = True) -> Dict[str, JsonData]:
     """Commit the ticket's own files once on the shared branch, then publish it (TKT-15) or merge it locally."""
     home = require_home(top, ticket)
@@ -1195,7 +1222,14 @@ def finish(top: Path, ticket: str, open_pull_request: bool = True) -> Dict[str, 
         state = load_state(home, ticket)
         paths = ticket_paths(state, ticket)
         if not git(home, "diff", "--name-only", "HEAD", snapshot(home), "--", *paths)[1]:
-            raise TicketTreeError("There is nothing to commit for this ticket.")
+            pending = unpublished_commit(home, ticket) if has_remote(home) else ""
+            if not pending:
+                raise TicketTreeError("There is nothing to commit for this ticket.")
+            resumed: Dict[str, JsonData] = {"commit": pending, "home": str(home), "tasks": list(integrated_ids(state))}
+            resumed.update(publish(home, ticket, open_pull_request))
+            resumed["resumed"] = True
+            cleanup_ticket(home, ticket)
+            return resumed
         regenerate_changes_table(home, ticket)
         problems = document_problems(home, ticket)
         if problems:
@@ -1212,10 +1246,7 @@ def finish(top: Path, ticket: str, open_pull_request: bool = True) -> Dict[str, 
             result.update(publish(home, ticket, open_pull_request))
         else:
             result.update({"pushed": False, "merge": merge_locally(home, ticket), "branch": DEVELOP})
-        folder = state_dir(home, ticket)
-        for meta_path in sorted((folder / PENDING).glob("*.json")) if (folder / PENDING).is_dir() else []:
-            remove_worktree(home, json.loads(meta_path.read_text(encoding="utf-8")))
-        shutil.rmtree(folder, ignore_errors=True)
+        cleanup_ticket(home, ticket)
         return result
 
 

@@ -19,7 +19,8 @@
 > [!NOTE]
 > **Status:** the Compose profiles, the laptop check and the Helm umbrella chart exist and install the `platform`
 > service and the back office (`T0.21`, `T0.25`, `T0.19`). The Terraform modules are interfaces with no resource yet
-> (`T0.08`). The full stack, backups, upgrades and the working Terraform deployment come in phase P2, epic
+> (`T0.08`). The runners' cluster has its Terraform roots and its Helm chart (`T1.01`), with no cluster resource yet.
+> The full stack, backups, upgrades and the working Terraform deployment come in phase P2, epic
 > [E2.9](../docs/specs/00-vision/roadmap/phases/README.md).
 
 ## 📑 Table of contents
@@ -45,8 +46,13 @@ images they build.
 | `helm/` | Helm | Any Kubernetes, self-managed or managed | [infra/helm](helm/README.md) |
 | `terraform/` | Terraform | An empty OVHcloud or Scaleway account | [infra/terraform](terraform/README.md) |
 
+The runners' cluster is the one exception to "install SimpleERP": it runs the DevOps agents' GitHub Actions jobs, apart
+from the production cluster. Its Terraform roots are in [`terraform/runners/`](terraform/README.md) and its Helm chart in
+[`helm/runners/`](helm/runners/README.md), so it is installed beside the three ways above and never with the umbrella.
+
 | Delivers | Specification |
 | --- | --- |
+| Runners in a separate, isolated European cluster | [D442](../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md) |
 | Compose and Helm from the same images | [REQ-T09-02](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-02-compose-and-helm.md) |
 | The laptop profile within 8 GB | [REQ-T09-03](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-03-laptop-profile.md) |
 | A Terraform project for OVHcloud and Scaleway | [REQ-T09-08](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-08-terraform-ovhcloud-scaleway.md) |
@@ -59,7 +65,10 @@ images they build.
 - **No lock-in.** The stack is fully CNCF and works on self-managed Kubernetes as well as on managed European clouds
   ([D421](../docs/specs/06-decisions/technical/d421-infrastructure-cncf.md), [REQ-T09-01](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-01-fully-cncf.md)).
 - **Sovereignty.** The Terraform project targets OVHcloud and Scaleway, two European clouds, so data can stay under
-  European law ([REQ-T09-08](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-08-terraform-ovhcloud-scaleway.md)).
+  European law ([REQ-T09-08](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-08-terraform-ovhcloud-scaleway.md),
+  [D375](../docs/specs/06-decisions/vision/d375-managed-hosting-eu-only.md)). The runners' cluster is European too.
+- **Agent code runs apart.** The DevOps agents' jobs run on a cluster with no route to production, so code the agents
+  write never touches the production data ([D442](../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md)).
 - **One product, three doors.** What runs on a laptop is what runs on a cluster, so a test on one proves the other.
 - **A modest machine.** The laptop profile must fit in 8 GB of memory, with the AI optional
   ([D408](../docs/specs/06-decisions/technical/d408-performance-and-profiles.md),
@@ -75,6 +84,8 @@ flowchart LR
     tf[terraform/: network, cluster, registry, DNS] --> helm
     compose --> run[SimpleERP running]
     helm --> run
+    tfr[terraform/runners: runners cluster roots] --> runners[helm/runners: runners chart]
+    runners --> agents[DevOps agents' runners, isolated cluster]
 ```
 
 1. **CI publishes the images.** [`images.yml`](../.github/workflows/images.yml) builds one image per service and front
@@ -87,6 +98,9 @@ flowchart LR
    registry, DNS and the Helm release. The last one is meant to install the chart, once phase P2 fills the modules.
 5. **The same images are tested.** [`compose.e2e.yaml`](../compose.e2e.yaml) starts them for Playwright, so what is
    tested is what ships.
+6. **The runners' cluster is set up apart.** The [Terraform roots](terraform/runners) of the runners cluster are separate
+   from the production roots. Their [Helm chart](helm/runners/README.md) installs the Actions Runner Controller values,
+   the default deny, and the egress proxy that is the only way out of a runner.
 
 **Not built yet:** Milvus and the other services in the stacks (phase P2), backups, safe upgrades and GitOps
 (REQ-T09-04 to REQ-T09-06), and the resources of the Terraform modules (T9, phase P2).
@@ -98,9 +112,9 @@ flowchart LR
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the files of this folder: each node is a
 key of a YAML file or a script, each colour a community of files that work together, and a dashed edge a link graphify
 inferred rather than read. Its most connected nodes are `postgres`, `platform`, `backoffice` and their `healthcheck`
-keys, from the Compose files, then `image` and `dependencies` of the Helm charts. Its communities are the Helm
-`values.yaml` files, the Compose services, the charts and the two scripts. The [graph report](.graphify/GRAPH_REPORT.md)
-lists them all.
+keys, from the Compose files, then `image` and `dependencies` of the Helm charts, and the `egressProxy` of the runners.
+Its communities are the Helm `values.yaml` files, the Compose services, the charts, the runners' egress proxy and the
+two scripts. The [graph report](.graphify/GRAPH_REPORT.md) lists them all.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder infra
@@ -111,8 +125,10 @@ python3 .claude/scripts/docs/readmes.py graph --folder infra
 ```text
 infra/
 ├── compose/       # Docker Compose profiles, the laptop installer and its checks
-├── helm/          # The umbrella chart and one chart per image
-└── terraform/     # Cloud-neutral modules, provider modules and the two cloud roots
+├── helm/          # The umbrella chart, one chart per image, and the runners' chart
+│   └── runners/   # The runners' cluster chart: network policies, egress proxy, tests
+└── terraform/     # Cloud-neutral modules, provider modules, the two cloud roots
+    └── runners/   # The runners' cluster roots, for OVHcloud and Scaleway
 ```
 
 ## 🚀 Usage

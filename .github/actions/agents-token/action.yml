@@ -1,0 +1,34 @@
+name: agents-token
+description: Mint a GitHub App installation token for the agents, for this job only.
+
+# Mints the token the agents use on this repository (D435, BR-F25-05): Contents, Issues and Pull requests in write, and
+# no other permission, so an agent can never merge a protected branch, change a workflow or deploy. The token is
+# revoked when the job ends. T1.04's reusable workflow passes `vars.AGENTS_APP_ID` and `secrets.AGENTS_APP_PRIVATE_KEY`
+# as inputs: the private key is a secret of the repository and is never in the repository.
+
+inputs:
+  app-id:
+    description: The ID of the agents' GitHub App (`vars.AGENTS_APP_ID`).
+    required: true
+  private-key:
+    description: The private key of the agents' GitHub App (`secrets.AGENTS_APP_PRIVATE_KEY`).
+    required: true
+
+outputs:
+  token:
+    description: The installation token, valid for this job only.
+    value: ${{ steps.mint.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+    - id: mint
+      uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ github.event.repository.name }}
+        permission-contents: write
+        permission-issues: write
+        permission-pull-requests: write

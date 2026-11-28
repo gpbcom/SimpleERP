@@ -1,0 +1,13 @@
+{
+  "name": "SimpleERP intake",
+  "url": "https://github.com/gpbcom/SimpleERP",
+  "public": false,
+  "hook_attributes": {
+    "url": "https://github.com/gpbcom/SimpleERP",
+    "active": false
+  },
+  "default_events": [],
+  "default_permissions": {
+    "issues": "write"
+  }
+}

@@ -1,0 +1,20 @@
+$ terraform test
+(cwd infra/terraform/modules/runners-cluster, on the ticket's own files only)
+
+tests/runners-cluster.tftest.hcl... [37min progress[0m
+[0m  run "the_cluster_and_the_network_are_named_after_the_runners"... [32mpass[0m[0m
+  run "the_cluster_sits_on_the_network"... [32mpass[0m[0m
+  run "the_network_uses_the_cidr_given"... [32mpass[0m[0m
+  run "both_carry_the_cloud_and_the_region_given"... [32mpass[0m[0m
+  run "scaleway_fr_par_is_accepted"... [32mpass[0m[0m
+  run "ovhcloud_bhs5_is_refused"... [32mpass[0m[0m
+  run "ovhcloud_uk1_is_refused"... [32mpass[0m[0m
+  run "ovhcloud_us_east_va_1_is_refused"... [32mpass[0m[0m
+  run "scaleway_us_east_1_is_refused"... [32mpass[0m[0m
+  run "an_unknown_cloud_is_refused"... [32mpass[0m[0m
+  run "a_name_with_capitals_is_refused"... [32mpass[0m[0m
+  run "a_name_of_56_characters_is_refused"... [32mpass[0m[0m
+tests/runners-cluster.tftest.hcl... [37mtearing down[0m
+[0mtests/runners-cluster.tftest.hcl... [32mpass[0m[0m
+
+[32mSuccess![0m[0m 12 passed, 0 failed.

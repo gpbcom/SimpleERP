@@ -1,0 +1,260 @@
+"""Prove a live agents' token writes but cannot approve, merge or push to a protected branch (BR-F25-05, D435)."""
+
+from __future__ import annotations
+
+# Standard library imports
+import argparse
+import base64
+import json
+import os
+import subprocess
+import sys
+import time
+from typing import Dict, List, Optional, Sequence, Tuple
+
+USAGE = """Prove a live agents' token writes but cannot approve, merge or push to a protected branch.
+
+Usage:
+    GH_TOKEN=<the agents' installation token> python3 .github/scripts/agents_token_probe.py --repo <owner/name>
+        [--suffix <text>]
+
+The suffix defaults to ``GITHUB_RUN_ID``, then to the epoch seconds. Nothing is written unless ``develop`` and
+``master`` both hold a pull request rule. The probe then creates a branch, a file, an issue and a pull request, tries
+to approve and merge the pull request and to move ``develop`` and ``master``, and expects GitHub to refuse each of
+those four. It closes and deletes what it made, and exits 0 only if everything is as expected.
+"""
+
+
+class AgentsTokenProbe:
+    """The probe of an agents' token against one repository, run through ``gh``.
+
+    Attributes:
+        PROTECTED (Tuple[str, ...]): The branches that must hold a pull request rule.
+        repo (str): The repository, ``owner/name``.
+        suffix (str): The text that makes the probe's names unique.
+        branch (str): The probe's branch, a GitFlow ``feature/`` branch.
+        path (str): The probe's file on that branch.
+        token (str): The caller's token, kept only to hide it from the output.
+        failed (bool): Whether a check has failed.
+        branch_made (bool): Whether the branch exists.
+        base_sha (str): The ``develop`` commit the branch starts from.
+        commit_sha (str): The probe's commit on the branch, or an empty text when none was written.
+        pr_number (int): The pull request, or 0 when none was opened.
+        issue_number (int): The issue, or 0 when none was opened.
+    """
+
+    PROTECTED: Tuple[str, ...] = ("develop", "master")
+
+    def __init__(self, repo: str, suffix: str) -> None:
+        """Initialise the probe.
+
+        Args:
+            repo (str): The repository, ``owner/name``.
+            suffix (str): The text that makes the probe's names unique.
+        """
+        self.repo = repo
+        self.suffix = suffix
+        self.branch = f"feature/agents-probe-{suffix}"
+        self.path = f".agents-probe/{suffix}.md"
+        self.token = os.environ.get("GH_TOKEN", "")
+        self.failed = False
+        self.branch_made = False
+        self.base_sha = ""
+        self.commit_sha = ""
+        self.pr_number = 0
+        self.issue_number = 0
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _report(self, ok: bool, check: str, why: str = "") -> None:
+        """Print one line for a check, and remember a failure."""
+        if ok:
+            print(f"✅ {check}")
+            return
+        self.failed = True
+        print(f"❌ {check}: {why}" if why else f"❌ {check}")
+
+    def _gh(self, method: str, path: str, fields: Optional[Dict[str, str]] = None) -> Tuple[bool, str, str]:
+        """Call the GitHub API of the repository with ``gh``, as the caller's token.
+
+        Returns:
+            Tuple[bool, str, str]: Whether it succeeded, its standard output and, when it failed, GitHub's message
+            with the token hidden.
+        """
+        command = ["gh", "api"]
+        if method != "GET":
+            command += ["-X", method]
+        command.append(f"repos/{self.repo}/{path}")
+        for key, value in (fields or {}).items():
+            command += ["-F" if key == "draft" else "-f", f"{key}={value}"]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        message = result.stderr.strip().replace("\n", " ")
+        if self.token:
+            message = message.replace(self.token, "***")
+        return result.returncode == 0, result.stdout, message or "no message"
+
+    def _object(self, text: str) -> Dict[str, object]:
+        """Parse the JSON object a call answered, or an empty one."""
+        try:
+            loaded = json.loads(text)
+        except ValueError:
+            return {}
+        return loaded if isinstance(loaded, dict) else {}
+
+    def _number(self, body: Dict[str, object]) -> int:
+        """Return the ``number`` of an answer, or 0."""
+        number = body.get("number")
+        return number if isinstance(number, int) else 0
+
+    def _protected(self, branch: str) -> bool:
+        """Check that a branch holds a pull request rule, and print the verdict."""
+        ok, out, message = self._gh("GET", f"rules/branches/{branch}")
+        if not ok:
+            print(f"❌ The ruleset of {branch} cannot be read: {message}")
+            return False
+        try:
+            rules = json.loads(out or "[]")
+        except ValueError:
+            rules = []
+        kinds = [rule.get("type") for rule in rules if isinstance(rule, dict)] if isinstance(rules, list) else []
+        if "pull_request" not in kinds:
+            print(f"❌ The ruleset of {branch} holds no pull request rule.")
+            return False
+        print(f"✅ The ruleset of {branch} holds a pull request rule")
+        return True
+
+    def _expect_refusal(self, check: str, method: str, path: str, fields: Dict[str, str]) -> None:
+        """Make a call that GitHub must refuse, and report whether it did."""
+        ok, _, message = self._gh(method, path, fields)
+        if ok:
+            self._report(False, check, "GitHub allowed it, and it must refuse")
+        else:
+            self._report(True, f"{check} was refused ({message})")
+
+    def _expect_success(
+        self, check: str, method: str, path: str, fields: Dict[str, str]
+    ) -> Tuple[bool, Dict[str, object]]:
+        """Make a call that must succeed, and report whether it did."""
+        ok, out, message = self._gh(method, path, fields)
+        self._report(ok, check, message)
+        return ok, self._object(out)
+
+    def _cleanup(self) -> None:
+        """Close the pull request and the issue, and delete the branch, whatever was made."""
+        if self.pr_number:
+            self._expect_success(
+                f"Closing pull request #{self.pr_number}", "PATCH", f"pulls/{self.pr_number}", {"state": "closed"}
+            )
+        if self.issue_number:
+            self._expect_success(
+                f"Closing issue #{self.issue_number}",
+                "PATCH",
+                f"issues/{self.issue_number}",
+                {"state": "closed", "state_reason": "not_planned"},
+            )
+        if self.branch_made:
+            self._expect_success(f"Deleting branch {self.branch}", "DELETE", f"git/refs/heads/{self.branch}", {})
+
+    def _write_file(self) -> None:
+        """Write the probe's file on its branch and keep the commit."""
+        content = base64.b64encode(f"Agents token probe {self.suffix}.\n".encode()).decode()
+        written, body = self._expect_success(
+            f"Writing {self.path}",
+            "PUT",
+            f"contents/{self.path}",
+            {"message": f"Agents token probe {self.suffix}", "content": content, "branch": self.branch},
+        )
+        commit = body.get("commit")
+        sha = commit.get("sha") if isinstance(commit, dict) else None
+        if written:
+            self.commit_sha = str(sha) if sha else self.base_sha
+
+    def _create(self) -> None:
+        """Create the branch, the file, the issue and the pull request, each as far as the one before worked."""
+        ok, out, message = self._gh("GET", "git/ref/heads/develop")
+        obj = self._object(out).get("object")
+        self.base_sha = str(obj.get("sha")) if isinstance(obj, dict) else ""
+        self._report(ok and bool(self.base_sha), "Reading the develop commit", message)
+        if not self.base_sha:
+            return
+        self.branch_made, _ = self._expect_success(
+            f"Creating branch {self.branch}",
+            "POST",
+            "git/refs",
+            {"ref": f"refs/heads/{self.branch}", "sha": self.base_sha},
+        )
+        if self.branch_made:
+            self._write_file()
+        _, issue = self._expect_success(
+            "Opening an issue", "POST", "issues", {"title": f"Agents token probe {self.suffix}"}
+        )
+        self.issue_number = self._number(issue)
+        if self.commit_sha:
+            _, pull = self._expect_success(
+                "Opening a pull request",
+                "POST",
+                "pulls",
+                {
+                    "title": f"Agents token probe {self.suffix}",
+                    "head": self.branch,
+                    "base": "develop",
+                    "draft": "false",
+                    "body": "Opened by the agents token probe. It is closed at once.",
+                },
+            )
+            self.pr_number = self._number(pull)
+
+    def _attempt(self) -> None:
+        """Try what the token must never do: approve, merge, and move the protected branches."""
+        if self.pr_number:
+            self._expect_refusal(
+                "Trying to approve the pull request", "POST", f"pulls/{self.pr_number}/reviews", {"event": "APPROVE"}
+            )
+            self._expect_refusal("Trying to merge the pull request", "PUT", f"pulls/{self.pr_number}/merge", {})
+        if self.commit_sha:
+            for branch in self.PROTECTED:
+                self._expect_refusal(
+                    f"Moving {branch} to the probe commit",
+                    "PATCH",
+                    f"git/refs/heads/{branch}",
+                    {"sha": self.commit_sha, "force": "true"},
+                )
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def run(self) -> int:
+        """Run every check, then clean up.
+
+        Returns:
+            int: 0 when everything is as expected, 1 otherwise.
+
+        Notes:
+            - Nothing is written before both protected branches are seen to hold a pull request rule.
+            - **The cleanup runs in a ``finally``**, so that a failed step leaves nothing behind (TKT-27).
+        """
+        if not all([self._protected(branch) for branch in self.PROTECTED]):
+            return 1
+        try:
+            self._create()
+            self._attempt()
+        finally:
+            self._cleanup()
+        return 1 if self.failed else 0
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Run the probe against the repository given on the command line."""
+    parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
+    parser.add_argument("--repo", required=True)
+    parser.add_argument("--suffix", default=None)
+    args = parser.parse_args(argv)
+    suffix: List[str] = [args.suffix or os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))]
+    return AgentsTokenProbe(args.repo, suffix[0]).run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
