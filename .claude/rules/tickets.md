@@ -54,7 +54,7 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
   through pull requests that `automerge.yml` merges once CI passes; hooks refuse the rest.
 - <a id="tkt-16"></a>[**TKT-16**](../../docs/harness/rules/tkt-16.md) **Several tickets at once.** Running tickets share
   the main checkout on `feature/tickets`, each with its own files; `tickets.py check` (the start rule) wants every
-  prerequisite done and no open ticket on the same areas or files.
+  prerequisite done and no open ticket, nor a live run, on the same areas or files.
 - <a id="tkt-17"></a>[**TKT-17**](../../docs/harness/rules/tkt-17.md) **The board.** The GitHub project **SimpleERP
   roadmap** holds one issue per phase, epic and ticket, in columns from 📥 Backlog to 🏁 Done, moved by the workflows;
   moving a card never changes a tracked file (`board.py`).
