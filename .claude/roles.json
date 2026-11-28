@@ -115,7 +115,9 @@
                 "git diff",
                 "git log",
                 "git show",
-                "python3 .claude/scripts/tickets/ticket_tree.py diff"
+                "python3 .claude/scripts/tickets/ticket_tree.py diff",
+                "python3 .claude/scripts/verification/verification.py verdict",
+                "python3 .claude/scripts/verification/verification.py show"
             ]
         },
         {

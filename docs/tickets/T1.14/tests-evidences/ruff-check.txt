@@ -1,0 +1,14 @@
+$ uv run ruff check tests/harness/check_runs/helpers.py tests/harness/check_runs/test_check_runs.py tests/harness/repair/cycles/helpers.py tests/harness/repair/cycles/test_repair_assignment.py tests/harness/repair/cycles/test_repair_cycles.py tests/harness/repair/handoffs/helpers.py tests/harness/repair/handoffs/test_repair_handoff.py tests/harness/roles/test_roles_file.py tests/harness/signals/helpers.py tests/harness/signals/test_signals.py tests/harness/verification/guard/helpers.py tests/harness/verification/guard/test_verification_guard.py tests/harness/verification/roles/test_verification_roles.py tests/harness/verification/runs/helpers.py tests/harness/verification/runs/test_verification_open.py tests/harness/verification/runs/test_verification_runs.py tests/harness/verification/verdicts/helpers.py tests/harness/verification/verdicts/test_verification_supersede.py tests/harness/verification/verdicts/test_verification_verdict.py tests/harness/weakening/helpers.py tests/harness/weakening/test_weakening.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-559952-q82udolz/backend/shared/config
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-559952-q82udolz/backend/shared/lifecycle
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-559952-q82udolz/backend/shared/logging
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-559952-q82udolz/backend/shared/config
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-559952-q82udolz/backend/shared/lifecycle
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-559952-q82udolz/backend/shared/logging
+Installed 26 packages in 18ms

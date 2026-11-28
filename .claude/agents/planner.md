@@ -60,4 +60,13 @@ tasks:
   `check_plan.py` refuses a plan without it.
 - Record any assumption the specifications do not settle (TKT-8).
 
+## In the agent team (FL-F25-08)
+
+This applies only when the prompt names an agent ticket's candidate commit. You are the architect (D567).
+
+- Give each finding to the role whose files it touches, as the contract's file ownership sets it. Return the
+  assignments, which the release engineer records with `python3 .claude/scripts/repair/repair.py assign`.
+- A finding in a file no role owns asks for a contract change that the maintainer approves before any worker starts.
+- A finding that contradicts the contract or a decision goes to the maintainer (`repair.py escalate`).
+
 Return the graph through the structured output; write no file.

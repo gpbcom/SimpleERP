@@ -29,6 +29,8 @@ class TestRolesFile:
         "git log",
         "git show",
         "python3 .claude/scripts/tickets/ticket_tree.py diff",
+        "python3 .claude/scripts/verification/verification.py verdict",
+        "python3 .claude/scripts/verification/verification.py show",
     ]
     EDIT_TOOLS: ClassVar[Set[str]] = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
     WRITERS: ClassVar[Dict[str, bool]] = {
@@ -91,7 +93,7 @@ class TestRolesFile:
         assert isinstance(tools, list)
         assert not self.EDIT_TOOLS & set(tools)
 
-    def test_the_code_reviewer_runs_only_the_four_read_only_commands(self) -> None:
+    def test_the_code_reviewer_runs_only_its_read_only_commands_and_its_verdict(self) -> None:
         bash: JsonValue = role("Code Reviewer")["bash"]
         assert bash == self.READ_ONLY_BASH
 
