@@ -104,3 +104,6 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
 - <a id="tkt-32"></a>[**TKT-32**](../../docs/harness/rules/tkt-32.md) **Agent-team workers commit on own branches.** In
   the CI mode each role gets its own worktree and `team/<ID>/<role>` branch from the contract's starting commit; only a
   handoff `worker_handoff.py check` accepts is integrated, and a team branch is never pushed.
+- <a id="tkt-33"></a>[**TKT-33**](../../docs/harness/rules/tkt-33.md) **Harness code follows AGENT.md.** The
+  harness's Python follows every rule of `AGENT.md`: classes in `erp_harness` and `erp_ci`, command files that only
+  run a `HarnessCommand`; `tests/conventions/` judges every file but the backlog of `pyproject.toml`.

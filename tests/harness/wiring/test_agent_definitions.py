@@ -109,7 +109,7 @@ class TestAgentDefinitions:
             assert folder in body
 
     def test_the_workers_are_the_agents_of_the_plan_checks(self) -> None:
-        for source in (".claude/skills/ticket/scripts/check_plan.py", ".claude/workflows/ticket-plan.js"):
+        for source in (".claude/scripts/erp_harness/plans/plan_graph.py", ".claude/workflows/ticket-plan.js"):
             text = read_text(source)
             for name in self.WORKERS:
                 assert f'"{name}"' in text or f"'{name}'" in text, (source, name)

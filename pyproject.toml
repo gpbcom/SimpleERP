@@ -43,11 +43,49 @@ select = ["E", "W", "F", "I", "N", "D", "UP", "B", "SIM", "G", "PT", "RUF"]
 # `*Exception` is the house exception suffix, and a one-class-per-file package needs no module docstrings.
 # `RUF100`: the `# noqa: E501` on a multi-sentence message stops `ruff format` from joining its lines back into one.
 ignore = ["UP006", "UP007", "UP035", "UP045", "RUF012", "RUF100", "D100", "D104", "N818"]
+# `➖` marks a ticket that builds no screen (TKT-21): it is data, not a typo of `-`.
+allowed-confusables = ["➖"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
 "**/tests/**" = ["D"]
-".claude/**" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+# The harness files not converted to AGENT.md yet (TKT-33, AGENT.md "Harness code"): the backlog is this list and
+# only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
+# a file removes its line; a new harness file is never added here.
+".claude/hooks/check_touched.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/hooks/format_edited.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/hooks/guard_git.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/hooks/guard_role.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/contracts/contract_build.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/contracts/contract_check.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/contracts/contract_lifecycle.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/contracts/contract_render.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/contracts/work_contract.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/docs/readmes.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/github/board.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/github/branches.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/github/gitflow.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/github/publish.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/reports/efficiency.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/reports/phase_reports.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/reports/progress.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/reports/roadmap_gantt.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/reports/statusline.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/tickets/checks.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/tickets/plan.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/tickets/planning/planner_facts.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/tickets/ticket_tree.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".claude/scripts/tickets/tickets.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
+".github/scripts/agent_run_report.py" = []
+".github/scripts/agents_token_probe.py" = []
+".github/scripts/approval_guard.py" = []
+".github/scripts/bruno_collection.py" = []
+".github/scripts/close_done.py" = []
+".github/scripts/detect_changes.py" = []
+".github/scripts/export_openapi.py" = []
+".github/scripts/release_notes.py" = []
+".github/scripts/rulesets.py" = []
+".github/scripts/work_contract_github.py" = []
 
 [tool.ruff.lint.pep8-naming]
 classmethod-decorators = ["pydantic.field_validator"]
@@ -74,7 +112,8 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+# `.claude/scripts` holds the harness package `erp_harness`, which the harness tests import (TKT-33).
+pythonpath = [".", ".claude/scripts"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "--strict-markers --timeout=300"

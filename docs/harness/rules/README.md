@@ -67,3 +67,4 @@ agent graph of `.claude/agents/` and `.claude/workflows/`. They apply to the per
 | [TKT-30](tkt-30.md) | When a phase is done, the harness-efficiency analysis writes `docs/tickets/HARNESS-EFFICIENCY-P<n>.md`, with its ranked levers, before the next phase starts |
 | [TKT-31](tkt-31.md) | In the CI, each agent acts as its role, with that role's tools only, and no role merges, deploys, sets Ready or removes the approval label |
 | [TKT-32](tkt-32.md) | The agent team's workers each commit on their own local `team/<ID>/<role>` branch, and a handoff is integrated only once it is checked and Accepted |
+| [TKT-33](tkt-33.md) | The harness's Python follows every rule of `AGENT.md`: classes in `erp_harness` and `erp_ci`, thin command files, and a backlog that only shrinks |

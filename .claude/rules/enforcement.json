@@ -1179,6 +1179,43 @@
         "path": "tests/harness/gitflow/test_guard_hook.py",
         "what": "the PreToolUse hook does not refuse a commit on a team branch"
       }
+    ],
+    "TKT-33": [
+      {
+        "kind": "test",
+        "path": "tests/conventions/harness/test_harness_conventions.py",
+        "what": "every converted harness file has no module-level code, command files of the one shape, imports at the top from the standard library, yaml and its own package only, sys.argv and print in commands only, a docstring on every definition, data holders in models/ and import group comments; every backlog entry names an existing command file, with the same ignores as the others of its folder"
+      },
+      {
+        "kind": "test",
+        "path": "tests/conventions/harness/test_harness_scanner.py",
+        "what": "each harness rule catches its violation on a written tree, a file of the backlog is not judged, and the structure and exception rules of the packages apply to the converted harness"
+      },
+      {
+        "kind": "test",
+        "path": "tests/conventions/harness/test_harness_files.py",
+        "what": "the backlog is the harness entries of the ruff per-file ignores of pyproject.toml, and a stale or uneven entry is found"
+      },
+      {
+        "kind": "test",
+        "path": "tests/conventions/test_structure.py",
+        "what": "one class per file, five Python files per folder, no nested function, no staticmethod, no Any and sync before async, on the converted harness files too"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/commands/test_harness_command.py",
+        "what": "a harness command logs to stderr only, at the level of ERP_HARNESS_LOG_LEVEL, and its stdout is the same at every level"
+      },
+      {
+        "kind": "ci",
+        "path": ".github/workflows/python.yml",
+        "what": "runs uv run ruff check .claude .github/scripts tests and ruff format --check, with the full rule set on every harness file not in the backlog"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/reviewer.md",
+        "what": "reads a harness change against AGENT.md, Harness code"
+      }
     ]
   }
 }
