@@ -21,7 +21,7 @@ rather than mocks (a local server, a git sandbox, a fake executable), and are na
 
 The back office's end-to-end tests live in `frontend/backoffice/e2e/`. They test the screens and flows against the real
 images started by `compose.e2e.yaml`, never against a development server, so that they test what ships
-([TKT-21](../../../.claude/rules/tickets.md), [AGENT.md](../../../AGENT.md)).
+([TKT-21](../../harness/rules/tkt-21.md), [AGENT.md](../../../AGENT.md)).
 
 - **Configuration.** `frontend/backoffice/e2e/playwright.config.ts`. Tests are named `*.e2e.ts` and sit under
   `e2e/shell/`, `e2e/preferences/`, `e2e/accessibility/` and `e2e/scaffold/`; shared fixtures are in `e2e/fixtures/`.
@@ -112,7 +112,7 @@ layout of the library follows [D438](../../specs/06-decisions/technical/d438-rep
 ## Tests first
 
 In a ticket's plan, the `test-writer` agent writes the tests of a task before the implementers write its code, from
-the ticket's acceptance criteria ([TKT-3, TKT-4](../../../.claude/rules/tickets.md)). A front-end ticket plans a
+the ticket's acceptance criteria ([TKT-3](../../harness/rules/tkt-3.md), [TKT-4](../../harness/rules/tkt-4.md)). A front-end ticket plans a
 Playwright test for every screen it builds (TKT-21).
 
 ## Evidence and kept reports

@@ -1,5 +1,5 @@
 {
-  "about": "How each rule of .claude/rules/tickets.md is enforced (TKT-22). Every rule has at least one enforcer that is not only an agent's reading, and every path named here exists; tests/harness/wiring/test_enforcement.py fails otherwise. Kinds: test, script, hook, workflow, ci, agent.",
+  "about": "How each TKT rule (indexed in .claude/rules/tickets.md, each in full in docs/harness/rules/tkt-<n>.md) is enforced (TKT-22). Every rule has at least one enforcer that is not only an agent's reading, and every path named here exists; tests/harness/wiring/test_enforcement.py fails otherwise. Kinds: test, script, hook, workflow, ci, agent.",
   "rules": {
     "TKT-1": [
       {
@@ -45,6 +45,36 @@
         "kind": "test",
         "path": "tests/harness/check_plan/test_check_plan.py",
         "what": "the checks of PLAN.md"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/planning/planner_facts.py",
+        "what": "the planner's facts, read from git and the files before it runs: the open tickets' files, the shared files, the folders near the folder limit, the prerequisites' interfaces (LV-P0-06)"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-plan.js",
+        "what": "writes the facts before the planner, points the planner at them, and copies each task's pinned interface into its brief"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_plan/test_check_plan_interfaces.py",
+        "what": "a test-writer or an implementer creating a module without a pinned interface is refused; a plan from before the field is not (LV-P0-03)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/planner_facts/test_planner_facts.py",
+        "what": "every fact of the planner, from a fixture repository"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_plan_facts_and_interfaces.py",
+        "what": "the planner is given the facts and must return an interface, which reaches both briefs"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/planner.md",
+        "what": "starts from the facts and pins one interface for the tests and the code"
       }
     ],
     "TKT-4": [
@@ -57,6 +87,21 @@
         "kind": "test",
         "path": "tests/harness/check_plan/test_check_plan.py",
         "what": "waves, ownership and tests first"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/check_touched.py",
+        "what": "a change made only of tests is collected (pytest --collect-only, the type check, playwright --list), and an import of code not written yet is the only expected error (LV-P0-03)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_tests_first.py",
+        "what": "code not written yet is expected; a syntax error, a missing helper or a failing import sends the test-writer back"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/test-writer.md",
+        "what": "proves its tests load before its hand-off and reports each expected import"
       }
     ],
     "TKT-5": [
@@ -64,6 +109,16 @@
         "kind": "script",
         "path": ".claude/scripts/tickets/ticket_tree.py",
         "what": "hand-offs, integration and the single commit"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "finish commits uv.lock and pnpm-lock.yaml rebuilt in a clean tree of the ticket's own files (LV-P0-02)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/finish_locks/test_ticket_tree_finish_locks.py",
+        "what": "the committed locks hold the ticket's package and not the other ticket's; a missing tool leaves the lock with a note"
       },
       {
         "kind": "hook",
@@ -181,6 +236,16 @@
         "kind": "test",
         "path": "tests/ci/detect_changes/repository_layout/test_layout_follows_the_files.py",
         "what": "the layout test still passes on a fixture repository where a folder gains a marker file"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/pre_push/test_checks_e2e.py",
+        "what": "a ticket changing an image folder, compose.e2e.yaml or a front end starts the stack of compose.e2e.yaml from the clean tree on free ports, runs each front end's Playwright tests against it, and removes the stack and its images (LV-P0-11)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/pre_push/test_checks_reuse.py",
+        "what": "a verdict that passed is reused while the ticket's code is unchanged; one byte changed, --no-reuse or a failed verdict runs every check again; the documents are always checked again (LV-P0-13)"
       }
     ],
     "TKT-7": [
@@ -188,6 +253,36 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
         "what": "every agent has the model and effort of TKT-7"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-run.js",
+        "what": "one runner step per gate, each verdict its exit code; the integrator only on a conflict and at finish (LV-P0-04, LV-P0-05)"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-plan.js",
+        "what": "the ticket check with the planner facts, and the three checks of the written plan, each one runner step (LV-P0-04)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_batched_steps.py",
+        "what": "a batched command line keeps each command's output and exit code, and skips a guarded command after a failure"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_run_gate_and_integration.py",
+        "what": "the run gate is one runner step; a wave without conflict needs no integrator, a conflict goes to it with what integrate printed"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/runner.md",
+        "what": "runs the one command line it is given, all of a gate's commands included, and reports every line unchanged"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/integrator.md",
+        "what": "called only when integrate stops, and for finish"
       }
     ],
     "TKT-8": [
@@ -223,7 +318,42 @@
       {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
-        "what": "the scribe writes the timings at the end of every run"
+        "what": "writes the event rows it noted and the timings with progress.py in a runner step, each --row shell-quoted; the scribe only as the fallback of a checkout without the event command"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-plan.js",
+        "what": "writes the Plan written and Plan check failed rows with progress.py event, and the references, the timings and the board move, in runner steps"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/records/test_progress_events.py",
+        "what": "progress.py event appends timed rows to the Events table, makes it when missing, and never writes the same row twice (LV-P0-09)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_tokens.py",
+        "what": "the timings and the progress report count each API call once, and measure the context of each step's first call (LV-P0-15)"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/scribe.md",
+        "what": "the scribe writes event rows with progress.py event, never by hand, only when a workflow asks it to; it keeps TICKET.md's status, PLAN.md's Push line, REVIEW.md and the follow-ups"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/events/test_scripted_event_rows.py",
+        "what": "ticket-run.js and ticket-plan.js write their event rows with progress.py event and the scribe appends none; a checkout without the command gets its rows from the scribe (LV-P0-09, TKT-11)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/events/test_shell_quoted_rows.py",
+        "what": "a row with quotes, $ and backticks reaches the Events table unchanged through the shell-quoted --row of both workflows"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/records/test_progress_timings_file.py",
+        "what": "progress.py timings --write --file writes the timings into the file given, never the main checkout's"
       }
     ],
     "TKT-11": [
@@ -253,6 +383,11 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_ticket_workflows.py",
         "what": "a finding owned by several tasks becomes one fix task; findings on TICKET.md and PLAN.md go to the ticket-writer and the scribe (L-34, L-41)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_review_continues.py",
+        "what": "a re-run after blocking findings continues with the confirm-only review of them, never a new full review (LV-P0-07)"
       }
     ],
     "TKT-13": [
@@ -270,6 +405,21 @@
         "kind": "test",
         "path": "tests/harness/check_touched/test_check_touched.py",
         "what": "the stop hook"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/test_check_touched_selection.py",
+        "what": "the tests, front ends, lock install and Playwright listing the change selects, as the verifier and CI do (LV-P0-01)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/test_check_touched_layout.py",
+        "what": "each layer's checks, whole test folders and mypy with its source folder on MYPYPATH"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_clean_tree.py",
+        "what": "the checks run in a clean tree without ignored files, holding the earlier waves, removed afterwards"
       },
       {
         "kind": "test",
@@ -358,6 +508,21 @@
         "what": "the start rule and the area locks"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py",
+        "what": "a pyproject.toml or a package.json holds its lock file in the file lock, named in the plan or not (LV-P0-02)"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/check_touched.py",
+        "what": "a worker's file another open ticket owns, and a folder over the limit with the open tickets, fail in the worker"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_open_tickets.py",
+        "what": "the stop hook refuses another open ticket's file and a folder over the limit once the open tickets merge"
+      },
+      {
         "kind": "script",
         "path": ".claude/scripts/tickets/ticket_tree.py",
         "what": "one checkout, the ticket's own files, one commit each"
@@ -401,6 +566,11 @@
         "kind": "test",
         "path": "tests/harness/checks/gaps/test_checks_structure_across_tickets.py",
         "what": "two open tickets crowding one folder past the limit fail on this ticket's files; folders expanded, deletions and __init__/conftest not counted; not applicable alone"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/test_groups.py",
+        "what": "a ticket whose ticket-run is at its gate counts as running and holds its area: no CAN START for it or for a ticket of the same area"
       }
     ],
     "TKT-17": [
@@ -460,6 +630,21 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_ticket_workflows.py",
         "what": "the push gate is wired"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/checks.py",
+        "what": "the push run reuses the verdict that passed while the key of the code it checked is unchanged (verified.json)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/pre_push/test_checks_reuse.py",
+        "what": "the code checks are not run again on an unchanged tree, and run again when one byte changed"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/records/test_progress_review.py",
+        "what": "progress.py review records the start and the end of the person's code review, once each (LV-P0-15)"
       }
     ],
     "TKT-19": [
@@ -477,6 +662,16 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
         "what": "every agent definition says that a relayed user request is the coordinator's and not its task"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/check_touched.py",
+        "what": "a test that does not load for its own fault goes back to its test-writer before any implementer meets it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "the test-writer proves its tests load (collection, type check, Playwright listing) before its hand-off"
       }
     ],
     "TKT-20": [
@@ -494,6 +689,16 @@
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
         "what": "groups, done sub-issues left out, the watch that keeps going while the plans of a group are written"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/reports/roadmap_gantt.py",
+        "what": "pilots names the pilot ticket of each kind of new area of a phase, until a ticket of that kind is merged (LV-P0-10)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_pilots.py",
+        "what": "one pilot per kind of new area, the ticket that can start first; an area an earlier phase built needs none; a kind merged once is rehearsed"
       }
     ],
     "TKT-21": [
@@ -528,6 +733,11 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_enforcement.py",
         "what": "every rule has an enforcer that exists, beyond reading alone; the rules are numbered TKT-1 to TKT-n with their headings, counted from the file, never by hand"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/rules/test_rules_index.py",
+        "what": "the files every session loads stay under their byte budget, and every index entry links its own page, which holds the rule's heading, Rule, Why and Check, in a statement of at most three lines (LV-P0-08)"
       }
     ],
     "TKT-23": [
@@ -550,6 +760,11 @@
         "kind": "test",
         "path": "tests/harness/board/test_board.py",
         "what": "a resumed bootstrap counts what exists as done"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/test_ticket_tree.py",
+        "what": "finish run again after a failed push publishes the ticket's commit; it still refuses once the ticket is published"
       }
     ],
     "TKT-24": [
@@ -809,6 +1024,21 @@
         "kind": "agent",
         "path": ".claude/agents/efficiency-analyst.md",
         "what": "writes the report from the collector's facts and the template, then runs the check"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/measures/test_efficiency_measures.py",
+        "what": "the collector reads the code review time, the first-call context, the coordinator's work of HARNESS-WORK-P<n>.md and the pull requests left to a person (LV-P0-12, LV-P0-15)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_coordinator.py",
+        "what": "progress.py coordinator measures the main session and its helper agents by branch, each call once, the workflows left out"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_calibrate.py",
+        "what": "calibrate sets the agent hours of each size from a finished phase: the median with enough tickets, else the phase's ratio (LV-P0-14)"
       }
     ],
     "TKT-31": [

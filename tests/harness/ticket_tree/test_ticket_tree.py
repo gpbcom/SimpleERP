@@ -38,6 +38,7 @@ from tests.harness.ticket_tree.helpers import (
     make_repo,
     run,
     run_json,
+    state_path,
     task_args,
     worker_writes,
 )
@@ -305,6 +306,38 @@ class TestTicketTree:
         assert git(remote, "rev-parse", SHARED_BRANCH) == git(main, "rev-parse", SHARED_BRANCH)
         assert git(remote, "rev-parse", "develop") == git(main, "rev-parse", "develop")
         assert commit_count(main, "develop") == 1
+
+    def test_finish_run_again_after_a_failed_push_publishes_the_commit_it_made(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        remote = with_remote(tmp_path, main)
+        run_json(main, "prepare")
+        worker_writes(main, "w1", "K01", {"src/new.py": "x = 1\n"})
+        run_json(main, "integrate", "--task", "K01")
+        assert documents_problems(main, "In [`src/new.py:1`](../../../src/new.py#L1).", "") == ""
+        away = tmp_path / "remote-away.git"
+        remote.rename(away)
+        failed = run(main, "finish", "--no-pull-request")
+        assert failed.returncode != 0
+        assert git(main, "log", "-1", "--format=%s", SHARED_BRANCH) == TICKET_TITLE
+        away.rename(remote)
+        again = run(main, "finish", "--no-pull-request")
+        assert again.returncode == 0, again.stderr
+        assert git(remote, "rev-parse", SHARED_BRANCH) == git(main, "rev-parse", SHARED_BRANCH)
+        assert git(main, "log", "--format=%s", f"develop..{SHARED_BRANCH}").splitlines() == [TICKET_TITLE]
+        assert not state_path(main, TICKET).exists()
+
+    def test_finish_run_again_after_a_published_ticket_still_refuses(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        with_remote(tmp_path, main)
+        run_json(main, "prepare")
+        worker_writes(main, "w1", "K01", {"src/new.py": "x = 1\n"})
+        run_json(main, "integrate", "--task", "K01")
+        assert documents_problems(main, "In [`src/new.py:1`](../../../src/new.py#L1).", "") == ""
+        assert run(main, "finish", "--no-pull-request").returncode == 0
+        run_json(main, "prepare")
+        result = run(main, "finish", "--no-pull-request")
+        assert result.returncode != 0
+        assert "nothing to commit" in (result.stdout + result.stderr)
 
     def test_two_finishes_give_two_commits_on_the_shared_branch(self, tmp_path: Path) -> None:
         main = two_tickets(tmp_path)

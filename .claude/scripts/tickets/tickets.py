@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -22,6 +23,7 @@ from roadmap_gantt import areas, key, known_folders, roadmap_rows  # noqa: E402
 from ticket_tree import (  # noqa: E402
     BRANCH_PREFIX,
     DEVELOP,
+    LOCK_FILES,
     REMOTE,
     SHARED_BRANCH,
     TICKET_SUBJECT,
@@ -58,7 +60,8 @@ its own worktree on ``feature/<ID>`` until ``prune`` removes it once merged.
   committed on ``feature/tickets`` with its pull request open), an open ticket that changes one of the same areas (a
   service, a front end, a shared package, an infrastructure folder: see ``roadmap_gantt.areas``), a ticket open or
   committed and not merged yet whose plan changes one of the files of this ticket's plan (file lock: the ``files`` of
-  the tasks of the json block of ``PLAN.md``, such as ``uv.lock``, which areas do not cover), or a ticket that
+  the tasks of the json block of ``PLAN.md``, such as ``uv.lock``, which areas do not cover, and the lock file that a
+  ``pyproject.toml``, a ``package.json`` or a package folder of the plan changes with it), or a ticket that
   follows an external item (its ``field`` entry: a partner, a real company, a certification) before that item has
   happened. It exits 1 when it prints anything, unless ``--force``.
 - ``list`` prints the open tickets, the files each owns and its areas.
@@ -113,11 +116,18 @@ STATES = [
     ("no_plan", "⬜", "no plan"),
 ]
 PLAN_WORKFLOW = "ticket-plan"
+RUN_WORKFLOW = "ticket-run"
 JOURNAL_TYPES = {"launched", "started", "result"}
 JOURNAL_QUIET_S = 90
 RUN_STALLED_S = 20 * 60
 ICON = {name: icon for name, icon, _ in STATES}
 LABEL = {name: label for name, _, label in STATES}
+# The package folders of the layout (D438) whose manifest a lock file is computed from: a plan that creates one of
+# them changes that lock too.
+LOCKED_PACKAGES = {
+    "uv.lock": ("backend/models", "backend/shared/*", "backend/services/*", "plugins/*", "sdk"),
+    "pnpm-lock.yaml": ("frontend/*", "frontend/portals/*", "frontend/packages/*"),
+}
 
 
 ######################
@@ -220,14 +230,36 @@ def plan_files(main: Path, ticket: str) -> Set[str]:
     for task in tasks if isinstance(tasks, list) else []:
         files = task.get("files") if isinstance(task, dict) else None
         found |= {str(name).strip().removeprefix("./") for name in files or [] if str(name).strip()}
-    return {name for name in found if not name.startswith(ticket_folder(ticket))}
+    return with_lock_files({name for name in found if not name.startswith(ticket_folder(ticket))})
+
+
+def with_lock_files(names: Set[str]) -> Set[str]:
+    """Return ``names`` with the lock files they change without naming them (TKT-16, LV-P0-02).
+
+    A ticket that changes a ``pyproject.toml`` changes ``uv.lock``, and one that changes a ``package.json`` changes
+    ``pnpm-lock.yaml``, whether or not its plan says so; so does a plan that creates a whole package folder. Two such
+    tickets running at once leave the shared checkout's lock holding both their packages, which neither can commit
+    (T0.09, T0.10 and T0.12 stopped on it in P0): the file lock keeps them apart.
+    """
+    implied: Set[str] = set()
+    for name in names:
+        bare = name.rstrip("/")
+        for lock, sources, _ in LOCK_FILES:
+            folders = LOCKED_PACKAGES.get(lock, ())
+            if Path(bare).name in sources or any(
+                bare.count("/") == folder.count("/") and fnmatch(bare, folder) for folder in folders
+            ):
+                implied.add(lock)
+    return names | implied
 
 
 def held_files(main: Path, ticket: str) -> Set[str]:
     """Return the files an open ticket holds: those of its plan, and those its tasks changed (``state.json``)."""
     recorded = load_state(main, ticket).get("paths")
     changed = {str(path) for path in recorded} if isinstance(recorded, list) else set()
-    return plan_files(main, ticket) | {path for path in changed if path not in (".", ticket_folder(ticket))}
+    return plan_files(main, ticket) | with_lock_files(
+        {path for path in changed if path not in (".", ticket_folder(ticket))}
+    )
 
 
 def plan_state(main: Path, ticket: str) -> str:
@@ -278,6 +310,19 @@ def plan_run_active(run: Path, now: float) -> Optional[str]:
     return found.group(0) if found else None
 
 
+def live_tickets(main: Path, workflow: str) -> Set[str]:
+    """Return the tickets a workflow (``ticket-plan`` or ``ticket-run``) works on now, read from its journals."""
+    now = time.time()
+    found: Set[str] = set()
+    for project in claude_projects(main):
+        for script in project.glob(f"*/workflows/scripts/{workflow}-*.js"):
+            run = script.parents[2] / "subagents" / "workflows" / script.name[len(workflow) + 1 : -len(".js")]
+            ticket = plan_run_active(run, now)
+            if ticket:
+                found.add(ticket)
+    return found
+
+
 def planning_tickets(main: Path) -> Set[str]:
     """Return the tickets whose plan a ``ticket-plan`` workflow is writing now, read from the workflows' journals.
 
@@ -286,14 +331,31 @@ def planning_tickets(main: Path) -> Set[str]:
           it from a ticket nobody planned. Without this, ``watch`` of a group that ``/issue-plan`` is planning ended
           at its first report, every ticket "waiting for the person" (TKT-20).
     """
-    now = time.time()
-    found: Set[str] = set()
-    for project in claude_projects(main):
-        for script in project.glob(f"*/workflows/scripts/{PLAN_WORKFLOW}-*.js"):
-            run = script.parents[2] / "subagents" / "workflows" / script.name[len(PLAN_WORKFLOW) + 1 : -len(".js")]
-            ticket = plan_run_active(run, now)
-            if ticket:
-                found.add(ticket)
+    return live_tickets(main, PLAN_WORKFLOW)
+
+
+def starting_tickets(main: Path, running: Set[str]) -> Set[str]:
+    """Return the tickets whose ``ticket-run`` workflow is live but not recorded as open yet.
+
+    Notes:
+        - A run records its ticket only at ``ticket_tree.py prepare``, after its gate, plan check and start rule.
+          Until then the ticket looked approved and free: ``watch`` printed ``CAN START`` for it, and for every
+          ticket sharing its area, so ``/issue-run`` could start a ticket twice or start two tickets on the same
+          files (2026-11-28, T1.08 then T1.20 and T1.29 in ``backend/services/devops``, TKT-16).
+    """
+    return live_tickets(main, RUN_WORKFLOW) - running
+
+
+def starting_overlaps(main: Path, ticket: str, starting: Set[str]) -> List[str]:
+    """Return why a ticket waits for a ticket that starts now and changes one of its areas or plan files."""
+    tickets = graph(main)
+    mine, files = area_of(tickets, ticket), plan_files(main, ticket)
+    found: List[str] = []
+    for other in sorted(starting - {ticket}):
+        if shared_areas(mine, area_of(tickets, other)):
+            found.append(f"{other} starts now and changes the same area: wait for it (area lock).")
+        elif shared_files(files, plan_files(main, other)):
+            found.append(f"{other} starts now and changes the same files: wait for it (file lock).")
     return found
 
 
@@ -525,6 +587,7 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
     done = merged | finished
     running = open_tickets(main)
     planning = planning_tickets(main)
+    starting = starting_tickets(main, set(running))
     tickets = graph(main)
     all_done = set(done_tickets(main))
     found: List[Dict[str, object]] = []
@@ -535,11 +598,15 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
             state = "review"
         elif ticket in running:
             state = "code_review" if plan_state(main, ticket) == "code_review" else "running"
+        elif ticket in starting:
+            state = "running"
         else:
             state = plan_state(main, ticket)
             if state in ("no_plan", "planned") and ticket in planning:
                 state = "planning"
         blockers = problems(main, ticket, done, merged, all_done) if state == "approved" else []
+        if state == "approved" and not blockers:
+            blockers = starting_overlaps(main, ticket, starting)
         deps = [d for d in tickets.get(ticket, {}).get("deps", []) if d not in done]  # type: ignore[union-attr]
         found.append(
             {

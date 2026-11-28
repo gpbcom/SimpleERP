@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -17,7 +19,7 @@ from typing import Dict, List, Optional, Tuple, Union
 USAGE = """Run every applicable check of a ticket deterministically, save the evidence, and print the verdict as JSON.
 
 Usage, from the repository root, on the ticket branch:
-    python3 .claude/scripts/tickets/checks.py --ticket T0.01 [--base develop]
+    python3 .claude/scripts/tickets/checks.py --ticket T0.01 [--base develop] [--no-reuse]
 
 Which checks apply is decided here, never by a model (TKT-6): a check whose target does not exist yet (no pnpm
 workspace, no front-end package, no Python source for mypy, no ``helm`` on the PATH) is reported under
@@ -36,6 +38,16 @@ ticket's own changes (TKT-6), made on disk beside the main checkout (``.<reposit
 and removed afterwards; the evidence is still written to the ticket's folder. Because that tree leaves the other
 tickets out, ``structure with open tickets`` counts the Python files of each folder with every open ticket's files.
 Each changed image is built and scanned with Trivy as CI's images job does (``trivy <folder>``), then removed.
+A ticket that changes an image folder, ``compose.e2e.yaml`` or a front end also starts the stack of
+``compose.e2e.yaml`` from the clean tree (``compose up``, its images built from it) and runs each front end's
+Playwright tests against it, as CI's e2e job does, before the push; the stack and its images are removed afterwards.
+
+A verdict that passed is recorded in ``<git common dir>/erp/<ID>/verified.json`` with the key of what it checked: the
+tree of ``HEAD`` with the ticket's own changes outside ``docs/tickets/<ID>/`` (a git tree written on a temporary
+index, as ``ticket_tree.py`` writes its trees), the files changed, the base, this script and the tools on the
+``PATH``, and the other open tickets' files. A later run with the same key reuses that verdict instead of running the
+code checks again (``"reused"`` in the verdict, TKT-18); the ticket's documents are always checked again, since the
+documents change between runs. ``--no-reuse`` runs every check whatever was recorded.
 """
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -585,6 +597,202 @@ def trivy_checks(checks: Checks, changed: List[str]) -> None:
             run(["docker", "image", "rm", "--force", image], cwd=checks.root)
 
 
+E2E_COMPOSE = "compose.e2e.yaml"
+E2E_TAG = "e2e"
+E2E_APPS = ("frontend/*/e2e", "frontend/portals/*/e2e")
+# A published port of compose.e2e.yaml that a variable may move (``${ERP_PLATFORM_PORT:-8000}``).
+COMPOSE_PORT = re.compile(r"\$\{(ERP_[A-Z0-9_]+_PORT):-(\d+)\}")
+
+
+def e2e_changed(changed: List[str], root: Path) -> bool:
+    """Tell whether a change reaches the end-to-end tests: an image folder, ``compose.e2e.yaml`` or a front end."""
+    return bool(image_folders(changed, root)) or any(
+        name == E2E_COMPOSE or name.startswith("frontend/") for name in changed
+    )
+
+
+def free_port() -> int:
+    """Return a TCP port of this machine that nothing listens on now."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        return int(probe.getsockname()[1])
+
+
+def e2e_ports(root: Path) -> Dict[str, str]:
+    """Return a free port for each published port of ``compose.e2e.yaml`` that a variable may move.
+
+    A stack started on the default ports would clash with a service the person runs on the laptop, or with the stack
+    of another ticket's checks.
+    """
+    text = (root / E2E_COMPOSE).read_text(encoding="utf-8")
+    return {name: str(free_port()) for name in sorted({name for name, _ in COMPOSE_PORT.findall(text)})}
+
+
+def e2e_apps(root: Path) -> List[str]:
+    """Return the front ends that have Playwright tests (an ``e2e/`` folder), as ``.github/scripts/playwright.sh``."""
+    return sorted(
+        str(path.parent.relative_to(root)) for pattern in E2E_APPS for path in root.glob(pattern) if path.is_dir()
+    )
+
+
+def e2e_checks(checks: Checks, changed: List[str]) -> None:
+    """Start the stack of ``compose.e2e.yaml`` from the clean tree and run Playwright against it, as CI's e2e job does.
+
+    CI's images job starts the real images with ``compose.e2e.yaml`` and runs every front end's Playwright tests
+    against them; the local checks did neither, so a broken stack or screen was found only after the push (LV-P0-11).
+    The images are built from the clean tree (``compose up --build``), named after this process
+    (``erp-checks-<pid>-<name>:e2e``), and the stack runs under its own project name on free ports; the stack, its
+    volumes and the images it built are removed whatever happened (TKT-27). Each front end with an ``e2e/`` folder
+    runs ``playwright test`` with ``ERP_E2E_BASE_URL`` set to its own published port (``ERP_<APP>_PORT``). Without
+    ``docker``, or without ``compose.e2e.yaml`` in the tree, the check is not applicable; without ``pnpm``, the
+    Playwright part is.
+    """
+    name = "e2e"
+    root = checks.root
+    if not e2e_changed(changed, root):
+        checks.skip(name, "no image folder, compose.e2e.yaml or front end changed")
+        return
+    if not (root / E2E_COMPOSE).is_file():
+        checks.skip(name, f"no {E2E_COMPOSE} in the tree yet")
+        return
+    if shutil.which("docker") is None:
+        checks.skip(name, "docker not installed on the PATH")
+        return
+    prefix = f"{TREE_PREFIX}{os.getpid()}"
+    ports = e2e_ports(root)
+    env = {"ERP_IMAGE_PREFIX": prefix, "ERP_IMAGE_TAG": E2E_TAG, **ports}
+    compose = ["docker", "compose", "-p", f"{prefix}-e2e", "-f", E2E_COMPOSE]
+    try:
+        if not checks.check("compose up", [*compose, "up", "--build", "--detach", "--wait"], E2E_COMPOSE, env=env):
+            return
+        apps = e2e_apps(root)
+        if not apps:
+            checks.skip("playwright", "no front end has an e2e/ folder")
+            return
+        if shutil.which("pnpm") is None:
+            checks.skip("playwright", "pnpm is not installed on the PATH")
+            return
+        if "pnpm install" not in checks.passed and not checks.check(
+            "pnpm install", ["pnpm", "install", "--frozen-lockfile"], "pnpm-lock.yaml"
+        ):
+            return
+        for app in apps:
+            port = ports.get(f"ERP_{Path(app).name.upper().replace('-', '_')}_PORT")
+            app_env = {**env, "ERP_E2E_BASE_URL": f"http://localhost:{port}"} if port else env
+            config = (
+                ["--config", "e2e/playwright.config.ts"]
+                if (root / app / "e2e" / "playwright.config.ts").is_file()
+                else []
+            )
+            playwright = ["pnpm", "--dir", app, "exec", "playwright"]
+            if checks.check(
+                f"playwright install {app}", [*playwright, "install", "chromium"], f"{app}/e2e", env=app_env
+            ):
+                checks.check(f"playwright {app}", [*playwright, "test", *config], f"{app}/e2e", env=app_env)
+    finally:
+        _, images = run([*compose, "config", "--images"], root, env)
+        run([*compose, "down", "--volumes", "--remove-orphans"], root, env)
+        for image in sorted({line.strip() for line in images.splitlines() if line.strip().startswith(prefix)}):
+            run(["docker", "image", "rm", "--force", image], root)
+
+
+VERIFIED_FILE = "verified.json"
+Verdict = Dict[str, Union[bool, List[str], List[Dict[str, Union[str, bool]]], Dict[str, str]]]
+DOCUMENT_CHECKS = ("ticket refs", "plan view")
+# The tools whose presence decides whether a check applies: a verdict made without one is not reused once it is there.
+CHECK_TOOLS = ("uv", "pnpm", "terraform", "helm", "docker", "trivy")
+
+
+def ticket_tree_id(changed: List[str], root: Path = ROOT) -> str:
+    """Return the git tree of ``HEAD`` with the given changes of ``root``, written on a temporary index.
+
+    Nothing the person or an agent sees changes: the real index is never touched, and the temporary one lives beside
+    the clean trees, on disk (TKT-27). The Git LFS filter is off, so that no file is sent through ``git-lfs``.
+    """
+    with tempfile.TemporaryDirectory(dir=checks_folder(root)) as folder:
+        env = {"GIT_INDEX_FILE": str(Path(folder) / "index")}
+        no_lfs = [*GIT_WITHOUT_LFS, "-c", "filter.lfs.clean="]
+        run(["git", "read-tree", "HEAD"], root, env)
+        present = [name for name in changed if (root / name).is_file()]
+        gone = [name for name in changed if not (root / name).is_file()]
+        if present:
+            run([*no_lfs, "add", "-f", "--", *present], root, env)
+        if gone:
+            run(["git", "rm", "--cached", "-q", "--ignore-unmatch", "--", *gone], root, env)
+        code, tree = run(["git", "write-tree"], root, env)
+    return tree.strip() if code == 0 else ""
+
+
+def code_files(ticket: str, changed: List[str]) -> List[str]:
+    """Return the changed files the code checks judge: every one but the ticket's own documents.
+
+    The documents of ``docs/tickets/<ID>/`` change between two verify rounds (the events, the evidence, the review
+    note), so they never make the code checks run again; they are checked again on every run instead.
+    """
+    folder = f"docs/tickets/{ticket}/"
+    return [name for name in changed if not name.startswith(folder)]
+
+
+def verify_key(ticket: str, base: str, changed: List[str], root: Path = ROOT) -> Dict[str, str]:
+    """Return what a verdict of the code checks depends on, and its digest under ``key``.
+
+    The tree of the code, the files changed, the base they are changed from, this script, the tools on the ``PATH``
+    and the files of the other open tickets (``structure with open tickets``): when one of them differs, the code
+    checks run again.
+    """
+    files = code_files(ticket, changed)
+    _, merge_base = run(["git", "merge-base", base, "HEAD"], root)
+    others = {name: paths for name, paths in open_ticket_files(main_checkout(root)).items() if name != ticket}
+    parts = {
+        "tree": ticket_tree_id(files, root),
+        "base": merge_base.strip(),
+        "files": hashlib.sha256("\n".join(files).encode("utf-8")).hexdigest(),
+        "script": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "tools": ",".join(tool for tool in CHECK_TOOLS if shutil.which(tool)),
+        "others": hashlib.sha256(json.dumps(others, sort_keys=True).encode("utf-8")).hexdigest(),
+    }
+    parts["key"] = hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()
+    return parts
+
+
+def verified_path(ticket: str, root: Path = ROOT) -> Optional[Path]:
+    """Return ``<git common dir>/erp/<ID>/verified.json``, where the last verdict that passed is recorded."""
+    common = common_dir(root)
+    return common / STATE_FOLDER / ticket / VERIFIED_FILE if common is not None else None
+
+
+def recorded_verdict(ticket: str, key: Dict[str, str], root: Path = ROOT) -> Optional[Dict[str, object]]:
+    """Return the recorded verdict of the code checks when it passed with the same key, else None."""
+    path = verified_path(ticket, root)
+    if path is None or not path.is_file() or not key.get("tree"):
+        return None
+    try:
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+    return recorded if isinstance(recorded, dict) and recorded.get("key") == key["key"] else None
+
+
+def record_verdict(
+    ticket: str, key: Dict[str, str], verdict: Verdict, code_checks: List[str], root: Path = ROOT
+) -> None:
+    """Record a verdict that passed, with its key and the code checks it ran, for a later run to reuse (TKT-18)."""
+    path = verified_path(ticket, root)
+    if path is None or not key.get("tree"):
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    listed = verdict.get("passed_checks", [])
+    passed = [str(name) for name in listed if str(name) in code_checks] if isinstance(listed, list) else []
+    record = {
+        "key": key["key"],
+        "tree": key["tree"],
+        "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "passed_checks": passed,
+        "not_applicable": verdict.get("not_applicable", []),
+    }
+    path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+
+
 def python_file_counts(paths: List[str], root: Path) -> Dict[str, List[str]]:
     """Return the Python files of each folder the folder limit covers, as ``tests/conventions/`` counts them.
 
@@ -720,6 +928,12 @@ def main() -> int:
         return 2
     changed = changed_files(base, ticket)
     sweep_stale_trees()
+    key = verify_key(ticket, base, changed)
+    recorded = None if "--no-reuse" in args else recorded_verdict(ticket, key)
+    if recorded is not None:
+        verdict = reused_checks(ticket, recorded)
+        print(json.dumps(verdict))
+        return 0 if verdict["passed"] else 1
     tree = isolated_tree(changed) if own_paths(ticket) is not None else ROOT
     try:
         verdict = run_checks(ticket, base, changed, tree)
@@ -729,38 +943,78 @@ def main() -> int:
     finally:
         if tree != ROOT:
             remove_tree(tree)
+    if verdict["passed"]:
+        record_verdict(ticket, key, verdict, code_check_names(verdict))
     print(json.dumps(verdict))
     return 0 if verdict["passed"] else 1
 
 
-def run_checks(
-    ticket: str, base: str, changed: List[str], root: Path
-) -> Dict[str, Union[bool, List[str], List[Dict[str, Union[str, bool]]]]]:
-    """Run every applicable check of the ticket in ``root`` and return the verdict."""
-    checks = Checks(ticket, root, changed)
+def code_check_names(verdict: Verdict) -> List[str]:
+    """Return the checks of a verdict that judge the code: every check but those of the ticket's documents."""
+    passed = verdict["passed_checks"]
+    return [str(name) for name in passed if str(name) not in DOCUMENT_CHECKS] if isinstance(passed, list) else []
+
+
+def code_checks(checks: Checks, changed: List[str]) -> None:
+    """Run every applicable check of the code, the tools of ``AGENT.md`` and CI's image and end-to-end jobs."""
     python_checks(checks, changed)
     typescript_checks(checks, changed)
     terraform_checks(checks, changed)
     helm_checks(checks, changed)
     trivy_checks(checks, changed)
+    e2e_checks(checks, changed)
     structure_checks(checks)
     readme_checks(checks, changed)
+
+
+def document_checks(checks: Checks, ticket: str) -> None:
+    """Check the ticket's documents: they refer to the specification, and the view of ``PLAN.md`` is up to date."""
     folder = f"docs/tickets/{ticket}"
     checks.check(
         "ticket refs", ["python3", ".claude/scripts/tickets/ticket_refs.py", "check", "--ticket", ticket], folder
     )
-    if (root / folder / "PLAN.md").is_file():
+    if (checks.root / folder / "PLAN.md").is_file():
         checks.check(
             "plan view",
             ["python3", ".claude/scripts/tickets/plan.py", "check", "--ticket", ticket],
             f"{folder}/PLAN.md",
         )
+
+
+def verdict_of(checks: Checks) -> Verdict:
     return {
         "passed": not checks.failures,
         "failures": checks.failures,
         "not_applicable": checks.not_applicable,
         "passed_checks": checks.passed,
     }
+
+
+def run_checks(ticket: str, base: str, changed: List[str], root: Path) -> Verdict:
+    """Run every applicable check of the ticket in ``root`` and return the verdict."""
+    checks = Checks(ticket, root, changed)
+    code_checks(checks, changed)
+    document_checks(checks, ticket)
+    return verdict_of(checks)
+
+
+def reused_checks(ticket: str, recorded: Dict[str, object], root: Path = ROOT) -> Verdict:
+    """Return the verdict of a run whose code is unchanged since it passed: the recorded code checks, the documents
+    checked again (TKT-18).
+
+    The push run after the person's code review checked the same code a minute after the last verify that passed
+    (28 times in P0, LV-P0-13): the code checks are not run again while the key of what they judge is the same. The
+    documents change between runs, so they are always checked again, in the checkout.
+    """
+    checks = Checks(ticket, root, [])
+    document_checks(checks, ticket)
+    note = f"Reused the verdict of {recorded.get('at')}: the code is the tree {recorded.get('tree')}, unchanged since it passed."
+    checks.save("reused verdict", "# checks.py", "the code checks were not run again (TKT-18)", note)
+    verdict = verdict_of(checks)
+    verdict["passed_checks"] = [*[str(name) for name in recorded.get("passed_checks", [])], *checks.passed]  # type: ignore[attr-defined]
+    verdict["not_applicable"] = [str(name) for name in recorded.get("not_applicable", [])]  # type: ignore[attr-defined]
+    verdict["reused"] = {"tree": str(recorded.get("tree")), "at": str(recorded.get("at"))}
+    return verdict
 
 
 if __name__ == "__main__":

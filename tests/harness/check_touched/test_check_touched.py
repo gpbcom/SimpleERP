@@ -11,6 +11,7 @@ from pydantic import JsonValue
 # First-party imports
 from tests.harness.check_touched.helpers import (
     COUNTER_NAME,
+    DETECT_CHANGES,
     add_worktree,
     catalogue_text,
     echo_rule,
@@ -18,6 +19,7 @@ from tests.harness.check_touched.helpers import (
     git,
     git_dir,
     make_repo,
+    repository_file,
     run_hook,
     run_ticket_tree,
 )
@@ -130,12 +132,14 @@ class TestCheckTouched:
         "path",
         [".claude/hooks/x.py", ".claude/scripts/x.py", ".claude/scripts/tickets/x.py", ".claude/skills/a/scripts/x.py"],
     )
-    def test_a_harness_script_change_lists_its_tests_only_when_they_exist(self, tmp_path: Path, path: str) -> None:
-        main = make_repo(tmp_path, None)
+    def test_a_harness_script_change_lists_the_repository_tests_once_they_exist(
+        self, tmp_path: Path, path: str
+    ) -> None:
+        main = make_repo(tmp_path, None, {DETECT_CHANGES: repository_file(DETECT_CHANGES)})
         worker = add_worktree(main, tmp_path)
         script = worker / path
         script.parent.mkdir(parents=True, exist_ok=True)
         script.write_text("x = 1\n", encoding="utf-8")
         assert "pytest" not in run_hook(worker, "--dry-run").stdout
         (worker / "tests" / "harness" / "x").mkdir(parents=True)
-        assert "uv run pytest tests/harness/x -n 2" in run_hook(worker, "--dry-run").stdout
+        assert "pytest tests: uv run --all-packages pytest tests -q -n 2" in run_hook(worker, "--dry-run").stdout

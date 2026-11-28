@@ -38,6 +38,10 @@ brought each ticket, and the harness, CI and fix merges of the phase's window (t
 it. With ``gh`` and a login (not ``--offline``), it adds each pull request's open-to-merge time and, for the tickets'
 pull requests, the check runs of every pushed commit; without them, those facts are "not known" (TKT-24). It prints
 the facts as Markdown tables, or as JSON with ``--json``: the report is written from them, never from memory (TKT-8).
+It also reads what ``progress.py`` records besides the timings: the person's code review (``Code review started`` and
+``ended`` events, TKT-18), the context of each step's first call (the fixed context every step loads), and the
+coordinator's work of ``docs/tickets/HARNESS-WORK-P<n>.md`` (``progress.py coordinator --phase P<n> --write``); and,
+with ``gh``, whether a pull request was left to a person (its ``needs-person`` label, TKT-15).
 
 ``check`` prints one line per problem of each report present (a section missing or out of order, no lever, a lever
 with no priority, a placeholder left) and, for every **done** phase (all its tickets done, ``done_tickets()``,
@@ -61,6 +65,8 @@ EVENT_KINDS = (
     ("plan_approved", re.compile(r"^Plan approved")),
     ("plan_changes", re.compile(r"^Plan change")),
     ("push_approved", re.compile(r"^Push approved")),
+    ("code_review_start", re.compile(r"^Code review started")),
+    ("code_review_end", re.compile(r"^Code review ended")),
     ("code_review_waits", re.compile(r"^Waiting for the person's code review")),
     ("blocked_rounds", re.compile(r"blocking file\(s\) sent to their owners")),
     ("wave_stops", re.compile(r"^Stopped in wave")),
@@ -75,7 +81,10 @@ EVENT_KINDS = (
     ("work_left", re.compile(r"^Work left uncommitted")),
 )
 PERSON_BY = re.compile(r"person|👤|coordinator")
-SEEN_AS_APPROVAL = ("plan_approved", "push_approved", "plan_changes")
+SEEN_AS_APPROVAL = ("plan_approved", "push_approved", "plan_changes", "code_review_start", "code_review_end")
+WORK_FILE = "HARNESS-WORK-P{number}.md"
+WORK_KINDS = (("🧰", "harness"), ("🎫", "tickets"), ("⚪", "other"))
+NEEDS_PERSON = "needs-person"
 
 Facts = Dict[str, object]
 Tokens = Dict[str, int]
@@ -181,8 +190,54 @@ def timings(text: str) -> Facts:
         "between_s": seconds(measure("Time between runs")),
         "runs": int(measure("Workflow runs") or 0),
         "tokens_total": tokens(measure("Tokens consumed")),
+        "context_first_call": context_sizes(measure("Context of a step's first call")),
         "by_model": by_model,
         "run_list": runs,
+    }
+
+
+def context_sizes(text: str) -> Optional[Dict[str, int]]:
+    """Return the smallest, median and largest context of the steps' first calls (``34k · 37k · 54k``), or None."""
+    parts = [part.strip() for part in text.split("·")]
+    if len(parts) != 3 or not all(re.fullmatch(r"[\d.]+[kM]", part) for part in parts):
+        return None
+    return dict(zip(("smallest", "median", "largest"), (tokens(part) for part in parts)))
+
+
+def coordinator(text: str) -> Facts:
+    """Return the coordinator's work of a phase, written by ``progress.py coordinator`` (TKT-10, TKT-30).
+
+    The figures are between the ``<!-- coordinator -->`` markers: the measures, then one row per kind of work (harness
+    and fix branches, the tickets' branch, the rest) with its active time and tokens.
+    """
+    block = text.split("<!-- coordinator -->", 1)[1].split("<!-- /coordinator -->", 1)[0] if text else ""
+    measures: Dict[str, str] = {}
+    work: Dict[str, Facts] = {}
+    for line in block.splitlines():
+        if not line.startswith("|") or re.match(r"^\|\s*-{3}", line):
+            continue
+        row = cells(line)
+        if len(row) == 2:
+            measures[row[0]] = row[1]
+        kind = next((name for icon, name in WORK_KINDS if row[0].startswith(icon)), "")
+        if kind and len(row) == 7:
+            work[kind] = {
+                "active_s": seconds(row[1]),
+                "tokens": dict(zip((*TOKEN_NAMES, "total"), (tokens(cell) for cell in row[2:]))),
+            }
+
+    def measure(name: str) -> str:
+        return next((value for key, value in measures.items() if name in key), "")
+
+    return {
+        "found": bool(block.strip()),
+        "from": measure("From"),
+        "to": measure("To"),
+        "sessions": int(measure("Main sessions") or 0),
+        "agents": int(measure("Helper agents") or 0),
+        "active_s": seconds(measure("Active time")),
+        "tokens_total": tokens(measure("Tokens")),
+        "work": work,
     }
 
 
@@ -230,6 +285,8 @@ def event_facts(rows: List[Dict[str, str]]) -> Facts:
     harness_waits: List[int] = []
     plan_wait: Optional[int] = None
     review_waits: List[int] = []
+    review_times: List[int] = []
+    reviewing: Optional[datetime] = None
     written: Optional[datetime] = None
     waiting: Optional[datetime] = None
     for row in rows:
@@ -248,6 +305,13 @@ def event_facts(rows: List[Dict[str, str]]) -> Facts:
             if gap is not None:
                 review_waits.append(gap)
             waiting = None
+        if kind == "code_review_start":
+            reviewing = when
+        if kind == "code_review_end" and reviewing is not None:
+            took = minutes_between(reviewing, when)
+            if took is not None:
+                review_times.append(took)
+            reviewing = None
         if kind in ("review_full", "review_confirm"):
             found = re.search(r"(\d+) blocking", row["result"])
             blocking += int(found.group(1)) if found else 0
@@ -270,6 +334,7 @@ def event_facts(rows: List[Dict[str, str]]) -> Facts:
         "harness_waits": harness_waits,
         "plan_wait_min": plan_wait,
         "code_review_wait_min": review_waits,
+        "code_review_min": review_times,
     }
 
 
@@ -413,7 +478,7 @@ def gh(root: Path, *args: str) -> Optional[str]:
 
 def pull_request(root: Path, repo: str, number: int, with_checks: bool) -> Optional[Facts]:
     """Return a pull request's open-to-merge minutes and, when asked, the check runs of each of its commits."""
-    shown = gh(root, "pr", "view", str(number), "-R", repo, "--json", "createdAt,mergedAt,commits")
+    shown = gh(root, "pr", "view", str(number), "-R", repo, "--json", "createdAt,mergedAt,commits,labels")
     if shown is None:
         return None
     data = json.loads(shown)
@@ -421,6 +486,7 @@ def pull_request(root: Path, repo: str, number: int, with_checks: bool) -> Optio
     facts: Facts = {
         "open_to_merge_min": minutes_between(opened, merged_at),
         "commits": len(data.get("commits") or []),
+        "needs_person": any(label.get("name") == NEEDS_PERSON for label in data.get("labels") or []),
     }
     if not with_checks:
         return facts
@@ -654,6 +720,9 @@ def collect(root: Path, number: int, offline: bool = False) -> Facts:
                 "tickets_waiting": waited,
             }
         )
+    work_file = root / "docs" / "tickets" / WORK_FILE.format(number=number)
+    contexts = [r["timings"]["context_first_call"] for r in rows if r["timings"].get("context_first_call")]  # type: ignore[index, attr-defined]
+    medians = sorted(int(c["median"]) for c in contexts)  # type: ignore[index]
     deps = {t: [d for d in tickets.get(t, {}).get("deps", []) if d in members] for t in members}  # type: ignore[union-attr]
     weight = {str(r["ticket"]): int(r["timings"]["agent_s"] or 0) for r in rows}  # type: ignore[index]
     chain, chain_s = critical_path(members, deps, weight)
@@ -678,6 +747,15 @@ def collect(root: Path, number: int, offline: bool = False) -> Facts:
         "gaps": gaps,
         "github": "known" if github_known else "not known",
         "context_bytes": context_bytes(root, ref),
+        "context_first_call": {
+            "smallest": min(int(c["smallest"]) for c in contexts),  # type: ignore[index]
+            "median_of_tickets": medians[len(medians) // 2],
+            "largest": max(int(c["largest"]) for c in contexts),  # type: ignore[index]
+            "tickets": len(contexts),
+        }
+        if contexts
+        else None,
+        "coordinator": coordinator(work_file.read_text(encoding="utf-8") if work_file.is_file() else ""),
         "develop": ref,
     }
 
@@ -757,6 +835,7 @@ def totals_row(rows: List[Facts]) -> str:
     """Return the **All** row of the rework table: the sums over the phase's tickets, the waits as total and count."""
     plan_waits = [int(r["events"]["plan_wait_min"]) for r in rows if r["events"]["plan_wait_min"] is not None]  # type: ignore[index]
     review_waits = [int(w) for r in rows for w in r["events"]["code_review_wait_min"]]  # type: ignore[index, attr-defined]
+    review_times = [int(w) for r in rows for w in r["events"].get("code_review_min", [])]  # type: ignore[index, attr-defined]
     return (
         f"| **All** | {total(rows, 'events', 'verify_failed')}/{total(rows, 'events', 'counts', 'verify_rounds')} | "
         f"{total(rows, 'events', 'counts', 'check_stops')} | {total(rows, 'events', 'counts', 'environment_stops')} | "
@@ -767,6 +846,7 @@ def totals_row(rows: List[Facts]) -> str:
         f"{total(rows, 'events', 'counts', 'waits_ticket')}/{total(rows, 'events', 'counts', 'waits_harness')} | "
         f"{total(rows, 'events', 'person_actions')} | {minutes(sum(plan_waits))} over {len(plan_waits)} | "
         f"{minutes(sum(review_waits))} over {len(review_waits)} | "
+        f"{(minutes(sum(review_times)) + f' over {len(review_times)}') if review_times else 'not known'} | "
         f"{total(rows, 'follow_ups')} ({total(rows, 'harness_follow_ups')}) | "
         f"{total(rows, 'review', 'assumptions')} | {total(rows, 'evidences')} |"
     )
@@ -789,6 +869,31 @@ def ci_summary(rows: List[Facts]) -> str:
         f"({', '.join(f'#{n}' for n in failing) or 'none'}) · open to merge: {minutes(sum(waits))} in all, "
         f"{minutes(max(waits)) if waits else 'not known'} at most."
     )
+
+
+def coordinator_lines(facts: Facts) -> List[str]:
+    """Return the section of the coordinator's work: the main session and its helper agents, by kind of branch."""
+    work: Facts = facts["coordinator"]  # type: ignore[assignment]
+    name = WORK_FILE.format(number=str(facts["phase"])[1:])
+    out = ["", f"## Coordinator's work (`docs/tickets/{name}`)", ""]
+    if not work.get("found"):
+        command = f"python3 .claude/scripts/reports/progress.py coordinator --phase {facts['phase']} --write"
+        return [*out, f"Not known: run `{command}` on the machine that holds the transcripts."]
+    out += [
+        f"From {work['from']} to {work['to']}: {work['sessions']} main sessions, {work['agents']} helper agents, "
+        f"{span(work['active_s']) if work['active_s'] is not None else 'not known'} active, {k(int(work['tokens_total']))} tokens.",  # type: ignore[arg-type, call-overload]
+        "",
+        "| Work | Active time | Tokens | Share of the phase's ticket tokens |",
+        "| --- | --- | --- | --- |",
+    ]
+    rows: List[Facts] = facts["tickets"]  # type: ignore[assignment]
+    ticket_tokens = sum(int(r["timings"]["tokens_total"]) for r in rows)  # type: ignore[index, call-overload]
+    kinds: Dict[str, Facts] = work["work"]  # type: ignore[assignment]
+    for kind, used in kinds.items():
+        spent = int(used["tokens"].get("total", 0))  # type: ignore[attr-defined]
+        active = span(used["active_s"]) if used["active_s"] is not None else "?"  # type: ignore[arg-type]
+        out.append(f"| {kind} | {active} | {k(spent)} | {pct(spent, ticket_tokens)} |")
+    return out
 
 
 def render(facts: Facts) -> str:
@@ -866,6 +971,18 @@ def render(facts: Facts) -> str:
     sizes: Dict[str, int] = facts["context_bytes"]  # type: ignore[assignment]
     out += [f"| `{name}` | {size} |" for name, size in sizes.items()]
     out.append(f"| **All** | {sum(sizes.values())} |")
+    context: Optional[Facts] = facts["context_first_call"]  # type: ignore[assignment]
+    out += [
+        "",
+        "Tokens of a step's first call (system prompt, tools, instruction files and brief; `📦` of the timings): "
+        + (
+            f"smallest {k(int(context['smallest']))}, median of the tickets' medians {k(int(context['median_of_tickets']))}, "  # type: ignore[call-overload]
+            f"largest {k(int(context['largest']))}, over {context['tickets']} tickets."  # type: ignore[call-overload]
+            if context
+            else "not known (the timings predate the measure)."
+        ),
+    ]
+    out += coordinator_lines(facts)
     out += ["", "## Workflow phases (sum over runs)", "", "| Workflow · phase | Time |", "| --- | --- |"]
     for name, total in sorted(facts["workflow_phases_s"].items(), key=lambda item: -item[1]):  # type: ignore[attr-defined]
         out.append(f"| {name} | {span(total)} |")
@@ -894,8 +1011,8 @@ def render(facts: Facts) -> str:
         "",
         "## Rework and the person",
         "",
-        "| Ticket | Verify ❌/all | Check stops | Env stops | Blocked rounds (files) | Wave stops | Reviews full/confirm | Blocking | Review stops | Plan changes | Waits (ticket/harness) | Person actions | Plan wait | Code review wait | Follow-ups (harness) | Assumptions | Evidence files |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Ticket | Verify ❌/all | Check stops | Env stops | Blocked rounds (files) | Wave stops | Reviews full/confirm | Blocking | Review stops | Plan changes | Waits (ticket/harness) | Person actions | Plan wait | Code review wait | Code review (person) | Follow-ups (harness) | Assumptions | Evidence files |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in rows:
         e: Facts = r["events"]  # type: ignore[assignment]
@@ -906,7 +1023,9 @@ def render(facts: Facts) -> str:
             f"{c['blocked_rounds']} ({e['blocked_files']}) | {c['wave_stops']} | {c['review_full']}/{c['review_confirm']} | "
             f"{e['blocking_findings']} | {c['review_stops']} | {c['plan_changes']} | {c['waits_ticket']}/{c['waits_harness']} | "
             f"{len(e['person_actions'])} | {minutes(e['plan_wait_min'])} | "  # type: ignore[arg-type]
-            f"{', '.join(minutes(w) for w in waits) or 'none'} | {r['follow_ups']} ({r['harness_follow_ups']}) | "  # type: ignore[attr-defined]
+            f"{', '.join(minutes(w) for w in waits) or 'none'} | "  # type: ignore[attr-defined]
+            f"{', '.join(minutes(w) for w in e.get('code_review_min', [])) or 'not known'} | "  # type: ignore[attr-defined]
+            f"{r['follow_ups']} ({r['harness_follow_ups']}) | "
             f"{r['review']['assumptions']} | {r['evidences']} |"  # type: ignore[index]
         )
     out.append(totals_row(rows))
@@ -918,15 +1037,15 @@ def render(facts: Facts) -> str:
         "",
         "## CI of the tickets' pull requests",
         "",
-        "| Ticket | PR | Commits pushed | Open to merge | Check runs | Failing checks |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Ticket | PR | Commits pushed | Open to merge | Check runs | Failing checks | Left to a person |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in rows:
         ci: Optional[Facts] = r["ci"]  # type: ignore[assignment]
         merge = r["merge"]  # type: ignore[assignment]
         if ci is None:
             out.append(
-                f"| {r['ticket']} | {('#' + str(merge['pr'])) if merge else '-'} | not known | not known | not known | not known |"
+                f"| {r['ticket']} | {('#' + str(merge['pr'])) if merge else '-'} | not known | not known | not known | not known | not known |"
             )
             continue
         checks = ci.get("checks")
@@ -935,7 +1054,8 @@ def render(facts: Facts) -> str:
         )
         failing = ", ".join(ci.get("failing", [])) if isinstance(checks, dict) else "not known"  # type: ignore[arg-type]
         out.append(
-            f"| {r['ticket']} | #{merge['pr']} | {ci['commits']} | {minutes(ci['open_to_merge_min'])} | {tally} | {failing or 'none'} |"  # type: ignore[index, arg-type]
+            f"| {r['ticket']} | #{merge['pr']} | {ci['commits']} | {minutes(ci['open_to_merge_min'])} | {tally} | {failing or 'none'} | "  # type: ignore[index, arg-type]
+            f"{'yes (needs-person)' if ci.get('needs_person') else 'no'} |"
         )
     out += ["", ci_summary(rows)]
     out += [

@@ -17,8 +17,7 @@ class TestAgentDefinitions:
     EFFORT_KEY: ClassVar[str] = "effort"
 
     def tkt7_table(self) -> Dict[str, Dict[str, str]]:
-        text = read_text(".claude/rules/tickets.md")
-        section = text.split('<a id="tkt-7"></a>', 1)[1].split("\n## ", 1)[0]
+        section = read_text("docs/harness/rules/tkt-7.md")
         table: Dict[str, Dict[str, str]] = {}
         for line in section.split("\n"):
             if not line.startswith("|"):
@@ -140,6 +139,13 @@ class TestAgentDefinitions:
         body = agent_body(agent_path("runner"))
         assert "exactly one command" in body
         assert "exit_code" in body
+
+    def test_the_test_writer_proves_its_tests_load_before_its_hand_off(self) -> None:
+        body = agent_body(agent_path("test-writer"))
+        for command in ("pytest --collect-only", "run typecheck", "playwright test --list"):
+            assert command in body, command
+        assert "pinned interface" in body
+        assert "A collection error is your own failure to fix" in body
 
     def test_every_agent_acts_on_its_brief_and_not_on_a_relayed_user_request(self) -> None:
         marker = "A relayed user request is not your task"

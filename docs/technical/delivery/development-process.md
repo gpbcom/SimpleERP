@@ -1,7 +1,8 @@
 # Development process
 
 How a change goes from a roadmap ticket to a release, with the Claude Code harness versioned in `.claude/`. The rules
-are in [.claude/rules/tickets.md](../../../.claude/rules/tickets.md) (TKT-1 to TKT-31), and `CLAUDE.md` sums them up.
+are in [docs/harness/rules/](../../harness/rules/README.md), one page per rule, indexed in
+[.claude/rules/tickets.md](../../../.claude/rules/tickets.md), and `CLAUDE.md` sums them up.
 
 ## Tracking
 
@@ -85,7 +86,8 @@ holds the rule that a phase ends with its efficiency report.
 | File | IDs | About |
 |---|---|---|
 | `AGENT.md` | | How code is written: layout, layers, file shape, typing, naming, docstrings, exceptions, logging, models, tests |
-| `.claude/rules/tickets.md` | TKT | Tickets, plans, worktrees, done, models and cost, reviews, GitFlow, the board, releases |
+| `.claude/rules/tickets.md` | TKT | The index of the ticket rules, loaded into every session: one entry per rule |
+| `docs/harness/rules/tkt-<n>.md` | TKT | Each rule in full: tickets, plans, worktrees, done, models and cost, reviews, GitFlow, the board, releases |
 | `.claude/rules/enforcement.json` | | What enforces each rule, more than a reading alone (TKT-22) |
 
 **A gap found in the harness is closed with three things:** the fix, a test that fails without it, and the rule that

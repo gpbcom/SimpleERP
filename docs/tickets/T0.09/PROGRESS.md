@@ -84,21 +84,22 @@ Measured from the agents' transcripts by `python3 .claude/scripts/reports/progre
 | Measure | Value |
 | --- | --- |
 | 🕒 Ticket started | 2026-11-27 18:07:04 |
-| 🕒 Last activity | 2026-11-27 22:30:56 |
-| ⏱️ **Overall ticket time** (first start to last activity) | **4h23m52s** |
-| 🤖 Time with agents working (sum of runs) | 47m50s |
+| 🕒 Last activity | 2026-11-27 22:31:21 |
+| ⏱️ **Overall ticket time** (first start to last activity) | **4h24m17s** |
+| 🤖 Time with agents working (sum of runs) | 48m14s |
 | ⏸️ Time between runs (approvals, fixes) | 3h36m02s |
 | 🔁 Workflow runs | 5 |
-| 🪙 **Tokens consumed** (input, output, cache write, cache read) | **51.78M** |
+| 🪙 **Tokens consumed** (input, output, cache write, cache read) | **28.58M** |
+| 📦 Context of a step's first call (smallest · median · largest) | 34k · 37k · 61k |
 
 #### 🪙 Tokens by model
 
 | Model | Input | Output | Cache write | Cache read | Total |
 | --- | --- | --- | --- | --- | --- |
-| 🟢 haiku | 0k | 182k | 1.78M | 6.02M | **7.98M** |
-| 🔵 sonnet | 1k | 574k | 2.68M | 29.97M | **33.23M** |
-| 🟣 opus | 0k | 177k | 664k | 9.73M | **10.57M** |
-| **All models** | 1k | 935k | 5.12M | 45.72M | **51.78M** |
+| 🟢 haiku | 0k | 78k | 1.23M | 3.24M | **4.55M** |
+| 🔵 sonnet | 0k | 230k | 2.03M | 16.43M | **18.69M** |
+| 🟣 opus | 0k | 88k | 375k | 4.88M | **5.34M** |
+| **All models** | 1k | 397k | 3.63M | 24.55M | **28.58M** |
 
 ### 1. ticket-plan · 2026-11-27 18:07:04 to 18:18:44 · ⏱️ 11m40s
 
@@ -109,17 +110,17 @@ Measured from the agents' transcripts by `python3 .claude/scripts/reports/progre
 | Plan | 18:08:20 | 18:17:09 | 8m49s | 1 |
 | Write | 18:17:09 | 18:18:44 | 1m34s | 2 |
 
-Tokens of this run: 0k · 238k · 737k · 6.59M · **7.57M** (input · output · cache write · cache read · total)
+Tokens of this run: 0k · 95k · 384k · 2.71M · **3.19M** (input · output · cache write · cache read · total)
 
 | Step | Model | Start | End | Elapsed | Input | Output | Cache write | Cache read | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ✅ done check T0.09 | 🟢 haiku | 18:07:04 | 18:07:09 | 0m05s | 0k | 0k | 40k | 71k | **112k** |
-| ✅ ticket-writer T0.09 | 🔵 sonnet | 18:07:10 | 18:08:02 | 0m52s | 0k | 30k | 192k | 1.67M | **1.89M** |
+| ✅ done check T0.09 | 🟢 haiku | 18:07:04 | 18:07:09 | 0m05s | 0k | 0k | 38k | 35k | **74k** |
+| ✅ ticket-writer T0.09 | 🔵 sonnet | 18:07:10 | 18:08:02 | 0m52s | 0k | 7k | 60k | 489k | **558k** |
 | ✅ check TICKET.md T0.09 | 🟢 haiku | 18:08:02 | 18:08:06 | 0m03s | 0k | 0k | 35k | 38k | **74k** |
-| ✅ ticket-writer fix T0.09 | 🔵 sonnet | 18:08:06 | 18:08:15 | 0m09s | 0k | 2k | 48k | 163k | **213k** |
+| ✅ ticket-writer fix T0.09 | 🔵 sonnet | 18:08:06 | 18:08:15 | 0m09s | 0k | 1k | 38k | 86k | **126k** |
 | ✅ check TICKET.md T0.09 | 🟢 haiku | 18:08:16 | 18:08:19 | 0m03s | 0k | 0k | 2k | 71k | **73k** |
-| ✅ planner T0.09 | 🟣 opus | 18:08:20 | 18:17:09 | 8m49s | 0k | 125k | 178k | 3.75M | **4.05M** |
-| ✅ scribe T0.09 | 🟢 haiku | 18:17:09 | 18:18:40 | 1m30s | 0k | 79k | 204k | 793k | **1.08M** |
+| ✅ planner T0.09 | 🟣 opus | 18:08:20 | 18:17:09 | 8m49s | 0k | 58k | 84k | 1.57M | **1.71M** |
+| ✅ scribe T0.09 | 🟢 haiku | 18:17:09 | 18:18:40 | 1m30s | 0k | 26k | 89k | 378k | **495k** |
 | ✅ check PLAN.md T0.09 | 🟢 haiku | 18:18:41 | 18:18:44 | 0m03s | 0k | 0k | 35k | 38k | **73k** |
 
 ### 2. ticket-run · 2026-11-27 21:28:06 to 21:47:06 · ⏱️ 19m00s
@@ -132,45 +133,45 @@ Tokens of this run: 0k · 238k · 737k · 6.59M · **7.57M** (input · output ·
 | Review | | | not run | 0 |
 | Finish | 21:46:53 | 21:47:06 | 0m13s | 1 |
 
-Tokens of this run: 1k · 544k · 2.24M · 28.01M · **30.79M** (input · output · cache write · cache read · total)
+Tokens of this run: 0k · 219k · 1.73M · 15.23M · **17.18M** (input · output · cache write · cache read · total)
 
 | Step | Model | Start | End | Elapsed | Input | Output | Cache write | Cache read | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ✅ gate T0.09 | 🟢 haiku | 21:28:06 | 21:28:23 | 0m17s | 0k | 5k | 49k | 239k | **294k** |
-| ✅ plan check T0.09 | 🟢 haiku | 21:28:24 | 21:28:27 | 0m03s | 0k | 0k | 36k | 71k | **109k** |
-| ✅ start rule T0.09 | 🟢 haiku | 21:28:27 | 21:28:35 | 0m08s | 0k | 0k | 36k | 71k | **109k** |
+| ✅ gate T0.09 | 🟢 haiku | 21:28:06 | 21:28:23 | 0m17s | 0k | 4k | 39k | 125k | **170k** |
+| ✅ plan check T0.09 | 🟢 haiku | 21:28:24 | 21:28:27 | 0m03s | 0k | 0k | 34k | 37k | **72k** |
+| ✅ start rule T0.09 | 🟢 haiku | 21:28:27 | 21:28:35 | 0m08s | 0k | 0k | 34k | 37k | **72k** |
 | ✅ integrator prepare T0.09 | 🔵 sonnet | 21:28:36 | 21:28:49 | 0m13s | 0k | 0k | 35k | 80k | **115k** |
-| ✅ K01 test-writer | 🔵 sonnet | 21:28:52 | 21:30:29 | 1m37s | 0k | 42k | 85k | 752k | **880k** |
-| ✅ K02 test-writer | 🔵 sonnet | 21:28:56 | 21:31:28 | 2m32s | 0k | 65k | 99k | 1.12M | **1.29M** |
-| ✅ K03 test-writer | 🔵 sonnet | 21:28:59 | 21:30:27 | 1m27s | 0k | 13k | 62k | 929k | **1.01M** |
-| ✅ K04 test-writer | 🔵 sonnet | 21:29:03 | 21:29:57 | 0m54s | 0k | 8k | 57k | 590k | **655k** |
-| ✅ K05 test-writer | 🔵 sonnet | 21:29:07 | 21:31:18 | 2m11s | 0k | 55k | 112k | 1.48M | **1.65M** |
-| ✅ K06 test-writer | 🔵 sonnet | 21:29:10 | 21:31:11 | 2m00s | 0k | 39k | 100k | 1.37M | **1.51M** |
-| ✅ K07 test-writer | 🔵 sonnet | 21:29:13 | 21:31:11 | 1m57s | 0k | 35k | 121k | 1.55M | **1.71M** |
-| ✅ integrator Waves | 🔵 sonnet | 21:31:35 | 21:31:52 | 0m17s | 0k | 1k | 39k | 234k | **275k** |
-| ✅ K08 implementer | 🔵 sonnet | 21:31:54 | 21:32:47 | 0m53s | 0k | 6k | 47k | 784k | **839k** |
-| ✅ integrator Waves | 🔵 sonnet | 21:32:48 | 21:33:03 | 0m15s | 0k | 1k | 47k | 375k | **423k** |
-| ✅ K09 implementer | 🔵 sonnet | 21:33:06 | 21:36:26 | 3m19s | 0k | 73k | 142k | 4.21M | **4.43M** |
-| ✅ K10 implementer | 🔵 sonnet | 21:33:08 | 21:35:52 | 2m43s | 0k | 69k | 119k | 2.71M | **2.90M** |
-| ✅ K11 implementer | 🔵 sonnet | 21:33:10 | 21:34:13 | 1m03s | 0k | 11k | 61k | 1.05M | **1.12M** |
-| ✅ integrator Waves | 🔵 sonnet | 21:36:27 | 21:36:41 | 0m14s | 0k | 0k | 41k | 159k | **201k** |
-| ✅ K12 implementer | 🔵 sonnet | 21:36:43 | 21:37:58 | 1m14s | 0k | 2k | 42k | 346k | **392k** |
-| ✅ K13 implementer | 🔵 sonnet | 21:36:45 | 21:37:35 | 0m49s | 0k | 5k | 56k | 623k | **685k** |
-| ❌ K14 implementer | 🔵 sonnet | 21:36:47 | 21:38:08 | 1m21s | 0k | 11k | 66k | 860k | **938k** |
-| ✅ K18 doc-writer | 🟢 haiku | 21:36:50 | 21:37:45 | 0m55s | 0k | 20k | 90k | 1.22M | **1.33M** |
-| ✅ K05 test-writer (fix) | 🔵 sonnet | 21:38:24 | 21:38:54 | 0m30s | 0k | 3k | 45k | 337k | **386k** |
-| ✅ K04 test-writer (fix) | 🔵 sonnet | 21:38:25 | 21:39:32 | 1m06s | 0k | 3k | 43k | 373k | **421k** |
-| ✅ integrator Waves | 🔵 sonnet | 21:39:44 | 21:39:56 | 0m12s | 0k | 1k | 52k | 202k | **255k** |
-| ✅ K14 implementer | 🔵 sonnet | 21:39:58 | 21:41:26 | 1m27s | 0k | 9k | 64k | 607k | **681k** |
-| ✅ integrator Waves | 🔵 sonnet | 21:41:27 | 21:41:43 | 0m15s | 0k | 0k | 42k | 160k | **203k** |
-| ✅ K15 implementer | 🔵 sonnet | 21:41:45 | 21:42:31 | 0m46s | 0k | 5k | 52k | 626k | **684k** |
-| ✅ integrator Waves | 🔵 sonnet | 21:42:32 | 21:42:43 | 0m10s | 0k | 0k | 44k | 198k | **244k** |
-| ✅ K16 implementer | 🔵 sonnet | 21:42:45 | 21:44:51 | 2m06s | 0k | 25k | 84k | 2.38M | **2.49M** |
-| ❌ K17 implementer | 🔵 sonnet | 21:42:47 | 21:43:45 | 0m58s | 0k | 8k | 71k | 1.20M | **1.28M** |
-| ✅ K17 implementer | 🔵 sonnet | 21:44:55 | 21:45:32 | 0m36s | 0k | 5k | 50k | 289k | **345k** |
-| ✅ integrator Waves | 🔵 sonnet | 21:45:35 | 21:45:55 | 0m20s | 0k | 1k | 47k | 406k | **455k** |
-| ✅ verifier round 1 | 🟢 haiku | 21:45:55 | 21:46:53 | 0m57s | 0k | 1k | 40k | 80k | **121k** |
-| ✅ scribe T0.09 | 🟢 haiku | 21:46:53 | 21:47:06 | 0m13s | 0k | 4k | 47k | 308k | **360k** |
+| ✅ K01 test-writer | 🔵 sonnet | 21:28:52 | 21:30:29 | 1m37s | 0k | 13k | 53k | 437k | **504k** |
+| ✅ K02 test-writer | 🔵 sonnet | 21:28:56 | 21:31:28 | 2m32s | 0k | 21k | 68k | 548k | **638k** |
+| ✅ K03 test-writer | 🔵 sonnet | 21:28:59 | 21:30:27 | 1m27s | 0k | 6k | 48k | 567k | **622k** |
+| ✅ K04 test-writer | 🔵 sonnet | 21:29:03 | 21:29:57 | 0m54s | 0k | 5k | 46k | 366k | **418k** |
+| ✅ K05 test-writer | 🔵 sonnet | 21:29:07 | 21:31:18 | 2m11s | 0k | 17k | 66k | 823k | **908k** |
+| ✅ K06 test-writer | 🔵 sonnet | 21:29:10 | 21:31:11 | 2m00s | 0k | 14k | 61k | 690k | **766k** |
+| ✅ K07 test-writer | 🔵 sonnet | 21:29:13 | 21:31:11 | 1m57s | 0k | 13k | 71k | 743k | **828k** |
+| ✅ integrator Waves | 🔵 sonnet | 21:31:35 | 21:31:52 | 0m17s | 0k | 0k | 36k | 119k | **156k** |
+| ✅ K08 implementer | 🔵 sonnet | 21:31:54 | 21:32:47 | 0m53s | 0k | 4k | 44k | 554k | **604k** |
+| ✅ integrator Waves | 🔵 sonnet | 21:32:48 | 21:33:03 | 0m15s | 0k | 1k | 39k | 255k | **296k** |
+| ✅ K09 implementer | 🔵 sonnet | 21:33:06 | 21:36:26 | 3m19s | 0k | 23k | 83k | 1.79M | **1.89M** |
+| ✅ K10 implementer | 🔵 sonnet | 21:33:08 | 21:35:52 | 2m43s | 0k | 22k | 82k | 1.36M | **1.47M** |
+| ✅ K11 implementer | 🔵 sonnet | 21:33:10 | 21:34:13 | 1m03s | 0k | 6k | 48k | 569k | **624k** |
+| ✅ integrator Waves | 🔵 sonnet | 21:36:27 | 21:36:41 | 0m14s | 0k | 0k | 38k | 123k | **162k** |
+| ✅ K12 implementer | 🔵 sonnet | 21:36:43 | 21:37:58 | 1m14s | 0k | 2k | 40k | 215k | **257k** |
+| ✅ K13 implementer | 🔵 sonnet | 21:36:45 | 21:37:35 | 0m49s | 0k | 3k | 47k | 379k | **430k** |
+| ❌ K14 implementer | 🔵 sonnet | 21:36:47 | 21:38:08 | 1m21s | 0k | 7k | 56k | 584k | **648k** |
+| ✅ K18 doc-writer | 🟢 haiku | 21:36:50 | 21:37:45 | 0m55s | 0k | 8k | 59k | 559k | **627k** |
+| ✅ K05 test-writer (fix) | 🔵 sonnet | 21:38:24 | 21:38:54 | 0m30s | 0k | 2k | 39k | 215k | **256k** |
+| ✅ K04 test-writer (fix) | 🔵 sonnet | 21:38:25 | 21:39:32 | 1m06s | 0k | 2k | 38k | 210k | **251k** |
+| ✅ integrator Waves | 🔵 sonnet | 21:39:44 | 21:39:56 | 0m12s | 0k | 0k | 42k | 126k | **169k** |
+| ✅ K14 implementer | 🔵 sonnet | 21:39:58 | 21:41:26 | 1m27s | 0k | 5k | 52k | 350k | **408k** |
+| ✅ integrator Waves | 🔵 sonnet | 21:41:27 | 21:41:43 | 0m15s | 0k | 0k | 39k | 124k | **164k** |
+| ✅ K15 implementer | 🔵 sonnet | 21:41:45 | 21:42:31 | 0m46s | 0k | 3k | 47k | 431k | **483k** |
+| ✅ integrator Waves | 🔵 sonnet | 21:42:32 | 21:42:43 | 0m10s | 0k | 0k | 38k | 123k | **162k** |
+| ✅ K16 implementer | 🔵 sonnet | 21:42:45 | 21:44:51 | 2m06s | 0k | 12k | 65k | 1.26M | **1.34M** |
+| ❌ K17 implementer | 🔵 sonnet | 21:42:47 | 21:43:45 | 0m58s | 0k | 5k | 53k | 682k | **740k** |
+| ✅ K17 implementer | 🔵 sonnet | 21:44:55 | 21:45:32 | 0m36s | 0k | 3k | 48k | 241k | **292k** |
+| ✅ integrator Waves | 🔵 sonnet | 21:45:35 | 21:45:55 | 0m20s | 0k | 1k | 43k | 273k | **318k** |
+| ✅ verifier round 1 | 🟢 haiku | 21:45:55 | 21:46:53 | 0m57s | 0k | 0k | 37k | 41k | **80k** |
+| ✅ scribe T0.09 | 🟢 haiku | 21:46:53 | 21:47:06 | 0m13s | 0k | 2k | 41k | 179k | **223k** |
 
 ### 3. ticket-run · 2026-11-27 22:04:29 to 22:14:30 · ⏱️ 10m00s
 
@@ -182,25 +183,25 @@ Tokens of this run: 1k · 544k · 2.24M · 28.01M · **30.79M** (input · output
 | Review | 22:06:14 | 22:14:04 | 7m49s | 9 |
 | Finish | 22:14:04 | 22:14:30 | 0m25s | 1 |
 
-Tokens of this run: 0k · 76k · 809k · 6.58M · **7.46M** (input · output · cache write · cache read · total)
+Tokens of this run: 0k · 38k · 594k · 3.79M · **4.43M** (input · output · cache write · cache read · total)
 
 | Step | Model | Start | End | Elapsed | Input | Output | Cache write | Cache read | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ✅ gate T0.09 | 🟢 haiku | 22:04:29 | 22:04:46 | 0m17s | 0k | 9k | 73k | 216k | **300k** |
+| ✅ gate T0.09 | 🟢 haiku | 22:04:29 | 22:04:46 | 0m17s | 0k | 4k | 50k | 90k | **146k** |
 | ✅ plan check T0.09 | 🟢 haiku | 22:04:46 | 22:04:50 | 0m04s | 0k | 0k | 37k | 79k | **116k** |
 | ✅ start rule T0.09 | 🟢 haiku | 22:04:53 | 22:05:01 | 0m08s | 0k | 0k | 36k | 39k | **76k** |
 | ✅ integrator prepare T0.09 | 🔵 sonnet | 22:05:02 | 22:05:15 | 0m13s | 0k | 0k | 41k | 89k | **131k** |
-| ✅ verifier round 1 | 🟢 haiku | 22:05:15 | 22:06:14 | 0m58s | 0k | 0k | 37k | 123k | **161k** |
-| ✅ reviewer round 1 | 🟣 opus | 22:06:14 | 22:09:23 | 3m08s | 0k | 31k | 184k | 3.78M | **4.00M** |
-| ✅ K08 implementer (fix) | 🔵 sonnet | 22:09:24 | 22:10:14 | 0m50s | 0k | 2k | 47k | 315k | **366k** |
-| ✅ integrator Review | 🔵 sonnet | 22:10:15 | 22:10:27 | 0m12s | 0k | 0k | 41k | 167k | **209k** |
-| ✅ verifier after review 1 | 🟢 haiku | 22:10:27 | 22:11:22 | 0m54s | 0k | 0k | 5k | 114k | **120k** |
-| ✅ reviewer round 2 | 🟣 opus | 22:11:22 | 22:11:59 | 0m36s | 0k | 4k | 73k | 489k | **566k** |
-| ✅ K08 implementer (fix) | 🔵 sonnet | 22:12:00 | 22:12:35 | 0m34s | 0k | 3k | 49k | 268k | **320k** |
-| ✅ integrator Review | 🔵 sonnet | 22:12:36 | 22:12:46 | 0m10s | 0k | 0k | 12k | 246k | **259k** |
-| ✅ verifier after review 2 | 🟢 haiku | 22:12:47 | 22:13:42 | 0m55s | 0k | 0k | 0k | 119k | **120k** |
-| ✅ reviewer round 3 | 🟣 opus | 22:13:42 | 22:14:04 | 0m22s | 0k | 3k | 52k | 180k | **236k** |
-| ✅ scribe T0.09 | 🟢 haiku | 22:14:04 | 22:14:30 | 0m25s | 0k | 16k | 116k | 344k | **477k** |
+| ✅ verifier round 1 | 🟢 haiku | 22:05:15 | 22:06:14 | 0m58s | 0k | 0k | 37k | 82k | **120k** |
+| ✅ reviewer round 1 | 🟣 opus | 22:06:14 | 22:09:23 | 3m08s | 0k | 16k | 111k | 2.14M | **2.27M** |
+| ✅ K08 implementer (fix) | 🔵 sonnet | 22:09:24 | 22:10:14 | 0m50s | 0k | 1k | 41k | 183k | **227k** |
+| ✅ integrator Review | 🔵 sonnet | 22:10:15 | 22:10:27 | 0m12s | 0k | 0k | 38k | 128k | **167k** |
+| ✅ verifier after review 1 | 🟢 haiku | 22:10:27 | 22:11:22 | 0m54s | 0k | 0k | 2k | 76k | **79k** |
+| ✅ reviewer round 2 | 🟣 opus | 22:11:22 | 22:11:59 | 0m36s | 0k | 2k | 50k | 254k | **308k** |
+| ✅ K08 implementer (fix) | 🔵 sonnet | 22:12:00 | 22:12:35 | 0m34s | 0k | 1k | 43k | 137k | **182k** |
+| ✅ integrator Review | 🔵 sonnet | 22:12:36 | 22:12:46 | 0m10s | 0k | 0k | 6k | 165k | **172k** |
+| ✅ verifier after review 2 | 🟢 haiku | 22:12:47 | 22:13:42 | 0m55s | 0k | 0k | 0k | 79k | **79k** |
+| ✅ reviewer round 3 | 🟣 opus | 22:13:42 | 22:14:04 | 0m22s | 0k | 1k | 43k | 92k | **138k** |
+| ✅ scribe T0.09 | 🟢 haiku | 22:14:04 | 22:14:30 | 0m25s | 0k | 5k | 51k | 153k | **211k** |
 
 ### 4. ticket-run · 2026-11-27 22:23:37 to 22:28:55 · ⏱️ 5m18s
 
@@ -212,24 +213,24 @@ Tokens of this run: 0k · 76k · 809k · 6.58M · **7.46M** (input · output · 
 | Review | 22:26:09 | 22:27:44 | 1m35s | 1 |
 | Finish | 22:27:44 | 22:28:55 | 1m11s | 4 |
 
-Tokens of this run: 0k · 61k · 966k · 3.77M · **4.79M** (input · output · cache write · cache read · total)
+Tokens of this run: 0k · 35k · 601k · 2.29M · **2.92M** (input · output · cache write · cache read · total)
 
 | Step | Model | Start | End | Elapsed | Input | Output | Cache write | Cache read | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ✅ gate T0.09 | 🟢 haiku | 22:23:37 | 22:23:53 | 0m16s | 0k | 9k | 92k | 189k | **291k** |
+| ✅ gate T0.09 | 🟢 haiku | 22:23:37 | 22:23:53 | 0m16s | 0k | 4k | 46k | 94k | **145k** |
 | ✅ plan check T0.09 | 🟢 haiku | 22:23:53 | 22:23:56 | 0m03s | 0k | 0k | 37k | 39k | **77k** |
-| ✅ start rule T0.09 | 🟢 haiku | 22:23:57 | 22:24:07 | 0m10s | 0k | 0k | 39k | 77k | **117k** |
+| ✅ start rule T0.09 | 🟢 haiku | 22:23:57 | 22:24:07 | 0m10s | 0k | 0k | 37k | 39k | **77k** |
 | ✅ integrator prepare T0.09 | 🔵 sonnet | 22:24:07 | 22:24:21 | 0m13s | 0k | 0k | 42k | 89k | **132k** |
-| ✅ K19 implementer | 🔵 sonnet | 22:24:22 | 22:25:01 | 0m38s | 0k | 1k | 45k | 171k | **217k** |
-| ✅ integrator Waves | 🔵 sonnet | 22:25:01 | 22:25:12 | 0m10s | 0k | 0k | 44k | 216k | **261k** |
-| ✅ verifier round 1 | 🟢 haiku | 22:25:12 | 22:26:09 | 0m56s | 0k | 1k | 75k | 84k | **160k** |
-| ✅ reviewer round 1 | 🟣 opus | 22:26:09 | 22:27:44 | 1m35s | 0k | 13k | 175k | 1.53M | **1.72M** |
-| ✅ scribe T0.09 | 🟢 haiku | 22:27:44 | 22:28:23 | 0m39s | 0k | 14k | 169k | 771k | **956k** |
-| ✅ explainer T0.09 | 🔵 sonnet | 22:27:44 | 22:28:46 | 1m02s | 0k | 18k | 132k | 473k | **624k** |
-| ✅ docs check T0.09 1 | 🟢 haiku | 22:28:46 | 22:28:51 | 0m04s | 0k | 0k | 39k | 77k | **117k** |
-| ✅ scribe T0.09 (timings) | 🟢 haiku | 22:28:51 | 22:28:55 | 0m04s | 0k | 0k | 72k | 48k | **122k** |
+| ✅ K19 implementer | 🔵 sonnet | 22:24:22 | 22:25:01 | 0m38s | 0k | 0k | 44k | 127k | **173k** |
+| ✅ integrator Waves | 🔵 sonnet | 22:25:01 | 22:25:12 | 0m10s | 0k | 0k | 41k | 177k | **219k** |
+| ✅ verifier round 1 | 🟢 haiku | 22:25:12 | 22:26:09 | 0m56s | 0k | 0k | 37k | 42k | **80k** |
+| ✅ reviewer round 1 | 🟣 opus | 22:26:09 | 22:27:44 | 1m35s | 0k | 8k | 84k | 818k | **911k** |
+| ✅ scribe T0.09 | 🟢 haiku | 22:27:44 | 22:28:23 | 0m39s | 0k | 8k | 83k | 404k | **496k** |
+| ✅ explainer T0.09 | 🔵 sonnet | 22:27:44 | 22:28:46 | 1m02s | 0k | 9k | 71k | 368k | **450k** |
+| ✅ docs check T0.09 1 | 🟢 haiku | 22:28:46 | 22:28:51 | 0m04s | 0k | 0k | 37k | 39k | **77k** |
+| ✅ scribe T0.09 (timings) | 🟢 haiku | 22:28:51 | 22:28:55 | 0m04s | 0k | 0k | 37k | 44k | **82k** |
 
-### 5. ticket-run · 2026-11-27 22:29:06 to 22:30:56 · ⏱️ 1m50s
+### 5. ticket-run · 2026-11-27 22:29:06 to 22:31:21 · ⏱️ 2m15s
 
 | Phase | Start | End | Elapsed | Steps |
 | --- | --- | --- | --- | --- |
@@ -237,18 +238,18 @@ Tokens of this run: 0k · 61k · 966k · 3.77M · **4.79M** (input · output · 
 | Waves | | | not run | 0 |
 | Verify | 22:29:49 | 22:30:43 | 0m53s | 1 |
 | Review | | | not run | 0 |
-| Finish | 22:30:43 | 22:30:56 | 0m12s | 3 |
+| Finish | 22:30:43 | 22:31:21 | 0m37s | 3 |
 
-Tokens of this run: 0k · 13k · 368k · 775k · **1.16M** (input · output · cache write · cache read · total)
+Tokens of this run: 0k · 7k · 326k · 526k · **861k** (input · output · cache write · cache read · total)
 
 | Step | Model | Start | End | Elapsed | Input | Output | Cache write | Cache read | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ✅ gate T0.09 | 🟢 haiku | 22:29:06 | 22:29:22 | 0m15s | 0k | 8k | 61k | 163k | **233k** |
+| ✅ gate T0.09 | 🟢 haiku | 22:29:06 | 22:29:22 | 0m15s | 0k | 4k | 50k | 81k | **136k** |
 | ✅ plan check T0.09 | 🟢 haiku | 22:29:22 | 22:29:25 | 0m02s | 0k | 0k | 36k | 39k | **76k** |
-| ✅ start rule T0.09 | 🟢 haiku | 22:29:25 | 22:29:35 | 0m09s | 0k | 0k | 39k | 76k | **116k** |
+| ✅ start rule T0.09 | 🟢 haiku | 22:29:25 | 22:29:35 | 0m09s | 0k | 0k | 36k | 39k | **76k** |
 | ✅ integrator prepare T0.09 | 🔵 sonnet | 22:29:36 | 22:29:49 | 0m13s | 0k | 0k | 41k | 89k | **131k** |
-| ✅ verifier round 1 | 🟢 haiku | 22:29:49 | 22:30:43 | 0m53s | 0k | 0k | 39k | 80k | **120k** |
-| ✅ scribe T0.09 | 🟢 haiku | 22:30:43 | 22:30:53 | 0m09s | 0k | 3k | 112k | 287k | **403k** |
+| ✅ verifier round 1 | 🟢 haiku | 22:29:49 | 22:30:43 | 0m53s | 0k | 0k | 37k | 41k | **79k** |
+| ✅ scribe T0.09 | 🟢 haiku | 22:30:43 | 22:30:53 | 0m09s | 0k | 1k | 49k | 150k | **201k** |
 | ✅ docs check T0.09 1 | 🟢 haiku | 22:30:53 | 22:30:56 | 0m03s | 0k | 0k | 36k | 39k | **76k** |
-| 🔄 integrator finish T0.09 | 🔵 sonnet | 22:30:56 | 22:30:56 | 0m00s | 0k | 0k | 0k | 0k | **0k** |
+| ✅ integrator finish T0.09 | 🔵 sonnet | 22:30:56 | 22:31:21 | 0m24s | 0k | 0k | 37k | 43k | **81k** |
 <!-- /timings -->

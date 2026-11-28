@@ -1,0 +1,36 @@
+# <a id="tkt-29"></a>TKT-29: Every README explains its folder like the root one
+
+A rule of the SimpleERP ticket harness: [all the rules](README.md), and the index every session loads,
+[`.claude/rules/tickets.md`](../../../.claude/rules/tickets.md#tkt-29).
+
+**Rule:**
+
+- Every `README.md` of a folder (a service, a shared library, a front end, a package, an infra module, a pack,
+  `plugins/`, `sdk/`, and every folder above them) is as professional as the root `README.md`: its header, its status
+  callout, its table of contents, and the sections 🔭 Overview, 💼 Business logic, ⚙️ How it works, 🕸️ Code graph and
+  📁 Structure, in this order, from the template of the `readme` skill (`.claude/skills/readme/`). The root README and
+  those of `docs/`, `.claude/` and `.github/` are left out.
+- Its prose explains how the folder works: the **technical** mechanism step by step, each step linked to its file; the
+  **business logic**, the rules it enforces and why a company needs them, with the specification IDs; the
+  **tree** of the folder. How it works holds at least one **Mermaid** diagram.
+- Code graph shows the folder's **graphify** graph, `.graphify/graph.svg`, drawn from its code without its tests by
+  `python3 .claude/scripts/docs/readmes.py graph --folder <folder>` with a pinned graphify, and stamped with the digest
+  of its sources and its node count. When the graph is empty (no code yet, or only Terraform), the line
+  `> No code graph: <why>` replaces the image.
+- A ticket that adds a package writes its README; a ticket that changes a folder's code updates its README and
+  redraws its graph and the graphs of the folders above it. The planner gives that work to a `doc-writer` task, the
+  reviewer reads the READMEs against the code, and the verifier's `checks.py` checks every README above a changed
+  file (`readmes`).
+- Nothing is invented (TKT-8): what the code does not do yet is said to come, with the phase or the ticket that brings
+  it.
+
+**Why:** the person asked on 2026-11-28 that every README added be as professional as the root one, with a graphify
+graph, a Mermaid graph and prose explaining how it works, technical and business logic and tree. The READMEs of P0 were
+from 7 to 126 lines, some a single sentence: a new developer, an operator or a reviewer opening a folder on GitHub
+could not tell what it did, nor why. A graph drawn by hand goes stale; one stamped with the digest of its sources tells
+when it has.
+
+**Check:** `python3 .claude/scripts/docs/readmes.py check` prints nothing; the tests of
+`tests/harness/docs/test_readmes.py` (the shape, the diagram, a missing, stale or empty graph, and every README of the
+repository) and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked)
+pass; `grep -n 'tkt-29' .claude/rules/tickets.md docs/harness/rules/tkt-29.md` finds the index entry and the heading.
