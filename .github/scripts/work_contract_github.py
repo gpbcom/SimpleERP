@@ -12,11 +12,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude" / "scripts" / "contracts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude" / "scripts"))
 
 # First-party imports
-import contract_lifecycle  # noqa: E402
-import contract_render  # noqa: E402
+from erp_harness.contracts.contract_lifecycle import ContractLifecycle  # noqa: E402
+from erp_harness.contracts.contract_renderer import ContractRenderer  # noqa: E402
 
 USAGE = """Start, post, decide and gate on the work contract of a ticket (UC-F25-29, UC-F25-30, BR-F25-23).
 
@@ -108,7 +108,7 @@ class WorkContractGithub:
         comments = issue.get("comments")
         mine: List[Dict[str, object]] = []
         for comment in comments if isinstance(comments, list) else []:
-            if not isinstance(comment, dict) or contract_render.MARKER not in str(comment.get("body")):
+            if not isinstance(comment, dict) or ContractRenderer.MARKER not in str(comment.get("body")):
                 continue
             author = comment.get("author")
             if isinstance(author, dict) and author.get("login") == self.BOT:
@@ -116,7 +116,7 @@ class WorkContractGithub:
         if not mine:
             return None
         latest = max(mine, key=self._created)
-        return contract_render.read_markdown(str(latest.get("body")))
+        return ContractRenderer().read_markdown(str(latest.get("body")))
 
     def _comment(self, text: str) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -158,7 +158,7 @@ class WorkContractGithub:
     def _status_matches(self, contract: Contract) -> bool:
         sha = str(contract.get("starting_commit"))
         entries = json.loads(self._gh(["api", f"repos/{self.repo}/commits/{sha}/statuses"]))
-        wanted = [f"v{contract.get('version')}", contract_lifecycle.digest(contract)[:12]]
+        wanted = [f"v{contract.get('version')}", ContractLifecycle().digest(contract)[:12]]
         for entry in entries if isinstance(entries, list) else []:
             creator = entry.get("creator") if isinstance(entry, dict) else None
             if not isinstance(entry, dict) or not isinstance(creator, dict):
@@ -170,7 +170,7 @@ class WorkContractGithub:
         return False
 
     def _approve_status(self, contract: Contract, actor: str) -> None:
-        text = f"v{contract.get('version')} {contract_lifecycle.digest(contract)[:12]} approved by {actor}"
+        text = f"v{contract.get('version')} {ContractLifecycle().digest(contract)[:12]} approved by {actor}"
         path = f"repos/{self.repo}/statuses/{contract.get('starting_commit')}"
         context = f"context=work-contract/#{self.issue}"
         self._gh(["api", "-X", "POST", path, "-f", "state=success", "-f", context, "-f", f"description={text}"])
@@ -192,12 +192,12 @@ class WorkContractGithub:
         issue = self._view()
         labels, status = self._labels(issue), self._status(issue)
         reasons: List[str] = []
-        if contract_lifecycle.APPROVAL_LABEL in labels:
-            reasons.append(f"The ticket carries the label {contract_lifecycle.APPROVAL_LABEL}.")
+        if ContractLifecycle.APPROVAL_LABEL in labels:
+            reasons.append(f"The ticket carries the label {ContractLifecycle.APPROVAL_LABEL}.")
         if not self._is_maintainer(actor):
             reasons.append(f"{actor} is not a maintainer, so the start is refused.")
-        if status != contract_lifecycle.READY:
-            reasons.append(f"The ticket is in {status or 'no status'}, not in {contract_lifecycle.READY}.")
+        if status != ContractLifecycle.READY:
+            reasons.append(f"The ticket is in {status or 'no status'}, not in {ContractLifecycle.READY}.")
         if reasons:
             text = "## Work contract not started\n\n" + "\n".join(f"- {reason}" for reason in reasons)
             return self._refuse(text, self.REFUSED)
@@ -221,7 +221,7 @@ class WorkContractGithub:
             int: The exit code.
         """
         contract = json.loads(contract_path.read_text(encoding="utf-8"))
-        self._comment(contract_render.render_markdown(contract))
+        self._comment(ContractRenderer().render_markdown(contract))
         return self.DONE
 
     def decide(self, actor: str, body_file: Path) -> int:
@@ -250,12 +250,12 @@ class WorkContractGithub:
             }
         )
         decision.setdefault("version", contract.get("version"))
-        outcome = contract_lifecycle.decide(contract, decision, self._now())
+        outcome = ContractLifecycle().decide(contract, decision, self._now())
         if outcome["result"] != "applied":
             audit = self._audit(actor, str(decision["action"]), contract.get("version"), outcome["reasons"])
             return self._refuse(audit, self.STOPPED if outcome["stop_run"] else self.REFUSED)
         updated = outcome["contract"]
-        self._comment(contract_render.render_markdown(updated))
+        self._comment(ContractRenderer().render_markdown(updated))
         if updated.get("state") == "Approved":
             self._approve_status(updated, actor)
         return self.DONE
@@ -271,7 +271,7 @@ class WorkContractGithub:
         if contract is None:
             sys.stderr.write("The ticket has no work contract.\n")
             return self.REFUSED
-        verdict = contract_lifecycle.gate(contract, self._labels(issue), self._status(issue))
+        verdict = ContractLifecycle().gate(contract, self._labels(issue), self._status(issue))
         reasons: List[str] = list(verdict["reasons"])
         if verdict["may_start"] and not self._status_matches(contract):
             reasons.append("No approval status of the bot names this version and digest.")

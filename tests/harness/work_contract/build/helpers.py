@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 # Standard library imports
-import importlib.util
 from copy import deepcopy
-from functools import cache
-from pathlib import Path
-from types import ModuleType
 from typing import Dict, List, Optional
 
-MODULE_PATH = Path(__file__).resolve().parents[4] / ".claude" / "scripts" / "contracts" / "contract_build.py"
+# First-party imports
+from erp_harness.contracts.contract_builder import ContractBuilder
+
 COMMIT = "9b37ab42b0c1d2e3f4a5b6c7d8e9f00112233445"
 ROLES: Dict[str, str] = {
     "planner": "Architect",
@@ -20,16 +18,6 @@ ROLES: Dict[str, str] = {
     "integrator": "Release Engineer",
 }
 DEFAULT_EVIDENCE: List[str] = ["commits", "changed files", "checks with exit codes", "blockers"]
-
-
-@cache
-def load_module() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("contract_build", MODULE_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def a_task(
@@ -84,7 +72,6 @@ def build(
     owner: str = "alice",
     base_branch: Optional[str] = None,
 ) -> Dict[str, object]:
-    module = load_module()
     arguments: Dict[str, object] = {
         "graph": deepcopy(graph if graph is not None else sample_graph()),
         "ticket": deepcopy(ticket if ticket is not None else sample_ticket()),
@@ -95,7 +82,7 @@ def build(
     }
     if base_branch is not None:
         arguments["base_branch"] = base_branch
-    return module.build_contract(**arguments)
+    return ContractBuilder().build(**arguments)
 
 
 def tasks_of(contract: Dict[str, object]) -> List[Dict[str, object]]:

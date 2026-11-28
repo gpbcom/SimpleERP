@@ -2,29 +2,22 @@ from __future__ import annotations
 
 # Standard library imports
 from copy import deepcopy
-from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
-from types import ModuleType
 from typing import Dict, Optional, Union
 
 # Third-party imports
 from pydantic import JsonValue
+
+# First-party imports
+from erp_harness.contracts.contract_lifecycle import ContractLifecycle
 
 NOW = "2026-11-28T10:00:00Z"
 LATER = "2026-11-29T10:00:00Z"
 MAINTAINER = "maintainer-1"
 APPROVAL_LABEL = "needs-maintainer-approval"
 
-LIFECYCLE_PATH = Path(__file__).resolve().parents[4] / ".claude" / "scripts" / "contracts" / "contract_lifecycle.py"
 
-
-def lifecycle() -> ModuleType:
-    spec = spec_from_file_location("contract_lifecycle", LIFECYCLE_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def lifecycle() -> ContractLifecycle:
+    return ContractLifecycle()
 
 
 def dig(value: JsonValue, *path: Union[str, int]) -> JsonValue:

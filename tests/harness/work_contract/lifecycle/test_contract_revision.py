@@ -7,6 +7,7 @@ from copy import deepcopy
 import pytest
 
 # First-party imports
+from erp_harness.contracts.models.exceptions import SEContractTransitionRefusedError
 from tests.harness.work_contract.lifecycle.helpers import (
     LATER,
     a_draft,
@@ -67,12 +68,12 @@ class TestContractRevision:
     )
     def test_a_role_other_than_the_architect_cannot_change_the_contract(self, role: str) -> None:
         approved = an_approved()
-        with pytest.raises(lifecycle().ContractTransitionRefused):
+        with pytest.raises(SEContractTransitionRefusedError):
             lifecycle().change(approved, edited(approved), role, LATER)
 
     @pytest.mark.parametrize("state", ["Refused", "Closed", "Abandoned"])
     def test_a_contract_in_an_end_state_cannot_be_changed(self, state: str) -> None:
         contract = a_draft()
         contract["state"] = state
-        with pytest.raises(lifecycle().ContractTransitionRefused):
+        with pytest.raises(SEContractTransitionRefusedError):
             lifecycle().change(contract, edited(contract), "Architect", LATER)

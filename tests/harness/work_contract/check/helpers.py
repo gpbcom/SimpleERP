@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 # Standard library imports
-import importlib.util
-from pathlib import Path
 from typing import Dict, List, Optional
 
 # Third-party imports
 from pydantic import JsonValue
 
-CHECK_PATH = Path(__file__).resolve().parents[4] / ".claude" / "scripts" / "contracts" / "contract_check.py"
+# First-party imports
+from erp_harness.contracts.contract_checker import ContractChecker
+
 ARCHITECT = "Architect"
 BACKEND = "Backend Engineer"
 FRONTEND = "Frontend Engineer"
@@ -21,13 +21,8 @@ ACCEPTED = {"by": "person", "reason": "Known.", "on": "2026-11-28"}
 
 
 def run_check(contract: Dict[str, JsonValue]) -> Dict[str, JsonValue]:
-    """Load the contract check by path and run it on a contract."""
-    spec = importlib.util.spec_from_file_location("contract_check", CHECK_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.check_contract(contract)
+    """Run the contract check on a contract."""
+    return ContractChecker().check(contract)
 
 
 def a_task(

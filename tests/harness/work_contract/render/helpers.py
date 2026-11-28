@@ -1,22 +1,14 @@
 from __future__ import annotations
 
 # Standard library imports
-import importlib.util
-from pathlib import Path
-from types import ModuleType
 from typing import Dict, List
 
-ROOT = Path(__file__).resolve().parents[4]
-RENDER_PATH = ROOT / ".claude" / "scripts" / "contracts" / "contract_render.py"
+# First-party imports
+from erp_harness.contracts.contract_renderer import ContractRenderer
 
 
-def load_render() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("contract_render", RENDER_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def load_render() -> ContractRenderer:
+    return ContractRenderer()
 
 
 def a_contract() -> Dict[str, object]:
