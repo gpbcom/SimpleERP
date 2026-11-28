@@ -3,11 +3,11 @@ from __future__ import annotations
 # Standard library imports
 import os
 import subprocess
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-REPORTS = ROOT / ".claude" / "scripts" / "reports"
+# First-party imports
+from erp_harness.reports.gantt.roadmap.git_history import GitHistory
+
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "T",
     "GIT_AUTHOR_EMAIL": "t@example.com",
@@ -21,13 +21,7 @@ def git(cwd: Path, *args: str) -> None:
 
 
 def develop_ref(repo: Path) -> str:
-    code = (
-        f"import sys; sys.path.insert(0, {str(REPORTS)!r}); import roadmap_gantt; "
-        f"print(roadmap_gantt.develop_ref({str(repo)!r}))"
-    )
-    return subprocess.run(
-        [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.strip()
+    return GitHistory().develop_ref(repo)
 
 
 class TestDevelopRef:

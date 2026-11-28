@@ -27,14 +27,16 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[2] / group) for group in ("tickets", "github", "reports")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / group) for group in ("tickets", "github", "reports", ".")]
 
 # First-party imports
 import checks  # noqa: E402
 import tickets  # noqa: E402
-from roadmap_gantt import AREA  # noqa: E402
 from ticket_tree import SHARED_BRANCH, TICKET_SUBJECT, TicketTreeError, git, main_checkout, top_of  # noqa: E402
 
+from erp_harness.reports.gantt.areas.area_resolver import AreaResolver  # noqa: E402
+
+AREA = AreaResolver.AREA
 USAGE = "usage: planner_facts.py --ticket <ID> [--stdout]"
 TICKET_ID = re.compile(r"^T\d{1,2}\.\d{2}$")
 FACTS_FILE = "tests-evidences/planner-facts.md"

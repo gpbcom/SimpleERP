@@ -14,12 +14,10 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports", ".")]
 
 import branches  # noqa: E402
-from phase_reports import gate_problems  # noqa: E402
 from plan import JSON_BLOCK  # noqa: E402
-from roadmap_gantt import areas, key, known_folders, roadmap_rows  # noqa: E402
 from ticket_tree import (  # noqa: E402
     BRANCH_PREFIX,
     DEVELOP,
@@ -37,6 +35,17 @@ from ticket_tree import (  # noqa: E402
     ticket_paths,
     worktrees,
 )
+
+from erp_harness.reports.gantt.areas.area_resolver import AreaResolver  # noqa: E402
+from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages  # noqa: E402
+from erp_harness.reports.gantt.roadmap.ticket_text import TicketText  # noqa: E402
+from erp_harness.reports.phases.phase_gate import PhaseGate  # noqa: E402
+
+AREAS = AreaResolver()
+areas, known_folders = AREAS.areas, AREAS.known_folders
+key = TicketText().key
+roadmap_rows = RoadmapPages().roadmap_rows
+gate_problems = PhaseGate().gate_problems
 
 USAGE = """Run several roadmap tickets at once in the main checkout, alone or as a group of issues (TKT-16, TKT-20).
 

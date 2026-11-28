@@ -12,23 +12,31 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports")]
+sys.path[:0] = [
+    str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports", ".")
+]  # "." is .claude/scripts, where the package erp_harness is
 
-from roadmap_gantt import (  # noqa: E402
-    HARNESS,
-    ROADMAP,
-    ROADMAP_PATH,
-    ROOT,
-    cells,
-    expand,
-    key,
-    load_graph,
-    phase_colour,
-    phases,
-    short,
-)
 from ticket_tree import find_home, main_checkout, open_states  # noqa: E402
 from tickets import develop_ref, done_tickets, finished_tickets  # noqa: E402
+
+from erp_harness.reports.gantt.models.exceptions import SERoadmapError  # noqa: E402
+from erp_harness.reports.gantt.roadmap.roadmap_graph import RoadmapGraph  # noqa: E402
+from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages  # noqa: E402
+from erp_harness.reports.gantt.roadmap.roadmap_paths import RoadmapPaths  # noqa: E402
+from erp_harness.reports.gantt.roadmap.ticket_text import TicketText  # noqa: E402
+
+ROADMAP_PATHS = RoadmapPaths()
+HARNESS, ROADMAP, ROADMAP_PATH, ROOT = (
+    ROADMAP_PATHS.harness,
+    ROADMAP_PATHS.roadmap,
+    ROADMAP_PATHS.ROADMAP_PATH,
+    ROADMAP_PATHS.root,
+)
+ROADMAP_PAGES = RoadmapPages(ROADMAP_PATHS)
+TICKET_TEXT = TicketText()
+cells, expand, key, short = TICKET_TEXT.cells, TICKET_TEXT.expand, TICKET_TEXT.key, TICKET_TEXT.short
+load_graph = RoadmapGraph(ROADMAP_PATHS, ROADMAP_PAGES).load
+phase_colour, phases = ROADMAP_PAGES.phase_colour, ROADMAP_PAGES.phases
 
 USAGE = """Mirror the roadmap on GitHub: issues, sub-issues, "blocked by" links and the Kanban project (TKT-15).
 
@@ -828,7 +836,7 @@ def show(include_all: bool) -> None:
                 print(f"   #{numbers.get(t, '?'):<4} {t:<6} {titles.get(t, '')[:80]}")
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def run(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     boot = sub.add_parser("bootstrap")
@@ -855,6 +863,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         board.place()
     return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """Run the command, and stop with the message of a roadmap that cannot be read."""
+    try:
+        return run(argv)
+    except SERoadmapError as error:
+        raise SystemExit(str(error)) from error
 
 
 if __name__ == "__main__":
