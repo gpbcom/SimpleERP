@@ -1,0 +1,43 @@
+name: approval-guard
+
+# D441, BR-F25-07: an issue that carries needs-maintainer-approval stays in Backlog until a maintainer removes the
+# label. A removal of the label by anyone else, or a move of the card out of Backlog while the label is on, is
+# reported on the issue and reverted (D434, docs/technical/delivery/development-process.md).
+# GitHub Actions has no Projects v2 trigger: the project's webhook is forwarded as a repository_dispatch of type
+# projects_v2_item, with its payload as client_payload. The schedule sweeps any move that no event reported.
+
+on:
+  issues:
+    types: [labeled, unlabeled]
+  repository_dispatch:
+    types: [projects_v2_item]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: approval-guard-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    if: github.event_name != 'issues' || github.event.label.name == 'needs-maintainer-approval'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Report and revert an unapproved change
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 "${GITHUB_WORKSPACE:-.}/.github/scripts/approval_guard.py" --repo "$REPO" --event-name "$GITHUB_EVENT_NAME" --event-path "$GITHUB_EVENT_PATH"
