@@ -72,3 +72,12 @@ class TestStatusLine:
         assert line.startswith("🌿 feature/T10.03")
         assert "🎫 T10.03 🔄" in line
         assert "open 🔄T10.03" in line
+
+    def test_a_board_cache_that_is_not_json_shows_the_error_instead_of_a_line(self, tmp_path: Path) -> None:
+        main = tmp_path / "main"
+        main.mkdir()
+        git(main, "init", "-b", "develop")
+        git(main, "commit", "--allow-empty", "-m", "initial")
+        (main / ".git" / "erp").mkdir()
+        (main / ".git" / "erp" / "board.json").write_text("{bad", encoding="utf-8")
+        assert status_line(main) == "🔀 SimpleERP · status line: JSONDecodeError"

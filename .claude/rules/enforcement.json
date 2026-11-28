@@ -987,7 +987,7 @@
       },
       {
         "kind": "script",
-        "path": ".claude/scripts/reports/phase_reports.py",
+        "path": ".claude/scripts/erp_harness/reports/phases/phase_gate.py",
         "what": "the one definition of a report's shape, of a done phase and of the gate, shared by efficiency.py and tickets.py"
       },
       {

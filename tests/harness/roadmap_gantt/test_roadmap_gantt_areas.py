@@ -1,22 +1,16 @@
 from __future__ import annotations
 
 # Standard library imports
-import json
-import subprocess
-import sys
-from pathlib import Path
-from typing import Set
+from typing import Dict, Set
 
 # Third-party imports
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-REPORTS = ROOT / ".claude" / "scripts" / "reports"
-CODE = (
-    "import sys; sys.path.insert(0, {reports!r}); import roadmap_gantt as r; import json; "
-    "print(json.dumps(sorted(r.{call})))"
-)
-KNOWN = {
+# First-party imports
+from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
+from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages
+
+KNOWN: Dict[str, Dict[str, object]] = {
     "T1.01": {"area": "backend/services/customers"},
     "T1.02": {"area": "frontend/backoffice"},
     "T1.03": {"area": "frontend/portals/supplier"},
@@ -24,13 +18,6 @@ KNOWN = {
 
 
 class TestRoadmapGanttAreas:
-    def evaluate(self, call: str) -> Set[str]:
-        code = CODE.format(reports=str(REPORTS), call=call)
-        output = subprocess.run(
-            [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True
-        ).stdout
-        return set(json.loads(output))
-
     @pytest.mark.parametrize(
         ("text", "expected"),
         [
@@ -51,14 +38,14 @@ class TestRoadmapGanttAreas:
         ],
     )
     def test_a_layout_folder_is_its_own_area(self, text: str, expected: Set[str]) -> None:
-        assert self.evaluate(f"areas({text!r}, {{}})") == expected
+        assert AreaResolver().areas(text, {}) == expected
 
     @pytest.mark.parametrize(
         "old",
         ["backend/apps/gateway", "backend/libs/x", "rust/erp-core", "services/gateway", "frontends/x", "qa/e2e"],
     )
     def test_a_folder_outside_the_layout_locks_every_area(self, old: str) -> None:
-        assert self.evaluate(f"areas({old!r}, {{}})") == {"*"}
+        assert AreaResolver().areas(old, {}) == {"*"}
 
     @pytest.mark.parametrize(
         ("text", "expected"),
@@ -72,12 +59,10 @@ class TestRoadmapGanttAreas:
     def test_a_service_or_front_end_the_graph_names_is_known_by_its_bare_name(
         self, text: str, expected: Set[str]
     ) -> None:
-        call = f"areas({text!r}, r.known_folders({KNOWN!r}))"
-        assert self.evaluate(call) == expected
+        resolver = AreaResolver()
+        assert resolver.areas(text, resolver.known_folders(KNOWN)) == expected
 
     def test_the_phase_colours_cycle_past_the_palette(self) -> None:
-        call = (
-            "PHASE_COLOURS[0:0] + [r.phase_colour(0) == r.phase_colour(len(r.PHASE_COLOURS)), "
-            "len(set(map(r.phase_colour, range(11))))]"
-        )
-        assert self.evaluate(call) == {True, 11}
+        pages = RoadmapPages()
+        assert pages.phase_colour(0) == pages.phase_colour(len(pages.PHASE_COLOURS))
+        assert len({pages.phase_colour(number) for number in range(11)}) == 11
