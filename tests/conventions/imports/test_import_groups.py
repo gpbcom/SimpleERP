@@ -55,3 +55,8 @@ class TestImportGroups:
     )
     def test_an_import_under_another_group_is_found(self, tmp_path: Path, text: str, line: int, group: str) -> None:
         assert self.scan(tmp_path, text) == [f"module.py:{line}: belongs under {group}"]
+
+    def test_a_module_not_installed_is_third_party_unless_the_repository_holds_it(self, tmp_path: Path) -> None:
+        (tmp_path / "harness_script.py").write_text("", encoding="utf-8")
+        text = "# Third-party imports\nimport not_installed_anywhere\n\n# First-party imports\nimport harness_script\n"
+        assert self.scan(tmp_path, text) == []

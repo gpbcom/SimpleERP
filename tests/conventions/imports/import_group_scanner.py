@@ -4,7 +4,7 @@ import ast
 import importlib.util
 import sys
 from pathlib import Path
-from typing import ClassVar, Dict, Iterator, List, Optional, Tuple
+from typing import ClassVar, Dict, Iterator, List, Optional, Set, Tuple
 
 from tests.conventions.helpers import SKIPPED_FOLDERS
 
@@ -15,8 +15,10 @@ class ImportGroupScanner:
     A file that writes the group comments (``# Standard library imports``, ``# Third-party imports``,
     ``# First-party imports``) has each top-level import under the comment of its own group: a module of Python's
     standard library, a module installed from a package index, or a module of the repository. Every package of the
-    workspace (``erp_*``), the ``tests`` and ``backend`` namespaces, a relative import and a module loaded by path
-    (found in no installed package) are first-party, whatever package imports them.
+    workspace (``erp_*``), the ``tests`` and ``backend`` namespaces, a relative import and a module of the repository
+    loaded by path (a harness script) are first-party, whatever package imports them. A module that is not installed
+    is first-party when the repository holds a module or a package of its name, and third-party otherwise, so that
+    the verdict never depends on which packages the environment happens to hold.
 
     Attributes:
         STANDARD (str): The comment of the standard library imports.
@@ -26,6 +28,7 @@ class ImportGroupScanner:
         FIRST_PARTY_PREFIX (str): The prefix of every package of the workspace.
         root (Path): The repository tree read.
         groups (Dict[str, str]): The group found for each top-level module name, kept between files.
+        local (Optional[Set[str]]): The names of the modules and packages of the repository, read once.
     """
 
     STANDARD: ClassVar[str] = "# Standard library imports"
@@ -37,6 +40,7 @@ class ImportGroupScanner:
     def __init__(self, root: Path) -> None:
         self.root = root
         self.groups: Dict[str, str] = {}
+        self.local: Optional[Set[str]] = None
 
     ############################
     # Internal Helpers Methods #
@@ -46,6 +50,12 @@ class ImportGroupScanner:
         for path in sorted(self.root.rglob("*.py")):
             if not SKIPPED_FOLDERS & set(path.relative_to(self.root).parts[:-1]):
                 yield path
+
+    def _local_names(self) -> Set[str]:
+        if self.local is None:
+            files = list(self._files())
+            self.local = {path.stem for path in files} | {path.parent.name for path in files if path.stem == "__init__"}
+        return self.local
 
     def _origin(self, name: str) -> Optional[Path]:
         try:
@@ -68,8 +78,10 @@ class ImportGroupScanner:
                 group = self.FIRST_PARTY
             elif origin is not None and "site-packages" in origin.parts:
                 group = self.THIRD_PARTY
-            else:
+            elif origin is not None or name in self._local_names():
                 group = self.FIRST_PARTY
+            else:
+                group = self.THIRD_PARTY
             self.groups[name] = group
         return self.groups[name]
 
