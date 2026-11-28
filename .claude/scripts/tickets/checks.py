@@ -59,6 +59,8 @@ STATE_FILE = "state.json"
 TICKET_ID = re.compile(r"T\d{1,2}\.\d{2}")
 # The folder limit of AGENT.md and the folders it covers, as tests/conventions/ enforces them.
 CONVENTION_RULES = "tests/conventions/helpers.py"
+README_SCRIPT = ".claude/scripts/docs/readmes.py"
+README_ROOTS_LEFT_OUT = (".claude", ".github", "docs")
 # A clean tree whose name carries no process id (made before TKT-27) is stale once untouched for this long.
 UNNAMED_TREE_STALE_S = 3600
 PYTEST_SUFFIX = "-pytest"
@@ -477,6 +479,39 @@ def typescript_checks(checks: Checks, changed: List[str]) -> None:
     checks.check("test", ["pnpm", "-r", "--if-present", "test"], "frontend")
 
 
+def readme_folders(changed: List[str], root: Path) -> List[str]:
+    """Return every folder whose README covers a changed file: the folder itself and each folder above it (TKT-29).
+
+    A change to ``backend/shared/outbox/src/...`` makes the graphs of ``backend/shared/outbox``, ``backend/shared``
+    and ``backend`` stale alike, so each of their READMEs is checked. The root README and those of ``.claude/``,
+    ``.github/`` and ``docs/`` are left out, as ``readmes.py`` leaves them out.
+    """
+    folders = set()
+    for name in changed:
+        parts = name.split("/")
+        if parts[0] in README_ROOTS_LEFT_OUT:
+            continue
+        for depth in range(len(parts) - 1, 0, -1):
+            folder = "/".join(parts[:depth])
+            if (root / folder / "README.md").is_file():
+                folders.add(folder)
+    return sorted(folders)
+
+
+def readme_checks(checks: Checks, changed: List[str]) -> None:
+    """Check the README of every folder the ticket changes: its shape, its diagram and a fresh graph (TKT-29)."""
+    name = "readmes"
+    if not (checks.root / README_SCRIPT).is_file():
+        checks.skip(name, f"no {README_SCRIPT} in the tree")
+        return
+    folders = readme_folders(changed, checks.root)
+    if not folders:
+        checks.skip(name, "no folder with a README changed")
+        return
+    command = ["python3", README_SCRIPT, "check", *[part for folder in folders for part in ("--folder", folder)]]
+    checks.check(name, command, f"{folders[0]}/README.md")
+
+
 def helm_charts(changed: List[str], root: Path) -> List[str]:
     """Return the charts under ``infra/helm/`` the changed files belong to: the nearest folder with a ``Chart.yaml``."""
     charts = set()
@@ -709,6 +744,7 @@ def run_checks(
     helm_checks(checks, changed)
     trivy_checks(checks, changed)
     structure_checks(checks)
+    readme_checks(checks, changed)
     folder = f"docs/tickets/{ticket}"
     checks.check(
         "ticket refs", ["python3", ".claude/scripts/tickets/ticket_refs.py", "check", "--ticket", ticket], folder

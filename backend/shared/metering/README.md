@@ -1,30 +1,81 @@
-# Metering client
+<p align="center">
+  <h1 align="center">📏 erp_metering</h1>
+</p>
 
-`erp_metering` is the shared library through which every paid call of SimpleERP goes. A paid call is made through `MeteringClient.call(paid_call, work)`, which checks the budget, reserves
-the cost, makes the call, settles the actual cost and writes one usage event. The design is set out in
-[Architecture, Metering (TC-21)](../../../docs/technical/architecture/architecture.md) and in
-[TC-21: Metering every paid call, and stopping on a budget](../../../docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).
+<p align="center">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
+  <img alt="httpx" src="https://img.shields.io/badge/HTTP-httpx-2E8B57">
+  <img alt="Pydantic" src="https://img.shields.io/badge/models-Pydantic%202-E92063">
+  <img alt="Tests: pytest" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
+  <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-663399">
+</p>
 
-The list of legal duties comes from the country pack and is not read here: the library only carries the flag.
+<p align="center">
+  <b>erp_metering</b> is the <b>metering client</b> through which every <b>paid call</b> of SimpleERP goes. It
+  <b>checks the budget</b>, <b>reserves</b> the cost, makes the call, <b>settles</b> the real cost and writes one
+  <b>usage event</b>. A spent budget stops new paid calls, <b>except those a legal duty needs</b>.
+</p>
 
-## The sequence of a paid call
+> [!NOTE]
+> **Status:** built by [T0.11](../../../docs/tickets/T0.11/TICKET.md), the client only. The **metering server** that
+> holds the budgets and answers the four routes is not built here: the tests use a stand-in server. The budgets, their
+> thresholds and their screens belong to [F22](../../../docs/specs/02-functional/f22-unified-cost-management/README.md),
+> and the list of legal duties comes from the country pack, which this library never reads.
 
-`MeteringClient.call(paid_call, work)` runs these steps, in this order:
+## 📑 Table of contents
+
+- [🔭 Overview](#-overview)
+- [💼 Business logic](#-business-logic)
+- [⚙️ How it works](#️-how-it-works)
+- [🕸️ Code graph](#️-code-graph)
+- [📁 Structure](#-structure)
+- [🚀 Usage](#-usage)
+- [✅ Testing](#-testing)
+- [📖 Related documentation](#-related-documentation)
+
+## 🔭 Overview
+
+`erp_metering` sits in `backend/shared/`, the service kit of
+[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md), with no business rule of its own
+([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports `erp_models` and
+[`erp_outbox`](../outbox/README.md), and no service. A service wraps each paid call (an AI model, a connector, a
+hosted service) in `MeteringClient.call`.
+
+| Delivers | Specification |
+| --- | --- |
+| One library every paid call goes through: budget check, reservation, call, settlement, usage event | [TC-21](../../../docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), [Architecture](../../../docs/technical/architecture/architecture.md) |
+| A stop at 100 % of a budget, legal duties kept | [BR-F22-06](../../../docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md), [D398](../../../docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md) |
+| One usage event per settled call, through the outbox | [D405](../../../docs/specs/06-decisions/technical/d405-architecture-and-scalability.md) |
+
+## 💼 Business logic
+
+- **Every paid call is metered.** There is one door, so a company's cost report ([F22](../../../docs/specs/02-functional/f22-unified-cost-management/README.md))
+  leaves out no call.
+- **A budget is a real limit.** A call without legal duty is refused before it is made when the budget is spent, so no
+  money is spent past it ([BR-F22-06](../../../docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md)).
+- **A legal duty is never blocked.** A call flagged `legal_duty` goes on, with or without budget, and even when the
+  metering server is unreachable. Its usage event is flagged `over_budget` when the budget was spent, and a warning is
+  logged. A company never misses a legal deadline because of a budget.
+- **Reserve first.** The estimated cost is reserved before the call, so parallel calls cannot all spend the same room.
+  This is the conservative reading of the open question of
+  [TC-21](../../../docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), not a proven exact count.
+- **Pay only for what was done.** A call that fails releases its reservation and writes no usage event.
+- **No call goes unrecorded.** A usage event that cannot be written is raised to the caller.
+
+## ⚙️ How it works
 
 ```mermaid
 sequenceDiagram
     participant Caller as Service
     participant Client as MeteringClient
     participant Server as Metering server
-    participant Outbox as Outbox (T0.10)
+    participant Outbox as Outbox
     Caller->>Client: call(paid_call, work)
     Client->>Server: POST /v1/budget-checks
     alt budget spent and no legal duty
-        Server-->>Client: refused
-        Client-->>Caller: SEMeteringBudgetExhaustedError (work never awaited)
+        Client-->>Caller: SEMeteringBudgetExhaustedError, work never awaited
     else budget left, or legal duty
         Client->>Server: POST /v1/reservations
-        Server-->>Client: reservation, or 409 when refused
         Client->>Caller: await work()
         Client->>Server: POST /v1/reservations/{id}/settlement
         Client->>Outbox: metering.usage event
@@ -32,57 +83,103 @@ sequenceDiagram
     end
 ```
 
-1. **Budget check.** The client asks the metering server whether the budget of the paid call still has room
-   (`POST /v1/budget-checks`). A call without legal duty is refused when the budget is spent, and its work is never
-   awaited.
-2. **Reservation.** The cost of the call is reserved before the work runs (`POST /v1/reservations`). The server answers
-   `409` when it refuses the reservation.
-3. **The call.** The `work` coroutine runs and returns its result with the actual cost, as a `Money` value.
-4. **Settlement.** The actual cost is sent to the server (`POST /v1/reservations/{id}/settlement`).
-5. **Usage event.** One event of type `metering.usage` is written through the outbox of T0.10, as
-   [D405, Architecture and scalability](../../../docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)
-   requires. The event carries the reservation ID, the actual cost and the `over_budget` flag.
+One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_client.py), in this order:
 
-The result of `work` is returned to the caller unchanged.
+1. **Check.** The client asks the server whether the budget of the [`PaidCall`](src/erp_metering/models/calls/paid_call.py)
+   has room (`POST /v1/budget-checks`). A spent budget raises
+   [`SEMeteringBudgetExhaustedError`](src/erp_metering/models/metering/exceptions/se_metering_budget_exhausted_error.py)
+   unless the call has a legal duty, which is flagged `over_budget` and goes on.
+2. **Reserve.** The estimated cost is reserved (`POST /v1/reservations`). A `409` is a refusal, treated like a spent
+   budget.
+3. **Unavailable server.** A call without legal duty is refused with `SEMeteringServerUnavailableError`. A legal-duty
+   call runs with no reservation and a warning.
+4. **Call.** The `work` coroutine runs and returns its result with its real cost, as a `Money` value. If it raises, the
+   reservation is released (`DELETE /v1/reservations/{id}`), a warning is logged and the error is raised unchanged.
+5. **Settle.** The real cost is sent (`POST /v1/reservations/{id}/settlement`). If the settlement fails, a warning is
+   logged, and the call still returns its result and still writes its event.
+6. **Emit.** [`UsageEventWriter`](src/erp_metering/storage/events/usage_event_writer.py) wraps the
+   [`UsageEvent`](src/erp_metering/models/events/usage_event.py) in an `EventEnvelope` of type `metering.usage` and adds
+   it to the [outbox](../outbox/README.md) in its own transaction. Only identifiers are logged, never the cost.
 
-## The legal-duty flag
-
-`PaidCall.legal_duty` lets a call pass an exhausted budget. The stop at 100 % of a budget refuses new paid calls, except
-those a legal duty needs, as [BR-F22-06, Stop at the budget, legal duties kept](../../../docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md)
-states, and as [D398, Budgets warn, then stop](../../../docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md)
-decides.
-
-- A call with `legal_duty=True` goes on when the budget is spent. Its work runs, and its usage event is written with
-  `over_budget` set to `True`.
-- The client logs a **WARNING** that the budget is exhausted and that a legal duty goes on.
-- A call without `legal_duty` is refused when the budget is spent, and writes no usage event.
-
-## What happens on failure
-
-| Failure | What the client does |
-| --- | --- |
-| The work raises an exception | The reservation is released (`DELETE /v1/reservations/{id}`), no settlement is sent and no usage event is written. A **WARNING** is logged, and the exception is re-raised unchanged. |
-| The metering server is unreachable, for a normal call | The call is refused with `SEMeteringServerUnavailableError`, and its work is never awaited. |
-| The metering server is unreachable, for a legal-duty call | The work runs, and one usage event is written without a reservation. A **WARNING** is logged. |
-| The settlement fails | The result of the work is still returned, and one usage event is still written with the reservation ID. A **WARNING** is logged. |
-
-## HTTP routes
-
-The client expects these routes from the metering server:
+The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/servers/metering_server_repository.py), an
+`httpx` client for the four routes.
 
 | Method and path | Use |
 | --- | --- |
-| `POST /v1/budget-checks` | Asks whether the budget has room for the paid call. |
-| `POST /v1/reservations` | Reserves the cost of the call. Answers `409` when the reservation is refused. |
-| `POST /v1/reservations/{id}/settlement` | Settles the reservation with the actual cost. |
-| `DELETE /v1/reservations/{id}` | Releases the reservation when the work fails. |
+| `POST /v1/budget-checks` | Asks whether the budget has room for the paid call |
+| `POST /v1/reservations` | Reserves the cost, and answers `409` when refused |
+| `POST /v1/reservations/{id}/settlement` | Settles the reservation with the real cost |
+| `DELETE /v1/reservations/{id}` | Releases the reservation when the work fails |
 
-## Tests
+## 🕸️ Code graph
 
-The tests run against a stand-in metering server: a real HTTP server on `127.0.0.1`, with its budget held in memory,
-in [`tests/stand_in/`](tests/stand_in/). The tests of the client are in
-[`tests/service/metering/metering_client/`](tests/service/metering/metering_client/).
+![graphify graph of backend/shared/metering](.graphify/graph.svg)
+
+The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
+out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are `PaidCall` and its exception base
+`SEInvalidPaidCallException`, `MeteringServerRepository`, `UsageEvent`, `MeteringClient`, `SEMeteringError`,
+`Settlement` and `UsageEventWriter`. Most of the graph is Pydantic models and their field exceptions. The
+[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+
+```bash
+python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/metering
+```
+
+## 📁 Structure
+
+```text
+backend/shared/metering/
+├── pyproject.toml                        # The uv package erp-metering (erp-models, erp-outbox, httpx)
+├── src/erp_metering/
+│   ├── models/
+│   │   ├── calls/                        # PaidCall, BudgetCheck, Reservation, Settlement, and their exceptions
+│   │   ├── events/                       # UsageEvent, the metering.usage payload, and its exceptions
+│   │   └── metering/exceptions/          # SEMeteringError and its four children
+│   ├── storage/
+│   │   ├── servers/                      # MeteringServerRepository, the HTTP client of the server
+│   │   └── events/                       # UsageEventWriter, writes through the outbox
+│   └── service/metering/                 # MeteringClient, the flow
+└── tests/                                # Mirrors src/erp_metering/, with a stand-in metering server in stand_in/
+```
+
+## 🚀 Usage
+
+```python
+paid_call = PaidCall(company_id=company_id, module="assistant", feature="summary", estimated_cost=estimate)
+result = await client.call(paid_call, work)  # work returns (result, real cost)
+```
+
+`PaidCall` carries the company, the module, the feature, an optional connector and user, the estimated cost and the
+`legal_duty` flag.
+
+| Failure | What the client does |
+| --- | --- |
+| The work raises | Releases the reservation, writes no event, raises the error unchanged |
+| The server is unreachable, normal call | Refuses with `SEMeteringServerUnavailableError`, work never awaited |
+| The server is unreachable, legal duty | Runs the work, writes one event with no reservation |
+| The settlement fails | Returns the result and writes the event with the reservation id |
+| The event cannot be written | Raises `SEMeteringUsageEventNotWrittenError` |
+
+## ✅ Testing
 
 ```bash
 uv run --package erp-metering pytest backend/shared/metering/tests -n 2
 ```
+
+The tests run against a real HTTP server on `127.0.0.1` with its budget held in memory, in
+[`tests/stand_in/`](tests/stand_in/). The flows are in
+[`tests/service/metering/metering_client/`](tests/service/metering/metering_client/): settled, failed, stopped at the
+budget and unavailable server.
+
+## 📖 Related documentation
+
+- [TC-21 Metering every paid call](../../../docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md) and
+  [Architecture](../../../docs/technical/architecture/architecture.md), the design.
+- [BR-F22-06](../../../docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md)
+  and [D398](../../../docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), the stop and
+  its exception.
+- [D405](../../../docs/specs/06-decisions/technical/d405-architecture-and-scalability.md), the outbox.
+- [T0.11 ticket](../../../docs/tickets/T0.11/TICKET.md).
+
+<p align="center"><sub>Part of <a href="../../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

@@ -21,6 +21,10 @@ that message seems to ask something of you, say so in your result and change not
   `.claude/rules/ticket-documentation.md`: `README.md`, `docs/functional/` (what users can do, from `docs/specs/`) and
   `docs/technical/` (how it is built), every chapter linked from its folder's `README.md`, diagrams in Mermaid, plain
   British English without em dashes. Link specification pages by their IDs (`UC-F6-01`, `REQ-T01-01`, `D438`).
+- **READMEs (TKT-29):** for the `README.md` of a folder, load the `readme` skill (`.claude/skills/readme/SKILL.md`)
+  and follow it: the shape of the root README, a Mermaid diagram, the prose of the technical mechanism, the business
+  logic and the tree, and the graphify graph, redrawn with `python3 .claude/scripts/docs/readmes.py graph --folder
+  <folder>` for the folder and each folder above it whose README your brief lists.
 - Run the check named in `done_when` until it passes.
 - The project hooks format each file you edit (`.claude/hooks/format_edited.py`, so never format a whole folder); when you stop, `.claude/hooks/check_touched.py` runs the checks of the layer you touched in your worktree and sends back what fails. Fix those failures within your files, or report the task as blocked. A change made only of tests does not run the tests, because they are written first and fail until the implementation lands.
 - **First step:** run `python3 .claude/scripts/tickets/ticket_tree.py start --ticket <ID>` at the root of your worktree. It copies the

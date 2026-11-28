@@ -1,70 +1,83 @@
-# Platform service
+<p align="center">
+  <h1 align="center">🏛️ Platform service</h1>
+</p>
 
-The platform service is the first back-end service of SimpleERP. It is the skeleton that the next services copy: the
-same layers, the same configuration files, the same error format and the same image. It answers the health check
-`GET /v1/health` and returns the standard error format for every request it cannot serve.
+<p align="center">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white">
+  <img alt="Pydantic" src="https://img.shields.io/badge/models-Pydantic%202-E92063">
+  <img alt="Docker" src="https://img.shields.io/badge/image-Docker-2496ED?logo=docker&logoColor=white">
+  <img alt="Tests: pytest" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
+  <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-663399">
+</p>
 
-It is a regular FastAPI application, built by its application factory and served by uvicorn, with no command line
-([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It follows the repository layout of
-[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md) and the back-end architecture of
-[backend](../../../docs/technical/architecture/backend.md).
+<p align="center">
+  The <b>platform service</b> is the first <b>back-end service</b> of SimpleERP and the <b>skeleton</b> the next
+  services copy: the same layers, the same configuration files, the same <b>problem+json</b> errors, the same image
+  and the same <b>OpenAPI contract check</b>. It answers <code>GET /v1/health</code> and a company is required for
+  every other request.
+</p>
 
-## Layers
+> [!NOTE]
+> **Status:** built by T0.14 (the skeleton, its health check, its error format and its image) and T0.18 (the committed
+> OpenAPI document and the contract check). It holds no business feature yet: the platform core (companies,
+> identity, audit, configuration, modules) comes in phase P2 ([roadmap](../../../docs/specs/00-vision/roadmap/phases/README.md)).
+> The typed client, the Compose profiles, the Helm chart and the Bruno collection are built by their own tickets
+> (T0.19 to T0.24), outside this folder.
 
-The package is `src/erp_platform/`. It is called `erp_platform` and not `platform`, because `platform` would shadow the
-standard-library module of the same name. Each layer calls only the one below it:
+## 📑 Table of contents
 
-```mermaid
-flowchart TD
-    api["api: routers, middlewares, handlers, app factory"] --> service["service: business rules"]
-    service --> storage["storage: reads the error-code catalogue"]
-    api --> models["models: Pydantic models, enums, exceptions"]
-    service --> models
-    storage --> models
-```
+- [🔭 Overview](#-overview)
+- [💼 Business logic](#-business-logic)
+- [⚙️ How it works](#️-how-it-works)
+- [🕸️ Code graph](#️-code-graph)
+- [📁 Structure](#-structure)
+- [🔧 Configuration](#-configuration)
+- [🚀 Usage](#-usage)
+- [✅ Testing](#-testing)
+- [📖 Related documentation](#-related-documentation)
 
-| Path | Holds |
+## 🔭 Overview
+
+The service is a regular FastAPI application, built by its application factory and served by uvicorn, with no command
+line ([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It follows the layout of
+[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md) and the
+[back-end architecture](../../../docs/technical/architecture/backend.md). Its package is `erp_platform`, not
+`platform`, which would shadow the standard-library module.
+
+It imports [`erp_models`](../../models/README.md) and four libraries of [`backend/shared/`](../../shared/README.md):
+[`config`](../../shared/config/README.md), [`context`](../../shared/context/README.md),
+[`lifecycle`](../../shared/lifecycle/README.md) and [`logging`](../../shared/logging/README.md) (see its
+[`pyproject.toml`](pyproject.toml)). No other service imports it.
+
+| Delivers | Specification |
 | --- | --- |
-| `src/erp_platform/api/` | The FastAPI application: the `/v1` router, the company-context middleware, the problem handler and `api/app_factory.py` |
-| `src/erp_platform/service/` | The business rules: the health status and the problem details |
-| `src/erp_platform/storage/` | Reading the error-code catalogue, and nothing else |
-| `src/erp_platform/models/` | The service's own models (health status, problem details, configuration), their enums and their exceptions |
-| `conf/` | The configuration (`app.yaml`), the logging (`logger.yaml`) and the catalogue of error codes |
-| `tests/` | Mirrors `src/erp_platform/`, folder by folder |
+| A regular FastAPI application with an application factory | [D406 Back end](../../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| A REST API under `/v1`, documented by a committed OpenAPI document | [REQ-T05-01](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-01-rest-openapi.md) |
+| Every error as problem+json with a code | [REQ-T05-03](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
+| Messages that follow the error standard | [D122](../../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
+| A company on every request but the public paths | [REQ-T01-02](../../../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md) |
+| A contract test that fails on a removed field and passes on an added one | [REQ-T05-05](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md) |
 
-`api` never imports `storage`, and no layer imports one above it.
+The tickets that built it are [T0.14](../../../docs/tickets/T0.14/TICKET.md) and
+[T0.18](../../../docs/tickets/T0.18/TICKET.md), each with its `EXPLAIN.md` beside it.
 
-## Configuration
+## 💼 Business logic
 
-`conf/app.yaml` holds every default of the service:
+- **No request without a company.** The company-context middleware of `erp_context` refuses a request that names no
+  company, so a service built on this skeleton cannot answer anyone without knowing whose data is concerned. Only the
+  paths of `public_paths` are open, and today that is `/v1/health`
+  ([REQ-T01-02](../../../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)).
+- **A failure never leaks.** Every error is `application/problem+json` with `title`, `status`, `detail` and `code`.
+  The body and the logs never hold a secret, because an unexpected failure is reported by its type name only
+  ([REQ-T05-03](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md)).
+- **Each code explains itself.** A person gets a title, a reason and an action for each code, taken from the
+  catalogue of error codes ([D122](../../../docs/specs/06-decisions/ux/d122-error-message-standard.md)).
+- **A client written today still works tomorrow.** The committed `openapi.json` must equal the one the application
+  generates, and a field removed from the baseline is a breaking change that fails CI. A field added passes
+  ([REQ-T05-05](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md)).
 
-| Key | Default | Holds |
-| --- | --- | --- |
-| `public_paths` | `/v1/health` | The paths that need no company |
-| `error_codes_path` | `conf/catalogs/error_codes.yaml` | The catalogue of error codes |
-
-Each key can be overridden by an environment variable, read through the configuration library of
-`backend/shared/config`. `conf/logger.yaml` configures the coloured console and the rotating file in `logs/`.
-
-The address and the port are not configuration. They are uvicorn's options (`--host`, `--port`), so the same image runs
-anywhere. See [configuration](../../../docs/technical/architecture/configuration.md).
-
-## Endpoints
-
-| Method and path | Answers | Company needed |
-| --- | --- | --- |
-| `GET /v1/health` | `{"status": "ok"}` | No |
-
-Every other request needs a company. The company-context middleware of `backend/shared/context` reads it on each
-request and refuses the request when it is missing
-([REQ-T01-02](../../../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)).
-
-## Errors
-
-Every error is returned as `application/problem+json`, with the members `title`, `status`, `detail` and `code`
-([REQ-T05-03](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md)). The
-messages follow the error message standard of [D122](../../../docs/specs/06-decisions/ux/d122-error-message-standard.md).
-A body never holds a secret.
+### Errors
 
 | Code | Status | Raised when |
 | --- | --- | --- |
@@ -73,35 +86,132 @@ A body never holds a secret.
 | `PLATFORM-REQUEST-01` | 422 | The request is not valid |
 | `PLATFORM-INTERNAL-01` | 500 | An unexpected failure, reported without its cause |
 
-The codes and their message keys are in `conf/catalogs/error_codes.yaml`.
+The codes and their message keys are in [`conf/catalogs/error_codes.yaml`](conf/catalogs/error_codes.yaml).
 
-## Run it
+## ⚙️ How it works
+
+```mermaid
+flowchart TD
+    uvicorn[uvicorn --factory] --> AF[AppFactory.create]
+    AF -->|reads| CONF[conf/app.yaml and logger.yaml]
+    AF --> AB[AppBuilder.build]
+    AB --> HR[HealthRouter, GET /v1/health]
+    AB --> PH[ProblemHandler]
+    AB --> MW[CompanyContextMiddleware, from erp_context]
+    HR --> HS[HealthService]
+    PH --> PS[ProblemService]
+    PS --> ERP[ErrorCodeRepository]
+    ERP --> YAML[(error_codes.yaml)]
+    CS[ContractService] --> CC[ContractComparator]
+    CS --> OR[OpenApiDocumentRepository]
+    OR --> JSON[(openapi.json)]
+```
+
+Each layer calls only the one below it: `api` calls `service`, `service` calls `storage`, and all three import `models`.
+`api` never imports `storage`.
+
+1. **Start.** uvicorn calls [`AppFactory.create`](src/erp_platform/api/app_factory.py), which sets up the logs, reads
+   `conf/app.yaml` with the environment overrides, validates it into a
+   [`PlatformConfig`](src/erp_platform/models/config/platform_config.py) and hands it to the builder. An invalid
+   configuration raises its own exception before the application exists, so uvicorn exits without serving.
+2. **Build.** [`AppBuilder.build`](src/erp_platform/api/http/app_builder.py) creates the `FastAPI` application,
+   includes the health router under `/v1`, registers the problem handlers and adds the company-context middleware with
+   the configured public paths.
+3. **Health.** [`HealthRouter`](src/erp_platform/api/http/health_router.py) serves `GET /v1/health`, answered by
+   [`HealthService`](src/erp_platform/service/health/health_service.py) with a
+   [`HealthStatus`](src/erp_platform/models/health/health_status.py) of `{"status": "ok"}`.
+4. **Errors.** [`ProblemHandler`](src/erp_platform/api/http/problem_handler.py) turns an unknown path, a wrong method, an
+   invalid request or any other failure into a [`ProblemDetails`](src/erp_platform/models/problems/problem_details.py)
+   built by [`ProblemService`](src/erp_platform/service/problems/problem_service.py) from a code. The code is looked up
+   in the catalogue read by
+   [`ErrorCodeRepository`](src/erp_platform/storage/catalogs/error_code_repository.py), and an unknown code raises
+   `SEProblemUnknownCodeError`.
+5. **Contract.** [`ContractService.check`](src/erp_platform/service/contracts/contract_service.py) reads the committed
+   document through
+   [`OpenApiDocumentRepository`](src/erp_platform/storage/contracts/open_api_document_repository.py), says it is stale
+   when it differs from the live one by JSON equality, and, given a baseline, asks
+   [`ContractComparator`](src/erp_platform/service/contracts/contract_comparator.py) for the breaking changes. It
+   returns a [`ContractReport`](src/erp_platform/models/contracts/contract_report.py) of
+   [`ContractChange`](src/erp_platform/models/contracts/contract_change.py) entries.
+6. **Committed document.** There is no `export` in the service. The script
+   [`.github/scripts/export_openapi.py`](../../../.github/scripts/export_openapi.py) writes
+   [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
+
+## 🕸️ Code graph
+
+![graphify graph of backend/services/platform](.graphify/graph.svg)
+
+The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
+out: each node is a module, a class, a function or a method, each colour a community of code that works together,
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `ContractChange`,
+`ContractComparator`, `AppBuilder`, `ProblemHandler`, `SEInvalidProblemDetailsException`, `ProblemService`,
+`HealthService`, `HealthRouter`, `PlatformConfig` and `ContractReport`. Its main communities are the application
+builder with the health router, the contract check, the application factory and the problem details. The
+[graph report](.graphify/GRAPH_REPORT.md) lists every community.
+
+```bash
+python3 .claude/scripts/docs/readmes.py graph --folder backend/services/platform
+```
+
+## 📁 Structure
+
+```text
+backend/services/platform/
+├── Dockerfile                    # Multi-stage image, built from the repository root
+├── pyproject.toml                # The uv package platform (module erp_platform)
+├── openapi.json                  # The committed OpenAPI document, written by export_openapi.py
+├── conf/
+│   ├── app.yaml                  # Every default of the configuration
+│   ├── logger.yaml               # Coloured console and rotating file in logs/
+│   └── catalogs/error_codes.yaml # The error-code catalogue
+├── src/erp_platform/
+│   ├── api/                      # app_factory.py and http/: AppBuilder, HealthRouter, ProblemHandler
+│   ├── service/                  # health/, problems/ and contracts/ (ContractService, ContractComparator)
+│   ├── storage/                  # catalogs/ (error codes) and contracts/ (OpenAPI documents)
+│   └── models/                   # config/, health/, problems/ and contracts/, with enums and exceptions
+└── tests/                        # Mirrors src/erp_platform/, plus conf, contracts and image
+```
+
+## 🔧 Configuration
+
+[`conf/app.yaml`](conf/app.yaml) holds every default of the service:
+
+| Key | Default | Holds |
+| --- | --- | --- |
+| `public_paths` | `/v1/health` | The paths that need no company |
+| `error_codes_path` | `conf/catalogs/error_codes.yaml` | The catalogue of error codes |
+
+Each key can be overridden by an environment variable with the prefix `ERP`, read through the configuration library
+of [`backend/shared/config`](../../shared/config/README.md). [`conf/logger.yaml`](conf/logger.yaml) configures the
+coloured console and the rotating file in `logs/`.
+
+The address and the port are not configuration. They are uvicorn's options (`--host`, `--port`), so the same image runs
+anywhere. See [configuration](../../../docs/technical/architecture/configuration.md).
+
+## 🚀 Usage
 
 From `backend/services/platform/`, uvicorn serves the application factory:
 
 ```bash
 uv run --package platform uvicorn --factory erp_platform.api.app_factory:AppFactory.create --port 8000
-```
-
-Then call the health check:
-
-```bash
 curl http://localhost:8000/v1/health
 ```
 
-## Image
-
-The image is built from the repository root, because the shared `uv.lock` is there:
+The image is built from the repository root, because the shared `uv.lock` is there. It runs uvicorn on the factory,
+listening on `0.0.0.0` inside the container, with a health check on `/v1/health` and no console script:
 
 ```bash
 docker build -f backend/services/platform/Dockerfile -t simpleerp-platform .
 docker run -p 8000:8000 simpleerp-platform
 ```
 
-The image runs uvicorn on the application factory, listening on `0.0.0.0` inside the container. It has no console
-script of its own.
+To write the committed OpenAPI document again after an API change:
 
-## Tests
+```bash
+uv run --package platform python .github/scripts/export_openapi.py backend/services/platform
+```
+
+## ✅ Testing
 
 Run one folder at a time, from the repository root:
 
@@ -109,12 +219,19 @@ Run one folder at a time, from the repository root:
 uv run --package platform pytest backend/services/platform/tests/<folder> -n 2
 ```
 
-The folders mirror the source: `api`, `service`, `storage` and `models`, plus `conf` and `image`. The `image` folder
-builds the image and calls the health check, and it is skipped where Docker is absent.
+The folders mirror the source (`api`, `service`, `storage` and `models`), plus `conf`, `contracts` and `image`. The
+`contracts` folder checks that the application serves its document, that the committed one is not stale, and, when
+`ERP_CONTRACT_BASELINE` names a base document, that nothing it holds was removed. The `image` folder builds the image
+and calls the health check, and it is skipped where Docker is absent.
 
-## What comes next
+## 📖 Related documentation
 
-- The OpenAPI document, served at `/openapi.json` and committed from `app.openapi()` (T0.18).
-- The typed client generated from that document (T0.20).
-- The Bruno collection of the API (T0.24).
-- The Compose profiles and the Helm chart that run the image (T0.21 and T0.19).
+- [D406 Back end](../../../docs/specs/06-decisions/technical/d406-back-end.md) and
+  [D438 Repository layout](../../../docs/specs/06-decisions/technical/d438-repository-layout.md).
+- [Backend](../../../docs/technical/architecture/backend.md) and
+  [Configuration](../../../docs/technical/architecture/configuration.md) design pages.
+- [REQ-T05-01](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-01-rest-openapi.md),
+  [REQ-T05-03](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) and
+  [REQ-T05-05](../../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md).
+
+<p align="center"><sub>Part of <a href="../../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

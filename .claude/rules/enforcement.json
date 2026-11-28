@@ -701,6 +701,43 @@
         "path": ".github/workflows/automerge.yml",
         "what": "merges a pull request labelled automerge once every check passed"
       }
+    ],
+    "TKT-29": [
+      {
+        "kind": "script",
+        "path": ".claude/scripts/docs/readmes.py",
+        "what": "check prints every README that lacks a section in order, its Mermaid diagram, its graph or the reason it has none, and every graph whose sources changed since it was drawn; graph draws it with the pinned graphify"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/docs/test_readmes.py",
+        "what": "the shape, the diagram, a missing, stale or empty graph are refused, tests and documents never make a graph stale, and every README of the repository passes"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/checks.py",
+        "what": "readmes: the verifier checks the README of every folder above a file the ticket changes"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/gaps/test_checks_readmes.py",
+        "what": "the READMEs of a changed folder and of every folder above it are checked, the left-out ones are not"
+      },
+      {
+        "kind": "ci",
+        "path": ".github/workflows/python.yml",
+        "what": "the repository job runs tests/harness, so a stale graph or a README out of shape fails CI"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/doc-writer.md",
+        "what": "writes or updates the README of every folder its task changes, with the readme skill, and redraws the graphs"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/reviewer.md",
+        "what": "reads each changed README against the code and the specifications"
+      }
     ]
   }
 }
