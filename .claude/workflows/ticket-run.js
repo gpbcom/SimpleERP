@@ -19,24 +19,6 @@ if (!/^T\d{1,2}\.\d{2}$/.test(ID)) throw new Error('Usage: /ticket-run T1.07 [--
 const MAX_PARALLEL = 8
 const MAX_FIX_ROUNDS = 2
 
-const TASK = {
-  type: 'object',
-  properties: {
-    id: { type: 'string' }, title: { type: 'string' }, agent: { type: 'string' },
-    depends_on: { type: 'array', items: { type: 'string' } }, files: { type: 'array', items: { type: 'string' } },
-    wave: { type: 'integer' },
-  },
-  required: ['id', 'title', 'agent', 'depends_on', 'files', 'wave'],
-}
-const GATE = {
-  type: 'object',
-  properties: {
-    approved: { type: 'boolean' }, status: { type: 'string' }, tasks: { type: 'array', items: TASK },
-    done_tasks: { type: 'array', items: { type: 'string' } },
-    push_approved: { type: 'boolean' }, push_status: { type: 'string' },
-  },
-  required: ['approved', 'status', 'tasks', 'done_tasks', 'push_approved'],
-}
 // TKT-18: the person reviews the code before anything is committed or pushed. The run that finishes the work stops with
 // this line in PLAN.md, under the plan's status line; the person changes it to PUSH_APPROVED and runs /ticket-run again.
 const PUSH_AWAITING = '**Push:** 🟡 Awaiting code review'
@@ -113,23 +95,68 @@ const RUN = {
   properties: { exit_code: { type: 'integer' }, output: { type: 'array', items: { type: 'string' } } },
   required: ['exit_code', 'output'],
 }
-// L-35: the runner gets one command, with its folder as a cd in front, never a sentence asking it to find the folder.
-// L-40: the Bash tool shows no exit code when a command succeeds, so the runner guessed 1 from a warning. The command
-// prints its own exit code as its last line, and that number decides, never the runner's reading.
+// L-35: the runner gets one command line, with its folder as a cd in front, never a sentence asking it to find the folder.
+// L-40: the Bash tool shows no exit code when a command succeeds, so the runner guessed 1 from a warning. Each command
+// prints its own exit code after its output, and that number decides, never the runner's reading.
+// LV-P0-04: the workflow API runs no shell command without an agent, and each runner step cost at least 71k tokens for
+// one command (404 steps in P0). So every fixed command of one gate runs in ONE runner step: each between its own
+// ERP_STEP= and ERP_EXIT_CODE=<name>: lines, its stderr with its stdout, and each verdict is still its own exit code.
+// A step with `when` runs only if every step it names exited 0 (the shell decides, from the codes it printed).
 const EXIT_MARK = 'ERP_EXIT_CODE='
-async function runExactly(dir, command, expect, opts) {
-  const line = `${dir ? `cd ${JSON.stringify(dir)} && ` : ''}${command}; echo "${EXIT_MARK}$?"`
+const STEP_MARK = 'ERP_STEP='
+function stepLine(step) {
+  const run = `echo "${STEP_MARK}${step.name}"; ( ${step.command} ) 2>&1; ERP_E_${step.name}=$?; echo "${EXIT_MARK}${step.name}:$ERP_E_${step.name}"`
+  if (!step.when || !step.when.length) return run
+  return `if ${step.when.map(n => `[ "$ERP_E_${n}" = 0 ]`).join(' && ')}; then ${run}; fi`
+}
+function batchLine(dir, steps) {
+  const body = steps.map(stepLine).join('; ')
+  return dir ? `cd ${JSON.stringify(dir)} && { ${body}; }` : body
+}
+// Each step's output and exit code, read from the marks only; a step whose marks are missing has exit_code null and
+// never passes. A single command whose closing mark is missing falls back on the runner's exit_code, as before.
+function parseSteps(lines, names, reported) {
+  const out = {}
+  let current = null
+  for (const raw of lines) {
+    const l = String(raw)
+    const start = l.trim().startsWith(STEP_MARK) ? l.trim().slice(STEP_MARK.length) : null
+    if (start !== null && names.includes(start)) { current = start; out[current] = { exit_code: null, output: [] }; continue }
+    const end = l.match(/ERP_EXIT_CODE=([A-Za-z0-9_]+):(\d+)/)
+    if (end && out[end[1]]) { out[end[1]].exit_code = Number(end[2]); current = null; continue }
+    if (current) out[current].output.push(l)
+  }
+  for (const n of names) if (!out[n]) out[n] = { exit_code: null, output: [], ran: false }
+  if (names.length === 1 && out[names[0]].exit_code === null && Number.isInteger(reported)) out[names[0]].exit_code = reported
+  return out
+}
+function verdictOf(step, expect) {
+  const passed = step.exit_code === expect.exit && (!expect.quiet || step.output.length === 0)
+  return { passed, problems: step.output, exit_code: step.exit_code }
+}
+async function runSteps(dir, steps, opts) {
   const ran = await agent(
-    `Run exactly this one command, and nothing else: ${line}\nReport every line it printed, the last one included, and in exit_code the number after ${EXIT_MARK}.`,
+    `Run exactly this one command line, in one Bash call, and nothing else: ${batchLine(dir, steps)}\n` +
+    `Report every line it printed, in order, the ${STEP_MARK} and ${EXIT_MARK} lines included, and in exit_code the number after the last ${EXIT_MARK}.`,
     { agentType: 'runner', schema: RUN, ...opts },
   )
   if (!ran) return null
-  const marked = ran.output.map(l => String(l).match(/ERP_EXIT_CODE=(\d+)/)).filter(Boolean).pop()
-  const exit = marked ? Number(marked[1]) : ran.exit_code
-  const output = ran.output.filter(l => !String(l).includes(EXIT_MARK))
-  if (marked && exit !== ran.exit_code) log(`Runner reported exit ${ran.exit_code}, the command printed ${exit}: ${exit} decides (L-40)`)
-  const passed = exit === expect.exit && (!expect.quiet || output.length === 0)
-  return { passed, problems: output, exit_code: exit }
+  return parseSteps(ran.output, steps.map(s => s.name), ran.exit_code)
+}
+async function runExactly(dir, command, expect, opts) {
+  const ran = await runSteps(dir, [{ name: 'command', command }], opts)
+  return ran ? verdictOf(ran.command, expect) : null
+}
+// The JSON a ticket_tree.py or plan.py command printed: the whole output, else its last line that parses.
+function jsonOf(lines) {
+  const text = lines.join('\n').trim()
+  try { return JSON.parse(text) } catch (error) { /* a note before the JSON: try each line */ }
+  for (const l of [...lines].reverse()) {
+    const t = String(l).trim()
+    if (!t.startsWith('{') && !t.startsWith('[')) continue
+    try { return JSON.parse(t) } catch (error) { /* not this line */ }
+  }
+  return null
 }
 const REVIEW = {
   type: 'object',
@@ -211,18 +238,37 @@ async function runTasks(tasks, phaseName, extra) {
     }).then(r => ({ task: t, result: r })))
 }
 
+// LV-P0-05: ticket_tree.py integrate applies the hand-offs deterministically, and in P0 the sonnet integrator only ran
+// it (302 steps, 64.39M tokens, 0.19 % of them output). The runner runs it; the integrator is called only when it stops
+// (a conflict to resolve by hand, or any other refusal), with what it printed.
+function refusedOf(printed) {
+  return ((printed && printed.refused) || []).map(r => `${r.file} (owned by ${r.owner})`)
+}
 async function integrate(results, label) {
   const ids = results.filter(r => r.result && r.result.status === 'done').map(r => r.task.id)
   if (!ids.length) return null
-  const merge = await agent(inHome(
-    `Ticket ${ID}: integrate the hand-offs of these tasks into the main checkout, in this order: ` +
-    `python3 .claude/scripts/tickets/ticket_tree.py integrate --ticket ${ID} ${ids.map(id => `--task ${JSON.stringify(id)}`).join(' ')}. ` +
-    `ticket_tree.py prints a list "refused": the files another open ticket owns, never applied (TKT-16). Put every entry of it in blocked, as "<file> (owned by <owner>)". ` +
-    `Then run the quick checks for what they changed (ruff check, mypy, or pnpm typecheck as relevant). Commit nothing (TKT-5).`),
-    { agentType: 'integrator', schema: MERGE, phase: label, label: `integrator ${label}` },
-  )
+  const command = `python3 .claude/scripts/tickets/ticket_tree.py integrate --ticket ${ID} ${ids.map(id => `--task ${JSON.stringify(id)}`).join(' ')}`
+  const ran = await runExactly(HOME, command, { exit: 0, quiet: false }, { phase: label, label: `integrate ${label}` })
+  const printed = ran ? jsonOf(ran.problems) : null
+  let merge = null
+  let by = 'runner'
+  if (ran && ran.passed && printed && Array.isArray(printed.integrated)) {
+    merge = { integrated: printed.integrated, conflicts_resolved: [], blocked: refusedOf(printed), tree: String(printed.tree || '') }
+  } else {
+    by = 'integrator'
+    const stopped = ran ? `It stopped with exit code ${ran.exit_code} and printed: ${JSON.stringify(ran.problems)}.` : 'The runner did not report what it printed.'
+    log(`Integrate (${label}): ticket_tree.py integrate did not finish, the integrator takes over`)
+    merge = await agent(inHome(
+      `Ticket ${ID}: integrate the hand-offs of these tasks into the main checkout, in this order: ${command}. ${stopped} ` +
+      `First run python3 .claude/scripts/tickets/ticket_tree.py status --ticket ${ID}: a task it lists as integrated is done, never integrate it again. ` +
+      `Resolve each conflict as your definition says (the .rej files by hand, then --resolved), then integrate the remaining tasks in order. ` +
+      `ticket_tree.py prints a list "refused": the files another open ticket owns, never applied (TKT-16). Put every entry of it in blocked, as "<file> (owned by <owner>)". ` +
+      `Then run the quick checks for what the conflicting tasks changed (ruff check, mypy, or pnpm typecheck as relevant). Commit nothing (TKT-5).`),
+      { agentType: 'integrator', schema: MERGE, phase: label, label: `integrator ${label}` },
+    )
+  }
   if (merge && merge.blocked.length) log(`Integrate (${label}): blocked or refused: ${merge.blocked.join(', ')}`)
-  note(`Integrate (${label})`, 'integrator', merge ? `✅ ${merge.integrated.length} integrated, ${merge.blocked.length} blocked, not committed` : '❌ failed')
+  note(`Integrate (${label})`, by, merge ? `✅ ${merge.integrated.length} integrated, ${merge.blocked.length} blocked, not committed` : '❌ failed')
   if (merge && /^[0-9a-f]{7,40}$/.test(merge.tree)) currentTree = merge.tree
   return merge
 }
@@ -343,61 +389,76 @@ async function fixRound(items, label) {
 
 // Gate ---------------------------------------------------------------------------------------------------------
 phase('Gate')
-const WHERE = `Work in the ticket's home: python3 .claude/scripts/tickets/ticket_tree.py home --ticket ${ID} prints it (the main checkout, or a worktree for a ticket started before TKT-16); run every command from there. `
-const gate = await agent(
-  WHERE + `Read docs/tickets/${ID}/PLAN.md. approved is true only if its status line is exactly "**Plan:** 🟢 Approved". ` +
-  `Return the status line, and in tasks the JSON array printed by python3 .claude/scripts/tickets/plan.py outline --ticket ${ID}, exactly, without changing anything ` +
-  `(the briefs are not part of it: each worker reads its own from the plan). ` +
-  `Return in done_tasks the list "integrated" printed by python3 .claude/scripts/tickets/ticket_tree.py status --ticket ${ID} ` +
-  `(the tasks already integrated, uncommitted, by an earlier run, TKT-11). ` +
-  `Return in push_status the line of PLAN.md that starts with "**Push:**" (empty if there is none), and push_approved true only if that line is exactly "${PUSH_APPROVED}" (TKT-18).`,
-  { agentType: 'scribe', schema: GATE, label: `gate ${ID}` },
-)
-if (!gate || !gate.approved) {
-  return { ticket: ID, stopped: `Plan not approved (${gate ? gate.status : 'PLAN.md unreadable'}). Approve it in docs/tickets/${ID}/PLAN.md first.` }
-}
-const planCheck = await runExactly('', `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}`, { exit: 0, quiet: true },
-  { label: `plan check ${ID}` },
-)
-if (!planCheck || !planCheck.passed) {
-  return { ticket: ID, stopped: 'PLAN.md fails check_plan.py', problems: planCheck ? planCheck.problems : ['check_plan.py did not report'] }
-}
+// LV-P0-04: the whole gate is one runner step, every verdict its own exit code (L-31): the plan's status line, its
+// outline, the tasks already integrated (TKT-11), the open findings of the last review (TKT-12), check_plan.py (TKT-3)
+// and the start rule (TKT-16), then, only when all of them passed, ticket_tree.py prepare and the board move. It
+// replaces the scribe that read the plan, two runners and the sonnet integrator that ran prepare.
 // TKT-16: the start rule. Every prerequisite merged on develop, no open ticket on the same areas, no field ticket
 // before its campaign. --force (the person's choice) logs the problems and goes on. TKT-23: a ticket already done
 // (merged, or its issue closed) or already finished (its pull request open) is refused even with --force.
-const startRule = await runExactly('', `python3 .claude/scripts/tickets/tickets.py check --ticket ${ID}${FORCE ? ' --force' : ''}`,
-  { exit: 0, quiet: false }, { label: `start rule ${ID}` },
-)
-if (!startRule || !startRule.passed) {
-  return { ticket: ID, stopped: 'The start rule refuses this ticket for now (TKT-16)', problems: startRule ? startRule.problems : ['tickets.py check did not report'],
+const PLAN_FILE = `docs/tickets/${ID}/PLAN.md`
+const REVIEW_STATE = `docs/tickets/${ID}/tests-evidences/review-findings.json`
+const GATE_STEPS = [
+  { name: 'status', command: `grep -m1 '^\\*\\*Plan:\\*\\*' ${PLAN_FILE}; grep -m1 '^\\*\\*Push:\\*\\*' ${PLAN_FILE}; grep -qx '\\*\\*Plan:\\*\\* 🟢 Approved[[:space:]]*' ${PLAN_FILE}` },
+  { name: 'outline', command: `python3 .claude/scripts/tickets/plan.py outline --ticket ${ID}` },
+  { name: 'integrated', command: `python3 .claude/scripts/tickets/ticket_tree.py status --ticket ${ID}` },
+  { name: 'review', command: `cat ${REVIEW_STATE}` },
+  { name: 'plan', command: `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}` },
+  { name: 'start', command: `python3 .claude/scripts/tickets/tickets.py check --ticket ${ID}${FORCE ? ' --force' : ''}` },
+  { name: 'prepare', command: `python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID}`, when: ['status', 'outline', 'integrated', 'plan', 'start'] },
+  { name: 'board', command: `python3 .claude/scripts/github/board.py move --ticket ${ID} --status running`, when: ['prepare'] },
+]
+const gate = await runSteps('', GATE_STEPS, { label: `gate ${ID}` })
+if (!gate) return { ticket: ID, stopped: 'The gate did not report (the runner failed): nothing was started.' }
+const statusLines = gate.status.output.map(l => String(l).trim())
+const planStatus = statusLines.find(l => l.startsWith('**Plan:**')) || 'no status line'
+if (verdictOf(gate.status, { exit: 0, quiet: false }).passed !== true) {
+  return { ticket: ID, stopped: `Plan not approved (${planStatus}). Approve it in ${PLAN_FILE} first.` }
+}
+const planCheck = verdictOf(gate.plan, { exit: 0, quiet: true })
+if (!planCheck.passed) {
+  return { ticket: ID, stopped: 'PLAN.md fails check_plan.py', problems: planCheck.problems.length ? planCheck.problems : ['check_plan.py did not report'] }
+}
+const startRule = verdictOf(gate.start, { exit: 0, quiet: false })
+if (!startRule.passed) {
+  return { ticket: ID, stopped: 'The start rule refuses this ticket for now (TKT-16)', problems: startRule.problems.length ? startRule.problems : ['tickets.py check did not report'],
     next: `Wait for what it names, or run /ticket-run ${ID} --force to start anyway.` }
 }
 if (startRule.problems.length) note(`Started with --force despite: ${startRule.problems.join(' / ')}`, '👤 person', '⚠️')
-const tasks = gate.tasks
-const alreadyDone = new Set(gate.done_tasks || [])
+const outline = gate.outline.exit_code === 0 ? jsonOf(gate.outline.output) : null
+const integratedState = gate.integrated.exit_code === 0 ? jsonOf(gate.integrated.output) : null
+if (!Array.isArray(outline) || !outline.length || !integratedState) {
+  return { ticket: ID, stopped: 'The plan outline or the integrated tasks could not be read', problems: [...gate.outline.output, ...gate.integrated.output] }
+}
+const tasks = outline
+const alreadyDone = new Set(Array.isArray(integratedState.integrated) ? integratedState.integrated : [])
+// TKT-12, LV-P0-07: the blocking findings the last review of an earlier run left open, and the tree it reviewed.
+const reviewState = gate.review.exit_code === 0 ? jsonOf(gate.review.output) : null
+const openReview = reviewState && Array.isArray(reviewState.blocking) && reviewState.blocking.length
+  ? { tree: /^[0-9a-f]{7,40}$/.test(String(reviewState.tree || '')) ? String(reviewState.tree) : '', blocking: reviewState.blocking }
+  : null
+const gatePush = statusLines.find(l => l.startsWith('**Push:**')) || ''
 if (alreadyDone.size) log(`Re-run: ${alreadyDone.size} task(s) already integrated on ticket/${ID} are skipped (TKT-11): ${[...alreadyDone].join(', ')}`)
 // TKT-18: the person approved the push of the code they reviewed. Every task is integrated and the review is done, so
 // this run only checks the code again (the person may have changed it), then commits and pushes. An approval written
 // before every task is integrated does not count: the person has not seen that code yet.
-const pushOnly = Boolean(gate.push_approved && tasks.every(t => alreadyDone.has(t.id)))
+const pushOnly = Boolean(gatePush === PUSH_APPROVED && tasks.every(t => alreadyDone.has(t.id)))
 if (pushOnly) {
   log(`Push approved by the person (TKT-18): checks, then the commit and the pull request`)
   note('Push approved after the code review', '👤 person', '🟢')
 }
 const waveCount = Math.max(...tasks.map(t => t.wave))
-const prepared = await agent(
-  `Ticket ${ID}: run python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID} from the main checkout: it puts the main checkout on ` +
-  `feature/tickets, the branch every running ticket shares (from origin/develop when no other ticket runs), and records the ticket's own files (TKT-16). ` +
-  `Return its "home" in home and its "tree" in tree. Then run python3 .claude/scripts/github/board.py move --ticket ${ID} --status running; ` +
-  `if board.py fails (gh missing or offline), say so in conflicts_resolved and go on. If prepare refuses, put its reason in blocked and change nothing.`,
-  { agentType: 'integrator', schema: MERGE, label: `integrator prepare ${ID}` },
-)
-if (!prepared || prepared.blocked.length || !prepared.home) {
-  return { ticket: ID, stopped: `The main checkout could not take the ticket on feature/tickets (TKT-16)`, problems: prepared ? prepared.blocked : ['prepare did not report'] }
+// ticket_tree.py prepare puts the main checkout on feature/tickets, the branch every running ticket shares (from
+// origin/develop when no other ticket runs), and records the ticket's own files (TKT-16). A board that cannot be
+// reached (gh missing or offline) never stops the run.
+const prepared = gate.prepare.exit_code === 0 ? jsonOf(gate.prepare.output) : null
+if (!prepared || !prepared.home) {
+  return { ticket: ID, stopped: `The main checkout could not take the ticket on feature/tickets (TKT-16)`, problems: gate.prepare.output.length ? gate.prepare.output : ['prepare did not report'] }
 }
-HOME = prepared.home
+if (gate.board.exit_code !== 0) log(`board.py move did not move the card (exit ${gate.board.exit_code}): the run goes on`)
+HOME = String(prepared.home)
 log(`Ticket ${ID} works in ${HOME} on feature/tickets`)
-if (/^[0-9a-f]{7,40}$/.test(prepared.tree)) currentTree = prepared.tree
+if (/^[0-9a-f]{7,40}$/.test(String(prepared.tree || ''))) currentTree = String(prepared.tree)
 
 // Waves --------------------------------------------------------------------------------------------------------
 phase('Waves')
@@ -502,25 +563,40 @@ function keep(findings) {
   }
   return findings.filter(x => x.severity === 'blocking')
 }
+// LV-P0-07: a re-run whose previous run stopped on blocking findings (review-findings.json, read at the gate) continues
+// with the confirm-only review of those findings, from the tree that review saw: there is never a new full review
+// (P0 paid 8 extra full opus reviews for it). The tree the last review saw is kept for the next re-run.
+let lastReviewedTree = ''
 if (pushOnly) log('Review skipped: it was done before the person reviewed the code (TKT-18)')
 if (verdict && verdict.passed && !pushOnly) {
   let reviewedTree = null
+  if (openReview) {
+    blocking = openReview.blocking
+    reviewedTree = openReview.tree
+    log(`Review continues from the previous run: ${blocking.length} blocking finding(s) to confirm, no new full review (TKT-12)`)
+    note(`Review continued: ${blocking.length} blocking finding(s) of the previous run to confirm`, 'reviewer', '🔁')
+  }
   for (let round = 0; round <= MAX_FIX_ROUNDS; round++) {
-    const prompt = inHome(round === 0
+    const confirm = round > 0 || Boolean(openReview)
+    const fixes = reviewedTree
+      ? `python3 .claude/scripts/tickets/ticket_tree.py diff --ticket ${ID} --from ${reviewedTree} (if that tree is gone, read the findings against python3 .claude/scripts/tickets/ticket_tree.py diff --ticket ${ID})`
+      : `python3 .claude/scripts/tickets/ticket_tree.py diff --ticket ${ID}`
+    const prompt = inHome(!confirm
       ? `Review ticket ${ID} (mode: full review): its uncommitted work, python3 .claude/scripts/tickets/ticket_tree.py diff --ticket ${ID}, against docs/tickets/${ID}/TICKET.md. ` +
         `Assumptions reported by the agents: ${JSON.stringify(assumptions)}. ` +
         `Decisions reported by the agents: ${JSON.stringify(decisions)}. ` +
         `In file of each finding name every file the fix must change, tests included, separated by spaces (L-34). ` +
         `Return in note the short review note, following .claude/skills/ticket/templates/REVIEW.md.`
-      : `Review ticket ${ID} (mode: confirm fixes, round ${round + 1}). Previous blocking findings: ${JSON.stringify(blocking)}. ` +
-        `The fixes are in python3 .claude/scripts/tickets/ticket_tree.py diff --ticket ${ID} --from ${reviewedTree}. Report, as blocking, only (a) a previous blocking finding that is not resolved, ` +
+      : `Review ticket ${ID} (mode: confirm fixes, round ${round + 1}${openReview ? ', continuing the review of the previous run' : ''}). Previous blocking findings: ${JSON.stringify(blocking)}. ` +
+        `The fixes are in ${fixes}. Report, as blocking, only (a) a previous blocking finding that is not resolved, ` +
         `and (b) a blocking defect introduced by that diff. Anything else is a follow-up. List in resolved the previous findings now fixed. ` +
         `In file of each finding name every file the fix must change, tests included, separated by spaces (L-34). ` +
         `Return in note the short review note, following .claude/skills/ticket/templates/REVIEW.md.`)
+    lastReviewedTree = currentTree
     review = await agent(prompt, { agentType: 'reviewer', schema: REVIEW, phase: 'Review', label: `reviewer round ${round + 1}` })
     if (!review) break
     blocking = keep(review.findings)
-    note(`Review ${round + 1} (${round === 0 ? 'full' : 'confirm fixes'})`, 'reviewer',
+    note(`Review ${round + 1} (${confirm ? 'confirm fixes' : 'full'})`, 'reviewer',
       `${blocking.length ? '⚠️' : '✅'} ${blocking.length} blocking, ${review.findings.length - blocking.length} follow-ups`)
     if (!blocking.length || round === MAX_FIX_ROUNDS) break
     reviewedTree = currentTree
@@ -549,6 +625,8 @@ const scribeWork = agent(inHome(
     : `Add a row "Stopped: ${environmentFailure ? 'environment problem (missing tool or module), the person fixes the environment and re-runs' : verdict && !verdict.passed ? 'checks failing' : 'blocking review findings left after the fix rounds; the person decides'}" (❌) with the open failures or findings: ${JSON.stringify(verdict && !verdict.passed ? verdict.failures : blocking)}. ` +
       `Add a row "Work left uncommitted in ${HOME} on feature/tickets; /ticket-run ${ID} continues it" (⚠️).`) +
   (review ? ` Write docs/tickets/${ID}/REVIEW.md exactly from the note of the last review: ${JSON.stringify(review.note)}.` : '') +
+  // TKT-12, LV-P0-07: the blocking findings left open and the tree the last review saw, read back at the next gate.
+  (review ? ` Write ${REVIEW_STATE} with exactly this JSON and nothing else, replacing the file if it exists: ${JSON.stringify({ tree: lastReviewedTree, blocking })}.` : '') +
   (followUps.length ? ` Add a section "## 🔜 Follow-ups" to PROGRESS.md listing these non-blocking findings, one row each (file, what to change): ${JSON.stringify(followUpRows)}.` : '') +
   (done ? '' : ` Finally run ${TIMINGS}.`)),
   { agentType: 'scribe', phase: 'Finish', label: `scribe ${ID}` },
@@ -601,8 +679,9 @@ if (done) {
     )
   } else {
     awaitingReview = true
-    await agent(inHome(`Ticket ${ID}: run ${TIMINGS}. Commit nothing (TKT-18).`),
-      { agentType: 'scribe', phase: 'Finish', label: `scribe ${ID} (timings)` })
+    // LV-P0-04: the timings are one fixed command, for the runner rather than a scribe. Commit nothing (TKT-18).
+    const timings = await runExactly(HOME, TIMINGS, { exit: 0, quiet: false }, { phase: 'Finish', label: `timings ${ID}` })
+    if (!timings || !timings.passed) log(`progress.py timings did not write PROGRESS.md (exit ${timings ? timings.exit_code : '?'}): ${timings ? timings.problems.join(' | ') : 'no report'}`)
   }
 } else {
   await scribeWork

@@ -45,6 +45,36 @@
         "kind": "test",
         "path": "tests/harness/check_plan/test_check_plan.py",
         "what": "the checks of PLAN.md"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/planning/planner_facts.py",
+        "what": "the planner's facts, read from git and the files before it runs: the open tickets' files, the shared files, the folders near the folder limit, the prerequisites' interfaces (LV-P0-06)"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-plan.js",
+        "what": "writes the facts before the planner, points the planner at them, and copies each task's pinned interface into its brief"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_plan/test_check_plan_interfaces.py",
+        "what": "a test-writer or an implementer creating a module without a pinned interface is refused; a plan from before the field is not (LV-P0-03)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/planner_facts/test_planner_facts.py",
+        "what": "every fact of the planner, from a fixture repository"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_plan_facts_and_interfaces.py",
+        "what": "the planner is given the facts and must return an interface, which reaches both briefs"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/planner.md",
+        "what": "starts from the facts and pins one interface for the tests and the code"
       }
     ],
     "TKT-4": [
@@ -188,6 +218,36 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
         "what": "every agent has the model and effort of TKT-7"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-run.js",
+        "what": "one runner step per gate, each verdict its exit code; the integrator only on a conflict and at finish (LV-P0-04, LV-P0-05)"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-plan.js",
+        "what": "the ticket check with the planner facts, and the three checks of the written plan, each one runner step (LV-P0-04)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_batched_steps.py",
+        "what": "a batched command line keeps each command's output and exit code, and skips a guarded command after a failure"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_run_gate_and_integration.py",
+        "what": "the run gate is one runner step; a wave without conflict needs no integrator, a conflict goes to it with what integrate printed"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/runner.md",
+        "what": "runs the one command line it is given, all of a gate's commands included, and reports every line unchanged"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/integrator.md",
+        "what": "called only when integrate stops, and for finish"
       }
     ],
     "TKT-8": [
@@ -253,6 +313,11 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_ticket_workflows.py",
         "what": "a finding owned by several tasks becomes one fix task; findings on TICKET.md and PLAN.md go to the ticket-writer and the scribe (L-34, L-41)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_review_continues.py",
+        "what": "a re-run after blocking findings continues with the confirm-only review of them, never a new full review (LV-P0-07)"
       }
     ],
     "TKT-13": [
