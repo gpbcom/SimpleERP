@@ -91,3 +91,29 @@ class TestGitflowHooks:
         git(main, "remote", "add", "origin", str(remote))
         assert git(main, "push", "origin", "develop").returncode != 0
         assert git(main, "push", "origin", "develop", **{BYPASS_ENV: "1"}).returncode == 0
+
+    def test_a_commit_on_a_team_branch_is_accepted(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        git(main, "checkout", "-b", "team/T9.01/backend-engineer")
+        assert commit(main, "work").returncode == 0
+
+    def test_a_team_branch_is_never_pushed(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        remote = tmp_path / "remote.git"
+        git(tmp_path, "init", "--bare", str(remote))
+        git(main, "remote", "add", "origin", str(remote))
+        git(main, "checkout", "-b", "team/T9.01/backend-engineer")
+        assert commit(main, "work").returncode == 0
+        refused = git(main, "push", "origin", "team/T9.01/backend-engineer")
+        assert refused.returncode != 0
+        assert "team branches stay local" in refused.stderr.lower()
+
+    @pytest.mark.parametrize("branch", ["team/whatever", "team/T9.01", "team/T9.01/Bad_Slug"])
+    def test_a_team_branch_that_does_not_match_the_pattern_is_outside_gitflow(
+        self, tmp_path: Path, branch: str
+    ) -> None:
+        main = make_repo(tmp_path)
+        git(main, "checkout", "-b", branch)
+        result = commit(main, "work")
+        assert result.returncode != 0
+        assert "feature/" in result.stderr

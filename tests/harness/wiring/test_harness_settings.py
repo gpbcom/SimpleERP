@@ -67,3 +67,15 @@ class TestHarnessSettings:
         status_line = settings["statusLine"]  # type: ignore[index]
         assert status_line["type"] == "command"  # type: ignore[index]
         assert ".claude/scripts/reports/statusline.py" in str(status_line["command"])  # type: ignore[index]
+
+    def test_pre_tool_use_guards_the_files_each_role_may_write(self) -> None:
+        for tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+            commands = [
+                hook
+                for hook in self.hook_commands("PreToolUse", tool)
+                if hook.get("type") == "command"
+                and "$CLAUDE_PROJECT_DIR" in str(hook.get("command"))
+                and ".claude/hooks/guard_ownership.py" in str(hook.get("command"))
+            ]
+            assert commands, tool
+            assert all(isinstance(hook.get("timeout"), int) for hook in commands)

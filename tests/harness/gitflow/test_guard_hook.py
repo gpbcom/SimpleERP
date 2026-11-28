@@ -122,3 +122,8 @@ class TestGuardHook:
         main = make_repo(tmp_path)
         git(main, "checkout", "-b", "feature/tickets")
         assert guard(command, main) == {}
+
+    def test_a_commit_on_a_team_branch_is_not_refused(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        git(main, "checkout", "-b", "team/T9.01/backend-engineer")
+        assert guard("git commit -m x", main) == {}

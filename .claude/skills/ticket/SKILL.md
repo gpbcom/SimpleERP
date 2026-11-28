@@ -104,6 +104,9 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | `.claude/scripts/tickets/ticket_tree.py` | `python3 .claude/scripts/tickets/ticket_tree.py <command> --ticket <ID>` | The uncommitted work: `prepare`, `status`, `start`, `handoff`, `integrate`, `diff`, `changes` (the files and lines table of `EXPLAIN.md`), `docs` (every file and line of `EXPLAIN.md` and `IMPLEMENTATION.md` is a working clickable link), `finish` (the single commit, refused while `docs` finds a problem) |
 | `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py watch --every 120 --run <run id>` | The progress report of a run, every 2 minutes (TKT-9) |
 | `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py timings --ticket <ID> --write` | Elapsed time and tokens in `PROGRESS.md` (TKT-10) |
+| `.claude/scripts/team/worker_worktrees.py` | `python3 .claude/scripts/team/worker_worktrees.py start --ticket <ID> --contract <path>` | The agent team's worktrees: one worktree and one local `team/<ID>/<role>` branch per role with tasks, from the contract's starting commit (TKT-32) |
+| `.claude/scripts/team/worker_checks.py` | `python3 .claude/scripts/team/worker_checks.py run --ticket <ID> --command "<string>"` | Records a team worker's check run with its command, exit code and commit (TKT-32) |
+| `.claude/scripts/team/worker_handoff.py` | `python3 .claude/scripts/team/worker_handoff.py check --ticket <ID> --role <role>` | Accepts, refuses or blocks a worker's handoff against its branch, runs and ownership; `accepted` lists those to integrate (TKT-32) |
 
 The scripts print nothing when all is well, except `checks.py`, `progress.py` and `ticket_tree.py`, which print their report.
 
@@ -115,6 +118,7 @@ Hooks are registered in [`.claude/settings.json`](../../settings.json).
 | --- | --- | --- | --- |
 | `.claude/hooks/format_edited.py` | After each Edit, Write or MultiEdit | Formats the one file just changed | [`.claude/hooks/formatters.json`](../../hooks/formatters.json) |
 | `.claude/hooks/check_touched.py` | When a worker agent stops | Runs the checks of the layers of the worker's own changes (since `ticket_tree.py start`), and hands the task back on failure, at most twice | [`.claude/hooks/layer-checks.json`](../../hooks/layer-checks.json) |
+| `.claude/hooks/guard_ownership.py` | Before each Edit, Write or MultiEdit of a team worker | Refuses a write outside the role's files and records it as a blocker (TKT-32) | The role's files in the team record |
 
 The hooks do nothing outside a linked worktree, so the main checkout is never checked by them.
 

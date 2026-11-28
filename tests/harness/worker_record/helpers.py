@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+# Standard library imports
+import importlib.util
+import os
+import subprocess
+from pathlib import Path
+from types import ModuleType
+from typing import Dict
+
+TICKET = "T9.01"
+GIT_ENV: Dict[str, str] = {
+    "GIT_AUTHOR_NAME": "Test",
+    "GIT_AUTHOR_EMAIL": "test@example.com",
+    "GIT_COMMITTER_NAME": "Test",
+    "GIT_COMMITTER_EMAIL": "test@example.com",
+}
+
+
+def repo_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def script_path() -> Path:
+    return repo_root() / ".claude" / "scripts" / "team" / "worker_record.py"
+
+
+def load_module() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("worker_record", script_path())
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def environment() -> Dict[str, str]:
+    return {**os.environ, **GIT_ENV}
+
+
+def git(cwd: Path, *args: str) -> str:
+    result = subprocess.run(
+        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True, encoding="utf-8", env=environment()
+    )
+    return result.stdout.strip()
+
+
+def make_repo(tmp_path: Path) -> Path:
+    main = tmp_path / "main"
+    main.mkdir()
+    git(main, "init", "-b", "develop")
+    (main / "README.md").write_text("hello\n", encoding="utf-8")
+    git(main, "add", "-A")
+    git(main, "commit", "-m", "first")
+    return main
+
+
+def add_worktree(main: Path, name: str) -> Path:
+    path = main.parent / name
+    git(main, "worktree", "add", "-b", f"team/{name}", str(path))
+    return path

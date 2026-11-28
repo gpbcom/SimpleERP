@@ -857,6 +857,98 @@
         "path": ".claude/agents/reviewer.md",
         "what": "reads the roles of .claude/roles.json against E-F25-20 and the agents they map onto"
       }
+    ],
+    "TKT-32": [
+      {
+        "kind": "script",
+        "path": ".claude/scripts/team/worker_record.py",
+        "what": "the formats, paths and ownership lookup of the team record that every other script shares"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/team/worker_contract.py",
+        "what": "reads the starting commit, roles and files from an approved work contract, through the contract lifecycle gate"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/team/worker_worktrees.py",
+        "what": "creates one worktree and one team/<ID>/<role> branch per role with tasks, at the contract's starting commit, and keeps them on a second run"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/guard_ownership.py",
+        "what": "refuses a write outside the worker's worktree or role files and records it as a blocker"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/team/worker_checks.py",
+        "what": "records each check run with its command, exit code and commit, failed runs included"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/team/worker_handoff.py",
+        "what": "submits a handoff and checks it against the branch, the recorded runs and the ownership: Accepted, Refused or Blocked; lists only Accepted ones"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/github/gitflow.py",
+        "what": "accepts commits on a team/<ID>/<role> branch, refuses its push, and keeps other branches under GitFlow"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_record/test_worker_record.py",
+        "what": "the team record formats, paths and ownership lookup"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_contract/test_worker_contract.py",
+        "what": "the facts read from an approved contract"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_worktrees/test_worker_worktrees.py",
+        "what": "one worktree and branch per working role from the starting commit, and a second run that changes nothing"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/guard_ownership/test_guard_ownership.py",
+        "what": "a write outside the role's files is refused and recorded as a blocker, and nothing is blocked outside team mode"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_checks/test_worker_checks.py",
+        "what": "a check run is recorded with its command, exit code and commit"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_handoff/test_worker_handoff_accepted.py",
+        "what": "a handoff with its commits and checks is Accepted and listed for integration"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_handoff/test_worker_handoff_commits.py",
+        "what": "a handoff without its commits on the branch is refused"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_handoff_evidence/test_worker_handoff_checks.py",
+        "what": "a handoff judged against the recorded check runs"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/worker_handoff_evidence/test_worker_handoff_files.py",
+        "what": "a handoff judged against the role's file ownership"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/gitflow/test_gitflow.py",
+        "what": "a commit on a team branch is accepted, its push is refused, and a team branch outside the pattern is outside GitFlow"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/gitflow/test_guard_hook.py",
+        "what": "the PreToolUse hook does not refuse a commit on a team branch"
+      }
     ]
   }
 }

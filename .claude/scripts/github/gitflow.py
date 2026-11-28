@@ -19,6 +19,9 @@ Usage (by git, through ``.githooks/``; turned on per clone by ``python3 .claude/
   deleted on the remote (TKT-25).
 - Branches follow GitFlow: ``feature/<name>`` (a ticket is ``feature/<ID>``), ``release/<version>``,
   ``hotfix/<name>``, ``bugfix/<name>``, ``support/<name>``. The workers' ``worktree-*`` branches never commit (TKT-5).
+- A role's branch ``team/<ticket ID>/<slug>`` (``team/T1.10/backend-engineer``) commits locally, one worktree per role
+  (BR-F25-24), and is never pushed: it stays local until the release engineer integrates it (D567). Any other
+  ``team/`` name is outside GitFlow.
 - A commit on a ticket's branch, or on the tickets' shared branch ``feature/tickets``, starts with a ticket ID:
   ``T0.09: Customer records with their VAT number`` (phases P0 to P10: ``T10.03: ...`` too).
 
@@ -32,6 +35,7 @@ BYPASS_ENV = "ERP_GITFLOW_BYPASS"
 PROTECTED = ("develop", "master", "main")
 GITFLOW = re.compile(r"^(feature|bugfix|hotfix|support)/[A-Za-z0-9._-]+$|^release/v?\d+\.\d+(\.\d+)?$")
 WORKER = re.compile(r"^worktree-")
+TEAM = re.compile(r"^team/T\d+\.\d{2}/[a-z0-9]+(?:-[a-z0-9]+)*$")
 LEGACY = re.compile(r"^ticket/T\d+\.\d{2}$")
 TICKET_BRANCH = re.compile(r"^feature/(T\d+\.\d{2})$")
 SHARED_BRANCH = "feature/tickets"
@@ -59,7 +63,14 @@ def bypassed() -> bool:
 
 def name_problem(name: str) -> Optional[str]:
     """Return why a branch name breaks GitFlow, or None."""
-    if name in PROTECTED or GITFLOW.match(name) or LEGACY.match(name) or WORKER.match(name) or not name:
+    if (
+        name in PROTECTED
+        or GITFLOW.match(name)
+        or LEGACY.match(name)
+        or WORKER.match(name)
+        or TEAM.match(name)
+        or not name
+    ):
         return None
     return f"the branch {name!r} is not a GitFlow branch."
 
@@ -124,6 +135,11 @@ def pre_push(lines: List[str]) -> int:
             return refuse(
                 f"no push to {target}: it changes through pull requests.",
                 f"push a feature/, release/ or hotfix/ branch and open a pull request to {target}.",
+            )
+        if TEAM.match(target):
+            return refuse(
+                "team branches stay local until the release engineer integrates them (D567).",
+                "do not push a team/ branch: the release engineer integrates it.",
             )
         problem = name_problem(target)
         if problem or WORKER.match(target):
