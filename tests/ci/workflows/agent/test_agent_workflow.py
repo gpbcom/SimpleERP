@@ -8,7 +8,7 @@ import pytest
 from pydantic import JsonValue
 
 # First-party imports
-from tests.ci.workflows.helpers import jobs, runs, steps, triggers, workflow
+from tests.ci.workflows.helpers import jobs, runs, steps, triggers, with_of, workflow
 
 NAME = "agent.yml"
 
@@ -42,8 +42,31 @@ class TestAgentWorkflow:
         assert "default" not in self.inputs()[name]
 
     def test_the_inputs_are_exactly_the_agreed_ones(self) -> None:
-        expected = {"stable_prompt", "prompt", "model", "max_turns", "max_budget_usd"}
+        expected = {
+            "stable_prompt",
+            "prompt",
+            "model",
+            "max_turns",
+            "max_budget_usd",
+            "artifact_name",
+            "artifact_paths",
+        }
         assert set(self.inputs()) == expected
+
+    @pytest.mark.parametrize("name", ["artifact_name", "artifact_paths"])
+    def test_the_artifact_inputs_are_optional_strings_empty_by_default(self, name: str) -> None:
+        assert self.inputs()[name]["type"] == "string"
+        assert self.inputs()[name]["required"] is False
+        assert self.inputs()[name]["default"] == ""
+
+    def test_the_upload_comes_after_the_agent_and_runs_only_when_an_artifact_is_named(self) -> None:
+        run_steps = steps(NAME, "run")
+        titles = [str(step.get("name", "")) for step in run_steps]
+        upload = next(step for step in run_steps if "upload-artifact@" in str(step.get("uses", "")))
+        assert titles.index("Run the agent") < run_steps.index(upload)
+        assert upload["if"] == "inputs.artifact_name != ''"
+        assert with_of(upload)["name"] == "${{ inputs.artifact_name }}"
+        assert with_of(upload)["path"] == "${{ inputs.artifact_paths }}"
 
     def test_the_app_private_key_is_a_required_secret(self) -> None:
         secrets = cast(Dict[str, Dict[str, JsonValue]], triggers(NAME)["workflow_call"]["secrets"])

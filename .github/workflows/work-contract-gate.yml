@@ -1,0 +1,38 @@
+name: Work contract gate
+
+# Reusable workflow: a worker job that needs it starts only when the work contract is approved (BR-F25-23).
+on:
+  workflow_call:
+    inputs:
+      issue:
+        description: The number of the ticket's issue.
+        type: string
+        required: true
+    outputs:
+      may_start:
+        description: Whether the workers may start.
+        value: ${{ jobs.gate.outputs.may_start }}
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      statuses: read
+    outputs:
+      may_start: ${{ steps.gate.outputs.may_start }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the contract
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          python3 .github/scripts/work_contract_github.py gate --repo "$REPO" --issue "$ISSUE"
+          echo "may_start=true" >> "$GITHUB_OUTPUT"

@@ -24,6 +24,16 @@ on:
         description: The most the run may spend, in US dollars.
         type: number
         required: true
+      artifact_name:
+        description: The name of the artifact that hands the agent's files to the next job, or empty for none.
+        type: string
+        required: false
+        default: ""
+      artifact_paths:
+        description: The files to upload in that artifact, one path per line.
+        type: string
+        required: false
+        default: ""
     secrets:
       AGENTS_APP_PRIVATE_KEY:
         description: The private key of the agents' GitHub App.
@@ -131,6 +141,13 @@ jobs:
             --max-budget-usd ${{ inputs.max_budget_usd }}
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)"
             --disallowedTools "WebFetch,WebSearch"
+      - name: Hand the agent's files to the next job
+        if: inputs.artifact_name != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: ${{ inputs.artifact_paths }}
+          if-no-files-found: error
       - name: Report the run
         id: report
         if: always()

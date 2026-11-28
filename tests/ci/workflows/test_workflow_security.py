@@ -33,6 +33,8 @@ class TestWorkflowSecurity:
         "stage.yml",
         "terraform.yml",
         "typescript.yml",
+        "work-contract-gate.yml",
+        "work-contract.yml",
     ]
     INJECTABLE: ClassVar[List[str]] = ["${{ github.event", "${{ inputs.", "${{ github.head_ref"]
 

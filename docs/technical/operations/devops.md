@@ -22,6 +22,42 @@ runs on a self-hosted runner. If it fails, the Claude Agent SDK in workflow step
 not built. Not built yet: the agent run record sent to the closed service comes with T1.12, the agent roles and the
 harness's CI mode with T1.05, and run checkpoints and resume with T1.15.
 
+### Work contract (T1.07)
+
+The team's work contract is the first step of a ticket built by the agent team
+([FL-F25-08](../../specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md)). What is built:
+
+- **Start.** The maintainer starts `.github/workflows/work-contract.yml` for a ticket's issue. The start is refused while
+  the issue carries `needs-maintainer-approval` or the ticket is not in Ready
+  ([BR-F25-07](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md),
+  [D434](../../specs/06-decisions/f25-devops-agents/d434-maintainer-approval-label.md)). The starting commit is the
+  head of `origin/develop` at that moment.
+- **Writing.** The Architect agent writes the task graph, the ticket's terms and a study note. The contract is built and
+  checked by `.claude/scripts/contracts/work_contract.py` (its `build`, `check` and `propose` commands), which refuses
+  an overlap of files between roles and any gap in the acceptance criteria. The proposed contract is posted on the
+  ticket by `.github/scripts/work_contract_github.py`
+  ([UC-F25-29](../../specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-29-write-the-work-contract-of-a-ticket.md),
+  [BR-F25-22](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-22-a-contract-gives-each-role-its-own-files.md),
+  [E-F25-19](../../specs/02-functional/f25-devops-agents/data/e-f25-19-work-contract.md)).
+- **Decision.** The maintainer decides with a comment on the ticket: `/contract approve <version>`,
+  `/contract revise <comment>`, `/contract refuse <reason>` or `/contract accept-gap <subject> <reason>`. The
+  `decide` job of `work-contract.yml` applies it through `work_contract.py decide`. A comment by an agent or by a
+  non-maintainer is refused and audited, and an approval is refused while the ticket is not in Ready or still carries
+  the approval label
+  ([UC-F25-30](../../specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-30-approve-the-work-contract.md),
+  [BR-F25-23](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-23-no-worker-starts-before-the-contract-is-approved.md)).
+- **Approval record.** An approval holds for one version of the contract only, and is recorded as the commit status
+  `work-contract/#<issue>` on the starting commit
+  ([BR-F25-27](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-27-an-approval-belongs-to-one-commit.md),
+  [D567](../../specs/06-decisions/f25-devops-agents/d567-the-agent-team-roles-contract-worktrees-one-commit-verification.md)).
+- **Gate.** `.github/workflows/work-contract-gate.yml` is a reusable workflow that reads that status and the ticket's
+  labels. Every worker job of the team must `needs` it, so that no worker starts before the contract is approved.
+
+Still to come: the worktrees and the hand-offs of the workers with T1.10, the integration of their commits with T1.13,
+and the screens of the contract and of its approval, [S-F25-29](../../specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-29-work-contract.md)
+and [S-F25-30](../../specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-30-contract-approval.md),
+with T1.34.
+
 ## Target design (specified in GH-2, not built yet)
 
 **GitOps (D420).** Infrastructure in Terraform; cluster contents (Helm charts, versions, settings) declared in a Git
@@ -44,4 +80,4 @@ maintainer approves, in worktrees from one starting commit, verified on one cand
 pull request; one active run per repository, a 30-minute timeout, two repair cycles at most, checkpoints on GitHub so a
 rerun resumes.
 
-Last reviewed: 2026-11-28 (T1.04)
+Last reviewed: 2026-11-28 (T1.07)
