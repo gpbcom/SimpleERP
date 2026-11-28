@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+import re
+from logging import Logger, getLogger
+from typing import ClassVar, Dict, Optional, Set
+
+# First-party imports
+from erp_harness.reports.gantt.roadmap.roadmap_paths import RoadmapPaths
+
+
+class AreaResolver:
+    """The areas a ticket changes, as folders of the repository's layout.
+
+    Attributes:
+        AREA (re.Pattern[str]): A folder of the layout, in a text.
+        paths (RoadmapPaths): Where the roadmap and the repository are.
+        default_names (Optional[Dict[str, str]]): The bare names the roadmap's own graph gives, read once.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - An area is a folder of the layout (``backend/services/<service>``, ``frontend/<app>``,
+          ``backend/shared/<lib>``, ``infra/<x>``, ``.claude``...), or the bare name of a known service or front end.
+        - **A text that names no area locks every area**: ``*``.
+    """
+
+    AREA: ClassVar[re.Pattern[str]] = re.compile(
+        r"(?<![\w/.-])("
+        r"backend/models|backend/shared/[\w-]+|backend/shared|backend/services/[\w-]+"
+        r"|frontend/portals/[\w-]+|frontend/packages/[\w-]+|frontend/packages|frontend/(?!portals\b|packages\b)[\w-]+"
+        r"|plugins/[\w-]+|plugins|sdk|infra/[\w-]+|packs/[\w-]+|tests/[\w-]+|\.claude|\.github|docs"
+        r")(?![\w-])"
+    )
+
+    def __init__(self, paths: Optional[RoadmapPaths] = None, logger: Optional[Logger] = None) -> None:
+        """Create the resolver.
+
+        Args:
+            paths (Optional[RoadmapPaths]): Where the roadmap is. Defaults to the environment's repository.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.logger = logger if logger else getLogger(__name__)
+        self.paths = paths if paths else RoadmapPaths()
+        self.default_names: Optional[Dict[str, str]] = None
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def known_folders(self, tickets: Optional[Dict[str, Dict[str, object]]] = None) -> Dict[str, str]:
+        """Return the bare names that stand for a service or a front end, each with its folder.
+
+        Args:
+            tickets (Optional[Dict[str, Dict[str, object]]]): The graph's tickets. Without them, the graph of the
+                roadmap is read, when it exists.
+
+        Returns:
+            Dict[str, str]: The folder of each name.
+
+        Notes:
+            The names come from the folders the ticket graph's areas name and from the folders on disk:
+            ``customers`` for ``backend/services/customers``, ``backoffice`` for ``frontend/backoffice``,
+            ``supplier portal`` for ``frontend/portals/supplier``.
+        """
+        if tickets is None:
+            graph = self.paths.graph
+            tickets = json.loads(graph.read_text(encoding="utf-8"))["tickets"] if graph.is_file() else {}
+        folders = {area for info in tickets.values() for area in self.AREA.findall(str(info.get("area", "")))}
+        for parent in ("backend/services", "frontend", "frontend/portals"):
+            if (self.paths.root / parent).is_dir():
+                folders |= {f"{parent}/{p.name}" for p in (self.paths.root / parent).iterdir() if p.is_dir()}
+        found: Dict[str, str] = {}
+        for folder in sorted(folders):
+            parts = folder.split("/")
+            if len(parts) == 3 and parts[:2] == ["backend", "services"]:
+                names = [parts[2]]
+            elif len(parts) == 3 and parts[:2] == ["frontend", "portals"]:
+                names = [f"{parts[2]} portal"]
+            elif len(parts) == 2 and parts[0] == "frontend" and parts[1] not in ("portals", "packages"):
+                names = [parts[1]]
+            else:
+                continue
+            for name in names:
+                found[name] = folder
+                found[name.replace("-", " ")] = folder
+        self.logger.debug("Known %d bare names of services and front ends.", len(found))
+        return found
+
+    def areas(self, text: str, known: Optional[Dict[str, str]] = None) -> Set[str]:
+        """Return the areas a ticket changes, as folders of the layout; ``*`` when it may change any of them.
+
+        Args:
+            text (str): The areas as the graph or the roadmap write them.
+            known (Optional[Dict[str, str]]): The bare names to look for. Defaults to the roadmap's own.
+
+        Returns:
+            Set[str]: The folders, or ``{"*"}``.
+        """
+        found = {area.rstrip("/") for area in self.AREA.findall(text)}
+        if known is not None:
+            names = known
+        else:
+            if self.default_names is None:
+                self.default_names = self.known_folders()
+            names = self.default_names
+        for name, folder in names.items():
+            if re.search(rf"(?<![/\w-]){re.escape(name)}(?![\w-])", text, re.IGNORECASE):
+                found.add(folder)
+        if not found or "any " in text or "every service" in text:
+            return {"*"}
+        return found

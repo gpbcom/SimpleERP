@@ -1,0 +1,57 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+import subprocess
+import sys
+from logging import Logger, getLogger
+from typing import Dict, List, Optional
+
+# First-party imports
+from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.reports.statusline.status_line_builder import StatusLineBuilder
+
+
+class StatusLineCommand(HarnessCommand):
+    """The command ``statusline.py``: the status line of Claude Code, read from its JSON on stdin.
+
+    Attributes:
+        builder (StatusLineBuilder): The builder of the line.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - **It always exits 0 and always prints one line**: a failure to read git or the board shows as
+          ``🔀 SimpleERP · status line: <ErrorName>``, since a status line that fails would show nothing.
+    """
+
+    def __init__(self, builder: Optional[StatusLineBuilder] = None, logger: Optional[Logger] = None) -> None:
+        """Create the command.
+
+        Args:
+            builder (Optional[StatusLineBuilder]): The builder of the line.
+            logger (Optional[Logger]): Logger instance.
+        """
+        super().__init__(logger if logger else getLogger(__name__))
+        self.builder = builder if builder else StatusLineBuilder()
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def handle(self, argv: List[str]) -> int:
+        """Print the status line of the payload on stdin.
+
+        Args:
+            argv (List[str]): Unused: Claude Code passes its payload on stdin.
+
+        Returns:
+            int: Always 0.
+        """
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+            known: Dict[str, object] = payload if isinstance(payload, dict) else {}
+            print(self.builder.line(known))
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            self.logger.info("The status line failed with %s.", type(error).__name__)
+            print(f"🔀 SimpleERP · status line: {type(error).__name__}")
+        return 0
