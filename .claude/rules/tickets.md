@@ -420,9 +420,12 @@ and the heading.
 - `ticket_tree.py finish` labels the ticket's pull request `automerge`: the workflow `.github/workflows/automerge.yml`
   merges it once every check of CI and `gitflow` has passed on its head commit, each check judged by its latest run
   only (check runs by app and name, commit statuses by context, the highest id deciding), so a failure that a later
-  run of the same check passed no longer holds the merge and a latest run still queued keeps it waiting; this closes
-  its issue, then
-  deletes its head branch unless it moved since (TKT-25). A failing check leaves it open for the person.
+  run of the same check passed no longer holds the merge and a latest run still queued keeps it waiting. Then
+  `.github/scripts/close_done.py` **closes the issues the pull request closes** (those GitHub links to it and those
+  its body names, `Closes #<issue>`), then every epic and phase whose sub-issues are all closed, then every milestone
+  left with no open issue: GitHub closes the issues a pull request names only when a person merges it, never when
+  the workflow's `GITHUB_TOKEN` does, and never closes a parent issue or a milestone at all. The workflow then
+  deletes the head branch unless it moved since (TKT-25). A failing check leaves it open for the person.
 - `.github/workflows/gitflow.yml` checks every pull request: the branch is a GitFlow branch, it targets the right base,
   and a ticket's title starts with its ID.
 - The git hooks of `.githooks/` (`python3 .claude/scripts/tickets/tickets.py setup`, once per clone) refuse a commit on
@@ -437,7 +440,8 @@ and the heading.
 the work in progress. A private repository of a free account has no branch protection, so the hooks and the
 `automerge` and `gitflow` workflows hold the rules instead.
 
-**Check:** the tests of `tests/harness/gitflow/` and `tests/ci/workflows/test_gitflow_workflows.py` pass;
+**Check:** the tests of `tests/harness/gitflow/`, `tests/ci/workflows/test_gitflow_workflows.py` and
+`tests/ci/close_done/` (the issues, epics, phases and milestones a merge finished are closed) pass;
 `git log --merges develop` shows a merge of a pull request per ticket.
 
 ## <a id="tkt-16"></a>TKT-16: Several tickets at once
@@ -502,7 +506,13 @@ the same code, so their pull requests merge without conflicts.
   phase pages, however many there are, and stops with a clear message while the roadmap has none.
 - Every ticket sits in one column: 📥 Backlog (a prerequisite is open), ✅ Ready, 📝 Planned (`/ticket-plan`),
   🔄 Running (`/ticket-run`), 👀 In review (pull request open), 🏁 Done (merged). The workflows move the card;
-  `board.py sync` recomputes every column from the repository.
+  `board.py sync` recomputes every column from the repository. An epic or a phase takes its column from its
+  children: 🏁 Done when all are, 🔄 Running while one is planned, running or in review or once some are done, ✅ Ready
+  when one can start, 📥 Backlog otherwise; a parent whose children only wait never shows as Running.
+- **What is done is closed on GitHub**, so that a phase never looks open once its work is merged: a merged ticket's
+  issue, an epic whose tickets are all done, a phase whose epics are all done, and the milestone of a done phase.
+  `automerge.yml` closes them at the merge (TKT-15); `board.py sync` closes whatever is still open, the milestones
+  included, and closes each once.
 - **Moving a card never changes a tracked file.** `.claude/github.json` records only what exists on GitHub (the
   project, the issues, the links, the milestones, the cards' ids); each card's column and the closed issues change at
   every run, so they live in the local cache `.git/erp/board-items.json`. Otherwise every run would leave the tracked
@@ -518,8 +528,9 @@ the same code, so their pull requests merge without conflicts.
 **Why:** with several tickets running, the person needs one place that says what runs, what waits for review and what
 can start next, from GitHub, from VS Code and from the terminal alike.
 
-**Check:** the tests of `tests/harness/statusline/` pass; `board.py bootstrap --dry-run` counts every phase, epic and
-ticket of the roadmap, on a fixture roadmap of eleven phases.
+**Check:** the tests of `tests/harness/statusline/` and `tests/harness/board/test_board_sync.py` (the milestone of a
+done phase is closed, once) pass; `board.py bootstrap --dry-run` counts every phase, epic and ticket of the roadmap,
+on a fixture roadmap of eleven phases.
 
 ## <a id="tkt-18"></a>TKT-18: The person reviews the code before the push
 

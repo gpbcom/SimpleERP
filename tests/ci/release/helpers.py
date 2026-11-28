@@ -60,6 +60,15 @@ elif "git/ref/heads/" in text and "-X" not in args:
     answer({"object": {"sha": scenario["ref_sha"]}})
 elif "/contents/" in text:
     answer("# SimpleERP notes from the repository")
+elif args[:2] == ["api", "graphql"]:
+    if "pullRequest(" in text:
+        linked = {"nodes": [{"number": n} for n in scenario.get("closing", [])]}
+        node = {"merged": True, "body": "", "closingIssuesReferences": linked}
+        answer({"data": {"repository": {"pullRequest": node}}})
+    else:
+        number = int(args[args.index("-F") + 1].split("=", 1)[1])
+        issue = {"number": number, "state": "OPEN", "milestone": None, "parent": None}
+        answer({"data": {"repository": {"issue": issue}}})
 elif args[:2] == ["pr", "view"]:
     answer({"mergeCommit": {"oid": scenario["merge_sha"]}, "title": scenario["title"]})
 '''
@@ -122,6 +131,7 @@ def run_automerge(
         "HEAD_BRANCH": str(case["head"]),
         "HEAD_SHA": HEAD_SHA,
         "RUNNER_TEMP": str(tmp_path),
+        "GITHUB_WORKSPACE": str(Path(__file__).resolve().parents[3]),
     }
     result = subprocess.run(
         ["bash", "-e", "-c", runs("automerge.yml", "merge")], env=env, capture_output=True, text=True, check=False

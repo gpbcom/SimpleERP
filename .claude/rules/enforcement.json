@@ -338,7 +338,17 @@
       {
         "kind": "test",
         "path": "tests/ci/release/test_automerge.py",
-        "what": "a check that failed then passed merges; a latest failed run or status holds; a latest queued run waits; same-name checks of two apps are judged apart; every run and page is read"
+        "what": "a check that failed then passed merges; a latest failed run or status holds; a latest queued run waits; same-name checks of two apps are judged apart; every run and page is read; a ticket merged by the workflow has its issues closed after the merge, and a release closes none"
+      },
+      {
+        "kind": "script",
+        "path": ".github/scripts/close_done.py",
+        "what": "after a merge into develop, closes the pull request's issues, then each epic and phase whose sub-issues are all closed, then each milestone left with no open issue"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/close_done/test_close_done.py",
+        "what": "linked and named issues closed, nothing for an unmerged pull request, an epic or a phase kept open while a child is, the last ticket closing its epic, phase and milestone, a repair, a second run that changes nothing"
       }
     ],
     "TKT-16": [
@@ -433,6 +443,11 @@
         "kind": "test",
         "path": "tests/harness/board/test_board_move.py",
         "what": "a card move leaves .claude/github.json unchanged, keeps its column in the local cache, and reads a column an older tracked state still holds"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/board/test_board_sync.py",
+        "what": "sync closes the milestone of a phase whose tickets are all done, once, and leaves the others open; an epic and a phase whose tickets only wait are Ready or Backlog, never Running"
       }
     ],
     "TKT-18": [

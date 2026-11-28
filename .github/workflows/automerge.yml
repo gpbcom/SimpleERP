@@ -6,6 +6,8 @@ name: automerge
 # TKT-26: a release (release/<version>, opened by release.yml) is merged into master the same way, with RELEASE_TOKEN,
 # then tagged v<version>, published as a GitHub release, and brought back to develop by a pull request of its own. A
 # hotfix (hotfix/<x.y.z>-GH-<n>-<slug>, GIT-8) takes the version at the start of its name.
+# TKT-15, TKT-17: once merged into develop, the issues it closes are closed, then their epics, phases and milestones
+# once nothing under them is open (close_done.py): a merge made with GITHUB_TOKEN closes none of them.
 # TKT-25: once merged into develop, the head branch is deleted (never develop or master), unless it moved since.
 
 on:
@@ -34,6 +36,10 @@ jobs:
       checks: read
       statuses: read
     steps:
+      # The default branch's scripts: close_done.py closes what a merge finished (TKT-15, TKT-17).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Merge the pull request when every check passed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -114,6 +120,10 @@ jobs:
           GH_TOKEN="$token" gh pr merge "$pr" -R "$REPO" --merge --match-head-commit "$HEAD_SHA" \
             --subject "$(gh pr view "$pr" -R "$REPO" --json title --jq '.title | split(":")[0]'): merge $HEAD_BRANCH into develop (#$pr)"
           echo "Merged #$pr into develop."
+          # TKT-15, TKT-17: GitHub closes the issues a pull request names only when a person merges it, never when
+          # GITHUB_TOKEN does, and it never closes a parent issue or a milestone. Close the ticket's issues, then every
+          # epic and phase whose sub-issues are all closed, then every milestone left with no open issue.
+          python3 "${GITHUB_WORKSPACE:-.}/.github/scripts/close_done.py" --repo "$REPO" --pr "$pr"
           # TKT-25: a branch lives as long as its work. Never develop or master; never one that moved or is still used.
           case "$HEAD_BRANCH" in
             develop|master|main) echo "$HEAD_BRANCH is never deleted." ;;

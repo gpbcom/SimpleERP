@@ -66,7 +66,9 @@ approved brief or check is approved again and recorded in 📝 Events before the
 - **Commit and pull request (TKT-15):** after the person's code review (TKT-18), the integrator runs `ticket_tree.py
   finish`: one commit on `feature/tickets` holding **only this ticket's files**, pushed, with the pull request of
   `feature/tickets` to `develop` opened or updated (one `Closes #<issue>` per ticket, label `automerge`). The card moves
-  to 👀 In review. GitHub merges it once CI passes, the issue closes and the card moves to 🏁 Done.
+  to 👀 In review. `automerge.yml` merges it once CI passes, then closes its issues itself (a merge by the workflow
+  closes none), every epic and phase left with nothing open and their milestones (`close_done.py`), and the card
+  moves to 🏁 Done.
 
 ### Several tickets at once, and groups of issues (TKT-16, TKT-20)
 
