@@ -730,6 +730,11 @@
         "kind": "test",
         "path": "tests/harness/board/test_board.py",
         "what": "a resumed bootstrap counts what exists as done"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/test_ticket_tree.py",
+        "what": "finish run again after a failed push publishes the ticket's commit; it still refuses once the ticket is published"
       }
     ],
     "TKT-24": [
