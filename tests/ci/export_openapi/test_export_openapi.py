@@ -10,7 +10,7 @@ import pytest
 
 
 class TestExportOpenapi:
-    SCRIPT: ClassVar[Path] = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "export_openapi.py"
+    SCRIPT: ClassVar[Path] = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "api" / "export_openapi.py"
 
     def run_script(self, args: List[str], work_dir: Path, source: Path) -> subprocess.CompletedProcess[str]:
         assert self.SCRIPT.is_file(), f"{self.SCRIPT} does not exist."

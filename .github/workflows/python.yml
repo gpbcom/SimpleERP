@@ -59,7 +59,7 @@ jobs:
           CONTRACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash .github/scripts/check_contract.sh "$FOLDER" "$CONTRACT_BASE"
       - name: Bruno collection up to date (REQ-T05-05)
-        run: uv run python .github/scripts/bruno_collection.py check --service "$FOLDER"
+        run: uv run python .github/scripts/api/bruno_collection.py check --service "$FOLDER"
       - name: Keep the test reports (TKT-26)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

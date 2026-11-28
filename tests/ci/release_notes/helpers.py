@@ -37,7 +37,7 @@ def git(cwd: Path, *args: str) -> str:
 
 
 def run(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    script = repo_root() / ".github" / "scripts" / "release_notes.py"
+    script = repo_root() / ".github" / "scripts" / "releases" / "release_notes.py"
     return subprocess.run(
         [sys.executable, str(script), "--root", str(root), *args], capture_output=True, text=True, check=False
     )

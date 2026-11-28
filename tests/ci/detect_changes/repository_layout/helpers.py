@@ -18,8 +18,9 @@ from tests.ci.detect_changes.helpers import (
 
 # The repository the layout tests read: the one this file is in, or the fixture repository it was copied into.
 LAYOUT_ROOT = Path(__file__).resolve().parents[4]
-# The marker files ``.github/scripts/detect_changes.py`` selects a folder on, and the output each one fills, by kind
-# of folder of the layout (D438). A README in a folder selects exactly what the markers present in that folder fill.
+# The marker files ``.github/scripts/changes/detect_changes.py`` selects a folder on, and the output each one fills,
+# by kind of folder of the layout (D438). A README in a folder selects exactly what the markers present in that folder
+# fill.
 # Compose files are no marker: the detector never selects ``infra/compose/`` (``compose.e2e.yaml`` at the root is a
 # shared file), so that folder stays a folder without a project.
 SERVICE_MARKERS: Dict[str, str] = {"pyproject.toml": SERVICES_KEY, "Dockerfile": IMAGES_KEY}

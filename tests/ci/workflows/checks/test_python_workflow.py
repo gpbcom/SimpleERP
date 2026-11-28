@@ -84,7 +84,7 @@ class TestPythonWorkflow:
 
     def test_the_services_job_checks_that_the_bruno_collection_is_up_to_date(self) -> None:
         run = str(self.bruno_step()["run"])
-        assert 'uv run python .github/scripts/bruno_collection.py check --service "$FOLDER"' in run
+        assert 'uv run python .github/scripts/api/bruno_collection.py check --service "$FOLDER"' in run
 
     def test_the_bruno_check_comes_after_the_workspace_is_installed(self) -> None:
         names = [step.get("name") for step in steps(NAME, "services")]

@@ -41,8 +41,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - **Behaviour is unchanged by a conversion.** Every command line, option, exit code, stdout and stderr at the default
   log level, and every file a command writes stays byte for byte the same, hook protocols included. A conversion
   compares the old command and the new on the real repository before it is handed back.
-- **Tests** import the classes (`.claude/scripts` is on pytest's `pythonpath`, `.github/scripts` will be with
-  `erp_ci`): `from erp_harness.specs.spec_id_index import SpecIdIndex`. A test that runs a command runs its path as a
+- **Tests** import the classes (`.claude/scripts` and `.github/scripts` are on pytest's `pythonpath`): `from erp_harness.specs.spec_id_index import SpecIdIndex`. A test that runs a command runs its path as a
   child process. Tests follow `AGENT.md`, "Tests".
 - **The backlog.** The harness files not converted yet are their entries in `[tool.ruff.lint.per-file-ignores]` of
   `pyproject.toml`, and nothing else: `.claude/` entries carry the ruff ignores the harness had

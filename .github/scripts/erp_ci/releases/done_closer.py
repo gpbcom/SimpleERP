@@ -1,32 +1,13 @@
-"""Close what a merged pull request finished: its issues, their parents and their milestones (TKT-15, TKT-17)."""
-
 from __future__ import annotations
 
 # Standard library imports
-import argparse
 import json
 import re
-import subprocess
-import sys
-from typing import Dict, List, Optional, Sequence, Set, Union
+from logging import Logger, getLogger
+from typing import Callable, ClassVar, Dict, List, Optional, Set
 
-USAGE = """Close what a merged pull request finished: its issues, their parents and their milestones (TKT-15, TKT-17).
-
-Usage:
-    python3 .github/scripts/close_done.py --repo <owner/name> --pr <number>
-    python3 .github/scripts/close_done.py --repo <owner/name> --issue <number> [--issue <number> ...]
-
-GitHub closes the issues a pull request names (``Closes #12``) only when a person merges it: a merge made by the
-``automerge`` workflow with ``GITHUB_TOKEN`` leaves them open, and GitHub never closes a parent issue or a milestone
-by itself. With ``--pr``, the pull request must be merged; its issues are the ones GitHub links to it and the ones its
-body names with a closing keyword. With ``--issue``, the given issues are the starting point (a repair).
-
-Each of those issues is closed as completed. Then, going up, every parent issue (an epic, then its phase) whose
-sub-issues are all closed is closed too, and every milestone of those issues that holds no open issue any more is
-closed. It changes nothing on a pull request that is not merged, and running it again does nothing twice.
-"""
-
-Json = Union[None, bool, int, float, str, List["Json"], Dict[str, "Json"]]
+# First-party imports
+from erp_ci.github.gh_client import GhClient
 
 
 class DoneCloser:
@@ -40,28 +21,43 @@ class DoneCloser:
         repo (str): The repository, ``owner/name``.
         closed (List[int]): The issues closed by this run, in order.
         milestones_closed (List[int]): The milestones closed by this run, in order.
+        emit (Callable[[str], None]): Where each line of the report goes, as it is made.
+        gh (GhClient): The client of ``gh``.
+        logger (Logger): Logger instance.
     """
 
-    CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)\b")
-    PULL_REQUEST = (
+    CLOSING: ClassVar[re.Pattern[str]] = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)\b")
+    PULL_REQUEST: ClassVar[str] = (
         "query($owner:String!,$name:String!,$number:Int!){ repository(owner:$owner,name:$name){ "
         "pullRequest(number:$number){ merged body closingIssuesReferences(first:100){ nodes{ number } } } } }"
     )
-    ISSUE = (
+    ISSUE: ClassVar[str] = (
         "query($owner:String!,$name:String!,$number:Int!){ repository(owner:$owner,name:$name){ "
         "issue(number:$number){ number state milestone{ number } parent{ number state } } } }"
     )
-    CHILDREN = (
+    CHILDREN: ClassVar[str] = (
         "query($owner:String!,$name:String!,$number:Int!){ repository(owner:$owner,name:$name){ "
         "issue(number:$number){ number state subIssues(first:100){ totalCount nodes{ number state } } } } }"
     )
 
-    def __init__(self, repo: str) -> None:
+    def __init__(
+        self,
+        repo: str,
+        emit: Callable[[str], None],
+        gh: Optional[GhClient] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Initialise the closer of one repository.
 
         Args:
             repo (str): The repository, ``owner/name``.
+            emit (Callable[[str], None]): Where each line of the report goes.
+            gh (Optional[GhClient]): The client of ``gh``. A new one by default.
+            logger (Optional[Logger]): Logger instance.
         """
+        self.logger = logger if logger else getLogger(__name__)
+        self.gh = gh if gh else GhClient()
+        self.emit = emit
         self.repo = repo
         self.closed: List[int] = []
         self.milestones_closed: List[int] = []
@@ -70,15 +66,18 @@ class DoneCloser:
     # Internal Helpers Methods #
     ############################
 
-    def _gh(self, args: List[str]) -> str:
-        result = subprocess.run(["gh", *args], capture_output=True, text=True, check=False)
-        if result.returncode != 0:
-            raise SystemExit(f"gh {' '.join(args[:3])} failed: {result.stderr.strip()}")
-        return result.stdout
+    def _graphql(self, query: str, number: int) -> Dict[str, object]:
+        """Run one GraphQL query about an issue or a pull request of the repository.
 
-    def _graphql(self, query: str, number: int) -> Dict[str, Json]:
+        Args:
+            query (str): The query, with the variables ``owner``, ``name`` and ``number``.
+            number (int): The issue or the pull request.
+
+        Returns:
+            Dict[str, object]: The ``repository`` of the answer.
+        """
         owner, name = self.repo.split("/", 1)
-        out = self._gh(
+        out = self.gh.output(
             [
                 "api",
                 "graphql",
@@ -96,13 +95,26 @@ class DoneCloser:
         assert isinstance(data, dict)
         return data
 
-    def _issue(self, number: int) -> Dict[str, Json]:
+    def _issue(self, number: int) -> Dict[str, object]:
+        """Read an issue's state, milestone and parent.
+
+        Args:
+            number (int): The issue.
+
+        Returns:
+            Dict[str, object]: The issue as GitHub answers it.
+        """
         issue = self._graphql(self.ISSUE, number)["issue"]
         assert isinstance(issue, dict)
         return issue
 
     def _close_issue(self, number: int) -> None:
-        self._gh(
+        """Close an issue as completed and remember it.
+
+        Args:
+            number (int): The issue.
+        """
+        self.gh.output(
             [
                 "api",
                 "-X",
@@ -116,9 +128,18 @@ class DoneCloser:
             ]
         )
         self.closed.append(number)
-        print(f"🏁 Closed #{number}.")
+        self.logger.info("Closed issue #%d.", number)
+        self.emit(f"🏁 Closed #{number}.")
 
-    def _milestone_of(self, issue: Dict[str, Json]) -> Optional[int]:
+    def _milestone_of(self, issue: Dict[str, object]) -> Optional[int]:
+        """Return the number of an issue's milestone.
+
+        Args:
+            issue (Dict[str, object]): The issue as GitHub answers it.
+
+        Returns:
+            Optional[int]: The milestone, or ``None`` when the issue has none.
+        """
         milestone = issue.get("milestone")
         if isinstance(milestone, dict) and isinstance(milestone.get("number"), int):
             number = milestone["number"]
@@ -127,6 +148,14 @@ class DoneCloser:
         return None
 
     def _all_children_closed(self, number: int) -> bool:
+        """Tell whether a parent issue is open and every one of its sub-issues is closed.
+
+        Args:
+            number (int): The parent issue.
+
+        Returns:
+            bool: ``True`` when the parent can be closed. An issue this run closed counts as closed.
+        """
         issue = self._graphql(self.CHILDREN, number)["issue"]
         assert isinstance(issue, dict)
         children = issue.get("subIssues")
@@ -142,10 +171,15 @@ class DoneCloser:
         return True
 
     def _close_milestone(self, number: int) -> None:
-        milestone = json.loads(self._gh(["api", f"repos/{self.repo}/milestones/{number}"]))
+        """Close a milestone that holds no open issue any more, once.
+
+        Args:
+            number (int): The milestone.
+        """
+        milestone = json.loads(self.gh.output(["api", f"repos/{self.repo}/milestones/{number}"]))
         if milestone.get("state") != "open":
             return
-        listed = self._gh(
+        listed = self.gh.output(
             [
                 "api",
                 f"repos/{self.repo}/issues?milestone={number}&state=open&per_page=100",
@@ -156,11 +190,14 @@ class DoneCloser:
         )
         left = [int(n) for n in listed.split() if n.isdigit() and int(n) not in self.closed]
         if left:
-            print(f"Milestone {milestone.get('title', number)} keeps {len(left)} open issues.")
+            self.emit(f"Milestone {milestone.get('title', number)} keeps {len(left)} open issues.")
             return
-        self._gh(["api", "-X", "PATCH", f"repos/{self.repo}/milestones/{number}", "-f", "state=closed", "--silent"])
+        self.gh.output(
+            ["api", "-X", "PATCH", f"repos/{self.repo}/milestones/{number}", "-f", "state=closed", "--silent"]
+        )
         self.milestones_closed.append(number)
-        print(f"🏆 Closed milestone {milestone.get('title', number)}.")
+        self.logger.info("Closed milestone %d.", number)
+        self.emit(f"🏆 Closed milestone {milestone.get('title', number)}.")
 
     ############################
     # Publicly Exposed Methods #
@@ -178,7 +215,7 @@ class DoneCloser:
         data = self._graphql(self.PULL_REQUEST, pr)["pullRequest"]
         assert isinstance(data, dict)
         if data.get("merged") is not True:
-            print(f"#{pr} is not merged: nothing to close.")
+            self.emit(f"#{pr} is not merged: nothing to close.")
             return []
         numbers: Set[int] = set()
         references = data.get("closingIssuesReferences")
@@ -227,30 +264,11 @@ class DoneCloser:
             milestone = self._milestone_of(issue)
             if milestone is not None and milestone not in milestones:
                 milestones.append(milestone)
-            parent = issue.get("parent")
-            if isinstance(parent, dict) and parent.get("state") == "OPEN" and isinstance(parent.get("number"), int):
-                parent_number = parent["number"]
+            above = issue.get("parent")
+            if isinstance(above, dict) and above.get("state") == "OPEN" and isinstance(above.get("number"), int):
+                parent_number = above["number"]
                 assert isinstance(parent_number, int)
                 if parent_number not in parents:
                     parents.append(parent_number)
         for milestone in milestones:
             self._close_milestone(milestone)
-
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Close what the pull request or the given issues finished."""
-    parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
-    parser.add_argument("--repo", required=True)
-    target = parser.add_mutually_exclusive_group(required=True)
-    target.add_argument("--pr", type=int)
-    target.add_argument("--issue", type=int, action="append")
-    args = parser.parse_args(argv)
-    closer = DoneCloser(args.repo)
-    numbers = closer.issues_of(args.pr) if args.pr is not None else list(args.issue)
-    closer.close_done(numbers)
-    print(f"Closed {len(closer.closed)} issues and {len(closer.milestones_closed)} milestones.")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

@@ -117,7 +117,7 @@ def read_world(tmp_path: Path) -> List[Dict[str, JsonValue]]:
 
 def run_script(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
     """Run ``rulesets.py`` with the stand-in gh first on ``PATH``, after ``write_world``."""
-    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "rulesets.py"
+    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "repository" / "rulesets.py"
     env = {**os.environ, "PATH": f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}"}
     return subprocess.run([sys.executable, str(script), *args], env=env, capture_output=True, text=True, check=False)
 

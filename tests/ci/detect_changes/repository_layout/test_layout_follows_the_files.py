@@ -1,13 +1,14 @@
 """The layout test, run on a fixture repository where a folder gains a marker, still passes.
 
 Each time a ticket filled the layout, a hand-written case of ``test_repository_layout.py`` broke: a front end with an
-image (T0.17), ``infra/helm`` once it held ``Chart.yaml`` (T0.19). This test copies the layout test, its helpers and the
-detector into a fixture repository, adds a marker to one folder and runs the layout test there: its expectations must
-follow the files.
+image (T0.17), ``infra/helm`` once it held ``Chart.yaml`` (T0.19). This test copies the layout test, its helpers, the
+detector and the ``erp_ci`` package it runs on into a fixture repository, adds a marker to one folder and runs the
+layout test there: its expectations must follow the files.
 """
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -23,11 +24,12 @@ class TestLayoutFollowsTheFiles:
     WITHOUT = "test_a_readme_of_a_folder_without_a_project_selects_nothing"
     WITH = "test_a_readme_of_a_folder_with_a_project_selects_what_its_markers_make_it"
     COPIED = [
-        ".github/scripts/detect_changes.py",
+        ".github/scripts/changes/detect_changes.py",
         "tests/ci/detect_changes/helpers.py",
         "tests/ci/detect_changes/test_repository_layout.py",
         "tests/ci/detect_changes/repository_layout/helpers.py",
     ]
+    PACKAGE = ".github/scripts/erp_ci"
     LAYOUT: Dict[str, str] = {
         "backend/models/pyproject.toml": "[project]\nname = 'erp-models'\n",
         "backend/services/README.md": "Services.\n",
@@ -60,6 +62,7 @@ class TestLayoutFollowsTheFiles:
 
     def fixture_repository(self, root: Path, gained: Dict[str, str]) -> None:
         self.write(root, {path: (LAYOUT_ROOT / path).read_text(encoding="utf-8") for path in self.COPIED})
+        shutil.copytree(LAYOUT_ROOT / self.PACKAGE, root / self.PACKAGE, ignore=shutil.ignore_patterns("__pycache__"))
         self.write(root, {**self.LAYOUT, **gained})
         (root / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
 

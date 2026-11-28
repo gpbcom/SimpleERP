@@ -190,7 +190,7 @@ def run_guard(
     (bin_dir / "calls.jsonl").write_text("", encoding="utf-8")
     event_file = tmp_path / "event.json"
     event_file.write_text(json.dumps(event), encoding="utf-8")
-    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "approval_guard.py"
+    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "agents" / "approval_guard.py"
     base = {k: v for k, v in os.environ.items() if k not in ("GITHUB_STEP_SUMMARY", "GH_TOKEN", "PROJECT_TOKEN")}
     base.update({"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GH_TOKEN": GITHUB_TOKEN})
     base["PROJECT_TOKEN"] = PROJECT_TOKEN

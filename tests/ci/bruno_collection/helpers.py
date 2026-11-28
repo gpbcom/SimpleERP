@@ -82,7 +82,7 @@ SPEC: Dict[str, object] = {
 
 
 def script_path() -> Path:
-    return Path(__file__).resolve().parents[3] / ".github" / "scripts" / "bruno_collection.py"
+    return Path(__file__).resolve().parents[3] / ".github" / "scripts" / "api" / "bruno_collection.py"
 
 
 def spec() -> Dict[str, object]:

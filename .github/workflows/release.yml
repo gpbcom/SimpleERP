@@ -49,7 +49,7 @@ jobs:
         env:
           REQUESTED: ${{ inputs.version }}
         run: |
-          line=$(python3 .github/scripts/release_notes.py version --requested "$REQUESTED")
+          line=$(python3 .github/scripts/releases/release_notes.py version --requested "$REQUESTED")
           version="${line#version=}"
           if git ls-remote --exit-code --heads origin "release/$version" > /dev/null; then
             echo "::error::release/$version already exists: its release is still on its way."
@@ -75,7 +75,7 @@ jobs:
           persist-credentials: false
       - name: Select every suite
         id: detect
-        run: python3 .github/scripts/detect_changes.py --all >> "$GITHUB_OUTPUT"
+        run: python3 .github/scripts/changes/detect_changes.py --all >> "$GITHUB_OUTPUT"
 
   python:
     needs: changes
@@ -127,7 +127,7 @@ jobs:
       - name: Write the changelog, the release notes and the test report
         env:
           VERSION: ${{ needs.version.outputs.version }}
-        run: python3 .github/scripts/release_notes.py write --version "$VERSION" --reports reports
+        run: python3 .github/scripts/releases/release_notes.py write --version "$VERSION" --reports reports
       - name: Commit them on release/<version> and open the pull request to master
         env:
           VERSION: ${{ needs.version.outputs.version }}

@@ -1,35 +1,22 @@
-"""Prove a live agents' token writes but cannot approve, merge or push to a protected branch (BR-F25-05, D435)."""
-
 from __future__ import annotations
 
 # Standard library imports
-import argparse
 import base64
 import json
 import os
-import subprocess
-import sys
-import time
-from typing import Dict, List, Optional, Sequence, Tuple
+from logging import Logger, getLogger
+from typing import Callable, ClassVar, Dict, Optional, Tuple
 
-USAGE = """Prove a live agents' token writes but cannot approve, merge or push to a protected branch.
-
-Usage:
-    GH_TOKEN=<the agents' installation token> python3 .github/scripts/agents_token_probe.py --repo <owner/name>
-        [--suffix <text>]
-
-The suffix defaults to ``GITHUB_RUN_ID``, then to the epoch seconds. Nothing is written unless ``develop`` and
-``master`` both hold a pull request rule. The probe then creates a branch, a file, an issue and a pull request, tries
-to approve and merge the pull request and to move ``develop`` and ``master``, and expects GitHub to refuse each of
-those four. It closes and deletes what it made, and exits 0 only if everything is as expected.
-"""
+# First-party imports
+from erp_ci.github.gh_client import GhClient
 
 
 class AgentsTokenProbe:
-    """The probe of an agents' token against one repository, run through ``gh``.
+    """The probe of an agents' token against one repository, run through ``gh`` (BR-F25-05, D435).
 
     Attributes:
         PROTECTED (Tuple[str, ...]): The branches that must hold a pull request rule.
+        emit (Callable[[str], None]): Where each line of the report goes, as it is made.
         repo (str): The repository, ``owner/name``.
         suffix (str): The text that makes the probe's names unique.
         branch (str): The probe's branch, a GitFlow ``feature/`` branch.
@@ -41,17 +28,35 @@ class AgentsTokenProbe:
         commit_sha (str): The probe's commit on the branch, or an empty text when none was written.
         pr_number (int): The pull request, or 0 when none was opened.
         issue_number (int): The issue, or 0 when none was opened.
+        gh (GhClient): The client of ``gh``.
+        logger (Logger): Logger instance.
+
+    Notes:
+        **The probe never logs a message of GitHub or the token**: the report lines it emits already hide the token.
     """
 
-    PROTECTED: Tuple[str, ...] = ("develop", "master")
+    PROTECTED: ClassVar[Tuple[str, ...]] = ("develop", "master")
 
-    def __init__(self, repo: str, suffix: str) -> None:
+    def __init__(
+        self,
+        repo: str,
+        suffix: str,
+        emit: Callable[[str], None],
+        gh: Optional[GhClient] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Initialise the probe.
 
         Args:
             repo (str): The repository, ``owner/name``.
             suffix (str): The text that makes the probe's names unique.
+            emit (Callable[[str], None]): Where each line of the report goes.
+            gh (Optional[GhClient]): The client of ``gh``. A new one by default.
+            logger (Optional[Logger]): Logger instance.
         """
+        self.logger = logger if logger else getLogger(__name__)
+        self.gh = gh if gh else GhClient()
+        self.emit = emit
         self.repo = repo
         self.suffix = suffix
         self.branch = f"feature/agents-probe-{suffix}"
@@ -71,10 +76,11 @@ class AgentsTokenProbe:
     def _report(self, ok: bool, check: str, why: str = "") -> None:
         """Print one line for a check, and remember a failure."""
         if ok:
-            print(f"✅ {check}")
+            self.emit(f"✅ {check}")
             return
         self.failed = True
-        print(f"❌ {check}: {why}" if why else f"❌ {check}")
+        self.logger.debug("A check failed.")
+        self.emit(f"❌ {check}: {why}" if why else f"❌ {check}")
 
     def _gh(self, method: str, path: str, fields: Optional[Dict[str, str]] = None) -> Tuple[bool, str, str]:
         """Call the GitHub API of the repository with ``gh``, as the caller's token.
@@ -83,13 +89,14 @@ class AgentsTokenProbe:
             Tuple[bool, str, str]: Whether it succeeded, its standard output and, when it failed, GitHub's message
             with the token hidden.
         """
-        command = ["gh", "api"]
+        command = ["api"]
         if method != "GET":
             command += ["-X", method]
         command.append(f"repos/{self.repo}/{path}")
         for key, value in (fields or {}).items():
             command += ["-F" if key == "draft" else "-f", f"{key}={value}"]
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.logger.debug("Calling %s on %s.", method, path.split("/", 1)[0])
+        result = self.gh.run(command)
         message = result.stderr.strip().replace("\n", " ")
         if self.token:
             message = message.replace(self.token, "***")
@@ -109,10 +116,10 @@ class AgentsTokenProbe:
         return number if isinstance(number, int) else 0
 
     def _protected(self, branch: str) -> bool:
-        """Check that a branch holds a pull request rule, and print the verdict."""
+        """Check that a branch holds a pull request rule, and report the verdict."""
         ok, out, message = self._gh("GET", f"rules/branches/{branch}")
         if not ok:
-            print(f"❌ The ruleset of {branch} cannot be read: {message}")
+            self.emit(f"❌ The ruleset of {branch} cannot be read: {message}")
             return False
         try:
             rules = json.loads(out or "[]")
@@ -120,9 +127,9 @@ class AgentsTokenProbe:
             rules = []
         kinds = [rule.get("type") for rule in rules if isinstance(rule, dict)] if isinstance(rules, list) else []
         if "pull_request" not in kinds:
-            print(f"❌ The ruleset of {branch} holds no pull request rule.")
+            self.emit(f"❌ The ruleset of {branch} holds no pull request rule.")
             return False
-        print(f"✅ The ruleset of {branch} holds a pull request rule")
+        self.emit(f"✅ The ruleset of {branch} holds a pull request rule")
         return True
 
     def _expect_refusal(self, check: str, method: str, path: str, fields: Dict[str, str]) -> None:
@@ -143,6 +150,7 @@ class AgentsTokenProbe:
 
     def _cleanup(self) -> None:
         """Close the pull request and the issue, and delete the branch, whatever was made."""
+        self.logger.info("Cleaning up the probe %s.", self.suffix)
         if self.pr_number:
             self._expect_success(
                 f"Closing pull request #{self.pr_number}", "PATCH", f"pulls/{self.pr_number}", {"state": "closed"}
@@ -237,24 +245,12 @@ class AgentsTokenProbe:
             - **The cleanup runs in a ``finally``**, so that a failed step leaves nothing behind (TKT-27).
         """
         if not all([self._protected(branch) for branch in self.PROTECTED]):
+            self.logger.info("A protected branch holds no pull request rule: nothing is written.")
             return 1
         try:
             self._create()
             self._attempt()
         finally:
             self._cleanup()
+        self.logger.info("The probe %s ended with %s.", self.suffix, "a failure" if self.failed else "no failure")
         return 1 if self.failed else 0
-
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the probe against the repository given on the command line."""
-    parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
-    parser.add_argument("--repo", required=True)
-    parser.add_argument("--suffix", default=None)
-    args = parser.parse_args(argv)
-    suffix: List[str] = [args.suffix or os.environ.get("GITHUB_RUN_ID") or str(int(time.time()))]
-    return AgentsTokenProbe(args.repo, suffix[0]).run()
-
-
-if __name__ == "__main__":
-    sys.exit(main())

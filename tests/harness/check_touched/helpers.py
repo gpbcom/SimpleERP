@@ -29,7 +29,8 @@ FAILING_RULE: Dict[str, JsonValue] = {
 }
 ECHO_RULE: Dict[str, JsonValue] = {"name": "seen", "match": r"\.txt$", "run": ["echo", "{files}"]}
 CATALOGUE = ".claude/hooks/layer-checks.json"
-DETECT_CHANGES = ".github/scripts/detect_changes.py"
+DETECT_CHANGES = ".github/scripts/changes/detect_changes.py"
+CI_PACKAGE = ".github/scripts/erp_ci"
 TICKET = "T9.99"
 
 
@@ -82,6 +83,12 @@ def make_repo(base: Path, catalogue: Optional[str], committed: Optional[Dict[str
 def repository_file(relative: str) -> str:
     """Return the text of a file of this repository, to commit in a test repository as it is."""
     return (repo_root() / relative).read_text(encoding="utf-8")
+
+
+def detector_files() -> Dict[str, str]:
+    """Return the files of CI's detector to commit in a test repository: its command file and the ``erp_ci`` package."""
+    package = [path.relative_to(repo_root()).as_posix() for path in sorted((repo_root() / CI_PACKAGE).rglob("*.py"))]
+    return {relative: repository_file(relative) for relative in [DETECT_CHANGES, *package]}
 
 
 def real_catalogue() -> str:

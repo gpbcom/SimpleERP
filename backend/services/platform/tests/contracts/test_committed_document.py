@@ -37,5 +37,5 @@ class TestCommittedDocument:
     def regenerate_hint(self) -> str:
         return (
             "Regenerate it with: "
-            "uv run --package platform python .github/scripts/export_openapi.py backend/services/platform"
+            "uv run --package platform python .github/scripts/api/export_openapi.py backend/services/platform"
         )

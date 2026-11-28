@@ -17,7 +17,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
     removed whatever happens, TKT-27); a failure names the worker's folder, never the clean tree's;
   - the **tests the change selects**, whole folders as the verifier and CI run them: `tests/` and each changed
     package's `tests/` (`checks.py`'s `test_folders`: every package for a shared change), and what
-    `.github/scripts/detect_changes.py` selects (the repository tests, the services and packages, every front end a
+    `.github/scripts/changes/detect_changes.py` selects (the repository tests, the services and packages, every front end a
     shared package reaches); a failure only in the tests of the ticket's other tasks (written first, in the tree the
     worker started from) is theirs, not the worker's;
   - `mypy` with the source folder as its own module root (`MYPYPATH`), as CI does; `pnpm install --frozen-lockfile`

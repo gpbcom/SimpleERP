@@ -35,7 +35,13 @@ class TestCharts:
 
     def images(self) -> List[Dict[str, str]]:
         result = subprocess.run(
-            [sys.executable, str(ROOT / ".github" / "scripts" / "detect_changes.py"), "--all", "--root", str(ROOT)],
+            [
+                sys.executable,
+                str(ROOT / ".github" / "scripts" / "changes" / "detect_changes.py"),
+                "--all",
+                "--root",
+                str(ROOT),
+            ],
             capture_output=True,
             text=True,
             check=True,

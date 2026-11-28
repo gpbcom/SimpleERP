@@ -5,7 +5,7 @@ The checks come from ``.claude/hooks/layer-checks.json``. A rule picks the files
 ``select`` selector, or both:
 
 - ``python-tests``: the test folders the change selects, as the verifier (``checks.py``: ``tests/`` and each changed
-  package's ``tests/``, every package for a shared change) and CI (``.github/scripts/detect_changes.py``: the
+  package's ``tests/``, every package for a shared change) and CI (``.github/scripts/changes/detect_changes.py``: the
   repository tests, the services and packages) select them;
 - ``frontends``: the front-end projects ``detect_changes.py`` selects (a shared package selects every front end);
 - ``pnpm-workspace``: a change to a front end or to the workspace files, once the pnpm workspace exists;
@@ -48,7 +48,7 @@ TAIL_LINES = 20
 HOOKS = Path(__file__).resolve().parent
 CHECKS_SCRIPT = HOOKS.parent / "scripts" / "tickets" / "checks.py"
 TICKET_TREE_SCRIPT = HOOKS.parent / "scripts" / "tickets" / "ticket_tree.py"
-DETECT_CHANGES = ".github/scripts/detect_changes.py"
+DETECT_CHANGES = ".github/scripts/changes/detect_changes.py"
 PROJECT_PREFIXES = ("backend/", "frontend/", "plugins/", "sdk/", "infra/", "packs/", "tests/")
 PNPM_WORKSPACE_FILES = ("package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml")
 # A test module that imports one of these is missing a helper of its own, never code the implementation brings.
@@ -232,7 +232,7 @@ def only_tests(files: List[str]) -> bool:
 
 
 def detect_changes(root: Path, files: List[str]) -> Dict[str, object]:
-    """Return what CI selects for these files, from ``.github/scripts/detect_changes.py`` of ``root``, or nothing."""
+    """Return what CI selects for these files, from ``.github/scripts/changes/detect_changes.py`` of ``root``, or nothing."""
     script = root / DETECT_CHANGES
     if not script.is_file() or not files:
         return {}

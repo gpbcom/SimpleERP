@@ -9,12 +9,11 @@ import pytest
 
 # First-party imports
 from tests.harness.check_touched.helpers import (
-    DETECT_CHANGES,
     add_worktree,
+    detector_files,
     git,
     make_repo,
     real_catalogue,
-    repository_file,
     run_hook,
 )
 
@@ -22,7 +21,7 @@ from tests.harness.check_touched.helpers import (
 class TestCheckTouchedLayout:
     def dry_run(self, tmp_path: Path, created: List[str], present: List[str]) -> List[str]:
         tmp_path.mkdir(parents=True, exist_ok=True)
-        main = make_repo(tmp_path, real_catalogue(), {DETECT_CHANGES: repository_file(DETECT_CHANGES)})
+        main = make_repo(tmp_path, real_catalogue(), detector_files())
         worker = add_worktree(main, tmp_path)
         for relative in created:
             path = worker / relative

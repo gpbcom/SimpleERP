@@ -18,7 +18,7 @@ console script or an argument parser, and `tests/conventions/entrypoints/` fails
 | What a command would have done | How it is done |
 |---|---|
 | Serve the service | uvicorn serves the application factory |
-| Export the OpenAPI document | The application serves it at `/openapi.json`; `.github/scripts/export_openapi.py` writes the committed copy |
+| Export the OpenAPI document | The application serves it at `/openapi.json`; `.github/scripts/api/export_openapi.py` writes the committed copy |
 | Check the contract | The tests of `backend/services/platform/tests/contracts/`, run by CI through `.github/scripts/check_contract.sh` |
 | Run a job beside the service | An `AsyncRunnable` that the application's lifespan initialises and closes |
 | Run an operation a person starts | An endpoint, behind the rights it needs |
@@ -34,7 +34,7 @@ tests of `backend/services/platform/tests/contracts/` ([REQ-T05-05](../../specs/
 copy fails CI. To regenerate it after a change of the API:
 
 ```bash
-uv run --package platform python .github/scripts/export_openapi.py backend/services/platform
+uv run --package platform python .github/scripts/api/export_openapi.py backend/services/platform
 ```
 
 The script exits 0 when it writes the document, and 2 with one line on stderr when the folder has no single package or
@@ -46,7 +46,7 @@ of `platform` ([D406](../../specs/06-decisions/technical/d406-back-end.md)), wit
 `requests/<tag>/`. To regenerate it after a change of the API, run:
 
 ```bash
-python3 .github/scripts/bruno_collection.py generate --service backend/services/platform
+python3 .github/scripts/api/bruno_collection.py generate --service backend/services/platform
 ```
 
 CI fails while the collection is stale ([REQ-T05-05](../../specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md)).

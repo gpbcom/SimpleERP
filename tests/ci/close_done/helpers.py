@@ -131,7 +131,7 @@ def run_close_done(tmp_path: Path, world: Dict[str, JsonValue], *args: str) -> C
     fresh = {key: value for key, value in world.items() if key != "before"}
     (bin_dir / "world.json").write_text(json.dumps(fresh), encoding="utf-8")
     (bin_dir / "calls.jsonl").write_text("", encoding="utf-8")
-    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "close_done.py"
+    script = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "releases" / "close_done.py"
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
     result = subprocess.run(
         [sys.executable, str(script), "--repo", REPO, *args], env=env, capture_output=True, text=True, check=False

@@ -18,7 +18,7 @@ are in [docs/harness/rules/](../../harness/rules/README.md), one page per rule, 
 - **Customer issues** are the only issues outside the roadmap: a customer's request, from the issue forms or brought
   by the DevOps agents (F25), is labelled `USER-FEATURE-REQUEST` or `USER-REPORTED-BUG`. One created by an agent
   carries `needs-maintainer-approval` and stays in Backlog until a maintainer removes the label. The workflow
-  `.github/workflows/approval-guard.yml` and its script `.github/scripts/approval_guard.py` enforce it
+  `.github/workflows/approval-guard.yml` and its script `.github/scripts/agents/approval_guard.py` enforce it
   ([D441](../../specs/06-decisions/f25-devops-agents/d441-approval-label-reported-and-reverted.md),
   [BR-F25-07](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md)): when anyone
   but a repository maintainer (U47, a collaborator with the admin or maintain role,

@@ -18,7 +18,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   merges it once every check of CI and `gitflow` has passed on its head commit, each check judged by its latest run
   only (check runs by app and name, commit statuses by context, the highest id deciding), so a failure that a later
   run of the same check passed no longer holds the merge and a latest run still queued keeps it waiting. Then
-  `.github/scripts/close_done.py` **closes the issues the pull request closes** (those GitHub links to it and those
+  `.github/scripts/releases/close_done.py` **closes the issues the pull request closes** (those GitHub links to it and those
   its body names, `Closes #<issue>`), then every epic and phase whose sub-issues are all closed, then every milestone
   left with no open issue: GitHub closes the issues a pull request names only when a person merges it, never when
   the workflow's `GITHUB_TOKEN` does, and never closes a parent issue or a milestone at all. The workflow then

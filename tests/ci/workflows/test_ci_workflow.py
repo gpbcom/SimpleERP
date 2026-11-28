@@ -59,13 +59,13 @@ class TestCiWorkflow:
     def test_the_detect_step_runs_the_detector_and_writes_the_outputs(self) -> None:
         [detect] = [step for step in steps(NAME, "changes") if step.get("id") == "detect"]
         run = str(detect["run"])
-        assert ".github/scripts/detect_changes.py --all" in run
-        assert "| python3 .github/scripts/detect_changes.py" in run
+        assert ".github/scripts/changes/detect_changes.py --all" in run
+        assert "| python3 .github/scripts/changes/detect_changes.py" in run
         assert "GITHUB_OUTPUT" in run
 
     def test_the_changes_job_outputs_are_the_keys_the_detector_prints(self) -> None:
         result = subprocess.run(
-            [sys.executable, str(SCRIPTS / "detect_changes.py"), "--all", "--root", str(ROOT)],
+            [sys.executable, str(SCRIPTS / "changes" / "detect_changes.py"), "--all", "--root", str(ROOT)],
             capture_output=True,
             text=True,
             check=True,

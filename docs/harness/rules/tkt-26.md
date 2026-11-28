@@ -9,7 +9,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   version=x.y.z]` (the next minor version after the last `v*` tag by default, `0.1.0` first). Nobody commits by hand
   after that, and nobody merges by hand.
 - `.github/workflows/release.yml` runs **every suite of CI** on that commit, with every service, package and front end
-  selected. Only when all of them pass does it write, with `.github/scripts/release_notes.py`, on `release/<version>`:
+  selected. Only when all of them pass does it write, with `.github/scripts/releases/release_notes.py`, on `release/<version>`:
 
   | File | Holds |
   | --- | --- |
