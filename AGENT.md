@@ -180,6 +180,10 @@ Each step must pass before the next one starts:
 - A type written with `|` (`int | None`, `str | int`) in any Python file of the repository, the harness's included.
   See [Typing](#typing).
 - An import under the comment of another group, in a file that writes the group comments. See [Imports](#imports).
+- In a harness file outside the backlog, the rules above that are not about layers and lifecycles, and: code at
+  module level, a command file of another shape, an import below the top or outside the standard library and `yaml`,
+  `sys.argv` or `print` outside a command, a definition without a docstring, a data holder outside `models/`, imports
+  without group comments. See [Harness code](#harness-code).
 
 `tests/harness/docs/test_readmes.py` fails on a `README.md` of a folder that lacks the shape of the root one, its
 Mermaid diagram or a fresh graphify graph. See [READMEs](#readmes).
@@ -496,6 +500,38 @@ and redraws its graph (TKT-29). The `readme` skill (`.claude/skills/readme/`) an
   the image.
 
 `python3 .claude/scripts/docs/readmes.py check` prints every README that lacks a section, its diagram or a fresh graph.
+
+## Harness code
+
+The harness's Python (`.claude/scripts/`, `.claude/hooks/`, `.claude/skills/*/scripts/`, `.github/scripts/`)
+follows every rule of this file, written like the code of `backend/shared/`, with these differences (TKT-33):
+
+- **Its classes live in packages**: `erp_harness` in `.claude/scripts/erp_harness/` and `erp_ci` in
+  `.github/scripts/erp_ci/`, one sub-package per concern (`specs`, `tickets`, `plans`, `github`...), with its command
+  classes in `commands/`, its data holders in `models/` and its exceptions in `models/exceptions/`.
+- **A command file keeps its path**, since workflows, skills, hooks and agents call it. It holds only its module
+  docstring (what it does, its usage), `from __future__ import annotations`, `import sys` and
+  `from pathlib import Path` under their comment, and this block, the only code at module level and the only import
+  below the top of a file:
+
+  ```python
+  if __name__ == "__main__":
+      sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+      from erp_harness.specs.commands.spec_ids_command import SpecIdsCommand
+
+      sys.exit(SpecIdsCommand().main(sys.argv[1:]))
+  ```
+
+- Every command subclasses `HarnessCommand` (`erp_harness/commands/harness_command.py`) and writes its work in
+  `handle(argv)`. `main(argv)` sends the logs to stderr at the level of `ERP_HARNESS_LOG_LEVEL` (`WARNING` by
+  default), so stdout, which tests, hooks and workflows parse, never changes. A refusal the command prints itself
+  (its usage, a hook's message) is logged at `INFO`. Commands print, may use `argparse`, and read `sys.argv` only
+  through `main`; other classes return values.
+- **Standard library only**, and `yaml`: no Pydantic. Data holders are `@dataclass(frozen=True)` or `NamedTuple`.
+- Tests import the classes (`.claude/scripts` is on pytest's `pythonpath`) and run a command file as a child process.
+- **The files not converted yet are their lines in `[tool.ruff.lint.per-file-ignores]` of `pyproject.toml`, and
+  nothing else.** `tests/conventions/` skips exactly those, and fails on a line that names no file. Converting a file
+  removes its line; a new harness file is written to this standard and never listed.
 
 ## Formatting and prose
 

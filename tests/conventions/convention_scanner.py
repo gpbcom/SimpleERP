@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
+from tests.conventions.harness.harness_files import HarnessFiles
 from tests.conventions.helpers import (
     ALLOWED_IMPORTS,
     FOLDER_LIMIT,
@@ -125,12 +126,17 @@ class ConventionScanner:
     ############################
 
     def all_trees(self) -> Iterator[Tuple[Path, ast.Module]]:
-        """Every Python file of every package source folder and every test folder."""
+        """Every Python file of every package source folder and every test folder, and every harness file converted.
+
+        The harness files of the backlog (``HarnessFiles``) are left out until they are converted (TKT-33).
+        """
         for _, path, tree in self._source_trees():
             yield path, tree
         for folder in self._test_folders():
             for path in sorted(folder.rglob("*.py")):
                 yield path, self._parse(path)
+        for path in HarnessFiles(self.root).converted():
+            yield path, self._parse(path)
 
     def where(self, path: Path, node: ast.AST) -> str:
         return f"{path.relative_to(self.root)}:{getattr(node, 'lineno', 0)}"

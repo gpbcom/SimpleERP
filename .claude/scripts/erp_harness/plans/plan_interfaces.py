@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+# Standard library imports
+import re
+from logging import Logger, getLogger
+from typing import ClassVar, Dict, List, Optional, Set, Tuple
+
+# First-party imports
+from erp_harness.plans.plan_graph import PlanGraph
+
+
+class PlanInterfaces:
+    """The check that the tasks creating modules, and the tests written for them, pin one interface (LV-P0-03).
+
+    Attributes:
+        INTERFACE_KEY (str): The field of a task that pins its interface.
+        MODULE_SUFFIXES (Tuple[str, ...]): The ends of a source module's file name.
+        TEST_FILE (re.Pattern[str]): A test file, which creates no module.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - The tests are written first (TKT-4) against an interface the code does not have yet: unless the plan pins
+          it, in both briefs, the tests and the code each guess it, and P0 sent 49 blocking files back for it.
+        - **A plan written before the ``interface`` field (no task carries it) is left as it was approved** (TKT-11).
+    """
+
+    INTERFACE_KEY: ClassVar[str] = "interface"
+    MODULE_SUFFIXES: ClassVar[Tuple[str, ...]] = (".py", ".ts", ".tsx", ".vue")
+    TEST_FILE: ClassVar[re.Pattern[str]] = re.compile(r"(^|/)(tests?|e2e)/|(^|/)conftest\.py$|\.(spec|test)\.tsx?$")
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Create the check of the interfaces.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _creates_modules(self, task: Dict[str, object]) -> List[str]:
+        """Return the Python or TypeScript source modules a task changes, its tests left out.
+
+        Args:
+            task (Dict[str, object]): The task.
+
+        Returns:
+            List[str]: The paths of the modules.
+        """
+        files = task.get("files")
+        names = [f for f in files if isinstance(f, str)] if isinstance(files, list) else []
+        return [f for f in names if f.endswith(self.MODULE_SUFFIXES) and not self.TEST_FILE.search(f)]
+
+    def _pinned(self, task: Dict[str, object]) -> bool:
+        """Tell whether a task pins its interface, and its brief carries it to the worker.
+
+        Args:
+            task (Dict[str, object]): The task.
+
+        Returns:
+            bool: ``True`` when the interface is written and its brief holds it.
+        """
+        interface = task.get(self.INTERFACE_KEY)
+        brief = task.get("brief")
+        return (
+            isinstance(interface, str)
+            and bool(interface.strip())
+            and isinstance(brief, str)
+            and interface.strip() in brief
+        )
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def check_interfaces(self, tasks: List[Dict[str, object]]) -> List[str]:
+        """Check that each implementer that creates modules, and each test-writer of its tests, pins its interface.
+
+        Args:
+            tasks (List[Dict[str, object]]): The tasks of the plan.
+
+        Returns:
+            List[str]: The problems found.
+        """
+        if not any(self.INTERFACE_KEY in task for task in tasks):
+            self.logger.debug("No task carries an interface: the plan predates the field.")
+            return []
+        by_id = {str(task.get("id")): task for task in tasks}
+        problems: List[str] = []
+        told: Set[str] = set()
+        for task in tasks:
+            modules = self._creates_modules(task)
+            if task.get("agent") not in PlanGraph.IMPLEMENTERS or not modules:
+                continue
+            task_id = str(task.get("id"))
+            if not self._pinned(task):
+                problems.append(
+                    f"task {task_id}: {task.get('agent')} creates {', '.join(modules[:3])} but pins no interface: "
+                    f"write the module paths, classes, signatures and exceptions in {self.INTERFACE_KEY!r} and in its "
+                    "brief (LV-P0-03, TKT-3)."
+                )
+            deps = task.get("depends_on")
+            for dep in deps if isinstance(deps, list) else []:
+                writer = by_id.get(str(dep))
+                if writer is None or writer.get("agent") != PlanGraph.TEST_AGENT or str(dep) in told:
+                    continue
+                if self._pinned(writer):
+                    continue
+                told.add(str(dep))
+                problems.append(
+                    f"task {dep}: {PlanGraph.TEST_AGENT} writes the tests of {task_id}, which creates modules, but "
+                    f"pins no interface: write the interface its tests are written against in {self.INTERFACE_KEY!r} "
+                    "and in its brief (LV-P0-03, TKT-3)."
+                )
+        return problems

@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
+from tests.conventions.harness.harness_files import HarnessFiles
 from tests.conventions.helpers import SOURCE_GLOBS
 
 
@@ -41,8 +42,10 @@ class ExceptionScanner:
         return sorted(folder for pattern in SOURCE_GLOBS for folder in self.root.glob(pattern) if folder.is_dir())
 
     def _files(self) -> List[Path]:
-        """Return every Python file of every source folder."""
-        return sorted(path for source in self._source_folders() for path in source.rglob("*.py"))
+        """Return every Python file of every source folder, and every harness file converted (TKT-33)."""
+        harness = HarnessFiles(self.root)
+        converted = [path for path in harness.converted() if harness.is_package_file(path)]
+        return sorted([path for source in self._source_folders() for path in source.rglob("*.py")] + converted)
 
     def _base_name(self, base: ast.expr) -> Optional[str]:
         """Return the name a base class is written with, or None when it is not a plain or dotted name."""

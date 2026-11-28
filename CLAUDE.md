@@ -43,6 +43,8 @@ the code, in `.claude/`.
 - **GitFlow** (TKT-15, TKT-25, TKT-28): the repository is `gpbcom/SimpleERP`; `develop` and `master` change only
   through pull requests. No commit is made outside the harness unless the person asks; once committed, a branch is
   pushed with automerge without asking; a release and a push to `develop` or `master` still ask.
+- **Harness code** (TKT-33): the harness's Python follows `AGENT.md` like the packages (`AGENT.md`, "Harness
+  code"): classes in `erp_harness`, thin command files, the backlog in `pyproject.toml`'s per-file ignores.
 - **Agents:** `.claude/agents/` (planner and reviewer on opus, workers on sonnet, mechanical work on haiku, TKT-7);
   workflows in `.claude/workflows/`. Clean up after yourself (TKT-27), and write every README like the root one
   (TKT-29, the `readme` skill).
