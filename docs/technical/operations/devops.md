@@ -78,10 +78,17 @@ Decided in [D420](../../specs/06-decisions/technical/d420-devops-practice.md).
 built by agent roles (architect, back end, front end, tests, read-only reviewer, release) under a work contract the
 maintainer approves, in worktrees from one starting commit, verified on one candidate commit and delivered as a draft
 pull request; one active run per repository, a 30-minute timeout, two repair cycles at most, checkpoints on GitHub so a
-rerun resumes.
+rerun resumes. The harness integrates the workers' commits with `ticket_tree.py integrate-team`
+([UC-F25-33](../../specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-33-integrate-the-workers-commits.md)):
+it creates `feature/team-<ID>-integration` from the contract's starting commit and cherry-picks the accepted handoffs in
+the contract's dependency order; a conflicted pick is aborted and sent back to the architect with its files, roles and
+commits, and the contract returns to Draft for a new approval
+([BR-F25-26](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-26-a-conflict-goes-back-to-the-architect-never-guessed.md)).
+A clean integration runs the contract's required checks once and records its head as the candidate commit, or as a
+rejected candidate when a check fails. Nothing is merged or pushed.
 
 The harness side is in `.claude/scripts/team/` (the worktrees, the recorded checks and the handoff check
 `worker_handoff.py`, described in [Development process](../delivery/development-process.md#agent-team-ci-mode)), and the
 ownership hook `.claude/hooks/guard_ownership.py`, which refuses a worker's write outside its role's files.
 
-Last reviewed: 2026-11-28 (T1.10)
+Last reviewed: 2026-11-28 (T1.13)

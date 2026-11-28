@@ -15,6 +15,10 @@ from pathlib import Path
 from types import ModuleType
 from typing import Dict, List, Optional, Tuple, Union
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "team"))
+
+from integration import TeamIntegrationError, integrate_team  # noqa: E402
+
 USAGE = """Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5, TKT-16).
 
 Usage (any command but start and handoff may run from the main checkout or from the ticket's worktree):
@@ -24,6 +28,7 @@ Usage (any command but start and handoff may run from the main checkout or from 
     python3 .claude/scripts/tickets/ticket_tree.py start     --ticket T0.07                 (worker worktree, first step)
     python3 .claude/scripts/tickets/ticket_tree.py handoff   --ticket T0.07 --task K01      (worker worktree, last step)
     python3 .claude/scripts/tickets/ticket_tree.py integrate --ticket T0.07 --task K01 [--task K02 ...] [--resolved]
+    python3 .claude/scripts/tickets/ticket_tree.py integrate-team --ticket T1.13 --contract <file> --handoff <file> [--handoff ...]
     python3 .claude/scripts/tickets/ticket_tree.py diff      --ticket T0.07 [--from TREE] [--name-only]
     python3 .claude/scripts/tickets/ticket_tree.py changes   --ticket T0.07 [--write | --check]
     python3 .claude/scripts/tickets/ticket_tree.py docs      --ticket T0.07                 (prints nothing when all is well)
@@ -49,6 +54,11 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   It prints the tree of the integrated work, which ``diff --from`` compares with later. A file that another open
   ticket already owns is never applied nor taken as this ticket's own (TKT-16, L-34): it is listed under ``refused``
   with its owner, and the rest of the hand-off is integrated.
+- ``integrate-team`` (T1.13, UC-F25-33) cherry-picks the accepted handoffs of a team ticket, role by role in
+  dependency order, onto ``feature/team-<ID>-integration`` from the contract's starting commit, in a temporary
+  worktree beside the main checkout. A conflict aborts the pick and sends the contract back to Draft for the
+  architect (BR-F25-26); a clean run runs the contract's checks and records a candidate or a rejected one. It
+  merges, pushes and resolves nothing. The record is ``<git common dir>/erp/<ID>/team/integration.json``.
 - ``changes`` writes the table of changed files and line ranges between ``<!-- changes -->`` markers of
   ``EXPLAIN.md`` (TKT-14), leaving out the ticket's own folder. Every file and every line range in it is a link.
 - ``docs`` checks ``EXPLAIN.md`` and ``IMPLEMENTATION.md`` (TKT-14): the changes table is up to date, no placeholder
@@ -1266,6 +1276,7 @@ def parser() -> argparse.ArgumentParser:
         "start",
         "handoff",
         "integrate",
+        "integrate-team",
         "diff",
         "changes",
         "docs",
@@ -1278,6 +1289,9 @@ def parser() -> argparse.ArgumentParser:
             command.add_argument("--task", action="append", required=True)
         if name == "integrate":
             command.add_argument("--resolved", action="store_true")
+        if name == "integrate-team":
+            command.add_argument("--contract", required=True)
+            command.add_argument("--handoff", action="append", required=True)
         if name == "diff":
             command.add_argument("--from", dest="from_tree")
             command.add_argument("--name-only", action="store_true")
@@ -1314,6 +1328,10 @@ def main() -> int:
             output = handoff(top, args.ticket, args.task[-1])
         elif args.command == "integrate":
             output, code = integrate(top, args.ticket, args.task, args.resolved)
+        elif args.command == "integrate-team":
+            output, code = integrate_team(
+                top, args.ticket, Path(args.contract).resolve(), [Path(path).resolve() for path in args.handoff]
+            )
         elif args.command == "diff":
             output = diff(top, args.ticket, args.from_tree, args.name_only)
         elif args.command == "changes":
@@ -1326,7 +1344,7 @@ def main() -> int:
             if finished.get(PULL_REQUEST_ERROR):
                 print(f"❌ Committed and pushed, but {finished[PULL_REQUEST_ERROR]}", file=sys.stderr)
                 code = 1
-    except TicketTreeError as error:
+    except (TicketTreeError, TeamIntegrationError) as error:
         print(f"❌ {error}", file=sys.stderr)
         return 1
     text = output if isinstance(output, str) else json.dumps(output)

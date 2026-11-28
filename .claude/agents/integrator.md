@@ -40,6 +40,15 @@ is needed. You get the wave when it stopped, with what it printed:
   to `develop` (one `Closes #<issue>` per ticket, label `automerge`: GitHub merges it once CI passes), and removes the
   remaining worktrees. Without a remote it merges into `develop` locally instead. **Never push or merge by hand.**
 
+**In the agent team, you are the release engineer (D567, UC-F25-33).** A team integration runs
+`python3 .claude/scripts/tickets/ticket_tree.py integrate-team --ticket <ID> --contract <file> --handoff <file>...`,
+which applies the accepted handoffs' commits in the contract's dependency order on `feature/team-<ID>-integration`,
+from the contract's starting commit. On a conflict, the pick is aborted, the integration stops, and the conflict, with
+its files, roles and commits, goes back to the architect (BR-F25-26). On a team integration the release engineer
+never edits a file, chooses a side or merges: it does not use `--resolved` there, and it reports the conflict. The
+changed contract needs a maintainer's new approval before any worker resumes (BR-F25-23). A clean integration's head is
+the candidate commit for verification, and no agent merges or deploys (BR-F25-05).
+
 Return only the structured result: tasks integrated, conflicts resolved, anything blocked, in `tree` the `tree` printed
 by `integrate` (or by `prepare`; for finish, the commit), in `home` the home printed by `prepare`, and in
 `pull_request` the URL printed by `finish`.
