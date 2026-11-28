@@ -88,6 +88,24 @@ class TestAutomerge:
         assert argv(delete).endswith("repos/gpbcom/SimpleERP/git/refs/heads/feature/tickets --silent")
         assert calls.index(merge) < calls.index(delete)
 
+    def test_a_ticket_merged_by_the_workflow_closes_its_issues_itself(self, tmp_path: Path) -> None:
+        case = scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN)
+        case["closing"] = [214, 217]
+        calls = run_automerge(tmp_path, case)
+        [merge] = calls_to(calls, "pr", "merge")
+        closes = [call for call in calls if "PATCH" in argv(call) and "state=closed" in argv(call)]
+        assert [argv(call).split()[3] for call in closes] == [
+            "repos/gpbcom/SimpleERP/issues/214",
+            "repos/gpbcom/SimpleERP/issues/217",
+        ]
+        assert all(calls.index(merge) < calls.index(call) for call in closes)
+
+    def test_a_release_merged_into_master_closes_no_issue(self, tmp_path: Path) -> None:
+        case = scenario("release/0.1.0", "master", [], self.GREEN)
+        case["closing"] = [214]
+        calls = run_automerge(tmp_path, case)
+        assert not [call for call in calls if "state=closed" in argv(call)]
+
     def test_a_branch_that_moved_after_the_merge_is_kept(self, tmp_path: Path) -> None:
         case = scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN, ref_sha="c" * 40)
         calls = run_automerge(tmp_path, case)

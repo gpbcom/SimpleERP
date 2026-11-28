@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import posixpath
 import re
 import subprocess
@@ -83,7 +84,8 @@ TREE = f"https://github.com/{REPO}/blob/{BRANCH}/"
 BLOB = f"{TREE}{ROADMAP_PATH}/"
 PLAN_PAGE = "parallel-plan.md"
 PROJECT_TITLE = IDENTITY["project_title"]
-PAUSE_S = 1.0
+# The pause between two writes to GitHub, against its secondary rate limit; tests set it to 0.
+PAUSE_S = float(os.environ.get("ERP_BOARD_PAUSE_S", "1.0"))
 ALREADY_LINKED = re.compile(
     r"already been taken|already exists|already a sub-issue|duplicate sub-issue|closed by another request",
     re.IGNORECASE,
@@ -363,11 +365,19 @@ class Board:
         )
 
     def parent_status(self, children: List[str], statuses: Dict[str, str]) -> str:
+        """Return the column of an epic or a phase from its children's.
+
+        It is Done when every child is, Running while a child is planned, running or in review, or once some are done
+        and others not, Ready when a child can start, and Backlog otherwise: a parent whose children only wait never
+        shows as Running.
+        """
         values = [statuses[c] for c in children if c in statuses]
         if values and all(v == "done" for v in values):
             return "done"
-        if any(v != "backlog" for v in values):
+        if any(v in ("planned", "running", "review", "done") for v in values):
             return "running"
+        if any(v == "ready" for v in values):
+            return "ready"
         return "backlog"
 
     def statuses(self) -> Dict[str, str]:
@@ -724,6 +734,16 @@ class Board:
             self.state["closed"].append(ident)
             self.step(f"🏁 closed {ident}")
 
+    def close_milestone(self, phase: str) -> None:
+        """Close the milestone of a phase that is done, once: GitHub never closes a milestone by itself (TKT-17)."""
+        number = self.state["milestones"].get(phase)
+        marker = f"milestone:{phase}"
+        if number is None or marker in self.state["closed"]:
+            return
+        rest("PATCH", f"repos/{REPO}/milestones/{number}", {"state": "closed"}, tolerate_existing=True)
+        self.state["closed"].append(marker)
+        self.step(f"🏆 closed the milestone of {phase}")
+
     def place(self) -> None:
         statuses = self.statuses()
         for ident, status in statuses.items():
@@ -732,6 +752,10 @@ class Board:
             if self.state["items"].get(ident, {}).get("status") != status:
                 self.set_status(ident, status)
             self.close(ident, status == "done")
+        if not self.dry_run:
+            for phase in self.phases:
+                if statuses.get(phase["id"]) == "done":
+                    self.close_milestone(phase["id"])
         self.write_cache(statuses)
 
     def bootstrap(self) -> None:
