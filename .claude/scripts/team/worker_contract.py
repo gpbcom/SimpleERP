@@ -1,9 +1,3 @@
-"""Read the facts a worker needs from an approved work contract (BR-F25-22, BR-F25-24, UC-F25-31, D567).
-
-This file is the only reader of T1.07's work contract in T1.10. It reuses the lifecycle gate of
-``ContractLifecycle`` of ``erp_harness.contracts`` and never parses the contract rules a second time.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -70,6 +64,11 @@ def role_checks(checks: object, role: str) -> List[str]:
 
 def load_contract(path: str, top: str) -> Dict:
     """Return the facts of an approved contract: ownership, tasks and checks per role, and the starting commit.
+
+    Read the facts a worker needs from an approved work contract (BR-F25-22, BR-F25-24, UC-F25-31, D567).
+
+    This file is the only reader of T1.07's work contract in T1.10. It reuses the lifecycle gate of
+    ``ContractLifecycle`` of ``erp_harness.contracts`` and never parses the contract rules a second time.
 
     Raises:
         ContractFactsError: When the file is unreadable, the contract is not Approved or the commit does not resolve.

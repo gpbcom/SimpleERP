@@ -1,15 +1,3 @@
-"""Give each working role of a ticket's team its own worktree and branch, from the contract's starting commit.
-
-Applies BR-F25-24 (one role, one worktree, one starting commit), UC-F25-31 (build in isolated worktrees), FL-F25-08
-and D567. ``start`` reads the facts of an approved work contract with ``worker_contract.load_contract``, creates one
-worktree and one branch per role that has tasks, all at the starting commit and never at the latest head, and writes
-the team record with ``worker_record.save_team``. A second run with the same contract keeps everything (TKT-23).
-
-Usage:
-    worker_worktrees.py start --ticket <ID> --contract <path>
-    worker_worktrees.py status --ticket <ID>
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -176,7 +164,19 @@ def status(cwd: Path, ticket: str) -> Dict[str, JsonData]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Run the command, printing its JSON answer, or its error on standard error with exit code 1."""
+    """Run the command, printing its JSON answer, or its error on standard error with exit code 1.
+
+    Give each working role of a ticket's team its own worktree and branch, from the contract's starting commit.
+
+    Applies BR-F25-24 (one role, one worktree, one starting commit), UC-F25-31 (build in isolated worktrees), FL-F25-08
+    and D567. ``start`` reads the facts of an approved work contract with ``worker_contract.load_contract``, creates one
+    worktree and one branch per role that has tasks, all at the starting commit and never at the latest head, and writes
+    the team record with ``worker_record.save_team``. A second run with the same contract keeps everything (TKT-23).
+
+    Usage:
+        worker_worktrees.py start --ticket <ID> --contract <path>
+        worker_worktrees.py status --ticket <ID>
+    """
     parser = argparse.ArgumentParser(description="Worktrees and branches of a ticket's team.")
     commands = parser.add_subparsers(dest="command", required=True)
     start_parser = commands.add_parser("start", help="Create one worktree and branch per role with tasks.")

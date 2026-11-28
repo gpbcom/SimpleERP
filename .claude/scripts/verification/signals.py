@@ -1,11 +1,3 @@
-"""False-confidence signals of a candidate commit.
-
-UC-F25-34 step 4 and alternative flow 4a: a green suite can still say little. This library lists three signals, with
-the files that raise them: a front end changed with no passed Playwright check (``no_full_flow``), a front end whose
-Playwright specs only stub the network (``mocks_only``), and an acceptance criterion whose check never ran
-(``criteria_not_covered``). It reads git only and holds no command line.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -56,6 +48,13 @@ def find_signals(
     top: Path, base: str, commit: str, checks: List[Dict[str, object]], criteria: List[Dict[str, str]]
 ) -> List[Dict[str, object]]:
     """List the false-confidence signals of a candidate commit.
+
+    False-confidence signals of a candidate commit.
+
+    UC-F25-34 step 4 and alternative flow 4a: a green suite can still say little. This library lists three signals, with
+    the files that raise them: a front end changed with no passed Playwright check (``no_full_flow``), a front end whose
+    Playwright specs only stub the network (``mocks_only``), and an acceptance criterion whose check never ran
+    (``criteria_not_covered``). It reads git only and holds no command line.
 
     Args:
         top (Path): The repository root.

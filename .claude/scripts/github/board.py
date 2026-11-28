@@ -168,6 +168,19 @@ def gh(args: List[str], payload: Optional[Json] = None, tolerate_existing: bool 
 
 
 def gql(query: str, *, tolerate_existing: bool = False, **variables: Json) -> Dict[str, Json]:
+    """Run one GraphQL query or mutation through ``gh`` and return its ``data``.
+
+    Args:
+        query (str): The GraphQL document.
+        tolerate_existing (bool): Whether an answer saying the link already exists counts as done.
+        **variables (Json): The variables of the document.
+
+    Returns:
+        Dict[str, Json]: The ``data`` of the answer, empty when an existing link was tolerated.
+
+    Raises:
+        SystemExit: When GitHub answers with GraphQL errors.
+    """
     data = gh(["api", "graphql", "--input", "-"], {"query": query, "variables": variables}, tolerate_existing)
     if data is None and tolerate_existing:
         return {}
@@ -178,6 +191,17 @@ def gql(query: str, *, tolerate_existing: bool = False, **variables: Json) -> Di
 
 
 def rest(method: str, path: str, payload: Optional[Json] = None, tolerate_existing: bool = False) -> Json:
+    """Call one REST endpoint of GitHub through ``gh`` and return its answer.
+
+    Args:
+        method (str): The HTTP method.
+        path (str): The endpoint, relative to the API root.
+        payload (Optional[Json]): The JSON body, sent on stdin, or None for no body.
+        tolerate_existing (bool): Whether an answer saying the item already exists counts as done.
+
+    Returns:
+        Json: The decoded answer, or None when it is empty or tolerated.
+    """
     args = ["api", "-X", method, path, "--input", "-"] if payload is not None else ["api", "-X", method, path]
     return gh(args, payload, tolerate_existing)
 
@@ -243,6 +267,14 @@ def absolute(text: str, page: str) -> str:
     """Rewrite the relative links of a roadmap cell to GitHub links, so they work in an issue."""
 
     def fix(match: re.Match) -> str:
+        """Rewrite one Markdown link of the cell to a GitHub link, leaving an absolute link as it is.
+
+        Args:
+            match (re.Match): The link, with its label and its target as groups 1 and 2.
+
+        Returns:
+            str: The link, with its target made absolute.
+        """
         label, target = match.group(1), match.group(2)
         if re.match(r"^[a-z]+:", target):
             return match.group(0)
@@ -326,6 +358,14 @@ class Board:
     """The roadmap, its ticket graph, the merged tickets, and their mirror on GitHub."""
 
     def __init__(self, dry_run: bool = False) -> None:
+        """Read the board's state, the ticket graph, the roadmap and the tickets' states.
+
+        Args:
+            dry_run (bool): Whether to only say what would be done, writing nothing on GitHub or on disk.
+
+        Raises:
+            SystemExit: When the ticket graph and the phase pages do not list the same tickets.
+        """
         self.dry_run = dry_run
         self.state = load_state()
         self.graph = load_graph()
@@ -341,6 +381,11 @@ class Board:
         self.critical = self.critical_path()
 
     def critical_path(self) -> List[str]:
+        """Return the tickets of the critical path, read from the generated parallel plan.
+
+        Returns:
+            List[str]: The ticket IDs, empty when the plan does not exist or names none.
+        """
         html = ROADMAP / "gantt" / "parallel-plan.html"
         match = re.search(r'"crit":\[([^\]]*)\]', html.read_text(encoding="utf-8")) if html.is_file() else None
         return re.findall(r"T\d+\.\d+", match.group(1)) if match else []
@@ -407,6 +452,14 @@ class Board:
     ##########
 
     def ticket_body(self, ticket: Dict[str, str]) -> str:
+        """Return the body of a ticket's issue, from its roadmap row and its entry of the ticket graph.
+
+        Args:
+            ticket (Dict[str, str]): The ticket's row of its phase page.
+
+        Returns:
+            str: The Markdown body, ending with the ``erp:id`` marker of the ticket.
+        """
         info = self.graph["tickets"][ticket["id"]]
         phase = next(p for p in self.phases if p["id"] == ticket["phase"])
         lines = [
@@ -443,6 +496,14 @@ class Board:
         return "\n".join(lines)
 
     def epic_body(self, epic: Dict[str, str]) -> str:
+        """Return the body of an epic's issue, from its roadmap row.
+
+        Args:
+            epic (Dict[str, str]): The epic's row of its phase page.
+
+        Returns:
+            str: The Markdown body, ending with the ``erp:id`` marker of the epic.
+        """
         return "\n".join(
             [
                 "> [!NOTE]",
@@ -465,6 +526,14 @@ class Board:
         )
 
     def phase_body(self, phase: Dict[str, str]) -> str:
+        """Return the body of a phase's issue, from its phase page.
+
+        Args:
+            phase (Dict[str, str]): The phase, with its note, its dates and its page.
+
+        Returns:
+            str: The Markdown body, ending with the ``erp:id`` marker of the phase.
+        """
         return "\n".join(
             [
                 "> [!NOTE]",
@@ -486,12 +555,22 @@ class Board:
     #############
 
     def step(self, message: str) -> None:
+        """Print one step done and, unless in a dry run, save the state and pause before the next call.
+
+        Args:
+            message (str): What was done.
+
+        Notes:
+            Saving after each step lets a stopped bootstrap resume where it stopped, and the pause keeps GitHub from
+            throttling the calls.
+        """
         print(message, flush=True)
         if not self.dry_run:
             save(self.state)
             time.sleep(PAUSE_S)
 
     def labels(self) -> None:
+        """Create the labels of the roadmap the repository lacks, one ``phase:P<n>`` label per phase included."""
         wanted = dict(LABELS)
         for phase in self.phases:
             number = int(phase["number"])
@@ -506,6 +585,7 @@ class Board:
                 self.step(f"🏷️  label {name}")
 
     def milestones(self) -> None:
+        """Create one milestone per phase that has none yet, due on the phase's last day."""
         for phase in self.phases:
             if phase["id"] in self.state["milestones"]:
                 continue
@@ -521,6 +601,12 @@ class Board:
             self.step(f"🏆 milestone {title}")
 
     def project(self) -> None:
+        """Create the project of the board, link it to the repository and set the options of its Status field.
+
+        Notes:
+            It does nothing in a dry run, or when the state already records a project, so that a resumed bootstrap never
+            makes a second one.
+        """
         if self.state.get("project") or self.dry_run:
             return
         owner = gql(f"query($login:String!){{ {OWNER_FIELD}(login:$login){{ id }} }}", login=OWNER)[OWNER_FIELD]["id"]
@@ -578,6 +664,15 @@ class Board:
         self.step(f"🗂️  project {project['url']}")
 
     def create_issue(self, ident: str, title: str, body: str, labels: List[str], phase: str) -> None:
+        """Create the issue of one phase, epic or ticket, unless the state already records it.
+
+        Args:
+            ident (str): The ID of the phase, epic or ticket.
+            title (str): The issue's title.
+            body (str): The issue's body.
+            labels (List[str]): The issue's labels.
+            phase (str): The phase whose milestone the issue goes in.
+        """
         if ident in self.state["issues"]:
             return
         if self.dry_run:
@@ -617,6 +712,7 @@ class Board:
         return expected
 
     def issues(self) -> None:
+        """Create the issue of every phase, epic and ticket of the roadmap that has none yet."""
         phase_of = {e["id"]: e["phase"] for e in self.epics} | {t["id"]: t["phase"] for t in self.tickets}
         for ident, (title, body, labels) in self.expected_issues().items():
             self.create_issue(ident, title, body, labels, phase_of.get(ident, ident))
@@ -683,6 +779,12 @@ class Board:
             self.place()
 
     def links(self) -> None:
+        """Link each epic to its phase and each ticket to its epic as sub-issues, and each prerequisite as Blocked by.
+
+        Notes:
+            Each link made is recorded in the state, and an answer saying the link exists counts as made, so that the
+            command can run again (TKT-23).
+        """
         pairs = [(e["phase"], e["id"]) for e in self.epics] + [(t["epic"], t["id"]) for t in self.tickets if t["epic"]]
         for parent, child in pairs:
             if [parent, child] in self.state["subissues"] or self.dry_run:
@@ -709,6 +811,12 @@ class Board:
                 self.step(f"⛓️  {ticket['id']} blocked by {dep}")
 
     def set_status(self, ident: str, status: str) -> None:
+        """Put an issue's card on the board, when it is not yet, and move it to a column.
+
+        Args:
+            ident (str): The ID of the phase, epic or ticket.
+            status (str): The key of the column.
+        """
         project = self.state["project"]
         item = self.state["items"].get(ident, {})
         if not item.get("id"):
@@ -732,6 +840,12 @@ class Board:
         self.step(f"{ICON[status]} {ident} → {status}")
 
     def close(self, ident: str, done: bool) -> None:
+        """Close an issue once, when its work is done.
+
+        Args:
+            ident (str): The ID of the phase, epic or ticket.
+            done (bool): Whether its work is done.
+        """
         if done and ident not in self.state["closed"]:
             rest(
                 "PATCH",
@@ -753,6 +867,7 @@ class Board:
         self.step(f"🏆 closed the milestone of {phase}")
 
     def place(self) -> None:
+        """Move every card to the column the repository gives it, close what is done and write the local cache."""
         statuses = self.statuses()
         for ident, status in statuses.items():
             if self.dry_run:
@@ -767,6 +882,7 @@ class Board:
         self.write_cache(statuses)
 
     def bootstrap(self) -> None:
+        """Create, or complete after a stop, the labels, milestones, project, issues, links and columns of the board."""
         self.labels()
         self.milestones()
         self.project()
@@ -784,6 +900,11 @@ class Board:
     ########
 
     def write_cache(self, statuses: Dict[str, str]) -> None:
+        """Write the local cache of the board that the status line reads, ``.git/erp/board.json``.
+
+        Args:
+            statuses (Dict[str, str]): The column of each phase, epic and ticket.
+        """
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         numbers = {k: v["number"] for k, v in self.state.get("issues", {}).items()}
         titles = {t["id"]: t["title"] for t in self.tickets}
@@ -802,6 +923,12 @@ class Board:
         )
 
     def move(self, ticket: str, status: str) -> None:
+        """Move a ticket's card, and those of its epic and its phase, then write the local cache.
+
+        Args:
+            ticket (str): The ticket ID.
+            status (str): The key of the ticket's new column.
+        """
         statuses = self.statuses()
         statuses[ticket] = status
         if "project" in self.state and ticket in self.state["issues"]:
@@ -837,6 +964,14 @@ def show(include_all: bool) -> None:
 
 
 def run(argv: Optional[List[str]] = None) -> int:
+    """Parse the command line and run its sub-command.
+
+    Args:
+        argv (Optional[List[str]]): The arguments, ``sys.argv`` without the program by default.
+
+    Returns:
+        int: The exit code, 0.
+    """
     parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     boot = sub.add_parser("bootstrap")

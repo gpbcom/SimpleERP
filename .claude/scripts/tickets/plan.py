@@ -36,6 +36,17 @@ class PlanError(Exception):
 
 
 def read_graph(text: str) -> Tuple[re.Match[str], List[Task]]:
+    """Return the json block of a ``PLAN.md`` and the task graph it holds, each task with every field.
+
+    Args:
+        text (str): The page.
+
+    Returns:
+        Tuple[re.Match[str], List[Task]]: The match of the block, and its tasks in order.
+
+    Raises:
+        PlanError: When the page holds no block or several, the block does not parse, or a task lacks a field.
+    """
     blocks = list(JSON_BLOCK.finditer(text))
     if len(blocks) != 1:
         raise PlanError(f"expected exactly one ```json block, found {len(blocks)}")
@@ -53,22 +64,62 @@ def read_graph(text: str) -> Tuple[re.Match[str], List[Task]]:
 
 
 def anchor(task_id: str) -> str:
+    """Return the anchor of a task's section in the readable view.
+
+    Args:
+        task_id (str): The task id, ``K01``.
+
+    Returns:
+        str: The anchor, ``k01``.
+    """
     return task_id.lower()
 
 
 def link(task_id: str) -> str:
+    """Return a Markdown link to a task's section.
+
+    Args:
+        task_id (str): The task id.
+
+    Returns:
+        str: The link, ``[K01](#k01)``.
+    """
     return f"[{task_id}](#{anchor(task_id)})"
 
 
 def links(task_ids: List[str]) -> str:
+    """Return the links to several tasks, separated by commas.
+
+    Args:
+        task_ids (List[str]): The task ids.
+
+    Returns:
+        str: The links, or ``none`` when there is no task.
+    """
     return ", ".join(link(task_id) for task_id in task_ids) if task_ids else "none"
 
 
 def cell(value: str) -> str:
+    """Return a text made safe for one cell of a Markdown table.
+
+    Args:
+        value (str): The text.
+
+    Returns:
+        str: The text with its ``|`` escaped and its new lines written ``<br>``.
+    """
     return value.replace("|", "\\|").replace("\n", "<br>")
 
 
 def agent_label(agent: str) -> str:
+    """Return an agent's name with its icon.
+
+    Args:
+        agent (str): The agent, as the task names it.
+
+    Returns:
+        str: The icon, 🤖 for an agent without one, then the name.
+    """
     return f"{AGENT_ICONS.get(agent, '🤖')} {agent}"
 
 
@@ -92,11 +143,27 @@ def prose(text: str) -> str:
 
 
 def mermaid_label(task: Task) -> str:
+    """Return the label of a task's node in the Mermaid dependency graph.
+
+    Args:
+        task (Task): The task.
+
+    Returns:
+        str: The quoted label, its id, agent and title, with the characters Mermaid reads written as entities.
+    """
     title = str(task["title"]).replace("`", "").replace('"', "#quot;").replace("<", "#lt;").replace(">", "#gt;")
     return f'"{task["id"]} · {agent_label(str(task["agent"]))}<br/>{title}"'
 
 
 def render_view(graph: List[Task]) -> str:
+    """Return the readable view of a task graph: the waves, the Mermaid graph and one section per task.
+
+    Args:
+        graph (List[Task]): The tasks.
+
+    Returns:
+        str: The view, between its ``START`` and ``END`` markers.
+    """
     waves = sorted({int(task["wave"]) for task in graph})
     unblocks: Dict[str, List[str]] = {str(task["id"]): [] for task in graph}
     for task in graph:
@@ -170,6 +237,17 @@ def render_view(graph: List[Task]) -> str:
 
 
 def render(text: str) -> str:
+    """Return the page with its json block folded and its readable view written from the block.
+
+    Args:
+        text (str): The page.
+
+    Returns:
+        str: The page rendered.
+
+    Raises:
+        PlanError: When the block cannot be read, or rendering would change the task graph.
+    """
     block, graph = read_graph(text)
     pretty = json.dumps(graph, indent=2, ensure_ascii=False)
     folded = (
@@ -209,6 +287,11 @@ def show(graph: List[Task], command: str, task_id: Optional[str]) -> int:
 
 
 def main() -> int:
+    """Run ``render``, ``check``, ``outline`` or ``task`` on the ``PLAN.md`` of the ticket named.
+
+    Returns:
+        int: 0 when done, 1 when the plan cannot be read or its view is out of date.
+    """
     parser = argparse.ArgumentParser(description="Render the task graph of a PLAN.md for people.")
     parser.add_argument("command", choices=("render", "check", "outline", "task"))
     parser.add_argument("--ticket", required=True)

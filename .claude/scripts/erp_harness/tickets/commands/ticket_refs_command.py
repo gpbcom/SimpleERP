@@ -15,6 +15,15 @@ from erp_harness.tickets.ticket_spec_references import TicketSpecReferences
 class TicketRefsCommand(HarnessCommand):
     """The command ``ticket_refs.py sync|check --ticket <ID>``: keep the 📚 Specifications of a ticket (TKT-2).
 
+    Keep the specification references of a ticket's documents (TKT-2).
+
+    ``TICKET.md``, ``PLAN.md`` and ``PROGRESS.md`` always refer to the specification: ``sync`` copies the specification
+    links of ``TICKET.md`` into a generated 📚 Specifications section of ``PLAN.md`` and ``PROGRESS.md``, and ``check``
+    names every link that does not resolve and every section that is missing or out of date.
+
+    Usage, from the repository root: ``python3 .claude/scripts/tickets/ticket_refs.py sync|check --ticket <ID>`` prints
+    nothing and exits 0 when all is well, prints each problem and exits 1 otherwise.
+
     Attributes:
         DESCRIPTION (str): What the command's help says it does.
         ACTIONS (Tuple[str, ...]): The two actions: write the sections, or check them.

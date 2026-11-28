@@ -15,6 +15,13 @@ from erp_harness.reports.statusline.status_line_builder import StatusLineBuilder
 class StatusLineCommand(HarnessCommand):
     """The command ``statusline.py``: the status line of Claude Code, read from its JSON on stdin.
 
+    The status line of Claude Code (``statusLine`` of ``.claude/settings.json``), read from the JSON on stdin.
+
+    It shows the branch, the tickets open in the checkout, the counts of the board and the model, from git and from the
+    local board cache ``.git/erp/board.json``, and never waits for GitHub. It always exits 0.
+
+    Usage: ``python3 .claude/scripts/reports/statusline.py < payload.json``.
+
     Attributes:
         builder (StatusLineBuilder): The builder of the line.
         logger (Logger): Logger instance.

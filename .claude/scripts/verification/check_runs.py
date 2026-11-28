@@ -1,9 +1,3 @@
-"""Run the required checks of a work contract and keep their command, exit code and evidence.
-
-The exit code decides, never a reading of the output (UC-F25-34, steps 2 and 3, error flows 2e and 2f).
-A check that cannot run (exit 126 or 127, a timeout, an operating system error) is ``blocked``, never ``passed``.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -60,7 +54,13 @@ def run_check(cwd: Path, check: Dict[str, str], evidence: Path, timeout_s: int) 
 
 
 def run_checks(cwd: Path, checks: List[Dict[str, str]], evidence_dir: Path, timeout_s: int) -> List[Dict[str, object]]:
-    """Run every check in order, even after a failure, and return their results."""
+    """Run every check in order, even after a failure, and return their results.
+
+    Run the required checks of a work contract and keep their command, exit code and evidence.
+
+    The exit code decides, never a reading of the output (UC-F25-34, steps 2 and 3, error flows 2e and 2f). A check that
+    cannot run (exit 126 or 127, a timeout, an operating system error) is ``blocked``, never ``passed``.
+    """
     evidence_dir.mkdir(parents=True, exist_ok=True)
     results: List[Dict[str, object]] = []
     used: Dict[str, int] = {}

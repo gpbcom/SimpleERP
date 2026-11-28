@@ -12,11 +12,13 @@ from tests.conventions.imports.import_group_scanner import ImportGroupScanner
 class HarnessScanner:
     """The rules of ``AGENT.md`` ("Harness code") that only the harness has, read from one repository tree (TKT-33).
 
-    Every harness file that is not in the backlog is judged (``HarnessFiles``). A command file holds only its module
-    docstring, ``from __future__ import annotations``, ``import sys`` and ``from pathlib import Path`` under their group
-    comment, and one ``if __name__ == "__main__":`` block that puts the script folder on ``sys.path``, imports one
-    command class and exits with its ``main``. A package file holds classes, and its data holders sit in ``models/``.
-    Each rule returns its offenders as ``path:line`` texts, so that a test asserts the list is empty.
+    Every harness file that is not in the backlog is judged (``HarnessFiles``), and the two docstring rules judge the
+    backlog too: no harness file has a module docstring, as the code of P0 has none, and every class, function and
+    method of every harness file has one. A command file holds only ``from __future__ import annotations``,
+    ``import sys`` and ``from pathlib import Path`` under their group comment, and one ``if __name__ == "__main__":``
+    block that puts the script folder on ``sys.path``, imports one command class and exits with its ``main``. A package
+    file holds classes, and its data holders sit in ``models/``. Each rule returns its offenders as ``path:line`` texts,
+    so that a test asserts the list is empty.
 
     Attributes:
         THIRD_PARTY (FrozenSet[str]): The modules outside the standard library that the harness may import.
@@ -50,6 +52,11 @@ class HarnessScanner:
         for path in self.files.converted():
             if (commands and self.files.is_command_file(path)) or (packages and self.files.is_package_file(path)):
                 yield path, ast.parse(path.read_text(encoding="utf-8"))
+
+    def _every_tree(self) -> Iterator[Tuple[Path, ast.Module]]:
+        """Yield every harness file of the tree with its syntax tree, the files of the backlog included."""
+        for path in self.files.all_files():
+            yield path, ast.parse(path.read_text(encoding="utf-8"))
 
     def _where(self, path: Path, node: ast.AST) -> str:
         return f"{path.relative_to(self.root).as_posix()}:{getattr(node, 'lineno', 1)}"
@@ -170,12 +177,12 @@ class HarnessScanner:
         return offenders
 
     def command_file_shapes(self) -> List[str]:
-        """Return what each command file holds beyond its docstring, its three imports and its ``__main__`` block."""
+        """Return what each command file holds beyond its three imports and its ``__main__`` block: a docstring too."""
         offenders: List[str] = []
         for path, tree in self._trees(packages=False):
             body = tree.body
-            if not body or not self._is_docstring(body[0]):
-                offenders.append(f"{self._where(path, tree)} has no module docstring")
+            if body and self._is_docstring(body[0]):
+                offenders.append(f"{self._where(path, body[0])} has a module docstring")
             future = [node for node in body if isinstance(node, ast.ImportFrom) and node.module == "__future__"]
             if len(future) != 1 or ast.unparse(future[0]) != "from __future__ import annotations":
                 offenders.append(f"{self._where(path, tree)} needs from __future__ import annotations")
@@ -270,11 +277,20 @@ class HarnessScanner:
                 ]
         return offenders
 
+    def module_docstrings(self) -> List[str]:
+        """Return every harness file that starts with a module docstring, converted or in the backlog."""
+        return [
+            f"{self._where(path, tree.body[0])} module docstring"
+            for path, tree in self._every_tree()
+            if tree.body and self._is_docstring(tree.body[0])
+        ]
+
     def missing_docstrings(self) -> List[str]:
-        """Return every class and method of a package file without a docstring, private ones included."""
+        """Return every class, function and method of a harness file without a docstring, converted or in the backlog,
+        private and nested ones included."""
         return [
             f"{self._where(path, node)} {node.name}"
-            for path, tree in self._trees(commands=False)
+            for path, tree in self._every_tree()
             for node in ast.walk(tree)
             if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
             and ast.get_docstring(node) is None

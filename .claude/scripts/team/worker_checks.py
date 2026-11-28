@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Record each check a team worker runs, with its command, exit code and commit (UC-F25-31, UC-F25-32, BR-F25-25).
-
-Usage, from a team worktree:
-    python3 .claude/scripts/team/worker_checks.py run  --ticket T1.10 --command "<string>"
-    python3 .claude/scripts/team/worker_checks.py list --ticket T1.10
-
-``run`` runs the string through the shell at the worktree root, appends it to the role's ``checks.json`` and exits
-with the command's own exit code, a failed run recorded too. ``list`` prints the role and its recorded checks.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -82,7 +72,17 @@ def list_checks(ticket: str) -> int:
 
 
 def main() -> int:
-    """Run one command and return its exit code."""
+    """Run one command and return its exit code.
+
+    Record each check a team worker runs, with its command, exit code and commit (UC-F25-31, UC-F25-32, BR-F25-25).
+
+    Usage, from a team worktree:
+        python3 .claude/scripts/team/worker_checks.py run  --ticket T1.10 --command "<string>"
+        python3 .claude/scripts/team/worker_checks.py list --ticket T1.10
+
+    ``run`` runs the string through the shell at the worktree root, appends it to the role's ``checks.json`` and exits
+    with the command's own exit code, a failed run recorded too. ``list`` prints the role and its recorded checks.
+    """
     args = parser().parse_args()
     if args.command_name == "run":
         return run_check(args.ticket, args.command)
