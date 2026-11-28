@@ -758,6 +758,58 @@
         "path": ".claude/agents/reviewer.md",
         "what": "reads each changed README against the code and the specifications"
       }
+    ],
+    "TKT-30": [
+      {
+        "kind": "script",
+        "path": ".claude/scripts/reports/efficiency.py",
+        "what": "collect gathers a phase's facts from the repository (and GitHub when known); check prints every report with a section missing, out of order, without a lever, a lever without a priority or a placeholder left, and the missing report of every done phase"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/tickets.py",
+        "what": "check (the start rule) refuses a ticket of a later phase while a done phase has no valid report in the checkout or on origin/develop, unless --force"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/reports/phase_reports.py",
+        "what": "the one definition of a report's shape, of a done phase and of the gate, shared by efficiency.py and tickets.py"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/test_efficiency_collect.py",
+        "what": "the collector reads the timings, events, follow-ups, review, plan and merges of fixture tickets"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/test_efficiency_check.py",
+        "what": "a missing report of a done phase, a missing section, a placeholder and a lever without a priority are refused; a valid report passes"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/test_efficiency_gate.py",
+        "what": "the start rule refuses a ticket of the next phase, passes once the report is valid in the checkout or on develop, and --force starts it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/test_efficiency_reports.py",
+        "what": "every report of the repository is valid and every done phase has its report"
+      },
+      {
+        "kind": "ci",
+        "path": ".github/workflows/python.yml",
+        "what": "the repository job runs tests/harness, so a done phase without its report, or a report out of shape, fails CI"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/skills/issue-run/SKILL.md",
+        "what": "step 6 runs the harness-efficiency skill when the watched group finishes a phase"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/efficiency-analyst.md",
+        "what": "writes the report from the collector's facts and the template, then runs the check"
+      }
     ]
   }
 }

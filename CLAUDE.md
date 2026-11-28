@@ -55,6 +55,11 @@ the code, in `.claude/`.
 - **READMEs** (TKT-29): every folder's `README.md` is as professional as the root one, with a Mermaid diagram, its
   graphify graph (`.graphify/graph.svg`, drawn and checked by `python3 .claude/scripts/docs/readmes.py graph|check`)
   and the prose of how it works: technical, business logic and tree. Use the `readme` skill.
+- **Harness efficiency after each phase** (TKT-30): once a phase (milestone) is done, the `harness-efficiency` skill
+  (agent `efficiency-analyst`) writes `docs/tickets/HARNESS-EFFICIENCY-P<n>.md` from
+  `python3 .claude/scripts/reports/efficiency.py collect --phase P<n>`: time, tokens, rework, harness gaps, the
+  person's load and the ranked levers to improve the harness. `efficiency.py check` prints nothing when it is valid,
+  and the start rule holds every ticket of a later phase until it is.
 - **Releases** (TKT-26): `/release` starts `.github/workflows/release.yml` on `develop`; every suite runs, the
   changelog, release notes and test reports are written on `release/<version>`, and `automerge.yml` merges it into
   `master`, tags it, publishes it and brings it back to `develop`. No commit or merge by hand.

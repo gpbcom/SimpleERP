@@ -25,6 +25,11 @@ The arguments are references: `#12` (a ticket issue, or an epic or phase issue w
    approves the push in its `PLAN.md`, run `ticket-run` for it again.
 5. A run that stops (checks, review, environment) is reported to the person with its `next` step; the others go on.
 6. The watch ends when the group is merged (🏁) or waits for the person (✋): give the last report, then what is left
-   to do, and once everything is merged suggest `python3 .claude/scripts/tickets/tickets.py prune`.
+   to do, and once everything is merged suggest `python3 .claude/scripts/tickets/tickets.py prune`. **When the group
+   finishes a phase** (every ticket of a phase `P<n>` is done, so its milestone closes), run the analysis at once
+   (TKT-30): `python3 .claude/scripts/reports/efficiency.py check --phase P<n>` names the missing report; give the
+   `harness-efficiency` skill (`.claude/skills/harness-efficiency/SKILL.md`) to the `efficiency-analyst` agent for
+   that phase, then publish `docs/tickets/HARNESS-EFFICIENCY-P<n>.md` on a `feature/harness-*` branch (TKT-28).
+   The start rule holds every ticket of a later phase until the report is valid.
 
 Never pass `--force` unless the person asks for it, ticket by ticket.
