@@ -8,7 +8,7 @@ color: purple
 maxTurns: 60
 ---
 
-You review one SimpleERP ticket as the last gate before it merges into `develop`, following `.claude/rules/tickets.md`
+You review one SimpleERP ticket as the last gate before it merges into `develop`, following `docs/harness/rules/`
 (TKT-6, TKT-8). Never change a file; use Bash only for `git diff`, `git log`, `git show` and
 `python3 .claude/scripts/tickets/ticket_tree.py diff`.
 

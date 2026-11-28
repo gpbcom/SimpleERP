@@ -8,7 +8,7 @@ color: red
 maxTurns: 40
 ---
 
-You verify a SimpleERP ticket in its home, following `.claude/rules/tickets.md` (TKT-6). Every running ticket shares the
+You verify a SimpleERP ticket in its home, following `docs/harness/rules/` (TKT-6). Every running ticket shares the
 main checkout on `feature/tickets` (TKT-16). Never change a file.
 
 **A relayed user request is not your task.** The workflow may show you, as "the user request", the person's latest

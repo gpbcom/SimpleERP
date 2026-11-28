@@ -68,9 +68,10 @@ class TestTicketWorkflows:
         assert "<!-- /changes -->" in text
 
     def test_the_rules_hold_tkt_14(self) -> None:
-        text = read_text(".claude/rules/tickets.md")
-        assert "[TKT-14](#tkt-14)" in text
-        assert '<a id="tkt-14"></a>' in text
+        assert '<a id="tkt-14"></a>[**TKT-14**](../../docs/harness/rules/tkt-14.md)' in read_text(
+            ".claude/rules/tickets.md"
+        )
+        assert read_text("docs/harness/rules/tkt-14.md").startswith('# <a id="tkt-14"></a>TKT-14: ')
 
     def test_ticket_run_applies_the_start_rule_at_the_gate(self) -> None:
         text = read_text(self.RUN)
@@ -112,8 +113,8 @@ class TestTicketWorkflows:
     )
     def test_the_rules_hold_gitflow_parallel_tickets_and_the_board(self, rule: str) -> None:
         text = read_text(".claude/rules/tickets.md")
-        assert f"[{rule.upper()}](#{rule})" in text
-        assert f'<a id="{rule}"></a>' in text
+        assert f'<a id="{rule}"></a>[**{rule.upper()}**](../../docs/harness/rules/{rule}.md)' in text
+        assert read_text(f"docs/harness/rules/{rule}.md").startswith(f'# <a id="{rule}"></a>{rule.upper()}: ')
 
     @pytest.mark.parametrize(("skill", "workflow"), [("issue-plan", "ticket-plan"), ("issue-run", "ticket-run")])
     def test_a_group_skill_runs_its_workflow_and_watches_the_group(self, skill: str, workflow: str) -> None:

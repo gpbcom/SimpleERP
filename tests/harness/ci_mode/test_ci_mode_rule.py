@@ -12,22 +12,17 @@ from tests.harness.wiring.helpers import read_json, read_text, repo_root
 
 class TestCiModeRule:
     RULES = ".claude/rules/tickets.md"
+    PAGE = "docs/harness/rules/tkt-31.md"
 
     def section(self) -> str:
-        text = read_text(self.RULES)
-        start = text.find('<a id="tkt-31"></a>')
-        if start == -1:
-            return ""
-        end = text.find("\n## ", start)
-        return text[start:] if end == -1 else text[start:end]
+        return read_text(self.PAGE) if (repo_root() / self.PAGE).is_file() else ""
 
     def entries(self) -> List[Dict[str, str]]:
         return read_json(".claude/rules/enforcement.json")["rules"]["TKT-31"]  # type: ignore[index,return-value]
 
-    def test_the_rule_has_its_summary_row_and_its_anchor(self) -> None:
-        text = read_text(self.RULES)
-        assert "[TKT-31](#tkt-31)" in text
-        assert '<a id="tkt-31"></a>' in text
+    def test_the_rule_has_its_index_entry_and_its_page(self) -> None:
+        assert '<a id="tkt-31"></a>[**TKT-31**](../../docs/harness/rules/tkt-31.md)' in read_text(self.RULES)
+        assert self.section().startswith('# <a id="tkt-31"></a>TKT-31: ')
 
     @pytest.mark.parametrize(
         "name",

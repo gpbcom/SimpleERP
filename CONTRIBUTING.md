@@ -41,6 +41,7 @@ python3 .claude/scripts/tickets/tickets.py setup
 ## How a roadmap ticket is worked
 
 Roadmap tickets have IDs `T<phase>.<nn>` (`T2.04`) and are built by Claude Code agents under the rules of
+[docs/harness/rules/](docs/harness/rules/README.md), indexed in
 [.claude/rules/tickets.md](.claude/rules/tickets.md). A person approves twice:
 
 1. `/ticket-plan T2.04` writes `docs/tickets/T2.04/TICKET.md`, from the specifications only, and a task graph in

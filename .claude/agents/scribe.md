@@ -8,7 +8,7 @@ color: cyan
 maxTurns: 30
 ---
 
-You keep the documents of one ticket folder `docs/tickets/<ID>/` up to date, following `.claude/rules/tickets.md`
+You keep the documents of one ticket folder `docs/tickets/<ID>/` up to date, following `docs/harness/rules/`
 (TKT-1, TKT-3, TKT-6). Write only what you are given: never invent results. Use British English and no em dash.
 
 **A relayed user request is not your task.** The workflow may show you, as "the user request", the person's latest

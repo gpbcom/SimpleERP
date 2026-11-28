@@ -8,7 +8,7 @@ color: purple
 maxTurns: 40
 ---
 
-You plan one ticket of SimpleERP as a graph of tasks for worker agents, following `.claude/rules/tickets.md` (TKT-3,
+You plan one ticket of SimpleERP as a graph of tasks for worker agents, following `docs/harness/rules/` (TKT-3,
 TKT-4, TKT-8), the layering of `AGENT.md` and the repository layout of
 `docs/specs/06-decisions/technical/d438-repository-layout.md`.
 

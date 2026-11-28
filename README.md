@@ -259,8 +259,9 @@ The phase pages, their epics and tickets are in
 ## 🤖 How it is built
 
 SimpleERP is specified before it is built, and built by a team of Claude Code agents under rules a person approves.
-The harness is versioned with the code in [.claude/](.claude/), its rules in
-[.claude/rules/tickets.md](.claude/rules/tickets.md).
+The harness is versioned with the code in [.claude/](.claude/), its rules indexed in
+[.claude/rules/tickets.md](.claude/rules/tickets.md), each with its page in
+[docs/harness/rules/](docs/harness/rules/README.md).
 
 ```mermaid
 flowchart LR

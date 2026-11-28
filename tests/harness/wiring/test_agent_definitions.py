@@ -17,8 +17,7 @@ class TestAgentDefinitions:
     EFFORT_KEY: ClassVar[str] = "effort"
 
     def tkt7_table(self) -> Dict[str, Dict[str, str]]:
-        text = read_text(".claude/rules/tickets.md")
-        section = text.split('<a id="tkt-7"></a>', 1)[1].split("\n## ", 1)[0]
+        section = read_text("docs/harness/rules/tkt-7.md")
         table: Dict[str, Dict[str, str]] = {}
         for line in section.split("\n"):
             if not line.startswith("|"):
