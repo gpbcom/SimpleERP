@@ -40,23 +40,57 @@ const RUN = {
   properties: { exit_code: { type: 'integer' }, output: { type: 'array', items: { type: 'string' } } },
   required: ['exit_code', 'output'],
 }
-// L-35: the runner gets one command, with its folder as a cd in front, never a sentence asking it to find the folder.
-// L-40: the Bash tool shows no exit code when a command succeeds, so the runner guessed 1 from a warning. The command
-// prints its own exit code as its last line, and that number decides, never the runner's reading.
+// L-35: the runner gets one command line, with its folder as a cd in front, never a sentence asking it to find the folder.
+// L-40: the Bash tool shows no exit code when a command succeeds, so the runner guessed 1 from a warning. Each command
+// prints its own exit code after its output, and that number decides, never the runner's reading.
+// LV-P0-04: the workflow API runs no shell command without an agent, and each runner step cost at least 71k tokens for
+// one command (404 steps in P0). So every fixed command of one gate runs in ONE runner step: each between its own
+// ERP_STEP= and ERP_EXIT_CODE=<name>: lines, its stderr with its stdout, and each verdict is still its own exit code.
+// A step with `when` runs only if every step it names exited 0 (the shell decides, from the codes it printed).
 const EXIT_MARK = 'ERP_EXIT_CODE='
-async function runExactly(dir, command, expect, opts) {
-  const line = `${dir ? `cd ${JSON.stringify(dir)} && ` : ''}${command}; echo "${EXIT_MARK}$?"`
+const STEP_MARK = 'ERP_STEP='
+function stepLine(step) {
+  const run = `echo "${STEP_MARK}${step.name}"; ( ${step.command} ) 2>&1; ERP_E_${step.name}=$?; echo "${EXIT_MARK}${step.name}:$ERP_E_${step.name}"`
+  if (!step.when || !step.when.length) return run
+  return `if ${step.when.map(n => `[ "$ERP_E_${n}" = 0 ]`).join(' && ')}; then ${run}; fi`
+}
+function batchLine(dir, steps) {
+  const body = steps.map(stepLine).join('; ')
+  return dir ? `cd ${JSON.stringify(dir)} && { ${body}; }` : body
+}
+// Each step's output and exit code, read from the marks only; a step whose marks are missing has exit_code null and
+// never passes. A single command whose closing mark is missing falls back on the runner's exit_code, as before.
+function parseSteps(lines, names, reported) {
+  const out = {}
+  let current = null
+  for (const raw of lines) {
+    const l = String(raw)
+    const start = l.trim().startsWith(STEP_MARK) ? l.trim().slice(STEP_MARK.length) : null
+    if (start !== null && names.includes(start)) { current = start; out[current] = { exit_code: null, output: [] }; continue }
+    const end = l.match(/ERP_EXIT_CODE=([A-Za-z0-9_]+):(\d+)/)
+    if (end && out[end[1]]) { out[end[1]].exit_code = Number(end[2]); current = null; continue }
+    if (current) out[current].output.push(l)
+  }
+  for (const n of names) if (!out[n]) out[n] = { exit_code: null, output: [], ran: false }
+  if (names.length === 1 && out[names[0]].exit_code === null && Number.isInteger(reported)) out[names[0]].exit_code = reported
+  return out
+}
+function verdictOf(step, expect) {
+  const passed = step.exit_code === expect.exit && (!expect.quiet || step.output.length === 0)
+  return { passed, problems: step.output, exit_code: step.exit_code }
+}
+async function runSteps(dir, steps, opts) {
   const ran = await agent(
-    `Run exactly this one command, and nothing else: ${line}\nReport every line it printed, the last one included, and in exit_code the number after ${EXIT_MARK}.`,
+    `Run exactly this one command line, in one Bash call, and nothing else: ${batchLine(dir, steps)}\n` +
+    `Report every line it printed, in order, the ${STEP_MARK} and ${EXIT_MARK} lines included, and in exit_code the number after the last ${EXIT_MARK}.`,
     { agentType: 'runner', schema: RUN, ...opts },
   )
   if (!ran) return null
-  const marked = ran.output.map(l => String(l).match(/ERP_EXIT_CODE=(\d+)/)).filter(Boolean).pop()
-  const exit = marked ? Number(marked[1]) : ran.exit_code
-  const output = ran.output.filter(l => !String(l).includes(EXIT_MARK))
-  if (marked && exit !== ran.exit_code) log(`Runner reported exit ${ran.exit_code}, the command printed ${exit}: ${exit} decides (L-40)`)
-  const passed = exit === expect.exit && (!expect.quiet || output.length === 0)
-  return { passed, problems: output, exit_code: exit }
+  return parseSteps(ran.output, steps.map(s => s.name), ran.exit_code)
+}
+async function runExactly(dir, command, expect, opts) {
+  const ran = await runSteps(dir, [{ name: 'command', command }], opts)
+  return ran ? verdictOf(ran.command, expect) : null
 }
 
 const WRITE_SCHEMA = {
@@ -84,8 +118,9 @@ const PLAN_SCHEMA = {
           files: { type: 'array', items: { type: 'string' } },
           brief: { type: 'string' },
           done_when: { type: 'string' },
+          interface: { type: 'string' },
         },
-        required: ['id', 'title', 'agent', 'depends_on', 'files', 'brief', 'done_when'],
+        required: ['id', 'title', 'agent', 'depends_on', 'files', 'brief', 'done_when', 'interface'],
       },
     },
     assumptions: { type: 'array', items: { type: 'string' } },
@@ -160,9 +195,19 @@ if (!ticket.specs.length) {
 log(`TICKET.md refers to ${ticket.specs.length} specification page(s)`)
 
 phase('Check')
-const checkTicket = () => runExactly('', `python3 .claude/skills/ticket/scripts/check_ticket.py ${ID}`,
-  { exit: 0, quiet: true }, { label: `check TICKET.md ${ID}` },
-)
+// LV-P0-04, LV-P0-06: one runner step checks TICKET.md and gathers the planner's facts (the open tickets' files, the
+// shared files, the folders near the folder limit, the interfaces of the prerequisites) into FACTS, deterministically.
+const FACTS = `docs/tickets/${ID}/tests-evidences/planner-facts.md`
+let facts = null
+async function checkTicket() {
+  const ran = await runSteps('', [
+    { name: 'ticket', command: `python3 .claude/skills/ticket/scripts/check_ticket.py ${ID}` },
+    { name: 'facts', command: `python3 .claude/scripts/tickets/planning/planner_facts.py --ticket ${ID}` },
+  ], { label: `check TICKET.md ${ID}` })
+  if (!ran) return null
+  facts = verdictOf(ran.facts, { exit: 0, quiet: false })
+  return verdictOf(ran.ticket, { exit: 0, quiet: true })
+}
 let ticketCheck = await checkTicket()
 if (!ticketCheck || !ticketCheck.passed) {
   const first = (ticketCheck && ticketCheck.problems) || ['the verifier returned no result']
@@ -183,12 +228,25 @@ if (!ticketCheck || !ticketCheck.passed) {
 }
 
 phase('Plan')
+const factsReady = Boolean(facts && facts.passed)
+if (!factsReady) log(`planner_facts.py did not write the facts (exit ${facts ? facts.exit_code : '?'}): the planner finds them itself`)
 const plan = await agent(
   `Plan ticket ${ID} from docs/tickets/${ID}/TICKET.md as a task graph for parallel worker agents. ` +
-  `Every brief links the specification pages of TICKET.md that its task applies (TKT-2).`,
+  (factsReady
+    ? `Read ${FACTS} first: the open tickets' files, the shared files, the folders near the folder limit and the interfaces of the prerequisites, ` +
+      `gathered by a script just now. Use them as they are and do not search for them again (LV-P0-06). `
+    : '') +
+  `Every brief links the specification pages of TICKET.md that its task applies (TKT-2). ` +
+  `In interface, pin for each test-writer task and for the implementer task its tests are for the same interface: module paths, classes, ` +
+  `method signatures and exceptions, so that the tests and the code meet (LV-P0-03); leave it empty for a task that creates no module.`,
   { agentType: 'planner', schema: PLAN_SCHEMA, label: `planner ${ID}` },
 )
 if (!plan || !plan.tasks.length) throw new Error(`planner returned no task for ${ID}`)
+// LV-P0-03: the pinned interface goes into the brief too, which the worker reads (plan.py task) and the person sees.
+for (const t of plan.tasks) {
+  t.interface = String(t.interface || '').trim()
+  if (t.interface && !t.brief.includes(t.interface)) t.brief = `${t.brief}\n\nInterface (the tests and the code meet on it): ${t.interface}`
+}
 const graph = computeWaves(plan.tasks)
 const waves = Math.max(...graph.map(t => t.wave))
 const widest = Math.max(...Array.from({ length: waves }, (_, i) => graph.filter(t => t.wave === i + 1).length))
@@ -205,16 +263,25 @@ const written = await agent(
   `and python3 .claude/scripts/reports/progress.py timings --ticket ${ID} --write. ` +
   `Then run python3 .claude/scripts/github/board.py move --ticket ${ID} --status planned, which moves its card to 📝 Planned on the GitHub board (TKT-17); ` +
   `if it fails because gh is missing or offline, go on. ` +
-  `Last, run python3 .claude/scripts/tickets/ticket_refs.py check --ticket ${ID} and python3 .claude/scripts/tickets/plan.py check --ticket ${ID}, ` +
-  `and return in problems every line they print (none when all is well).`,
+  `Return in problems every line one of these commands printed that says it failed (none when all is well).`,
   { agentType: 'scribe', schema: WRITE_SCHEMA, label: `scribe ${ID}` },
 )
-const problems = (written && written.problems) || ['the scribe returned no result']
+// LV-P0-04: the three checks of the written plan are one runner step, each verdict its own exit code: check_plan.py
+// (TKT-3, TKT-21, LV-P0-03), ticket_refs.py check (TKT-2) and plan.py check (the view is up to date).
+const writtenChecks = await runSteps('', [
+  { name: 'plan', command: `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}` },
+  { name: 'refs', command: `python3 .claude/scripts/tickets/ticket_refs.py check --ticket ${ID}` },
+  { name: 'view', command: `python3 .claude/scripts/tickets/plan.py check --ticket ${ID}` },
+], { label: `check PLAN.md ${ID}` })
+const planVerdict = writtenChecks ? verdictOf(writtenChecks.plan, { exit: 0, quiet: true }) : null
+const problems = [
+  ...((written && written.problems) || ['the scribe returned no result']),
+  ...(writtenChecks
+    ? ['refs', 'view'].flatMap(n => { const v = verdictOf(writtenChecks[n], { exit: 0, quiet: true }); return v.passed ? [] : (v.problems.length ? v.problems : [`${n} check exited ${v.exit_code}`]) })
+    : ['the runner returned no result']),
+]
 if (problems.length) log(`PLAN.md, PROGRESS.md or TICKET.md fails its checks: ${problems.join(' | ')}`)
 
-const planVerdict = await runExactly('', `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}`,
-  { exit: 0, quiet: true }, { label: `check PLAN.md ${ID}` },
-)
 let planCheck = 'passed'
 if (!planVerdict || !planVerdict.passed) {
   const planProblems = (planVerdict && planVerdict.problems) || ['the verifier returned no result']
@@ -234,6 +301,7 @@ return {
   widestWave: widest,
   specs: ticket.specs,
   planCheck,
+  plannerFacts: factsReady ? FACTS : 'not written',
   checks: problems.length ? problems : 'passed',
   assumptions: [...ticket.assumptions, ...plan.assumptions],
   next: `Review docs/tickets/${ID}/PLAN.md, change its status to "**Plan:** 🟢 Approved", then run /ticket-run ${ID}: it runs in the main checkout on feature/tickets, beside the other running tickets (TKT-16)`,

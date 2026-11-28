@@ -18,6 +18,9 @@ AGENTS = ("test-writer", "implementer", "frontend-implementer", "doc-writer")
 IMPLEMENTERS = ("implementer", "frontend-implementer")
 TEST_AGENT = "test-writer"
 E2E_FILE = re.compile(r"^frontend/(?:[^/]+/)+e2e/")
+INTERFACE_KEY = "interface"
+MODULE_SUFFIXES = (".py", ".ts", ".tsx", ".vue")
+TEST_FILE = re.compile(r"(^|/)(tests?|e2e)/|(^|/)conftest\.py$|\.(spec|test)\.tsx?$")
 USAGE = "usage: check_plan.py <ID> [--root <repo root>] [--min-parallel N]"
 Task = Dict[str, object]
 
@@ -177,6 +180,60 @@ def check_plan(path: Path, min_parallel: int) -> List[str]:
         return problems
     problems.extend(check_graph(data, min_parallel))
     problems.extend(check_screens(path, data))
+    problems.extend(check_interfaces(data))
+    return problems
+
+
+def creates_modules(task: Task) -> List[str]:
+    """Return the Python or TypeScript source modules a task changes, its tests left out."""
+    files = task.get("files")
+    names = [f for f in files if isinstance(f, str)] if isinstance(files, list) else []
+    return [f for f in names if f.endswith(MODULE_SUFFIXES) and not TEST_FILE.search(f)]
+
+
+def pinned(task: Task) -> bool:
+    """Tell whether a task pins its interface, and its brief carries it to the worker."""
+    interface = task.get(INTERFACE_KEY)
+    brief = task.get("brief")
+    return (
+        isinstance(interface, str) and bool(interface.strip()) and isinstance(brief, str) and interface.strip() in brief
+    )
+
+
+def check_interfaces(tasks: List[Task]) -> List[str]:
+    """Each implementer that creates modules, and each test-writer of its tests, pins the same interface (LV-P0-03).
+
+    The tests are written first (TKT-4) against an interface the code does not have yet: unless the plan pins it, in
+    both briefs, the tests and the code each guess it, and P0 sent 49 blocking files back for it. A plan written before
+    the ``interface`` field (no task carries it) is left as it was approved (TKT-11).
+    """
+    if not any(INTERFACE_KEY in task for task in tasks):
+        return []
+    by_id = {str(task.get("id")): task for task in tasks}
+    problems: List[str] = []
+    told: Set[str] = set()
+    for task in tasks:
+        modules = creates_modules(task)
+        if task.get("agent") not in IMPLEMENTERS or not modules:
+            continue
+        task_id = str(task.get("id"))
+        if not pinned(task):
+            problems.append(
+                f"task {task_id}: {task.get('agent')} creates {', '.join(modules[:3])} but pins no interface: "
+                f"write the module paths, classes, signatures and exceptions in {INTERFACE_KEY!r} and in its brief "
+                "(LV-P0-03, TKT-3)."
+            )
+        deps = task.get("depends_on")
+        for dep in deps if isinstance(deps, list) else []:
+            writer = by_id.get(str(dep))
+            if writer is None or writer.get("agent") != TEST_AGENT or str(dep) in told or pinned(writer):
+                continue
+            told.add(str(dep))
+            problems.append(
+                f"task {dep}: {TEST_AGENT} writes the tests of {task_id}, which creates modules, but pins no interface: "
+                f"write the interface its tests are written against in {INTERFACE_KEY!r} and in its brief "
+                "(LV-P0-03, TKT-3)."
+            )
     return problems
 
 

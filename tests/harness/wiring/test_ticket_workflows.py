@@ -150,21 +150,23 @@ class TestTicketWorkflows:
     def test_a_command_run_exactly_goes_to_the_runner_and_the_exit_code_decides(self, workflow: str) -> None:
         text = read_text(workflow)
         assert "agentType: 'runner'" in text
-        assert "exit === expect.exit" in text
+        assert "step.exit_code === expect.exit" in text
         for call in text.split("agentType: 'verifier'")[1:]:
             assert "VERDICT" in call.split("}")[0], "the verifier only runs checks.py and returns a VERDICT"
 
     def test_the_start_rule_is_run_by_the_runner_never_the_verifier(self) -> None:
         text = read_text(self.RUN)
-        step = text.split("const startRule = ", 1)[1].split("if (!startRule", 1)[0]
-        assert step.lstrip().startswith("await runExactly(")
-        assert "tickets/tickets.py check --ticket" in step
-        assert "verifier" not in step
+        steps = text.split("const GATE_STEPS = [", 1)[1].split("]\n", 1)[0]
+        assert "tickets/tickets.py check --ticket" in steps
+        assert "const gate = await runSteps('', GATE_STEPS" in text
+        assert "const startRule = verdictOf(gate.start, { exit: 0, quiet: false })" in text
+        assert "verifier" not in steps
 
     @pytest.mark.parametrize("path", [PLAN, RUN])
     def test_the_runner_gets_one_command_with_its_folder_as_a_cd_and_never_a_sentence(self, path: str) -> None:
         text = read_text(path)
         assert "async function runExactly(dir, command, expect, opts)" in text
+        assert "async function runSteps(dir, steps, opts)" in text
         assert "cd ${JSON.stringify(dir)} && " in text
         assert "work from there" not in text
         assert "From the repository root" not in text
@@ -172,17 +174,17 @@ class TestTicketWorkflows:
     @pytest.mark.parametrize("path", [PLAN, RUN])
     def test_the_exit_code_is_the_one_the_command_prints(self, path: str) -> None:
         text = read_text(path)
-        assert '; echo "${EXIT_MARK}$?"' in text
         assert "const EXIT_MARK = 'ERP_EXIT_CODE='" in text
-        assert "const exit = marked ? Number(marked[1]) : ran.exit_code" in text
-        assert "const passed = exit === expect.exit" in text
-        assert "ran.output.filter(l => !String(l).includes(EXIT_MARK))" in text
+        assert 'ERP_E_${step.name}=$?; echo "${EXIT_MARK}${step.name}:$ERP_E_${step.name}"' in text
+        assert "const passed = step.exit_code === expect.exit" in text
+        assert "return parseSteps(ran.output, steps.map(s => s.name), ran.exit_code)" in text
 
     def test_ticket_run_does_not_hand_the_where_prefix_to_the_runner(self) -> None:
         text = read_text(self.RUN)
         assert "runExactly(WHERE" not in text
+        assert "const WHERE" not in text
         assert "runExactly(HOME, `python3 .claude/scripts/tickets/ticket_tree.py docs" in text
-        assert "runExactly('', `python3 .claude/skills/ticket/scripts/check_plan.py" in text
+        assert "{ name: 'plan', command: `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}` }" in text
 
     def test_a_task_blocked_only_by_files_of_later_waves_counts_as_done(self) -> None:
         text = read_text(self.RUN)

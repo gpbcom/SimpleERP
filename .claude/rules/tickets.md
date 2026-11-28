@@ -108,15 +108,35 @@ that fails goes back to the ticket-writer once, then the run stops. The reviewer
 page, is the only source of the task graph and the one the workflow reads. `python3 .claude/scripts/tickets/plan.py render
 --ticket <ID>` writes from it, for the person, the waves table, a Mermaid dependency graph and one section per task
 with every field; that view is never edited by hand, and `plan.py check` prints nothing when it is up to date. Each task has: `id` (`K01`...), `title`, `agent` (an agent of
-`.claude/agents/`), `depends_on`, `files` (the files it alone may change), `brief`, `done_when`. The waves are computed
+`.claude/agents/`), `depends_on`, `files` (the files it alone may change), `brief`, `done_when`, and `interface`. The waves are computed
 from `depends_on`. **The person approves by changing the line to `**Plan:** 🟢 Approved`**; `/ticket-run` refuses any
 other status.
 
-**Why:** the person's single gate is the plan: once approved, the graph runs to the end without supervision.
+- **The planner starts from facts, not from a search.** Before the planner runs, `/ticket-plan` writes
+  `docs/tickets/<ID>/tests-evidences/planner-facts.md` with
+  `python3 .claude/scripts/tickets/planning/planner_facts.py --ticket <ID>`, read from git and the files, never by a
+  model: the open tickets and the files each holds (and the tickets committed on `feature/tickets`, not merged), the
+  shared files (lock files, root manifests, the pages of `docs/technical/`, the READMEs of container folders) with
+  their holder, the folders of the ticket's areas at or near the folder limit of `AGENT.md`, and the public interface
+  (modules, classes, fields, signatures) of each prerequisite of the ticket graph. The planner uses them as they are.
+- **The tests and the code meet on a pinned interface.** Each `test-writer` task, and each `implementer` or
+  `frontend-implementer` task that creates a Python or TypeScript module, holds in `interface` the module paths,
+  classes, signatures and exceptions the tests are written against, the same text for both, and `/ticket-plan` copies
+  it into their briefs, which the workers read. A plan written before `interface` existed (no task carries it) keeps
+  the check it was approved under, so that a ticket already running continues (TKT-11).
+
+**Why:** the person's single gate is the plan: once approved, the graph runs to the end without supervision. In P0
+(`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-03 and LV-P0-06) each plan cost 3.83M opus tokens, much of it finding
+again what a script reads in a second, 21 plans were changed later, mostly for a file another ticket owned, and 25
+rounds sent 49 test files back because the tests and the code had each guessed the interface.
 
 **Check:** `/ticket-run` reads the status first and stops when it is not approved. `python3 .claude/skills/ticket/scripts/check_plan.py <ID>`
-prints nothing (graph, waves, file ownership and tests first): `/ticket-plan` runs it after writing `PLAN.md`, and
-`/ticket-run` runs it at the gate.
+prints nothing (graph, waves, file ownership, tests first, and the pinned interfaces): `/ticket-plan` runs it after
+writing `PLAN.md`, and `/ticket-run` runs it at the gate. The tests of `tests/harness/check_plan/test_check_plan_interfaces.py`
+(a test-writer or an implementer that pins no interface is refused, a plan from before is not),
+`tests/harness/planner_facts/test_planner_facts.py` (each fact is read from a fixture repository) and
+`tests/harness/workflows/test_plan_facts_and_interfaces.py` (the planner is given the facts and the interface reaches
+both briefs) pass.
 
 ## <a id="tkt-4"></a>TKT-4: Parallel by design
 
@@ -243,16 +263,32 @@ tree.
 | Agent | Model | Effort | Why |
 | --- | --- | --- | --- |
 | planner, reviewer, efficiency-analyst | opus | high | Errors here cost the most: a bad plan or a missed defect wastes whole waves, and a wrong lever (TKT-30) steers a whole phase |
-| implementer, test-writer, frontend-implementer, integrator, ticket-writer, explainer | sonnet | medium | Most coding work, at a fraction of opus's cost; explaining the work and its trade-offs needs to read code, which haiku does poorly |
-| doc-writer, scribe, verifier, runner | haiku | low | Mechanical work: documents, running checks; the runner runs one given command and reports its exit code |
+| implementer, test-writer, frontend-implementer, integrator, ticket-writer, explainer | sonnet | medium | Most coding work, at a fraction of opus's cost; explaining the work and its trade-offs needs to read code, which haiku does poorly; the integrator only resolves a conflict and finishes the ticket |
+| doc-writer, scribe, verifier, runner | haiku | low | Mechanical work: documents, running checks; the runner runs the fixed commands of one gate in one command line and reports each exit code |
 
 - Workers of one wave share the same tools and folder, so their prompt prefix is cached across the wave.
 - Agents read only what their brief names, and report in a few lines (the schema of the workflow).
+- **A fixed command never costs a model's judgement, and one gate costs one agent.** The workflow API runs no shell
+  command without an agent, so every deterministic command (the done check, the ticket and plan checks, the start
+  rule, the planner facts, `ticket_tree.py prepare` and `integrate`, the documents check, the timings) goes to the
+  `runner`, and **all the commands of one gate go in one runner step**: each between its `ERP_STEP=<name>` and
+  `ERP_EXIT_CODE=<name>:<code>` lines, its verdict its own exit code, never the runner's reading (L-31, L-40). A
+  command that needs others to pass first is guarded in the shell (`prepare` runs only when the status, the plan check
+  and the start rule passed). The run gate is one runner step instead of a scribe, two runners and an integrator.
+- **The sonnet integrator is called only when `ticket_tree.py integrate` stops** (a conflict to resolve by hand, or any
+  other refusal), with what it printed, and for `finish`. A wave that applies cleanly is integrated by the runner.
+- The planner has 40 turns: its facts are gathered before it runs (TKT-3), so it reads only the code the ticket
+  changes, several files a turn.
 
 **Why:** cost grows with the number of agents and the size of their context; quality matters most at the plan and
-the review.
+the review. In P0 (`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-04 and LV-P0-05) the runner took 404 steps and
+52.56M tokens, at least 71k a step for one command, and the integrator 302 steps and 64.39M sonnet tokens of which
+0.19 % was output: it mostly ran one command that needed no model.
 
-**Check:** the token use per agent is logged in `PROGRESS.md` from the workflow's report.
+**Check:** the token use per agent is logged in `PROGRESS.md` from the workflow's report. The tests of
+`tests/harness/workflows/` pass: the batched steps keep each exit code and skip a guarded step after a failure
+(`test_batched_steps.py`), the run gate is one runner step and the integrator is called only on a conflict
+(`test_run_gate_and_integration.py`), each run under node with stand-in agents.
 
 ## <a id="tkt-8"></a>TKT-8: No invented facts
 
@@ -351,11 +387,23 @@ and recorded in 📝 Events before the re-run.
   finding is resolved and looks only at the diff of the fixes for blocking defects they introduced.
 - The ticket is approved when no blocking finding is left. If blocking findings remain after the fix rounds of TKT-6,
   the run stops and the person decides; there is never a new full review in the same run.
+- **A re-run continues the review; it does not start it again.** Every run that reviews writes
+  `docs/tickets/<ID>/tests-evidences/review-findings.json`: the blocking findings left open and the tree the last
+  review saw (`{"tree": ..., "blocking": [...]}`, an empty list once approved). The gate of the next run reads it;
+  when it holds blocking findings, the review of that run starts in **confirm-only** mode on them, over the diff from
+  that tree (what the person or the fixers changed since), with the fix rounds of TKT-6. Only a ticket with no open
+  finding (a first run, or one whose last review approved) gets a full review. A file that is missing or does not
+  parse means no open finding, as for a ticket started before this rule.
 
 **Why:** a fresh full review finds new things every time; without severity and a confirm-only mode, a ticket never
-converges and every round costs an opus review.
+converges and every round costs an opus review. In P0 (`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-07) 25 tickets
+had 33 full reviews: the 8 extra were re-runs after a stop on blocking findings, each a new full opus review of 1.76M
+tokens that found new things instead of confirming the old ones.
 
-**Check:** `PROGRESS.md` shows at most one full review per run, and the merge happens with follow-ups open.
+**Check:** `PROGRESS.md` shows at most one full review per run, and the merge happens with follow-ups open. The tests
+of `tests/harness/workflows/test_review_continues.py` pass: a re-run after blocking findings sends the reviewer only a
+confirm-only review of them, from the tree it saw; a first run, an approved review or an unreadable file gives a full
+review; the findings left open are written for the next run.
 
 ## <a id="tkt-13"></a>TKT-13: Hooks format and check before hand-back
 
