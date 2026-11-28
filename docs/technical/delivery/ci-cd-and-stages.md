@@ -39,6 +39,73 @@ gitGraph
 - A branch lives as long as its work: `tickets.py branches` gives each branch its verdict, only a live branch is
   rebased onto `develop`, and `tickets.py prune` deletes the merged ones after a backup bundle (TKT-25).
 
+## GitHub Apps and branch protection
+
+The DevOps agents act on the repository through a GitHub App of their own, and the intake of customer issues through a
+second one. Their rules are [D433](../../specs/06-decisions/f25-devops-agents/d433-user-family-and-labels.md),
+[D434](../../specs/06-decisions/f25-devops-agents/d434-maintainer-approval-label.md),
+[D435](../../specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md) and
+[D441](../../specs/06-decisions/f25-devops-agents/d441-approval-label-reported-and-reverted.md), the business rules
+[BR-F25-05](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md) and
+[BR-F25-07](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md), and the
+requirement [REQ-T06-07](../../specs/03-technical/t06-mcp-and-a2a-gateway/requirements/req-t06-07-github-tools.md). The
+build study is in [build-study](../../specs/02-functional/f25-devops-agents/build-study.md).
+
+| App | Manifest | Permissions | Used for |
+|---|---|---|---|
+| SimpleERP DevOps agents | [`agents.json`](../../../.github/apps/agents.json) | Contents, Issues and Pull requests in write | The agents' token, minted per job by the composite action below |
+| SimpleERP intake | [`intake.json`](../../../.github/apps/intake.json) | Issues in write | Opening the issues of customers |
+
+- [`allowed-bots.json`](../../../.github/apps/allowed-bots.json) lists only the intake App (`simpleerp-intake[bot]`) as a
+  bot allowed to open issues. The agents' App is not on it.
+- The composite action [`.github/actions/agents-token/`](../../../.github/actions/agents-token/action.yml) mints an
+  installation token for the agents' App inside a job, with the three permissions of the table and nothing else. The
+  token is revoked when the job ends, so it never outlives the job.
+- The ruleset [`protected-branches.json`](../../../.github/rulesets/protected-branches.json) protects `develop` and
+  `master`: one approving review from a maintainer before any merge, no bypass actor, no deletion and no force push.
+  Once it is applied, every pull request, including those that `automerge.yml` merges, waits for a maintainer's
+  approving review. The agents' token can write a branch, an issue and a pull request, but it cannot approve, merge or
+  push to these branches.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Job as Agent job
+    participant Action as agents-token action
+    participant GH as GitHub
+    participant Maint as Maintainer
+    Job->>Action: Mint a token from AGENTS_APP_ID and the agents' key
+    Action-->>Job: Installation token, valid for this job only
+    Job->>GH: Write a branch, an issue and a pull request
+    GH-->>Job: Created
+    Job->>GH: Approve the pull request
+    GH-->>Job: Refused, an approval from a maintainer is required
+    Job->>GH: Merge into develop, or push to develop or master
+    GH-->>Job: Refused by the ruleset
+    Maint->>GH: Approving review
+    GH-->>Maint: Pull request can merge once CI passes
+    Job->>Action: Job ends
+    Action->>GH: Token revoked
+```
+
+The person's steps, once, to put the Apps and the ruleset in place:
+
+1. Create each App from its manifest, with GitHub's App manifest flow (the `agents.json` and `intake.json` files give the
+   name, the permissions and the events).
+2. Install each App on this repository only.
+3. Store `AGENTS_APP_ID` as a repository variable and the agents' private key as the secret `AGENTS_APP_PRIVATE_KEY`.
+   The intake App's key goes to the intake service's secret store (T1.08). No key is ever in the repository.
+4. Run `python3 .github/scripts/rulesets.py apply --repo gpbcom/SimpleERP --dry-run`, then the same command without
+   `--dry-run`, then `python3 .github/scripts/rulesets.py check --repo gpbcom/SimpleERP`.
+5. Run [`.github/scripts/agents_token_probe.py`](../../../.github/scripts/agents_token_probe.py) with an agents' token
+   (`GH_TOKEN=<token> python3 .github/scripts/agents_token_probe.py --repo gpbcom/SimpleERP`). It exits 0 only when
+   GitHub refuses each approve, merge and push, and it deletes what it made.
+
+Facts of the files:
+
+- GitHub refuses rulesets on a private repository of a free plan. [`rulesets.py`](../../../.github/scripts/rulesets.py)
+  stops with GitHub's own message when a call fails, so the refusal is reported, and nothing is written.
+
 ## Workflows
 
 The pipeline below comes with the CI/CD change that follows the harness port. Until it is merged,

@@ -5,7 +5,9 @@ Nothing of the target is built yet.
 
 ## Today
 
-The pipeline and stages of today are in [CI/CD and stages](../delivery/ci-cd-and-stages.md).
+The pipeline and stages of today are in [CI/CD and stages](../delivery/ci-cd-and-stages.md). The GitHub Apps of the
+agents and the intake, and the ruleset that protects `develop` and `master`, are in
+[GitHub Apps and branch protection](../delivery/ci-cd-and-stages.md#github-apps-and-branch-protection).
 
 ## Target design (specified in GH-2, not built yet)
 
