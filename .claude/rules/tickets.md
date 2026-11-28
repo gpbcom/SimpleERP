@@ -709,6 +709,8 @@ runs every harness test in its own shallow checkout.
   **Nothing is deleted without a backup:** it first writes one bundle in `.git/erp/backups/` holding every branch it
   deletes and, under `refs/erp-backup/`, the uncommitted work of every worktree and folder it removes. It prints the
   command that restores them. `prune --dry-run` says what it would delete and changes nothing.
+  The backup reads each worktree with the Git LFS filter off: it keeps the pointers a worker holds, and never runs
+  `git-lfs` on every file of the checkout, which made the prune of P0's 60 workers outlast its timeout.
 - A worker's worktree and branch never outlive the ticket: `ticket_tree.py integrate` removes them once integrated,
   and `prune` removes what a stopped run left.
 

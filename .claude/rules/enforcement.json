@@ -604,6 +604,11 @@
         "kind": "test",
         "path": "tests/harness/gitflow/test_guard_hook.py",
         "what": "develop and master are never rebased, reset or forced"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/prune/test_prune_lfs.py",
+        "what": "the backup of a worktree runs no LFS filter there, and keeps its uncommitted work and its LFS pointers"
       }
     ],
     "TKT-26": [

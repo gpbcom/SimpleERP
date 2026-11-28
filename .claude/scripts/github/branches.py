@@ -44,6 +44,19 @@ ICON = {PROTECTED_KIND: "🔒", OPEN: "🔄", MERGED: "🧹", INTEGRATED: "🧹"
 FOLDER_ICON = "📁"
 BACKUPS = "backups"
 BACKUP_REFS = "refs/erp-backup"
+# The backup reads a worktree's files as they are on disk, so the Git LFS filter stays off: with it, git hashed every
+# LFS pointer of the checkout through ``git-lfs`` (17 s a worktree for SimpleERP's 90 000 files, 1.6 s without), and
+# the prune of 60 workers was killed before it deleted anything. A worker holds the pointers, which the backup keeps.
+NO_LFS = (
+    "-c",
+    "filter.lfs.process=",
+    "-c",
+    "filter.lfs.clean=",
+    "-c",
+    "filter.lfs.smudge=",
+    "-c",
+    "filter.lfs.required=false",
+)
 REMOTE_PREFIX = f"refs/remotes/{REMOTE}/"
 
 
@@ -178,7 +191,7 @@ def snapshot_commit(main: Path, folder: Path, parent: Optional[str], message: st
     """Return a commit of every file of ``folder`` (ignored files excepted), on a temporary index: nothing is staged."""
     with tempfile.TemporaryDirectory() as scratch:
         index = Path(scratch) / "index"
-        tree_git = ["--git-dir", str(common_dir(main)), "--work-tree", str(folder)]
+        tree_git = [*NO_LFS, "--git-dir", str(common_dir(main)), "--work-tree", str(folder)]
         if parent:
             git(main, *tree_git, "read-tree", parent, index=index)
         git(main, *tree_git, "add", "-A", ".", index=index)
@@ -188,7 +201,7 @@ def snapshot_commit(main: Path, folder: Path, parent: Optional[str], message: st
 
 
 def has_uncommitted_work(folder: Path) -> bool:
-    return bool(git(folder, "status", "--porcelain", check=False)[1])
+    return bool(git(folder, *NO_LFS, "status", "--porcelain", check=False)[1])
 
 
 def backup(main: Path, doomed: List[Verdict]) -> Path:
