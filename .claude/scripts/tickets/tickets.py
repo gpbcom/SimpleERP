@@ -16,6 +16,7 @@ from typing import Dict, List, Optional, Set, Tuple
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports")]
 
 import branches  # noqa: E402
+from phase_reports import gate_problems  # noqa: E402
 from plan import JSON_BLOCK  # noqa: E402
 from roadmap_gantt import areas, key, known_folders, roadmap_rows  # noqa: E402
 from ticket_tree import (  # noqa: E402
@@ -264,11 +265,19 @@ def file_problems(main: Path, ticket: str, holders: Dict[str, str]) -> List[str]
     return found
 
 
-def problems(main: Path, ticket: str, done: Optional[Set[str]] = None, merged: Optional[Set[str]] = None) -> List[str]:
-    """Return why a ticket may not start yet (TKT-16), one sentence each.
+def problems(
+    main: Path,
+    ticket: str,
+    done: Optional[Set[str]] = None,
+    merged: Optional[Set[str]] = None,
+    finished: Optional[Set[str]] = None,
+) -> List[str]:
+    """Return why a ticket may not start yet (TKT-16, TKT-30), one sentence each.
 
     ``done`` holds the tickets merged or committed on ``feature/tickets``, ``merged`` those merged only: a ticket
-    committed and not merged yet no longer locks its areas, but still locks the files of its plan.
+    committed and not merged yet no longer locks its areas, but still locks the files of its plan. ``finished`` holds
+    the tickets of ``done_tickets()`` (TKT-23), computed when not given: a phase whose every ticket is in it is done,
+    and a ticket of a later phase waits until that phase's harness-efficiency report is valid (TKT-30).
     """
     tickets = graph(main)
     if ticket not in tickets:
@@ -288,6 +297,8 @@ def problems(main: Path, ticket: str, done: Optional[Set[str]] = None, merged: O
     field = info.get("field")
     if isinstance(field, dict):
         found.append(f"{ticket} follows {field.get('after')}: it starts once that has happened ({field.get('start')}).")
+    finished = set(done_tickets(main)) if finished is None else finished
+    found.extend(gate_problems(main, tickets.keys(), finished, ticket, develop_ref(main)))
     mine = area_of(tickets, ticket)
     running = open_tickets(main)
     if ticket in running:
@@ -450,6 +461,7 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
     done = merged | finished
     running = open_tickets(main)
     tickets = graph(main)
+    all_done = set(done_tickets(main))
     found: List[Dict[str, object]] = []
     for ticket in group:
         if ticket in merged:
@@ -460,7 +472,7 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
             state = "code_review" if plan_state(main, ticket) == "code_review" else "running"
         else:
             state = plan_state(main, ticket)
-        blockers = problems(main, ticket, done, merged) if state == "approved" else []
+        blockers = problems(main, ticket, done, merged, all_done) if state == "approved" else []
         deps = [d for d in tickets.get(ticket, {}).get("deps", []) if d not in done]  # type: ignore[union-attr]
         found.append(
             {

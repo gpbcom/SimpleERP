@@ -55,6 +55,7 @@ agent graph of `.claude/agents/` and `.claude/workflows/`. They apply to the per
 | [TKT-27](#tkt-27) | The harness cleans up after itself: every temporary file, folder and worktree goes when its run ends, even a killed one |
 | [TKT-28](#tkt-28) | Every branch of the person's work is pushed with its pull request labelled `automerge`, without asking first |
 | [TKT-29](#tkt-29) | Every folder's README is as professional as the root one, with a Mermaid diagram, a fresh graphify graph and the prose of how it works |
+| [TKT-30](#tkt-30) | When a phase is done, the harness-efficiency analysis writes `docs/tickets/HARNESS-EFFICIENCY-P<n>.md`, with its ranked levers, before the next phase starts |
 
 ## <a id="tkt-1"></a>TKT-1: Roadmap tickets, one folder each
 
@@ -241,7 +242,7 @@ tree.
 
 | Agent | Model | Effort | Why |
 | --- | --- | --- | --- |
-| planner, reviewer | opus | high | Errors here cost the most: a bad plan or a missed defect wastes whole waves |
+| planner, reviewer, efficiency-analyst | opus | high | Errors here cost the most: a bad plan or a missed defect wastes whole waves, and a wrong lever (TKT-30) steers a whole phase |
 | implementer, test-writer, frontend-implementer, integrator, ticket-writer, explainer | sonnet | medium | Most coding work, at a fraction of opus's cost; explaining the work and its trade-offs needs to read code, which haiku does poorly |
 | doc-writer, scribe, verifier, runner | haiku | low | Mechanical work: documents, running checks; the runner runs one given command and reports its exit code |
 
@@ -859,3 +860,50 @@ when it has.
 `tests/harness/docs/test_readmes.py` (the shape, the diagram, a missing, stale or empty graph, and every README of the
 repository) and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked)
 pass; `grep -n 'tkt-29' .claude/rules/tickets.md` finds the summary row and the heading.
+
+## <a id="tkt-30"></a>TKT-30: A harness-efficiency report after each phase
+
+**Rule:**
+
+- A **phase** is a milestone of the board (`P0: Foundations`, `P1`...; the `milestones` of `.claude/github.json`). It is
+  **done** when every ticket of the ticket graph in that phase is done (`done_tickets()`, TKT-23); its milestone then
+  closes.
+- As soon as a phase is done, the **harness-efficiency analysis** runs and writes
+  `docs/tickets/HARNESS-EFFICIENCY-P<n>.md`, one file per phase, next to the tickets' folders:
+  1. `python3 .claude/scripts/reports/efficiency.py collect --phase P<n>` gathers the facts deterministically, from
+     the repository only: every ticket's `PROGRESS.md` (the timings of TKT-10: overall, agent and waiting time, runs,
+     tokens by model, every phase and step; the events: plans, approvals, waves, blocked files, verify rounds and
+     stops, review rounds and blocking findings, the person's decisions; the follow-ups), `REVIEW.md`, `PLAN.md`,
+     `tests-evidences/`, the ticket graph (dependencies, size estimates) and the first-parent history of
+     `origin/develop` (the merge of each ticket, and the harness, CI and fix merges during the phase and after it:
+     the harness gaps it met). With `gh` logged in, it adds each pull request's open-to-merge time and the check runs
+     of the tickets' pushed commits; without it, those are "not known" (TKT-24).
+  2. The `harness-efficiency` skill (`.claude/skills/harness-efficiency/`), run by the `efficiency-analyst` agent
+     (TKT-7), writes the report from its template: header and status callout, 📑 Table of contents, 📊 Phase at a
+     glance, ⏱️ Where the time went, 🪙 Where the tokens went, 🔁 Rework, 🧱 Harness gaps met during the phase, 👤 The
+     person's load, 🎛️ Levers to improve the harness, 📎 Data sources, in this order, exhaustive and colourised with
+     icons. **Every number comes from the collector's output**; what it cannot know is written as not known (TKT-8).
+  3. The **🎛️ Levers** table ranks what would make the next phase cheaper or faster: one row per lever, with its ID
+     (`LV-P<n>-01`...), its evidence (numbers and files), its expected gain (time, tokens, rework), its cost, the rule
+     or file to change and its priority (🔴 before the next phase, 🟡 during it, 🟢 when convenient). The person
+     turns the levers into harness changes; the next report measures them.
+  4. `python3 .claude/scripts/reports/efficiency.py check --phase P<n>` prints nothing: every section in order, a
+     status callout, every lever with an ID of its phase and a priority, no placeholder left.
+- **The trigger:** `/issue-run` runs the analysis when the group it watches finishes a phase. **The gate:** the start
+  rule (`tickets.py check`, TKT-16) refuses every ticket of a later phase while a done phase has no valid report,
+  in the main checkout or committed on `origin/develop`, and names the command to run; `--force` starts it anyway, on
+  the person's decision, and logs the problem. `efficiency.py check` with no phase also names the missing report of
+  every done phase.
+- The report is published like any harness change, on a `feature/harness-*` branch (TKT-28).
+
+**Why:** the person asked on 2026-11-28: "After each milestone is over create a detailed harness efficiency markdown
+file, colourised, exhaustive, with icons [...] The idea is to have the list of levers to improve the harness." P0 ran
+25 tickets in 115 workflow runs and about 846 million tokens, and the harness changed twelve times while it ran, and more
+just after: without a measured account at the end of each phase, the next one repeats the same costs, and no change
+to the harness can be shown to have paid off.
+
+**Check:** `python3 .claude/scripts/reports/efficiency.py check` prints nothing; the tests of
+`tests/harness/efficiency/` pass (the collector on fixture tickets, a report without its sections or with a
+placeholder refused, a done phase without its report named, the start rule refusing a ticket of the next phase until
+the report is valid in the checkout or on `develop`, `--force` passing, and every report of the repository valid);
+`grep -n 'tkt-30' .claude/rules/tickets.md` finds the summary row and the heading.
