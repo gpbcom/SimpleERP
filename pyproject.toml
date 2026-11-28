@@ -52,11 +52,6 @@ allowed-confusables = ["➖"]
 # The harness files not converted to AGENT.md yet (TKT-33, AGENT.md "Harness code"): the backlog is this list and
 # only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
 # a file removes its line; a new harness file is never added here.
-".claude/hooks/check_touched.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/hooks/format_edited.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/hooks/guard_git.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/hooks/guard_ownership.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/hooks/guard_role.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/github/board.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/github/branches.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/github/publish.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
