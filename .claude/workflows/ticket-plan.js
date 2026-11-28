@@ -88,6 +88,12 @@ async function runSteps(dir, steps, opts) {
   if (!ran) return null
   return parseSteps(ran.output, steps.map(s => s.name), ran.exit_code)
 }
+// LV-P0-09, TKT-10: a text given to a command as one shell word, in single quotes, each quote of its own written '\''.
+// The rows of the Events table hold quotes, $ and backticks (file names, commands, findings): in double quotes the
+// shell would expand them. A row is put on one line first, because the runner gets one command line (L-35).
+function shellQuote(text) {
+  return `'${String(text).replace(/\s+/g, ' ').trim().replace(/'/g, "'\\''")}'`
+}
 async function runExactly(dir, command, expect, opts) {
   const ran = await runSteps(dir, [{ name: 'command', command }], opts)
   return ran ? verdictOf(ran.command, expect) : null
@@ -258,26 +264,42 @@ const written = await agent(
   `this summary: ${JSON.stringify(plan.summary)}, the assumptions ${JSON.stringify([...ticket.assumptions, ...plan.assumptions])}, ` +
   `then a "## Task graph" heading and this task graph in a json block, exactly: ${JSON.stringify(graph)}. ` +
   `Then run python3 .claude/scripts/tickets/plan.py render --ticket ${ID}, which pretty-prints the json block and writes from it the waves table, ` +
-  `the dependency graph and one section per task for the person; it must print nothing. Then append to the Events table of docs/tickets/${ID}/PROGRESS.md: "Plan written: ${graph.length} tasks, ${waves} waves" (⏳ Awaiting approval), ` +
-  `Then run python3 .claude/scripts/tickets/ticket_refs.py sync --ticket ${ID}, which copies the specification references of TICKET.md into PLAN.md and PROGRESS.md, ` +
-  `and python3 .claude/scripts/reports/progress.py timings --ticket ${ID} --write. ` +
-  `Then run python3 .claude/scripts/github/board.py move --ticket ${ID} --status planned, which moves its card to 📝 Planned on the GitHub board (TKT-17); ` +
-  `if it fails because gh is missing or offline, go on. ` +
-  `Return in problems every line one of these commands printed that says it failed (none when all is well).`,
+  `the dependency graph and one section per task for the person; it must print nothing. Write nothing else: the Events table, the ` +
+  `references, the timings and the board are written by commands after you. ` +
+  `Return in problems every line plan.py render printed (none when all is well).`,
   { agentType: 'scribe', schema: WRITE_SCHEMA, label: `scribe ${ID}` },
 )
-// LV-P0-04: the three checks of the written plan are one runner step, each verdict its own exit code: check_plan.py
-// (TKT-3, TKT-21, LV-P0-03), ticket_refs.py check (TKT-2) and plan.py check (the view is up to date).
+// LV-P0-04, LV-P0-09: what follows the plan is fixed commands, in one runner step, each verdict its own exit code: the
+// event row (progress.py event, TKT-10), the references of TICKET.md copied into PLAN.md and PROGRESS.md (TKT-2), the
+// timings, the card moved to 📝 Planned (TKT-17), then the three checks of the written plan: check_plan.py (TKT-3,
+// TKT-21, LV-P0-03), ticket_refs.py check (TKT-2) and plan.py check (the view is up to date).
+const PLAN_ROW = `| Plan written: ${graph.length} tasks, ${waves} waves | ticket-plan | ⏳ Awaiting approval |`
 const writtenChecks = await runSteps('', [
+  { name: 'event', command: `python3 .claude/scripts/reports/progress.py event --ticket ${ID} --row ${shellQuote(PLAN_ROW)}` },
+  { name: 'sync', command: `python3 .claude/scripts/tickets/ticket_refs.py sync --ticket ${ID}` },
+  { name: 'timings', command: `python3 .claude/scripts/reports/progress.py timings --ticket ${ID} --write` },
+  { name: 'board', command: `python3 .claude/scripts/github/board.py move --ticket ${ID} --status planned` },
   { name: 'plan', command: `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}` },
   { name: 'refs', command: `python3 .claude/scripts/tickets/ticket_refs.py check --ticket ${ID}` },
   { name: 'view', command: `python3 .claude/scripts/tickets/plan.py check --ticket ${ID}` },
 ], { label: `check PLAN.md ${ID}` })
 const planVerdict = writtenChecks ? verdictOf(writtenChecks.plan, { exit: 0, quiet: true }) : null
+// A card that cannot move (gh missing or offline) and timings that cannot be measured never stop the plan (TKT-24).
+for (const n of ['timings', 'board']) {
+  if (writtenChecks && writtenChecks[n].exit_code !== 0) log(`${n} step exited ${writtenChecks[n].exit_code}: ${writtenChecks[n].output.join(' | ')}`)
+}
+// TKT-11: a checkout whose progress.py has no event command yet exits non-zero, and the scribe writes the row instead.
+async function writeRow(ran, row, label) {
+  if (ran && ran.exit_code === 0) return
+  log(`progress.py event did not write "${row}" (exit ${ran ? ran.exit_code : '?'}): the scribe writes it (TKT-11)`)
+  await agent(`Append to the Events table of docs/tickets/${ID}/PROGRESS.md this row (Event | By | Result): ${row} Change nothing else.`,
+    { agentType: 'scribe', schema: WRITE_SCHEMA, label })
+}
+await writeRow(writtenChecks && writtenChecks.event, PLAN_ROW, `scribe events ${ID}`)
 const problems = [
   ...((written && written.problems) || ['the scribe returned no result']),
   ...(writtenChecks
-    ? ['refs', 'view'].flatMap(n => { const v = verdictOf(writtenChecks[n], { exit: 0, quiet: true }); return v.passed ? [] : (v.problems.length ? v.problems : [`${n} check exited ${v.exit_code}`]) })
+    ? ['sync', 'refs', 'view'].flatMap(n => { const v = verdictOf(writtenChecks[n], { exit: 0, quiet: n !== 'sync' }); return v.passed ? [] : (v.problems.length ? v.problems : [`${n} check exited ${v.exit_code}`]) })
     : ['the runner returned no result']),
 ]
 if (problems.length) log(`PLAN.md, PROGRESS.md or TICKET.md fails its checks: ${problems.join(' | ')}`)
@@ -287,10 +309,10 @@ if (!planVerdict || !planVerdict.passed) {
   const planProblems = (planVerdict && planVerdict.problems) || ['the verifier returned no result']
   planCheck = planProblems
   log(`PLAN.md fails check_plan.py: ${planProblems.join(' | ')}`)
-  await agent(
-    `Append to the Events table of docs/tickets/${ID}/PROGRESS.md the row "Plan check failed: ${planProblems.length} problems" (⚠️). Change nothing else.`,
-    { agentType: 'scribe', schema: WRITE_SCHEMA, label: `scribe plan check ${ID}` },
-  )
+  const failedRow = `| Plan check failed: ${planProblems.length} problems | ticket-plan | ⚠️ |`
+  const ran = await runExactly('', `python3 .claude/scripts/reports/progress.py event --ticket ${ID} --row ${shellQuote(failedRow)}`,
+    { exit: 0, quiet: false }, { label: `event plan check ${ID}` })
+  await writeRow(ran, failedRow, `scribe plan check ${ID}`)
 }
 
 return {
