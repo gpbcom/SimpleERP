@@ -810,6 +810,53 @@
         "path": ".claude/agents/efficiency-analyst.md",
         "what": "writes the report from the collector's facts and the template, then runs the check"
       }
+    ],
+    "TKT-31": [
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/guard_role.py",
+        "what": "in the CI mode, refuses a merge, gh pr ready, a card move, the removal of needs-maintainer-approval and a deployment for every role, a tool outside the role's record, a write for a role that does not write, and any Bash outside the Code Reviewer's read-only commands; a call with no known role is refused"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/roles/test_roles_file.py",
+        "what": "the file .claude/roles.json holds the six roles of E-F25-20 with their tools and limits"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/roles/test_roles_agents.py",
+        "what": "every agent of .claude/agents/ maps onto one role of .claude/roles.json"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/guard_role/test_guard_role_reviewer.py",
+        "what": "the Code Reviewer runs only read-only Bash commands under the CI mode"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/guard_role/test_guard_role_never_merge.py",
+        "what": "no role merges, marks ready, moves a card, removes the approval label or deploys"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/guard_role/test_guard_role_tools.py",
+        "what": "a tool outside the role's record, a write for a role that does not write, and an unknown role are refused"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ci_mode/test_ci_settings.py",
+        "what": "the CI settings set ERP_HARNESS_MODE to ci and route every tool call through the role guard"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ci_mode/test_ci_mode_rule.py",
+        "what": "the rule TKT-31 has its summary row, its heading, its sections and its enforcers, and the files of the CI mode exist"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/reviewer.md",
+        "what": "reads the roles of .claude/roles.json against E-F25-20 and the agents they map onto"
+      }
     ]
   }
 }
