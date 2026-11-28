@@ -71,7 +71,9 @@ its own worktree on ``feature/<ID>`` until ``prune`` removes it once merged.
   - ``next`` prints the approved tickets of the group that may start now, never two that change the same area or
     the same file of their plans.
   - ``watch`` prints an exhaustive report of the group every ``--every`` seconds, with a ``▶️ CAN START <ID>`` line
-    for each ticket that may start, and ends when the group is merged or waits for the person.
+    for each ticket that may start, and ends when the group is merged or waits for the person. A ticket whose
+    ``ticket-plan`` workflow still runs is 🛠️ plan being written, read from the workflows' journals, and keeps the
+    watch going while ``/issue-plan`` plans the group.
 - ``branches`` gives every branch, local and on GitHub, its verdict against ``origin/develop`` (TKT-25): 🔒
   protected (``master`` changes only through a release pull request), 🔄 open, 🧹 merged, integrated or superseded
   (delete, never rebase), 🌱 live (the only ones to rebase). See ``branches.py``.
@@ -106,8 +108,13 @@ STATES = [
     ("running", "🔄", "running"),
     ("approved", "✅", "approved"),
     ("planned", "📝", "plan awaits approval"),
+    ("planning", "🛠️", "plan being written"),
     ("no_plan", "⬜", "no plan"),
 ]
+PLAN_WORKFLOW = "ticket-plan"
+JOURNAL_TYPES = {"launched", "started", "result"}
+JOURNAL_QUIET_S = 90
+RUN_STALLED_S = 20 * 60
 ICON = {name: icon for name, icon, _ in STATES}
 LABEL = {name: label for name, _, label in STATES}
 
@@ -230,6 +237,63 @@ def plan_state(main: Path, ticket: str) -> str:
     if PUSH_AWAITING in text:
         return "code_review"
     return "approved" if PLAN_APPROVED in text else "planned"
+
+
+def claude_projects(main: Path) -> List[Path]:
+    """Return the folders of Claude Code's transcripts for the main checkout: under ``CLAUDE_CONFIG_DIR`` when it is
+    set, as when the project runs on its own Claude account, else under ``~/.claude`` (TKT-24)."""
+    configured = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+    config = Path(configured).expanduser() if configured else Path.home() / ".claude"
+    names = {re.sub(r"[^A-Za-z0-9]", "-", str(path)) for path in (main, main.resolve())}
+    return [config / "projects" / name for name in sorted(names)]
+
+
+def plan_run_active(run: Path, now: float) -> Optional[str]:
+    """Return the ticket a ``ticket-plan`` run works on while it still runs, else None.
+
+    A run still runs while it has no end event, a file of it changed in the last 20 minutes (a killed run stops
+    there), and an agent has not returned or its journal changed in the last 90 seconds (the gap between two agents).
+    """
+    journal = run / "journal.jsonl"
+    try:
+        lines = journal.read_text(encoding="utf-8").splitlines()
+        newest = max(path.stat().st_mtime for path in run.iterdir())
+        quiet_s = now - journal.stat().st_mtime
+    except (OSError, ValueError):
+        return None
+    events = []
+    for line in lines:
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    if any(str(event.get("type", "")) not in JOURNAL_TYPES for event in events) or now - newest > RUN_STALLED_S:
+        return None
+    started = {str(e.get("key")): str(e.get("label", "")) for e in events if e.get("type") == "started"}
+    returned = {str(e.get("key")) for e in events if e.get("type") == "result"}
+    if set(started) <= returned and quiet_s > JOURNAL_QUIET_S:
+        return None
+    found = re.search(r"T\d+\.\d{2}", " ".join(started.values()))
+    return found.group(0) if found else None
+
+
+def planning_tickets(main: Path) -> Set[str]:
+    """Return the tickets whose plan a ``ticket-plan`` workflow is writing now, read from the workflows' journals.
+
+    Notes:
+        - A ticket being planned has no ``PLAN.md`` yet, or one its run still checks, so its files alone cannot tell
+          it from a ticket nobody planned. Without this, ``watch`` of a group that ``/issue-plan`` is planning ended
+          at its first report, every ticket "waiting for the person" (TKT-20).
+    """
+    now = time.time()
+    found: Set[str] = set()
+    for project in claude_projects(main):
+        for script in project.glob(f"*/workflows/scripts/{PLAN_WORKFLOW}-*.js"):
+            run = script.parents[2] / "subagents" / "workflows" / script.name[len(PLAN_WORKFLOW) + 1 : -len(".js")]
+            ticket = plan_run_active(run, now)
+            if ticket:
+                found.add(ticket)
+    return found
 
 
 ##############
@@ -449,6 +513,7 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
     finished = finished_tickets(main, ref)
     done = merged | finished
     running = open_tickets(main)
+    planning = planning_tickets(main)
     tickets = graph(main)
     found: List[Dict[str, object]] = []
     for ticket in group:
@@ -460,6 +525,8 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
             state = "code_review" if plan_state(main, ticket) == "code_review" else "running"
         else:
             state = plan_state(main, ticket)
+            if state in ("no_plan", "planned") and ticket in planning:
+                state = "planning"
         blockers = problems(main, ticket, done, merged) if state == "approved" else []
         deps = [d for d in tickets.get(ticket, {}).get("deps", []) if d not in done]  # type: ignore[union-attr]
         found.append(
@@ -617,7 +684,7 @@ def report(main: Path, refs: List[str], group: List[str]) -> Tuple[str, List[str
         out.append(f"   {ICON[state]} {ticket}  {str(row['title'])[:50]} · {detail} · 🗂️ {area}")
     startable = [str(r["ticket"]) for r in found if r["can_start"]]
     out.extend(f"▶️ CAN START {ticket}" for ticket in startable)
-    moving = any(r["state"] in ("running", "review") for r in found) or startable
+    moving = any(r["state"] in ("running", "review", "planning") for r in found) or startable
     finished = all(r["state"] == "merged" for r in found)
     if finished:
         out.append("🏁 Every ticket of the group is merged.")
