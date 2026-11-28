@@ -14,6 +14,7 @@ REGISTRY = ROOT / ".claude" / "rules" / "enforcement.json"
 RULE_FILES = (".claude/rules/tickets.md",)
 KINDS = {"test", "script", "hook", "workflow", "agent", "ci"}
 RULE_ROW = re.compile(r"^\| \[(TKT-\d+)\]\(#")
+RULE_HEADING = re.compile(r'^## <a id="tkt-(\d+)"></a>')
 
 
 def rule_ids() -> Set[str]:
@@ -24,6 +25,32 @@ def rule_ids() -> Set[str]:
             if match:
                 found.add(match.group(1))
     return found
+
+
+def ids_in(text: str) -> Set[str]:
+    return {match.group(1) for match in map(RULE_ROW.match, text.splitlines()) if match}
+
+
+def numbering_problems(text: str) -> List[str]:
+    """Return what is wrong with the numbering of a rules file, counted from the file itself, never by hand."""
+    numbers = sorted(int(match.group(1).split("-")[1]) for match in map(RULE_ROW.match, text.splitlines()) if match)
+    headings = {int(match.group(1)) for match in map(RULE_HEADING.match, text.splitlines()) if match}
+    problems: List[str] = []
+    if numbers != list(range(1, len(numbers) + 1)):
+        problems.append(f"the rules are not TKT-1 to TKT-{len(numbers)} without a gap or a repeat: {numbers}")
+    if sorted(set(numbers) - headings):
+        problems.append(f"rules without their heading: {sorted(set(numbers) - headings)}")
+    return problems
+
+
+def with_rule(text: str, number: int, heading: bool = True) -> str:
+    """Return the rules file with one more summary row (and its heading), as a ticket adding a rule writes it."""
+    lines = text.splitlines()
+    last_row = max(index for index, line in enumerate(lines) if RULE_ROW.match(line))
+    lines.insert(last_row + 1, f"| [TKT-{number}](#tkt-{number}) | A new rule |")
+    if heading:
+        lines.append(f'## <a id="tkt-{number}"></a>TKT-{number}: A new rule')
+    return "\n".join(lines) + "\n"
 
 
 def registry() -> Dict[str, List[Dict[str, str]]]:
@@ -39,8 +66,23 @@ class TestEnforcement:
     def test_the_registry_names_no_rule_that_does_not_exist(self) -> None:
         assert sorted(set(registry()) - rule_ids()) == []
 
-    def test_the_rules_file_lists_every_rule(self) -> None:
-        assert len(rule_ids()) == 30
+    def test_the_rules_are_numbered_from_one_without_a_gap_each_with_its_heading(self) -> None:
+        text = (ROOT / RULE_FILES[0]).read_text(encoding="utf-8")
+        assert ids_in(text)
+        assert numbering_problems(text) == []
+
+    def test_a_ticket_that_adds_a_rule_needs_no_change_to_these_tests(self) -> None:
+        text = (ROOT / RULE_FILES[0]).read_text(encoding="utf-8")
+        assert numbering_problems(with_rule(text, len(ids_in(text)) + 1)) == []
+
+    @pytest.mark.parametrize(
+        ("offset", "heading"),
+        [(2, True), (0, True), (1, False)],
+        ids=["a gap", "a repeated ID", "a rule without its heading"],
+    )
+    def test_a_badly_numbered_rule_is_found(self, offset: int, heading: bool) -> None:
+        text = (ROOT / RULE_FILES[0]).read_text(encoding="utf-8")
+        assert numbering_problems(with_rule(text, len(ids_in(text)) + offset, heading)) != []
 
     @pytest.mark.parametrize("rule", sorted(rule_ids()))
     def test_each_rule_has_an_enforcer_that_exists(self, rule: str) -> None:

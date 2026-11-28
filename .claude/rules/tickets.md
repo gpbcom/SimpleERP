@@ -704,12 +704,15 @@ pass.
 - An obligation a specification puts on the code is enforced where the code is built: in the ticket harness. The
   screens of a front-end ticket are checked by the ticket check, the plan check and the reviewer (TKT-21).
 - A new rule, or a gap closed, adds its entry in the same change.
+- **No check counts the rules by hand.** The rules are numbered TKT-1 to TKT-n without a gap or a repeat, each with its
+  heading, and the tests read that from the file: a ticket that adds a rule (with the next free ID) changes no test.
 
 **Why:** a rule without an enforcer is found missing only when it has already failed: a front-end ticket would merge
 with its screens untested, and nobody would see it before the next phase.
 
 **Check:** `tests/harness/wiring/test_enforcement.py` fails when a rule has no entry, an entry names a rule that does
-not exist or a file that does not exist, or a rule has only agents as enforcers.
+not exist or a file that does not exist, a rule has only agents as enforcers, or the rules are not numbered TKT-1 to
+TKT-n with their headings; it passes, unchanged, on a rules file with one more rule.
 
 ## <a id="tkt-23"></a>TKT-23: One definition of done, and commands that can run again
 
