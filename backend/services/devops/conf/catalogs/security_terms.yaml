@@ -1,0 +1,26 @@
+# Lower-case terms that make a report a possible vulnerability, kept private (BR-F25-12).
+terms:
+  - vulnerability
+  - vulnerabilities
+  - security
+  - exploit
+  - injection
+  - xss
+  - csrf
+  - password
+  - leak
+  - bypass
+  - privilege
+  - other companies
+  - another company
+  - other company
+  - unauthorised access
+  - unauthorized access
+  - faille
+  - vulnérabilité
+  - sécurité
+  - mot de passe
+  - fuite
+  - autre société
+  - autres sociétés
+  - injection sql

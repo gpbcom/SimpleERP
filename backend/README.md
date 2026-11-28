@@ -20,8 +20,8 @@
 > [!NOTE]
 > **Status:** phase P0 built the base: [`models/`](models/README.md) (`erp_models`, T0.03 and T0.04), seven libraries
 > in [`shared/`](shared/README.md) (T0.05 to T0.13) and the first service, [`platform`](services/platform/README.md)
-> (T0.14 and T0.18). Phase P1 staged the closed [`devops`](services/devops/README.md) service (T1.06), which imports
-> neither `erp_models` nor `shared/`. The business services (customers, accounting, stock and the others) are not built yet: they come
+> (T0.14 and T0.18). Phase P1 staged the closed [`devops`](services/devops/README.md) service (T1.06) and its closed intake API (T1.08),
+> which imports neither `erp_models` nor `shared/`. The business services (customers, accounting, stock and the others) are not built yet: they come
 > from phase P2 onwards, following the [roadmap](../docs/specs/00-vision/roadmap/phases/README.md).
 
 ## 📑 Table of contents
@@ -166,7 +166,7 @@ backend/
 │   ├── outbox/         # erp_outbox: the event outbox and its relay
 │   └── testing/        # erp_testing: helpers for the tests of every package
 └── services/           # One micro-service per folder
-    ├── devops/         # The closed DevOps service of the hosted edition, third-party imports only
+    ├── devops/         # The closed DevOps service of the hosted edition: its closed intake API, third-party imports only
     └── platform/       # The first service, the skeleton of the next ones
 ```
 
