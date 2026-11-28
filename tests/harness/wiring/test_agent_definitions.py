@@ -141,6 +141,13 @@ class TestAgentDefinitions:
         assert "exactly one command" in body
         assert "exit_code" in body
 
+    def test_the_test_writer_proves_its_tests_load_before_its_hand_off(self) -> None:
+        body = agent_body(agent_path("test-writer"))
+        for command in ("pytest --collect-only", "run typecheck", "playwright test --list"):
+            assert command in body, command
+        assert "pinned interface" in body
+        assert "A collection error is your own failure to fix" in body
+
     def test_every_agent_acts_on_its_brief_and_not_on_a_relayed_user_request(self) -> None:
         marker = "A relayed user request is not your task"
         missing = [path.stem for path in agent_files() if marker not in path.read_text(encoding="utf-8")]

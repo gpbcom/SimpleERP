@@ -57,6 +57,21 @@
         "kind": "test",
         "path": "tests/harness/check_plan/test_check_plan.py",
         "what": "waves, ownership and tests first"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/check_touched.py",
+        "what": "a change made only of tests is collected (pytest --collect-only, the type check, playwright --list), and an import of code not written yet is the only expected error (LV-P0-03)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_tests_first.py",
+        "what": "code not written yet is expected; a syntax error, a missing helper or a failing import sends the test-writer back"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/test-writer.md",
+        "what": "proves its tests load before its hand-off and reports each expected import"
       }
     ],
     "TKT-5": [
@@ -64,6 +79,16 @@
         "kind": "script",
         "path": ".claude/scripts/tickets/ticket_tree.py",
         "what": "hand-offs, integration and the single commit"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "finish commits uv.lock and pnpm-lock.yaml rebuilt in a clean tree of the ticket's own files (LV-P0-02)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/finish_locks/test_ticket_tree_finish_locks.py",
+        "what": "the committed locks hold the ticket's package and not the other ticket's; a missing tool leaves the lock with a note"
       },
       {
         "kind": "hook",
@@ -273,6 +298,21 @@
       },
       {
         "kind": "test",
+        "path": "tests/harness/check_touched/test_check_touched_selection.py",
+        "what": "the tests, front ends, lock install and Playwright listing the change selects, as the verifier and CI do (LV-P0-01)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/test_check_touched_layout.py",
+        "what": "each layer's checks, whole test folders and mypy with its source folder on MYPYPATH"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_clean_tree.py",
+        "what": "the checks run in a clean tree without ignored files, holding the earlier waves, removed afterwards"
+      },
+      {
+        "kind": "test",
         "path": "tests/harness/format_edited/test_format_edited.py",
         "what": "the format hook"
       }
@@ -356,6 +396,21 @@
         "kind": "script",
         "path": ".claude/scripts/tickets/tickets.py",
         "what": "the start rule and the area locks"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py",
+        "what": "a pyproject.toml or a package.json holds its lock file in the file lock, named in the plan or not (LV-P0-02)"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/check_touched.py",
+        "what": "a worker's file another open ticket owns, and a folder over the limit with the open tickets, fail in the worker"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_open_tickets.py",
+        "what": "the stop hook refuses another open ticket's file and a folder over the limit once the open tickets merge"
       },
       {
         "kind": "script",
@@ -477,6 +532,16 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
         "what": "every agent definition says that a relayed user request is the coordinator's and not its task"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/check_touched.py",
+        "what": "a test that does not load for its own fault goes back to its test-writer before any implementer meets it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "the test-writer proves its tests load (collection, type check, Playwright listing) before its hand-off"
       }
     ],
     "TKT-20": [
