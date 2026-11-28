@@ -44,12 +44,17 @@ def resolved(main: Path, *refs: str) -> List[str]:
     return [row["ticket"] for row in json.loads(result.stdout)]
 
 
-def plan_run(config: Path, main: Path, ticket: str, returned: bool, age_s: float) -> None:
-    """Write the transcripts of a ``ticket-plan`` workflow run planning a ticket, as Claude Code keeps them."""
+def plan_run(
+    config: Path, main: Path, ticket: str, returned: bool, age_s: float, workflow: str = "ticket-plan"
+) -> None:
+    """Write the transcripts of a ticket workflow run (``ticket-plan`` or ``ticket-run``), as Claude Code keeps them."""
     session = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(main.resolve())) / "session"
+    run_id = f"wf_{workflow}"
     (session / "workflows" / "scripts").mkdir(parents=True, exist_ok=True)
-    (session / "workflows" / "scripts" / "ticket-plan-wf_1.js").write_text("export const meta = {}\n", encoding="utf-8")
-    run = session / "subagents" / "workflows" / "wf_1"
+    (session / "workflows" / "scripts" / f"{workflow}-{run_id}.js").write_text(
+        "export const meta = {}\n", encoding="utf-8"
+    )
+    run = session / "subagents" / "workflows" / run_id
     run.mkdir(parents=True, exist_ok=True)
     events = [{"type": "launched"}, {"type": "started", "key": "k1", "label": f"planner {ticket}"}]
     if returned:
@@ -218,3 +223,17 @@ class TestGroups:
         report = run(main, "watch", PHASE, "--once").stdout
         assert f"⬜ {NEXT}" in report
         assert "Waiting for the person" in report
+
+    def test_a_ticket_whose_run_is_at_its_gate_is_running_and_holds_its_area(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = make_repo(tmp_path)
+        write_plan(main, NEXT, APPROVED)
+        write_plan(main, SAME_AREA, APPROVED)
+        monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+        plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0, workflow="ticket-run")
+        report = run(main, "watch", PHASE, "--once").stdout
+        assert f"🔄 {NEXT}" in report
+        assert "CAN START" not in report
+        assert f"{NEXT} starts now and changes the same area" in report
+        assert lines(run(main, "next", PHASE)) == []

@@ -116,6 +116,7 @@ STATES = [
     ("no_plan", "⬜", "no plan"),
 ]
 PLAN_WORKFLOW = "ticket-plan"
+RUN_WORKFLOW = "ticket-run"
 JOURNAL_TYPES = {"launched", "started", "result"}
 JOURNAL_QUIET_S = 90
 RUN_STALLED_S = 20 * 60
@@ -309,6 +310,19 @@ def plan_run_active(run: Path, now: float) -> Optional[str]:
     return found.group(0) if found else None
 
 
+def live_tickets(main: Path, workflow: str) -> Set[str]:
+    """Return the tickets a workflow (``ticket-plan`` or ``ticket-run``) works on now, read from its journals."""
+    now = time.time()
+    found: Set[str] = set()
+    for project in claude_projects(main):
+        for script in project.glob(f"*/workflows/scripts/{workflow}-*.js"):
+            run = script.parents[2] / "subagents" / "workflows" / script.name[len(workflow) + 1 : -len(".js")]
+            ticket = plan_run_active(run, now)
+            if ticket:
+                found.add(ticket)
+    return found
+
+
 def planning_tickets(main: Path) -> Set[str]:
     """Return the tickets whose plan a ``ticket-plan`` workflow is writing now, read from the workflows' journals.
 
@@ -317,14 +331,31 @@ def planning_tickets(main: Path) -> Set[str]:
           it from a ticket nobody planned. Without this, ``watch`` of a group that ``/issue-plan`` is planning ended
           at its first report, every ticket "waiting for the person" (TKT-20).
     """
-    now = time.time()
-    found: Set[str] = set()
-    for project in claude_projects(main):
-        for script in project.glob(f"*/workflows/scripts/{PLAN_WORKFLOW}-*.js"):
-            run = script.parents[2] / "subagents" / "workflows" / script.name[len(PLAN_WORKFLOW) + 1 : -len(".js")]
-            ticket = plan_run_active(run, now)
-            if ticket:
-                found.add(ticket)
+    return live_tickets(main, PLAN_WORKFLOW)
+
+
+def starting_tickets(main: Path, running: Set[str]) -> Set[str]:
+    """Return the tickets whose ``ticket-run`` workflow is live but not recorded as open yet.
+
+    Notes:
+        - A run records its ticket only at ``ticket_tree.py prepare``, after its gate, plan check and start rule.
+          Until then the ticket looked approved and free: ``watch`` printed ``CAN START`` for it, and for every
+          ticket sharing its area, so ``/issue-run`` could start a ticket twice or start two tickets on the same
+          files (2026-11-28, T1.08 then T1.20 and T1.29 in ``backend/services/devops``, TKT-16).
+    """
+    return live_tickets(main, RUN_WORKFLOW) - running
+
+
+def starting_overlaps(main: Path, ticket: str, starting: Set[str]) -> List[str]:
+    """Return why a ticket waits for a ticket that starts now and changes one of its areas or plan files."""
+    tickets = graph(main)
+    mine, files = area_of(tickets, ticket), plan_files(main, ticket)
+    found: List[str] = []
+    for other in sorted(starting - {ticket}):
+        if shared_areas(mine, area_of(tickets, other)):
+            found.append(f"{other} starts now and changes the same area: wait for it (area lock).")
+        elif shared_files(files, plan_files(main, other)):
+            found.append(f"{other} starts now and changes the same files: wait for it (file lock).")
     return found
 
 
@@ -556,6 +587,7 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
     done = merged | finished
     running = open_tickets(main)
     planning = planning_tickets(main)
+    starting = starting_tickets(main, set(running))
     tickets = graph(main)
     all_done = set(done_tickets(main))
     found: List[Dict[str, object]] = []
@@ -566,11 +598,15 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
             state = "review"
         elif ticket in running:
             state = "code_review" if plan_state(main, ticket) == "code_review" else "running"
+        elif ticket in starting:
+            state = "running"
         else:
             state = plan_state(main, ticket)
             if state in ("no_plan", "planned") and ticket in planning:
                 state = "planning"
         blockers = problems(main, ticket, done, merged, all_done) if state == "approved" else []
+        if state == "approved" and not blockers:
+            blockers = starting_overlaps(main, ticket, starting)
         deps = [d for d in tickets.get(ticket, {}).get("deps", []) if d not in done]  # type: ignore[union-attr]
         found.append(
             {

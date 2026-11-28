@@ -612,6 +612,10 @@ the work in progress. A private repository of a free account has no branch prote
   - a ticket whose acceptance needs an external item (a partner, a real company, a certification), and whose work
     only exists once that item has happened (its `field` entry in the graph), waits for it.
 
+  - a ticket whose `ticket-run` workflow is live (read from the workflows' journals under `CLAUDE_CONFIG_DIR`)
+    counts as running even before its `prepare` records it: `next` and `watch` never offer it again, and an approved
+    ticket that shares one of its areas or plan files waits for it, as for an open ticket.
+
   `/ticket-run <ID> --force` starts anyway, on the person's decision, and logs the problems in `PROGRESS.md`. The verdict is the
   exit code of `tickets.py check`, reported unchanged by the `runner` agent: no agent judges the start rule.
 - The checks of each ticket also count, in `structure with open tickets`, the Python files of every source and test
