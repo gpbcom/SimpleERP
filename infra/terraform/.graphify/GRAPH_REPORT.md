@@ -1,7 +1,7 @@
 # Graph Report - terraform
 
 ## Corpus Check
-- 40 files · ~2,027 words
+- 56 files · ~3,196 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

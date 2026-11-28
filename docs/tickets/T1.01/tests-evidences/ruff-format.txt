@@ -1,0 +1,5 @@
+$ uv run ruff format --check tests/infra/helm/runners/test_runners_chart.py tests/infra/helm/runners/test_runners_egress_proxy.py tests/infra/helm/runners/test_runners_helm_tests.py tests/infra/helm/runners/test_runners_network_policies.py tests/infra/helm/runners/test_runners_scale_set_values.py tests/infra/terraform/runners/test_runners_roots.py
+(cwd ., on the ticket's own files only)
+
+6 files already formatted
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead

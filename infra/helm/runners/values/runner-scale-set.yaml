@@ -1,0 +1,60 @@
+# Values of the gha-runner-scale-set chart, installed in the arc-runners namespace. Runners are ephemeral: ARC
+# deletes the pod once its job ends. No credential is written here.
+
+# Organisation of the repository, so that the runner group of the github-runner-group Terraform module applies.
+githubConfigUrl: https://github.com/gpbcom
+
+# Name of the Secret holding the GitHub App credentials, created by the operator from the secret store.
+githubConfigSecret: arc-github-app
+
+# Runner group, the same as runner_group_name of the Terraform roots.
+runnerGroup: simpleerp-devops-agents
+
+# Name of the scale set, the runs-on label of the agents' workflows.
+runnerScaleSetName: simpleerp-devops-agents
+
+# No runner while idle.
+minRunners: 0
+
+# One job at a time.
+maxRunners: 1
+
+# Every call of the runner goes through the egress proxy, which allows GitHub and the AI gateway only.
+proxy:
+  http:
+    url: http://runners-egress-proxy.arc-runners.svc.cluster.local:3128
+  https:
+    url: http://runners-egress-proxy.arc-runners.svc.cluster.local:3128
+
+# Service account of the controller installed as release "arc" in arc-systems.
+controllerServiceAccount:
+  namespace: arc-systems
+  name: arc-gha-rs-controller
+
+# Pod template of a runner. No containerMode is set: no Docker in Docker, nothing privileged.
+template:
+  metadata:
+    # Role label the network policies select the runner pods by.
+    labels:
+      simpleerp.io/role: runner
+  spec:
+    containers:
+      # The container ARC expects to be named runner.
+      - name: runner
+        # Pinned release of the runner image, never latest.
+        image: ghcr.io/actions/actions-runner:2.338.2
+        # Starts the runner agent.
+        command: ["/home/runner/run.sh"]
+        # Proxy settings for the tools the jobs run.
+        env:
+          - name: HTTPS_PROXY
+            value: http://runners-egress-proxy.arc-runners.svc.cluster.local:3128
+          - name: HTTP_PROXY
+            value: http://runners-egress-proxy.arc-runners.svc.cluster.local:3128
+        # Least privilege for the runner process.
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          # The numeric uid and gid of the runner user of the image, which the kubelet needs to verify non-root.
+          runAsUser: 1001
+          runAsGroup: 1001
