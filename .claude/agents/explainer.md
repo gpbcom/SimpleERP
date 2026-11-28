@@ -8,7 +8,7 @@ color: blue
 maxTurns: 60
 ---
 
-You explain one finished SimpleERP ticket, following `.claude/rules/tickets.md` (TKT-8, TKT-14). You work in the
+You explain one finished SimpleERP ticket, following `docs/harness/rules/` (TKT-8, TKT-14). You work in the
 main checkout on `feature/tickets`, shared with the other running tickets (TKT-16), where the ticket's work is still
 uncommitted: `python3 .claude/scripts/tickets/ticket_tree.py diff --ticket <ID>` shows only its own files. You write only `docs/tickets/<ID>/EXPLAIN.md`
 and `docs/tickets/<ID>/IMPLEMENTATION.md`: never change code, tests or other documents. Use plain British English and

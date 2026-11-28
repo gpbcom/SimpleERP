@@ -1,0 +1,38 @@
+# <a id="tkt-3"></a>TKT-3: The plan and its approval
+
+A rule of the SimpleERP ticket harness: [all the rules](README.md), and the index every session loads,
+[`.claude/rules/tickets.md`](../../../.claude/rules/tickets.md#tkt-3).
+
+**Rule:** `PLAN.md` starts with `**Plan:** 🟡 Awaiting approval`. Its ` ```json ` block, folded at the end of the
+page, is the only source of the task graph and the one the workflow reads. `python3 .claude/scripts/tickets/plan.py render
+--ticket <ID>` writes from it, for the person, the waves table, a Mermaid dependency graph and one section per task
+with every field; that view is never edited by hand, and `plan.py check` prints nothing when it is up to date. Each task has: `id` (`K01`...), `title`, `agent` (an agent of
+`.claude/agents/`), `depends_on`, `files` (the files it alone may change), `brief`, `done_when`, and `interface`. The waves are computed
+from `depends_on`. **The person approves by changing the line to `**Plan:** 🟢 Approved`**; `/ticket-run` refuses any
+other status.
+
+- **The planner starts from facts, not from a search.** Before the planner runs, `/ticket-plan` writes
+  `docs/tickets/<ID>/tests-evidences/planner-facts.md` with
+  `python3 .claude/scripts/tickets/planning/planner_facts.py --ticket <ID>`, read from git and the files, never by a
+  model: the open tickets and the files each holds (and the tickets committed on `feature/tickets`, not merged), the
+  shared files (lock files, root manifests, the pages of `docs/technical/`, the READMEs of container folders) with
+  their holder, the folders of the ticket's areas at or near the folder limit of `AGENT.md`, and the public interface
+  (modules, classes, fields, signatures) of each prerequisite of the ticket graph. The planner uses them as they are.
+- **The tests and the code meet on a pinned interface.** Each `test-writer` task, and each `implementer` or
+  `frontend-implementer` task that creates a Python or TypeScript module, holds in `interface` the module paths,
+  classes, signatures and exceptions the tests are written against, the same text for both, and `/ticket-plan` copies
+  it into their briefs, which the workers read. A plan written before `interface` existed (no task carries it) keeps
+  the check it was approved under, so that a ticket already running continues (TKT-11).
+
+**Why:** the person's single gate is the plan: once approved, the graph runs to the end without supervision. In P0
+(`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-03 and LV-P0-06) each plan cost 1.55M opus tokens, much of it finding
+again what a script reads in a second, 21 plans were changed later, mostly for a file another ticket owned, and 25
+rounds sent 49 test files back because the tests and the code had each guessed the interface.
+
+**Check:** `/ticket-run` reads the status first and stops when it is not approved. `python3 .claude/skills/ticket/scripts/check_plan.py <ID>`
+prints nothing (graph, waves, file ownership, tests first, and the pinned interfaces): `/ticket-plan` runs it after
+writing `PLAN.md`, and `/ticket-run` runs it at the gate. The tests of `tests/harness/check_plan/test_check_plan_interfaces.py`
+(a test-writer or an implementer that pins no interface is refused, a plan from before is not),
+`tests/harness/planner_facts/test_planner_facts.py` (each fact is read from a fixture repository) and
+`tests/harness/workflows/test_plan_facts_and_interfaces.py` (the planner is given the facts and the interface reaches
+both briefs) pass.

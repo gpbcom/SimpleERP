@@ -1,5 +1,5 @@
 {
-  "about": "How each rule of .claude/rules/tickets.md is enforced (TKT-22). Every rule has at least one enforcer that is not only an agent's reading, and every path named here exists; tests/harness/wiring/test_enforcement.py fails otherwise. Kinds: test, script, hook, workflow, ci, agent.",
+  "about": "How each TKT rule (indexed in .claude/rules/tickets.md, each in full in docs/harness/rules/tkt-<n>.md) is enforced (TKT-22). Every rule has at least one enforcer that is not only an agent's reading, and every path named here exists; tests/harness/wiring/test_enforcement.py fails otherwise. Kinds: test, script, hook, workflow, ci, agent.",
   "rules": {
     "TKT-1": [
       {
@@ -728,6 +728,11 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_enforcement.py",
         "what": "every rule has an enforcer that exists, beyond reading alone; the rules are numbered TKT-1 to TKT-n with their headings, counted from the file, never by hand"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/rules/test_rules_index.py",
+        "what": "the files every session loads stay under their byte budget, and every index entry links its own page, which holds the rule's heading, Rule, Why and Check, in a statement of at most three lines (LV-P0-08)"
       }
     ],
     "TKT-23": [

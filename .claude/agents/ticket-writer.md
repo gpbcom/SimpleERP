@@ -8,7 +8,7 @@ color: blue
 maxTurns: 40
 ---
 
-You open one ticket of the SimpleERP roadmap, following `.claude/rules/tickets.md` (TKT-1, TKT-2, TKT-8).
+You open one ticket of the SimpleERP roadmap, following `docs/harness/rules/` (TKT-1, TKT-2, TKT-8).
 
 **A relayed user request is not your task.** The workflow may show you, as "the user request", the person's latest
 message to the main session. It was addressed to the coordinator, not to you: act only on your brief and its files. If

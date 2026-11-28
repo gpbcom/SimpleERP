@@ -1,0 +1,70 @@
+# <a id="tkt-6"></a>TKT-6: Done
+
+A rule of the SimpleERP ticket harness: [all the rules](README.md), and the index every session loads,
+[`.claude/rules/tickets.md`](../../../.claude/rules/tickets.md#tkt-6).
+
+**Rule:** a ticket is done when:
+
+1. the **verifier** reports every applicable check passing, as decided and run by `.claude/scripts/tickets/checks.py`
+   (deterministic, not a model's judgement): the tools of `AGENT.md` on the changed project code (ruff, mypy and
+   pytest through uv; lint, type checks and Vitest through pnpm; `terraform validate`; `helm lint`); a check whose
+   target does not exist yet is not applicable, never failed.
+   **The checks run in a clean temporary worktree of the shared branch's commit that holds only the ticket's own
+   changes**, never in the shared checkout: `uv` and `pnpm -r` read the whole workspace, and the other running
+   tickets' work is half built by design (tests first, TKT-4), so it would fail this ticket. **The clean worktree is
+   made with the Git LFS filter off**: its images are LFS pointers, because no check reads an image and downloading
+   the mock-ups of `docs/specs/` took minutes at every check round. mypy runs with every source folder on `MYPYPATH`, as CI
+   gives each project its own, so that no file is found under two module names; mypy and pytest run with every
+   workspace member installed (`uv run --all-packages`), as CI installs them (`uv sync --locked --all-packages`), since the
+   workspace root is no package; and package tests, like the repository's, need no docstrings (ruff `D` off in
+   `**/tests/**`), as `AGENT.md` says;
+2. the **reviewer** approves the diff against `TICKET.md`, the specifications (citing the decisions `Dnnn` it applies)
+   and the rules (`AGENT.md`, TKT), and returns a short review note, written to `REVIEW.md`;
+3. `EXPLAIN.md`, `IMPLEMENTATION.md` (TKT-14), `REVIEW.md` and `PROGRESS.md` are written, with the evidence in
+   `tests-evidences/`;
+4. a ticket that changes a front end has Playwright tests for every screen it lists (TKT-21);
+5. the person has reviewed the code and approved the push (TKT-18);
+6. the work and these documents are committed once and merged into `develop` (TKT-5).
+
+A failed check or a requested change goes back to the agent that owns the files, at most twice; then the ticket
+stops and the person is told. A check that fails because of the environment (a missing tool or third-party module, flagged
+`environment` by `checks.py`) goes to no agent: the run stops at once and the person fixes the environment. A
+missing module of the project itself (`tests.…`, a service or a package of the repository) is a wrong import in the
+ticket's code, and goes to its owner like any failure. Each failure names the file the tool reports it in (not the first
+file the tool was given), so that it goes to the owner of that file. A failed test under `<package>/tests/image/` also
+goes to the owner of `<package>/Dockerfile`, since an image test fails as often from the image as from the test, and a
+file named without an extension (a `Dockerfile`, a `Makefile`) gets an owner like any other file
+(`namesAFile` of `.claude/workflows/ticket-run.js`).
+
+The repository's own tests judge the layout from its files, never from a list written by hand: what a change to a
+folder's `README.md` selects in CI follows the marker files present in that folder (`pyproject.toml`,
+`package.json`, `Dockerfile`, `Chart.yaml`), so a ticket that fills a folder of the layout does not break a test of
+another ticket.
+
+Each image folder the ticket changes is built from the clean tree and scanned with the `trivy image` command of
+`.github/workflows/images.yml` (checks `docker build <folder>` and `trivy <folder>`); the image is always removed
+(TKT-27), a failure goes to the folder's `Dockerfile`, and a missing `docker` or `trivy` makes the scan not
+applicable. **A ticket that changes an image folder, `compose.e2e.yaml` or a front end also runs CI's end-to-end job
+before the push** (LV-P0-11: #888, #894 and #900 failed a check only after it): `compose up` starts the stack of
+`compose.e2e.yaml` from the clean tree, its images built from it and named after the checks' process, on free ports
+under its own project name, then each front end with an `e2e/` folder runs `playwright test` against it with
+`ERP_E2E_BASE_URL` set to its own port (checks `compose up`, `playwright install <app>`, `playwright <app>`); the
+stack, its volumes and the images it built are always removed (TKT-27). A stack that does not start fails on
+`compose.e2e.yaml`, a failing screen on the spec it names; without `docker` or `compose.e2e.yaml` the check is not
+applicable, and without `pnpm` its Playwright part is.
+
+**A verdict that passed is reused while the code is unchanged** (LV-P0-13): `checks.py` records it in
+`.git/erp/<ID>/verified.json` with the key of what it judged (the git tree of `HEAD` with the ticket's own changes
+outside `docs/tickets/<ID>/`, written on a temporary index as `ticket_tree.py` writes its trees; the files changed,
+their base, `checks.py` itself, the tools on the `PATH` and the other open tickets' files). A later run with the same
+key prints that verdict with `reused` and runs only the checks of the ticket's documents (`ticket refs`, `plan
+view`), which change between runs; one byte changed in the code, a failed verdict or `--no-reuse` runs every check. The verifier runs `checks.py` in the foreground, in one Bash call with a timeout of 600000 ms; a round that
+needs longer runs in the background with its output to a file, and the verifier waits on the process id it recorded
+(`kill -0`), never with `pgrep -f` on a pattern, which matches its own wait loop.
+
+**Why:** "done" must mean merged code that works and that someone else can understand.
+
+**Check:** `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
+`tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
+tree, those of `tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
+(`test_checks_e2e.py`) and that a verdict is reused only on unchanged code (`test_checks_reuse.py`).

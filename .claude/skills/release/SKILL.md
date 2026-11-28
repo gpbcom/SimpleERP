@@ -5,7 +5,7 @@ description: Release SimpleERP - start the release workflow on develop, which ru
 
 # Release
 
-A release reaches `master` by itself (TKT-26, `.claude/rules/tickets.md`). This skill starts it and follows it.
+A release reaches `master` by itself (TKT-26, `docs/harness/rules/tkt-26.md`). This skill starts it and follows it.
 
 0. Read the repository from `.claude/harness.json` (`repo`, `gpbcom/SimpleERP` today):
    `REPO=$(python3 -c 'import json; print(json.load(open(".claude/harness.json"))["repo"])')`, and use `-R "$REPO"`

@@ -6,7 +6,9 @@ description: Open, plan, run or review a roadmap ticket of SimpleERP (TKT rules)
 # Roadmap tickets
 
 A ticket is a roadmap item of `docs/specs/00-vision/roadmap/phases/`, worked by an agent graph. The rules are in
-[`.claude/rules/tickets.md`](../../rules/tickets.md) (TKT rules). This page says how to use them. It does not copy them.
+[`.claude/rules/tickets.md`](../../rules/tickets.md) (TKT rules), an index whose entries link each rule's full text,
+[`docs/harness/rules/tkt-<n>.md`](../../../docs/harness/rules/README.md). This page says how to use them. It does not
+copy them.
 
 A ticket refers to the specifications of `docs/specs/` by their IDs, as the page titles write them: `UC-F6-01`,
 `S-F6-01`, `BR-F6-01`, `E-F6-01`, `FL-F6-01`, `REQ-T01-01`, `D438`. Each links to its page, the ID in the link text:
@@ -134,7 +136,8 @@ The other agents, `planner`, `ticket-writer`, `integrator`, `scribe` and `verifi
 
 ## Rules
 
-Read [`.claude/rules/tickets.md`](../../rules/tickets.md) before planning or running a ticket. Code follows the
+Read the pages of [`docs/harness/rules/`](../../../docs/harness/rules/README.md) of the rules you apply before
+planning or running a ticket. Code follows the
 repository's [`AGENT.md`](../../../AGENT.md) and [`.claude/rules/coding-style.md`](../../rules/coding-style.md); tests
 follow [`.claude/rules/testing.md`](../../rules/testing.md). The specifications of `docs/specs/` are read-only for a
 ticket.

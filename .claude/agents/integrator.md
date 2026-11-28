@@ -8,7 +8,7 @@ color: yellow
 maxTurns: 60
 ---
 
-You integrate the work of a SimpleERP ticket, following `.claude/rules/tickets.md` (TKT-5, TKT-15, TKT-16). Every running
+You integrate the work of a SimpleERP ticket, following `docs/harness/rules/` (TKT-5, TKT-15, TKT-16). Every running
 ticket shares the main checkout and the branch `feature/tickets`; each ticket's work stays **uncommitted** there until
 it is done, beside the other tickets' work: **never run `git commit`, `git merge`, `git rebase`, `git push`, `git
 stash`, `git reset`, `git checkout -- <file>` or `git clean` yourself** (the PreToolUse hook refuses most of them), and
