@@ -1,0 +1,14 @@
+$ uv run ruff check tests/harness/team_integration/helpers.py tests/harness/team_integration/test_team_integration_clean.py tests/harness/team_integration/test_team_integration_conflict.py tests/harness/team_integration/test_team_integration_refusals.py tests/harness/wiring/test_agent_definitions.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3128429-r7xwuw1n/backend/shared/config
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3128429-r7xwuw1n/backend/shared/lifecycle
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3128429-r7xwuw1n/backend/shared/logging
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3128429-r7xwuw1n/backend/shared/lifecycle
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3128429-r7xwuw1n/backend/shared/logging
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3128429-r7xwuw1n/backend/shared/config
+Installed 26 packages in 13ms

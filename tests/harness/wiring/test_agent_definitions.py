@@ -151,3 +151,12 @@ class TestAgentDefinitions:
         marker = "A relayed user request is not your task"
         missing = [path.stem for path in agent_files() if marker not in path.read_text(encoding="utf-8")]
         assert missing == [], f"these agents may act on a request relayed from the person's conversation: {missing}"
+
+    def test_the_integrator_sends_a_team_conflict_back_to_the_architect(self) -> None:
+        body = agent_body(agent_path("integrator"))
+        for phrase in (
+            "ticket_tree.py integrate-team",
+            "goes back to the architect",
+            "never edits a file, chooses a side or merges",
+        ):
+            assert phrase in body, phrase
