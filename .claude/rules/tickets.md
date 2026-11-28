@@ -246,7 +246,21 @@ another ticket.
 Each image folder the ticket changes is built from the clean tree and scanned with the `trivy image` command of
 `.github/workflows/images.yml` (checks `docker build <folder>` and `trivy <folder>`); the image is always removed
 (TKT-27), a failure goes to the folder's `Dockerfile`, and a missing `docker` or `trivy` makes the scan not
-applicable. The verifier runs `checks.py` in the foreground, in one Bash call with a timeout of 600000 ms; a round that
+applicable. **A ticket that changes an image folder, `compose.e2e.yaml` or a front end also runs CI's end-to-end job
+before the push** (LV-P0-11: #888, #894 and #900 failed a check only after it): `compose up` starts the stack of
+`compose.e2e.yaml` from the clean tree, its images built from it and named after the checks' process, on free ports
+under its own project name, then each front end with an `e2e/` folder runs `playwright test` against it with
+`ERP_E2E_BASE_URL` set to its own port (checks `compose up`, `playwright install <app>`, `playwright <app>`); the
+stack, its volumes and the images it built are always removed (TKT-27). A stack that does not start fails on
+`compose.e2e.yaml`, a failing screen on the spec it names; without `docker` or `compose.e2e.yaml` the check is not
+applicable, and without `pnpm` its Playwright part is.
+
+**A verdict that passed is reused while the code is unchanged** (LV-P0-13): `checks.py` records it in
+`.git/erp/<ID>/verified.json` with the key of what it judged (the git tree of `HEAD` with the ticket's own changes
+outside `docs/tickets/<ID>/`, written on a temporary index as `ticket_tree.py` writes its trees; the files changed,
+their base, `checks.py` itself, the tools on the `PATH` and the other open tickets' files). A later run with the same
+key prints that verdict with `reused` and runs only the checks of the ticket's documents (`ticket refs`, `plan
+view`), which change between runs; one byte changed in the code, a failed verdict or `--no-reuse` runs every check. The verifier runs `checks.py` in the foreground, in one Bash call with a timeout of 600000 ms; a round that
 needs longer runs in the background with its output to a file, and the verifier waits on the process id it recorded
 (`kill -0`), never with `pgrep -f` on a pattern, which matches its own wait loop.
 
@@ -254,7 +268,8 @@ needs longer runs in the background with its output to a file, and the verifier 
 
 **Check:** `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
 `tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
-tree.
+tree, those of `tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
+(`test_checks_e2e.py`) and that a verdict is reused only on unchanged code (`test_checks_reuse.py`).
 
 ## <a id="tkt-7"></a>TKT-7: Models and cost (balanced tier)
 
@@ -356,11 +371,31 @@ which writes, between the `<!-- timings -->` markers of `PROGRESS.md`, measured 
 - per run: per phase and **per step**, the start, end, elapsed time and tokens.
 
 The 📝 Events table above it holds what the timings cannot measure: approvals, decisions, merges, verdicts, stops,
-each with its time.
+each with its time. **Its rows are written by a command, never by hand** (LV-P0-09: the scribe spent 136 steps and
+56 million tokens on them in P0): `python3 .claude/scripts/reports/progress.py event --ticket <ID> --step <event>
+--by <who> --result <result>`, or one `--row "| <event> | <by> | <result> |"` per row as the workflows note them. It
+times each row (`--at`, else the current minute), makes the table when it is missing, and never writes the same row
+twice (TKT-23). The scribe keeps the review note, the follow-ups and the plan.
+
+What the timings measure, they measure once and in full:
+
+- **each API call counts once.** A transcript writes one row per content block of a reply, each with the reply's
+  whole usage; summing the rows counted the tokens of P0 about 2.4 times (200 transcripts). The rows of one message
+  id are one call. Figures written before 2026-11-28 are higher for it, until `timings --write` runs again;
+- **📦 the context of each step's first call** (smallest, median, largest): what a step reads before it does
+  anything (system prompt, tools, instruction files, brief), the fixed context every step pays (LV-P0-15);
+- **the person's code review** (TKT-18): `progress.py review --ticket <ID> --start` when the person starts reading
+  the diff and `--end` when they are done, two events timed to the second, each written once;
+- **the coordinator's work** (TKT-30): `progress.py coordinator --phase P<n> --write` writes
+  `docs/tickets/HARNESS-WORK-P<n>.md`, the active time and the tokens of the main session and of the agents it
+  started outside the ticket workflows, by the branch they worked on (harness and fix branches, the tickets' branch,
+  the rest), from the first ticket of the phase.
 
 **Why:** the person decides the cost tier (TKT-7) and the pace of the roadmap from real durations and consumption.
 
-**Check:** `PROGRESS.md` of every ticket has the timings block, updated after its last run.
+**Check:** `PROGRESS.md` of every ticket has the timings block, updated after its last run; the tests of
+`tests/harness/progress/` pass (event rows written once and in order, a table made when missing, each API call
+counted once, the first-call context, the code review events, the coordinator's work split by branch).
 
 ## <a id="tkt-11"></a>TKT-11: Re-running continues
 
@@ -596,9 +631,14 @@ on a fixture roadmap of eleven phases.
 - The person reviews the code where it lies, uncommitted in the main checkout (`python3 .claude/scripts/tickets/ticket_tree.py
   diff --ticket <ID>` shows only this ticket's files; VS Code's Source Control shows every running ticket), with
   `EXPLAIN.md` as the guide. They may change it.
+- The person's review is timed: `python3 .claude/scripts/reports/progress.py review --ticket <ID> --start` when they
+  start reading, `--end` when they are done, run by the person or by the coordinator on their word (TKT-10). The
+  harness-efficiency report reads the time it took (TKT-30).
 - **The person approves by changing the line to `**Push:** 🟢 Approved`**, then runs `/ticket-run <ID>` again. That run
   skips the waves and the review already done, runs the checks again (the person may have changed the code), checks
-  the documents, then commits and pushes with the pull request (TKT-5, TKT-15).
+  the documents, then commits and pushes with the pull request (TKT-5, TKT-15). **When the code is unchanged since the
+  last verify that passed, the checks reuse that verdict** instead of running again (`checks.py`, TKT-6, LV-P0-13):
+  only the ticket's documents are checked again; a change of one byte, even the person's, runs every check.
 - An approval written before every task is integrated does not count: the run does the work and stops for review
   again.
 
@@ -606,7 +646,9 @@ on a fixture roadmap of eleven phases.
 a diff, and a pushed pull request is merged by GitHub as soon as CI passes (TKT-15), with no other chance to stop it.
 
 **Check:** the workflow returns `awaitingReview` and makes no commit while `PLAN.md` does not say `**Push:** 🟢
-Approved`; `grep -n 'tkt-18' .claude/rules/tickets.md` finds the summary row and the heading.
+Approved`; the tests of `tests/harness/checks/pre_push/test_checks_reuse.py` (an unchanged tree reuses the verdict,
+one byte changed runs every check) and `tests/harness/progress/records/test_progress_review.py` pass; `grep -n
+'tkt-18' .claude/rules/tickets.md` finds the summary row and the heading.
 
 ## <a id="tkt-19"></a>TKT-19: Blocking files go back to their owner
 
@@ -653,6 +695,13 @@ definition that does not say a relayed user request is not its task.
   <refs>`, which approves every plan of the group that awaits approval and passes `check_plan.py`, records it in each
   `PROGRESS.md` and moves the cards. The PreToolUse hook asks the person before Claude runs it: the approval stays
   theirs (TKT-3).
+- **A new phase is rehearsed with its pilots first** (LV-P0-10: the harness changed twelve times while P0 ran, most
+  of them for the first ticket of a kind, and #878 held T0.03 and T0.05). `python3
+  .claude/scripts/reports/roadmap_gantt.py pilots --phase P<n>` lists, from the ticket graph, one pilot per kind of
+  new area of the phase (an area no earlier phase names: a new service image, a front end, Compose, Helm, Terraform,
+  the harness...): the ticket of that kind with the fewest prerequisites of the phase before it. `/issue-run` starts
+  only those pilots, fixes each harness gap they meet the harness way (TKT-22), and starts the rest of the phase once
+  `pilots` prints `no pilot left` (each kind has a merged ticket); the person may skip it.
 - **`/issue-run <refs>`** starts, at once, every approved ticket of the group that the start rule allows
   (`tickets.py next`), with no fixed number of lanes; it follows the group with `tickets.py watch <refs>` (a report
   every 2 minutes, TKT-9) and starts each ticket as soon as its `▶️ CAN START` line appears, until the group is merged.
@@ -663,7 +712,9 @@ start rule pace the runs, keeps the agents busy while the person reviews ([⛓�
 plan](../../docs/specs/00-vision/roadmap/phases/parallel-plan.md)).
 
 **Check:** the tests of `tests/harness/tickets/test_groups.py` pass, among them the watch that keeps going while the
-plans of the group are written; `grep -n 'tkt-20' .claude/rules/tickets.md` finds the summary row and the heading.
+plans of the group are written, and those of `tests/harness/roadmap_gantt/test_roadmap_gantt_pilots.py` (one pilot per
+kind of new area, none once a ticket of that kind is merged); `grep -n 'tkt-20' .claude/rules/tickets.md` finds the
+summary row and the heading.
 
 ## <a id="tkt-21"></a>TKT-21: Front-end tickets list their screens and test them with Playwright
 
@@ -931,7 +982,11 @@ pass; `grep -n 'tkt-29' .claude/rules/tickets.md` finds the summary row and the 
      `tests-evidences/`, the ticket graph (dependencies, size estimates) and the first-parent history of
      `origin/develop` (the merge of each ticket, and the harness, CI and fix merges during the phase and after it:
      the harness gaps it met). With `gh` logged in, it adds each pull request's open-to-merge time and the check runs
-     of the tickets' pushed commits; without it, those are "not known" (TKT-24).
+     of the tickets' pushed commits and whether a pull request was left to a person (`needs-person`, TKT-15);
+     without it, those are "not known" (TKT-24). It also reads what `progress.py` records besides the timings (TKT-10):
+     the person's code review time, the context of each step's first call, and the coordinator's work of
+     `docs/tickets/HARNESS-WORK-P<n>.md`, which `progress.py coordinator --phase P<n> --write` writes first, on the
+     machine that holds the transcripts.
   2. The `harness-efficiency` skill (`.claude/skills/harness-efficiency/`), run by the `efficiency-analyst` agent
      (TKT-7), writes the report from its template: header and status callout, 📑 Table of contents, 📊 Phase at a
      glance, ⏱️ Where the time went, 🪙 Where the tokens went, 🔁 Rework, 🧱 Harness gaps met during the phase, 👤 The
@@ -948,7 +1003,12 @@ pass; `grep -n 'tkt-29' .claude/rules/tickets.md` finds the summary row and the 
   in the main checkout or committed on `origin/develop`, and names the command to run; `--force` starts it anyway, on
   the person's decision, and logs the problem. `efficiency.py check` with no phase also names the missing report of
   every done phase.
-- The report is published like any harness change, on a `feature/harness-*` branch (TKT-28).
+- The report is published like any harness change, on a `feature/harness-*` branch (TKT-28), with its
+  `HARNESS-WORK-P<n>.md`. Once a phase is done, its measured agent time recalibrates the estimates of the next ones:
+  `python3 .claude/scripts/reports/roadmap_gantt.py calibrate --from-phase P<n> --write` sets `hours.agent` of the
+  ticket graph (the median of a size with at least three tickets, else its estimate times the phase's ratio of measured
+  to estimated time) and records the calibration in `hours.calibration`; `roadmap_gantt.py build` then redraws the
+  parallel plan (LV-P0-14).
 
 **Why:** the person asked on 2026-11-28: "After each milestone is over create a detailed harness efficiency markdown
 file, colourised, exhaustive, with icons [...] The idea is to have the list of levers to improve the harness." P0 ran
@@ -959,5 +1019,8 @@ to the harness can be shown to have paid off.
 **Check:** `python3 .claude/scripts/reports/efficiency.py check` prints nothing; the tests of
 `tests/harness/efficiency/` pass (the collector on fixture tickets, a report without its sections or with a
 placeholder refused, a done phase without its report named, the start rule refusing a ticket of the next phase until
-the report is valid in the checkout or on `develop`, `--force` passing, and every report of the repository valid);
+the report is valid in the checkout or on `develop`, `--force` passing, every report of the repository valid, and the
+code review time, the first-call context, the coordinator's work and the pull requests left to a person read), those
+of `tests/harness/progress/test_progress_coordinator.py` and `tests/harness/roadmap_gantt/test_roadmap_gantt_calibrate.py`
+pass;
 `grep -n 'tkt-30' .claude/rules/tickets.md` finds the summary row and the heading.

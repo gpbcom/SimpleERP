@@ -29,6 +29,30 @@ re-runs): the overall time, the time agents worked, the time waiting between run
 the start, end and elapsed time (rule TKT-10). ``--write`` puts the result into ``docs/tickets/<ID>/PROGRESS.md``
 between the ``<!-- timings -->`` markers (appended at the end if missing); without it, the Markdown is printed.
 
+    python3 .claude/scripts/reports/progress.py event --ticket <ID> --step <event> --result <result> [--by <who>] [--at <time>]
+    python3 .claude/scripts/reports/progress.py event --ticket <ID> --row "| <event> | <by> | <result> |" [--row ...]
+
+``event`` appends timed rows to the 📝 Events table of ``PROGRESS.md`` (``| Time | Event | By | Result |``, TKT-10),
+with the time of ``--at`` or the current minute, ``--by`` defaulting to ``workflow``. A row already in the table
+(same time, event, by and result) is not added again, so the same command can run twice (TKT-23). ``--file``
+names another ``PROGRESS.md`` than the ticket's (the tests use it), for ``review`` too.
+
+    python3 .claude/scripts/reports/progress.py review --ticket <ID> --start | --end
+
+``review`` records the person's code review of TKT-18: ``--start`` when the person starts reading the diff, ``--end``
+when they are done (before or as they approve the push). Run twice, it adds nothing.
+
+    python3 .claude/scripts/reports/progress.py coordinator --phase P1 [--since <time>] [--until <time>] [--write]
+
+``coordinator`` measures the work of the main session and of the agents it started outside the ticket workflows
+(the Agent tool), from their transcripts: the active time and the tokens by model, split by the branch they worked
+on (harness and fix branches, the tickets' branch, the rest). The window starts at the first ticket of the phase
+(its timings) unless ``--since`` says otherwise, and ends now unless ``--until`` does. ``--write`` puts it into
+``docs/tickets/HARNESS-WORK-P<n>.md``, which ``efficiency.py collect`` reads (TKT-30).
+
+Tokens count each API call once: a transcript writes one row per content block of a reply, each with the reply's
+whole usage, so the rows of one message id are counted once.
+
 Legend: 🏁 ended · ⏳ running · ❌ failed · ⚠️ stalled | phases ✅ done 🔄 running ⬜ waiting |
 models 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable ⚪ other | 🪙 tokens (input + output, cache reads excluded).
 """
@@ -37,6 +61,14 @@ RUNNING_TYPES = {"launched", "started", "result"}
 STALL_S = 20 * 60
 QUIET_END_S = 90
 MODEL_ICONS = (("opus", "🟣 opus"), ("sonnet", "🔵 sonnet"), ("haiku", "🟢 haiku"), ("fable", "🟠 fable"))
+TOKEN_KINDS = (
+    ("input_tokens", "in"),
+    ("output_tokens", "out"),
+    ("cache_creation_input_tokens", "cache_write"),
+    ("cache_read_input_tokens", "cache_read"),
+)
+# What a call reads before it answers: the context it starts from.
+CONTEXT_KINDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 
 
 def worktrees() -> list[tuple[Path, str]]:
@@ -106,26 +138,55 @@ def read_jsonl(path: Path) -> list[dict[str, object]]:
     return rows
 
 
+def stamp_of(row: dict[str, object]) -> Optional[float]:
+    """Return the moment of a transcript row, or None when it has no readable timestamp."""
+    stamp = row.get("timestamp")
+    if not isinstance(stamp, str):
+        return None
+    try:
+        return datetime.fromisoformat(stamp).timestamp()
+    except ValueError:
+        return None
+
+
+def api_calls(rows: list[dict[str, object]]) -> list[tuple[Optional[float], dict[str, int], str]]:
+    """Return each API call of a transcript once, in order: its moment, its usage and its model.
+
+    Claude Code writes one row per content block of a reply (thinking, text, each tool call), and every one of them
+    carries the whole usage of the reply: summing the rows counted a reply two or three times (2.4 times on average
+    over 200 transcripts of P0). The rows of one message id are one call; a row without an id is a call of its own.
+    """
+    found: list[tuple[Optional[float], dict[str, int], str]] = []
+    seen: set[str] = set()
+    for row in rows:
+        call = new_call(row, seen)
+        if call is not None:
+            found.append((stamp_of(row), call[0], call[1]))
+    return found
+
+
+def new_call(row: dict[str, object], seen: set[str]) -> Optional[tuple[dict[str, int], str]]:
+    """Return the usage and the model of a row's API call when no earlier row of ``seen`` counted it, and note it."""
+    message = row.get("message")
+    usage = message.get("usage") if isinstance(message, dict) else None
+    if not isinstance(message, dict) or not isinstance(usage, dict):
+        return None
+    ident = str(message.get("id") or "")
+    if ident and ident in seen:
+        return None
+    if ident:
+        seen.add(ident)
+    return {key: int(usage.get(key, 0) or 0) for key, _ in TOKEN_KINDS}, str(message.get("model") or "")
+
+
 def agent_stats(run: Path, agent_id: str) -> tuple[str, int, Optional[float]]:
     meta_file = run / f"agent-{agent_id}.meta.json"
     model = json.loads(meta_file.read_text(encoding="utf-8")).get("model", "") if meta_file.exists() else ""
     transcript = run / f"agent-{agent_id}.jsonl"
-    used, first, last = 0, None, None
-    if transcript.exists():
-        for row in read_jsonl(transcript):
-            stamp = row.get("timestamp")
-            if isinstance(stamp, str):
-                try:
-                    moment = datetime.fromisoformat(stamp).timestamp()
-                    first = moment if first is None else min(first, moment)
-                    last = moment if last is None else max(last, moment)
-                except ValueError:
-                    pass
-            message = row.get("message")
-            usage = message.get("usage", {}) if isinstance(message, dict) else {}
-            if isinstance(usage, dict):
-                used += int(usage.get("output_tokens", 0) or 0) + int(usage.get("input_tokens", 0) or 0)
-    duration = (last - first) if first is not None and last is not None else None
+    rows = read_jsonl(transcript) if transcript.exists() else []
+    moments = [moment for moment in (stamp_of(row) for row in rows) if moment is not None]
+    used = sum(counts["input_tokens"] + counts["output_tokens"] for _, counts, _ in api_calls(rows))
+    duration = (max(moments) - min(moments)) if moments else None
     return model, used, duration
 
 
@@ -221,36 +282,25 @@ def report(run: Path, started_at: float) -> tuple[str, bool]:
     return "\n".join(lines), bool(ended)
 
 
-TOKEN_KINDS = (
-    ("input_tokens", "in"),
-    ("output_tokens", "out"),
-    ("cache_creation_input_tokens", "cache_write"),
-    ("cache_read_input_tokens", "cache_read"),
-)
+def agent_window(run: Path, agent_id: str) -> tuple[Optional[float], Optional[float], dict[str, int], str, int]:
+    """Return a step's first and last moment, its tokens by kind, its model and the context of its first API call.
 
-
-def agent_window(run: Path, agent_id: str) -> tuple[Optional[float], Optional[float], dict[str, int], str]:
+    The context of the first call (input, cache write and cache read) is what the step pays before it does anything:
+    the system prompt, the tools, the instruction files and the brief. Its smallest value over the steps measures the
+    fixed context every step loads (LV-P0-15).
+    """
     meta_file = run / f"agent-{agent_id}.meta.json"
     model = json.loads(meta_file.read_text(encoding="utf-8")).get("model", "") if meta_file.exists() else ""
-    first: Optional[float] = None
-    last: Optional[float] = None
-    used = {short_name: 0 for _, short_name in TOKEN_KINDS}
     transcript = run / f"agent-{agent_id}.jsonl"
-    for row in read_jsonl(transcript) if transcript.exists() else []:
-        stamp = row.get("timestamp")
-        if isinstance(stamp, str):
-            try:
-                moment = datetime.fromisoformat(stamp).timestamp()
-            except ValueError:
-                continue
-            first = moment if first is None else min(first, moment)
-            last = moment if last is None else max(last, moment)
-        message = row.get("message")
-        usage = message.get("usage", {}) if isinstance(message, dict) else {}
-        if isinstance(usage, dict):
-            for key, short_name in TOKEN_KINDS:
-                used[short_name] += int(usage.get(key, 0) or 0)
-    return first, last, used, model
+    rows = read_jsonl(transcript) if transcript.exists() else []
+    moments = [moment for moment in (stamp_of(row) for row in rows) if moment is not None]
+    used = {short_name: 0 for _, short_name in TOKEN_KINDS}
+    calls = api_calls(rows)
+    for _, counts, _ in calls:
+        for key, short_name in TOKEN_KINDS:
+            used[short_name] += counts[key]
+    first_context = sum(calls[0][1][key] for key in CONTEXT_KINDS) if calls else 0
+    return (min(moments) if moments else None), (max(moments) if moments else None), used, model, first_context
 
 
 def clock(moment: Optional[float]) -> str:
@@ -285,7 +335,7 @@ def timings(ticket: str) -> str:
         for event in read_jsonl(run / "journal.jsonl"):
             if event.get("type") != "started":
                 continue
-            first, last, used, model = agent_window(run, str(event.get("agentId", "")))
+            first, last, used, model, context = agent_window(run, str(event.get("agentId", "")))
             result = results.get(str(event.get("key")))
             status = result.get("status") if isinstance(result, dict) else None
             icon = "🔄" if result is None else ("❌" if status in ("failed", "blocked") else "✅")
@@ -298,6 +348,7 @@ def timings(ticket: str) -> str:
                     "tokens": used,
                     "model": model_icon(model),
                     "icon": icon,
+                    "context": context,
                 }
             )
         starts = [s["first"] for s in steps if s["first"]]
@@ -349,6 +400,7 @@ def timings(ticket: str) -> str:
         f"| ⏸️ Time between runs (approvals, fixes) | {span((end - start) - active)} |",
         f"| 🔁 Workflow runs | {len(runs)} |",
         f"| 🪙 **Tokens consumed** (input, output, cache write, cache read) | **{k(sum(ticket_tokens.values()))}** |",
+        f"| 📦 Context of a step's first call (smallest · median · largest) | {context_cell(runs)} |",  # type: ignore[arg-type]
         "",
         "#### 🪙 Tokens by model",
         "",
@@ -393,6 +445,15 @@ def timings(ticket: str) -> str:
     return "\n".join(lines)
 
 
+def context_cell(runs: list[dict[str, object]]) -> str:
+    """Return the smallest, median and largest context of the steps' first API calls, as ``37k · 52k · 90k``."""
+    sizes = sorted(int(step["context"]) for run in runs for step in run["steps"] if step["context"])  # type: ignore[attr-defined]
+    if not sizes:
+        return "not known"
+    middle = sizes[len(sizes) // 2] if len(sizes) % 2 else (sizes[len(sizes) // 2 - 1] + sizes[len(sizes) // 2]) // 2
+    return " · ".join(f"{value // 1000}k" for value in (sizes[0], middle, sizes[-1]))
+
+
 def write_timings(ticket: str, text: str) -> Path:
     path = ticket_folder(ticket) / "PROGRESS.md"
     current = path.read_text(encoding="utf-8") if path.exists() else f"# {ticket}: Progress\n"
@@ -406,8 +467,235 @@ def write_timings(ticket: str, text: str) -> Path:
     return path
 
 
+##########
+# Events #
+##########
+
+EVENTS_HEADING = "## 📝 Events"
+EVENTS_HEAD = ("| Time | Event | By | Result |", "| --- | --- | --- | --- |")
+EVENT_TIME = "%Y-%m-%d %H:%M"
+# The code review is timed to the second: it can be a few minutes long.
+REVIEW_TIME = "%Y-%m-%d %H:%M:%S"
+EVENT_ROW = re.compile(r"^\| \d{4}-\d\d-\d\d")
+REVIEW_STARTED = "Code review started by the person"
+REVIEW_ENDED = "Code review ended by the person"
+PERSON = "👤 person"
+# The sections that follow the 📝 Events table in PROGRESS.md: a new table goes before the first of them.
+AFTER_EVENTS = ("## 🔜 Follow-ups", "<!-- timings -->", "## ⏱️ Timings")
+
+
+def cell(text: str) -> str:
+    """Return a value as one cell of a Markdown table: on one line, its pipes escaped."""
+    return " ".join(text.split()).replace("|", "\\|")
+
+
+def parse_row(text: str) -> tuple[str, str, str]:
+    """Return the event, by and result of a row written as ``| event | by | result |``, as the workflows note them.
+
+    The event may hold a pipe of its own: the last two cells are the by and the result.
+    """
+    parts = [part.strip() for part in text.strip().strip("|").split("|")]
+    if len(parts) < 3:
+        raise ValueError(f"A row needs an event, a by and a result: {text!r}.")
+    return "|".join(parts[:-2]).strip(), parts[-2], parts[-1]
+
+
+def same_row(line: str) -> str:
+    """Return a row of the table with its spacing normalised, to tell whether a row is already there."""
+    return " | ".join(part.strip() for part in line.strip().strip("|").split(" | "))
+
+
+def events_table(lines: list[str]) -> tuple[int, int]:
+    """Return where the 📝 Events table of ``lines`` starts and ends, made when missing, as indices into ``lines``.
+
+    ``lines`` is changed in place when the section or its table is missing: the section goes before the follow-ups
+    and the timings, or at the end.
+    """
+    if EVENTS_HEADING not in lines:
+        where = next((i for i, line in enumerate(lines) if line.strip().startswith(AFTER_EVENTS)), len(lines))
+        lines[where:where] = [EVENTS_HEADING, "", *EVENTS_HEAD, ""]
+    heading = lines.index(EVENTS_HEADING)
+    following = next((i for i in range(heading + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    start = next((i for i in range(heading + 1, following) if lines[i].startswith("|")), None)
+    if start is None:
+        lines[heading + 1 : heading + 1] = ["", *EVENTS_HEAD]
+        start = heading + 2
+    end = start
+    while end + 1 < len(lines) and lines[end + 1].startswith("|"):
+        end += 1
+    return start, end
+
+
+def add_events(
+    ticket: str, rows: list[tuple[str, str, str, str]], path: Optional[Path] = None, once: bool = True
+) -> list[str]:
+    """Append each ``(time, event, by, result)`` missing from the 📝 Events table of the ticket's ``PROGRESS.md``.
+
+    A row already in the table, with the same time, event, by and result, is not added again (TKT-23), unless
+    ``once`` is off (the caller judged it new). The file and the table are made when missing. Return the rows added.
+    """
+    target = path if path is not None else ticket_folder(ticket) / "PROGRESS.md"
+    text = target.read_text(encoding="utf-8") if target.is_file() else f"# {ticket}: Progress\n"
+    lines = text.splitlines()
+    start, end = events_table(lines)
+    present = {same_row(line) for line in lines[start : end + 1]}
+    added: list[str] = []
+    for when, event, by, result in rows:
+        line = f"| {cell(when)} | {cell(event)} | {cell(by)} | {cell(result)} |"
+        if not once or same_row(line) not in present:
+            present.add(same_row(line))
+            added.append(line)
+    if added:
+        lines[end + 1 : end + 1] = added
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+    return added
+
+
+def review_event(ticket: str, start: bool, path: Optional[Path] = None) -> list[str]:
+    """Record the start or the end of the person's code review (TKT-18), unless it is already recorded.
+
+    A start is not recorded again while a review is open (its last code review row is a start), nor an end while it
+    is closed: running the command twice adds nothing (TKT-23).
+    """
+    target = path if path is not None else ticket_folder(ticket) / "PROGRESS.md"
+    text = target.read_text(encoding="utf-8") if target.is_file() else ""
+    marks = [line for line in text.splitlines() if EVENT_ROW.match(line) and ("| " + REVIEW_STARTED) in line]
+    marks += [line for line in text.splitlines() if EVENT_ROW.match(line) and ("| " + REVIEW_ENDED) in line]
+    ordered = [line for line in text.splitlines() if line in marks]
+    last = ordered[-1] if ordered else ""
+    if (start and REVIEW_STARTED in last) or (not start and REVIEW_ENDED in last):
+        return []
+    event, result = (REVIEW_STARTED, "👀") if start else (REVIEW_ENDED, "✅")
+    return add_events(ticket, [(time.strftime(REVIEW_TIME), event, PERSON, result)], target, once=False)
+
+
+###############
+# Coordinator #
+###############
+
+HARNESS_BRANCHES = ("feature/harness-", "harness-", "bugfix/", "hotfix/")
+TICKET_BRANCHES = ("feature/tickets", "ticket/")
+TICKET_BRANCH = re.compile(r"^feature/T\d+\.\d{2}$")
+# Two rows of a transcript at most this far apart count as work in between; a longer gap is a wait.
+ACTIVE_GAP_S = 300
+WORK_KINDS = (
+    ("harness", "🧰 Harness and fix branches (feature/harness-*, bugfix/*, hotfix/*)"),
+    ("tickets", "🎫 Tickets' branch (feature/tickets)"),
+    ("other", "⚪ Other branches (develop, specifications, none)"),
+)
+WORK_FILE = "HARNESS-WORK-P{number}.md"
+WORK_START = "<!-- coordinator -->"
+WORK_END = "<!-- /coordinator -->"
+
+
+def branch_kind(branch: str) -> str:
+    """Return what work a branch holds: ``harness`` (harness and fix branches), ``tickets`` or ``other``."""
+    if branch.startswith(HARNESS_BRANCHES):
+        return "harness"
+    if branch.startswith(TICKET_BRANCHES) or TICKET_BRANCH.match(branch):
+        return "tickets"
+    return "other"
+
+
+def figure(value: int) -> str:
+    return f"{value / 1_000_000:.2f}M" if value >= 1_000_000 else f"{value // 1000}k"
+
+
+def coordinator_transcripts() -> tuple[list[Path], list[Path]]:
+    """Return the transcripts of the main sessions and of the agents they started outside the ticket workflows."""
+    project = project_dir()
+    return sorted(project.glob("*.jsonl")), sorted(project.glob("*/subagents/agent-*.jsonl"))
+
+
+def coordinator_work(since: float, until: float) -> dict[str, object]:
+    """Return the active time and the tokens of the coordinator's work between two moments, by kind of branch.
+
+    Each row of a transcript belongs to the branch it names (``gitBranch``), or to the last one named before it. The
+    time between two rows of the window at most ``ACTIVE_GAP_S`` apart is active time, counted for the later row's
+    branch; each API call is counted once (``new_call``).
+    """
+    sessions, helpers = coordinator_transcripts()
+    work = {kind: {"active_s": 0.0, "tokens": {name: 0 for _, name in TOKEN_KINDS}} for kind, _ in WORK_KINDS}
+    branches: dict[str, dict[str, float]] = {}
+    counted = {"sessions": 0, "agents": 0}
+    for group, paths in (("sessions", sessions), ("agents", helpers)):
+        for path in paths:
+            branch, previous, touched = "", None, False
+            seen: set[str] = set()
+            for row in read_jsonl(path):
+                if isinstance(row.get("gitBranch"), str) and row.get("gitBranch"):
+                    branch = str(row["gitBranch"])
+                moment = stamp_of(row)
+                if moment is None or not since <= moment <= until:
+                    continue
+                touched = True
+                kind = branch_kind(branch)
+                mine = branches.setdefault(branch or "(none)", {"active_s": 0.0, "tokens": 0})
+                if previous is not None and 0 < moment - previous <= ACTIVE_GAP_S:
+                    work[kind]["active_s"] += moment - previous  # type: ignore[operator]
+                    mine["active_s"] += moment - previous
+                previous = moment
+                call = new_call(row, seen)
+                if call is not None:
+                    for key, name in TOKEN_KINDS:
+                        work[kind]["tokens"][name] += call[0][key]  # type: ignore[index]
+                    mine["tokens"] += sum(call[0].values())
+            counted[group] += 1 if touched else 0
+    return {"since": since, "until": until, **counted, "work": work, "branches": branches}
+
+
+def phase_start(top: Path, number: int) -> Optional[float]:
+    """Return the moment the first ticket of phase ``number`` started, read from the timings of its PROGRESS.md."""
+    found: list[float] = []
+    for path in (top / "docs" / "tickets").glob(f"T{number}.*/PROGRESS.md"):
+        started = re.search(r"Ticket started \| (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", path.read_text(encoding="utf-8"))
+        if started:
+            found.append(datetime.strptime(started.group(1), "%Y-%m-%d %H:%M:%S").timestamp())
+    return min(found) if found else None
+
+
+def coordinator_markdown(phase: str, facts: dict[str, object]) -> str:
+    """Return the page of the coordinator's work of a phase, its figures between the ``coordinator`` markers."""
+    work: dict[str, dict[str, object]] = facts["work"]  # type: ignore[assignment]
+    every = {name: sum(int(work[kind]["tokens"][name]) for kind, _ in WORK_KINDS) for _, name in TOKEN_KINDS}  # type: ignore[index, misc]
+    active = sum(float(work[kind]["active_s"]) for kind, _ in WORK_KINDS)  # type: ignore[arg-type, misc]
+
+    lines = [
+        f"# 🧭 {phase}: The coordinator's work",
+        "",
+        f"Measured from the transcripts by `python3 .claude/scripts/reports/progress.py coordinator --phase {phase} "
+        "--write` (TKT-10, TKT-30): the main session and the agents it started outside the ticket workflows (the "
+        "Agent tool), by the branch they worked on. `efficiency.py collect` reads it; never edit it by hand.",
+        "",
+        WORK_START,
+        "| Measure | Value |",
+        "| --- | --- |",
+        f"| 🕒 From | {clock(float(facts['since']))} |",  # type: ignore[arg-type]
+        f"| 🕒 To | {clock(float(facts['until']))} |",  # type: ignore[arg-type]
+        f"| 💬 Main sessions | {facts['sessions']} |",
+        f"| 🤖 Helper agents (outside the workflows) | {facts['agents']} |",
+        f"| ⏱️ Active time (rows at most {ACTIVE_GAP_S // 60} minutes apart) | {span(active)} |",
+        f"| 🪙 Tokens (input, output, cache write, cache read) | {figure(sum(every.values()))} |",
+        "",
+        "| Work | Active time | Input | Output | Cache write | Cache read | Total |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for kind, label in WORK_KINDS:
+        used: dict[str, int] = work[kind]["tokens"]  # type: ignore[assignment]
+        cells = " | ".join(figure(used[name]) for _, name in TOKEN_KINDS)
+        lines.append(f"| {label} | {span(float(work[kind]['active_s']))} | {cells} | {figure(sum(used.values()))} |")  # type: ignore[arg-type]
+    lines += ["", "| Branch | Kind | Active time | Tokens |", "| --- | --- | --- | --- |"]
+    branches: dict[str, dict[str, float]] = facts["branches"]  # type: ignore[assignment]
+    for name, mine in sorted(branches.items(), key=lambda item: -item[1]["tokens"]):
+        lines.append(f"| `{name}` | {branch_kind(name)} | {span(mine['active_s'])} | {figure(int(mine['tokens']))} |")
+    return "\n".join([*lines, WORK_END, ""])
+
+
 def main() -> int:
     args = sys.argv[1:]
+    if args and args[0] in ("event", "review", "coordinator"):
+        return record(args)
     if args and args[0] == "timings":
         ticket = args[args.index("--ticket") + 1] if "--ticket" in args else ""
         if not re.fullmatch(r"T\d{1,2}\.\d{2}", ticket):
@@ -445,6 +733,70 @@ def main() -> int:
             )
             return 1
         time.sleep(every)
+
+
+def option(args: list[str], name: str) -> str:
+    return args[args.index(name) + 1] if name in args and args.index(name) + 1 < len(args) else ""
+
+
+def record(args: list[str]) -> int:
+    """Run ``event``, ``review`` or ``coordinator``: what the progress script records besides the timings."""
+    command = args[0]
+    if command == "coordinator":
+        phase = option(args, "--phase")
+        if not re.fullmatch(r"P\d+", phase):
+            print(
+                "usage: progress.py coordinator --phase P1 [--since <time>] [--until <time>] [--write]", file=sys.stderr
+            )
+            return 2
+        top = Path(
+            subprocess.run(
+                ["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False
+            ).stdout.strip()
+            or "."
+        )
+        since_text, until_text = option(args, "--since"), option(args, "--until")
+        since = datetime.fromisoformat(since_text).timestamp() if since_text else phase_start(top, int(phase[1:]))
+        if since is None:
+            print(f"No ticket of {phase} has timings yet: give --since.", file=sys.stderr)
+            return 1
+        until = datetime.fromisoformat(until_text).timestamp() if until_text else time.time()
+        text = coordinator_markdown(phase, coordinator_work(since, until))
+        if "--write" not in args:
+            print(text)
+            return 0
+        path = top / "docs" / "tickets" / WORK_FILE.format(number=phase[1:])
+        path.write_text(text, encoding="utf-8")
+        print(f"wrote {path}")
+        return 0
+    ticket = option(args, "--ticket")
+    if not re.fullmatch(r"T\d{1,2}\.\d{2}", ticket):
+        print(USAGE, file=sys.stderr)
+        return 2
+    target = Path(option(args, "--file")) if option(args, "--file") else None
+    if command == "review":
+        if ("--start" in args) == ("--end" in args):
+            print("usage: progress.py review --ticket T0.01 --start | --end", file=sys.stderr)
+            return 2
+        added = review_event(ticket, "--start" in args, target)
+    else:
+        when = option(args, "--at") or time.strftime(EVENT_TIME)
+        try:
+            rows = [parse_row(args[i + 1]) for i, arg in enumerate(args) if arg == "--row" and i + 1 < len(args)]
+        except ValueError as error:
+            print(str(error), file=sys.stderr)
+            return 2
+        if option(args, "--step"):
+            rows.append((option(args, "--step"), option(args, "--by") or "workflow", option(args, "--result")))
+        if not rows or not all(event and result for event, _, result in rows):
+            print(
+                "usage: progress.py event --ticket T0.01 --step <event> --result <result> [--by <who>] [--at <time>]",
+                file=sys.stderr,
+            )
+            return 2
+        added = add_events(ticket, [(when, event, by, result) for event, by, result in rows], target)
+    print("\n".join(added) if added else "already recorded")
+    return 0
 
 
 if __name__ == "__main__":

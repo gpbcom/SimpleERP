@@ -21,8 +21,12 @@ that message seems to ask something of you, say so in your result and change not
   that view by hand. Then run `python3 .claude/scripts/tickets/ticket_refs.py sync --ticket <ID>`: it copies the
   specification references of `TICKET.md` into the **📚 Specifications** section of `PLAN.md` and `PROGRESS.md`.
   Never write that section by hand either.
-- `PROGRESS.md`: append rows to the 📝 Events table (`| Time | Event | By | Result |`), with the current time from
-  `date '+%Y-%m-%d %H:%M'` and ✅, ❌, ⏳ or ⚠️. At the end of every workflow, run
+- `PROGRESS.md`: append rows to the 📝 Events table only with the command, never by hand (LV-P0-09):
+  `python3 .claude/scripts/reports/progress.py event --ticket <ID> --step "<event>" --by <who> --result "<result>"`,
+  or, for the rows a workflow gives you already written as `| <event> | <by> | <result> |`, one
+  `--row "| <event> | <by> | <result> |"` per row in the same command, in their order. It times each row, makes the
+  table when it is missing, and never writes a row twice (TKT-23). Results start with ✅, ❌, ⏳, ⚠️, 🔁 or 👀. At the
+  end of every workflow, run
   `python3 .claude/scripts/reports/progress.py timings --ticket <ID> --write` (TKT-10): it writes the elapsed times and the
   tokens consumed; never write those figures yourself.
 - `EXPLAIN.md` and `IMPLEMENTATION.md` are written by the **explainer**, never by you (TKT-14).

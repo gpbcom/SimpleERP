@@ -18,6 +18,8 @@ USAGE = """Build the parallel plan of the roadmap: which tickets can run at the 
 Usage, from the repository root:
     python3 .claude/scripts/reports/roadmap_gantt.py build
     python3 .claude/scripts/reports/roadmap_gantt.py check
+    python3 .claude/scripts/reports/roadmap_gantt.py calibrate --from-phase P0 [--write]
+    python3 .claude/scripts/reports/roadmap_gantt.py pilots --phase P1 [--json]
 
 Inputs:
 - the phase pages ``docs/specs/00-vision/roadmap/phases/NN-pK-<slug>.md`` (found by the glob ``[0-9][0-9]-p*.md``,
@@ -37,6 +39,18 @@ approves and reviews the tickets one after another. The ticket with the most wor
 ``build`` writes ``phases/gantt/parallel-plan.html`` (interactive Gantt charts, from the template next to this script)
 and the text between the ``<!-- gantt:plan -->`` markers of ``phases/parallel-plan.md`` (the page is created when it
 does not exist). ``check`` prints one line per stale output and exits 1, or prints nothing.
+
+``calibrate`` sets the agent hours of each size (``hours.agent`` of the graph) from the agent time measured on the
+merged tickets of a phase (``Time with agents working`` of their ``PROGRESS.md``): a size with at least
+``CALIBRATION_MIN_TICKETS`` tickets measured takes their median, which an outlier does not move; a size with fewer
+keeps its estimate times the phase's ratio of measured to estimated hours. ``--write`` writes the hours and the
+calibration (``hours.calibration``) into the graph; run ``build`` after it. Without ``--write``, it prints the table.
+
+``pilots`` lists the pilot tickets of a phase (TKT-20): for each kind of area that no earlier phase has (a service
+image, a front end, Compose, Helm, Terraform...), the ticket of the phase of that kind that can start first. They run
+before the rest of the phase, so that the harness gaps of a new kind are met and fixed on one ticket, not on all. A
+kind is left out once a ticket of the phase of that kind is merged. It prints one line per pilot (``--json``: the
+list), and ``no pilot left`` when every new kind is rehearsed.
 
 ``ERP_REPOSITORY`` names another repository to read the roadmap and the tickets from (the tests use it).
 """
@@ -713,10 +727,220 @@ def with_block(page: str, block: str) -> str:
     return page[:start] + block + page[end:]
 
 
+###############
+# Calibration #
+###############
+
+CALIBRATION_MIN_TICKETS = 3
+AGENT_TIME = re.compile(r"Time with agents working[^|]*\|\s*(?:(\d+)h)?(\d+)m(\d+)s")
+
+
+def agent_hours(ticket: str) -> Optional[float]:
+    """Return the agent hours measured on a ticket (``Time with agents working`` of its timings), or None."""
+    progress = TICKETS / ticket / "PROGRESS.md"
+    found = AGENT_TIME.search(progress.read_text(encoding="utf-8")) if progress.is_file() else None
+    if not found:
+        return None
+    return (int(found.group(1) or 0) * 3600 + int(found.group(2)) * 60 + int(found.group(3))) / 3600
+
+
+def median(values: List[float]) -> float:
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+
+
+def calibration(number: int) -> Dict[str, object]:
+    """Return the agent hours of each size measured on the merged tickets of phase ``number``, and the new hours.
+
+    LV-P0-14: P0 measured 15h51m of agent time for 22h24m estimated (0.71), with outliers both ways (T0.08, an S, at
+    37 minutes; T0.23, an M, at 1h10m). The median of a size is kept when it has enough tickets, since one outlier
+    does not move it; a size with fewer is scaled by the phase's ratio, the best figure it has.
+    """
+    graph = load_graph()
+    tickets: Dict[str, Dict[str, object]] = graph["tickets"]  # type: ignore[assignment]
+    hours: Dict[str, Dict[str, float]] = graph["hours"]  # type: ignore[assignment]
+    done, _ = merged()
+    measured: Dict[str, List[float]] = {}
+    estimated = 0.0
+    for ticket in sorted(tickets, key=key):
+        if key(ticket)[0] != number or ticket not in done:
+            continue
+        spent = agent_hours(ticket)
+        size = str(tickets[ticket].get("size", ""))
+        if spent is None or size not in hours["agent"]:
+            continue
+        measured.setdefault(size, []).append(spent)
+        estimated += float(hours["agent"][size])
+    total = sum(sum(values) for values in measured.values())
+    if not estimated:
+        raise SystemExit(f"No merged ticket of P{number} has its agent time measured: nothing to calibrate from.")
+    ratio = total / estimated
+    agent: Dict[str, float] = {}
+    sizes: Dict[str, Dict[str, object]] = {}
+    for size, old in hours["agent"].items():
+        values = measured.get(size, [])
+        by_median = len(values) >= CALIBRATION_MIN_TICKETS
+        agent[size] = round(median(values) if by_median else float(old) * ratio, 2)
+        sizes[size] = {
+            "tickets": len(values),
+            "estimate_h": float(old),
+            "median_h": round(median(values), 2) if values else None,
+            "rule": "median" if by_median else "ratio",
+        }
+    return {
+        "phase": f"P{number}",
+        "tickets": sum(len(values) for values in measured.values()),
+        "measured_h": round(total, 2),
+        "estimated_h": round(estimated, 2),
+        "ratio": round(ratio, 2),
+        "agent": agent,
+        "sizes": sizes,
+    }
+
+
+def calibration_table(found: Dict[str, object]) -> str:
+    sizes: Dict[str, Dict[str, object]] = found["sizes"]  # type: ignore[assignment]
+    agent: Dict[str, float] = found["agent"]  # type: ignore[assignment]
+    lines = [
+        f"📏 Agent hours from {found['phase']}: {found['tickets']} tickets, {found['measured_h']} h measured for "
+        f"{found['estimated_h']} h estimated (ratio {found['ratio']}).",
+        "",
+        "| Size | Tickets | Estimate (h) | Median measured (h) | Rule | New (h) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for size, facts in sizes.items():
+        lines.append(
+            f"| {size} | {facts['tickets']} | {facts['estimate_h']} | {facts['median_h'] if facts['median_h'] is not None else '-'} | "
+            f"{facts['rule']} | {agent[size]} |"
+        )
+    return "\n".join(lines)
+
+
+def write_calibration(found: Dict[str, object]) -> None:
+    """Write the new agent hours and the calibration they come from into the ticket graph, keeping its layout."""
+    graph = load_graph()
+    hours: Dict[str, object] = graph["hours"]
+    hours["agent"] = found["agent"]
+    hours["calibration"] = {
+        name: found[name] for name in ("phase", "tickets", "measured_h", "estimated_h", "ratio", "sizes")
+    }
+    GRAPH.write_text(json.dumps(graph, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+##########
+# Pilots #
+##########
+
+# The kind of each area, in order: the first pattern that matches an area names its kind. The documents are no kind:
+# every ticket writes some.
+AREA_KINDS = (
+    (re.compile(r"^backend/services/"), "🐳 service image"),
+    (re.compile(r"^frontend/packages"), "📦 front-end package"),
+    (re.compile(r"^frontend/"), "🖥️ front end"),
+    (re.compile(r"^backend/models$"), "📐 shared models"),
+    (re.compile(r"^backend/shared"), "🧩 shared library"),
+    (re.compile(r"^infra/compose$"), "🐙 Compose"),
+    (re.compile(r"^infra/helm$"), "⛵ Helm"),
+    (re.compile(r"^infra/terraform$"), "🏗️ Terraform"),
+    (re.compile(r"^infra/"), "🧱 infrastructure"),
+    (re.compile(r"^plugins"), "🔌 plugin"),
+    (re.compile(r"^sdk$"), "🧰 SDK"),
+    (re.compile(r"^packs/"), "🎒 pack"),
+    (re.compile(r"^tests/"), "🧪 repository tests"),
+    (re.compile(r"^\.github$"), "⚙️ CI"),
+    (re.compile(r"^\.claude$"), "🛠️ harness"),
+)
+
+
+def kind_of(area: str) -> str:
+    """Return the kind of an area (``AREA_KINDS``), or an empty string for the documents and ``*``."""
+    return next((name for pattern, name in AREA_KINDS if pattern.match(area)), "")
+
+
+def depth(ticket: str, deps: Dict[str, List[str]], seen: Optional[Dict[str, int]] = None) -> int:
+    """Return how many prerequisites of the same phase come before a ticket, along its longest chain."""
+    memo = seen if seen is not None else {}
+    if ticket not in memo:
+        memo[ticket] = 1 + max((depth(dep, deps, memo) for dep in deps.get(ticket, [])), default=-1)
+    return memo[ticket]
+
+
+def pilots(number: int) -> List[Dict[str, object]]:
+    """Return the pilot of each kind of new area of phase ``number`` not rehearsed yet (LV-P0-10, TKT-20).
+
+    An area is new when no ticket of an earlier phase names it: a new service (``backend/services/devops``), a new
+    front end, the harness itself. The harness meets a new area for the first time there (its image, its CI job, its
+    Compose service, its README), so its gaps show on the first ticket of each kind. That ticket is the pilot: the
+    ticket of the phase with a new area of that kind and the fewest prerequisites of the phase before it, then the
+    fewest areas (the narrowest rehearsal), then the lowest ID. A kind is rehearsed once a ticket of the phase with a
+    new area of that kind is merged; it then has no pilot left.
+    """
+    graph = load_graph()
+    tickets: Dict[str, Dict[str, object]] = graph["tickets"]  # type: ignore[assignment]
+    known = known_folders(tickets)
+    found_areas = {ticket: areas(str(info.get("area", "")), known) for ticket, info in tickets.items()}
+    earlier = {area for ticket, found in found_areas.items() if key(ticket)[0] < number for area in found}
+    members = sorted((ticket for ticket in tickets if key(ticket)[0] == number), key=key)
+    new_areas = {ticket: {area for area in found_areas[ticket] - earlier if kind_of(area)} for ticket in members}
+    deps = {ticket: [d for d in tickets[ticket].get("deps", []) if d in members] for ticket in members}  # type: ignore[attr-defined]
+    done, _ = merged()
+    memo: Dict[str, int] = {}
+    found: List[Dict[str, object]] = []
+    for kind in sorted({kind_of(area) for ticket in members for area in new_areas[ticket]}):
+        holders = [ticket for ticket in members if any(kind_of(area) == kind for area in new_areas[ticket])]
+        if any(ticket in done for ticket in holders):
+            continue
+        pilot = min(holders, key=lambda ticket: (depth(ticket, deps, memo), len(found_areas[ticket]), key(ticket)))
+        found.append(
+            {
+                "kind": kind,
+                "pilot": pilot,
+                "areas": sorted({area for ticket in holders for area in new_areas[ticket] if kind_of(area) == kind}),
+                "others": [ticket for ticket in holders if ticket != pilot],
+            }
+        )
+    return found
+
+
+def pilots_text(number: int, found: List[Dict[str, object]]) -> str:
+    if not found:
+        return f"no pilot left: every kind of new area of P{number} is rehearsed, start the rest of the phase."
+    lines = [f"🧱 Pilots of P{number}: run them first, alone, fix the harness gaps they meet, then start the rest."]
+    for item in found:
+        others: List[str] = item["others"]  # type: ignore[assignment]
+        new: List[str] = item["areas"]  # type: ignore[assignment]
+        lines.append(f"{item['pilot']} · {item['kind']} · {', '.join(new)} · then {len(others)} other(s) of that kind")
+    return "\n".join(lines)
+
+
+def phase_option(text: str) -> int:
+    match = re.fullmatch(r"P(\d+)", text or "")
+    if not match:
+        raise SystemExit(f"Unknown phase {text!r}: use P0, P1 ...")
+    return int(match.group(1))
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
-    parser.add_argument("command", choices=["build", "check"])
+    parser.add_argument("command", choices=["build", "check", "calibrate", "pilots"])
+    parser.add_argument("--from-phase", default="")
+    parser.add_argument("--phase", default="")
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "calibrate":
+        found = calibration(phase_option(args.from_phase))
+        print(calibration_table(found))
+        if args.write:
+            write_calibration(found)
+            print(f"wrote {GRAPH.relative_to(ROOT)}: run python3 .claude/scripts/reports/roadmap_gantt.py build")
+        return 0
+    if args.command == "pilots":
+        number = phase_option(args.phase)
+        listed = pilots(number)
+        print(json.dumps(listed, ensure_ascii=False) if args.json else pilots_text(number, listed))
+        return 0
     plan = Plan()
     page = PAGE.read_text(encoding="utf-8") if PAGE.is_file() else PAGE_HEAD
     outputs = {HTML: plan.html(), PAGE: with_block(page, plan.markdown())}
