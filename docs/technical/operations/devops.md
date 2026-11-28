@@ -80,4 +80,8 @@ maintainer approves, in worktrees from one starting commit, verified on one cand
 pull request; one active run per repository, a 30-minute timeout, two repair cycles at most, checkpoints on GitHub so a
 rerun resumes.
 
-Last reviewed: 2026-11-28 (T1.07)
+The harness side is in `.claude/scripts/team/` (the worktrees, the recorded checks and the handoff check
+`worker_handoff.py`, described in [Development process](../delivery/development-process.md#agent-team-ci-mode)), and the
+ownership hook `.claude/hooks/guard_ownership.py`, which refuses a worker's write outside its role's files.
+
+Last reviewed: 2026-11-28 (T1.10)

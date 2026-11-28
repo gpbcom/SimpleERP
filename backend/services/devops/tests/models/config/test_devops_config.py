@@ -4,15 +4,18 @@ import pytest
 from pydantic import ValidationError
 
 from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.config.intake.github_app_config import GithubAppConfig
+from erp_devops.models.config.intake.intake_config import IntakeConfig
 
 
 class TestDevopsConfig:
     def test_defaults(self) -> None:
         config = DevopsConfig()
-        assert config.model_dump() == {}
+        assert config.intake == IntakeConfig()
+        assert config.github == GithubAppConfig()
 
-    def test_the_section_has_no_setting_yet(self) -> None:
-        assert DevopsConfig.model_fields == {}
+    def test_the_sections_are_the_intake_and_the_github_app(self) -> None:
+        assert set(DevopsConfig.model_fields) == {"intake", "github"}
 
     @pytest.mark.parametrize("name", ["host", "port"])
     def test_the_address_and_the_port_are_uvicorns_not_the_services(self, name: str) -> None:

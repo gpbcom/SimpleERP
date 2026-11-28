@@ -101,3 +101,6 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
 - <a id="tkt-31"></a>[**TKT-31**](../../docs/harness/rules/tkt-31.md) **In the CI, each agent acts as its role.** In the
   CI each agent acts as its role of `.claude/roles.json`, with that role's tools only (`guard_role.py`); no role merges,
   deploys, sets Ready, moves a card or removes `needs-maintainer-approval`.
+- <a id="tkt-32"></a>[**TKT-32**](../../docs/harness/rules/tkt-32.md) **Agent-team workers commit on own branches.** In
+  the CI mode each role gets its own worktree and `team/<ID>/<role>` branch from the contract's starting commit; only a
+  handoff `worker_handoff.py check` accepts is integrated, and a team branch is never pushed.

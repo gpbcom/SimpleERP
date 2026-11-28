@@ -14,15 +14,17 @@
 <p align="center">
   <b>devops</b> is the <b>closed DevOps service</b> of the hosted edition of SimpleERP: the service that takes a
   customer's <b>bug or feature request</b>, turns it into one <b>GitHub ticket</b> for the maintainers, and tells the
-  customer what happens to it. Its <b>models</b> are the contract of that flow, and it copies and links <b>no AGPL
-  code</b>, so that the open-source core stays free.
+  customer what happens to it. Its <b>intake API</b> is closed to the outside only as far as its deployment makes it so, since the service itself checks no caller, its <b>models</b> are the contract of
+  that flow, and it copies and links <b>no AGPL code</b>, so that the open-source core stays free.
 </p>
 
 > [!NOTE]
-> **Status:** skeleton and request models by T1.06: the `devops` FastAPI application with its health route, its
-> configuration and logs, and the models of the requests, the GitHub tickets, the request status and the vulnerability
-> case. The intake API comes with T1.08, the triage targets with T1.11 and the agent run record with T1.12, all in
-> phase P1 ([roadmap](../../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)).
+> **Status:** the skeleton, the request models and the closed intake API (`POST /v1/intake/requests`) are in place, with the
+> sanitiser, the screenshot masker, the route selector, the retrier, the record repository, the GitHub App client and
+> the secret reader. The screens that send a request come with T1.09, the triage targets with T1.11, duplicates and
+> triage with T1.16, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
+> ([roadmap](../../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run record comes with
+> T1.12.
 
 ## 📑 Table of contents
 
@@ -44,6 +46,9 @@ built and served like the [platform](../platform/README.md) service: one uv pack
 [`erp_models`](../../models/README.md) only, and no library of [`backend/shared/`](../../shared/README.md) and no other
 service, so that its code stays closed and its licence stays its own.
 
+Its intake API receives a customer's request from SimpleERP. Who can reach it depends on where the service is deployed, not on the service itself: the code has no caller check, so the hosted edition's network must keep it to SimpleERP. It
+never answers a request with more than the receipt of the submission: the reference and the status a customer sees.
+
 It is staged in this repository under `backend/services/devops` because the ticket graph names it there. Its code is
 the closed hosted service of [D388](../../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md), and it
 belongs in a separate private repository, outside this one, as the
@@ -57,49 +62,71 @@ belongs in a separate private repository, outside this one, as the
 | The ticket that gathers duplicate requests | [E-F25-03](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md) |
 | What the customer is told about the progress | [E-F25-09](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-09-request-status.md) |
 | A reported vulnerability, with its deadlines | [E-F25-12](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md) |
+| The intake of a bug report, a feature request and the use cases behind them | [UC-F25-01](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-01-report-a-bug-from-simpleerp.md), [UC-F25-02](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-02-request-a-feature-from-simpleerp.md), [UC-F25-03](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-03-open-the-user-feature-with-its-ticket.md) |
+| The flow of the intake | [FL-F25-01](../../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-01-intake.md) |
 | Open-core boundary of the hosted edition | [D388](../../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md) |
 | Supply-chain controls and licence checks | [D415](../../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md) |
 
 ## 💼 Business logic
 
-The service enforces the rules that keep customer requests honest and the maintainers' tickets clean.
+The service enforces the rules that keep customer requests honest, the maintainers' tickets clean and the personal data
+of customers out of GitHub.
 
 - **One request, one ticket.** Each customer request becomes one GitHub feature of the USER family with exactly one
   ticket, labelled `USER-FEATURE-REQUEST` or `USER-REPORTED-BUG`
   ([BR-F25-02](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-02-one-user-feature-one-ticket.md),
-  [E-F25-02](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md)).
+  [D433](../../../docs/specs/06-decisions/f25-devops-agents/d433-user-family-and-labels.md),
+  [E-F25-02](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md)). A company needs it so
+  that a maintainer finds one place per request, and a customer's request is never lost between two tickets.
 - **Duplicates are merged, not filed twice.** A request that matches an open USER ticket is linked to it as one more
   reporter, so that three companies reporting the same bug make one ticket with three reporters
   ([BR-F25-03](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md),
-  [E-F25-03](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md)).
+  [E-F25-03](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md)). Triage of duplicates
+  comes with T1.16.
 - **The customer is told in plain words.** The customer follows the request in the app as received, studied, planned,
   shipped or declined, with the reason when it is declined
   ([BR-F25-09](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md),
-  [E-F25-09](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-09-request-status.md)).
-- **Security reports stay private.** A vulnerability is handled in a private advisory under the deadlines of the CRA,
-  and the model refuses a case disclosed without a fix or with deadlines but no exploitation
-  ([E-F25-12](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md)).
+  [E-F25-09](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-09-request-status.md)). The status follow-up
+  comes with T1.26.
+- **Security reports stay private.** A report that may be a vulnerability goes to a private advisory and never to a
+  public issue, so that no exploit is published before a fix exists. The deadlines of the CRA apply, and the model
+  refuses a case disclosed without a fix or with deadlines but no exploitation
+  ([BR-F25-12](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md),
+  [E-F25-12](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md)). The vulnerability
+  case comes with T1.28.
+- **Health data is out of reach.** A report from a company of a health sector, or one that would need a certified model
+  path, is never sent to GitHub or to an agent: it goes to a person, with no agent in the loop
+  ([BR-F25-13](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-13-health-data-out-of-reach.md)).
+  Health is checked first, so that no health data leaves for GitHub, even when the report is also a security one.
+- **Summaries are sanitised and screenshots masked.** Before a summary leaves the service, the personal data and the
+  amounts in it are removed, and the masked regions of a screenshot are blacked out, so that a ticket on GitHub
+  holds no customer's data (BR-F25-13, and the intake use case [UC-F25-01](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-01-report-a-bug-from-simpleerp.md)).
+- **Retries before an error.** A call to GitHub that does not answer is retried with a growing wait before the customer
+  sees an error ([BR-F3-32](../../../docs/specs/02-functional/f03-assistant/business-rules/br-f03-32-retry-before-an-error.md)),
+  and a submission that was half filed resumes where it stopped rather than being filed twice.
 - **The open core stays open.** No AGPL source of SimpleERP is copied or linked into this service, so the hosted
   edition can sell its services without changing the licence of the core
   ([D388](../../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md),
   [D415](../../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md)). The boundary test of
   [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
 
-The other models of the flow (the agents' run record, the triage targets and the work contracts) come with their
-tickets in phase P1.
+The other models of the flow (the agents' run record and the triage targets) come with their tickets in phase P1.
 
 ## ⚙️ How it works
 
 ```mermaid
 flowchart TD
-    UV["uvicorn --factory"] --> AF["AppFactory.create()"]
-    AF --> LS["LoggingService.configure()"]
-    AF --> CS["ConfigService.load()"]
-    CS --> CR["ConfigFileRepository.read()"]
-    AF --> AB["AppBuilder.build()"]
-    AB --> AL["AppLifespan"]
-    AB --> HR["HealthRouter, GET /v1/health"]
-    HR --> HS["HealthService.check()"]
+    SUB["POST /v1/intake/requests: IntakeSubmission"] --> SVC["IntakeService.submit()"]
+    SVC --> LOAD{"Record already saved?"}
+    LOAD -- "filed" --> RCPT["IntakeReceipt"]
+    LOAD -- "new or to resume" --> OPEN["Mask the screenshot, choose the route, save the record"]
+    OPEN --> ROUTE{"IntakeRoute"}
+    ROUTE -- "person" --> PERSON["Left to a person, no agent"]
+    ROUTE -- "private_advisory" --> ADV["Private GitHub advisory"]
+    ROUTE -- "public_issue" --> ISS["USER feature and its USER ticket, labelled"]
+    PERSON --> RCPT
+    ADV --> RCPT
+    ISS --> RCPT
 ```
 
 1. **Start.** uvicorn calls [`AppFactory.create()`](src/erp_devops/api/app_factory.py), a class method that takes no
@@ -113,11 +140,31 @@ flowchart TD
    so uvicorn exits and never listens.
 4. **Application.** [`AppBuilder`](src/erp_devops/api/http/app_builder.py) creates the FastAPI application, titled
    `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/http/app_lifespan.py) as its lifespan, and mounts the
-   [`HealthRouter`](src/erp_devops/api/http/health_router.py) under the `/v1` prefix.
+   [`HealthRouter`](src/erp_devops/api/http/health_router.py) and the [`IntakeRouter`](src/erp_devops/api/http/intake_router.py)
+   under the `/v1` prefix. The [`problem handler`](src/erp_devops/api/http/problem_handler.py) turns each `SE` error into
+   its problem answer.
 5. **Health.** `GET /v1/health` calls [`HealthService.check()`](src/erp_devops/service/health/health_service.py) and
    answers a [`ServiceHealth`](src/erp_devops/models/health/service_health.py) model.
-6. **Lifespan.** `AppLifespan` logs the start and the stop of the service. The skeleton runs no job, so there is nothing
-   to initialise or close yet; the agent workers of later tickets will be runnables started here.
+6. **Intake.** `POST /v1/intake/requests` hands the [`IntakeSubmission`](src/erp_devops/models/intake/intake_submission.py) to
+   [`IntakeService.submit()`](src/erp_devops/service/intake/intake_service.py), which:
+   1. loads the record of the submission from the [`IntakeRecordRepository`](src/erp_devops/storage/intake/intake_record_repository.py)
+      and returns its receipt at once when it is already filed;
+   2. otherwise masks the screenshot with the [`ScreenshotMasker`](src/erp_devops/service/screenshots/screenshot_masker.py),
+      chooses the route with the [`RouteSelector`](src/erp_devops/service/routing/route_selector.py) (health first, then
+      a security report, then a security term of the [`security_terms.yaml`](conf/catalogs/security_terms.yaml) catalogue)
+      and saves the new [`IntakeRecord`](src/erp_devops/models/intake/intake_record.py);
+   3. for `person`, marks the record filed and leaves it to a person;
+   4. for `private_advisory`, files a [`GithubAdvisoryDraft`](src/erp_devops/models/github/advisories/github_advisory_draft.py)
+      through the [`GithubAppClient`](src/erp_devops/storage/github/github_app_client.py);
+   5. for `public_issue`, opens the USER feature and its one ticket, labelled with a
+      [`UserLabel`](src/erp_devops/models/github/enums/user_label.py), with a
+      [`GithubIssueDraft`](src/erp_devops/models/github/issues/github_issue_draft.py), whose summary the
+      [`SummarySanitiser`](src/erp_devops/service/sanitising/summary_sanitiser.py) has cleaned against
+      [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml);
+   6. every call to GitHub goes through the [`CallRetrier`](src/erp_devops/service/retries/call_retrier.py), and a
+      record left half filed is saved, so that the next submission resumes it.
+7. **Credentials.** The GitHub App key is read by the [`SecretFileReader`](src/erp_devops/storage/secrets/secret_file_reader.py)
+   from the secret store, and never from the configuration or the logs.
 
 The models are plain Pydantic classes, each in its own file under [`src/erp_devops/models/`](src/erp_devops/models/),
 with their `SE` exceptions beside them. They only load and validate, and never log.
@@ -142,23 +189,35 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/services/devops
 devops/
 ├── Dockerfile                  # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml              # The uv package, with the third-party dependencies only
-├── conf/                       # app.yaml (no setting yet) and logger.yaml
+├── conf/                       # app.yaml (the `intake` and `github` sections), logger.yaml and the catalogues
+│   └── catalogs/               # error_codes, sanitiser_patterns and security_terms
 ├── src/erp_devops/
 │   ├── api/                    # The FastAPI application
 │   │   ├── app_factory.py      # AppFactory.create(), served by uvicorn
-│   │   └── http/               # AppBuilder, AppLifespan and HealthRouter
+│   │   └── http/              # AppBuilder, AppLifespan, HealthRouter, IntakeRouter and the problem handler
 │   ├── models/                 # The Pydantic models and their SE exceptions
-│   │   ├── config/             # DevopsConfig
-│   │   ├── github/             # UserFeature and UserTicket, their labels
+│   │   ├── config/             # DevopsConfig, IntakeConfig and GithubAppConfig
+│   │   ├── github/             # UserFeature, UserTicket, issues, advisories and their labels
 │   │   ├── health/             # ServiceHealth and its state
+│   │   ├── intake/             # IntakeSubmission, IntakeRecord, IntakeReceipt, IntakeRoute, screenshots
 │   │   ├── requests/           # BugOrFeatureRequest, RequestStatus, their enums
+│   │   ├── routing/            # SecurityTermCatalog
+│   │   ├── sanitising/         # SanitiserCatalog and the YAML catalogue reader
 │   │   └── vulnerabilities/    # VulnerabilityCase and its severity
 │   ├── service/                # The business rules
 │   │   ├── config/             # ConfigService
 │   │   ├── health/             # HealthService
-│   │   └── logs/               # LoggingService
+│   │   ├── intake/             # IntakeService, the flow of a submission
+│   │   ├── logs/               # LoggingService
+│   │   ├── retries/            # CallRetrier, the waits before an error
+│   │   ├── routing/            # RouteSelector, the route of a submission
+│   │   ├── sanitising/         # SummarySanitiser
+│   │   └── screenshots/        # ScreenshotMasker
 │   └── storage/                # Reading and writing data
-│       └── config/             # ConfigFileRepository
+│       ├── config/             # ConfigFileRepository
+│       ├── github/             # GithubAppClient, the calls to GitHub
+│       ├── intake/             # IntakeRecordRepository
+│       └── secrets/            # SecretFileReader, the secret store
 └── tests/                      # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
 
@@ -180,9 +239,20 @@ docker build -f backend/services/devops/Dockerfile -t simpleerp-devops .
 
 ## 🔧 Configuration
 
-[`conf/app.yaml`](conf/app.yaml) holds no setting yet, and the host and the port are uvicorn's options, never the
-service's. Logging is set in [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in
-`logs/`. Secrets, such as the GitHub App key, will come from a secret store and never from this file.
+[`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake) and the `github` section (the GitHub App's connection), with every default written out, and the host and the port are uvicorn's
+options, never the service's. The settings of the intake are modelled: [`IntakeConfig`](src/erp_devops/models/config/intake/intake_config.py)
+holds the health sectors and the HDS certification of the model path, and
+[`GithubAppConfig`](src/erp_devops/models/config/intake/github_app_config.py) the GitHub App's connection. Logging is set in [`conf/logger.yaml`](conf/logger.yaml): a
+coloured console and a coloured rotating file in `logs/`. Secrets, such as the GitHub App key, come from a secret store
+and never from this file.
+
+The three catalogues of [`conf/catalogs/`](conf/catalogs/) are data, not code:
+
+- [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml): the regular expressions removed from a summary
+  before it leaves the service (BR-F25-13);
+- [`security_terms.yaml`](conf/catalogs/security_terms.yaml): the lower-case terms that make a report a possible
+  vulnerability, kept private (BR-F25-12);
+- [`error_codes.yaml`](conf/catalogs/error_codes.yaml): the codes of the errors the API answers with, `DEVOPS-INTAKE-01` to `DEVOPS-INTAKE-03` and `DEVOPS-REQUEST-01`, read by the problem handler (D122).
 
 ## ✅ Testing
 
@@ -199,8 +269,9 @@ The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source 
 
 ## 📖 Related documentation
 
-- [D438 Repository layout](../../../docs/specs/06-decisions/technical/d438-repository-layout.md) and the
-  [repository layout](../../../docs/technical/architecture/repository-layout.md) page.
+- [DevOps](../../../docs/technical/operations/devops.md) design page.
+- [Repository layout](../../../docs/technical/architecture/repository-layout.md) design page and
+  [D438 Repository layout](../../../docs/specs/06-decisions/technical/d438-repository-layout.md).
 - [D388 Hosted edition open core](../../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md) and
   [D415 Supply-chain controls](../../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md).
 - [Supply chain and licences](../../../docs/technical/security/supply-chain-and-licences.md) design page.

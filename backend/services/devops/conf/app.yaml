@@ -1,2 +1,19 @@
-# The service has no setting yet. The host and the port are uvicorn's options, never the service's.
-{}
+# The host and the port are uvicorn's options, never the service's.
+# app_id and installation_id are null here: the deployment sets them through the ERP_ environment overrides.
+intake:
+  records_dir: data/intake
+  secrets_dir: /run/secrets
+  retry_base_wait_ms: 1000
+  health_sectors:
+    - SC09
+  hds_certified_model_path: false
+  sanitiser_catalog_path: conf/catalogs/sanitiser_patterns.yaml
+  security_terms_path: conf/catalogs/security_terms.yaml
+github:
+  api_url: https://api.github.com
+  owner: gpbcom
+  repository: SimpleERP
+  app_id: null
+  installation_id: null
+  private_key_key: devops-intake-app-private-key
+  timeout_s: 10.0

@@ -65,6 +65,22 @@ flowchart TD
 - **Release** (TKT-26): `/release` starts `release.yml` on `develop`; the release reaches `master` by itself
   ([CI/CD and stages](ci-cd-and-stages.md#releases)).
 
+## Agent team (CI mode)
+
+The DevOps agent team of [FL-F25-08](../../specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md)
+builds an approved ticket in the CI, one role at a time in parallel ([D567](../../specs/06-decisions/f25-devops-agents/d567-the-agent-team-roles-contract-worktrees-one-commit-verification.md)):
+
+- `.claude/scripts/team/worker_worktrees.py` gives each working role one worktree and one local `team/<ID>/<role>`
+  branch, all from the contract's starting commit, never from the latest head (BR-F25-24, UC-F25-31).
+- `.claude/scripts/team/worker_checks.py` records each check a worker runs, with its command, exit code and commit
+  (UC-F25-32, BR-F25-25).
+- `.claude/scripts/team/worker_handoff.py` submits a worker's handoff and checks it. Each handoff is **Accepted**,
+  **Refused** or **Blocked** (BR-F25-25); only the Accepted handoffs are listed for integration, which is built in
+  T1.13.
+
+The local `/ticket-run` is a different path: it keeps its hand-offs uncommitted in the main checkout (TKT-5), and TKT-30
+holds the rule that a phase ends with its efficiency report.
+
 ## Rules
 
 | File | IDs | About |
@@ -82,8 +98,9 @@ makes it a gap, with its enforcers.
 | Event | Hook | Does |
 |---|---|---|
 | PreToolUse (Bash) | `.claude/hooks/guard_git.py` | Refuses `--no-verify`, a rebase, reset or forced push of `develop` or `master`, and asks before a push to them or a release |
+| PreToolUse (Edit, Write, MultiEdit, NotebookEdit) | `.claude/hooks/guard_ownership.py` | In a team worker's worktree, refuses a write outside its role's files and records it as a blocker (BR-F25-22) |
 | PostToolUse (Edit, Write) | `.claude/hooks/format_edited.py` | Formats only the edited file, with the formatter of its language (TKT-13) |
 | SubagentStop | `.claude/hooks/check_touched.py` | Runs, in a worker's worktree, the checks of the layers its task touched (TKT-13) |
-| git pre-commit, commit-msg, pre-push | `.githooks/` | Refuse a commit or push on `develop` or `master`, a branch outside GitFlow and a ticket commit without its ID (TKT-15) |
+| git pre-commit, commit-msg, pre-push | `.githooks/` | Refuse a commit or push on `develop` or `master`, a branch outside GitFlow and a ticket commit without its ID (TKT-15). The agent team's `team/<ID>/<role>` branches are local: no script of `.claude/scripts/team/` pushes them |
 
-Last reviewed: 2026-11-27
+Last reviewed: 2026-11-28 (T1.10)
