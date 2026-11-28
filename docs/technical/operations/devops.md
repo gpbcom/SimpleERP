@@ -1,7 +1,7 @@
 # DevOps
 
 How the platform is operated day to day: environments, infrastructure as code, GitOps, secrets, on-call, runbooks.
-Nothing of the target is built yet.
+Most of the target is not built yet: the verification and the repair cycles of the agent team are built (T1.14).
 
 ## Today
 
@@ -87,8 +87,21 @@ commits, and the contract returns to Draft for a new approval
 A clean integration runs the contract's required checks once and records its head as the candidate commit, or as a
 rejected candidate when a check fails. Nothing is merged or pushed.
 
+The verification of one candidate commit and the repair cycles are built in the harness. The test engineer runs the
+contract's required checks on the candidate commit with [`verification.py`](../../../.claude/scripts/verification/verification.py),
+and records each check with its command, its exit code and its evidence. A check that cannot run makes the verification
+Blocked, never Passed ([UC-F25-34](../../specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-34-verify-the-candidate-commit.md),
+[E-F25-22](../../specs/02-functional/f25-devops-agents/data/e-f25-22-verification.md)). The code reviewer's PASS or
+CHANGES_REQUESTED holds for that commit only, and a new commit supersedes it
+([BR-F25-27](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-27-an-approval-belongs-to-one-commit.md)).
+A rejected candidate goes to [`repair.py`](../../../.claude/scripts/repair/repair.py), which sends each finding to the role
+that owns its file, refuses a hand-off that weakens a test, and stops after two repair cycles with the blockers for the
+maintainer ([UC-F25-35](../../specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-35-repair-a-rejected-candidate.md),
+[BR-F25-28](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-28-two-repair-cycles-at-most-then-a-maintainer-decides.md)).
+The draft pull request and the checkpoints are still to come with T1.15.
+
 The harness side is in `.claude/scripts/team/` (the worktrees, the recorded checks and the handoff check
 `worker_handoff.py`, described in [Development process](../delivery/development-process.md#agent-team-ci-mode)), and the
 ownership hook `.claude/hooks/guard_ownership.py`, which refuses a worker's write outside its role's files.
 
-Last reviewed: 2026-11-28 (T1.13)
+Last reviewed: 2026-11-28 (T1.14)

@@ -49,6 +49,17 @@ never edits a file, chooses a side or merges: it does not use `--resolved` there
 changed contract needs a maintainer's new approval before any worker resumes (BR-F25-23). A clean integration's head is
 the candidate commit for verification, and no agent merges or deploys (BR-F25-05).
 
+**In the agent team (FL-F25-08), after the integration,** the release engineer also does this, only when the prompt
+names an agent ticket's candidate commit:
+
+- Name the candidate with
+  `python3 .claude/scripts/verification/verification.py open --ticket <ticket> --commit <full sha> --contract <contract> --cycle <n>`.
+- After any push, run
+  `python3 .claude/scripts/verification/verification.py sync --ticket <ticket> --branch <branch> --contract <contract>`.
+- On a Changes requested verification, run `python3 .claude/scripts/repair/repair.py open`, and run
+  `repair.py start` before any worker starts. Check each repaired handoff with `repair.py handoff`.
+- Never start a third cycle: the blockers go to the maintainer (BR-F25-28, UC-F25-35).
+
 Return only the structured result: tasks integrated, conflicts resolved, anything blocked, in `tree` the `tree` printed
 by `integrate` (or by `prepare`; for finish, the commit), in `home` the home printed by `prepare`, and in
 `pull_request` the URL printed by `finish`.
