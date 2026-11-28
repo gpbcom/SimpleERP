@@ -4,6 +4,9 @@ Claude Code checks a worker out with the LFS files as pointers, but the reposito
 that met a racily clean pointer ran ``git-lfs`` again (100 % CPU in every wave), and ``start``'s reset to a newer commit
 downloaded the images it changed. Here the LFS filter logs the folder it runs in, works in the main checkout as
 ``git-lfs`` would on a pointer, and fails anywhere else: any run of it in a worker fails the command.
+
+Each test reads no global or system git configuration: a machine with Git LFS installed (CI's runner) sets
+``filter.lfs.process`` there, which git prefers to the ``smudge`` and ``clean`` commands these tests set.
 """
 
 from __future__ import annotations
@@ -11,6 +14,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 from typing import List
+
+import pytest
 
 from tests.harness.ticket_tree.helpers import git, make_repo, run, run_json
 
@@ -30,6 +35,13 @@ NO_LFS = [
 
 
 class TestTicketTreeWorkerLfs:
+    @pytest.fixture(autouse=True)
+    def no_global_git_configuration(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        configuration = tmp_path / "gitconfig"
+        configuration.write_text("[user]\n\tname = Tests\n\temail = tests@example.invalid\n", encoding="utf-8")
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(configuration))
+        monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+
     def repository_with_an_lfs_image(self, tmp_path: Path) -> Path:
         main = make_repo(tmp_path)
         (main / IMAGE).parent.mkdir(parents=True, exist_ok=True)
