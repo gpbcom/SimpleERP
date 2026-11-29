@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simpleerp-qa.example/contracts/persona-dossier.schema.json",
+  "title": "Persona dossier (stored as YAML in personas/<id>/dossier.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "persona_id",
+    "status",
+    "spec_bundle_version",
+    "researched_at",
+    "researched_by",
+    "identity",
+    "needs",
+    "contradictions",
+    "review"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "persona_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved",
+        "superseded"
+      ]
+    },
+    "spec_bundle_version": {
+      "type": "string"
+    },
+    "researched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "researched_by": {
+      "type": "object",
+      "required": [
+        "model",
+        "effort",
+        "run"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "effort": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "run": {
+          "type": "string"
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "summary",
+        "language",
+        "software_skill"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "software_skill": {
+          "enum": [
+            "novice",
+            "intermediate",
+            "expert"
+          ]
+        }
+      }
+    },
+    "needs": {
+      "type": "array",
+      "maxItems": 150,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "frequency",
+          "title",
+          "erp_touchpoint",
+          "importance",
+          "confidence",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^N-[a-z0-9-]+-[0-9]{3}$"
+          },
+          "kind": {
+            "enum": [
+              "task",
+              "counterpart",
+              "regulation",
+              "pain",
+              "expectation",
+              "seasonality",
+              "change"
+            ]
+          },
+          "frequency": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "quarterly",
+              "yearly",
+              "year_end",
+              "event"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "applies_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "erp_touchpoint": {
+            "enum": [
+              "direct",
+              "indirect",
+              "none"
+            ]
+          },
+          "counterparts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "volume": {
+            "type": "string"
+          },
+          "pains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "importance": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^S-[0-9]{3}$"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mandatory": {
+                  "const": true
+                }
+              },
+              "required": [
+                "mandatory"
+              ]
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "regulation"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "needs",
+          "description"
+        ],
+        "properties": {
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^N-[a-z0-9-]+-[0-9]{3}$"
+            }
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer",
+        "reviewed_at",
+        "notes"
+      ],
+      "properties": {
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewed_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

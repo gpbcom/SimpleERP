@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "fingerprint": "bug_5c0d2f19a7e3b641",
+  "kind": "bug",
+  "title": "Posting into a closed period is accepted",
+  "severity": "S1",
+  "intermittent": false,
+  "persona_scope": "accountant",
+  "surface": "ui:saisie des écritures#button:comptabiliser",
+  "symptom_class": "state:forbidden-transition-allowed",
+  "refs": {
+    "spec": [
+      "SPEC-GL-031"
+    ],
+    "decisions": [
+      "DR-0207"
+    ],
+    "rules": [
+      "R-ACCOUNTANT-007",
+      "R-COM-LOCK-002"
+    ],
+    "scenario": "SC-P3-ACC-0042",
+    "script": "tests/rules/P3/test_sc_p3_acc_0042.py"
+  },
+  "spec_quote": "une écriture datée dans une période clôturée est refusée",
+  "expected": "Posting refused with a message naming the closed period.",
+  "actual": "Entry posted in January 2027 (closed period); no message.",
+  "steps_to_reproduce": [
+    "Restore seed P3; clock 2027-03-02 09:30 Europe/Paris",
+    "Sign in as accountant",
+    "Create a journal entry dated 2027-01-28 and post it"
+  ],
+  "evidence": [
+    {
+      "type": "trace",
+      "path": "runs/P3-7c21e0a94b1f-a1/evidence/SC-P3-ACC-0042/trace.zip"
+    }
+  ],
+  "triage_reasoning": "Reproduced 3/3 on fresh restore; SPEC-GL-031 delivered in P3; rule source is spec.",
+  "state": "reported",
+  "sink": {
+    "name": "jira",
+    "ref": "SERP-1234"
+  },
+  "occurrences": [
+    {
+      "run_id": "P3-7c21e0a94b1f-a1",
+      "milestone": "P3",
+      "build_version": "0.3.0+build.412",
+      "seen_at": "2026-12-14T13:05:00Z",
+      "result": "failed",
+      "persona": "accountant"
+    }
+  ]
+}

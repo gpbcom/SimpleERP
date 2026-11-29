@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "persona_id": "accountant",
+  "status": "draft",
+  "spec_bundle_version": "2026.12.14-1",
+  "researched_at": "2026-12-15T09:12:00Z",
+  "researched_by": {
+    "model": "claude-fable-5-2",
+    "effort": "high",
+    "run": "research-accountant-2026-12-15"
+  },
+  "identity": {
+    "summary": "In-house accountant in a French SME (10-50 staff).",
+    "language": "fr-FR",
+    "devices": [
+      "desktop-1080p"
+    ],
+    "software_skill": "intermediate"
+  },
+  "needs": [
+    {
+      "id": "N-accountant-001",
+      "kind": "task",
+      "frequency": "daily",
+      "title": "Match bank statement lines to invoices and payments",
+      "erp_touchpoint": "direct",
+      "counterparts": [
+        "bank"
+      ],
+      "volume": "20-200 lines per day",
+      "pains": [
+        "partial payments",
+        "one payment for several invoices"
+      ],
+      "importance": "high",
+      "confidence": "high",
+      "sources": [
+        "S-012",
+        "S-019"
+      ]
+    },
+    {
+      "id": "N-accountant-014",
+      "kind": "regulation",
+      "frequency": "event",
+      "title": "Receive supplier invoices through a plateforme agréée",
+      "mandatory": true,
+      "applies_from": "2026-09-01",
+      "erp_touchpoint": "indirect",
+      "counterparts": [
+        "e-invoicing-platform",
+        "supplier"
+      ],
+      "importance": "high",
+      "confidence": "high",
+      "sources": [
+        "S-003"
+      ]
+    }
+  ],
+  "contradictions": [],
+  "review": {
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": null
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simpleerp-qa.example/contracts/feature-request.schema.json",
+  "title": "Feature request metadata (qa-metadata.json and ledger/feature-requests/<fingerprint>.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fingerprint",
+    "type",
+    "persona",
+    "milestone",
+    "run_id",
+    "run_tag",
+    "need_refs",
+    "spec_search",
+    "evidence",
+    "impact"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^fr_[0-9a-f]{16}$"
+    },
+    "type": {
+      "enum": [
+        "new_capability",
+        "improvement",
+        "regulatory",
+        "sequencing"
+      ]
+    },
+    "persona": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "milestone": {
+      "type": "string",
+      "pattern": "^P([0-9]|1[0-2])$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^P([0-9]|1[0-2])-[0-9a-f]{12}-a[0-9]+$"
+    },
+    "run_tag": {
+      "type": "string",
+      "pattern": "^qa[0-9a-f]{6}$"
+    },
+    "need_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^N-[a-z0-9-]+-[0-9]{3}$"
+      }
+    },
+    "spec_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "queries"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "none_found",
+            "partial",
+            "planned_later"
+          ]
+        },
+        "spec_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^SPEC-[A-Z0-9-]+$"
+          }
+        },
+        "planned_milestone": {
+          "type": "string",
+          "pattern": "^P([0-9]|1[0-2])$"
+        },
+        "queries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dossier_sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S-[0-9]{3}$"
+          }
+        },
+        "friction": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "dossier_sources"
+          ]
+        },
+        {
+          "required": [
+            "friction"
+          ]
+        }
+      ]
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frequency",
+        "pain",
+        "personas_affected",
+        "score"
+      ],
+      "properties": {
+        "frequency": {
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly",
+            "yearly",
+            "event"
+          ]
+        },
+        "pain": {
+          "enum": [
+            "blocked",
+            "workaround",
+            "slower",
+            "annoyance"
+          ]
+        },
+        "personas_affected": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "outbox",
+            "filed_in_app",
+            "mirrored",
+            "pending_in_app"
+          ]
+        },
+        "in_app_number": {
+          "type": "string"
+        },
+        "sink_ref": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "sequencing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec_search": {
+            "required": [
+              "planned_milestone"
+            ],
+            "properties": {
+              "result": {
+                "const": "planned_later"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

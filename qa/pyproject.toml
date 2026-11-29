@@ -1,0 +1,91 @@
+[project]
+name = "simpleerp-qa"
+version = "0.1.0"
+description = "The SimpleERP QA persona fleet: black-box agents that test SimpleERP from its specifications."
+readme = "README.md"
+license = "AGPL-3.0-only"
+# Python 3.13, the monorepo's version (D-16 in docs/SIMPLEERP-QA-FLEET.md, which sets aside the 3.12 of §12.2).
+requires-python = ">=3.13,<3.14"
+# Every dependency is pinned exactly (CLAUDE.md, rule 10): the lock resolves them no newer than `exclude-newer`.
+dependencies = [
+    "anyio==4.16.0",                       # the async runtime the Agent SDK runs on, used for the agent timeout
+    "claude-agent-sdk==0.2.182",           # the agents (§11.4); bundles Claude Code 2.1.325
+    "jsonschema[format-nongpl]==4.26.0",   # validates documents against contracts/*.schema.json (Draft 2020-12)
+    "pydantic==2.14.3",                    # the typed models of every contract (QA-002)
+    "pyyaml==6.0.3",                       # agent frontmatter, configuration and YAML documents
+    "structlog==26.1.0",                   # structured JSON logs (CLAUDE.md §4)
+    "typer==0.29.1",                       # the `qa` command (§12.3)
+]
+
+[project.scripts]
+# The fleet's command. AGENT.md forbids command lines in backend/, plugins/ and sdk/ only (D-16).
+qa = "qa_orchestrator.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-randomly==5.1.0",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.5",
+    "types-jsonschema==4.26.0.20261006",
+    "types-pyyaml==6.0.12.20261113",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qa_orchestrator", "tools/qa_tools"]
+
+[tool.uv]
+# A separate uv project with its own lock, never a member of the monorepo's workspace (D-16). Nothing newer than this
+# date is resolved, so that every locked version is at least two weeks old when it is pinned.
+exclude-newer = "2026-11-15T00:00:00Z"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+# The design document and CLAUDE.md are verbatim copies (QA-001): ruff never reformats their code blocks.
+extend-exclude = ["node_modules", "runs", "specs", "docs", "CLAUDE.md"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "D", "UP", "B", "SIM", "RUF", "PT", "ASYNC"]
+# `Optional`, `Union`, `List` and `Dict` from `typing` are required: the monorepo's tests/conventions/ refuse a union
+# written with `|` in any Python file of the repository (D-16). D100 and D104: modules and packages need no docstring.
+# N818: exceptions start with `SE`, the monorepo's house style, whatever their suffix.
+ignore = ["UP006", "UP007", "UP035", "UP045", "D100", "D104", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["qa_orchestrator", "qa_tools", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tools"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--strict-markers", "--import-mode=importlib"]
+markers = [
+    "e2e: drives the contract stub or a real test environment (excluded from the offline run)",
+    "slow: takes more than a few seconds",
+    "quarantined: a flaky script that runs but creates no finding (§6.8)",
+]

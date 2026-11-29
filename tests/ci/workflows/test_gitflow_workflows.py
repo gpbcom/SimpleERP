@@ -13,7 +13,7 @@ from tests.ci.workflows.helpers import jobs, runs, steps, triggers
 
 
 class TestGitflowWorkflows:
-    WAITED_FOR: ClassVar[List[str]] = ["ci", "gitflow", "stage"]
+    WAITED_FOR: ClassVar[List[str]] = ["ci", "gitflow", "stage", "qa-ci"]
     MERGE_PERMISSIONS: ClassVar[Dict[str, str]] = {
         "contents": "write",
         "pull-requests": "write",
