@@ -32,6 +32,7 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-11-29 17:42 | Waiting for the person's code review: nothing is committed or pushed until PLAN.md says **Push:** 🟢 Approved (TKT-18) | workflow | 👀 |
 | 2026-11-29 17:52 | Push approved after the code review | 👤 person | 🟢 |
 | 2026-11-29 17:52 | Verify 1 (4 not applicable) | verifier | ✅ passed |
+| 2026-11-29 17:59 | CI fix: front-end texts for OPERATION-NOT-SUPPORTED-01 | main session | ⚠️ #985 typescript/check (frontend/packages/i18n) failed: errorCatalog lacked the new backend code. Added it to errorCatalog.ts and en/fr errors.json. Assumption (TKT-8): no specification gives the wording, so it follows PLATFORM-METHOD-01 (title: This action is not available here; why: This kind of record does not offer this operation; action: Go back and choose another action). Chosen by the person. |
 
 ## 🔜 Follow-ups
 

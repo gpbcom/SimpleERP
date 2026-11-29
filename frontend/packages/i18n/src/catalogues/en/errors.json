@@ -19,6 +19,11 @@
       "why": "The service that holds this information did not reply in time.",
       "action": "Wait a moment and try again."
     },
+    "operation_not_supported_01": {
+      "title": "This action is not available here",
+      "why": "This kind of record does not offer this operation.",
+      "action": "Go back and choose another action."
+    },
     "invalid_input_01": {
       "title": "Some information needs a second look",
       "why": "One or more of the values you entered cannot be accepted as they are.",
