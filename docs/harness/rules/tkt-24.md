@@ -6,7 +6,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 **Rule:** a harness script never needs, unless it is its purpose:
 
 - a local `develop` branch (CI checks out a pull request alone): it finds `develop`, then `origin/develop`, then
-  `HEAD` (`roadmap_gantt.develop_ref()`);
+  `HEAD` (`roadmap_gantt.develop_ref()`); **a merge base or a diff against `develop` is taken from `origin/develop`
+  when it exists, never from a stale local `develop`**, which the harness never updates (`checks.py` fetches it first,
+  then `CheckRepository.changed_files` falls back to the local branch, then to `HEAD`);
 - the full history (CI's checkout is shallow): a date or a commit it cannot find falls back to `HEAD`;
 - GitHub (CI has no login, a dry run touches nothing): reading GitHub is optional and a missing answer means "nothing
   known", never a stop;
@@ -18,6 +20,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 project runs on its own Claude account (`CLAUDE_CONFIG_DIR`), the progress reports and the timings would read the
 other account's folder and find no run.
 
-**Check:** the tests of `tests/harness/board/test_board.py` (a dry run with a `gh` that always fails, `develop_ref`
+**Check:** `tests/harness/checks/origin/test_checks_origin_develop.py` (a file added to `origin/develop` after the
+local `develop` and deleted by the ticket is listed), the tests of `tests/harness/board/test_board.py` (a dry run with a `gh` that always fails, `develop_ref`
 without `develop`) and of `tests/harness/progress/test_progress.py` (the transcripts of `CLAUDE_CONFIG_DIR`) pass, and CI
 runs every harness test in its own shallow checkout.

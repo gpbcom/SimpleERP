@@ -44,6 +44,33 @@ class CheckRepository:
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _base_ref(self, base: str, where: Path) -> str:
+        """Return the reference a ticket's changes are measured from: ``origin/<base>``, else ``<base>``, else ``HEAD``.
+
+        Args:
+            base (str): The branch the ticket's branch left.
+            where (Path): The checkout.
+
+        Returns:
+            str: The first of ``origin/<base>`` and ``<base>`` that exists, ``HEAD`` when neither does.
+
+        Notes:
+            **The local branch is never updated by the harness** (TKT-24): the shared checkout follows
+            ``origin/develop``, so a local ``develop`` lags far behind it. From its old merge base, a file that
+            ``develop`` added later and the ticket deleted or moved exists neither there nor in the working tree, so it
+            was not listed and the clean tree kept it (T1.37, 214 old paths listed from the stale branch, 638 from
+            ``origin/develop``). The remote ref is the base, as in ``DevelopBase`` and ``CleanTrees`` (TKT-6).
+        """
+        for ref in (f"origin/{base}", base):
+            if self.runner.run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], cwd=where)[0] == 0:
+                return ref
+        self.logger.debug("Neither origin/%s nor %s exists: the changes are measured from HEAD.", base, base)
+        return "HEAD"
+
+    ############################
     # Publicly Exposed Methods #
     ############################
 
@@ -106,7 +133,8 @@ class CheckRepository:
         """Return the files the ticket changed since its branch left the base, untracked files included.
 
         Args:
-            base (str): The branch the ticket's branch left, ``develop`` by default.
+            base (str): The branch the ticket's branch left, ``develop`` by default, read as ``origin/develop`` when
+                the remote has it.
             ticket (str): The ticket ID, whose own files are kept when it recorded them.
             root (Optional[Path]): The checkout, ``ROOT`` by default.
 
@@ -119,13 +147,16 @@ class CheckRepository:
             - **``--no-renames``**: with rename detection, a moved file is listed by its new path only, so the clean
               tree would keep it at its old one (T1.37 moved ``backend/services/`` and uv refused the workspace). Both
               paths are listed, and the new one is added while the old one is removed (TKT-6).
+            - **The base is ``origin/<base>`` when it exists**, never a stale local branch (TKT-24). ``checks.py``
+              fetches it before listing the files.
             - Several tickets share the checkout (TKT-16): when the ticket recorded its own files, only those are
               checked, so another ticket's half-done work never fails it.
         """
         where = root if root is not None else self.ROOT
-        code, merge_base = self.runner.run(["git", "merge-base", base, "HEAD"], cwd=where)
+        ref = self._base_ref(base, where)
+        code, merge_base = self.runner.run(["git", "merge-base", ref, "HEAD"], cwd=where)
         if code != 0:
-            self.logger.debug("No merge base of %s and HEAD: no changed file.", base)
+            self.logger.debug("No merge base of %s and HEAD: no changed file.", ref)
             return []
         _, tracked = self.runner.run(["git", "diff", "--no-renames", "--name-only", merge_base.strip()], cwd=where)
         _, untracked = self.runner.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=where)

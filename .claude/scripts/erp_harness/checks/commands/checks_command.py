@@ -215,9 +215,9 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
             print(self.USAGE, file=sys.stderr)
             return 2
         root = self.repository.ROOT
+        onto = self.develop.resolve()
         changed = self.repository.changed_files(base, ticket)
         self.trees.sweep_stale_trees()
-        onto = self.develop.resolve()
         key = self.keys.verify_key(ticket, base, changed, develop=onto.develop)
         recorded = None if self.NO_REUSE_OPTION in args else self.store.recorded_verdict(ticket, key)
         if recorded is not None:
