@@ -32,6 +32,8 @@ class TestWorkflowSecurity:
         "images.yml",
         "python.yml",
         "release.yml",
+        "spec-pull-request.yml",
+        "specs-feature.yml",
         "stage.yml",
         "terraform.yml",
         "typescript.yml",

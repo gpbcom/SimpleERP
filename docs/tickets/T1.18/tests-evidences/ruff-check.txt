@@ -1,0 +1,14 @@
+$ uv run ruff check .github/scripts/erp_ci/specs/__init__.py .github/scripts/erp_ci/specs/feature/__init__.py .github/scripts/erp_ci/specs/feature/commands/__init__.py .github/scripts/erp_ci/specs/feature/commands/specs_feature_command.py .github/scripts/erp_ci/specs/feature/feature_board.py .github/scripts/erp_ci/specs/feature/feature_draft_reader.py .github/scripts/erp_ci/specs/feature/feature_issue_writer.py .github/scripts/erp_ci/specs/feature/specs_feature_creator.py .github/scripts/erp_ci/specs/pull_request/__init__.py .github/scripts/erp_ci/specs/pull_request/commands/__init__.py .github/scripts/erp_ci/specs/pull_request/commands/spec_pull_request_command.py .github/scripts/erp_ci/specs/pull_request/spec_pull_request.py .github/scripts/specs/spec_pull_request.py .github/scripts/specs/specs_feature.py tests/ci/spec_pull_request/conftest.py tests/ci/spec_pull_request/helpers.py tests/ci/spec_pull_request/test_spec_pull_request.py tests/ci/specs_feature/conftest.py tests/ci/specs_feature/helpers.py tests/ci/specs_feature/test_specs_feature.py tests/ci/specs_feature/test_specs_feature_draft.py tests/ci/specs_feature/test_specs_feature_rerun.py tests/ci/workflows/agent/test_agent_claude_step.py tests/ci/workflows/agent/test_agent_workflow.py tests/ci/workflows/specs/test_spec_pull_request_workflow.py tests/ci/workflows/specs/test_specs_feature_workflow.py tests/ci/workflows/test_workflow_security.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1051491-yh5l20jz/backend/shared/config
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1051491-yh5l20jz/backend/shared/lifecycle
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1051491-yh5l20jz/backend/shared/logging
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1051491-yh5l20jz/backend/shared/logging
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1051491-yh5l20jz/backend/shared/lifecycle
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1051491-yh5l20jz/backend/shared/config
+Installed 26 packages in 21ms

@@ -50,6 +50,7 @@ class TestAgentWorkflow:
             "max_budget_usd",
             "artifact_name",
             "artifact_paths",
+            "extra_allowed_tools",
         }
         assert set(self.inputs()) == expected
 

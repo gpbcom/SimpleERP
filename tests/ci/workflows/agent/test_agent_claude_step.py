@@ -9,7 +9,7 @@ import pytest
 
 # First-party imports
 from tests.ci.github_apps.helpers import allowed_bots
-from tests.ci.workflows.helpers import step_using, steps, with_of
+from tests.ci.workflows.helpers import step_using, steps, triggers, with_of
 
 NAME = "agent.yml"
 JOB = "run"
@@ -17,6 +17,7 @@ CLAUDE = "anthropics/claude-code-action"
 
 
 class TestAgentClaudeStep:
+    EXTRA: ClassVar[str] = "${{ inputs.extra_allowed_tools != '' && format(',{0}', inputs.extra_allowed_tools) || '' }}"
     ALLOWED: ClassVar[Set[str]] = {
         "Read",
         "Glob",
@@ -45,7 +46,7 @@ class TestAgentClaudeStep:
     def tool_list(self, flag: str) -> List[str]:
         found = re.search(rf'--{flag}\s+"([^"]*)"', self.claude_args())
         assert found, f"claude_args holds no quoted list after --{flag}."
-        return [item.strip() for item in found.group(1).split(",")]
+        return [item.strip() for item in found.group(1).replace(self.EXTRA, "").split(",")]
 
     def test_the_app_token_step_uses_a_pinned_action_and_the_agents_app_credentials(self) -> None:
         step = step_using(NAME, JOB, "actions/create-github-app-token")
@@ -111,6 +112,22 @@ class TestAgentClaudeStep:
         listed = self.tool_list("allowedTools")
         assert len(listed) == len(set(listed))
         assert set(listed) == self.ALLOWED
+
+    def test_the_extra_tools_input_is_empty_by_default(self) -> None:
+        inputs = triggers(NAME)["workflow_call"]["inputs"]
+        assert isinstance(inputs, dict)
+        extra = inputs["extra_allowed_tools"]
+        assert isinstance(extra, dict)
+        assert extra["type"] == "string"
+        assert extra["required"] is False
+        assert extra["default"] == ""
+
+    def test_the_extra_tools_are_appended_to_the_allowed_list_only_when_set(self) -> None:
+        listed = re.search(r'--allowedTools\s+"([^"]*)"', self.claude_args())
+        assert listed
+        assert listed.group(1).endswith(self.EXTRA)
+        assert self.claude_args().count("inputs.extra_allowed_tools") == 2
+        assert "--disallowedTools" in self.claude_args()
 
     def test_no_allowed_tool_is_a_bare_bash(self) -> None:
         assert not {"Bash", "Bash(*)"} & set(self.tool_list("allowedTools"))
