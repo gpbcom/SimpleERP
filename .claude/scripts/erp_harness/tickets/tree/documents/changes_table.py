@@ -3,10 +3,11 @@ from __future__ import annotations
 # Standard library imports
 import re
 from logging import Logger, getLogger
-from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from pathlib import Path, PurePosixPath
+from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.docs.readme_sources import ReadmeSources
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -29,6 +30,10 @@ class ChangesTable:
         PRINT (str): The mode that returns the table.
         CHECK (str): The mode that checks the table of the document.
         WRITE (str): The mode that writes the table into the document.
+        GENERATED (str): The lines cell of a generated file, which links no line.
+        GENERATED_FOLDERS (Set[str]): The folders whose files the harness writes whole: the graphify graphs.
+        GENERATED_NAMES (Set[str]): The files a tool writes whole wherever they are: the lock files.
+        MAX_SPANS (int): The most line links one lines cell holds before it counts the rest.
         git (TicketGit): Runs git.
         trees (GitTrees): Writes the trees.
         states (TicketStates): Reads the tickets' states.
@@ -39,6 +44,12 @@ class ChangesTable:
         - The table leaves out the ticket's own folder, and every file and every line range in it is a link,
           relative to ``docs/tickets/<ID>/``.
         - A file whose lines were only removed links to the line after which they were.
+        - **A generated file gets one link to the file and ``🔄 generated``, never its line ranges**: a graph that
+          ``readmes.py graph`` redraws whole (TKT-29) or a lock file has no line a reader would open, and listing
+          every hunk of ``backend/.graphify/graph.svg`` made one row of T1.11's ``EXPLAIN.md`` 1.1 million
+          characters long. What counts as generated is what the harness already names: the graph folder and the
+          lock files of ``ReadmeSources``.
+        - Any other lines cell holds at most ``MAX_SPANS`` links, then counts the ranges it leaves out.
     """
 
     HUNK_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
@@ -59,6 +70,10 @@ class ChangesTable:
     PRINT: ClassVar[str] = "print"
     CHECK: ClassVar[str] = "check"
     WRITE: ClassVar[str] = "write"
+    GENERATED: ClassVar[str] = "🔄 generated"
+    GENERATED_FOLDERS: ClassVar[Set[str]] = {ReadmeSources.GRAPH_FOLDER}
+    GENERATED_NAMES: ClassVar[Set[str]] = ReadmeSources.EXCLUDED_NAMES
+    MAX_SPANS: ClassVar[int] = 20
 
     def __init__(
         self,
@@ -103,6 +118,33 @@ class ChangesTable:
             else:
                 merged.append((first, last))
         return merged
+
+    def _is_generated(self, path: str) -> bool:
+        """Tell whether a tool writes a file whole, so that its line ranges mean nothing to a reader.
+
+        Args:
+            path (str): The file, relative to the repository root.
+
+        Returns:
+            bool: ``True`` for a file under a graph folder, or a lock file.
+        """
+        posix = PurePosixPath(path)
+        return posix.name in self.GENERATED_NAMES or not self.GENERATED_FOLDERS.isdisjoint(posix.parts[:-1])
+
+    def _capped(self, spans: List[str]) -> str:
+        """Join the line links of one file, at most ``MAX_SPANS`` of them, then the count of the others.
+
+        Args:
+            spans (List[str]): The links, in order.
+
+        Returns:
+            str: The cell, ``➖`` when there is no link.
+        """
+        if len(spans) <= self.MAX_SPANS:
+            return ", ".join(spans) or "➖"
+        left_out = len(spans) - self.MAX_SPANS
+        self.logger.debug("A lines cell leaves out %d of its %d ranges.", left_out, len(spans))
+        return f"{', '.join(spans[: self.MAX_SPANS])} … and {left_out} more"
 
     def _statuses_key(self, numstat_path: str, statuses: Dict[str, str]) -> str:
         """Return the new path of a renamed file as ``--numstat`` writes it (``a/{x => y}/b`` or ``x => y``).
@@ -184,6 +226,8 @@ class ChangesTable:
             link = f"{self.REPO_FROM_TICKET_FOLDER}{path}"
             if statuses[path] == self.STATUS_NAMES["D"]:
                 file_cell, lines = f"`{path}`", "➖ deleted"
+            elif self._is_generated(path):
+                file_cell, lines = f"[`{path}`]({link})", self.GENERATED
             elif added == "-":
                 file_cell, lines = f"[`{path}`]({link})", "binary"
             else:
@@ -196,7 +240,7 @@ class ChangesTable:
                     f"[removed after {n}]({link}#L{n})" if n else f"[removed at the top]({link}#L1)"
                     for n in removed_only.get(path, [])
                 ]
-                lines = ", ".join(spans) or "➖"
+                lines = self._capped(spans)
             rows.append(f"| {file_cell} | {statuses[path]} | {lines} | +{added} | {self.MINUS}{removed} |")
         rows.append(f"| **{len(statuses)} files** | | | **+{total_added}** | **{self.MINUS}{total_removed}** |")
         self.logger.debug("The changes table of %s lists %d files.", ticket, len(statuses))

@@ -472,6 +472,11 @@
         "kind": "test",
         "path": "tests/harness/ticket_tree/test_ticket_tree_finish_documents.py",
         "what": "finish rewrites a changes table another ticket's commit made stale, and still refuses a broken link (L-42)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/changes/test_ticket_tree_changes_generated.py",
+        "what": "a generated file (a .graphify graph, a lock file) gets one link and no line ranges, and a lines cell stops at 20 links"
       }
     ],
     "TKT-15": [
