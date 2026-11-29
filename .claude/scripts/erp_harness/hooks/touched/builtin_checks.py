@@ -3,10 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.checks.check_tools import CheckTools
 from erp_harness.hooks.touched.touched_scripts import TouchedScripts
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -17,7 +17,7 @@ class BuiltinChecks:
     """The checks of the catalogue that the hook makes itself: ``ownership`` and ``structure`` (TKT-16).
 
     Attributes:
-        scripts (TouchedScripts): Loads ``checks.py``.
+        scripts (TouchedScripts): Gives the parts of the verifier's checks.
         changes (WorkerChanges): Reads the worker's worktree.
         notes (List[str]): The notes for the person, in the order they arise: the hook prints them on stderr.
         states (TicketStates): Reads the files the open tickets own.
@@ -42,7 +42,7 @@ class BuiltinChecks:
         """Create the checks.
 
         Args:
-            scripts (TouchedScripts): Loads ``checks.py``.
+            scripts (TouchedScripts): Gives the parts of the verifier's checks.
             changes (WorkerChanges): Reads the worker's worktree.
             notes (List[str]): The notes for the person, shared with the other parts of the hook.
             states (Optional[TicketStates]): Reads the files the open tickets own. Defaults to a new one.
@@ -84,7 +84,7 @@ class BuiltinChecks:
         return found
 
     def structure_problems(
-        self, top: Path, ticket: str, own: List[str], checks: Optional[ModuleType]
+        self, top: Path, ticket: str, own: List[str], checks: Optional[CheckTools]
     ) -> List[Tuple[str, str]]:
         """Return the worker's Python files in a folder over the limit once the other open tickets are merged.
 
@@ -92,7 +92,7 @@ class BuiltinChecks:
             top (Path): The worker's worktree.
             ticket (str): The worker's ticket.
             own (List[str]): The worker's own files.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             List[Tuple[str, str]]: Each such file, with the problem.
@@ -101,10 +101,10 @@ class BuiltinChecks:
             The folder is counted from the worker's tree (``HEAD``, the ticket's earlier waves and the worker's own
             files) with every other open ticket's files.
         """
-        if checks is None or not (top / checks.CONVENTION_RULES).is_file():
+        if checks is None or not (top / checks.counts.CONVENTION_RULES).is_file():
             return []
-        main = checks.main_checkout(top)
-        others = {name: files for name, files in checks.open_ticket_files(main).items() if name != ticket}
+        main = checks.repository.main_checkout(top)
+        others = {name: files for name, files in checks.repository.open_ticket_files(main).items() if name != ticket}
         tree = self.changes.snapshot(top)
         if not others or not tree:
             return []
@@ -117,9 +117,9 @@ class BuiltinChecks:
                     files.add(path)
                 else:
                     files.discard(path)
-        limit = checks.load_convention_rules(top).FOLDER_LIMIT
+        limit = checks.counts.load_convention_rules(top).FOLDER_LIMIT
         found: List[Tuple[str, str]] = []
-        for folder, paths in sorted(checks.python_file_counts(sorted(files), top).items()):
+        for folder, paths in sorted(checks.counts.python_file_counts(sorted(files), top).items()):
             mine = [path for path in paths if path in own]
             tickets = sorted({other for path in paths for other in holders.get(path, [])})
             if len(paths) <= limit or not mine or not tickets:

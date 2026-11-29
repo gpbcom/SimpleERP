@@ -5,10 +5,10 @@ import os
 import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.checks.check_tools import CheckTools
 from erp_harness.hooks.touched.builtin_checks import BuiltinChecks
 from erp_harness.hooks.touched.failure_classifier import FailureClassifier
 from erp_harness.hooks.touched.selection.check_planner import CheckPlanner
@@ -33,7 +33,7 @@ class TouchedChecksRunner:
 
     Notes:
         - The checks run in a clean worktree of ``HEAD`` holding the worker's tree without its ignored files (no
-          built output, no ``node_modules``), made and removed by ``checks.py``'s ``isolated_tree`` and
+          built output, no ``node_modules``), made and removed by the verifier's ``CleanTrees.isolated_tree`` and
           ``remove_tree`` (TKT-6, TKT-27): what fails in the verifier's clean tree fails here first.
         - **The clean tree is always removed**, whether the checks pass, fail or raise.
     """
@@ -101,12 +101,12 @@ class TouchedChecksRunner:
             return self.TIMED_OUT_CODE, f"timed out after {self.TIMEOUT_S} s"
         return result.returncode, (result.stdout + result.stderr).strip()
 
-    def _clean_tree(self, top: Path, checks: Optional[ModuleType]) -> Path:
+    def _clean_tree(self, top: Path, checks: Optional[CheckTools]) -> Path:
         """Return a clean worktree holding the worker's tree without its ignored files.
 
         Args:
             top (Path): The worker's worktree.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             Path: The clean tree, or ``top`` when none can be made.
@@ -114,8 +114,8 @@ class TouchedChecksRunner:
         if checks is None:
             return top
         try:
-            checks.sweep_stale_trees(top)
-            return Path(checks.isolated_tree(self.changes.tree_changes(top), top))
+            checks.trees.sweep_stale_trees(top)
+            return Path(checks.trees.isolated_tree(self.changes.tree_changes(top), top))
         except (RuntimeError, OSError) as error:
             self.logger.info("No clean tree for the checks (%s).", type(error).__name__)
             self.notes.append(f"note: no clean tree for the checks ({type(error).__name__}), they run in the worktree.")
@@ -142,7 +142,7 @@ class TouchedChecksRunner:
         git_dir: Path,
         rules: List[Dict[str, object]],
         own: List[str],
-        checks: Optional[ModuleType],
+        checks: Optional[CheckTools],
     ) -> List[Tuple[str, str]]:
         """Run every check the worker's own files call for.
 
@@ -151,7 +151,7 @@ class TouchedChecksRunner:
             git_dir (Path): Its git directory.
             rules (List[Dict[str, object]]): The rules of the catalogue.
             own (List[str]): The worker's own files.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             List[Tuple[str, str]]: The blocking failures, each with the name of its check and the tail of its output.
@@ -190,5 +190,5 @@ class TouchedChecksRunner:
                 failures.append((name, "\n".join(output.splitlines()[-self.TAIL_LINES :])))
         finally:
             if root != top and checks is not None:
-                checks.remove_tree(root, top)
+                checks.trees.remove_tree(root, top)
         return failures

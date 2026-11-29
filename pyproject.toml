@@ -53,10 +53,7 @@ allowed-confusables = ["➖"]
 # only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
 # a file removes its line; a new harness file is never added here.
 ".claude/scripts/github/board.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/scripts/github/branches.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/reports/efficiency.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/scripts/tickets/checks.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/scripts/tickets/tickets.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".github/scripts/draft_pull_request.py" = []
 ".github/scripts/resume_run.py" = []
 ".github/scripts/run_checkpoint.py" = []

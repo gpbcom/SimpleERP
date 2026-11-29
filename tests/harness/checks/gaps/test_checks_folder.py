@@ -20,10 +20,10 @@ def made_tree(repo: Path, temp: Path, where: Path) -> Dict[str, object]:
     """Make the clean tree of ``where`` with no folder given, as ``main`` does, and say where it and pytest's went."""
     setup = (
         f"repo, where, temp = Path({str(repo)!r}), Path({str(where)!r}), Path({str(temp)!r})\n"
-        f"tree = checks.isolated_tree(checks.changed_files('develop', {TICKET!r}, where), where)\n"
-        "made = {'tree': str(tree.parent), 'pytest': str(checks.pytest_temp(tree).parent), "
+        f"tree = tools.trees.isolated_tree(tools.repository.changed_files('develop', {TICKET!r}, where), where)\n"
+        "made = {'tree': str(tree.parent), 'pytest': str(tools.trees.pytest_temp(tree).parent), "
         "'in_temp': sorted(p.name for p in temp.iterdir())}\n"
-        "checks.remove_tree(tree, where)"
+        "tools.trees.remove_tree(tree, where)"
     )
     made = call("made", setup, env={"TMPDIR": str(temp)})
     assert isinstance(made, dict)
@@ -59,7 +59,9 @@ class TestChecksFolder:
         folder = tmp_path / ".repo-erp-checks"
         folder.mkdir()
         tree = a_left_tree(repo, folder, f"erp-checks-{gone_pid()}-abc")
-        removed = call(f"[p.name for p in checks.sweep_stale_trees(Path({str(repo)!r}))]", env={"TMPDIR": str(temp)})
+        removed = call(
+            f"[p.name for p in tools.trees.sweep_stale_trees(Path({str(repo)!r}))]", env={"TMPDIR": str(temp)}
+        )
         assert removed == [tree.name]
         assert not tree.exists()
 
@@ -69,8 +71,8 @@ class TestChecksFolder:
         given.mkdir()
         parent = call(
             "parent",
-            f"repo = Path({str(repo)!r}); tree = checks.isolated_tree([], repo, Path({str(given)!r}))\n"
-            "parent = str(tree.parent); checks.remove_tree(tree, repo)",
+            f"repo = Path({str(repo)!r}); tree = tools.trees.isolated_tree([], repo, Path({str(given)!r}))\n"
+            "parent = str(tree.parent); tools.trees.remove_tree(tree, repo)",
         )
         assert parent == str(given)
         assert not (tmp_path / ".repo-erp-checks").exists()

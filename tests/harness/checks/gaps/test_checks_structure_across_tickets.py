@@ -13,7 +13,12 @@ from pathlib import Path
 from typing import Dict, List
 
 # First-party imports
-from tests.harness.checks.helpers import ROOT, call
+from erp_harness.checks.check_repository import CheckRepository
+from erp_harness.checks.kinds.layout.structure_checks import StructureChecks
+from erp_harness.checks.ticket_checks import TicketChecks
+from erp_harness.checks.ticket_verifier import TicketVerifier
+from erp_harness.checks.trees.clean_trees import CleanTrees
+from tests.harness.checks.helpers import ROOT
 from tests.harness.checks.test_checks import git
 
 MINE = "T9.01"
@@ -54,18 +59,15 @@ def a_repo_with_open_tickets(tmp_path: Path, committed: List[str], tickets: Dict
 
 def structure(tmp_path: Path, repo: Path) -> Dict[str, object]:
     """Run the check for ``MINE`` in its clean tree, as ``main`` does, and return its verdict."""
-    evidence = tmp_path / "evidence"
-    setup = (
-        f"repo = Path({str(repo)!r}); checks.ROOT = Path({str(evidence)!r})\n"
-        f"changed = checks.changed_files('develop', {MINE!r}, repo)\n"
-        "tree = checks.isolated_tree(changed, repo)\n"
-        f"c = checks.Checks({MINE!r}, tree, changed)\n"
-        "try:\n    checks.structure_checks(c)\n"
-        "finally:\n    checks.remove_tree(tree, repo)"
-    )
-    verdict = call("{'failures': c.failures, 'not_applicable': c.not_applicable, 'passed': c.passed}", setup)
-    assert isinstance(verdict, dict)
-    return verdict
+    changed = CheckRepository().changed_files("develop", MINE, repo)
+    trees = CleanTrees()
+    tree = trees.isolated_tree(changed, repo)
+    checks = TicketChecks(MINE, tree, changed, repository=tmp_path / "evidence")
+    try:
+        StructureChecks().apply(checks, changed)
+    finally:
+        trees.remove_tree(tree, repo)
+    return {"failures": checks.failures, "not_applicable": checks.not_applicable, "passed": checks.passed}
 
 
 def files(*names: str) -> List[str]:
@@ -140,10 +142,7 @@ class TestChecksStructureAcrossTickets:
 
     def test_the_checks_of_a_ticket_include_the_folder_limit_across_tickets(self, tmp_path: Path) -> None:
         repo = a_repo_with_open_tickets(tmp_path, ["test_a.py"], {MINE: files("test_d.py")})
-        setup = (
-            f"repo = Path({str(repo)!r}); checks.ROOT = Path({str(tmp_path / 'evidence')!r})\n"
-            f"verdict = checks.run_checks({MINE!r}, 'develop', [], repo)"
-        )
-        verdict = call("verdict", setup)
-        assert isinstance(verdict, dict)
-        assert f"{NAME}: no other ticket is open" in verdict["not_applicable"]
+        verdict = TicketVerifier(repository=tmp_path / "evidence").run_checks(MINE, "develop", [], repo)
+        not_applicable = verdict["not_applicable"]
+        assert isinstance(not_applicable, list)
+        assert f"{NAME}: no other ticket is open" in not_applicable

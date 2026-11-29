@@ -16,8 +16,10 @@ from typing import Dict, List, Optional, Tuple
 import pytest
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.kinds.infra.e2e_checks import E2eChecks
+from erp_harness.checks.ticket_checks import TicketChecks
 from tests.harness.checks.pre_push.helpers import read_log, stand_in
+from tests.harness.checks.pre_push.path_commands import PathCommands
 
 COMPOSE = """services:
   platform:
@@ -70,17 +72,13 @@ def e2e(
     log = tmp_path / "tools.log"
     for tool in tools:
         stand_in(folder, tool, log, (fail_on or {}).get(tool, ""), (outputs or {"docker": IMAGES}).get(tool, ""))
-    setup = (
-        f"root = Path({str(root)!r}); checks.ROOT = root\n"
-        f"c = checks.Checks('T9.06', root, {changed!r})\n"
-        f"checks.e2e_checks(c, {changed!r})"
-    )
-    verdict = call(
-        "{'failures': c.failures, 'not_applicable': c.not_applicable, 'passed': c.passed}",
-        setup,
-        env={"PATH": str(folder)},
-    )
-    assert isinstance(verdict, dict)
+    checks = TicketChecks("T9.06", root, changed, PathCommands(folder), repository=root)
+    E2eChecks().apply(checks, changed)
+    verdict: Dict[str, object] = {
+        "failures": checks.failures,
+        "not_applicable": checks.not_applicable,
+        "passed": checks.passed,
+    }
     return verdict, read_log(log)
 
 

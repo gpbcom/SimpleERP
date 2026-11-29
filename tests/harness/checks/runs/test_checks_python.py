@@ -2,27 +2,24 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
-from typing import List
+from typing import List, Tuple
 
 # Third-party imports
 import pytest
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.kinds.python_checks import PythonChecks
+from erp_harness.checks.ticket_checks import TicketChecks
+from tests.harness.checks.recording_commands import RecordingCommands
 
 SERVICE_FILE = "backend/services/sales/src/erp_sales/service/quotes/quote_service.py"
 
 
-def python_run(root: Path, changed: List[str]) -> List[List[str]]:
-    setup = (
-        f"checks.ROOT = Path({str(root)!r}); commands = []\n"
-        "checks.run = lambda command, cwd=None, env=None: (commands.append(command) or (0, ''))\n"
-        f"c = checks.Checks('T9.03', Path({str(root)!r}))\n"
-        f"checks.python_checks(c, {changed!r})"
-    )
-    value = call("[commands, c.not_applicable]", setup)
-    assert isinstance(value, list)
-    return value
+def python_run(root: Path, changed: List[str]) -> Tuple[List[List[str]], List[str]]:
+    runner = RecordingCommands()
+    checks = TicketChecks("T9.03", root, runner=runner, repository=root)
+    PythonChecks().apply(checks, changed)
+    return runner.commands, checks.not_applicable
 
 
 def tree(root: Path, *folders: str) -> Path:

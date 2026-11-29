@@ -1,0 +1,166 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+import re
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, Dict, List, Optional
+
+# First-party imports
+from erp_harness.checks.check_commands import CheckCommands
+
+
+class CheckRepository:
+    """The repository the checks of a ticket judge: its git directories, its open tickets and their own files.
+
+    Attributes:
+        ROOT (Path): The root of the repository that holds this package, where the evidence of the checks is written.
+        STATE_FOLDER (str): The folder of git's common directory where each open ticket records its state.
+        STATE_FILE (str): The state of one open ticket, with the files it owns (TKT-16).
+        TICKET_ID (re.Pattern[str]): A ticket ID, such as ``T0.10``.
+        runner (CheckCommands): Runs git.
+        logger (Logger): Logger instance.
+
+    Notes:
+        ``ROOT`` is found from this file, as ``checks.py`` found it from its own before it was converted (TKT-33):
+        the command file puts its own ``.claude/scripts`` first on ``sys.path``, so the root is always that of the
+        checkout it runs from.
+    """
+
+    ROOT: ClassVar[Path] = Path(__file__).resolve().parents[4]
+    STATE_FOLDER: ClassVar[str] = "erp"
+    STATE_FILE: ClassVar[str] = "state.json"
+    TICKET_ID: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
+
+    def __init__(self, runner: Optional[CheckCommands] = None, logger: Optional[Logger] = None) -> None:
+        """Create the access to the repository.
+
+        Args:
+            runner (Optional[CheckCommands]): Runs git. Defaults to a new one.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.runner = runner if runner else CheckCommands()
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def common_dir(self, root: Optional[Path] = None) -> Optional[Path]:
+        """Return git's common directory of a checkout (the main checkout's ``.git``).
+
+        Args:
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+
+        Returns:
+            Optional[Path]: The folder, or None outside a repository.
+        """
+        where = root if root is not None else self.ROOT
+        code, out = self.runner.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=where)
+        return Path(out.strip()) if code == 0 and out.strip() else None
+
+    def main_checkout(self, root: Optional[Path] = None) -> Path:
+        """Return the main checkout of the repository a checkout belongs to.
+
+        Args:
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+
+        Returns:
+            Path: The main checkout, ``root`` itself when it is no linked worktree.
+        """
+        where = root if root is not None else self.ROOT
+        common = self.common_dir(where)
+        return common.parent if common is not None and common.name == ".git" else where
+
+    def recorded_paths(self, state: Path) -> Optional[List[str]]:
+        """Return the ``paths`` a ticket's ``state.json`` records.
+
+        Args:
+            state (Path): The ``state.json`` of the ticket.
+
+        Returns:
+            Optional[List[str]]: The paths, or None when the file or the list is missing.
+        """
+        paths = json.loads(state.read_text(encoding="utf-8")).get("paths") if state.is_file() else None
+        return [str(path) for path in paths] if isinstance(paths, list) else None
+
+    def own_paths(self, ticket: str, root: Optional[Path] = None) -> Optional[List[str]]:
+        """Return the files and folders a ticket recorded as its own (TKT-16).
+
+        Args:
+            ticket (str): The ticket ID.
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+
+        Returns:
+            Optional[List[str]]: The paths, or None when the ticket recorded none.
+        """
+        if not ticket:
+            return None
+        common = self.common_dir(root)
+        return (
+            self.recorded_paths(common / self.STATE_FOLDER / ticket / self.STATE_FILE) if common is not None else None
+        )
+
+    def changed_files(self, base: str, ticket: str = "", root: Optional[Path] = None) -> List[str]:
+        """Return the files the ticket changed since its branch left the base, untracked files included.
+
+        Args:
+            base (str): The branch the ticket's branch left, ``develop`` by default.
+            ticket (str): The ticket ID, whose own files are kept when it recorded them.
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+
+        Returns:
+            List[str]: The changed paths, sorted, empty when the merge base cannot be found.
+
+        Notes:
+            - The ticket's work stays uncommitted until the ticket is done (TKT-5): the working tree, untracked files
+              included, is compared with the point where the branch left the base.
+            - Several tickets share the checkout (TKT-16): when the ticket recorded its own files, only those are
+              checked, so another ticket's half-done work never fails it.
+        """
+        where = root if root is not None else self.ROOT
+        code, merge_base = self.runner.run(["git", "merge-base", base, "HEAD"], cwd=where)
+        if code != 0:
+            self.logger.debug("No merge base of %s and HEAD: no changed file.", base)
+            return []
+        _, tracked = self.runner.run(["git", "diff", "--name-only", merge_base.strip()], cwd=where)
+        _, untracked = self.runner.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=where)
+        found = sorted({line for line in f"{tracked}\n{untracked}".splitlines() if line})
+        own = self.own_paths(ticket, where)
+        if own is None:
+            self.logger.debug("%s recorded no file of its own: %d files changed.", ticket, len(found))
+            return found
+        kept = [name for name in found if any(name == path or name.startswith(path.rstrip("/") + "/") for path in own)]
+        self.logger.debug("%d of %d changed files are %s's own.", len(kept), len(found), ticket)
+        return kept
+
+    def open_ticket_files(self, main: Path) -> Dict[str, List[str]]:
+        """Return the files of every open ticket (TKT-16), its recorded folders expanded from the main checkout.
+
+        Args:
+            main (Path): The main checkout.
+
+        Returns:
+            Dict[str, List[str]]: The files of each open ticket, by ticket ID.
+
+        Notes:
+            A recorded path that the main checkout no longer has is listed too: the ticket deleted it.
+        """
+        common = self.common_dir(main)
+        states = common / self.STATE_FOLDER if common is not None else None
+        found: Dict[str, List[str]] = {}
+        for folder in sorted(states.iterdir()) if states is not None and states.is_dir() else []:
+            paths = self.recorded_paths(folder / self.STATE_FILE) if self.TICKET_ID.fullmatch(folder.name) else None
+            if paths is None:
+                continue
+            files = []
+            for path in paths:
+                if path.endswith("/") or (main / path).is_dir():
+                    top = main / path.rstrip("/")
+                    files += sorted(str(f.relative_to(main)) for f in top.rglob("*.py") if "__pycache__" not in f.parts)
+                else:
+                    files.append(path)
+            found[folder.name] = files
+        self.logger.debug("%d open tickets recorded their files.", len(found))
+        return found

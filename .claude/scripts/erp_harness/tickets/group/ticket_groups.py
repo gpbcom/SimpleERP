@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+# Standard library imports
+import re
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, Dict, List, Optional
+
+# First-party imports
+from erp_harness.tickets.group.models.exceptions import SETicketGroupError
+from erp_harness.tickets.group.models.group_row import GroupRow
+from erp_harness.tickets.start.live_workflows import LiveWorkflows
+from erp_harness.tickets.start.start_rule import StartRule
+
+
+class TicketGroups:
+    """A group of tickets (TKT-20): the tickets under issues, epics and phases, their order and their state.
+
+    Attributes:
+        TICKET_ID (re.Pattern[str]): A ticket ID, such as ``T0.10``.
+        EPIC_ID (re.Pattern[str]): An epic ID, such as ``E0.4``.
+        PHASE_ID (re.Pattern[str]): A phase ID, such as ``P1``.
+        ISSUE_REF (re.Pattern[str]): An issue number, such as ``#12``.
+        rule (StartRule): The start rule, with the graph, the ledger, the plans and the definition of done.
+        workflows (LiveWorkflows): Reads the workflows running now.
+        notes (List[str]): The notes for the person, in the order they arise: the command prints them on stderr.
+        logger (Logger): Logger instance.
+
+    Notes:
+        A reference is an issue number (``#12``: a ticket, or an epic or a phase with every ticket under it, through
+        the sub-issues of ``.claude/github.json``), a ticket ID, an epic ID or a phase ID. Done tickets are left out;
+        the rest are ordered by their prerequisites.
+    """
+
+    TICKET_ID: ClassVar[re.Pattern[str]] = re.compile(r"^T\d+\.\d{2}$")
+    EPIC_ID: ClassVar[re.Pattern[str]] = re.compile(r"^E\d+\.\d+$")
+    PHASE_ID: ClassVar[re.Pattern[str]] = re.compile(r"^P\d+$")
+    ISSUE_REF: ClassVar[re.Pattern[str]] = re.compile(r"^#(\d+)$")
+
+    def __init__(
+        self,
+        rule: Optional[StartRule] = None,
+        workflows: Optional[LiveWorkflows] = None,
+        notes: Optional[List[str]] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
+        """Create the groups.
+
+        Args:
+            rule (Optional[StartRule]): The start rule. Defaults to a new one.
+            workflows (Optional[LiveWorkflows]): Reads the workflows. Defaults to a new one.
+            notes (Optional[List[str]]): The notes for the person, shared with the command. Defaults to a new list.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.rule = rule if rule else StartRule()
+        self.workflows = workflows if workflows else LiveWorkflows()
+        self.notes = notes if notes is not None else []
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def expand(self, ident: str, children: Dict[str, List[str]]) -> List[str]:
+        """Return the tickets under an issue, through its sub-issues, down to the tickets.
+
+        Args:
+            ident (str): A ticket, epic or phase ID.
+            children (Dict[str, List[str]]): The sub-issues of each issue.
+
+        Returns:
+            List[str]: The ticket IDs, the ticket itself for a ticket.
+        """
+        if self.TICKET_ID.match(ident):
+            return [ident]
+        found: List[str] = []
+        for child in children.get(ident, []):
+            found.extend(self.expand(child, children))
+        return found
+
+    def resolve(self, main: Path, refs: List[str]) -> List[str]:
+        """Return the tickets of a group, done ones left out, every prerequisite before the tickets that need it.
+
+        Args:
+            main (Path): The main checkout.
+            refs (List[str]): The references of the group.
+
+        Returns:
+            List[str]: The ticket IDs, in order.
+
+        Raises:
+            SETicketGroupError: When a reference is unknown or holds no ticket.
+        """
+        state = self.rule.done.github_state(main)
+        issues = state.get("issues", {})
+        known = issues.items() if isinstance(issues, dict) else []
+        by_number = {int(v["number"]): k for k, v in known if isinstance(v, dict) and "number" in v}
+        children: Dict[str, List[str]] = {}
+        links = state.get("subissues", [])
+        for parent, child in links if isinstance(links, list) else []:
+            children.setdefault(str(parent), []).append(str(child))
+        tickets = self.rule.graph_file.graph(main)
+        wanted: List[str] = []
+        for ref in refs:
+            issue = self.ISSUE_REF.match(ref)
+            ident = by_number.get(int(issue.group(1))) if issue else ref
+            if ident is None or not (
+                self.TICKET_ID.match(ident) or self.EPIC_ID.match(ident) or self.PHASE_ID.match(ident)
+            ):
+                self.logger.info("Unknown reference %s.", ref)
+                raise SETicketGroupError(f"Unknown reference {ref}: use #<issue>, T0.10, E0.4 or P1.")
+            found = self.expand(ident, children)
+            if not found:
+                self.logger.info("%s holds no ticket.", ref)
+                raise SETicketGroupError(
+                    f"{ref} ({ident}) holds no ticket: run python3 .claude/scripts/github/board.py bootstrap first."
+                )
+            wanted.extend(ticket for ticket in found if ticket not in wanted)
+        done = self.rule.done.done_tickets(main)
+        left = sorted((ticket for ticket in wanted if ticket not in done), key=self.rule.ledger.key)
+        ordered: List[str] = []
+        while left:
+            ready = [t for t in left if not any(d in left for d in self.rule.graph_file.deps_of(tickets, t))]
+            step = ready[0] if ready else left[0]
+            ordered.append(step)
+            left.remove(step)
+        return ordered
+
+    def without_overlaps(self, main: Path, startable: List[str]) -> List[str]:
+        """Keep, in order, the tickets whose areas and plan files overlap no earlier kept one.
+
+        Args:
+            main (Path): The main checkout.
+            startable (List[str]): The tickets that may start.
+
+        Returns:
+            List[str]: The tickets kept; each one left out waits for the next call, with a note for the person.
+        """
+        rule = self.rule
+        tickets = rule.graph_file.graph(main)
+        files = {ticket: rule.plans.plan_files(main, ticket) for ticket in startable}
+        kept: List[str] = []
+        for ticket in startable:
+            mine = rule.graph_file.area_of(tickets, ticket)
+            clash = [o for o in kept if rule.shared_areas(mine, rule.graph_file.area_of(tickets, o))]
+            if clash:
+                self.notes.append(f"note: {ticket} waits for {clash[0]}, which starts now and changes the same area.")
+                continue
+            same = [
+                (o, rule.shared_files(files[ticket], files[o]))
+                for o in kept
+                if rule.shared_files(files[ticket], files[o])
+            ]
+            if same:
+                self.notes.append(
+                    f"note: {ticket} waits for {same[0][0]}, which starts now and changes {', '.join(same[0][1])} too."
+                )
+                continue
+            kept.append(ticket)
+        return kept
+
+    def rows(self, main: Path, group: List[str]) -> List[GroupRow]:
+        """Return the state of every ticket of a group.
+
+        Args:
+            main (Path): The main checkout.
+            group (List[str]): The tickets of the group.
+
+        Returns:
+            List[GroupRow]: One row per ticket, in order.
+        """
+        rule, ledger = self.rule, self.rule.ledger
+        ref = ledger.develop_ref(main, fetch=True)
+        merged = ledger.merged_tickets(main, ref)
+        finished = ledger.finished_tickets(main, ref)
+        done = merged | finished
+        running = ledger.open_tickets(main)
+        planning = self.workflows.planning_tickets(main)
+        starting = self.workflows.starting_tickets(main, set(running))
+        tickets = rule.graph_file.graph(main)
+        all_done = set(rule.done.done_tickets(main))
+        found: List[GroupRow] = []
+        for ticket in group:
+            if ticket in merged:
+                state = "merged"
+            elif ticket in finished:
+                state = "review"
+            elif ticket in running:
+                state = "code_review" if rule.plans.plan_state(main, ticket) == "code_review" else "running"
+            elif ticket in starting:
+                state = "running"
+            else:
+                state = rule.plans.plan_state(main, ticket)
+                if state in ("no_plan", "planned") and ticket in planning:
+                    state = "planning"
+            blockers = rule.problems(main, ticket, done, merged, all_done) if state == "approved" else []
+            if state == "approved" and not blockers:
+                blockers = rule.starting_overlaps(main, ticket, starting)
+            deps = [d for d in rule.graph_file.deps_of(tickets, ticket) if d not in done]
+            found.append(
+                GroupRow(
+                    ticket=ticket,
+                    state=state,
+                    title=rule.plans.title_of(main, ticket),
+                    waits_for=deps,
+                    can_start=state == "approved" and not blockers,
+                    problems=blockers,
+                )
+            )
+        self.logger.debug("Read the state of %d tickets.", len(found))
+        return found

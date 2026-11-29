@@ -8,24 +8,24 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.kinds.python_checks import PythonChecks
+from erp_harness.checks.ticket_checks import TicketChecks
+from tests.harness.checks.recording_commands import RecordingCommands
 from tests.harness.checks.runs.test_checks_python import tree
 
 SOURCES = ("backend/models/src", "backend/shared/lifecycle/src", "sdk/src")
 
 
+def python_calls(root: Path) -> List[Tuple[List[str], Dict[str, str]]]:
+    """Return every command ``checks.py`` runs for a changed test of ``root``, each with the environment it adds."""
+    runner = RecordingCommands()
+    PythonChecks().apply(TicketChecks("T9.03", root, runner=runner, repository=root), ["tests/a/test_a.py"])
+    return runner.calls
+
+
 def mypy_run(root: Path) -> Tuple[List[str], Dict[str, str]]:
     """Return the mypy command ``checks.py`` runs on ``root`` and the environment it adds."""
-    setup = (
-        f"checks.ROOT = Path({str(root)!r}); calls = []\n"
-        "checks.run = lambda command, cwd=None, env=None: (calls.append([command, env or {}]) or (0, ''))\n"
-        f"c = checks.Checks('T9.03', Path({str(root)!r}))\n"
-        "checks.python_checks(c, ['tests/a/test_a.py'])"
-    )
-    calls = call("calls", setup)
-    assert isinstance(calls, list)
-    command, env = next(entry for entry in calls if "mypy" in entry[0])
-    return command, env
+    return next(entry for entry in python_calls(root) if "mypy" in entry[0])
 
 
 class TestChecksMypyPath:
@@ -40,15 +40,8 @@ class TestChecksMypyPath:
         assert set(SOURCES) <= set(command)
 
     def test_mypy_and_pytest_run_with_every_workspace_member_installed(self, tmp_path: Path) -> None:
-        setup = (
-            f"checks.ROOT = Path({str(tmp_path)!r}); calls = []\n"
-            "checks.run = lambda command, cwd=None, env=None: (calls.append(command) or (0, ''))\n"
-            f"c = checks.Checks('T9.03', Path({str(tmp_path)!r}))\n"
-            "checks.python_checks(c, ['tests/a/test_a.py'])"
-        )
         tree(tmp_path, *SOURCES)
-        calls = call("calls", setup)
-        assert isinstance(calls, list)
+        calls = [command for command, _ in python_calls(tmp_path)]
         for tool in ("mypy", "pytest"):
             command = next(c for c in calls if c[2:3] == [tool] or tool in c)
             assert command[:3] == ["uv", "run", "--all-packages"], command

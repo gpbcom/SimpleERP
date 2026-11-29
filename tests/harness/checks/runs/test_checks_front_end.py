@@ -2,24 +2,21 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
-from typing import List
+from typing import List, Tuple
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.kinds.typescript_checks import TypeScriptChecks
+from erp_harness.checks.ticket_checks import TicketChecks
+from tests.harness.checks.recording_commands import RecordingCommands
 
 CHANGED = ["frontend/backoffice/src/main.ts"]
 
 
-def front_end_run(root: Path, changed: List[str]) -> List[List[str]]:
-    setup = (
-        f"checks.ROOT = Path({str(root)!r}); commands = []\n"
-        "checks.run = lambda command, cwd=None, env=None: (commands.append(command) or (0, ''))\n"
-        f"c = checks.Checks('T9.03', Path({str(root)!r}))\n"
-        f"checks.typescript_checks(c, {changed!r})"
-    )
-    value = call("[commands, c.not_applicable]", setup)
-    assert isinstance(value, list)
-    return value
+def front_end_run(root: Path, changed: List[str]) -> Tuple[List[List[str]], List[str]]:
+    runner = RecordingCommands()
+    checks = TicketChecks("T9.03", root, runner=runner, repository=root)
+    TypeScriptChecks().apply(checks, changed)
+    return runner.commands, checks.not_applicable
 
 
 def write(root: Path, *names: str) -> Path:

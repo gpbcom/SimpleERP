@@ -5,13 +5,13 @@ import re
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.checks.check_tools import CheckTools
 from erp_harness.commands.harness_command import HarnessCommand
-from erp_harness.hooks.harness_script_loader import HarnessScriptLoader
 from erp_harness.tickets.planning.planner_facts import PlannerFacts
+from erp_harness.tickets.start.start_rule import StartRule
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 
@@ -31,14 +31,8 @@ class PlannerFactsCommand(HarnessCommand):
         FACTS_FILE (str): The page, in the ticket's folder.
         STDOUT_OPTION (str): The option that prints the page instead of writing it.
         TICKET_OPTION (str): The option that names the ticket.
-        SCRIPTS (Path): The folder of the harness scripts, ``.claude/scripts``.
         git (TicketGit): Runs git.
-        loader (HarnessScriptLoader): Loads ``tickets.py`` and ``checks.py``.
         logger (Logger): Logger instance.
-
-    Notes:
-        ``tickets.py`` and ``checks.py`` are not converted yet (TKT-33): they are loaded by their path under the names
-        ``tickets`` and ``checks``, as the command imported them before, so that each is loaded once.
     """
 
     USAGE: ClassVar[str] = "usage: planner_facts.py --ticket <ID> [--stdout]"
@@ -46,7 +40,6 @@ class PlannerFactsCommand(HarnessCommand):
     FACTS_FILE: ClassVar[str] = "tests-evidences/planner-facts.md"
     STDOUT_OPTION: ClassVar[str] = "--stdout"
     TICKET_OPTION: ClassVar[str] = "--ticket"
-    SCRIPTS: ClassVar[Path] = HarnessCommand.REPOSITORY / ".claude" / "scripts"
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
         """Create the command.
@@ -56,25 +49,6 @@ class PlannerFactsCommand(HarnessCommand):
         """
         super().__init__(logger if logger else getLogger(__name__))
         self.git = TicketGit()
-        self.loader = HarnessScriptLoader()
-
-    ############################
-    # Internal Helpers Methods #
-    ############################
-
-    def _load(self, name: str) -> ModuleType:
-        """Load one script of ``.claude/scripts/tickets/`` under its own name.
-
-        Args:
-            name (str): The script, without its suffix.
-
-        Returns:
-            ModuleType: The module.
-        """
-        loaded = sys.modules.get(name)
-        if loaded is not None:
-            return loaded
-        return self.loader.load(self.SCRIPTS / "tickets" / f"{name}.py", name, register=True)
 
     ############################
     # Publicly Exposed Methods #
@@ -97,15 +71,13 @@ class PlannerFactsCommand(HarnessCommand):
             print(self.USAGE, file=sys.stderr)
             return 2
         ticket = args[1]
-        checks = self._load("checks")
-        tickets = self._load("tickets")
         try:
             main_dir = self.git.main_checkout(self.git.top_of(Path.cwd()))
         except SETicketTreeError as error:
             self.logger.info("No main checkout for the planner facts (%s).", type(error).__name__)
             print(f"❌ {error}", file=sys.stderr)
             return 1
-        page, counts = PlannerFacts(tickets, checks, self.git).facts(main_dir, ticket)
+        page, counts = PlannerFacts(StartRule(), CheckTools(), self.git).facts(main_dir, ticket)
         if to_stdout:
             print(page, end="")
             return 0
