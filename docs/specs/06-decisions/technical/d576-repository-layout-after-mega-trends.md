@@ -87,6 +87,19 @@ The third option, with these rules:
   - "Classes that share a method name share a base class" is scoped to one layer: classes of one layer that share a
     public method name share a base class, and private methods may repeat across the services or the repositories of
     one package.
+- **Endpoints and docstrings.** Every endpoint of a service's `api/` is an `async def`. Every endpoint's docstring
+  holds its OpenAPI description, then a line `\f`, then its Google sections, so that `/openapi.json` publishes the
+  description alone; no other docstring holds `\f`. In every docstring of `backend/`, `plugins/`, `sdk/` and the
+  harness (`.claude/`, `.github/scripts/`), tests left out, the summary line is followed only by Google sections
+  (`Attributes:`, `Args:`, `Returns:`, `Yields:`, `Raises:`, `Notes:`): every explanation, usage or other detail sits
+  under `Notes:`. A test of `tests/conventions/` enforces each of the three (T1.44).
+- **Logs everywhere but in the Pydantic models.** Every endpoint logs at `INFO` what it did, at least once, so that
+  each request can be traced. Every other function and method of `backend/`, `plugins/`, `sdk/` and the harness
+  logs at each level that applies to it: `DEBUG` for its decisions and small steps, `INFO` for what it actually did,
+  `WARNING` for a degraded result it recovers from and `ERROR` just before each `raise`. The Pydantic models never
+  log, and one-line getters and predicates, data holders and code that runs for every event stay silent, their
+  outcome logged one level up, as `AGENT.md` says. Tests of `tests/conventions/` enforce the endpoint's `INFO` and
+  the `ERROR` before a `raise`, and refuse a function of more than one statement that logs nothing (T1.45).
 - **The closed `devops` service** ([D388](../vision/d388-hosted-edition-open-core.md)) keeps a `models/` package of its
   own, in the same shape (`enums.py`, grouped exceptions), and its own copies of the two bases, `NoPayload`, the error
   and its handler, written separately and bound on `pydantic.BaseModel`, because it may not link or copy AGPL code; the
@@ -95,11 +108,12 @@ The third option, with these rules:
   scripts ([D406](d406-back-end.md)). SimpleERP's `Runnable` lifecycle, its factories and its five Python files per
   folder stay.
 - **Into P1, `devops` converted first.** The refactor is epic E1.10 of
-  [P1](../../00-vision/roadmap/phases/02-p1-devops-agents.md#epics), tickets T1.37 to T1.44: the services move under
+  [P1](../../00-vision/roadmap/phases/02-p1-devops-agents.md#epics), tickets T1.37 to T1.45: the services move under
   `backend/` (T1.37), then `devops` takes `enums.py` and grouped exceptions (T1.38) and its services and repositories
   on its own bases (T1.40), with `erp-entities` built beside them (T1.39); the remaining `devops` tickets then resume
   on the new layout, while the open product is converted beside them (T1.41 to T1.43); the last ticket removes the
-  transition and rewrites the documents of the done tickets (T1.44), before the factory acceptance run.
+  transition, rewrites the documents of the done tickets and enforces the endpoint and docstring rules (T1.44), and the
+  logs are completed everywhere but in the Pydantic models (T1.45), before the factory acceptance run.
 - **Consistent at each step.** Every ticket of E1.10 updates, in its own pull request, every document, specification,
   README (with its graph, TKT-29), infrastructure file and workflow that names what it moves, so that no page
   contradicts the code and no command, image build or deployment breaks between two tickets. A test of the repository
