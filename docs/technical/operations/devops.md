@@ -41,7 +41,9 @@ The team's work contract is the first step of a ticket built by the agent team
   [E-F25-19](../../specs/02-functional/f25-devops-agents/data/e-f25-19-work-contract.md)).
 - **Decision.** The maintainer decides with a comment on the ticket: `/contract approve <version>`,
   `/contract revise <comment>`, `/contract refuse <reason>` or `/contract accept-gap <subject> <reason>`. The
-  `decide` job of `work-contract.yml` applies it through `work_contract.py decide`. A comment by an agent or by a
+  `decide` job of `work-contract.yml` applies it through `work_contract.py outcome`: `work_contract_github.py` runs
+  `work_contract.py` as a child process and reads its JSON (`terms`, `read`, `outcome`, `verdict`, `digest`), since
+  `erp_ci` never imports `erp_harness`. A comment by an agent or by a
   non-maintainer is refused and audited, and an approval is refused while the ticket is not in Ready or still carries
   the approval label
   ([UC-F25-30](../../specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-30-approve-the-work-contract.md),

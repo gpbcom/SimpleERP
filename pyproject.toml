@@ -54,8 +54,7 @@ allowed-confusables = ["➖", "›"]
 "backend/services/*/src/*/api/v1/**" = ["D301"]
 # The harness files not converted to AGENT.md yet (TKT-33, AGENT.md "Harness code"): the backlog is this list and
 # only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
-# a file removes its line; a new harness file is never added here.
-".github/scripts/work_contract_github.py" = []
+# a file removes its line; a new harness file is never added here. Every harness file is converted: the list is empty.
 
 [tool.ruff.lint.pep8-naming]
 classmethod-decorators = ["pydantic.field_validator"]
