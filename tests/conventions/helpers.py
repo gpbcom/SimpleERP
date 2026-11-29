@@ -42,6 +42,11 @@ ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {
 # Names a third-party protocol owns, which may start with an underscore.
 THIRD_PARTY_ATTRIBUTES: FrozenSet[str] = frozenset()
 RUNNABLE_BASES = {"Runnable", "AsyncRunnable", "Command"}
+# The exception to "nothing at module level" in a service's ``api`` layer (AGENT.md, "File shape"): a router module
+# holds ``router = APIRouter(...)`` and the endpoints it decorates, and ``api/dependencies.py`` the provider functions.
+ROUTER_NAME = "router"
+ROUTER_CLASS = "APIRouter"
+DEPENDENCIES_FILE = "dependencies.py"
 # The two method banners of a class (AGENT.md, "File shape"); async methods follow the sync ones within each.
 METHOD_BANNERS: Tuple[str, ...] = ("Internal Helpers Methods", "Publicly Exposed Methods")
 # Every npm package of the front ends is named in this scope (AGENT.md, "Front ends").

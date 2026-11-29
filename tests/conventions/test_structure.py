@@ -13,6 +13,9 @@ class TestStructure:
     def test_no_staticmethod(self) -> None:
         assert not ConventionScanner(ROOT).staticmethods()
 
+    def test_no_code_at_module_level_but_the_routers_and_providers_of_a_service_api(self) -> None:
+        assert not ConventionScanner(ROOT).module_level_code()
+
     def test_one_class_per_file(self) -> None:
         assert not ConventionScanner(ROOT).files_with_several_classes()
 

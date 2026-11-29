@@ -102,9 +102,10 @@ flowchart TD
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. It holds the platform service only, whose most connected
-nodes are `ContractChange`, `ContractComparator`, `AppBuilder`, `ProblemHandler`, `SEInvalidProblemDetailsException`
-and `ProblemService`. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+and a dashed edge a link graphify inferred rather than read. It holds the platform and devops services, whose most
+connected nodes are the `GithubAppClient`, the `IntakeService`, the `IssueReader` and `RequestReader` readers and the
+intake models (`IntakeRecord`, `IntakeSubmission`, `IntakeConfig`, `ListPage`). The
+[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/services

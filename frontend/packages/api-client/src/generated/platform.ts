@@ -11,10 +11,7 @@ export interface paths {
     };
     /**
      * Get Health
-     * @description Answer the health check.
-     *
-     *     Returns:
-     *         HealthStatus: The status given by the health service.
+     * @description Answer ``GET /v1/health``: the health check.
      */
     get: operations["get_health_v1_health_get"];
     put?: never;

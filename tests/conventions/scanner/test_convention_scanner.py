@@ -24,6 +24,12 @@ SYNC_HELPER = "    def _a(self) -> None: ...\n\n"
 ASYNC_HELPER = "    async def _b(self) -> None: ...\n\n"
 SYNC_PUBLIC = "    def c(self) -> None: ...\n\n"
 ASYNC_PUBLIC = "    async def d(self) -> None: ...\n\n"
+ROUTER_MODULE = (
+    "from fastapi import APIRouter\n\n"
+    'router = APIRouter(prefix="/v1/quotes", tags=["Quotes"])\n\n\n'
+    '@router.get("")\nasync def list_quotes() -> None: ...\n\n\n'
+    '@router.post("", status_code=201)\ndef add_quote() -> None: ...\n'
+)
 
 
 def write(root: Path, files: Dict[str, str]) -> ConventionScanner:
@@ -51,6 +57,7 @@ class TestConventionScanner:
         "models_outside_models",
         "async_before_sync",
         "npm_scope_offenders",
+        "module_level_code",
     )
 
     @pytest.mark.parametrize("rule", RULES)
@@ -98,10 +105,37 @@ class TestConventionScanner:
             ("npm_scope_offenders", "frontend/packages/ui/package.json", '{"name": "@simple-erp/ui"}'),
             ("npm_scope_offenders", "frontend/backoffice/package.json", '{"name": "backoffice"}'),
             ("npm_scope_offenders", "frontend/portals/shop/package.json", '{"private": true}'),
+            ("module_level_code", f"{SERVICE}/service/a.py", "LIMIT = 5\n"),
+            ("module_level_code", f"{SERVICE}/service/a.py", "def a() -> None: ...\n"),
+            ("module_level_code", f"{SERVICE}/models/a.py", "if True:\n    import os\n"),
+            ("module_level_code", "backend/shared/x/src/erp_x/api/a.py", ROUTER_MODULE),
+            ("module_level_code", "plugins/shop/src/erp_shop/api/a.py", ROUTER_MODULE),
+            ("module_level_code", f"{SERVICE}/service/a.py", ROUTER_MODULE),
+            ("module_level_code", f"{SERVICE}/api/v1/a.py", f"{ROUTER_MODULE}logger = getLogger(__name__)\n"),
+            ("module_level_code", f"{SERVICE}/api/v1/a.py", f"{ROUTER_MODULE}def helper() -> None: ...\n"),
+            ("module_level_code", f"{SERVICE}/api/v1/a.py", "router = APIRouter()\nrouter = APIRouter()\n"),
+            ("module_level_code", f"{SERVICE}/api/v1/a.py", "@app.get('')\ndef a() -> None: ...\n"),
+            ("module_level_code", f"{SERVICE}/api/app_factory.py", "def build() -> None: ...\n"),
+            ("module_level_code", f"{SERVICE}/api/v1/dependencies.py", "def get_a() -> None: ...\n"),
+            ("module_level_code", f"{SERVICE}/api/dependencies.py", "CACHE = {}\n"),
         ],
     )
     def test_each_rule_catches_its_violation(self, tmp_path: Path, rule: str, name: str, text: str) -> None:
         assert getattr(write(tmp_path, {name: text}), rule)()
+
+    def test_the_routers_and_providers_of_a_service_api_are_the_only_module_level_code(self, tmp_path: Path) -> None:
+        files = {
+            f"{SERVICE}/api/v1/health.py": ROUTER_MODULE,
+            f"{SERVICE}/api/v1/quotes/quotes.py": f'"""Quotes."""\n\n{ROUTER_MODULE}',
+            f"{SERVICE}/api/dependencies.py": "def get_a() -> None: ...\n\n\nasync def get_b() -> None: ...\n",
+            f"{SERVICE}/models/a.py": "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import os\n",
+            f"{SERVICE}/models/exceptions/__init__.py": 'from x import A\n\n__all__ = ["A"]\n',
+        }
+        assert write(tmp_path, files).module_level_code() == []
+
+    def test_the_module_level_offender_names_its_file_line_and_kind(self, tmp_path: Path) -> None:
+        files = {f"{SERVICE}/api/v1/a.py": f"{ROUTER_MODULE}logger = getLogger(__name__)\n"}
+        assert write(tmp_path, files).module_level_code() == [f"{SERVICE}/api/v1/a.py:12 Assign"]
 
     def test_async_methods_after_the_sync_ones_of_each_section_pass(self, tmp_path: Path) -> None:
         text = (

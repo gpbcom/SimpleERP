@@ -1,39 +1,128 @@
 from __future__ import annotations
 
 # Standard library imports
-from logging import getLogger
+from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Dict, List, Optional
 
 # Third-party imports
 from fastapi import FastAPI
 
 # First-party imports
-from erp_devops.api.http.app_builder import AppBuilder
+from erp_devops.api.app_lifespan import AppLifespan
+from erp_devops.api.exception_handlers.read_problem_handler import ReadProblemHandler
+from erp_devops.api.v1.health import router as health_router
+from erp_devops.api.v1.intake.requests import router as requests_router
+from erp_devops.api.v1.intake.user_features import router as user_features_router
+from erp_devops.api.v1.intake.user_tickets import router as user_tickets_router
+from erp_devops.models.config.devops_config import DevopsConfig
 from erp_devops.service.config.config_service import ConfigService
+from erp_devops.service.health.health_service import HealthService
+from erp_devops.service.intake.intake_service import IntakeService
 from erp_devops.service.logs.logging_service import LoggingService
+from erp_devops.service.reads.issue_reader import IssueReader
+from erp_devops.service.reads.request_reader import RequestReader
 
 
 class AppFactory:
-    """Build the FastAPI application that uvicorn serves.
+    """Build the FastAPI application that uvicorn serves: its services, its routers, its handlers and its lifespan.
 
     Attributes:
         SERVICE (ClassVar[str]): The name of the service.
+        TITLE (ClassVar[str]): The title of the application, in its OpenAPI document.
         CONFIG_PATH (ClassVar[str]): The configuration file, relative to the working folder.
         LOGGER_PATH (ClassVar[str]): The logging file, relative to the working folder.
+        ERROR_CODES_FILE (ClassVar[str]): The error code catalogue, beside the other catalogues.
+        SERVICE_ROOT (ClassVar[Path]): The folder of the service, which holds ``conf/``.
+        TAGS (ClassVar[List[Dict[str, str]]]): The metadata of the tags of the routers, in the OpenAPI document.
+        config (DevopsConfig): The validated configuration.
+        logger (Logger): Logger instance.
 
     Notes:
         - **An invalid configuration raises before the application exists**, so uvicorn exits with a failure and
           never listens.
+        - The services are built once, here, and stored on ``app.state``: the providers of
+          ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
+        - A relative catalogue path is read from the working folder, as ``conf/app.yaml`` is. **When the working
+          folder has no such file, the service folder answers instead**, so that the application also builds when a
+          test runner starts from the repository root.
     """
 
     SERVICE: ClassVar[str] = "devops"
+    TITLE: ClassVar[str] = "SimpleERP devops"
     CONFIG_PATH: ClassVar[str] = "conf/app.yaml"
     LOGGER_PATH: ClassVar[str] = "conf/logger.yaml"
+    ERROR_CODES_FILE: ClassVar[str] = "error_codes.yaml"
+    SERVICE_ROOT: ClassVar[Path] = Path(__file__).resolve().parents[3]
+    TAGS: ClassVar[List[Dict[str, str]]] = [
+        {"name": "Health", "description": "Whether the service is alive."},
+        {"name": "Intake requests", "description": "The bug or feature requests of the customers (E-F25-01)."},
+        {"name": "User features", "description": "The USER features filed on GitHub (E-F25-02)."},
+        {"name": "User tickets", "description": "The USER tickets filed on GitHub and their draft (E-F25-03)."},
+    ]
+
+    def __init__(self, config: DevopsConfig, logger: Optional[Logger] = None) -> None:
+        """Initialise the factory.
+
+        Args:
+            config (DevopsConfig): The validated configuration.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.config = config
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _locate(self, path: Path) -> Path:
+        """Find a catalogue from the working folder, then from the service folder.
+
+        Args:
+            path (Path): The configured path.
+
+        Returns:
+            Path: The path that exists, or the configured one when neither does.
+        """
+        if path.is_absolute() or path.exists():
+            return path
+        fallback = self.SERVICE_ROOT / path
+        if fallback.exists():
+            self.logger.debug("Read the catalogue %s from the service folder.", path)
+            return fallback
+        return path
 
     ############################
     # Publicly Exposed Methods #
     ############################
+
+    def build(self) -> FastAPI:
+        """Build a new application from the configuration.
+
+        Returns:
+            FastAPI: The application, with its lifespan, its services on ``app.state``, its problem handlers and its
+                routers under ``/v1``.
+        """
+        self.logger.debug("Building the application.")
+        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(self.logger), openapi_tags=self.TAGS)
+        sanitiser_path = self._locate(self.config.intake.sanitiser_catalog_path)
+        intake = self.config.intake.model_copy(
+            update={
+                "sanitiser_catalog_path": sanitiser_path,
+                "security_terms_path": self._locate(self.config.intake.security_terms_path),
+            }
+        )
+        application.state.logger = self.logger
+        application.state.health_service = HealthService(self.logger)
+        application.state.intake_service = IntakeService.from_config(intake, self.config.github, self.logger)
+        application.state.request_reader = RequestReader.from_config(intake, self.logger)
+        application.state.issue_reader = IssueReader.from_config(intake, self.config.github, self.logger)
+        ReadProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
+        routers = (health_router, requests_router, user_features_router, user_tickets_router)
+        for router in routers:
+            application.include_router(router)
+        self.logger.info("Built the application with %d routers.", len(routers))
+        return application
 
     @classmethod
     def create(cls) -> FastAPI:
@@ -50,6 +139,6 @@ class AppFactory:
         logger = getLogger(cls.SERVICE)
         logger.debug("Creating the application of the %s service.", cls.SERVICE)
         config = ConfigService(Path(cls.CONFIG_PATH), logger).load()
-        application = AppBuilder(config, logger).build()
+        application = cls(config, logger).build()
         logger.info("Created the application of the %s service.", cls.SERVICE)
         return application

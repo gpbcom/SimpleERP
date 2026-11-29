@@ -1,7 +1,7 @@
 # Graph Report - api-client
 
 ## Corpus Check
-- 11 files · ~1,335 words
+- 11 files · ~1,325 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

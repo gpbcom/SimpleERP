@@ -4,7 +4,7 @@ import type { Page, Route } from '@playwright/test'
  * Stand-in of the read API of the intake, for S-F25-03 (paths and parameters fixed by the plan of T1.09):
  *   GET /v1/intake/user-tickets/draft    the next waiting request as a draft (404 when none waits)
  *   GET /v1/intake/user-tickets/{issue}  one filed USER ticket, with its feature and its triage
- * Errors use the problem body of backend/services/devops api/http/problem_handler.py.
+ * Errors use the problem body of backend/services/devops api/exception_handlers/problem_handler.py.
  */
 
 export const DRAFT_PATTERN = '**/v1/intake/user-tickets/draft'

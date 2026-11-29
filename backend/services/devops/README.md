@@ -143,11 +143,16 @@ flowchart TD
    [`conf/app.yaml`](conf/app.yaml), then validates it into a
    [`DevopsConfig`](src/erp_devops/models/config/devops_config.py). An invalid file raises before any application exists,
    so uvicorn exits and never listens.
-4. **Application.** [`AppBuilder`](src/erp_devops/api/http/app_builder.py) creates the FastAPI application, titled
-   `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/http/app_lifespan.py) as its lifespan, and mounts the
-   [`HealthRouter`](src/erp_devops/api/http/health_router.py) and the [`IntakeRouter`](src/erp_devops/api/http/intake_router.py)
-   under the `/v1` prefix. The [`problem handler`](src/erp_devops/api/http/problem_handler.py) turns each `SE` error into
-   its problem answer.
+4. **Application.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) creates the FastAPI application, titled
+   `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/app_lifespan.py) as its lifespan. It builds the
+   services once and stores them on `app.state`, where the `get_*` providers of
+   [`api/dependencies.py`](src/erp_devops/api/dependencies.py) hand them to the endpoints through `Depends`. It
+   includes the routers of [`api/v1/`](src/erp_devops/api/v1/), one module per resource, each with its own `/v1`
+   prefix and tag: [`health.py`](src/erp_devops/api/v1/health.py) and, in [`intake/`](src/erp_devops/api/v1/intake/),
+   [`requests.py`](src/erp_devops/api/v1/intake/requests.py), [`user_features.py`](src/erp_devops/api/v1/intake/user_features.py)
+   and [`user_tickets.py`](src/erp_devops/api/v1/intake/user_tickets.py). An endpoint makes one call to the service and
+   lets an `SE` error propagate: the [`read problem handler`](src/erp_devops/api/exception_handlers/read_problem_handler.py),
+   registered once, turns each one into its problem answer.
 5. **Health.** `GET /v1/health` calls [`HealthService.check()`](src/erp_devops/service/health/health_service.py) and
    answers a [`ServiceHealth`](src/erp_devops/models/health/service_health.py) model.
 6. **Intake.** `POST /v1/intake/requests` hands the [`IntakeSubmission`](src/erp_devops/models/intake/intake_submission.py) to
@@ -172,7 +177,7 @@ flowchart TD
    from the secret store, and never from the configuration or the logs.
 
 8. **Read API.** Four routers under `/v1/intake/` answer the lists and reads that the screens of the customer and the
-   maintainers show. They sit in [`api/http/reads/`](src/erp_devops/api/http/reads/) and call the readers of
+   maintainers show. They sit in [`api/v1/intake/`](src/erp_devops/api/v1/intake/) and call the readers of
    [`service/reads/`](src/erp_devops/service/reads/):
 
    | Route | Answers | Reader |
@@ -184,13 +189,15 @@ flowchart TD
    | `GET /v1/intake/user-tickets/draft` | The next [`TicketDraft`](src/erp_devops/models/reads/tickets/ticket_draft.py) to file | `RequestReader` |
    | `GET /v1/intake/user-tickets/{issue}` | One [`UserTicketDetail`](src/erp_devops/models/reads/tickets/user_ticket_detail.py), with its triage | `IssueReader` |
 
-   - **Paging.** The list routes take `cursor`, `limit` (1 to 50, the default 50) and `view`. The view is one of
+   - **Paging.** The list routes take `cursor`, `limit` (1 to 50, the default 50) and `view`, bound with their
+     filters as one query model of [`models/reads/filters/`](src/erp_devops/models/reads/filters/)
+     (`Annotated[RequestFilter, Query()]`), which ignores an unknown parameter and keeps each text as it is sent. The view is one of
      `all`, `needs-attention` or `recently-changed`, the first named by the list being the default. The
      [`ListPager`](src/erp_devops/service/reads/list_pager.py) cuts the rows, and the `next_cursor` it returns is an
      opaque base64 offset that only this service decodes. A page also carries `total` and the `facets`, the counts of
      each value of the filter fields, so a screen can show them without a second call.
    - **Refusals.** A view the list does not name, a limit out of range and a cursor the service did not give are
-     refused with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/http/reads/read_problem_handler.py).
+     refused with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/exception_handlers/read_problem_handler.py).
    - **Ticket labels.** The state and the triage of a USER ticket are read from its GitHub labels by the
      [`TicketLabelReader`](src/erp_devops/service/reads/ticket_label_reader.py), never stored a second time.
    - **Not read back.** A security report is listed as private, with no text and no issue, and never gets a draft
@@ -205,9 +212,9 @@ with their `SE` exceptions beside them. They only load and validate, and never l
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the request, GitHub ticket,
-status and vulnerability models, and the application builder. The [graph report](.graphify/GRAPH_REPORT.md) lists its
-communities.
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the `GithubAppClient`, the
+`IntakeService`, the `IssueReader` and `RequestReader` readers, and the intake and read models. The
+[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/services/devops
@@ -223,11 +230,14 @@ devops/
 │   └── catalogs/               # error_codes, sanitiser_patterns and security_terms
 ├── src/erp_devops/
 │   ├── api/                    # The FastAPI application
-│   │   ├── app_factory.py      # AppFactory.create(), served by uvicorn
-│   │   └── http/              # AppBuilder, AppLifespan, HealthRouter, IntakeRouter and the problem handler
-│   │       └── reads/         # RequestRouter, UserFeatureRouter, UserTicketRouter and the read problem handler
+│   │   ├── app_factory.py      # AppFactory: create(), served by uvicorn, and build()
+│   │   ├── app_lifespan.py     # AppLifespan, which logs the start and the stop
+│   │   ├── dependencies.py     # The get_* providers, which read the services from app.state
+│   │   ├── exception_handlers/ # ProblemHandler and ReadProblemHandler, SE errors in problem+json
+│   │   └── v1/                 # health.py, the routers of version 1, one module per resource
+│   │       └── intake/         # requests.py, user_features.py and user_tickets.py
 │   ├── models/                 # The Pydantic models and their SE exceptions
-│   │   ├── reads/              # ListPage, the read items, the read enums (views, states) and the read details
+│   │   ├── reads/              # ListPage, the query filters, the read items, enums (views, states) and details
 │   │   ├── config/             # DevopsConfig, IntakeConfig and GithubAppConfig
 │   │   ├── github/             # UserFeature, UserTicket, issues, advisories and their labels
 │   │   ├── health/             # ServiceHealth and its state
