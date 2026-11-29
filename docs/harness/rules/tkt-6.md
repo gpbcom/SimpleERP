@@ -11,8 +11,16 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
    target does not exist yet is not applicable, never failed.
    **The checks run in a clean temporary worktree of the shared branch's commit that holds only the ticket's own
    changes**, never in the shared checkout: `uv` and `pnpm -r` read the whole workspace, and the other running
-   tickets' work is half built by design (tests first, TKT-4), so it would fail this ticket. **The clean worktree is
-   made with the Git LFS filter off**: its images are LFS pointers, because no check reads an image and downloading
+   tickets' work is half built by design (tests first, TKT-4), so it would fail this ticket. **The ticket is checked
+   as CI will check it, onto the current `origin/develop`**: `checks.py` fetches it, and when it holds commits the
+   shared branch lacks (`follow-develop` cannot move the branch while it holds ticket commits whose pull request is
+   open, TKT-16), the clean tree is the shared branch's commit with the ticket's own changes merged onto it
+   (`git merge-tree`, check `onto develop`), so that a rule merged on `develop` while the ticket runs fails the
+   ticket's own checks before its push. A change that does not merge onto `origin/develop` fails `onto develop` on
+   each file that conflicts, and no code check runs on the old base instead. Without a remote, an `origin/develop` or
+   a merge base, the checks run on the shared branch's commit and `onto develop` is not applicable, with its reason
+   (TKT-24). **The clean worktree is made with the Git LFS filter off**: its images are LFS pointers, because no
+   check reads an image and downloading
    the mock-ups of `docs/specs/` took minutes at every check round. mypy runs with every source folder on `MYPYPATH`, as CI
    gives each project its own, so that no file is found under two module names; mypy and pytest run with every
    workspace member installed (`uv run --all-packages`), as CI installs them (`uv sync --locked --all-packages`), since the
@@ -56,15 +64,22 @@ applicable, and without `pnpm` its Playwright part is.
 **A verdict that passed is reused while the code is unchanged** (LV-P0-13): `checks.py` records it in
 `.git/erp/<ID>/verified.json` with the key of what it judged (the git tree of `HEAD` with the ticket's own changes
 outside `docs/tickets/<ID>/`, written on a temporary index as `ticket_tree.py` writes its trees; the files changed,
-their base, `checks.py` itself, the tools on the `PATH` and the other open tickets' files). A later run with the same
-key prints that verdict with `reused` and runs only the checks of the ticket's documents (`ticket refs`, `plan
+their base, the commit of `origin/develop` they are checked onto, `checks.py` itself, the tools on the `PATH` and the
+other open tickets' files): a verdict made onto an older `develop` is never reused once `develop` moves. A later
+run with the same key prints that verdict with `reused` and runs only the checks of the ticket's documents (`ticket refs`, `plan
 view`), which change between runs; one byte changed in the code, a failed verdict or `--no-reuse` runs every check. The verifier runs `checks.py` in the foreground, in one Bash call with a timeout of 600000 ms; a round that
 needs longer runs in the background with its output to a file, and the verifier waits on the process id it recorded
 (`kill -0`), never with `pgrep -f` on a pattern, which matches its own wait loop.
 
-**Why:** "done" must mean merged code that works and that someone else can understand.
+**Why:** "done" must mean merged code that works and that someone else can understand. On 2026-11-28 rule TKT-33's
+harness scanners (#935) merged on `develop` while T1.15 and T1.17 ran on a shared branch that could not follow it:
+both passed `checks.py` on the old base, then T1.15's pull request failed `tests/conventions/harness` in CI and was
+repaired by hand in a bridge pull request, and T1.17 took three verifier rounds and two coordinator fixes.
 
 **Check:** `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
 `tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
 tree, those of `tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
-(`test_checks_e2e.py`) and that a verdict is reused only on unchanged code (`test_checks_reuse.py`).
+(`test_checks_e2e.py`), that a verdict is reused only on unchanged code (`test_checks_reuse.py`), and that the
+ticket is checked onto `origin/develop` (`test_checks_onto_develop.py`: a rule merged on `develop` after the shared
+branch left it fails the ticket, a change that does not merge fails on the conflicting file, a verdict is not reused
+once `develop` moves, and without a remote the verdict says the checks ran on the shared branch).

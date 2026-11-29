@@ -46,7 +46,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `feature/tickets` (the tickets committed on it are merged), `python3 .claude/scripts/tickets/ticket_tree.py
   follow-develop --ticket <ID>` moves the branch to `origin/develop`, so a harness fix merged on `develop` reaches the
   running tickets. Their uncommitted work stays: a file only `develop` changed is updated, a file both changed gets a
-  three-way merge, and nothing changes at all when one of them conflicts.
+  three-way merge, and nothing changes at all when one of them conflicts. While the branch cannot move, `checks.py`
+  still checks each ticket's own changes merged onto `origin/develop`, as CI will (TKT-6).
 - `python3 .claude/scripts/tickets/tickets.py list` shows the open tickets and the files each owns; `prune` removes the
   worktrees of tickets started before this rule once they are merged, and puts the main checkout back on `develop`
   once no ticket is open and `feature/tickets` is merged. VS Code's Source Control shows the uncommitted work of every

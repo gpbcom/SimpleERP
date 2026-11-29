@@ -246,6 +246,11 @@
         "kind": "test",
         "path": "tests/harness/checks/pre_push/test_checks_reuse.py",
         "what": "a verdict that passed is reused while the ticket's code is unchanged; one byte changed, --no-reuse or a failed verdict runs every check again; the documents are always checked again (LV-P0-13)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/pre_push/test_checks_onto_develop.py",
+        "what": "the ticket's own changes are checked merged onto the fetched origin/develop, as CI does: a rule merged on develop after the shared branch left it fails the ticket before its push, a change that does not merge fails on the conflicting file, a verdict made on an older develop is not reused, and without a remote the verdict says the checks ran on the shared branch (gap 6)"
       }
     ],
     "TKT-7": [

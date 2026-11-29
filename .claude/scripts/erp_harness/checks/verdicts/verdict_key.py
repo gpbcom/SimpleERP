@@ -3,7 +3,6 @@ from __future__ import annotations
 # Standard library imports
 import hashlib
 import json
-import tempfile
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
@@ -23,14 +22,16 @@ class VerdictKey:
         PACKAGE (Path): The folder of the code of the checks, whose sources are part of the key.
         runner (CheckCommands): Runs git and looks the tools up.
         repository (CheckRepository): Reads the open tickets.
-        trees (CleanTrees): Gives the folder of the temporary index.
+        trees (CleanTrees): Writes the tree of the ticket's changes.
         logger (Logger): Logger instance.
 
     Notes:
-        The tree of the code, the files changed, the base they are changed from, the code of the checks, the tools on
-        the ``PATH`` and the files of the other open tickets (``structure with open tickets``): when one of them
-        differs, the code checks run again. The code of the checks is every Python file of this package, as it was
-        the bytes of ``checks.py`` before the script was converted (TKT-33).
+        The tree of the code, the files changed, the base they are changed from, the commit of ``origin/develop`` they
+        are checked onto, the code of the checks, the tools on the ``PATH`` and the files of the other open tickets
+        (``structure with open tickets``): when one of them differs, the code checks run again. A verdict made onto an
+        older ``develop`` is never reused, since a rule merged on ``develop`` since may fail the same code (TKT-6). The
+        code of the checks is every Python file of this package, as it was the bytes of ``checks.py`` before the
+        script was converted (TKT-33).
     """
 
     CHECK_TOOLS: ClassVar[Tuple[str, ...]] = ("uv", "pnpm", "terraform", "helm", "docker", "trivy")
@@ -93,7 +94,7 @@ class VerdictKey:
         return [name for name in changed if not name.startswith(folder)]
 
     def ticket_tree_id(self, changed: List[str], root: Optional[Path] = None) -> str:
-        """Return the git tree of ``HEAD`` with the given changes of ``root``, written on a temporary index.
+        """Return the git tree of ``HEAD`` with the given changes of ``root``, as ``CleanTrees.changes_tree`` writes it.
 
         Args:
             changed (List[str]): The changed files.
@@ -101,27 +102,12 @@ class VerdictKey:
 
         Returns:
             str: The tree's id, empty when git cannot write it.
-
-        Notes:
-            Nothing the person or an agent sees changes: the real index is never touched, and the temporary one lives
-            beside the clean trees, on disk (TKT-27). The Git LFS filter is off, so that no file is sent through
-            ``git-lfs``.
         """
-        where = root if root is not None else self.repository.ROOT
-        with tempfile.TemporaryDirectory(dir=self.trees.checks_folder(where)) as folder:
-            env = {"GIT_INDEX_FILE": str(Path(folder) / "index")}
-            no_lfs = [*self.trees.GIT_WITHOUT_LFS, "-c", "filter.lfs.clean="]
-            self.runner.run(["git", "read-tree", "HEAD"], where, env)
-            present = [name for name in changed if (where / name).is_file()]
-            gone = [name for name in changed if not (where / name).is_file()]
-            if present:
-                self.runner.run([*no_lfs, "add", "-f", "--", *present], where, env)
-            if gone:
-                self.runner.run(["git", "rm", "--cached", "-q", "--ignore-unmatch", "--", *gone], where, env)
-            code, tree = self.runner.run(["git", "write-tree"], where, env)
-        return tree.strip() if code == 0 else ""
+        return self.trees.changes_tree(changed, root if root is not None else self.repository.ROOT)
 
-    def verify_key(self, ticket: str, base: str, changed: List[str], root: Optional[Path] = None) -> Dict[str, str]:
+    def verify_key(
+        self, ticket: str, base: str, changed: List[str], root: Optional[Path] = None, develop: str = ""
+    ) -> Dict[str, str]:
         """Return what a verdict of the code checks depends on, and its digest under ``key``.
 
         Args:
@@ -129,6 +115,7 @@ class VerdictKey:
             base (str): The branch the ticket's branch left.
             changed (List[str]): The files the ticket changed.
             root (Optional[Path]): The checkout, ``ROOT`` by default.
+            develop (str): The commit of ``origin/develop`` the changes are checked onto, empty when there is none.
 
         Returns:
             Dict[str, str]: Each part of the key, and the key itself under ``key``.
@@ -141,6 +128,7 @@ class VerdictKey:
         parts = {
             "tree": self.ticket_tree_id(files, where),
             "base": merge_base.strip(),
+            "develop": develop,
             "files": hashlib.sha256("\n".join(files).encode("utf-8")).hexdigest(),
             "script": self._code_digest(),
             "tools": ",".join(tool for tool in self.CHECK_TOOLS if self.runner.which(tool)),

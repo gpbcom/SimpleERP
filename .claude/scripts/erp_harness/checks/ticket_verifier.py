@@ -20,6 +20,7 @@ from erp_harness.checks.kinds.python_checks import PythonChecks
 from erp_harness.checks.kinds.python_packages import PythonPackages
 from erp_harness.checks.kinds.terraform_checks import TerraformChecks
 from erp_harness.checks.kinds.typescript_checks import TypeScriptChecks
+from erp_harness.checks.models.check_base import CheckBase
 from erp_harness.checks.ticket_checks import TicketChecks
 from erp_harness.checks.trees.clean_trees import CleanTrees
 
@@ -30,6 +31,7 @@ class TicketVerifier:
     Attributes:
         TICKET_REFS (str): The check that the ticket's documents refer to the specification (TKT-2).
         PLAN_VIEW (str): The check that the readable view of ``PLAN.md`` is up to date.
+        ONTO_DEVELOP (str): The check that the ticket's changes merge onto ``origin/develop``, where the others run.
         runner (CheckCommands): Runs the commands of the checks.
         repository (Path): The repository of the checks, whose ``docs/tickets/<ID>/`` holds the evidence.
         kinds (List[CodeCheck]): The kinds of code checks, in the order they run.
@@ -42,6 +44,7 @@ class TicketVerifier:
 
     TICKET_REFS: ClassVar[str] = "ticket refs"
     PLAN_VIEW: ClassVar[str] = "plan view"
+    ONTO_DEVELOP: ClassVar[str] = "onto develop"
 
     def __init__(
         self,
@@ -118,6 +121,55 @@ class TicketVerifier:
                 f"{folder}/PLAN.md",
             )
 
+    def base_check(self, checks: TicketChecks, onto: Optional[CheckBase]) -> None:
+        """Record the commit the code checks run on: onto ``origin/develop``, or the shared branch's alone, and why.
+
+        Args:
+            checks (TicketChecks): The checks of the ticket.
+            onto (Optional[CheckBase]): The commits the tree was made from, None when the caller gave none.
+
+        Notes:
+            Without ``origin/develop`` the check is not applicable, with its reason: the verdict says that the code was
+            checked on the old base, never in silence (TKT-24).
+        """
+        if onto is None:
+            return
+        if onto.reason:
+            checks.skip(self.ONTO_DEVELOP, onto.reason)
+            return
+        where = (
+            f"the ticket's own changes merged onto origin/develop {onto.develop[:12]}, as CI merges them"
+            if onto.ahead
+            else f"the shared branch's commit {onto.head[:12]}, which holds origin/develop {onto.develop[:12]}"
+        )
+        checks.record(self.ONTO_DEVELOP, f"The code checks ran on {where}.", [])
+
+    def conflict_checks(self, ticket: str, onto: CheckBase, files: List[str]) -> Dict[str, object]:
+        """Return the verdict of a ticket whose changes do not merge onto ``origin/develop``, its documents checked.
+
+        Args:
+            ticket (str): The ticket ID.
+            onto (CheckBase): The commits the changes were merged onto.
+            files (List[str]): The files that conflict.
+
+        Returns:
+            Dict[str, object]: The verdict, failed on each file that conflicts.
+
+        Notes:
+            The code checks do not run on the old base instead: CI builds the merge with ``develop``, and refuses it.
+        """
+        checks = self.new_checks(ticket, self.repository, files)
+        detail = (
+            f"origin/develop {onto.develop[:12]} changed this file too, and the ticket's change does not merge with it. "  # noqa: E501
+            "CI builds the merge with develop and would refuse it. "
+            "Merge develop's version of the file (git show origin/develop:<file>) into the change, then verify again."
+        )
+        report = f"The ticket's changes do not merge onto origin/develop {onto.develop[:12]}:\n" + "\n".join(files)
+        checks.record(self.ONTO_DEVELOP, report, [(name, f"{name}: {detail}") for name in files])
+        self.document_checks(checks, ticket)
+        self.logger.info("%s: %d files conflict with origin/develop.", ticket, len(files))
+        return self.verdict_of(checks)
+
     def verdict_of(self, checks: TicketChecks) -> Dict[str, object]:
         """Return the verdict of the checks run.
 
@@ -135,7 +187,9 @@ class TicketVerifier:
             "passed_checks": checks.passed,
         }
 
-    def run_checks(self, ticket: str, base: str, changed: List[str], root: Path) -> Dict[str, object]:
+    def run_checks(
+        self, ticket: str, base: str, changed: List[str], root: Path, onto: Optional[CheckBase] = None
+    ) -> Dict[str, object]:
         """Run every applicable check of the ticket in ``root`` and return the verdict.
 
         Args:
@@ -143,11 +197,13 @@ class TicketVerifier:
             base (str): The branch the ticket's branch left.
             changed (List[str]): The files the ticket changed.
             root (Path): The tree the checks run in.
+            onto (Optional[CheckBase]): The commits the tree was made from, recorded as ``onto develop``.
 
         Returns:
             Dict[str, object]: The verdict.
         """
         checks = self.new_checks(ticket, root, changed)
+        self.base_check(checks, onto)
         self.code_checks(checks, changed)
         self.document_checks(checks, ticket)
         self.logger.info("%s: %d checks passed, %d failures.", ticket, len(checks.passed), len(checks.failures))

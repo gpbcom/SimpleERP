@@ -13,11 +13,12 @@ from typing import ClassVar, List, Optional, Tuple
 # First-party imports
 from erp_harness.checks.check_commands import CheckCommands
 from erp_harness.checks.check_repository import CheckRepository
-from erp_harness.checks.models.exceptions import SECleanTreeError
+from erp_harness.checks.models.check_base import CheckBase
+from erp_harness.checks.models.exceptions import SECleanTreeError, SEDevelopConflictError
 
 
 class CleanTrees:
-    """The clean worktrees the checks run in, each holding ``HEAD`` with one ticket's own changes only (TKT-6, TKT-27).
+    """The clean worktrees the checks run in, each holding one ticket's own changes only (TKT-6, TKT-27).
 
     Attributes:
         TREE_PREFIX (str): The start of the name of every clean tree, followed by the id of the process that made it.
@@ -36,6 +37,8 @@ class CleanTrees:
         - A tree is named after the process that made it, so that a later run can tell a tree still in use from one a
           killed run left behind, and remove the latter (TKT-27).
         - Files stored in Git LFS are checked out as their pointers: no check reads an image.
+        - A tree holds ``HEAD`` with the ticket's changes (``isolated_tree``), or, once ``origin/develop`` holds
+          commits the shared branch lacks, those changes merged onto it as CI merges them (``develop_tree``).
     """
 
     TREE_PREFIX: ClassVar[str] = "erp-checks-"
@@ -83,6 +86,55 @@ class CleanTrees:
             Path: The checkout.
         """
         return root if root is not None else self.repository.ROOT
+
+    def _merged_tree(self, changed: List[str], base: CheckBase, where: Path) -> str:
+        """Return the git tree of ``HEAD`` with the given changes, merged onto ``origin/develop``.
+
+        Args:
+            changed (List[str]): The changed files.
+            base (CheckBase): The commits to merge onto.
+            where (Path): The checkout the changes are in.
+
+        Returns:
+            str: The merged tree's id.
+
+        Raises:
+            SEDevelopConflictError: When the changes and ``develop`` changed the same lines of a file.
+            SECleanTreeError: When git cannot write either tree.
+
+        Notes:
+            ``git merge-tree --write-tree`` merges in git's object store only: no index, no checkout and no commit
+            changes, as when GitHub builds the pull request's merge with ``develop``.
+        """
+        own = self.changes_tree(changed, where)
+        if not own:
+            self.logger.info("git could not write the tree of the ticket's changes.")
+            raise SECleanTreeError("Could not write the tree of the ticket's changes for the checks.")
+        code, out = self.runner.run(
+            [
+                "git",
+                "merge-tree",
+                "--write-tree",
+                "--name-only",
+                "--no-messages",
+                f"--merge-base={base.merge_base}",
+                own,
+                base.develop,
+            ],
+            where,
+        )
+        lines = [line.strip() for line in out.splitlines() if line.strip()]
+        if code == 1:
+            conflicts = sorted(set(lines[1:]))
+            self.logger.info("The ticket's changes conflict with origin/develop in %d files.", len(conflicts))
+            raise SEDevelopConflictError(
+                f"The ticket's changes do not merge onto origin/develop {base.develop[:12]}: {', '.join(conflicts)}.",
+                conflicts,
+            )
+        if code != 0 or not lines:
+            self.logger.info("git could not merge the ticket's changes onto origin/develop.")
+            raise SECleanTreeError(f"Could not merge the ticket's changes onto origin/develop: {out}")
+        return lines[0]
 
     ############################
     # Publicly Exposed Methods #
@@ -158,6 +210,79 @@ class CleanTrees:
             self.remove_tree(tree, where)
             raise
         self.logger.debug("Made the clean worktree %s with %d changed files.", tree.name, len(changed))
+        return tree
+
+    def changes_tree(self, changed: List[str], root: Optional[Path] = None) -> str:
+        """Return the git tree of ``HEAD`` with the given changes of ``root``, written on a temporary index.
+
+        Args:
+            changed (List[str]): The changed files.
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+
+        Returns:
+            str: The tree's id, empty when git cannot write it.
+
+        Notes:
+            Nothing the person or an agent sees changes: the real index is never touched, and the temporary one lives
+            beside the clean trees, on disk (TKT-27). The Git LFS filter is off, so that no file is sent through
+            ``git-lfs``.
+        """
+        where = self._root(root)
+        with tempfile.TemporaryDirectory(dir=self.checks_folder(where)) as folder:
+            env = {"GIT_INDEX_FILE": str(Path(folder) / "index")}
+            no_lfs = [*self.GIT_WITHOUT_LFS, "-c", "filter.lfs.clean="]
+            self.runner.run(["git", "read-tree", "HEAD"], where, env)
+            present = [name for name in changed if (where / name).is_file()]
+            gone = [name for name in changed if not (where / name).is_file()]
+            if present:
+                self.runner.run([*no_lfs, "add", "-f", "--", *present], where, env)
+            if gone:
+                self.runner.run(["git", "rm", "--cached", "-q", "--ignore-unmatch", "--", *gone], where, env)
+            code, tree = self.runner.run(["git", "write-tree"], where, env)
+        self.logger.debug("Wrote the tree of %d changed files.", len(changed))
+        return tree.strip() if code == 0 else ""
+
+    def develop_tree(
+        self, changed: List[str], base: CheckBase, root: Optional[Path] = None, temp: Optional[Path] = None
+    ) -> Path:
+        """Make a clean worktree of the given changes of ``root`` merged onto ``origin/develop``, and return its folder.
+
+        Args:
+            changed (List[str]): The changed files, merged with ``HEAD`` onto ``develop``.
+            base (CheckBase): The commits to merge onto, ``develop`` holding commits ``HEAD`` lacks.
+            root (Optional[Path]): The checkout the changes are in, ``ROOT`` by default.
+            temp (Optional[Path]): The folder to make the tree in, ``checks_folder`` by default.
+
+        Returns:
+            Path: The clean tree, which the caller removes with ``remove_tree``.
+
+        Raises:
+            SEDevelopConflictError: When the changes do not merge onto ``develop``: nothing is left.
+            SECleanTreeError: When git cannot make the worktree.
+
+        Notes:
+            - The tree is what CI checks: the shared branch's commit with the ticket's own changes, merged with
+              ``origin/develop``, so that a rule merged on ``develop`` while the ticket ran fails it before its push
+              (TKT-6). Every other ticket's uncommitted work stays out, as in ``isolated_tree``.
+            - The worktree is detached at ``develop`` and its index and files are set to the merged tree with the LFS
+              filter off; the ticket's changes are staged there, never committed.
+            - **A tree that cannot be made or filled leaves nothing** (TKT-27).
+        """
+        where = self._root(root)
+        merged = self._merged_tree(changed, base, where)
+        folder = temp if temp is not None else self.checks_folder(where)
+        tree = Path(tempfile.mkdtemp(prefix=f"{self.TREE_PREFIX}{os.getpid()}-", dir=folder))
+        code, out = self.runner.run(
+            [*self.GIT_WITHOUT_LFS, "worktree", "add", "--detach", "--force", "--no-checkout", str(tree), base.develop],
+            cwd=where,
+        )
+        if code == 0:
+            code, out = self.runner.run([*self.GIT_WITHOUT_LFS, "read-tree", "--reset", "-u", merged], cwd=tree)
+        if code != 0:
+            self.remove_tree(tree, where)
+            self.logger.info("git could not make the clean worktree %s onto origin/develop.", tree.name)
+            raise SECleanTreeError(f"Could not make the clean worktree for the checks onto origin/develop: {out}")
+        self.logger.debug("Made the clean worktree %s onto origin/develop %s.", tree.name, base.develop[:12])
         return tree
 
     def pytest_temp(self, tree: Path) -> Path:
