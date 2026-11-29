@@ -15,6 +15,16 @@ from erp_harness.plans.plan_checker import PlanChecker
 class CheckPlanCommand(HarnessCommand):
     """The command ``check_plan.py <ID> [--root <repo root>] [--min-parallel N]``: check one ``PLAN.md`` (TKT-3).
 
+    Check one ``PLAN.md``: its status line, its json block and the task graph it holds (TKT-3, TKT-4, TKT-21).
+
+    Every task with its fields, its dependencies without a cycle, its wave after those of its dependencies, a file owned
+    by one task per wave, the tests first, the interfaces pinned (LV-P0-03), and the Playwright task of a front-end
+    ticket.
+
+    Usage, from the repository root: ``python3 .claude/skills/ticket/scripts/check_plan.py <ID> [--root <repo root>]
+    [--min-parallel N]`` prints nothing and exits 0 for a valid plan, prints each problem and exits 1 otherwise, and
+    exits 2 on wrong arguments. The work is ``CheckPlanCommand`` of ``erp_harness.plans``.
+
     Attributes:
         ID_PATTERN (re.Pattern[str]): A ticket ID, such as ``T1.07``.
         ROOT_OPTION (str): The option that names another repository root.

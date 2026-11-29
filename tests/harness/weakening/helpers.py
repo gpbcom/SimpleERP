@@ -1,25 +1,19 @@
-"""Helpers of the weakening tests: real git repositories and the module loaded by its path."""
+"""Helpers of the weakening tests: real git repositories and the finder."""
 
 from __future__ import annotations
 
 # Standard library imports
-import importlib.util
 import subprocess
 from pathlib import Path
-from types import ModuleType
 from typing import Dict
 
-MODULE_PATH = Path(__file__).resolve().parents[3] / ".claude" / "scripts" / "verification" / "weakening.py"
+# First-party imports
+from erp_harness.verification.checks.weakening_finder import WeakeningFinder
 
 
-def load_weakening() -> ModuleType:
-    """Load ``weakening.py`` by its path, when a test runs."""
-    spec = importlib.util.spec_from_file_location("weakening_under_test", MODULE_PATH)
-    if spec is None or spec.loader is None:
-        raise FileNotFoundError(f"Cannot load {MODULE_PATH}.")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def load_weakening() -> WeakeningFinder:
+    """Return the finder of weakened tests."""
+    return WeakeningFinder()
 
 
 def git(top: Path, *args: str) -> str:

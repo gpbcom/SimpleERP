@@ -1,5 +1,3 @@
-"""Start, post, decide and gate on the work contract of a ticket, through ``gh`` (UC-F25-29, UC-F25-30, BR-F25-23)."""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -66,12 +64,28 @@ class WorkContractGithub:
     ############################
 
     def _gh(self, args: List[str]) -> str:
+        """Run one ``gh`` command and return its stdout.
+
+        Args:
+            args (List[str]): The arguments of ``gh``.
+
+        Returns:
+            str: What the command printed.
+
+        Raises:
+            SystemExit: When the command fails, with its stderr.
+        """
         result = subprocess.run(["gh", *args], capture_output=True, text=True, check=False)
         if result.returncode != 0:
             raise SystemExit(f"gh {' '.join(args[:2])} failed: {result.stderr.strip()}")
         return result.stdout
 
     def _view(self) -> Dict[str, object]:
+        """Return the ticket's issue with its labels, project items, comments, title and body.
+
+        Returns:
+            Dict[str, object]: The issue as ``gh issue view --json`` gives it, empty when it is not an object.
+        """
         raw = self._gh(
             ["issue", "view", str(self.issue), "--repo", self.repo, "--json", "labels,projectItems,comments,title,body"]
         )
@@ -79,10 +93,26 @@ class WorkContractGithub:
         return value if isinstance(value, dict) else {}
 
     def _labels(self, issue: Dict[str, object]) -> List[str]:
+        """Return the names of an issue's labels.
+
+        Args:
+            issue (Dict[str, object]): The issue.
+
+        Returns:
+            List[str]: The label names, empty when it has none.
+        """
         labels = issue.get("labels")
         return [str(item.get("name")) for item in labels if isinstance(item, dict)] if isinstance(labels, list) else []
 
     def _status(self, issue: Dict[str, object]) -> str:
+        """Return the status of the issue's first card that has one.
+
+        Args:
+            issue (Dict[str, object]): The issue.
+
+        Returns:
+            str: The status name, empty when no card has one.
+        """
         items = issue.get("projectItems")
         for item in items if isinstance(items, list) else []:
             status = item.get("status") if isinstance(item, dict) else None
@@ -91,9 +121,25 @@ class WorkContractGithub:
         return ""
 
     def _is_agent(self, login: str) -> bool:
+        """Return whether a login is a bot's, an agent never being a maintainer.
+
+        Args:
+            login (str): The GitHub login.
+
+        Returns:
+            bool: True for a login ending in ``[bot]``.
+        """
         return login.endswith("[bot]")
 
     def _is_maintainer(self, login: str) -> bool:
+        """Return whether a login holds a maintainer's role on the repository.
+
+        Args:
+            login (str): The GitHub login.
+
+        Returns:
+            bool: True for a person whose role is one of ``MAINTAINER_ROLES``.
+        """
         if self._is_agent(login):
             return False
         raw = self._gh(["api", f"repos/{self.repo}/collaborators/{login}/permission"])
@@ -101,6 +147,14 @@ class WorkContractGithub:
         return isinstance(value, dict) and value.get("role_name") in self.MAINTAINER_ROLES
 
     def _created(self, comment: Dict[str, object]) -> str:
+        """Return when a comment was created, the key that orders the comments.
+
+        Args:
+            comment (Dict[str, object]): The comment.
+
+        Returns:
+            str: Its ``createdAt`` time.
+        """
         return str(comment.get("createdAt"))
 
     def _contract(self, issue: Dict[str, object]) -> Optional[Contract]:
@@ -119,17 +173,42 @@ class WorkContractGithub:
         return ContractRenderer().read_markdown(str(latest.get("body")))
 
     def _comment(self, text: str) -> None:
+        """Post a comment on the ticket's issue, from a temporary file removed afterwards.
+
+        Args:
+            text (str): The comment's Markdown.
+        """
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "comment.md"
             path.write_text(text, encoding="utf-8")
             self._gh(["issue", "comment", str(self.issue), "--repo", self.repo, "--body-file", str(path)])
 
     def _refuse(self, text: str, code: int) -> int:
+        """Comment a refusal on the issue, write it on stderr and return its exit code.
+
+        Args:
+            text (str): The refusal.
+            code (int): The exit code to return.
+
+        Returns:
+            int: ``code``.
+        """
         self._comment(text)
         sys.stderr.write(text + "\n")
         return code
 
     def _audit(self, actor: str, action: str, version: object, reasons: List[str]) -> str:
+        """Return the audit comment of a refused decision.
+
+        Args:
+            actor (str): Who asked for the decision.
+            action (str): The decision asked.
+            version (object): The version of the contract.
+            reasons (List[str]): Why it was refused.
+
+        Returns:
+            str: The comment's Markdown.
+        """
         return (
             "## Work contract decision refused\n\n"
             f"- Actor: {actor}\n- Action: {action}\n- Version: {version}\n- Reason: {' '.join(reasons)}\n"
@@ -153,9 +232,22 @@ class WorkContractGithub:
         return None
 
     def _now(self) -> str:
+        """Return the current time in UTC, as the contract writes it.
+
+        Returns:
+            str: The time, ``YYYY-MM-DDTHH:MM:SSZ``.
+        """
         return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     def _status_matches(self, contract: Contract) -> bool:
+        """Return whether the bot set an approval status that names this version and digest of the contract.
+
+        Args:
+            contract (Contract): The contract.
+
+        Returns:
+            bool: True when a successful ``work-contract/#<issue>`` status of the bot on the starting commit names them.
+        """
         sha = str(contract.get("starting_commit"))
         entries = json.loads(self._gh(["api", f"repos/{self.repo}/commits/{sha}/statuses"]))
         wanted = [f"v{contract.get('version')}", ContractLifecycle().digest(contract)[:12]]
@@ -170,6 +262,12 @@ class WorkContractGithub:
         return False
 
     def _approve_status(self, contract: Contract, actor: str) -> None:
+        """Set the approval status of the contract on its starting commit, naming its version and digest.
+
+        Args:
+            contract (Contract): The approved contract.
+            actor (str): The maintainer who approved it.
+        """
         text = f"v{contract.get('version')} {ContractLifecycle().digest(contract)[:12]} approved by {actor}"
         path = f"repos/{self.repo}/statuses/{contract.get('starting_commit')}"
         context = f"context=work-contract/#{self.issue}"
@@ -282,6 +380,8 @@ class WorkContractGithub:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run one command.
+
+    Start, post, decide and gate on the work contract of a ticket, through ``gh`` (UC-F25-29, UC-F25-30, BR-F25-23).
 
     Args:
         argv (Optional[Sequence[str]]): The arguments, ``sys.argv`` without the program by default.

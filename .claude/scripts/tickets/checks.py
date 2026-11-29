@@ -91,6 +91,16 @@ MISSING_MODULE = re.compile(r"No module named '([^']+)'")
 
 
 def run(command: List[str], cwd: Path = ROOT, env: Optional[Dict[str, str]] = None) -> Tuple[int, str]:
+    """Run one command and return its exit code with its stdout and stderr, never raising for a missing tool.
+
+    Args:
+        command (List[str]): The command and its arguments.
+        cwd (Path): The folder it runs in.
+        env (Optional[Dict[str, str]]): Variables added to the environment, or None for the environment as it is.
+
+    Returns:
+        Tuple[int, str]: The exit code, 127 for a command not found and 124 after ``TIMEOUT_S``, and the output.
+    """
     try:
         result = subprocess.run(
             command,
@@ -278,6 +288,16 @@ def pytest_command(folder: str, root: Path) -> List[str]:
 
 
 def changed_files(base: str, ticket: str = "", root: Path = ROOT) -> List[str]:
+    """Return the files the ticket changed since its branch left the base, untracked files included.
+
+    Args:
+        base (str): The branch the ticket's branch left, ``develop`` by default.
+        ticket (str): The ticket ID, whose own files are kept when it recorded them.
+        root (Path): The checkout.
+
+    Returns:
+        List[str]: The changed paths, sorted, empty when the merge base cannot be found.
+    """
     # The ticket's work stays uncommitted until the ticket is done (TKT-5): compare the working tree, untracked files
     # included, with the point where the branch left the base. Several tickets share the checkout (TKT-16): when the
     # ticket recorded its own files, only those are checked, so another ticket's half-done work never fails it.
@@ -347,7 +367,26 @@ def image_test_dockerfiles(out: str, files: List[str], root: Path) -> List[str]:
 
 
 class Checks:
+    """The checks of one ticket, run one after another, with their evidence and their verdict.
+
+    Attributes:
+        ticket (str): The ticket ID.
+        root (Path): The tree the checks run in: the clean tree, or the main checkout.
+        changed (List[str]): The files the ticket changed, to which a failure is routed.
+        evidence (Path): The ticket's ``tests-evidences/`` folder.
+        failures (List[Dict[str, Union[str, bool]]]): Each failure, with its check, its file and its detail.
+        not_applicable (List[str]): Each check that does not apply, with its reason.
+        passed (List[str]): The names of the checks that passed.
+    """
+
     def __init__(self, ticket: str, root: Path = ROOT, changed: Optional[List[str]] = None) -> None:
+        """Create the checks of a ticket, and its evidence folder.
+
+        Args:
+            ticket (str): The ticket ID.
+            root (Path): The tree the checks run in.
+            changed (Optional[List[str]]): The files the ticket changed.
+        """
         self.ticket = ticket
         self.root = root
         self.changed = changed or []
@@ -411,6 +450,12 @@ class Checks:
         return False
 
     def skip(self, name: str, reason: str) -> None:
+        """Record a check that does not apply, with its reason.
+
+        Args:
+            name (str): The check.
+            reason (str): Why it does not apply.
+        """
         self.not_applicable.append(f"{name}: {reason}")
 
 
@@ -440,6 +485,12 @@ def test_folders(changed: List[str], root: Path) -> List[str]:
 
 
 def python_checks(checks: Checks, changed: List[str]) -> None:
+    """Run ruff, mypy and pytest on the Python project files the ticket changed.
+
+    Args:
+        checks (Checks): The checks of the ticket.
+        changed (List[str]): The files the ticket changed.
+    """
     root = checks.root
     files = [f for f in changed if f.endswith(".py") and f.startswith(PROJECT_PREFIXES) and (root / f).exists()]
     if not files:
@@ -473,6 +524,16 @@ WORKSPACE_FILES = ("package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml")
 
 
 def typescript_checks(checks: Checks, changed: List[str]) -> None:
+    """Run ``pnpm install``, then lint, type check and tests on every front-end package.
+
+    Args:
+        checks (Checks): The checks of the ticket.
+        changed (List[str]): The files the ticket changed.
+
+    Notes:
+        The checks run only when a file under ``frontend/`` or a file of the pnpm workspace changed, and once the
+        workspace and a package exist.
+    """
     if not any(f.startswith("frontend/") or f in WORKSPACE_FILES for f in changed):
         checks.skip("typescript", "no front-end change")
         return
@@ -540,6 +601,12 @@ def helm_charts(changed: List[str], root: Path) -> List[str]:
 
 
 def helm_checks(checks: Checks, changed: List[str]) -> None:
+    """Run ``helm lint`` on every Helm chart the ticket changed.
+
+    Args:
+        checks (Checks): The checks of the ticket.
+        changed (List[str]): The files the ticket changed.
+    """
     charts = helm_charts(changed, checks.root)
     if not charts:
         checks.skip("helm lint", "no Helm chart change")
@@ -900,6 +967,12 @@ def structure_checks(checks: Checks) -> None:
 
 
 def terraform_checks(checks: Checks, changed: List[str]) -> None:
+    """Run ``terraform fmt``, then ``init``, ``validate`` and ``test`` in every Terraform folder the ticket changed.
+
+    Args:
+        checks (Checks): The checks of the ticket.
+        changed (List[str]): The files the ticket changed.
+    """
     tf = [f for f in changed if f.startswith("infra/terraform/") and f.endswith((".tf", ".tftest.hcl"))]
     if not tf:
         checks.skip("terraform", "no Terraform change")
@@ -920,6 +993,15 @@ def terraform_checks(checks: Checks, changed: List[str]) -> None:
 
 
 def main() -> int:
+    """Run the checks of the ticket named on the command line and print the JSON verdict.
+
+    Returns:
+        int: 0 when every check passed, 1 when one failed, 2 on a usage error.
+
+    Notes:
+        A verdict recorded for the same ticket, base and files is reused unless ``--no-reuse`` is given, and the clean
+        tree is removed whatever happens (TKT-27).
+    """
     args = sys.argv[1:]
     ticket = args[args.index("--ticket") + 1] if "--ticket" in args else ""
     base = args[args.index("--base") + 1] if "--base" in args else "develop"
@@ -982,6 +1064,14 @@ def document_checks(checks: Checks, ticket: str) -> None:
 
 
 def verdict_of(checks: Checks) -> Verdict:
+    """Return the verdict of the checks run.
+
+    Args:
+        checks (Checks): The checks of the ticket.
+
+    Returns:
+        Verdict: Whether every check passed, the failures, the checks not applicable and the checks passed.
+    """
     return {
         "passed": not checks.failures,
         "failures": checks.failures,

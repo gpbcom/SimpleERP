@@ -1,20 +1,3 @@
-"""Decide where an interrupted run of the agent team resumes (UC-F25-37, BR-F25-30, D567).
-
-Usage:
-    python3 .github/scripts/resume_run.py --checkpoint <file> [--remote origin]
-
-The checkpoint (E-F25-23) is a JSON file. The script checks that every commit it records is still on its remote
-branch, then prints the stage the rerun resumes at, one ``key=value`` per line:
-
-    resume_at=<workers|integration|verification|pull_request>
-    pull_request=<number, or empty>
-    candidate_commit=<sha, or empty>
-
-Exit codes: 0 when the run resumes, 1 when it is refused (a recorded commit is gone from its branch, or the run is
-finished, abandoned or queued), 3 when the checkpoint cannot be read or lacks a field. The checkout must have its
-remote branches fetched. Only read-only git commands run, so the checkout is left unchanged.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -27,6 +10,20 @@ from typing import ClassVar, Dict, List, Optional, Sequence, Tuple
 
 class ResumeRun:
     """The resume decision of one interrupted run.
+
+    Usage:
+        python3 .github/scripts/resume_run.py --checkpoint <file> [--remote origin]
+
+    The checkpoint (E-F25-23) is a JSON file. The script checks that every commit it records is still on its remote
+    branch, then prints the stage the rerun resumes at, one ``key=value`` per line:
+
+        resume_at=<workers|integration|verification|pull_request>
+        pull_request=<number, or empty>
+        candidate_commit=<sha, or empty>
+
+    Exit codes: 0 when the run resumes, 1 when it is refused (a recorded commit is gone from its branch, or the run is
+    finished, abandoned or queued), 3 when the checkpoint cannot be read or lacks a field. The checkout must have its
+    remote branches fetched. Only read-only git commands run, so the checkout is left unchanged.
 
     Attributes:
         EXIT_OK (int): The exit code when the run resumes.

@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import Dict, List, Optional
+
+# First-party imports
+from erp_harness.team.integration.models.exceptions import SETeamIntegrationError
+
+
+class IntegrationJson:
+    """The JSON files of an integration and the typed reading of their values.
+
+    Attributes:
+        logger (Logger): Logger instance.
+    """
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Create the reader.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def text_of(self, value: object) -> str:
+        """Return a value when it is a string.
+
+        Args:
+            value (object): The value.
+
+        Returns:
+            str: The value, or an empty string.
+        """
+        return value if isinstance(value, str) else ""
+
+    def list_of(self, value: object) -> List[object]:
+        """Return a value when it is a list.
+
+        Args:
+            value (object): The value.
+
+        Returns:
+            List[object]: The value, or an empty list.
+        """
+        return value if isinstance(value, list) else []
+
+    def read(self, path: Path, what: str) -> Dict[str, object]:
+        """Read the JSON object stored at a path, refusing a missing or malformed file.
+
+        Args:
+            path (Path): The file.
+            what (str): What the file is, for the message.
+
+        Returns:
+            Dict[str, object]: The object.
+
+        Raises:
+            SETeamIntegrationError: When the file cannot be read or is not a JSON object.
+        """
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            self.logger.info("The %s %s cannot be read.", what, path)
+            raise SETeamIntegrationError(f"The {what} {path} cannot be read: {type(error).__name__}.") from error
+        if not isinstance(loaded, dict):
+            self.logger.info("The %s %s is not a JSON object.", what, path)
+            raise SETeamIntegrationError(f"The {what} {path} is not a JSON object.")
+        found: Dict[str, object] = loaded
+        return found
+
+    def write(self, path: Path, data: Dict[str, object]) -> None:
+        """Write data to a path as indented JSON.
+
+        Args:
+            path (Path): The file.
+            data (Dict[str, object]): The data.
+        """
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

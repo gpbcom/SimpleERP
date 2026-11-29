@@ -113,6 +113,14 @@ def tokens(text: str) -> int:
 
 
 def cells(line: str) -> List[str]:
+    """Return the cells of one Markdown table row, stripped.
+
+    Args:
+        line (str): The row, with its ``|`` separators.
+
+    Returns:
+        List[str]: The text of each cell.
+    """
     return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
 
@@ -180,6 +188,14 @@ def timings(text: str) -> Facts:
             )
 
     def measure(name: str) -> str:
+        """Return the first measure of the timings whose name holds a text.
+
+        Args:
+            name (str): A part of the measure's name.
+
+        Returns:
+            str: The measure's value, empty when no measure matches.
+        """
         return next((value for key, value in measures.items() if name in key), "")
 
     return {
@@ -228,6 +244,14 @@ def coordinator(text: str) -> Facts:
             }
 
     def measure(name: str) -> str:
+        """Return the first measure of the coordinator's block whose name holds a text.
+
+        Args:
+            name (str): A part of the measure's name.
+
+        Returns:
+            str: The measure's value, empty when no measure matches.
+        """
         return next((value for key, value in measures.items() if name in key), "")
 
     return {
@@ -273,6 +297,15 @@ def moment(text: str) -> Optional[datetime]:
 
 
 def minutes_between(start: Optional[datetime], end: Optional[datetime]) -> Optional[int]:
+    """Return the whole minutes from one time to a later one.
+
+    Args:
+        start (Optional[datetime]): The first time.
+        end (Optional[datetime]): The later time.
+
+    Returns:
+        Optional[int]: The minutes, or None when a time is missing or the end comes first.
+    """
     return int((end - start).total_seconds() // 60) if start and end and end >= start else None
 
 
@@ -350,6 +383,14 @@ def review(text: str) -> Facts:
     verdict = re.search(r"^\*\*Verdict:\*\*\s*(.+?)(?: · |$)", text, re.MULTILINE)
 
     def bullets(heading: str) -> int:
+        """Return how many bullets a section of the review holds.
+
+        Args:
+            heading (str): The heading of the section.
+
+        Returns:
+            int: The number of lines that start with ``- ``.
+        """
         return len(re.findall(r"^- ", section(text, heading), re.MULTILINE))
 
     return {
@@ -461,6 +502,14 @@ def merged_tickets_of(merge: Facts) -> List[str]:
 
 
 def repository_name(root: Path) -> str:
+    """Return the GitHub repository named by ``.claude/harness.json`` of a checkout.
+
+    Args:
+        root (Path): The checkout.
+
+    Returns:
+        str: The ``repo`` of the file, empty when the file is missing or unreadable.
+    """
     path = root / DEFAULT_REPO_FILE
     try:
         return str(json.loads(path.read_text(encoding="utf-8")).get("repo", "")) if path.is_file() else ""
@@ -519,6 +568,12 @@ def pull_request(root: Path, repo: str, number: int, with_checks: bool) -> Optio
 
 
 def add(total: Tokens, used: Dict[str, int]) -> None:
+    """Add token counts to a running total, in place.
+
+    Args:
+        total (Tokens): The total, by kind of token.
+        used (Dict[str, int]): The counts to add, by kind of token.
+    """
     for name, amount in used.items():
         total[name] = total.get(name, 0) + amount
 
@@ -780,6 +835,15 @@ def context_bytes(root: Path, ref: str) -> Dict[str, int]:
 
 
 def title(folder: Path, ticket: str) -> str:
+    """Return the title of a ticket, from the first heading of its ``TICKET.md`` without the ID.
+
+    Args:
+        folder (Path): The ticket's folder.
+        ticket (str): The ticket ID.
+
+    Returns:
+        str: The title, or the ID when the ticket has no ``TICKET.md`` or no heading.
+    """
     path = folder / "TICKET.md"
     first = (
         next((line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("# ")), "")
@@ -804,10 +868,27 @@ def phase_name(root: Path, number: int) -> str:
 
 
 def k(value: Union[int, float]) -> str:
+    """Return a token count in thousands, or in millions from a million.
+
+    Args:
+        value (Union[int, float]): The count.
+
+    Returns:
+        str: ``12k`` or ``1.25M``.
+    """
     return f"{value / 1_000_000:.2f}M" if value >= 1_000_000 else f"{int(value) // 1000}k"
 
 
 def pct(part: Union[int, float], whole: Union[int, float]) -> str:
+    """Return a part of a whole as a whole percentage.
+
+    Args:
+        part (Union[int, float]): The part.
+        whole (Union[int, float]): The whole.
+
+    Returns:
+        str: ``42 %``, or ``?`` when the whole is zero.
+    """
     return f"{100 * part / whole:.0f} %" if whole else "?"
 
 
@@ -818,6 +899,14 @@ def cache_ratio(used: Dict[str, int]) -> str:
 
 
 def minutes(value: Optional[int]) -> str:
+    """Return a number of minutes as a duration, or ``not known`` (TKT-8).
+
+    Args:
+        value (Optional[int]): The minutes, or None when they are not known.
+
+    Returns:
+        str: The duration as ``span`` writes it, or ``not known``.
+    """
     return "not known" if value is None else span(value * 60)
 
 
@@ -1094,6 +1183,17 @@ def check(root: Path, only: Optional[int]) -> List[str]:
 
 
 def phase_number(text: str) -> int:
+    """Return the number of a phase written ``P<n>``.
+
+    Args:
+        text (str): The phase, as the command line writes it.
+
+    Returns:
+        int: The phase's number.
+
+    Raises:
+        SystemExit: When the text is not a phase.
+    """
     match = PHASE_ID.match(text)
     if not match:
         raise SystemExit(f"Unknown phase {text}: use P0, P1 ...")
@@ -1101,6 +1201,14 @@ def phase_number(text: str) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Parse the command line and run ``collect`` or ``check``.
+
+    Args:
+        argv (Optional[List[str]]): The arguments, ``sys.argv`` without the program by default.
+
+    Returns:
+        int: 0, or 1 when ``check`` finds a problem.
+    """
     parser = argparse.ArgumentParser(
         description=USAGE.splitlines()[0], epilog=USAGE, formatter_class=argparse.RawDescriptionHelpFormatter
     )

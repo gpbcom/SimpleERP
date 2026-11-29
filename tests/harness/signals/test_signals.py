@@ -31,7 +31,7 @@ class TestSignals:
         checks: List[Dict[str, object]],
         criteria: List[Dict[str, str]],
     ) -> List[Dict[str, object]]:
-        return signals_module().find_signals(top, base, commit, checks, criteria)
+        return signals_module().find(top, base, commit, checks, criteria)
 
     def test_a_back_end_only_change_gives_no_signal(self, tmp_path: Path) -> None:
         base = a_repository(tmp_path, {"backend/services/x/a.py": "a = 1\n"})

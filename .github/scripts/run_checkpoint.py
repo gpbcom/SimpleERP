@@ -1,5 +1,3 @@
-"""Save, mark and load the run checkpoint of the agent team, on GitHub (E-F25-23, UC-F25-37, BR-F25-30)."""
-
 from __future__ import annotations
 
 # Standard library imports

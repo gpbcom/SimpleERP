@@ -1,20 +1,3 @@
-"""Open or update the agent team's DRAFT pull request after a PASS verification (UC-F25-36, BR-F25-29).
-
-Usage:
-    python3 .github/scripts/draft_pull_request.py --repo <owner/name> --branch <branch> --base <base>
-        --verification <file.json> --summary <file.json> --body-file <file.md>
-        [--checkpoint <file.json>] [--frontend] [--screenshot <path> ...] [--template <file.md>]
-
-Exit codes: 0 with ``pull_request=<n>`` on stdout, 1 when the pull request is refused (the reasons are on stderr),
-2 on a usage error.
-
-The pull request is refused unless the verification is ``Passed`` with the verdict ``PASS``, the remote head of the
-branch is the verified commit, the summary is complete and every check has an integer exit code. The body is written
-only to ``--body-file``, which must lie outside the checkout. The script only creates a draft, edits a pull request
-and removes the ``automerge`` label: it never merges, marks ready, reviews or adds a label (BR-F25-05).
-It uses the standard library only, as the runner's ``python3`` runs it.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -30,6 +13,20 @@ from typing import ClassVar, Dict, List, Optional, Pattern, Tuple, cast
 
 class DraftPullRequest:
     """Check a verified candidate, render its body and open or update its draft pull request.
+
+    Usage:
+        python3 .github/scripts/draft_pull_request.py --repo <owner/name> --branch <branch> --base <base>
+            --verification <file.json> --summary <file.json> --body-file <file.md>
+            [--checkpoint <file.json>] [--frontend] [--screenshot <path> ...] [--template <file.md>]
+
+    Exit codes: 0 with ``pull_request=<n>`` on stdout, 1 when the pull request is refused (the reasons are on stderr),
+    2 on a usage error.
+
+    The pull request is refused unless the verification is ``Passed`` with the verdict ``PASS``, the remote head of the
+    branch is the verified commit, the summary is complete and every check has an integer exit code. The body is written
+    only to ``--body-file``, which must lie outside the checkout. The script only creates a draft, edits a pull request
+    and removes the ``automerge`` label: it never merges, marks ready, reviews or adds a label (BR-F25-05).
+    It uses the standard library only, as the runner's ``python3`` runs it.
 
     Attributes:
         PLACEHOLDERS (List[str]): The placeholders every template must hold.
