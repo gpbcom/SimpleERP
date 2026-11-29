@@ -880,6 +880,11 @@
       },
       {
         "kind": "test",
+        "path": "tests/harness/checks/origin/test_checks_origin_develop.py",
+        "what": "the changed files are measured from origin/develop, not from a stale local develop"
+      },
+      {
+        "kind": "test",
         "path": "tests/harness/progress/test_progress.py",
         "what": "progress.py reads the runs of CLAUDE_CONFIG_DIR when it is set, and of ~/.claude only without it"
       },

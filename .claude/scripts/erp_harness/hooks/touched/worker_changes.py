@@ -64,6 +64,10 @@ class WorkerChanges:
     def _find_base(self, top: Path) -> Optional[str]:
         """Return the merge-base of ``HEAD`` with the ticket branch (``feature/<ID>``, TKT-15), else with develop.
 
+        Notes:
+            ``origin/develop`` stands for ``develop`` when the remote has it, as the local branch is never updated
+            (TKT-24).
+
         Args:
             top (Path): The worktree.
 
@@ -74,7 +78,12 @@ class WorkerChanges:
         ticket = next((m.group(1) for m in map(self.COMMIT_PATTERN.match, subjects.splitlines()) if m), None)
         candidates = [f"feature/{ticket}", f"ticket/{ticket}"] if ticket else []
         branch = next((name for name in candidates if self._branch_exists(top, name)), "develop")
-        if not self._branch_exists(top, branch):
+        if (
+            branch == "develop"
+            and self.git(top, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/develop")[0] == 0
+        ):
+            branch = "origin/develop"
+        elif not self._branch_exists(top, branch):
             return None
         code, base = self.git(top, "merge-base", branch, "HEAD")
         return base if code == 0 and base else None
