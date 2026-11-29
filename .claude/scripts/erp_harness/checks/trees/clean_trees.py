@@ -87,6 +87,19 @@ class CleanTrees:
         """
         return root if root is not None else self.repository.ROOT
 
+    def _drop_empty_parents(self, tree: Path, target: Path) -> None:
+        """Remove each folder a deleted file leaves empty, up to the root of the tree, which stays.
+
+        Args:
+            tree (Path): The root of the clean tree.
+            target (Path): The file just deleted from the tree.
+        """
+        folder = target.parent
+        while folder != tree and tree in folder.parents and not any(folder.iterdir()):
+            folder.rmdir()
+            self.logger.debug("Removed the empty folder %s from the clean tree.", folder.relative_to(tree))
+            folder = folder.parent
+
     def _merged_tree(self, changed: List[str], base: CheckBase, where: Path) -> str:
         """Return the git tree of ``HEAD`` with the given changes, merged onto ``origin/develop``.
 
@@ -179,6 +192,9 @@ class CleanTrees:
         Notes:
             - Every other ticket's uncommitted work stays out (L-22): each changed file is copied from ``root``, and a
               changed file that no longer exists there is deleted.
+            - **A deleted or moved file leaves no empty folder**, as git keeps none: an empty ``backend/services``
+              still matched the uv workspace glob ``backend/*`` and uv refused the workspace, which failed 17 checks
+              of T1.37, a move of ``backend/services/<svc>/`` to ``backend/<svc>/`` (TKT-6).
             - The Git LFS filter is turned off for the checkout, so the tree holds the LFS pointers, not the images:
               downloading the tens of thousands of mock-up images of ``docs/specs/`` took minutes for every check
               round (TKT-6).
@@ -205,6 +221,7 @@ class CleanTrees:
                     shutil.copy(source, target)
                 elif target.is_file() or target.is_symlink():
                     target.unlink()
+                    self._drop_empty_parents(tree, target)
         except BaseException:
             self.logger.info("The clean worktree %s could not be filled.", tree.name)
             self.remove_tree(tree, where)

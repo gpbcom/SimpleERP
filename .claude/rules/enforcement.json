@@ -178,6 +178,11 @@
         "what": "a moved file is listed at its old and its new path, so the clean tree never keeps it at its old place"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/checks/moves/test_checks_empty_folders.py",
+        "what": "a file deleted or moved out of a folder leaves no empty folder in the clean tree, which a workspace glob would match (gap 22)"
+      },
+      {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
         "what": "verify, review, documents, code review, then finish"
