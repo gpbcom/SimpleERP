@@ -8,7 +8,10 @@ from typing import Dict, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
-from erp_devops.models.intake.exceptions import SEInvalidMaskedScreenshotException, SEMaskedScreenshotInvalidPngBase64
+from erp_devops.models.intake.screenshots.exceptions import (
+    SEInvalidMaskedScreenshotException,
+    SEMaskedScreenshotInvalidPngBase64,
+)
 from erp_devops.models.intake.screenshots.mask_region import MaskRegion
 from erp_devops.models.intake.screenshots.masked_screenshot import MaskedScreenshot
 

@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 # First-party imports
 from erp_devops.models.github.enums import UserFeatureLabel
 from erp_devops.models.reads.enums import FeatureState
-from erp_devops.models.reads.exceptions import (
+from erp_devops.models.reads.items.exceptions import (
     SEUserFeatureItemInvalidIssue,
     SEUserFeatureItemInvalidLabel,
     SEUserFeatureItemInvalidState,

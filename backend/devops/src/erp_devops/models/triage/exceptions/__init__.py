@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from erp_devops.models.triage.exceptions.triage import (
+from erp_devops.models.triage.exceptions.triage_exceptions import (
     SEInvalidTriageException,
     SETriageAcknowledgeAfterResolve,
     SETriageAmbiguousResolution,
@@ -13,7 +13,7 @@ from erp_devops.models.triage.exceptions.triage import (
     SETriageInvalidState,
     SETriageInvalidTicket,
 )
-from erp_devops.models.triage.exceptions.triage_time_left import (
+from erp_devops.models.triage.exceptions.triage_time_left_exceptions import (
     SEInvalidTriageTimeLeftException,
     SETriageTimeLeftInvalidAcknowledgeLeftS,
     SETriageTimeLeftInvalidResolveLeftS,

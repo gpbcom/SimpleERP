@@ -1,5 +1,13 @@
-from erp_devops.storage.github.exceptions.se_github_error import SEGithubError
-from erp_devops.storage.github.exceptions.se_github_not_answering_error import SEGithubNotAnsweringError
-from erp_devops.storage.github.exceptions.se_github_refused_error import SEGithubRefusedError
+from __future__ import annotations
 
-__all__ = ["SEGithubError", "SEGithubNotAnsweringError", "SEGithubRefusedError"]
+from erp_devops.storage.github.exceptions.github_errors import (
+    SEGithubError,
+    SEGithubNotAnsweringError,
+    SEGithubRefusedError,
+)
+
+__all__ = [
+    "SEGithubError",
+    "SEGithubNotAnsweringError",
+    "SEGithubRefusedError",
+]

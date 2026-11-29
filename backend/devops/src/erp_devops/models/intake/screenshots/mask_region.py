@@ -7,7 +7,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
-from erp_devops.models.intake.exceptions import (
+from erp_devops.models.intake.screenshots.exceptions import (
     SEMaskRegionInvalidHeightPx,
     SEMaskRegionInvalidWidthPx,
     SEMaskRegionInvalidXPx,

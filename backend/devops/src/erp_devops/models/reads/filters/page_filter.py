@@ -7,7 +7,7 @@ from typing import ClassVar, Dict, Optional, Type
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
-from erp_devops.models.reads.exceptions import (
+from erp_devops.models.reads.filters.exceptions import (
     SEInvalidPageFilterException,
     SEPageFilterInvalidCursor,
     SEPageFilterInvalidLimit,

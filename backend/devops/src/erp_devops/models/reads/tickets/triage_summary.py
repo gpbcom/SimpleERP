@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
 from erp_devops.models.reads.enums import TriageSeverity, TriageState
-from erp_devops.models.reads.exceptions import (
+from erp_devops.models.reads.tickets.exceptions import (
     SETriageSummaryInvalidPriority,
     SETriageSummaryInvalidSeverity,
     SETriageSummaryInvalidState,

@@ -1,4 +1,8 @@
-from erp_devops.service.screenshots.exceptions.se_screenshot_error import SEScreenshotError
-from erp_devops.service.screenshots.exceptions.se_screenshot_unreadable_error import SEScreenshotUnreadableError
+from __future__ import annotations
 
-__all__ = ["SEScreenshotError", "SEScreenshotUnreadableError"]
+from erp_devops.service.screenshots.exceptions.screenshot_errors import SEScreenshotError, SEScreenshotUnreadableError
+
+__all__ = [
+    "SEScreenshotError",
+    "SEScreenshotUnreadableError",
+]

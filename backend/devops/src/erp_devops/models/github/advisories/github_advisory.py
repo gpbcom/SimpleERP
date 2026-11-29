@@ -4,7 +4,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
-from erp_devops.models.github.exceptions import SEGithubAdvisoryInvalidGhsaId, SEGithubAdvisoryInvalidHtmlUrl
+from erp_devops.models.github.advisories.exceptions import SEGithubAdvisoryInvalidGhsaId, SEGithubAdvisoryInvalidHtmlUrl
 
 
 class GithubAdvisory(BaseModel):
