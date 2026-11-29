@@ -51,6 +51,7 @@ class TestAgentWorkflow:
             "artifact_name",
             "artifact_paths",
             "extra_allowed_tools",
+            "allowed_tools",
         }
         assert set(self.inputs()) == expected
 
@@ -73,7 +74,7 @@ class TestAgentWorkflow:
         secrets = cast(Dict[str, Dict[str, JsonValue]], triggers(NAME)["workflow_call"]["secrets"])
         assert secrets["AGENTS_APP_PRIVATE_KEY"]["required"] is True
 
-    @pytest.mark.parametrize("name", ["stop_reason", "turns", "cost_usd"])
+    @pytest.mark.parametrize("name", ["stop_reason", "turns", "cost_usd", "result"])
     def test_the_outputs_come_from_the_run_job(self, name: str) -> None:
         outputs = cast(Dict[str, Dict[str, str]], triggers(NAME)["workflow_call"]["outputs"])
         assert outputs[name]["value"] == f"${{{{ jobs.run.outputs.{name} }}}}"

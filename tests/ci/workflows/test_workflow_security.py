@@ -37,6 +37,7 @@ class TestWorkflowSecurity:
         "specs-feature.yml",
         "stage.yml",
         "terraform.yml",
+        "triage.yml",
         "typescript.yml",
         "work-contract-gate.yml",
         "work-contract.yml",
