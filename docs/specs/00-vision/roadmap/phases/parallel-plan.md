@@ -16,7 +16,7 @@ As of 29 Nov 2026: 43 of the 686 tickets are merged. The 643 software tickets le
 | 3 tickets at once | 3 | full | 105 | 23 Apr 2027 | 77 % |
 | 4 tickets at once | 4 | full | 105 | 23 Apr 2027 | 77 % |
 | 4 at once, lighter review | 4 | halved off the security-critical code | 72 | 10 Mar 2027 | 56 % |
-| 6 at once, lighter review | 6 | halved off the security-critical code | 72 | 10 Mar 2027 | 56 % |
+| 6 at once, lighter review | 6 | halved off the security-critical code | 73 | 10 Mar 2027 | 56 % |
 | Roadmap plan, the phases' own dates | | | 27 months | 16 Mar 2029 | |
 
 ```mermaid
