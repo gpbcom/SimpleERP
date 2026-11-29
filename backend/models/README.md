@@ -51,7 +51,7 @@ folder's enums share one `enums.py` and a model's exceptions one `exceptions/<mo
 
 | Sub-package | Models | Import path | Specification |
 | --- | --- | --- | --- |
-| `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, and `OpaqueId`, the base of opaque texts | `erp_models.base.erp_model`, `erp_models.base.frozen_erp_model`, `erp_models.base.opaque_id` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, `OpaqueId`, the base of opaque texts, and `NoPayload`, the empty payload or query of an entity that takes none | `erp_models.base.erp_model`, `erp_models.base.frozen_erp_model`, `erp_models.base.opaque_id`, `erp_models.base.no_payload` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md), [D576 Repository layout](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) |
 | `ids` | `RecordId`, the id of a record, and `CompanyId`, the opaque id of a company | `erp_models.ids.record_id`, `erp_models.ids.company_id` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
 | `times` | `UtcTimestamp`, an aware instant converted to UTC, naive times being refused | `erp_models.times.utc_timestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
 | `money` | `Money`, an exact `Decimal` with an ISO 4217 code, with `zero`, `add` and `total` | `erp_models.money.money` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
@@ -78,6 +78,11 @@ Shared models enforce, in one place, the rules a company cannot afford to see di
   contract ([REQ-T05-02](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md)).
 - **An event that happened never changes.** `EventEnvelope` is frozen, and its payload schema belongs to the service
   that publishes the event type.
+- **An operation an entity does not offer is refused, never half-done.** `SEOperationNotSupportedError` answers `405`
+  with its code `OPERATION-NOT-SUPPORTED-01`, so a caller learns at once that the route does not exist for that entity,
+  and no record is changed on the way. `NoPayload` gives an entity that takes no body or query an explicit empty
+  contract, and any key sent to it is refused
+  ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
 - **An error always has a message a person can act on.** Each code has a title, a reason and an action, and an unknown
   code is refused, so no screen shows a bare code
   ([D122](../../docs/specs/06-decisions/ux/d122-error-message-standard.md),
@@ -88,19 +93,22 @@ Shared models enforce, in one place, the rules a company cannot afford to see di
 ```mermaid
 flowchart TD
     ErpModel --> FrozenErpModel
-    FrozenErpModel --> Money & CursorPage & EventEnvelope & ErrorCodeEntry & YamlCatalog & OpaqueId
+    FrozenErpModel --> Money & CursorPage & EventEnvelope & ErrorCodeEntry & YamlCatalog & OpaqueId & NoPayload
     OpaqueId --> CompanyId & RecordId
     CompanyId & RecordId & UtcTimestamp --> EventEnvelope
     YamlCatalog --> ErrorCatalog
     ErrorCatalog -->|resolve code| ErrorCodeEntry
     SEException --> SEError & SEInvalidModelException
+    SEError --> SEOperationNotSupportedError
     SEInvalidModelException --> Field[SE Model Invalid Field]
+    SEOperationNotSupportedError -->|answered 405| Problem[problem+json]
 ```
 
 1. **Base models.** [`ErpModel`](src/erp_models/base/erp_model.py) forbids unknown keys, and
    [`FrozenErpModel`](src/erp_models/base/frozen_erp_model.py) adds immutability. Money, paging, the event envelope,
    the error entries and the catalogues all derive from them, which makes `FrozenErpModel` the most connected node of
-   the graph.
+   the graph. [`NoPayload`](src/erp_models/base/no_payload.py) derives from it with no field, so an entity that takes
+   no payload refuses every key it is sent.
 2. **Validators.** Every field has its own `@field_validator`, in mode `before`, that raises the field's own `SE`
    exception, for example [`Money`](src/erp_models/money/money.py). `None` becomes the default, a `bool` is refused
    where a number is expected, and strings are stripped.
@@ -118,7 +126,7 @@ reports with the message, and each message text comes from a translation key.
 | Base | `CODE` | Parent of |
 | --- | --- | --- |
 | [`SEException`](src/erp_models/exceptions/se_exception.py) | `UNEXPECTED-ERROR-01` | The root of every `SE` exception |
-| [`SEError`](src/erp_models/exceptions/se_error.py) | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error` |
+| [`SEError`](src/erp_models/exceptions/se_error.py) | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error`, such as [`SEOperationNotSupportedError`](src/erp_models/exceptions/errors/se_operation_not_supported_error.py) (`OPERATION-NOT-SUPPORTED-01`, answered 405) |
 | [`SEInvalidModelException`](src/erp_models/exceptions/se_invalid_model_exception.py) | `INVALID-INPUT-01` | Every model exception, `SEInvalid<Model>Exception` |
 
 - **An `SE` exception never subclasses `ValueError`.** Pydantic catches a `ValueError` raised inside a validator and
@@ -194,11 +202,11 @@ backend/models/
 ├── conf/catalogs/
 │   └── error_codes.yaml        # The error-code catalogue: keys only
 ├── src/erp_models/
-│   ├── base/                   # ErpModel, FrozenErpModel, OpaqueId
+│   ├── base/                   # ErpModel, FrozenErpModel, OpaqueId, NoPayload (no field, every key refused)
 │   ├── catalogs/               # YamlCatalog
 │   ├── errors/                 # catalogs/ (ErrorCatalog) and entries/ (ErrorCodeEntry)
 │   ├── events/                 # EventEnvelope
-│   ├── exceptions/             # SEException, SEError, SEInvalidModelException
+│   ├── exceptions/             # SEException, SEError, SEInvalidModelException, errors/ (SEOperationNotSupportedError)
 │   ├── idempotency/            # IdempotencyKey
 │   ├── ids/                    # RecordId, CompanyId
 │   ├── money/                  # Money

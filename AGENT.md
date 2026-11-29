@@ -34,8 +34,8 @@ Each back-end service holds these layers, under its own package, in `backend/<se
 | Path | Holds |
 | --- | --- |
 | `src/<service_pkg>/api/` | The FastAPI application: its routers, their dependencies, middlewares and exception handlers, and its application factory. They call `service` and hold no business rules |
-| `src/<service_pkg>/service/` | The business rules, one package per concern |
-| `src/<service_pkg>/storage/` | Reading and writing data, and nothing else: the repositories |
+| `src/<service_pkg>/service/` | The business rules, one `<Entity>Service` per entity |
+| `src/<service_pkg>/storage/` | Reading and writing data, and nothing else: one `<Entity>Repository` per entity |
 | `src/<service_pkg>/models/` | The service's own Pydantic models, enums and their exceptions. They only load and validate, and never log |
 | `conf/app.yaml` | The configuration, with every default written out |
 | `conf/logger.yaml` | The logging: coloured console and coloured rotating file, written to `logs/` |
@@ -50,6 +50,9 @@ with the same rules as a `models` layer.
 Each layer only calls the one below it: `api` imports `service`, and `service` imports `storage`. All three import
 `models`, and `models` imports none of them. `api` never imports `storage`, and no layer imports one above it. Any
 layer may import `erp_models`, which imports no service and no library of `backend/shared/`.
+
+**One service and one repository per entity**, on `BaseService` and `BaseRepository` of `erp_entities`: see
+[the service and repository layers](docs/technical/architecture/service-and-repository-layers.md) (D576).
 
 **Every service is a regular FastAPI application, and no package has a command line.**
 
@@ -95,7 +98,7 @@ ends, each with its own Docker image. The first tickets of phase P0 create this 
 | `pyproject.toml`, `uv.lock` | The uv workspace root (Python 3.13), with one lock for every Python package |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | The pnpm workspace of the front ends, with one lock |
 | `backend/models/` | `erp_models`: the shared Pydantic models of every public contract, imported by the services, `plugins/` and `sdk/` |
-| `backend/shared/<lib>/` | The libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, event outbox, metering client, country-pack rules, test helpers |
+| `backend/shared/<lib>/` | The libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, entities (`erp_entities`, the bases of the service and storage layers), event outbox, metering client, country-pack rules, test helpers |
 | `backend/<service>/` | One back-end service, recognised by its `Dockerfile`: its `pyproject.toml`, `conf/`, `src/<service_pkg>/` (`erp_<service>`, or `erp_<service>_service`), `tests/` |
 | `frontend/backoffice/` | The back-office web app |
 | `frontend/portals/<portal>/` | The customer and supplier portals |
@@ -205,8 +208,8 @@ after the class: `CustomerService` in `customer_service.py`.
 - **Exceptions:** a model's exceptions share `exceptions/<model>_exceptions.py`, its base `SEInvalid<Model>Exception`
   first, and an error family, `SE<Domain>Error` and its subclasses, shares `exceptions/<domain>_errors.py`.
 
-**Classes that share a method name share a base class.** `TaskNode` has `__call__`, and `YamlCatalog` has `load`. If two
-methods only happen to share a name and mean different things, rename one instead.
+**Classes of one layer that share a public method name share a base class.** `TaskNode` has `__call__`, and
+`YamlCatalog` has `load`. If two methods only happen to share a name and mean different things, rename one instead.
 
 **NEVER more than five Python files in one folder.** When a folder would go past five, create sub-folders and dispatch
 its files by entity type: `storage/customers/repositories/` for the repositories, `models/customers/exceptions/` for the

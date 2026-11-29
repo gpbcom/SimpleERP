@@ -1,0 +1,23 @@
+[project]
+name = "erp-entities"
+version = "0.1.0"
+description = "The abstract repository and service bases every SimpleERP entity builds on."
+license = "AGPL-3.0-only"
+requires-python = ">=3.13,<3.14"
+dependencies = ["erp-models"]
+
+[tool.uv.sources]
+erp-models = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "erp_entities"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers --timeout=300"

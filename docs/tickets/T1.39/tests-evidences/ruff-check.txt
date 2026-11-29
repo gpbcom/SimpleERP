@@ -1,0 +1,14 @@
+$ uv run ruff check backend/models/src/erp_models/base/no_payload.py backend/models/src/erp_models/exceptions/__init__.py backend/models/src/erp_models/exceptions/errors/__init__.py backend/models/src/erp_models/exceptions/errors/se_operation_not_supported_error.py backend/models/tests/base/test_no_payload.py backend/models/tests/exceptions/errors/test_se_operation_not_supported_error.py backend/shared/context/src/erp_context/api/problems/operation_not_supported_handler.py backend/shared/context/tests/api/problems/test_operation_not_supported_handler.py backend/shared/entities/src/erp_entities/__init__.py backend/shared/entities/src/erp_entities/service/__init__.py backend/shared/entities/src/erp_entities/service/base_service.py backend/shared/entities/src/erp_entities/storage/__init__.py backend/shared/entities/src/erp_entities/storage/base_repository.py backend/shared/entities/tests/service/note_service.py backend/shared/entities/tests/service/settings_service.py backend/shared/entities/tests/service/test_base_service.py backend/shared/entities/tests/storage/note_repository.py backend/shared/entities/tests/storage/test_base_repository.py backend/shared/entities/tests/test_package.py tests/conventions/entities/entity_layer_scanner.py tests/conventions/entities/test_entity_layer_scanner.py tests/conventions/entities/test_entity_layers.py tests/conventions/helpers.py tests/conventions/shared_names/shared_name_scanner.py tests/conventions/shared_names/test_shared_name_scanner.py tests/conventions/shared_names/test_shared_names.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4069464-pyzyypd6/backend/shared/config
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4069464-pyzyypd6/backend/shared/logging
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4069464-pyzyypd6/backend/shared/lifecycle
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4069464-pyzyypd6/backend/shared/config
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4069464-pyzyypd6/backend/shared/logging
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4069464-pyzyypd6/backend/shared/lifecycle
+Installed 26 packages in 17ms
