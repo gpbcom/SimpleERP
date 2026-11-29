@@ -8,7 +8,7 @@ from typing import ClassVar, Optional, Tuple
 
 # First-party imports
 from erp_harness.checks.check_repository import CheckRepository
-from erp_harness.checks.kinds.python_packages import PythonPackages
+from erp_harness.layout.backend_layout import BackendLayout
 
 
 class EnvironmentFailures:
@@ -67,7 +67,7 @@ class EnvironmentFailures:
         top = module.split(".")[0]
         if top in ("tests", "conftest") or (where / top).exists():
             return True
-        return any(any(where.glob(f"{folder}/{top}")) for folder in PythonPackages.MYPY_SOURCE_GLOBS)
+        return any((where / folder / "src" / top).exists() for folder in BackendLayout(where).package_folders())
 
     def environment_failure(self, code: int, out: str, root: Optional[Path] = None) -> bool:
         """Tell whether a failed check comes from the environment (a missing tool or third-party module), not the code.

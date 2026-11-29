@@ -9,6 +9,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.checks.trees.clean_trees import CleanTrees
+from erp_harness.layout.derived_files import DerivedFiles
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -26,6 +27,7 @@ class LockRebuilder:
         git (TicketGit): Runs git.
         trees (GitTrees): Writes the trees.
         clean_trees (CleanTrees): The verifier's clean trees, which hold the ticket's own files.
+        derived (DerivedFiles): The files that belong to no ticket, redrawn in the same clean tree.
         logger (Logger): Logger instance.
 
     Notes:
@@ -37,6 +39,9 @@ class LockRebuilder:
           left as it is, for the other tickets.
         - A missing ``uv`` or ``pnpm`` leaves the lock as it is, with a note (TKT-24).
         - The clean tree is the verifier's (``erp_harness.checks``), as the done check makes it.
+        - **The derived files are rebuilt the same way** (TKT-16, TKT-29, D576): ``backend/models/importers.yaml`` and
+          the graphs of the container folders the ticket's files sit under belong to no ticket, so they are written
+          again in the clean tree and committed from there, never from the shared checkout.
     """
 
     LOCK_FILES: ClassVar[Tuple[Tuple[str, Tuple[str, ...], Tuple[str, ...]], ...]] = (
@@ -56,6 +61,7 @@ class LockRebuilder:
         git: Optional[TicketGit] = None,
         trees: Optional[GitTrees] = None,
         clean_trees: Optional[CleanTrees] = None,
+        derived: Optional[DerivedFiles] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the rebuild of the locks.
@@ -65,12 +71,14 @@ class LockRebuilder:
             git (Optional[TicketGit]): Runs git. Defaults to a new one.
             trees (Optional[GitTrees]): Writes the trees. Defaults to new ones on ``git``.
             clean_trees (Optional[CleanTrees]): The verifier's clean trees. Defaults to new ones.
+            derived (Optional[DerivedFiles]): The files that belong to no ticket. Defaults to new ones.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
         self.git = git if git else TicketGit()
         self.trees = trees if trees else GitTrees(self.git)
         self.clean_trees = clean_trees if clean_trees else CleanTrees()
+        self.derived = derived if derived else DerivedFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -142,8 +150,8 @@ class LockRebuilder:
             paths (List[str]): The ticket's own files.
 
         Returns:
-            Tuple[Dict[str, bytes], List[str]]: The content of each rebuilt lock, and a note for each lock left as it
-            is because its tool is missing or no clean tree can be made.
+            Tuple[Dict[str, bytes], List[str]]: The content of each rebuilt lock and derived file, and a note for each
+            one left as it is because its tool is missing or no clean tree can be made.
 
         Raises:
             SETicketTreeError: When a lock cannot be rebuilt from the ticket's own files: CI would refuse it too.
@@ -157,7 +165,8 @@ class LockRebuilder:
             if not shutil.which(command[0])
         ]
         wanted = [(lock, command) for lock, command in wanted if shutil.which(command[0])]
-        checks = self.clean_trees if wanted else None
+        derived = self.derived.writes_importers(own, home) or bool(self.derived.stale_containers(own, home))
+        checks = self.clean_trees if wanted or derived else None
         if checks is None:
             return {}, notes + [f"{lock} is not rebuilt: no clean tree can be made." for lock, _ in wanted]
         tree = Path(checks.isolated_tree(own, home))
@@ -165,6 +174,10 @@ class LockRebuilder:
         try:
             for lock, command in wanted:
                 rebuilt[lock] = self._rebuild(tree, lock, command)
+            if derived:
+                written, left = self.derived.refresh(tree, own)
+                notes += left
+                rebuilt.update({name: (tree / name).read_bytes() for name in written})
         finally:
             checks.remove_tree(tree, home)
         return rebuilt, notes

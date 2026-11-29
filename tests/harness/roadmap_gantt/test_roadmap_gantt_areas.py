@@ -24,6 +24,7 @@ class TestRoadmapGanttAreas:
             ("backend/models", {"backend/models"}),
             ("backend/shared/erp-logging", {"backend/shared/erp-logging"}),
             ("backend/services/customers/src", {"backend/services/customers"}),
+            ("backend/customers/src", {"backend/customers"}),
             ("frontend/backoffice/e2e", {"frontend/backoffice"}),
             ("frontend/portals/customer", {"frontend/portals/customer"}),
             ("frontend/packages/ui", {"frontend/packages/ui"}),
@@ -42,7 +43,7 @@ class TestRoadmapGanttAreas:
 
     @pytest.mark.parametrize(
         "old",
-        ["backend/apps/gateway", "backend/libs/x", "rust/erp-core", "services/gateway", "frontends/x", "qa/e2e"],
+        ["apps/gateway", "libs/x", "rust/erp-core", "services/gateway", "frontends/x", "qa/e2e", "backend/README.md"],
     )
     def test_a_folder_outside_the_layout_locks_every_area(self, old: str) -> None:
         assert AreaResolver().areas(old, {}) == {"*"}

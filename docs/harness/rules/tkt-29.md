@@ -18,9 +18,14 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   of its sources and its node count. When the graph is empty (no code yet, or only Terraform), the line
   `> No code graph: <why>` replaces the image.
 - A ticket that adds a package writes its README; a ticket that changes a folder's code updates its README and
-  redraws its graph and the graphs of the folders above it. The planner gives that work to a `doc-writer` task, the
-  reviewer reads the READMEs against the code, and the verifier's `checks.py` checks every README above a changed
-  file (`readmes`).
+  redraws its graph. The planner gives that work to a `doc-writer` task, the reviewer reads the READMEs against the
+  code, and the verifier's `checks.py` checks every README above a changed file (`readmes`).
+- **A container folder's graph is redrawn at integration, not by the ticket's tasks** (TKT-16, D576). A container
+  folder is a README folder above other README folders that holds no project of its own (`backend`, `backend/shared`,
+  `frontend`, `frontend/packages`, `infra`, `packs`...). Its `.graphify/` belongs to no ticket: `ticket_tree.py
+  integrate` redraws it in the shared checkout once a wave is in, `checks.py` in its clean tree, and `finish` commits
+  it redrawn from the ticket's own files. A ticket still updates a container's README text when its prose changes.
+  `backend/models/importers.yaml`, generated and no code, never makes a graph stale.
 - Nothing is invented (TKT-8): what the code does not do yet is said to come, with the phase or the ticket that brings
   it.
 
@@ -28,9 +33,14 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 graph, a Mermaid graph and prose explaining how it works, technical and business logic and tree. The READMEs of P0 were
 from 7 to 126 lines, some a single sentence: a new developer, an operator or a reviewer opening a folder on GitHub
 could not tell what it did, nor why. A graph drawn by hand goes stale; one stamped with the digest of its sources tells
-when it has.
+when it has. A container's graph is drawn from the code of every package below it, so every ticket that changes code
+made it stale: owned by each ticket's `doc-writer`, it put the tickets of the shared checkout behind one file lock,
+and redrawn in the shared checkout it carried the other tickets' uncommitted code.
 
 **Check:** `python3 .claude/scripts/docs/readmes.py check` prints nothing; the tests of
 `tests/harness/docs/test_readmes.py` (the shape, the diagram, a missing, stale or empty graph, and every README of the
-repository) and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked)
-pass; `grep -n 'tkt-29' .claude/rules/tickets.md docs/harness/rules/tkt-29.md` finds the index entry and the heading.
+repository) and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked),
+`tests/harness/layout/test_derived_files.py` (the container folders, their graphs derived and redrawn when stale),
+`tests/harness/checks/derived/test_checks_derived.py` (`checks.py` writes them again in its clean tree)
+and `tests/harness/ticket_tree/derived/test_ticket_tree_derived.py` (`integrate` and `finish` write the derived
+files) pass; `grep -n 'tkt-29' .claude/rules/tickets.md docs/harness/rules/tkt-29.md` finds the index entry and the heading.

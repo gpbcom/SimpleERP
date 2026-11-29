@@ -14,11 +14,14 @@ class TestFolderReadmes:
     TITLE: ClassVar[re.Pattern[str]] = re.compile(r"^(?:# (?P<markdown>.*)|<h1[^>]*>(?P<html>.*?)</h1>)$")
     WRAPPER: ClassVar[re.Pattern[str]] = re.compile(r"^</?p\b[^>]*>$")
     D438: ClassVar[Path] = ROOT / "docs" / "specs" / "06-decisions" / "technical" / "d438-repository-layout.md"
+    # ``backend/services`` holds the services of D438 until T1.37 moves them to ``backend/`` (D576): its README is
+    # required while the folder exists.
+    OLD_SERVICES: ClassVar[List[str]] = ["backend/services"] if (ROOT / "backend" / "services").is_dir() else []
     FOLDERS: ClassVar[List[str]] = [
         "backend",
         "backend/models",
         "backend/shared",
-        "backend/services",
+        *OLD_SERVICES,
         "frontend",
         "frontend/backoffice",
         "frontend/mobile",

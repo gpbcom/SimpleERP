@@ -5,7 +5,7 @@ import tomllib
 from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Tuple
 
-from tests.conventions.helpers import SOURCE_GLOBS
+from tests.conventions.helpers import package_folders
 
 
 class CommandLineScanner:
@@ -44,8 +44,7 @@ class CommandLineScanner:
 
     def _packages(self) -> List[Path]:
         """Return the folder of every Python package: the folder that holds, or will hold, its ``src/``."""
-        patterns = [pattern.removesuffix("/src") for pattern in SOURCE_GLOBS]
-        return sorted({folder for pattern in patterns for folder in self.root.glob(pattern) if folder.is_dir()})
+        return package_folders(self.root)
 
     def _code_folders(self) -> List[Path]:
         """Return the ``src/`` and ``tests/`` folders of every package."""

@@ -160,7 +160,7 @@ class BrunoRenderer:
 
         Args:
             name (str): The name of the collection, that of the service folder.
-            service (str): The service folder, ``backend/services/<name>``.
+            service (str): The service folder, ``backend/services/<name>`` or ``backend/<name>``.
             document (Dict[str, object]): The OpenAPI document of the service.
 
         Returns:

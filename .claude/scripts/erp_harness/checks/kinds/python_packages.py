@@ -7,39 +7,24 @@ from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.checks.trees.clean_trees import CleanTrees
+from erp_harness.layout.backend_layout import BackendLayout
 
 
 class PythonPackages:
-    """The Python packages of the layout (D438): their source folders, their test folders and how pytest runs them.
+    """The Python packages of the layout (D438, D576): their source and test folders, and how pytest runs them.
 
     Attributes:
-        MYPY_SOURCE_GLOBS (Tuple[str, ...]): The source folders of the Python packages: the shared models, the shared
-            libraries, the services, the plugins and the plugin SDK.
-        PACKAGE_GLOBS (Tuple[str, ...]): The folders of the Python packages, each with its own ``tests/`` beside its
-            ``src/``.
         SHARED_PREFIXES (Tuple[str, ...]): The folders of the code every package depends on.
         SHARED_FILES (Tuple[str, ...]): The workspace files every package depends on.
         trees (CleanTrees): Names the clean trees and the temporary folders of pytest beside them.
         logger (Logger): Logger instance.
 
     Notes:
-        A change to code every package depends on runs the tests of every package, as CI does.
+        - A change to code every package depends on runs the tests of every package, as CI does.
+        - The packages are found by ``BackendLayout``, so a service is found at ``backend/services/<service>/`` and at
+          ``backend/<service>/`` alike while the services move (D576).
     """
 
-    MYPY_SOURCE_GLOBS: ClassVar[Tuple[str, ...]] = (
-        "backend/models/src",
-        "backend/shared/*/src",
-        "backend/services/*/src",
-        "plugins/*/src",
-        "sdk/src",
-    )
-    PACKAGE_GLOBS: ClassVar[Tuple[str, ...]] = (
-        "backend/models",
-        "backend/shared/*",
-        "backend/services/*",
-        "plugins/*",
-        "sdk",
-    )
     SHARED_PREFIXES: ClassVar[Tuple[str, ...]] = ("backend/models/", "backend/shared/")
     SHARED_FILES: ClassVar[Tuple[str, ...]] = ("pyproject.toml", "uv.lock")
 
@@ -57,21 +42,41 @@ class PythonPackages:
     # Publicly Exposed Methods #
     ############################
 
+    def package_folders(self, root: Path) -> List[str]:
+        """Return the folder of every Python package of a tree, each with its own ``tests/`` beside its ``src/``.
+
+        Args:
+            root (Path): The tree.
+
+        Returns:
+            List[str]: The folders relative to the root, sorted.
+        """
+        return BackendLayout(root).package_folders()
+
+    def source_folders(self, root: Path) -> List[str]:
+        """Return the source folder of every Python package of a tree, the folders mypy checks.
+
+        Args:
+            root (Path): The tree.
+
+        Returns:
+            List[str]: The ``<package>/src`` folders that exist, sorted.
+        """
+        return [f"{folder}/src" for folder in self.package_folders(root) if (root / folder / "src").is_dir()]
+
     def package_of(self, name: str) -> Optional[str]:
-        """Return the folder of the Python package (D438) a changed file belongs to.
+        """Return the folder of the Python package (D438, D576) a changed file belongs to.
 
         Args:
             name (str): The changed file, from the root of the repository.
 
         Returns:
             Optional[str]: The package folder, or None outside every package.
+
+        Notes:
+            The path is read as text, so that a file of a package not on disk yet still names its package.
         """
-        for pattern in self.PACKAGE_GLOBS:
-            depth = pattern.count("/") + 1
-            parts = name.split("/")
-            if len(parts) > depth and Path("/".join(parts[:depth])).match(pattern):
-                return "/".join(parts[:depth])
-        return None
+        return BackendLayout(Path()).package_of(name)
 
     def test_folders(self, changed: List[str], root: Path) -> List[str]:
         """Return the test folders pytest runs, one at a time: ``tests/``, then each changed package's own ``tests/``.
@@ -89,7 +94,7 @@ class PythonPackages:
         """
         shared = any(name.startswith(self.SHARED_PREFIXES) or name in self.SHARED_FILES for name in changed)
         if shared:
-            packages = {str(path.relative_to(root)) for pattern in self.PACKAGE_GLOBS for path in root.glob(pattern)}
+            packages = set(self.package_folders(root))
         else:
             packages = {package for package in (self.package_of(name) for name in changed) if package}
         folders = ["tests"] if (root / "tests").is_dir() else []

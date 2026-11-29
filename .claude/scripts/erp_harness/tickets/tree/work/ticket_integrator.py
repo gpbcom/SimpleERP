@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.layout.derived_files import DerivedFiles
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -23,6 +24,7 @@ class TicketIntegrator:
         trees (GitTrees): Writes the trees and patches.
         states (TicketStates): Reads and writes the tickets' states.
         homes (TicketHomes): Finds the tickets' homes.
+        derived (DerivedFiles): The files that belong to no ticket, redrawn after the hand-offs.
         logger (Logger): Logger instance.
 
     Notes:
@@ -30,6 +32,10 @@ class TicketIntegrator:
           resolve by hand, then ``--resolved``. The integrated worktrees are removed and the task IDs recorded.
         - **A file that another open ticket already owns is never applied nor taken as this ticket's own** (TKT-16,
           L-34): it is listed under ``refused`` with its owner, and the rest of the hand-off is integrated.
+        - **A derived file belongs to no ticket** (TKT-16, TKT-29, D576): ``backend/models/importers.yaml`` and the
+          graph of a container folder are never applied from a hand-off nor recorded as the ticket's own. Once every
+          hand-off is in, they are written again in the shared checkout from what it holds, and listed under
+          ``derived``.
     """
 
     def __init__(
@@ -39,6 +45,7 @@ class TicketIntegrator:
         trees: Optional[GitTrees] = None,
         states: Optional[TicketStates] = None,
         homes: Optional[TicketHomes] = None,
+        derived: Optional[DerivedFiles] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the integration.
@@ -49,6 +56,7 @@ class TicketIntegrator:
             trees (Optional[GitTrees]): Writes the trees and patches. Defaults to new ones on ``git``.
             states (Optional[TicketStates]): Reads and writes the states. Defaults to new ones on ``git``.
             homes (Optional[TicketHomes]): Finds the homes. Defaults to new ones on ``git``.
+            derived (Optional[DerivedFiles]): The files that belong to no ticket. Defaults to new ones.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
@@ -56,6 +64,7 @@ class TicketIntegrator:
         self.trees = trees if trees else GitTrees(self.git)
         self.states = states if states else TicketStates(self.git)
         self.homes = homes if homes else TicketHomes(self.git)
+        self.derived = derived if derived else DerivedFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -90,8 +99,8 @@ class TicketIntegrator:
             resolved (bool): Whether the conflict of the first task was resolved by hand.
 
         Returns:
-            Tuple[Dict[str, object], int]: The tasks integrated, the conflicts, the files refused, the tasks left and
-            the tree of the integrated work; and 1 on a conflict, else 0.
+            Tuple[Dict[str, object], int]: The tasks integrated, the conflicts, the files refused, the tasks left, the
+            derived files written again and the tree of the integrated work; and 1 on a conflict, else 0.
 
         Raises:
             SETicketTreeError: When ``.rej`` files are left, or a task has no hand-off.
@@ -108,6 +117,8 @@ class TicketIntegrator:
         conflicts: List[object] = []
         refused: List[object] = []
         remaining = list(tasks)
+        containers = self.derived.container_folders(top)
+        applied_names: List[str] = []
         while remaining:
             task = remaining[0]
             patch = folder / self.states.PENDING / f"{self.states.slug(task)}.patch"
@@ -120,13 +131,15 @@ class TicketIntegrator:
             changed = [
                 line.split("\t")[1:] for line in (listed if isinstance(listed, list) else []) if isinstance(line, str)
             ]
-            names = sorted({name for names in changed for name in names})
+            listed_names = sorted({name for names in changed for name in names})
+            derived = [name for name in listed_names if self.derived.is_derived(name, containers)]
+            names = [name for name in listed_names if name not in derived]
             foreign: Dict[str, str] = {}
             for name in names:
                 owner = self.states.owner_of(name, owners)
                 if owner:
                     foreign[name] = owner
-            excluded = [f"--exclude={name}" for name in foreign]
+            excluded = [f"--exclude={name}" for name in [*foreign, *derived]]
             if not resolved and patch.stat().st_size:
                 apply = ["apply", "--binary", "--whitespace=nowarn", *excluded]
                 code, _ = self.git.command(top, *apply, "--check", str(patch), check=False)
@@ -150,10 +163,14 @@ class TicketIntegrator:
             if isinstance(paths, list):
                 state[self.states.PATHS_KEY] = sorted({*paths, *(name for name in names if name not in foreign)})
             self.remove_worktree(top, meta)
+            applied_names += [name for name in names if name not in foreign]
             done.append(task)
             remaining.pop(0)
             self.logger.info("Integrated %s of %s.", task, ticket)
+        written: List[str] = []
         if not conflicts:
+            written, notes = self.derived.refresh(top, applied_names)
+            self.notes.extend(f"note: {note}" for note in notes)
             state["base"] = self.git.head(top)
             state["tree"] = self.trees.snapshot(top)
             self.trees.write_patch(top, str(state["base"]), str(state["tree"]), folder / self.states.INTEGRATED_PATCH)
@@ -163,6 +180,7 @@ class TicketIntegrator:
             "conflicts": conflicts,
             "refused": refused,
             "remaining": remaining,
+            "derived": written,
             "tree": state.get("tree") or "",
         }
         return result, 1 if conflicts else 0

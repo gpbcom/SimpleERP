@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set
 
 # First-party imports
+from erp_harness.layout.derived_files import DerivedFiles
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -21,6 +22,7 @@ class SharedBranch:
         trees (GitTrees): Writes the trees and patches.
         states (TicketStates): Reads and writes the tickets' states.
         homes (TicketHomes): Finds the tickets' homes.
+        derived (DerivedFiles): The files that belong to no ticket.
         logger (Logger): Logger instance.
 
     Notes:
@@ -34,6 +36,9 @@ class SharedBranch:
           changed it (then it conflicts), with the bytecode of a removed Python file and the folders left empty: the
           old paths of the files #942 moved, and the ``__pycache__`` folders of deleted sources, stayed behind and
           confused the hooks, the scanners and later runs.
+        - **A derived file never conflicts** (D576): ``importers.yaml`` and a container's graph that both ``develop``
+          and the checkout changed take ``develop``'s version, then are written again from the checkout once the
+          branch has moved (``derived``), since they belong to no ticket.
     """
 
     def __init__(
@@ -42,6 +47,7 @@ class SharedBranch:
         trees: Optional[GitTrees] = None,
         states: Optional[TicketStates] = None,
         homes: Optional[TicketHomes] = None,
+        derived: Optional[DerivedFiles] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the access to the shared branch.
@@ -51,12 +57,14 @@ class SharedBranch:
             trees (Optional[GitTrees]): Writes the trees and patches. Defaults to new ones on ``git``.
             states (Optional[TicketStates]): Reads and writes the states. Defaults to new ones on ``git``.
             homes (Optional[TicketHomes]): Finds the homes. Defaults to new ones on ``git``.
+            derived (Optional[DerivedFiles]): The files that belong to no ticket. Defaults to new ones.
             logger (Optional[Logger]): Logger instance.
         """
         self.git = git if git else TicketGit()
         self.trees = trees if trees else GitTrees(self.git)
         self.states = states if states else TicketStates(self.git)
         self.homes = homes if homes else TicketHomes(self.git)
+        self.derived = derived if derived else DerivedFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -191,7 +199,8 @@ class SharedBranch:
         Returns:
             Dict[str, object]: Whether the branch moved, its head, and, once moved, the files written (``updated``),
             the files ``develop`` deleted or moved away that were removed from the checkout (``removed``), the stale
-            bytecode and empty folders removed after them (``cleaned``), and the open tickets.
+            bytecode and empty folders removed after them (``cleaned``), the derived files written again
+            (``derived``), and the open tickets.
 
         Raises:
             SETicketTreeError: When the main checkout is not on the shared branch, when the branch holds commits
@@ -217,9 +226,10 @@ class SharedBranch:
         local = set(self.trees.changed_names(home, current, self.trees.snapshot(home)))
         merged: Dict[str, Optional[bytes]] = {}
         conflicts: List[str] = []
+        containers = self.derived.container_folders(home)
         for name in upstream:
             theirs = self.trees.blob(home, target, name)
-            if name not in local:
+            if name not in local or self.derived.is_derived(name, containers):
                 merged[name] = theirs
                 continue
             base = self.trees.blob(home, current, name)
@@ -252,6 +262,9 @@ class SharedBranch:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
         cleaned = self._clean_after(home, removed)
+        derived, notes = self.derived.refresh(home, sorted(local))
+        if notes:
+            self.logger.warning("%d derived files were not written again: %s", len(notes), " ".join(notes))
         for ticket in self.states.open_states(home):
             state = self.states.load_state(home, ticket)
             state["base"] = target
@@ -267,5 +280,6 @@ class SharedBranch:
             "updated": written,
             "removed": sorted(removed),
             "cleaned": cleaned,
+            "derived": derived,
             "tickets": self.states.open_states(home),
         }

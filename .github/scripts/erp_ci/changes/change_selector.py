@@ -2,36 +2,63 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import ClassVar, FrozenSet, List, Optional, Set, Tuple
+from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
 # First-party imports
 from erp_ci.changes.change_discovery import ChangeDiscovery
 from erp_ci.changes.models.change_selection import ChangeSelection
+from erp_ci.models.model_importers import ModelImporters
 
 
 class ChangeSelector:
-    """Select what CI checks from the paths a push or a pull request changes (layout D438).
+    """Select what CI checks from the paths a push or a pull request changes (layouts D438 and D576).
 
     Attributes:
         SERVICE_OPENAPI (str): The committed OpenAPI document of a service.
+        MODELS_PREFIX (str): The folder of the models library.
+        MODELS_SOURCE_PREFIX (str): The folder of the modules of ``erp_models``.
+        MODELS_TESTS_PREFIX (str): The tests of the models library, which mirror its modules.
+        BROAD_MODULES (Tuple[str, ...]): The modules every package imports, whose change selects everything.
+        BROAD_PREFIXES (Tuple[str, ...]): The folders of ``erp_models`` every package imports.
+        BASE_EXCEPTIONS (str): The top-level folder of ``erp_models`` whose own files every package imports.
+        PYTHON_PREFIXES (Tuple[str, ...]): The folders whose Python files may change an import of ``erp_models``.
         SHARED_PREFIXES (Tuple[str, ...]): The folders whose change selects everything that exists.
         SHARED_FILES (FrozenSet[str]): The files whose change selects everything that exists.
         REPOSITORY_PREFIXES (Tuple[str, ...]): The folders whose change makes the repository tests run.
         discovery (ChangeDiscovery): The folders CI can check.
+        importers (ModelImporters): The packages that import each module of ``erp_models``, read from the tree.
+        model_importers (Optional[Dict[str, List[str]]]): The importers of each module, read once when needed.
         logger (Logger): Logger instance.
 
     Notes:
-        - A shared path (the root lock files and manifests, ``backend/models/``, ``backend/shared/``,
-          ``compose.e2e.yaml``, ``.dockerignore``, ``.github/scripts/`` and the reusable workflows) selects everything
-          that exists, so that a change to the CI itself is checked by all of it.
+        - A shared path (the root lock files and manifests, ``backend/shared/``, ``compose.e2e.yaml``,
+          ``.dockerignore``, ``.github/scripts/`` and the reusable workflows) selects everything that exists, so that
+          a change to the CI itself is checked by all of it.
+        - **A changed module of ``erp_models`` selects its importers only** (D576, Q3b): ``backend/models``, the
+          packages that import the module (``ModelImporters``, run on the tree checked, so that a new import counts at
+          once), then every package that depends on one of those in its ``pyproject.toml``, and the images of the
+          services selected. A test of ``backend/models/tests/`` selects as the module it mirrors does.
+        - Every other path under ``backend/models/`` selects everything, as before: a module every package imports
+          (``BROAD_MODULES``, ``BROAD_PREFIXES``, the files of the top-level ``exceptions/``), a module the tree no
+          longer holds, a test that mirrors no module, the manifest, the catalogues and ``importers.yaml`` itself.
+        - **A stale ``importers.yaml`` runs the repository tests**: a changed Python file of a package may add or remove
+          an import of ``erp_models``, and the check of the map (``tests/ci/models/test_model_importers.py``) runs
+          with the repository tests, which such a change would not select otherwise.
         - A changed OpenAPI document of a service selects, besides the service and its image, every front-end project
           and image, so that the api-client's stale check runs on a regenerated document.
-        - A changed path under ``bruno/<name>/`` selects ``backend/services/<name>`` when that service exists.
+        - A changed path under ``bruno/<name>/`` selects the service ``<name>`` when it exists, in either layout.
         - Any changed path under ``infra/terraform/`` selects every Terraform folder, because the modules are shared.
     """
 
     SERVICE_OPENAPI: ClassVar[str] = "openapi.json"
-    SHARED_PREFIXES: ClassVar[Tuple[str, ...]] = ("backend/models/", "backend/shared/", ".github/scripts/")
+    MODELS_PREFIX: ClassVar[str] = "backend/models/"
+    MODELS_SOURCE_PREFIX: ClassVar[str] = "backend/models/src/erp_models/"
+    MODELS_TESTS_PREFIX: ClassVar[str] = "backend/models/tests/"
+    BROAD_MODULES: ClassVar[Tuple[str, ...]] = ("__init__.py", "catalogs/yaml_catalog.py")
+    BROAD_PREFIXES: ClassVar[Tuple[str, ...]] = ("base/", "catalogs/exceptions/")
+    BASE_EXCEPTIONS: ClassVar[str] = "exceptions"
+    PYTHON_PREFIXES: ClassVar[Tuple[str, ...]] = ("backend/", "plugins/", "sdk/")
+    SHARED_PREFIXES: ClassVar[Tuple[str, ...]] = ("backend/shared/", ".github/scripts/")
     SHARED_FILES: ClassVar[FrozenSet[str]] = frozenset(
         {
             "uv.lock",
@@ -52,14 +79,22 @@ class ChangeSelector:
     )
     REPOSITORY_PREFIXES: ClassVar[Tuple[str, ...]] = ("tests/", ".claude/", ".githooks/", ".github/")
 
-    def __init__(self, discovery: ChangeDiscovery, logger: Optional[Logger] = None) -> None:
+    def __init__(
+        self,
+        discovery: ChangeDiscovery,
+        importers: Optional[ModelImporters] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Create the selector of one repository.
 
         Args:
             discovery (ChangeDiscovery): The folders CI can check.
+            importers (Optional[ModelImporters]): The importers of the models. Defaults to a scanner of the same tree.
             logger (Optional[Logger]): Logger instance.
         """
         self.discovery = discovery
+        self.importers = importers if importers else ModelImporters(discovery)
+        self.model_importers: Optional[Dict[str, List[str]]] = None
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -75,11 +110,73 @@ class ChangeSelector:
         return path in self.SHARED_FILES or path.startswith(self.SHARED_PREFIXES)
 
     def _is_service_openapi(self, path: str) -> bool:
-        """Tell whether a changed path is the committed OpenAPI document of a service."""
-        parts = path.split("/")
+        """Tell whether a changed path is the committed OpenAPI document of a service, in either layout."""
+        return self.discovery.is_service_path(path, self.SERVICE_OPENAPI)
+
+    def _is_broad(self, module: str) -> bool:
+        """Tell whether a module of ``erp_models`` is one every package imports."""
+        parts = module.split("/")
         return (
-            len(parts) == 4 and f"{parts[0]}/{parts[1]}" == self.discovery.SERVICES and parts[3] == self.SERVICE_OPENAPI
+            module in self.BROAD_MODULES
+            or module.startswith(self.BROAD_PREFIXES)
+            or (len(parts) == 2 and parts[0] == self.BASE_EXCEPTIONS)
         )
+
+    def _stale_importers(self, paths: List[str]) -> bool:
+        """Tell whether a changed Python file of a package leaves ``importers.yaml`` out of step with the imports."""
+        python = any(path.endswith(".py") and path.startswith(self.PYTHON_PREFIXES) for path in paths)
+        return python and not self.importers.is_fresh()
+
+    def _model_module(self, path: str, modules: Set[str]) -> Optional[str]:
+        """Return the module of ``erp_models`` a changed path is, or the one its test mirrors, if the tree holds it.
+
+        Notes:
+            ``tests/<dir>/test_<name>.py`` mirrors ``<dir>/<name>.py``; a test in a folder named after a module,
+            ``tests/<dir>/<name>/...``, mirrors ``<dir>/<name>.py``.
+        """
+        if path.startswith(self.MODELS_SOURCE_PREFIX):
+            module = path.removeprefix(self.MODELS_SOURCE_PREFIX)
+            return module if module in modules else None
+        if not path.startswith(self.MODELS_TESTS_PREFIX):
+            return None
+        parts = path.removeprefix(self.MODELS_TESTS_PREFIX).split("/")
+        name = parts[-1]
+        if name.startswith("test_") and name.endswith(".py"):
+            mirrored = "/".join([*parts[:-1], name.removeprefix("test_")])
+            if mirrored in modules:
+                return mirrored
+        for depth in range(len(parts) - 1, 0, -1):
+            folder = "/".join(parts[:depth]) + ".py"
+            if folder in modules:
+                return folder
+        return None
+
+    def _model_selection(self, path: str) -> Optional[Set[str]]:
+        """Return the package folders a changed path under ``backend/models/`` selects, None for everything.
+
+        Args:
+            path (str): A changed path under ``backend/models/``.
+
+        Returns:
+            Optional[Set[str]]: ``backend/models``, the folders of the module's importers and of every package that
+            depends on them; None when the path selects everything.
+        """
+        if self.model_importers is None:
+            self.model_importers = self.importers.importers()
+        module = self._model_module(path, set(self.model_importers))
+        if module is None or self._is_broad(module):
+            self.logger.debug("%s selects everything.", path)
+            return None
+        packages = self.discovery.workspace_packages()
+        names = set(self.model_importers[module])
+        grown = True
+        while grown:
+            dependents = {package.name for package in packages if package.dependencies & names}
+            grown = not dependents <= names
+            names |= dependents
+        folders = {package.folder for package in packages if package.name in names}
+        self.logger.debug("%s selects %d importing packages.", module, len(folders))
+        return folders | {self.MODELS_PREFIX.rstrip("/")}
 
     ############################
     # Publicly Exposed Methods #
@@ -115,6 +212,15 @@ class ChangeSelector:
             if self._is_shared(path):
                 everything = True
                 continue
+            if path.startswith(self.MODELS_PREFIX):
+                chosen = self._model_selection(path)
+                if chosen is None:
+                    everything = True
+                    continue
+                services |= chosen & set(all_services)
+                packages |= chosen & set(all_packages)
+                images |= chosen & set(all_images)
+                continue
             if path.startswith(f"{discovery.TERRAFORM}/"):
                 terraform |= set(all_terraform)
             if helm_exists and path.startswith(f"{discovery.HELM}/"):
@@ -125,8 +231,8 @@ class ChangeSelector:
                 images |= set(frontend_images)
             if path.startswith(f"{discovery.BRUNO}/"):
                 repository = True
-                collection = f"{discovery.SERVICES}/{path.split('/')[1]}" if path.count("/") >= 2 else None
-                if collection in all_services:
+                collection = discovery.service_named(path.split("/")[1]) if path.count("/") >= 2 else None
+                if collection:
                     services.add(collection)
             for selected, folders in (
                 (services, all_services),
@@ -138,6 +244,9 @@ class ChangeSelector:
                 if folder:
                     selected.add(folder)
             repository = repository or path.startswith((*self.REPOSITORY_PREFIXES, f"{discovery.TERRAFORM}/"))
+        if not everything and not repository and self._stale_importers(paths):
+            self.logger.info("%s does not match the imports: the repository tests run.", ModelImporters.FILE)
+            repository = True
         if everything:
             services, packages = set(all_services), set(all_packages)
             typescript, images = set(all_typescript), set(all_images)

@@ -26,7 +26,7 @@
     },
     {
       "name": "mypy {1}",
-      "match": "^(backend/models|backend/shared/[^/]+|backend/services/[^/]+|plugins/[^/]+|sdk)/src/.+\\.py$",
+      "match": "^(backend/models|backend/shared/[^/]+|backend/services/[^/]+|backend/(?!models/|shared/|services/)[^/]+|plugins/[^/]+|sdk)/src/.+\\.py$",
       "run": [
         "uv",
         "run",
