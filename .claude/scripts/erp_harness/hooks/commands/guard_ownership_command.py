@@ -38,13 +38,11 @@ class GuardOwnershipCommand(HarnessCommand):
         """Create the command.
 
         Args:
-            guard (Optional[OwnershipGuard]): Judges the write. Defaults to one on the worker record script of the
-                repository.
+            guard (Optional[OwnershipGuard]): Judges the write. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(logger if logger else getLogger(__name__))
-        record = self.REPOSITORY / ".claude" / "scripts" / "team" / "worker_record.py"
-        self.guard = guard if guard else OwnershipGuard(record)
+        self.guard = guard if guard else OwnershipGuard()
 
     ############################
     # Publicly Exposed Methods #

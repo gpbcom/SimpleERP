@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, Dict, List, Optional
+
+# First-party imports
+from erp_harness.verification.models.exceptions import SEVerificationError
+
+
+class FindingBuilder:
+    """The findings of a verification: from failed checks, open signals and the code reviewer's file (UC-F25-34).
+
+    Attributes:
+        CORRECTIONS (Dict[str, str]): The correction asked for each kind of signal.
+        logger (Logger): Logger instance.
+    """
+
+    CORRECTIONS: ClassVar[Dict[str, str]] = {
+        "no_full_flow": "Add and run a Playwright test of the full flow against the real images.",
+        "mocks_only": "Replace the stubbed Playwright specs with a test of the full flow against the real images.",
+        "criteria_not_covered": "Run the check that covers the criterion, so that the suite covers it.",
+    }
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Create the builder.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _fail(self, message: str) -> SEVerificationError:
+        """Log a refusal and return it, to raise.
+
+        Args:
+            message (str): The reason.
+
+        Returns:
+            SEVerificationError: The error.
+        """
+        self.logger.info(message)
+        return SEVerificationError(message)
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def check_findings(self, results: List[Dict[str, object]], first: int) -> List[Dict[str, object]]:
+        """Return one finding for each failed check, numbered from a first number.
+
+        Args:
+            results (List[Dict[str, object]]): The results of the checks.
+            first (int): The number of the first finding.
+
+        Returns:
+            List[Dict[str, object]]: The findings.
+        """
+        findings: List[Dict[str, object]] = []
+        for result in results:
+            if result["status"] == "failed":
+                findings.append(
+                    {
+                        "id": f"F{first + len(findings)}",
+                        "source": "check",
+                        "file": result["evidence"],
+                        "line": 1,
+                        "consequence": (
+                            f"The check {result['name']!r} failed: the command {result['command']!r} "
+                            f"exited with code {result['exit_code']}."
+                        ),
+                        "correction": "Change the code so that the check passes.",
+                    }
+                )
+        return findings
+
+    def signal_findings(self, signals: List[Dict[str, object]], first: int) -> List[Dict[str, object]]:
+        """Return one finding for each open false-confidence signal, numbered from a first number.
+
+        Args:
+            signals (List[Dict[str, object]]): The open signals.
+            first (int): The number of the first finding.
+
+        Returns:
+            List[Dict[str, object]]: The findings.
+        """
+        findings: List[Dict[str, object]] = []
+        for signal in signals:
+            files = signal.get("files")
+            named = files[0] if isinstance(files, list) and files else "the contract"
+            kind = str(signal.get("kind"))
+            findings.append(
+                {
+                    "id": f"F{first + len(findings)}",
+                    "source": "signal",
+                    "file": named,
+                    "line": 1,
+                    "consequence": str(signal.get("detail")),
+                    "correction": self.CORRECTIONS.get(kind, "Remove the cause of the signal."),
+                }
+            )
+        return findings
+
+    def read_findings(self, path: Optional[str], inline: Optional[str] = None) -> List[Dict[str, object]]:
+        """Read the reviewer's findings, from a file or inline, refusing any that is incomplete.
+
+        Args:
+            path (Optional[str]): The findings file.
+            inline (Optional[str]): The findings as JSON text.
+
+        Returns:
+            List[Dict[str, object]]: The findings.
+
+        Raises:
+            SEVerificationError: When the findings are missing, unreadable or incomplete.
+        """
+        if path and inline:
+            raise self._fail("Give the findings with --findings or with --findings-json, not both.")
+        if not path and not inline:
+            raise self._fail(
+                "CHANGES_REQUESTED needs the findings of the code reviewer, with --findings or --findings-json."
+            )
+        try:
+            text = inline if inline else Path(str(path)).read_text(encoding="utf-8")
+            data = json.loads(text)
+        except (OSError, json.JSONDecodeError) as error:
+            raise self._fail(f"The findings cannot be read: {type(error).__name__}.") from error
+        if not isinstance(data, list) or not data:
+            raise self._fail("CHANGES_REQUESTED needs at least one finding.")
+        found: List[Dict[str, object]] = []
+        for index, item in enumerate(data, start=1):
+            if not isinstance(item, dict):
+                raise self._fail(f"The finding {index} is not an object.")
+            line = item.get("line")
+            texts = {key: item.get(key) for key in ("file", "consequence", "correction")}
+            if (
+                isinstance(line, bool)
+                or not isinstance(line, int)
+                or line < 1
+                or not all(isinstance(text, str) and text.strip() for text in texts.values())
+            ):
+                raise self._fail(
+                    f"The finding {index} is incomplete. "  # noqa: E501
+                    "It needs a file, a line from 1, a consequence and a correction."
+                )
+            found.append({"id": f"F{index}", "source": "review", "line": line, **texts})
+        return found

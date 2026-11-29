@@ -5,14 +5,14 @@ import subprocess
 from datetime import UTC, datetime
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
-from erp_harness.hooks.harness_script_loader import HarnessScriptLoader
 from erp_harness.hooks.models.pre_tool_use_decision import PreToolUseDecision
 from erp_harness.hooks.models.write_target import WriteTarget
 from erp_harness.hooks.pre_tool_use_guard import PreToolUseGuard
+from erp_harness.team.models.exceptions import SETeamRecordError
+from erp_harness.team.team_record import TeamRecord
 
 
 class OwnershipGuard(PreToolUseGuard):
@@ -20,9 +20,7 @@ class OwnershipGuard(PreToolUseGuard):
 
     Attributes:
         WRITE_TOOLS (Tuple[str, ...]): The tools that write a file.
-        RECORD_MODULE (str): The name the worker record module is loaded under.
-        record_path (Path): The worker record script, ``.claude/scripts/team/worker_record.py``.
-        loader (HarnessScriptLoader): Loads the worker record script.
+        record (TeamRecord): The team record: the markers, the ownership and the blockers of the workers.
         logger (Logger): Logger instance.
 
     Notes:
@@ -33,20 +31,15 @@ class OwnershipGuard(PreToolUseGuard):
     """
 
     WRITE_TOOLS: ClassVar[Tuple[str, ...]] = ("Write", "Edit", "MultiEdit", "NotebookEdit")
-    RECORD_MODULE: ClassVar[str] = "worker_record"
 
-    def __init__(
-        self, record_path: Path, loader: Optional[HarnessScriptLoader] = None, logger: Optional[Logger] = None
-    ) -> None:
+    def __init__(self, record: Optional[TeamRecord] = None, logger: Optional[Logger] = None) -> None:
         """Create the guard.
 
         Args:
-            record_path (Path): The worker record script.
-            loader (Optional[HarnessScriptLoader]): Loads the worker record script. Defaults to a new one.
+            record (Optional[TeamRecord]): The team record. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
-        self.record_path = record_path
-        self.loader = loader if loader else HarnessScriptLoader()
+        self.record = record if record else TeamRecord()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -93,11 +86,10 @@ class OwnershipGuard(PreToolUseGuard):
         path = Path(raw)
         return WriteTarget(str(tool), (path if path.is_absolute() else cwd / path), cwd)
 
-    def _record_blocker(self, record: ModuleType, top: Path, marker: Dict[str, str], entry: Dict[str, object]) -> None:
+    def _record_blocker(self, top: Path, marker: Dict[str, str], entry: Dict[str, object]) -> None:
         """Append a refused write to the role's ``blockers.json``, and go on whatever happens.
 
         Args:
-            record (ModuleType): The worker record module.
             top (Path): The top of the worker's worktree.
             marker (Dict[str, str]): The worker marker: its ticket and its role.
             entry (Dict[str, object]): The blocker.
@@ -105,17 +97,14 @@ class OwnershipGuard(PreToolUseGuard):
         ticket = str(marker.get("ticket", ""))
         role = str(marker.get("role", ""))
         try:
-            record.append_entry(record.blockers_path(top, ticket, role), entry)
+            self.record.append_entry(self.record.blockers_path(top, ticket, role), entry)
         except (OSError, ValueError) as error:
             self.logger.info("The blocker of %s was not recorded (%s).", role, type(error).__name__)
 
-    def _judge(
-        self, record: ModuleType, top: Path, marker: Dict[str, str], target: WriteTarget
-    ) -> Optional[PreToolUseDecision]:
+    def _judge(self, top: Path, marker: Dict[str, str], target: WriteTarget) -> Optional[PreToolUseDecision]:
         """Return the refusal of a write by a marked worker.
 
         Args:
-            record (ModuleType): The worker record module.
             top (Path): The top of the worker's worktree.
             marker (Dict[str, str]): The worker marker: its ticket and its role.
             target (WriteTarget): The write.
@@ -135,8 +124,8 @@ class OwnershipGuard(PreToolUseGuard):
         else:
             shown = relative
             try:
-                team = record.load_team(top, ticket)
-            except (record.TeamRecordError, OSError, ValueError):
+                team = self.record.load_team(top, ticket)
+            except (SETeamRecordError, OSError, ValueError):
                 return PreToolUseDecision(
                     "deny", f"The team record of {ticket} cannot be read, so {relative} is not written (BR-F25-22)."
                 )
@@ -145,7 +134,7 @@ class OwnershipGuard(PreToolUseGuard):
                 return PreToolUseDecision(
                     "deny", f"The team record of {ticket} has no files for {role}, so {relative} is not written."
                 )
-            owner = record.owner_of(relative, ownership)
+            owner = self.record.owner_of(relative, ownership)
             if owner == role:
                 return None
             if owner:
@@ -158,7 +147,7 @@ class OwnershipGuard(PreToolUseGuard):
             "owner": owner,
             "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
-        self._record_blocker(record, top, marker, entry)
+        self._record_blocker(top, marker, entry)
         return PreToolUseDecision("deny", reason)
 
     ############################
@@ -177,14 +166,13 @@ class OwnershipGuard(PreToolUseGuard):
         target = self._target_of(payload)
         if target is None:
             return None
-        record = self.loader.load(self.record_path, self.RECORD_MODULE, register=True)
         candidates: List[Optional[Path]] = [self._top_above(target.path.parent), self._top_above(target.cwd)]
         for top in candidates:
             if top is None:
                 continue
-            marker = record.read_marker(top)
+            marker = self.record.read_marker(top)
             if marker:
-                decision = self._judge(record, top, marker, target)
+                decision = self._judge(top, marker, target)
                 self.logger.info("Judged a write of a marked worker: %s.", decision.decision if decision else "allow")
                 return decision
         return None

@@ -2,13 +2,13 @@ from __future__ import annotations
 
 # Standard library imports
 import subprocess
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
-from types import ModuleType
 from typing import Dict, List
 
+# First-party imports
+from erp_harness.verification.checks.signal_finder import SignalFinder
+
 ROOT = Path(__file__).resolve().parents[3]
-SIGNALS_PATH = ROOT / ".claude" / "scripts" / "verification" / "signals.py"
 
 REAL_SPEC = (
     "import { test } from '@playwright/test';\ntest('opens', async ({ page }) => {\n  await page.goto('/');\n});\n"
@@ -21,13 +21,8 @@ MOCKED_SPEC = (
 )
 
 
-def signals_module() -> ModuleType:
-    spec = spec_from_file_location("signals", SIGNALS_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def signals_module() -> SignalFinder:
+    return SignalFinder()
 
 
 def git(top: Path, *arguments: str) -> str:

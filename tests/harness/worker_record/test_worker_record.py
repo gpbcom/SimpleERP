@@ -9,6 +9,7 @@ from typing import Dict, List, Optional
 import pytest
 
 # First-party imports
+from erp_harness.team.models.exceptions import SETeamRecordError
 from tests.harness.worker_record.helpers import TICKET, add_worktree, git, load_module, make_repo
 
 
@@ -64,7 +65,7 @@ class TestWorkerRecord:
     def test_a_missing_team_record_is_refused(self, tmp_path: Path) -> None:
         main = make_repo(tmp_path)
         module = load_module()
-        with pytest.raises(module.TeamRecordError):
+        with pytest.raises(SETeamRecordError):
             module.load_team(main, TICKET)
 
     def test_an_invalid_team_record_is_refused(self, tmp_path: Path) -> None:
@@ -73,7 +74,7 @@ class TestWorkerRecord:
         directory = module.team_dir(main, TICKET)
         directory.mkdir(parents=True)
         (directory / "team.json").write_text("{not json", encoding="utf-8")
-        with pytest.raises(module.TeamRecordError):
+        with pytest.raises(SETeamRecordError):
             module.load_team(main, TICKET)
 
     @pytest.mark.parametrize(
