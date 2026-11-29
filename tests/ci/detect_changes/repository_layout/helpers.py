@@ -69,7 +69,13 @@ def layout_folders(root: Path) -> Dict[str, Dict[str, str]]:
     return dict(sorted(found.items()))
 
 
+# A folder whose own name another image already takes gets its own image name (ChangeDiscovery.IMAGE_NAMES).
+IMAGE_NAMES = {"frontend/devops": "devops-console"}
+
+
 def image_name(folder: str) -> str:
+    if folder in IMAGE_NAMES:
+        return IMAGE_NAMES[folder]
     name = folder.rsplit("/", 1)[-1]
     return f"{PORTAL_IMAGE_PREFIX}{name}" if folder.startswith(f"{PORTALS}/") else name
 

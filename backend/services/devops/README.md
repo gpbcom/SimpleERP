@@ -19,9 +19,10 @@
 </p>
 
 > [!NOTE]
-> **Status:** the skeleton, the request models and the closed intake API (`POST /v1/intake/requests`) are in place, with the
-> sanitiser, the screenshot masker, the route selector, the retrier, the record repository, the GitHub App client and
-> the secret reader. The screens that send a request come with T1.09, the triage targets with T1.11, duplicates and
+> **Status:** the skeleton, the request models, the closed intake API (`POST /v1/intake/requests`) and the read API of the
+> lists and reads under `GET /v1/intake/` are in place, with the sanitiser, the screenshot masker, the route selector,
+> the retrier, the record repository, the GitHub App client and the secret reader. The screens that send a request come
+> with T1.09, the triage targets with T1.11, duplicates and
 > triage with T1.16, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
 > ([roadmap](../../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run record comes with
 > T1.12.
@@ -83,6 +84,10 @@ of customers out of GitHub.
   ([BR-F25-03](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md),
   [E-F25-03](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md)). Triage of duplicates
   comes with T1.16.
+- **A security report is never read back.** The read API lists a security report as private, with no text, no issue
+  and no advisory link, so that a list or a read endpoint never returns what the advisory keeps private
+  ([BR-F25-12](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md),
+  [E-F25-12](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md)).
 - **The customer is told in plain words.** The customer follows the request in the app as received, studied, planned,
   shipped or declined, with the reason when it is declined
   ([BR-F25-09](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md),
@@ -166,6 +171,31 @@ flowchart TD
 7. **Credentials.** The GitHub App key is read by the [`SecretFileReader`](src/erp_devops/storage/secrets/secret_file_reader.py)
    from the secret store, and never from the configuration or the logs.
 
+8. **Read API.** Four routers under `/v1/intake/` answer the lists and reads that the screens of the customer and the
+   maintainers show. They sit in [`api/http/reads/`](src/erp_devops/api/http/reads/) and call the readers of
+   [`service/reads/`](src/erp_devops/service/reads/):
+
+   | Route | Answers | Reader |
+   | --- | --- | --- |
+   | `GET /v1/intake/requests` | A [`ListPage`](src/erp_devops/models/reads/list_page.py) of [`RequestItem`](src/erp_devops/models/reads/items/request_item.py) rows, filtered by company, kind and state | [`RequestReader`](src/erp_devops/service/reads/request_reader.py) |
+   | `GET /v1/intake/requests/{reference}` | One `RequestItem`, or a not-found problem | `RequestReader` |
+   | `GET /v1/intake/user-features` | A `ListPage` of [`UserFeatureItem`](src/erp_devops/models/reads/items/user_feature_item.py) rows | [`IssueReader`](src/erp_devops/service/reads/issue_reader.py) |
+   | `GET /v1/intake/user-tickets` | A `ListPage` of [`UserTicketItem`](src/erp_devops/models/reads/items/user_ticket_item.py) rows, filtered by state | `IssueReader` |
+   | `GET /v1/intake/user-tickets/draft` | The next [`TicketDraft`](src/erp_devops/models/reads/tickets/ticket_draft.py) to file | `RequestReader` |
+   | `GET /v1/intake/user-tickets/{issue}` | One [`UserTicketDetail`](src/erp_devops/models/reads/tickets/user_ticket_detail.py), with its triage | `IssueReader` |
+
+   - **Paging.** The list routes take `cursor`, `limit` (1 to 50, the default 50) and `view`. The view is one of
+     `all`, `needs-attention` or `recently-changed`, the first named by the list being the default. The
+     [`ListPager`](src/erp_devops/service/reads/list_pager.py) cuts the rows, and the `next_cursor` it returns is an
+     opaque base64 offset that only this service decodes. A page also carries `total` and the `facets`, the counts of
+     each value of the filter fields, so a screen can show them without a second call.
+   - **Refusals.** A view the list does not name, a limit out of range and a cursor the service did not give are
+     refused with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/http/reads/read_problem_handler.py).
+   - **Ticket labels.** The state and the triage of a USER ticket are read from its GitHub labels by the
+     [`TicketLabelReader`](src/erp_devops/service/reads/ticket_label_reader.py), never stored a second time.
+   - **Not read back.** A security report is listed as private, with no text and no issue, and never gets a draft
+     (BR-F25-12, see Business logic).
+
 The models are plain Pydantic classes, each in its own file under [`src/erp_devops/models/`](src/erp_devops/models/),
 with their `SE` exceptions beside them. They only load and validate, and never log.
 
@@ -195,7 +225,9 @@ devops/
 │   ├── api/                    # The FastAPI application
 │   │   ├── app_factory.py      # AppFactory.create(), served by uvicorn
 │   │   └── http/              # AppBuilder, AppLifespan, HealthRouter, IntakeRouter and the problem handler
+│   │       └── reads/         # RequestRouter, UserFeatureRouter, UserTicketRouter and the read problem handler
 │   ├── models/                 # The Pydantic models and their SE exceptions
+│   │   ├── reads/              # ListPage, the read items, the read enums (views, states) and the read details
 │   │   ├── config/             # DevopsConfig, IntakeConfig and GithubAppConfig
 │   │   ├── github/             # UserFeature, UserTicket, issues, advisories and their labels
 │   │   ├── health/             # ServiceHealth and its state
@@ -205,6 +237,7 @@ devops/
 │   │   ├── sanitising/         # SanitiserCatalog and the YAML catalogue reader
 │   │   └── vulnerabilities/    # VulnerabilityCase and its severity
 │   ├── service/                # The business rules
+│   │   ├── reads/              # ListPager, RequestReader, IssueReader and TicketLabelReader
 │   │   ├── config/             # ConfigService
 │   │   ├── health/             # HealthService
 │   │   ├── intake/             # IntakeService, the flow of a submission

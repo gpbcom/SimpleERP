@@ -81,6 +81,7 @@ def scenario(
     checks: Dict[str, str],
     ref_sha: str = HEAD_SHA,
     title: str = "T0.10: Dev cell observability",
+    is_draft: bool = False,
 ) -> Dict[str, JsonValue]:
     pull_request: Dict[str, JsonValue] = {
         "number": 12,
@@ -88,6 +89,8 @@ def scenario(
         "headRefOid": HEAD_SHA,
         "labels": [{"name": "automerge"}],
     }
+    if is_draft:
+        pull_request["isDraft"] = True
     return {
         "head": head,
         "prs": [pull_request],

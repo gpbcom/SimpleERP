@@ -15,8 +15,9 @@ from tests.infra.compose.e2e.helpers import (
     depends_on,
     environment,
     healthcheck_command,
+    hosted_services,
     service,
-    services,
+    shipped_services,
     variables_without_default,
 )
 
@@ -27,7 +28,14 @@ class TestComposeE2e:
         assert COMPOSE.is_file()
 
     def test_it_declares_exactly_the_platform_the_backoffice_and_postgres(self) -> None:
-        assert sorted(services()) == sorted(SERVICES)
+        assert sorted(shipped_services()) == sorted(SERVICES)
+
+    def test_a_service_of_the_hosted_edition_is_labelled_and_ships_in_no_profile(self) -> None:
+        profiles = (ROOT / "infra" / "compose" / "compose.yaml").read_text(encoding="utf-8") + (
+            ROOT / "infra" / "compose" / "compose.laptop.yaml"
+        ).read_text(encoding="utf-8")
+        for name in hosted_services():
+            assert f"{name}:" not in profiles
 
     @pytest.mark.parametrize("name", ["platform", "backoffice"])
     def test_a_built_service_uses_the_image_of_the_workflows(self, name: str) -> None:

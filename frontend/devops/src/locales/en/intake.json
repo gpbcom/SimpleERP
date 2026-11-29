@@ -1,0 +1,93 @@
+{
+  "intake": {
+    "bug": {
+      "title": "Report a bug",
+      "describe": "Describe the bug",
+      "describeHelp": "Say what you did and what went wrong.",
+      "security": "This is a security problem",
+      "securityHelp": "It then goes privately to the maintainers and is never published.",
+      "loading": "Loading the report",
+      "received": "Received. We have your bug report and will tell you what happens next.",
+      "loadFailed": "The report could not be loaded.",
+      "dialogHeading": "The report was not sent"
+    },
+    "feature": {
+      "title": "Request a feature",
+      "need": "Describe your need",
+      "needHelp": "Say what you want to be able to do, in your own words.",
+      "example": "Example",
+      "exampleHelp": "Optional. One real case helps us understand the need.",
+      "loading": "Loading the request",
+      "received": "Received. We have your request and will tell you what happens next.",
+      "loadFailed": "The request could not be loaded.",
+      "dialogHeading": "The request was not sent"
+    },
+    "common": {
+      "required": "(required)",
+      "send": "Send",
+      "reference": "Reference",
+      "privateSent": "Sent privately to the maintainers. Nothing about it is published.",
+      "readOnly": "Read only: a sent record cannot be changed.",
+      "cancel": "Cancel",
+      "retry": "Try again",
+      "supportReference": "Support reference",
+      "offlineTitle": "Offline",
+      "offlineMessage": "Sending needs the network. What you typed stays here and nothing is queued."
+    },
+    "record": {
+      "heading": "Record state",
+      "active": "Active",
+      "starts": "Every new bug or feature request starts as Active.",
+      "noOther": "No other state follows."
+    },
+    "case": {
+      "title": "Vulnerability case",
+      "next": "Next:",
+      "closedBefore": "Read only: this ",
+      "closedName": "vulnerability case",
+      "closedAfter": " is Closed.",
+      "state": {
+        "reported": "Reported",
+        "confirmed": "Confirmed",
+        "fixed": "Fixed",
+        "disclosed": "Disclosed",
+        "closed": "Closed"
+      }
+    },
+    "screenshot": {
+      "add": "Add a screenshot",
+      "help": "Optional. Drag on the preview to hide anything private before sending.",
+      "preview": "Screenshot preview",
+      "hiddenAreas": "Hidden areas",
+      "area": "Area {number}: {width} by {height} px",
+      "removeArea": "Remove area {number}",
+      "remove": "Remove the screenshot",
+      "attached": "A masked screenshot is attached.",
+      "attachedNoArea": "The screenshot is attached with no hidden area.",
+      "preparing": "Preparing the screenshot",
+      "unreadable": "This file is not an image that can be read."
+    },
+    "errors": {
+      "generic": {
+        "title": "It cannot be saved as it is.",
+        "why": "Something in what you typed was refused.",
+        "action": "Correct it"
+      },
+      "devops_request_01": {
+        "title": "It cannot be saved as it is.",
+        "why": "Something in what you typed was refused. Check the text, then correct it.",
+        "action": "Correct it"
+      },
+      "devops_intake_01": {
+        "title": "We could not send it.",
+        "why": "The service did not answer, even after trying again. What you typed is kept.",
+        "action": "Try again"
+      },
+      "devops_intake_02": {
+        "title": "We could not pass it on.",
+        "why": "The place where reports are kept refused it for now. What you typed is kept.",
+        "action": "Try again"
+      }
+    }
+  }
+}

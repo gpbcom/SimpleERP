@@ -16,6 +16,9 @@ LAPTOP = ROOT / "infra" / "compose" / "compose.laptop.yaml"
 PREFIX = "ghcr.io/gpbcom/simpleerp"
 TAG = "0123456789abcdef0123456789abcdef01234567"
 SERVICES = ["platform", "backoffice", "postgres"]
+# A service of the hosted edition (D388) carries this label in compose.e2e.yaml and ships in no profile.
+EDITION_LABEL = "com.simpleerp.edition"
+HOSTED = "hosted"
 PATTERN = re.compile(r"\$\{(?P<name>[A-Za-z_][A-Za-z0-9_]*)(?:(?P<op>:-|:\?)(?P<arg>[^}]*))?\}")
 
 

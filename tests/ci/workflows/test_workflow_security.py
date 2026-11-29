@@ -21,6 +21,7 @@ class TestWorkflowSecurity:
     WRITE_SCOPES: ClassVar[List[str]] = ["write", "write-all"]
     EXPECTED: ClassVar[List[str]] = [
         "agent-check.yml",
+        "agent-draft-pull-request.yml",
         "agent.yml",
         "approval-guard.yml",
         "automerge.yml",

@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, FrozenSet, List, Optional, Set, Tuple
+from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
 
 class ChangeDiscovery:
@@ -22,6 +22,7 @@ class ChangeDiscovery:
         PACKAGE_FOLDERS (Tuple[str, ...]): The shared Python packages that are folders themselves.
         FRONTEND_GROUPS (FrozenSet[str]): The folders of ``frontend/`` that group projects and are none themselves.
         PORTAL_IMAGE_PREFIX (str): What an image name of a portal starts with.
+        IMAGE_NAMES (Dict[str, str]): The image name of a folder whose own name another image already takes.
         root (Path): The root of the repository read.
         logger (Logger): Logger instance.
 
@@ -42,6 +43,7 @@ class ChangeDiscovery:
     PACKAGE_FOLDERS: ClassVar[Tuple[str, ...]] = ("backend/models", "sdk")
     FRONTEND_GROUPS: ClassVar[FrozenSet[str]] = frozenset({"portals", "packages"})
     PORTAL_IMAGE_PREFIX: ClassVar[str] = "portal-"
+    IMAGE_NAMES: ClassVar[Dict[str, str]] = {"frontend/devops": "devops-console"}
 
     def __init__(self, root: Path, logger: Optional[Logger] = None) -> None:
         """Create the discovery of one repository.
@@ -115,6 +117,13 @@ class ChangeDiscovery:
         return (self.root / self.HELM / "Chart.yaml").is_file()
 
     def image_name(self, folder: str) -> str:
-        """Return the image name of a folder: its own name, ``portal-<name>`` for a portal."""
+        """Return the image name of a folder: its own name, ``portal-<name>`` for a portal.
+
+        Notes:
+            **Two folders never share an image name**: ``IMAGE_NAMES`` renames the console of the hosted edition,
+            whose name is also its service's, as both are built, scanned and pushed under their name.
+        """
+        if folder in self.IMAGE_NAMES:
+            return self.IMAGE_NAMES[folder]
         name = folder.rsplit("/", 1)[-1]
         return f"{self.PORTAL_IMAGE_PREFIX}{name}" if folder.startswith(f"{self.PORTALS}/") else name

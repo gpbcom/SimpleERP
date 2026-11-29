@@ -53,3 +53,21 @@ services:
       timeout: 3s
       retries: 10
       start_period: 5s
+
+  # A closed service of the hosted edition (D388): tested here against its real image, never shipped by the
+  # laptop or one-server profiles. The label marks it so (tests/infra/compose).
+  devops-console:
+    image: ${ERP_IMAGE_PREFIX}-devops-console:${ERP_IMAGE_TAG}
+    labels:
+      com.simpleerp.edition: hosted
+    build:
+      context: .
+      dockerfile: frontend/devops/Dockerfile
+    ports:
+      - "${ERP_DEVOPS_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s

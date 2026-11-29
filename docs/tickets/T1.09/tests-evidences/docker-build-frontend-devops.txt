@@ -1,0 +1,131 @@
+$ docker build -f frontend/devops/Dockerfile -t erp-checks-1385671-frontend-devops:scan .
+(cwd ., on the ticket's own files only)
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 870B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.2s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#4 ...
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine
+#5 DONE 0.6s
+
+#4 [internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#4 DONE 0.6s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 [runtime 1/4] FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+#7 resolve docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e 0.0s done
+#7 DONE 0.0s
+
+#8 [build 1/6] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#8 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.0s done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 1.20MB 0.0s done
+#9 DONE 0.0s
+
+#10 [build 2/6] RUN corepack enable
+#10 CACHED
+
+#11 [build 3/6] WORKDIR /repo
+#11 CACHED
+
+#12 [build 4/6] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#12 CACHED
+
+#13 [build 5/6] COPY frontend/devops/ frontend/devops/
+#13 DONE 0.1s
+
+#14 [build 6/6] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..."     && pnpm --filter ./frontend/devops run build
+#14 0.280 ! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.34.9.tgz
+#14 1.188 Lockfile is up to date, resolution step is skipped
+#14 1.214 Progress: resolved 1, reused 0, downloaded 0, added 0
+#14 1.286 .                                        | +265 +++++++++++++++++++++++++++
+#14 1.866 
+#14 1.866    ╭──────────────────────────────────────────────────────────────────────╮
+#14 1.866    │                                                                      │
+#14 1.866    │                 Update available! 10.34.9 → 12.23.0.                 │
+#14 1.866    │                 Changelog: https://pnpm.io/v/12.23.0                 │
+#14 1.866    │   To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -   │
+#14 1.866    │                                                                      │
+#14 1.866    ╰──────────────────────────────────────────────────────────────────────╯
+#14 1.866 
+#14 2.215 Progress: resolved 265, reused 0, downloaded 257, added 257
+#14 3.215 Progress: resolved 265, reused 0, downloaded 264, added 264
+#14 3.848 Progress: resolved 265, reused 0, downloaded 265, added 265, done
+#14 3.962 ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+#14 3.962 │                                                                              │
+#14 3.962 │   Ignored build scripts: esbuild@0.28.2.                                     │
+#14 3.962 │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+#14 3.962 │   to run scripts.                                                            │
+#14 3.962 │                                                                              │
+#14 3.962 ╰──────────────────────────────────────────────────────────────────────────────╯
+#14 4.046 Done in 3.2s using pnpm v10.34.9
+#14 4.378 
+#14 4.378 > @simpleerp/devops@0.0.0 build /repo/frontend/devops
+#14 4.378 > vue-tsc --build && vite build
+#14 4.378 
+#14 4.967 vite v8.4.0 building client environment for production...
+#14 4.983 transforming...
+#14 5.374 ✓ 1823 modules transformed.
+#14 5.478 rendering chunks...
+#14 5.516 computing gzip size...
+#14 5.519 dist/index.html                                     0.40 kB │ gzip:  0.27 kB
+#14 5.519 dist/assets/EmptyState-BZK5KfWm.css                 0.38 kB │ gzip:  0.21 kB
+#14 5.519 dist/assets/FormField-CUo55HNq.css                  0.59 kB │ gzip:  0.23 kB
+#14 5.519 dist/assets/useOnline-bbG7EE_a.css                  0.70 kB │ gzip:  0.34 kB
+#14 5.519 dist/assets/UserTicketView-Kn6HG41M.css             0.92 kB │ gzip:  0.34 kB
+#14 5.519 dist/assets/StateBadge-5avqZ9Vp.css                 1.24 kB │ gzip:  0.47 kB
+#14 5.519 dist/assets/RequestFeatureView-ClucO1f_.css         1.79 kB │ gzip:  0.51 kB
+#14 5.519 dist/assets/ReportBugView-D4zYW7ck.css              2.47 kB │ gzip:  0.65 kB
+#14 5.519 dist/assets/index-7kKxq2Nt.css                      2.50 kB │ gzip:  0.89 kB
+#14 5.519 dist/assets/AggregatedList-DYubv59z.css             4.34 kB │ gzip:  1.16 kB
+#14 5.519 dist/assets/EmptyState-C7jZM44K.js                  0.52 kB │ gzip:  0.33 kB
+#14 5.519 dist/assets/UserFeaturesView-WONgEXnB.js            0.55 kB │ gzip:  0.38 kB
+#14 5.519 dist/assets/BugOrFeatureRequestsView-BEjQhnH1.js    0.59 kB │ gzip:  0.40 kB
+#14 5.519 dist/assets/UserTicketsView-CW90tKKb.js             0.60 kB │ gzip:  0.41 kB
+#14 5.519 dist/assets/FormField-By9W6dKG.js                   1.01 kB │ gzip:  0.56 kB
+#14 5.519 dist/assets/useOnline-wfqA3ITD.js                   1.42 kB │ gzip:  0.71 kB
+#14 5.519 dist/assets/StateBadge-BllTW3oL.js                  3.32 kB │ gzip:  1.61 kB
+#14 5.519 dist/assets/RequestFeatureView-DgQu4uIU.js          4.99 kB │ gzip:  2.06 kB
+#14 5.519 dist/assets/UserTicketView-CWhAub9I.js              5.70 kB │ gzip:  1.90 kB
+#14 5.519 dist/assets/ReportBugView-Das3O8yU.js              10.79 kB │ gzip:  4.10 kB
+#14 5.519 dist/assets/AggregatedList-BmmWIglV.js             12.50 kB │ gzip:  4.67 kB
+#14 5.519 dist/assets/index-1gqbKAlG.js                     116.11 kB │ gzip: 44.97 kB
+#14 5.519 
+#14 5.520 ✓ built in 552ms
+#14 DONE 5.7s
+
+#15 [runtime 3/4] COPY frontend/devops/nginx.conf /etc/nginx/templates/default.conf.template
+#15 CACHED
+
+#16 [runtime 2/4] RUN apk upgrade --no-cache
+#16 CACHED
+
+#17 [runtime 4/4] COPY --from=build /repo/frontend/devops/dist /usr/share/nginx/html
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:dd808dd92881781df8fcd60e02ce7b37a67f1be6ac2dd9d365d9077f78ffdb36 done
+#18 exporting config sha256:be6ca0db89bde188fe9ecfa6a69ac12a80dbf0f02761c1c82f78f9a69e91a9e3 done
+#18 exporting attestation manifest sha256:93cd09aaa40516186806776e6602d408685b4294f44f610d4c349d801414a3d0 0.0s done
+#18 exporting manifest list sha256:273b5a9a3c31a01e1077e53dd6a13b5f48a53b387145492247cdbf91f3aae1f0 0.0s done
+#18 naming to docker.io/library/erp-checks-1385671-frontend-devops:scan done
+#18 unpacking to docker.io/library/erp-checks-1385671-frontend-devops:scan 0.1s done
+#18 DONE 0.1s

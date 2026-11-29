@@ -17,6 +17,9 @@ BUILT_SERVICES = {
     "backoffice": "frontend/backoffice/Dockerfile",
 }
 PROVIDED_VARIABLES = {"ERP_IMAGE_PREFIX", "ERP_IMAGE_TAG"}
+# A service of the hosted edition (D388) carries this label: it is tested end to end, never shipped.
+EDITION_LABEL = "com.simpleerp.edition"
+HOSTED = "hosted"
 Service = Dict[str, JsonValue]
 
 
@@ -36,6 +39,20 @@ def services() -> Dict[str, Service]:
 
 def service(name: str) -> Service:
     return services()[name]
+
+
+def is_hosted(definition: Service) -> bool:
+    labels = definition.get("labels", {})
+    return isinstance(labels, dict) and labels.get(EDITION_LABEL) == HOSTED
+
+
+def shipped_services() -> Dict[str, Service]:
+    """Return the services the laptop and one-server profiles ship: every one but the hosted edition's."""
+    return {name: definition for name, definition in services().items() if not is_hosted(definition)}
+
+
+def hosted_services() -> Dict[str, Service]:
+    return {name: definition for name, definition in services().items() if is_hosted(definition)}
 
 
 def depends_on(name: str) -> Dict[str, Dict[str, JsonValue]]:

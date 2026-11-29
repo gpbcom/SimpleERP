@@ -1,5 +1,6 @@
 packages:
   - frontend/backoffice
+  - frontend/devops
   - frontend/mobile
   - frontend/portals/*
   - frontend/packages/*

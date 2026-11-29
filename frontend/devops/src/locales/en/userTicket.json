@@ -1,0 +1,51 @@
+{
+  "userTicket": {
+    "title": "Intake ticket",
+    "feature": "USER feature",
+    "ticket": "USER ticket",
+    "triage": "Triage",
+    "labels": "Labels",
+    "severity": "Severity",
+    "priority": "Priority",
+    "reporters": "Reporters",
+    "reporter": "Reporter {name}",
+    "nextStates": "Next states",
+    "noOtherState": "No other state",
+    "finalState": "Final state",
+    "refresh": "Refresh",
+    "empty": "No request waiting",
+    "emptyMessage": "A new request will show here as soon as one is filed.",
+    "loading": "Loading the USER ticket",
+    "readOnly": "Read only: Filed tickets read-only here",
+    "triageFinal": "Read only: this triage is {state}, a final state. Its history is kept.",
+    "offline": "The connection is lost",
+    "offlineMessage": "What is on screen stays visible. Every action is disabled until the connection is back.",
+    "error": {
+      "unavailable": "The request could not be loaded",
+      "unavailableWhy": "The service did not answer.",
+      "retry": "Try again",
+      "reference": "Reference"
+    },
+    "state": {
+      "active": "Active",
+      "open": "Open",
+      "late": "Late",
+      "flagged": "Flagged",
+      "acknowledged": "Acknowledged",
+      "resolved": "Resolved"
+    },
+    "severityValue": {
+      "critical": "Critical",
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
+    }
+  },
+  "errors": {
+    "devops_request_01": {
+      "title": "The request was refused",
+      "why": "The request does not meet the rules of the intake.",
+      "action": "Try again"
+    }
+  }
+}

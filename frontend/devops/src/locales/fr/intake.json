@@ -1,0 +1,93 @@
+{
+  "intake": {
+    "bug": {
+      "title": "Signaler un bug",
+      "describe": "Décrire le bug",
+      "describeHelp": "Dites ce que vous avez fait et ce qui s'est mal passé.",
+      "security": "C'est un problème de sécurité",
+      "securityHelp": "Il part alors en privé vers les mainteneurs et n'est jamais publié.",
+      "loading": "Chargement du signalement",
+      "received": "Reçu. Nous avons votre signalement et nous vous dirons la suite.",
+      "loadFailed": "Le signalement n'a pas pu être chargé.",
+      "dialogHeading": "Le signalement n'a pas été envoyé"
+    },
+    "feature": {
+      "title": "Demander une fonctionnalité",
+      "need": "Décrire votre besoin",
+      "needHelp": "Dites ce que vous voulez pouvoir faire, avec vos mots.",
+      "example": "Exemple",
+      "exampleHelp": "Facultatif. Un cas réel nous aide à comprendre le besoin.",
+      "loading": "Chargement de la demande",
+      "received": "Reçu. Nous avons votre demande et nous vous dirons la suite.",
+      "loadFailed": "La demande n'a pas pu être chargée.",
+      "dialogHeading": "La demande n'a pas été envoyée"
+    },
+    "common": {
+      "required": "(obligatoire)",
+      "send": "Envoyer",
+      "reference": "Référence",
+      "privateSent": "Envoyé en privé aux mainteneurs. Rien n'en est publié.",
+      "readOnly": "Lecture seule : un envoi ne peut plus être modifié.",
+      "cancel": "Annuler",
+      "retry": "Réessayer",
+      "supportReference": "Référence pour le support",
+      "offlineTitle": "Hors ligne",
+      "offlineMessage": "L'envoi demande le réseau. Ce que vous avez saisi reste ici et rien n'est mis en attente."
+    },
+    "record": {
+      "heading": "État de la fiche",
+      "active": "Actif",
+      "starts": "Chaque nouveau bug ou nouvelle demande commence à l'état Actif.",
+      "noOther": "Aucun autre état ne suit."
+    },
+    "case": {
+      "title": "Cas de vulnérabilité",
+      "next": "Ensuite :",
+      "closedBefore": "Lecture seule : ce ",
+      "closedName": "cas de vulnérabilité",
+      "closedAfter": " est clos.",
+      "state": {
+        "reported": "Signalé",
+        "confirmed": "Confirmé",
+        "fixed": "Corrigé",
+        "disclosed": "Divulgué",
+        "closed": "Clos"
+      }
+    },
+    "screenshot": {
+      "add": "Ajouter une capture d'écran",
+      "help": "Facultatif. Faites glisser sur l'aperçu pour masquer ce qui est privé avant l'envoi.",
+      "preview": "Aperçu de la capture d'écran",
+      "hiddenAreas": "Zones masquées",
+      "area": "Zone {number} : {width} sur {height} px",
+      "removeArea": "Retirer la zone {number}",
+      "remove": "Retirer la capture d'écran",
+      "attached": "Une capture d'écran masquée est jointe.",
+      "attachedNoArea": "La capture d'écran est jointe sans zone masquée.",
+      "preparing": "Préparation de la capture d'écran",
+      "unreadable": "Ce fichier n'est pas une image lisible."
+    },
+    "errors": {
+      "generic": {
+        "title": "Impossible de l'enregistrer tel quel.",
+        "why": "Quelque chose dans votre saisie a été refusé.",
+        "action": "Corriger"
+      },
+      "devops_request_01": {
+        "title": "Impossible de l'enregistrer tel quel.",
+        "why": "Quelque chose dans votre saisie a été refusé. Vérifiez le texte, puis corrigez-le.",
+        "action": "Corriger"
+      },
+      "devops_intake_01": {
+        "title": "Nous n'avons pas pu l'envoyer.",
+        "why": "Le service n'a pas répondu, même après un nouvel essai. Votre saisie est conservée.",
+        "action": "Réessayer"
+      },
+      "devops_intake_02": {
+        "title": "Nous n'avons pas pu le transmettre.",
+        "why": "Le lieu où les signalements sont gardés l'a refusé pour le moment. Votre saisie est conservée.",
+        "action": "Réessayer"
+      }
+    }
+  }
+}

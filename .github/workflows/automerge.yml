@@ -10,6 +10,7 @@ name: automerge
 # once nothing under them is open (close_done.py): a merge made with GITHUB_TOKEN closes none of them.
 # TKT-25: once merged into develop, the head branch is deleted (never develop or master), unless it moved since.
 
+# BR-F25-05: a draft pull request (the agent team's) is never merged by this workflow, only by a maintainer.
 on:
   workflow_run:
     workflows: [ci, gitflow, stage]
@@ -48,10 +49,10 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          found=$(gh pr list -R "$REPO" --head "$HEAD_BRANCH" --state open --json number,baseRefName,headRefOid,labels \
-            --jq '[.[] | select((.baseRefName == "develop" or .baseRefName == "master") and .headRefOid == env.HEAD_SHA and any(.labels[]; .name == "automerge"))] | first | select(. != null) | "\(.number) \(.baseRefName)"')
+          found=$(gh pr list -R "$REPO" --head "$HEAD_BRANCH" --state open --json number,baseRefName,headRefOid,labels,isDraft \
+            --jq '[.[] | select((.baseRefName == "develop" or .baseRefName == "master") and .headRefOid == env.HEAD_SHA and any(.labels[]; .name == "automerge") and (.isDraft | not))] | first | select(. != null) | "\(.number) \(.baseRefName)"')
           if [ -z "$found" ]; then
-            echo "No open pull request to develop or master labelled automerge at $HEAD_SHA."
+            echo "No open pull request to develop or master labelled automerge at $HEAD_SHA (a draft pull request is never merged here)."
             exit 0
           fi
           read -r pr base <<< "$found"

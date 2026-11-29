@@ -5,7 +5,7 @@ import os
 import tempfile
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 # Third-party imports
 from pydantic import ValidationError
@@ -26,6 +26,7 @@ class IntakeRecordRepository:
         - This file store keeps what was typed until the closed service has its database (an assumption of T1.08).
         - A save writes a temporary file in the same folder, then ``os.replace`` it, so a reader sees the whole old
           record or the whole new one, never half of one.
+        - A listing reads every file, so a damaged file stops it with ``SEIntakeRecordUnreadableError``.
         - **The record holds personal data: its text, company and reporter are never logged.**
     """
 
@@ -127,3 +128,39 @@ class IntakeRecordRepository:
             raise SEIntakeRecordUnreadableError(
                 f"Cannot read the intake record of submission {submission_id!r}."
             ) from error
+
+    def list_records(self) -> List[IntakeRecord]:
+        """Read every stored record, in the order of their submission identifiers.
+
+        Returns:
+            List[IntakeRecord]: The records, or an empty list when there is no folder or no record.
+
+        Raises:
+            SEIntakeRecordUnreadableError: If a file cannot be read or is not a valid record.
+        """
+        if not self.records_dir.is_dir():
+            self.logger.debug("No intake record folder yet.")
+            return []
+        records: List[IntakeRecord] = []
+        for path in sorted(self.records_dir.glob("*.json")):
+            record = self.load(path.stem)
+            if record is not None:
+                records.append(record)
+        self.logger.debug("Listed %d intake records.", len(records))
+        return records
+
+    def modified_at(self, submission_id: str) -> Optional[float]:
+        """Give the time a record was last written.
+
+        Args:
+            submission_id (str): The submission identifier.
+
+        Returns:
+            Optional[float]: The modification time of its file, in seconds since the epoch, or ``None`` when there
+                is no such record.
+        """
+        try:
+            return self._path(submission_id).stat().st_mtime
+        except FileNotFoundError:
+            self.logger.debug("No intake record for submission %s.", submission_id)
+            return None
