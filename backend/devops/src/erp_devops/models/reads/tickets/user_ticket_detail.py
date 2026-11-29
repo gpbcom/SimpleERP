@@ -9,7 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, m
 # First-party imports
 from erp_devops.models.github.enums import UserTicketLabel
 from erp_devops.models.reads.enums import TicketState
-from erp_devops.models.reads.exceptions import (
+from erp_devops.models.reads.items.user_feature_item import UserFeatureItem
+from erp_devops.models.reads.tickets.exceptions import (
     SEUserTicketDetailFeatureMismatch,
     SEUserTicketDetailInvalidComponentLabel,
     SEUserTicketDetailInvalidFeature,
@@ -18,7 +19,6 @@ from erp_devops.models.reads.exceptions import (
     SEUserTicketDetailInvalidState,
     SEUserTicketDetailInvalidTriage,
 )
-from erp_devops.models.reads.items.user_feature_item import UserFeatureItem
 from erp_devops.models.reads.tickets.triage_summary import TriageSummary
 
 

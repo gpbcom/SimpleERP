@@ -27,6 +27,7 @@ from tests.conventions.helpers import (
     service_source_folders,
     source_folders,
 )
+from tests.conventions.shapes.shape_scanner import ShapeScanner
 
 
 class ConventionScanner:
@@ -231,12 +232,32 @@ class ConventionScanner:
                 offenders.append(f"{self.where(path, node)} {type(node).__name__}")
         return offenders
 
+    def base_names(self, node: ast.ClassDef) -> Set[str]:
+        """Return the names of the bases of a class that are plain or dotted names."""
+        names: Set[str] = set()
+        for base in node.bases:
+            if isinstance(base, ast.Name):
+                names.add(base.id)
+            elif isinstance(base, ast.Attribute):
+                names.add(base.attr)
+        return names
+
+    def grouped_file(self, path: Path, classes: List[ast.ClassDef]) -> bool:
+        """Tell whether a file is one of the two grouped files of D576: ``enums.py``, or grouped exceptions."""
+        if path.name == ShapeScanner.ENUMS_FILE:
+            known = ShapeScanner.ENUM_BASES | {node.name for node in classes}
+            return all(self.base_names(node) & known for node in classes)
+        in_folder = ShapeScanner.EXCEPTIONS_FOLDER in path.relative_to(self.root).parts[:-1]
+        named = path.name.endswith((ShapeScanner.MODEL_SUFFIX, ShapeScanner.FAMILY_SUFFIX))
+        return in_folder and named and all(node.name.startswith("SE") for node in classes)
+
     def files_with_several_classes(self) -> List[str]:
-        return [
-            str(path.relative_to(self.root))
-            for path, tree in self.all_trees()
-            if sum(isinstance(node, ast.ClassDef) for node in tree.body) > 1
-        ]
+        offenders: List[str] = []
+        for path, tree in self.all_trees():
+            classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+            if len(classes) > 1 and not self.grouped_file(path, classes):
+                offenders.append(str(path.relative_to(self.root)))
+        return offenders
 
     def crowded_folders(self) -> List[str]:
         counts = Counter(

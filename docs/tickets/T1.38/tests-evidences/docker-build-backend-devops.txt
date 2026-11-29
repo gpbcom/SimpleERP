@@ -1,0 +1,154 @@
+$ docker build -f backend/devops/Dockerfile -t erp-checks-2267178-backend-devops:scan .
+(cwd ., on the ticket's own files only)
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.20kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.8s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/python:3.13-slim
+#4 ...
+
+#5 [internal] load metadata for ghcr.io/astral-sh/uv:latest
+#5 DONE 1.6s
+
+#4 [internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 1.6s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#7 resolve ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f 0.0s done
+#7 DONE 0.0s
+
+#8 [build  1/17] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#8 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 6.54MB 0.1s done
+#9 DONE 0.1s
+
+#10 [build  6/17] COPY backend/models/pyproject.toml backend/models/
+#10 CACHED
+
+#11 [build  4/17] COPY .python-version pyproject.toml uv.lock ./
+#11 CACHED
+
+#12 [build 14/17] COPY backend/shared/testing/pyproject.toml backend/shared/testing/
+#12 CACHED
+
+#13 [build 13/17] COPY backend/shared/outbox/pyproject.toml backend/shared/outbox/
+#13 CACHED
+
+#14 [build  8/17] COPY backend/shared/context/pyproject.toml backend/shared/context/
+#14 CACHED
+
+#15 [build  9/17] COPY backend/shared/country-rules/pyproject.toml backend/shared/country-rules/
+#15 CACHED
+
+#16 [build  5/17] COPY sdk/pyproject.toml sdk/
+#16 CACHED
+
+#17 [build  2/17] COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+#17 CACHED
+
+#18 [build  3/17] WORKDIR /repo
+#18 CACHED
+
+#19 [build 12/17] COPY backend/shared/metering/pyproject.toml backend/shared/metering/
+#19 CACHED
+
+#20 [build 10/17] COPY backend/shared/lifecycle/pyproject.toml backend/shared/lifecycle/
+#20 CACHED
+
+#21 [build 11/17] COPY backend/shared/logging/pyproject.toml backend/shared/logging/
+#21 CACHED
+
+#22 [build  7/17] COPY backend/shared/config/pyproject.toml backend/shared/config/
+#22 CACHED
+
+#23 [build 15/17] COPY backend/platform/pyproject.toml backend/platform/
+#23 CACHED
+
+#24 [build 16/17] COPY backend/devops/ backend/devops/
+#24 DONE 0.1s
+
+#25 [build 17/17] RUN uv sync --locked --no-dev --package devops --no-editable
+#25 0.357 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
+#25 0.358 Creating virtual environment at: /opt/venv
+#25 0.375 Resolved 54 packages in 9ms
+#25 0.382    Building devops @ file:///repo/backend/devops
+#25 0.408       Built devops @ file:///repo/backend/devops
+#25 0.549 Downloading cryptography (4.5MiB)
+#25 0.549 Downloading pillow (6.8MiB)
+#25 0.549 Downloading pydantic-core (2.2MiB)
+#25 1.742  Downloaded pydantic-core
+#25 2.179  Downloaded cryptography
+#25 2.371  Downloaded pillow
+#25 2.371 Prepared 25 packages in 1.99s
+#25 2.391 Installed 25 packages in 19ms
+#25 2.648 Bytecode compiled 850 files in 256ms
+#25 2.648  + annotated-doc==0.0.7
+#25 2.649  + annotated-types==0.8.0
+#25 2.649  + anyio==4.16.0
+#25 2.649  + certifi==2026.11.20
+#25 2.649  + cffi==2.1.1
+#25 2.649  + click==8.5.1
+#25 2.649  + colorlog==6.12.0
+#25 2.649  + cryptography==50.0.2
+#25 2.649  + devops==0.1.0 (from file:///repo/backend/devops)
+#25 2.649  + fastapi==0.165.0
+#25 2.649  + h11==0.16.0
+#25 2.649  + httpcore==1.0.9
+#25 2.649  + httpx==0.29.0
+#25 2.649  + idna==3.20
+#25 2.649  + opentelemetry-api==1.45.2
+#25 2.649  + pillow==13.0.0
+#25 2.649  + pycparser==3.12
+#25 2.649  + pydantic==2.14.4
+#25 2.649  + pydantic-core==2.50.5
+#25 2.649  + pyjwt==2.15.1
+#25 2.649  + pyyaml==6.0.4
+#25 2.649  + starlette==1.10.0
+#25 2.649  + typing-extensions==4.16.0
+#25 2.649  + typing-inspection==0.4.5
+#25 2.649  + uvicorn==0.54.0
+#25 DONE 2.7s
+
+#26 [runtime 2/6] RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10002 --no-create-home devops
+#26 CACHED
+
+#27 [runtime 3/6] COPY --from=build /opt/venv /opt/venv
+#27 DONE 0.1s
+
+#28 [runtime 4/6] WORKDIR /app
+#28 DONE 0.1s
+
+#29 [runtime 5/6] COPY backend/devops/conf/ conf/
+#29 DONE 0.1s
+
+#30 [runtime 6/6] RUN mkdir -p logs && chown devops /app/logs
+#30 DONE 0.2s
+
+#31 exporting to image
+#31 exporting layers
+#31 exporting layers 1.8s done
+#31 exporting manifest sha256:eb67efb76432730cef425aded679409c65d9c38ac8ef6e53e354733f0527df63 0.0s done
+#31 exporting config sha256:ddf62fdf738a6084e12d9b78c7b6d194755be199f30533632429aa897171c628 0.0s done
+#31 exporting attestation manifest sha256:35035e96030420a6cdf77874e2ee444ea2379688e7a7c0d2288a95a31967ed34 0.0s done
+#31 exporting manifest list sha256:74f4291ea6c81756e60db7a9a8e07cf54b04e08891bab040bb6efffe78b5de73 0.0s done
+#31 naming to docker.io/library/erp-checks-2267178-backend-devops:scan done
+#31 unpacking to docker.io/library/erp-checks-2267178-backend-devops:scan
+#31 unpacking to docker.io/library/erp-checks-2267178-backend-devops:scan 0.5s done
+#31 DONE 2.3s

@@ -13,8 +13,8 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 # First-party imports
-from erp_devops.models.intake.exceptions import (
-    SEInvalidIntakeSubmissionException,
+from erp_devops.models.intake.exceptions import SEInvalidIntakeSubmissionException
+from erp_devops.models.intake.screenshots.exceptions import (
     SEInvalidMaskedScreenshotException,
     SEInvalidMaskRegionException,
 )

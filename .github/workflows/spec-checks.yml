@@ -2,6 +2,7 @@ name: Spec checks
 
 # Checks an agent's spec pull request before a person reads it (UC-F25-23, BR-F25-16, E-F25-13, D437, D442).
 # The agents never merge (BR-F25-05): the revise job pushes to the pull request's branch only.
+# Only the agents' own spec pull requests are checked (TKT-31): a person's spec branch merges through CI and automerge.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -13,7 +14,10 @@ permissions:
 
 jobs:
   tools:
-    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'feature/specs-')
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.event.pull_request.head.ref, 'feature/specs-')
+      && github.event.pull_request.user.login == vars.AGENTS_APP_LOGIN
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

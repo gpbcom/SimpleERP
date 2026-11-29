@@ -18,7 +18,7 @@ PAGES = "docs/harness/rules"
 ENTRY = re.compile(r'^- <a id="tkt-(\d+)"></a>\[\*\*TKT-(\d+)\*\*\]\(([^)\s]+)\) \*\*(.+?)\.\*\*(.*)$')
 PAGE_HEADING = re.compile(r'^# <a id="tkt-(\d+)"></a>TKT-(\d+): (.+)$')
 # The byte budgets of TKT-22: CLAUDE.md, the AGENT.md it imports and every .claude/rules/*.md, then the index alone.
-ALWAYS_LOADED_BUDGET = 47_000
+ALWAYS_LOADED_BUDGET = 48_500
 INDEX_BUDGET = 12_000
 STATEMENT_LINES_MAX = 3
 

@@ -48,6 +48,17 @@ class TestSpecChecksWorkflow:
         assert sorted(cast(List[str], block["types"])) == ["opened", "reopened", "synchronize"]
         assert block["paths"] == ["docs/specs/**"]
 
+    @pytest.mark.parametrize(
+        "condition",
+        [
+            "github.event.pull_request.head.repo.full_name == github.repository",
+            "startsWith(github.event.pull_request.head.ref, 'feature/specs-')",
+            "github.event.pull_request.user.login == vars.AGENTS_APP_LOGIN",
+        ],
+    )
+    def test_only_the_agents_own_spec_pull_requests_are_checked(self, condition: str) -> None:
+        assert condition in str(jobs(self.NAME)["tools"].get("if", ""))
+
     def test_the_workflow_level_permissions_are_read_only(self) -> None:
         assert workflow(self.NAME).get("permissions") == {"contents": "read"}
 

@@ -7,7 +7,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
-from erp_devops.models.github.exceptions import (
+from erp_devops.models.github.advisories.exceptions import (
     SEGithubAdvisoryDraftInvalidDescription,
     SEGithubAdvisoryDraftInvalidSummary,
 )

@@ -21,9 +21,11 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `docs/harness/rules/README.md` says what the rules work on and how they change. A rule that changes changes its
   page, and its statement when the change is one the statement says.
 - **What every session loads stays under a byte budget:** `CLAUDE.md`, `AGENT.md` and every `.claude/rules/*.md`
-  together at most **47,000 bytes**, and the index at most **12,000**. The budget was set at about a tenth above their
-  size when the index was made (42,436 bytes, the index 10,291). A change that would pass it shortens what it adds to
-  those files, or raises the budget here with its reason.
+  together at most **48,500 bytes**, and the index at most **12,000**. The budget was set at about a tenth above their
+  size when the index was made (42,436 bytes, the index 10,291), at 47,000, and raised to 48,500 on 2026-11-29 by
+  T1.38 for the D576 rules of `AGENT.md` (one `enums.py` per folder, grouped exceptions, `test_enums.py`), once their
+  transition text was trimmed. A change that would pass it shortens what it adds to those files, or raises the budget
+  here with its reason.
 
 **Why:** a rule without an enforcer is found missing only when it has already failed: a front-end ticket would merge
 with its screens untested, and nobody would see it before the next phase. Every session, the main one and each of the
