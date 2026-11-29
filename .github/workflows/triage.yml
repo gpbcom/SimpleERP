@@ -1,0 +1,99 @@
+name: Triage
+
+# Triages a USER request when it is labelled: the agent only answers, and the workflow alone acts on the answer (D417).
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      (github.event.label.name == 'USER-FEATURE-REQUEST' || github.event.label.name == 'USER-REPORTED-BUG')
+      && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      prompt: ${{ steps.build.outputs.prompt }}
+      candidates: ${{ steps.build.outputs.candidates }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the fenced prompt and list the candidates
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/triage/prompt.py --repo "$GITHUB_REPOSITORY" --event "$GITHUB_EVENT_PATH" \
+            --template .github/prompts/triage.md \
+            --prompt-out "$RUNNER_TEMP/prompt.txt" --candidates-out "$RUNNER_TEMP/candidates.json"
+          delimiter="EOF_$(openssl rand -hex 16)"
+          {
+            echo "prompt<<$delimiter"
+            cat "$RUNNER_TEMP/prompt.txt"
+            echo
+            echo "$delimiter"
+            echo "candidates<<$delimiter"
+            cat "$RUNNER_TEMP/candidates.json"
+            echo
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  agent:
+    needs: prepare
+    uses: ./.github/workflows/agent.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      stable_prompt: >-
+        This run follows CLAUDE.md and AGENT.md.
+        It triages one customer request and answers with one JSON object.
+      prompt: ${{ needs.prepare.outputs.prompt }}
+      model: claude-haiku-5-5
+      max_turns: 3
+      max_budget_usd: 0.5
+      allowed_tools: ""
+    secrets:
+      AGENTS_APP_PRIVATE_KEY: ${{ secrets.AGENTS_APP_PRIVATE_KEY }}
+
+  apply:
+    needs: [prepare, agent]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Decide what the answer means
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ANSWER: ${{ needs.agent.outputs.result }}
+          CANDIDATES: ${{ needs.prepare.outputs.candidates }}
+          THRESHOLD: ${{ vars.TRIAGE_SIMILARITY_THRESHOLD || '0.9' }}
+        run: |
+          printf '%s' "$ANSWER" > "$RUNNER_TEMP/answer.txt"
+          printf '%s' "$CANDIDATES" > "$RUNNER_TEMP/candidates.json"
+          python3 .github/scripts/triage/verdict.py --issue "$ISSUE_NUMBER" --answer "$RUNNER_TEMP/answer.txt" \
+            --candidates "$RUNNER_TEMP/candidates.json" --threshold "$THRESHOLD" \
+            --output "$RUNNER_TEMP/decision.json"
+      - name: Write the links and the comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/triage/links.py --repo "$GITHUB_REPOSITORY" --decision "$RUNNER_TEMP/decision.json"
+      - name: Send the proposal to the DevOps service
+        env:
+          DEVOPS_TRIAGE_URL: ${{ vars.DEVOPS_TRIAGE_URL }}
+          DEVOPS_TRIAGE_TOKEN: ${{ secrets.DEVOPS_TRIAGE_TOKEN }}
+        run: |
+          python3 .github/scripts/triage/proposal.py --decision "$RUNNER_TEMP/decision.json"

@@ -39,6 +39,11 @@ on:
         type: string
         required: false
         default: ""
+      allowed_tools:
+        description: Restricts the tools the agent can use to this comma separated list when given, and an empty string means no tool at all.
+        type: string
+        required: false
+        default: "@default"
     secrets:
       AGENTS_APP_PRIVATE_KEY:
         description: The private key of the agents' GitHub App.
@@ -53,6 +58,9 @@ on:
       cost_usd:
         description: What the run cost, in US dollars.
         value: ${{ jobs.run.outputs.cost_usd }}
+      result:
+        description: The agent's final answer.
+        value: ${{ jobs.run.outputs.result }}
 
 permissions:
   contents: read
@@ -71,6 +79,7 @@ jobs:
       stop_reason: ${{ steps.report.outputs.stop_reason }}
       turns: ${{ steps.report.outputs.turns }}
       cost_usd: ${{ steps.report.outputs.cost_usd }}
+      result: ${{ steps.answer.outputs.result }}
     steps:
       - name: Check the model route
         env:
@@ -146,6 +155,7 @@ jobs:
             --max-budget-usd ${{ inputs.max_budget_usd }}
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)${{ inputs.extra_allowed_tools != '' && format(',{0}', inputs.extra_allowed_tools) || '' }}"
             --disallowedTools "WebFetch,WebSearch"
+            ${{ inputs.allowed_tools != '@default' && format('--tools "{0}"', inputs.allowed_tools) || '' }}
       - name: Hand the agent's files to the next job
         if: inputs.artifact_name != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -153,6 +163,25 @@ jobs:
           name: ${{ inputs.artifact_name }}
           path: ${{ inputs.artifact_paths }}
           if-no-files-found: error
+      - name: Read the agent's answer
+        id: answer
+        if: always()
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, uuid
+          result = ""
+          path = os.environ.get("EXECUTION_FILE", "")
+          if path and os.path.isfile(path):
+              with open(path, encoding="utf-8") as handle:
+                  for element in json.load(handle):
+                      if isinstance(element, dict) and element.get("type") == "result":
+                          result = str(element.get("result") or "")
+          delimiter = "EOF_" + uuid.uuid4().hex
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"result<<{delimiter}\n{result}\n{delimiter}\n")
+          PYTHON
       - name: Report the run
         id: report
         if: always()
