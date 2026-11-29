@@ -39,3 +39,4 @@ The decisions of this theme, in number order.
 | 📜 | D426 | [Testing strategy](d426-testing-strategy.md) | ✅ |
 | 📜 | D438 | [Repository layout](d438-repository-layout.md) | ✅ |
 | 📜 | D444 | [Backup targets per edition](d444-backups-per-edition.md) | ✅ |
+| 📜 | D576 | [Repository layout after mega-trends](d576-repository-layout-after-mega-trends.md) | ✅ |

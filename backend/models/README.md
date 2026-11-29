@@ -42,6 +42,13 @@ shared libraries, `plugins/` and `sdk/` import it, as the layout of
 [D438](../../docs/specs/06-decisions/technical/d438-repository-layout.md) says. Its rules are those of a service's
 `models` layer: a model loads and validates, and never logs.
 
+**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** `erp_models` becomes the one models library of the open product: with
+T1.42, every model, enum and model exception of the open packages moves here, organised by kind (`base`, `exceptions`,
+`ids`, `money`, `times`, `idempotency`, `paging`, `events`, `catalogs`, `configuration`, `context`, `schema`,
+`outputs`, `records`, `testing`), and `importers.yaml` lists the packages that import each module. With T1.41, each
+folder's enums share one `enums.py` and a model's exceptions one `exceptions/<model>_exceptions.py`. T1.39 adds
+`base/no_payload.py` and `SEOperationNotSupportedError`.
+
 | Sub-package | Models | Import path | Specification |
 | --- | --- | --- | --- |
 | `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, and `OpaqueId`, the base of opaque texts | `erp_models.base.erp_model`, `erp_models.base.frozen_erp_model`, `erp_models.base.opaque_id` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |

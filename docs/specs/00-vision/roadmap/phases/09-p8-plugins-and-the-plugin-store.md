@@ -5,6 +5,8 @@
 > [!NOTE]
 > P8 builds the four industry plugins (point of sale, online shop, manufacturing with recipes, payroll) on the public API only, like a third party would ([D15](../../../06-decisions/foundations/d15-industry-areas-as-plugins.md)), and the plugin store that distributes them and every other plugin, now that the platform core (P2), customers and sales (P4), purchasing and stock (P5), accounting (P6) and HR (P7) they post into are merged. The plugins and the store run in parallel, one epic each, and the phase ends with the four plugins installed, updated and uninstalled from the store.
 
+**Paths and code rules ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The ticket rows of this page and the ticket graph name each service by today's folder, `backend/services/<service>`: T1.37 moves the services to `backend/<service>/` and rewrites these paths, here and in the graph, in its own pull request. Every ticket of this phase follows D576: its models, enums and model exceptions in `erp_models`, by kind, one `enums.py` per folder and one exceptions file per model, and one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository` of `erp-entities`.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P7, SimpleERP sells, buys, stocks, keeps the books and manages people, but it has no till, no online shop,

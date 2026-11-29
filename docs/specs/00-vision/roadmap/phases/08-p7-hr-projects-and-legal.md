@@ -7,6 +7,8 @@
 > [!NOTE]
 > P7 builds F9 HR and projects and F15 Legal assistant, step 6 of the [roadmap](../roadmap.md): people, French HR duties, recruitment, time, shifts, projects, field service and scheduling, then the legal assistant that answers for a person's real situation from F9's data and warns on legal risks. It comes now because F9 needs the platform (P2, P3) and the books (P6), and F15's French HR warnings need F9's contracts, schedules and headcount; F15's placement here is the roadmap's ([D569](../../../06-decisions/vision/d569-roadmap-option-a-in-twelve-phases.md)).
 
+**Paths and code rules ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The ticket rows of this page and the ticket graph name each service by today's folder, `backend/services/<service>`: T1.37 moves the services to `backend/<service>/` and rewrites these paths, here and in the graph, in its own pull request. Every ticket of this phase follows D576: its models, enums and model exceptions in `erp_models`, by kind, one `enums.py` per folder and one exceptions file per model, and one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository` of `erp-entities`.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P6, SimpleERP sells, buys, stocks and keeps the books, but knows nothing of the people who work there or of the law that governs them. P7 closes that gap:

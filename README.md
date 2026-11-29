@@ -172,7 +172,7 @@ flowchart LR
 
 | Part | Choice |
 |---|---|
-| 🐍 **Back end** | Python 3.13 with uv, Pydantic models, FastAPI, each service layered api → service → storage → models ([D406](docs/specs/06-decisions/technical/d406-back-end.md)) |
+| 🐍 **Back end** | Python 3.13 with uv, Pydantic models, FastAPI, each service layered api → service → storage, one `<Entity>Service` and one `<Entity>Repository` per entity on the bases of `erp-entities`, every model in `erp_models` ([D406](docs/specs/06-decisions/technical/d406-back-end.md), [D576](docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)) |
 | 🖥️ **Front end** | Vue 3 with TypeScript and Vite, Pinia, a component library on the design system's tokens; an offline-first progressive web app for tills and field work ([D407](docs/specs/06-decisions/technical/d407-front-end.md)) |
 | 🗄️ **Storage** | PostgreSQL for every company database, S3-compatible object storage, Milvus standalone, encrypted disks and per-company keys ([D409](docs/specs/06-decisions/technical/d409-storage-choices.md)) |
 | 🔗 **Interfaces** | REST with OpenAPI, versioned, OAuth 2 and OpenID Connect with scoped short-lived tokens ([D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md)); MCP and A2A both ways (T6) |
@@ -305,17 +305,19 @@ The commands a maintainer uses, from Claude Code in the main checkout:
 
 ## 📁 Project structure
 
-The layout decided in [D438](docs/specs/06-decisions/technical/d438-repository-layout.md)
+The layout decided in [D438](docs/specs/06-decisions/technical/d438-repository-layout.md), revised by
+[D576](docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)
 ([Repository layout](docs/technical/architecture/repository-layout.md)). The first tickets of phase P0 create it; today
 every folder of the tree exists, with a README saying what it holds. The services, libraries, plugins, packages and
-portals are added by the tickets that build them.
+portals are added by the tickets that build them. Until T1.37 (epic E1.10 of P1) merges, the services still sit in
+`backend/services/<service>/`, and the commands below name that folder; T1.37 moves them and updates this page.
 
 ```text
 SimpleERP/
 ├── backend/
-│   ├── models/              # shared Pydantic models of every public contract (package erp_models)
-│   ├── shared/<lib>/        # shared libraries, no business rules
-│   └── services/<service>/  # one image each: Dockerfile, conf/, tests/, src/<service_pkg>/{models,storage,service,api}/
+│   ├── models/              # erp_models: every Pydantic model, enum and model exception, by kind; importers.yaml
+│   ├── shared/<lib>/        # shared libraries, no business rules and no models; entities/ holds the two bases
+│   └── <service>/           # one image each, found by its Dockerfile: conf/, tests/, src/erp_<service>/{api,service,storage}/
 ├── frontend/
 │   ├── backoffice/          # the back-office web app
 │   ├── portals/<portal>/    # customer and supplier portals
@@ -344,7 +346,9 @@ uv run pytest tests/<folder> -n 2
 
 - 🧪 **Tests first:** every ticket writes its tests, sees them fail, then writes the code.
 - 📏 **Convention tests:** `tests/conventions/` enforces the rules of [AGENT.md](AGENT.md) a test can check: one class
-  per file, five Python files per folder at most, no `Any`, the layers api → service → storage → models.
+  per file (a folder's `enums.py` and a model's exceptions file excepted), five Python files per folder at most, no
+  `Any`, the layers api → service → storage over `erp_models`; the tickets of E1.10 turn the rules of
+  [D576](docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) on, package by package.
 - 🎭 **Front ends:** Playwright in each app's `e2e/` folder, against the real images of `compose.e2e.yaml`, never a
   development server.
 - 🎯 **Target** ([D426](docs/specs/06-decisions/technical/d426-testing-strategy.md),

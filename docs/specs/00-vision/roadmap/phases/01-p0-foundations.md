@@ -6,6 +6,8 @@
 > P0 builds what every later ticket stands on: the D438 folders and workspaces, the shared models and the service kit of `backend/shared/`, a first service with its image and its generated OpenAPI, the Compose, Helm and Terraform skeletons, and the back-office shell with its design tokens, languages and test scaffolds; it comes first because no capability can be built, tested or shipped without them.
 > It delivers no F or T capability of its own: each ticket builds the base that a later capability completes, mostly in [P2 Platform core](README.md#phases).
 
+**Layout revised ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** P0 built the layout of [D438](../../../06-decisions/technical/d438-repository-layout.md) as this page records it: `backend/services/<service>/` with a `models` layer, one enum and one exception per file. D576 revises it in P1 (epic E1.10 of [P1](02-p1-devops-agents.md#epics)): the services move to `backend/<service>/`, their models into `erp_models` by kind, and each service holds one `<Entity>Service` and one `<Entity>Repository` per entity. The ticket rows below keep what P0 delivered.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P0, on Friday 29 January 2027, a [SimpleERP maintainer](../../../01-users/personas/u47-simpleerp-maintainer.md)

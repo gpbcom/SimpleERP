@@ -23,6 +23,9 @@ console script or an argument parser, and `tests/conventions/entrypoints/` fails
 | Run a job beside the service | An `AsyncRunnable` that the application's lifespan initialises and closes |
 | Run an operation a person starts | An endpoint, behind the rights it needs |
 
+> [!NOTE]
+> The paths and commands of this page run on today's tree. With T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)), `backend/services/platform` becomes `backend/platform`, and T1.37 updates these commands in the same pull request. Every resource of the API is answered through one `<Entity>Service` on `BaseService` (`create`, `get`, `update`, `delete`, `list`); an operation an entity does not support is not exposed, and if reached it is answered 405 problem+json (`SEOperationNotSupportedError`, D576).
+
 ## HTTP
 
 Each endpoint is listed here as it is added, this chapter lists each one (method, path, request, response, errors), its

@@ -145,7 +145,12 @@ to start: its first step names each empty variable and fails before the agent ru
 
 
 A change in `backend/models/`, `backend/shared/`, `frontend/packages/`, `uv.lock` or `pnpm-lock.yaml` selects every
-service and front end (`AGENT.md`, "CI/CD"). A change to a service's committed OpenAPI document, `backend/services/<service>/openapi.json`, selects its service and image, and also every front-end project and front-end image, so that the stale check of the generated client in `frontend/packages/api-client` runs on the regenerated document. A change under `bruno/<service>/` selects that service and the repository-level tests of `tests/`. A change under `infra/terraform/` selects every Terraform folder, because
+service and front end (`AGENT.md`, "CI/CD"). Once `backend/models/importers.yaml` exists (T1.42,
+[D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)), a change to one module of `erp_models` selects `backend/models`, the packages that import that module
+and the packages that depend on those; a change to `base/`, `exceptions/base_exceptions.py` or
+`catalogs/yaml_catalog.py` still selects every package. With T1.37 (D576), a service is any folder of `backend/` that
+holds a `Dockerfile`, `backend/services/<service>/` becomes `backend/<service>/`, and T1.37 updates the paths of this
+page, of `compose.e2e.yaml`, of `python.yml` and of `.github/dependabot.yml` in the same pull request. A change to a service's committed OpenAPI document, `backend/services/<service>/openapi.json`, selects its service and image, and also every front-end project and front-end image, so that the stale check of the generated client in `frontend/packages/api-client` runs on the regenerated document. A change under `bruno/<service>/` selects that service and the repository-level tests of `tests/`. A change under `infra/terraform/` selects every Terraform folder, because
 the modules are shared, and the repository-level tests of `tests/`. `ticket_tree.py finish`, run by `/ticket-run`, labels a ticket's pull request `automerge`,
 so a ticket reaches `develop` with no merge by hand; a failing check leaves the pull request open for the person.
 

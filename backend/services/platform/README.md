@@ -45,6 +45,10 @@ line ([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It f
 [back-end architecture](../../../docs/technical/architecture/backend.md). Its package is `erp_platform`, not
 `platform`, which would shadow the standard-library module.
 
+**Layout revised ([D576](../../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 moves this service to `backend/platform/`, T1.41 groups its enums and
+exceptions, T1.42 moves its models into `erp_models` by kind, and T1.43 makes its `service/` and `storage/` three
+services and two repositories on `BaseService` and `BaseRepository`; each ticket updates this README and its graph.
+
 It imports [`erp_models`](../../models/README.md) and four libraries of [`backend/shared/`](../../shared/README.md):
 [`config`](../../shared/config/README.md), [`context`](../../shared/context/README.md),
 [`lifecycle`](../../shared/lifecycle/README.md) and [`logging`](../../shared/logging/README.md) (see its

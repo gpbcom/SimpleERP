@@ -1,15 +1,16 @@
 # Architecture
 
-SimpleERP is written in Python 3.13 with uv. Its code is split in four layers, each calling only the one below it,
-so that business rules live in one place and storage can change without touching them.
+SimpleERP is written in Python 3.13 with uv. A service's code is split in three layers, each calling only the one
+below it, so that business rules live in one place and storage can change without touching them; every model they
+use is in the models library `erp_models` ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
 
 ## Layers
 
 ```mermaid
 flowchart TD
-    api["api: the FastAPI application"] --> service["service: business rules"]
-    service --> storage["storage: reading and writing data"]
-    api --> models["models: Pydantic models, enums, exceptions"]
+    api["api: the FastAPI application"] --> service["service: one EntityService per entity, on BaseService"]
+    service --> storage["storage: one EntityRepository per entity, on BaseRepository"]
+    api --> models["erp_models: every model, enum and model exception, by kind"]
     service --> models
     storage --> models
 ```
@@ -18,9 +19,18 @@ flowchart TD
 - Every service is a regular FastAPI application: its `api` layer is the application, built by `AppFactory.create()`
   and served by uvicorn. No package has a command line, and `tests/conventions/entrypoints/` enforces it
   ([D406](../../specs/06-decisions/technical/d406-back-end.md), `AGENT.md`, "Layout").
+- One `<Entity>Service` and one `<Entity>Repository` per entity, their helpers as private methods, on the abstract
+  bases `BaseService` and `BaseRepository` of `erp-entities`, each with the five operations `create`, `get` (`read`),
+  `update`, `delete` and `list`; an unsupported one raises `SEOperationNotSupportedError`, answered 405 (D576).
 - Every runnable class has the `initialize()`, `run()`, `close()` lifecycle and is built by a factory
   (`AGENT.md`, "Lifecycle and factories").
-- Each class has its own file, and a folder holds five Python files at most.
+- Each class has its own file, except that a folder's enums share its `enums.py` and a model's exceptions share
+  `exceptions/<model>_exceptions.py`; a folder holds five Python files at most (D576).
+- The closed `devops` service keeps a `models` layer of its own and its own copies of the bases, because it may not
+  link AGPL code ([D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)).
+- Until the tickets of epic E1.10 (P1) are merged, the open services still hold a `models` layer, `enums/` folders and
+  one exception per file; each ticket of E1.10 converts its packages and turns on the matching test of
+  `tests/conventions/`.
 
 ## Current layout
 
@@ -31,9 +41,11 @@ the packages of the target layout, created by the first tickets of phase P0.
 
 ## Target layout
 
-The mono-repo of [Repository layout](repository-layout.md) (D438): `backend/models/`, `backend/shared/`,
-`backend/services/<service>/` (one image each), `frontend/` (Vue 3, D407), `plugins/`, `sdk/`, `infra/`, `packs/`,
-with `compose.e2e.yaml` starting the real images for Playwright and the stages (`AGENT.md`, "Mono-repo").
+The mono-repo of [Repository layout](repository-layout.md) (D438, revised by D576): `backend/models/` (every model
+of the open product, by kind), `backend/shared/`, `backend/<service>/` (one image each, recognised by its
+`Dockerfile`), `frontend/` (Vue 3, D407), `plugins/`, `sdk/`, `infra/`, `packs/`, with `compose.e2e.yaml` starting the
+real images for Playwright and the stages (`AGENT.md`, "Mono-repo"). Epic E1.10 of P1 moves today's
+`backend/services/<service>/` there.
 
 ## The harness's own code
 

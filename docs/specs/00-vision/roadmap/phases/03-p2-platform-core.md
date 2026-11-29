@@ -7,6 +7,8 @@
 > [!NOTE]
 > P2 builds the thirteen technical capabilities T1 to T13 on the P0 kit, so that every platform feature of P3 and every business area after it finds companies kept apart, sign-in and rights, an inalterable audit trail, the plugin runtime, the API, MCP and A2A, the AI gateway, search, install and backups, languages and notifications, country packs, connectors and maps already in place ([D16](../../../06-decisions/foundations/d16-platform-first.md): the whole platform before any business area).
 
+**Paths and code rules ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The ticket rows of this page and the ticket graph name each service by today's folder, `backend/services/<service>`: T1.37 moves the services to `backend/<service>/` and rewrites these paths, here and in the graph, in its own pull request. Every ticket of this phase follows D576: its models, enums and model exceptions in `erp_models`, by kind, one `enums.py` per folder and one exceptions file per model, and one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository` of `erp-entities`.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P0 the repository has its layout, the shared models and libraries, the laptop profile, the Helm and Terraform skeletons and the back-office shell; at the end of P1 the DevOps agents turn specification tickets into pull requests. Nothing yet stores a company, signs a user in or calls a model. At the end of P2:
