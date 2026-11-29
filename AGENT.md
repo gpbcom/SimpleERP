@@ -10,8 +10,8 @@ When you edit a file, follow these rules even where a neighbouring file does not
 uv sync
 uv run ruff check backend plugins sdk tests
 uv run ruff format <the files you edited>
-uv run mypy backend/models/src backend/shared/*/src backend/services/*/src plugins/*/src sdk/src
-uv run --package <service> pytest backend/services/<service>/tests -n 2
+uv run mypy backend/*/src backend/shared/*/src plugins/*/src sdk/src
+uv run --package <service> pytest backend/<service>/tests -n 2
 uv run pytest tests/<folder> -n 2
 pnpm install
 pnpm --filter ./frontend/<app> run lint
@@ -22,14 +22,14 @@ pnpm --filter ./frontend/<app> run typecheck
   `ruff format --check`, `mypy` and `pytest` for each Python package (`python.yml`), and lint, type check and tests for
   each front end (`typescript.yml`). All of them must pass.
 - Run a service's tests with `--package <service>`, from its own `tests/` folder.
-- Serve a service on a laptop from its folder, `backend/services/<service>/`, with
+- Serve a service on a laptop from its folder, `backend/<service>/`, with
   `uv run --package <service> uvicorn --factory <service_pkg>.api.app_factory:AppFactory.create --port 8000`.
 - Run tests one file or one folder at a time.
 - Format only the files you edited, never a whole folder.
 
 ## Layout
 
-Each back-end service holds these layers, under its own package, in `backend/services/<service>/`:
+Each back-end service holds these layers, under its own package, in `backend/<service>/`:
 
 | Path | Holds |
 | --- | --- |
@@ -77,7 +77,7 @@ layer may import `erp_models`, which imports no service and no library of `backe
 
 Elsewhere in this file:
 
-- `src/` means every Python source folder: `backend/services/<service>/src/<service_pkg>/`,
+- `src/` means every Python source folder: `backend/<service>/src/<service_pkg>/`,
   `backend/shared/<lib>/src/<lib_pkg>/`, `backend/models/src/erp_models/`, `plugins/<plugin>/src/` and `sdk/src/`.
 - `src/models/` means a service's own `models/` package, or `erp_models`.
 - `from service.customers...` reads `from <service_pkg>.service.customers...`.
@@ -96,7 +96,7 @@ ends, each with its own Docker image. The first tickets of phase P0 create this 
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | The pnpm workspace of the front ends, with one lock |
 | `backend/models/` | `erp_models`: the shared Pydantic models of every public contract, imported by the services, `plugins/` and `sdk/` |
 | `backend/shared/<lib>/` | The libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, event outbox, metering client, country-pack rules, test helpers |
-| `backend/services/<service>/` | One back-end service: its `Dockerfile`, `pyproject.toml`, `conf/`, `src/<service_pkg>/`, `tests/` |
+| `backend/<service>/` | One back-end service, recognised by its `Dockerfile`: its `pyproject.toml`, `conf/`, `src/<service_pkg>/` (`erp_<service>`, or `erp_<service>_service`), `tests/` |
 | `frontend/backoffice/` | The back-office web app |
 | `frontend/portals/<portal>/` | The customer and supplier portals |
 | `frontend/mobile/` | The offline-first mobile app, a progressive web app |
@@ -114,7 +114,7 @@ The Python rules in this file apply to `backend/`, `plugins/` and `sdk/`. They d
 **Services**
 
 - The layers in [Layout](#layout) sit inside each service, under its own package:
-  `backend/services/<service>/src/<service_pkg>/{api,service,storage,models}/`.
+  `backend/<service>/src/<service_pkg>/{api,service,storage,models}/`.
 - NEVER add a top-level `api`, `service`, `storage` or `models` package to a service. Services share one uv environment,
   so they would overwrite each other.
 - A service never imports another service. Code they share goes in `backend/shared/`, which holds no business rules,

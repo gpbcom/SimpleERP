@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       services:
-        description: "Compact JSON array of the backend/services/<service> folders to check, from detect_changes.py."
+        description: "Compact JSON array of the backend/<service> folders to check, from detect_changes.py."
         type: string
         required: true
       packages:

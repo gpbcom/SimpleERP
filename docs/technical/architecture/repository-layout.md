@@ -9,8 +9,9 @@ The repository follows the layout of D438 for its first folders. Every folder of
 what it holds:
 
 - [`backend/`](../../../backend/README.md), with [`backend/models/`](../../../backend/models/README.md) (package
-  `erp_models`, still empty), [`backend/shared/`](../../../backend/shared/README.md) and
-  [`backend/services/`](../../../backend/services/README.md), which hold no service or library yet;
+  `erp_models`, still empty), [`backend/shared/`](../../../backend/shared/README.md), and the services T1.37 moved up
+  from the former services folder: [`backend/platform/`](../../../backend/platform/README.md) and
+  [`backend/devops/`](../../../backend/devops/README.md), each with its README;
 - [`frontend/`](../../../frontend/README.md), with [`frontend/backoffice/`](../../../frontend/backoffice/README.md),
   [`frontend/mobile/`](../../../frontend/mobile/README.md) and [`frontend/packages/`](../../../frontend/packages/README.md);
 - [`plugins/`](../../../plugins/README.md) and [`sdk/`](../../../sdk/README.md), the plugin SDK;
@@ -19,9 +20,9 @@ what it holds:
 - [`packs/`](../../../packs/README.md), with [`packs/countries/`](../../../packs/countries/README.md) and
   [`packs/sectors/`](../../../packs/sectors/README.md).
 
-The uv workspace (`pyproject.toml` at the root) has two members that exist on disk: `backend/models` and `sdk`. Its
-other members (`backend/shared/*`, `backend/services/*`, `plugins/*`) are declared and come with the tickets that create
-them. The pnpm workspace (`pnpm-workspace.yaml`) has two members that exist on disk: `frontend/backoffice` and
+The uv workspace (`pyproject.toml` at the root) has as members `backend/models`, `backend/shared/*`, `backend/*`,
+`plugins/*` and `sdk`. Those that exist on disk are `backend/models`, `backend/platform`, `backend/devops` and `sdk`; the
+other members come with the tickets that create them. The pnpm workspace (`pnpm-workspace.yaml`) has two members that exist on disk: `frontend/backoffice` and
 `frontend/mobile`. `frontend/portals/` and the front-end packages of `frontend/packages/` come with the later tickets of
 the roadmap, as do the services, the shared libraries and the plugins.
 
@@ -34,7 +35,8 @@ found from the folders, so a new library or plugin needs no change to the tests.
 ## Target design (specified in GH-2, not built yet)
 
 **Layout (D438, revised by D576).** One mono-repo, the back end and the front end separated. Epic E1.10 of P1 (T1.37
-to T1.44) moves the code of today's `backend/services/<service>/` and of the packages' `models/` layers into this tree:
+to T1.44) moves the code into this tree. T1.37 has moved the services from the former services folder to
+`backend/<service>/`; T1.38 to T1.44 move the rest, the shared libraries and the packages' `models/` layers:
 
 ```text
 backend/
@@ -111,4 +113,4 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
 Decided in [D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by
 [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md).
 
-Last reviewed: 2026-11-29 (D576)
+Last reviewed: 2026-11-29 (T1.37, D576)

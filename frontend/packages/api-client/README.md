@@ -82,7 +82,7 @@ flowchart LR
 ```
 
 1. **Generate the types.** [`scripts/generate.mjs`](scripts/generate.mjs) reads
-   [`openapi.json`](../../../backend/services/platform/openapi.json) of the `platform` service, runs `openapi-typescript`
+   [`openapi.json`](../../../backend/platform/openapi.json) of the `platform` service, runs `openapi-typescript`
    and writes [`src/generated/platform.ts`](src/generated/platform.ts) with a "do not edit" header. Its `--check` mode
    compares instead of writing.
 2. **Build the client.** [`createApiClient`](src/client/create-api-client.ts) takes `baseUrl`, optional `headers` and an
@@ -151,20 +151,24 @@ global `fetch` by default.
 ## 🔧 Generating the client
 
 `src/generated/` is generated and is never edited by hand. After the API of `platform` changes, export its OpenAPI
-document (see [API](../../../docs/technical/interfaces/api.md#http)), then run:
+document to [`backend/platform/openapi.json`](../../../backend/platform/openapi.json) (see
+[API](../../../docs/technical/interfaces/api.md#http)), then run:
 
 ```bash
 pnpm --filter ./frontend/packages/api-client run generate
 pnpm --filter ./frontend/packages/api-client run check:generated
 ```
 
+Both scripts pass `--input ../../../backend/platform/openapi.json`, so the generator reads the document of the
+`platform` service from its folder under `backend/`, and writes `src/generated/platform.ts`.
+
 | Script | Does |
 | --- | --- |
 | `lint` | Lints the package with ESLint |
 | `typecheck` | Type-checks the package with `tsc --noEmit` |
 | `test` | Runs the Vitest suite |
-| `generate` | Writes `src/generated/platform.ts` from the committed OpenAPI document |
-| `check:generated` | Fails when `src/generated/platform.ts` differs from what `generate` would write |
+| `generate` | Reads `backend/platform/openapi.json` and writes `src/generated/platform.ts` |
+| `check:generated` | Reads `backend/platform/openapi.json` and fails when `src/generated/platform.ts` differs from what `generate` would write |
 
 ## ✅ Testing
 

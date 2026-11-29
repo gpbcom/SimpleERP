@@ -98,7 +98,7 @@ uv sync
 uv run ruff check <the folders you changed>
 uv run ruff format <the files you edited>
 uv run mypy <the source folders you changed>
-uv run --package <service> pytest backend/services/<service>/tests -n 2
+uv run --package <service> pytest backend/<service>/tests -n 2
 uv run pytest tests/<folder> -n 2
 ```
 

@@ -20,7 +20,7 @@ services:
     image: ${ERP_IMAGE_PREFIX}-platform:${ERP_IMAGE_TAG}
     build:
       context: .
-      dockerfile: backend/services/platform/Dockerfile
+      dockerfile: backend/platform/Dockerfile
     depends_on:
       postgres:
         condition: service_healthy

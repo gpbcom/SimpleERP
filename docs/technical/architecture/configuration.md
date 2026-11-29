@@ -4,25 +4,25 @@ Where SimpleERP reads its settings.
 
 | File | Holds |
 |---|---|
-| `backend/services/<service>/conf/logger.yaml` | The logging: a coloured console handler and a coloured rotating file in `logs/`, root level `DEBUG` |
-| `backend/services/<service>/conf/app.yaml` | Planned: the application settings, with every default written out |
-| `backend/services/<service>/conf/catalogs/` | Planned: data that would otherwise be hard-coded, loaded by `YamlCatalog` models. The base `YamlCatalog` exists in `erp_models.catalogs.yaml_catalog`: it reads a UTF-8 YAML mapping and raises the catalogue's `UNREADABLE` exception. The first catalogue is the error code catalogue `backend/models/conf/catalogs/error_codes.yaml` (T0.04), loaded by `ErrorCatalog` (`erp_models.errors.catalogs.error_catalog`). The other catalogue files come with the tickets that need them |
+| `backend/<service>/conf/logger.yaml` | The logging: a coloured console handler and a coloured rotating file in `logs/`, root level `DEBUG` |
+| `backend/<service>/conf/app.yaml` | Planned: the application settings, with every default written out |
+| `backend/<service>/conf/catalogs/` | Planned: data that would otherwise be hard-coded, loaded by `YamlCatalog` models. The base `YamlCatalog` exists in `erp_models.catalogs.yaml_catalog`: it reads a UTF-8 YAML mapping and raises the catalogue's `UNREADABLE` exception. The first catalogue is the error code catalogue `backend/models/conf/catalogs/error_codes.yaml` (T0.04), loaded by `ErrorCatalog` (`erp_models.errors.catalogs.error_catalog`). The other catalogue files come with the tickets that need them |
 
 Each service keeps its configuration in its own `conf/` folder, next to its `src/` and `tests/` ([D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
 
 > [!NOTE]
-> The paths above are today's. With T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)), `backend/services/<service>/` becomes `backend/<service>/`; with T1.42, `ErrorCatalog` moves to `erp_models.catalogs.errors.error_catalog` and every configuration section of the open product to `erp_models.configuration`. Each ticket updates this page in its own pull request.
+> The paths above are the ones of the tree. T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)) moved the services from `backend/services/<service>/` to `backend/<service>/`; with T1.42, `ErrorCatalog` moves to `erp_models.catalogs.errors.error_catalog` and every configuration section of the open product to `erp_models.configuration`. Each ticket updates this page in its own pull request.
 
 - Secrets live in a secret store, never in configuration or logs. A field ending in `_key` names a secret store entry.
 - The log file holds colour codes: read it with `tail -f` or `less -R`.
 
 ## Workspaces
 
-The workspace files at the repository root set up the toolchains for every package ([D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). T1.37 changes the member `backend/services/*` to `backend/*` (but `backend/shared`), and T1.39 adds `backend/shared/entities`.
+The workspace files at the repository root set up the toolchains for every package ([D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). The member `backend/*` (but `backend/shared`) holds the services, as T1.37 set it, and T1.39 adds `backend/shared/entities`.
 
 | File | Holds |
 |---|---|
-| `pyproject.toml` | The uv workspace root, with its members `backend/models`, `backend/shared/*`, `backend/services/*`, `plugins/*` and `sdk` |
+| `pyproject.toml` | The uv workspace root, with its members `backend/models`, `backend/shared/*`, `backend/*`, `plugins/*` and `sdk` |
 | `uv.lock` | Every Python dependency pinned, one lock for every Python package ([D415](../../specs/06-decisions/technical/d415-supply-chain-controls.md)) |
 | `.python-version` | Python 3.13 |
 | `package.json` | The pnpm workspace root, with `packageManager` pinning pnpm and `engines.node` set to Node 22 |
@@ -49,4 +49,4 @@ does not go live.
 
 Decided in [D413](../../specs/06-decisions/technical/d413-configuration-layers.md).
 
-Last reviewed: 2026-11-27 (T0.03, GH-2)
+Last reviewed: 2026-11-29 (T1.37, GH-2)

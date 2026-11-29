@@ -45,7 +45,7 @@ The mono-repo of [Repository layout](repository-layout.md) (D438, revised by D57
 of the open product, by kind), `backend/shared/`, `backend/<service>/` (one image each, recognised by its
 `Dockerfile`), `frontend/` (Vue 3, D407), `plugins/`, `sdk/`, `infra/`, `packs/`, with `compose.e2e.yaml` starting the
 real images for Playwright and the stages (`AGENT.md`, "Mono-repo"). Epic E1.10 of P1 moves today's
-`backend/services/<service>/` there.
+`backend/<service>/` there.
 
 ## The harness's own code
 

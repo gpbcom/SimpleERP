@@ -15,14 +15,12 @@ class TestUvWorkspace:
     EXPECTED_MEMBERS: ClassVar[List[str]] = [
         "backend/models",
         "backend/shared/*",
-        "backend/services/*",
         "backend/*",
         "plugins/*",
         "sdk",
     ]
-    # ``backend/*`` takes the services of D576; the folders of ``backend/`` that hold no package of their own are left
-    # out, so that uv finds a ``pyproject.toml`` in every member while both layouts coexist (T1.37 to T1.44).
-    EXPECTED_EXCLUDES: ClassVar[List[str]] = ["backend/shared", "backend/services"]
+    # ``backend/*`` takes the services of D576; ``backend/shared`` holds libraries, and is no member itself.
+    EXPECTED_EXCLUDES: ClassVar[List[str]] = ["backend/shared"]
 
     def read_toml(self, path: Path) -> Dict[str, Dict[str, object]]:
         with path.open("rb") as handle:
@@ -33,10 +31,17 @@ class TestUvWorkspace:
         members = root["tool"]["uv"]["workspace"]["members"]  # type: ignore[index]
         assert set(self.EXPECTED_MEMBERS) <= set(members)
 
-    def test_the_workspace_takes_the_services_of_both_layouts(self) -> None:
+    def test_the_workspace_excludes_the_shared_libraries_folder(self) -> None:
         root = self.read_toml(self.ROOT / "pyproject.toml")
         excluded = root["tool"]["uv"]["workspace"].get("exclude", [])  # type: ignore[index, union-attr]
-        assert set(self.EXPECTED_EXCLUDES) <= set(excluded)
+        assert list(excluded) == self.EXPECTED_EXCLUDES
+
+    def test_no_workspace_entry_names_backend_services(self) -> None:
+        root = self.read_toml(self.ROOT / "pyproject.toml")
+        workspace = root["tool"]["uv"]["workspace"]  # type: ignore[index]
+        ignores = root["tool"]["ruff"]["lint"]["per-file-ignores"]  # type: ignore[index]
+        names = [*workspace["members"], *workspace.get("exclude", []), *ignores]  # type: ignore[index, call-overload]
+        assert [name for name in names if "backend/services" in str(name)] == []
 
     def test_the_root_requires_python_3_13(self) -> None:
         root = self.read_toml(self.ROOT / "pyproject.toml")
@@ -44,7 +49,7 @@ class TestUvWorkspace:
         version = (self.ROOT / ".python-version").read_text(encoding="utf-8")
         assert version.strip().startswith("3.13")
 
-    @pytest.mark.parametrize("member", ["backend/models", "sdk"])
+    @pytest.mark.parametrize("member", ["backend/models", "sdk", "backend/platform", "backend/devops"])
     def test_a_member_has_a_named_project_for_python_3_13(self, member: str) -> None:
         path = self.ROOT / member / "pyproject.toml"
         assert path.is_file()
@@ -52,7 +57,7 @@ class TestUvWorkspace:
         assert str(project["name"]).strip()
         assert project["requires-python"] == self.REQUIRES_PYTHON
 
-    @pytest.mark.parametrize("member", ["backend/models", "sdk"])
+    @pytest.mark.parametrize("member", ["backend/models", "sdk", "backend/platform", "backend/devops"])
     def test_a_member_is_pinned_in_the_one_lock(self, member: str) -> None:
         path = self.ROOT / member / "pyproject.toml"
         assert path.is_file()

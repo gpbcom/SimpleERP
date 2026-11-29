@@ -6,6 +6,7 @@
   <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white">
   <img alt="Pydantic" src="https://img.shields.io/badge/models-Pydantic%202-E92063">
+  <img alt="Docker" src="https://img.shields.io/badge/image-Docker-2496ED?logo=docker&logoColor=white">
   <img alt="uv" src="https://img.shields.io/badge/packaging-uv-DE5FE9">
   <img alt="Tests: pytest" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
   <img alt="Licence AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-663399">
@@ -19,10 +20,11 @@
 
 > [!NOTE]
 > **Status:** phase P0 built the base: [`models/`](models/README.md) (`erp_models`, T0.03 and T0.04), seven libraries
-> in [`shared/`](shared/README.md) (T0.05 to T0.13) and the first service, [`platform`](services/platform/README.md)
-> (T0.14 and T0.18). Phase P1 staged the closed [`devops`](services/devops/README.md) service (T1.06), its closed intake API (T1.08) and the triage of a request with its target times (T1.11), which imports
-> neither `erp_models` nor `shared/`. The business services (customers, accounting, stock and the others) are not built yet: they come
-> from phase P2 onwards, following the [roadmap](../docs/specs/00-vision/roadmap/phases/README.md).
+> in [`shared/`](shared/README.md) (T0.05 to T0.13) and the first service, [`platform`](platform/README.md)
+> (T0.14 and T0.18). Phase P1 staged the closed [`devops`](devops/README.md) service (T1.06), its closed intake API (T1.08) and the triage of a request with its target times (T1.11), which imports
+> neither `erp_models` nor `shared/`. Epic E1.10 is moving the services up to `backend/<service>/`: T1.37 has moved
+> them, and T1.38 to T1.44 are still to come. The business services (customers, accounting, stock and the others) are
+> not built yet: they come from phase P2 onwards, following the [roadmap](../docs/specs/00-vision/roadmap/phases/README.md).
 
 ## 📑 Table of contents
 
@@ -40,20 +42,21 @@
 The back end is a Python mono-repo part of the layout of
 [D438](../docs/specs/06-decisions/technical/d438-repository-layout.md): Python 3.13, one uv workspace, one lock
 (`uv.lock` at the repository root) and one image per service
-([D406](../docs/specs/06-decisions/technical/d406-back-end.md)). Its three folders have three roles.
+([D406](../docs/specs/06-decisions/technical/d406-back-end.md)). Its folders have three roles.
 
 | Folder | Role | README |
 | --- | --- | --- |
 | [`models/`](models/) | `erp_models`: the Pydantic models of every public contract (resources, events, money, paging, errors), with their `SE` exceptions | [models](models/README.md) |
 | [`shared/`](shared/) | Libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, event outbox, metering client, country-pack rules, test helpers | [shared](shared/README.md) |
-| [`services/`](services/) | One micro-service per folder, each layered `api`, `service`, `storage` and `models`: `platform`, and the closed `devops` | [services](services/README.md) |
+| [`platform/`](platform/) | The open service, recognised by its `Dockerfile`: the skeleton the next services copy (health check, problem+json errors, company context, OpenAPI contract check) | [platform](platform/README.md) |
+| [`devops/`](devops/) | The closed DevOps service of the hosted edition ([D388](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)), recognised by its `Dockerfile`: its closed intake API and triage, third-party imports only | [devops](devops/README.md) |
 
 **Layout revised ([D576](../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** Epic E1.10 of P1 moves each service to `backend/<service>/`, found by its
-`Dockerfile`, with the layers `api`, `service` and `storage` only: every model, enum and model exception of the open
-product goes into `models/` (`erp_models`), organised by kind with `importers.yaml`, and each service holds one
-`<Entity>Service` and one `<Entity>Repository` per entity on the bases of a new library, `shared/entities/`
-(`erp-entities`). The closed `devops` keeps its own models and copies of the bases. Each ticket of E1.10 updates this
-README and its graph.
+`Dockerfile`. T1.37 has moved the services, and T1.38 to T1.44 are still to come. Those tickets keep only the layers
+`api`, `service` and `storage`: every model, enum and model exception of the open product goes into `models/`
+(`erp_models`), organised by kind with `importers.yaml`, and each service holds one `<Entity>Service` and one
+`<Entity>Repository` per entity on the bases of a new library, `shared/entities/` (`erp-entities`). The closed `devops`
+keeps its own models and copies of the bases. Each ticket of E1.10 updates this README and its graph.
 
 The libraries of `shared/` are [`config`](shared/config/README.md), [`context`](shared/context/README.md),
 [`country-rules`](shared/country-rules/README.md), [`lifecycle`](shared/lifecycle/README.md),
@@ -65,17 +68,24 @@ and [`testing`](shared/testing/README.md).
 | Back end in Python, FastAPI, layered services | [D406 Back end](../docs/specs/06-decisions/technical/d406-back-end.md) |
 | The repository layout and its rules | [D438 Repository layout](../docs/specs/06-decisions/technical/d438-repository-layout.md) |
 | Micro-services cut by domain, one image each | [D405 Architecture and scalability](../docs/specs/06-decisions/technical/d405-architecture-and-scalability.md) |
+| The closed DevOps service of the hosted edition | [D388 Hosted edition and open core](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md) |
 | A documented REST API, versioned under `/v1` | [REQ-T05-01](../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-01-rest-openapi.md) |
 | Errors in problem+json | [REQ-T05-03](../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
+| The API contract is checked in CI | [REQ-T05-05](../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md) |
 | A company context on every request | [REQ-T01-02](../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md) |
 
 ## 💼 Business logic
 
 The back end carries the guarantees a company relies on, whatever the business area a service later adds.
 
+- **One service per business domain.** A domain can be scaled, updated and restarted alone, and a fault in one does
+  not stop the others ([D405](../docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)).
 - **One company never sees another's data.** Every request carries a company, and a request without one is refused by
-  the middleware of [`shared/context`](shared/context/README.md)
+  the middleware of [`shared/context`](shared/context/README.md), except the public paths a service lists
   ([REQ-T01-02](../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)).
+- **Services meet only through public contracts.** They call each other through their HTTP API for reads and commands,
+  and publish what happened as events through their outbox, so a plugin sees the same surface as a service
+  ([AGENT.md](../AGENT.md)). **A service never imports another service.**
 - **A public contract is defined once.** An API resource, an event or an amount of money has one model in
   [`models/`](models/README.md), so a service, a plugin and the SDK read the same shape
   ([D406](../docs/specs/06-decisions/technical/d406-back-end.md)).
@@ -83,8 +93,8 @@ The back end carries the guarantees a company relies on, whatever the business a
   title, a reason and an action, never a stack trace or a secret
   ([REQ-T05-03](../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md),
   [D122](../docs/specs/06-decisions/ux/d122-error-message-standard.md)).
-- **An API change cannot break a client by accident.** The committed OpenAPI document is checked against the live one,
-  and a removed field fails CI while an added one passes
+- **An API change cannot break a client by accident.** Each service commits its OpenAPI document, and CI fails on a
+  removed field while an added one passes
   ([REQ-T05-05](../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md)).
 - **What happened is published, not lost.** A service records its events in an outbox, and a relay publishes them ([`shared/outbox`](shared/outbox/README.md)).
 - **Money is exact.** Amounts are decimals with a currency, never floats, and a sum across currencies is refused
@@ -94,8 +104,8 @@ The back end carries the guarantees a company relies on, whatever the business a
 
 ```mermaid
 flowchart LR
-    subgraph SV["services/"]
-        PLAT[platform]
+    subgraph SV["One service: backend/NAME"]
+        PLAT[platform, open]
         DEV[devops, closed: no shared import]
         NEXT[Business services, from P2]
     end
@@ -133,11 +143,15 @@ The dependencies point one way, down to the contracts:
    ([AGENT.md](../AGENT.md)).
 4. **Layers inside a service.** `api` calls `service`, `service` calls `storage`, and all three import the service's
    own `models`. The tests of [`tests/conventions/`](../tests/conventions/) fail on any other import.
-5. **One application each.** A service builds its FastAPI application in `api/app_factory.py`, and uvicorn serves it.
-   There is no `cli`, no `__main__.py` and no console script in any package of `backend/`.
+5. **One application each.** A service is a regular FastAPI application: `api/app_factory.py` holds
+   `AppFactory.create()`, which reads `conf/app.yaml`, configures the logs from `conf/logger.yaml` and returns the
+   application, and uvicorn serves it with `--factory`. There is no `cli`, no `__main__.py` and no console script in
+   any package of `backend/`.
+6. **One image each.** Each service has one multi-stage `Dockerfile` in its own folder, built from the repository root
+   because the shared `uv.lock` is there. Each service's tests run in CI, and `platform` commits its OpenAPI document.
 
-Today the services are [`platform`](services/platform/README.md), the skeleton the next services copy, and the closed
-[`devops`](services/devops/README.md) service, which depends on third-party packages only and copies no AGPL code
+Today the services are [`platform`](platform/README.md), the skeleton the next services copy, and the closed
+[`devops`](devops/README.md) service, which depends on third-party packages only and copies no AGPL code
 ([D388](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)). Its code belongs in a separate private
 repository, as the [repository layout](../docs/technical/architecture/repository-layout.md) states, and it is staged
 here until then.
@@ -172,18 +186,24 @@ backend/
 │   ├── metering/       # erp_metering: the client that reports paid usage
 │   ├── outbox/         # erp_outbox: the event outbox and its relay
 │   └── testing/        # erp_testing: helpers for the tests of every package
-└── services/           # One micro-service per folder
-    ├── devops/         # The closed DevOps service of the hosted edition: its closed intake API and triage, third-party imports only
-    └── platform/       # The first service, the skeleton of the next ones
+├── platform/           # The open service, recognised by its Dockerfile: the skeleton of the next ones
+└── devops/             # The closed DevOps service of the hosted edition: its closed intake API and triage, third-party imports only
 ```
 
 ## 🚀 Usage
 
 ```bash
 uv sync --locked
-cd backend/services/platform
+cd backend/platform
 uv run --package platform uvicorn --factory erp_platform.api.app_factory:AppFactory.create --port 8000
 curl http://localhost:8000/v1/health
+```
+
+The closed `devops` service is served the same way, from its own folder:
+
+```bash
+cd backend/devops
+uv run --package devops uvicorn --factory erp_devops.api.app_factory:AppFactory.create --port 8001
 ```
 
 ## ✅ Testing
@@ -192,8 +212,9 @@ Run one package at a time, from the repository root:
 
 ```bash
 uv run ruff check backend
-uv run mypy backend/models/src backend/shared/*/src backend/services/*/src
-uv run --package platform pytest backend/services/platform/tests -n 2
+uv run mypy backend/models/src backend/shared/*/src backend/*/src
+uv run --package platform pytest backend/platform/tests -n 2
+uv run --package devops pytest backend/devops/tests -n 2
 uv run pytest backend/models/tests -n 2
 ```
 
