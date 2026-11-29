@@ -34,6 +34,11 @@ on:
         type: string
         required: false
         default: ""
+      extra_allowed_tools:
+        description: Extra tools appended to the agreed set for this caller only, comma separated.
+        type: string
+        required: false
+        default: ""
     secrets:
       AGENTS_APP_PRIVATE_KEY:
         description: The private key of the agents' GitHub App.
@@ -139,7 +144,7 @@ jobs:
             --model ${{ inputs.model }}
             --max-turns ${{ inputs.max_turns }}
             --max-budget-usd ${{ inputs.max_budget_usd }}
-            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)"
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)${{ inputs.extra_allowed_tools != '' && format(',{0}', inputs.extra_allowed_tools) || '' }}"
             --disallowedTools "WebFetch,WebSearch"
       - name: Hand the agent's files to the next job
         if: inputs.artifact_name != ''
