@@ -32,6 +32,7 @@ class TestWorkflowSecurity:
         "images.yml",
         "python.yml",
         "release.yml",
+        "spec-checks.yml",
         "spec-pull-request.yml",
         "specs-feature.yml",
         "stage.yml",
