@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import hashlib
+import os
 import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
@@ -26,6 +27,8 @@ class ReadmeSources:
 
     Notes:
         - Files come from ``git ls-files`` with the untracked ones, so a new file counts before it is committed.
+        - **A path git lists that is no longer on disk is left out**: a ticket's work is uncommitted (TKT-5), so the
+          index still holds the README it deleted or moved, and the check would report it missing.
         - The class is silent, because it runs for every file of the repository.
     """
 
@@ -87,11 +90,11 @@ class ReadmeSources:
         """Return every file of the tree that git tracks or would track, sorted.
 
         Returns:
-            List[str]: The paths relative to the root.
+            List[str]: The paths relative to the root, the ones deleted from disk and not yet from the index left out.
         """
         command = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
         out = subprocess.run(command, cwd=self.root, capture_output=True, text=True, check=True).stdout
-        return sorted(name for name in out.split("\0") if name)
+        return sorted(name for name in out.split("\0") if name and os.path.lexists(self.root / name))
 
     def readme_folders(self) -> List[str]:
         """Return every folder whose README must follow the shape, relative to the root.

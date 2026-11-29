@@ -26,6 +26,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   integrate` redraws it in the shared checkout once a wave is in, `checks.py` in its clean tree, and `finish` commits
   it redrawn from the ticket's own files. A ticket still updates a container's README text when its prose changes.
   `backend/models/importers.yaml`, generated and no code, never makes a graph stale.
+- **A README deleted or moved by a ticket's uncommitted work is not reported missing.** The ticket's work is
+  uncommitted (TKT-5), so git's index still lists the old path: the check reads the files on disk, skips a listed
+  path that is no longer one, and finds a moved README at its new path as an untracked file.
 - Nothing is invented (TKT-8): what the code does not do yet is said to come, with the phase or the ticket that brings
   it.
 
@@ -39,7 +42,7 @@ and redrawn in the shared checkout it carried the other tickets' uncommitted cod
 
 **Check:** `python3 .claude/scripts/docs/readmes.py check` prints nothing; the tests of
 `tests/harness/docs/test_readmes.py` (the shape, the diagram, a missing, stale or empty graph, and every README of the
-repository) and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked),
+repository), `tests/harness/docs/test_readme_sources.py` (a deleted or moved README is not reported missing) and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked),
 `tests/harness/layout/test_derived_files.py` (the container folders, their graphs derived and redrawn when stale),
 `tests/harness/checks/derived/test_checks_derived.py` (`checks.py` writes them again in its clean tree)
 and `tests/harness/ticket_tree/derived/test_ticket_tree_derived.py` (`integrate` and `finish` write the derived
