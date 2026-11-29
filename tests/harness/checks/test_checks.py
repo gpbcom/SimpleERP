@@ -4,12 +4,17 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 from typing import Dict, List
 
 # Third-party imports
 import pytest
+
+# First-party imports
+from erp_harness.checks.check_repository import CheckRepository
+from erp_harness.checks.failures.environment_failures import EnvironmentFailures
+from erp_harness.checks.failures.failing_files import FailingFiles
+from erp_harness.checks.trees.clean_trees import CleanTrees
 
 ROOT = Path(__file__).resolve().parents[3]
 GIT_ENV = {
@@ -28,12 +33,7 @@ def git(cwd: Path, *args: str) -> None:
 
 
 def changed(repo: Path) -> List[str]:
-    code = (
-        f"import sys; sys.path.insert(0, {str(ROOT / '.claude' / 'scripts' / 'tickets')!r}); import checks; "
-        f"print('\\n'.join(checks.changed_files('develop', {TICKET!r}, __import__('pathlib').Path({str(repo)!r}))))"
-    )
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-    return [line for line in result.stdout.splitlines() if line]
+    return CheckRepository().changed_files("develop", TICKET, repo)
 
 
 def two_tickets_at_work(tmp_path: Path, paths: object) -> Path:
@@ -51,18 +51,12 @@ def two_tickets_at_work(tmp_path: Path, paths: object) -> Path:
 
 
 def clean_tree(repo: Path) -> Dict[str, object]:
-    code = (
-        f"import sys, json; sys.path.insert(0, {str(ROOT / '.claude' / 'scripts' / 'tickets')!r}); import checks; "
-        f"from pathlib import Path; repo = Path({str(repo)!r}); "
-        f"tree = checks.isolated_tree(checks.changed_files('develop', {TICKET!r}, repo), repo); "
-        f"files = sorted(str(p.relative_to(tree)) for p in tree.rglob('*') if p.is_file() and '.git' not in p.parts); "
-        f"texts = {{name: (tree / name).read_text() for name in files}}; "
-        f"checks.remove_tree(tree, repo); "
-        f"print(json.dumps({{'files': files, 'texts': texts, 'gone': not tree.exists()}}))"
-    )
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-    loaded: Dict[str, object] = json.loads(result.stdout)
-    return loaded
+    trees = CleanTrees()
+    tree = trees.isolated_tree(changed(repo), repo)
+    files = sorted(str(p.relative_to(tree)) for p in tree.rglob("*") if p.is_file() and ".git" not in p.parts)
+    texts = {name: (tree / name).read_text() for name in files}
+    trees.remove_tree(tree, repo)
+    return {"files": files, "texts": texts, "gone": not tree.exists()}
 
 
 class TestChecks:
@@ -111,12 +105,7 @@ class TestChecks:
     ) -> None:
         (tmp_path / "tests").mkdir()
         (tmp_path / "backend/services/sales/src/erp_sales").mkdir(parents=True)
-        script = (
-            f"import sys; sys.path.insert(0, {str(ROOT / '.claude' / 'scripts' / 'tickets')!r}); import checks; "
-            f"from pathlib import Path; print(checks.environment_failure({code!r}, {out!r}, Path({str(tmp_path)!r})))"
-        )
-        result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True)
-        assert result.stdout.strip() == str(environment)
+        assert EnvironmentFailures().environment_failure(code, out, tmp_path) is environment
 
     def test_a_failure_goes_to_the_file_the_tool_names_not_to_the_first_file_it_was_given(self) -> None:
         changed = [
@@ -132,11 +121,6 @@ class TestChecks:
             "  --> /tmp/erp-checks-x/backend/services/sales/tests/service/orders/test_order_service.py:27:18\n"
             "Found 2 errors.\n"
         )
-        script = (
-            f"import sys, json; sys.path.insert(0, {str(ROOT / '.claude' / 'scripts' / 'tickets')!r}); import checks; "
-            f"print(json.dumps(checks.failing_files({out!r}, {changed!r})))"
-        )
-        result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True)
-        named = json.loads(result.stdout)
+        named = FailingFiles().failing_files(out, changed)
         assert [path for path, _ in named] == changed[1:]
         assert ":27:18" in named[0][1]

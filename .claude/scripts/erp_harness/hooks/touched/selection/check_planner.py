@@ -5,10 +5,10 @@ import json
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.checks.check_tools import CheckTools
 from erp_harness.hooks.touched.models.planned_check import PlannedCheck
 from erp_harness.hooks.touched.selection.check_selectors import CheckSelectors
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
@@ -67,7 +67,7 @@ class CheckPlanner:
         return text
 
     def _expand_item(
-        self, item: str, captured: Tuple[str, ...], members: List[str], root: Path, checks: Optional[ModuleType]
+        self, item: str, captured: Tuple[str, ...], members: List[str], root: Path, checks: Optional[CheckTools]
     ) -> List[str]:
         """Expand one item of a rule's ``run``: ``{files}``, ``{basetemp}``, or text.
 
@@ -76,7 +76,7 @@ class CheckPlanner:
             captured (Tuple[str, ...]): The captured groups.
             members (List[str]): The files of the group.
             root (Path): The tree checked.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             List[str]: The words the item becomes; ``{basetemp}`` gives none outside a clean tree.
@@ -84,9 +84,9 @@ class CheckPlanner:
         if item == "{files}":
             return list(members)
         if item == "{basetemp}":
-            if checks is None or not root.name.startswith(checks.TREE_PREFIX):
+            if checks is None or not root.name.startswith(checks.trees.TREE_PREFIX):
                 return []
-            folder = checks.pytest_temp(root)
+            folder = checks.trees.pytest_temp(root)
             folder.mkdir(parents=True, exist_ok=True)
             return ["--basetemp", str(folder / re.sub(r"[^\w.-]+", "-", "-".join(captured) or "hook"))]
         return [self._substitute(item, captured)]
@@ -125,7 +125,7 @@ class CheckPlanner:
         return bool(tests) and all(pattern.search(name) or name.endswith(".md") for name in files)
 
     def plan_commands(
-        self, root: Path, rules: List[Dict[str, object]], files: List[str], checks: Optional[ModuleType] = None
+        self, root: Path, rules: List[Dict[str, object]], files: List[str], checks: Optional[CheckTools] = None
     ) -> List[PlannedCheck]:
         """Return the commands to run, in rule order, without duplicates.
 
@@ -133,7 +133,7 @@ class CheckPlanner:
             root (Path): The tree checked.
             rules (List[Dict[str, object]]): The rules of the catalogue.
             files (List[str]): The worker's files.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             List[PlannedCheck]: The commands.

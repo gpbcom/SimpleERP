@@ -4,8 +4,10 @@ from __future__ import annotations
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, List, Optional, Set, Tuple
+
+# First-party imports
+from erp_harness.checks.check_tools import CheckTools
 
 
 class FailureClassifier:
@@ -64,13 +66,13 @@ class FailureClassifier:
     # Internal Helpers Methods #
     ############################
 
-    def _expected_import(self, line: str, root: Path, checks: Optional[ModuleType]) -> Optional[str]:
+    def _expected_import(self, line: str, root: Path, checks: Optional[CheckTools]) -> Optional[str]:
         """Return the module a collection error imports when it is code not written yet.
 
         Args:
             line (str): The last error line of the collection error.
             root (Path): The tree checked.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             Optional[str]: The module, or ``None`` for a real error.
@@ -82,17 +84,17 @@ class FailureClassifier:
         top = module.split(".")[0]
         if top in self.TEST_MODULE_ROOTS:
             return None
-        if top.startswith("erp_") or (checks is not None and checks.first_party(top, root)):
+        if top.startswith("erp_") or (checks is not None and checks.failures.first_party(top, root)):
             return module
         return None
 
-    def _classify_collection(self, out: str, root: Path, checks: Optional[ModuleType]) -> Tuple[bool, str]:
+    def _classify_collection(self, out: str, root: Path, checks: Optional[CheckTools]) -> Tuple[bool, str]:
         """Judge a failed ``pytest --collect-only``: blocking unless every error imports code the implementation brings.
 
         Args:
             out (str): The output of the command.
             root (Path): The tree checked.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             Tuple[bool, str]: Whether it blocks, and the note when it does not.
@@ -157,7 +159,7 @@ class FailureClassifier:
     ############################
 
     def classify(
-        self, kind: str, out: str, root: Path, tests_only: bool, others: Set[str], checks: Optional[ModuleType]
+        self, kind: str, out: str, root: Path, tests_only: bool, others: Set[str], checks: Optional[CheckTools]
     ) -> Tuple[bool, str]:
         """Return whether a failed command blocks the worker, and the note to print when it does not.
 
@@ -167,7 +169,7 @@ class FailureClassifier:
             root (Path): The tree checked.
             tests_only (bool): Whether the change is made only of tests.
             others (Set[str]): The test files of the ticket's other tasks.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             Tuple[bool, str]: Whether it blocks, and the note when it does not.
@@ -180,18 +182,18 @@ class FailureClassifier:
             return self._classify_pytest(out, others)
         return True, ""
 
-    def missing_tool(self, code: int, out: str, root: Path, checks: Optional[ModuleType]) -> bool:
+    def missing_tool(self, code: int, out: str, root: Path, checks: Optional[CheckTools]) -> bool:
         """Tell whether a failure comes from a missing tool or third-party module, which is never the worker's failure.
 
         Args:
             code (int): The exit code of the command.
             out (str): Its output.
             root (Path): The tree checked.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             bool: ``True`` when the environment, not the worker, is at fault.
         """
         if code == self.NOT_FOUND_CODE or self.MISSING_TOOL.search(out):
             return True
-        return checks is not None and bool(checks.environment_failure(code, out, root))
+        return checks is not None and bool(checks.failures.environment_failure(code, out, root))

@@ -17,7 +17,12 @@ from typing import Dict, List, Optional, Tuple
 import pytest
 
 # First-party imports
-from tests.harness.checks.helpers import ROOT, call
+from erp_harness.checks.kinds.infra.trivy_checks import TrivyChecks
+from erp_harness.checks.ticket_checks import TicketChecks
+from erp_harness.checks.ticket_verifier import TicketVerifier
+from tests.harness.checks.helpers import ROOT
+from tests.harness.checks.pre_push.path_commands import PathCommands
+from tests.harness.checks.recording_commands import RecordingCommands
 
 FOLDER = "backend/services/sales"
 DOCKERFILE = f"{FOLDER}/Dockerfile"
@@ -61,17 +66,13 @@ def scan(
     log = tmp_path / "tools.log"
     for tool in tools:
         stand_in(tools_folder, tool, log, (exits or {}).get(tool, 0), (outputs or {}).get(tool, ""))
-    setup = (
-        f"root = Path({str(root)!r}); checks.ROOT = root\n"
-        f"c = checks.Checks('T9.05', root, {changed!r})\n"
-        f"checks.trivy_checks(c, {changed!r})"
-    )
-    verdict = call(
-        "{'failures': c.failures, 'not_applicable': c.not_applicable, 'passed': c.passed}",
-        setup,
-        env={"PATH": str(tools_folder)},
-    )
-    assert isinstance(verdict, dict)
+    checks = TicketChecks("T9.05", root, changed, PathCommands(tools_folder), repository=root)
+    TrivyChecks().apply(checks, changed)
+    verdict: Dict[str, object] = {
+        "failures": checks.failures,
+        "not_applicable": checks.not_applicable,
+        "passed": checks.passed,
+    }
     lines = log.read_text(encoding="utf-8").splitlines() if log.is_file() else []
     return verdict, [json.loads(line) for line in lines]
 
@@ -146,12 +147,7 @@ class TestChecksTrivy:
 
     def test_the_checks_of_a_ticket_include_the_scan(self, tmp_path: Path) -> None:
         root = an_image_folder(tmp_path)
-        setup = (
-            f"root = Path({str(root)!r}); checks.ROOT = root\n"
-            "checks.run = lambda command, cwd=None, env=None: (0, '')\n"
-            "checks.shutil.which = lambda name: None\n"
-            f"verdict = checks.run_checks('T9.05', 'develop', ['docs/README.md'], root)"
-        )
-        verdict = call("verdict", setup)
-        assert isinstance(verdict, dict)
-        assert "trivy: no image folder changed (a folder with a Dockerfile)" in verdict["not_applicable"]
+        verdict = TicketVerifier(RecordingCommands(), root).run_checks("T9.05", "develop", ["docs/README.md"], root)
+        not_applicable = verdict["not_applicable"]
+        assert isinstance(not_applicable, list)
+        assert "trivy: no image folder changed (a folder with a Dockerfile)" in not_applicable

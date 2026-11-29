@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 # Standard library imports
-import json
 import os
 import re
 import subprocess
@@ -16,16 +15,11 @@ from typing import Iterator, List
 import pytest
 
 # First-party imports
-from tests.harness.checks.test_checks import MINE, ROOT, TICKET, git, two_tickets_at_work
-
-SCRIPTS = ROOT / ".claude" / "scripts" / "tickets"
-
-
-def call(code: str) -> object:
-    """Run ``code`` with the checks module imported as ``checks``, and return what it prints as JSON."""
-    script = f"import sys, json; sys.path.insert(0, {str(SCRIPTS)!r}); import checks; from pathlib import Path; {code}"
-    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True)
-    return json.loads(result.stdout)
+from erp_harness.checks.check_repository import CheckRepository
+from erp_harness.checks.kinds.python_packages import PythonPackages
+from erp_harness.checks.models.exceptions import SECleanTreeError
+from erp_harness.checks.trees.clean_trees import CleanTrees
+from tests.harness.checks.test_checks import MINE, TICKET, git, two_tickets_at_work
 
 
 def a_repo(tmp_path: Path) -> Path:
@@ -46,10 +40,8 @@ def a_left_tree(repo: Path, temp: Path, name: str) -> Path:
     return tree
 
 
-def sweep(repo: Path, temp: Path) -> object:
-    return call(
-        f"print(json.dumps([p.name for p in checks.sweep_stale_trees(Path({str(repo)!r}), Path({str(temp)!r}))]))"
-    )
+def sweep(repo: Path, temp: Path) -> List[str]:
+    return [path.name for path in CleanTrees().sweep_stale_trees(repo, temp)]
 
 
 def gone_pid() -> int:
@@ -103,13 +95,8 @@ class TestChecksCleanup:
         git(repo, "init", "-q")
         temp = tmp_path / "tmp"
         temp.mkdir()
-        script = (
-            f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); import checks; from pathlib import Path; "
-            f"checks.isolated_tree([], Path({str(repo)!r}), Path({str(temp)!r}))"
-        )
-        result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
-        assert result.returncode != 0
-        assert "Could not make the clean worktree" in result.stderr
+        with pytest.raises(SECleanTreeError, match="Could not make the clean worktree"):
+            CleanTrees().isolated_tree([], repo, temp)
         assert list(temp.iterdir()) == []
         assert worktrees(repo) == [str(repo)]
 
@@ -117,31 +104,27 @@ class TestChecksCleanup:
         repo = a_repo(tmp_path)
         temp = tmp_path / "tmp"
         temp.mkdir()
-        made = call(
-            f"repo = Path({str(repo)!r}); changed = checks.changed_files('develop', {TICKET!r}, repo); "
-            f"tree = checks.isolated_tree(changed, repo, Path({str(temp)!r})); "
-            f"side = checks.pytest_temp(tree); side.mkdir(); (side / 'f').write_text('x'); "
-            f"checks.remove_tree(tree, repo); print(json.dumps({{'tree': tree.exists(), 'side': side.exists(), "
-            f"'name': tree.name}}))"
-        )
-        assert isinstance(made, dict)
-        assert re.fullmatch(r"erp-checks-\d+-\w+", made["name"])
-        assert made["tree"] is False
-        assert made["side"] is False
+        trees = CleanTrees()
+        tree = trees.isolated_tree(CheckRepository().changed_files("develop", TICKET, repo), repo, temp)
+        side = trees.pytest_temp(tree)
+        side.mkdir()
+        (side / "f").write_text("x")
+        trees.remove_tree(tree, repo)
+        assert re.fullmatch(r"erp-checks-\d+-\w+", tree.name)
+        assert not tree.exists()
+        assert not side.exists()
         assert list(temp.iterdir()) == []
 
     def test_pytest_keeps_its_temporary_files_beside_the_clean_tree(self, tmp_path: Path) -> None:
         tree = tmp_path / "erp-checks-123-abc"
-        command = call(f"print(json.dumps(checks.pytest_command('backend/models/tests', Path({str(tree)!r}))))")
-        assert isinstance(command, list)
+        command = PythonPackages().pytest_command("backend/models/tests", tree)
         assert command[command.index("--basetemp") + 1] == str(
             tmp_path / "erp-checks-123-abc-pytest" / "backend-models-tests"
         )
         # A checkout that is no clean tree keeps pytest's default. The repository's root is no example: the checks
         # run these very tests inside a clean tree named erp-checks-<pid>-.
         checkout = tmp_path / "checkout"
-        command = call(f"print(json.dumps(checks.pytest_command('tests', Path({str(checkout)!r}))))")
-        assert isinstance(command, list)
+        command = PythonPackages().pytest_command("tests", checkout)
         assert "--basetemp" not in command
         assert not checkout.exists()
 
@@ -149,8 +132,7 @@ class TestChecksCleanup:
         tree = tmp_path / "erp-checks-123-abc"
         (tree / "tests").mkdir(parents=True)
         (tree / "tests" / "test_one.py").write_text("def test_one(tmp_path):\n    assert tmp_path.is_dir()\n")
-        command = call(f"print(json.dumps(checks.pytest_command('tests', Path({str(tree)!r}))))")
-        assert isinstance(command, list)
+        command = PythonPackages().pytest_command("tests", tree)
         basetemp = command[command.index("--basetemp") + 1]
         result = subprocess.run(
             [sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", "--basetemp", basetemp],

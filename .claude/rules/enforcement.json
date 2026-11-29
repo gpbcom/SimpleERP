@@ -792,7 +792,7 @@
     "TKT-25": [
       {
         "kind": "script",
-        "path": ".claude/scripts/github/branches.py",
+        "path": ".claude/scripts/erp_harness/github/branches/branch_classifier.py",
         "what": "gives every branch its verdict; deletes only merged, integrated or superseded ones, after a backup bundle"
       },
       {

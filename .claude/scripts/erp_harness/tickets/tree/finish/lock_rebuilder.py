@@ -5,11 +5,10 @@ import shutil
 import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
-from erp_harness.hooks.harness_script_loader import HarnessScriptLoader
+from erp_harness.checks.trees.clean_trees import CleanTrees
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -23,13 +22,10 @@ class LockRebuilder:
             calls for rebuilding it, and the command that rebuilds it.
         LOCK_TIMEOUT_S (int): How long one rebuild may take.
         TAIL_LINES (int): How many lines of a failed rebuild's output the error quotes.
-        CHECKS_MODULE (str): The name the verifier's ``checks.py`` is loaded under.
-        SCRIPTS (Path): The folder of the harness scripts, ``.claude/scripts``.
         notes (List[str]): The notes for the person, in the order they arise: the command prints them on stderr.
-        checks_path (Path): The verifier's ``checks.py``, which makes and removes the clean trees.
         git (TicketGit): Runs git.
         trees (GitTrees): Writes the trees.
-        loader (HarnessScriptLoader): Loads ``checks.py``.
+        clean_trees (CleanTrees): The verifier's clean trees, which hold the ticket's own files.
         logger (Logger): Logger instance.
 
     Notes:
@@ -40,7 +36,7 @@ class LockRebuilder:
           ``pnpm install --lockfile-only``), and its content is returned for the commit; the shared checkout's lock is
           left as it is, for the other tickets.
         - A missing ``uv`` or ``pnpm`` leaves the lock as it is, with a note (TKT-24).
-        - ``checks.py`` is not converted yet (TKT-33): it is read by its path, as the hooks read it.
+        - The clean tree is the verifier's (``erp_harness.checks``), as the done check makes it.
     """
 
     LOCK_FILES: ClassVar[Tuple[Tuple[str, Tuple[str, ...], Tuple[str, ...]], ...]] = (
@@ -53,51 +49,33 @@ class LockRebuilder:
     )
     LOCK_TIMEOUT_S: ClassVar[int] = 600
     TAIL_LINES: ClassVar[int] = 12
-    CHECKS_MODULE: ClassVar[str] = "erp_ticket_tree_checks"
-    SCRIPTS: ClassVar[Path] = Path(__file__).resolve().parents[4]
 
     def __init__(
         self,
         notes: List[str],
-        checks_path: Optional[Path] = None,
         git: Optional[TicketGit] = None,
         trees: Optional[GitTrees] = None,
-        loader: Optional[HarnessScriptLoader] = None,
+        clean_trees: Optional[CleanTrees] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the rebuild of the locks.
 
         Args:
             notes (List[str]): The notes for the person, shared with the other parts of the command.
-            checks_path (Optional[Path]): The verifier's ``checks.py``. Defaults to the one of this harness.
             git (Optional[TicketGit]): Runs git. Defaults to a new one.
             trees (Optional[GitTrees]): Writes the trees. Defaults to new ones on ``git``.
-            loader (Optional[HarnessScriptLoader]): Loads ``checks.py``. Defaults to a new one.
+            clean_trees (Optional[CleanTrees]): The verifier's clean trees. Defaults to new ones.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
-        self.checks_path = checks_path if checks_path else self.SCRIPTS / "tickets" / "checks.py"
         self.git = git if git else TicketGit()
         self.trees = trees if trees else GitTrees(self.git)
-        self.loader = loader if loader else HarnessScriptLoader()
+        self.clean_trees = clean_trees if clean_trees else CleanTrees()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
     ############################
-
-    def _load_checks(self) -> Optional[ModuleType]:
-        """Load the verifier's ``checks.py``, which makes and removes the clean trees.
-
-        Returns:
-            Optional[ModuleType]: The module, or ``None`` when it cannot be loaded.
-        """
-        try:
-            return self.loader.load(self.checks_path, self.CHECKS_MODULE)
-        except (ImportError, OSError, SyntaxError) as error:
-            self.logger.info("%s could not be loaded (%s).", self.checks_path.name, type(error).__name__)
-            self.notes.append(f"note: {self.checks_path.name} could not be loaded ({type(error).__name__}).")
-            return None
 
     def _rebuild(self, tree: Path, lock: str, command: Tuple[str, ...]) -> bytes:
         """Rebuild one lock in a clean tree and return its content.
@@ -179,7 +157,7 @@ class LockRebuilder:
             if not shutil.which(command[0])
         ]
         wanted = [(lock, command) for lock, command in wanted if shutil.which(command[0])]
-        checks = self._load_checks() if wanted else None
+        checks = self.clean_trees if wanted else None
         if checks is None:
             return {}, notes + [f"{lock} is not rebuilt: no clean tree can be made." for lock, _ in wanted]
         tree = Path(checks.isolated_tree(own, home))

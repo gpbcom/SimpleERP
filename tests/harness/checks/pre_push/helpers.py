@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[4]
-CHECKS = ROOT / ".claude" / "scripts" / "tickets" / "checks.py"
+SCRIPTS = ROOT / ".claude" / "scripts"
+CHECKS = SCRIPTS / "tickets" / "checks.py"
+PACKAGE_PARTS = ("__init__.py", "commands", "checks")
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "T",
     "GIT_AUTHOR_EMAIL": "t@example.com",
@@ -52,10 +54,19 @@ def git(cwd: Path, *args: str) -> str:
 
 
 def copy_checks(repo: Path, extra: Optional[Dict[str, str]] = None) -> None:
-    """Put ``checks.py`` and a stand-in ``ticket_refs.py`` that logs its runs in ``repo``, with ``extra`` files."""
+    """Put ``checks.py``, the parts of ``erp_harness`` it runs, and a stand-in ``ticket_refs.py`` that logs its runs in
+    ``repo``, with ``extra`` files."""
     folder = repo / ".claude" / "scripts" / "tickets"
     folder.mkdir(parents=True, exist_ok=True)
     shutil.copy(CHECKS, folder / "checks.py")
+    package = repo / ".claude" / "scripts" / "erp_harness"
+    package.mkdir(parents=True)
+    for part in PACKAGE_PARTS:
+        source = SCRIPTS / "erp_harness" / part
+        if source.is_dir():
+            shutil.copytree(source, package / part, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copy(source, package / part)
     for name, text in (extra or {}).items():
         (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text(text, encoding="utf-8")

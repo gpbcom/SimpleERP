@@ -14,7 +14,7 @@ from typing import List
 import pytest
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.kinds.layout.readme_checks import ReadmeChecks
 
 
 class TestChecksReadmes:
@@ -43,4 +43,4 @@ class TestChecksReadmes:
         self, tmp_path: Path, changed: List[str], folders: List[str]
     ) -> None:
         root = self.tree(tmp_path)
-        assert call(f"checks.readme_folders({changed!r}, Path({str(root)!r}))") == folders
+        assert ReadmeChecks().readme_folders(changed, root) == folders

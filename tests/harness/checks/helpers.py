@@ -9,16 +9,17 @@ from pathlib import Path
 from typing import Dict, Optional
 
 ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / ".claude" / "scripts" / "tickets"
+SCRIPTS = ROOT / ".claude" / "scripts"
 
 
 def call(expression: str, setup: str = "", env: Optional[Dict[str, str]] = None) -> object:
-    """Evaluate an expression of the ``checks`` module in a child process and return its JSON value.
+    """Evaluate an expression in a child process, with the parts of the checks as ``tools``, and return its JSON value.
 
-    ``env`` is added to the child's environment, such as a ``PATH`` that holds stand-in tools.
+    ``env`` is added to the child's environment, such as a ``TMPDIR`` that the checks must leave untouched.
     """
     code = (
-        f"import sys, json; sys.path.insert(0, {str(SCRIPTS)!r}); import checks; from pathlib import Path\n"
+        f"import sys, json; sys.path.insert(0, {str(SCRIPTS)!r}); from pathlib import Path\n"
+        "from erp_harness.checks.check_tools import CheckTools\ntools = CheckTools()\n"
         f"{setup}\nprint(json.dumps({expression}))"
     )
     result = subprocess.run(

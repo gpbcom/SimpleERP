@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.failures.environment_failures import EnvironmentFailures
 
 
 class TestChecksEnvironment:
@@ -15,12 +15,11 @@ class TestChecksEnvironment:
         (main / "backend/services/sales/src/erp_sales").mkdir(parents=True)
         tree.mkdir()
         out = "ModuleNotFoundError: No module named 'erp_sales'"
-        setup = f"checks.ROOT = Path({str(main)!r})"
-        assert call(f"checks.environment_failure(1, {out!r}, Path({str(tree)!r}))", setup) is False
+        assert EnvironmentFailures(main).environment_failure(1, out, tree) is False
 
     def test_a_third_party_module_missing_everywhere_is_the_environment(self, tmp_path: Path) -> None:
         out = "ModuleNotFoundError: No module named 'no_such_third_party_module'"
-        assert call(f"checks.environment_failure(1, {out!r}, Path({str(tmp_path)!r}))") is True
+        assert EnvironmentFailures().environment_failure(1, out, tmp_path) is True
 
     def test_a_missing_command_is_the_environment(self, tmp_path: Path) -> None:
-        assert call(f"checks.environment_failure(127, '', Path({str(tmp_path)!r}))") is True
+        assert EnvironmentFailures().environment_failure(127, "", tmp_path) is True

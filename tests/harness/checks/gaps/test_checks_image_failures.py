@@ -14,7 +14,8 @@ from typing import Dict, List
 import pytest
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.ticket_checks import TicketChecks
+from tests.harness.checks.recording_commands import RecordingCommands
 
 PACKAGE = "backend/services/sales"
 DOCKERFILE = f"{PACKAGE}/Dockerfile"
@@ -32,15 +33,9 @@ def a_package(tmp_path: Path, dockerfile: bool = True) -> Path:
 
 def failures(root: Path, changed: List[str], out: str) -> List[Dict[str, object]]:
     """Run a pytest check of the package that fails with ``out``, and return the failures it records."""
-    setup = (
-        f"root = Path({str(root)!r}); checks.ROOT = root\n"
-        f"checks.run = lambda command, cwd=None, env=None: (1, {out!r})\n"
-        f"c = checks.Checks('T9.06', root, {changed!r})\n"
-        f"c.check('pytest {PACKAGE}', ['uv', 'run', 'pytest', '{PACKAGE}/tests'], '{PACKAGE}/tests')"
-    )
-    found = call("c.failures", setup)
-    assert isinstance(found, list)
-    return found
+    checks = TicketChecks("T9.06", root, changed, RecordingCommands(1, out), repository=root)
+    checks.check(f"pytest {PACKAGE}", ["uv", "run", "pytest", f"{PACKAGE}/tests"], f"{PACKAGE}/tests")
+    return [dict(failure) for failure in checks.failures]
 
 
 class TestChecksImageFailures:

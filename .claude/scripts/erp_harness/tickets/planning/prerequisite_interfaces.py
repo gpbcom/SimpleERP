@@ -4,11 +4,11 @@ from __future__ import annotations
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.tickets.planning.source_interfaces import SourceInterfaces
+from erp_harness.tickets.start.start_rule import StartRule
 from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
@@ -21,7 +21,7 @@ class PrerequisiteInterfaces:
         INTERFACE_LINES_MAX (int): How many lines of interface one prerequisite gives at most.
         TYPESCRIPT_SUFFIXES (Tuple[str, ...]): The suffixes of the TypeScript and Vue sources.
         TYPESCRIPT_TESTS (re.Pattern[str]): A TypeScript test file, left out.
-        tickets (ModuleType): ``tickets.py``, which reads the ticket graph and the ``develop`` reference.
+        tickets (StartRule): The start rule, whose graph and ledger give the prerequisites and ``develop``.
         git (TicketGit): Runs git.
         sources (SourceInterfaces): Reads the interface of one source file.
         logger (Logger): Logger instance.
@@ -31,7 +31,6 @@ class PrerequisiteInterfaces:
           Its interface is that of the source files its own commits (not the merges) added or changed, as they are on
           that branch today.
         - The section says when it is truncated, so that a cap is never silent.
-        - ``tickets.py`` is not converted yet (TKT-33): it is read by its path and given here.
     """
 
     INTERFACE_LINES_MAX: ClassVar[int] = 150
@@ -40,7 +39,7 @@ class PrerequisiteInterfaces:
 
     def __init__(
         self,
-        tickets: ModuleType,
+        tickets: StartRule,
         git: Optional[TicketGit] = None,
         sources: Optional[SourceInterfaces] = None,
         logger: Optional[Logger] = None,
@@ -48,7 +47,7 @@ class PrerequisiteInterfaces:
         """Create the section.
 
         Args:
-            tickets (ModuleType): ``tickets.py``, loaded.
+            tickets (StartRule): The start rule of ``tickets.py``.
             git (Optional[TicketGit]): Runs git. Defaults to a new one.
             sources (Optional[SourceInterfaces]): Reads one source file's interface. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
@@ -142,11 +141,11 @@ class PrerequisiteInterfaces:
             List[str]: The lines of the section.
         """
         lines = ["## 🔌 Interfaces of the prerequisites", ""]
-        deps = [str(dep) for dep in self.tickets.graph(main).get(ticket, {}).get("deps", []) or []]
+        deps = self.tickets.graph_file.deps_of(self.tickets.graph_file.graph(main), ticket)
         if not deps:
             return [*lines, "- None: the ticket graph names no prerequisite.", ""]
         shared_branch = TicketHomes.SHARED_BRANCH
-        develop = self.tickets.develop_ref(main)
+        develop = self.tickets.ledger.develop_ref(main)
         shared = self.git.command(main, "rev-parse", "--verify", "--quiet", shared_branch, check=False)[0] == 0
         refs = [develop, shared_branch] if shared else [develop]
         lines += [

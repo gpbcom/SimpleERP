@@ -1,0 +1,181 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+import sys
+from logging import Logger, getLogger
+from typing import ClassVar, List, Optional
+
+# First-party imports
+from erp_harness.checks.check_commands import CheckCommands
+from erp_harness.checks.check_repository import CheckRepository
+from erp_harness.checks.ticket_verifier import TicketVerifier
+from erp_harness.checks.trees.clean_trees import CleanTrees
+from erp_harness.checks.verdicts.verdict_key import VerdictKey
+from erp_harness.checks.verdicts.verdict_store import VerdictStore
+from erp_harness.commands.harness_command import HarnessCommand
+
+
+class ChecksCommand(HarnessCommand):
+    """The command ``checks.py --ticket <ID> [--base develop] [--no-reuse]``: the done check of a ticket (TKT-6).
+
+    Run every applicable check of a ticket deterministically, save the evidence, and print the verdict as JSON.
+
+    Usage, from the repository root, on the ticket branch:
+        python3 .claude/scripts/tickets/checks.py --ticket T0.01 [--base develop] [--no-reuse]
+
+    Which checks apply is decided here, never by a model (TKT-6): a check whose target does not exist yet (no pnpm
+    workspace, no front-end package, no Python source for mypy, no ``helm`` on the PATH) is reported under
+    ``not_applicable`` with its reason. Only project code is checked with the AGENT.md tools (``backend/``,
+    ``frontend/``, ``plugins/``, ``sdk/``, ``infra/``, ``packs/``, ``tests/``, the layout of decision D438); the
+    ticket's documents are covered by ``ticket_refs.py check`` (TICKET.md, PLAN.md and PROGRESS.md refer to the
+    specification, TKT-2), which always runs, and ``plan.py check`` (the readable view of PLAN.md is up to date). Each
+    check's output is saved to ``docs/tickets/<ID>/tests-evidences/<check>.txt``. The last line printed is the JSON
+    verdict: ``{"passed": bool, "failures": [{"check", "file", "detail", "environment"}], "not_applicable": [...],
+    "passed_checks": [...]}``. A failure with ``environment: true`` comes from a missing tool or module, not from the
+    code. A wrong ticket prints the usage on stderr and exits 2.
+
+    Attributes:
+        USAGE (str): What the command prints to stderr when its arguments are wrong.
+        TICKET_OPTION (str): The option that names the ticket.
+        BASE_OPTION (str): The option that names the base branch.
+        NO_REUSE_OPTION (str): The option that runs every check whatever was recorded.
+        DEFAULT_BASE (str): The base branch when none is given.
+        runner (CheckCommands): Runs the commands of the checks.
+        repository (CheckRepository): Reads the repository and the ticket's own files.
+        trees (CleanTrees): Makes and removes the clean tree.
+        keys (VerdictKey): The key of what the code checks judge.
+        store (VerdictStore): Records and reuses the verdict that passed.
+        verifier (TicketVerifier): Runs the checks.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - Several tickets share the main checkout (TKT-16), and the AGENT.md tools read a whole workspace, so another
+          ticket's half-built work would fail this one. When the ticket has recorded its own files, every check runs in
+          a clean temporary worktree of ``HEAD`` holding only the ticket's own changes (TKT-6), made beside the main
+          checkout and removed afterwards, whatever happens (TKT-27); the evidence is still written to the ticket's
+          folder.
+        - A verdict that passed is recorded with the key of what it checked; a later run with the same key reuses it
+          instead of running the code checks again (``"reused"`` in the verdict, TKT-18), and the ticket's documents
+          are always checked again. ``--no-reuse`` runs every check whatever was recorded.
+    """
+
+    USAGE: ClassVar[
+        str
+    ] = """Run every applicable check of a ticket deterministically, save the evidence, and print the verdict as JSON.
+
+Usage, from the repository root, on the ticket branch:
+    python3 .claude/scripts/tickets/checks.py --ticket T0.01 [--base develop] [--no-reuse]
+
+Which checks apply is decided here, never by a model (TKT-6): a check whose target does not exist yet (no pnpm
+workspace, no front-end package, no Python source for mypy, no ``helm`` on the PATH) is reported under
+``not_applicable`` with its reason. Only project code is checked with the AGENT.md tools (``backend/``, ``frontend/``,
+``plugins/``, ``sdk/``, ``infra/``, ``packs/``, ``tests/``, the layout of decision D438); the ticket's documents are
+covered by ``ticket_refs.py check`` (TICKET.md, PLAN.md and PROGRESS.md refer to the specification, TKT-2), which
+always runs, and ``plan.py check`` (the readable view of PLAN.md is up to date). Each check's output is saved to
+``docs/tickets/<ID>/tests-evidences/<check>.txt``. The last line printed is the JSON verdict:
+``{"passed": bool, "failures": [{"check", "file", "detail", "environment"}], "not_applicable": [...], "passed_checks": [...]}``.
+A failure with ``environment: true`` comes from a missing tool or module, not from the code.
+
+Several tickets share the main checkout (TKT-16), and the AGENT.md tools read a whole workspace (``uv`` every
+member of the workspace, ``pnpm -r`` every package), so another ticket's half-built work would fail this one. When
+the ticket has recorded its own files, every check runs in a clean temporary worktree of ``HEAD`` holding only the
+ticket's own changes (TKT-6), made on disk beside the main checkout (``.<repository>-erp-checks/``, never ``/tmp``)
+and removed afterwards; the evidence is still written to the ticket's folder. Because that tree leaves the other
+tickets out, ``structure with open tickets`` counts the Python files of each folder with every open ticket's files.
+Each changed image is built and scanned with Trivy as CI's images job does (``trivy <folder>``), then removed.
+A ticket that changes an image folder, ``compose.e2e.yaml`` or a front end also starts the stack of
+``compose.e2e.yaml`` from the clean tree (``compose up``, its images built from it) and runs each front end's
+Playwright tests against it, as CI's e2e job does, before the push; the stack and its images are removed afterwards.
+
+A verdict that passed is recorded in ``<git common dir>/erp/<ID>/verified.json`` with the key of what it checked: the
+tree of ``HEAD`` with the ticket's own changes outside ``docs/tickets/<ID>/`` (a git tree written on a temporary
+index, as ``ticket_tree.py`` writes its trees), the files changed, the base, this script and the tools on the
+``PATH``, and the other open tickets' files. A later run with the same key reuses that verdict instead of running the
+code checks again (``"reused"`` in the verdict, TKT-18); the ticket's documents are always checked again, since the
+documents change between runs. ``--no-reuse`` runs every check whatever was recorded.
+"""  # noqa: E501
+    TICKET_OPTION: ClassVar[str] = "--ticket"
+    BASE_OPTION: ClassVar[str] = "--base"
+    NO_REUSE_OPTION: ClassVar[str] = "--no-reuse"
+    DEFAULT_BASE: ClassVar[str] = "develop"
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Create the command.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        super().__init__(logger if logger else getLogger(__name__))
+        self.runner = CheckCommands()
+        self.repository = CheckRepository(self.runner)
+        self.trees = CleanTrees(self.runner, self.repository)
+        self.keys = VerdictKey(self.runner, self.repository, self.trees)
+        self.store = VerdictStore(self.repository)
+        self.verifier = TicketVerifier(self.runner)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _option(self, args: List[str], option: str, default: str) -> str:
+        """Return the value that follows an option on the command line.
+
+        Args:
+            args (List[str]): The arguments.
+            option (str): The option.
+            default (str): The value when the option is absent.
+
+        Returns:
+            str: The value.
+        """
+        return args[args.index(option) + 1] if option in args else default
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def handle(self, argv: List[str]) -> int:
+        """Run the checks of the ticket named on the command line and print the JSON verdict.
+
+        Args:
+            argv (List[str]): ``--ticket <ID> [--base <branch>] [--no-reuse]``.
+
+        Returns:
+            int: 0 when every check passed, 1 when one failed, 2 on a usage error.
+
+        Notes:
+            A verdict recorded for the same ticket, base and files is reused unless ``--no-reuse`` is given, and the
+            clean tree is removed whatever happens (TKT-27). A check that stops on an error reports it on stderr, and
+            the error ends the command.
+        """
+        args = list(argv)
+        ticket = self._option(args, self.TICKET_OPTION, "")
+        base = self._option(args, self.BASE_OPTION, self.DEFAULT_BASE)
+        if not self.repository.TICKET_ID.fullmatch(ticket):
+            self.logger.info("Refused the arguments of checks.py.")
+            print(self.USAGE, file=sys.stderr)
+            return 2
+        root = self.repository.ROOT
+        changed = self.repository.changed_files(base, ticket)
+        self.trees.sweep_stale_trees()
+        key = self.keys.verify_key(ticket, base, changed)
+        recorded = None if self.NO_REUSE_OPTION in args else self.store.recorded_verdict(ticket, key)
+        if recorded is not None:
+            verdict = self.verifier.reused_checks(ticket, recorded)
+            print(json.dumps(verdict))
+            return 0 if verdict["passed"] else 1
+        tree = self.trees.isolated_tree(changed) if self.repository.own_paths(ticket) is not None else root
+        try:
+            verdict = self.verifier.run_checks(ticket, base, changed, tree)
+        except Exception as error:
+            self.logger.info("The checks of %s stopped on %s.", ticket, type(error).__name__)
+            print(f"The checks stopped: {type(error).__name__}: {error}", file=sys.stderr)
+            raise
+        finally:
+            if tree != root:
+                self.trees.remove_tree(tree)
+        if verdict["passed"]:
+            self.store.record_verdict(ticket, key, verdict, self.store.code_check_names(verdict))
+        print(json.dumps(verdict))
+        return 0 if verdict["passed"] else 1

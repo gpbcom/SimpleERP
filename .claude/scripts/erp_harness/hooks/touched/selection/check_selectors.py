@@ -7,10 +7,10 @@ import subprocess
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.checks.check_tools import CheckTools
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
 
 
@@ -100,25 +100,25 @@ class CheckSelectors:
                 continue
         return selected
 
-    def _package_folder(self, name: str, checks: Optional[ModuleType]) -> Optional[str]:
-        """Return the Python package folder (D438) of a file, through ``checks.py``'s ``package_of``.
+    def _package_folder(self, name: str, checks: Optional[CheckTools]) -> Optional[str]:
+        """Return the Python package folder (D438) of a file, through the verifier's ``package_of``.
 
         Args:
             name (str): The file.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             Optional[str]: The package folder, or ``None``.
         """
-        return checks.package_of(name) if checks is not None else None
+        return checks.packages.package_of(name) if checks is not None else None
 
-    def _python_tests(self, root: Path, files: List[str], checks: Optional[ModuleType]) -> List[str]:
+    def _python_tests(self, root: Path, files: List[str], checks: Optional[CheckTools]) -> List[str]:
         """Return the test folders the verifier and CI would run for these files, each run on its own.
 
         Args:
             root (Path): The tree checked.
             files (List[str]): The worker's files.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             List[str]: The test folders, sorted.
@@ -126,7 +126,7 @@ class CheckSelectors:
         folders: Set[str] = set()
         python = any(name.endswith(".py") and name.startswith(self.PROJECT_PREFIXES) for name in files)
         if python and checks is not None:
-            folders.update(checks.test_folders(files, root))
+            folders.update(checks.packages.test_folders(files, root))
         selected = self._detect_changes(root, files)
         if selected.get("repository") is True and (root / "tests").is_dir():
             folders.add("tests")
@@ -137,12 +137,12 @@ class CheckSelectors:
                     folders.add(f"{folder}/tests")
         return sorted(folders)
 
-    def _test_roots(self, files: List[str], checks: Optional[ModuleType]) -> Dict[Tuple[str, ...], List[str]]:
+    def _test_roots(self, files: List[str], checks: Optional[CheckTools]) -> Dict[Tuple[str, ...], List[str]]:
         """Group the Python test files the task wrote by the folder pytest runs them from.
 
         Args:
             files (List[str]): The worker's files.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             Dict[Tuple[str, ...], List[str]]: For each folder, its test modules; a helper loads its folder.
@@ -164,7 +164,7 @@ class CheckSelectors:
     ############################
 
     def select(
-        self, kind: str, root: Path, files: List[str], checks: Optional[ModuleType]
+        self, kind: str, root: Path, files: List[str], checks: Optional[CheckTools]
     ) -> Dict[Tuple[str, ...], List[str]]:
         """Return the groups a selector picks, each with the files it covers.
 
@@ -172,7 +172,7 @@ class CheckSelectors:
             kind (str): The selector: ``python-tests``, ``frontends``, ``pnpm-workspace`` or ``test-roots``.
             root (Path): The tree checked.
             files (List[str]): The worker's files.
-            checks (Optional[ModuleType]): The verifier's ``checks.py``, when loaded.
+            checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
             Dict[Tuple[str, ...], List[str]]: For each group, its captured values and its files; nothing for an

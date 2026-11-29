@@ -2,25 +2,21 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
-from typing import List
+from typing import List, Tuple
 
 # First-party imports
-from tests.harness.checks.helpers import call
+from erp_harness.checks.kinds.infra.helm_checks import HelmChecks
+from erp_harness.checks.ticket_checks import TicketChecks
+from tests.harness.checks.recording_commands import RecordingCommands
 
 CHANGED = ["infra/helm/charts/sales/templates/deployment.yaml"]
 
 
-def helm_run(root: Path, changed: List[str], installed: bool) -> List[List[str]]:
-    setup = (
-        f"checks.ROOT = Path({str(root)!r}); commands = []\n"
-        "checks.run = lambda command, cwd=None, env=None: (commands.append(command) or (0, ''))\n"
-        f"checks.shutil.which = lambda name: {'/usr/bin/helm' if installed else None!r}\n"
-        f"c = checks.Checks('T9.03', Path({str(root)!r}))\n"
-        f"checks.helm_checks(c, {changed!r})"
-    )
-    value = call("[commands, c.not_applicable]", setup)
-    assert isinstance(value, list)
-    return value
+def helm_run(root: Path, changed: List[str], installed: bool) -> Tuple[List[List[str]], List[str]]:
+    runner = RecordingCommands(tools={"helm": "/usr/bin/helm"} if installed else {})
+    checks = TicketChecks("T9.03", root, runner=runner, repository=root)
+    HelmChecks().apply(checks, changed)
+    return runner.commands, checks.not_applicable
 
 
 def charts(root: Path) -> Path:

@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+import time
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, Dict, List, Optional, Tuple
+
+# First-party imports
+from erp_harness.checks.check_repository import CheckRepository
+
+
+class VerdictStore:
+    """The record of the last verdict that passed, in ``<git common dir>/erp/<ID>/verified.json`` (TKT-18).
+
+    Attributes:
+        VERIFIED_FILE (str): The record, in the ticket's state folder.
+        DOCUMENT_CHECKS (Tuple[str, ...]): The checks of the ticket's documents, which are never reused.
+        repository (CheckRepository): Finds git's common directory.
+        logger (Logger): Logger instance.
+
+    Notes:
+        The push run after the person's code review checked the same code a minute after the last verify that passed
+        (28 times in P0, LV-P0-13): the code checks are not run again while the key of what they judge is the same.
+    """
+
+    VERIFIED_FILE: ClassVar[str] = "verified.json"
+    DOCUMENT_CHECKS: ClassVar[Tuple[str, ...]] = ("ticket refs", "plan view")
+
+    def __init__(self, repository: Optional[CheckRepository] = None, logger: Optional[Logger] = None) -> None:
+        """Create the store.
+
+        Args:
+            repository (Optional[CheckRepository]): Finds git's common directory. Defaults to a new one.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.repository = repository if repository else CheckRepository()
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def verified_path(self, ticket: str, root: Optional[Path] = None) -> Optional[Path]:
+        """Return ``<git common dir>/erp/<ID>/verified.json``, where the last verdict that passed is recorded.
+
+        Args:
+            ticket (str): The ticket ID.
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+
+        Returns:
+            Optional[Path]: The record, or None outside a repository.
+        """
+        common = self.repository.common_dir(root)
+        return common / self.repository.STATE_FOLDER / ticket / self.VERIFIED_FILE if common is not None else None
+
+    def recorded_verdict(
+        self, ticket: str, key: Dict[str, str], root: Optional[Path] = None
+    ) -> Optional[Dict[str, object]]:
+        """Return the recorded verdict of the code checks when it passed with the same key.
+
+        Args:
+            ticket (str): The ticket ID.
+            key (Dict[str, str]): The key of what the checks judge now.
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+
+        Returns:
+            Optional[Dict[str, object]]: The record, or None when there is none for this key.
+        """
+        path = self.verified_path(ticket, root)
+        if path is None or not path.is_file() or not key.get("tree"):
+            return None
+        try:
+            recorded = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            self.logger.debug("%s does not parse: it is not reused.", path)
+            return None
+        if isinstance(recorded, dict) and recorded.get("key") == key["key"]:
+            self.logger.info("Reusing the verdict of %s recorded at %s.", ticket, recorded.get("at"))
+            return recorded
+        return None
+
+    def record_verdict(
+        self,
+        ticket: str,
+        key: Dict[str, str],
+        verdict: Dict[str, object],
+        code_checks: List[str],
+        root: Optional[Path] = None,
+    ) -> None:
+        """Record a verdict that passed, with its key and the code checks it ran, for a later run to reuse.
+
+        Args:
+            ticket (str): The ticket ID.
+            key (Dict[str, str]): The key of what the checks judged.
+            verdict (Dict[str, object]): The verdict.
+            code_checks (List[str]): The checks of the verdict that judge the code.
+            root (Optional[Path]): The checkout, ``ROOT`` by default.
+        """
+        path = self.verified_path(ticket, root)
+        if path is None or not key.get("tree"):
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        listed = verdict.get("passed_checks", [])
+        passed = [str(name) for name in listed if str(name) in code_checks] if isinstance(listed, list) else []
+        record = {
+            "key": key["key"],
+            "tree": key["tree"],
+            "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "passed_checks": passed,
+            "not_applicable": verdict.get("not_applicable", []),
+        }
+        path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        self.logger.info("Recorded the verdict of %s for the tree %s.", ticket, key["tree"][:12])
+
+    def code_check_names(self, verdict: Dict[str, object]) -> List[str]:
+        """Return the checks of a verdict that judge the code: every check but those of the ticket's documents.
+
+        Args:
+            verdict (Dict[str, object]): The verdict.
+
+        Returns:
+            List[str]: The names of the code checks that passed.
+        """
+        passed = verdict["passed_checks"]
+        return (
+            [str(name) for name in passed if str(name) not in self.DOCUMENT_CHECKS] if isinstance(passed, list) else []
+        )

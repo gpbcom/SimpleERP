@@ -3,12 +3,13 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from types import ModuleType
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.checks.check_tools import CheckTools
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
 from erp_harness.tickets.planning.prerequisite_interfaces import PrerequisiteInterfaces
+from erp_harness.tickets.start.start_rule import StartRule
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 
@@ -21,8 +22,9 @@ class PlannerFacts:
         CONTAINER_READMES (Tuple[str, ...]): The READMEs of the container folders.
         SHARED_PREFIXES (Tuple[str, ...]): The folders whose pages no area lock covers.
         NEAR_LIMIT_MARGIN (int): How far below the folder limit a folder counts as near it.
-        tickets (ModuleType): ``tickets.py``, which reads the open tickets, their files and the ticket graph.
-        checks (ModuleType): The verifier's ``checks.py``, which counts the Python files of each folder.
+        tickets (StartRule): The start rule of ``tickets.py``, which reads the open tickets, their files and the
+            ticket graph.
+        checks (CheckTools): The parts of the verifier's checks, which count the Python files of each folder.
         git (TicketGit): Runs git.
         interfaces (PrerequisiteInterfaces): Writes the interfaces of the prerequisites.
         logger (Logger): Logger instance.
@@ -35,7 +37,6 @@ class PlannerFacts:
           allows; and the public interface of each prerequisite of the ticket graph (LV-P0-06, TKT-3).
         - **The facts are read deterministically, from git and the files: no model judges them.** Each section says
           when it is truncated, so that a cap is never silent.
-        - ``tickets.py`` and ``checks.py`` are not converted yet (TKT-33): they are read by their path and given here.
     """
 
     ROOT_SHARED_FILES: ClassVar[Tuple[str, ...]] = (
@@ -61,8 +62,8 @@ class PlannerFacts:
 
     def __init__(
         self,
-        tickets: ModuleType,
-        checks: ModuleType,
+        tickets: StartRule,
+        checks: CheckTools,
         git: Optional[TicketGit] = None,
         interfaces: Optional[PrerequisiteInterfaces] = None,
         logger: Optional[Logger] = None,
@@ -70,8 +71,8 @@ class PlannerFacts:
         """Create the facts.
 
         Args:
-            tickets (ModuleType): ``tickets.py``, loaded.
-            checks (ModuleType): ``checks.py``, loaded.
+            tickets (StartRule): The start rule of ``tickets.py``.
+            checks (CheckTools): The parts of the verifier's checks.
             git (Optional[TicketGit]): Runs git. Defaults to a new one.
             interfaces (Optional[PrerequisiteInterfaces]): Writes the interfaces section. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
@@ -96,7 +97,7 @@ class PlannerFacts:
             Set[str]: The ticket IDs, none when git cannot tell.
         """
         try:
-            finished: Set[str] = self.tickets.finished_tickets(main, self.tickets.develop_ref(main))
+            finished: Set[str] = self.tickets.ledger.finished_tickets(main, self.tickets.ledger.develop_ref(main))
         except SETicketTreeError:
             self.logger.debug("The finished tickets are not known.")
             finished = set()
@@ -113,12 +114,12 @@ class PlannerFacts:
             Dict[str, Set[str]]: Each other ticket and its files.
         """
         found: Dict[str, Set[str]] = {}
-        for other in self.tickets.open_tickets(main):
+        for other in self.tickets.ledger.open_tickets(main):
             if other != ticket:
-                found[other] = self.tickets.held_files(main, other)
+                found[other] = self.tickets.plans.held_files(main, other)
         for other in sorted(self._finished(main)):
             if other != ticket and other not in found:
-                found[other] = self.tickets.plan_files(main, other)
+                found[other] = self.tickets.plans.plan_files(main, other)
         return found
 
     def _open_section(self, holders: Dict[str, Set[str]], finished: Set[str]) -> List[str]:
@@ -139,7 +140,7 @@ class PlannerFacts:
             "ticket wait for its holder: plan around them.",
             "",
         ]
-        for other, files in sorted(holders.items(), key=lambda item: self.tickets.key(item[0])):
+        for other, files in sorted(holders.items(), key=lambda item: self.tickets.ledger.key(item[0])):
             state = "committed on feature/tickets, not merged" if other in finished else "open"
             listed = ", ".join(f"`{name}`" for name in sorted(files)) or "no file known yet"
             lines.append(f"- **{other}** ({state}): {listed}")
@@ -220,14 +221,14 @@ class PlannerFacts:
         """
         lines = ["## 📁 Folders at or near the folder limit (AGENT.md, File shape)", ""]
         try:
-            rules_root = main if (main / self.checks.CONVENTION_RULES).is_file() else self.checks.ROOT
-            rules = self.checks.load_convention_rules(rules_root)
+            rules_root = main if (main / self.checks.counts.CONVENTION_RULES).is_file() else self.checks.repository.ROOT
+            rules = self.checks.counts.load_convention_rules(rules_root)
         except (FileNotFoundError, ImportError) as error:
             self.logger.info("The convention rules could not be read (%s).", type(error).__name__)
             return [*lines, f"- Not known: the convention rules could not be read ({type(error).__name__}).", ""]
         files = set(self.git.command(main, "ls-tree", "-r", "--name-only", "HEAD", check=False)[1].splitlines())
         owners: Dict[str, List[str]] = {}
-        for ticket, paths in self.checks.open_ticket_files(main).items():
+        for ticket, paths in self.checks.repository.open_ticket_files(main).items():
             for path in paths:
                 owners.setdefault(path, []).append(ticket)
                 if (main / path).is_file():
@@ -237,7 +238,7 @@ class PlannerFacts:
         limit = int(rules.FOLDER_LIMIT)
         near = [
             (folder, paths)
-            for folder, paths in sorted(self.checks.python_file_counts(sorted(files), rules_root).items())
+            for folder, paths in sorted(self.checks.counts.python_file_counts(sorted(files), rules_root).items())
             if len(paths) >= limit - self.NEAR_LIMIT_MARGIN and self._in_areas(folder, areas)
         ]
         scope = "every folder" if "*" in areas else f"the folders of the ticket's areas ({', '.join(sorted(areas))})"
@@ -276,7 +277,8 @@ class PlannerFacts:
         """
         holders = self._held_by(main, ticket)
         finished = self._finished(main)
-        folders = self._folder_section(main, self.tickets.area_of(self.tickets.graph(main), ticket))
+        graph = self.tickets.graph_file
+        folders = self._folder_section(main, graph.area_of(graph.graph(main), ticket))
         interfaces = self.interfaces.interfaces_section(main, ticket)
         shared = self._shared_section(main, holders)
         head = self.git.command(main, "rev-parse", "--short", "HEAD", check=False)[1]
