@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 # Standard library imports
-import importlib.util
 import os
 import subprocess
 from pathlib import Path
-from types import ModuleType
 from typing import Dict
+
+# First-party imports
+from erp_harness.team.team_record import TeamRecord
 
 TICKET = "T9.01"
 GIT_ENV: Dict[str, str] = {
@@ -21,17 +22,8 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def script_path() -> Path:
-    return repo_root() / ".claude" / "scripts" / "team" / "worker_record.py"
-
-
-def load_module() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("worker_record", script_path())
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def load_module() -> TeamRecord:
+    return TeamRecord()
 
 
 def environment() -> Dict[str, str]:

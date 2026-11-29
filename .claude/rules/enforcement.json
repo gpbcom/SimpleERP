@@ -1091,12 +1091,12 @@
     "TKT-32": [
       {
         "kind": "script",
-        "path": ".claude/scripts/team/worker_record.py",
+        "path": ".claude/scripts/erp_harness/team/team_record.py",
         "what": "the formats, paths and ownership lookup of the team record that every other script shares"
       },
       {
         "kind": "script",
-        "path": ".claude/scripts/team/worker_contract.py",
+        "path": ".claude/scripts/erp_harness/team/contract_facts.py",
         "what": "reads the starting commit, roles and files from an approved work contract, through the contract lifecycle gate"
       },
       {

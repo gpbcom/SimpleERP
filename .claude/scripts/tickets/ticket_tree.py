@@ -15,9 +15,10 @@ from pathlib import Path
 from types import ModuleType
 from typing import Dict, List, Optional, Tuple, Union
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "team"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from integration import TeamIntegrationError, integrate_team  # noqa: E402
+from erp_harness.team.integration.team_integrator import TeamIntegrator  # noqa: E402
+from erp_harness.team.models.exceptions import SETeamError  # noqa: E402
 
 USAGE = """Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5, TKT-16).
 
@@ -1329,7 +1330,7 @@ def main() -> int:
         elif args.command == "integrate":
             output, code = integrate(top, args.ticket, args.task, args.resolved)
         elif args.command == "integrate-team":
-            output, code = integrate_team(
+            output, code = TeamIntegrator().integrate(
                 top, args.ticket, Path(args.contract).resolve(), [Path(path).resolve() for path in args.handoff]
             )
         elif args.command == "diff":
@@ -1344,7 +1345,7 @@ def main() -> int:
             if finished.get(PULL_REQUEST_ERROR):
                 print(f"❌ Committed and pushed, but {finished[PULL_REQUEST_ERROR]}", file=sys.stderr)
                 code = 1
-    except (TicketTreeError, TeamIntegrationError) as error:
+    except (TicketTreeError, SETeamError) as error:
         print(f"❌ {error}", file=sys.stderr)
         return 1
     text = output if isinstance(output, str) else json.dumps(output)

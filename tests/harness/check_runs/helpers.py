@@ -1,24 +1,18 @@
 from __future__ import annotations
 
 # Standard library imports
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
-from types import ModuleType
 from typing import Dict, List
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-MODULE_PATH = REPO_ROOT / ".claude" / "scripts" / "verification" / "check_runs.py"
+# First-party imports
+from erp_harness.verification.checks.check_runner import CheckRunner
+
 RESULT_KEYS = ["name", "command", "exit_code", "evidence", "status", "reason"]
 
 
-def load_check_runs() -> ModuleType:
-    """Import ``check_runs.py`` by path, when a test runs, so that collection works before it exists."""
-    spec = spec_from_file_location("check_runs_under_test", MODULE_PATH)
-    assert spec is not None, f"Cannot load {MODULE_PATH}."
-    assert spec.loader is not None, f"Cannot load {MODULE_PATH}."
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def load_check_runs() -> CheckRunner:
+    """Return the runner of the required checks."""
+    return CheckRunner()
 
 
 def a_check(name: str, command: str) -> Dict[str, str]:
