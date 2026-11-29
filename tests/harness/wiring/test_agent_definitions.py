@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import ClassVar, Dict
+from typing import ClassVar, Dict, Tuple
 
 # Third-party imports
 import pytest
@@ -12,6 +12,7 @@ from tests.harness.wiring.helpers import agent_body, agent_files, agent_frontmat
 
 class TestAgentDefinitions:
     WORKERS = ("test-writer", "implementer", "frontend-implementer", "doc-writer")
+    RETIRED_FOLDERS: ClassVar[Tuple[str, ...]] = ("backend/services",)
 
     MODEL_KEY: ClassVar[str] = "model"
     EFFORT_KEY: ClassVar[str] = "effort"
@@ -160,3 +161,16 @@ class TestAgentDefinitions:
             "never edits a file, chooses a side or merges",
         ):
             assert phrase in body, phrase
+
+    def test_no_agent_definition_names_a_folder_a_decision_retired(self) -> None:
+        stale = [
+            f"{path.name}: {folder}"
+            for path in agent_files()
+            for folder in self.RETIRED_FOLDERS
+            if folder in path.read_text(encoding="utf-8")
+        ]
+        assert stale == [], f"these agents would send their workers to a retired folder (D576): {stale}"
+
+    def test_the_python_workers_put_a_service_directly_under_backend(self) -> None:
+        for name in ("implementer", "test-writer"):
+            assert "backend/<service>/" in agent_body(agent_path(name)), name
