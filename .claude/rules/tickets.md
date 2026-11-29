@@ -22,9 +22,9 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
   Workers run in their own worktrees and hand off uncommitted patches (`ticket_tree.py start`, `handoff`, `integrate`);
   no agent commits, merges, rebases, stashes, resets or pushes; `finish` makes the ticket's one commit, only its own
   files.
-- <a id="tkt-6"></a>[**TKT-6**](../../docs/harness/rules/tkt-6.md) **Done.** Done means `checks.py` passing in a clean
-  tree of the ticket's own changes, the reviewer's approval, the documents written, Playwright for its screens, the
-  person's push approval, then one commit merged into `develop`.
+- <a id="tkt-6"></a>[**TKT-6**](../../docs/harness/rules/tkt-6.md) **Done.** Done means `checks.py` passing on the
+  ticket's own changes merged onto `origin/develop`, the reviewer's approval, the documents written, Playwright for
+  its screens, the person's push approval, then one commit merged into `develop`.
 - <a id="tkt-7"></a>[**TKT-7**](../../docs/harness/rules/tkt-7.md) **Models and cost (balanced tier).** Each agent's
   model and effort are fixed: opus for the planner and the reviewer, sonnet for the coding agents, haiku for documents
   and fixed commands; every fixed command of one gate runs in one runner step.
