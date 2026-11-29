@@ -32,7 +32,12 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
    `**/tests/**`), as `AGENT.md` says.
    **A ticket that changes the harness or CI Python** (`.claude/`, `.github/scripts/`: TKT-33) gets what CI's
    `repository` job runs for it: `ruff check` and `ruff format --check` on the changed files and `pytest tests -n 2`;
-   CI runs no mypy there, so neither does `checks.py` (the check says so), and no package's own tests run for it;
+   CI runs no mypy there, so neither does `checks.py` (the check says so), and no package's own tests run for it.
+   **For a change to shared back-end paths, the local checks select the same front-end packages CI would**: a change
+   outside `frontend/` and the pnpm workspace files runs lint, type check and tests on each front-end project that
+   CI's `detect_changes.py` selects for it (`CiSelection`), so `backend/models/` and `backend/shared/` check every
+   front end, and a back-end catalogue that `frontend/packages/i18n` mirrors checks that package (T1.39's new error
+   code passed `checks.py` and failed CI in `frontend/packages/i18n`);
 2. the **reviewer** approves the diff against `TICKET.md`, the specifications (citing the decisions `Dnnn` it applies)
    and the rules (`AGENT.md`, TKT), and returns a short review note, written to `REVIEW.md`;
 3. `EXPLAIN.md`, `IMPLEMENTATION.md` (TKT-14), `REVIEW.md` and `PROGRESS.md` are written, with the evidence in
@@ -85,7 +90,9 @@ repaired by hand in a bridge pull request, and T1.17 took three verifier rounds 
 
 **Check:** `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
 `tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
-tree, those of `tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
+tree, `tests/harness/checks/runs/test_checks_front_end.py` that a change to
+`backend/models/conf/catalogs/error_codes.yaml` checks `frontend/packages/i18n`, those of
+`tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
 (`test_checks_e2e.py`), that a verdict is reused only on unchanged code (`test_checks_reuse.py`), and that the
 ticket is checked onto `origin/develop` (`test_checks_onto_develop.py`: a rule merged on `develop` after the shared
 branch left it fails the ticket, a change that does not merge fails on the conflicting file, a verdict is not reused

@@ -57,6 +57,9 @@ class DetectChangesCommand(CiCommand):
     ``exceptions/``, ``catalogs/yaml_catalog.py``, ``catalogs/exceptions/``), a module the tree does not hold, and any
     other path under ``backend/models/`` select everything.
 
+    A back-end catalogue that a front-end project's tests read (the error and refusal codes, which
+    ``frontend/packages/i18n`` mirrors) also selects that project, when it exists.
+
     A shared path (the root lock files and manifests, ``backend/shared/``, ``compose.e2e.yaml``, ``.dockerignore``,
     ``.github/scripts/`` and the reusable workflows, ``terraform.yml`` and ``helm.yml`` included) selects everything
     that exists. ``--all`` does the same without reading stdin. A folder that does not exist yet is never listed, so

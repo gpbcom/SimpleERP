@@ -1,10 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-import json
 import re
-import subprocess
-import sys
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
@@ -12,18 +9,18 @@ from typing import ClassVar, Dict, List, Optional, Set, Tuple
 # First-party imports
 from erp_harness.checks.check_tools import CheckTools
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
+from erp_harness.layout.ci_selection import CiSelection
 
 
 class CheckSelectors:
     """The selectors of the catalogue's rules: the folders and projects a worker's change calls checks for (TKT-13).
 
     Attributes:
-        DETECT_CHANGES (str): CI's selection of the changed parts, relative to the tree checked.
-        TIMEOUT_S (int): How long CI's selection may run.
         PROJECT_PREFIXES (Tuple[str, ...]): The folders of project code, whose Python files select tests.
         PNPM_WORKSPACE_FILES (Tuple[str, ...]): The files of the pnpm workspace.
         TEST_MODULE (re.Pattern[str]): A test module, run by itself; any other test file loads its folder.
         notes (List[str]): The notes for the person, in the order they arise: the hook prints them on stderr.
+        ci (CiSelection): CI's selection of the changed parts, from ``detect_changes.py`` of the tree checked.
         logger (Logger): Logger instance.
 
     Notes:
@@ -36,8 +33,6 @@ class CheckSelectors:
         - ``test-roots``: the test files the task wrote, grouped by the folder pytest runs them from.
     """
 
-    DETECT_CHANGES: ClassVar[str] = ".github/scripts/changes/detect_changes.py"
-    TIMEOUT_S: ClassVar[int] = 600
     PROJECT_PREFIXES: ClassVar[Tuple[str, ...]] = (
         "backend/",
         "frontend/",
@@ -50,14 +45,16 @@ class CheckSelectors:
     PNPM_WORKSPACE_FILES: ClassVar[Tuple[str, ...]] = ("package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml")
     TEST_MODULE: ClassVar[re.Pattern[str]] = re.compile(r"(^|/)test_[^/]*\.py$|_test\.py$")
 
-    def __init__(self, notes: List[str], logger: Optional[Logger] = None) -> None:
+    def __init__(self, notes: List[str], ci: Optional[CiSelection] = None, logger: Optional[Logger] = None) -> None:
         """Create the selectors.
 
         Args:
             notes (List[str]): The notes for the person, shared with the other parts of the hook.
+            ci (Optional[CiSelection]): CI's selection of the changed parts. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
+        self.ci = ci if ci else CiSelection()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -74,30 +71,9 @@ class CheckSelectors:
         Returns:
             Dict[str, object]: Each key CI's selection prints, with its JSON value, or nothing.
         """
-        script = root / self.DETECT_CHANGES
-        if not script.is_file() or not files:
-            return {}
-        try:
-            result = subprocess.run(
-                [sys.executable, str(script), "--root", str(root)],
-                cwd=root,
-                input="\n".join(files),
-                capture_output=True,
-                text=True,
-                timeout=self.TIMEOUT_S,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            self.logger.info("%s did not run (%s).", self.DETECT_CHANGES, type(error).__name__)
-            self.notes.append(f"note: {self.DETECT_CHANGES} did not run ({type(error).__name__}).")
-            return {}
-        selected: Dict[str, object] = {}
-        for line in result.stdout.splitlines() if result.returncode == 0 else []:
-            key, _, value = line.partition("=")
-            try:
-                selected[key] = json.loads(value)
-            except json.JSONDecodeError:
-                continue
+        selected = self.ci.select(root, files)
+        if self.ci.failure:
+            self.notes.append(f"note: {self.ci.DETECT_CHANGES} did not run ({self.ci.failure}).")
         return selected
 
     def _package_folder(self, name: str, checks: Optional[CheckTools]) -> Optional[str]:
@@ -181,7 +157,7 @@ class CheckSelectors:
         if kind == "python-tests":
             return {(folder,): [] for folder in self._python_tests(root, files, checks)}
         if kind == "frontends":
-            value = self._detect_changes(root, files).get("typescript")
+            value = self._detect_changes(root, files).get(self.ci.TYPESCRIPT)
             return {(str(folder),): [] for folder in value} if isinstance(value, list) else {}
         if kind == "pnpm-workspace":
             touched = any(name.startswith("frontend/") or name in self.PNPM_WORKSPACE_FILES for name in files)
