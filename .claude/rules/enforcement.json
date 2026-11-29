@@ -585,7 +585,7 @@
       {
         "kind": "test",
         "path": "tests/harness/ticket_tree/test_ticket_tree_follow_develop.py",
-        "what": "follow-develop moves the shared branch to develop keeping the tickets' uncommitted work, merges a file both changed, changes nothing on a conflict or when the branch holds its own commits"
+        "what": "follow-develop moves the shared branch to develop keeping the tickets' uncommitted work, merges a file both changed, changes nothing on a conflict or when the branch holds its own commits; removes every path develop deleted or moved away, its stale bytecode and the folders left empty, keeps a ticket's own file there, refuses a moved file a ticket changed and never brings back a file a ticket moved"
       },
       {
         "kind": "test",
@@ -601,6 +601,11 @@
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
         "what": "a ticket whose ticket-run is at its gate counts as running and holds its area: no CAN START for it or for a ticket of the same area"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/start_rule/test_tickets_next_agrees_with_check.py",
+        "what": "next, watch and check give one answer for every ticket, of a fixture graph and of the real ticket graph: check refuses a ticket sharing an area with a run at its gate, watch offers only what next returns, a ticket next holds back waits only for one it returns"
       }
     ],
     "TKT-17": [

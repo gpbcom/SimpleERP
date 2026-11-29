@@ -31,7 +31,12 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 
   - a ticket whose `ticket-run` workflow is live (read from the workflows' journals under `CLAUDE_CONFIG_DIR`)
     counts as running even before its `prepare` records it: `next` and `watch` never offer it again, and an approved
-    ticket that shares one of its areas or plan files waits for it, as for an open ticket.
+    ticket that shares one of its areas or plan files waits for it, as for an open ticket, in `check` too.
+
+  **`check`, `next`, `resolve` and `watch` take one decision**, `StartRule.problems`: an approved ticket may start in
+  a group exactly when `check` lets it start and no earlier ticket of the group that may start changes one of its
+  areas or plan files. That one is held back with a note (`note: <ID> waits for <other>, which starts now and
+  changes ...`), and `watch` prints `▶️ CAN START` only for the tickets `next` returns.
 
   `/ticket-run <ID> --force` starts anyway, on the person's decision, and logs the problems in `PROGRESS.md`. The verdict is the
   exit code of `tickets.py check`, reported unchanged by the `runner` agent: no agent judges the start rule.
@@ -46,8 +51,13 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `feature/tickets` (the tickets committed on it are merged), `python3 .claude/scripts/tickets/ticket_tree.py
   follow-develop --ticket <ID>` moves the branch to `origin/develop`, so a harness fix merged on `develop` reaches the
   running tickets. Their uncommitted work stays: a file only `develop` changed is updated, a file both changed gets a
-  three-way merge, and nothing changes at all when one of them conflicts. While the branch cannot move, `checks.py`
-  still checks each ticket's own changes merged onto `origin/develop`, as CI will (TKT-6).
+  three-way merge, and nothing changes at all when one of them conflicts. **The main checkout then matches the new
+  branch for every path `develop` deleted or moved away**: both paths of a moved file count (`git diff
+  --no-renames`), so the old path is removed with the stale `__pycache__` bytecode of a removed Python file and the
+  folders left empty, and the output lists them (`removed`, `cleaned`). A running ticket's own uncommitted file is
+  never touched: a ticket's new file in such a folder stays, a moved file a ticket changed conflicts, and a file a
+  ticket moved is never brought back. While the branch cannot move, `checks.py` still checks each ticket's own
+  changes merged onto `origin/develop`, as CI will (TKT-6).
 - `python3 .claude/scripts/tickets/tickets.py list` shows the open tickets and the files each owns; `prune` removes the
   worktrees of tickets started before this rule once they are merged, and puts the main checkout back on `develop`
   once no ticket is open and `feature/tickets` is merged. VS Code's Source Control shows the uncommitted work of every
@@ -59,10 +69,17 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 running them one at a time leaves the agents idle while the person reviews. Area locks keep two tickets from changing
 the same code, so their pull requests merge without conflicts. In P0, T0.09, T0.10 and T0.12 each added a library at
 once: the shared `uv.lock` held all three, which none could commit, and T0.03, T0.05, T0.09, T0.10 and T0.12 stopped
-on review findings about it (LV-P0-02 of [the P0 report](../../tickets/HARNESS-EFFICIENCY-P0.md)).
+on review findings about it (LV-P0-02 of [the P0 report](../../tickets/HARNESS-EFFICIENCY-P0.md)). After #942,
+`follow-develop` left in the main checkout the old paths of the files moved out of `api/http/` (a rename named only
+its new path), untracked leftovers that confused the hooks, the scanners and later runs. And `next` held T1.15 back
+while `check` let it start, since `check` did not count a run at its gate and `watch` offered two tickets of one area
+where `next` returned one: the coordinator started it on `check`'s word.
 
 **Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass, among them
 `tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py` (a manifest holds its lock file),
 `tests/harness/checks/gaps/test_checks_structure_across_tickets.py` and
 `tests/harness/check_touched/runs/test_check_touched_open_tickets.py` (the folder limit across tickets, in the verifier
-and in the worker).
+and in the worker), `tests/harness/ticket_tree/test_ticket_tree_follow_develop.py` (nothing `develop` deleted or
+moved stays behind, a ticket's own files untouched) and
+`tests/harness/tickets/start_rule/test_tickets_next_agrees_with_check.py` (`next`, `watch` and `check` agree on every
+ticket of a fixture graph and of the real ticket graph).

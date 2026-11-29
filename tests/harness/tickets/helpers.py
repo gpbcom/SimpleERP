@@ -3,8 +3,10 @@ from __future__ import annotations
 # Standard library imports
 import json
 import os
+import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -154,3 +156,27 @@ def add_remote(main: Path, *branches: str) -> Path:
     git(main, "push", "-q", "origin", "develop", "master", *branches)
     git(main, "fetch", "-q", "origin")
     return remote
+
+
+def plan_run(
+    config: Path, main: Path, ticket: str, returned: bool, age_s: float, workflow: str = "ticket-plan"
+) -> None:
+    """Write the transcripts of a ticket workflow run (``ticket-plan`` or ``ticket-run``), as Claude Code keeps them."""
+    session = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(main.resolve())) / "session"
+    run_id = f"wf_{workflow}"
+    (session / "workflows" / "scripts").mkdir(parents=True, exist_ok=True)
+    (session / "workflows" / "scripts" / f"{workflow}-{run_id}.js").write_text(
+        "export const meta = {}\n", encoding="utf-8"
+    )
+    run = session / "subagents" / "workflows" / run_id
+    run.mkdir(parents=True, exist_ok=True)
+    events: List[Dict[str, object]] = [
+        {"type": "launched"},
+        {"type": "started", "key": "k1", "label": f"planner {ticket}"},
+    ]
+    if returned:
+        events.append({"type": "result", "key": "k1", "result": {}})
+    journal = run / "journal.jsonl"
+    journal.write_text("\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8")
+    moment = time.time() - age_s
+    os.utime(journal, (moment, moment))
