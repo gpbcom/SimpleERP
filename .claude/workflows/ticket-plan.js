@@ -79,14 +79,31 @@ function verdictOf(step, expect) {
   const passed = step.exit_code === expect.exit && (!expect.quiet || step.output.length === 0)
   return { passed, problems: step.output, exit_code: step.exit_code }
 }
+// TKT-7: the steps the shell must have run, whose marks the runner did not report: every step without a guard, and
+// every guarded step whose guards all exited 0. A step whose guard failed was rightly skipped.
+function unreportedOf(parsed, steps) {
+  return steps
+    .filter(s => (s.when || []).every(n => parsed[n] && parsed[n].exit_code === 0))
+    .map(s => s.name)
+    .filter(n => parsed[n].ran === false || parsed[n].exit_code === null)
+}
+// TKT-7: a runner that reports nothing (no result, an empty output, or lines without the marks of the steps the shell
+// ran) did not report: that is never a verdict. A T1.39 gate got {"exit_code": 0, "output": []} and stopped on "Plan
+// not approved" although the plan was approved. Its step runs once more, the same command line for the same runner
+// (every harness command can run again, TKT-23), and null after a second silence, which each caller reports as such.
 async function runSteps(dir, steps, opts) {
-  const ran = await agent(
+  const prompt =
     `Run exactly this one command line, in one Bash call, and nothing else: ${batchLine(dir, steps)}\n` +
-    `Report every line it printed, in order, the ${STEP_MARK} and ${EXIT_MARK} lines included, and in exit_code the number after the last ${EXIT_MARK}.`,
-    { agentType: 'runner', schema: RUN, ...opts },
-  )
-  if (!ran) return null
-  return parseSteps(ran.output, steps.map(s => s.name), ran.exit_code)
+    `Report every line it printed, in order, the ${STEP_MARK} and ${EXIT_MARK} lines included, and in exit_code the number after the last ${EXIT_MARK}.`
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const ran = await agent(prompt, { agentType: 'runner', schema: RUN, ...opts })
+    const lines = ran && Array.isArray(ran.output) ? ran.output : []
+    const parsed = parseSteps(lines, steps.map(s => s.name), ran ? ran.exit_code : null)
+    const missing = unreportedOf(parsed, steps)
+    if (ran && !missing.length) return parsed
+    log(`The runner of ${(opts && opts.label) || 'a step'} did not report ${missing.join(', ') || 'its result'} (attempt ${attempt} of 2)`)
+  }
+  return null
 }
 // LV-P0-09, TKT-10: a text given to a command as one shell word, in single quotes, each quote of its own written '\''.
 // The rows of the Events table hold quotes, $ and backticks (file names, commands, findings): in double quotes the

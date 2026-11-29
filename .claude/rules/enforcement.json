@@ -333,6 +333,11 @@
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
         "what": "the gate runs ticket_tree.py status and prepare with --brief: the integrated tasks, the home and the tree, not the list of the ticket's own files"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/unreported/test_unreported_runner_steps.py",
+        "what": "a runner step that reports nothing (no result, an empty output, or lines without the marks of the steps that ran) is retried once with the same command line and never read as a verdict; silent twice, the gate stops with that, never with Plan not approved (T1.39)"
       }
     ],
     "TKT-8": [
