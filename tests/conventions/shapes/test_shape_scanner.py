@@ -7,6 +7,7 @@ from typing import ClassVar, Dict, Tuple
 
 import pytest
 
+from tests.conventions import helpers
 from tests.conventions.shapes.shape_scanner import ShapeScanner
 
 
@@ -92,6 +93,17 @@ class TestShapeScanner:
             },
         ),
     }
+    MODELS: ClassVar[str] = "backend/models"
+    ROOTS_FILE: ClassVar[str] = f"{MODELS}/src/erp_models/exceptions/base_exceptions.py"
+    ROOTS: ClassVar[str] = (
+        "class SEException(Exception):\n    pass\n\n\n"
+        "class SEError(SEException):\n    pass\n\n\n"
+        "class SEInvalidModelException(SEException):\n    pass\n"
+    )
+    MODELS_TREE: ClassVar[Dict[str, str]] = {
+        f"{MODELS}/Dockerfile": "FROM scratch\n",
+        f"{MODELS}/pyproject.toml": '[project]\nname = "erp-models"\n',
+    }
     PENDING_OFFENCES: ClassVar[Dict[str, str]] = {
         f"{PENDING_SRC}/models/enums/thing.py": "class Thing:\n    pass\n",
         f"{PENDING}/tests/models/enums/test_thing.py": "class TestThing:\n    pass\n",
@@ -107,6 +119,10 @@ class TestShapeScanner:
         "enum_files_without_tests",
         "misplaced_exceptions",
     )
+
+    @pytest.fixture(autouse=True)
+    def platform_is_pending(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(helpers, "SHAPES_PENDING", frozenset({"platform"}))
 
     def write(self, root: Path, files: Dict[str, str]) -> ShapeScanner:
         for name, text in {**self.CLEAN_TREE, **files}.items():
@@ -146,3 +162,13 @@ class TestShapeScanner:
 
     def test_only_the_converted_package_is_listed(self, tmp_path: Path) -> None:
         assert self.write(tmp_path, {}).converted_folders() == [tmp_path / self.SALES]
+
+    def test_the_roots_of_the_se_hierarchy_are_accepted_in_their_file(self, tmp_path: Path) -> None:
+        scanner = self.write(tmp_path, {**self.MODELS_TREE, self.ROOTS_FILE: self.ROOTS})
+        assert scanner.misplaced_exceptions() == []
+
+    @pytest.mark.parametrize("other", ["base_errors.py", "other_exceptions.py", "roots.py"])
+    def test_the_same_roots_in_any_other_file_are_reported(self, tmp_path: Path, other: str) -> None:
+        other_file = f"{self.MODELS}/src/erp_models/exceptions/{other}"
+        scanner = self.write(tmp_path, {**self.MODELS_TREE, other_file: self.ROOTS})
+        assert len(scanner.misplaced_exceptions()) == 3

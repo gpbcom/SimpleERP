@@ -96,7 +96,7 @@ sequenceDiagram
    `get(None)`, and the router answers 404 when it returns `None`.
 4. **An unsupported operation is refused by `_not_supported`.** A subclass that does not support an operation calls
    `self._not_supported("delete")` in [`base_service.py`](src/erp_entities/service/base_service.py). It logs the refusal
-   at `ERROR`, then raises `SEOperationNotSupportedError` from [`erp_models`](../../models/src/erp_models/exceptions/errors/se_operation_not_supported_error.py).
+   at `ERROR`, then raises `SEOperationNotSupportedError` from [`erp_models`](../../models/src/erp_models/exceptions/errors/operation_not_supported_errors.py).
 5. **The 405 answer.** The exception reaches the `OperationNotSupportedHandler` of
    [`erp_context`](../context/src/erp_context/api/problems/operation_not_supported_handler.py), registered by each
    application, which answers problem+json with the status 405.

@@ -1,6 +1,11 @@
-from erp_platform.storage.catalogs.exceptions.se_error_code_catalog_unreadable_error import (
-    SEErrorCodeCatalogUnreadableError,
-)
-from erp_platform.storage.catalogs.exceptions.se_error_code_storage_error import SEErrorCodeStorageError
+from __future__ import annotations
 
-__all__ = ["SEErrorCodeCatalogUnreadableError", "SEErrorCodeStorageError"]
+from erp_platform.storage.catalogs.exceptions.error_code_storage_errors import (
+    SEErrorCodeCatalogUnreadableError,
+    SEErrorCodeStorageError,
+)
+
+__all__ = [
+    "SEErrorCodeCatalogUnreadableError",
+    "SEErrorCodeStorageError",
+]

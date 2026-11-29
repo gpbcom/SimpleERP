@@ -85,7 +85,7 @@ flowchart LR
    `event_id`, an `event_type`, a `company_id`, an `occurred_at` in UTC and a JSON `payload` whose schema belongs to the
    event type.
 3. **Commit or roll back both.** `add` never commits or rolls back. A failed write, or an `event_id` already in the
-   table, raises [`SEOutboxStoreError`](src/erp_outbox/models/exceptions/se_outbox_store_error.py).
+   table, raises [`SEOutboxStoreError`](src/erp_outbox/models/exceptions/outbox_errors.py).
 
 The table keeps the write order in `sequence`, the unique `event_id`, the envelope as JSON, and `published_at`, empty
 until the event is published.
@@ -113,7 +113,7 @@ The relay makes one pass and does not loop, retry or wait. The service schedules
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
 a dashed edge a link graphify inferred rather than read. Its most connected nodes are `OutboxRelay`, `OutboxStore`,
-`Publisher`, `SqliteOutboxStore` and the exception base `SEOutboxStoreError`. The inferred links show the relay using
+`Publisher`, `SqliteOutboxStore` and the exception `SEOutboxStoreError`, whose base is `SEOutboxError`. The inferred links show the relay using
 the store and the publisher, and the SQLite factory wiring them together. The
 [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
@@ -134,7 +134,7 @@ backend/shared/outbox/
 │   ├── service/
 │   │   ├── relay/                          # OutboxRelay, one publishing pass
 │   │   └── factories/                      # RelayFactory, and sqlite/SqliteRelayFactory
-│   └── models/exceptions/                  # SEOutboxError, SEOutboxStoreError, SEOutboxPublishError
+│   └── models/exceptions/                  # outbox_errors.py: SEOutboxError and its subclasses
 └── tests/                                  # Mirrors src/erp_outbox/, with refusing and unmarkable stand-ins
 ```
 

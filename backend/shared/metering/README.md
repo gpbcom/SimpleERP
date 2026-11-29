@@ -87,7 +87,7 @@ One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_c
 
 1. **Check.** The client asks the server whether the budget of the [`PaidCall`](src/erp_metering/models/calls/paid_call.py)
    has room (`POST /v1/budget-checks`). A spent budget raises
-   [`SEMeteringBudgetExhaustedError`](src/erp_metering/models/metering/exceptions/se_metering_budget_exhausted_error.py)
+   [`SEMeteringBudgetExhaustedError`](src/erp_metering/models/metering/exceptions/metering_errors.py)
    unless the call has a legal duty, which is flagged `over_budget` and goes on.
 2. **Reserve.** The estimated cost is reserved (`POST /v1/reservations`). A `409` is a refusal, treated like a spent
    budget.
@@ -133,9 +133,11 @@ backend/shared/metering/
 ├── pyproject.toml                        # The uv package erp-metering (erp-models, erp-outbox, httpx)
 ├── src/erp_metering/
 │   ├── models/
-│   │   ├── calls/                        # PaidCall, BudgetCheck, Reservation, Settlement, and their exceptions
-│   │   ├── events/                       # UsageEvent, the metering.usage payload, and its exceptions
-│   │   └── metering/exceptions/          # SEMeteringError and its four children
+│   │   ├── calls/                        # PaidCall, BudgetCheck, Reservation, Settlement
+│   │   │   └── exceptions/               # Grouped by model: budget_check, paid_call, reservation, settlement
+│   │   ├── events/                       # UsageEvent, the metering.usage payload
+│   │   │   └── exceptions/               # usage_event_exceptions.py
+│   │   └── metering/exceptions/          # metering_errors.py: SEMeteringError and its four children
 │   ├── storage/
 │   │   ├── servers/                      # MeteringServerRepository, the HTTP client of the server
 │   │   └── events/                       # UsageEventWriter, writes through the outbox

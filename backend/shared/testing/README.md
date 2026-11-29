@@ -110,9 +110,9 @@ Every runnable is built through its factory and closed in a `finally` block.
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
-a dashed edge a link graphify inferred rather than read. Its most connected nodes are `SyntheticCatalog`,
-`StandInServer`, `PostgresTestServer`, `TestingPlugin`, `StandInHandler` and `PostgresServerConfig`. Most of the graph is
-the models and their field exceptions. The inferred links show `TestingPlugin` using the factories, the context and the
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are the exception packages of the
+stand-in, PostgreSQL and synthetic models, then `SyntheticCompany`, `PostgresTestServer`, `PostgresConnection`,
+`TestingPlugin`, `StandInHandler` and `SyntheticCatalog`. Most of the graph is the models and their exceptions. The inferred links show `TestingPlugin` using the factories, the context and the
 log capture. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
@@ -134,7 +134,18 @@ backend/shared/testing/
 │   ├── context/                          # SyntheticCompanyContext
 │   ├── logs/                             # LogCapture
 │   ├── factories/                        # HelperFactory, and the stand_in and postgres factories
-│   └── models/                           # stand_in, postgres and synthetic models, and their exceptions
+│   └── models/                           # The Pydantic models of each helper, and their exceptions
+│       ├── stand_in/
+│       │   ├── enums.py                  # HttpMethod, the methods a stand-in route answers
+│       │   ├── stand_in_answer.py        # StandInAnswer, the answer set for a route
+│       │   ├── stand_in_request.py       # StandInRequest, a request the stand-in recorded
+│       │   ├── stand_in_route.py         # StandInRoute, a route with its real model
+│       │   └── exceptions/               # The stand-in's grouped exceptions: answer, request, route, server
+│       ├── postgres/
+│       │   ├── postgres_connection.py    # PostgresConnection, the connection of the test server
+│       │   ├── postgres_server_config.py # PostgresServerConfig, the binaries and ports of the server
+│       │   └── exceptions/               # The PostgreSQL grouped exceptions: config, connection, server
+│       └── synthetic/                    # SyntheticCatalog, SyntheticCompany, SyntheticUser and their exceptions
 └── tests/                                # Mirrors src/erp_testing/, plus test_no_mock_library.py
 ```
 

@@ -146,7 +146,11 @@ backend/shared/context/
 │   │   ├── context/                  # CompanyContextService
 │   │   └── rights/                   # RightsService and the Policy contract
 │   ├── storage/context/              # RequestContextStore, a ContextVar
-│   └── models/                       # Context, refusals and rights models, enums and SE exceptions
+│   └── models/                       # Context, refusals and rights models
+│       ├── context/                  # RequestContext, UserContext, RecordRef, ContextConfig and their exceptions/
+│       ├── refusals/                 # Problem, RefusalCode, RefusalCatalog, enums.py and their exceptions/
+│       │   └── exceptions/           # One grouped file per family: access_errors.py, problem_exceptions.py...
+│       └── rights/                   # RightsDecision, enums.py and rights_decision_exceptions.py
 └── tests/                            # Mirrors src/erp_context/: api, service, storage, models
 ```
 

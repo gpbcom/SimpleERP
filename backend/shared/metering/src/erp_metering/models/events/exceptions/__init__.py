@@ -1,4 +1,6 @@
-from erp_metering.models.events.exceptions.usage_event import (
+from __future__ import annotations
+
+from erp_metering.models.events.exceptions.usage_event_exceptions import (
     SEInvalidUsageEventException,
     SEUsageEventInvalidActualCost,
     SEUsageEventInvalidCall,

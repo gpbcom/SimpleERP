@@ -1,5 +1,13 @@
-from erp_models.paging.exceptions.se_cursor_page_invalid_items import SECursorPageInvalidItems
-from erp_models.paging.exceptions.se_cursor_page_invalid_next_cursor import SECursorPageInvalidNextCursor
-from erp_models.paging.exceptions.se_invalid_cursor_page_exception import SEInvalidCursorPageException
+from __future__ import annotations
 
-__all__ = ["SECursorPageInvalidItems", "SECursorPageInvalidNextCursor", "SEInvalidCursorPageException"]
+from erp_models.paging.exceptions.cursor_page_exceptions import (
+    SECursorPageInvalidItems,
+    SECursorPageInvalidNextCursor,
+    SEInvalidCursorPageException,
+)
+
+__all__ = [
+    "SECursorPageInvalidItems",
+    "SECursorPageInvalidNextCursor",
+    "SEInvalidCursorPageException",
+]

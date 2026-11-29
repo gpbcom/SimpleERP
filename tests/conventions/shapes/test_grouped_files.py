@@ -58,12 +58,9 @@ class TestGroupedFiles:
         root = self.write(tmp_path, {f"{self.SRC}/models/exceptions/x_exceptions.py": self.TWO_EXCEPTIONS})
         assert ExceptionScanner(root).misplaced_exceptions() == []
 
-    @pytest.mark.parametrize("name", ["platform", None])
-    def test_a_grouped_file_of_a_pending_package_or_with_no_name_is_reported(
-        self, tmp_path: Path, name: Optional[str]
-    ) -> None:
+    def test_a_grouped_file_of_a_package_with_no_name_is_reported(self, tmp_path: Path) -> None:
         path = f"{self.SRC}/models/exceptions/x_exceptions.py"
-        root = self.write(tmp_path, {path: self.ONE_EXCEPTION}, name)
+        root = self.write(tmp_path, {path: self.ONE_EXCEPTION}, None)
         assert ExceptionScanner(root).misplaced_exceptions() == [f"{path}:1"]
 
     def test_a_grouped_file_of_a_tree_with_no_pyproject_is_reported(self, tmp_path: Path) -> None:
@@ -77,12 +74,12 @@ class TestGroupedFiles:
         ("manifest", "expected"),
         [
             ('[project]\nname = "sales"\n', True),
-            ('[project]\nname = "platform"\n', False),
+            ('[project]\nname = "platform"\n', True),
             ('[project]\nversion = "1"\n', False),
             (None, False),
         ],
     )
-    def test_a_package_is_converted_when_its_name_is_not_on_the_pending_list(
+    def test_a_package_is_converted_when_it_has_a_name_and_none_is_pending(
         self, tmp_path: Path, manifest: Optional[str], expected: bool
     ) -> None:
         if manifest is not None:

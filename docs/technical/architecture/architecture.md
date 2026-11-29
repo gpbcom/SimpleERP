@@ -28,9 +28,10 @@ flowchart TD
   `exceptions/<model>_exceptions.py`; a folder holds five Python files at most (D576).
 - The closed `devops` service keeps a `models` layer of its own and its own copies of the bases, because it may not
   link AGPL code ([D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)).
-- Until the tickets of epic E1.10 (P1) are merged, the open services still hold a `models` layer, `enums/` folders and
-  one exception per file; each ticket of E1.10 converts its packages and turns on the matching test of
-  `tests/conventions/`.
+- The open packages (`erp_models`, the libraries of `backend/shared/` and `platform`) keep their enums in `enums.py`
+  and group their exceptions by model or error family, and the `tests/conventions/` rules of those shapes cover them
+  ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). Only the `models` layer
+  (T1.42) and the per-entity services and repositories (T1.43) remain to be converted, each by its own ticket.
 
 ## Current layout
 

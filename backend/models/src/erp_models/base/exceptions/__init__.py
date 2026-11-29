@@ -1,4 +1,8 @@
-from erp_models.base.exceptions.se_invalid_opaque_id_exception import SEInvalidOpaqueIdException
-from erp_models.base.exceptions.se_opaque_id_invalid_value import SEOpaqueIdInvalidValue
+from __future__ import annotations
 
-__all__ = ["SEInvalidOpaqueIdException", "SEOpaqueIdInvalidValue"]
+from erp_models.base.exceptions.opaque_id_exceptions import SEInvalidOpaqueIdException, SEOpaqueIdInvalidValue
+
+__all__ = [
+    "SEInvalidOpaqueIdException",
+    "SEOpaqueIdInvalidValue",
+]

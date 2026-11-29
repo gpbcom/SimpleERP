@@ -1,4 +1,11 @@
-from erp_platform.models.health.exceptions.se_health_status_invalid_status import SEHealthStatusInvalidStatus
-from erp_platform.models.health.exceptions.se_invalid_health_status_exception import SEInvalidHealthStatusException
+from __future__ import annotations
 
-__all__ = ["SEHealthStatusInvalidStatus", "SEInvalidHealthStatusException"]
+from erp_platform.models.health.exceptions.health_status_exceptions import (
+    SEHealthStatusInvalidStatus,
+    SEInvalidHealthStatusException,
+)
+
+__all__ = [
+    "SEHealthStatusInvalidStatus",
+    "SEInvalidHealthStatusException",
+]
