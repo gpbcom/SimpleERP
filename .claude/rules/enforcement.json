@@ -761,6 +761,16 @@
         "kind": "agent",
         "path": ".claude/agents/reviewer.md",
         "what": "the list of screens is complete and the Playwright tests cover them"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/playwright/test_playwright_base_url.py",
+        "what": "every frontend/**/playwright.config.ts reads its baseURL from ERP_E2E_BASE_URL and no other ERP_E2E_*BASE_URL name"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/detect_changes/image_names/test_image_names.py",
+        "what": "every folder with a Dockerfile has a unique image name as ChangeDiscovery computes it, and the images of compose.e2e.yaml carry those names"
       }
     ],
     "TKT-22": [
