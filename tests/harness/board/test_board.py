@@ -24,8 +24,9 @@ SCRIPT = ROOT / ".claude" / "scripts" / "github" / "board.py"
 TAKEN = "Validation failed: Target issue has already been taken"
 OFFLINE = "To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN"
 PROBE = (
-    "import sys; sys.path.insert(0, {scripts!r}); import board; "
-    "print(board.gh(['api', 'graphql'], {{}}, tolerate_existing={tolerate}))"
+    "import sys; sys.path.insert(0, {scripts!r}); "
+    "from erp_harness.github.board.gateway.github_client import GithubClient; "
+    "print(GithubClient().gh(['api', 'graphql'], {{}}, tolerate_existing={tolerate}))"
 )
 
 
@@ -40,7 +41,7 @@ def fake_gh(folder: Path, message: str) -> Path:
 
 def probe(tmp_path: Path, tolerate: bool, message: str = TAKEN) -> subprocess.CompletedProcess[str]:
     path = fake_gh(tmp_path / "bin", message)
-    code = PROBE.format(scripts=str(SCRIPT.parent), tolerate=tolerate)
+    code = PROBE.format(scripts=str(SCRIPT.parents[1]), tolerate=tolerate)
     return subprocess.run(
         [sys.executable, "-c", code],
         cwd=ROOT,
