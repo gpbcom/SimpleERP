@@ -121,6 +121,11 @@
         "what": "the committed locks hold the ticket's package and not the other ticket's; a missing tool leaves the lock with a note"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/finish_trailers/test_ticket_tree_finish_trailers.py",
+        "what": "the ticket's commit and its local merge end with the DCO sign-off of git's identity, then the Co-Authored-By line; without an identity finish refuses and commits nothing"
+      },
+      {
         "kind": "hook",
         "path": ".claude/hooks/guard_git.py",
         "what": "agents never commit, merge or push by hand"

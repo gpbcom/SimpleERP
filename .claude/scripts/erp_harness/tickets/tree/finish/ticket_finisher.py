@@ -12,6 +12,7 @@ from typing import ClassVar, Dict, List, Optional
 # First-party imports
 from erp_harness.tickets.tree.documents.changes_table import ChangesTable
 from erp_harness.tickets.tree.documents.ticket_documents import TicketDocuments
+from erp_harness.tickets.tree.finish.commit_trailers import CommitTrailers
 from erp_harness.tickets.tree.finish.local_merge import LocalMerge
 from erp_harness.tickets.tree.finish.lock_rebuilder import LockRebuilder
 from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher
@@ -40,6 +41,7 @@ class TicketFinisher:
         publisher (TicketPublisher): Pushes the branch and opens its pull request.
         merge (LocalMerge): Merges the branch into ``develop`` when there is no remote.
         integrator (TicketIntegrator): Removes the worktrees of the hand-offs left.
+        signature (CommitTrailers): Writes the sign-off and the co-author lines that end the commit.
         logger (Logger): Logger instance.
 
     Notes:
@@ -68,6 +70,7 @@ class TicketFinisher:
         publisher: Optional[TicketPublisher] = None,
         merge: Optional[LocalMerge] = None,
         integrator: Optional[TicketIntegrator] = None,
+        signature: Optional[CommitTrailers] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the finish.
@@ -84,6 +87,7 @@ class TicketFinisher:
             publisher (Optional[TicketPublisher]): Pushes the branch. Defaults to a new one.
             merge (Optional[LocalMerge]): Merges the branch locally. Defaults to a new one.
             integrator (Optional[TicketIntegrator]): Removes the worktrees. Defaults to a new one.
+            signature (Optional[CommitTrailers]): Writes the last lines of the commit. Defaults to new ones on ``git``.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
@@ -95,10 +99,11 @@ class TicketFinisher:
         self.documents = documents if documents else TicketDocuments(self.table)
         self.locks = locks if locks else LockRebuilder(notes, git=self.git, trees=self.trees)
         self.publisher = publisher if publisher else TicketPublisher(notes, self.git)
-        self.merge = merge if merge else LocalMerge(notes, self.git)
         self.integrator = (
             integrator if integrator else TicketIntegrator(notes, self.git, self.trees, self.states, self.homes)
         )
+        self.signature = signature if signature else CommitTrailers(self.git)
+        self.merge = merge if merge else LocalMerge(notes, self.git, self.signature)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -137,11 +142,17 @@ class TicketFinisher:
         Returns:
             str: The commit.
 
+        Raises:
+            SETicketTreeError: When git has no identity to sign the commit off with, or a git step fails.
+
         Notes:
-            The commit is built on a temporary index from ``HEAD`` and these paths, so the other tickets' work is never
-            staged; the real index then follows the new ``HEAD`` for these paths only. A file of ``contents`` (a
-            rebuilt lock file) is committed with that content, and its working copy is left as it is.
+            - The message is the title, the body, then the sign-off and the co-author lines (DCO, D376): the
+              identity is read before anything is written, so a refusal leaves the branch as it was.
+            - The commit is built on a temporary index from ``HEAD`` and these paths, so the other tickets' work is
+              never staged; the real index then follows the new ``HEAD`` for these paths only. A file of ``contents``
+              (a rebuilt lock file) is committed with that content, and its working copy is left as it is.
         """
+        trailers = self.signature.trailers(home)
         present = [
             path
             for path in paths
@@ -160,7 +171,7 @@ class TicketFinisher:
                     home, "update-index", "--add", "--cacheinfo", f"{self.BLOB_MODE},{blob_id},{name}", index=index
                 )
             tree = self.git.command(home, "write-tree", index=index)[1]
-        commit = self.git.command(home, "commit-tree", tree, "-p", old, "-m", title, "-m", body)[1]
+        commit = self.git.command(home, "commit-tree", tree, "-p", old, "-m", title, "-m", body, "-m", trailers)[1]
         branch = f"refs/heads/{self.git.current_branch(home)}"
         self.git.command(home, "update-ref", "-m", f"ticket_tree finish: {title}", branch, commit, old)
         self.git.command(home, "reset", "--quiet", "--", *present, *(contents or {}))
