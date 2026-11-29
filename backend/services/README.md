@@ -18,7 +18,8 @@
 > [!NOTE]
 > **Status:** two services exist. [`platform`](platform/README.md), built by T0.14 as the skeleton the others copy and
 > extended by T0.18 with the OpenAPI contract check, and [`devops`](devops/README.md), the closed DevOps service of
-> the hosted edition, staged here by T1.06 with its skeleton and request models, and given its closed intake API by T1.08. Unlike `platform`, `devops` imports
+> the hosted edition, staged here by T1.06 with its skeleton and request models, given its closed intake API by T1.08, and its triage of a request (severity, priority from reach and target times) by
+> T1.11. Unlike `platform`, `devops` imports
 > neither `erp_models` nor [`backend/shared/`](../shared/README.md): its code is closed
 > ([D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)). The domain services (sales, purchasing and stock, accounting, HR,
 > AI and the others) are added from phase P2 onwards, each by its own tickets
@@ -46,7 +47,7 @@ service.
 | Service | Role | Built by |
 | --- | --- | --- |
 | [`platform`](platform/README.md) | The skeleton: health check, problem+json errors, company context, OpenAPI contract check | T0.14, T0.18 |
-| [`devops`](devops/README.md) | The closed DevOps service of the hosted edition: request models, skeleton and the closed intake API, imports neither `erp_models` nor `backend/shared/` | T1.06, T1.08 |
+| [`devops`](devops/README.md) | The closed DevOps service of the hosted edition: request models, skeleton, the closed intake API and the triage of a request, imports neither `erp_models` nor `backend/shared/` | T1.06, T1.08, T1.11 |
 | Domain services | Business areas of phases P2 to P8 | not built yet |
 
 | Delivers | Specification |
@@ -104,8 +105,8 @@ The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from th
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
 and a dashed edge a link graphify inferred rather than read. It holds the platform and devops services, whose most
 connected nodes are the `GithubAppClient`, the `IntakeService`, the `IssueReader` and `RequestReader` readers and the
-intake models (`IntakeRecord`, `IntakeSubmission`, `IntakeConfig`, `ListPage`). The
-[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+intake models (`IntakeRecord`, `IntakeSubmission`, `IntakeConfig`, `ListPage`). The triage (`TriageService`,
+`TriagePrioritiser`, `Triage`) is a community of its own. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/services

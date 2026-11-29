@@ -17,3 +17,20 @@ github:
   installation_id: null
   private_key_key: devops-intake-app-private-key
   timeout_s: 10.0
+triage_targets:
+  critical:
+    acknowledge_within_h: 4
+    resolve_within_h: 48
+    resolve_at_next_release: false
+  high:
+    acknowledge_within_h: 24
+    resolve_within_h: 240
+    resolve_at_next_release: false
+  normal:
+    acknowledge_within_h: 120
+    resolve_within_h: null
+    resolve_at_next_release: true
+  low:
+    acknowledge_within_h: null
+    resolve_within_h: null
+    resolve_at_next_release: true
