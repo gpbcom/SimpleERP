@@ -58,6 +58,20 @@ and the screens of the contract and of its approval, [S-F25-29](../../specs/02-f
 and [S-F25-30](../../specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-30-contract-approval.md),
 with T1.34.
 
+The feature study is `.github/workflows/feature-study.yml`, which starts when a `USER-FEATURE-REQUEST` label is added to an
+issue ([UC-F25-05](../../specs/02-functional/f25-devops-agents/use-cases/02-feature-requests/uc-f25-05-study-the-code-and-the-specs-for-a-feature.md)).
+Its study job calls the reusable `agent.yml` workflow with the model `claude-opus-5-5`, so it runs on the isolated runners
+under the same one-run-per-repository rule and 30-minute timeout as above. The agent reads the specification pages and the
+code that the request touches, and writes a study note that cites each page and file it read
+([BR-F25-06](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-06-specs-and-code-studied-first.md)). Its
+shape is set by the study note ([E-F25-04](../../specs/02-functional/f25-devops-agents/data/e-f25-04-study-note.md)), and the
+flow is [FL-F25-02](../../specs/02-functional/f25-devops-agents/flows/fl-f25-02-feature-requests.md), under
+[D437](../../specs/06-decisions/f25-devops-agents/d437-devops-agents-in-the-ci.md). Before any answer goes out, the
+`note` job runs `.github/scripts/feature_study/study_note.py`, which checks the note and that its cited paths exist, then
+posts it on the issue. A request the specifications or the code already meet, by a setting or a plugin, is answered to the
+customer by the `answer` job, and the issue is closed as not planned. A request in an area no specification page covers
+stops with a comment asking a maintainer to say where it belongs. The run record that T1.12 adds is not built yet.
+
 ## Target design (specified in GH-2, not built yet)
 
 **GitOps (D420).** Infrastructure in Terraform; cluster contents (Helm charts, versions, settings) declared in a Git
