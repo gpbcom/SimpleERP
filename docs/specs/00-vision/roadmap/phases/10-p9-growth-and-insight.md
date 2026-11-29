@@ -5,6 +5,8 @@
 > [!NOTE]
 > P9 builds social media and marketing (F5), competitive analysis (F17) and what-if simulation (F23), the three capabilities that read the data of every business area built in P4 to P8. Its placement, step 8 of the roadmap, is adopted with option A ([D569](../../../06-decisions/vision/d569-roadmap-option-a-in-twelve-phases.md)) ([D483](../../../06-decisions/vision/d483-roadmap-devops-agents-first.md), [Q20](../../../07-questions/q20-which-roadmap-option-orders-v1.md)).
 
+**Paths and code rules ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The ticket rows of this page and the ticket graph name each service by today's folder, `backend/services/<service>`: T1.37 moves the services to `backend/<service>/` and rewrites these paths, here and in the graph, in its own pull request. Every ticket of this phase follows D576: its models, enums and model exceptions in `erp_models`, by kind, one `enums.py` per folder and one exceptions file per model, and one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository` of `erp-entities`.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P8, SimpleERP runs the whole company: sales, purchasing and stock, accounting, HR, projects, the legal assistant and the first-party plugins. P9 adds the three capabilities that grow it and help it decide, each in its own service cut by business domain ([D405](../../../06-decisions/technical/d405-architecture-and-scalability.md)):

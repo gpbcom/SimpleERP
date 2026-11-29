@@ -375,7 +375,7 @@
   "T1.12": {
    "deps": [
     "T1.04",
-    "T1.06"
+    "T1.40"
    ],
    "external": [],
    "area": "backend/services/devops",
@@ -444,7 +444,7 @@
   "T1.20": {
    "deps": [
     "T1.01",
-    "T1.06"
+    "T1.40"
    ],
    "external": [],
    "area": "backend/services/devops, infra/helm",
@@ -496,7 +496,7 @@
   },
   "T1.26": {
    "deps": [
-    "T1.08"
+    "T1.40"
    ],
    "external": [],
    "area": "backend/services/devops",
@@ -512,7 +512,7 @@
   },
   "T1.28": {
    "deps": [
-    "T1.08"
+    "T1.40"
    ],
    "external": [],
    "area": "backend/services/devops, frontend/devops",
@@ -521,7 +521,7 @@
   "T1.29": {
    "deps": [
     "T1.03",
-    "T1.06"
+    "T1.40"
    ],
    "external": [],
    "area": "backend/services/devops, frontend/devops",
@@ -537,7 +537,6 @@
   },
   "T1.31": {
    "deps": [
-    "T1.11",
     "T1.28"
    ],
    "external": [],
@@ -588,10 +587,78 @@
     "T1.15",
     "T1.19",
     "T1.22",
-    "T1.23"
+    "T1.23",
+    "T1.44"
    ],
    "external": [],
    "area": "docs",
+   "size": "M"
+  },
+  "T1.37": {
+   "deps": [
+    "T1.11"
+   ],
+   "external": [],
+   "area": "backend/services/platform, backend/services/devops, infra/compose, frontend/packages, tests/layout, tests/infra, tests/ci, docs",
+   "size": "M"
+  },
+  "T1.38": {
+   "deps": [
+    "T1.37"
+   ],
+   "external": [],
+   "area": "backend/services/devops, tests/conventions",
+   "size": "M"
+  },
+  "T1.39": {
+   "deps": [
+    "T0.09"
+   ],
+   "external": [],
+   "area": "backend/shared/entities, backend/models, backend/shared/context, tests/conventions",
+   "size": "M"
+  },
+  "T1.40": {
+   "deps": [
+    "T1.38",
+    "T1.39"
+   ],
+   "external": [],
+   "area": "backend/services/devops",
+   "size": "L"
+  },
+  "T1.41": {
+   "deps": [
+    "T1.38"
+   ],
+   "external": [],
+   "area": "backend/models, backend/shared, backend/services/platform",
+   "size": "M"
+  },
+  "T1.42": {
+   "deps": [
+    "T1.41"
+   ],
+   "external": [],
+   "area": "backend/models, backend/shared, backend/services/platform, tests/conventions",
+   "size": "L"
+  },
+  "T1.43": {
+   "deps": [
+    "T1.39",
+    "T1.42"
+   ],
+   "external": [],
+   "area": "backend/services/platform",
+   "size": "M"
+  },
+  "T1.44": {
+   "deps": [
+    "T1.40",
+    "T1.43"
+   ],
+   "external": [],
+   "area": "docs, .claude, .github, tests/conventions, tests/layout",
    "size": "M"
   },
   "T2.01": {

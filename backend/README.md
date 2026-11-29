@@ -48,6 +48,13 @@ The back end is a Python mono-repo part of the layout of
 | [`shared/`](shared/) | Libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, event outbox, metering client, country-pack rules, test helpers | [shared](shared/README.md) |
 | [`services/`](services/) | One micro-service per folder, each layered `api`, `service`, `storage` and `models`: `platform`, and the closed `devops` | [services](services/README.md) |
 
+**Layout revised ([D576](../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** Epic E1.10 of P1 moves each service to `backend/<service>/`, found by its
+`Dockerfile`, with the layers `api`, `service` and `storage` only: every model, enum and model exception of the open
+product goes into `models/` (`erp_models`), organised by kind with `importers.yaml`, and each service holds one
+`<Entity>Service` and one `<Entity>Repository` per entity on the bases of a new library, `shared/entities/`
+(`erp-entities`). The closed `devops` keeps its own models and copies of the bases. Each ticket of E1.10 updates this
+README and its graph.
+
 The libraries of `shared/` are [`config`](shared/config/README.md), [`context`](shared/context/README.md),
 [`country-rules`](shared/country-rules/README.md), [`lifecycle`](shared/lifecycle/README.md),
 [`logging`](shared/logging/README.md), [`metering`](shared/metering/README.md), [`outbox`](shared/outbox/README.md)

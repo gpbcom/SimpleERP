@@ -145,4 +145,5 @@ The owner, on 2026-11-27.
 
 ---
 
-⬅️ [D574](d574-lawyer-review-before-launch.md) · ⬆️ [Up](README.md)
+⬅️ [D574](d574-lawyer-review-before-launch.md) · ⬆️ [Up](README.md) ·
+➡️ [D576 Repository layout after mega-trends](../technical/d576-repository-layout-after-mega-trends.md)

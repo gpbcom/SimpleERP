@@ -41,7 +41,7 @@ D1 to D30: taken by the owner on 2026-11-10.
 | 🧭 |  | [Decisions: Foundations](foundations/README.md) | 40 pages |
 | 🏭 |  | [Decisions: Sectors](sectors/README.md) | 73 pages |
 | 🛡️ |  | [Decisions: Security and compliance](security-and-compliance/README.md) | 5 pages |
-| ⚙️ |  | [Decisions: Technical](technical/README.md) | 29 pages |
+| ⚙️ |  | [Decisions: Technical](technical/README.md) | 30 pages |
 
 Pages: **1** · [2](page-2.md)
 

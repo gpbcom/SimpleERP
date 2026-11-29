@@ -7,6 +7,8 @@
 
 [⬆️ Phases](README.md)
 
+**Paths and code rules ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The ticket rows of this page and the ticket graph name each service by today's folder, `backend/services/<service>`: T1.37 moves the services to `backend/<service>/` and rewrites these paths, here and in the graph, in its own pull request. Every ticket of this phase follows D576: its models, enums and model exceptions in `erp_models`, by kind, one `enums.py` per folder and one exceptions file per model, and one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository` of `erp-entities`.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P2 the platform core exists (companies and isolation, identity, audit, plugins, API, MCP and A2A, AI providers, RAG, install, translations, legal corpora, connectors, maps), but nobody can yet set a company up, configure it, ask the AI assistant or follow what it costs. At the end of P3:

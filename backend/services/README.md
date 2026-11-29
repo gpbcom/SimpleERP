@@ -43,6 +43,12 @@ A service is one deployable unit: its own `Dockerfile`, its own uv package, its 
 [`erp_models`](../models/README.md) and the libraries of [`backend/shared/`](../shared/README.md), never another
 service.
 
+**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** This folder is today's. T1.37 moves each service to `backend/<service>/`
+and merges this README into [`backend/README.md`](../README.md). The tickets of epic E1.10 then give each service the
+layers `api`, `service` and `storage` only: its models go into `erp_models` (except in the closed `devops`), its
+enums into one `enums.py` per folder and its exceptions into one file per model, and its `service/` and `storage/`
+hold one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository`.
+
 | Service | Role | Built by |
 | --- | --- | --- |
 | [`platform`](platform/README.md) | The skeleton: health check, problem+json errors, company context, OpenAPI contract check | T0.14, T0.18 |

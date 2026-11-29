@@ -20,6 +20,8 @@
 8. [🎲 Risks](#risks)
 <!-- /spec:summary -->
 
+**Paths and code rules ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The ticket rows of this page and the ticket graph name each service by today's folder, `backend/services/<service>`: T1.37 moves the services to `backend/<service>/` and rewrites these paths, here and in the graph, in its own pull request. Every ticket of this phase follows D576: its models, enums and model exceptions in `erp_models`, by kind, one `enums.py` per folder and one exceptions file per model, and one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository` of `erp-entities`.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P3, a company runs on SimpleERP with its administration, no-code configuration, assistant, meetings,
@@ -54,7 +56,7 @@ Two services carry it, cut by business domain ([D405](../../../06-decisions/tech
 | Page | What P4 builds from it |
 | --- | --- |
 | [🏗️ Architecture](../../../../technical/architecture/architecture.md) | The `sales` and `support` services, their outbox events, the country-pack rules read by date |
-| [🧱 Back end](../../../../technical/architecture/backend.md) | Each service layered models, storage, service, api |
+| [🧱 Back end](../../../../technical/architecture/backend.md) | Each service layered api, service, storage, with one `<Entity>Service` and one `<Entity>Repository` per entity on the bases of `erp-entities`, its models in `erp_models` ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)) |
 | [🖥️ Front end](../../../../technical/architecture/frontend.md) | Back-office screens, customer portal pages, the offline phone order |
 | [🗂️ Repository layout](../../../../technical/architecture/repository-layout.md) | `backend/services/sales`, `backend/services/support`, the public contracts in `backend/models` |
 | [🗃️ Data model](../../../../technical/data/data-model.md) | The 27 F6 and 17 F16 entities, one database per company |

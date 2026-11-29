@@ -16,6 +16,13 @@ How SimpleERP is tested, and how every test result stays provable.
 
 Each service's tests live in `backend/services/<service>/tests/` and mirror its `src/`; they use real stand-ins
 rather than mocks (a local server, a git sandbox, a fake executable), and are named as sentences (`AGENT.md`, "Tests").
+A folder's `enums.py` is tested by one `test_enums.py`, a model's exceptions file by one `test_<model>_exceptions.py`, and
+a service's or a repository's private helpers through its public methods, each class with one parametrised test of the
+operations it does not support ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
+
+> [!NOTE]
+> With T1.37 (D576), `backend/services/<service>/` becomes `backend/<service>/`, and T1.37 updates the paths and the
+> commands of this page in the same pull request; until then they run on today's tree.
 
 ## Playwright
 
@@ -107,7 +114,9 @@ flowchart LR
 
 No mock library is used in any test, as [D426](../../specs/06-decisions/technical/d426-testing-strategy.md) requires:
 the tests use the real stand-ins above instead. A test of the library checks that no test imports a mock library. The
-layout of the library follows [D438](../../specs/06-decisions/technical/d438-repository-layout.md).
+layout of the library follows [D438](../../specs/06-decisions/technical/d438-repository-layout.md); with T1.42
+([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)), its models move into `erp_models.testing` (`postgres`, `stand_in`, `synthetic`), and the library keeps
+its helpers only.
 
 ## Tests first
 

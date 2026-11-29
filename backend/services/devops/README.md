@@ -56,6 +56,11 @@ belongs in a separate private repository, outside this one, as the
 [repository layout](../../../docs/technical/architecture/repository-layout.md) states. It is laid out as
 [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md) asks.
 
+**Layout revised ([D576](../../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 moves this service to `backend/devops/`, T1.38 gives its models
+`enums.py` and grouped exceptions, and T1.40 makes its `service/` and `storage/` eight services and four repositories
+on its own copies of the bases; it keeps its own models, because it may not link AGPL code (D388). Each ticket updates
+this README and its graph.
+
 | Delivers | Specification |
 | --- | --- |
 | The bug or feature request a customer sends | [E-F25-01](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-01-bug-or-feature-request.md) |

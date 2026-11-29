@@ -4,12 +4,18 @@ The business data of SimpleERP, its models and what stores them.
 
 ## Models
 
-None yet. Models are Pydantic classes in `src/models/` (later `services/<service>/src/<service>/models/`), one per
-file, each field with a description and a validator that raises its own exception (`AGENT.md`, "Pydantic models").
+None yet. Models are Pydantic classes of the models library, `backend/models/src/erp_models/`, organised by kind
+(business records in `records/<domain>/`, HTTP bodies in `schema/requests/` and `schema/responses/`), each field with
+a description and a validator that raises its own exception, the exceptions of a model grouped in
+`exceptions/<model>_exceptions.py` (`AGENT.md`, "Pydantic models",
+[D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). No service holds a models layer,
+except the closed `devops` service.
 
 ## Storage
 
-None yet. Storage classes live in `src/storage/` and only read and write data.
+None yet. Each service stores an entity's data through one `<Entity>Repository`, in
+`storage/<entity>/<entity>_repository.py`, on the abstract base `BaseRepository` of `erp-entities`; a repository only
+reads and writes data (D576).
 
 ## Target design (specified in GH-2, not built yet)
 

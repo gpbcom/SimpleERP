@@ -39,13 +39,24 @@ a laptop. There is never a `cli` module, a console script or an argument parser:
 `AsyncRunnable` its lifespan initialises and closes, an operation a person starts is an endpoint, a check is a test, and
 a CI step is a script of `.github/scripts/` (`AGENT.md`, "Layout").
 
+**One service and one repository per entity (D576, 2026-11-29).** An entity is a resource of the API. Each service
+holds one `<Entity>Service` per entity, in `service/<entity>/<entity>_service.py`, and one `<Entity>Repository` per
+entity with stored data, in `storage/<entity>/<entity>_repository.py`; their helpers are their private methods, and a
+service may call another entity's repository. They subclass `BaseService` and `BaseRepository` of the shared library
+`erp-entities`, abstract, generic and `async`, and implement the five operations `create`, `get` (`read` for a
+repository), `update`, `delete` and `list`, so that the api layer calls every entity the same way. An operation the
+entity does not support raises `SEOperationNotSupportedError`, answered 405; `get` answers `None` as 404. The service's
+models are in `erp_models`, by kind; the closed `devops` service keeps its own models and its own copies of the bases
+([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md),
+[D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)).
+
 **Contracts (TC-07).** Each service publishes its OpenAPI generated from its Pydantic models; the MCP tools, A2A skills,
 typed clients between services and the Bruno collection are generated from it, so that one change updates all; breaking
 changes are caught in CI.
 
 **Shared code.** `packages/` is a service kit with no business rules: the lifecycle base classes, logging, configuration
 loading, the company-context and rights middleware, the event outbox, the metering client, the country-pack rules
-library, test helpers.
+library, test helpers, and the base repository and base service of `erp-entities` (D576).
 
 **Business rules (TC-22).** Each service's rules (pricing, stock, planning, payroll, accounting) are pure functions over
 the data they read, so that the same code runs on live data and on a what-if scenario overlay (F23); storage and side
@@ -53,4 +64,4 @@ effects stay at the edges.
 
 Decided in [D406](../../specs/06-decisions/technical/d406-back-end.md).
 
-Last reviewed: 2026-11-27 (T0.05, T0.12, GH-2)
+Last reviewed: 2026-11-29 (T0.05, T0.12, GH-2, D576)

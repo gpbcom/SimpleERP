@@ -11,6 +11,10 @@ phases: a foundations phase comes first, and the platform step is split into its
 platform features, so that no phase holds more than 99 tickets. The owner adopted this cut
 with option A of the roadmap ([D569](../../../06-decisions/vision/d569-roadmap-option-a-in-twelve-phases.md), [Q20](../../../07-questions/q20-which-roadmap-option-orders-v1.md)).
 
+The phase pages and the [ticket graph](gantt/ticket-graph.json) name a service by its folder. Until T1.37 merges, that is
+`backend/services/<service>`; T1.37 moves the services to `backend/<service>/` and rewrites the paths of every phase page
+and of the graph ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
+
 ## <a id="phases"></a>📋 Phases
 
 | Phase | Builds | Sprints | Dates | Page |

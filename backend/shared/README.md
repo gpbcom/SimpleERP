@@ -39,6 +39,11 @@ A service never imports another service. What two services both need goes here, 
 library is one uv package, with its own `pyproject.toml`, and follows the same layers as a service, without an `api`
 layer unless it serves requests ([AGENT.md](../../AGENT.md#layout)).
 
+**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** With T1.42, the libraries hold no models: their models, enums and model
+exceptions move into `erp_models`, by kind (`erp_testing`'s included). T1.39 adds the library `entities/`
+(`erp-entities`), with the abstract bases `BaseRepository` and `BaseService` every service builds on. The rule of one
+service and one repository per entity applies to the services, not to these libraries.
+
 | Library | Package | What it does | Ticket | README |
 | --- | --- | --- | --- | --- |
 | Lifecycle | `erp_lifecycle` | The `Runnable` and `AsyncRunnable` base classes and the factories that create them | `T0.05` | [`lifecycle/`](lifecycle/README.md) |
