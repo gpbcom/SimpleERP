@@ -1,16 +1,3 @@
-"""Find the tests a change weakens: removed or changed assertions and added skip markers.
-
-UC-F25-34 and UC-F25-35 (error flow 3e) reject a candidate whose tests were made weaker to pass. This module reads the
-unified diff (zero context lines) between a base commit and a head commit, or the working tree, and lists each weakened
-line of a test file. It is imported as a library and has no command line.
-
-Pairing: within one file, a removed assertion whose normalised text is added again (anywhere in that file) is kept and
-is no weakening. Otherwise, inside one hunk, the removed and the added assertions are paired in order: a pair is a
-``changed_assertion``, a removed assertion left without a partner is a ``removed_assertion``. An added skip marker
-that the file did not already hold is a ``skipped_test``. A reported line is the line of the base file for an
-assertion and the line of the new file for a skip marker.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -127,6 +114,18 @@ def _file_findings(name: str, hunks: List[Hunk]) -> List[Dict[str, object]]:
 
 def find_weakenings(top: Path, base: str, head: Optional[str]) -> List[Dict[str, object]]:
     """Find the weakened tests between ``base`` and ``head``.
+
+    Find the tests a change weakens: removed or changed assertions and added skip markers.
+
+    UC-F25-34 and UC-F25-35 (error flow 3e) reject a candidate whose tests were made weaker to pass. This module reads
+    the unified diff (zero context lines) between a base commit and a head commit, or the working tree, and lists each
+    weakened line of a test file. It is imported as a library and has no command line.
+
+    Pairing: within one file, a removed assertion whose normalised text is added again (anywhere in that file) is kept
+    and is no weakening. Otherwise, inside one hunk, the removed and the added assertions are paired in order: a pair is
+    a ``changed_assertion``, a removed assertion left without a partner is a ``removed_assertion``. An added skip marker
+    that the file did not already hold is a ``skipped_test``. A reported line is the line of the base file for an
+    assertion and the line of the new file for a skip marker.
 
     Args:
         top (Path): The root of the git repository.

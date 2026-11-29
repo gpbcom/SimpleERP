@@ -13,7 +13,8 @@ class HarnessFiles:
     A harness file is a command file, kept at the path that workflows, skills, hooks and agents call, or a file of the
     harness packages: ``erp_harness`` in ``.claude/scripts/`` and ``erp_ci`` in ``.github/scripts/``. The backlog is
     the harness files listed in ``[tool.ruff.lint.per-file-ignores]`` of the tree's ``pyproject.toml``, and nothing
-    else: the convention rules skip exactly those, and every other harness file is judged like the packages' code.
+    else: the convention rules skip exactly those, but for the docstring rules, and every other harness file is judged
+    like the packages' code.
 
     Attributes:
         GLOBS (Tuple[str, ...]): Where the harness's Python files are.

@@ -180,6 +180,8 @@ Each step must pass before the next one starts:
 - A type written with `|` (`int | None`, `str | int`) in any Python file of the repository, the harness's included.
   See [Typing](#typing).
 - An import under the comment of another group, in a file that writes the group comments. See [Imports](#imports).
+- A module docstring in a harness file, or a class, function or method of a harness file without a docstring, the
+  files of the TKT-33 backlog included. See [Harness code](#harness-code).
 - In a harness file outside the backlog, the rules above that are not about layers and lifecycles, and: code at
   module level, a command file of another shape, an import below the top or outside the standard library and `yaml`,
   `sys.argv` or `print` outside a command, a definition without a docstring, a data holder outside `models/`, imports
@@ -509,10 +511,15 @@ follows every rule of this file, written like the code of `backend/shared/`, wit
 - **Its classes live in packages**: `erp_harness` in `.claude/scripts/erp_harness/` and `erp_ci` in
   `.github/scripts/erp_ci/`, one sub-package per concern (`specs`, `tickets`, `plans`, `github`...), with its command
   classes in `commands/`, its data holders in `models/` and its exceptions in `models/exceptions/`.
-- **A command file keeps its path**, since workflows, skills, hooks and agents call it. It holds only its module
-  docstring (what it does, its usage), `from __future__ import annotations`, `import sys` and
-  `from pathlib import Path` under their comment, and this block, the only code at module level and the only import
-  below the top of a file:
+- **No module docstring, and a Google docstring on every class, function and method**, in every harness file, as in
+  the code of P0: private and nested ones included, and the files of the backlog too. What a file does and how it is
+  used are written in the docstring of its class (a command's usage in its `<Name>Command` class), or, in a file of
+  the backlog, in the docstring of its `main` or main function; a text a command prints stays in its argparse
+  description or its `USAGE` constant.
+- **A command file keeps its path**, since workflows, skills, hooks and agents call it. It holds no docstring, only
+  `from __future__ import annotations`, `import sys` and `from pathlib import Path` under their comment (after its
+  shebang, when it is executable), and this block, the only code at module level and the only import below the top
+  of a file:
 
   ```python
   if __name__ == "__main__":
@@ -530,8 +537,8 @@ follows every rule of this file, written like the code of `backend/shared/`, wit
 - **Standard library only**, and `yaml`: no Pydantic. Data holders are `@dataclass(frozen=True)` or `NamedTuple`.
 - Tests import the classes (`.claude/scripts` is on pytest's `pythonpath`) and run a command file as a child process.
 - **The files not converted yet are their lines in `[tool.ruff.lint.per-file-ignores]` of `pyproject.toml`, and
-  nothing else.** `tests/conventions/` skips exactly those, and fails on a line that names no file. Converting a file
-  removes its line; a new harness file is written to this standard and never listed.
+  nothing else.** `tests/conventions/` skips exactly those, but for the two docstring rules, and fails on a line that
+  names no file. Converting a file removes its line; a new harness file is written to this standard and never listed.
 
 ## Formatting and prose
 

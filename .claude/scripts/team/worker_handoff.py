@@ -1,14 +1,3 @@
-"""Submit and check a worker's handoff: Accepted, Refused or Blocked (BR-F25-25, BR-F25-24, BR-F25-22, UC-F25-32).
-
-The check is deterministic: it reads the team record, the branch and the recorded runs, and never a model's word.
-Integration takes only the handoffs this script lists as Accepted, so nothing of a refused handoff is integrated.
-
-Usage:
-    worker_handoff.py submit --ticket <ID> --file <path>
-    worker_handoff.py check --ticket <ID> --role <role>
-    worker_handoff.py accepted --ticket <ID>
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -33,6 +22,16 @@ from worker_record import (  # noqa: E402
     read_entries,
 )
 
+USAGE = """Submit and check a worker's handoff: Accepted, Refused or Blocked (BR-F25-25, BR-F25-24, BR-F25-22, UC-F25-32).
+
+The check is deterministic: it reads the team record, the branch and the recorded runs, and never a model's word.
+Integration takes only the handoffs this script lists as Accepted, so nothing of a refused handoff is integrated.
+
+Usage:
+    worker_handoff.py submit --ticket <ID> --file <path>
+    worker_handoff.py check --ticket <ID> --role <role>
+    worker_handoff.py accepted --ticket <ID>
+"""
 FIELDS = ("contract", "role", "worktree", "branch", "starting_commit", "commits", "changed_files", "checks", "blockers")
 SUBMITTED = "Submitted"
 ACCEPTED = "Accepted"
@@ -312,7 +311,7 @@ def accepted(top: Path, ticket: str) -> Dict[str, JsonData]:
 
 def parser() -> argparse.ArgumentParser:
     """Return the command line parser."""
-    root = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    root = argparse.ArgumentParser(description=USAGE, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = root.add_subparsers(dest="command", required=True)
     for name in ("submit", "check", "accepted"):
         command = commands.add_parser(name)

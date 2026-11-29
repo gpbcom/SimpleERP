@@ -1,5 +1,3 @@
-"""The worker record of a ticket's team: the formats, paths and ownership lookup every part of T1.10 shares."""
-
 from __future__ import annotations
 
 import fcntl
@@ -77,7 +75,10 @@ def save_team(top: Path, ticket: str, record: Dict[str, JsonData]) -> Path:
 
 
 def load_team(top: Path, ticket: str) -> Dict[str, JsonData]:
-    """Return the team record, raising ``TeamRecordError`` when the file is missing or invalid."""
+    """Return the team record, raising ``TeamRecordError`` when the file is missing or invalid.
+
+    The worker record of a ticket's team: the formats, paths and ownership lookup every part of T1.10 shares.
+    """
     path = team_dir(top, ticket) / TEAM_FILE
     if not path.is_file():
         raise TeamRecordError(f"The team record of {ticket} does not exist at {path}.")

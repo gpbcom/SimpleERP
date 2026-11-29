@@ -1,16 +1,3 @@
-"""The verification of one candidate commit of an agent team's run (E-F25-22, UC-F25-34, BR-F25-27, D567).
-
-One record per candidate commit lives in ``<git common dir>/erp/<ticket>/verifications/<n>.json``, with the evidence of
-its checks in ``.../erp/<ticket>/evidence/<n>/``. Nothing is ever a tracked file. The commands are ``open`` and ``sync``
-(the release engineer), ``run``, ``blocked`` and ``guard`` (the test engineer), ``verdict`` (the code reviewer) and
-``show``. The last line of standard output is a JSON object. The exit code is 0 when done, 1 when refused (the object
-then has a ``refused`` key) and 2 on a usage error.
-
-Every change of state goes through ``move`` and ``TRANSITIONS``, which follow the lifecycle of E-F25-22. The one rule
-that sits on top of the table is BR-F25-27: any change to the code voids the verification, so ``sync`` supersedes a
-record in any state but Superseded.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -593,7 +580,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    """Run the command of the command line and print its result as the last line of standard output."""
+    """Run the command of the command line and print its result as the last line of standard output.
+
+    The verification of one candidate commit of an agent team's run (E-F25-22, UC-F25-34, BR-F25-27, D567).
+
+    One record per candidate commit lives in ``<git common dir>/erp/<ticket>/verifications/<n>.json``, with the evidence
+    of its checks in ``.../erp/<ticket>/evidence/<n>/``. Nothing is ever a tracked file. The commands are ``open`` and
+    ``sync`` (the release engineer), ``run``, ``blocked`` and ``guard`` (the test engineer), ``verdict`` (the code
+    reviewer) and ``show``. The last line of standard output is a JSON object. The exit code is 0 when done, 1 when
+    refused (the object then has a ``refused`` key) and 2 on a usage error.
+
+    Every change of state goes through ``move`` and ``TRANSITIONS``, which follow the lifecycle of E-F25-22. The one
+    rule that sits on top of the table is BR-F25-27: any change to the code voids the verification, so ``sync``
+    supersedes a record in any state but Superseded.
+    """
     args = build_parser().parse_args()
     try:
         print(json.dumps(COMMANDS[args.command](top_of(Path.cwd()), args), ensure_ascii=False))

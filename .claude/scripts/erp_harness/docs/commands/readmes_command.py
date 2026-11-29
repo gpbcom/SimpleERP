@@ -15,6 +15,31 @@ from erp_harness.docs.readme_sources import ReadmeSources
 class ReadmesCommand(HarnessCommand):
     """The command ``readmes.py folders|graph|check [--folder <path>]...``: the READMEs of the folders (TKT-29).
 
+    Check and draw the README of every folder of SimpleERP (TKT-29).
+
+    Every ``README.md`` of the repository, but the root one and those of ``docs/``, ``.claude/`` and ``.github/``, is
+    written in the shape of the root ``README.md`` and has, in this order of sections:
+
+    - ``Table of contents``;
+    - ``Overview``: what the folder is, and which specifications it delivers;
+    - ``Business logic``: the rules it enforces, in business terms;
+    - ``How it works``: the technical mechanism, step by step, with at least one Mermaid diagram;
+    - ``Code graph``: the graphify graph of the folder's code, ``.graphify/graph.svg``, drawn by this script;
+    - ``Structure``: the tree of the folder, in a fenced block, one line per entry.
+
+    A folder whose graph would be empty (no code yet, or only code graphify draws no symbol of, such as Terraform) says
+    why in its ``Code graph`` section, on a line starting ``> No code graph:``, instead of the image.
+
+    Commands:
+
+    - ``folders`` prints every folder that has such a README.
+    - ``graph [--folder <path>]...`` draws the graph of each folder (every folder without ``--folder``), with the pinned
+      graphify, from the folder's code without its tests: ``<folder>/.graphify/graph.svg`` and ``GRAPH_REPORT.md``. The
+      SVG carries the digest of the sources it was drawn from.
+    - ``check [--folder <path>]...`` prints one line per problem (a missing section or diagram, a missing or stale
+      graph) and exits 1 when there is one. It never runs graphify: a graph is stale when the digest of its folder's
+      sources differs from the one it carries.
+
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
         sources (ReadmeSources): The folders and the code files of the tree.

@@ -103,6 +103,11 @@ def publish(home: Path, title: str, body: str) -> Dict[str, object]:
 
 
 def main() -> int:
+    """Read ``--title`` and ``--body-file``, publish the current branch and print the result as JSON.
+
+    Returns:
+        int: 0 when published, 1 when refused, 2 when an option is missing.
+    """
     args = sys.argv[1:]
     if "--title" not in args or "--body-file" not in args:
         print(USAGE, file=sys.stderr)

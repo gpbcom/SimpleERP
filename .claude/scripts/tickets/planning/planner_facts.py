@@ -1,23 +1,4 @@
 #!/usr/bin/env python3
-"""Gather, before the planner runs, the facts every plan needs, so that the planner reads them instead of searching.
-
-``python3 .claude/scripts/tickets/planning/planner_facts.py --ticket T1.07`` (run from the main checkout) writes
-``docs/tickets/<ID>/tests-evidences/planner-facts.md`` and prints its path with a one-line summary (LV-P0-06, TKT-3);
-``--stdout`` prints the page instead and writes nothing. The page holds:
-
-- the open tickets and the files each holds (their plan and their recorded files), and the tickets committed on
-  ``feature/tickets`` but not merged: a plan that changes one of them waits for that ticket (file lock, TKT-16);
-- the shared files (the workspace's lock files and root manifests, the pages of ``docs/technical/`` and the READMEs of
-  the container folders), each with the ticket that holds it now;
-- the folders that already hold, on ``HEAD`` plus every open ticket's files, four or more of the five Python files
-  ``AGENT.md`` allows: a task that adds a file there plans a sub-folder;
-- the public interface of each prerequisite of the ticket graph: the modules, classes, fields and signatures of the
-  files its commit on ``develop`` added or changed, read as they are on ``develop`` today.
-
-The facts are read deterministically, from git and the files: no model judges them. Each section says when it is
-truncated, so that a cap is never silent.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -201,6 +182,14 @@ def signature(node: ast.AST) -> str:
 
 
 def is_public(name: str) -> bool:
+    """Return whether a name is part of a module's public interface.
+
+    Args:
+        name (str): The name of a class, function or attribute.
+
+    Returns:
+        bool: True for a name without a leading underscore, or one of ``PUBLIC_DUNDERS``.
+    """
     return not name.startswith("_") or name in PUBLIC_DUNDERS
 
 
@@ -356,7 +345,26 @@ def facts(main: Path, ticket: str) -> Tuple[str, Dict[str, int]]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Write the facts page of one ticket and print where it is."""
+    """Write the facts page of one ticket and print where it is.
+
+    Gather, before the planner runs, the facts every plan needs, so that the planner reads them instead of searching.
+
+    ``python3 .claude/scripts/tickets/planning/planner_facts.py --ticket T1.07`` (run from the main checkout) writes
+    ``docs/tickets/<ID>/tests-evidences/planner-facts.md`` and prints its path with a one-line summary (LV-P0-06,
+    TKT-3); ``--stdout`` prints the page instead and writes nothing. The page holds:
+
+    - the open tickets and the files each holds (their plan and their recorded files), and the tickets committed on
+      ``feature/tickets`` but not merged: a plan that changes one of them waits for that ticket (file lock, TKT-16);
+    - the shared files (the workspace's lock files and root manifests, the pages of ``docs/technical/`` and the READMEs
+      of the container folders), each with the ticket that holds it now;
+    - the folders that already hold, on ``HEAD`` plus every open ticket's files, four or more of the five Python files
+      ``AGENT.md`` allows: a task that adds a file there plans a sub-folder;
+    - the public interface of each prerequisite of the ticket graph: the modules, classes, fields and signatures of the
+      files its commit on ``develop`` added or changed, read as they are on ``develop`` today.
+
+    The facts are read deterministically, from git and the files: no model judges them. Each section says when it is
+    truncated, so that a cap is never silent.
+    """
     args = list(sys.argv[1:] if argv is None else argv)
     to_stdout = "--stdout" in args
     args = [arg for arg in args if arg != "--stdout"]

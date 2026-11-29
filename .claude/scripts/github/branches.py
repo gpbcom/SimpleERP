@@ -73,12 +73,22 @@ class Verdict:
 
     @property
     def label(self) -> str:
+        """Return how the verdict names its branch: the folder, ``origin/<name>`` or the local name.
+
+        Returns:
+            str: The name printed for the branch or folder.
+        """
         if self.folder is not None:
             return str(self.folder)
         return f"{REMOTE}/{self.name}" if self.remote else self.name
 
     @property
     def deletable(self) -> bool:
+        """Return whether the branch or folder may be deleted: merged, integrated or superseded.
+
+        Returns:
+            bool: True for a 🧹 verdict.
+        """
         return self.kind in DELETABLE
 
 
@@ -201,6 +211,14 @@ def snapshot_commit(main: Path, folder: Path, parent: Optional[str], message: st
 
 
 def has_uncommitted_work(folder: Path) -> bool:
+    """Return whether a worktree or folder holds uncommitted work, read with the Git LFS filter off.
+
+    Args:
+        folder (Path): The worktree or folder.
+
+    Returns:
+        bool: True when ``git status --porcelain`` lists a file.
+    """
     return bool(git(folder, *NO_LFS, "status", "--porcelain", check=False)[1])
 
 

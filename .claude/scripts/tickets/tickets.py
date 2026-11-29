@@ -145,6 +145,14 @@ LOCKED_PACKAGES = {
 
 
 def graph(main: Path) -> Dict[str, Dict[str, object]]:
+    """Return the tickets of the ticket graph, read from ``ERP_TICKET_GRAPH`` when it is set.
+
+    Args:
+        main (Path): The main checkout.
+
+    Returns:
+        Dict[str, Dict[str, object]]: Each ticket's entry, by ID.
+    """
     path = Path(os.environ.get(GRAPH_ENV, str(main / GRAPH)))
     return json.loads(path.read_text(encoding="utf-8"))["tickets"]
 
@@ -195,6 +203,15 @@ def open_tickets(main: Path) -> Dict[str, Path]:
 
 
 def folder_of(main: Path, ticket: str) -> Path:
+    """Return the documents folder of a ticket, in the worktree it runs in or the main checkout.
+
+    Args:
+        main (Path): The main checkout.
+        ticket (str): The ticket ID.
+
+    Returns:
+        Path: Its ``docs/tickets/<ID>/`` folder.
+    """
     home = open_tickets(main).get(ticket, main)
     return home / "docs" / "tickets" / ticket
 
@@ -272,6 +289,15 @@ def held_files(main: Path, ticket: str) -> Set[str]:
 
 
 def plan_state(main: Path, ticket: str) -> str:
+    """Return the state of a ticket's plan.
+
+    Args:
+        main (Path): The main checkout.
+        ticket (str): The ticket ID.
+
+    Returns:
+        str: ``no_plan``, ``planned``, ``approved``, or ``code_review`` while its push awaits the person's review.
+    """
     plan = folder_of(main, ticket) / "PLAN.md"
     if not plan.is_file():
         return "no_plan"
@@ -457,11 +483,28 @@ def problems(
 
 
 def github_state(main: Path) -> Dict[str, object]:
+    """Return the issues and links recorded in ``.claude/github.json``, or none when the file does not exist.
+
+    Args:
+        main (Path): The main checkout.
+
+    Returns:
+        Dict[str, object]: The recorded state.
+    """
     path = main / GITHUB_STATE
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"issues": {}, "subissues": []}
 
 
 def expand(ident: str, children: Dict[str, List[str]]) -> List[str]:
+    """Return the tickets under an issue, through its sub-issues, down to the tickets.
+
+    Args:
+        ident (str): A ticket, epic or phase ID.
+        children (Dict[str, List[str]]): The sub-issues of each issue.
+
+    Returns:
+        List[str]: The ticket IDs, the ticket itself for a ticket.
+    """
     if TICKET_ID.match(ident):
         return [ident]
     found: List[str] = []
@@ -631,6 +674,11 @@ def rows(main: Path, group: List[str]) -> List[Dict[str, object]]:
 
 
 def show_rows(found: List[Dict[str, object]]) -> None:
+    """Print one line per ticket of a group: its state, its title, what it waits for and whether it may start.
+
+    Args:
+        found (List[Dict[str, object]]): The rows of the group.
+    """
     for row in found:
         state = str(row["state"])
         waits = f" · ⛓️ waits for {', '.join(row['waits_for'])}" if row["waits_for"] else ""  # type: ignore[arg-type]
@@ -639,6 +687,15 @@ def show_rows(found: List[Dict[str, object]]) -> None:
 
 
 def check_plan_passes(main: Path, ticket: str) -> bool:
+    """Return whether a ticket's plan passes ``check_plan.py``, or the command of ``ERP_CHECK_PLAN``.
+
+    Args:
+        main (Path): The main checkout.
+        ticket (str): The ticket ID.
+
+    Returns:
+        bool: True when the check exits 0 and prints nothing.
+    """
     command = os.environ.get(CHECK_PLAN_ENV)
     if command:
         args = shlex.split(command)
@@ -655,6 +712,19 @@ def check_plan_passes(main: Path, ticket: str) -> bool:
 
 
 def approve(main: Path, group: List[str]) -> int:
+    """Approve every plan of a group that awaits approval and passes ``check_plan.py`` (TKT-20).
+
+    Args:
+        main (Path): The main checkout.
+        group (List[str]): The tickets of the group.
+
+    Returns:
+        int: 0, or 1 when a plan failed its check and was left awaiting approval.
+
+    Notes:
+        Each approval is recorded in the ticket's ``PROGRESS.md``, and the ticket's card moves to Planned when the
+        command runs on this repository.
+    """
     failed = 0
     for row in rows(main, group):
         ticket = str(row["ticket"])
@@ -788,6 +858,11 @@ def report(main: Path, refs: List[str], group: List[str]) -> Tuple[str, List[str
 
 
 def show_list(main: Path) -> None:
+    """Print the open tickets with the files each owns and its areas.
+
+    Args:
+        main (Path): The main checkout.
+    """
     running = open_tickets(main)
     if not running:
         print("No open ticket. Start one with /ticket-plan <ID> or a group with /issue-plan <refs>.")
@@ -847,12 +922,25 @@ def prune(main: Path, dry_run: bool = False) -> None:
 
 
 def setup(main: Path) -> None:
+    """Turn on the GitFlow hooks of ``.githooks/`` and the git settings of the clone.
+
+    Args:
+        main (Path): The main checkout.
+    """
     for name, value in GIT_CONFIG.items():
         git(main, "config", name, value)
     print(f"🪝 GitFlow hooks on ({HOOKS_PATH}/), push sets its upstream, fetch prunes deleted branches")
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Parse the command line and run its sub-command.
+
+    Args:
+        argv (Optional[List[str]]): The arguments, ``sys.argv`` without the program by default.
+
+    Returns:
+        int: The exit code of the sub-command.
+    """
     parser = argparse.ArgumentParser(description=USAGE.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     done_command = sub.add_parser("done")

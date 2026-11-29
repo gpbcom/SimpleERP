@@ -15,6 +15,18 @@ from erp_harness.github.gitflow.models.gitflow_refusal import GitflowRefusal
 class GitflowCommand(HarnessCommand):
     """The command ``gitflow.py pre-commit|commit-msg|pre-push``: the GitFlow rules of the git hooks (TKT-15).
 
+    The GitFlow rules of SimpleERP, run by the git hooks of ``.githooks/`` (TKT-15).
+
+    Usage (by git, through ``.githooks/``; turned on per clone by ``python3 .claude/scripts/tickets/tickets.py setup``):
+        gitflow.py pre-commit
+        gitflow.py commit-msg <message file>
+        gitflow.py pre-push <remote> <url>          (the refs pushed come on stdin)
+
+    ``develop`` and ``master`` change only through pull requests, branches follow GitFlow, and a commit on a ticket's
+    branch starts with its ticket ID. Each refusal prints its reason and the way out on stderr and exits 1;
+    ``ERP_GITFLOW_BYPASS=1`` is the person's own way out, never an agent's. Run without arguments, it prints the full
+    rules.
+
     Attributes:
         USAGE (str): What the command prints to stderr when it is run with no hook name.
         rules (GitflowRules): The rules the hooks apply.

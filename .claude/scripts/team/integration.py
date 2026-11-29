@@ -1,15 +1,3 @@
-"""Integrate the workers' commits of a team ticket in dependency order (UC-F25-33, FL-F25-08).
-
-The release engineer's integration is deterministic: it reads the approved work contract and the accepted handoffs,
-orders the roles by their task dependencies, cherry-picks each role's commits onto ``feature/team-<ID>-integration``
-from the contract's starting commit, and runs the contract's required checks on the result. It never merges, never
-pushes, never moves another branch and never resolves a conflict: a conflict aborts the pick and sends the contract
-back to Draft for the architect (BR-F25-05, BR-F25-26).
-
-This module does not import ``ticket_tree``: ``ticket_tree.py`` imports it, and a second ``TicketTreeError`` would
-result. It holds its own small ``git`` helper and its own ``TeamIntegrationError``.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -332,6 +320,17 @@ def back_to_draft(path: Path) -> None:
 
 def integrate_team(top: Path, ticket: str, contract: Path, handoffs: List[Path]) -> Tuple[Dict[str, JsonData], int]:
     """Integrate the accepted handoffs of a team ticket and return the record and the exit code.
+
+    Integrate the workers' commits of a team ticket in dependency order (UC-F25-33, FL-F25-08).
+
+    The release engineer's integration is deterministic: it reads the approved work contract and the accepted handoffs,
+    orders the roles by their task dependencies, cherry-picks each role's commits onto ``feature/team-<ID>-integration``
+    from the contract's starting commit, and runs the contract's required checks on the result. It never merges, never
+    pushes, never moves another branch and never resolves a conflict: a conflict aborts the pick and sends the contract
+    back to Draft for the architect (BR-F25-05, BR-F25-26).
+
+    This module does not import ``ticket_tree``: ``ticket_tree.py`` imports it, and a second ``TicketTreeError`` would
+    result. It holds its own small ``git`` helper and its own ``TeamIntegrationError``.
 
     Args:
         top (Path): A checkout or worktree of the repository.

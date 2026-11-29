@@ -66,7 +66,6 @@ class TestHarnessScanner:
     def command_file(self, insert: str, module: str = "erp_harness.demo.commands.demo_command") -> str:
         name = "CiDemoCommand" if module.startswith("erp_ci") else "DemoCommand"
         return (
-            '"""Run the demo.\n\nUsage: ``python3 demo.py <name>``.\n"""\n\n'
             "from __future__ import annotations\n\n"
             "# Standard library imports\nimport sys\nfrom pathlib import Path\n\n"
             'if __name__ == "__main__":\n'
@@ -102,10 +101,13 @@ class TestHarnessScanner:
         "foreign_imports",
         "entry_points_in_packages",
         "prints_outside_commands",
+        "module_docstrings",
         "missing_docstrings",
         "data_holders_outside_models",
         "ungrouped_imports",
     )
+    DOCSTRING_RULES: ClassVar[Tuple[str, ...]] = ("module_docstrings", "missing_docstrings")
+    LEGACY: ClassVar[str] = ".claude/scripts/demo/demo_legacy.py"
     COMMAND_TAIL: ClassVar[str] = "    sys.exit(DemoCommand().main(sys.argv[1:]))\n"
     BROKEN: ClassVar[Dict[str, Tuple[str, str, str]]] = {
         "module-function": ("module_level_code", f"{PACKAGE}/demo_reader.py", "def helper() -> None:\n    pass\n"),
@@ -121,7 +123,11 @@ class TestHarnessScanner:
             f"{PACKAGE}/demo_reader.py",
             'if __name__ == "__main__":\n    pass\n',
         ),
-        "command-without-docstring": ("command_file_shapes", SKILL_COMMAND, "from __future__ import annotations\n"),
+        "command-with-docstring": ("command_file_shapes", SKILL_COMMAND, '"""Run the demo."""\n\n'),
+        "module-docstring-in-a-command": ("module_docstrings", HOOK_COMMAND, '"""Run the demo hook."""\n\n'),
+        "module-docstring-in-a-ci-command": ("module_docstrings", CI_COMMAND, '"""Run the CI demo."""\n\n'),
+        "module-docstring-in-a-package": ("module_docstrings", f"{PACKAGE}/demo_reader.py", '"""Read a row."""\n\n'),
+        "module-docstring-in-a-model": ("module_docstrings", f"{PACKAGE}/models/demo_row.py", '"""One row."""\n\n'),
         "command-with-a-function": ("command_file_shapes", SKILL_COMMAND, "def main() -> int:\n    return 0\n"),
         "command-with-a-class": ("command_file_shapes", SKILL_COMMAND, "class Demo:\n    pass\n"),
         "command-wrong-folder": ("command_file_shapes", SKILL_COMMAND, "parents[2]"),
@@ -149,6 +155,12 @@ class TestHarnessScanner:
             f"{PACKAGE}/demo_reader.py",
             '        """Load a text."""\n',
         ),
+        "class-without-docstring": ("missing_docstrings", f"{PACKAGE}/demo_reader.py", '    """Read a row."""\n'),
+        "command-method-without-docstring": (
+            "missing_docstrings",
+            COMMAND_MODULE,
+            '        """Print the row and return 0."""\n',
+        ),
         "dataclass-outside-models": ("data_holders_outside_models", f"{PACKAGE}/demo_row.py", ""),
         "enum-outside-models": (
             "data_holders_outside_models",
@@ -157,6 +169,10 @@ class TestHarnessScanner:
         ),
         "no-group-comment": ("ungrouped_imports", f"{PACKAGE}/demo_reader.py", "# Third-party imports\n"),
     }
+    DOCSTRING_CASES: ClassVar[Tuple[str, ...]] = tuple(
+        sorted(case for case, (rule, _, _) in BROKEN.items() if rule in ("module_docstrings", "missing_docstrings"))
+    )
+    BACKLOG_SKIPPED_CASES: ClassVar[Tuple[str, ...]] = tuple(sorted(set(BROKEN) - set(DOCSTRING_CASES)))
 
     def broken(self, root: Path, case: str) -> Path:
         """Write the clean tree with one file broken the way ``case`` names."""
@@ -168,8 +184,14 @@ class TestHarnessScanner:
                 text = original + change
             case "module-path-insert" | "command-with-a-function" | "command-with-a-class":
                 text = original + change
-            case "command-without-docstring":
-                text = original.split('"""\n\n', 1)[1]
+            case (
+                "command-with-docstring"
+                | "module-docstring-in-a-command"
+                | "module-docstring-in-a-ci-command"
+                | "module-docstring-in-a-package"
+                | "module-docstring-in-a-model"
+            ):
+                text = change + original
             case "command-wrong-folder":
                 text = original.replace("parents[3]", change)
             case "command-not-a-command-class":
@@ -190,7 +212,7 @@ class TestHarnessScanner:
                 text = original.replace("import re\n", "import re\nimport sys\n").replace(
                     "return yaml.safe_load(text)", f"{change}\n        return yaml.safe_load(text)"
                 )
-            case "private-without-docstring":
+            case "private-without-docstring" | "class-without-docstring" | "command-method-without-docstring":
                 text = original.replace(change, "")
             case "dataclass-outside-models":
                 text = self.MODEL
@@ -214,17 +236,45 @@ class TestHarnessScanner:
 
     @pytest.mark.parametrize("case", sorted(BROKEN))
     def test_each_violation_is_caught_by_its_rule(self, tmp_path: Path, case: str) -> None:
-        rule = self.BROKEN[case][0]
-        assert getattr(HarnessScanner(self.broken(tmp_path, case)), rule)(), case
+        rule, name, _ = self.BROKEN[case]
+        offenders = getattr(HarnessScanner(self.broken(tmp_path, case)), rule)()
+        assert [offender for offender in offenders if offender.startswith(f"{name}:")], case
 
-    @pytest.mark.parametrize("case", sorted(BROKEN))
+    @pytest.mark.parametrize("case", BACKLOG_SKIPPED_CASES)
     def test_a_broken_file_in_the_backlog_is_not_judged(self, tmp_path: Path, case: str) -> None:
         root = self.broken(tmp_path, case)
         name = self.BROKEN[case][1]
         table = "[tool.ruff.lint.per-file-ignores]\n"
         (root / "pyproject.toml").write_text(f'{table}"{name}" = []\n', encoding="utf-8")
         scanner = HarnessScanner(root)
-        assert not [o for rule in self.RULES for o in getattr(scanner, rule)() if o.startswith(f"{name}:")], case
+        rules = [rule for rule in self.RULES if rule not in self.DOCSTRING_RULES]
+        assert not [o for rule in rules for o in getattr(scanner, rule)() if o.startswith(f"{name}:")], case
+
+    @pytest.mark.parametrize("case", DOCSTRING_CASES)
+    def test_the_docstring_rules_judge_a_file_of_the_backlog_too(self, tmp_path: Path, case: str) -> None:
+        root = self.broken(tmp_path, case)
+        rule, name, _ = self.BROKEN[case]
+        (root / "pyproject.toml").write_text(f'[tool.ruff.lint.per-file-ignores]\n"{name}" = []\n', encoding="utf-8")
+        assert [o for o in getattr(HarnessScanner(root), rule)() if o.startswith(f"{name}:")], case
+
+    def test_a_backlog_file_with_a_module_docstring_and_an_undocumented_function_is_found(self, tmp_path: Path) -> None:
+        legacy = (
+            '"""Do the legacy work."""\n\nfrom __future__ import annotations\n\nLIMIT = 5\n\n\n'
+            "def helper() -> None:\n    def inner() -> None: ...\n\n\n"
+            'def main() -> int:\n    """Run the legacy work."""\n    return 0\n'
+        )
+        table = f'[tool.ruff.lint.per-file-ignores]\n"{self.LEGACY}" = ["D"]\n'
+        scanner = HarnessScanner(self.write(tmp_path, {self.LEGACY: legacy, "pyproject.toml": table}))
+        assert scanner.module_docstrings() == [f"{self.LEGACY}:1 module docstring"]
+        assert scanner.missing_docstrings() == [f"{self.LEGACY}:8 helper", f"{self.LEGACY}:9 inner"]
+        assert scanner.module_level_code() == []
+        assert scanner.command_file_shapes() == []
+
+    def test_a_command_file_of_the_new_template_passes_its_shape(self, tmp_path: Path) -> None:
+        scanner = HarnessScanner(self.write(tmp_path, {}))
+        assert scanner.command_file_shapes() == []
+        assert scanner.module_docstrings() == []
+        assert not self.command_file('Path(__file__).resolve().parents[3] / "scripts"').startswith('"""')
 
     def test_the_offender_names_the_file_and_line(self, tmp_path: Path) -> None:
         root = self.broken(tmp_path, "module-constant")

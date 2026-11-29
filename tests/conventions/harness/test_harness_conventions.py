@@ -1,4 +1,7 @@
-"""The harness code follows AGENT.md, as the packages' code does, but for the files of its backlog (TKT-33)."""
+"""The harness code follows AGENT.md, as the packages' code does, but for the files of its backlog (TKT-33).
+
+The docstring rules judge the backlog too: no harness file has a module docstring, and every definition has one.
+"""
 
 from __future__ import annotations
 
@@ -19,12 +22,13 @@ class TestHarnessConventions:
             "foreign_imports",
             "entry_points_in_packages",
             "prints_outside_commands",
+            "module_docstrings",
             "missing_docstrings",
             "data_holders_outside_models",
             "ungrouped_imports",
         ],
     )
-    def test_every_converted_harness_file_follows_the_rule(self, rule: str) -> None:
+    def test_the_harness_follows_the_rule(self, rule: str) -> None:
         assert getattr(HarnessScanner(ROOT), rule)() == []
 
     def test_every_backlog_entry_names_an_existing_command_file(self) -> None:

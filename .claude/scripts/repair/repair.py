@@ -1,16 +1,3 @@
-"""The repair of a rejected candidate commit of an agent team's run (UC-F25-35, BR-F25-28, BR-F25-23, D567).
-
-A rejected verification opens at most ``MAX_REPAIR_CYCLES`` repair cycles. Each finding goes to the role that owns its
-file in the work contract, and a finding that no role owns asks for a new contract version. A Blocked verification, a
-third rejection and a finding that contradicts the contract go to the maintainer, never to a worker.
-
-The state of a ticket lives in ``<git common dir>/erp/<ticket>/repairs.json`` and its escalations in ``blockers.json``
-beside it. Verification records are only read, through ``verification.py``: the repaired commit is verified by
-``verification.py open --cycle <n>``. The commands are ``open``, ``assign``, ``escalate``, ``start``, ``handoff`` and
-``status``. The last line of standard output is a JSON object. The exit code is 0 when done, 1 when refused (the object
-then has a ``refused`` key) and 2 on a usage error.
-"""
-
 from __future__ import annotations
 
 # Standard library imports
@@ -467,7 +454,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    """Run the command of the command line and print its result as the last line of standard output."""
+    """Run the command of the command line and print its result as the last line of standard output.
+
+    The repair of a rejected candidate commit of an agent team's run (UC-F25-35, BR-F25-28, BR-F25-23, D567).
+
+    A rejected verification opens at most ``MAX_REPAIR_CYCLES`` repair cycles. Each finding goes to the role that owns
+    its file in the work contract, and a finding that no role owns asks for a new contract version. A Blocked
+    verification, a third rejection and a finding that contradicts the contract go to the maintainer, never to a worker.
+
+    The state of a ticket lives in ``<git common dir>/erp/<ticket>/repairs.json`` and its escalations in
+    ``blockers.json`` beside it. Verification records are only read, through ``verification.py``: the repaired commit is
+    verified by ``verification.py open --cycle <n>``. The commands are ``open``, ``assign``, ``escalate``, ``start``,
+    ``handoff`` and ``status``. The last line of standard output is a JSON object. The exit code is 0 when done, 1 when
+    refused (the object then has a ``refused`` key) and 2 on a usage error.
+    """
     args = build_parser().parse_args()
     try:
         print(json.dumps(COMMANDS[args.command](top_of(Path.cwd()), args), ensure_ascii=False))
