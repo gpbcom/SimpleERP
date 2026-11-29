@@ -1,32 +1,24 @@
 from __future__ import annotations
 
-from erp_devops.models.config.intake.exceptions.github_app_config.connection import (
+from erp_devops.models.config.intake.exceptions.github_app_config_exceptions import (
     SEGithubAppConfigInvalidApiUrl,
-    SEGithubAppConfigInvalidPrivateKeyKey,
-    SEGithubAppConfigInvalidTimeoutS,
-)
-from erp_devops.models.config.intake.exceptions.github_app_config.identity import (
     SEGithubAppConfigInvalidAppId,
     SEGithubAppConfigInvalidInstallationId,
     SEGithubAppConfigInvalidOwner,
+    SEGithubAppConfigInvalidPrivateKeyKey,
     SEGithubAppConfigInvalidRepository,
-)
-from erp_devops.models.config.intake.exceptions.github_app_config.se_invalid_github_app_config_exception import (
+    SEGithubAppConfigInvalidTimeoutS,
     SEInvalidGithubAppConfigException,
 )
-from erp_devops.models.config.intake.exceptions.intake_config.paths import (
+from erp_devops.models.config.intake.exceptions.intake_config_exceptions import (
+    SEIntakeConfigInvalidHdsCertifiedModelPath,
+    SEIntakeConfigInvalidHealthSectors,
     SEIntakeConfigInvalidRecordsDir,
+    SEIntakeConfigInvalidRetryBaseWaitMs,
     SEIntakeConfigInvalidSanitiserCatalogPath,
     SEIntakeConfigInvalidSecretsDir,
     SEIntakeConfigInvalidSecurityTermsPath,
-)
-from erp_devops.models.config.intake.exceptions.intake_config.se_invalid_intake_config_exception import (
     SEInvalidIntakeConfigException,
-)
-from erp_devops.models.config.intake.exceptions.intake_config.settings import (
-    SEIntakeConfigInvalidHdsCertifiedModelPath,
-    SEIntakeConfigInvalidHealthSectors,
-    SEIntakeConfigInvalidRetryBaseWaitMs,
 )
 
 __all__ = [

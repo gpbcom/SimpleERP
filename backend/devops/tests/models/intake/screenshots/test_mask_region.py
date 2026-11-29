@@ -5,7 +5,7 @@ from typing import Dict, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
-from erp_devops.models.intake.exceptions import (
+from erp_devops.models.intake.screenshots.exceptions import (
     SEInvalidMaskRegionException,
     SEMaskRegionInvalidHeightPx,
     SEMaskRegionInvalidWidthPx,

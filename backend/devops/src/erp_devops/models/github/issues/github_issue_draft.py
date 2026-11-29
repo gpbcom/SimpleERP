@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, m
 
 # First-party imports
 from erp_devops.models.github.enums import UserLabel
-from erp_devops.models.github.exceptions import (
+from erp_devops.models.github.issues.exceptions import (
     SEGithubIssueDraftInvalidBody,
     SEGithubIssueDraftInvalidLabels,
     SEGithubIssueDraftInvalidTitle,

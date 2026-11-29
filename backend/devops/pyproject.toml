@@ -27,4 +27,4 @@ module-name = "erp_devops"
 pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "--strict-markers --timeout=300"
+addopts = "--strict-markers --timeout=300 --import-mode=importlib"

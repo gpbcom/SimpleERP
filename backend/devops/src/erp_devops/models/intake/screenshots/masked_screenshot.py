@@ -9,7 +9,7 @@ from typing import ClassVar, List
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
-from erp_devops.models.intake.exceptions import SEMaskedScreenshotInvalidPngBase64
+from erp_devops.models.intake.screenshots.exceptions import SEMaskedScreenshotInvalidPngBase64
 from erp_devops.models.intake.screenshots.mask_region import MaskRegion
 
 

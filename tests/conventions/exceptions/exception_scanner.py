@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from tests.conventions.harness.harness_files import HarnessFiles
-from tests.conventions.helpers import source_folders
+from tests.conventions.helpers import layout_converted, package_folders, source_folders
 
 
 class ExceptionScanner:
@@ -113,7 +113,10 @@ class ExceptionScanner:
     def misplaced_exceptions(self) -> List[str]:
         """Return the exceptions whose file is not named after them, or that sit outside an ``exceptions`` folder."""
         offenders: List[str] = []
+        converted = [folder / "src" for folder in package_folders(self.root) if layout_converted(folder)]
         for path, node in self._exceptions():
+            if any(source in path.parents for source in converted):
+                continue
             in_folder = self.FOLDER in path.relative_to(self.root).parts[:-1]
             if path.name != self._file_name(node.name) or not in_folder:
                 offenders.append(self._where(path, node.lineno))

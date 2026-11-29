@@ -162,6 +162,9 @@ Each step must pass before the next one starts:
 
 - More than one top-level class in a file, whatever the kind of class.
 - More than five Python files in a folder, not counting `__init__.py` and `conftest.py`.
+- A folder named `enums`, an enum outside its folder's `enums.py`, an `enums.py` unsorted or without its
+  `test_enums.py`, an exception outside its grouped file, or a grouped file not opened by its base. See
+  [File shape](#file-shape). The packages of `LAYOUT_PENDING` (`tests/conventions/helpers.py`) wait for their ticket.
 - A nested function.
 - `@staticmethod`. Use an instance method or a `@classmethod`.
 - `Any`. See [Typing](#typing).
@@ -193,20 +196,26 @@ Mermaid diagram or a fresh graphify graph. See [READMEs](#readmes).
 
 ## File shape
 
-**NEVER more than one class in one file, whatever the kind of class.** This has no exceptions: it covers Pydantic
-models, `Enum`, `TypedDict`, exceptions, helpers and test classes, in `src/` and in `tests/`. Each class has its own
-file, named after the class: `CustomerService` in `customer_service.py`, `CustomerStatus` in `customer_status.py`.
+**NEVER more than one class in one file, whatever the kind of class**, but for the two groups below. This covers
+Pydantic models, `TypedDict`, helpers and test classes, in `src/` and in `tests/`. Each class has its own file, named
+after the class: `CustomerService` in `customer_service.py`.
+
+- **Enums:** a folder's `StrEnum`s share its `enums.py`, sorted by name, and no folder is named `enums`:
+  `CustomerStatus` and `CustomerKind` are in `customers/enums.py`.
+- **Exceptions:** a model's exceptions share `exceptions/<model>_exceptions.py`, its base `SEInvalid<Model>Exception`
+  first, and an error family, `SE<Domain>Error` and its subclasses, shares `exceptions/<domain>_errors.py`.
 
 **Classes that share a method name share a base class.** `TaskNode` has `__call__`, and `YamlCatalog` has `load`. If two
 methods only happen to share a name and mean different things, rename one instead.
 
 **NEVER more than five Python files in one folder.** When a folder would go past five, create sub-folders and dispatch
-its files by entity type: `storage/customers/repositories/` for the repositories, `models/customers/enums/` for the
-enums. This applies to `src/` and `tests/`, including `exceptions/` folders. `__init__.py` and `conftest.py` do not
-count towards the five.
+its files by entity type: `storage/customers/repositories/` for the repositories, `models/customers/exceptions/` for the
+exceptions. This applies to `src/` and `tests/`, including `exceptions/` folders. `__init__.py` and `conftest.py` do not
+count towards the five. A folder's `enums.py` counts as one file.
 
-An `enums/` or `exceptions/` package's `__init__.py` re-exports everything under it, so callers keep importing from the
-package. Other code is imported by its full path: `from service.customers.customer_service import CustomerService`.
+An `exceptions/` package's `__init__.py` re-exports its grouped files, so callers import from the package, and an enum
+from its `enums` module (`from models.customers.enums import CustomerStatus`). Other code is imported by its full path:
+`from service.customers.customer_service import CustomerService`.
 
 Nothing else sits at module level, so there are no module constants, helper functions, module-level loggers or
 module-level applications. The only exceptions are `__all__` and a service's `api/`: a router module holds its
@@ -354,17 +363,19 @@ class CustomerService:
 
 ## Exceptions
 
-Each exception has its own file, and the package's `exceptions/__init__.py` re-exports it through a sorted `__all__`.
+Exceptions share their grouped file (see [File shape](#file-shape)), re-exported by `exceptions/__init__.py` through a
+sorted `__all__`.
 
 | Kind | Name | Docstring |
 | --- | --- | --- |
-| Layer base | `SE<Domain>Error` | `Base class for every error raised while storing a customer.` |
-| Layer | `SE<Domain><Problem>Error` | `Raised when a customer cannot be found.` |
+| Family base | `SE<Domain>Error` | `Base class for every error raised while storing a customer.` |
+| Family | `SE<Domain><Problem>Error` | `Raised when a customer cannot be found.` |
 | Model base | `SEInvalid<Model>Exception` | `Exception raised when an invalid DatabaseConfig is provided.` |
 | Model field | `SE<Model>Invalid<Field>` | `Exception raised when an invalid ``port`` is provided.` |
 | Model, other | `SE<Model><Problem>` | `SECustomerCatalogUnreadable`, `SEDatabaseConfigNoHost` |
 
-- Each file is the class name in snake case: `se_database_config_invalid_port.py`.
+- `SEInvalidDatabaseConfigException` opens `database_config_exceptions.py`, the model's other exceptions after it,
+  sorted by name. `SEStorageError` and its subclasses share `storage_errors.py`, one family per file.
 - Keep the cause: `raise SECustomerCatalogUnreadable(...) from error`.
 - Outside `models`, log at `ERROR` just before raising.
 - Catch specific types. A broad `except Exception` exists only where any failure must be reported rather than end the
@@ -449,8 +460,8 @@ class DatabaseConfig(BaseModel):
 
 - Do not hard-code data in Python. It goes in `conf/catalogs/*.yaml`, loaded by a model that subclasses `YamlCatalog`,
   which provides `load(path)` and raises the model's `UNREADABLE` exception.
-- A string that selects behaviour is a `StrEnum` with `@unique`, in its own file named after it, with its members
-  listed under `Attributes:`.
+- A string that selects behaviour is a `StrEnum` with `@unique`, in its folder's `enums.py` (see
+  [File shape](#file-shape)), with its members listed under `Attributes:`.
 - Use `match`/`case` to branch on an enum.
 - Open files with `encoding="utf-8"`.
 - Secrets live in a secret store. They never appear in configuration or logs.
@@ -458,6 +469,7 @@ class DatabaseConfig(BaseModel):
 ## Tests
 
 - Name files `test_<subject>.py`, in the folder that mirrors the source. There are no `__init__.py` files.
+- Each `enums.py` is mirrored by a `test_enums.py` beside the tests of its folder, with one `TestEnums` class.
 - Put each file's tests in one `Test<Subject>` class. A helper class, such as a stand-in server, gets its own file.
 - When a source file needs several test classes, give it a folder of its name:
   `tests/service/customers/customer_service/`.

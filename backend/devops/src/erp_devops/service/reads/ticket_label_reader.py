@@ -10,7 +10,7 @@ from pydantic import JsonValue
 # First-party imports
 from erp_devops.models.github.enums import UserTicketLabel
 from erp_devops.models.reads.enums import TicketState, TriageSeverity, TriageState
-from erp_devops.models.reads.exceptions import SEInvalidTriageSummaryException
+from erp_devops.models.reads.tickets.exceptions import SEInvalidTriageSummaryException
 from erp_devops.models.reads.tickets.triage_summary import TriageSummary
 
 

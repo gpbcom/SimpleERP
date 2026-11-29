@@ -1,6 +1,15 @@
-from erp_devops.models.reach.exceptions.se_invalid_reach_exception import SEInvalidReachException
-from erp_devops.models.reach.exceptions.se_reach_invalid_companies import SEReachInvalidCompanies
-from erp_devops.models.reach.exceptions.se_reach_invalid_users import SEReachInvalidUsers
-from erp_devops.models.reach.exceptions.se_reach_invalid_votes import SEReachInvalidVotes
+from __future__ import annotations
 
-__all__ = ["SEInvalidReachException", "SEReachInvalidCompanies", "SEReachInvalidUsers", "SEReachInvalidVotes"]
+from erp_devops.models.reach.exceptions.reach_exceptions import (
+    SEInvalidReachException,
+    SEReachInvalidCompanies,
+    SEReachInvalidUsers,
+    SEReachInvalidVotes,
+)
+
+__all__ = [
+    "SEInvalidReachException",
+    "SEReachInvalidCompanies",
+    "SEReachInvalidUsers",
+    "SEReachInvalidVotes",
+]

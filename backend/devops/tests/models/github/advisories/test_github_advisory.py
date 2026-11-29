@@ -5,12 +5,12 @@ from typing import Dict, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
-from erp_devops.models.github.advisories.github_advisory import GithubAdvisory
-from erp_devops.models.github.exceptions import (
+from erp_devops.models.github.advisories.exceptions import (
     SEGithubAdvisoryInvalidGhsaId,
     SEGithubAdvisoryInvalidHtmlUrl,
     SEInvalidGithubAdvisoryException,
 )
+from erp_devops.models.github.advisories.github_advisory import GithubAdvisory
 
 
 class TestGithubAdvisory:

@@ -49,7 +49,6 @@ SHARED_MODELS_PACKAGE = "erp_models"
 # rules T1.38 to T1.43 add skip them. Each ticket that converts a package removes its name, and T1.44 removes the list.
 LAYOUT_PENDING: FrozenSet[str] = frozenset(
     {
-        "devops",
         "erp-config",
         "erp-context",
         "erp-country-rules",
@@ -159,3 +158,9 @@ def distribution_name(package_folder: Path) -> Optional[str]:
 def layout_pending(package_folder: Path) -> bool:
     """Tell whether a package folder is not converted to the layout of D576 yet: its name is in ``LAYOUT_PENDING``."""
     return distribution_name(package_folder) in LAYOUT_PENDING
+
+
+def layout_converted(package_folder: Path) -> bool:
+    """Tell whether a package folder is converted to the layout of D576: it has a name not in ``LAYOUT_PENDING``."""
+    name = distribution_name(package_folder)
+    return name is not None and name not in LAYOUT_PENDING

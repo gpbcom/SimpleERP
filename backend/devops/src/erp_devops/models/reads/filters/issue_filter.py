@@ -7,7 +7,7 @@ from typing import Dict, Optional
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
-from erp_devops.models.reads.exceptions import SEIssueFilterInvalidState
+from erp_devops.models.reads.filters.exceptions import SEIssueFilterInvalidState
 from erp_devops.models.reads.filters.page_filter import PageFilter
 
 

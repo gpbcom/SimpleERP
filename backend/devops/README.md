@@ -60,8 +60,9 @@ belongs in a separate private repository, outside this one, as the
 [D438](../../docs/specs/06-decisions/technical/d438-repository-layout.md) asks.
 
 **Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 has
-moved this service to `backend/devops/`, as the layout after the mega-trends decision asks. T1.38 and T1.40 are still to
-come: T1.38 gives its models `enums.py` and grouped exceptions, and T1.40 makes its `service/` and `storage/` eight
+moved this service to `backend/devops/`, as the layout after the mega-trends decision asks. T1.38 has given its models one
+`enums.py` per model folder and grouped exceptions, `exceptions/<model>_exceptions.py` in the models and
+`exceptions/<domain>_errors.py` in each layer. T1.40 is still to come: it makes its `service/` and `storage/` eight
 services and four repositories on its own copies of the bases. It keeps its own models, because it may not link AGPL code
 (D388). Each ticket updates this README and its graph.
 
@@ -146,8 +147,10 @@ of customers out of GitHub.
 - **The open core stays open.** No AGPL source of SimpleERP is copied or linked into this service, so the hosted
   edition can sell its services without changing the licence of the core
   ([D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md),
-  [D415](../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md)). The boundary test of
-  [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
+  [D415](../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md)). The closed service keeps its own
+  models package in the shape of [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md):
+  its enums in `enums.py` and its `SE` exceptions grouped beside them, so that it never depends on the core's models.
+  The boundary test of [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
 
 The other model of the flow (the agents' run record) comes with its ticket in phase P1.
 
@@ -201,7 +204,7 @@ flowchart TD
    4. for `private_advisory`, files a [`GithubAdvisoryDraft`](src/erp_devops/models/github/advisories/github_advisory_draft.py)
       through the [`GithubAppClient`](src/erp_devops/storage/github/github_app_client.py);
    5. for `public_issue`, opens the USER feature and its one ticket, labelled with a
-      [`UserLabel`](src/erp_devops/models/github/enums/user_label.py), with a
+      [`UserLabel`](src/erp_devops/models/github/enums.py), with a
       [`GithubIssueDraft`](src/erp_devops/models/github/issues/github_issue_draft.py), whose summary the
       [`SummarySanitiser`](src/erp_devops/service/sanitising/summary_sanitiser.py) has cleaned against
       [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml);
@@ -267,7 +270,7 @@ flowchart LR
 1. **Priority.** [`TriagePrioritiser.rank()`](src/erp_devops/service/priority/triage_prioritiser.py) takes the
    [`Reach`](src/erp_devops/models/reach/reach.py) of each ticket, the companies, users and votes it affects, and sorts
    them in that order, widest first. The ticket number breaks a full tie, and the result is a priority from 1 upwards.
-2. **Severity and target.** The maintainer confirms the [`Severity`](src/erp_devops/models/triage/enums/severity.py).
+2. **Severity and target.** The maintainer confirms the [`Severity`](src/erp_devops/models/triage/enums.py).
    [`TriageService.target_for()`](src/erp_devops/service/triage/triage_service.py) returns the
    [`TriageTarget`](src/erp_devops/models/config/triage_targets/triage_target.py) of that severity, read from the
    `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) through
@@ -287,11 +290,14 @@ flowchart LR
    triage that the [`Triage`](src/erp_devops/models/triage/triage.py) model validates again, so a triage is never
    changed in place.
 
-The enums of the triage are [`TriageStage`](src/erp_devops/models/triage/enums/triage_stage.py) (`triaged`,
-`acknowledged`, `resolved`) and [`TriageState`](src/erp_devops/models/triage/enums/triage_state.py) (`on_time`, `late`).
+The enums of the triage are [`TriageStage`](src/erp_devops/models/triage/enums.py) (`triaged`,
+`acknowledged`, `resolved`) and [`TriageState`](src/erp_devops/models/triage/enums.py) (`on_time`, `late`), both in the
+triage's [`enums.py`](src/erp_devops/models/triage/enums.py).
 
-The models are plain Pydantic classes, each in its own file under [`src/erp_devops/models/`](src/erp_devops/models/),
-with their `SE` exceptions beside them. They only load and validate, and never log.
+The models are plain Pydantic classes, each in its own file under [`src/erp_devops/models/`](src/erp_devops/models/).
+Each model folder keeps its enums in one `enums.py` and its `SE` exceptions in `exceptions/<model>_exceptions.py`, such as
+[`triage_exceptions.py`](src/erp_devops/models/triage/exceptions/triage_exceptions.py). They only load and validate, and
+never log.
 
 ## 🕸️ Code graph
 
@@ -323,38 +329,45 @@ devops/
 │   │   ├── exception_handlers/ # ProblemHandler and ReadProblemHandler, SE errors in problem+json
 │   │   └── v1/                 # health.py, the routers of version 1, one module per resource
 │   │       └── intake/         # requests.py, user_features.py and user_tickets.py
-│   ├── models/                 # The Pydantic models and their SE exceptions
-│   │   ├── reads/              # ListPage, the query filters, the read items, enums (views, states) and details
+│   ├── models/                 # The Pydantic models, their enums.py and their SE exceptions, grouped per folder
+│   │   ├── reads/              # ListPage, the query filters, the read items and details
+│   │   │   ├── enums.py        # The views and states of the reads
+│   │   │   ├── exceptions/     # list_page_exceptions.py, read_issue_exceptions.py
+│   │   │   ├── filters/        # The query filters, with their exceptions/
+│   │   │   ├── items/          # RequestItem, UserFeatureItem, UserTicketItem, with their exceptions/
+│   │   │   └── tickets/        # TicketDraft, UserTicketDetail, with their exceptions/
 │   │   ├── config/             # DevopsConfig, IntakeConfig, GithubAppConfig and the triage targets
-│   │   │   ├── exceptions/     # SE errors of DevopsConfig and of the triage_targets section
-│   │   │   └── triage_targets/ # TriageTargetsConfig, one TriageTarget per severity
-│   │   ├── github/             # UserFeature, UserTicket, issues, advisories and their labels
-│   │   ├── health/             # ServiceHealth and its state
-│   │   ├── intake/             # IntakeSubmission, IntakeRecord, IntakeReceipt, IntakeRoute, screenshots
-│   │   ├── requests/           # BugOrFeatureRequest, RequestStatus, their enums
-│   │   ├── reach/              # Reach: the companies, users and votes a USER ticket affects
-│   │   ├── routing/            # SecurityTermCatalog
-│   │   ├── sanitising/         # SanitiserCatalog and the YAML catalogue reader
-│   │   ├── triage/             # Triage, TriageTimeLeft and their enums (severity, stage, state) and SE errors
-│   │   └── vulnerabilities/    # VulnerabilityCase and its severity
-│   ├── service/                # The business rules
-│   │   ├── reads/              # ListPager, RequestReader, IssueReader and TicketLabelReader
+│   │   │   ├── exceptions/     # devops_config_exceptions.py
+│   │   │   ├── intake/         # IntakeConfig and GithubAppConfig, with their exceptions/
+│   │   │   └── triage_targets/ # TriageTargetsConfig, one TriageTarget per severity, with their exceptions/
+│   │   ├── github/             # UserFeature, UserTicket, issues and advisories: enums.py (labels), exceptions/
+│   │   ├── health/             # ServiceHealth and its state: enums.py, exceptions/
+│   │   ├── intake/             # IntakeSubmission, IntakeRecord, IntakeReceipt, IntakeRoute: enums.py, exceptions/
+│   │   │   └── screenshots/    # MaskedScreenshot and MaskRegion, with their exceptions/
+│   │   ├── requests/           # BugOrFeatureRequest, RequestStatus: enums.py, exceptions/
+│   │   ├── reach/              # Reach: the companies, users and votes a USER ticket affects, exceptions/
+│   │   ├── routing/            # SecurityTermCatalog, with exceptions/
+│   │   ├── sanitising/         # SanitiserCatalog and the YAML catalogue reader, with exceptions/
+│   │   ├── triage/             # Triage, TriageTimeLeft: enums.py (severity, stage, state), exceptions/
+│   │   └── vulnerabilities/    # VulnerabilityCase: enums.py (its severity), exceptions/
+│   ├── service/                # The business rules, each layer's SE errors in exceptions/<domain>_errors.py
+│   │   ├── reads/              # ListPager, RequestReader, IssueReader and TicketLabelReader, read_errors.py
 │   │   ├── clock/              # Clock, the source of the time, and SystemClock
-│   │   ├── config/             # ConfigService
+│   │   ├── config/             # ConfigService, devops_config_errors.py
 │   │   ├── health/             # HealthService
-│   │   ├── intake/             # IntakeService, the flow of a submission
-│   │   ├── logs/               # LoggingService
+│   │   ├── intake/             # IntakeService, the flow of a submission, intake_errors.py
+│   │   ├── logs/               # LoggingService, logging_errors.py
 │   │   ├── priority/           # TriagePrioritiser, the rank of each ticket from its reach
 │   │   ├── retries/            # CallRetrier, the waits before an error
 │   │   ├── routing/            # RouteSelector, the route of a submission
 │   │   ├── sanitising/         # SummarySanitiser
-│   │   ├── screenshots/        # ScreenshotMasker
-│   │   └── triage/             # TriageService, the severity, the time left, lateness and transitions
-│   └── storage/                # Reading and writing data
-│       ├── config/             # ConfigFileRepository
-│       ├── github/             # GithubAppClient, the calls to GitHub
-│       ├── intake/             # IntakeRecordRepository
-│       └── secrets/            # SecretFileReader, the secret store
+│   │   ├── screenshots/        # ScreenshotMasker, screenshot_errors.py
+│   │   └── triage/             # TriageService, the severity, the time left, lateness and transitions, triage_errors.py
+│   └── storage/                # Reading and writing data, each layer's SE errors in exceptions/
+│       ├── config/             # ConfigFileRepository, config_storage_errors.py
+│       ├── github/             # GithubAppClient, the calls to GitHub, github_errors.py
+│       ├── intake/             # IntakeRecordRepository, intake_record_storage_errors.py
+│       └── secrets/            # SecretFileReader, the secret store, secret_errors.py
 └── tests/                      # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
 

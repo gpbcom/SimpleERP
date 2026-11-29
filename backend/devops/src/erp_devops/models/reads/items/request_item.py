@@ -7,7 +7,7 @@ from typing import ClassVar, List, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
-from erp_devops.models.reads.exceptions import (
+from erp_devops.models.reads.items.exceptions import (
     SERequestItemInvalidCaseState,
     SERequestItemInvalidCompany,
     SERequestItemInvalidExamples,

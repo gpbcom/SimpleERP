@@ -5,7 +5,7 @@ from typing import Dict, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
-from erp_devops.models.github.exceptions import (
+from erp_devops.models.github.issues.exceptions import (
     SEGithubIssueInvalidHtmlUrl,
     SEGithubIssueInvalidId,
     SEGithubIssueInvalidNumber,

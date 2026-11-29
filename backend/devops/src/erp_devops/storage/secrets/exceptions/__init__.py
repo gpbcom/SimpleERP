@@ -1,4 +1,8 @@
-from erp_devops.storage.secrets.exceptions.se_secret_error import SESecretError
-from erp_devops.storage.secrets.exceptions.se_secret_unreadable_error import SESecretUnreadableError
+from __future__ import annotations
 
-__all__ = ["SESecretError", "SESecretUnreadableError"]
+from erp_devops.storage.secrets.exceptions.secret_errors import SESecretError, SESecretUnreadableError
+
+__all__ = [
+    "SESecretError",
+    "SESecretUnreadableError",
+]

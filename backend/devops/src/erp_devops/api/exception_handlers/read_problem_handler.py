@@ -5,7 +5,7 @@ from typing import ClassVar, Dict, Tuple
 
 # First-party imports
 from erp_devops.api.exception_handlers.problem_handler import ProblemHandler
-from erp_devops.models.reads.exceptions import SEInvalidPageFilterException
+from erp_devops.models.reads.filters.exceptions import SEInvalidPageFilterException
 from erp_devops.service.reads.exceptions import (
     SEReadInvalidCursorError,
     SEReadInvalidLimitError,
