@@ -1221,6 +1221,16 @@
         "kind": "agent",
         "path": ".claude/agents/reviewer.md",
         "what": "reads the roles of .claude/roles.json against E-F25-20 and the agents they map onto"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/workflows/spec_checks/test_spec_checks_workflow.py",
+        "what": "the spec check runs only on spec pull requests the agents App authored (vars.AGENTS_APP_LOGIN)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/workflows/specs/test_specs_feature_workflow.py",
+        "what": "the specs feature draft runs only on spec pull requests the agents App authored (vars.AGENTS_APP_LOGIN)"
       }
     ],
     "TKT-32": [

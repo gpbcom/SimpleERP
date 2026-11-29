@@ -36,6 +36,7 @@ class TestSpecsFeatureWorkflow:
         "github.event.review.state == 'approved'",
         "startsWith(github.event.pull_request.head.ref, 'feature/specs-')",
         "github.event.pull_request.head.repo.full_name == github.repository",
+        "github.event.pull_request.user.login == vars.AGENTS_APP_LOGIN",
         'contains(fromJSON(\'["OWNER","MEMBER","COLLABORATOR"]\'), github.event.review.author_association)',
     ]
     FORBIDDEN_TEXT: ClassVar[List[str]] = ["gh pr merge", "automerge", "--remove-label", "--approve"]
