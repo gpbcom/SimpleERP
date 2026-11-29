@@ -22,7 +22,8 @@ class PlanCommand(HarnessCommand):
     readable view of ``docs/tickets/<ID>/PLAN.md`` from its json block and folds the block; ``check`` prints a problem
     and exits 1 when the view is out of date; ``outline`` prints the graph as JSON without the briefs, done-whens and
     interfaces; ``task --id K07`` prints the brief and done-when of one task. A plan that cannot be read prints its
-    problem and exits 1, and wrong arguments exit 2. The work is ``PlanPage`` and ``PlanReader`` of ``erp_harness.plans``.
+    problem and exits 1, and wrong arguments exit 2. The work is ``PlanPage`` and ``PlanReader`` of
+    ``erp_harness.plans``.
 
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
