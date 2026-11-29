@@ -11,13 +11,11 @@ from erp_harness.hooks.harness_script_loader import HarnessScriptLoader
 
 
 class TouchedScripts:
-    """The harness scripts the SubagentStop hook reads by path: the verifier's ``checks.py`` and ``ticket_tree.py``.
+    """The harness script the SubagentStop hook reads by path: the verifier's ``checks.py``.
 
     Attributes:
         CHECKS_MODULE (str): The name ``checks.py`` is loaded under.
-        TICKET_TREE_MODULE (str): The name ``ticket_tree.py`` is loaded under.
         checks_path (Path): The verifier's ``checks.py``.
-        ticket_tree_path (Path): ``ticket_tree.py``.
         notes (List[str]): The notes for the person, in the order they arise: the hook prints them on stderr.
         loader (HarnessScriptLoader): Loads the scripts.
         logger (Logger): Logger instance.
@@ -27,7 +25,6 @@ class TouchedScripts:
     """
 
     CHECKS_MODULE: ClassVar[str] = "erp_hook_checks"
-    TICKET_TREE_MODULE: ClassVar[str] = "erp_hook_ticket_tree"
 
     def __init__(
         self,
@@ -45,7 +42,6 @@ class TouchedScripts:
             logger (Optional[Logger]): Logger instance.
         """
         self.checks_path = scripts / "tickets" / "checks.py"
-        self.ticket_tree_path = scripts / "tickets" / "ticket_tree.py"
         self.notes = notes
         self.loader = loader if loader else HarnessScriptLoader()
         self.logger = logger if logger else getLogger(__name__)
@@ -84,11 +80,3 @@ class TouchedScripts:
             Optional[ModuleType]: The module, or ``None`` when it cannot be loaded.
         """
         return self._load(self.checks_path, self.CHECKS_MODULE)
-
-    def load_ticket_tree(self) -> Optional[ModuleType]:
-        """Load ``ticket_tree.py``.
-
-        Returns:
-            Optional[ModuleType]: The module, or ``None`` when it cannot be loaded.
-        """
-        return self._load(self.ticket_tree_path, self.TICKET_TREE_MODULE)

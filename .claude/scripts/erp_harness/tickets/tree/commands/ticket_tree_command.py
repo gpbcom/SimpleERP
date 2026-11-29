@@ -1,0 +1,316 @@
+from __future__ import annotations
+
+# Standard library imports
+import argparse
+import json
+import sys
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, Dict, List, Optional, Tuple, Union
+
+# First-party imports
+from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.team.integration.team_integrator import TeamIntegrator
+from erp_harness.team.models.exceptions import SETeamError
+from erp_harness.tickets.tree.documents.changes_table import ChangesTable
+from erp_harness.tickets.tree.documents.ticket_documents import TicketDocuments
+from erp_harness.tickets.tree.finish.ticket_finisher import TicketFinisher
+from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher
+from erp_harness.tickets.tree.git.git_trees import GitTrees
+from erp_harness.tickets.tree.git.ticket_git import TicketGit
+from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
+from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
+from erp_harness.tickets.tree.state.ticket_states import TicketStates
+from erp_harness.tickets.tree.work.shared_branch import SharedBranch
+from erp_harness.tickets.tree.work.ticket_integrator import TicketIntegrator
+from erp_harness.tickets.tree.work.ticket_reads import TicketReads
+from erp_harness.tickets.tree.work.worker_tree import WorkerTree
+
+
+class TicketTreeCommand(HarnessCommand):
+    """The command ``ticket_tree.py <command> --ticket <ID>``: the uncommitted work of a ticket, committed once (TKT-5).
+
+    Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5,
+    TKT-16). Its usage, which ``--help`` prints, is ``USAGE``: ``prepare``, ``home``, ``status``, ``start``,
+    ``handoff``, ``integrate``, ``integrate-team``, ``diff``, ``changes``, ``docs``, ``finish`` and
+    ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or table asked for) on stdout, and a
+    failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2. The work is done by the classes of
+    ``erp_harness.tickets.tree``.
+
+    Attributes:
+        USAGE (str): The description ``--help`` prints.
+        COMMANDS (Tuple[str, ...]): The sub-commands, in the order of the usage.
+        notes (List[str]): The notes for the person, in the order they arise, printed on stderr at the end.
+        git (TicketGit): Runs git.
+        trees (GitTrees): Writes the trees and patches.
+        states (TicketStates): Reads and writes the tickets' states.
+        homes (TicketHomes): Finds the tickets' homes.
+        shared (SharedBranch): Prepares the ticket and follows ``develop``.
+        reads (TicketReads): Reads the status and the diff.
+        worker (WorkerTree): Starts a worker and hands its work off.
+        integrator (TicketIntegrator): Integrates the hand-offs.
+        table (ChangesTable): Prints, checks and writes the changes table.
+        documents (TicketDocuments): Checks the documents.
+        finisher (TicketFinisher): Commits and publishes the ticket.
+        team (TeamIntegrator): Integrates the accepted handoffs of a team ticket.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - The notes the classes report (a worktree that could not be removed, a pull request step that failed after
+          the push, a lock not rebuilt) are printed on stderr once the work stops, in the order they arose, before
+          the command's own message.
+        - ``integrate-team`` calls the team integration through ``_integrate_team`` alone, and its error becomes a
+          ``SETicketTreeError`` with the same message.
+    """
+
+    USAGE: ClassVar[
+        str
+    ] = """Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5, TKT-16).
+
+Usage (any command but start and handoff may run from the main checkout or from the ticket's worktree):
+    python3 .claude/scripts/tickets/ticket_tree.py prepare   --ticket T0.07
+    python3 .claude/scripts/tickets/ticket_tree.py home      --ticket T0.07
+    python3 .claude/scripts/tickets/ticket_tree.py status    --ticket T0.07
+    python3 .claude/scripts/tickets/ticket_tree.py start     --ticket T0.07                 (worker worktree, first step)
+    python3 .claude/scripts/tickets/ticket_tree.py handoff   --ticket T0.07 --task K01      (worker worktree, last step)
+    python3 .claude/scripts/tickets/ticket_tree.py integrate --ticket T0.07 --task K01 [--task K02 ...] [--resolved]
+    python3 .claude/scripts/tickets/ticket_tree.py integrate-team --ticket T1.13 --contract <file> --handoff <file> [--handoff ...]
+    python3 .claude/scripts/tickets/ticket_tree.py diff      --ticket T0.07 [--from TREE] [--name-only]
+    python3 .claude/scripts/tickets/ticket_tree.py changes   --ticket T0.07 [--write | --check]
+    python3 .claude/scripts/tickets/ticket_tree.py docs      --ticket T0.07                 (prints nothing when all is well)
+    python3 .claude/scripts/tickets/ticket_tree.py finish    --ticket T0.07 [--no-pull-request]
+
+Every ticket lives in its own worktree, its *home*: ``<repository>-tickets/<ID>/`` beside the main checkout, on the
+GitFlow branch ``feature/<ID>`` (TKT-15). The main checkout stays on ``develop``, so several tickets run at once
+(TKT-16). Nothing is committed before ``finish``: the ticket's work stays uncommitted in its home. Instead of commits,
+the script uses git *trees* (``git write-tree`` on a temporary index), which never appear in the history:
+
+- ``prepare`` creates the home from ``origin/develop`` (``develop`` without a remote) and moves the ticket's folder
+  ``docs/tickets/<ID>/`` into it from the checkout it runs in. Run again, it keeps the home and its work.
+- ``home`` prints the home's path.
+- ``start`` copies the home's uncommitted work into a fresh worker worktree, and records the tree it starts from in
+  the worktree's git directory (``erp-base-tree``, also read by ``.claude/hooks/check_touched.py``). A worker created
+  from another commit (``develop`` moved since the ticket started) is first moved to the home's commit. It first turns
+  the Git LFS filter off in the worker's own config, when its LFS files are pointers: no git command of the worker
+  runs ``git-lfs`` or downloads an image after that (``"lfs": "off"``, or ``"kept"``).
+- ``handoff`` saves the worker's own changes, from that tree to its current files, as a patch in
+  ``<git common dir>/erp/<ID>/pending/``. Run it again after any later change.
+- ``integrate`` applies the hand-offs to the home in the order given, stops at the first conflict (with ``.rej``
+  files to resolve by hand, then ``--resolved``), removes the integrated worktrees, and records the task ids (TKT-11).
+  It prints the tree of the integrated work, which ``diff --from`` compares with later. A file that another open
+  ticket already owns is never applied nor taken as this ticket's own (TKT-16, L-34): it is listed under ``refused``
+  with its owner, and the rest of the hand-off is integrated.
+- ``integrate-team`` (T1.13, UC-F25-33) cherry-picks the accepted handoffs of a team ticket, role by role in
+  dependency order, onto ``feature/team-<ID>-integration`` from the contract's starting commit, in a temporary
+  worktree beside the main checkout. A conflict aborts the pick and sends the contract back to Draft for the
+  architect (BR-F25-26); a clean run runs the contract's checks and records a candidate or a rejected one. It
+  merges, pushes and resolves nothing. The record is ``<git common dir>/erp/<ID>/team/integration.json``.
+- ``changes`` writes the table of changed files and line ranges between ``<!-- changes -->`` markers of
+  ``EXPLAIN.md`` (TKT-14), leaving out the ticket's own folder. Every file and every line range in it is a link.
+- ``docs`` checks ``EXPLAIN.md`` and ``IMPLEMENTATION.md`` (TKT-14): the changes table is up to date, no placeholder
+  is left, every file and line mentioned is a clickable relative link, and every link resolves (the file exists, the
+  line ``#L<n>`` or range ``#L<a>-L<b>`` is inside it, and a ``path:42`` link text matches its ``#L42``). It prints one
+  problem per line, and nothing when all is well. ``finish`` refuses to commit while it finds a problem.
+- ``follow-develop`` moves the shared branch to ``origin/develop`` while tickets run, when ``develop`` already holds
+  every commit of the branch (the tickets committed on it are merged): a harness fix merged on ``develop`` then reaches
+  the running tickets. Their uncommitted work stays: a file only ``develop`` changed is updated, a file both changed
+  gets a three-way merge, and nothing changes at all when one of them conflicts (TKT-5, TKT-16).
+- ``finish`` makes the one commit on ``feature/<ID>``. With a remote ``origin``, it rebases that commit on
+  ``origin/develop`` when ``develop`` moved, pushes the branch and opens its pull request to ``develop`` (``Closes #n``,
+  label ``automerge``): GitHub merges it once CI passes (TKT-15). An open pull request is updated through the REST
+  API, never ``gh pr edit``, whose GraphQL query fails on the deprecated Projects (classic) (L-30, L-36). Without a
+  remote, it merges the branch into ``develop`` in the main checkout with ``--no-ff``. Once the commit is pushed or
+  merged, it removes the state whatever the pull request step did: a failed pull request step is reported under
+  ``pull_request_error`` and in the exit code, for the person to finish by hand. The home stays until
+  ``tickets.py prune`` finds the branch merged. When the ticket changed a ``pyproject.toml`` or a ``package.json``
+  (or the lock itself), the commit holds ``uv.lock`` and ``pnpm-lock.yaml`` rebuilt (``uv lock``, ``pnpm install
+  --lockfile-only``) in a clean tree of ``HEAD`` with the ticket's own files only, never the shared checkout's lock,
+  which holds every running ticket's changes; that working copy is left as it is. A missing ``uv`` or ``pnpm`` leaves
+  the lock as it is, with a note.
+
+Each command prints JSON (or the diff or table asked for) on stdout, and a failure on stderr with exit code 1.
+"""  # noqa: E501
+    COMMANDS: ClassVar[Tuple[str, ...]] = (
+        "prepare",
+        "home",
+        "status",
+        "start",
+        "handoff",
+        "integrate",
+        "integrate-team",
+        "diff",
+        "changes",
+        "docs",
+        "finish",
+        "follow-develop",
+    )
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Create the command and the classes that do its work.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        super().__init__(logger if logger else getLogger(__name__))
+        self.notes: List[str] = []
+        self.git = TicketGit()
+        self.trees = GitTrees(self.git)
+        self.states = TicketStates(self.git)
+        self.homes = TicketHomes(self.git)
+        self.shared = SharedBranch(self.git, self.trees, self.states, self.homes)
+        self.reads = TicketReads(self.git, self.trees, self.states, self.homes)
+        self.worker = WorkerTree(self.git, self.trees, self.states, self.homes)
+        self.integrator = TicketIntegrator(self.notes, self.git, self.trees, self.states, self.homes)
+        self.table = ChangesTable(self.git, self.trees, self.states, self.homes)
+        self.documents = TicketDocuments(self.table)
+        self.finisher = TicketFinisher(
+            self.notes,
+            self.git,
+            self.trees,
+            self.states,
+            self.homes,
+            table=self.table,
+            documents=self.documents,
+            integrator=self.integrator,
+        )
+        self.team = TeamIntegrator()
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _parser(self) -> argparse.ArgumentParser:
+        """Return the parser of the command line.
+
+        Returns:
+            argparse.ArgumentParser: The parser, one sub-command per command.
+        """
+        root = argparse.ArgumentParser(description=self.USAGE, formatter_class=argparse.RawDescriptionHelpFormatter)
+        commands = root.add_subparsers(dest="command", required=True)
+        for name in self.COMMANDS:
+            command = commands.add_parser(name)
+            command.add_argument("--ticket", required=True)
+            if name in ("handoff", "integrate"):
+                command.add_argument("--task", action="append", required=True)
+            if name == "integrate":
+                command.add_argument("--resolved", action="store_true")
+            if name == "integrate-team":
+                command.add_argument("--contract", required=True)
+                command.add_argument("--handoff", action="append", required=True)
+            if name == "diff":
+                command.add_argument("--from", dest="from_tree")
+                command.add_argument("--name-only", action="store_true")
+            if name == "finish":
+                command.add_argument("--no-pull-request", action="store_true")
+            if name == "changes":
+                mode = command.add_mutually_exclusive_group()
+                mode.add_argument("--write", action="store_true")
+                mode.add_argument("--check", action="store_true")
+        return root
+
+    def _integrate_team(
+        self, top: Path, ticket: str, contract: Path, handoffs: List[Path]
+    ) -> Tuple[Dict[str, object], int]:
+        """Integrate the accepted handoffs of a team ticket, through the team integration (T1.13, UC-F25-33).
+
+        Args:
+            top (Path): The checkout the command runs in.
+            ticket (str): The ticket ID.
+            contract (Path): The work contract file.
+            handoffs (List[Path]): The handoff files, one per role with tasks.
+
+        Returns:
+            Tuple[Dict[str, object], int]: The integration record, and 0 for a candidate, 1 otherwise.
+
+        Raises:
+            SETicketTreeError: When the team integration refuses the integration.
+        """
+        try:
+            record, code = self.team.integrate(top, ticket, contract, handoffs)
+        except SETeamError as error:
+            self.logger.info("The team integration of %s was refused.", ticket)
+            raise SETicketTreeError(str(error)) from error
+        return record, code
+
+    def _dispatch(self, args: argparse.Namespace) -> Tuple[Union[str, Dict[str, object]], int]:
+        """Run the sub-command the arguments name.
+
+        Args:
+            args (argparse.Namespace): The parsed arguments.
+
+        Returns:
+            Tuple[Union[str, Dict[str, object]], int]: The output to print and the exit code.
+
+        Raises:
+            SETicketTreeError: When the sub-command cannot do what it was asked.
+        """
+        top = self.git.top_of(Path.cwd())
+        ticket = str(args.ticket)
+        match args.command:
+            case "prepare":
+                return self.shared.prepare(top, ticket), 0
+            case "follow-develop":
+                return self.shared.follow_develop(top), 0
+            case "home":
+                return {"home": str(self.homes.home_of(top, ticket))}, 0
+            case "status":
+                return self.reads.status(top, ticket), 0
+            case "start":
+                return self.worker.start_worker(top, ticket), 0
+            case "handoff":
+                return self.worker.hand_off(top, ticket, args.task[-1]), 0
+            case "integrate":
+                return self.integrator.integrate(top, ticket, args.task, args.resolved)
+            case "integrate-team":
+                handoffs = [Path(path).resolve() for path in args.handoff]
+                return self._integrate_team(top, ticket, Path(args.contract).resolve(), handoffs)
+            case "diff":
+                return self.reads.diff(top, ticket, args.from_tree, args.name_only), 0
+            case "changes":
+                mode = self.table.WRITE if args.write else self.table.CHECK if args.check else self.table.PRINT
+                return self.table.changes(top, ticket, mode)
+            case "docs":
+                return self.documents.documents(top, ticket)
+            case _:
+                return self.finisher.finish(top, ticket, not args.no_pull_request), 0
+
+    def _print_notes(self) -> None:
+        """Print the notes the classes reported, in the order they arose, and forget them."""
+        for note in self.notes:
+            print(note, file=sys.stderr)
+        self.notes.clear()
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def handle(self, argv: List[str]) -> int:
+        """Run one sub-command and print its result.
+
+        Args:
+            argv (List[str]): ``<command> --ticket <ID> [options]``.
+
+        Returns:
+            int: 0 when done, 1 on a failure or a conflict, 2 on a ticket ID of the wrong shape.
+        """
+        args = self._parser().parse_args(argv)
+        if not self.states.TICKET_PATTERN.match(args.ticket):
+            self.logger.info("Refused the ticket ID %r.", args.ticket)
+            print(f"Invalid ticket: {args.ticket!r}. Must look like T0.07.", file=sys.stderr)
+            return 2
+        try:
+            output, code = self._dispatch(args)
+        except SETicketTreeError as error:
+            self._print_notes()
+            self.logger.info("%s stopped: %s", args.command, type(error).__name__)
+            print(f"❌ {error}", file=sys.stderr)
+            return 1
+        self._print_notes()
+        if args.command == "finish" and isinstance(output, dict) and output.get(TicketPublisher.PULL_REQUEST_ERROR):
+            print(f"❌ Committed and pushed, but {output[TicketPublisher.PULL_REQUEST_ERROR]}", file=sys.stderr)
+            code = 1
+        text = output if isinstance(output, str) else json.dumps(output)
+        if text:
+            print(text)
+        self.logger.debug("%s ended with exit code %d.", args.command, code)
+        return code

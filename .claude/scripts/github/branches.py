@@ -9,23 +9,29 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports", ".")]
 
-from ticket_tree import (  # noqa: E402
-    BRANCH_PREFIX,
-    LEGACY_PREFIX,
-    REMOTE,
-    SHARED_BRANCH,
-    STATE_FOLDER,
-    TICKET_PATTERN,
-    TICKET_SUBJECT,
-    WORKTREE_BRANCH_PREFIX,
-    common_dir,
-    git,
-    has_remote,
-    tickets_root,
-    worktrees,
+from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher  # noqa: E402
+from erp_harness.tickets.tree.git.ticket_git import TicketGit  # noqa: E402
+from erp_harness.tickets.tree.state.ticket_homes import TicketHomes  # noqa: E402
+from erp_harness.tickets.tree.state.ticket_states import TicketStates  # noqa: E402
+
+BRANCH_PREFIX, LEGACY_PREFIX, SHARED_BRANCH = (
+    TicketHomes.BRANCH_PREFIX,
+    TicketHomes.LEGACY_PREFIX,
+    TicketHomes.SHARED_BRANCH,
 )
+REMOTE, WORKTREE_BRANCH_PREFIX = TicketGit.REMOTE, TicketHomes.WORKTREE_BRANCH_PREFIX
+STATE_FOLDER, TICKET_PATTERN = TicketStates.STATE_FOLDER, TicketStates.TICKET_PATTERN
+TICKET_SUBJECT = TicketPublisher.TICKET_SUBJECT
+TICKET_GIT = TicketGit()
+common_dir, git, has_remote, worktrees = (
+    TICKET_GIT.common_dir,
+    TICKET_GIT.command,
+    TICKET_GIT.has_remote,
+    TICKET_GIT.worktrees,
+)
+tickets_root = TicketHomes(TICKET_GIT).tickets_root
 
 PROTECTED = ("develop", "master", "main")
 PROTECTED_REASON = {
