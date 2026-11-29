@@ -12,10 +12,15 @@ from fastapi import FastAPI
 from erp_devops.api.http.app_lifespan import AppLifespan
 from erp_devops.api.http.health_router import HealthRouter
 from erp_devops.api.http.intake_router import IntakeRouter
-from erp_devops.api.http.problem_handler import ProblemHandler
+from erp_devops.api.http.reads.read_problem_handler import ReadProblemHandler
+from erp_devops.api.http.reads.request_router import RequestRouter
+from erp_devops.api.http.reads.user_feature_router import UserFeatureRouter
+from erp_devops.api.http.reads.user_ticket_router import UserTicketRouter
 from erp_devops.models.config.devops_config import DevopsConfig
 from erp_devops.service.health.health_service import HealthService
 from erp_devops.service.intake.intake_service import IntakeService
+from erp_devops.service.reads.issue_reader import IssueReader
+from erp_devops.service.reads.request_reader import RequestReader
 
 
 class AppBuilder:
@@ -90,8 +95,13 @@ class AppBuilder:
                 "security_terms_path": self._locate(self.config.intake.security_terms_path),
             }
         )
-        ProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
+        ReadProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
         service = IntakeService.from_config(intake, self.config.github, self.logger)
         application.include_router(IntakeRouter(service, self.logger).router, prefix=self.API_PREFIX)
+        requests = RequestReader.from_config(intake, self.logger)
+        issues = IssueReader.from_config(intake, self.config.github, self.logger)
+        application.include_router(RequestRouter(requests, self.logger).router, prefix=self.API_PREFIX)
+        application.include_router(UserFeatureRouter(issues, self.logger).router, prefix=self.API_PREFIX)
+        application.include_router(UserTicketRouter(issues, requests, self.logger).router, prefix=self.API_PREFIX)
         self.logger.info("Built the application with the router prefix %s.", self.API_PREFIX)
         return application

@@ -13,6 +13,8 @@ import pytest
 # First-party imports
 from tests.infra.compose.images.helpers import (
     E2E,
+    EDITION_LABEL,
+    HOSTED,
     LAPTOP,
     ONE_SERVER,
     PREFIX,
@@ -22,6 +24,7 @@ from tests.infra.compose.images.helpers import (
     environment,
     image_of,
     resolve,
+    services,
 )
 
 
@@ -78,4 +81,10 @@ class TestSameImages:
             command += ["config", "--images"]
             result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, check=True)
             listed[name] = sorted(line for line in result.stdout.splitlines() if line)
+        hosted = {
+            resolve(str(definition["image"]), env)
+            for definition in services(E2E).values()
+            if isinstance(definition.get("labels"), dict) and definition["labels"].get(EDITION_LABEL) == HOSTED
+        }
+        listed["e2e"] = [image for image in listed["e2e"] if image not in hosted]
         assert listed["e2e"] == listed["one-server"] == listed["laptop"]

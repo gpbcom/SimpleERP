@@ -1,0 +1,50 @@
+{
+  "lists": {
+    "kpi": "Indicateurs",
+    "chart": "Nombre par état",
+    "toolbar": "Outils de la liste",
+    "facets": "Facettes",
+    "bulk": "Actions groupées",
+    "needsAttention": "à traiter (ouverts)",
+    "viewButton": "Vue : {view}",
+    "view": {
+      "all": "Tous",
+      "recently-changed": "Modifiés récemment",
+      "needs-attention": "À traiter"
+    },
+    "facet": { "state": "État", "company": "Société", "kind": "Type" },
+    "column": { "company": "Société", "state": "État", "kind": "Type", "issue": "Ticket" },
+    "value": { "bug": "Bogue", "feature": "Fonctionnalité", "Active": "Actif", "Open": "Ouvert", "Late": "En retard", "Flagged": "Signalé" },
+    "resultCount": "{shown} sur {total} résultats",
+    "resultCountOne": "{shown} sur {total} résultat",
+    "removeFilter": "Retirer {filter}",
+    "selected": "{count} sélectionné(s)",
+    "clearSelection": "Effacer la sélection",
+    "selectRow": "Sélectionner",
+    "open": "Ouvrir",
+    "scrollHint": "Faites défiler horizontalement pour voir toutes les colonnes.",
+    "noResult": "Aucun résultat pour ces filtres",
+    "clearFilters": "Effacer les filtres",
+    "retry": "Réessayer",
+    "error": {
+      "title": "La liste ne peut pas être chargée.",
+      "why": "La requête a échoué. Réessayez dans un instant.",
+      "reference": "Référence :"
+    },
+    "requests": {
+      "title": "Demandes de bogue ou de fonctionnalité",
+      "empty": "Aucune demande de bogue ou de fonctionnalité pour le moment",
+      "kpi": { "count": "demandes de bogue ou de fonctionnalité" }
+    },
+    "user-features": {
+      "title": "Fonctionnalités USER",
+      "empty": "Aucune fonctionnalité USER pour le moment",
+      "kpi": { "count": "fonctionnalités USER" }
+    },
+    "user-tickets": {
+      "title": "Tickets USER",
+      "empty": "Aucun ticket USER pour le moment",
+      "kpi": { "count": "tickets USER" }
+    }
+  }
+}

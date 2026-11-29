@@ -98,6 +98,18 @@ class TestDetectChanges:
         assert values[TYPESCRIPT_KEY] == compact([CUSTOMER_PORTAL])
         assert values[IMAGES_KEY] == compact([{"folder": CUSTOMER_PORTAL, "name": "portal-customer"}])
 
+    def test_two_folders_never_share_an_image_name(self, tmp_path: Path) -> None:
+        write_repo(tmp_path)
+        for folder in ("backend/services/devops", "frontend/devops"):
+            (tmp_path / folder).mkdir(parents=True, exist_ok=True)
+            (tmp_path / folder / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
+        (tmp_path / "frontend/devops/package.json").write_text("{}\n", encoding="utf-8")
+        result = run_detector(tmp_path, ["backend/services/devops/x.py", "frontend/devops/src/main.ts"])
+        assert result.returncode == 0, result.stderr
+        images = json.loads(outputs(result)[IMAGES_KEY])
+        names = [image["name"] for image in images]
+        assert sorted(names) == ["devops", "devops-console"]
+
     @pytest.mark.parametrize("path", ["tests/conventions/x.py", ".claude/hooks/x.py", ".githooks/pre-push"])
     def test_tests_and_harness_set_only_the_repository_flag(self, tmp_path: Path, path: str) -> None:
         assert detect(tmp_path, [path]) == {**nothing(), REPOSITORY_KEY: "true"}

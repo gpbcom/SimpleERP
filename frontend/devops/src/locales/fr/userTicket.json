@@ -1,0 +1,51 @@
+{
+  "userTicket": {
+    "title": "Ticket d'entrée",
+    "feature": "Fonctionnalité USER",
+    "ticket": "Ticket USER",
+    "triage": "Tri",
+    "labels": "Étiquettes",
+    "severity": "Gravité",
+    "priority": "Priorité",
+    "reporters": "Auteurs",
+    "reporter": "Auteur {name}",
+    "nextStates": "États suivants",
+    "noOtherState": "Aucun autre état",
+    "finalState": "État final",
+    "refresh": "Actualiser",
+    "empty": "Aucune demande en attente",
+    "emptyMessage": "Une nouvelle demande apparaîtra ici dès qu'elle sera déposée.",
+    "loading": "Chargement du ticket USER",
+    "readOnly": "Lecture seule : les tickets déposés sont en lecture seule ici",
+    "triageFinal": "Lecture seule : ce tri est {state}, un état final. Son historique est conservé.",
+    "offline": "La connexion est perdue",
+    "offlineMessage": "Ce qui est à l'écran reste visible. Toute action est désactivée jusqu'au retour de la connexion.",
+    "error": {
+      "unavailable": "La demande n'a pas pu être chargée",
+      "unavailableWhy": "Le service n'a pas répondu.",
+      "retry": "Réessayer",
+      "reference": "Référence"
+    },
+    "state": {
+      "active": "Actif",
+      "open": "Ouvert",
+      "late": "En retard",
+      "flagged": "Signalé",
+      "acknowledged": "Pris en compte",
+      "resolved": "Résolu"
+    },
+    "severityValue": {
+      "critical": "Critique",
+      "high": "Élevée",
+      "normal": "Normale",
+      "low": "Faible"
+    }
+  },
+  "errors": {
+    "devops_request_01": {
+      "title": "La demande a été refusée",
+      "why": "La demande ne respecte pas les règles de l'accueil.",
+      "action": "Réessayer"
+    }
+  }
+}

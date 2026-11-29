@@ -1,0 +1,9 @@
+{
+  "shell": {
+    "brand": "SimpleERP DevOps",
+    "skipToContent": "Aller au contenu principal",
+    "navigation": "Navigation principale",
+    "topBar": "Barre supérieure",
+    "empty": "Aucun écran n'est disponible pour le moment."
+  }
+}

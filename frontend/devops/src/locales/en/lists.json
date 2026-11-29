@@ -1,0 +1,50 @@
+{
+  "lists": {
+    "kpi": "KPI strip",
+    "chart": "Count by state",
+    "toolbar": "List tools",
+    "facets": "Facets",
+    "bulk": "Bulk actions",
+    "needsAttention": "need attention (open)",
+    "viewButton": "View: {view}",
+    "view": {
+      "all": "All",
+      "recently-changed": "Recently changed",
+      "needs-attention": "Needs attention"
+    },
+    "facet": { "state": "State", "company": "Company", "kind": "Kind" },
+    "column": { "company": "Company", "state": "State", "kind": "Kind", "issue": "Issue" },
+    "value": { "bug": "Bug", "feature": "Feature", "Active": "Active", "Open": "Open", "Late": "Late", "Flagged": "Flagged" },
+    "resultCount": "{shown} of {total} results",
+    "resultCountOne": "{shown} of {total} result",
+    "removeFilter": "Remove {filter}",
+    "selected": "{count} selected",
+    "clearSelection": "Clear selection",
+    "selectRow": "Select",
+    "open": "Open",
+    "scrollHint": "Scroll sideways to see every column.",
+    "noResult": "Nothing matches these filters",
+    "clearFilters": "Clear filters",
+    "retry": "Retry",
+    "error": {
+      "title": "The list cannot be loaded.",
+      "why": "The query failed. Try again in a moment.",
+      "reference": "Reference:"
+    },
+    "requests": {
+      "title": "Bug or feature requests",
+      "empty": "No bug or feature requests yet",
+      "kpi": { "count": "bug or feature requests" }
+    },
+    "user-features": {
+      "title": "USER features",
+      "empty": "No user features yet",
+      "kpi": { "count": "user features" }
+    },
+    "user-tickets": {
+      "title": "USER tickets",
+      "empty": "No user tickets yet",
+      "kpi": { "count": "user tickets" }
+    }
+  }
+}

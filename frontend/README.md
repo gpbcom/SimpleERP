@@ -21,9 +21,11 @@
 
 > [!NOTE]
 > **Status:** the back office has its shell, its theme and language switches, its typed platform client and its error
-> messages (tickets `T0.17`, `T0.20`, `T0.22` and `T0.23`), and its image. It has no business screen yet. The five
-> shared packages are built. The mobile app is an empty package, and the portals do not exist: the roadmap brings them
-> in phases P2, P4 and P5.
+> messages (tickets `T0.17`, `T0.20`, `T0.22` and `T0.23`), and its image. It has no business screen yet. The DevOps
+> console (`devops/`) has its three intake screens and its three lists, with its image and its tests, and is the front
+> end of the closed hosted service. The five shared packages are built. The mobile app is an empty package, and the
+> portals do not exist: the roadmap brings them in phases P2, P4 and P5. The duplicate and triage screens of the
+> console come with `T1.24`, and its customer screens with `T1.35`.
 
 ## 📑 Table of contents
 
@@ -48,6 +50,7 @@ components built on the design system's tokens. The design is described in
 | Folder | What it is | State |
 | --- | --- | --- |
 | [`backoffice/`](backoffice/README.md) | The back-office web app, `@simpleerp/backoffice` | Shell built, no business screen |
+| [`devops/`](devops/README.md) | The DevOps console of the closed hosted service, `@simpleerp/devops` | Intake and lists built |
 | [`mobile/`](mobile/README.md) | The offline-first mobile app, a progressive web app, `@simpleerp/mobile` | Empty package |
 | `portals/<portal>/` | The customer and supplier portals | Not created yet |
 | [`packages/`](packages/README.md) | Five shared packages: tokens, UI, i18n, API client and config | Built |
@@ -137,6 +140,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder frontend
 ```text
 frontend/
 ├── backoffice/             # The back-office web app, with its Dockerfile and e2e/ tests
+├── devops/                 # The DevOps console of the closed hosted service: intake and lists
 ├── mobile/                 # The offline-first mobile app: an empty package for now
 └── packages/               # The shared packages
     ├── api-client/         # The typed client of the platform API
