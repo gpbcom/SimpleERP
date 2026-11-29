@@ -1,111 +1,112 @@
 # Graph Report - services
 
 ## Corpus Check
-- 417 files · ~41,319 words
+- 481 files · ~46,966 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2074 nodes · 4271 edges · 166 communities (58 shown, 108 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 138 edges (avg confidence: 0.93)
+- 2369 nodes · 4876 edges · 170 communities (59 shown, 111 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 148 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 - config/intake/exceptions/__init__.py
-- SEInvalidRequestItemException
-- SEInvalidVulnerabilityCaseException
-- requests/exceptions/__init__.py
-- sanitiser_catalog.py
-- GithubAppClient
-- IntakeService
-- request_reader.py
-- erp_devops/api/app_factory.py
-- SEInvalidUserTicketItemException
-- PageFilter
-- SEInvalidProblemDetailsException
-- typing
-- file
-- SEReadError
 - intake_service.py
+- triage_targets/exceptions/__init__.py
+- requests/exceptions/__init__.py
+- IssueReader
+- SEInvalidVulnerabilityCaseException
+- pydantic
+- GithubAppConfig
+- erp_devops/api/exception_handlers/problem_handler.py
+- GithubAppClient
+- issue_reader.py
+- contracts/exceptions/__init__.py
+- typing
+- SEReadError
+- SEInvalidRequestItemException
+- SEInvalidTriageException
+- github
+- SEInvalidReachException
+- PageFilter
+- file
+- SEInvalidUserTicketItemException
+- ServiceHealth
 - user_ticket_detail.py
-- ProblemHandler
+- SEInvalidIntakeSubmissionException
 - SEInvalidTicketDraftException
 - models/intake/exceptions/__init__.py
 - SEInvalidListPageException
-- HealthService
-- SEInvalidGithubIssueDraftException
-- SEInvalidUserFeatureException
-- IntakeRecordRepository
-- SEInvalidGithubIssueException
-- ContractReport
-- ContractComparator
+- RequestItem
+- SEInvalidTriageSummaryException
+- Triage
 - codes
-- IssueReader
-- GithubAppConfig
-- SecretFileReader
+- erp_platform/api/app_factory.py
 - codes
 - SEInvalidGithubInstallationTokenException
-- ReadIssue
+- TriageService
 - UserTicketDetail
-- reads/enums/__init__.py
-- ProblemHandler
-- SEInvalidGithubAdvisoryDraftException
-- github/enums/__init__.py
-- RequestItem
-- user_feature_item.py
-- github
+- SEInvalidSanitiserCatalogException
+- Severity
+- intake_submission.py
+- SEInvalidTriageTimeLeftException
+- erp_platform/api/v1/health.py
+- SEInvalidProblemDetailsException
+- triage_service.py
 - SEInvalidMaskRegionException
-- SEInvalidContractReportException
+- SEInvalidUserFeatureItemException
 - SEInvalidIntakeReceiptException
-- SEInvalidIntakeSubmissionException
-- issue_reader.py
-- ListPager
+- ProblemHandler
+- SEInvalidGithubIssueDraftException
+- SEInvalidGithubIssueException
+- SEInvalidUserFeatureException
 - SEInvalidUserTicketException
 - models/reads/exceptions/__init__.py
 - SEInvalidPageFilterException
 - SEInvalidReadIssueException
-- SEInvalidTriageSummaryException
-- SummarySanitiser
-- masked_screenshot.py
+- SEInvalidSecurityTermCatalogException
+- github_app_client.py
+- problem_service.py
+- GithubIssueDraft
 - get_user_ticket
 - models/github/exceptions/__init__.py
+- SEInvalidMaskedScreenshotException
 - MaskRegion
-- MaskedScreenshot
 - UserFeatureItem
-- SELoggingConfigInvalidError
-- intake_record_repository.py
+- TicketLabelReader
 - SEInvalidPlatformConfigException
+- SEHealthStatusInvalidStatus
 - platform/conf/logger.yaml
-- erp_platform/api/v1/health.py
-- ContractChange
+- ProblemDetails
 - PlatformConfig
 - list_requests
-- SEInvalidServiceHealthException
-- contracts/exceptions/__init__.py
+- SEDevopsConfigInvalidTriageTargets
+- SEInvalidGithubAdvisoryException
+- SESecretError
+- GithubIssue
+- UserFeature
 - UserTicket
-- TriageSummary
-- service/intake/exceptions/__init__.py
-- logging_service.py
-- TicketLabelReader
+- ReadIssue
+- SEIntakeRecordStorageError
 - SEErrorCodeCatalogUnreadableError
-- AppFactory
-- erp_platform/service/health/health_service.py
-- SEHealthStatusInvalidStatus
+- SEProblemError
+- GithubAdvisoryDraft
+- GithubAdvisory
 - file
 - file
 - json
-- HealthStatus
 - SEDevopsConfigError
-- SEOpenApiDocumentError
-- SEInvalidMaskedScreenshotException
+- SELoggingConfigInvalidError
+- SETriageTransitionError
+- erp_platform/service/health/health_service.py
+- list_user_features
 - SEInvalidIssueFilterException
 - log_colors
 - get_health
+- IntakeRoute
 - console
 - console
-- FeatureState
 - sanitiser_patterns.yaml
-- GithubAdvisory
-- GithubIssue
 - platform/conf/app.yaml
 - security_terms.yaml
 
@@ -116,12 +117,14 @@
 4. `IntakeRecord` - 29 edges
 5. `SEInvalidRequestItemException` - 29 edges
 6. `IntakeSubmission` - 26 edges
-7. `SEInvalidVulnerabilityCaseException` - 25 edges
-8. `RequestReader` - 25 edges
-9. `IntakeConfig` - 24 edges
-10. `ListPage` - 23 edges
+7. `SEInvalidTriageException` - 25 edges
+8. `SEInvalidVulnerabilityCaseException` - 25 edges
+9. `RequestReader` - 25 edges
+10. `IntakeConfig` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `AppFactory` --uses--> `AppLifespan`  [INFERRED]
+  devops/src/erp_devops/api/app_factory.py → devops/src/erp_devops/api/app_lifespan.py
 - `AppFactory` --uses--> `HealthService`  [INFERRED]
   devops/src/erp_devops/api/app_factory.py → devops/src/erp_devops/service/health/health_service.py
 - `AppFactory` --uses--> `IntakeService`  [INFERRED]
@@ -130,117 +133,119 @@
   devops/src/erp_devops/api/app_factory.py → devops/src/erp_devops/service/reads/issue_reader.py
 - `AppFactory` --uses--> `RequestReader`  [INFERRED]
   devops/src/erp_devops/api/app_factory.py → devops/src/erp_devops/service/reads/request_reader.py
-- `get_intake_service()` --uses--> `IntakeService`  [INFERRED]
-  devops/src/erp_devops/api/dependencies.py → devops/src/erp_devops/service/intake/intake_service.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (166 total, 108 thin omitted)
+## Communities (170 total, 111 thin omitted)
 
 ### Community 0 - "config/intake/exceptions/__init__.py"
 Cohesion: 0.05
 Nodes (16): SEGithubAppConfigInvalidApiUrl, SEGithubAppConfigInvalidPrivateKeyKey, SEGithubAppConfigInvalidTimeoutS, SEGithubAppConfigInvalidAppId, SEGithubAppConfigInvalidInstallationId, SEGithubAppConfigInvalidOwner, SEGithubAppConfigInvalidRepository, SEInvalidGithubAppConfigException (+8 more)
 
-### Community 1 - "SEInvalidRequestItemException"
+### Community 1 - "intake_service.py"
 Cohesion: 0.05
-Nodes (15): SERequestItemInvalidCaseState, SERequestItemInvalidExamples, SERequestItemInvalidState, SERequestItemInvalidIssue, SERequestItemInvalidPrivate, SERequestItemInvalidStatus, SERequestItemInvalidText, SERequestItemInvalidCompany (+7 more)
+Nodes (11): IntakeConfig, IntakeReceipt, IntakeSubmission, SecurityTermCatalog, SanitiserCatalog, YamlCatalog, IntakeService, CallRetrier (+3 more)
 
-### Community 2 - "SEInvalidVulnerabilityCaseException"
+### Community 2 - "triage_targets/exceptions/__init__.py"
+Cohesion: 0.06
+Nodes (13): SETriageTargetInvalidAcknowledgeWithinH, SETriageTargetInvalidResolveAtNextRelease, SETriageTargetInvalidResolveWithinH, SEInvalidTriageTargetException, SETriageTargetAcknowledgeAfterResolve, SETriageTargetAmbiguousResolution, SEInvalidTriageTargetsConfigException, SETriageTargetsConfigInvalidCritical (+5 more)
+
+### Community 3 - "requests/exceptions/__init__.py"
+Cohesion: 0.05
+Nodes (14): BugOrFeatureRequest, RequestKind, RequestState, SEBugOrFeatureRequestInvalidCompany, SEBugOrFeatureRequestInvalidKind, SEBugOrFeatureRequestInvalidReporter, SEBugOrFeatureRequestInvalidText, SEInvalidBugOrFeatureRequestException (+6 more)
+
+### Community 4 - "IssueReader"
+Cohesion: 0.05
+Nodes (6): IntakeRecord, ListPage, TicketDraft, IssueReader, RequestReader, IntakeRecordRepository
+
+### Community 5 - "SEInvalidVulnerabilityCaseException"
 Cohesion: 0.07
 Nodes (13): VulnerabilitySeverity, SEVulnerabilityCaseInvalidEarlyWarning, SEVulnerabilityCaseInvalidFinalReport, SEVulnerabilityCaseInvalidNotification, SEVulnerabilityCaseInvalidAdvisory, SEVulnerabilityCaseInvalidDisclosed, SEVulnerabilityCaseInvalidExploited, SEVulnerabilityCaseInvalidFix (+5 more)
 
-### Community 3 - "requests/exceptions/__init__.py"
+### Community 6 - "pydantic"
 Cohesion: 0.06
-Nodes (12): BugOrFeatureRequest, SEBugOrFeatureRequestInvalidCompany, SEBugOrFeatureRequestInvalidKind, SEBugOrFeatureRequestInvalidReporter, SEBugOrFeatureRequestInvalidText, SEInvalidBugOrFeatureRequestException, SEInvalidRequestStatusException, SERequestStatusInvalidRelease (+4 more)
+Nodes (6): ContractChange, ContractReport, ContractChangeKind, ContractComparator, ContractService, OpenApiDocumentRepository
 
-### Community 4 - "sanitiser_catalog.py"
+### Community 7 - "GithubAppConfig"
+Cohesion: 0.06
+Nodes (9): AppFactory, ReadProblemHandler, DevopsConfig, GithubAppConfig, ConfigService, LoggingService, ConfigFileRepository, SEConfigFileUnreadableError (+1 more)
+
+### Community 8 - "erp_devops/api/exception_handlers/problem_handler.py"
+Cohesion: 0.06
+Nodes (6): ProblemHandler, SEIntakeError, SEIntakeRefusedError, SEIntakeSendFailedError, SEScreenshotError, SEScreenshotUnreadableError
+
+### Community 10 - "issue_reader.py"
 Cohesion: 0.07
-Nodes (8): SEInvalidSecurityTermCatalogException, SESecurityTermCatalogInvalidTerms, SESecurityTermCatalogUnreadable, SEInvalidSanitiserCatalogException, SESanitiserCatalogInvalidPatterns, SESanitiserCatalogInvalidReplacement, SESanitiserCatalogUnreadable, YamlCatalog
+Nodes (8): UserFeatureLabel, UserLabel, UserTicketLabel, FeatureState, ReadView, TicketState, TriageSeverity, TriageState
 
-### Community 6 - "IntakeService"
+### Community 11 - "contracts/exceptions/__init__.py"
+Cohesion: 0.07
+Nodes (8): SEContractChangeInvalidKind, SEContractChangeInvalidLocation, SEInvalidContractChangeException, SEContractReportInvalidBreakingChanges, SEContractReportInvalidStale, SEInvalidContractReportException, SEOpenApiDocumentError, SEOpenApiDocumentUnreadableError
+
+### Community 12 - "typing"
 Cohesion: 0.10
-Nodes (5): GithubAdvisoryDraft, GithubIssueDraft, IntakeReceipt, IntakeRecord, IntakeService
+Nodes (8): AppLifespan, get_health_service(), get_intake_service(), get_issue_reader(), get_logger(), get_request_reader(), IssueFilter, HealthService
 
-### Community 7 - "request_reader.py"
-Cohesion: 0.13
-Nodes (8): get_intake_service(), get_issue_reader(), get_logger(), get_request_reader(), IssueFilter, ListPage, TicketDraft, RequestReader
+### Community 13 - "SEReadError"
+Cohesion: 0.09
+Nodes (8): SEReadInvalidCursorError, SEReadInvalidLimitError, SEReadInvalidViewError, SEReadError, SEReadNotFoundError, SEReadSourceNotAnsweringError, SEReadSourceRefusedError, ListPager
 
-### Community 8 - "erp_devops/api/app_factory.py"
+### Community 14 - "SEInvalidRequestItemException"
+Cohesion: 0.12
+Nodes (13): SERequestItemInvalidCaseState, SERequestItemInvalidExamples, SERequestItemInvalidState, SERequestItemInvalidIssue, SERequestItemInvalidPrivate, SERequestItemInvalidStatus, SERequestItemInvalidText, SERequestItemInvalidCompany (+5 more)
+
+### Community 15 - "SEInvalidTriageException"
+Cohesion: 0.15
+Nodes (11): SETriageInvalidPriority, SETriageInvalidSeverity, SETriageInvalidStage, SETriageInvalidState, SETriageInvalidTicket, SEInvalidTriageException, SETriageAcknowledgeAfterResolve, SETriageAmbiguousResolution (+3 more)
+
+### Community 16 - "github"
+Cohesion: 0.06
+Nodes (33): acknowledge_within_h, resolve_at_next_release, resolve_within_h, github, api_url, app_id, installation_id, owner (+25 more)
+
+### Community 17 - "SEInvalidReachException"
 Cohesion: 0.11
-Nodes (7): AppFactory, AppLifespan, ReadProblemHandler, DevopsConfig, ConfigService, LoggingService, ConfigFileRepository
+Nodes (6): SEInvalidReachException, SEReachInvalidCompanies, SEReachInvalidUsers, SEReachInvalidVotes, Reach, TriagePrioritiser
 
-### Community 9 - "SEInvalidUserTicketItemException"
-Cohesion: 0.13
-Nodes (6): SEInvalidUserTicketItemException, SEUserTicketItemInvalidComponentLabel, SEUserTicketItemInvalidIssue, SEUserTicketItemInvalidReporters, SEUserTicketItemInvalidState, UserTicketItem
-
-### Community 11 - "SEInvalidProblemDetailsException"
-Cohesion: 0.13
-Nodes (6): SEInvalidProblemDetailsException, SEProblemDetailsInvalidCode, SEProblemDetailsInvalidDetail, SEProblemDetailsInvalidStatus, SEProblemDetailsInvalidTitle, ProblemDetails
-
-### Community 13 - "file"
+### Community 19 - "file"
 Cohesion: 0.07
 Nodes (29): level, class, class, datefmt, format, formatter, stream, disable_existing_loggers (+21 more)
 
-### Community 14 - "SEReadError"
-Cohesion: 0.17
-Nodes (7): SEReadInvalidCursorError, SEReadInvalidLimitError, SEReadInvalidViewError, SEReadError, SEReadNotFoundError, SEReadSourceNotAnsweringError, SEReadSourceRefusedError
+### Community 20 - "SEInvalidUserTicketItemException"
+Cohesion: 0.13
+Nodes (6): SEInvalidUserTicketItemException, SEUserTicketItemInvalidComponentLabel, SEUserTicketItemInvalidIssue, SEUserTicketItemInvalidReporters, SEUserTicketItemInvalidState, UserTicketItem
 
-### Community 15 - "intake_service.py"
-Cohesion: 0.12
-Nodes (5): IntakeConfig, IntakeRoute, IntakeSubmission, SecurityTermCatalog, RouteSelector
+### Community 21 - "ServiceHealth"
+Cohesion: 0.09
+Nodes (5): health(), ServiceHealthState, SEInvalidServiceHealthException, SEServiceHealthInvalidStatus, ServiceHealth
 
-### Community 16 - "user_ticket_detail.py"
+### Community 22 - "user_ticket_detail.py"
 Cohesion: 0.17
 Nodes (8): SEUserTicketDetailInvalidFeature, SEUserTicketDetailInvalidTriage, SEUserTicketDetailInvalidComponentLabel, SEUserTicketDetailInvalidIssue, SEUserTicketDetailInvalidReporters, SEUserTicketDetailInvalidState, SEInvalidUserTicketDetailException, SEUserTicketDetailFeatureMismatch
 
-### Community 17 - "ProblemHandler"
+### Community 23 - "SEInvalidIntakeSubmissionException"
 Cohesion: 0.11
-Nodes (3): ProblemHandler, SEProblemError, SEProblemUnknownCodeError
+Nodes (5): SEIntakeSubmissionInvalidCompanySectors, SEIntakeSubmissionInvalidExamples, SEIntakeSubmissionInvalidSecurity, SEIntakeSubmissionInvalidSubmissionId, SEInvalidIntakeSubmissionException
 
-### Community 18 - "SEInvalidTicketDraftException"
+### Community 24 - "SEInvalidTicketDraftException"
 Cohesion: 0.14
 Nodes (5): SEInvalidTicketDraftException, SETicketDraftInvalidComponentLabel, SETicketDraftInvalidLabels, SETicketDraftInvalidReference, SETicketDraftInvalidReporter
 
-### Community 19 - "models/intake/exceptions/__init__.py"
+### Community 25 - "models/intake/exceptions/__init__.py"
 Cohesion: 0.18
 Nodes (8): SEIntakeRecordInvalidFeatureNumber, SEIntakeRecordInvalidTicketId, SEIntakeRecordInvalidTicketNumber, SEIntakeRecordInvalidAdvisoryId, SEIntakeRecordInvalidFiled, SEIntakeRecordInvalidRoute, SEIntakeRecordInvalidSubIssueLinked, SEInvalidIntakeRecordException
 
-### Community 20 - "SEInvalidListPageException"
+### Community 26 - "SEInvalidListPageException"
 Cohesion: 0.14
 Nodes (5): SEInvalidListPageException, SEListPageInvalidFacets, SEListPageInvalidItems, SEListPageInvalidNextCursor, SEListPageInvalidTotal
 
-### Community 21 - "HealthService"
-Cohesion: 0.12
-Nodes (5): get_health_service(), health(), ServiceHealthState, ServiceHealth, HealthService
-
-### Community 22 - "SEInvalidGithubIssueDraftException"
+### Community 28 - "SEInvalidTriageSummaryException"
 Cohesion: 0.14
-Nodes (4): SEGithubIssueDraftInvalidBody, SEGithubIssueDraftInvalidLabels, SEGithubIssueDraftInvalidTitle, SEInvalidGithubIssueDraftException
+Nodes (5): SEInvalidTriageSummaryException, SETriageSummaryInvalidPriority, SETriageSummaryInvalidSeverity, SETriageSummaryInvalidState, TriageSummary
 
-### Community 23 - "SEInvalidUserFeatureException"
-Cohesion: 0.14
-Nodes (5): SEInvalidUserFeatureException, SEUserFeatureInvalidIssue, SEUserFeatureInvalidLabel, SEUserFeatureInvalidTicket, UserFeature
-
-### Community 25 - "SEInvalidGithubIssueException"
-Cohesion: 0.16
-Nodes (4): SEGithubIssueInvalidHtmlUrl, SEGithubIssueInvalidId, SEGithubIssueInvalidNumber, SEInvalidGithubIssueException
-
-### Community 26 - "ContractReport"
-Cohesion: 0.10
-Nodes (3): ContractReport, ContractService, OpenApiDocumentRepository
-
-### Community 28 - "codes"
+### Community 30 - "codes"
 Cohesion: 0.09
 Nodes (21): codes, DEVOPS-INTAKE-01, DEVOPS-INTAKE-02, DEVOPS-INTAKE-03, DEVOPS-REQUEST-01, action, reference, title (+13 more)
-
-### Community 30 - "GithubAppConfig"
-Cohesion: 0.10
-Nodes (3): GithubAppConfig, CallRetrier, ScreenshotMasker
-
-### Community 31 - "SecretFileReader"
-Cohesion: 0.13
-Nodes (3): SESecretError, SESecretUnreadableError, SecretFileReader
 
 ### Community 32 - "codes"
 Cohesion: 0.09
@@ -250,101 +255,101 @@ Nodes (21): codes, PLATFORM-INTERNAL-01, PLATFORM-METHOD-01, PLATFORM-REQUEST-01
 Cohesion: 0.16
 Nodes (4): SEGithubInstallationTokenInvalidExpiresAt, SEGithubInstallationTokenInvalidToken, SEInvalidGithubInstallationTokenException, GithubInstallationToken
 
-### Community 36 - "reads/enums/__init__.py"
-Cohesion: 0.16
-Nodes (3): TicketState, TriageSeverity, TriageState
+### Community 36 - "SEInvalidSanitiserCatalogException"
+Cohesion: 0.18
+Nodes (4): SEInvalidSanitiserCatalogException, SESanitiserCatalogInvalidPatterns, SESanitiserCatalogInvalidReplacement, SESanitiserCatalogUnreadable
 
-### Community 38 - "SEInvalidGithubAdvisoryDraftException"
-Cohesion: 0.19
-Nodes (3): SEGithubAdvisoryDraftInvalidDescription, SEGithubAdvisoryDraftInvalidSummary, SEInvalidGithubAdvisoryDraftException
-
-### Community 39 - "github/enums/__init__.py"
-Cohesion: 0.13
-Nodes (3): UserFeatureLabel, UserLabel, UserTicketLabel
-
-### Community 41 - "user_feature_item.py"
-Cohesion: 0.24
-Nodes (5): SEInvalidUserFeatureItemException, SEUserFeatureItemInvalidIssue, SEUserFeatureItemInvalidLabel, SEUserFeatureItemInvalidState, SEUserFeatureItemInvalidTicket
-
-### Community 42 - "github"
+### Community 37 - "Severity"
 Cohesion: 0.12
-Nodes (16): github, api_url, app_id, installation_id, owner, private_key_key, repository, timeout_s (+8 more)
+Nodes (3): Severity, TriageStage, TriageState
+
+### Community 39 - "SEInvalidTriageTimeLeftException"
+Cohesion: 0.19
+Nodes (3): SEInvalidTriageTimeLeftException, SETriageTimeLeftInvalidAcknowledgeLeftS, SETriageTimeLeftInvalidResolveLeftS
+
+### Community 40 - "erp_platform/api/v1/health.py"
+Cohesion: 0.16
+Nodes (4): get_health_service(), get_logger(), HealthStatus, HealthService
+
+### Community 41 - "SEInvalidProblemDetailsException"
+Cohesion: 0.25
+Nodes (5): SEInvalidProblemDetailsException, SEProblemDetailsInvalidCode, SEProblemDetailsInvalidDetail, SEProblemDetailsInvalidStatus, SEProblemDetailsInvalidTitle
 
 ### Community 43 - "SEInvalidMaskRegionException"
 Cohesion: 0.20
 Nodes (5): SEInvalidMaskRegionException, SEMaskRegionInvalidHeightPx, SEMaskRegionInvalidWidthPx, SEMaskRegionInvalidXPx, SEMaskRegionInvalidYPx
 
-### Community 44 - "SEInvalidContractReportException"
-Cohesion: 0.20
-Nodes (3): SEContractReportInvalidBreakingChanges, SEContractReportInvalidStale, SEInvalidContractReportException
+### Community 44 - "SEInvalidUserFeatureItemException"
+Cohesion: 0.24
+Nodes (5): SEInvalidUserFeatureItemException, SEUserFeatureItemInvalidIssue, SEUserFeatureItemInvalidLabel, SEUserFeatureItemInvalidState, SEUserFeatureItemInvalidTicket
 
 ### Community 45 - "SEInvalidIntakeReceiptException"
 Cohesion: 0.17
 Nodes (3): SEIntakeReceiptInvalidReference, SEIntakeReceiptInvalidStatus, SEInvalidIntakeReceiptException
 
-### Community 46 - "SEInvalidIntakeSubmissionException"
-Cohesion: 0.19
-Nodes (5): SEIntakeSubmissionInvalidCompanySectors, SEIntakeSubmissionInvalidExamples, SEIntakeSubmissionInvalidSecurity, SEIntakeSubmissionInvalidSubmissionId, SEInvalidIntakeSubmissionException
+### Community 48 - "SEInvalidGithubIssueDraftException"
+Cohesion: 0.28
+Nodes (4): SEGithubIssueDraftInvalidBody, SEGithubIssueDraftInvalidLabels, SEGithubIssueDraftInvalidTitle, SEInvalidGithubIssueDraftException
 
-### Community 48 - "issue_reader.py"
-Cohesion: 0.24
-Nodes (3): SEGithubError, SEGithubNotAnsweringError, SEGithubRefusedError
+### Community 49 - "SEInvalidGithubIssueException"
+Cohesion: 0.28
+Nodes (4): SEGithubIssueInvalidHtmlUrl, SEGithubIssueInvalidId, SEGithubIssueInvalidNumber, SEInvalidGithubIssueException
 
-### Community 50 - "SEInvalidUserTicketException"
+### Community 50 - "SEInvalidUserFeatureException"
+Cohesion: 0.28
+Nodes (4): SEInvalidUserFeatureException, SEUserFeatureInvalidIssue, SEUserFeatureInvalidLabel, SEUserFeatureInvalidTicket
+
+### Community 51 - "SEInvalidUserTicketException"
 Cohesion: 0.28
 Nodes (4): SEInvalidUserTicketException, SEUserTicketInvalidComponentLabel, SEUserTicketInvalidIssue, SEUserTicketInvalidReporters
 
-### Community 51 - "models/reads/exceptions/__init__.py"
+### Community 52 - "models/reads/exceptions/__init__.py"
 Cohesion: 0.32
 Nodes (4): SEInvalidRequestFilterException, SERequestFilterInvalidCompany, SERequestFilterInvalidKind, SERequestFilterInvalidState
 
-### Community 52 - "SEInvalidPageFilterException"
+### Community 53 - "SEInvalidPageFilterException"
 Cohesion: 0.29
 Nodes (4): SEInvalidPageFilterException, SEPageFilterInvalidCursor, SEPageFilterInvalidLimit, SEPageFilterInvalidView
 
-### Community 53 - "SEInvalidReadIssueException"
+### Community 54 - "SEInvalidReadIssueException"
 Cohesion: 0.28
 Nodes (4): SEInvalidReadIssueException, SEReadIssueInvalidLabels, SEReadIssueInvalidNumber, SEReadIssueInvalidUpdatedAt
 
-### Community 54 - "SEInvalidTriageSummaryException"
-Cohesion: 0.28
-Nodes (4): SEInvalidTriageSummaryException, SETriageSummaryInvalidPriority, SETriageSummaryInvalidSeverity, SETriageSummaryInvalidState
+### Community 55 - "SEInvalidSecurityTermCatalogException"
+Cohesion: 0.22
+Nodes (3): SEInvalidSecurityTermCatalogException, SESecurityTermCatalogInvalidTerms, SESecurityTermCatalogUnreadable
 
-### Community 57 - "get_user_ticket"
+### Community 56 - "github_app_client.py"
+Cohesion: 0.24
+Nodes (3): SEGithubError, SEGithubNotAnsweringError, SEGithubRefusedError
+
+### Community 59 - "get_user_ticket"
 Cohesion: 0.23
 Nodes (3): get_draft(), get_user_ticket(), list_user_tickets()
 
-### Community 58 - "models/github/exceptions/__init__.py"
+### Community 60 - "models/github/exceptions/__init__.py"
 Cohesion: 0.33
-Nodes (3): SEGithubAdvisoryInvalidGhsaId, SEGithubAdvisoryInvalidHtmlUrl, SEInvalidGithubAdvisoryException
+Nodes (3): SEGithubAdvisoryDraftInvalidDescription, SEGithubAdvisoryDraftInvalidSummary, SEInvalidGithubAdvisoryDraftException
 
-### Community 63 - "intake_record_repository.py"
-Cohesion: 0.29
-Nodes (3): SEIntakeRecordStorageError, SEIntakeRecordUnreadableError, SEIntakeRecordUnwritableError
-
-### Community 64 - "SEInvalidPlatformConfigException"
+### Community 65 - "SEInvalidPlatformConfigException"
 Cohesion: 0.29
 Nodes (3): SEInvalidPlatformConfigException, SEPlatformConfigInvalidErrorCodesPath, SEPlatformConfigInvalidPublicPaths
 
-### Community 65 - "platform/conf/logger.yaml"
+### Community 67 - "platform/conf/logger.yaml"
 Cohesion: 0.15
 Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
 
-### Community 66 - "erp_platform/api/v1/health.py"
-Cohesion: 0.22
-Nodes (3): get_health_service(), get_logger(), HealthService
-
-### Community 69 - "list_requests"
+### Community 70 - "list_requests"
 Cohesion: 0.24
 Nodes (3): get_request(), list_requests(), submit()
 
-### Community 73 - "contracts/exceptions/__init__.py"
-Cohesion: 0.35
-Nodes (3): SEContractChangeInvalidKind, SEContractChangeInvalidLocation, SEInvalidContractChangeException
+### Community 72 - "SEInvalidGithubAdvisoryException"
+Cohesion: 0.32
+Nodes (3): SEGithubAdvisoryInvalidGhsaId, SEGithubAdvisoryInvalidHtmlUrl, SEInvalidGithubAdvisoryException
 
-### Community 76 - "service/intake/exceptions/__init__.py"
+### Community 78 - "SEIntakeRecordStorageError"
 Cohesion: 0.35
-Nodes (3): SEIntakeError, SEIntakeRefusedError, SEIntakeSendFailedError
+Nodes (3): SEIntakeRecordStorageError, SEIntakeRecordUnreadableError, SEIntakeRecordUnwritableError
 
 ### Community 83 - "file"
 Cohesion: 0.22
@@ -358,35 +363,35 @@ Nodes (9): datefmt, force_color, format, secondary_log_colors, file, CRITICAL, E
 Cohesion: 0.22
 Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
 
-### Community 91 - "log_colors"
+### Community 92 - "log_colors"
 Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
-### Community 95 - "console"
+### Community 96 - "console"
 Cohesion: 0.33
 Nodes (6): class, filters, formatter, level, stream, console
 
-### Community 96 - "console"
+### Community 97 - "console"
 Cohesion: 0.33
 Nodes (6): datefmt, format, secondary_log_colors, formatters, console, json
 
 ## Knowledge Gaps
-- **108 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **111 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `GithubAppClient` connect `GithubAppClient` to `SEInvalidGithubInstallationTokenException`, `ReadIssue`, `IntakeService`, `GithubAdvisory`, `GithubIssue`, `intake_service.py`, `issue_reader.py`, `IntakeRecordRepository`, `IssueReader`, `GithubAppConfig`, `SecretFileReader`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `GithubAppClient` connect `GithubAppClient` to `intake_service.py`, `SEInvalidGithubInstallationTokenException`, `IssueReader`, `GithubAppConfig`, `issue_reader.py`, `GithubIssue`, `.__init__`, `ReadIssue`, `GithubAdvisoryDraft`, `GithubAdvisory`, `github_app_client.py`, `GithubIssueDraft`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Are the 10 inferred relationships involving `GithubAppClient` (e.g. with `IntakeService` and `IssueReader`) actually correct?**
   _`GithubAppClient` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **Should `config/intake/exceptions/__init__.py` be split into smaller, more focused modules?**
   _Cohesion score 0.05056179775280899 - nodes in this community are weakly interconnected._
-- **Why does `ProblemHandler` connect `ProblemHandler` to `erp_devops/api/app_factory.py`, `typing`, `SEReadError`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+- **Why does `RequestItem` connect `RequestItem` to `IssueReader`, `list_requests`, `.validate_private_holds_no_details`, `typing`, `SEInvalidRequestItemException`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Are the 20 inferred relationships involving `IntakeService` (e.g. with `AppFactory` and `get_intake_service()`) actually correct?**
   _`IntakeService` has 20 INFERRED edges - model-reasoned connections that need verification._
-- **Should `SEInvalidRequestItemException` be split into smaller, more focused modules?**
-  _Cohesion score 0.05163511187607573 - nodes in this community are weakly interconnected._
-- **Why does `RequestItem` connect `RequestItem` to `SEInvalidRequestItemException`, `list_requests`, `request_reader.py`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Should `intake_service.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.047784810126582276 - nodes in this community are weakly interconnected._
+- **Why does `GithubAppConfig` connect `GithubAppConfig` to `config/intake/exceptions/__init__.py`, `intake_service.py`, `IssueReader`, `GithubAppClient`, `issue_reader.py`, `.__init__`, `github_app_client.py`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._

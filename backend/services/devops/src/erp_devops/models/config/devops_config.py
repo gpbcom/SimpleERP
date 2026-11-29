@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_devops.models.config.exceptions import SEDevopsConfigInvalidTriageTargets
 from erp_devops.models.config.intake.github_app_config import GithubAppConfig
 from erp_devops.models.config.intake.intake_config import IntakeConfig
+from erp_devops.models.config.triage_targets.triage_targets_config import TriageTargetsConfig
 
 
 class DevopsConfig(BaseModel):
@@ -15,6 +17,7 @@ class DevopsConfig(BaseModel):
         model_config (ConfigDict): Unknown keys are refused, defaults are validated and the model is frozen.
         intake (IntakeConfig): How the intake stores its records, retries and refuses health data.
         github (GithubAppConfig): How the intake reaches GitHub as its App.
+        triage_targets (TriageTargetsConfig): The target times of every severity level (BR-F25-14).
 
     Notes:
         - The address and the port are uvicorn's options, never the service's configuration.
@@ -26,3 +29,28 @@ class DevopsConfig(BaseModel):
 
     intake: IntakeConfig = Field(default_factory=IntakeConfig, description="The settings of the intake.")
     github: GithubAppConfig = Field(default_factory=GithubAppConfig, description="The settings of the GitHub App.")
+    triage_targets: TriageTargetsConfig = Field(
+        default_factory=TriageTargetsConfig, description="The target times of every severity level."
+    )
+
+    @field_validator("triage_targets", mode="before")
+    def validate_triage_targets(cls, value: JsonValue) -> JsonValue:
+        """Validate ``triage_targets``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The mapping or the ``TriageTargetsConfig``, or the default when it is ``None``.
+
+        Raises:
+            SEDevopsConfigInvalidTriageTargets: When it is neither a mapping nor a ``TriageTargetsConfig``.
+        """
+        if value is None:
+            return cls.model_fields["triage_targets"].get_default(call_default_factory=True)
+        if isinstance(value, (dict, TriageTargetsConfig)):
+            return value
+        raise SEDevopsConfigInvalidTriageTargets(
+            f"Invalid triage_targets: {value!r}. "  # noqa: E501
+            "Must be a mapping of severities."
+        )

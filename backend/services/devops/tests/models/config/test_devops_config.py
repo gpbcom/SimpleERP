@@ -15,7 +15,7 @@ class TestDevopsConfig:
         assert config.github == GithubAppConfig()
 
     def test_the_sections_are_the_intake_and_the_github_app(self) -> None:
-        assert set(DevopsConfig.model_fields) == {"intake", "github"}
+        assert set(DevopsConfig.model_fields) == {"intake", "github", "triage_targets"}
 
     @pytest.mark.parametrize("name", ["host", "port"])
     def test_the_address_and_the_port_are_uvicorns_not_the_services(self, name: str) -> None:
