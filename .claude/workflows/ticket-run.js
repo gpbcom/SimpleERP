@@ -394,10 +394,38 @@ function groupFixes(items) {
   }
   return groups.map(g => ({ task: mergeTasks(g.tasks), items: g.items }))
 }
+// TKT-19 (gap 18): a fixer of a verify or review round is blocked like a wave's task, by a file another task owns (T1.19:
+// K05 blocked three rounds in a row by K01's stale test). Each such file goes, in the same round, to its owner, and the
+// blocked fixer is retried once with its original items. A file no task of the plan owns is not sent (L-44).
+function blockersOf(fixed) {
+  return fixed.filter(r => r.result && r.result.status === 'blocked').flatMap(r => (r.result.blocked_by || [])
+    .map(b => ({ file: b.file, check: 'blocked', detail: `${b.problem} (reported by ${r.task.id}, which it blocks)`, by: r.task }))
+    .filter(b => ownersOf(b).every(o => Number.isInteger(o.wave) && !o.files.some(f => r.task.files.includes(f)))))
+}
 async function fixRound(items, label) {
   const groups = groupFixes(items)
   log(`${label}: ${items.length} problem(s) sent to ${groups.length} fixer(s): ${groups.map(g => g.task.id).join(', ')}`)
-  const results = await limited(groups, MAX_PARALLEL, g => {
+  const results = await runFixers(groups, label)
+  const handed = results.filter(r => !r.direct)
+  collect(handed)
+  await integrate(handed, label)
+  const blockers = blockersOf(results)
+  if (!blockers.length) return
+  const blocked = [...new Set(blockers.map(b => b.by))]
+  log(`${label}: ${blockers.length} file(s) of other tasks block ${blocked.map(t => t.id).join(', ')}; their owners fix them before the retry (TKT-19)`)
+  note(`${label}: ${blockers.length} blocking file(s) sent to their owners: ${blockers.map(b => b.file).join(', ')}`, 'workers', '🔁')
+  const owned = await runFixers(groupFixes(blockers.map(({ by, ...item }) => item)), label)
+  const ownedHanded = owned.filter(r => !r.direct)
+  collect(ownedHanded)
+  await integrate(ownedHanded, label)
+  const retry = groups.filter(g => blocked.includes(g.task))
+  log(`${label}: retrying ${retry.length} blocked fixer(s) once`)
+  const again = (await runFixers(retry, label)).filter(r => !r.direct)
+  collect(again)
+  await integrate(again, label)
+}
+async function runFixers(groups, label) {
+  return limited(groups, MAX_PARALLEL, g => {
     if (g.task.direct) {
       // The ticket's own documents are in the main checkout, uncommitted: no worktree and no hand-off.
       return agent(inHome(`Fix only these problems in ${g.task.files.join(', ')}, and change no other file: ${JSON.stringify(g.items)}`), {
@@ -408,9 +436,6 @@ async function fixRound(items, label) {
       agentType: g.task.agent, isolation: 'worktree', schema: RESULT, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
     }).then(r => ({ task: g.task, result: r }))
   })
-  const handed = results.filter(r => !r.direct)
-  collect(handed)
-  await integrate(handed, label)
 }
 
 // Gate ---------------------------------------------------------------------------------------------------------

@@ -11,6 +11,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - Before retrying the blocked task, the workflow sends each of those files to the task that owns it, as in a fix round
   (the test-writer for a test), integrates the fix, and only then retries the blocked task, which starts from the
   corrected file.
+- **The same holds in the verify and review fix rounds.** A fixer that reports `blocked` has its `blocked_by` files
+  that another task of the plan owns sent, in the same round, to their owners as fix items; the fix is integrated and
+  the blocked fixer is retried once with its original items, before the next verifier or reviewer runs. It is one extra
+  pass, never a recursion, and a file no task owns is not sent: the L-44 stop above applies.
 - Only files of tasks of earlier waves are sent: a file a later wave writes is missing, not wrong. The others are
   logged and left to the retry.
 - **A blocking file that no task of the plan owns stops the run at once** (L-44): the blocked task is not retried,
@@ -39,11 +43,14 @@ failed the same way, and the run stopped with "not done after one retry", naming
 the person had to approve.
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md docs/harness/rules/tkt-19.md` finds the index entry and the
-heading; the wave of the workflow logs the blockers it sends before its retry;
+heading; the wave of the workflow logs the blockers it sends before its retry, and so does `fixRound`;
 `tests/harness/wiring/test_agent_definitions.py` fails on an agent definition that does not say a relayed user request
 is not its task, or on a test-writer that does not prove its tests load;
 `tests/harness/check_touched/runs/test_check_touched_tests_first.py` fails when a test of its own fault passes the stop
 hook; `tests/harness/ticket_tree/track/test_ticket_tree_track.py` fails when a coordinator's fix tracked with `track`
 misses the verifier's clean tree or the commit, or when `track` takes a file another open ticket holds;
 `tests/harness/workflows/blockers/test_unowned_blockers.py` fails when a task blocked by a file no task owns is
-retried, or when the stop does not name the file, the task, the problem and the plan change to approve.
+retried, or when the stop does not name the file, the task, the problem and the plan change to approve;
+`tests/harness/workflows/blockers/test_fix_round_blockers.py` fails when the owner of a file that blocks a fixer of a
+verify round is not given a fix agent in that round before the fixer's retry and the next verifier, or when a file no
+task owns gets one.
