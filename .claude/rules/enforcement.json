@@ -199,6 +199,11 @@
       },
       {
         "kind": "test",
+        "path": "tests/harness/checks/runs/test_checks_harness_python.py",
+        "what": "a ticket that changes only harness or CI Python gets ruff, ruff format and pytest tests as CI's repository job runs them, no mypy, and a backend change gets none of these commands"
+      },
+      {
+        "kind": "test",
         "path": "tests/harness/wiring/test_ticket_workflows.py",
         "what": "the runner gets one command and the exit code it prints decides; environment failures do not hold back the others (L-35, L-40)"
       },

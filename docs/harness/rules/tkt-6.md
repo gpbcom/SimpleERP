@@ -25,7 +25,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
    gives each project its own, so that no file is found under two module names; mypy and pytest run with every
    workspace member installed (`uv run --all-packages`), as CI installs them (`uv sync --locked --all-packages`), since the
    workspace root is no package; and package tests, like the repository's, need no docstrings (ruff `D` off in
-   `**/tests/**`), as `AGENT.md` says;
+   `**/tests/**`), as `AGENT.md` says.
+   **A ticket that changes the harness or CI Python** (`.claude/`, `.github/scripts/`: TKT-33) gets what CI's
+   `repository` job runs for it: `ruff check` and `ruff format --check` on the changed files and `pytest tests -n 2`;
+   CI runs no mypy there, so neither does `checks.py` (the check says so), and no package's own tests run for it;
 2. the **reviewer** approves the diff against `TICKET.md`, the specifications (citing the decisions `Dnnn` it applies)
    and the rules (`AGENT.md`, TKT), and returns a short review note, written to `REVIEW.md`;
 3. `EXPLAIN.md`, `IMPLEMENTATION.md` (TKT-14), `REVIEW.md` and `PROGRESS.md` are written, with the evidence in
