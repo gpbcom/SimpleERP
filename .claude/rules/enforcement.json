@@ -1059,6 +1059,11 @@
         "what": "the shape, the diagram, a missing, stale or empty graph are refused, tests and documents never make a graph stale, and every README of the repository passes"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/docs/test_readme_sources.py",
+        "what": "a README deleted or moved by uncommitted work is not listed nor reported missing, a moved one is found at its new path"
+      },
+      {
         "kind": "script",
         "path": ".claude/scripts/tickets/checks.py",
         "what": "readmes: the verifier checks the README of every folder above a file the ticket changes"
