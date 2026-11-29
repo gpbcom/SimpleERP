@@ -2,9 +2,11 @@ from __future__ import annotations
 
 # Standard library imports
 import argparse
+import json
 import sys
 from datetime import UTC, datetime
 from logging import Logger, getLogger
+from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
@@ -18,7 +20,7 @@ from erp_harness.contracts.models.exceptions import SEContractRefusedError, SECo
 
 
 class WorkContractCommand(HarnessCommand):
-    """The command ``work_contract.py <build|check|propose|decide|change|gate|render>``: the work contract of a ticket.
+    """The command ``work_contract.py <build|check|propose|decide|change|gate|render|...>``: a ticket's work contract.
 
     Command line over the work contract of a ticket (UC-F25-29, UC-F25-30, BR-F25-22, BR-F25-23).
 
@@ -31,8 +33,24 @@ class WorkContractCommand(HarnessCommand):
         work_contract.py change --contract <file> --revised <file> --actor-role <role> [--now <ISO time>]
         work_contract.py gate --contract <file> --ticket <json with labels and status> [--now <ISO time>]
         work_contract.py render --contract <file> [--now <ISO time>]
+        work_contract.py terms
+        work_contract.py digest --contract <file>
+        work_contract.py read --body <file>
+        work_contract.py outcome --contract <file> --decision <json> [--now <ISO time>]
+        work_contract.py verdict --contract <file> --ticket <json with labels and status>
 
     Exit codes: 0 done, 1 refused or flagged, 2 usage error, 3 refused and the run must stop.
+
+    ``terms``, ``digest``, ``read``, ``outcome`` and ``verdict`` print one JSON object on stdout and exit 0 once they
+    printed it, whatever the contract's answer, for a caller that cannot import ``erp_harness`` (``erp_ci``'s
+    ``work_contract_github.py``, which runs this command as a child process):
+
+    - ``terms``: ``marker`` (the line that opens a contract in a comment), ``approval_label``, ``ready`` (the status
+      a ticket starts in) and ``approved`` (the state of an approved contract).
+    - ``digest``: ``digest``, the SHA-256 of the contract's content.
+    - ``read``: ``contract``, the contract a comment's text holds, or ``null``.
+    - ``outcome``: the outcome of a decision (``contract``, ``result``, ``stop_run``, ``reasons``), writing nothing.
+    - ``verdict``: the gate's answer (``may_start``, ``reasons``).
 
     Without ``--roles``, the role of each agent comes from ``.claude/roles.json`` (the roles of T1.05), where each
     active role lists its agents. A ``--roles`` file is a flat json object of agent to role and replaces that mapping.
@@ -50,6 +68,11 @@ class WorkContractCommand(HarnessCommand):
     Notes:
         - UC-F25-29, UC-F25-30, BR-F25-22, BR-F25-23.
         - Exit codes: 0 done, 1 refused or flagged, 2 usage error, 3 refused and the run must stop.
+        - **The JSON sub-commands and ``render`` are the only way ``erp_ci`` reaches the contract's rules**: ``erp_ci``
+          never imports ``erp_harness``, so the marker, the label, the Ready status, the approved state, the digest,
+          the rendering and the reading of a comment, a decision and the gate are answered here, from the classes
+          that own them, never copied into ``erp_ci``.
+        - Their stdout is one JSON line, the interface its caller parses: logs only ever go to stderr.
     """
 
     COMMANDS: ClassVar[Dict[str, List[str]]] = {
@@ -60,6 +83,11 @@ class WorkContractCommand(HarnessCommand):
         "change": ["contract", "revised", "actor-role"],
         "gate": ["contract", "ticket"],
         "render": ["contract"],
+        "terms": [],
+        "digest": ["contract"],
+        "read": ["body"],
+        "outcome": ["contract", "decision"],
+        "verdict": ["contract", "ticket"],
     }
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
@@ -86,6 +114,14 @@ class WorkContractCommand(HarnessCommand):
             message (str): The message.
         """
         sys.stderr.write(message.rstrip("\n") + "\n")
+
+    def _print_json(self, value: Dict[str, object]) -> None:
+        """Print one JSON object on one line of stdout, non-ASCII kept.
+
+        Args:
+            value (Dict[str, object]): The object.
+        """
+        sys.stdout.write(json.dumps(value, ensure_ascii=False) + "\n")
 
     def _parser(self) -> argparse.ArgumentParser:
         """Build the parser, one sub-command each, every one with ``--now``.
@@ -232,6 +268,81 @@ class WorkContractCommand(HarnessCommand):
         sys.stdout.write(self.renderer.render_markdown(self.files.read_dict(args.contract)).rstrip("\n") + "\n")
         return 0
 
+    def _terms(self) -> int:
+        """Print the marker of a contract comment, the approval label, the Ready status and the approved state, as JSON.
+
+        Returns:
+            int: The exit code, 0.
+        """
+        self._print_json(
+            {
+                "marker": self.renderer.MARKER,
+                "approval_label": self.lifecycle.APPROVAL_LABEL,
+                "ready": self.lifecycle.READY,
+                "approved": self.lifecycle.APPROVED,
+            }
+        )
+        return 0
+
+    def _digest(self, args: argparse.Namespace) -> int:
+        """Print the digest of the contract's content, as JSON.
+
+        Args:
+            args (argparse.Namespace): The arguments.
+
+        Returns:
+            int: The exit code, 0.
+        """
+        self._print_json({"digest": self.lifecycle.digest(self.files.read_dict(args.contract))})
+        return 0
+
+    def _read(self, args: argparse.Namespace) -> int:
+        """Print the contract that the text of a comment holds, or ``null``, as JSON.
+
+        Args:
+            args (argparse.Namespace): The arguments.
+
+        Returns:
+            int: The exit code, 0 once printed, 1 when the file cannot be read.
+        """
+        try:
+            text = Path(args.body).read_text(encoding="utf-8")
+        except OSError as error:
+            self.logger.info("Cannot read the comment file %s: %s.", args.body, type(error).__name__)
+            self._say(f"Cannot read the comment file {args.body}: {error}.")
+            return 1
+        self._print_json({"contract": self.renderer.read_markdown(text)})
+        return 0
+
+    def _outcome(self, args: argparse.Namespace, now: str) -> int:
+        """Print the outcome of a decision, as JSON, and write nothing.
+
+        Args:
+            args (argparse.Namespace): The arguments.
+            now (str): The time.
+
+        Returns:
+            int: The exit code, 0 once printed, whether the decision is applied or refused.
+        """
+        outcome = self.lifecycle.decide(self.files.read_dict(args.contract), self.files.read_dict(args.decision), now)
+        self._print_json(outcome)
+        return 0
+
+    def _verdict(self, args: argparse.Namespace) -> int:
+        """Print whether workers may start and why not, as JSON.
+
+        Args:
+            args (argparse.Namespace): The arguments.
+
+        Returns:
+            int: The exit code, 0 once printed, whether the gate is open or closed.
+        """
+        ticket = self.files.read_dict(args.ticket)
+        labels = [str(label) for label in ticket.get("labels") or []]
+        answer = self.lifecycle.gate(self.files.read_dict(args.contract), labels, str(ticket.get("status") or ""))
+        self._print_json(answer)
+        return 0
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -264,8 +375,18 @@ class WorkContractCommand(HarnessCommand):
                     return self._change(args, now)
                 case "gate":
                     return self._gate(args)
-                case _:
+                case "render":
                     return self._render(args)
+                case "terms":
+                    return self._terms()
+                case "digest":
+                    return self._digest(args)
+                case "read":
+                    return self._read(args)
+                case "outcome":
+                    return self._outcome(args, now)
+                case _:
+                    return self._verdict(args)
         except ValueError as error:
             self._say(str(error))
             return 1

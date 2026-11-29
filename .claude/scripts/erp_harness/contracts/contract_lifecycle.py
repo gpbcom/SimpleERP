@@ -20,6 +20,7 @@ class ContractLifecycle:
         CONTENT_FIELDS (List[str]): The fields a change replaces.
         APPROVAL_LABEL (str): The label of a ticket that awaits the maintainer's approval.
         READY (str): The status a ticket must be in to start.
+        APPROVED (str): The state of an approved contract, the only one workers start on.
         ARCHITECT (str): The only role that changes a contract.
         END_STATES (List[str]): The states a contract never leaves.
         REASON_ACTIONS (List[str]): The decisions that need a comment.
@@ -51,6 +52,7 @@ class ContractLifecycle:
     CONTENT_FIELDS: ClassVar[List[str]] = [name for name in DIGEST_FIELDS if name != "version"]
     APPROVAL_LABEL: ClassVar[str] = "needs-maintainer-approval"
     READY: ClassVar[str] = "Ready"
+    APPROVED: ClassVar[str] = "Approved"
     ARCHITECT: ClassVar[str] = "Architect"
     END_STATES: ClassVar[List[str]] = ["Refused", "Closed", "Abandoned"]
     REASON_ACTIONS: ClassVar[List[str]] = ["revise", "refuse", "accept-gap"]
@@ -211,7 +213,7 @@ class ContractLifecycle:
         result = self._applied(contract, decision, str(decision.get("comment") or ""), now)
         approved = result["contract"]
         approved["flags"] = blockers["flags"]
-        approved["state"] = "Approved"
+        approved["state"] = self.APPROVED
         approved["approval"] = {
             "by": decision.get("actor"),
             "version": contract.get("version"),
@@ -370,8 +372,8 @@ class ContractLifecycle:
         """
         reasons: List[str] = []
         approval: Optional[Dict] = contract.get("approval") if isinstance(contract.get("approval"), dict) else None
-        if contract.get("state") != "Approved":
-            reasons.append(f"The contract is {contract.get('state')}, not Approved.")
+        if contract.get("state") != self.APPROVED:
+            reasons.append(f"The contract is {contract.get('state')}, not {self.APPROVED}.")
         if approval is None:
             reasons.append("The contract has no approval record.")
         else:
