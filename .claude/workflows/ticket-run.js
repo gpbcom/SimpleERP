@@ -422,16 +422,18 @@ phase('Gate')
 // TKT-16: the start rule. Every prerequisite merged on develop, no open ticket on the same areas, no field ticket
 // before its campaign. --force (the person's choice) logs the problems and goes on. TKT-23: a ticket already done
 // (merged, or its issue closed) or already finished (its pull request open) is refused even with --force.
+// TKT-7: status and prepare run --brief. The gate reads their integrated tasks, home and tree, never the ticket's own
+// files, which a ticket of about 90 files printed twice, some 40 KB that overflowed the runner (gap 5 of T1.17).
 const PLAN_FILE = `docs/tickets/${ID}/PLAN.md`
 const REVIEW_STATE = `docs/tickets/${ID}/tests-evidences/review-findings.json`
 const GATE_STEPS = [
   { name: 'status', command: `grep -m1 '^\\*\\*Plan:\\*\\*' ${PLAN_FILE}; grep -m1 '^\\*\\*Push:\\*\\*' ${PLAN_FILE}; grep -qx '\\*\\*Plan:\\*\\* 🟢 Approved[[:space:]]*' ${PLAN_FILE}` },
   { name: 'outline', command: `python3 .claude/scripts/tickets/plan.py outline --ticket ${ID}` },
-  { name: 'integrated', command: `python3 .claude/scripts/tickets/ticket_tree.py status --ticket ${ID}` },
+  { name: 'integrated', command: `python3 .claude/scripts/tickets/ticket_tree.py status --ticket ${ID} --brief` },
   { name: 'review', command: `cat ${REVIEW_STATE}` },
   { name: 'plan', command: `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}` },
   { name: 'start', command: `python3 .claude/scripts/tickets/tickets.py check --ticket ${ID}${FORCE ? ' --force' : ''}` },
-  { name: 'prepare', command: `python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID}`, when: ['status', 'outline', 'integrated', 'plan', 'start'] },
+  { name: 'prepare', command: `python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID} --brief`, when: ['status', 'outline', 'integrated', 'plan', 'start'] },
   { name: 'board', command: `python3 .claude/scripts/github/board.py move --ticket ${ID} --status running`, when: ['prepare'] },
 ]
 const gate = await runSteps('', GATE_STEPS, { label: `gate ${ID}` })

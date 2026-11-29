@@ -32,6 +32,13 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   each patch to the main checkout, adds the files it changes to the ticket's own files, stops at the first conflict for
   the integrator to resolve, removes the integrated worktrees and records the task ids (TKT-11). `ticket_tree.py diff`,
   `changes` and `docs`, and the verifier's `checks.py`, look at the ticket's own files only.
+- **A fix of the coordinator is tracked.** When the coordinator (the person's session, never a worker) changes in the
+  home a file no task of the plan owns, to unblock the ticket (a backlog line in `pyproject.toml`), it runs
+  `ticket_tree.py track --ticket <ID> --path <file> [--path ...]` at once: each file joins the ticket's own files in
+  `state.json`, so that `diff`, `changes`, the verifier's clean tree and `finish` include it. `track` refuses a
+  worker worktree, a ticket not prepared, a path that names no file of the repository and a file another open ticket
+  holds (its folder, the files its tasks changed or those of its plan, as the start rule's file lock, TKT-16), and
+  then adds nothing; run again, it adds nothing twice (TKT-23). Nobody edits `state.json` by hand.
 - When the ticket is done (TKT-6), the documents are written first, and the run stops for the person's code review
   (TKT-18). Once the person approves the push, the next run checks the code again, then the integrator runs
   `ticket_tree.py finish`:
@@ -52,9 +59,13 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 
 **Why:** the history of `develop` gets one readable commit per ticket and its merge, instead of one commit per task
 and one merge per wave, and a ticket that stops halfway leaves nothing half-finished in the history. Parallel agents
-never edit the same checkout; parallel tickets share one, but each commits only its own files.
+never edit the same checkout; parallel tickets share one, but each commits only its own files. In T1.17 the
+coordinator added a backlog line to `pyproject.toml`, which no task owned: the verifier's clean tree left it out, the
+checks failed twice more, and the one commit would have lacked it until `state.json` was edited by hand.
 
 **Check:** `git log develop` shows one commit per ticket and its merge; `python3 .claude/scripts/tickets/ticket_tree.py status
 --ticket <ID>` lists the tasks integrated so far; the tests of `tests/harness/ticket_tree/` pass, among them
 `finish_locks/` (the committed `uv.lock` and `pnpm-lock.yaml` hold the ticket's package and not the other ticket's,
-and a missing tool leaves the lock with a note).
+and a missing tool leaves the lock with a note), and `track/test_ticket_tree_track.py` (a tracked fix reaches the
+diff, the verifier's clean tree and the commit, tracking again adds nothing, and a file another open ticket holds, a
+worker worktree or a path outside the repository is refused with nothing added).
