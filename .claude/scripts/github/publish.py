@@ -6,18 +6,16 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "tickets")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1])]  # .claude/scripts, where the package erp_harness is
 
-from ticket_tree import (  # noqa: E402
-    AUTOMERGE_LABEL,
-    DEVELOP,
-    ISSUES_API,
-    REMOTE,
-    SHARED_BRANCH,
-    current_branch,
-    git,
-    run_tool,
-)
+from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher  # noqa: E402
+from erp_harness.tickets.tree.git.ticket_git import TicketGit  # noqa: E402
+from erp_harness.tickets.tree.state.ticket_homes import TicketHomes  # noqa: E402
+
+AUTOMERGE_LABEL, ISSUES_API = TicketPublisher.AUTOMERGE_LABEL, TicketPublisher.ISSUES_API
+DEVELOP, REMOTE, SHARED_BRANCH = TicketGit.DEVELOP, TicketGit.REMOTE, TicketHomes.SHARED_BRANCH
+TICKET_GIT = TicketGit()
+current_branch, git, run_tool = TICKET_GIT.current_branch, TICKET_GIT.command, TicketPublisher([], TICKET_GIT).run_tool
 
 USAGE = """Push the current branch and open or update its pull request, always labelled automerge (TKT-28).
 

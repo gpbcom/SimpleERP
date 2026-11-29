@@ -16,7 +16,6 @@ sys.path[:0] = [
     str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports", ".")
 ]  # "." is .claude/scripts, where the package erp_harness is
 
-from ticket_tree import find_home, main_checkout, open_states  # noqa: E402
 from tickets import develop_ref, done_tickets, finished_tickets  # noqa: E402
 
 from erp_harness.reports.gantt.models.exceptions import SERoadmapError  # noqa: E402
@@ -24,7 +23,11 @@ from erp_harness.reports.gantt.roadmap.roadmap_graph import RoadmapGraph  # noqa
 from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages  # noqa: E402
 from erp_harness.reports.gantt.roadmap.roadmap_paths import RoadmapPaths  # noqa: E402
 from erp_harness.reports.gantt.roadmap.ticket_text import TicketText  # noqa: E402
+from erp_harness.tickets.tree.git.ticket_git import TicketGit  # noqa: E402
+from erp_harness.tickets.tree.state.ticket_homes import TicketHomes  # noqa: E402
+from erp_harness.tickets.tree.state.ticket_states import TicketStates  # noqa: E402
 
+find_home, main_checkout, open_states = TicketHomes().find_home, TicketGit().main_checkout, TicketStates().open_states
 ROADMAP_PATHS = RoadmapPaths()
 HARNESS, ROADMAP, ROADMAP_PATH, ROOT = (
     ROADMAP_PATHS.harness,

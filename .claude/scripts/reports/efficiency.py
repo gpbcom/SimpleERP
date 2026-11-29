@@ -12,16 +12,18 @@ from typing import Dict, List, Optional, Set, Tuple, Union
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports", ".")]
 
-from ticket_tree import TICKET_SUBJECT, git  # noqa: E402
 from tickets import develop_ref, done_tickets, graph  # noqa: E402
 
 from erp_harness.reports.phases.phase_numbers import PhaseNumbers  # noqa: E402
 from erp_harness.reports.phases.phase_report_files import PhaseReportFiles  # noqa: E402
 from erp_harness.reports.progress.progress_format import ProgressFormat  # noqa: E402
+from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher  # noqa: E402
+from erp_harness.tickets.tree.git.ticket_git import TicketGit  # noqa: E402
 
 done_phases, phases_of = PhaseNumbers().done_phases, PhaseNumbers().phases_of
 file_problems, present_reports = PhaseReportFiles().file_problems, PhaseReportFiles().present_reports
 span = ProgressFormat().span
+TICKET_SUBJECT, git = TicketPublisher.TICKET_SUBJECT, TicketGit().command
 
 USAGE = """Collect the facts of a finished phase, for its harness-efficiency report, and check the reports (TKT-30).
 

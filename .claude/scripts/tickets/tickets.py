@@ -17,35 +17,32 @@ from typing import Dict, List, Optional, Set, Tuple
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ("tickets", "github", "reports", ".")]
 
 import branches  # noqa: E402
-from plan import JSON_BLOCK  # noqa: E402
-from ticket_tree import (  # noqa: E402
-    BRANCH_PREFIX,
-    DEVELOP,
-    LOCK_FILES,
-    REMOTE,
-    SHARED_BRANCH,
-    TICKET_SUBJECT,
-    git,
-    has_remote,
-    is_clean,
-    load_state,
-    main_checkout,
-    open_states,
-    ticket_folder,
-    ticket_paths,
-    worktrees,
-)
 
+from erp_harness.plans.rendering.plan_reader import PlanReader  # noqa: E402
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver  # noqa: E402
 from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages  # noqa: E402
 from erp_harness.reports.gantt.roadmap.ticket_text import TicketText  # noqa: E402
 from erp_harness.reports.phases.phase_gate import PhaseGate  # noqa: E402
+from erp_harness.tickets.tree.finish.lock_rebuilder import LockRebuilder  # noqa: E402
+from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher  # noqa: E402
+from erp_harness.tickets.tree.git.ticket_git import TicketGit  # noqa: E402
+from erp_harness.tickets.tree.state.ticket_homes import TicketHomes  # noqa: E402
+from erp_harness.tickets.tree.state.ticket_states import TicketStates  # noqa: E402
 
 AREAS = AreaResolver()
 areas, known_folders = AREAS.areas, AREAS.known_folders
 key = TicketText().key
 roadmap_rows = RoadmapPages().roadmap_rows
 gate_problems = PhaseGate().gate_problems
+JSON_BLOCK = PlanReader.JSON_BLOCK
+TICKET_GIT, TICKET_STATES = TicketGit(), TicketStates()
+BRANCH_PREFIX, SHARED_BRANCH = TicketHomes.BRANCH_PREFIX, TicketHomes.SHARED_BRANCH
+DEVELOP, REMOTE = TicketGit.DEVELOP, TicketGit.REMOTE
+LOCK_FILES, TICKET_SUBJECT = LockRebuilder.LOCK_FILES, TicketPublisher.TICKET_SUBJECT
+git, has_remote, is_clean = TICKET_GIT.command, TICKET_GIT.has_remote, TICKET_GIT.is_clean
+main_checkout, worktrees = TICKET_GIT.main_checkout, TICKET_GIT.worktrees
+load_state, open_states = TICKET_STATES.load_state, TICKET_STATES.open_states
+ticket_folder, ticket_paths = TICKET_STATES.ticket_folder, TICKET_STATES.ticket_paths
 
 USAGE = """Run several roadmap tickets at once in the main checkout, alone or as a group of issues (TKT-16, TKT-20).
 

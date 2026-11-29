@@ -9,15 +9,18 @@ from typing import Dict, List, Optional, Tuple
 # First-party imports
 from erp_harness.hooks.touched.touched_scripts import TouchedScripts
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
+from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
+from erp_harness.tickets.tree.state.ticket_states import TicketStates
 
 
 class BuiltinChecks:
     """The checks of the catalogue that the hook makes itself: ``ownership`` and ``structure`` (TKT-16).
 
     Attributes:
-        scripts (TouchedScripts): Loads ``ticket_tree.py``.
+        scripts (TouchedScripts): Loads ``checks.py``.
         changes (WorkerChanges): Reads the worker's worktree.
         notes (List[str]): The notes for the person, in the order they arise: the hook prints them on stderr.
+        states (TicketStates): Reads the files the open tickets own.
         logger (Logger): Logger instance.
 
     Notes:
@@ -33,19 +36,22 @@ class BuiltinChecks:
         scripts: TouchedScripts,
         changes: WorkerChanges,
         notes: List[str],
+        states: Optional[TicketStates] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the checks.
 
         Args:
-            scripts (TouchedScripts): Loads ``ticket_tree.py``.
+            scripts (TouchedScripts): Loads ``checks.py``.
             changes (WorkerChanges): Reads the worker's worktree.
             notes (List[str]): The notes for the person, shared with the other parts of the hook.
+            states (Optional[TicketStates]): Reads the files the open tickets own. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.scripts = scripts
         self.changes = changes
         self.notes = notes
+        self.states = states if states else TicketStates()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -63,18 +69,15 @@ class BuiltinChecks:
         Returns:
             List[Tuple[str, str]]: Each such file, with the problem.
         """
-        tree = self.scripts.load_ticket_tree()
-        if tree is None:
-            return []
         try:
-            owners = tree.owners_of_files(top, ticket)
-        except (tree.TicketTreeError, OSError, ValueError) as error:
+            owners = self.states.owners_of_files(top, ticket)
+        except (SETicketTreeError, OSError, ValueError) as error:
             self.logger.info("The files of the open tickets are unknown (%s).", type(error).__name__)
             self.notes.append(f"note: the files of the open tickets are unknown ({type(error).__name__}).")
             return []
         found = []
         for name in own:
-            other = tree.owner_of(name, owners)
+            other = self.states.owner_of(name, owners)
             if other:
                 found.append((name, f"{name} belongs to the open ticket {other}: integrate will refuse it (TKT-16)."))
         self.logger.debug("%d files of the worker belong to another open ticket.", len(found))
