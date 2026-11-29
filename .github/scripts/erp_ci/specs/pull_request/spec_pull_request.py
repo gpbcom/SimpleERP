@@ -107,7 +107,7 @@ class SpecPullRequest:
             List[str]: The changed paths, empty when the branch changes nothing.
         """
         self._git(["fetch", "origin", self.BASE, self.branch])
-        diff = self._git(["diff", "--name-only", f"origin/{self.BASE}...origin/{self.branch}"])
+        diff = self._git(["diff", "--no-renames", "--name-only", f"origin/{self.BASE}...origin/{self.branch}"])
         return [line for line in diff.splitlines() if line.strip()]
 
     def _check_branch(self) -> None:

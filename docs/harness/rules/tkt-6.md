@@ -19,7 +19,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
    ticket's own checks before its push. A change that does not merge onto `origin/develop` fails `onto develop` on
    each file that conflicts, and no code check runs on the old base instead. Without a remote, an `origin/develop` or
    a merge base, the checks run on the shared branch's commit and `onto develop` is not applicable, with its reason
-   (TKT-24). **The clean worktree is made with the Git LFS filter off**: its images are LFS pointers, because no
+   (TKT-24). **The ticket's own changes list the old path of every moved file** (`git diff --no-renames`, as the checks, the lock
+   rebuild and the spec pull-request check read them): the clean tree never keeps a moved file at its old place (T1.37
+   moved `backend/services/<svc>/` to `backend/<svc>/`, the clean tree kept both, and 17 checks failed for nothing).
+   **The clean worktree is made with the Git LFS filter off**: its images are LFS pointers, because no
    check reads an image and downloading
    the mock-ups of `docs/specs/` took minutes at every check round. mypy runs with every source folder on `MYPYPATH`, as CI
    gives each project its own, so that no file is found under two module names; mypy and pytest run with every

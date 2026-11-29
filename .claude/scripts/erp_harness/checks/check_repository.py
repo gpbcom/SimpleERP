@@ -116,6 +116,9 @@ class CheckRepository:
         Notes:
             - The ticket's work stays uncommitted until the ticket is done (TKT-5): the working tree, untracked files
               included, is compared with the point where the branch left the base.
+            - **``--no-renames``**: with rename detection, a moved file is listed by its new path only, so the clean
+              tree would keep it at its old one (T1.37 moved ``backend/services/`` and uv refused the workspace). Both
+              paths are listed, and the new one is added while the old one is removed (TKT-6).
             - Several tickets share the checkout (TKT-16): when the ticket recorded its own files, only those are
               checked, so another ticket's half-done work never fails it.
         """
@@ -124,7 +127,7 @@ class CheckRepository:
         if code != 0:
             self.logger.debug("No merge base of %s and HEAD: no changed file.", base)
             return []
-        _, tracked = self.runner.run(["git", "diff", "--name-only", merge_base.strip()], cwd=where)
+        _, tracked = self.runner.run(["git", "diff", "--no-renames", "--name-only", merge_base.strip()], cwd=where)
         _, untracked = self.runner.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=where)
         found = sorted({line for line in f"{tracked}\n{untracked}".splitlines() if line})
         own = self.own_paths(ticket, where)
