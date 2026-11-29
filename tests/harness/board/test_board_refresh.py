@@ -12,10 +12,10 @@ from typing import Dict, List
 from tests.harness.roadmap_gantt.helpers import make_roadmap_repo, run_script
 
 ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / ".claude" / "scripts" / "github"
+SCRIPTS = ROOT / ".claude" / "scripts"
 EXPECTED = (
-    "import json, sys; sys.path.insert(0, {scripts!r}); import board; "
-    "b = board.Board(dry_run=True); print(json.dumps(b.expected_issues()))"
+    "import json, sys; sys.path.insert(0, {scripts!r}); from erp_harness.github.board.board import Board; "
+    "b = Board(dry_run=True); print(json.dumps(b.expected_issues()))"
 )
 
 

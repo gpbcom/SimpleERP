@@ -44,7 +44,7 @@ select = ["E", "W", "F", "I", "N", "D", "UP", "B", "SIM", "G", "PT", "RUF"]
 # `RUF100`: the `# noqa: E501` on a multi-sentence message stops `ruff format` from joining its lines back into one.
 ignore = ["UP006", "UP007", "UP035", "UP045", "RUF012", "RUF100", "D100", "D104", "N818"]
 # `➖` marks a ticket that builds no screen (TKT-21): it is data, not a typo of `-`.
-allowed-confusables = ["➖"]
+allowed-confusables = ["➖", "›"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
@@ -55,8 +55,6 @@ allowed-confusables = ["➖"]
 # The harness files not converted to AGENT.md yet (TKT-33, AGENT.md "Harness code"): the backlog is this list and
 # only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
 # a file removes its line; a new harness file is never added here.
-".claude/scripts/github/board.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/scripts/reports/efficiency.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".github/scripts/work_contract_github.py" = []
 
 [tool.ruff.lint.pep8-naming]
