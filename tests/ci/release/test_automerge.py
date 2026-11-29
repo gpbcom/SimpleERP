@@ -122,6 +122,19 @@ class TestAutomerge:
         assert "Release v0.1.0: merge release/0.1.0 into develop (#12)" in argv(merge)
         assert [call for call in calls if "DELETE" in argv(call)]
 
+    def test_a_draft_pull_request_is_never_merged(self, tmp_path: Path) -> None:
+        case = scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN, is_draft=True)
+        calls = run_automerge(tmp_path, case)
+        assert not calls_to(calls, "pr", "merge")
+        assert not calls_to(calls, "pr", "edit")
+        assert not [call for call in calls if "DELETE" in argv(call) or "--add-label" in argv(call)]
+
+    def test_the_pull_request_list_asks_whether_it_is_a_draft(self, tmp_path: Path) -> None:
+        calls = run_automerge(tmp_path, scenario("feature/x", "develop", [], self.GREEN))
+        [listing, *_] = calls_to(calls, "pr", "list")
+        fields = argv(listing).split("--json ")[1].split()[0].split(",")
+        assert "isDraft" in fields
+
     def test_a_change_to_ci_bound_for_develop_is_left_to_a_person(self, tmp_path: Path) -> None:
         calls = run_automerge(tmp_path, scenario("feature/ci", "develop", [".github/workflows/ci.yml"], self.GREEN))
         assert not calls_to(calls, "pr", "merge")

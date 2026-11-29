@@ -1,0 +1,123 @@
+name: agent-draft-pull-request
+
+# Opens or updates the DRAFT pull request of a verified agent branch and records it in the run checkpoint.
+# BR-F25-29: the body carries the evidence of the verification and the screenshots of a FRONTEND ticket.
+# BR-F25-05: it never merges, marks ready or reviews, and it never commits or pushes: the token only opens a draft.
+# BR-F25-30: the run checkpoint is loaded first, so a rerun updates the pull request it recorded, never a second one.
+
+on:
+  workflow_call:
+    inputs:
+      issue:
+        description: The issue the run builds.
+        type: number
+        required: true
+      branch:
+        description: The verified branch the pull request is opened from.
+        type: string
+        required: true
+      base:
+        description: The branch the pull request targets.
+        type: string
+        required: false
+        default: develop
+      run:
+        description: The run identifier of the checkpoint.
+        type: string
+        required: true
+      frontend:
+        description: Whether the ticket is a FRONTEND one, which needs screenshots.
+        type: boolean
+        required: false
+        default: false
+      screenshots:
+        description: The screenshots, one path of the repository per line.
+        type: string
+        required: false
+        default: ""
+      artifact:
+        description: The artifact that holds verification.json and summary.json.
+        type: string
+        required: true
+      runs-on:
+        description: The runner label of the job.
+        type: string
+        required: true
+      app-login:
+        description: The login of the agents' GitHub App, as the author of its comments (<app-slug>[bot]).
+        type: string
+        required: true
+    secrets:
+      agent-token:
+        description: The per-job token of the agents' GitHub App.
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the verification and the summary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/agent-run
+
+      - name: Load the run checkpoint
+        env:
+          GH_TOKEN: ${{ secrets.agent-token }}
+          AGENT_APP_LOGIN: ${{ inputs.app-login }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ inputs.issue }}
+          RUN_ID: ${{ inputs.run }}
+        run: |
+          python3 .github/scripts/run_checkpoint.py load --repo "$REPO" --issue "$ISSUE" --run "$RUN_ID" --out "$RUNNER_TEMP/checkpoint.json"
+
+      - name: Open or update the draft pull request
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.agent-token }}
+          AGENT_APP_LOGIN: ${{ inputs.app-login }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ inputs.branch }}
+          BASE: ${{ inputs.base }}
+          FRONTEND: ${{ inputs.frontend }}
+          SCREENSHOTS: ${{ inputs.screenshots }}
+        run: |
+          args=()
+          if [ "$FRONTEND" = "true" ]; then
+            args+=(--frontend)
+          fi
+          while IFS= read -r path; do
+            if [ -n "$path" ]; then
+              args+=(--screenshot "$path")
+            fi
+          done <<< "$SCREENSHOTS"
+          python3 .github/scripts/draft_pull_request.py --repo "$REPO" --branch "$BRANCH" --base "$BASE" \
+            --verification "$RUNNER_TEMP/agent-run/verification.json" --summary "$RUNNER_TEMP/agent-run/summary.json" \
+            --checkpoint "$RUNNER_TEMP/checkpoint.json" --body-file "$RUNNER_TEMP/draft-pull-request-body.md" \
+            "${args[@]}" >> "$GITHUB_OUTPUT"
+
+      - name: Record the pull request in the checkpoint
+        env:
+          GH_TOKEN: ${{ secrets.agent-token }}
+          AGENT_APP_LOGIN: ${{ inputs.app-login }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ inputs.issue }}
+          RUN_ID: ${{ inputs.run }}
+          PULL_REQUEST: ${{ steps.draft.outputs.pull_request }}
+        run: |
+          python3 .github/scripts/run_checkpoint.py mark --repo "$REPO" --issue "$ISSUE" --run "$RUN_ID" --stage pull_request_open --state finished --pull-request "$PULL_REQUEST"

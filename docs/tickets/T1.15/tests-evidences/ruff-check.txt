@@ -1,0 +1,14 @@
+$ uv run ruff check tests/ci/draft_pull_request/drafting.py tests/ci/draft_pull_request/helpers.py tests/ci/draft_pull_request/test_draft_pull_request_body.py tests/ci/draft_pull_request/test_draft_pull_request_never_merges.py tests/ci/draft_pull_request/test_draft_pull_request_open.py tests/ci/release/helpers.py tests/ci/release/test_automerge.py tests/ci/resume_run/helpers.py tests/ci/resume_run/test_resume_run.py tests/ci/resume_run/test_resume_run_refusals.py tests/ci/run_checkpoint/helpers.py tests/ci/run_checkpoint/stored.py tests/ci/run_checkpoint/test_run_checkpoint_load.py tests/ci/run_checkpoint/test_run_checkpoint_mark.py tests/ci/run_checkpoint/test_run_checkpoint_save.py tests/ci/workflows/agent_team/test_agent_draft_pull_request_workflow.py tests/ci/workflows/agent_team/test_run_checkpoint_actions.py tests/ci/workflows/test_workflow_security.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1807989-ab9hek_u/backend/shared/config
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1807989-ab9hek_u/backend/shared/lifecycle
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1807989-ab9hek_u/backend/shared/logging
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1807989-ab9hek_u/backend/shared/logging
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1807989-ab9hek_u/backend/shared/lifecycle
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1807989-ab9hek_u/backend/shared/config
+Installed 26 packages in 22ms

@@ -1,0 +1,58 @@
+name: run-resume
+description: Say where an interrupted run of the agent team resumes, from its checkpoint.
+
+# UC-F25-37, BR-F25-30: the first step of a rerun. It loads the checkpoint of the run, checks that every commit it
+# records is still on its remote branch, and outputs the stage to resume at. It only reads: a read-only fetch, no write.
+
+inputs:
+  repo:
+    description: The repository, owner/name.
+    required: true
+  issue:
+    description: The issue number.
+    required: true
+  run:
+    description: The run identifier.
+    required: true
+  token:
+    description: The per-job token of the agents' GitHub App.
+    required: true
+  app-login:
+    description: The login of the agents' GitHub App, as the author of its comments (<app-slug>[bot]).
+    required: true
+  remote:
+    description: The remote whose branches are checked.
+    required: false
+    default: origin
+
+outputs:
+  resume-at:
+    description: The stage the rerun resumes at (workers, integration, verification or pull_request).
+    value: ${{ steps.resume.outputs.resume-at }}
+  pull-request:
+    description: The draft pull request already open, or empty.
+    value: ${{ steps.resume.outputs.pull-request }}
+  candidate-commit:
+    description: The candidate commit already integrated, or empty.
+    value: ${{ steps.resume.outputs.candidate-commit }}
+
+runs:
+  using: composite
+  steps:
+    - id: resume
+      name: Decide where the run resumes
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        AGENT_APP_LOGIN: ${{ inputs.app-login }}
+        REPO: ${{ inputs.repo }}
+        ISSUE: ${{ inputs.issue }}
+        RUN_ID: ${{ inputs.run }}
+        REMOTE: ${{ inputs.remote }}
+      run: |
+        git fetch "$REMOTE" "+refs/heads/*:refs/remotes/$REMOTE/*"
+        python3 $GITHUB_ACTION_PATH/../../scripts/run_checkpoint.py load --repo "$REPO" --issue "$ISSUE" --run "$RUN_ID" --out "$RUNNER_TEMP/checkpoint.json"
+        decision="$(python3 $GITHUB_ACTION_PATH/../../scripts/resume_run.py --checkpoint "$RUNNER_TEMP/checkpoint.json" --remote "$REMOTE")"
+        while IFS='=' read -r key value; do
+          echo "${key//_/-}=$value" >> "$GITHUB_OUTPUT"
+        done <<< "$decision"

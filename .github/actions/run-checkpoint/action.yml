@@ -1,0 +1,72 @@
+name: run-checkpoint
+description: Save the stage the agent team's run has reached in its checkpoint.
+
+# BR-F25-30: one checkpoint per run, a comment of the issue and never a commit, saved by each stage of the run (E-F25-23).
+# Every input goes through env, never into the script text.
+
+inputs:
+  repo:
+    description: The repository, owner/name.
+    required: true
+  issue:
+    description: The issue number.
+    required: true
+  run:
+    description: The run identifier.
+    required: true
+  stage:
+    description: The last stage finished.
+    required: true
+  state:
+    description: The lifecycle state of the run.
+    required: false
+    default: active
+  token:
+    description: The per-job token of the agents' GitHub App.
+    required: true
+  app-login:
+    description: The login of the agents' GitHub App, as the author of its comments (<app-slug>[bot]).
+    required: true
+  verified-commit:
+    description: The commit the verification passed on.
+    required: false
+    default: ""
+  candidate-commit:
+    description: The commit of the integration branch.
+    required: false
+    default: ""
+  integration-branch:
+    description: The integration branch.
+    required: false
+    default: ""
+  pull-request:
+    description: The number of the draft pull request.
+    required: false
+    default: ""
+  stop-cause:
+    description: Why the run stopped.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Mark the run checkpoint
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        AGENT_APP_LOGIN: ${{ inputs.app-login }}
+        REPO: ${{ inputs.repo }}
+        ISSUE: ${{ inputs.issue }}
+        RUN_ID: ${{ inputs.run }}
+        STAGE: ${{ inputs.stage }}
+        STATE: ${{ inputs.state }}
+        VERIFIED_COMMIT: ${{ inputs.verified-commit }}
+        CANDIDATE_COMMIT: ${{ inputs.candidate-commit }}
+        INTEGRATION_BRANCH: ${{ inputs.integration-branch }}
+        PULL_REQUEST: ${{ inputs.pull-request }}
+        STOP_CAUSE: ${{ inputs.stop-cause }}
+      run: |
+        python3 $GITHUB_ACTION_PATH/../../scripts/run_checkpoint.py mark --repo "$REPO" --issue "$ISSUE" --run "$RUN_ID" \
+          --stage "$STAGE" --state "$STATE" --verified-commit "$VERIFIED_COMMIT" --candidate-commit "$CANDIDATE_COMMIT" \
+          --integration-branch "$INTEGRATION_BRANCH" --pull-request "$PULL_REQUEST" --stop-cause "$STOP_CAUSE"
