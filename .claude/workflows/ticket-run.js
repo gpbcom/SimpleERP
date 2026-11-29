@@ -512,12 +512,26 @@ function laterOnly(r, w) {
   note(`${r.task.id}: blocked only by files later waves write, counted as done`, 'workers', '✅')
   return { task: r.task, result: { ...r.result, status: 'done' } }
 }
+// L-44: a blocking file that no task of the plan owns (neither an earlier wave nor a later one) has no owner to fix it,
+// so retrying the blocked task fails the same way (T1.18: K07 blocked by .github/workflows/agent.yml, retried for
+// nothing). Each such file, with the task it blocks and the worker's problem, stops the run for a plan change (TKT-11).
+function unownedBlockers(r) {
+  const b = (r.result && r.result.status === 'blocked' && r.result.blocked_by) || []
+  return b.filter(x => !ownersOf({ file: x.file }).some(t => Number.isInteger(t.wave)))
+    .map(x => ({ task: r.task.id, file: normalise(x.file) || String(x.file), problem: String(x.problem || '').trim() }))
+}
 for (let w = 1; w <= waveCount; w++) {
   const waveTasks = tasks.filter(t => t.wave === w && !alreadyDone.has(t.id))
   if (!waveTasks.length) { log(`Wave ${w}/${waveCount}: nothing left`); continue }
   log(`Wave ${w}/${waveCount}: ${waveTasks.length} tasks`)
   let results = (await runTasks(waveTasks, 'Waves')).map(r => laterOnly(r, w))
-  const retry = results.filter(r => !r.result || r.result.status !== 'done')
+  const unowned = results.flatMap(unownedBlockers)
+  const held = new Set(unowned.map(u => u.task))
+  if (unowned.length) {
+    log(`Wave ${w}: ${unowned.length} blocking file(s) no task of the plan owns, ${[...held].join(', ')} not retried (L-44): ${unowned.map(u => u.file).join(', ')}`)
+    unowned.forEach(u => note(`Wave ${w}: ${u.file} blocks ${u.task} and no task of the plan owns it, plan change needed`, 'workflow', '⛔'))
+  }
+  const retry = results.filter(r => (!r.result || r.result.status !== 'done') && !held.has(r.task.id))
   if (retry.length) {
     // TKT-19: a task blocked by another task's file (most often a wrong test of wave 1) cannot fix it itself. Its owner
     // fixes it first and the fix is integrated, so that the retry starts from the corrected file instead of failing
@@ -539,7 +553,7 @@ for (let w = 1; w <= waveCount; w++) {
     const again = await runTasks(retry.map(r => r.task), 'Waves',
       `A first attempt did not finish: ${retry.map(r => (r.result && r.result.note) || 'no result').join(' | ')}. ` +
       `A failure that comes from a file a later wave of the plan writes does not block you: that file is missing, not wrong. Finish your own work and report done (L-37).`)
-    results = results.filter(r => r.result && r.result.status === 'done').concat(again.map(r => laterOnly(r, w)))
+    results = results.filter(r => (r.result && r.result.status === 'done') || held.has(r.task.id)).concat(again.map(r => laterOnly(r, w)))
   }
   collect(results)
   const okCount = results.filter(r => r.result && r.result.status === 'done').length
@@ -549,8 +563,24 @@ for (let w = 1; w <= waveCount; w++) {
   if (failed.length) {
     note(`Stopped in wave ${w}: ${failed.map(f => f.task.id).join(', ')} not done`, 'workflow', '❌')
     await recordEvents(progress, [{ name: 'timings', command: TIMINGS }], { phase: 'Waves', label: `events ${ID}` })
-    return { ticket: ID, stopped: `Wave ${w}: ${failed.map(f => f.task.id).join(', ')} not done after one retry`, assumptions,
-      next: `The integrated work stays uncommitted in ${HOME} on feature/tickets; /ticket-run ${ID} continues from wave ${w} (TKT-11).` }
+    const others = failed.filter(f => !held.has(f.task.id))
+    const kept = `The integrated work stays uncommitted in ${HOME} on feature/tickets`
+    if (!unowned.length) {
+      return { ticket: ID, stopped: `Wave ${w}: ${failed.map(f => f.task.id).join(', ')} not done after one retry`, assumptions,
+        next: `${kept}; /ticket-run ${ID} continues from wave ${w} (TKT-11).` }
+    }
+    // L-44: the person changes the approved plan; the workflow never retries a task no fix can unblock.
+    const files = [...new Set(unowned.map(u => u.file))]
+    return {
+      ticket: ID, assumptions, blockedBy: unowned,
+      stopped: `Wave ${w}: blocked by file(s) no task of the approved plan owns, not retried (TKT-19): ` +
+        unowned.map(u => `${u.file} blocks ${u.task}${u.problem ? ` (${u.problem})` : ''}`).join('; ') +
+        (others.length ? `. Also ${others.map(f => f.task.id).join(', ')} not done after one retry` : '') + '.',
+      next: `No task of the approved plan owns ${files.join(', ')}. Change the plan in ${HOME}/docs/tickets/${ID}/PLAN.md ` +
+        `(a task that owns ${files.length > 1 ? 'each of these files' : 'this file'}, or a brief that no longer needs it), have the person approve the change, ` +
+        `record it in 📝 Events with python3 .claude/scripts/reports/progress.py event --ticket ${ID} --row "| <the plan change> | 👤 person | 🟢 |", ` +
+        `then run /ticket-run ${ID} again (TKT-11). ${kept}.`,
+    }
   }
 }
 

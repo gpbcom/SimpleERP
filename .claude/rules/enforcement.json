@@ -712,6 +712,11 @@
         "kind": "test",
         "path": "tests/harness/ticket_tree/track/test_ticket_tree_track.py",
         "what": "a blocking file no task owns, fixed by the coordinator and tracked with ticket_tree.py track, is in the verifier's clean tree and the commit"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/test_unowned_blockers.py",
+        "what": "a blocking file no task of the plan owns stops the run without a retry, naming the file, the task, the problem and the plan change to approve (L-44)"
       }
     ],
     "TKT-20": [

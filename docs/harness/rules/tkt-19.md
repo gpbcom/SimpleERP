@@ -13,8 +13,13 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   corrected file.
 - Only files of tasks of earlier waves are sent: a file a later wave writes is missing, not wrong. The others are
   logged and left to the retry.
+- **A blocking file that no task of the plan owns stops the run at once** (L-44): the blocked task is not retried,
+  since no fix round can reach that file, the wave integrates what finished, and the run stops with `stopped` naming
+  each such file, the task it blocks and the worker's problem, and `next` naming the plan change: a task that owns
+  the file, or a brief that no longer needs it, approved by the person and recorded in 📝 Events with
+  `progress.py event` before `/ticket-run <ID>` again (TKT-11).
 - **A blocking file that no task owns** (a configuration file, a backlog line of `pyproject.toml`) is fixed by the
-  coordinator in the home, never by a worker, and tracked at once with `ticket_tree.py track --ticket <ID> --path
+  coordinator in the home once the person has approved that plan change, never by a worker, and tracked at once with `ticket_tree.py track --ticket <ID> --path
   <file>` (TKT-5), so that the verifier's clean tree and the ticket's one commit hold the fix.
 - **A test that does not load is caught before it blocks anyone.** The test-writer proves its tests load before its
   hand-off, and the stop hook checks it (TKT-4, TKT-13): a collection error is the test-writer's own failure, fixed in
@@ -28,7 +33,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 alone fails the same way, run after run, until the person fixes the tests by hand. On 2026-11-28 a worker of T0.11,
 whose task was a package, read the person's message to the main session as its own request and wrote a rule of its
 own into the main checkout's `.claude/rules/`, outside its files and its worktree. In T1.17 the coordinator's fix of a
-file no task owned stayed out of the verifier's clean tree, and the checks failed twice more on it.
+file no task owned stayed out of the verifier's clean tree, and the checks failed twice more on it. In T1.18 the
+worker of K07 was blocked by `.github/workflows/agent.yml`, which no task owned: the wave retried K07 unchanged, which
+failed the same way, and the run stopped with "not done after one retry", naming neither the file nor the plan change
+the person had to approve.
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md docs/harness/rules/tkt-19.md` finds the index entry and the
 heading; the wave of the workflow logs the blockers it sends before its retry;
@@ -36,4 +44,6 @@ heading; the wave of the workflow logs the blockers it sends before its retry;
 is not its task, or on a test-writer that does not prove its tests load;
 `tests/harness/check_touched/runs/test_check_touched_tests_first.py` fails when a test of its own fault passes the stop
 hook; `tests/harness/ticket_tree/track/test_ticket_tree_track.py` fails when a coordinator's fix tracked with `track`
-misses the verifier's clean tree or the commit, or when `track` takes a file another open ticket holds.
+misses the verifier's clean tree or the commit, or when `track` takes a file another open ticket holds;
+`tests/harness/workflows/blockers/test_unowned_blockers.py` fails when a task blocked by a file no task owns is
+retried, or when the stop does not name the file, the task, the problem and the plan change to approve.
