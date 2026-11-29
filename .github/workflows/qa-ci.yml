@@ -1,0 +1,72 @@
+name: qa-ci
+
+# The CI of the QA persona fleet (qa/docs/SIMPLEERP-QA-FLEET.md §12.4, its ci.yml; D-16): lint, types, the offline
+# tests and `qa validate`, on every pull request and push that touches qa/. The fleet is a black box tester (C1), so
+# the job checks out qa/ only, without the blobs of the other folders, and fails if anything else is on disk.
+on:
+  pull_request:
+    paths:
+      - "qa/**"
+      - ".github/workflows/qa-ci.yml"
+  push:
+    branches:
+      - develop
+      - master
+    paths:
+      - "qa/**"
+      - ".github/workflows/qa-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: qa
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            /qa/
+          sparse-checkout-cone-mode: false
+      - name: Check that the checkout holds qa/ only (C1, D-16)
+        working-directory: .
+        run: |
+          others=$(find . -mindepth 1 -maxdepth 1 ! -name qa ! -name .git)
+          if [ -n "$others" ]; then
+            echo "::error::The QA job may see qa/ only, and found: $others"
+            exit 1
+          fi
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: qa/uv.lock
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: qa/package-lock.json
+      - name: Install the Python project
+        run: uv sync --locked
+      - name: Install mermaid for qa validate
+        run: npm ci --no-audit --no-fund
+      - name: Ruff check
+        run: uv run ruff check .
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Mypy strict
+        run: uv run mypy src tools
+      - name: Offline tests
+        run: uv run pytest -m "not e2e" -n 2
+      - name: qa validate
+        run: uv run qa validate

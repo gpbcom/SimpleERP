@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simpleerp-qa.example/contracts/milestone-event.schema.json",
+  "title": "Milestone event (SimpleERP harness → QA)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "milestone",
+    "emitted_at",
+    "build",
+    "spec_bundle",
+    "manifest_url",
+    "test_env",
+    "callback_url",
+    "reason"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 6
+    },
+    "event_type": {
+      "const": "milestone.ready"
+    },
+    "milestone": {
+      "type": "string",
+      "pattern": "^P([0-9]|1[0-2])$"
+    },
+    "emitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_digest",
+        "version"
+      ],
+      "properties": {
+        "image_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "spec_bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "url",
+        "sha256"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "manifest_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "test_env": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_url"
+      ],
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "callback_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "reason": {
+      "enum": [
+        "milestone_complete",
+        "hotfix",
+        "manual_replay"
+      ]
+    }
+  }
+}

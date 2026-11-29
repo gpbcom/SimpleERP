@@ -108,6 +108,7 @@ ends, each with its own Docker image. The first tickets of phase P0 create this 
 | `sdk/` | The plugin SDK ([D425](docs/specs/06-decisions/technical/d425-plugin-sdk-and-cli.md)), built on `backend/models/` |
 | `infra/compose/`, `infra/helm/`, `infra/terraform/` | The laptop and one-server Compose profiles, the Helm charts, the Terraform modules and cloud deployments |
 | `packs/countries/`, `packs/sectors/` | The country and sector packs, as data |
+| `qa/` | QA persona fleet: black-box agents testing SimpleERP; own uv project, no monorepo import |
 | `tests/` | The repository-level tests: `tests/harness/`, `tests/ci/`, and `tests/conventions/`, the [rules a test enforces](#rules-a-test-enforces), run against every Python package |
 | `compose.e2e.yaml` | Starts the real images for Playwright |
 | `.github/workflows/` | The CI/CD pipeline |

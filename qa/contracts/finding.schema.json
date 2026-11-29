@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simpleerp-qa.example/contracts/finding.schema.json",
+  "title": "Finding (ledger/findings/<fingerprint>.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fingerprint",
+    "kind",
+    "title",
+    "persona_scope",
+    "surface",
+    "symptom_class",
+    "refs",
+    "expected",
+    "actual",
+    "evidence",
+    "state",
+    "occurrences"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^(bug|ux|fr|amb)_[0-9a-f]{16}$"
+    },
+    "kind": {
+      "enum": [
+        "bug",
+        "ux_issue",
+        "feature_request",
+        "spec_ambiguity",
+        "test_defect",
+        "not_yet_delivered"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 140
+    },
+    "severity": {
+      "enum": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    "impact": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "intermittent": {
+      "type": "boolean"
+    },
+    "persona_scope": {
+      "type": "string"
+    },
+    "surface": {
+      "type": "string"
+    },
+    "symptom_class": {
+      "type": "string"
+    },
+    "refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spec": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^SPEC-[A-Z0-9-]+$"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^DR-[0-9]{4}$"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^R-[A-Z0-9-]+-[0-9]{3}$"
+          }
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^N-[a-z0-9-]+-[0-9]{3}$"
+          }
+        },
+        "scenario": {
+          "type": "string"
+        },
+        "script": {
+          "type": "string"
+        }
+      }
+    },
+    "spec_quote": {
+      "type": "string",
+      "maxLength": 220
+    },
+    "expected": {
+      "type": "string"
+    },
+    "actual": {
+      "type": "string"
+    },
+    "steps_to_reproduce": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "error_reference": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "trace",
+              "video",
+              "screenshot",
+              "har",
+              "simulator_exchange",
+              "document",
+              "log",
+              "friction"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "triage_reasoning": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "new",
+        "reported",
+        "passing_once",
+        "close_proposed",
+        "closed",
+        "reopened",
+        "wont_fix",
+        "duplicate",
+        "quarantined"
+      ]
+    },
+    "sink": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "milestone",
+          "build_version",
+          "seen_at",
+          "result"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^P([0-9]|1[0-2])-[0-9a-f]{12}-a[0-9]+$"
+          },
+          "milestone": {
+            "type": "string",
+            "pattern": "^P([0-9]|1[0-2])$"
+          },
+          "build_version": {
+            "type": "string"
+          },
+          "seen_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "enum": [
+              "failed",
+              "passed",
+              "intermittent"
+            ]
+          },
+          "persona": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "bug"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "severity",
+          "spec_quote",
+          "steps_to_reproduce"
+        ],
+        "properties": {
+          "refs": {
+            "anyOf": [
+              {
+                "required": [
+                  "spec"
+                ],
+                "properties": {
+                  "spec": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "decisions"
+                ],
+                "properties": {
+                  "decisions": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

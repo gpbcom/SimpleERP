@@ -1,0 +1,11 @@
+# The spec bundle is pulled per run, read-only, and run artifacts go to artifact storage (§12.1).
+/specs/
+/runs/
+
+# Installed and generated files
+/.venv/
+/node_modules/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

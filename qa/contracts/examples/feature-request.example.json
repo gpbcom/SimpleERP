@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "fingerprint": "fr_3b9e51c0a2d4e6f8",
+  "type": "improvement",
+  "persona": "accountant",
+  "milestone": "P8",
+  "run_id": "P8-1a2b3c4d5e6f-a1",
+  "run_tag": "qa1a2b3c",
+  "need_refs": [
+    "N-accountant-001"
+  ],
+  "spec_search": {
+    "result": "partial",
+    "spec_refs": [
+      "SPEC-BANK-011"
+    ],
+    "queries": [
+      "virement plusieurs factures",
+      "lettrage multiple"
+    ]
+  },
+  "evidence": {
+    "dossier_sources": [
+      "S-012",
+      "S-019"
+    ],
+    "friction": [
+      "runs/P8-1a2b3c4d5e6f-a1/agents/persona/accountant/MIS-ACC-007/friction.jsonl#L12"
+    ]
+  },
+  "impact": {
+    "frequency": "daily",
+    "pain": "workaround",
+    "personas_affected": 1,
+    "score": 15
+  },
+  "channel": {
+    "state": "filed_in_app",
+    "in_app_number": "SUP-000417"
+  }
+}

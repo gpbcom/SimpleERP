@@ -49,6 +49,9 @@ class ChangeSelector:
           and image, so that the api-client's stale check runs on a regenerated document.
         - A changed path under ``bruno/<name>/`` selects the service ``<name>`` when it exists, in either layout.
         - Any changed path under ``infra/terraform/`` selects every Terraform folder, because the modules are shared.
+        - **A changed path under ``qa/`` runs the repository tests only**: the QA fleet is a separate uv project that
+          ``qa-ci.yml`` checks (D-16 of ``qa/docs/SIMPLEERP-QA-FLEET.md``), but ``tests/conventions/`` and the README
+          check read its files too, so a change there must not break them unseen.
         - **A back-end catalogue a front-end project mirrors selects that project** (``FRONTEND_MIRRORS``), when it
           exists: ``frontend/packages/i18n``'s tests read the error and refusal codes of the back end and hold the
           front-end catalogue to exactly them, so a code added to ``backend/platform/conf/catalogs/error_codes.yaml``,
@@ -82,7 +85,7 @@ class ChangeSelector:
             ".github/workflows/helm.yml",
         }
     )
-    REPOSITORY_PREFIXES: ClassVar[Tuple[str, ...]] = ("tests/", ".claude/", ".githooks/", ".github/")
+    REPOSITORY_PREFIXES: ClassVar[Tuple[str, ...]] = ("tests/", ".claude/", ".githooks/", ".github/", "qa/")
     FRONTEND_MIRRORS: ClassVar[Dict[str, str]] = {
         "backend/models/conf/catalogs/error_codes.yaml": "frontend/packages/i18n",
         "backend/platform/conf/catalogs/error_codes.yaml": "frontend/packages/i18n",

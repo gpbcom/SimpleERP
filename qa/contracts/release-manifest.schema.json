@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simpleerp-qa.example/contracts/release-manifest.schema.json",
+  "title": "Release manifest (delivered spec IDs of a build)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "milestone",
+    "build",
+    "spec_bundle_version",
+    "generated_at",
+    "delivered"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "milestone": {
+      "type": "string",
+      "pattern": "^P([0-9]|1[0-2])$"
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_digest",
+        "version"
+      ],
+      "properties": {
+        "image_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "spec_bundle_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "delivered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "spec_id",
+          "status",
+          "milestone"
+        ],
+        "properties": {
+          "spec_id": {
+            "type": "string",
+            "pattern": "^SPEC-[A-Z0-9-]+$"
+          },
+          "status": {
+            "enum": [
+              "delivered",
+              "partial",
+              "disabled"
+            ]
+          },
+          "milestone": {
+            "type": "string",
+            "pattern": "^P([0-9]|1[0-2])$"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "known_limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

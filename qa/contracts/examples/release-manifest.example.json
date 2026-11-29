@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "milestone": "P3",
+  "build": {
+    "image_digest": "sha256:9f1c0e7a5b2d4c8e1f3a6b9d0c2e4f6a8b1d3e5f7a9c0b2d4e6f8a1c3e5b7d9f",
+    "version": "0.3.0+build.412"
+  },
+  "spec_bundle_version": "2026.12.14-1",
+  "generated_at": "2026-12-14T10:40:00Z",
+  "delivered": [
+    {
+      "spec_id": "SPEC-AUTH-001",
+      "status": "delivered",
+      "milestone": "P0"
+    },
+    {
+      "spec_id": "SPEC-GL-031",
+      "status": "delivered",
+      "milestone": "P3"
+    },
+    {
+      "spec_id": "SPEC-GL-032",
+      "status": "partial",
+      "milestone": "P3",
+      "note": "Next open period is proposed but not preselected"
+    }
+  ],
+  "known_limitations": [
+    "Bulk posting not available until P5"
+  ]
+}

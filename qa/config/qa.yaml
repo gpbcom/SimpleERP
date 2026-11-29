@@ -1,0 +1,21 @@
+# The fleet's configuration (docs/SIMPLEERP-QA-FLEET.md §12.1). Every value is a DEFAULT of chapter 14 or of the
+# section named beside it; later tickets add their sections (caps, freshness, support_menu spec IDs, blocking policy).
+
+budgets:                                  # §7.5
+  per_run_usd_soft: 150                   # warn at this API-equivalent spend (D-14)
+  per_run_usd_hard: 300                   # stop EXPLORE and FEATURE_REQUESTS; finish TRIAGE/REPORT (D-14)
+  persona_mission:
+    max_steps: 120
+    max_minutes: 25
+  missions_per_persona_per_milestone: 6   # new-feature missions; +1 day in the life
+  parallel_persona_agents: 3
+  compile_retries: 2
+  triage_reproductions: 2
+
+agents:                                   # §11.5: every call has max_turns, a timeout and a token ceiling
+  default:
+    timeout_s: 1800                       # wall-clock timeout of one attempt
+    token_ceiling: 2000000                # input + output + cache-write tokens of one attempt (cache reads excluded)
+    max_turns: 100                        # when the agent file names no maxTurns
+    output_retries: 1                     # an invalid output is retried once with the validation errors
+  overrides: {}

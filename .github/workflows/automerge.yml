@@ -10,10 +10,13 @@ name: automerge
 # once nothing under them is open (close_done.py): a merge made with GITHUB_TOKEN closes none of them.
 # TKT-25: once merged into develop, the head branch is deleted (never develop or master), unless it moved since.
 
+# D-16 (qa/docs/SIMPLEERP-QA-FLEET.md): qa-ci checks the QA fleet's pull requests, and may end after ci, so it wakes
+# this workflow too.
+
 # BR-F25-05: a draft pull request (the agent team's) is never merged by this workflow, only by a maintainer.
 on:
   workflow_run:
-    workflows: [ci, gitflow, stage]
+    workflows: [ci, gitflow, stage, qa-ci]
     types: [completed]
 
 permissions:

@@ -110,12 +110,20 @@ class TestDetectChanges:
         names = [image["name"] for image in images]
         assert sorted(names) == ["devops", "devops-console"]
 
-    @pytest.mark.parametrize("path", ["tests/conventions/x.py", ".claude/hooks/x.py", ".githooks/pre-push"])
+    @pytest.mark.parametrize(
+        "path", ["tests/conventions/x.py", ".claude/hooks/x.py", ".githooks/pre-push", "qa/src/qa_orchestrator/cli.py"]
+    )
     def test_tests_and_harness_set_only_the_repository_flag(self, tmp_path: Path, path: str) -> None:
         assert detect(tmp_path, [path]) == {**nothing(), REPOSITORY_KEY: "true"}
 
     @pytest.mark.parametrize(
-        "path", [".github/workflows/gitflow.yml", ".github/workflows/stage.yml", ".github/dependabot.yml"]
+        "path",
+        [
+            ".github/workflows/gitflow.yml",
+            ".github/workflows/stage.yml",
+            ".github/workflows/qa-ci.yml",
+            ".github/dependabot.yml",
+        ],
     )
     def test_a_workflow_that_is_not_reused_runs_only_the_repository_tests(self, tmp_path: Path, path: str) -> None:
         assert detect(tmp_path, [path]) == {**nothing(), REPOSITORY_KEY: "true"}

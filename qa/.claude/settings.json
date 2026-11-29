@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(../backend/**)",
+      "Read(../frontend/**)",
+      "Read(../plugins/**)",
+      "Read(../sdk/**)",
+      "Read(../infra/**)",
+      "Edit(../backend/**)",
+      "Edit(../frontend/**)",
+      "Edit(../plugins/**)",
+      "Edit(../sdk/**)",
+      "Edit(../infra/**)",
+      "Bash(git clone*)",
+      "Bash(git sparse-checkout*)",
+      "Bash(docker exec*)",
+      "Bash(kubectl exec*)",
+      "Bash(psql*)"
+    ]
+  }
+}

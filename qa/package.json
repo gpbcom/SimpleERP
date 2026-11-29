@@ -1,0 +1,14 @@
+{
+  "name": "@simpleerp/qa",
+  "private": true,
+  "description": "Node tools of the SimpleERP QA fleet: mermaid.parse for qa validate (QA-004).",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0"
+  },
+  "devDependencies": {
+    "jsdom": "29.1.1",
+    "mermaid": "12.3.0"
+  }
+}

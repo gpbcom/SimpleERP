@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simpleerp-qa.example/contracts/milestone-verdict.schema.json",
+  "title": "Milestone verdict (QA → harness callback)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "event_id",
+    "milestone",
+    "build_version",
+    "status",
+    "flags",
+    "personas",
+    "counts",
+    "report_url",
+    "completed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^P([0-9]|1[0-2])-[0-9a-f]{12}-a[0-9]+$"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "milestone": {
+      "type": "string",
+      "pattern": "^P([0-9]|1[0-2])$"
+    },
+    "build_version": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "pass_with_findings",
+        "blocked",
+        "qa_aborted"
+      ]
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "degraded",
+          "report_cap_reached",
+          "explore_incomplete",
+          "provisional_personas",
+          "budget_hard_limit"
+        ]
+      }
+    },
+    "personas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "persona",
+          "verdict",
+          "provisional",
+          "blocking_gaps"
+        ],
+        "properties": {
+          "persona": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "verdict": {
+            "enum": [
+              "usable",
+              "usable_with_workarounds",
+              "not_usable",
+              "not_applicable"
+            ]
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "blocking_gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "fingerprint",
+                "summary"
+              ],
+              "properties": {
+                "fingerprint": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "new",
+        "seen_again",
+        "close_proposed",
+        "by_kind",
+        "by_severity"
+      ],
+      "properties": {
+        "new": {
+          "type": "integer"
+        },
+        "seen_again": {
+          "type": "integer"
+        },
+        "close_proposed": {
+          "type": "integer"
+        },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "by_severity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "report_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

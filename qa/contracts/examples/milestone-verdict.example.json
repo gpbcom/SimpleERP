@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "run_id": "P3-7c21e0a94b1f-a1",
+  "event_id": "evt_01JDX5Q8M3A",
+  "milestone": "P3",
+  "build_version": "0.3.0+build.412",
+  "status": "blocked",
+  "flags": [],
+  "personas": [
+    {
+      "persona": "accountant",
+      "verdict": "not_usable",
+      "provisional": false,
+      "blocking_gaps": [
+        {
+          "fingerprint": "bug_5c0d2f19a7e3b641",
+          "summary": "Posting into a closed period is accepted (S1)"
+        }
+      ]
+    },
+    {
+      "persona": "sales-admin",
+      "verdict": "usable_with_workarounds",
+      "provisional": false,
+      "blocking_gaps": []
+    }
+  ],
+  "counts": {
+    "new": 9,
+    "seen_again": 4,
+    "close_proposed": 2,
+    "by_kind": {
+      "bug": 7,
+      "ux_issue": 12,
+      "feature_request": 5,
+      "spec_ambiguity": 3
+    },
+    "by_severity": {
+      "S1": 1,
+      "S2": 3,
+      "S3": 2,
+      "S4": 1
+    }
+  },
+  "coverage": {
+    "spec": 0.88,
+    "rules": 0.93
+  },
+  "report_url": "https://artifacts.qa.example/runs/P3-7c21e0a94b1f-a1/REPORT.md",
+  "completed_at": "2026-12-14T15:20:00Z"
+}

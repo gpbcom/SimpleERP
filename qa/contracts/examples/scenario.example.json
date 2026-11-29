@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-P3-ACC-0042",
+  "title": "Posting into a closed period is refused and the next open period is proposed",
+  "kind": "rule",
+  "persona": "accountant",
+  "milestone_introduced": "P3",
+  "spec_refs": [
+    "SPEC-GL-031",
+    "SPEC-GL-032"
+  ],
+  "decision_refs": [
+    "DR-0207"
+  ],
+  "rule_refs": [
+    "R-ACCOUNTANT-007",
+    "R-COM-LOCK-002"
+  ],
+  "need_refs": [
+    "N-accountant-031"
+  ],
+  "fixtures": [
+    "company-fr-sme-services",
+    "fiscal-year-2027-open",
+    "period-2027-01-closed"
+  ],
+  "clock": "2027-03-02T09:30:00+01:00",
+  "surfaces": [
+    "ui",
+    "api"
+  ],
+  "given": [
+    "Period January 2027 is closed",
+    "The accountant is signed in"
+  ],
+  "when": [
+    "The accountant creates a journal entry dated 2027-01-28 and tries to post it"
+  ],
+  "then": [
+    "Posting is refused with a message naming the closed period (SPEC-GL-031 §2)",
+    "The screen offers the first open period, February 2027 (SPEC-GL-032)",
+    "An audit record of the refused attempt exists (DR-0207)"
+  ],
+  "oracle": "state",
+  "severity_if_failed": "S1",
+  "ambiguity": null,
+  "script": "tests/rules/P3/test_sc_p3_acc_0042.py",
+  "status": "accepted"
+}

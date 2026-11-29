@@ -31,6 +31,7 @@ class TestWorkflowSecurity:
         "helm.yml",
         "images.yml",
         "python.yml",
+        "qa-ci.yml",
         "release.yml",
         "spec-checks.yml",
         "spec-pull-request.yml",
