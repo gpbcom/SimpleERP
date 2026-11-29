@@ -5,5 +5,8 @@
     "navigation": "Main navigation",
     "topBar": "Top bar",
     "empty": "No screen is available yet."
+  },
+  "connection": {
+    "lost": "The connection is lost"
   }
 }

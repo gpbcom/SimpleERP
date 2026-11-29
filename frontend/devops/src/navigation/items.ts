@@ -1,4 +1,4 @@
-import { Bug, Lightbulb, ListChecks, Ticket, Users } from 'lucide-vue-next'
+import { Bug, ClipboardList, Gauge, Lightbulb, ListChecks, Ticket, Users } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 export interface NavigationItem {
@@ -14,4 +14,6 @@ export const navigationItems: NavigationItem[] = [
   { id: 'user-tickets', labelKey: 'lists.user-tickets.title', to: '/user-tickets', icon: Ticket },
   { id: 'report-a-bug', labelKey: 'intake.bug.title', to: '/report-a-bug', icon: Bug },
   { id: 'request-a-feature', labelKey: 'intake.feature.title', to: '/request-a-feature', icon: Lightbulb },
+  { id: 'triage-board', labelKey: 'triageBoard.title', to: '/triage', icon: Gauge },
+  { id: 'triages', labelKey: 'triages.title', to: '/triages', icon: ClipboardList },
 ]

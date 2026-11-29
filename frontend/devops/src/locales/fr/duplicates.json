@@ -1,0 +1,17 @@
+{
+  "duplicates": {
+    "title": "Doublons possibles",
+    "loading": "Recherche des doublons",
+    "empty": "Aucun doublon",
+    "file": "Déposer comme nouveau",
+    "link": "Lier comme une voix",
+    "linked": "Lié",
+    "unsure": "Incertain : le mainteneur décide",
+    "similarity": "Similarité"
+  },
+  "userFeature": {
+    "state": {
+      "active": "Actif"
+    }
+  }
+}

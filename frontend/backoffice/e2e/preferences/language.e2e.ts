@@ -20,6 +20,7 @@ function loadCatalogue(language: 'fr' | 'en'): Catalogue {
 test.describe('language', () => {
   test('the page declares the language of the project', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/')
+    await expect(page.locator('[data-nav-item="home"]').first()).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${expectedLanguage()}`))
   })
 

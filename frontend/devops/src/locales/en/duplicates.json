@@ -1,0 +1,17 @@
+{
+  "duplicates": {
+    "title": "Possible duplicates",
+    "loading": "Looking for duplicates",
+    "empty": "No duplicate",
+    "file": "File as new",
+    "link": "Link as a voice",
+    "linked": "Linked",
+    "unsure": "Unsure: the maintainer decides",
+    "similarity": "Similarity"
+  },
+  "userFeature": {
+    "state": {
+      "active": "Active"
+    }
+  }
+}

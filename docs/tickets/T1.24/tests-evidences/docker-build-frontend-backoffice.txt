@@ -1,0 +1,155 @@
+$ docker build -f frontend/backoffice/Dockerfile -t erp-checks-4026144-frontend-backoffice:scan .
+(cwd ., on the ticket's own files only)
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.40kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.4s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/node:26-alpine
+#4 ...
+
+#5 [internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#5 DONE 0.4s
+
+#4 [internal] load metadata for docker.io/library/node:26-alpine
+#4 DONE 0.4s
+
+#6 [build 1/7] FROM docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+#6 resolve docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 0.0s done
+#6 DONE 0.0s
+
+#7 [runtime 1/4] FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+#7 resolve docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context:
+#8 transferring context: 2.24MB 0.0s done
+#8 DONE 0.1s
+
+#9 [build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#9 CACHED
+
+#10 [build 2/7] RUN npm install --global corepack@latest && corepack enable
+#10 CACHED
+
+#11 [build 3/7] WORKDIR /repo
+#11 CACHED
+
+#12 [build 5/7] COPY frontend/packages/ frontend/packages/
+#12 CACHED
+
+#13 [build 6/7] COPY frontend/backoffice/ frontend/backoffice/
+#13 DONE 0.1s
+
+#14 [build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/backoffice..." --filter "./frontend/packages/*"     && pnpm --filter ./frontend/packages/tokens run build     && pnpm --filter ./frontend/packages/ui run build     && pnpm --filter ./frontend/backoffice run build
+#14 0.236 ! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.34.9.tgz
+#14 1.143 .                                        |  WARN  Unsupported engine: wanted: {"node":"^22"} (current: {"node":"v26.13.1","pnpm":"10.34.9"})
+#14 1.154 Scope: 6 of 7 workspace projects
+#14 1.186 Lockfile is up to date, resolution step is skipped
+#14 1.205 Progress: resolved 1, reused 0, downloaded 0, added 0
+#14 1.269 .                                        | +384 ++++++++++++++++++++++++++++++++
+#14 1.674 
+#14 1.674    ╭──────────────────────────────────────────────────────────────────────╮
+#14 1.674    │                                                                      │
+#14 1.674    │                 Update available! 10.34.9 → 12.23.0.                 │
+#14 1.674    │                 Changelog: https://pnpm.io/v/12.23.0                 │
+#14 1.674    │   To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -   │
+#14 1.674    │                                                                      │
+#14 1.674    ╰──────────────────────────────────────────────────────────────────────╯
+#14 1.674 
+#14 2.205 Progress: resolved 384, reused 0, downloaded 367, added 366
+#14 3.206 Progress: resolved 384, reused 0, downloaded 383, added 383
+#14 3.315 Progress: resolved 384, reused 0, downloaded 384, added 384, done
+#14 3.445 ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+#14 3.445 │                                                                              │
+#14 3.445 │   Ignored build scripts: esbuild@0.28.2.                                     │
+#14 3.445 │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+#14 3.445 │   to run scripts.                                                            │
+#14 3.445 │                                                                              │
+#14 3.445 ╰──────────────────────────────────────────────────────────────────────────────╯
+#14 3.482 Done in 2.5s using pnpm v10.34.9
+#14 4.008 .                                        |  WARN  Unsupported engine: wanted: {"node":"^22"} (current: {"node":"v26.13.1","pnpm":"10.34.9"})
+#14 4.022 
+#14 4.022 > @simpleerp/tokens@0.0.0 build /repo/frontend/packages/tokens
+#14 4.022 > tsx src/build/main.ts
+#14 4.022 
+#14 4.203 /repo/frontend/packages/tokens/dist/tokens.css
+#14 4.203 /repo/frontend/packages/tokens/dist/tokens.ts
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/inter-latin-400-normal.woff2
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/LICENSE-inter
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/inter-latin-500-normal.woff2
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/inter-latin-600-normal.woff2
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-600-normal.woff2
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/LICENSE-plus-jakarta-sans
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-700-normal.woff2
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-800-normal.woff2
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/jetbrains-mono-latin-400-normal.woff2
+#14 4.203 /repo/frontend/packages/tokens/dist/fonts/LICENSE-jetbrains-mono
+#14 4.479 .                                        |  WARN  Unsupported engine: wanted: {"node":"^22"} (current: {"node":"v26.13.1","pnpm":"10.34.9"})
+#14 4.493 
+#14 4.493 > @simpleerp/ui@0.0.0 build /repo/frontend/packages/ui
+#14 4.493 > vite build
+#14 4.493 
+#14 4.765 vite v8.4.0 building client environment for production...
+#14 4.783 transforming...
+#14 5.182 ✓ 32 modules transformed.
+#14 5.204 rendering chunks...
+#14 5.217 computing gzip size...
+#14 5.218 dist/ui.css  10.82 kB │ gzip: 2.13 kB
+#14 5.218 dist/ui.js   16.69 kB │ gzip: 4.71 kB
+#14 5.218 
+#14 5.218 ✓ built in 452ms
+#14 5.525 .                                        |  WARN  Unsupported engine: wanted: {"node":"^22"} (current: {"node":"v26.13.1","pnpm":"10.34.9"})
+#14 5.539 
+#14 5.539 > @simpleerp/backoffice@0.0.0 build /repo/frontend/backoffice
+#14 5.539 > vue-tsc --build && vite build
+#14 5.539 
+#14 8.756 vite v8.4.0 building client environment for production...
+#14 8.769 transforming...
+#14 9.113 ✓ 1804 modules transformed.
+#14 9.175 rendering chunks...
+#14 9.206 computing gzip size...
+#14 9.209 dist/index.html                                                  0.39 kB │ gzip:  0.26 kB
+#14 9.209 dist/assets/symbol-Bm23CEsR.svg                                  1.78 kB │ gzip:  0.84 kB
+#14 9.209 dist/assets/plus-jakarta-sans-latin-800-normal-CusIZhrK.woff2   11.89 kB
+#14 9.209 dist/assets/plus-jakarta-sans-latin-600-normal-DLTa1BUW.woff2   12.18 kB
+#14 9.209 dist/assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2   12.24 kB
+#14 9.209 dist/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2      21.16 kB
+#14 9.209 dist/assets/inter-latin-400-normal-C38fXH4l.woff2               23.66 kB
+#14 9.209 dist/assets/inter-latin-500-normal-Cerq10X2.woff2               24.27 kB
+#14 9.209 dist/assets/inter-latin-600-normal-LgqL8muc.woff2               24.45 kB
+#14 9.209 dist/assets/index-BDXDW4RM.css                                  20.06 kB │ gzip:  3.83 kB
+#14 9.209 dist/assets/PlaceholderView-Cl43533L.js                          0.36 kB │ gzip:  0.27 kB
+#14 9.209 dist/assets/index-D41sJT-2.js                                  139.96 kB │ gzip: 52.40 kB
+#14 9.209 
+#14 9.210 ✓ built in 452ms
+#14 DONE 9.3s
+
+#15 [runtime 2/4] RUN apk upgrade --no-cache
+#15 CACHED
+
+#16 [runtime 3/4] COPY frontend/backoffice/nginx.conf /etc/nginx/templates/default.conf.template
+#16 CACHED
+
+#17 [runtime 4/4] COPY --from=build /repo/frontend/backoffice/dist /usr/share/nginx/html
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:2903a22dc3f3544c54ea46089e914837751151ba242e48ac2d2b1287671d8e57 done
+#18 exporting config sha256:ae173aaf7e3c25911884c1ca9e244dedae928767d73d999f6f473655dc112dd2 done
+#18 exporting attestation manifest sha256:1777f66119212d178d08c1263e17dab61ffdb55557f293db81c3c5fcf2181768 0.0s done
+#18 exporting manifest list sha256:97ff5318607e19859d520e1224b1c7d3fefb2a249bfdd47b2270ed002861b001 0.0s done
+#18 naming to docker.io/library/erp-checks-4026144-frontend-backoffice:scan done
+#18 unpacking to docker.io/library/erp-checks-4026144-frontend-backoffice:scan 0.0s done
+#18 DONE 0.1s

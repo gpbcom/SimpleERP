@@ -20,10 +20,10 @@
 </p>
 
 > [!NOTE]
-> **Status:** the three intake screens (report a bug, request a feature, follow a ticket) and the three aggregated lists
-> (bug or feature requests, user features, user tickets) are built, with their tests, their image and their French and
-> English messages. The duplicate and triage screens come with ticket `T1.24`, and the customer screens with ticket
-> `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
+> **Status:** the three intake screens (report a bug, request a feature, follow a ticket), the three aggregated lists
+> (bug or feature requests, user features, user tickets) and, with ticket `T1.24`, the Duplicates screen, the Triage
+> board and the Triages list are built, with their tests, their image and their French and English messages. The
+> customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
 > private repository (see [Overview](#-overview)).
 
 ## 📑 Table of contents
@@ -60,7 +60,9 @@ It delivers these specification pages:
 | Requesting a feature from SimpleERP | [UC-F25-02](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-02-request-a-feature-from-simpleerp.md) |
 | Opening the user feature with its ticket | [UC-F25-03](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-03-open-the-user-feature-with-its-ticket.md) |
 | The screens of the intake and of the lists | [S-F25-01](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-01-report-a-bug.md), [S-F25-02](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-02-request-a-feature.md), [S-F25-03](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-03-user-ticket.md), [S-F25-L01](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l01-bug-or-feature-requests.md), [S-F25-L02](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l02-user-features.md), [S-F25-L03](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l03-user-tickets.md) |
-| The response budget of the screens | [D408](../../docs/specs/06-decisions/technical/d408-performance-and-profiles.md) |
+| The Duplicates screen, the Triage board and the Triages list | [S-F25-04](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md), [S-F25-21](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md), [S-F25-L11](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md) |
+| The duplicate match and the triage | [UC-F25-04](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md), [UC-F25-21](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md), [E-F25-11](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md) |
+| The response budget of the screens | [D408](../../docs/specs/06-decisions/technical/d408-performance-and-profiles.md), the first page of each screen within 1 second |
 
 ## 💼 Business logic
 
@@ -79,6 +81,23 @@ what the customer sees and what leaves their browser. The rules it serves are:
 - **One USER feature, one ticket.** A request of a customer becomes one feature with one ticket, so that the team
   tracks each request once and the customer follows that one item
   ([BR-F25-02](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-02-one-user-feature-one-ticket.md)).
+- **Duplicates are merged.** A request that matches an open USER ticket is linked to it as a new voice, never filed
+  twice: three companies reporting the same bug make one ticket with three reporters. An unsure match is not linked on
+  a guess, and the maintainer decides ([BR-F25-03](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md),
+  [UC-F25-04](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md)).
+  The Duplicates screen ([S-F25-04](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md))
+  shows the candidates and lets the maintainer link the request or file it as a new ticket. A linked request is never
+  filed again, and a call made while offline is refused, never queued.
+- **Every ticket has a severity, a priority and targets.** Each USER ticket carries a severity, a priority, and an
+  acknowledge and a resolve target with the time left. A ticket past its target is flagged **Late**, and the triage
+  board counts the Late and Critical tickets first
+  ([BR-F25-14](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md),
+  [UC-F25-21](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md),
+  [E-F25-11](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md)). The console computes none of
+  this: the DevOps service computes the targets and the Late state (ticket `T1.11`), and the agents propose the triage
+  (ticket `T1.16`). The Triage board ([S-F25-21](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md))
+  and the Triages list ([S-F25-L11](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md))
+  show what the service answers, and the maintainer confirms a triage or changes its severity.
 
 ## ⚙️ How it works
 
@@ -95,8 +114,11 @@ flowchart TD
     ROUTES --> LISTS["list views"]
     ROUTES --> INTAKE["intake views"]
     INTAKE --> MASK["ScreenshotMasker and maskScreenshot"]
-    INTAKE --> CLIENT["intakeClient"]
-    LISTS --> CLIENT
+    INTAKE --> STORES["Pinia stores"]
+    LISTS --> STORES
+    STORES --> CLIENT["intakeClient, duplicatesClient, triagesClient"]
+    INTAKE --> STATES["states/ and format/"]
+    LISTS --> STATES
     CLIENT -->|"/v1 through nginx"| SERVICE[["DevOps service"]]
 ```
 
@@ -118,7 +140,23 @@ flowchart TD
    [`usePagedList.ts`](src/lists/usePagedList.ts) pages a list, [`useLoadProgress.ts`](src/network/useLoadProgress.ts)
    tells a view that a call is still running, and [`useOnline.ts`](src/network/useOnline.ts) tells it that the browser has
    no network, so that [`OfflineBanner.vue`](src/components/OfflineBanner.vue) can show it.
-5. **The views.** The intake views ([`ReportBugView.vue`](src/views/intake/ReportBugView.vue),
+5. **The stores.** Each screen with its own state has a Pinia store in [`src/stores/`](src/stores/): the
+   [`duplicates.ts`](src/stores/duplicates.ts) store of the Duplicates screen, the
+   [`triageBoard.ts`](src/stores/triageBoard.ts) store of the Triage board and the
+   [`triageList.ts`](src/stores/triageList.ts) store of the Triages list. A store calls its client, keeps the candidates
+   or rows already shown when a call fails, and refuses calls made while offline.
+6. **The clients.** [`duplicatesClient.ts`](src/api/duplicatesClient.ts) and [`triagesClient.ts`](src/api/triagesClient.ts)
+   call `/v1/requests/{id}/duplicates` and `/v1/triages` of the service, typed by
+   [`types/duplicates.ts`](src/api/types/duplicates.ts) and [`types/triages.ts`](src/api/types/triages.ts).
+7. **The formats.** [`formatTarget.ts`](src/format/formatTarget.ts) writes a target as `HH:mm` on the day of now and as
+   its date otherwise, and [`formatTimeLeft.ts`](src/format/formatTimeLeft.ts) writes the time left. Both take the clock
+   as an argument, so that they read no global time.
+8. **The states.** [`src/components/states/`](src/components/states/) holds the shared loading, placeholder and offline
+   pieces: [`LoadProgress.vue`](src/components/states/LoadProgress.vue),
+   [`PlaceholderRows.vue`](src/components/states/PlaceholderRows.vue) and
+   [`OfflineBanner.vue`](src/components/states/OfflineBanner.vue). [`useConnection.ts`](src/composables/useConnection.ts)
+   tells them whether the browser is online.
+9. **The views.** The intake views ([`ReportBugView.vue`](src/views/intake/ReportBugView.vue),
    [`RequestFeatureView.vue`](src/views/intake/RequestFeatureView.vue), [`UserTicketView.vue`](src/views/intake/UserTicketView.vue))
    use the masker and the form fields of [`FormField.vue`](src/components/FormField.vue). The list views
    ([`BugOrFeatureRequestsView.vue`](src/views/lists/BugOrFeatureRequestsView.vue),
@@ -126,11 +164,11 @@ flowchart TD
    share [`AggregatedList.vue`](src/views/lists/AggregatedList.vue) and [`DataTable.vue`](src/components/DataTable.vue).
    A failed call shows [`ErrorMessage.vue`](src/components/ErrorMessage.vue), and an empty list shows
    [`EmptyState.vue`](src/components/EmptyState.vue).
-6. **The routes.** [`routes.ts`](src/router/routes.ts) joins three route sets: the lists
+10. **The routes.** [`routes.ts`](src/router/routes.ts) joins three route sets: the lists
    ([`listRoutes.ts`](src/views/lists/listRoutes.ts), at `/requests`, `/user-features` and `/user-tickets`), the intake
    routes ([`intakeRoutes.ts`](src/views/intake/intakeRoutes.ts)) and the ticket routes
    ([`userTicketRoutes.ts`](src/views/intake/userTicketRoutes.ts)). The views load lazily. `/` goes to `/requests`.
-7. **The image and nginx.** The [`Dockerfile`](Dockerfile) builds the app in a Node stage, with the repository root as
+11. **The image and nginx.** The [`Dockerfile`](Dockerfile) builds the app in a Node stage, with the repository root as
    context, then copies the `dist/` folder into an unprivileged nginx image. [`nginx.conf`](nginx.conf) serves the assets
    with a long cache, `index.html` without one, and proxies `/v1/` to the DevOps service at `ERP_DEVOPS_URL`. Any other
    path falls back to `index.html`, so that the routes work on a reload.
@@ -152,11 +190,18 @@ python3 .claude/scripts/docs/readmes.py graph --folder frontend/devops
 
 ```text
 devops/
-├── e2e/                    # Playwright tests of the three intake screens and the three lists
+├── e2e/                    # Playwright tests of the intake, list, duplicates and triage screens
 ├── src/
-│   ├── api/                # The intake client, its types and its error
+│   ├── api/                # The intake, duplicates and triages clients, their types and the error
+│   │   └── types/          # The wire types of the duplicates and the triages
 │   ├── app/                # createDevopsApp, which assembles the app
 │   ├── components/         # The shared components: tables, forms, messages, badges, charts
+│   │   ├── duplicates/     # DuplicateRow, a row of the Duplicates screen
+│   │   ├── states/         # Loading, placeholder and offline states
+│   │   ├── triage/         # The triage board's row, badges and severity select
+│   │   └── triage-list/    # The triages list's table, facets, KPI strip and bulk bar
+│   ├── composables/        # useConnection, the online state of the console
+│   ├── format/            # formatTarget and formatTimeLeft, the times of the triage
 │   ├── i18n/               # The i18n plugin
 │   ├── locales/            # The English and French messages
 │   ├── lists/              # usePagedList, the paging of a list
@@ -165,9 +210,12 @@ devops/
 │   ├── router/             # The router and its routes
 │   ├── screenshot/         # The masking of a screenshot
 │   ├── shell/              # AppShell, the frame of every page
+│   ├── stores/             # The Pinia stores of the Duplicates, Triage board and Triages list
 │   ├── styles/             # The tokens' stylesheet
-│   └── views/              # The intake and list views, with their routes
-├── tests/                  # Vitest unit tests, and the stand-in intake server
+│   └── views/
+│       ├── intake/         # The intake, duplicates and triage board views, with their routes
+│       └── lists/          # The list views, with their routes
+├── tests/                  # Vitest unit tests: stores, clients, formats, states and stand-in servers
 ├── Dockerfile              # The image: a Node build, then nginx
 ├── nginx.conf              # Serves the app and proxies /v1/ to the service
 ├── index.html              # The page that mounts the app
@@ -197,15 +245,16 @@ pnpm --filter ./frontend/devops run build
 
 ## ✅ Testing
 
-Unit tests use Vitest in jsdom: the masking of pixels, the intake client against a stand-in server, the online and load
-composables, the paging of lists and the catalogues of messages.
+Unit tests use Vitest in jsdom: the masking of pixels, the clients against a stand-in server, the stores of the
+Duplicates and triage screens, the formats of the times, the states and the online composable, the paging of lists and
+the catalogues of messages.
 
 ```bash
 pnpm --filter ./frontend/devops run test
 ```
 
-The end-to-end tests are Playwright tests in [`e2e/`](e2e/). They open the three intake screens and the three lists, in
-light and dark mode, and check them with axe. They run against the real image started by
+The end-to-end tests are Playwright tests in [`e2e/`](e2e/). They open the three intake screens, the three lists, the
+Duplicates screen, the Triage board and the Triages list, in light and dark mode, and check them with axe. They run against the real image started by
 [`compose.e2e.yaml`](../../compose.e2e.yaml), never a development server. Point them at the running image with
 `ERP_E2E_BASE_URL`:
 
