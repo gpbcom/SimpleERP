@@ -211,7 +211,7 @@ wheels = [
 [[package]]
 name = "devops"
 version = "0.1.0"
-source = { editable = "backend/services/devops" }
+source = { editable = "backend/devops" }
 dependencies = [
     { name = "colorlog" },
     { name = "fastapi" },
@@ -598,7 +598,7 @@ wheels = [
 [[package]]
 name = "platform"
 version = "0.1.0"
-source = { editable = "backend/services/platform" }
+source = { editable = "backend/platform" }
 dependencies = [
     { name = "erp-config" },
     { name = "erp-context" },

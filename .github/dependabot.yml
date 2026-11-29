@@ -30,11 +30,10 @@ updates:
     commit-message:
       prefix: deps
 
-  # The services sit in backend/services/<service> (D438) or backend/<service> (D576) while they move: both globs are
-  # listed until the move is done, and a folder without a Dockerfile (backend/models, backend/shared) holds no image.
+  # The services sit in backend/<service> (D576), and a folder without a Dockerfile (backend/models, backend/shared)
+  # holds no image.
   - package-ecosystem: docker
     directories:
-      - /backend/services/*
       - /backend/*
       - /frontend/*
       - /frontend/portals/*

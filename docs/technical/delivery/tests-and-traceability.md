@@ -14,15 +14,15 @@ How SimpleERP is tested, and how every test result stays provable.
 | API | Bruno collection in `bruno/` | dev, QA | The HTTP APIs, headless |
 | Upgrade | an upgrade test (to come) | QA | The previous release's data under the new images |
 
-Each service's tests live in `backend/services/<service>/tests/` and mirror its `src/`; they use real stand-ins
+Each service's tests live in `backend/<service>/tests/` and mirror its `src/`; they use real stand-ins
 rather than mocks (a local server, a git sandbox, a fake executable), and are named as sentences (`AGENT.md`, "Tests").
 A folder's `enums.py` is tested by one `test_enums.py`, a model's exceptions file by one `test_<model>_exceptions.py`, and
 a service's or a repository's private helpers through its public methods, each class with one parametrised test of the
 operations it does not support ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
 
 > [!NOTE]
-> With T1.37 (D576), `backend/services/<service>/` becomes `backend/<service>/`, and T1.37 updates the paths and the
-> commands of this page in the same pull request; until then they run on today's tree.
+> T1.37 (D576) moved `backend/services/<service>/` to `backend/<service>/`, and updated the paths and the commands of
+> this page in the same pull request.
 
 ## Playwright
 
@@ -61,7 +61,7 @@ The API level is one Bruno collection per service, `bruno/<service>/`, run headl
 ([D426](../../specs/06-decisions/technical/d426-testing-strategy.md)).
 
 - **Generated, not written.** The collection's `bruno.json`, `collection.bru` and `requests/` are generated from the
-  service's committed OpenAPI by `python3 .github/scripts/api/bruno_collection.py generate --service backend/services/<service>`.
+  service's committed OpenAPI by `python3 .github/scripts/api/bruno_collection.py generate --service backend/<service>`.
   They must not be edited by hand: a change to the API changes the OpenAPI, then the collection is generated again.
 - **Hand-written tests.** The tests written by hand live in the collection's `tests/` folder. For `platform`, they are
   the health call and one refused call, which must answer problem+json with its code
@@ -163,4 +163,4 @@ tests; anonymised copies only for the hosted support assistant's reproductions, 
 
 Decided in [D426](../../specs/06-decisions/technical/d426-testing-strategy.md).
 
-Last reviewed: 2026-11-28 (T0.24)
+Last reviewed: 2026-11-29 (T1.37)

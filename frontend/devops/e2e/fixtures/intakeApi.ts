@@ -3,7 +3,7 @@ import { deflateSync } from 'node:zlib'
 
 // Stand-in of the intake API of the closed `devops` service (T1.08 `POST /v1/intake/requests`, K19
 // `GET /v1/intake/requests/{reference}`), answered with `page.route`. Paths, methods and field names are those of
-// `backend/services/devops` (models `IntakeSubmission`, `IntakeReceipt`, problem bodies of `ProblemHandler`).
+// `backend/devops` (models `IntakeSubmission`, `IntakeReceipt`, problem bodies of `ProblemHandler`).
 
 export type RequestKind = 'bug' | 'feature'
 export type CaseState = 'reported' | 'confirmed' | 'fixed' | 'closed'

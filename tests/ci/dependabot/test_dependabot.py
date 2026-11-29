@@ -1,4 +1,4 @@
-"""Dependabot's docker entry covers the base image of every image folder, in either layout of the services (D576)."""
+"""Dependabot's docker entry covers the base image of every image folder."""
 
 from __future__ import annotations
 
@@ -18,7 +18,6 @@ from erp_ci.changes.change_discovery import ChangeDiscovery
 class TestDependabot:
     ROOT: ClassVar[Path] = Path(__file__).resolve().parents[3]
     LAYOUTS: ClassVar[Dict[str, Dict[str, str]]] = {
-        "D438": {"backend/services/sales/Dockerfile": "FROM scratch\n", "backend/services/sales/pyproject.toml": ""},
         "D576": {"backend/sales/Dockerfile": "FROM scratch\n", "backend/sales/pyproject.toml": ""},
         "portal": {
             "frontend/portals/customer/Dockerfile": "FROM scratch\n",

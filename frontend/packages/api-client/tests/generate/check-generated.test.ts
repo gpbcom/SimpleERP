@@ -66,7 +66,7 @@ describe('generate.mjs --check', () => {
   });
 
   it('keeps the committed platform client up to date with its OpenAPI document', () => {
-    const input = join(repoRoot, 'backend', 'services', 'platform', 'openapi.json');
+    const input = join(repoRoot, 'backend', 'platform', 'openapi.json');
     const committed = join(packageDir, 'src', 'generated', 'platform.ts');
     const result = run(['--input', input, '--output', committed, '--check']);
     expect(result.stderr).toBe('');

@@ -1,0 +1,264 @@
+$ docker compose -p erp-checks-1141683-e2e -f compose.e2e.yaml up --build --detach --wait
+(cwd ., on the ticket's own files only)
+
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.93kB done
+#1 DONE 0.0s
+
+#2 [devops-console internal] load build definition from Dockerfile
+#2 transferring dockerfile: 910B done
+#2 DONE 0.0s
+
+#3 [backoffice internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.40kB done
+#3 DONE 0.1s
+
+#4 [platform internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.54kB done
+#4 DONE 0.1s
+
+#5 [platform] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#5 DONE 0.2s
+
+#6 [devops-console] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#6 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#6 CACHED
+
+#7 [backoffice internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#7 ...
+
+#8 [platform internal] load metadata for docker.io/library/python:3.13-slim
+#8 DONE 0.2s
+
+#7 [devops-console internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#7 DONE 0.2s
+
+#9 [platform internal] load metadata for ghcr.io/astral-sh/uv:latest
+#9 DONE 0.2s
+
+#10 [devops-console internal] load .dockerignore
+#10 transferring context: 2B done
+#10 DONE 0.0s
+
+#11 [devops-console internal] load metadata for docker.io/library/node:26-alpine
+#11 DONE 0.2s
+
+#12 [backoffice internal] load build context
+#12 DONE 0.0s
+
+#13 [devops-console internal] load build context
+#13 DONE 0.0s
+
+#14 [platform internal] load build context
+#14 DONE 0.0s
+
+#15 [devops-console build 1/7] FROM docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+#15 resolve docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 0.0s done
+#15 resolve docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 0.0s done
+#15 DONE 0.1s
+
+#16 [backoffice runtime 1/4] FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+#16 resolve docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e 0.1s done
+#16 DONE 0.1s
+
+#17 [platform build  1/10] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#17 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.1s done
+#17 DONE 0.1s
+
+#12 [backoffice internal] load build context
+#12 transferring context: 2.10MB 0.0s done
+#12 DONE 0.1s
+
+#18 [platform] FROM ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#18 resolve ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f 0.1s done
+#18 DONE 0.1s
+
+#19 [backoffice build 3/7] WORKDIR /repo
+#19 CACHED
+
+#20 [backoffice build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/backoffice..." --filter "./frontend/packages/*"     && pnpm --filter ./frontend/packages/tokens run build     && pnpm --filter ./frontend/packages/ui run build     && pnpm --filter ./frontend/backoffice run build
+#20 CACHED
+
+#21 [backoffice build 6/7] COPY frontend/backoffice/ frontend/backoffice/
+#21 CACHED
+
+#22 [backoffice runtime 3/4] COPY frontend/backoffice/nginx.conf /etc/nginx/templates/default.conf.template
+#22 CACHED
+
+#23 [backoffice build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#23 CACHED
+
+#24 [backoffice runtime 2/4] RUN apk upgrade --no-cache
+#24 CACHED
+
+#25 [backoffice build 2/7] RUN npm install --global corepack@latest && corepack enable
+#25 CACHED
+
+#26 [backoffice build 5/7] COPY frontend/packages/ frontend/packages/
+#26 CACHED
+
+#27 [backoffice runtime 4/4] COPY --from=build /repo/frontend/backoffice/dist /usr/share/nginx/html
+#27 CACHED
+
+#13 [devops-console internal] load build context
+#13 transferring context: 1.20MB 0.0s done
+#13 DONE 0.1s
+
+#28 [backoffice] exporting to image
+#28 exporting layers done
+#28 exporting manifest sha256:3f6b55444c577fff6d3b243df1f24744a6e45fbf00ba1dfa11679dadd85828a5
+#28 ...
+
+#29 [devops-console build 6/6] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..."     && pnpm --filter ./frontend/devops run build
+#29 CACHED
+
+#25 [devops-console build 2/7] RUN npm install --global corepack@latest && corepack enable
+#25 CACHED
+
+#30 [devops-console build 5/6] COPY frontend/devops/ frontend/devops/
+#30 CACHED
+
+#19 [devops-console build 3/7] WORKDIR /repo
+#19 CACHED
+
+#31 [devops-console build 4/6] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#31 CACHED
+
+#24 [devops-console runtime 2/4] RUN apk upgrade --no-cache
+#24 CACHED
+
+#32 [devops-console runtime 3/4] COPY frontend/devops/nginx.conf /etc/nginx/templates/default.conf.template
+#32 CACHED
+
+#33 [devops-console runtime 4/4] COPY --from=build /repo/frontend/devops/dist /usr/share/nginx/html
+#33 CACHED
+
+#28 [backoffice] exporting to image
+#28 exporting manifest sha256:3f6b55444c577fff6d3b243df1f24744a6e45fbf00ba1dfa11679dadd85828a5 0.0s done
+#28 exporting config sha256:6b4e0756a7959a6ab0b5585ee0473d5c80f225d5f25eb7633f01c6329dbd6f39 0.0s done
+#28 exporting attestation manifest sha256:541feeee0abc323086f21796ddf10b4c11f39c0ca693d3a6cc3a723d2297f41a 0.0s done
+#28 exporting manifest list sha256:e0efd64a4ec0177029fa31e36abedeb010f2c94b92c6fa281ef401cdf0bb126c
+#28 exporting manifest list sha256:e0efd64a4ec0177029fa31e36abedeb010f2c94b92c6fa281ef401cdf0bb126c 0.0s done
+#28 naming to docker.io/library/erp-checks-1141683-backoffice:e2e 0.0s done
+#28 unpacking to docker.io/library/erp-checks-1141683-backoffice:e2e 0.0s done
+#28 DONE 0.2s
+
+#14 [platform internal] load build context
+#14 transferring context: 10.68MB 0.1s done
+#14 DONE 0.2s
+
+#34 [platform build  4/10] COPY pyproject.toml uv.lock .python-version ./
+#34 CACHED
+
+#35 [platform runtime 4/7] WORKDIR /app
+#35 CACHED
+
+#36 [platform build  9/10] COPY backend/devops/pyproject.toml backend/devops/
+#36 CACHED
+
+#37 [platform build  6/10] COPY backend/models/ backend/models/
+#37 CACHED
+
+#38 [platform runtime 6/7] COPY backend/shared/context/conf/catalogs/refusal_codes.yaml conf/catalogs/refusal_codes.yaml
+#38 CACHED
+
+#39 [platform build  2/10] COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+#39 CACHED
+
+#40 [platform build  7/10] COPY backend/shared/ backend/shared/
+#40 CACHED
+
+#41 [platform build  8/10] COPY backend/platform/ backend/platform/
+#41 CACHED
+
+#42 [platform runtime 5/7] COPY backend/platform/conf/ conf/
+#42 CACHED
+
+#43 [platform build  5/10] COPY sdk/pyproject.toml sdk/pyproject.toml
+#43 CACHED
+
+#44 [platform build 10/10] RUN uv sync --locked --no-dev --package platform --no-editable
+#44 CACHED
+
+#45 [platform runtime 3/7] COPY --from=build /opt/venv /opt/venv
+#45 CACHED
+
+#46 [platform runtime 2/7] RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10001 --no-create-home simpleerp
+#46 CACHED
+
+#47 [platform build  3/10] WORKDIR /repo
+#47 CACHED
+
+#48 [platform runtime 7/7] RUN mkdir -p logs && chown simpleerp /app/logs
+#48 CACHED
+
+#49 [devops-console] exporting to image
+#49 exporting layers done
+#49 exporting manifest sha256:0416c53729efb8fa92cae222050219ce28906e025deb45139c7d45f421c916e2 0.0s done
+#49 exporting config sha256:7ecfecf0d5f1d75f29d4af1a885d01f0799f6312b105fd70161c6b3a00792b28 0.0s done
+#49 exporting attestation manifest sha256:69fd03c53e4fff51d8f501cb27562250f6d5621a3e313993312f68f25360802b 0.0s done
+#49 exporting manifest list sha256:1c4f8fbf299b59ff65f0dab9b138c7c8b6464d442353fed7de8595c9056fea15 0.0s done
+#49 naming to docker.io/library/erp-checks-1141683-devops-console:e2e done
+#49 unpacking to docker.io/library/erp-checks-1141683-devops-console:e2e 0.0s done
+#49 DONE 0.2s
+
+#50 [platform] exporting to image
+#50 exporting layers done
+#50 exporting manifest sha256:c6207fd7103d52949b5ee785bc4204056aae6c51ab02363b36365502a2df3c31 0.0s done
+#50 exporting config sha256:5abf80693c81c568165ff062339471c836a09b0ef8dadf8cd7c10ce8ce90b2cb 0.0s done
+#50 exporting attestation manifest sha256:5d126cfdf975a638e6416b0d6971c64f62d9af03a8db21138fe07981f0ca9a9a 0.0s done
+#50 exporting manifest list sha256:022ec5aa89359232d5743bc69f2218275ddb4c6e5f82b71c759ddbe1ca3d9620 0.0s done
+#50 naming to docker.io/library/erp-checks-1141683-platform:e2e done
+#50 unpacking to docker.io/library/erp-checks-1141683-platform:e2e
+#50 ...
+
+#51 [backoffice] resolving provenance for metadata file
+#51 DONE 0.0s
+
+#52 [devops-console] resolving provenance for metadata file
+#52 DONE 0.0s
+
+#50 [platform] exporting to image
+#50 unpacking to docker.io/library/erp-checks-1141683-platform:e2e 0.3s done
+#50 DONE 0.5s
+
+#53 [platform] resolving provenance for metadata file
+#53 DONE 0.0s
+ Image erp-checks-1141683-backoffice:e2e Building 
+ Image erp-checks-1141683-devops-console:e2e Building 
+ Image erp-checks-1141683-platform:e2e Building 
+ Image erp-checks-1141683-platform:e2e Built 
+ Image erp-checks-1141683-backoffice:e2e Built 
+ Image erp-checks-1141683-devops-console:e2e Built 
+ Network erp-checks-1141683-e2e_default Creating 
+ Network erp-checks-1141683-e2e_default Creating 
+ Network erp-checks-1141683-e2e_default Created 
+ Network erp-checks-1141683-e2e_default Created 
+ Container erp-checks-1141683-e2e-postgres-1 Creating 
+ Container erp-checks-1141683-e2e-devops-console-1 Creating 
+ Container erp-checks-1141683-e2e-devops-console-1 Created 
+ Container erp-checks-1141683-e2e-postgres-1 Created 
+ Container erp-checks-1141683-e2e-platform-1 Creating 
+ Container erp-checks-1141683-e2e-platform-1 Created 
+ Container erp-checks-1141683-e2e-backoffice-1 Creating 
+ Container erp-checks-1141683-e2e-backoffice-1 Created 
+ Container erp-checks-1141683-e2e-postgres-1 Starting 
+ Container erp-checks-1141683-e2e-devops-console-1 Starting 
+ Container erp-checks-1141683-e2e-postgres-1 Started 
+ Container erp-checks-1141683-e2e-postgres-1 Waiting 
+ Container erp-checks-1141683-e2e-devops-console-1 Started 
+ Container erp-checks-1141683-e2e-postgres-1 Healthy 
+ Container erp-checks-1141683-e2e-platform-1 Starting 
+ Container erp-checks-1141683-e2e-platform-1 Started 
+ Container erp-checks-1141683-e2e-platform-1 Waiting 
+ Container erp-checks-1141683-e2e-platform-1 Healthy 
+ Container erp-checks-1141683-e2e-backoffice-1 Starting 
+ Container erp-checks-1141683-e2e-backoffice-1 Started 
+ Container erp-checks-1141683-e2e-platform-1 Waiting 
+ Container erp-checks-1141683-e2e-backoffice-1 Waiting 
+ Container erp-checks-1141683-e2e-devops-console-1 Waiting 
+ Container erp-checks-1141683-e2e-postgres-1 Waiting 
+ Container erp-checks-1141683-e2e-platform-1 Healthy 
+ Container erp-checks-1141683-e2e-postgres-1 Healthy 
+ Container erp-checks-1141683-e2e-devops-console-1 Healthy 
+ Container erp-checks-1141683-e2e-backoffice-1 Healthy

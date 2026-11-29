@@ -18,7 +18,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
     holding a `Dockerfile` in the layout of D576, both found while the services move, `backend/shared/<lib>`,
     `backend/models`, `frontend/<app>`, `frontend/portals/<portal>`, `frontend/packages/<pkg>`, `plugins/<plugin>`,
     `sdk`, `infra/<x>`, `packs/<x>`, `tests/<x>`, `.claude`, `.github`, `docs`), or the bare name of a service or front
-    end the graph names (`customers` for `backend/services/customers`); an area the layout does not know locks
+    end the graph names (`customers` for `backend/customers`); an area the layout does not know locks
     everything (`*`). **The area of a file of `erp_models` is the areas of the packages that import it**: a plan
     file under `backend/models/src/erp_models/` adds to the ticket's areas those of its importers, as
     `backend/models/importers.yaml` lists them (D576); a module the map does not list yet adds none, the ticket's

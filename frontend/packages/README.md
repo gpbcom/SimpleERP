@@ -87,7 +87,7 @@ flowchart LR
         I18["i18n"]
         API["api-client"]
     end
-    OPENAPI[("backend/services/platform/openapi.json")]
+    OPENAPI[("backend/platform/openapi.json")]
     BO["backoffice"]
     UI --> TK
     OPENAPI -->|"openapi-typescript"| API
@@ -103,8 +103,9 @@ flowchart LR
 3. **Words come from catalogues.** [`i18n/src/index.ts`](i18n/src/index.ts) exports the plugin, the translation
    functions and `resolveErrorCode`, which maps a problem code to the keys of a title, a reason and an action.
 4. **Calls are typed.** [`api-client/src/index.ts`](api-client/src/index.ts) exports `createApiClient` and the error
-   classes. `pnpm --filter @simpleerp/api-client run generate` writes
-   [`generated/platform.ts`](api-client/src/generated/platform.ts) from the platform's OpenAPI document, and
+   classes. `pnpm --filter @simpleerp/api-client run generate` reads
+   [`backend/platform/openapi.json`](../../backend/platform/openapi.json) and writes
+   [`generated/platform.ts`](api-client/src/generated/platform.ts), and
    `check:generated` fails when the committed copy is stale.
 5. **Settings are shared.** [`config`](config/README.md) exports `./eslint` and `./tsconfig`, which every package and
    app extends, so a rule changes in one place.

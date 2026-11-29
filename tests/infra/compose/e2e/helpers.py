@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[4]
 COMPOSE = ROOT / "compose.e2e.yaml"
 SERVICES = ["platform", "backoffice", "postgres"]
 BUILT_SERVICES = {
-    "platform": "backend/services/platform/Dockerfile",
+    "platform": "backend/platform/Dockerfile",
     "backoffice": "frontend/backoffice/Dockerfile",
 }
 PROVIDED_VARIABLES = {"ERP_IMAGE_PREFIX", "ERP_IMAGE_TAG"}

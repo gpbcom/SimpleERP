@@ -309,8 +309,8 @@ The layout decided in [D438](docs/specs/06-decisions/technical/d438-repository-l
 [D576](docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)
 ([Repository layout](docs/technical/architecture/repository-layout.md)). The first tickets of phase P0 create it; today
 every folder of the tree exists, with a README saying what it holds. The services, libraries, plugins, packages and
-portals are added by the tickets that build them. Until T1.37 (epic E1.10 of P1) merges, the services still sit in
-`backend/services/<service>/`, and the commands below name that folder; T1.37 moves them and updates this page.
+portals are added by the tickets that build them. Each back-end service sits in its own folder `backend/<service>/`,
+recognised by its `Dockerfile`, and the commands below name that folder.
 
 ```text
 SimpleERP/
@@ -339,8 +339,8 @@ SimpleERP/
 
 ```bash
 uv run ruff check backend plugins sdk tests
-uv run mypy backend/models/src backend/shared/*/src backend/services/*/src plugins/*/src sdk/src
-uv run --package <service> pytest backend/services/<service>/tests -n 2
+uv run mypy backend/*/src backend/shared/*/src plugins/*/src sdk/src
+uv run --package <service> pytest backend/<service>/tests -n 2
 uv run pytest tests/<folder> -n 2
 ```
 

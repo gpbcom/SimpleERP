@@ -18,8 +18,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "generate": "node scripts/generate.mjs --input ../../../backend/services/platform/openapi.json --output src/generated/platform.ts",
-    "check:generated": "node scripts/generate.mjs --input ../../../backend/services/platform/openapi.json --output src/generated/platform.ts --check"
+    "generate": "node scripts/generate.mjs --input ../../../backend/platform/openapi.json --output src/generated/platform.ts",
+    "check:generated": "node scripts/generate.mjs --input ../../../backend/platform/openapi.json --output src/generated/platform.ts --check"
   },
   "dependencies": {
     "openapi-fetch": "0.17.0"

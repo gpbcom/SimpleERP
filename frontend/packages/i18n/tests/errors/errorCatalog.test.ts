@@ -24,7 +24,7 @@ interface RefusalEntry {
 const ROOT = resolve(__dirname, '../../../../..');
 const CODES_PATHS = [
   'backend/models/conf/catalogs/error_codes.yaml',
-  'backend/services/platform/conf/catalogs/error_codes.yaml',
+  'backend/platform/conf/catalogs/error_codes.yaml',
 ];
 const REFUSALS_PATH = 'backend/shared/context/conf/catalogs/refusal_codes.yaml';
 

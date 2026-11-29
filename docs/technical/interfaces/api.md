@@ -19,12 +19,12 @@ console script or an argument parser, and `tests/conventions/entrypoints/` fails
 |---|---|
 | Serve the service | uvicorn serves the application factory |
 | Export the OpenAPI document | The application serves it at `/openapi.json`; `.github/scripts/api/export_openapi.py` writes the committed copy |
-| Check the contract | The tests of `backend/services/platform/tests/contracts/`, run by CI through `.github/scripts/check_contract.sh` |
+| Check the contract | The tests of `backend/platform/tests/contracts/`, run by CI through `.github/scripts/check_contract.sh` |
 | Run a job beside the service | An `AsyncRunnable` that the application's lifespan initialises and closes |
 | Run an operation a person starts | An endpoint, behind the rights it needs |
 
 > [!NOTE]
-> The paths and commands of this page run on today's tree. With T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)), `backend/services/platform` becomes `backend/platform`, and T1.37 updates these commands in the same pull request. Every resource of the API is answered through one `<Entity>Service` on `BaseService` (`create`, `get`, `update`, `delete`, `list`); an operation an entity does not support is not exposed, and if reached it is answered 405 problem+json (`SEOperationNotSupportedError`, D576).
+> The paths and commands of this page are the ones of the tree: T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)) moved `backend/services/platform` to `backend/platform` and updated these commands in the same pull request. Every resource of the API is answered through one `<Entity>Service` on `BaseService` (`create`, `get`, `update`, `delete`, `list`); an operation an entity does not support is not exposed, and if reached it is answered 405 problem+json (`SEOperationNotSupportedError`, D576).
 
 ## HTTP
 
@@ -32,12 +32,12 @@ Each endpoint is listed here as it is added, this chapter lists each one (method
 OpenAPI definition, and its requests in the Bruno collection `bruno/`.
 
 **OpenAPI of the platform service.** As [REQ-T05-01](../../specs/03-technical/t05-api-and-webhooks/requirements/req-t05-01-rest-openapi.md) and the registry of [I-T05-02](../../specs/03-technical/t05-api-and-webhooks/interfaces/i-t05-02-openapi-registry.md) require, `platform` serves its OpenAPI document, generated from its code, at the FastAPI
-OpenAPI URL (`/openapi.json`). The same document is committed at `backend/services/platform/openapi.json`, and the
-tests of `backend/services/platform/tests/contracts/` ([REQ-T05-05](../../specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md)) fail when the committed copy differs from the served one. A stale
+OpenAPI URL (`/openapi.json`). The same document is committed at `backend/platform/openapi.json`, and the
+tests of `backend/platform/tests/contracts/` ([REQ-T05-05](../../specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md)) fail when the committed copy differs from the served one. A stale
 copy fails CI. To regenerate it after a change of the API:
 
 ```bash
-uv run --package platform python .github/scripts/api/export_openapi.py backend/services/platform
+uv run --package platform python .github/scripts/api/export_openapi.py backend/platform
 ```
 
 The script exits 0 when it writes the document, and 2 with one line on stderr when the folder has no single package or
@@ -49,7 +49,7 @@ of `platform` ([D406](../../specs/06-decisions/technical/d406-back-end.md)), wit
 `requests/<tag>/`. To regenerate it after a change of the API, run:
 
 ```bash
-python3 .github/scripts/api/bruno_collection.py generate --service backend/services/platform
+python3 .github/scripts/api/bruno_collection.py generate --service backend/platform
 ```
 
 CI fails while the collection is stale ([REQ-T05-05](../../specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md)).
@@ -91,4 +91,4 @@ The MCP and A2A entry points are in [MCP](mcp.md) and [A2A](a2a.md).
 
 Decided in [D410](../../specs/06-decisions/technical/d410-api-style-and-auth.md).
 
-Last reviewed: 2026-11-28 (GH-2)
+Last reviewed: 2026-11-29 (T1.37, GH-2)
