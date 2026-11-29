@@ -55,9 +55,6 @@ allowed-confusables = ["➖", "›"]
 # The harness files not converted to AGENT.md yet (TKT-33, AGENT.md "Harness code"): the backlog is this list and
 # only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
 # a file removes its line; a new harness file is never added here.
-".github/scripts/draft_pull_request.py" = []
-".github/scripts/resume_run.py" = []
-".github/scripts/run_checkpoint.py" = []
 ".github/scripts/work_contract_github.py" = []
 
 [tool.ruff.lint.pep8-naming]
