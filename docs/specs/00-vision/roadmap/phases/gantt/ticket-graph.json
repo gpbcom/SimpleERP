@@ -658,7 +658,7 @@
     "T1.43"
    ],
    "external": [],
-   "area": "docs, .claude, .github, tests/conventions, tests/layout",
+   "area": "docs, .claude, .github, tests/conventions, tests/layout, backend/devops, backend/platform",
    "size": "M"
   },
   "T2.01": {
