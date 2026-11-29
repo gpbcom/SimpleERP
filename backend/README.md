@@ -20,8 +20,8 @@
 > [!NOTE]
 > **Status:** phase P0 built the base: [`models/`](models/README.md) (`erp_models`, T0.03 and T0.04), seven libraries
 > in [`shared/`](shared/README.md) (T0.05 to T0.13) and the first service, [`platform`](services/platform/README.md)
-> (T0.14 and T0.18). Phase P1 staged the closed [`devops`](services/devops/README.md) service (T1.06) and its closed intake API (T1.08),
-> which imports neither `erp_models` nor `shared/`. The business services (customers, accounting, stock and the others) are not built yet: they come
+> (T0.14 and T0.18). Phase P1 staged the closed [`devops`](services/devops/README.md) service (T1.06), its closed intake API (T1.08) and the triage of a request with its target times (T1.11), which imports
+> neither `erp_models` nor `shared/`. The business services (customers, accounting, stock and the others) are not built yet: they come
 > from phase P2 onwards, following the [roadmap](../docs/specs/00-vision/roadmap/phases/README.md).
 
 ## 📑 Table of contents
@@ -151,7 +151,7 @@ out: each node is a module, a class, a function or a method, each colour a commu
 and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the `GithubAppClient`,
 `FrozenErpModel`, the `IntakeService`, the `IssueReader`, `SEInvalidModelException`, the intake models
 (`IntakeRecord`, `IntakeSubmission`) and the `RequestReader`. The main communities are the application factories and
-problem handlers of the services, the devops intake and its reads, the logging setup, the company context, the shared models and their exceptions, the
+problem handlers of the services, the devops intake, its reads and its triage, the logging setup, the company context, the shared models and their exceptions, the
 outbox, and the test helpers. The [graph report](.graphify/GRAPH_REPORT.md) lists every community.
 
 ```bash
@@ -173,7 +173,7 @@ backend/
 │   ├── outbox/         # erp_outbox: the event outbox and its relay
 │   └── testing/        # erp_testing: helpers for the tests of every package
 └── services/           # One micro-service per folder
-    ├── devops/         # The closed DevOps service of the hosted edition: its closed intake API, third-party imports only
+    ├── devops/         # The closed DevOps service of the hosted edition: its closed intake API and triage, third-party imports only
     └── platform/       # The first service, the skeleton of the next ones
 ```
 

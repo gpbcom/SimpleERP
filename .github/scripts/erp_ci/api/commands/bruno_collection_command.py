@@ -23,6 +23,9 @@ class BrunoCollectionCommand(CiCommand):
         python3 .github/scripts/api/bruno_collection.py generate --service backend/services/<name> [--root <repo root>]
         python3 .github/scripts/api/bruno_collection.py check --service backend/services/<name> [--root <repo root>]
 
+    The service folder is ``backend/services/<name>`` (D438) or ``backend/<name>`` (D576), whichever layout it sits in:
+    only its last part names the collection.
+
     The collection of a service lives in ``bruno/<name>/``. The generator owns only ``bruno.json``, ``collection.bru``
     and ``requests/``: the hand-written tests, the environments and the ``.gitignore`` are never written, compared or
     removed. One request file is written per operation of ``<service>/openapi.json``, in the folder of its first tag
@@ -115,7 +118,7 @@ class BrunoCollectionCommand(CiCommand):
         """Run ``generate`` or ``check`` for one service and return the exit code.
 
         Args:
-            argv (List[str]): ``generate`` or ``check``, ``--service backend/services/<name>`` and ``--root``.
+            argv (List[str]): ``generate`` or ``check``, ``--service <service folder>`` and ``--root``.
 
         Returns:
             int: 0 fresh or generated, 1 stale or an unreadable document, 2 bad arguments.

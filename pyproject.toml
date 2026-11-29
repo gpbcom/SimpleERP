@@ -18,7 +18,8 @@ erp-lifecycle = { workspace = true }
 erp-logging = { workspace = true }
 
 [tool.uv.workspace]
-members = ["backend/models", "backend/shared/*", "backend/services/*", "plugins/*", "sdk"]
+members = ["backend/models", "backend/shared/*", "backend/services/*", "backend/*", "plugins/*", "sdk"]
+exclude = ["backend/shared", "backend/services"]
 
 [dependency-groups]
 dev = [
@@ -50,8 +51,10 @@ allowed-confusables = ["➖", "›"]
 "tests/**" = ["D"]
 "**/tests/**" = ["D"]
 # An endpoint docstring cuts its OpenAPI description after the summary with FastAPI's ``\f`` form feed, so that the
-# Google sections stay in the code only: the escape is a backslash that ``D301`` would turn into a raw docstring.
+# Google sections stay in the code only: the escape is a backslash that ``D301`` would turn into a raw docstring. The
+# services sit in ``backend/services/`` (D438) or ``backend/`` (D576) while T1.37 to T1.44 move them.
 "backend/services/*/src/*/api/v1/**" = ["D301"]
+"backend/*/src/*/api/v1/**" = ["D301"]
 # The harness files not converted to AGENT.md yet (TKT-33, AGENT.md "Harness code"): the backlog is this list and
 # only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
 # a file removes its line; a new harness file is never added here. Every harness file is converted: the list is empty.

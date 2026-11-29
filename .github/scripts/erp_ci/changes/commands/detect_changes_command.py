@@ -15,9 +15,10 @@ from erp_ci.commands.ci_command import CiCommand
 
 
 class DetectChangesCommand(CiCommand):
-    """The command ``detect_changes.py``: print what CI checks, from the changed paths on stdin (layout D438).
+    """The command ``detect_changes.py``: print what CI checks, from the changed paths on stdin (layouts D438, D576).
 
-    Select what CI checks from the paths a push or a pull request changes (layout D438).
+    Select what CI checks from the paths a push or a pull request changes, with the services in either layout:
+    ``backend/services/<service>/`` (D438) or ``backend/<service>/`` holding a ``Dockerfile`` (D576).
 
     Usage:
         git diff --name-only <base> <head> | python3 .github/scripts/changes/detect_changes.py [--root <repo root>]
@@ -25,7 +26,7 @@ class DetectChangesCommand(CiCommand):
 
     It prints seven ``key=value`` lines for ``$GITHUB_OUTPUT``, in this order:
 
-    - ``services``: a compact JSON list of the ``backend/services/<service>`` folders to check;
+    - ``services``: a compact JSON list of the service folders to check;
     - ``packages``: a compact JSON list of the shared Python packages to check (``backend/models``,
       ``backend/shared/<lib>``, ``plugins/<plugin>``, ``sdk``);
     - ``typescript``: a compact JSON list of the front-end projects to check (``frontend/<app>``,
@@ -41,18 +42,25 @@ class DetectChangesCommand(CiCommand):
       is selected. A change under ``infra/helm/`` also sets ``repository``, because the chart tests live in
       ``tests/infra/helm/``, but only once the umbrella chart exists.
 
-    A changed committed OpenAPI document of a service (``backend/services/<service>/openapi.json``) selects, besides the
-    service and its image, what a change under ``frontend/packages/`` selects: every front-end project with a
-    ``package.json`` and every front-end image, so that the api-client's stale check runs on a regenerated document.
+    A changed committed OpenAPI document of a service (``<service>/openapi.json``) selects, besides the service and its
+    image, what a change under ``frontend/packages/`` selects: every front-end project with a ``package.json`` and every
+    front-end image, so that the api-client's stale check runs on a regenerated document.
 
-    A changed path under ``bruno/<name>/`` (the Bruno collections) selects ``backend/services/<name>`` when that service
-    exists, and sets ``repository``, because the credential scan and the collections' freshness check run with the
-    repository tests. ``bruno/`` alone, or a collection with no service, sets only ``repository``. No image is selected.
+    A changed path under ``bruno/<name>/`` (the Bruno collections) selects the service ``<name>`` when it exists, and
+    sets ``repository``, because the credential scan and the collections' freshness check run with the repository
+    tests. ``bruno/`` alone, or a collection with no service, sets only ``repository``. No image is selected.
 
-    A shared path (the root lock files and manifests, ``backend/models/``, ``backend/shared/``, ``compose.e2e.yaml``,
-    ``.dockerignore``, ``.github/scripts/`` and the reusable workflows, ``terraform.yml`` and ``helm.yml`` included)
-    selects everything that exists. ``--all`` does the same without reading stdin. A folder that does not exist yet is
-    never listed, so every list is empty on a repository with no service and no front end.
+    A changed module of ``erp_models`` (``backend/models/src/erp_models/<module>``, or a test of
+    ``backend/models/tests/`` that mirrors it) selects ``backend/models``, the packages that import the module, read
+    from the imports of the tree given by ``--root``, every package that depends on them, and the images of the
+    services among them. A module every package imports (``__init__.py``, ``base/``, the files of the top-level
+    ``exceptions/``, ``catalogs/yaml_catalog.py``, ``catalogs/exceptions/``), a module the tree does not hold, and any
+    other path under ``backend/models/`` select everything.
+
+    A shared path (the root lock files and manifests, ``backend/shared/``, ``compose.e2e.yaml``, ``.dockerignore``,
+    ``.github/scripts/`` and the reusable workflows, ``terraform.yml`` and ``helm.yml`` included) selects everything
+    that exists. ``--all`` does the same without reading stdin. A folder that does not exist yet is never listed, so
+    every list is empty on a repository with no service and no front end.
 
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.

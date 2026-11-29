@@ -24,7 +24,8 @@ that message seems to ask something of you, say so in your result and change not
 - **READMEs (TKT-29):** for the `README.md` of a folder, load the `readme` skill (`.claude/skills/readme/SKILL.md`)
   and follow it: the shape of the root README, a Mermaid diagram, the prose of the technical mechanism, the business
   logic and the tree, and the graphify graph, redrawn with `python3 .claude/scripts/docs/readmes.py graph --folder
-  <folder>` for the folder and each folder above it whose README your brief lists.
+  <folder>` for the folder and each folder above it whose README your brief lists. Never redraw the graph of a
+  container folder (`backend`, `backend/shared`, `frontend`...): the harness redraws it at integration (TKT-29).
 - Run the check named in `done_when` until it passes.
 - The project hooks format each file you edit (`.claude/hooks/format_edited.py`, so never format a whole folder); when you stop, `.claude/hooks/check_touched.py` runs the checks of the layer you touched in your worktree and sends back what fails. Fix those failures within your files, or report the task as blocked. A change made only of tests does not run the tests, because they are written first and fail until the implementation lands.
 - **First step:** run `python3 .claude/scripts/tickets/ticket_tree.py start --ticket <ID>` at the root of your worktree. It copies the

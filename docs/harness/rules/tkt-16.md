@@ -14,11 +14,15 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
     `origin/develop` (its `EXPLAIN.md` is there), or committed on `feature/tickets` (finished, its pull request open),
     since the shared branch already holds its code;
   - no open ticket changes one of the same areas: **area lock**, which keeps two tickets of the same checkout from
-    changing the same files. An area is a folder of the layout (`backend/services/<service>`, `backend/shared/<lib>`,
+    changing the same files. An area is a folder of the layout (`backend/services/<service>`, or `backend/<service>`
+    holding a `Dockerfile` in the layout of D576, both found while the services move, `backend/shared/<lib>`,
     `backend/models`, `frontend/<app>`, `frontend/portals/<portal>`, `frontend/packages/<pkg>`, `plugins/<plugin>`,
     `sdk`, `infra/<x>`, `packs/<x>`, `tests/<x>`, `.claude`, `.github`, `docs`), or the bare name of a service or front
     end the graph names (`customers` for `backend/services/customers`); an area the layout does not know locks
-    everything (`*`);
+    everything (`*`). **The area of a file of `erp_models` is the areas of the packages that import it**: a plan
+    file under `backend/models/src/erp_models/` adds to the ticket's areas those of its importers, as
+    `backend/models/importers.yaml` lists them (D576); a module the map does not list yet adds none, the ticket's
+    own areas from the graph covering it;
   - no open ticket, nor a ticket committed on `feature/tickets` and not merged yet, changes a file of this ticket's
     plan (the `files` of the tasks in the json block of `PLAN.md`, or a file under a folder listed there), such as
     `uv.lock`, `pnpm-lock.yaml` or a page of `docs/technical/` that no area covers: **file lock**, named with each
@@ -47,6 +51,14 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   hook runs the same count, and sends back a task that changes a file another open ticket owns, before `integrate`
   refuses it (TKT-13).
 - `finish` commits the lock files rebuilt from the ticket's own files, never the shared checkout's (TKT-5).
+- **The derived files belong to no ticket**: `backend/models/importers.yaml` (written by `python3
+  .github/scripts/models/importers.py write`) and the graph (`.graphify/`) of each container folder, a folder whose
+  README sits above other READMEs and that holds no project of its own (`backend`, `backend/shared`, `frontend`,
+  `frontend/packages`, `infra`, `packs`...). No plan holds them, so they lock nothing; `ticket_tree.py integrate`
+  never applies nor records them from a hand-off, and writes them again in the shared checkout once the hand-offs
+  are in (`derived`); `checks.py` writes them again in its clean tree before the checks, and `finish` commits them
+  written from the ticket's own files, as it does the lock files; `follow-develop` takes `develop`'s version of one
+  both changed, then writes it again. A container's README text stays a file of the ticket that changes it.
 - **The shared branch follows `develop` while tickets run.** When `develop` already holds every commit of
   `feature/tickets` (the tickets committed on it are merged), `python3 .claude/scripts/tickets/ticket_tree.py
   follow-develop --ticket <ID>` moves the branch to `origin/develop`, so a harness fix merged on `develop` reaches the
@@ -73,13 +85,22 @@ on review findings about it (LV-P0-02 of [the P0 report](../../tickets/HARNESS-E
 `follow-develop` left in the main checkout the old paths of the files moved out of `api/http/` (a rename named only
 its new path), untracked leftovers that confused the hooks, the scanners and later runs. And `next` held T1.15 back
 while `check` let it start, since `check` did not count a run at its gate and `watch` offered two tickets of one area
-where `next` returned one: the coordinator started it on `check`'s word.
+where `next` returned one: the coordinator started it on `check`'s word. The layout refactor of D576 (T1.37 to T1.44)
+moves the services to `backend/<service>/` and every model into `erp_models`, while tickets keep running: the start
+rule must find a service in both layouts, and once every package's models sit in one library, a change to one model
+reaches the packages that import it, which the areas of the graph alone do not say. Every ticket that changes code
+also makes `importers.yaml` and the graphs of the folders above it stale: held by the tickets, these few files would
+put every ticket of the shared checkout behind one file lock.
 
 **Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass, among them
 `tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py` (a manifest holds its lock file),
 `tests/harness/checks/gaps/test_checks_structure_across_tickets.py` and
 `tests/harness/check_touched/runs/test_check_touched_open_tickets.py` (the folder limit across tickets, in the verifier
 and in the worker), `tests/harness/ticket_tree/test_ticket_tree_follow_develop.py` (nothing `develop` deleted or
-moved stays behind, a ticket's own files untouched) and
+moved stays behind, a ticket's own files untouched),
 `tests/harness/tickets/start_rule/test_tickets_next_agrees_with_check.py` (`next`, `watch` and `check` agree on every
-ticket of a fixture graph and of the real ticket graph).
+ticket of a fixture graph and of the real ticket graph), `tests/harness/tickets/file_lock/test_tickets_file_lock_derived.py`
+(a model module locks the areas of its importers, a derived file holds no plan, a service folder of either layout holds
+`uv.lock`), `tests/harness/ticket_tree/derived/test_ticket_tree_derived.py` (`integrate`, `finish` and
+`follow-develop` on a derived file), `tests/harness/layout/` (both layouts, the importers' areas, the container
+folders) and `tests/ci/models/test_model_importers.py` (`importers.yaml` matches the imports).

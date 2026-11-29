@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from tests.conventions.harness.harness_files import HarnessFiles
-from tests.conventions.helpers import SOURCE_GLOBS
+from tests.conventions.helpers import source_folders
 
 
 class ExceptionScanner:
@@ -39,7 +39,7 @@ class ExceptionScanner:
 
     def _source_folders(self) -> List[Path]:
         """Return every source folder of the tree."""
-        return sorted(folder for pattern in SOURCE_GLOBS for folder in self.root.glob(pattern) if folder.is_dir())
+        return source_folders(self.root)
 
     def _files(self) -> List[Path]:
         """Return every Python file of every source folder, and every harness file converted (TKT-33)."""

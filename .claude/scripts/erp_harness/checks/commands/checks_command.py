@@ -18,6 +18,7 @@ from erp_harness.checks.trees.develop_base import DevelopBase
 from erp_harness.checks.verdicts.verdict_key import VerdictKey
 from erp_harness.checks.verdicts.verdict_store import VerdictStore
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.layout.derived_files import DerivedFiles
 
 
 class ChecksCommand(HarnessCommand):
@@ -52,6 +53,7 @@ class ChecksCommand(HarnessCommand):
         keys (VerdictKey): The key of what the code checks judge.
         store (VerdictStore): Records and reuses the verdict that passed.
         verifier (TicketVerifier): Runs the checks.
+        derived (DerivedFiles): Writes again, in the clean tree, the files that belong to no ticket.
         logger (Logger): Logger instance.
 
     Notes:
@@ -68,6 +70,10 @@ class ChecksCommand(HarnessCommand):
         - A verdict that passed is recorded with the key of what it checked; a later run with the same key reuses it
           instead of running the code checks again (``"reused"`` in the verdict, TKT-18), and the ticket's documents
           are always checked again. ``--no-reuse`` runs every check whatever was recorded.
+        - **The derived files are written again in the clean tree before the checks** (TKT-16, TKT-29, D576):
+          ``backend/models/importers.yaml`` and the graphs of the container folders belong to no ticket, and
+          ``finish`` commits them written from the ticket's own files, so the checks judge them as they will be
+          committed.
     """
 
     USAGE: ClassVar[
@@ -130,6 +136,7 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
         self.keys = VerdictKey(self.runner, self.repository, self.trees)
         self.store = VerdictStore(self.repository)
         self.verifier = TicketVerifier(self.runner)
+        self.derived = DerivedFiles()
 
     ############################
     # Internal Helpers Methods #
@@ -147,6 +154,18 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
             str: The value.
         """
         return args[args.index(option) + 1] if option in args else default
+
+    def _refresh_derived(self, tree: Path, changed: List[str]) -> None:
+        """Write again, in the clean tree, the derived files the ticket's changes make stale.
+
+        Args:
+            tree (Path): The clean tree.
+            changed (List[str]): The files the ticket changed.
+        """
+        written, notes = self.derived.refresh(tree, changed)
+        for note in notes:
+            self.logger.warning("A derived file is left as it is: %s", note)
+        self.logger.debug("Wrote %d derived files in the clean tree.", len(written))
 
     def _tree(self, ticket: str, changed: List[str], onto: CheckBase) -> Path:
         """Return the tree the checks run in: onto ``origin/develop`` when it moved, else ``HEAD`` with the changes.
@@ -212,6 +231,8 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
             print(json.dumps(verdict))
             return 1
         try:
+            if tree != root:
+                self._refresh_derived(tree, changed)
             verdict = self.verifier.run_checks(ticket, base, changed, tree, onto)
         except Exception as error:
             self.logger.info("The checks of %s stopped on %s.", ticket, type(error).__name__)

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
-from erp_harness.checks.kinds.python_packages import PythonPackages
+from erp_harness.layout.backend_layout import BackendLayout
 
 
 class FailingFiles:
@@ -105,12 +105,10 @@ class FailingFiles:
         """
         printed = ["/" + path for path in [*files, *self.PRINTED_PATH.findall(out)] if self.IMAGE_TESTS in "/" + path]
         found = []
-        for pattern in PythonPackages.PACKAGE_GLOBS:
-            for folder in sorted(root.glob(pattern)):
-                package = str(folder.relative_to(root))
-                if (folder / "Dockerfile").is_file() and any(
-                    f"/{package}{self.IMAGE_TESTS}" in path for path in printed
-                ):
-                    found.append(f"{package}/Dockerfile")
+        for package in BackendLayout(root).package_folders():
+            if (root / package / "Dockerfile").is_file() and any(
+                f"/{package}{self.IMAGE_TESTS}" in path for path in printed
+            ):
+                found.append(f"{package}/Dockerfile")
         self.logger.debug("%d Dockerfiles share the failure of an image test.", len(found))
         return found

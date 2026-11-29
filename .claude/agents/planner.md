@@ -46,8 +46,10 @@ tasks:
   specifications of `docs/specs/` are read-only: no task changes them.
 - **READMEs (TKT-29):** a ticket that adds a package, or changes the code of a folder that has a `README.md`, has a
   `doc-writer` task, after the code, that writes or updates that README and the READMEs of the folders above it, and
-  owns their `.graphify/` folders; its `done_when` is `python3 .claude/scripts/docs/readmes.py check --folder <folder>`
-  for each of them.
+  owns their `.graphify/` folders, but for the container folders' (a README folder above other READMEs with no
+  project of its own: `backend`, `backend/shared`, `frontend`...) and `backend/models/importers.yaml`, which belong
+  to no task: `ticket_tree.py integrate` redraws them (TKT-16, TKT-29). Its `done_when` is `python3
+  .claude/scripts/docs/readmes.py check --folder <folder>` for each folder that is no container.
 - **Files:** list the exact files each task may create or change; two tasks of the same wave never share a file.
 - **Briefs:** each brief is self-contained: what to do, which specification pages and rules apply, the files, and
   `done_when` as a command or an observable result. Every brief links, as relative paths from the repository root,

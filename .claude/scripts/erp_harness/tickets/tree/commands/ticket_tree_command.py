@@ -106,7 +106,9 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   files to resolve by hand, then ``--resolved``), removes the integrated worktrees, and records the task ids (TKT-11).
   It prints the tree of the integrated work, which ``diff --from`` compares with later. A file that another open
   ticket already owns is never applied nor taken as this ticket's own (TKT-16, L-34): it is listed under ``refused``
-  with its owner, and the rest of the hand-off is integrated.
+  with its owner, and the rest of the hand-off is integrated. A derived file (``backend/models/importers.yaml``, a
+  container folder's graph) belongs to no ticket: it is never applied from a hand-off, and is written again in the
+  home once the hand-offs are in, listed under ``derived`` (TKT-16, TKT-29, D576).
 - ``integrate-team`` (T1.13, UC-F25-33) cherry-picks the accepted handoffs of a team ticket, role by role in
   dependency order, onto ``feature/team-<ID>-integration`` from the contract's starting commit, in a temporary
   worktree beside the main checkout. A conflict aborts the pick and sends the contract back to Draft for the
@@ -118,7 +120,8 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   worktree, a ticket not prepared, and a file another open ticket holds (its folder, its tasks' files or its plan's,
   as the start rule's file lock, TKT-16), and then adds nothing. Run again, it adds nothing twice.
 - ``changes`` writes the table of changed files and line ranges between ``<!-- changes -->`` markers of
-  ``EXPLAIN.md`` (TKT-14), leaving out the ticket's own folder. Every file and every line range in it is a link.
+  ``EXPLAIN.md`` (TKT-14), leaving out the ticket's own folder. Every file and every line range in it is a link; a
+  generated file (a graphify graph, a lock file) gets one link and ``🔄 generated``, and a cell stops at 20 links.
 - ``docs`` checks ``EXPLAIN.md`` and ``IMPLEMENTATION.md`` (TKT-14): the changes table is up to date, no placeholder
   is left, every file and line mentioned is a clickable relative link, and every link resolves (the file exists, the
   line ``#L<n>`` or range ``#L<a>-L<b>`` is inside it, and a ``path:42`` link text matches its ``#L42``). It prints one

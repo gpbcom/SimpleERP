@@ -77,8 +77,7 @@ class PythonChecks(CodeCheck):
         if all(f.startswith(self.HARNESS_PREFIXES) for f in files):
             checks.skip("mypy", "not run, CI runs no mypy on the harness and CI scripts")
         else:
-            globs = self.packages.MYPY_SOURCE_GLOBS
-            sources = sorted(str(p.relative_to(root)) for pattern in globs for p in root.glob(pattern))
+            sources = self.packages.source_folders(root)
             if sources:
                 checks.check(
                     "mypy",
@@ -87,7 +86,7 @@ class PythonChecks(CodeCheck):
                     env={"MYPYPATH": os.pathsep.join(sources)},
                 )
             else:
-                checks.skip("mypy", f"not run, no source folder in the tree ({', '.join(globs)})")
+                checks.skip("mypy", "not run, no source folder of a Python package in the tree")
         folders = self.packages.test_folders(changed, root)
         if not folders:
             checks.skip("pytest", "no test folder in the tree")

@@ -19,13 +19,13 @@ from tests.conventions.helpers import (
     ROUTER_CLASS,
     ROUTER_NAME,
     RUNNABLE_BASES,
-    SERVICE_SOURCE_GLOB,
     SHARED_LIBRARY_SOURCE_GLOB,
     SHARED_MODELS_PACKAGE,
     SHARED_MODELS_SOURCE,
-    SOURCE_GLOBS,
-    TEST_GLOBS,
     THIRD_PARTY_ATTRIBUTES,
+    package_test_folders,
+    service_source_folders,
+    source_folders,
 )
 
 
@@ -44,10 +44,10 @@ class ConventionScanner:
     ############################
 
     def _source_folders(self) -> List[Path]:
-        return sorted(folder for pattern in SOURCE_GLOBS for folder in self.root.glob(pattern) if folder.is_dir())
+        return source_folders(self.root)
 
     def _test_folders(self) -> List[Path]:
-        return sorted(folder for pattern in TEST_GLOBS for folder in self.root.glob(pattern) if folder.is_dir())
+        return package_test_folders(self.root)
 
     def _parse(self, path: Path) -> ast.Module:
         return ast.parse(path.read_text(encoding="utf-8"))
@@ -88,7 +88,7 @@ class ConventionScanner:
         )
 
     def _service_packages(self) -> Set[str]:
-        return {package.name for source in self.root.glob(SERVICE_SOURCE_GLOB) for package in self._packages(source)}
+        return {package.name for source in service_source_folders(self.root) for package in self._packages(source)}
 
     def _first_party_packages(self) -> Set[str]:
         """The names of every package under every source folder, found on disk and never listed."""
@@ -149,7 +149,7 @@ class ConventionScanner:
         Only a service's ``api`` layer has them: a router module holds exactly one ``router = APIRouter(...)``, and
         ``api/dependencies.py`` holds the provider functions.
         """
-        if source not in set(self.root.glob(SERVICE_SOURCE_GLOB)) or self._layer_of(source, path)[1] != "api":
+        if source not in set(service_source_folders(self.root)) or self._layer_of(source, path)[1] != "api":
             return None
         if path.relative_to(source).parts[1:] == ("api", DEPENDENCIES_FILE):
             return "dependencies"
@@ -332,7 +332,7 @@ class ConventionScanner:
     def services_missing_layers(self) -> List[str]:
         return [
             f"{package.relative_to(self.root)} has no {layer}/"
-            for source in sorted(self.root.glob(SERVICE_SOURCE_GLOB))
+            for source in service_source_folders(self.root)
             for package in self._packages(source)
             if package.name not in ALLOWED_IMPORTS
             for layer in ALLOWED_IMPORTS

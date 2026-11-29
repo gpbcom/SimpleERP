@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Tuple, cast
 
 # First-party imports
+from erp_harness.layout.backend_layout import BackendLayout
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
 from erp_harness.reports.gantt.roadmap.git_history import GitHistory
 from erp_harness.reports.gantt.roadmap.roadmap_graph import RoadmapGraph
@@ -36,7 +37,7 @@ class PilotFinder:
     """
 
     AREA_KINDS: ClassVar[Tuple[Tuple[re.Pattern[str], str], ...]] = (
-        (re.compile(r"^backend/services/"), "🐳 service image"),
+        (re.compile(rf"^(?:{BackendLayout.SERVICE_AREA})$"), "🐳 service image"),
         (re.compile(r"^frontend/packages"), "📦 front-end package"),
         (re.compile(r"^frontend/"), "🖥️ front end"),
         (re.compile(r"^backend/models$"), "📐 shared models"),

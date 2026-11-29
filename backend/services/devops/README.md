@@ -21,11 +21,12 @@
 > [!NOTE]
 > **Status:** the skeleton, the request models, the closed intake API (`POST /v1/intake/requests`) and the read API of the
 > lists and reads under `GET /v1/intake/` are in place, with the sanitiser, the screenshot masker, the route selector,
-> the retrier, the record repository, the GitHub App client and the secret reader. The screens that send a request come
-> with T1.09, the triage targets with T1.11, duplicates and
-> triage with T1.16, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
+> the retrier, the record repository, the GitHub App client, the secret reader, and the triage of a request (severity,
+> priority from reach, target times, time left and lateness) with its triage targets in `conf/app.yaml`. The screens that
+> send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with T1.24, the vulnerability
+> case with T1.28, and the status follow-up with T1.26, all in phase P1
 > ([roadmap](../../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run record comes with
-> T1.12.
+> T1.12. The triage has no API or storage yet: the HTTP routes and the repository of the triage come later.
 
 ## 📑 Table of contents
 
@@ -70,6 +71,8 @@ this README and its graph.
 | A reported vulnerability, with its deadlines | [E-F25-12](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md) |
 | The intake of a bug report, a feature request and the use cases behind them | [UC-F25-01](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-01-report-a-bug-from-simpleerp.md), [UC-F25-02](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-02-request-a-feature-from-simpleerp.md), [UC-F25-03](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-03-open-the-user-feature-with-its-ticket.md) |
 | The flow of the intake | [FL-F25-01](../../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-01-intake.md) |
+| The triage of a USER ticket: severity, priority and target times | [UC-F25-21](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md), [E-F25-11](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md) |
+| The rules of the triage and of the approval before a request is ready | [BR-F25-14](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md), [BR-F25-07](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md) |
 | Open-core boundary of the hosted edition | [D388](../../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md) |
 | Supply-chain controls and licence checks | [D415](../../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md) |
 
@@ -84,6 +87,29 @@ of customers out of GitHub.
   [D433](../../../docs/specs/06-decisions/f25-devops-agents/d433-user-family-and-labels.md),
   [E-F25-02](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md)). A company needs it so
   that a maintainer finds one place per request, and a customer's request is never lost between two tickets.
+- **Every request has a severity and a priority.** A maintainer confirms a severity (critical, high, normal or low) from
+  the effect of the request, and the priority comes from its reach: the companies, then the users, then the votes, read
+  in that order, so that the widest reach comes first and a full tie keeps the lowest ticket number
+  ([BR-F25-14](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md),
+  [UC-F25-21](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md)).
+  A company needs it so that the requests that touch the most customers are handled first, in order and not by
+  whoever shouts loudest.
+- **Each severity has its target times.** A critical request is acknowledged within 4 hours and resolved within 2 days,
+  a high one within 1 day and 10 days, a normal one within 5 days and in the next release, and a low one in the next
+  release. A company may change each of them in configuration. Each target is counted in whole hours from the moment
+  of the triage, and a request names exactly one resolution: a number of hours, or the next release
+  ([BR-F25-14](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md),
+  [E-F25-11](../../../docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md)). A company needs it so that
+  a customer knows when a request will be looked at and when it will be fixed.
+- **A triage is late, and the maintainers are told.** The time left before each target is counted from the clock. A
+  triage whose target has passed is marked late and flagged to the maintainers, and it stays late. A request is
+  acknowledged only while it is triaged and on time, and it is resolved once it is acknowledged or late
+  ([BR-F25-14](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md),
+  [UC-F25-21](../../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md)).
+- **The agents only propose, the maintainer decides.** A triage is the maintainer's confirmed triage: the agents may
+  suggest a severity, but no triage is recorded without the maintainer's approval
+  ([BR-F25-07](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md)).
+  The proposal workflow comes with T1.16.
 - **Duplicates are merged, not filed twice.** A request that matches an open USER ticket is linked to it as one more
   reporter, so that three companies reporting the same bug make one ticket with three reporters
   ([BR-F25-03](../../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md),
@@ -120,7 +146,7 @@ of customers out of GitHub.
   [D415](../../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md)). The boundary test of
   [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
 
-The other models of the flow (the agents' run record and the triage targets) come with their tickets in phase P1.
+The other model of the flow (the agents' run record) comes with its ticket in phase P1.
 
 ## ⚙️ How it works
 
@@ -208,6 +234,59 @@ flowchart TD
    - **Not read back.** A security report is listed as private, with no text and no issue, and never gets a draft
      (BR-F25-12, see Business logic).
 
+### Triage
+
+The triage follows a request from the maintainer's confirmed severity to its resolution. It is a model and a service
+with no endpoint and no storage yet: the API and the repository of the triage come later.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Triaged: triage(ticket, severity, priority)
+    Triaged --> Acknowledged: acknowledge() while on time
+    Triaged --> Late: check() after acknowledge_by
+    Acknowledged --> Resolved: resolve()
+    Late --> Resolved: resolve()
+    Late --> Late: check() stays late
+    Resolved --> [*]
+```
+
+```mermaid
+flowchart LR
+    SEV["Severity"] --> TGT["TriageTargetsConfig: target_for()"]
+    TGT --> TRI["TriageService.triage(), targets counted from now"]
+    PRI["TriagePrioritiser.rank(), by reach"] --> TRI
+    TRI --> LEFT["time_left(): seconds to each target"]
+    LEFT --> CHK["check(): late once a target still applying has passed"]
+    CHK --> FLAG["flag_late(): flagged to the maintainers"]
+```
+
+1. **Priority.** [`TriagePrioritiser.rank()`](src/erp_devops/service/priority/triage_prioritiser.py) takes the
+   [`Reach`](src/erp_devops/models/reach/reach.py) of each ticket, the companies, users and votes it affects, and sorts
+   them in that order, widest first. The ticket number breaks a full tie, and the result is a priority from 1 upwards.
+2. **Severity and target.** The maintainer confirms the [`Severity`](src/erp_devops/models/triage/enums/severity.py).
+   [`TriageService.target_for()`](src/erp_devops/service/triage/triage_service.py) returns the
+   [`TriageTarget`](src/erp_devops/models/config/triage_targets/triage_target.py) of that severity, read from the
+   `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) through
+   [`TriageTargetsConfig`](src/erp_devops/models/config/triage_targets/triage_targets_config.py).
+3. **Triage.** [`TriageService.triage()`](src/erp_devops/service/triage/triage_service.py) counts the target times in
+   whole hours from the time the [`Clock`](src/erp_devops/service/clock/clock.py) gives, and builds a
+   [`Triage`](src/erp_devops/models/triage/triage.py) at the stage `triaged` and the state `on_time`. The
+   [`SystemClock`](src/erp_devops/service/clock/system_clock.py) reads the time in UTC; tests substitute a fixed clock.
+4. **Time left.** [`TriageService.time_left()`](src/erp_devops/service/triage/triage_service.py) returns a
+   [`TriageTimeLeft`](src/erp_devops/models/triage/triage_time_left.py) with the seconds left to each target that still
+   applies. A negative value means the target has passed, and a resolved triage has no time left.
+5. **Lateness.** [`TriageService.check()`](src/erp_devops/service/triage/triage_service.py) marks the triage `late`
+   when a target that still applies has passed, and a late triage stays late. `flag_late()` keeps the late ones, in the
+   order given, to flag them to the maintainers.
+6. **Transitions.** `acknowledge()` moves a triaged request that is on time to `acknowledged`, and `resolve()` moves an
+   acknowledged or late request to `resolved`. Any other move raises an `SE` transition error. Each step returns a new
+   triage that the [`Triage`](src/erp_devops/models/triage/triage.py) model validates again, so a triage is never
+   changed in place.
+
+The enums of the triage are [`TriageStage`](src/erp_devops/models/triage/enums/triage_stage.py) (`triaged`,
+`acknowledged`, `resolved`) and [`TriageState`](src/erp_devops/models/triage/enums/triage_state.py) (`on_time`, `late`).
+
 The models are plain Pydantic classes, each in its own file under [`src/erp_devops/models/`](src/erp_devops/models/),
 with their `SE` exceptions beside them. They only load and validate, and never log.
 
@@ -231,7 +310,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/services/devops
 devops/
 ├── Dockerfile                  # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml              # The uv package, with the third-party dependencies only
-├── conf/                       # app.yaml (the `intake` and `github` sections), logger.yaml and the catalogues
+├── conf/                       # app.yaml (the `intake`, `github` and `triage_targets` sections), logger.yaml and the catalogues
 │   └── catalogs/               # error_codes, sanitiser_patterns and security_terms
 ├── src/erp_devops/
 │   ├── api/                    # The FastAPI application
@@ -243,24 +322,31 @@ devops/
 │   │       └── intake/         # requests.py, user_features.py and user_tickets.py
 │   ├── models/                 # The Pydantic models and their SE exceptions
 │   │   ├── reads/              # ListPage, the query filters, the read items, enums (views, states) and details
-│   │   ├── config/             # DevopsConfig, IntakeConfig and GithubAppConfig
+│   │   ├── config/             # DevopsConfig, IntakeConfig, GithubAppConfig and the triage targets
+│   │   │   ├── exceptions/     # SE errors of DevopsConfig and of the triage_targets section
+│   │   │   └── triage_targets/ # TriageTargetsConfig, one TriageTarget per severity
 │   │   ├── github/             # UserFeature, UserTicket, issues, advisories and their labels
 │   │   ├── health/             # ServiceHealth and its state
 │   │   ├── intake/             # IntakeSubmission, IntakeRecord, IntakeReceipt, IntakeRoute, screenshots
 │   │   ├── requests/           # BugOrFeatureRequest, RequestStatus, their enums
+│   │   ├── reach/              # Reach: the companies, users and votes a USER ticket affects
 │   │   ├── routing/            # SecurityTermCatalog
 │   │   ├── sanitising/         # SanitiserCatalog and the YAML catalogue reader
+│   │   ├── triage/             # Triage, TriageTimeLeft and their enums (severity, stage, state) and SE errors
 │   │   └── vulnerabilities/    # VulnerabilityCase and its severity
 │   ├── service/                # The business rules
 │   │   ├── reads/              # ListPager, RequestReader, IssueReader and TicketLabelReader
+│   │   ├── clock/              # Clock, the source of the time, and SystemClock
 │   │   ├── config/             # ConfigService
 │   │   ├── health/             # HealthService
 │   │   ├── intake/             # IntakeService, the flow of a submission
 │   │   ├── logs/               # LoggingService
+│   │   ├── priority/           # TriagePrioritiser, the rank of each ticket from its reach
 │   │   ├── retries/            # CallRetrier, the waits before an error
 │   │   ├── routing/            # RouteSelector, the route of a submission
 │   │   ├── sanitising/         # SummarySanitiser
-│   │   └── screenshots/        # ScreenshotMasker
+│   │   ├── screenshots/        # ScreenshotMasker
+│   │   └── triage/             # TriageService, the severity, the time left, lateness and transitions
 │   └── storage/                # Reading and writing data
 │       ├── config/             # ConfigFileRepository
 │       ├── github/             # GithubAppClient, the calls to GitHub
@@ -287,12 +373,26 @@ docker build -f backend/services/devops/Dockerfile -t simpleerp-devops .
 
 ## 🔧 Configuration
 
-[`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake) and the `github` section (the GitHub App's connection), with every default written out, and the host and the port are uvicorn's
-options, never the service's. The settings of the intake are modelled: [`IntakeConfig`](src/erp_devops/models/config/intake/intake_config.py)
+[`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake), the `github` section (the GitHub App's connection) and the
+`triage_targets` section (the target times of each severity), with every default written out. The host and the port are
+uvicorn's options, never the service's. The settings of the intake are modelled: [`IntakeConfig`](src/erp_devops/models/config/intake/intake_config.py)
 holds the health sectors and the HDS certification of the model path, and
 [`GithubAppConfig`](src/erp_devops/models/config/intake/github_app_config.py) the GitHub App's connection. Logging is set in [`conf/logger.yaml`](conf/logger.yaml): a
 coloured console and a coloured rotating file in `logs/`. Secrets, such as the GitHub App key, come from a secret store
 and never from this file.
+
+The `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) sets the target times of each severity (BR-F25-14).
+Each level has `acknowledge_within_h` (hours, or `null` for no target), `resolve_within_h` (hours, or `null`) and
+`resolve_at_next_release`. A level names exactly one resolution: when `resolve_within_h` is given, the default of
+`resolve_at_next_release` is `false`, and otherwise `true`. A level with both or neither is refused, and so is an
+acknowledgement later than its resolution.
+
+| Severity | `acknowledge_within_h` | `resolve_within_h` | `resolve_at_next_release` |
+| --- | --- | --- | --- |
+| `critical` | 4 | 48 (2 days) | `false` |
+| `high` | 24 | 240 (10 days) | `false` |
+| `normal` | 120 (5 days) | `null` | `true` |
+| `low` | `null` | `null` | `true` |
 
 The three catalogues of [`conf/catalogs/`](conf/catalogs/) are data, not code:
 
