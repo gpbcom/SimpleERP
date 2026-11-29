@@ -178,7 +178,7 @@ class TestTicketWorkflows:
         assert "const EXIT_MARK = 'ERP_EXIT_CODE='" in text
         assert 'ERP_E_${step.name}=$?; echo "${EXIT_MARK}${step.name}:$ERP_E_${step.name}"' in text
         assert "const passed = step.exit_code === expect.exit" in text
-        assert "return parseSteps(ran.output, steps.map(s => s.name), ran.exit_code)" in text
+        assert "const parsed = parseSteps(lines, steps.map(s => s.name), ran ? ran.exit_code : null)" in text
 
     def test_ticket_run_does_not_hand_the_where_prefix_to_the_runner(self) -> None:
         text = read_text(self.RUN)

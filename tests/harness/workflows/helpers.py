@@ -4,6 +4,8 @@ The workflow scripts run in the Workflow tool, which no test can start. ``simula
 function with ``agent``, ``log`` and ``phase`` replaced: each agent answers from ``ANSWERS`` below, and a runner answers
 a batched command line as the shell would, step by step, from the outputs and exit codes the test gives, skipping a
 step whose ``when`` guard names a step that failed. It returns the workflow's result, every agent call and every log.
+``replies`` replaces the runner's first answers, one per runner call, so that a test can make a runner report nothing:
+``"shell"`` in it answers as the shell would.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 # Third-party imports
 from pydantic import JsonValue
@@ -31,6 +33,7 @@ const source = fs.readFileSync(path, 'utf8').replace(/^export const meta/m, 'con
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 const calls = []
 const logs = []
+const replies = given.replies || []
 function runnerAnswer(prompt) {
   const line = prompt.split('\n')[0]
   const guard = String.raw`(?:if ((?:\[ "\$ERP_E_\w+" = 0 \](?: && )?)+); then )?`
@@ -53,7 +56,10 @@ function runnerAnswer(prompt) {
 async function agent(prompt, opts) {
   opts = opts || {}
   calls.push({ prompt, agentType: opts.agentType || '', label: opts.label || '', schema: opts.schema || null })
-  if (opts.agentType === 'runner') return runnerAnswer(prompt)
+  if (opts.agentType === 'runner') {
+    const reply = replies.length ? replies.shift() : 'shell'
+    return reply === 'shell' ? runnerAnswer(prompt) : reply
+  }
   const queue = given.answers[opts.agentType]
   if (Array.isArray(queue)) return queue.length > 1 ? queue.shift() : queue[0]
   return queue === undefined ? 'ok' : queue
@@ -119,9 +125,13 @@ def simulate(
     commands: STEPS,
     answers: Dict[str, JsonValue],
     args: JsonValue = TICKET,
+    replies: Optional[List[JsonValue]] = None,
 ) -> Dict[str, JsonValue]:
     given = tmp_path / "given.json"
-    given.write_text(json.dumps({"args": args, "commands": commands, "answers": {**ANSWERS, **answers}}), "utf-8")
+    answered = {**ANSWERS, **answers}
+    given.write_text(
+        json.dumps({"args": args, "commands": commands, "answers": answered, "replies": replies or []}), "utf-8"
+    )
     script = tmp_path / "simulator.js"
     script.write_text(SIMULATOR, encoding="utf-8")
     result = subprocess.run(
