@@ -24,6 +24,7 @@ from erp_harness.tickets.tree.state.ticket_states import TicketStates
 from erp_harness.tickets.tree.work.shared_branch import SharedBranch
 from erp_harness.tickets.tree.work.ticket_integrator import TicketIntegrator
 from erp_harness.tickets.tree.work.ticket_reads import TicketReads
+from erp_harness.tickets.tree.work.ticket_tracker import TicketTracker
 from erp_harness.tickets.tree.work.worker_tree import WorkerTree
 
 
@@ -32,7 +33,7 @@ class TicketTreeCommand(HarnessCommand):
 
     Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5,
     TKT-16). Its usage, which ``--help`` prints, is ``USAGE``: ``prepare``, ``home``, ``status``, ``start``,
-    ``handoff``, ``integrate``, ``integrate-team``, ``diff``, ``changes``, ``docs``, ``finish`` and
+    ``handoff``, ``integrate``, ``integrate-team``, ``track``, ``diff``, ``changes``, ``docs``, ``finish`` and
     ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or table asked for) on stdout, and a
     failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2. The work is done by the classes of
     ``erp_harness.tickets.tree``.
@@ -49,6 +50,7 @@ class TicketTreeCommand(HarnessCommand):
         reads (TicketReads): Reads the status and the diff.
         worker (WorkerTree): Starts a worker and hands its work off.
         integrator (TicketIntegrator): Integrates the hand-offs.
+        tracker (TicketTracker): Adds the coordinator's files to a ticket.
         table (ChangesTable): Prints, checks and writes the changes table.
         documents (TicketDocuments): Checks the documents.
         finisher (TicketFinisher): Commits and publishes the ticket.
@@ -61,6 +63,9 @@ class TicketTreeCommand(HarnessCommand):
           the command's own message.
         - ``integrate-team`` calls the team integration through ``_integrate_team`` alone, and its error becomes a
           ``SETicketTreeError`` with the same message.
+        - ``--brief`` on ``status`` and ``prepare`` prints ``path_count`` instead of the list ``paths``: the run gate
+          reads neither, and a ticket of about 90 files printed it twice, some 40 KB that overflowed the runner (gap 5
+          of T1.17, TKT-7). Without it, the output is unchanged.
     """
 
     USAGE: ClassVar[
@@ -68,13 +73,14 @@ class TicketTreeCommand(HarnessCommand):
     ] = """Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5, TKT-16).
 
 Usage (any command but start and handoff may run from the main checkout or from the ticket's worktree):
-    python3 .claude/scripts/tickets/ticket_tree.py prepare   --ticket T0.07
+    python3 .claude/scripts/tickets/ticket_tree.py prepare   --ticket T0.07 [--brief]
     python3 .claude/scripts/tickets/ticket_tree.py home      --ticket T0.07
-    python3 .claude/scripts/tickets/ticket_tree.py status    --ticket T0.07
+    python3 .claude/scripts/tickets/ticket_tree.py status    --ticket T0.07 [--brief]
     python3 .claude/scripts/tickets/ticket_tree.py start     --ticket T0.07                 (worker worktree, first step)
     python3 .claude/scripts/tickets/ticket_tree.py handoff   --ticket T0.07 --task K01      (worker worktree, last step)
     python3 .claude/scripts/tickets/ticket_tree.py integrate --ticket T0.07 --task K01 [--task K02 ...] [--resolved]
     python3 .claude/scripts/tickets/ticket_tree.py integrate-team --ticket T1.13 --contract <file> --handoff <file> [--handoff ...]
+    python3 .claude/scripts/tickets/ticket_tree.py track     --ticket T0.07 --path <file> [--path ...]   (coordinator only)
     python3 .claude/scripts/tickets/ticket_tree.py diff      --ticket T0.07 [--from TREE] [--name-only]
     python3 .claude/scripts/tickets/ticket_tree.py changes   --ticket T0.07 [--write | --check]
     python3 .claude/scripts/tickets/ticket_tree.py docs      --ticket T0.07                 (prints nothing when all is well)
@@ -87,7 +93,8 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
 
 - ``prepare`` creates the home from ``origin/develop`` (``develop`` without a remote) and moves the ticket's folder
   ``docs/tickets/<ID>/`` into it from the checkout it runs in. Run again, it keeps the home and its work.
-- ``home`` prints the home's path.
+- ``home`` prints the home's path. ``status`` prints the integrated tasks, the last integrated tree and the ticket's
+  own files; with ``--brief``, as ``prepare --brief``, it prints their number (``path_count``) instead of the list.
 - ``start`` copies the home's uncommitted work into a fresh worker worktree, and records the tree it starts from in
   the worktree's git directory (``erp-base-tree``, also read by ``.claude/hooks/check_touched.py``). A worker created
   from another commit (``develop`` moved since the ticket started) is first moved to the home's commit. It first turns
@@ -105,6 +112,11 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   worktree beside the main checkout. A conflict aborts the pick and sends the contract back to Draft for the
   architect (BR-F25-26); a clean run runs the contract's checks and records a candidate or a rejected one. It
   merges, pushes and resolves nothing. The record is ``<git common dir>/erp/<ID>/team/integration.json``.
+- ``track`` adds files the coordinator (the person's session, never a worker) changed in the home outside the plan,
+  such as a backlog line in ``pyproject.toml``, to the ticket's own files, so that ``diff``, ``changes``, the
+  verifier's clean tree and ``finish`` include them (TKT-5, TKT-19). It refuses a path that names no file, a worker
+  worktree, a ticket not prepared, and a file another open ticket holds (its folder, its tasks' files or its plan's,
+  as the start rule's file lock, TKT-16), and then adds nothing. Run again, it adds nothing twice.
 - ``changes`` writes the table of changed files and line ranges between ``<!-- changes -->`` markers of
   ``EXPLAIN.md`` (TKT-14), leaving out the ticket's own folder. Every file and every line range in it is a link.
 - ``docs`` checks ``EXPLAIN.md`` and ``IMPLEMENTATION.md`` (TKT-14): the changes table is up to date, no placeholder
@@ -138,6 +150,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         "handoff",
         "integrate",
         "integrate-team",
+        "track",
         "diff",
         "changes",
         "docs",
@@ -161,6 +174,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         self.reads = TicketReads(self.git, self.trees, self.states, self.homes)
         self.worker = WorkerTree(self.git, self.trees, self.states, self.homes)
         self.integrator = TicketIntegrator(self.notes, self.git, self.trees, self.states, self.homes)
+        self.tracker = TicketTracker(self.git, self.states, self.homes)
         self.table = ChangesTable(self.git, self.trees, self.states, self.homes)
         self.documents = TicketDocuments(self.table)
         self.finisher = TicketFinisher(
@@ -194,6 +208,10 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
                 command.add_argument("--task", action="append", required=True)
             if name == "integrate":
                 command.add_argument("--resolved", action="store_true")
+            if name in ("status", "prepare"):
+                command.add_argument("--brief", action="store_true")
+            if name == "track":
+                command.add_argument("--path", action="append", required=True)
             if name == "integrate-team":
                 command.add_argument("--contract", required=True)
                 command.add_argument("--handoff", action="append", required=True)
@@ -207,6 +225,24 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
                 mode.add_argument("--write", action="store_true")
                 mode.add_argument("--check", action="store_true")
         return root
+
+    def _shown(self, output: Dict[str, object], brief: bool) -> Dict[str, object]:
+        """Return the output of ``status`` or ``prepare``, with the number of the ticket's own files when brief.
+
+        Args:
+            output (Dict[str, object]): The output, with its list ``paths``.
+            brief (bool): Whether to print ``path_count`` instead of the list.
+
+        Returns:
+            Dict[str, object]: The output to print.
+        """
+        if not brief:
+            return output
+        paths = output.get(TicketStates.PATHS_KEY)
+        shown = {key: value for key, value in output.items() if key != TicketStates.PATHS_KEY}
+        shown["path_count"] = len(paths) if isinstance(paths, list) else 0
+        self.logger.debug("Left out the %d own files of the output.", shown["path_count"])
+        return shown
 
     def _integrate_team(
         self, top: Path, ticket: str, contract: Path, handoffs: List[Path]
@@ -248,13 +284,13 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         ticket = str(args.ticket)
         match args.command:
             case "prepare":
-                return self.shared.prepare(top, ticket), 0
+                return self._shown(self.shared.prepare(top, ticket), args.brief), 0
             case "follow-develop":
                 return self.shared.follow_develop(top), 0
             case "home":
                 return {"home": str(self.homes.home_of(top, ticket))}, 0
             case "status":
-                return self.reads.status(top, ticket), 0
+                return self._shown(self.reads.status(top, ticket), args.brief), 0
             case "start":
                 return self.worker.start_worker(top, ticket), 0
             case "handoff":
@@ -264,6 +300,8 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
             case "integrate-team":
                 handoffs = [Path(path).resolve() for path in args.handoff]
                 return self._integrate_team(top, ticket, Path(args.contract).resolve(), handoffs)
+            case "track":
+                return self.tracker.track(top, ticket, args.path), 0
             case "diff":
                 return self.reads.diff(top, ticket, args.from_tree, args.name_only), 0
             case "changes":

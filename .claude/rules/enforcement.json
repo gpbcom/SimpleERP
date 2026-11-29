@@ -149,6 +149,16 @@
         "kind": "test",
         "path": "tests/harness/ticket_tree/test_ticket_tree_worker_lfs.py",
         "what": "start turns the LFS filter off in a worker holding pointers only, no later git command of the worker runs it, the main checkout keeps it, a worker holding the images keeps it"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "track adds a coordinator's fix outside the plan to the ticket's own files, refusing a file another open ticket holds, and adds nothing twice (gap 11 of T1.17)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/track/test_ticket_tree_track.py",
+        "what": "a tracked fix reaches the diff, the verifier's clean tree and the one commit; tracking again adds nothing; a file another open ticket holds, a worker worktree, a ticket not prepared or a path outside the repository is refused with nothing added"
       }
     ],
     "TKT-6": [
@@ -283,6 +293,16 @@
         "kind": "agent",
         "path": ".claude/agents/integrator.md",
         "what": "called only when integrate stops, and for finish"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/gate_output/test_gate_output_size.py",
+        "what": "the run gate's status and prepare, as ticket-run.js writes them, print under 2,000 bytes for a ticket of 90 files and still give the integrated tasks, the home and the tree; other callers keep the paths (gap 5 of T1.17)"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-run.js",
+        "what": "the gate runs ticket_tree.py status and prepare with --brief: the integrated tasks, the home and the tree, not the list of the ticket's own files"
       }
     ],
     "TKT-8": [
@@ -672,6 +692,11 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
         "what": "the test-writer proves its tests load (collection, type check, Playwright listing) before its hand-off"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/track/test_ticket_tree_track.py",
+        "what": "a blocking file no task owns, fixed by the coordinator and tracked with ticket_tree.py track, is in the verifier's clean tree and the commit"
       }
     ],
     "TKT-20": [

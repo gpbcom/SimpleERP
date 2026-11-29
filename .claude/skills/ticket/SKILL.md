@@ -55,6 +55,10 @@ approved brief or check is approved again and recorded in 📝 Events before the
   At most 8 agents run at once per ticket (TKT-4).
 - **Integrator:** after each wave, applies the wave's hand-offs to the home in task order with `ticket_tree.py
   integrate`.
+- **A fix of the coordinator (TKT-5, TKT-19):** a file no task owns that the main session changes in the home to
+  unblock the ticket (a backlog line in `pyproject.toml`) is tracked at once with `ticket_tree.py track --ticket <ID>
+  --path <file>`, never by editing `.git/erp/<ID>/state.json`: the verifier's clean tree and the one commit then hold
+  it. A file another open ticket holds is refused.
 - **Verifier:** runs `checks.py` for the ticket, in its home. A failure goes back to the agent that owns the files, at
   most twice. A failure flagged `environment` goes to nobody: the run stops and the person fixes the environment
   (TKT-6).
@@ -103,7 +107,7 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | `scripts/check_plan.py` | `python3 .claude/skills/ticket/scripts/check_plan.py <ID> [--min-parallel N]` | The task graph of `PLAN.md`: ids, agents, dependencies, files, waves, the Playwright task of the screens (TKT-21) |
 | `scripts/spec_ids.py` | `python3 .claude/skills/ticket/scripts/spec_ids.py <ID>...` | Prints the page of each specification ID, or `unknown` |
 | `.claude/scripts/tickets/checks.py` | `python3 .claude/scripts/tickets/checks.py --ticket <ID> [--base develop]` | Every applicable check of the code and the specifications, with the verdict in JSON |
-| `.claude/scripts/tickets/ticket_tree.py` | `python3 .claude/scripts/tickets/ticket_tree.py <command> --ticket <ID>` | The uncommitted work: `prepare`, `status`, `start`, `handoff`, `integrate`, `diff`, `changes` (the files and lines table of `EXPLAIN.md`), `docs` (every file and line of `EXPLAIN.md` and `IMPLEMENTATION.md` is a working clickable link), `finish` (the single commit, refused while `docs` finds a problem) |
+| `.claude/scripts/tickets/ticket_tree.py` | `python3 .claude/scripts/tickets/ticket_tree.py <command> --ticket <ID>` | The uncommitted work: `prepare`, `status`, `start`, `handoff`, `integrate`, `track` (a coordinator's fix outside the plan), `diff`, `changes` (the files and lines table of `EXPLAIN.md`), `docs` (every file and line of `EXPLAIN.md` and `IMPLEMENTATION.md` is a working clickable link), `finish` (the single commit, refused while `docs` finds a problem) |
 | `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py watch --every 120 --run <run id>` | The progress report of a run, every 2 minutes (TKT-9) |
 | `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py timings --ticket <ID> --write` | Elapsed time and tokens in `PROGRESS.md` (TKT-10) |
 | `.claude/scripts/team/worker_worktrees.py` | `python3 .claude/scripts/team/worker_worktrees.py start --ticket <ID> --contract <path>` | The agent team's worktrees: one worktree and one local `team/<ID>/<role>` branch per role with tasks, from the contract's starting commit (TKT-32) |
