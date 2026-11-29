@@ -118,7 +118,12 @@ backend/shared/country-rules/
 │   │   ├── config/                   # CountryRulesConfig (packs_dir)
 │   │   ├── packs/                    # CountryPack
 │   │   ├── rules/                    # CountryRule and RuleVersion
-│   │   └── exceptions/               # SE exceptions: config, packs, rules, versions, errors
+│   │   └── exceptions/               # SE exceptions, grouped by model and family (see below)
+│   │       ├── country_rules_config_exceptions.py  # SEInvalidCountryRulesConfigException and its errors
+│   │       ├── country_pack_exceptions.py          # SEInvalidCountryPackException and its errors
+│   │       ├── country_rule_exceptions.py          # SEInvalidCountryRuleException and its errors
+│   │       ├── rule_version_exceptions.py          # SEInvalidRuleVersionException and its errors
+│   │       └── country_rules_errors.py             # SECountryRulesError family
 │   ├── storage/packs/                # CountryPackRepository, reads and keeps the packs
 │   └── service/rules/                # CountryRules, answers the value in force
 └── tests/                            # Mirrors src/erp_country_rules/, with a sample pack for a made-up country

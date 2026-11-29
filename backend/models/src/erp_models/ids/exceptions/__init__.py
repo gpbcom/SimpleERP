@@ -1,7 +1,7 @@
-from erp_models.ids.exceptions.se_company_id_invalid_value import SECompanyIdInvalidValue
-from erp_models.ids.exceptions.se_invalid_company_id_exception import SEInvalidCompanyIdException
-from erp_models.ids.exceptions.se_invalid_record_id_exception import SEInvalidRecordIdException
-from erp_models.ids.exceptions.se_record_id_invalid_value import SERecordIdInvalidValue
+from __future__ import annotations
+
+from erp_models.ids.exceptions.company_id_exceptions import SECompanyIdInvalidValue, SEInvalidCompanyIdException
+from erp_models.ids.exceptions.record_id_exceptions import SEInvalidRecordIdException, SERecordIdInvalidValue
 
 __all__ = [
     "SECompanyIdInvalidValue",

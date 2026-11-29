@@ -1,4 +1,11 @@
-from erp_models.times.exceptions.se_invalid_utc_timestamp_exception import SEInvalidUtcTimestampException
-from erp_models.times.exceptions.se_utc_timestamp_invalid_instant import SEUtcTimestampInvalidInstant
+from __future__ import annotations
 
-__all__ = ["SEInvalidUtcTimestampException", "SEUtcTimestampInvalidInstant"]
+from erp_models.times.exceptions.utc_timestamp_exceptions import (
+    SEInvalidUtcTimestampException,
+    SEUtcTimestampInvalidInstant,
+)
+
+__all__ = [
+    "SEInvalidUtcTimestampException",
+    "SEUtcTimestampInvalidInstant",
+]

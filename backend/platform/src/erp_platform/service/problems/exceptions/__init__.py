@@ -1,4 +1,8 @@
-from erp_platform.service.problems.exceptions.se_problem_error import SEProblemError
-from erp_platform.service.problems.exceptions.se_problem_unknown_code_error import SEProblemUnknownCodeError
+from __future__ import annotations
 
-__all__ = ["SEProblemError", "SEProblemUnknownCodeError"]
+from erp_platform.service.problems.exceptions.problem_errors import SEProblemError, SEProblemUnknownCodeError
+
+__all__ = [
+    "SEProblemError",
+    "SEProblemUnknownCodeError",
+]

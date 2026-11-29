@@ -113,7 +113,9 @@ backend/shared/config/
 │   │   └── environment_overrides.py     # The ERP__SECTION__FIELD variables
 │   └── models/
 │       ├── config_section.py            # Base of every section, guards the _key fields
-│       └── exceptions/                  # SEAppConfig* (loading) and SEConfigSection* (sections)
+│       └── exceptions/
+│           ├── app_config_errors.py     # SEAppConfig* errors of loading the file
+│           └── config_section_exceptions.py  # SEConfigSection* errors of a section
 └── tests/                               # Mirrors src/erp_config/
 ```
 

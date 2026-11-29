@@ -77,10 +77,10 @@ flowchart LR
 
 1. **Read the file.** [`LoggingSetup`](src/erp_logging/setup/logging_setup.py) reads the YAML with `yaml.safe_load`. A
    file that cannot be read, or that is not a mapping, raises
-   [`SELoggingConfigUnreadableError`](src/erp_logging/models/exceptions/se_logging_config_unreadable_error.py).
+   [`SELoggingConfigUnreadableError`](src/erp_logging/models/exceptions/logging_setup_errors.py).
 2. **Inject the service.** It writes the service name into the `context` filter, so one reference file serves every
    service. A file with no `context` filter raises
-   [`SELoggingConfigInvalidError`](src/erp_logging/models/exceptions/se_logging_config_invalid_error.py).
+   [`SELoggingConfigInvalidError`](src/erp_logging/models/exceptions/logging_setup_errors.py).
 3. **Move the files.** Every handler file is moved into the `logs_dir` folder, which is created, so a service never
    writes elsewhere.
 4. **Apply it.** `dictConfig` installs the console, file and JSON handlers on the root logger at `DEBUG`. A refusal is
@@ -124,7 +124,7 @@ backend/shared/logging/
 │   ├── context/                      # LogContext: company and request in contextvars
 │   ├── filters/                      # ContextFilter: tags each record
 │   ├── formatters/                   # JsonLinesFormatter: one JSON object per line
-│   └── models/exceptions/            # SELoggingSetupError and its two children
+│   └── models/exceptions/            # logging_setup_errors.py: SELoggingSetupError and its two children
 └── tests/                            # Mirrors src/erp_logging/
 ```
 

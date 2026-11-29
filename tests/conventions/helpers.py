@@ -61,6 +61,9 @@ LAYOUT_PENDING: FrozenSet[str] = frozenset(
         "platform",
     }
 )
+# The workspace packages, by distribution name, that the rules of T1.38 (``enums.py`` and exceptions grouped per model)
+# still skip. It is empty since T1.41: every open package is converted. T1.44 removes the list.
+SHAPES_PENDING: FrozenSet[str] = frozenset()
 # The packages the entity-layer and shared-name rules of T1.39 skip: every package of ``LAYOUT_PENDING``, and
 # ``devops``, whose ``enums.py`` and grouped exceptions are done (T1.38) but whose services and repositories are
 # converted by T1.40, which removes its name. T1.44 removes the list.
@@ -164,7 +167,12 @@ def layout_pending(package_folder: Path) -> bool:
     return distribution_name(package_folder) in LAYOUT_PENDING
 
 
+def shapes_pending(package_folder: Path) -> bool:
+    """Tell whether a package folder still escapes the rules of T1.38: its name is in ``SHAPES_PENDING``."""
+    return distribution_name(package_folder) in SHAPES_PENDING
+
+
 def layout_converted(package_folder: Path) -> bool:
-    """Tell whether a package folder is converted to the layout of D576: it has a name not in ``LAYOUT_PENDING``."""
+    """Tell whether the rules of T1.38 judge a package folder: it has a name not in ``SHAPES_PENDING``."""
     name = distribution_name(package_folder)
-    return name is not None and name not in LAYOUT_PENDING
+    return name is not None and name not in SHAPES_PENDING

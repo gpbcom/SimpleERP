@@ -1,10 +1,12 @@
-from erp_platform.models.problems.exceptions.se_invalid_problem_details_exception import (
+from __future__ import annotations
+
+from erp_platform.models.problems.exceptions.problem_details_exceptions import (
     SEInvalidProblemDetailsException,
+    SEProblemDetailsInvalidCode,
+    SEProblemDetailsInvalidDetail,
+    SEProblemDetailsInvalidStatus,
+    SEProblemDetailsInvalidTitle,
 )
-from erp_platform.models.problems.exceptions.se_problem_details_invalid_code import SEProblemDetailsInvalidCode
-from erp_platform.models.problems.exceptions.se_problem_details_invalid_detail import SEProblemDetailsInvalidDetail
-from erp_platform.models.problems.exceptions.se_problem_details_invalid_status import SEProblemDetailsInvalidStatus
-from erp_platform.models.problems.exceptions.se_problem_details_invalid_title import SEProblemDetailsInvalidTitle
 
 __all__ = [
     "SEInvalidProblemDetailsException",

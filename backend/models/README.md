@@ -112,8 +112,10 @@ flowchart TD
 2. **Validators.** Every field has its own `@field_validator`, in mode `before`, that raises the field's own `SE`
    exception, for example [`Money`](src/erp_models/money/money.py). `None` becomes the default, a `bool` is refused
    where a number is expected, and strings are stripped.
-3. **Exceptions.** An exception lives in its sub-package's `exceptions/` folder, and the folder's `__init__.py`
-   re-exports it through a sorted `__all__`, so callers import from the package (`erp_models.money.exceptions`).
+3. **Exceptions.** A model's exceptions share one grouped file, `exceptions/<model>_exceptions.py`, opened by its base
+   `SEInvalid<Model>Exception`, and an error family shares `exceptions/<domain>_errors.py`. The folder's `__init__.py`
+   re-exports them through a sorted `__all__`, so callers import from the package (`erp_models.money.exceptions`). The
+   layout follows [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md).
 4. **Catalogues.** [`YamlCatalog.load(path)`](src/erp_models/catalogs/yaml_catalog.py) reads a UTF-8 YAML mapping and
    raises the catalogue's `UNREADABLE` exception, so data stays out of Python code.
 
@@ -125,9 +127,9 @@ reports with the message, and each message text comes from a translation key.
 
 | Base | `CODE` | Parent of |
 | --- | --- | --- |
-| [`SEException`](src/erp_models/exceptions/se_exception.py) | `UNEXPECTED-ERROR-01` | The root of every `SE` exception |
-| [`SEError`](src/erp_models/exceptions/se_error.py) | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error`, such as [`SEOperationNotSupportedError`](src/erp_models/exceptions/errors/se_operation_not_supported_error.py) (`OPERATION-NOT-SUPPORTED-01`, answered 405) |
-| [`SEInvalidModelException`](src/erp_models/exceptions/se_invalid_model_exception.py) | `INVALID-INPUT-01` | Every model exception, `SEInvalid<Model>Exception` |
+| [`SEException`](src/erp_models/exceptions/base_exceptions.py) | `UNEXPECTED-ERROR-01` | The root of every `SE` exception |
+| [`SEError`](src/erp_models/exceptions/base_exceptions.py) | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error`, such as [`SEOperationNotSupportedError`](src/erp_models/exceptions/errors/operation_not_supported_errors.py) (`OPERATION-NOT-SUPPORTED-01`, answered 405) |
+| [`SEInvalidModelException`](src/erp_models/exceptions/base_exceptions.py) | `INVALID-INPUT-01` | Every model exception, `SEInvalid<Model>Exception` |
 
 - **An `SE` exception never subclasses `ValueError`.** Pydantic catches a `ValueError` raised inside a validator and
   wraps it in its own `ValidationError`, so the specific exception would be lost to the caller. The bases derive from
@@ -171,12 +173,14 @@ an entry with a missing field fails the build.
 
 ### StrEnum conventions
 
-[`test_str_enum_conventions.py`](tests/test_str_enum_conventions.py) enforces these rules on every `StrEnum`:
+Every `StrEnum` of a folder shares that folder's one `enums.py`, sorted by name, and no folder is named `enums`
+([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). The
+[`test_str_enum_conventions.py`](tests/test_str_enum_conventions.py) test enforces these rules on every `StrEnum`:
 
 - the class carries `@unique`
-- each enum is in its own file, named after it in snake case (`PaymentStatus` in `payment_status.py`)
 - its members are listed under `Attributes:` in the docstring
-- the `enums/` package's `__init__.py` re-exports it
+- it sits in its folder's `enums.py`, whose enums are sorted by name
+- no folder is named `enums`
 
 ## 🕸️ Code graph
 
@@ -206,7 +210,7 @@ backend/models/
 │   ├── catalogs/               # YamlCatalog
 │   ├── errors/                 # catalogs/ (ErrorCatalog) and entries/ (ErrorCodeEntry)
 │   ├── events/                 # EventEnvelope
-│   ├── exceptions/             # SEException, SEError, SEInvalidModelException, errors/ (SEOperationNotSupportedError)
+│   ├── exceptions/             # base_exceptions.py (SEException, SEError, SEInvalidModelException), errors/ (SEOperationNotSupportedError)
 │   ├── idempotency/            # IdempotencyKey
 │   ├── ids/                    # RecordId, CompanyId
 │   ├── money/                  # Money
@@ -215,7 +219,8 @@ backend/models/
 └── tests/                      # Mirrors src/erp_models/, plus the StrEnum conventions
 ```
 
-Each sub-package holds its models and an `exceptions/` folder with one file per exception.
+Each sub-package holds its models, its `exceptions/` folder with one grouped file per model (`<model>_exceptions.py`)
+or error family (`<domain>_errors.py`), and its `enums.py` when it has enums.
 
 ## 🚀 Usage
 

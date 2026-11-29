@@ -1,18 +1,20 @@
-from erp_testing.models.postgres.exceptions.config import (
-    SEInvalidPostgresServerConfigException,
-    SEPostgresServerConfigInvalidDatabase,
-    SEPostgresServerConfigInvalidSearchDirs,
-    SEPostgresServerConfigInvalidStartTimeoutS,
-    SEPostgresServerConfigInvalidUser,
-)
-from erp_testing.models.postgres.exceptions.connection import (
+from __future__ import annotations
+
+from erp_testing.models.postgres.exceptions.postgres_connection_exceptions import (
     SEInvalidPostgresConnectionException,
     SEPostgresConnectionInvalidDatabase,
     SEPostgresConnectionInvalidHost,
     SEPostgresConnectionInvalidPort,
     SEPostgresConnectionInvalidUser,
 )
-from erp_testing.models.postgres.exceptions.server import (
+from erp_testing.models.postgres.exceptions.postgres_server_config_exceptions import (
+    SEInvalidPostgresServerConfigException,
+    SEPostgresServerConfigInvalidDatabase,
+    SEPostgresServerConfigInvalidSearchDirs,
+    SEPostgresServerConfigInvalidStartTimeoutS,
+    SEPostgresServerConfigInvalidUser,
+)
+from erp_testing.models.postgres.exceptions.postgres_test_server_errors import (
     SEPostgresBinariesNotFoundError,
     SEPostgresTestServerError,
     SEPostgresTestServerNotStartedError,

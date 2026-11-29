@@ -45,7 +45,8 @@ line ([D406](../../docs/specs/06-decisions/technical/d406-back-end.md)). It foll
 [back-end architecture](../../docs/technical/architecture/backend.md). Its package is `erp_platform`, not
 `platform`, which would shadow the standard-library module.
 
-**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 has moved this service to `backend/platform/`, as D576 decides. T1.41 to T1.43 are still to come: T1.41 groups its enums and exceptions, T1.42 moves its models into `erp_models` by kind, and T1.43 makes its `service/` and `storage/` three services and two repositories on `BaseService` and `BaseRepository`. Each of them updates this README and its graph.
+**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 has moved this service to `backend/platform/`, as D576 decides. T1.41 groups its enums in one `enums.py` per model folder and its exceptions in grouped files under `exceptions/`, in
+`models/`, `service/` and `storage/`. T1.42 and T1.43 are still to come: T1.42 moves its models into `erp_models` by kind, and T1.43 makes its `service/` and `storage/` three services and two repositories on `BaseService` and `BaseRepository`. Each of them updates this README and its graph.
 
 It imports [`erp_models`](../models/README.md) and four libraries of [`backend/shared/`](../shared/README.md):
 [`config`](../shared/config/README.md), [`context`](../shared/context/README.md),
@@ -173,8 +174,12 @@ backend/platform/
 ├── src/erp_platform/
 │   ├── api/                      # app_factory.py, dependencies.py, exception_handlers/ (ProblemHandler), v1/health.py
 │   ├── service/                  # health/, problems/ and contracts/ (ContractService, ContractComparator)
+│   │   ├── problems/exceptions/  # problem_errors.py, the SEProblem* error family
 │   ├── storage/                  # catalogs/ (error codes) and contracts/ (OpenAPI documents)
-│   └── models/                   # config/, health/, problems/ and contracts/, with enums and exceptions
+│   │   ├── catalogs/exceptions/  # error_code_storage_errors.py, the SEStorage* error family
+│   └── models/                   # config/, health/, problems/ and contracts/
+│       ├── */enums.py            # The StrEnums of each model folder (health and contracts)
+│       └── */exceptions/         # Each model's exceptions, grouped by model (config, health, problems, contracts)
 └── tests/                        # Mirrors src/erp_platform/, plus conf, contracts and image
 ```
 

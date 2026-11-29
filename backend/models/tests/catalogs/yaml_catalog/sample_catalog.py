@@ -5,8 +5,10 @@ from typing import ClassVar, List, Type
 from pydantic import Field, JsonValue, field_validator
 
 from erp_models.catalogs.yaml_catalog import YamlCatalog
-from tests.catalogs.yaml_catalog.se_sample_catalog_invalid_names import SESampleCatalogInvalidNames
-from tests.catalogs.yaml_catalog.se_sample_catalog_unreadable import SESampleCatalogUnreadable
+from tests.catalogs.yaml_catalog.exceptions.sample_catalog_exceptions import (
+    SESampleCatalogInvalidNames,
+    SESampleCatalogUnreadable,
+)
 
 
 class SampleCatalog(YamlCatalog):

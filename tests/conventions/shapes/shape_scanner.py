@@ -27,7 +27,14 @@ class ShapeScanner:
         MODEL_END (str): The end of the first class of a model's exceptions.
         FAMILY_PREFIX (str): The start of the first class of a family of errors.
         FAMILY_END (str): The end of the first class of a family of errors.
+        SE_ROOTS_FILE (str): The one file, relative to the root, that holds the roots of the SE hierarchy.
+        SE_ROOTS (FrozenSet[str]): The three root classes of the SE hierarchy, accepted in that file only.
         root (Path): The repository tree read.
+
+    Notes:
+        The roots of the SE hierarchy are the bases every grouped file derives from, so no grouped file can open with
+        them: they fit neither the ``<model>_exceptions.py`` nor the ``<domain>_errors.py`` pattern.
+        **The exemption is exactly these three names in exactly that file**, and nowhere else.
     """
 
     ENUM_BASES: ClassVar[FrozenSet[str]] = frozenset({"Enum", "StrEnum", "IntEnum", "Flag", "IntFlag"})
@@ -41,6 +48,8 @@ class ShapeScanner:
     MODEL_END: ClassVar[str] = "Exception"
     FAMILY_PREFIX: ClassVar[str] = "SE"
     FAMILY_END: ClassVar[str] = "Error"
+    SE_ROOTS_FILE: ClassVar[str] = "backend/models/src/erp_models/exceptions/base_exceptions.py"
+    SE_ROOTS: ClassVar[FrozenSet[str]] = frozenset({"SEException", "SEError", "SEInvalidModelException"})
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -175,6 +184,8 @@ class ShapeScanner:
         offenders: List[str] = []
         for path, node in classes:
             if node.name not in exceptions:
+                continue
+            if self._relative(path) == self.SE_ROOTS_FILE and node.name in self.SE_ROOTS:
                 continue
             first = firsts[path]
             derived = self._derived(self._classes(path), frozenset({first.name}))
