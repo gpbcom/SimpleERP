@@ -13,7 +13,7 @@ dev = ["pytest>=8.4.0", "pytest-asyncio>=1.2.0", "pytest-timeout>=2.4.0", "pytes
 erp-models = { workspace = true }
 
 [build-system]
-requires = ["uv_build>=0.12.21,<0.13"]
+requires = ["uv_build>=0.12.21,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
