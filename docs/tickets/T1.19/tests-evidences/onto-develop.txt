@@ -1,0 +1,4 @@
+# onto develop
+(checked by checks.py itself, on the ticket's own files only)
+
+The code checks ran on the ticket's own changes merged onto origin/develop 4e7e4b6dae40, as CI merges them.
