@@ -156,7 +156,9 @@ class LockRebuilder:
         Raises:
             SETicketTreeError: When a lock cannot be rebuilt from the ticket's own files: CI would refuse it too.
         """
-        changed = self.git.command(home, "diff", "--name-only", "HEAD", self.trees.snapshot(home), "--", *paths)[1]
+        changed = self.git.command(
+            home, "diff", "--no-renames", "--name-only", "HEAD", self.trees.snapshot(home), "--", *paths
+        )[1]
         own = [name for name in changed.splitlines() if name]
         wanted = self.locks_to_rebuild(home, own)
         notes = [

@@ -173,6 +173,11 @@
         "what": "the checks run in a clean tree holding only the ticket's own work; a missing project module is a code failure; a failure names the file the tool reports"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/checks/moves/test_checks_moved_files.py",
+        "what": "a moved file is listed at its old and its new path, so the clean tree never keeps it at its old place"
+      },
+      {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
         "what": "verify, review, documents, code review, then finish"
