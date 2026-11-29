@@ -275,6 +275,11 @@
         "what": "every agent has the model and effort of TKT-7"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/plan/test_plan_outline.py",
+        "what": "the plan outline the run gate relays leaves out the interfaces and stays small"
+      },
+      {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
         "what": "one runner step per gate, each verdict its exit code; the integrator only on a conflict and at finish (LV-P0-04, LV-P0-05)"

@@ -23,6 +23,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - **A gate prints only what it reads.** The run gate runs `ticket_tree.py status --brief` and `prepare --brief`: the
   integrated tasks, the home and the tree, with the number of the ticket's own files (`path_count`) instead of their
   list. Every other caller keeps the full output.
+- **What a gate prints must stay small enough for the runner to relay whole.** `plan.py outline` leaves out the fields
+  the gate never reads (`brief`, `done_when` and the pinned `interface`, which the brief already holds): a plan of 30
+  tasks with long interfaces prints under 4,000 bytes. A runner that cannot relay its output ends without a result.
 - **The sonnet integrator is called only when `ticket_tree.py integrate` stops** (a conflict to resolve by hand, or any
   other refusal), with what it printed, and for `finish`. A wave that applies cleanly is integrated by the runner.
 - The planner has 40 turns: its facts are gathered before it runs (TKT-3), so it reads only the code the ticket
@@ -31,7 +34,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 **Why:** cost grows with the number of agents and the size of their context; quality matters most at the plan and
 the review. In P0 (`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-04 and LV-P0-05) the runner took 404 steps and
 36.64M tokens, at least 35k a step for one command, and the integrator 302 steps and 47.98M sonnet tokens of which
-0.05 % was output: it mostly ran one command that needed no model. In T1.17 the gate printed the list of the ticket's
+0.05 % was output: it mostly ran one command that needed no model. In T1.19 the outline printed every task's pinned interface, 33 KB of which 27.7 KB were interfaces, and the runner
+ended without a result twice. In T1.17 the gate printed the list of the ticket's
 90 files twice, from `status` and `prepare`, some 40 KB that overflowed the runner.
 
 **Check:** the token use per agent is logged in `PROGRESS.md` from the workflow's report. The tests of
@@ -39,4 +43,5 @@ the review. In P0 (`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-04 and LV-P0-0
 (`test_batched_steps.py`), the run gate is one runner step and the integrator is called only on a conflict
 (`test_run_gate_and_integration.py`), each run under node with stand-in agents, and the gate's `status` and
 `prepare`, as `ticket-run.js` writes them, print under 2,000 bytes for a ticket of 90 files and still give the
-integrated tasks, the home and the tree (`gate_output/test_gate_output_size.py`).
+integrated tasks, the home and the tree (`gate_output/test_gate_output_size.py`), and the outline of a plan with long interfaces holds only the keys the gate
+reads and stays under 4,000 bytes (`tests/harness/plan/test_plan_outline.py`).

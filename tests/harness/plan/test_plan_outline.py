@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+from pathlib import Path
+from typing import Dict, List
+
+# Third-party imports
+import pytest
+
+# First-party imports
+from erp_harness.plans.commands.plan_command import PlanCommand
+
+TICKET = "T9.99"
+OUTLINE_KEYS = {"id", "title", "agent", "depends_on", "files", "wave"}
+OUTLINE_BUDGET_BYTES = 4_000
+TASK_COUNT = 30
+INTERFACE = "class Thing: def run(self) -> None. " * 100
+
+
+def a_task(number: int) -> Dict[str, object]:
+    return {
+        "id": f"K{number:02d}",
+        "title": f"Task {number}",
+        "agent": "implementer",
+        "depends_on": [],
+        "files": [f"src/thing_{number}.py"],
+        "brief": f"Build it. Interface: {INTERFACE}",
+        "done_when": "The tests pass. " * 20,
+        "interface": INTERFACE,
+        "wave": 1,
+    }
+
+
+def write_plan(root: Path, tasks: List[Dict[str, object]]) -> None:
+    folder = root / "docs" / "tickets" / TICKET
+    folder.mkdir(parents=True)
+    (folder / "PLAN.md").write_text(f"# Plan\n\n## Task graph\n\n```json\n{json.dumps(tasks)}\n```\n", encoding="utf-8")
+
+
+def outline_of(root: Path, tasks: List[Dict[str, object]], capsys: pytest.CaptureFixture[str]) -> str:
+    write_plan(root, tasks)
+    assert PlanCommand(root=root).main(["outline", "--ticket", TICKET]) == 0
+    return capsys.readouterr().out
+
+
+class TestPlanOutline:
+    def test_the_outline_leaves_out_a_long_interface(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+        printed = outline_of(tmp_path, [a_task(1)], capsys)
+        assert INTERFACE not in printed
+        assert "interface" not in json.loads(printed)[0]
+
+    def test_the_outline_holds_only_the_keys_the_gate_reads(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        outline = json.loads(outline_of(tmp_path, [a_task(1)], capsys))
+        assert set(outline[0]) <= OUTLINE_KEYS
+
+    def test_the_outline_of_a_big_plan_stays_small_enough_to_relay(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        printed = outline_of(tmp_path, [a_task(n) for n in range(1, TASK_COUNT + 1)], capsys)
+        assert len(printed.encode("utf-8")) < OUTLINE_BUDGET_BYTES
+
+    def test_the_task_command_still_prints_the_brief_with_its_interface(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        write_plan(tmp_path, [a_task(1)])
+        assert PlanCommand(root=tmp_path).main(["task", "--ticket", TICKET, "--id", "K01"]) == 0
+        assert INTERFACE in capsys.readouterr().out
