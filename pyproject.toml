@@ -54,7 +54,6 @@ allowed-confusables = ["➖"]
 # a file removes its line; a new harness file is never added here.
 ".claude/scripts/github/board.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/github/branches.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
-".claude/scripts/github/publish.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/reports/efficiency.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/tickets/checks.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
 ".claude/scripts/tickets/tickets.py" = ["D", "N", "PT", "SIM", "B", "RUF", "G", "E501"]
