@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.tickets.tree.finish.commit_trailers import CommitTrailers
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 
@@ -18,6 +19,7 @@ class LocalMerge:
         ERROR_NAME (str): The name the note of a stopped merge gives its error.
         notes (List[str]): The notes for the person, in the order they arise: the command prints them on stderr.
         git (TicketGit): Runs git.
+        signature (CommitTrailers): Writes the sign-off and the co-author lines that end the merge commit.
         logger (Logger): Logger instance.
 
     Notes:
@@ -25,20 +27,30 @@ class LocalMerge:
           worktree, which is always removed.
         - The note of a stopped merge names its error ``TicketTreeError``, as it did before the error became
           ``SETicketTreeError`` (TKT-33): the stderr of the command does not change.
+        - The merge commit ends with the sign-off and the co-author lines, as the ticket's commit does (DCO, D376).
     """
 
     ERROR_NAME: ClassVar[str] = "TicketTreeError"
 
-    def __init__(self, notes: List[str], git: Optional[TicketGit] = None, logger: Optional[Logger] = None) -> None:
+    def __init__(
+        self,
+        notes: List[str],
+        git: Optional[TicketGit] = None,
+        signature: Optional[CommitTrailers] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Create the local merge.
 
         Args:
             notes (List[str]): The notes for the person, shared with the other parts of the command.
             git (Optional[TicketGit]): Runs git. Defaults to a new one.
+            signature (Optional[CommitTrailers]): Writes the last lines of the merge commit. Defaults to new ones on
+                ``git``.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
         self.git = git if git else TicketGit()
+        self.signature = signature if signature else CommitTrailers(self.git)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -56,11 +68,13 @@ class LocalMerge:
             str: The merge commit.
 
         Raises:
-            SETicketTreeError: When ``develop`` has changes, or does not merge the branch cleanly.
+            SETicketTreeError: When ``develop`` has changes, does not merge the branch cleanly, or git has no identity
+                to sign the merge off with.
         """
         develop = self.git.DEVELOP
         branch = self.git.current_branch(home)
         message = f"{ticket}: merge {branch} into {develop}"
+        trailers = self.signature.trailers(home)
         main = self.git.main_checkout(home)
         if self.git.current_branch(main) == develop:
             if not self.git.is_clean(main):
@@ -74,7 +88,9 @@ class LocalMerge:
             target.rmdir()
             self.git.command(main, "worktree", "add", "--quiet", str(target), develop)
         try:
-            code, output = self.git.command(target, "merge", "--no-ff", "--quiet", branch, "-m", message, check=False)
+            code, output = self.git.command(
+                target, "merge", "--no-ff", "--quiet", branch, "-m", message, "-m", trailers, check=False
+            )
             if code != 0:
                 self.git.command(target, "merge", "--abort", check=False)
                 self.logger.info("%s does not merge %s cleanly.", develop, branch)

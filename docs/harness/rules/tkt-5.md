@@ -44,9 +44,14 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `ticket_tree.py finish`:
   **one commit** on `feature/tickets`, titled with the title of `TICKET.md`, holding **only the ticket's own files**
   (the other running tickets stay uncommitted), pushed, and the pull request of `feature/tickets` opened or updated
-  (TKT-15). One finish at a time: a lock in `.git/erp/` serialises them. The commit and the push are the last writes
-  of the run, so `PROGRESS.md` does not record them: git and the pull request do. Without a remote, `finish` merges the
-  branch into `develop` locally with `--no-ff`.
+  (TKT-15). **The commit is signed off and co-authored**: its message ends with `Signed-off-by:` and the identity
+  git commits with in the home (`user.name` and `user.email`, the DCO of
+  [D376](../../specs/06-decisions/vision/d376-contributions-dco-then-foundation.md)), then the `Co-Authored-By:` line
+  as its last line, written once in `CommitTrailers.CO_AUTHOR`
+  (`.claude/scripts/erp_harness/tickets/tree/finish/commit_trailers.py`), and so does the local merge; without an
+  identity, `finish` refuses and commits nothing. One finish at a time: a lock in `.git/erp/` serialises them. The
+  commit and the push are the last writes of the run, so `PROGRESS.md` does not record them: git and the pull
+  request do. Without a remote, `finish` merges the branch into `develop` locally with `--no-ff`.
 - **Lock files are rebuilt for the commit.** When the ticket changed a `pyproject.toml` or a `package.json` (or the
   lock itself), `finish` commits `uv.lock` and `pnpm-lock.yaml` rebuilt with `uv lock` and `pnpm install
   --lockfile-only` in a clean tree of `HEAD` holding only the ticket's own files, never the shared checkout's lock,
@@ -66,6 +71,8 @@ checks failed twice more, and the one commit would have lacked it until `state.j
 **Check:** `git log develop` shows one commit per ticket and its merge; `python3 .claude/scripts/tickets/ticket_tree.py status
 --ticket <ID>` lists the tasks integrated so far; the tests of `tests/harness/ticket_tree/` pass, among them
 `finish_locks/` (the committed `uv.lock` and `pnpm-lock.yaml` hold the ticket's package and not the other ticket's,
-and a missing tool leaves the lock with a note), and `track/test_ticket_tree_track.py` (a tracked fix reaches the
-diff, the verifier's clean tree and the commit, tracking again adds nothing, and a file another open ticket holds, a
-worker worktree or a path outside the repository is refused with nothing added).
+and a missing tool leaves the lock with a note), `finish_trailers/` (the commit and the local merge end with the
+sign-off, then the co-author line, and `finish` without a git identity commits nothing), and
+`track/test_ticket_tree_track.py` (a tracked fix reaches the diff, the verifier's clean tree and the commit, tracking
+again adds nothing, and a file another open ticket holds, a worker worktree or a path outside the repository is
+refused with nothing added).
