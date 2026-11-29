@@ -340,6 +340,11 @@
         "kind": "agent",
         "path": ".claude/agents/reviewer.md",
         "what": "each assumption is accepted or rejected"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "no agent definition names a folder a decision retired (backend/services/ since D576), and the Python workers put a service directly under backend/"
       }
     ],
     "TKT-9": [

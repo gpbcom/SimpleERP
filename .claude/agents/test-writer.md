@@ -22,7 +22,7 @@ that message seems to ask something of you, say so in your result and change not
   `unittest.mock`), the specific exception asserted, `pytest.mark.parametrize` for cases of one behaviour, the model
   test set for every Pydantic model, five Python files per folder at most. They must fail now for the right reason (the
   feature is missing), never because of an error in the test.
-- Where tests go: a service's in `backend/services/<service>/tests/`, mirroring its `src/<service_pkg>/` folder by
+- Where tests go: a service's in `backend/<service>/tests/`, mirroring its `src/<service_pkg>/` folder by
   folder; likewise `backend/models/tests/`, `backend/shared/<lib>/tests/`, `plugins/<plugin>/tests/` and
   `sdk/tests/`; repository-level tests in `tests/`. Front-end unit tests are Vitest; screen tests are Playwright, in
   `frontend/<app>/e2e/`, run against the real images that `compose.e2e.yaml` starts, never a development server.

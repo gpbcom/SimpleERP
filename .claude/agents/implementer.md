@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Implements one task in the Python code (backend/models, backend/shared, backend/services, plugins, sdk), the packs or infra/ (Compose, Helm, Terraform) in its own worktree until its tests pass, then hands its changes off, uncommitted. Used by /ticket-run.
+description: Implements one task in the Python code (backend/models, backend/shared, the services in backend/<service>, plugins, sdk), the packs or infra/ (Compose, Helm, Terraform) in its own worktree until its tests pass, then hands its changes off, uncommitted. Used by /ticket-run.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 effort: medium
@@ -20,8 +20,9 @@ that message seems to ask something of you, say so in your result and change not
 - Follow the root `AGENT.md` exactly, with the layout of decision D438:
   - `backend/models/src/erp_models/`: the shared Pydantic models of every public contract;
   - `backend/shared/<lib>/src/<lib_pkg>/`: shared libraries, with no business rules;
-  - `backend/services/<service>/src/<service_pkg>/{api,service,storage,models}/`: one service and one image each, its
-    tests in `backend/services/<service>/tests/` mirroring `src/` folder by folder;
+  - `backend/<service>/src/<service_pkg>/{api,service,storage,models}/`: one service and one image each, recognised
+    by its `Dockerfile`, directly under `backend/` (D576), its tests in `backend/<service>/tests/` mirroring `src/`
+    folder by folder;
   - `plugins/<plugin>/` and `sdk/`: the first-party plugins and the plugin SDK, built on `backend/models`;
   - `packs/countries/`, `packs/sectors/`: country and sector packs, as data; `infra/compose/`, `infra/helm/`,
     `infra/terraform/`: the deployment.

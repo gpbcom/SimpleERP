@@ -41,7 +41,7 @@ tasks:
   TypeScript module (documents, configuration, charts). `check_plan.py` refuses a plan where an implementer creates a
   module and it, or a test-writer of its tests, pins none.
 - **Agents:** `test-writer` (tests, including Playwright tests in `frontend/<app>/e2e/`), `implementer` (Python:
-  `backend/models/`, `backend/shared/`, `backend/services/`, `plugins/`, `sdk/`, `packs/`, `infra/`),
+  `backend/models/`, `backend/shared/`, the services in `backend/<service>/`, `plugins/`, `sdk/`, `packs/`, `infra/`),
   `frontend-implementer` (`frontend/`), `doc-writer` (`README.md`, `docs/functional/`, `docs/technical/`). The
   specifications of `docs/specs/` are read-only: no task changes them.
 - **READMEs (TKT-29):** a ticket that adds a package, or changes the code of a folder that has a `README.md`, has a
