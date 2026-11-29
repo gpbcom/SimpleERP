@@ -53,10 +53,10 @@ layer may import `erp_models`, which imports no service and no library of `backe
 
 **Every service is a regular FastAPI application, and no package has a command line.**
 
-- A service's `api/` layer is its FastAPI application: the versioned routers (`/v1`) of `api/http/`, their `Depends`
-  providers, the middlewares and the exception handlers, and `api/app_factory.py`. `AppFactory.create()`, a
-  `@classmethod` that takes no argument, reads `conf/app.yaml` in the working folder, configures logging from
-  `conf/logger.yaml` and returns the `FastAPI` application.
+- A service's `api/` layer is its FastAPI application: the routers of `api/v1/`, their `Depends` providers, the
+  middlewares and the exception handlers, and `api/app_factory.py`. `AppFactory.create()`, a `@classmethod` that
+  takes no argument, reads `conf/app.yaml` in the working folder, configures logging from `conf/logger.yaml` and
+  returns the `FastAPI` application.
 - uvicorn serves it, in the image and on a laptop:
   `uvicorn --factory <service_pkg>.api.app_factory:AppFactory.create --host <host> --port <port>`. The address and the
   port are uvicorn's options, never the service's configuration.
@@ -176,6 +176,7 @@ Each step must pass before the next one starts:
 - A node without `__call__`, or with `run`.
 - A sync method declared after an async method of the same banner section of its class. See
   [File shape](#file-shape).
+- Code at module level in `src/`. See [File shape](#file-shape).
 - A `package.json` under `frontend/` whose package name is not in the `@simpleerp` scope, outside `node_modules`.
 - A type written with `|` (`int | None`, `str | int`) in any Python file of the repository, the harness's included.
   See [Typing](#typing).
@@ -208,8 +209,9 @@ An `enums/` or `exceptions/` package's `__init__.py` re-exports everything under
 package. Other code is imported by its full path: `from service.customers.customer_service import CustomerService`.
 
 Nothing else sits at module level, so there are no module constants, helper functions, module-level loggers or
-module-level applications. The only exception is `__all__`. Constants become `ClassVar` attributes in `UPPER_CASE`,
-above the constructor.
+module-level applications. The only exceptions are `__all__` and a service's `api/`: a router module holds its
+`router = APIRouter(...)` and the endpoints it decorates, and `api/dependencies.py` the `get_<x>` providers. Constants
+become `ClassVar` attributes in `UPPER_CASE`, above the constructor.
 
 Inside a class, the order is: constants and fields, `__init__`, validators, then these two banners. Leave out a banner
 whose section would be empty.

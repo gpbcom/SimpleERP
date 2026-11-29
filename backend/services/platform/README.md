@@ -94,11 +94,11 @@ The codes and their message keys are in [`conf/catalogs/error_codes.yaml`](conf/
 flowchart TD
     uvicorn[uvicorn --factory] --> AF[AppFactory.create]
     AF -->|reads| CONF[conf/app.yaml and logger.yaml]
-    AF --> AB[AppBuilder.build]
-    AB --> HR[HealthRouter, GET /v1/health]
+    AF --> AB[AppFactory.build]
+    AB --> HR[api/v1/health.py, GET /v1/health]
     AB --> PH[ProblemHandler]
     AB --> MW[CompanyContextMiddleware, from erp_context]
-    HR --> HS[HealthService]
+    HR -->|Depends get_health_service| HS[HealthService]
     PH --> PS[ProblemService]
     PS --> ERP[ErrorCodeRepository]
     ERP --> YAML[(error_codes.yaml)]
@@ -112,15 +112,19 @@ Each layer calls only the one below it: `api` calls `service`, `service` calls `
 
 1. **Start.** uvicorn calls [`AppFactory.create`](src/erp_platform/api/app_factory.py), which sets up the logs, reads
    `conf/app.yaml` with the environment overrides, validates it into a
-   [`PlatformConfig`](src/erp_platform/models/config/platform_config.py) and hands it to the builder. An invalid
+   [`PlatformConfig`](src/erp_platform/models/config/platform_config.py) and hands it to `build`. An invalid
    configuration raises its own exception before the application exists, so uvicorn exits without serving.
-2. **Build.** [`AppBuilder.build`](src/erp_platform/api/http/app_builder.py) creates the `FastAPI` application,
-   includes the health router under `/v1`, registers the problem handlers and adds the company-context middleware with
-   the configured public paths.
-3. **Health.** [`HealthRouter`](src/erp_platform/api/http/health_router.py) serves `GET /v1/health`, answered by
+2. **Build.** [`AppFactory.build`](src/erp_platform/api/app_factory.py) creates the `FastAPI` application, stores
+   the health service and the logger on `app.state`, includes the routers of [`api/v1/`](src/erp_platform/api/v1/),
+   registers the problem handlers and adds the company-context middleware with the configured public paths.
+3. **Health.** The router of [`api/v1/health.py`](src/erp_platform/api/v1/health.py), with its own `/v1/health`
+   prefix and its `Health` tag, serves `GET /v1/health`. Its endpoint gets the service from the `get_health_service`
+   provider of [`api/dependencies.py`](src/erp_platform/api/dependencies.py), which reads it from `app.state`, and is
+   answered by
    [`HealthService`](src/erp_platform/service/health/health_service.py) with a
    [`HealthStatus`](src/erp_platform/models/health/health_status.py) of `{"status": "ok"}`.
-4. **Errors.** [`ProblemHandler`](src/erp_platform/api/http/problem_handler.py) turns an unknown path, a wrong method, an
+4. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem_handler.py), registered once by the
+   factory, turns an unknown path, a wrong method, an
    invalid request or any other failure into a [`ProblemDetails`](src/erp_platform/models/problems/problem_details.py)
    built by [`ProblemService`](src/erp_platform/service/problems/problem_service.py) from a code. The code is looked up
    in the catalogue read by
@@ -144,9 +148,9 @@ Each layer calls only the one below it: `api` calls `service`, `service` calls `
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
 and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `ContractChange`,
-`ContractComparator`, `AppBuilder`, `ProblemHandler`, `SEInvalidProblemDetailsException`, `ProblemService`,
-`HealthService`, `HealthRouter`, `PlatformConfig` and `ContractReport`. Its main communities are the application
-builder with the health router, the contract check, the application factory and the problem details. The
+`ContractComparator`, `ProblemHandler`, `SEInvalidProblemDetailsException`, `HealthService`, `ProblemService`,
+`AppFactory`, `ContractReport` and `ProblemDetails`. Its main communities are the application factory with the
+health router and its providers, the contract check and the problem details. The
 [graph report](.graphify/GRAPH_REPORT.md) lists every community.
 
 ```bash
@@ -165,7 +169,7 @@ backend/services/platform/
 │   ├── logger.yaml               # Coloured console and rotating file in logs/
 │   └── catalogs/error_codes.yaml # The error-code catalogue
 ├── src/erp_platform/
-│   ├── api/                      # app_factory.py and http/: AppBuilder, HealthRouter, ProblemHandler
+│   ├── api/                      # app_factory.py, dependencies.py, exception_handlers/ (ProblemHandler), v1/health.py
 │   ├── service/                  # health/, problems/ and contracts/ (ContractService, ContractComparator)
 │   ├── storage/                  # catalogs/ (error codes) and contracts/ (OpenAPI documents)
 │   └── models/                   # config/, health/, problems/ and contracts/, with enums and exceptions

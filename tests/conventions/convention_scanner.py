@@ -9,12 +9,15 @@ from typing import Dict, Iterator, List, Optional, Set, Tuple
 from tests.conventions.harness.harness_files import HarnessFiles
 from tests.conventions.helpers import (
     ALLOWED_IMPORTS,
+    DEPENDENCIES_FILE,
     FOLDER_LIMIT,
     FOLDER_LIMIT_IGNORES,
     FRONTEND_FOLDER,
     METHOD_BANNERS,
     NPM_SCOPE,
     PLUGIN_AND_SDK_SOURCE_GLOBS,
+    ROUTER_CLASS,
+    ROUTER_NAME,
     RUNNABLE_BASES,
     SERVICE_SOURCE_GLOB,
     SHARED_LIBRARY_SOURCE_GLOB,
@@ -111,6 +114,49 @@ class ConventionScanner:
                 ]
         return offenders
 
+    def _is_import(self, node: ast.stmt) -> bool:
+        """Tell whether a module-level statement is an import, or an ``if TYPE_CHECKING:`` block of imports only."""
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            return True
+        return (
+            isinstance(node, ast.If)
+            and ast.unparse(node.test) in ("TYPE_CHECKING", "typing.TYPE_CHECKING")
+            and not node.orelse
+            and all(isinstance(item, (ast.Import, ast.ImportFrom)) for item in node.body)
+        )
+
+    def _is_router(self, node: ast.stmt) -> bool:
+        """Tell whether a module-level statement is ``router = APIRouter(...)``."""
+        return (
+            isinstance(node, ast.Assign)
+            and [ast.unparse(target) for target in node.targets] == [ROUTER_NAME]
+            and isinstance(node.value, ast.Call)
+            and ast.unparse(node.value.func).split(".")[-1] == ROUTER_CLASS
+        )
+
+    def _is_endpoint(self, node: ast.stmt) -> bool:
+        """Tell whether a module-level statement is a function that the module's ``router`` decorates."""
+        return isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and any(
+            isinstance(decorator, ast.Call)
+            and isinstance(decorator.func, ast.Attribute)
+            and ast.unparse(decorator.func.value) == ROUTER_NAME
+            for decorator in node.decorator_list
+        )
+
+    def _api_exception(self, source: Path, path: Path, tree: ast.Module) -> Optional[str]:
+        """Return which exception to the module-level rule a source file is: a router module, the providers or none.
+
+        Only a service's ``api`` layer has them: a router module holds exactly one ``router = APIRouter(...)``, and
+        ``api/dependencies.py`` holds the provider functions.
+        """
+        if source not in set(self.root.glob(SERVICE_SOURCE_GLOB)) or self._layer_of(source, path)[1] != "api":
+            return None
+        if path.relative_to(source).parts[1:] == ("api", DEPENDENCIES_FILE):
+            return "dependencies"
+        if sum(self._is_router(node) for node in tree.body) == 1:
+            return "router"
+        return None
+
     def _banners(self, lines: List[str], owner: ast.ClassDef) -> List[Tuple[int, str]]:
         """Return the line and the name of each method banner inside a class, in order."""
         end = owner.end_lineno or owner.lineno
@@ -158,6 +204,32 @@ class ConventionScanner:
             for node in ast.walk(tree)
             if isinstance(node, ast.Name) and node.id == "staticmethod"
         ]
+
+    def module_level_code(self) -> List[str]:
+        """Module-level statements of a source file beyond its docstring, its imports, its classes and ``__all__``.
+
+        The one exception is a service's ``api`` layer (AGENT.md, "File shape"): a router module holds its
+        ``router = APIRouter(...)`` and the endpoint functions ``router`` decorates, and ``api/dependencies.py`` holds
+        the provider functions. Anything else at module level there, a logger or a helper function, is refused too.
+        """
+        offenders: List[str] = []
+        for source, path, tree in self._source_trees():
+            exception = self._api_exception(source, path, tree)
+            for index, node in enumerate(tree.body):
+                docstring = index == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                if docstring or self._is_import(node) or isinstance(node, ast.ClassDef):
+                    continue
+                if (
+                    isinstance(node, (ast.Assign, ast.AnnAssign))
+                    and ast.unparse(node.targets[0] if isinstance(node, ast.Assign) else node.target) == "__all__"
+                ):
+                    continue
+                if exception == "router" and (self._is_router(node) or self._is_endpoint(node)):
+                    continue
+                if exception == "dependencies" and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                offenders.append(f"{self.where(path, node)} {type(node).__name__}")
+        return offenders
 
     def files_with_several_classes(self) -> List[str]:
         return [

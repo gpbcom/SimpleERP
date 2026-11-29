@@ -49,6 +49,9 @@ allowed-confusables = ["➖"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
 "**/tests/**" = ["D"]
+# An endpoint docstring cuts its OpenAPI description after the summary with FastAPI's ``\f`` form feed, so that the
+# Google sections stay in the code only: the escape is a backslash that ``D301`` would turn into a raw docstring.
+"backend/services/*/src/*/api/v1/**" = ["D301"]
 # The harness files not converted to AGENT.md yet (TKT-33, AGENT.md "Harness code"): the backlog is this list and
 # only this list. tests/conventions/ skips exactly these files, and fails on an entry that names no file. Converting
 # a file removes its line; a new harness file is never added here.

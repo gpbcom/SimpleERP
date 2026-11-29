@@ -19,7 +19,7 @@ class TestCommandLineScanner:
         f"{PACKAGE}/__init__.py": "",
         f"{PACKAGE}/api/__init__.py": "",
         f"{PACKAGE}/api/app_factory.py": "from __future__ import annotations\n\nfrom fastapi import FastAPI\n",
-        f"{PACKAGE}/api/http/health_router.py": "from __future__ import annotations\n",
+        f"{PACKAGE}/api/v1/health.py": "from __future__ import annotations\n",
         f"{PACKAGE}/service/clients/client_service.py": "from __future__ import annotations\n",
         f"{PACKAGE}/storage/__init__.py": "",
         f"{PACKAGE}/models/__init__.py": "",
@@ -105,8 +105,8 @@ class TestCommandLineScanner:
         ],
     )
     def test_an_argument_parser_is_caught(self, tmp_path: Path, source: str, found: str) -> None:
-        files = {f"{self.PACKAGE}/api/http/health_router.py": source}
+        files = {f"{self.PACKAGE}/api/v1/health.py": source}
         offenders = self.write(tmp_path, files).argument_parsers()
         assert len(offenders) == 1
-        assert offenders[0].startswith(f"{self.PACKAGE}/api/http/health_router.py:")
+        assert offenders[0].startswith(f"{self.PACKAGE}/api/v1/health.py:")
         assert offenders[0].endswith(f" {found}")

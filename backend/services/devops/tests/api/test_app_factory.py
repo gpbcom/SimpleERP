@@ -14,6 +14,7 @@ import pytest
 from fastapi import FastAPI
 
 from erp_devops.api.app_factory import AppFactory
+from erp_devops.models.config.devops_config import DevopsConfig
 
 
 class TestAppFactory:
@@ -67,6 +68,26 @@ class TestAppFactory:
         output, _ = child.communicate(timeout=self.WAIT_S)
         return output
 
+    def built(self) -> FastAPI:
+        return AppFactory(DevopsConfig()).build()
+
+    def test_build_returns_a_fastapi_application(self) -> None:
+        assert isinstance(self.built(), FastAPI)
+
+    def test_every_call_builds_a_new_application(self) -> None:
+        assert self.built() is not self.built()
+
+    def test_every_route_is_served_under_v1_and_tagged(self) -> None:
+        paths = self.built().openapi()["paths"]
+        assert paths
+        assert all(path.startswith("/v1/") for path in paths)
+        assert all(operation["tags"] for operations in paths.values() for operation in operations.values())
+
+    def test_the_services_are_built_once_and_stored_on_the_state(self) -> None:
+        application = self.built()
+        for name in ("logger", "health_service", "intake_service", "request_reader", "issue_reader"):
+            assert getattr(application.state, name) is not None
+
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.chdir(self.SERVICE_FOLDER)
         assert isinstance(AppFactory.create(), FastAPI)
@@ -103,3 +124,20 @@ class TestAppFactory:
             reply = await client.get("/v1/health")
         assert reply.status_code == 200
         assert reply.json() == {"status": "ok"}
+
+    async def test_the_health_route_lives_under_v1(self) -> None:
+        transport = httpx.ASGITransport(app=self.built())
+        async with httpx.AsyncClient(transport=transport, base_url="http://probe") as client:
+            versioned = await client.get("/v1/health")
+            unversioned = await client.get("/health")
+        assert versioned.status_code == 200
+        assert versioned.json() == {"status": "ok"}
+        assert unversioned.status_code == 404
+
+    async def test_the_lifespan_runs_when_the_application_starts_and_stops(self) -> None:
+        application = self.built()
+        async with application.router.lifespan_context(application):
+            transport = httpx.ASGITransport(app=application)
+            async with httpx.AsyncClient(transport=transport, base_url="http://probe") as client:
+                reply = await client.get("/v1/health")
+        assert reply.status_code == 200
