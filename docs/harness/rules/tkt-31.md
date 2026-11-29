@@ -16,6 +16,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   the removal of `needs-maintainer-approval` and a deployment (BR-F25-05). It also refuses a tool outside the role's
   record, a write for a role that does not write, and any Bash outside the Code Reviewer's read-only commands
   (E-F25-20). A call with no known role is refused.
+- **The agents' gates on spec pull requests run on the agents' own spec pull requests only.** `spec-checks.yml` and
+  the draft job of `specs-feature.yml` run when the pull request's author is the agents App (`vars.AGENTS_APP_LOGIN`):
+  a spec branch of the person's work, published with `publish.py`, merges through CI and automerge like any other
+  branch (TKT-28), and with no `AGENTS_APP_LOGIN` neither gate runs.
 - The local harness is unchanged: `ERP_HARNESS_MODE` and `ERP_AGENT_ROLE` are unset there, so the hooks of these rules
   behave as before.
 
