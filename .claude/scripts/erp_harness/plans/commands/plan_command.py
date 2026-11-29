@@ -20,28 +20,34 @@ class PlanCommand(HarnessCommand):
 
     Usage, from the repository root: ``python3 .claude/scripts/tickets/plan.py render --ticket T1.07`` writes the
     readable view of ``docs/tickets/<ID>/PLAN.md`` from its json block and folds the block; ``check`` prints a problem
-    and exits 1 when the view is out of date; ``outline`` prints the graph as JSON without the briefs and done-whens;
-    ``task --id K07`` prints the brief and done-when of one task. A plan that cannot be read prints its problem and
-    exits 1, and wrong arguments exit 2. The work is ``PlanPage`` and ``PlanReader`` of ``erp_harness.plans``.
+    and exits 1 when the view is out of date; ``outline`` prints the graph as JSON without the briefs, done-whens and
+    interfaces; ``task --id K07`` prints the brief and done-when of one task. A plan that cannot be read prints its
+    problem and exits 1, and wrong arguments exit 2. The work is ``PlanPage`` and ``PlanReader`` of ``erp_harness.plans``.
 
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         COMMANDS (Tuple[str, ...]): The sub-commands.
         TICKET_PATTERN (re.Pattern[str]): A ticket ID, such as ``T1.07``.
-        OUTLINE_LEFT_OUT (Tuple[str, ...]): The fields ``outline`` leaves out.
+        OUTLINE_LEFT_OUT (Tuple[str, ...]): The fields ``outline`` leaves out: the long texts the run gate never reads.
         root (Path): The root of the repository whose plans are read.
         reader (PlanReader): Reads the task graph.
         page (PlanPage): Renders the page.
         logger (Logger): Logger instance.
 
     Notes:
-        ``render`` writes the page only when it changes, so that a plan already rendered keeps its file untouched.
+        - ``render`` writes the page only when it changes, so that a plan already rendered keeps its file untouched.
+        - **The outline travels through the run gate's one runner step (TKT-7), which a haiku agent must relay whole.**
+          **A field of unbounded length left in it overflows the runner**: a pinned ``interface`` made T1.19's outline
+          33 KB, 27.7 KB of it interfaces, and the gate ended without a result. The gate reads only ``id``,
+          ``title``, ``agent``, ``files`` and ``wave``.
+        - A worker loses nothing: a task's interface is already inside its brief (``check_plan.py`` refuses a plan
+          whose brief lacks it, LV-P0-03), and ``task`` prints that brief.
     """
 
     DESCRIPTION: ClassVar[str] = "Render the task graph of a PLAN.md for people."
     COMMANDS: ClassVar[Tuple[str, ...]] = ("render", "check", "outline", "task")
     TICKET_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
-    OUTLINE_LEFT_OUT: ClassVar[Tuple[str, ...]] = ("brief", "done_when")
+    OUTLINE_LEFT_OUT: ClassVar[Tuple[str, ...]] = ("brief", "done_when", "interface")
 
     def __init__(self, root: Optional[Path] = None, logger: Optional[Logger] = None) -> None:
         """Create the command.
