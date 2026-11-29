@@ -21,7 +21,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
    a merge base, the checks run on the shared branch's commit and `onto develop` is not applicable, with its reason
    (TKT-24). **The ticket's own changes list the old path of every moved file** (`git diff --no-renames`, as the checks, the lock
    rebuild and the spec pull-request check read them): the clean tree never keeps a moved file at its old place (T1.37
-   moved `backend/services/<svc>/` to `backend/<svc>/`, the clean tree kept both, and 17 checks failed for nothing).
+   moved `backend/services/<svc>/` to `backend/<svc>/`, the clean tree kept both, and 17 checks failed for nothing). **A deleted or moved file leaves no empty folder in the clean tree** (git keeps none): an
+   empty `backend/services` still matched the workspace glob `backend/*` and uv refused the workspace.
    **The clean worktree is made with the Git LFS filter off**: its images are LFS pointers, because no
    check reads an image and downloading
    the mock-ups of `docs/specs/` took minutes at every check round. mypy runs with every source folder on `MYPYPATH`, as CI
