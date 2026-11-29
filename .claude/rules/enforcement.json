@@ -611,6 +611,31 @@
         "kind": "test",
         "path": "tests/harness/tickets/start_rule/test_tickets_next_agrees_with_check.py",
         "what": "next, watch and check give one answer for every ticket, of a fixture graph and of the real ticket graph: check refuses a ticket sharing an area with a run at its gate, watch offers only what next returns, a ticket next holds back waits only for one it returns"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/file_lock/test_tickets_file_lock_derived.py",
+        "what": "a plan that changes a module of erp_models locks the areas of the packages backend/models/importers.yaml says import it (a module no package imports, or one not listed yet, locks none); importers.yaml and a container folder's graph hold no plan; a service folder of either layout (D576) holds uv.lock"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/derived/test_ticket_tree_derived.py",
+        "what": "integrate never applies nor records a derived file from a hand-off and writes it again in the shared checkout; finish commits it written from the ticket's own files; follow-develop never conflicts on it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/layout/test_backend_layout.py",
+        "what": "the services and Python packages are found in the layout D438 and the layout D576 at once, as folders on disk and as areas of a text (D576)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/layout/test_model_importer_areas.py",
+        "what": "a change to a module of erp_models reaches the areas of its importers in backend/models/importers.yaml, and none when the map is missing, unreadable or does not list it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/models/test_model_importers.py",
+        "what": "backend/models/importers.yaml matches the imports of the workspace, lists every module of erp_models, and a new import adds its package"
       }
     ],
     "TKT-17": [
@@ -1032,6 +1057,21 @@
         "kind": "agent",
         "path": ".claude/agents/reviewer.md",
         "what": "reads each changed README against the code and the specifications"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/layout/test_derived_files.py",
+        "what": "a container folder (READMEs below it, no project of its own) has its graph derived: no ticket holds it, a stale one is redrawn, or noted when graphify is missing"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/derived/test_ticket_tree_derived.py",
+        "what": "the derived files are written again by integrate and committed by finish from the ticket's own files, never from the shared checkout"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/derived/test_checks_derived.py",
+        "what": "checks.py writes the derived files again in its clean tree before the checks, never in the main checkout, and only when the ticket changed Python code"
       }
     ],
     "TKT-30": [

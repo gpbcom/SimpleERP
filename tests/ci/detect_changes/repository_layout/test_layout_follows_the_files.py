@@ -88,8 +88,21 @@ class TestLayoutFollowsTheFiles:
                 "frontend/portals/customer/Dockerfile": "FROM scratch\n",
             },
             {"backend/services/stock/pyproject.toml": "[project]\nname = 'stock'\n"},
+            {
+                "backend/stock/pyproject.toml": "[project]\nname = 'stock'\n",
+                "backend/stock/Dockerfile": "FROM scratch\n",
+                "bruno/stock/bruno.json": "{}\n",
+            },
         ],
-        ids=["as-laid-out", "helm-gains-a-chart", "mobile-gains-an-image", "a-plugin", "a-portal", "a-service"],
+        ids=[
+            "as-laid-out",
+            "helm-gains-a-chart",
+            "mobile-gains-an-image",
+            "a-plugin",
+            "a-portal",
+            "a-service",
+            "a-service-of-the-new-layout",
+        ],
     )
     def test_the_layout_test_passes_when_a_folder_gains_a_marker(self, tmp_path: Path, gained: Dict[str, str]) -> None:
         self.fixture_repository(tmp_path, gained)

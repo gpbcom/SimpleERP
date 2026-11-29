@@ -20,7 +20,7 @@ class ReadmeSources:
         CODE_SUFFIXES (Tuple[str, ...]): The extensions graphify reads as code (``graphify.detect.CODE_EXTENSIONS``)
             that SimpleERP holds.
         EXCLUDED_PARTS (Set[str]): The folders that are not a folder's code: tests, generated and installed files.
-        EXCLUDED_NAMES (Set[str]): The lock files, which are not code either.
+        EXCLUDED_NAMES (Set[str]): The lock files and the generated map ``importers.yaml``, which are not code either.
         root (Path): The repository tree read.
         logger (Logger): Logger instance.
 
@@ -61,7 +61,13 @@ class ReadmeSources:
         "__snapshots__",
         "test-results",
     }
-    EXCLUDED_NAMES: ClassVar[Set[str]] = {"pnpm-lock.yaml", "package-lock.json", "uv.lock", ".terraform.lock.hcl"}
+    EXCLUDED_NAMES: ClassVar[Set[str]] = {
+        "pnpm-lock.yaml",
+        "package-lock.json",
+        "uv.lock",
+        ".terraform.lock.hcl",
+        "importers.yaml",
+    }
 
     def __init__(self, root: Optional[Path] = None, logger: Optional[Logger] = None) -> None:
         """Create the reader.

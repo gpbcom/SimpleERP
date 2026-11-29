@@ -7,6 +7,7 @@ from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
 from erp_harness.checks.check_tools import CheckTools
+from erp_harness.layout.derived_files import DerivedFiles
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
 from erp_harness.tickets.planning.prerequisite_interfaces import PrerequisiteInterfaces
 from erp_harness.tickets.start.start_rule import StartRule
@@ -19,7 +20,6 @@ class PlannerFacts:
 
     Attributes:
         ROOT_SHARED_FILES (Tuple[str, ...]): The workspace's lock files and root manifests.
-        CONTAINER_READMES (Tuple[str, ...]): The READMEs of the container folders.
         SHARED_PREFIXES (Tuple[str, ...]): The folders whose pages no area lock covers.
         NEAR_LIMIT_MARGIN (int): How far below the folder limit a folder counts as near it.
         tickets (StartRule): The start rule of ``tickets.py``, which reads the open tickets, their files and the
@@ -27,6 +27,7 @@ class PlannerFacts:
         checks (CheckTools): The parts of the verifier's checks, which count the Python files of each folder.
         git (TicketGit): Runs git.
         interfaces (PrerequisiteInterfaces): Writes the interfaces of the prerequisites.
+        derived (DerivedFiles): Finds the container folders, whose READMEs several tickets tend to change.
         logger (Logger): Logger instance.
 
     Notes:
@@ -45,17 +46,6 @@ class PlannerFacts:
         "pnpm-lock.yaml",
         "package.json",
         "pnpm-workspace.yaml",
-    )
-    CONTAINER_READMES: ClassVar[Tuple[str, ...]] = (
-        "backend/README.md",
-        "backend/services/README.md",
-        "backend/shared/README.md",
-        "frontend/README.md",
-        "frontend/packages/README.md",
-        "frontend/portals/README.md",
-        "plugins/README.md",
-        "infra/README.md",
-        "packs/README.md",
     )
     SHARED_PREFIXES: ClassVar[Tuple[str, ...]] = ("docs/technical/",)
     NEAR_LIMIT_MARGIN: ClassVar[int] = 1
@@ -81,6 +71,7 @@ class PlannerFacts:
         self.checks = checks
         self.git = git if git else TicketGit()
         self.interfaces = interfaces if interfaces else PrerequisiteInterfaces(tickets, self.git)
+        self.derived = DerivedFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -156,9 +147,8 @@ class PlannerFacts:
         Returns:
             List[str]: The files, sorted.
         """
-        names: Set[str] = {
-            name for name in (*self.ROOT_SHARED_FILES, *self.CONTAINER_READMES) if (main / name).is_file()
-        }
+        readmes = [f"{folder}/README.md" for folder in self.derived.container_folders(main)]
+        names: Set[str] = {name for name in (*self.ROOT_SHARED_FILES, *readmes) if (main / name).is_file()}
         for files in holders.values():
             names |= {name for name in files if any(name.startswith(prefix) for prefix in self.SHARED_PREFIXES)}
             names |= {name for name in files if "/" not in name.strip("/") or not AreaResolver.AREA.search(name)}

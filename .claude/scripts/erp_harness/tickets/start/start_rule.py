@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Set
 
 # First-party imports
+from erp_harness.layout.model_importer_areas import ModelImporterAreas
 from erp_harness.reports.phases.phase_gate import PhaseGate
 from erp_harness.tickets.group.done_tickets import DoneTickets
 from erp_harness.tickets.start.live_workflows import LiveWorkflows
@@ -26,6 +27,7 @@ class StartRule:
         done (DoneTickets): The definition of done (TKT-23).
         gate (PhaseGate): Holds a later phase until the harness-efficiency report of a done phase is valid (TKT-30).
         workflows (LiveWorkflows): Reads the ``ticket-run`` workflows live now, whose tickets are not recorded yet.
+        model_areas (ModelImporterAreas): The areas a change to a module of ``erp_models`` reaches.
         logger (Logger): Logger instance.
 
     Notes:
@@ -37,6 +39,10 @@ class StartRule:
         - A ticket whose ``ticket-run`` is live but not recorded yet (at its gate) locks its areas and the files of its
           plan as an open ticket does. **``problems`` is the one decision of ``check``, ``next``, ``resolve`` and
           ``watch``**: ``check`` once let T1.15 start while ``next`` held it back for a run at its gate (TKT-16).
+        - **The areas of a ticket are those of the ticket graph and those of the packages that import a module of
+          ``erp_models`` its plan changes** (``backend/models/importers.yaml``, D576): a change to one model reaches
+          every package that imports it, so it locks their areas. A module the map does not list yet reaches none:
+          the graph's areas cover it.
     """
 
     SAME_AREA: ClassVar[str] = "the same area"
@@ -66,11 +72,28 @@ class StartRule:
         self.done = done if done else DoneTickets(self.ledger)
         self.gate = gate if gate else PhaseGate()
         self.workflows = workflows if workflows else LiveWorkflows()
+        self.model_areas = ModelImporterAreas()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Publicly Exposed Methods #
     ############################
+
+    def areas_of(self, main: Path, tickets: Dict[str, Dict[str, object]], ticket: str) -> Set[str]:
+        """Return the areas a ticket changes: its areas in the graph, and those its plan's model files reach.
+
+        Args:
+            main (Path): The main checkout.
+            tickets (Dict[str, Dict[str, object]]): The tickets of the graph.
+            ticket (str): The ticket ID.
+
+        Returns:
+            Set[str]: Its areas, ``*`` for every area.
+        """
+        areas = self.graph_file.area_of(tickets, ticket)
+        if "*" in areas:
+            return areas
+        return areas | self.model_areas.areas_of(self.plans.plan_files(main, ticket), main)
 
     def shared_areas(self, mine: Set[str], theirs: Set[str]) -> List[str]:
         """Return the areas two tickets both change (``*`` overlaps every area), sorted.
@@ -178,14 +201,14 @@ class StartRule:
             )
         finished = set(self.done.done_tickets(main)) if finished is None else finished
         found.extend(self.gate.gate_problems(main, tickets.keys(), finished, ticket, self.ledger.develop_ref(main)))
-        mine = self.graph_file.area_of(tickets, ticket)
+        mine = self.areas_of(main, tickets, ticket)
         running = self.ledger.open_tickets(main)
         if ticket in running:
             return found
         for other, home in running.items():
             if other in done:
                 continue
-            shared = self.shared_areas(mine, self.graph_file.area_of(tickets, other))
+            shared = self.shared_areas(mine, self.areas_of(main, tickets, other))
             if shared:
                 found.append(f"{other} is open in {home} and changes {', '.join(shared)}: wait for it (area lock).")
         holders = {other: f"open in {home}" for other, home in running.items() if other not in merged}
@@ -210,7 +233,7 @@ class StartRule:
             common.
         """
         tickets = self.graph_file.graph(main)
-        if self.shared_areas(self.graph_file.area_of(tickets, ticket), self.graph_file.area_of(tickets, other)):
+        if self.shared_areas(self.areas_of(main, tickets, ticket), self.areas_of(main, tickets, other)):
             return self.SAME_AREA
         shared = self.shared_files(self.plans.plan_files(main, ticket), self.plans.plan_files(main, other))
         return f"{', '.join(shared)} too" if shared else ""

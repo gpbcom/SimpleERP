@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.layout.backend_layout import BackendLayout
+from erp_harness.layout.derived_files import DerivedFiles
 from erp_harness.plans.rendering.plan_reader import PlanReader
 from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages
 from erp_harness.tickets.start.ticket_ledger import TicketLedger
@@ -22,20 +24,28 @@ class TicketPlans:
         PLAN_APPROVED (str): The line of an approved plan.
         PUSH_AWAITING (str): The start of the line of a push that awaits the person's code review (TKT-18).
         LOCKED_PACKAGES (Dict[str, Tuple[str, ...]]): The package folders of the layout (D438) whose manifest each lock
-            file is computed from: a plan that creates one of them changes that lock too.
+            file is computed from: a plan that creates one of them changes that lock too. A service folder, of either
+            layout (D576), holds ``uv.lock`` as well.
+        SERVICE_LOCK (str): The lock file a service folder's manifest is computed into.
         ledger (TicketLedger): Finds each ticket's home.
         pages (RoadmapPages): Reads the titles of the roadmap.
         notes (List[str]): The notes for the person, in the order they arise: the command prints them on stderr.
         titles (Dict[str, str]): The titles of the roadmap, read once.
+        derived (DerivedFiles): The files that belong to no ticket, left out of every plan and every holding.
         logger (Logger): Logger instance.
+
+    Notes:
+        **A derived file is held by no ticket** (TKT-16, D576): ``backend/models/importers.yaml`` and the graph of a
+        container folder are written again by ``integrate`` and ``finish``, so a plan that names them locks nothing.
     """
 
     PLAN_APPROVED: ClassVar[str] = "**Plan:** 🟢 Approved"
     PUSH_AWAITING: ClassVar[str] = "**Push:** 🟡"
     LOCKED_PACKAGES: ClassVar[Dict[str, Tuple[str, ...]]] = {
-        "uv.lock": ("backend/models", "backend/shared/*", "backend/services/*", "plugins/*", "sdk"),
+        "uv.lock": ("backend/models", "backend/shared/*", "plugins/*", "sdk"),
         "pnpm-lock.yaml": ("frontend/*", "frontend/portals/*", "frontend/packages/*"),
     }
+    SERVICE_LOCK: ClassVar[str] = "uv.lock"
 
     def __init__(
         self,
@@ -56,6 +66,7 @@ class TicketPlans:
         self.notes = notes if notes is not None else []
         self.pages = pages if pages else RoadmapPages()
         self.titles: Dict[str, str] = {}
+        self.derived = DerivedFiles()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -104,12 +115,15 @@ class TicketPlans:
             which neither can commit (T0.09, T0.10 and T0.12 stopped on it in P0): the file lock keeps them apart.
         """
         implied: Set[str] = set()
+        layout = BackendLayout(Path())
         for name in names:
             bare = name.rstrip("/")
             for lock, sources, _ in LockRebuilder.LOCK_FILES:
                 folders = self.LOCKED_PACKAGES.get(lock, ())
-                if Path(bare).name in sources or any(
-                    bare.count("/") == folder.count("/") and fnmatch(bare, folder) for folder in folders
+                if (
+                    Path(bare).name in sources
+                    or any(bare.count("/") == folder.count("/") and fnmatch(bare, folder) for folder in folders)
+                    or (lock == self.SERVICE_LOCK and layout.is_service_folder(bare))
                 ):
                     implied.add(lock)
         return names | implied
@@ -122,7 +136,8 @@ class TicketPlans:
             ticket (str): The ticket ID.
 
         Returns:
-            Set[str]: The files, with the lock files they imply, the ticket's own folder left out.
+            Set[str]: The files, with the lock files they imply, the ticket's own folder and the derived files left
+            out.
 
         Notes:
             The plan is read from the ticket's home, or from ``feature/tickets`` once the ticket is committed there; a
@@ -147,7 +162,8 @@ class TicketPlans:
         for task in tasks if isinstance(tasks, list) else []:
             files = task.get("files") if isinstance(task, dict) else None
             found |= {str(name).strip().removeprefix("./") for name in files or [] if str(name).strip()}
-        return self.with_lock_files({name for name in found if not name.startswith(folder)})
+        own = self.derived.owned({name for name in found if not name.startswith(folder)}, main)
+        return self.with_lock_files(own)
 
     def held_files(self, main: Path, ticket: str) -> Set[str]:
         """Return the files an open ticket holds: those of its plan, and those its tasks changed (``state.json``).
@@ -157,14 +173,13 @@ class TicketPlans:
             ticket (str): The ticket ID.
 
         Returns:
-            Set[str]: The files.
+            Set[str]: The files, the derived files left out.
         """
         recorded = self.ledger.states.load_state(main, ticket).get("paths")
         changed = {str(path) for path in recorded} if isinstance(recorded, list) else set()
         folder = self.ledger.states.ticket_folder(ticket)
-        return self.plan_files(main, ticket) | self.with_lock_files(
-            {path for path in changed if path not in (".", folder)}
-        )
+        own = self.derived.owned({path for path in changed if path not in (".", folder)}, main)
+        return self.plan_files(main, ticket) | self.with_lock_files(own)
 
     def plan_state(self, main: Path, ticket: str) -> str:
         """Return the state of a ticket's plan.

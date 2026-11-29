@@ -16,9 +16,13 @@ class TestUvWorkspace:
         "backend/models",
         "backend/shared/*",
         "backend/services/*",
+        "backend/*",
         "plugins/*",
         "sdk",
     ]
+    # ``backend/*`` takes the services of D576; the folders of ``backend/`` that hold no package of their own are left
+    # out, so that uv finds a ``pyproject.toml`` in every member while both layouts coexist (T1.37 to T1.44).
+    EXPECTED_EXCLUDES: ClassVar[List[str]] = ["backend/shared", "backend/services"]
 
     def read_toml(self, path: Path) -> Dict[str, Dict[str, object]]:
         with path.open("rb") as handle:
@@ -28,6 +32,11 @@ class TestUvWorkspace:
         root = self.read_toml(self.ROOT / "pyproject.toml")
         members = root["tool"]["uv"]["workspace"]["members"]  # type: ignore[index]
         assert set(self.EXPECTED_MEMBERS) <= set(members)
+
+    def test_the_workspace_takes_the_services_of_both_layouts(self) -> None:
+        root = self.read_toml(self.ROOT / "pyproject.toml")
+        excluded = root["tool"]["uv"]["workspace"].get("exclude", [])  # type: ignore[index, union-attr]
+        assert set(self.EXPECTED_EXCLUDES) <= set(excluded)
 
     def test_the_root_requires_python_3_13(self) -> None:
         root = self.read_toml(self.ROOT / "pyproject.toml")

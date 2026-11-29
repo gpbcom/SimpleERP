@@ -7,6 +7,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, Optional, Set
 
 # First-party imports
+from erp_harness.layout.backend_layout import BackendLayout
 from erp_harness.reports.gantt.roadmap.roadmap_paths import RoadmapPaths
 
 
@@ -20,15 +21,16 @@ class AreaResolver:
         logger (Logger): Logger instance.
 
     Notes:
-        - An area is a folder of the layout (``backend/services/<service>``, ``frontend/<app>``,
-          ``backend/shared/<lib>``, ``infra/<x>``, ``.claude``...), or the bare name of a known service or front end.
+        - An area is a folder of the layout (``backend/services/<service>`` or ``backend/<service>``,
+          ``frontend/<app>``, ``backend/shared/<lib>``, ``infra/<x>``, ``.claude``...), or the bare name of a known
+          service or front end. Both layouts of the services hold while they move (D576, ``BackendLayout``).
         - **A text that names no area locks every area**: ``*``.
     """
 
     AREA: ClassVar[re.Pattern[str]] = re.compile(
         r"(?<![\w/.-])("
-        r"backend/models|backend/shared/[\w-]+|backend/shared|backend/services/[\w-]+"
-        r"|frontend/portals/[\w-]+|frontend/packages/[\w-]+|frontend/packages|frontend/(?!portals\b|packages\b)[\w-]+"
+        r"backend/models|backend/shared/[\w-]+|backend/shared|" + BackendLayout.SERVICE_AREA + "|"
+        r"frontend/portals/[\w-]+|frontend/packages/[\w-]+|frontend/packages|frontend/(?!portals\b|packages\b)[\w-]+"
         r"|plugins/[\w-]+|plugins|sdk|infra/[\w-]+|packs/[\w-]+|tests/[\w-]+|\.claude|\.github|docs"
         r")(?![\w-])"
     )
@@ -60,21 +62,23 @@ class AreaResolver:
 
         Notes:
             The names come from the folders the ticket graph's areas name and from the folders on disk:
-            ``customers`` for ``backend/services/customers``, ``backoffice`` for ``frontend/backoffice``,
-            ``supplier portal`` for ``frontend/portals/supplier``.
+            ``customers`` for ``backend/services/customers`` or ``backend/customers``, ``backoffice`` for
+            ``frontend/backoffice``, ``supplier portal`` for ``frontend/portals/supplier``.
         """
         if tickets is None:
             graph = self.paths.graph
             tickets = json.loads(graph.read_text(encoding="utf-8"))["tickets"] if graph.is_file() else {}
         folders = {area for info in tickets.values() for area in self.AREA.findall(str(info.get("area", "")))}
-        for parent in ("backend/services", "frontend", "frontend/portals"):
+        layout = BackendLayout(self.paths.root)
+        folders |= set(layout.service_folders())
+        for parent in ("frontend", "frontend/portals"):
             if (self.paths.root / parent).is_dir():
                 folders |= {f"{parent}/{p.name}" for p in (self.paths.root / parent).iterdir() if p.is_dir()}
         found: Dict[str, str] = {}
         for folder in sorted(folders):
             parts = folder.split("/")
-            if len(parts) == 3 and parts[:2] == ["backend", "services"]:
-                names = [parts[2]]
+            if layout.is_service_folder(folder):
+                names = [parts[-1]]
             elif len(parts) == 3 and parts[:2] == ["frontend", "portals"]:
                 names = [f"{parts[2]} portal"]
             elif len(parts) == 2 and parts[0] == "frontend" and parts[1] not in ("portals", "packages"):

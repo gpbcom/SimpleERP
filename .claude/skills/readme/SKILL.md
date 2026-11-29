@@ -20,8 +20,10 @@ professional as the root `README.md`, which is its model, and follows `templates
    ```
 
    It writes `<folder>/.graphify/graph.svg` (stamped with the digest of its sources and its node count) and
-   `<folder>/.graphify/GRAPH_REPORT.md` (communities, god nodes). Draw it again whenever the folder's code changes,
-   and the graphs of the folders above it (`backend/shared` above `backend/shared/outbox`, `backend` above both).
+   `<folder>/.graphify/GRAPH_REPORT.md` (communities, god nodes). Draw it again whenever the folder's code changes.
+   The graphs of the container folders above it (`backend/shared` above `backend/shared/outbox`, `backend` above
+   both) belong to no ticket: `ticket_tree.py integrate` redraws them, and `finish` commits them drawn from the
+   ticket's own files (TKT-16, TKT-29). Outside a ticket, draw them yourself.
 3. **Write the README** from `templates/README.md`, every section in its order:
 
    | Section | Holds |
