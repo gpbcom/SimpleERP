@@ -4,9 +4,10 @@ FROM node:26-alpine AS build
 RUN npm install --global corepack@latest && corepack enable
 WORKDIR /repo
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY frontend/packages/ frontend/packages/
 COPY frontend/devops/ frontend/devops/
-RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." \
-    && pnpm --filter ./frontend/devops run build
+RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./frontend/packages/*" \
+    && cd frontend/devops && pnpm exec vue-tsc --build tsconfig.app.json && pnpm exec vite build
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 USER root

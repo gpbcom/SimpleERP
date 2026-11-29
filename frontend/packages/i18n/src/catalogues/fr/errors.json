@@ -19,6 +19,11 @@
       "why": "Le service qui détient cette information n'a pas répondu à temps.",
       "action": "Patientez un instant puis réessayez."
     },
+    "operation_not_supported_01": {
+      "title": "Cette action n'est pas disponible ici",
+      "why": "Ce type d'enregistrement ne propose pas cette opération.",
+      "action": "Revenez en arrière et choisissez une autre action."
+    },
     "invalid_input_01": {
       "title": "Certaines informations sont à revoir",
       "why": "Une ou plusieurs valeurs saisies ne peuvent pas être acceptées telles quelles.",

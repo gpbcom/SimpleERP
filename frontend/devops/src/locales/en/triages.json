@@ -1,0 +1,25 @@
+{
+  "triages": {
+    "title": "Triages",
+    "filters": "Filters",
+    "closeFilters": "Close filters",
+    "noResult": "Nothing matches these filters",
+    "clearFilters": "Clear filters",
+    "empty": "No ticket to triage",
+    "retry": "Retry",
+    "open": "Open",
+    "loadMore": "Load more",
+    "editFailed": "The change was not saved.",
+    "resultCount": "{count} of {total} results",
+    "kpi": { "count": "Triages", "needsAttention": "need attention (late)" },
+    "bulk": { "changeState": "Change state" },
+    "column": { "ticket": "Ticket", "state": "State", "severity": "Severity", "priority": "Priority" },
+    "view": {
+      "all": "All",
+      "open": "Open",
+      "needsAttention": "Needs attention",
+      "recentlyChanged": "Recently changed"
+    },
+    "facet": { "ticket": "Ticket", "severity": "Severity", "state": "State" }
+  }
+}

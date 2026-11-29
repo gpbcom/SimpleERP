@@ -8,6 +8,7 @@ members = [
     "erp-config",
     "erp-context",
     "erp-country-rules",
+    "erp-entities",
     "erp-lifecycle",
     "erp-logging",
     "erp-metering",
@@ -307,6 +308,17 @@ dev = [
     { name = "pytest-timeout", specifier = ">=2.4.0" },
     { name = "pytest-xdist", specifier = ">=3.8.0" },
 ]
+
+[[package]]
+name = "erp-entities"
+version = "0.1.0"
+source = { editable = "backend/shared/entities" }
+dependencies = [
+    { name = "erp-models" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "erp-models", editable = "backend/models" }]
 
 [[package]]
 name = "erp-lifecycle"

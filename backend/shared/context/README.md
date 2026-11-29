@@ -62,6 +62,9 @@ A company that shares one platform with others needs a proof that its data stays
 - **One place decides.** A route and a background job get the same answer, because both call the same decision
   ([REQ-T02-02](../../../docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md)).
   A test of `tests/api/rights/` checks that parity.
+- **A refused operation is answered plainly.** An operation the platform does not support gets a 405 problem document
+  that names the reason from the catalogue and never quotes the error, so that no internal detail reaches the caller
+  ([D576](../../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
 - **Every refusal is traceable.** It has a code, its HTTP status and translation keys, and it is logged with who asked,
   what and why ([REQ-T02-06](../../../docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md)).
   The problem document names the request id as its `instance`, so support can find the exact occurrence.
@@ -106,6 +109,10 @@ sequenceDiagram
    bound context and calls `RightsService.enforce`, which raises `SEAccessDeniedError`.
 7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/problems/refusal_handler.py) turns an `SEAccessError`
    into a `Problem` through the `ProblemBuilder`, using the [`RefusalCatalog`](conf/catalogs/refusal_codes.yaml).
+8. **Answer an unsupported operation.** [`OperationNotSupportedHandler`](src/erp_context/api/problems/operation_not_supported_handler.py)
+   answers `SEOperationNotSupportedError` with the status 405 as `application/problem+json`. It fills the body from the
+   error catalogue of `erp_models`, under the code `OPERATION-NOT-SUPPORTED-01`, and never quotes the message of the
+   error. A service registers it once with `app.add_exception_handler(SEOperationNotSupportedError, handler)`.
 
 ## 🕸️ Code graph
 
@@ -133,7 +140,7 @@ backend/shared/context/
 ├── src/erp_context/
 │   ├── api/
 │   │   ├── middleware/               # CompanyContextMiddleware
-│   │   ├── problems/                 # ProblemBuilder, ProblemResponse, RefusalHandler
+│   │   ├── problems/                 # ProblemBuilder, ProblemResponse, RefusalHandler, OperationNotSupportedHandler
 │   │   └── rights/                   # RightsGuard
 │   ├── service/
 │   │   ├── context/                  # CompanyContextService
@@ -152,6 +159,8 @@ backend/shared/context/
    `RecordRef`. In a route call `RightsGuard.check(action, record)`. Anywhere else call
    `RightsService.allowed(user, action, record)`, or `decide` for a `RightsDecision`.
 4. **Read the context in storage** from `CompanyContextService`, never from the request.
+5. **Answer an unsupported operation** by registering `OperationNotSupportedHandler` for `SEOperationNotSupportedError`,
+   with the `ErrorCatalog` of `erp_models` and the `CompanyContextService`.
 
 ### Refusal codes
 

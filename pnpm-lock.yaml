@@ -87,6 +87,9 @@ importers:
 
   frontend/devops:
     dependencies:
+      '@simpleerp/api-client':
+        specifier: workspace:*
+        version: link:../packages/api-client
       lucide-vue-next:
         specifier: 1.0.0
         version: 1.0.0(vue@3.5.46(typescript@6.0.3))

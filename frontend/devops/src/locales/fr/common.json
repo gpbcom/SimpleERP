@@ -5,5 +5,8 @@
     "navigation": "Navigation principale",
     "topBar": "Barre supérieure",
     "empty": "Aucun écran n'est disponible pour le moment."
+  },
+  "connection": {
+    "lost": "La connexion est perdue"
   }
 }

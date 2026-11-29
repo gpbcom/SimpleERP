@@ -25,7 +25,7 @@
 > console (`devops/`) has its three intake screens and its three lists, with its image and its tests, and is the front
 > end of the closed hosted service. The five shared packages are built. The mobile app is an empty package, and the
 > portals do not exist: the roadmap brings them in phases P2, P4 and P5. The duplicate and triage screens of the
-> console come with `T1.24`, and its customer screens with `T1.35`.
+> console are built by `T1.24`, and its customer screens come with `T1.35`.
 
 ## 📑 Table of contents
 

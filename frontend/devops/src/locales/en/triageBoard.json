@@ -1,0 +1,42 @@
+{
+  "triageBoard": {
+    "title": "Triage board",
+    "loading": "Loading the triage board",
+    "empty": "No ticket to triage",
+    "confirm": "Confirm triage",
+    "changeSeverity": "Change severity",
+    "lateCount": "Late: {count}",
+    "criticalCount": "Critical: {count}",
+    "nextRelease": "next release",
+    "readOnly": "Read only: the triage board cannot be changed.",
+    "error": {
+      "title": "The triage board cannot be loaded.",
+      "retry": "Try again",
+      "reference": "Support code"
+    },
+    "column": {
+      "ticket": "Ticket",
+      "title": "Title",
+      "severity": "Severity",
+      "priority": "Priority",
+      "acknowledgeBy": "Acknowledge by",
+      "resolveBy": "Resolve by",
+      "timeLeft": "Time left"
+    }
+  },
+  "triage": {
+    "flagged": "Flagged",
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
+    },
+    "state": {
+      "triaged": "Triaged",
+      "acknowledged": "Acknowledged",
+      "late": "Late",
+      "resolved": "Resolved"
+    }
+  }
+}

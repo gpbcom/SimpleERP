@@ -61,6 +61,10 @@ LAYOUT_PENDING: FrozenSet[str] = frozenset(
         "platform",
     }
 )
+# The packages the entity-layer and shared-name rules of T1.39 skip: every package of ``LAYOUT_PENDING``, and
+# ``devops``, whose ``enums.py`` and grouped exceptions are done (T1.38) but whose services and repositories are
+# converted by T1.40, which removes its name. T1.44 removes the list.
+ENTITY_LAYERS_PENDING: FrozenSet[str] = LAYOUT_PENDING | frozenset({"devops"})
 # Each layer, and the layers it may import. A layer may always import itself.
 ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {
     "api": frozenset({"api", "service", "models"}),

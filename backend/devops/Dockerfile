@@ -16,6 +16,7 @@ COPY backend/models/pyproject.toml backend/models/
 COPY backend/shared/config/pyproject.toml backend/shared/config/
 COPY backend/shared/context/pyproject.toml backend/shared/context/
 COPY backend/shared/country-rules/pyproject.toml backend/shared/country-rules/
+COPY backend/shared/entities/pyproject.toml backend/shared/entities/
 COPY backend/shared/lifecycle/pyproject.toml backend/shared/lifecycle/
 COPY backend/shared/logging/pyproject.toml backend/shared/logging/
 COPY backend/shared/metering/pyproject.toml backend/shared/metering/

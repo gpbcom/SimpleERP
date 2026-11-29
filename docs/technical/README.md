@@ -24,6 +24,7 @@ How the code is laid out and configured: layers, repository, back end, front end
 | [Back end](architecture/backend.md) | The back-end services: language, frameworks, service boundaries, data access, jobs and workers, events |
 | [Front end](architecture/frontend.md) | The front ends: framework, design system in code, offline and mobile, accessibility, Playwright tests |
 | [Repository layout](architecture/repository-layout.md) | The mono-repo: backend/ (models, shared, services), frontend/, plugins/, sdk/, infra/, packs/ |
+| [The service and repository layers](architecture/service-and-repository-layers.md) | One `<Entity>Service` and one `<Entity>Repository` per entity on the bases of `erp_entities`, CRUDL, the 405 error, the rules the tests enforce |
 
 ## [Interfaces](interfaces/README.md)
 

@@ -1,0 +1,42 @@
+{
+  "triageBoard": {
+    "title": "Tableau de triage",
+    "loading": "Chargement du tableau de triage",
+    "empty": "Aucun ticket à trier",
+    "confirm": "Confirmer le triage",
+    "changeSeverity": "Changer la gravité",
+    "lateCount": "En retard : {count}",
+    "criticalCount": "Critique : {count}",
+    "nextRelease": "prochaine version",
+    "readOnly": "Lecture seule : le tableau de triage ne peut pas être modifié.",
+    "error": {
+      "title": "Le tableau de triage ne peut pas être chargé.",
+      "retry": "Réessayer",
+      "reference": "Code d'assistance"
+    },
+    "column": {
+      "ticket": "Ticket",
+      "title": "Titre",
+      "severity": "Gravité",
+      "priority": "Priorité",
+      "acknowledgeBy": "Accuser réception avant",
+      "resolveBy": "Résoudre avant",
+      "timeLeft": "Temps restant"
+    }
+  },
+  "triage": {
+    "flagged": "Signalé",
+    "severity": {
+      "critical": "Critique",
+      "high": "Haute",
+      "normal": "Normale",
+      "low": "Basse"
+    },
+    "state": {
+      "triaged": "Trié",
+      "acknowledged": "Pris en compte",
+      "late": "En retard",
+      "resolved": "Résolu"
+    }
+  }
+}

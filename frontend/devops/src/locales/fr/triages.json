@@ -1,0 +1,25 @@
+{
+  "triages": {
+    "title": "Triages",
+    "filters": "Filtres",
+    "closeFilters": "Fermer les filtres",
+    "noResult": "Aucun résultat pour ces filtres",
+    "clearFilters": "Effacer les filtres",
+    "empty": "Aucun ticket à trier",
+    "retry": "Réessayer",
+    "open": "Ouvrir",
+    "loadMore": "Charger plus",
+    "editFailed": "La modification n'a pas été enregistrée.",
+    "resultCount": "{count} sur {total} résultats",
+    "kpi": { "count": "Triages", "needsAttention": "demandent de l'attention (en retard)" },
+    "bulk": { "changeState": "Changer l'état" },
+    "column": { "ticket": "Ticket", "state": "État", "severity": "Gravité", "priority": "Priorité" },
+    "view": {
+      "all": "Tous",
+      "open": "Ouverts",
+      "needsAttention": "À traiter",
+      "recentlyChanged": "Modifiés récemment"
+    },
+    "facet": { "ticket": "Ticket", "severity": "Gravité", "state": "État" }
+  }
+}

@@ -25,6 +25,12 @@ export const errorCatalog: Readonly<Record<string, ErrorCatalogEntry>> = {
     actionKey: 'errors.service_failure_01.action',
     reference: 'SERVICE-FAILURE-01',
   },
+  'OPERATION-NOT-SUPPORTED-01': {
+    titleKey: 'errors.operation_not_supported_01.title',
+    whyKey: 'errors.operation_not_supported_01.why',
+    actionKey: 'errors.operation_not_supported_01.action',
+    reference: 'OPERATION-NOT-SUPPORTED-01',
+  },
   'INVALID-INPUT-01': {
     titleKey: 'errors.invalid_input_01.title',
     whyKey: 'errors.invalid_input_01.why',
