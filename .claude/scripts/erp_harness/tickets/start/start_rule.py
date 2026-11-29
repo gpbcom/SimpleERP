@@ -3,11 +3,12 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import ClassVar, Dict, List, Optional, Set
 
 # First-party imports
 from erp_harness.reports.phases.phase_gate import PhaseGate
 from erp_harness.tickets.group.done_tickets import DoneTickets
+from erp_harness.tickets.start.live_workflows import LiveWorkflows
 from erp_harness.tickets.start.ticket_graph_file import TicketGraphFile
 from erp_harness.tickets.start.ticket_ledger import TicketLedger
 from erp_harness.tickets.start.ticket_plans import TicketPlans
@@ -18,11 +19,13 @@ class StartRule:
     """The start rule (TKT-16, TKT-30): why a ticket may not start yet, one sentence each.
 
     Attributes:
+        SAME_AREA (str): What ``overlap`` returns for two tickets that change one area.
         graph_file (TicketGraphFile): Reads the ticket graph.
         ledger (TicketLedger): Reads where each ticket stands.
         plans (TicketPlans): Reads the files each plan changes.
         done (DoneTickets): The definition of done (TKT-23).
         gate (PhaseGate): Holds a later phase until the harness-efficiency report of a done phase is valid (TKT-30).
+        workflows (LiveWorkflows): Reads the ``ticket-run`` workflows live now, whose tickets are not recorded yet.
         logger (Logger): Logger instance.
 
     Notes:
@@ -31,7 +34,12 @@ class StartRule:
           lock), for a ticket open or committed and not merged yet whose plan changes one of the files of its plan
           (file lock), and for the external item its ``field`` entry follows.
         - A ticket committed and not merged yet no longer locks its areas, but still locks the files of its plan.
+        - A ticket whose ``ticket-run`` is live but not recorded yet (at its gate) locks its areas and the files of its
+          plan as an open ticket does. **``problems`` is the one decision of ``check``, ``next``, ``resolve`` and
+          ``watch``**: ``check`` once let T1.15 start while ``next`` held it back for a run at its gate (TKT-16).
     """
+
+    SAME_AREA: ClassVar[str] = "the same area"
 
     def __init__(
         self,
@@ -39,6 +47,7 @@ class StartRule:
         plans: Optional[TicketPlans] = None,
         done: Optional[DoneTickets] = None,
         gate: Optional[PhaseGate] = None,
+        workflows: Optional[LiveWorkflows] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the start rule.
@@ -48,6 +57,7 @@ class StartRule:
             plans (Optional[TicketPlans]): Reads the plans. Defaults to new ones.
             done (Optional[DoneTickets]): The definition of done. Defaults to one on the ledger of ``plans``.
             gate (Optional[PhaseGate]): The gate of the phases. Defaults to a new one.
+            workflows (Optional[LiveWorkflows]): Reads the live workflows. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.graph_file = graph_file if graph_file else TicketGraphFile()
@@ -55,6 +65,7 @@ class StartRule:
         self.ledger: TicketLedger = self.plans.ledger
         self.done = done if done else DoneTickets(self.ledger)
         self.gate = gate if gate else PhaseGate()
+        self.workflows = workflows if workflows else LiveWorkflows()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -126,6 +137,7 @@ class StartRule:
         done: Optional[Set[str]] = None,
         merged: Optional[Set[str]] = None,
         finished: Optional[Set[str]] = None,
+        starting: Optional[Set[str]] = None,
     ) -> List[str]:
         """Return why a ticket may not start yet (TKT-16, TKT-30), one sentence each.
 
@@ -137,6 +149,8 @@ class StartRule:
             finished (Optional[Set[str]]): The tickets of ``done_tickets()`` (TKT-23), computed when not given: a phase
                 whose every ticket is in it is done, and a ticket of a later phase waits until that phase's
                 harness-efficiency report is valid (TKT-30).
+            starting (Optional[Set[str]]): The tickets whose ``ticket-run`` is live but not recorded as open yet, read
+                from the workflows' journals when not given.
 
         Returns:
             List[str]: The problems, none when the ticket may start.
@@ -178,8 +192,28 @@ class StartRule:
         for other in sorted(done - merged - set(holders), key=self.ledger.key):
             holders[other] = f"committed on {shared_branch}, not merged yet,"
         found.extend(self.file_problems(main, ticket, holders))
+        starting = self.workflows.starting_tickets(main, set(running)) if starting is None else starting
+        found.extend(self.starting_overlaps(main, ticket, starting - done - set(running)))
         self.logger.debug("%s has %d problems with the start rule.", ticket, len(found))
         return found
+
+    def overlap(self, main: Path, ticket: str, other: str) -> str:
+        """Return what two tickets would both change: one area, or files of their plans.
+
+        Args:
+            main (Path): The main checkout.
+            ticket (str): One ticket.
+            other (str): The other.
+
+        Returns:
+            str: ``SAME_AREA``, the shared files followed by ``too``, or an empty string when they change nothing in
+            common.
+        """
+        tickets = self.graph_file.graph(main)
+        if self.shared_areas(self.graph_file.area_of(tickets, ticket), self.graph_file.area_of(tickets, other)):
+            return self.SAME_AREA
+        shared = self.shared_files(self.plans.plan_files(main, ticket), self.plans.plan_files(main, other))
+        return f"{', '.join(shared)} too" if shared else ""
 
     def starting_overlaps(self, main: Path, ticket: str, starting: Set[str]) -> List[str]:
         """Return why a ticket waits for a ticket that starts now and changes one of its areas or plan files.
@@ -187,17 +221,16 @@ class StartRule:
         Args:
             main (Path): The main checkout.
             ticket (str): The ticket.
-            starting (Set[str]): The tickets whose run starts now.
+            starting (Set[str]): The tickets whose run starts now: live at their gate, or offered before it by the
+                same ``next``.
 
         Returns:
             List[str]: One sentence per such ticket.
         """
-        tickets = self.graph_file.graph(main)
-        mine, files = self.graph_file.area_of(tickets, ticket), self.plans.plan_files(main, ticket)
         found: List[str] = []
         for other in sorted(starting - {ticket}):
-            if self.shared_areas(mine, self.graph_file.area_of(tickets, other)):
-                found.append(f"{other} starts now and changes the same area: wait for it (area lock).")
-            elif self.shared_files(files, self.plans.plan_files(main, other)):
-                found.append(f"{other} starts now and changes the same files: wait for it (file lock).")
+            what = self.overlap(main, ticket, other)
+            if what:
+                lock = "area lock" if what == self.SAME_AREA else "file lock"
+                found.append(f"{other} starts now and changes {what}: wait for it ({lock}).")
         return found

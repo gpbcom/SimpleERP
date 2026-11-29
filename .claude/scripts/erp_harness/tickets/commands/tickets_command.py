@@ -205,7 +205,6 @@ class TicketsCommand(HarnessCommand):
             as_json (bool): Whether to print them as JSON.
         """
         startable = [row.ticket for row in self.groups.rows(main, self.groups.resolve(main, refs)) if row.can_start]
-        startable = self.groups.without_overlaps(main, startable)
         self._flush_notes()
         print(json.dumps(startable)) if as_json else print("\n".join(startable))
 

@@ -30,6 +30,11 @@ class TicketGroups:
         A reference is an issue number (``#12``: a ticket, or an epic or a phase with every ticket under it, through
         the sub-issues of ``.claude/github.json``), a ticket ID, an epic ID or a phase ID. Done tickets are left out;
         the rest are ordered by their prerequisites.
+
+        **``rows`` is the one answer of ``resolve``, ``next`` and ``watch``**: a ticket may start when the start rule
+        (``StartRule.problems``, the same as ``check``) finds nothing and no earlier ticket of the group that may start
+        changes one of its areas or plan files. ``watch`` once printed ``CAN START`` for two tickets of one area where
+        ``next`` returned one (TKT-16, TKT-20).
     """
 
     TICKET_ID: ClassVar[re.Pattern[str]] = re.compile(r"^T\d+\.\d{2}$")
@@ -48,12 +53,12 @@ class TicketGroups:
 
         Args:
             rule (Optional[StartRule]): The start rule. Defaults to a new one.
-            workflows (Optional[LiveWorkflows]): Reads the workflows. Defaults to a new one.
+            workflows (Optional[LiveWorkflows]): Reads the workflows. Defaults to the start rule's.
             notes (Optional[List[str]]): The notes for the person, shared with the command. Defaults to a new list.
             logger (Optional[Logger]): Logger instance.
         """
         self.rule = rule if rule else StartRule()
-        self.workflows = workflows if workflows else LiveWorkflows()
+        self.workflows = workflows if workflows else self.rule.workflows
         self.notes = notes if notes is not None else []
         self.logger = logger if logger else getLogger(__name__)
 
@@ -126,39 +131,6 @@ class TicketGroups:
             left.remove(step)
         return ordered
 
-    def without_overlaps(self, main: Path, startable: List[str]) -> List[str]:
-        """Keep, in order, the tickets whose areas and plan files overlap no earlier kept one.
-
-        Args:
-            main (Path): The main checkout.
-            startable (List[str]): The tickets that may start.
-
-        Returns:
-            List[str]: The tickets kept; each one left out waits for the next call, with a note for the person.
-        """
-        rule = self.rule
-        tickets = rule.graph_file.graph(main)
-        files = {ticket: rule.plans.plan_files(main, ticket) for ticket in startable}
-        kept: List[str] = []
-        for ticket in startable:
-            mine = rule.graph_file.area_of(tickets, ticket)
-            clash = [o for o in kept if rule.shared_areas(mine, rule.graph_file.area_of(tickets, o))]
-            if clash:
-                self.notes.append(f"note: {ticket} waits for {clash[0]}, which starts now and changes the same area.")
-                continue
-            same = [
-                (o, rule.shared_files(files[ticket], files[o]))
-                for o in kept
-                if rule.shared_files(files[ticket], files[o])
-            ]
-            if same:
-                self.notes.append(
-                    f"note: {ticket} waits for {same[0][0]}, which starts now and changes {', '.join(same[0][1])} too."
-                )
-                continue
-            kept.append(ticket)
-        return kept
-
     def rows(self, main: Path, group: List[str]) -> List[GroupRow]:
         """Return the state of every ticket of a group.
 
@@ -168,6 +140,10 @@ class TicketGroups:
 
         Returns:
             List[GroupRow]: One row per ticket, in order.
+
+        Notes:
+            A ticket held back only by an earlier ticket of the group that may start gets a note for the person: the
+            two cannot start together, and once the earlier one runs, ``check`` refuses this one as well.
         """
         rule, ledger = self.rule, self.rule.ledger
         ref = ledger.develop_ref(main, fetch=True)
@@ -180,6 +156,7 @@ class TicketGroups:
         tickets = rule.graph_file.graph(main)
         all_done = set(rule.done.done_tickets(main))
         found: List[GroupRow] = []
+        kept: List[str] = []
         for ticket in group:
             if ticket in merged:
                 state = "merged"
@@ -193,9 +170,16 @@ class TicketGroups:
                 state = rule.plans.plan_state(main, ticket)
                 if state in ("no_plan", "planned") and ticket in planning:
                     state = "planning"
-            blockers = rule.problems(main, ticket, done, merged, all_done) if state == "approved" else []
+            blockers = rule.problems(main, ticket, done, merged, all_done, starting) if state == "approved" else []
             if state == "approved" and not blockers:
-                blockers = rule.starting_overlaps(main, ticket, starting)
+                for other in kept:
+                    what = rule.overlap(main, ticket, other)
+                    if what:
+                        blockers = rule.starting_overlaps(main, ticket, {other})
+                        self.notes.append(f"note: {ticket} waits for {other}, which starts now and changes {what}.")
+                        break
+                if not blockers:
+                    kept.append(ticket)
             deps = [d for d in rule.graph_file.deps_of(tickets, ticket) if d not in done]
             found.append(
                 GroupRow(

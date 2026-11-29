@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 # First-party imports
 from erp_harness.tickets.tree.git.git_trees import GitTrees
@@ -30,6 +30,10 @@ class SharedBranch:
           a harness fix merged on ``develop`` reaches the running tickets. Their uncommitted work stays: a file only
           ``develop`` changed is updated, a file both changed gets a three-way merge, and nothing changes at all when
           one of them conflicts.
+        - **Every path ``develop`` deleted or moved away is removed from the main checkout**, unless a running ticket
+          changed it (then it conflicts), with the bytecode of a removed Python file and the folders left empty: the
+          old paths of the files #942 moved, and the ``__pycache__`` folders of deleted sources, stayed behind and
+          confused the hooks, the scanners and later runs.
     """
 
     def __init__(
@@ -54,6 +58,45 @@ class SharedBranch:
         self.states = states if states else TicketStates(self.git)
         self.homes = homes if homes else TicketHomes(self.git)
         self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _clean_after(self, home: Path, removed: List[str]) -> List[str]:
+        """Remove the bytecode of the removed Python files and the folders the removed files leave empty.
+
+        Args:
+            home (Path): The main checkout.
+            removed (List[str]): The files removed, relative to the checkout.
+
+        Returns:
+            List[str]: The bytecode files and the folders (ending in ``/``) removed, relative to the checkout.
+
+        Notes:
+            Only what no work can hold goes: the ``__pycache__`` entries of a source that is gone, then each folder
+            with nothing left in it. A folder that still holds any file, ignored or not, such as a ticket's new file,
+            stays.
+        """
+        cleaned: List[str] = []
+        folders: Set[Path] = set()
+        for name in removed:
+            path = home / name
+            folders.add(path.parent)
+            if path.suffix == ".py":
+                cache = path.parent / "__pycache__"
+                for stale in sorted(cache.glob(f"{path.stem}.*.pyc")):
+                    stale.unlink(missing_ok=True)
+                    cleaned.append(stale.relative_to(home).as_posix())
+                folders.add(cache)
+        for folder in sorted(folders, key=lambda path: len(path.parts), reverse=True):
+            current = folder
+            while current != home and current.is_dir() and not any(current.iterdir()):
+                current.rmdir()
+                cleaned.append(current.relative_to(home).as_posix() + "/")
+                current = current.parent
+        self.logger.debug("Removed %d stale caches and empty folders.", len(cleaned))
+        return cleaned
 
     ############################
     # Publicly Exposed Methods #
@@ -146,8 +189,9 @@ class SharedBranch:
             top (Path): A checkout of the repository.
 
         Returns:
-            Dict[str, object]: Whether the branch moved, its head, and, once moved, the files updated and the open
-            tickets.
+            Dict[str, object]: Whether the branch moved, its head, and, once moved, the files written (``updated``),
+            the files ``develop`` deleted or moved away that were removed from the checkout (``removed``), the stale
+            bytecode and empty folders removed after them (``cleaned``), and the open tickets.
 
         Raises:
             SETicketTreeError: When the main checkout is not on the shared branch, when the branch holds commits
@@ -197,13 +241,17 @@ class SharedBranch:
                 f"{', '.join(conflicts)}. Nothing was changed."
             )
         self.git.command(home, "reset", "--quiet", "--mixed", target)
+        removed: List[str] = []
         for name, content in merged.items():
             path = home / name
             if content is None:
-                path.unlink(missing_ok=True)
+                if path.is_file() or path.is_symlink():
+                    path.unlink()
+                    removed.append(name)
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
+        cleaned = self._clean_after(home, removed)
         for ticket in self.states.open_states(home):
             state = self.states.load_state(home, ticket)
             state["base"] = target
@@ -211,5 +259,13 @@ class SharedBranch:
             self.states.save_state(home, ticket, state)
             patch = self.states.state_dir(home, ticket) / self.states.INTEGRATED_PATCH
             self.trees.write_patch(home, target, str(state["tree"]), patch)
-        self.logger.info("Moved %s to %s, %d files updated.", shared, target, len(merged))
-        return {"moved": True, "head": target, "updated": sorted(merged), "tickets": self.states.open_states(home)}
+        written = sorted(name for name, content in merged.items() if content is not None)
+        self.logger.info("Moved %s to %s, %d files updated, %d removed.", shared, target, len(written), len(removed))
+        return {
+            "moved": True,
+            "head": target,
+            "updated": written,
+            "removed": sorted(removed),
+            "cleaned": cleaned,
+            "tickets": self.states.open_states(home),
+        }

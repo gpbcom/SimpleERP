@@ -75,7 +75,7 @@ class GitTrees:
         self.logger.debug("Wrote the patch %s.", path)
 
     def changed_names(self, top: Path, base: str, tree: str) -> List[str]:
-        """Return the paths that differ between two trees.
+        """Return the paths that differ between two trees, both paths of a file moved.
 
         Args:
             top (Path): A checkout of the repository.
@@ -84,8 +84,14 @@ class GitTrees:
 
         Returns:
             List[str]: The paths, relative to the repository.
+
+        Notes:
+            **``--no-renames``**: with rename detection, ``git diff --name-only`` names a moved file by its new path
+            only. ``follow-develop`` then never removed the old path of a file ``develop`` moved (out of ``api/http/``
+            in #942), which stayed in the main checkout as an untracked leftover (TKT-16).
         """
-        return [line for line in self.git.command(top, "diff", "--name-only", base, tree)[1].splitlines() if line]
+        names = self.git.command(top, "diff", "--no-renames", "--name-only", base, tree)[1]
+        return [line for line in names.splitlines() if line]
 
     def rejects(self, top: Path) -> List[str]:
         """Return the ``.rej`` files a conflicting patch left.
