@@ -40,3 +40,4 @@ The decisions of this theme, in number order.
 | 📜 | D438 | [Repository layout](d438-repository-layout.md) | ✅ |
 | 📜 | D444 | [Backup targets per edition](d444-backups-per-edition.md) | ✅ |
 | 📜 | D576 | [Repository layout after mega-trends](d576-repository-layout-after-mega-trends.md) | ✅ |
+| 📜 | D577 | [No `Any` and no `object` in type annotations](d577-no-any-and-no-object-in-type-annotations.md) | ✅ |

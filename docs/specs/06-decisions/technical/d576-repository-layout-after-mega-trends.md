@@ -166,4 +166,4 @@ The owner, on 2026-11-29, on the layout proposal after mega-trends (not kept in 
 
 ---
 
-⬅️ [D575](../foundations/d575-answers-of-2026-11-27-on-the-last-open-points.md) · ⬆️ [Up](README.md)
+⬅️ [D575](../foundations/d575-answers-of-2026-11-27-on-the-last-open-points.md) · ⬆️ [Up](README.md) · ➡️ [D577](d577-no-any-and-no-object-in-type-annotations.md)
