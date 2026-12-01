@@ -5,6 +5,9 @@ name: images
 # against the real images of compose.e2e.yaml, then add the commit SHA tag to the same digest from develop and master
 # only. Images are ghcr.io/<owner>/<repo>-<name>, such as ghcr.io/gpbcom/simpleerp-sales. compose.e2e.yaml names its
 # images ${ERP_IMAGE_PREFIX}-<name>:${ERP_IMAGE_TAG}. Reusable only: ci.yml calls it.
+# Each build passes OS_PACKAGES_REFRESH, new on every run, to the ARG declared just before the OS package upgrade of
+# each Dockerfile: that layer never comes from the actions cache, so the security fixes published since it was cached
+# reach the image, while the build stages above it stay cached.
 
 on:
   workflow_call:
@@ -24,6 +27,7 @@ permissions:
 
 env:
   RUN_TAG: run-${{ github.run_id }}-${{ github.run_attempt }}
+  OS_PACKAGES_REFRESH: ${{ github.run_id }}-${{ github.run_attempt }}
   OSV_SCANNER: ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
   TRIVY_VERSION: v0.76.2
   SIGNER: ^https://github\.com/gpbcom/SimpleERP/\.github/workflows/images\.yml@
@@ -85,6 +89,7 @@ jobs:
           file: ${{ matrix.folder }}/Dockerfile
           load: true
           tags: ${{ env.IMAGE }}:${{ env.RUN_TAG }}
+          build-args: OS_PACKAGES_REFRESH=${{ env.OS_PACKAGES_REFRESH }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,scope=${{ matrix.name }},mode=max
       - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
@@ -170,6 +175,7 @@ jobs:
             docker buildx build --load \
               --file "${folder}/Dockerfile" \
               --tag "$image" \
+              --build-arg "OS_PACKAGES_REFRESH=${OS_PACKAGES_REFRESH}" \
               --cache-from "type=gha,scope=${name}" \
               --cache-to "type=gha,scope=${name},mode=max" \
               .

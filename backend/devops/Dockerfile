@@ -30,7 +30,11 @@ RUN uv sync --locked --no-dev --package devops --no-editable
 FROM python:3.13-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1
-RUN apt-get update \
+# A new value per CI run (images.yml) makes this layer miss the build cache, so the security fixes published since
+# the layer was cached always reach the image.
+ARG OS_PACKAGES_REFRESH
+RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})." \
+    && apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip uninstall -y pip \

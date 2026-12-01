@@ -13,7 +13,11 @@ RUN pnpm install --frozen-lockfile --filter "./frontend/backoffice..." --filter 
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 USER root
-RUN apk upgrade --no-cache
+# A new value per CI run (images.yml) makes this layer miss the build cache, so the security fixes published since
+# the layer was cached always reach the image.
+ARG OS_PACKAGES_REFRESH
+RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})." \
+    && apk upgrade --no-cache
 USER 101
 COPY frontend/backoffice/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/frontend/backoffice/dist /usr/share/nginx/html
