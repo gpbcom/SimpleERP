@@ -59,6 +59,9 @@ services import it, one layer each: their `api` calls their `service`, and their
   learns what it may not do, and the company's data is not touched.
 - **Each service keeps its own copy.** The closed services of the hosted edition take their own copies of these bases,
   so the open core stays free of their rules ([D388](../../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)).
+  The open product and the closed `devops` service share one shape ([D578](../../../docs/specs/06-decisions/technical/d578-every-service-and-repository-built-like-devops.md)),
+  but not one class: the open product keeps its own page type, `CursorPage` of `erp_models`, and its own import of the
+  error, while `devops` keeps its own copies of both.
 
 ## ⚙️ How it works
 
@@ -79,8 +82,9 @@ sequenceDiagram
     Store-->>Service: record or CursorPage
     Service-->>Router: resource
     Router-->>Client: answer
-    Service->>Base: operation not supported
-    Base->>Handler: SEOperationNotSupportedError
+    Service->>Base: _unsupported("delete")
+    Base-->>Service: SEOperationNotSupportedError, logged at ERROR
+    Service-->>Handler: raise SEOperationNotSupportedError
     Handler-->>Client: problem+json, status 405
 ```
 
@@ -91,20 +95,22 @@ sequenceDiagram
    [`base_repository.py`](src/erp_entities/storage/base_repository.py).
 2. **The base is abstract.** `create`, `get`, `update`, `delete` and `list` are abstract methods of `BaseService`, and
    `create`, `read`, `update`, `delete` and `list` of `BaseRepository`. A subclass that leaves one out cannot be
-   instantiated. Both bases are async, so a subclass awaits its storage.
+   instantiated. Both bases are async, so a subclass awaits its storage. Neither base has an `__init__`.
 3. **A single resource is `get(None)`.** A resource with one instance per company, such as settings, is read with
    `get(None)`, and the router answers 404 when it returns `None`.
-4. **An unsupported operation is refused by `_not_supported`.** A subclass that does not support an operation calls
-   `self._not_supported("delete")` in [`base_service.py`](src/erp_entities/service/base_service.py). It logs the refusal
-   at `ERROR`, then raises `SEOperationNotSupportedError` from [`erp_models`](../../models/src/erp_models/exceptions/errors/operations/operation_not_supported_errors.py).
+4. **An unsupported operation is refused by `_unsupported`.** A subclass that does not support an operation runs
+   `raise self._unsupported("delete")`. The helper, in [`base_service.py`](src/erp_entities/service/base_service.py), logs
+   the refusal at `ERROR` and returns the `SEOperationNotSupportedError` from [`erp_models`](../../models/src/erp_models/exceptions/errors/operations/operation_not_supported_errors.py),
+   which the operation raises. The helper never raises by itself.
 5. **The 405 answer.** The exception reaches the `OperationNotSupportedHandler` of
    [`erp_context`](../context/src/erp_context/api/problems/operation_not_supported_handler.py), registered by each
    application, which answers problem+json with the status 405.
 6. **Listing is ordered and paged.** `list` returns every matching record in order at the repository, and a
    `CursorPage` of resources at the service. The cursor is opaque: the service that pages encodes it, and the client only
    hands it back ([`cursor_page.py`](../../models/src/erp_models/paging/cursor_page.py)).
-7. **Logging.** Both bases take an optional logger, defaulting to the logger of their module. Only the refusal is logged
-   here, the operations of a subclass log what they do.
+7. **Logging.** Each subclass sets `self.logger` in its own constructor, whose last parameter is
+   `logger: Optional[Logger] = None`, defaulting to the logger of its module. Only the refusal is logged by the base, at
+   `ERROR`; the operations of a subclass log what they do.
 
 ## 🕸️ Code graph
 
@@ -113,7 +119,7 @@ sequenceDiagram
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
 and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `BaseService` and
-`BaseRepository`, each with ten edges, the operations they declare and `_not_supported`; the
+`BaseRepository`, each with ten edges, the operations they declare and `_unsupported`; the
 [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
@@ -135,11 +141,12 @@ entities/
 
 ## 🚀 Usage
 
-A subclass declares its types and implements the five operations. An operation the entity does not support calls
-`_not_supported`:
+A subclass declares its types, sets its logger in its constructor and implements the five operations. An operation the
+entity does not support runs `raise self._unsupported(...)`:
 
 ```python
-from typing import List, Optional
+from logging import Logger, getLogger
+from typing import Optional
 
 from erp_entities.service.base_service import BaseService
 from erp_models.base.no_payload import NoPayload
@@ -147,8 +154,11 @@ from erp_models.paging.cursor_page import CursorPage
 
 
 class SettingsService(BaseService[str, int, str, str, NoPayload]):
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        self.logger = logger if logger else getLogger(__name__)
+
     async def create(self, payload: str) -> str:
-        self._not_supported("create")
+        raise self._unsupported("create")
 
     async def get(self, key: int) -> Optional[str]:
         return "stored value"
@@ -157,10 +167,10 @@ class SettingsService(BaseService[str, int, str, str, NoPayload]):
         return change
 
     async def delete(self, key: int) -> None:
-        self._not_supported("delete")
+        raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> CursorPage[str]:
-        self._not_supported("list")
+        raise self._unsupported("list")
 ```
 
 ## ✅ Testing

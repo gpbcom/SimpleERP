@@ -140,13 +140,13 @@ class TestSharedNameScanner:
         assert scanner.unrelated_shared_names() == [f"{layer}: Alpha and Beta share refresh but no base class"]
 
     def test_a_package_pending_the_layout_is_skipped(self, tmp_path: Path) -> None:
-        folder = "backend/platform"
-        layer = f"{folder}/src/erp_platform/service"
+        folder = "backend/devops"
+        layer = f"{folder}/src/erp_devops/service"
         scanner = self.write(
             tmp_path,
             {
                 f"{folder}/Dockerfile": "FROM scratch\n",
-                f"{folder}/pyproject.toml": '[project]\nname = "platform"\nversion = "0.1.0"\n',
+                f"{folder}/pyproject.toml": '[project]\nname = "devops"\nversion = "0.1.0"\n',
                 f"{layer}/a.py": self.klass("Alpha"),
                 f"{layer}/b.py": self.klass("Beta"),
             },

@@ -9,9 +9,7 @@ from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
 from erp_platform.api.app_factory import AppFactory
-from erp_platform.service.contracts.contract_comparator import ContractComparator
-from erp_platform.service.contracts.contract_service import ContractService
-from erp_platform.storage.contracts.open_api_document_repository import OpenApiDocumentRepository
+from erp_platform.service.contract.contract_service import ContractService
 
 
 @pytest.fixture
@@ -32,7 +30,7 @@ def document(app: FastAPI) -> Dict[str, JsonValue]:
 
 @pytest.fixture
 def contract_service() -> ContractService:
-    return ContractService(OpenApiDocumentRepository(), ContractComparator())
+    return ContractService()
 
 
 @pytest.fixture

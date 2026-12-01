@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.13.*"
 
 [manifest]
@@ -618,6 +618,7 @@ source = { editable = "backend/platform" }
 dependencies = [
     { name = "erp-config" },
     { name = "erp-context" },
+    { name = "erp-entities" },
     { name = "erp-lifecycle" },
     { name = "erp-logging" },
     { name = "erp-models" },
@@ -634,6 +635,7 @@ dev = [
 requires-dist = [
     { name = "erp-config", editable = "backend/shared/config" },
     { name = "erp-context", editable = "backend/shared/context" },
+    { name = "erp-entities", editable = "backend/shared/entities" },
     { name = "erp-lifecycle", editable = "backend/shared/lifecycle" },
     { name = "erp-logging", editable = "backend/shared/logging" },
     { name = "erp-models", editable = "backend/models" },

@@ -58,7 +58,6 @@ LAYOUT_PENDING: FrozenSet[str] = frozenset(
         "erp-models",
         "erp-outbox",
         "erp-testing",
-        "platform",
     }
 )
 # The workspace packages, by distribution name, that the rules of T1.38 (``enums.py`` and exceptions grouped per model)

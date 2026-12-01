@@ -8,7 +8,7 @@ from typing import Dict, List, Tuple
 from pydantic import JsonValue
 
 from erp_models.outputs.contracts.enums import ContractChangeKind
-from erp_platform.service.contracts.contract_service import ContractService
+from erp_platform.service.contract.contract_service import ContractService
 
 
 class TestRealDocumentChanges:
@@ -26,7 +26,7 @@ class TestRealDocumentChanges:
                 return name, schema
         raise AssertionError("The real document holds no component schema with properties.")
 
-    def test_a_field_removed_from_the_real_document_breaks_the_contract(
+    async def test_a_field_removed_from_the_real_document_breaks_the_contract(
         self, contract_service: ContractService, document: Dict[str, JsonValue], tmp_path: Path
     ) -> None:
         baseline = copy.deepcopy(document)
@@ -34,7 +34,7 @@ class TestRealDocumentChanges:
         properties = schema["properties"]
         assert isinstance(properties, dict)
         properties["removed_field"] = {"type": "string"}
-        report = contract_service.check(
+        report = await contract_service.check(
             document, self.write(tmp_path / "committed.json", document), self.write(tmp_path / "base.json", baseline)
         )
         assert not report.passed
@@ -42,7 +42,7 @@ class TestRealDocumentChanges:
             (ContractChangeKind.PROPERTY_REMOVED, f"#/components/schemas/{name}/properties/removed_field")
         ]
 
-    def test_a_field_added_to_the_real_document_keeps_the_contract(
+    async def test_a_field_added_to_the_real_document_keeps_the_contract(
         self, contract_service: ContractService, document: Dict[str, JsonValue], tmp_path: Path
     ) -> None:
         baseline = copy.deepcopy(document)
@@ -50,7 +50,7 @@ class TestRealDocumentChanges:
         properties = schema["properties"]
         assert isinstance(properties, dict)
         del properties[next(iter(properties))]
-        report = contract_service.check(
+        report = await contract_service.check(
             document, self.write(tmp_path / "committed.json", document), self.write(tmp_path / "base.json", baseline)
         )
         changes: List[str] = [change.location for change in report.breaking_changes]

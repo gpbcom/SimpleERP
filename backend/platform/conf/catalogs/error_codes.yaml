@@ -21,3 +21,8 @@ codes:
     why: errors.platform_internal_01.why
     action: errors.platform_internal_01.action
     reference: PLATFORM-INTERNAL-01
+  OPERATION-NOT-SUPPORTED-01:
+    title: errors.operation_not_supported_01.title
+    why: errors.operation_not_supported_01.why
+    action: errors.operation_not_supported_01.action
+    reference: OPERATION-NOT-SUPPORTED-01

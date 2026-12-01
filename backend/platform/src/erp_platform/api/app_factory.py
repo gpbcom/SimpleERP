@@ -4,16 +4,18 @@ from __future__ import annotations
 import os
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, Dict, List, Optional, cast
 
 # Third-party imports
 from fastapi import FastAPI
+from starlette.types import ExceptionHandler
 
 # First-party imports
 import erp_context
 from erp_config.loading.app_config_loader import AppConfigLoader
 from erp_config.loading.environment_overrides import EnvironmentOverrides
 from erp_context.api.middleware.company_context_middleware import CompanyContextMiddleware
+from erp_context.api.problems.operation_not_supported_handler import OperationNotSupportedHandler
 from erp_context.api.problems.problem_builder import ProblemBuilder
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
@@ -21,10 +23,14 @@ from erp_logging.setup.logging_setup import LoggingSetup
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
 from erp_models.configuration.context_config import ContextConfig
 from erp_models.configuration.platform_config import PlatformConfig
+from erp_models.errors.catalogs.error_catalog import ErrorCatalog
+from erp_models.errors.catalogs.exceptions import SEInvalidErrorCatalogException
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.api.exception_handlers.problem_handler import ProblemHandler
 from erp_platform.api.v1.health import router as health_router
+from erp_platform.service.contract.contract_service import ContractService
 from erp_platform.service.health.health_service import HealthService
-from erp_platform.service.problems.problem_service import ProblemService
+from erp_platform.service.problem.problem_service import ProblemService
 
 
 class AppFactory:
@@ -45,8 +51,11 @@ class AppFactory:
           application.
         - **An invalid configuration raises its own exception before the application exists**, so that uvicorn exits
           non-zero without serving. The loader logs the failure by type only, so no value reaches the logs.
-        - The services are built once, here, and stored on ``app.state``: the providers of
-          ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
+        - The services (contract, health and problem) are built once, here, and stored on ``app.state``: the
+          providers of ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
+        - **An unsupported operation answers 405 in problem+json**: ``OperationNotSupportedHandler`` of
+          ``erp_context`` is registered for ``SEOperationNotSupportedError``, on the platform's error catalogue.
+          It shares one ``CompanyContextService`` with the middleware.
         - **A request without a company is refused by the ``erp_context`` middleware**, with its own problem+json
           code. The paths of ``config.public_paths`` are left out through the middleware's own ``public_paths``.
         - The refusal catalogue is read beside the error catalogue when it is there, else from the folder of the
@@ -95,19 +104,34 @@ class AppFactory:
         """Build the application.
 
         Returns:
-            FastAPI: The application with ``/v1/health``, the problem+json handlers and the company middleware.
+            FastAPI: The application with ``/v1/health``, the problem+json handlers, the 405 handler of an
+                unsupported operation and the company middleware.
+
+        Raises:
+            SEInvalidErrorCatalogException: If the error catalogue cannot be loaded.
         """
         app = FastAPI(openapi_tags=self.TAGS)
         app.state.logger = self.logger
+        app.state.contract_service = ContractService(logger=self.logger)
         app.state.health_service = HealthService(self.logger)
+        app.state.problem_service = ProblemService(Path(self.config.error_codes_path), logger=self.logger)
         app.include_router(health_router)
-        problem_service = ProblemService(Path(self.config.error_codes_path), self.logger)
-        ProblemHandler(problem_service, self.logger).register(app)
+        ProblemHandler(app.state.problem_service, self.logger).register(app)
+        context = CompanyContextService(RequestContextStore(), self.logger)
+        try:
+            errors = ErrorCatalog.load(Path(self.config.error_codes_path))
+        except SEInvalidErrorCatalogException:
+            self.logger.error("Cannot load the error catalogue.")
+            raise
+        app.add_exception_handler(
+            SEOperationNotSupportedError,
+            cast(ExceptionHandler, OperationNotSupportedHandler(errors, context, self.logger)),
+        )
         catalog = RefusalCatalog.load(self._refusal_codes_path())
         app.add_middleware(
             CompanyContextMiddleware,
             config=ContextConfig(public_paths=self.config.public_paths),
-            context=CompanyContextService(RequestContextStore(), self.logger),
+            context=context,
             builder=ProblemBuilder(catalog, self.logger),
             logger=self.logger,
         )

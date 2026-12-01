@@ -144,10 +144,10 @@ class TestEntityLayerScanner:
 
     @pytest.mark.parametrize("rule", RULES)
     def test_a_broken_service_whose_name_is_layout_pending_is_skipped(self, tmp_path: Path, rule: str) -> None:
-        files = self.service("backend/platform", "erp_platform", "platform")
-        files["backend/platform/src/erp_platform/service/pricing.py"] = "x = 1\n"
-        files["backend/platform/src/erp_platform/service/customer/customer_service.py"] = "class ClientService: ...\n"
-        files["backend/platform/src/erp_platform/storage/customer/customer_repository.py"] = (
+        files = self.service("backend/devops", "erp_devops", "devops")
+        files["backend/devops/src/erp_devops/service/pricing.py"] = "x = 1\n"
+        files["backend/devops/src/erp_devops/service/customer/customer_service.py"] = "class ClientService: ...\n"
+        files["backend/devops/src/erp_devops/storage/customer/customer_repository.py"] = (
             "class CustomerRepository:\n    def find_by_name(self) -> None: ...\n"
         )
         root = self.write(tmp_path, files)

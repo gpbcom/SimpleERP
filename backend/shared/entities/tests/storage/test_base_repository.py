@@ -36,12 +36,24 @@ class TestBaseRepository:
     def test_the_five_methods_are_coroutine_functions(self, name: str) -> None:
         assert inspect.iscoroutinefunction(getattr(BaseRepository, name))
 
-    def test_the_logger_defaults_to_one_of_the_module(self) -> None:
-        assert NoteRepository().logger.name == BaseRepository.__module__
+    def test_the_logger_defaults_to_one_of_the_module_of_the_subclass(self) -> None:
+        assert NoteRepository().logger.name == NoteRepository.__module__
 
     def test_a_given_logger_is_kept(self) -> None:
         logger = logging.getLogger("given")
         assert NoteRepository(logger).logger is logger
+
+    @pytest.mark.parametrize("name", ["__init__", "_not_supported"])
+    def test_the_base_defines_neither_a_constructor_nor_the_old_refusal(self, name: str) -> None:
+        assert name not in BaseRepository.__dict__
+
+    def test_unsupported_returns_the_error_and_logs_one_error(self, caplog: pytest.LogCaptureFixture) -> None:
+        repository = NoteRepository()
+        with caplog.at_level(logging.ERROR):
+            error = repository._unsupported("delete")
+        assert isinstance(error, SEOperationNotSupportedError)
+        assert str(error) == "Operation 'delete' is not supported. Not offered by NoteRepository."
+        assert [record.levelno for record in caplog.records] == [logging.ERROR]
 
     async def noop(self, *args: object) -> None:
         return None

@@ -12,10 +12,15 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
+from erp_context.api.problems.operation_not_supported_handler import OperationNotSupportedHandler
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
 from erp_models.configuration.platform_config import PlatformConfig
 from erp_models.context.enums import RefusalReason
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.api.app_factory import AppFactory
+from erp_platform.service.contract.contract_service import ContractService
+from erp_platform.service.health.health_service import HealthService
+from erp_platform.service.problem.problem_service import ProblemService
 
 
 class TestAppFactory:
@@ -89,6 +94,13 @@ class TestAppFactory:
         application = self.app()
         assert application.state.logger is not None
         assert application.state.health_service is not None
+        assert isinstance(application.state.contract_service, ContractService)
+        assert isinstance(application.state.health_service, HealthService)
+        assert isinstance(application.state.problem_service, ProblemService)
+
+    def test_the_unsupported_operation_error_has_its_own_handler(self) -> None:
+        handler = self.app().exception_handlers[SEOperationNotSupportedError]
+        assert isinstance(handler, OperationNotSupportedHandler)
 
     def test_the_factory_builds_an_application_that_answers_health(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.chdir(self.SERVICE_DIR)
