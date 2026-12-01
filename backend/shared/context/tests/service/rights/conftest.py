@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from erp_context.models.context.record_ref import RecordRef
-from erp_context.models.context.user_context import UserContext
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user_context import UserContext
 from erp_models.ids.company_id import CompanyId
 
 

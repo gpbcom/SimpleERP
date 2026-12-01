@@ -5,9 +5,9 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_context.models.refusals.exceptions import SEAccessError
-from erp_context.models.refusals.problem import Problem
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.exceptions.errors import SEAccessError
+from erp_models.schema.responses.problems.problem import Problem
 
 
 class ProblemBuilder:

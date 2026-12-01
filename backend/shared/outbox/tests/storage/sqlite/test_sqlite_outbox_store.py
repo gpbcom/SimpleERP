@@ -10,7 +10,7 @@ from backend.shared.outbox.tests.storage.sqlite.helpers import (
     customer_names,
     insert_customer,
 )
-from erp_outbox.models.exceptions import SEOutboxStoreError
+from erp_models.exceptions.errors import SEOutboxStoreError
 from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
 
 

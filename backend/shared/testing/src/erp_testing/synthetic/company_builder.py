@@ -7,9 +7,9 @@ from typing import ClassVar, Optional
 
 # First-party imports
 from erp_models.ids.company_id import CompanyId
-from erp_testing.models.synthetic.exceptions import SESyntheticSectorUnknownError
-from erp_testing.models.synthetic.synthetic_catalog import SyntheticCatalog
-from erp_testing.models.synthetic.synthetic_company import SyntheticCompany
+from erp_models.testing.synthetic.exceptions import SESyntheticSectorUnknownError
+from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
+from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
 from erp_testing.synthetic.synthetic_builder import SyntheticBuilder
 
 

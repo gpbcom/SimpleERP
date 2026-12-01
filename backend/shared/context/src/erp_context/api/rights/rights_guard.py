@@ -5,9 +5,9 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_context.models.context.record_ref import RecordRef
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.service.rights.rights_service import RightsService
+from erp_models.context.record_ref import RecordRef
 
 
 class RightsGuard:

@@ -18,7 +18,7 @@ the `backend/shared/` folder of [D438](../../specs/06-decisions/technical/d438-r
 
 Ticket T0.12 builds the country-pack rules library, `backend/shared/country-rules` (package `erp_country_rules`). `CountryRules.value(rule, country, date)` returns the value in force at the date of the
 fact, as an exact `Decimal`, or as the `erp_models` money with its currency. Its layers follow `AGENT.md`: the models
-`CountryPack`, `CountryRule`, `RuleVersion` and `CountryRulesConfig`; the storage `CountryPackRepository`, which reads
+`CountryPack`, `CountryRule`, `RuleVersion` and `CountryRulesConfig`, which T1.42 moved to `erp_models`; the storage `CountryPackRepository`, which reads
 a pack from `<packs_dir>/<country in lower case>/rules.yaml` (by default `packs/countries`); and the service
 `CountryRules`. A pack holds `country`, `version` and `rules`; each rule holds versions with `valid_from`, an inclusive
 optional `valid_to` and a `value`. Versions never overlap, and a float value is refused. Signed packs
@@ -64,4 +64,4 @@ effects stay at the edges.
 
 Decided in [D406](../../specs/06-decisions/technical/d406-back-end.md).
 
-Last reviewed: 2026-11-29 (T0.05, T0.12, GH-2, D576)
+Last reviewed: 2026-11-29 (T1.42, T0.05, T0.12, GH-2, D576)

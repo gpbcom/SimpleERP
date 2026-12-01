@@ -39,7 +39,8 @@
 `erp_testing` sits in `backend/shared/`, the service kit of
 [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md), and holds no business rule
 ([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports [`erp_lifecycle`](../lifecycle/README.md),
-[`erp_context`](../context/README.md) and `erp_models`, and no service. A service, a library or a plugin lists it in its
+[`erp_context`](../context/README.md) and `erp_models`, and no service. Its models are in `erp_models.testing`
+(`postgres/`, `stand_in/` and `synthetic/`), so that a test reads the same contract as the services (D576). A service, a library or a plugin lists it in its
 test dependencies and registers its pytest plugin.
 
 | Delivers | Specification |
@@ -81,7 +82,7 @@ A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_p
 1. **`stand_in_server`.** A [`StandInServer`](src/erp_testing/stand_in/stand_in_server.py) is a `Runnable` built by its
    [factory](src/erp_testing/factories/stand_in/stand_in_server_factory.py). It binds `127.0.0.1` on a free port and
    serves from a background thread, already serving when `initialize()` returns. A test registers a
-   [`StandInRoute`](src/erp_testing/models/stand_in/stand_in_route.py) with its real model, and sets an answer with
+   [`StandInRoute`](../../models/src/erp_models/testing/stand_in/stand_in_route.py) with its real model, and sets an answer with
    `answer()`. The [`StandInHandler`](src/erp_testing/stand_in/stand_in_handler.py) records each request and answers
    with the set answer, or, when none is set, with the valid empty value of the route's model (`[]` for a list route).
 2. **`postgres_server`.** A [`PostgresTestServer`](src/erp_testing/postgres/postgres_test_server.py) finds the
@@ -91,7 +92,7 @@ A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_p
    scoped, so one server serves every test. It trusts local connections and holds no password. When the binaries are
    missing it raises `SEPostgresBinariesNotFoundError`.
 3. **`synthetic_catalog`, `company_builder`, `user_builder`.** The
-   [`SyntheticCatalog`](src/erp_testing/models/synthetic/synthetic_catalog.py) loads
+   [`SyntheticCatalog`](../../models/src/erp_models/testing/synthetic/synthetic_catalog.py) loads
    [`conf/catalogs/synthetic.yaml`](conf/catalogs/synthetic.yaml). The
    [`CompanyBuilder`](src/erp_testing/synthetic/company_builder.py) and
    [`UserBuilder`](src/erp_testing/synthetic/user_builder.py) draw from it with a generator seeded by the sector and the
@@ -110,10 +111,8 @@ Every runnable is built through its factory and closed in a `finally` block.
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
-a dashed edge a link graphify inferred rather than read. Its most connected nodes are the exception packages of the
-stand-in, PostgreSQL and synthetic models, then `SyntheticCompany`, `PostgresTestServer`, `PostgresConnection`,
-`TestingPlugin`, `StandInHandler` and `SyntheticCatalog`. Most of the graph is the models and their exceptions. The inferred links show `TestingPlugin` using the factories, the context and the
-log capture. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are `PostgresTestServer`, `StandInServer`, `TestingPlugin`, `StandInHandler` and `LogCapture`.
+The inferred links show `TestingPlugin` using the factories, the context and the log capture. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/testing
@@ -133,19 +132,7 @@ backend/shared/testing/
 │   ├── synthetic/                        # SyntheticBuilder, CompanyBuilder, UserBuilder
 │   ├── context/                          # SyntheticCompanyContext
 │   ├── logs/                             # LogCapture
-│   ├── factories/                        # HelperFactory, and the stand_in and postgres factories
-│   └── models/                           # The Pydantic models of each helper, and their exceptions
-│       ├── stand_in/
-│       │   ├── enums.py                  # HttpMethod, the methods a stand-in route answers
-│       │   ├── stand_in_answer.py        # StandInAnswer, the answer set for a route
-│       │   ├── stand_in_request.py       # StandInRequest, a request the stand-in recorded
-│       │   ├── stand_in_route.py         # StandInRoute, a route with its real model
-│       │   └── exceptions/               # The stand-in's grouped exceptions: answer, request, route, server
-│       ├── postgres/
-│       │   ├── postgres_connection.py    # PostgresConnection, the connection of the test server
-│       │   ├── postgres_server_config.py # PostgresServerConfig, the binaries and ports of the server
-│       │   └── exceptions/               # The PostgreSQL grouped exceptions: config, connection, server
-│       └── synthetic/                    # SyntheticCatalog, SyntheticCompany, SyntheticUser and their exceptions
+│   └── factories/                        # HelperFactory, and the stand_in and postgres factories
 └── tests/                                # Mirrors src/erp_testing/, plus test_no_mock_library.py
 ```
 

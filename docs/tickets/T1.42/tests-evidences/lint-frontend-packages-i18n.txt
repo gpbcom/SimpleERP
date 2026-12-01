@@ -1,0 +1,5 @@
+$ pnpm --filter ./frontend/packages/i18n run --if-present lint
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/i18n@0.0.0 lint /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/i18n
+> eslint .

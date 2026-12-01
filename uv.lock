@@ -241,12 +241,14 @@ name = "erp-config"
 version = "0.1.0"
 source = { editable = "backend/shared/config" }
 dependencies = [
+    { name = "erp-models" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "erp-models", editable = "backend/models" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "pyyaml", specifier = ">=6.0" },
 ]
@@ -331,12 +333,14 @@ version = "0.1.0"
 source = { editable = "backend/shared/logging" }
 dependencies = [
     { name = "colorlog" },
+    { name = "erp-models" },
     { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "colorlog", specifier = ">=6.12.0" },
+    { name = "erp-models", editable = "backend/models" },
     { name = "pyyaml", specifier = ">=6.0" },
 ]
 

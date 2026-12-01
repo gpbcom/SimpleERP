@@ -19,7 +19,7 @@ from tests.conventions.helpers import package_folders, service_folders, service_
 class TestNewLayoutServices:
     NEW: ClassVar[str] = "backend/sales"
     OLD: ClassVar[str] = "backend/services/stock"
-    LAYERS: ClassVar[List[str]] = ["api", "service", "storage", "models"]
+    LAYERS: ClassVar[List[str]] = ["api", "service", "storage"]
 
     def write(self, root: Path, files: Dict[str, str]) -> Path:
         for name, text in files.items():

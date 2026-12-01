@@ -1,0 +1,136 @@
+$ docker build -f backend/platform/Dockerfile -t erp-checks-3379696-backend-platform:scan .
+(cwd ., on the ticket's own files only)
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.54kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.4s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 0.4s
+
+#5 [internal] load metadata for ghcr.io/astral-sh/uv:latest
+#5 DONE 0.5s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#7 resolve ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f 0.0s done
+#7 DONE 0.0s
+
+#8 [build  1/10] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#8 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 1.31MB 0.0s done
+#9 DONE 0.1s
+
+#10 [build  2/10] COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+#10 CACHED
+
+#11 [build  3/10] WORKDIR /repo
+#11 CACHED
+
+#12 [build  4/10] COPY pyproject.toml uv.lock .python-version ./
+#12 CACHED
+
+#13 [build  5/10] COPY sdk/pyproject.toml sdk/pyproject.toml
+#13 CACHED
+
+#14 [build  6/10] COPY backend/models/ backend/models/
+#14 CACHED
+
+#15 [build  7/10] COPY backend/shared/ backend/shared/
+#15 DONE 0.1s
+
+#16 [build  8/10] COPY backend/platform/ backend/platform/
+#16 DONE 0.1s
+
+#17 [build  9/10] COPY backend/devops/pyproject.toml backend/devops/
+#17 DONE 0.1s
+
+#18 [build 10/10] RUN uv sync --locked --no-dev --package platform --no-editable
+#18 0.376 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
+#18 0.376 Creating virtual environment at: /opt/venv
+#18 0.393 Resolved 55 packages in 9ms
+#18 0.402    Building platform @ file:///repo/backend/platform
+#18 0.403    Building erp-config @ file:///repo/backend/shared/config
+#18 0.403    Building erp-context @ file:///repo/backend/shared/context
+#18 0.403    Building erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#18 0.403    Building erp-models @ file:///repo/backend/models
+#18 0.403    Building erp-logging @ file:///repo/backend/shared/logging
+#18 0.408       Built erp-config @ file:///repo/backend/shared/config
+#18 0.408       Built erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#18 0.408       Built erp-logging @ file:///repo/backend/shared/logging
+#18 0.428       Built erp-context @ file:///repo/backend/shared/context
+#18 0.431       Built platform @ file:///repo/backend/platform
+#18 0.431       Built erp-models @ file:///repo/backend/models
+#18 0.552 Downloading pydantic-core (2.2MiB)
+#18 0.727  Downloaded pydantic-core
+#18 0.727 Prepared 22 packages in 331ms
+#18 0.745 Installed 22 packages in 16ms
+#18 0.980 Bytecode compiled 612 files in 235ms
+#18 0.980  + annotated-doc==0.0.7
+#18 0.981  + annotated-types==0.8.0
+#18 0.981  + anyio==4.16.0
+#18 0.981  + click==8.5.1
+#18 0.981  + colorlog==6.12.0
+#18 0.981  + erp-config==0.1.0 (from file:///repo/backend/shared/config)
+#18 0.981  + erp-context==0.1.0 (from file:///repo/backend/shared/context)
+#18 0.981  + erp-lifecycle==0.1.0 (from file:///repo/backend/shared/lifecycle)
+#18 0.981  + erp-logging==0.1.0 (from file:///repo/backend/shared/logging)
+#18 0.981  + erp-models==0.1.0 (from file:///repo/backend/models)
+#18 0.981  + fastapi==0.165.0
+#18 0.981  + h11==0.16.0
+#18 0.981  + idna==3.20
+#18 0.981  + opentelemetry-api==1.45.2
+#18 0.981  + platform==0.1.0 (from file:///repo/backend/platform)
+#18 0.982  + pydantic==2.14.4
+#18 0.982  + pydantic-core==2.50.5
+#18 0.982  + pyyaml==6.0.4
+#18 0.982  + starlette==1.10.0
+#18 0.982  + typing-extensions==4.16.0
+#18 0.982  + typing-inspection==0.4.5
+#18 0.982  + uvicorn==0.55.0
+#18 DONE 1.0s
+
+#19 [runtime 2/7] RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10001 --no-create-home simpleerp
+#19 CACHED
+
+#20 [runtime 3/7] COPY --from=build /opt/venv /opt/venv
+#20 DONE 0.1s
+
+#21 [runtime 4/7] WORKDIR /app
+#21 DONE 0.1s
+
+#22 [runtime 5/7] COPY backend/platform/conf/ conf/
+#22 DONE 0.1s
+
+#23 [runtime 6/7] COPY backend/shared/context/conf/catalogs/refusal_codes.yaml conf/catalogs/refusal_codes.yaml
+#23 DONE 0.0s
+
+#24 [runtime 7/7] RUN mkdir -p logs && chown simpleerp /app/logs
+#24 DONE 0.2s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 0.9s done
+#25 exporting manifest sha256:239aa682e68a19f594eee74b4e8c80bcf4a821e54fe3c4fedcdc3f7c73e3b286 0.0s done
+#25 exporting config sha256:38f067df0bbdf32657550b43ee17e6c1fc2a3e81484dafb8aeb0e3669c3d7769 0.0s done
+#25 exporting attestation manifest sha256:bfe1d43dfb54b1e9930fa91a3dbc61ad0e742ea962e17774e8ab0537f1924d29 0.0s done
+#25 exporting manifest list sha256:b2b852406cae710e63d22bf98340c562a2d6459b1986da910298d08856be9c69 0.0s done
+#25 naming to docker.io/library/erp-checks-3379696-backend-platform:scan done
+#25 unpacking to docker.io/library/erp-checks-3379696-backend-platform:scan
+#25 unpacking to docker.io/library/erp-checks-3379696-backend-platform:scan 0.3s done
+#25 DONE 1.3s

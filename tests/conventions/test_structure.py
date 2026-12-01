@@ -31,6 +31,9 @@ class TestStructure:
     def test_no_pydantic_model_outside_the_models_layer(self) -> None:
         assert not ConventionScanner(ROOT).models_outside_models()
 
+    def test_no_pydantic_model_outside_the_models_library(self) -> None:
+        assert not ConventionScanner(ROOT).models_outside_the_library()
+
     def test_no_any_annotation(self) -> None:
         assert not ConventionScanner(ROOT).any_imports()
 

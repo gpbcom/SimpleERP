@@ -6,7 +6,7 @@ from typing import List, Tuple
 
 import pytest
 
-from erp_country_rules.models.exceptions import (
+from erp_models.exceptions.errors import (
     SECountryPackNotFoundError,
     SECountryRuleNotFoundError,
     SECountryRuleNotInForceError,

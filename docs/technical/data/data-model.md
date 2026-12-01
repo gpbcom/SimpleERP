@@ -4,8 +4,11 @@ The business data of SimpleERP, its models and what stores them.
 
 ## Models
 
-None yet. Models are Pydantic classes of the models library, `backend/models/src/erp_models/`, organised by kind
-(business records in `records/<domain>/`, HTTP bodies in `schema/requests/` and `schema/responses/`), each field with
+Models are Pydantic classes of the models library, `backend/models/src/erp_models/`, organised by kind
+(business records in `records/<domain>/`, HTTP bodies in `schema/requests/` and `schema/responses/`). The kinds that
+hold models now are `configuration` (the configuration sections), `context` (the request and user context, record
+references and rights decisions), `catalogs` (the refusal and country-pack catalogues), `schema/responses` (problems and
+health), `outputs` (contract reports) and `testing` (the test helpers' models). Each field with
 a description and a validator that raises its own exception, the exceptions of a model grouped in
 `exceptions/<model>_exceptions.py` (`AGENT.md`, "Pydantic models",
 [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). No service holds a models layer,
@@ -38,4 +41,4 @@ series in the reporting store, events in the bus; each is rebuilt from the compa
 
 Decided in [D409](../../specs/06-decisions/technical/d409-storage-choices.md).
 
-Last reviewed: 2026-11-12 (GH-2)
+Last reviewed: 2026-11-29 (T1.42, GH-2)

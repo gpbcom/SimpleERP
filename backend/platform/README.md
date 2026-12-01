@@ -45,10 +45,9 @@ line ([D406](../../docs/specs/06-decisions/technical/d406-back-end.md)). It foll
 [back-end architecture](../../docs/technical/architecture/backend.md). Its package is `erp_platform`, not
 `platform`, which would shadow the standard-library module.
 
-**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 has moved this service to `backend/platform/`, as D576 decides. T1.41 groups its enums in one `enums.py` per model folder and its exceptions in grouped files under `exceptions/`, in
-`models/`, `service/` and `storage/`. T1.42 and T1.43 are still to come: T1.42 moves its models into `erp_models` by kind, and T1.43 makes its `service/` and `storage/` three services and two repositories on `BaseService` and `BaseRepository`. Each of them updates this README and its graph.
+**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 has moved this service to `backend/platform/`, as D576 decides. T1.41 groups its enums in one `enums.py` per model folder and its exceptions in grouped files under `exceptions/`. T1.42 has moved its models into [`erp_models`](../models/README.md) by kind, so the service has no `models/` layer any more and keeps `api/`, `service/` and `storage/`. T1.43 is still to come: it makes its `service/` and `storage/` three services and two repositories on `BaseService` and `BaseRepository`, and it updates this README and its graph.
 
-It imports [`erp_models`](../models/README.md) and four libraries of [`backend/shared/`](../shared/README.md):
+It imports [`erp_models`](../models/README.md), where its configuration, its health and problem responses, and its contract outputs are defined, and four libraries of [`backend/shared/`](../shared/README.md):
 [`config`](../shared/config/README.md), [`context`](../shared/context/README.md),
 [`lifecycle`](../shared/lifecycle/README.md) and [`logging`](../shared/logging/README.md) (see its
 [`pyproject.toml`](pyproject.toml)). No other service imports it.
@@ -97,6 +96,7 @@ The codes and their message keys are in [`conf/catalogs/error_codes.yaml`](conf/
 flowchart TD
     uvicorn[uvicorn --factory] --> AF[AppFactory.create]
     AF -->|reads| CONF[conf/app.yaml and logger.yaml]
+    AF -->|validates into| PC[PlatformConfig, erp_models]
     AF --> AB[AppFactory.build]
     AB --> HR[api/v1/health.py, GET /v1/health]
     AB --> PH[ProblemHandler]
@@ -108,38 +108,40 @@ flowchart TD
     CS[ContractService] --> CC[ContractComparator]
     CS --> OR[OpenApiDocumentRepository]
     OR --> JSON[(openapi.json)]
+    HS -.->|returns| HSM[HealthStatus, erp_models]
+    PS -.->|returns| PDM[ProblemDetails, erp_models]
+    CS -.->|returns| CRM[ContractReport, erp_models]
 ```
 
-Each layer calls only the one below it: `api` calls `service`, `service` calls `storage`, and all three import `models`.
-`api` never imports `storage`.
+Each layer calls only the one below it: `api` calls `service`, and `service` calls `storage`. The models they pass
+are not in this service: they are the shared contracts of [`erp_models`](../models/README.md), which `api`, `service`
+and `storage` all import. `api` never imports `storage`.
 
 1. **Start.** uvicorn calls [`AppFactory.create`](src/erp_platform/api/app_factory.py), which sets up the logs, reads
    `conf/app.yaml` with the environment overrides, validates it into a
-   [`PlatformConfig`](src/erp_platform/models/config/platform_config.py) and hands it to `build`. An invalid
-   configuration raises its own exception before the application exists, so uvicorn exits without serving.
+   [`PlatformConfig`](../models/src/erp_models/configuration/platform_config.py) of `erp_models` and hands it to `build`.
+   An invalid configuration raises its own exception before the application exists, so uvicorn exits without serving.
 2. **Build.** [`AppFactory.build`](src/erp_platform/api/app_factory.py) creates the `FastAPI` application, stores
    the health service and the logger on `app.state`, includes the routers of [`api/v1/`](src/erp_platform/api/v1/),
    registers the problem handlers and adds the company-context middleware with the configured public paths.
 3. **Health.** The router of [`api/v1/health.py`](src/erp_platform/api/v1/health.py), with its own `/v1/health`
    prefix and its `Health` tag, serves `GET /v1/health`. Its endpoint gets the service from the `get_health_service`
    provider of [`api/dependencies.py`](src/erp_platform/api/dependencies.py), which reads it from `app.state`, and is
-   answered by
-   [`HealthService`](src/erp_platform/service/health/health_service.py) with a
-   [`HealthStatus`](src/erp_platform/models/health/health_status.py) of `{"status": "ok"}`.
+   answered by [`HealthService`](src/erp_platform/service/health/health_service.py) with a
+   [`HealthStatus`](../models/src/erp_models/schema/responses/health/health_status.py) of `{"status": "ok"}`.
 4. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem_handler.py), registered once by the
-   factory, turns an unknown path, a wrong method, an
-   invalid request or any other failure into a [`ProblemDetails`](src/erp_platform/models/problems/problem_details.py)
-   built by [`ProblemService`](src/erp_platform/service/problems/problem_service.py) from a code. The code is looked up
-   in the catalogue read by
-   [`ErrorCodeRepository`](src/erp_platform/storage/catalogs/error_code_repository.py), and an unknown code raises
-   `SEProblemUnknownCodeError`.
+   factory, turns an unknown path, a wrong method, an invalid request or any other failure into a
+   [`ProblemDetails`](../models/src/erp_models/schema/responses/problems/problem_details.py) built by
+   [`ProblemService`](src/erp_platform/service/problems/problem_service.py) from a code. The code is looked up in the
+   catalogue read by [`ErrorCodeRepository`](src/erp_platform/storage/catalogs/error_code_repository.py), and an unknown
+   code raises `SEProblemUnknownCodeError`.
 5. **Contract.** [`ContractService.check`](src/erp_platform/service/contracts/contract_service.py) reads the committed
    document through
    [`OpenApiDocumentRepository`](src/erp_platform/storage/contracts/open_api_document_repository.py), says it is stale
    when it differs from the live one by JSON equality, and, given a baseline, asks
    [`ContractComparator`](src/erp_platform/service/contracts/contract_comparator.py) for the breaking changes. It
-   returns a [`ContractReport`](src/erp_platform/models/contracts/contract_report.py) of
-   [`ContractChange`](src/erp_platform/models/contracts/contract_change.py) entries.
+   returns a [`ContractReport`](../models/src/erp_models/outputs/contracts/contract_report.py) of
+   [`ContractChange`](../models/src/erp_models/outputs/contracts/contract_change.py) entries.
 6. **Committed document.** There is no `export` in the service. The script
    [`.github/scripts/api/export_openapi.py`](../../.github/scripts/api/export_openapi.py) writes
    [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
@@ -150,10 +152,7 @@ Each layer calls only the one below it: `api` calls `service`, `service` calls `
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `ContractChange`,
-`ContractComparator`, `ProblemHandler`, `SEInvalidProblemDetailsException`, `HealthService`, `ProblemService`,
-`AppFactory`, `ContractReport` and `ProblemDetails`. Its main communities are the application factory with the
-health router and its providers, the contract check and the problem details. The
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `ContractComparator`, `ProblemHandler`, `HealthService`, `ProblemService`, `file`, `AppFactory`, `get_health` and `ErrorCodeRepository`. Its main communities are the contract check, the problem handling, the application factory with the health router and its providers, and the error catalogue. The
 [graph report](.graphify/GRAPH_REPORT.md) lists every community.
 
 ```bash
@@ -173,15 +172,16 @@ backend/platform/
 │   └── catalogs/error_codes.yaml # The error-code catalogue
 ├── src/erp_platform/
 │   ├── api/                      # app_factory.py, dependencies.py, exception_handlers/ (ProblemHandler), v1/health.py
-│   ├── service/                  # health/, problems/ and contracts/ (ContractService, ContractComparator)
+│   ├── service/                  # health/, problems/ and contracts/ (HealthService, ProblemService, ContractService)
 │   │   ├── problems/exceptions/  # problem_errors.py, the SEProblem* error family
-│   ├── storage/                  # catalogs/ (error codes) and contracts/ (OpenAPI documents)
+│   ├── storage/                  # catalogs/ (ErrorCodeRepository) and contracts/ (OpenApiDocumentRepository)
 │   │   ├── catalogs/exceptions/  # error_code_storage_errors.py, the SEStorage* error family
-│   └── models/                   # config/, health/, problems/ and contracts/
-│       ├── */enums.py            # The StrEnums of each model folder (health and contracts)
-│       └── */exceptions/         # Each model's exceptions, grouped by model (config, health, problems, contracts)
 └── tests/                        # Mirrors src/erp_platform/, plus conf, contracts and image
 ```
+
+The models of the service are in [`erp_models`](../models/README.md), not here: `PlatformConfig` in
+`configuration/`, `HealthStatus` and `HealthState` in `schema/responses/health/`, `ProblemDetails` in
+`schema/responses/problems/`, and `ContractChange`, `ContractReport` and `ContractChangeKind` in `outputs/contracts/`.
 
 ## 🔧 Configuration
 
@@ -234,7 +234,7 @@ uv run --package platform pytest backend/platform/tests/<folder> -n 2
 
 Run the whole service with `uv run --package platform pytest backend/platform/tests -n 2`.
 
-The folders mirror the source (`api`, `service`, `storage` and `models`), plus `conf`, `contracts` and `image`. The
+The folders mirror the source (`api`, `service` and `storage`), plus `conf`, `contracts` and `image`. The
 `contracts` folder checks that the application serves its document, that the committed one is not stale, and, when
 `ERP_CONTRACT_BASELINE` names a base document, that nothing it holds was removed. The `image` folder builds the image
 and calls the health check, and it is skipped where Docker is absent.

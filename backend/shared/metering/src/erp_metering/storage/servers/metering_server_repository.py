@@ -9,15 +9,15 @@ import httpx
 from pydantic import ValidationError
 
 # First-party imports
-from erp_metering.models.calls.budget_check import BudgetCheck
-from erp_metering.models.calls.paid_call import PaidCall
-from erp_metering.models.calls.reservation import Reservation
-from erp_metering.models.calls.settlement import Settlement
-from erp_metering.models.metering.exceptions import (
+from erp_models.exceptions import SEInvalidModelException
+from erp_models.exceptions.errors import (
     SEMeteringReservationRefusedError,
     SEMeteringServerUnavailableError,
 )
-from erp_models.exceptions import SEInvalidModelException
+from erp_models.schema.requests.metering.paid_call import PaidCall
+from erp_models.schema.requests.metering.settlement import Settlement
+from erp_models.schema.responses.metering.budget_check import BudgetCheck
+from erp_models.schema.responses.metering.reservation import Reservation
 
 
 class MeteringServerRepository:

@@ -10,7 +10,7 @@ from typing import Dict, Optional
 from pydantic import JsonValue
 
 # First-party imports
-from erp_platform.models.contracts.exceptions import SEOpenApiDocumentUnreadableError
+from erp_models.exceptions.errors import SEOpenApiDocumentUnreadableError
 
 
 class OpenApiDocumentRepository:

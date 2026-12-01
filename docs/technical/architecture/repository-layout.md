@@ -9,7 +9,7 @@ The repository follows the layout of D438 for its first folders. Every folder of
 what it holds:
 
 - [`backend/`](../../../backend/README.md), with [`backend/models/`](../../../backend/models/README.md) (package
-  `erp_models`, still empty), [`backend/shared/`](../../../backend/shared/README.md), and the services T1.37 moved up
+  `erp_models`, which holds every model of the open product), [`backend/shared/`](../../../backend/shared/README.md), and the services T1.37 moved up
   from the former services folder: [`backend/platform/`](../../../backend/platform/README.md) and
   [`backend/devops/`](../../../backend/devops/README.md), each with its README;
 - [`frontend/`](../../../frontend/README.md), with [`frontend/backoffice/`](../../../frontend/backoffice/README.md),
@@ -29,7 +29,9 @@ the roadmap, as do the services, the shared libraries and the plugins.
 The import rules of the layout are enforced by the tests of `tests/conventions/`, through the rules of its
 `ConventionScanner` (`tests/conventions/convention_scanner.py`): `shared_models_imports`, where `erp_models` imports no
 other package of the repository; `shared_library_imports`, where a library of `backend/shared/` imports only `erp_models`
-and other libraries; and `plugin_and_sdk_imports`, where `plugins/` and `sdk/` import only `erp_models`. The packages are
+and other libraries; and `plugin_and_sdk_imports`, where `plugins/` and `sdk/` import only `erp_models`. Two more rules hold the models:
+`models_outside_the_library`, where a Pydantic model lives only in `backend/models/`, and
+`models_packages_outside_the_library`, where a `models` package lives only there too. The packages are
 found from the folders, so a new library or plugin needs no change to the tests.
 
 ## Target design (specified in GH-2, not built yet)
@@ -113,4 +115,4 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
 Decided in [D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by
 [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md).
 
-Last reviewed: 2026-11-29 (T1.37, D576)
+Last reviewed: 2026-11-29 (T1.42, T1.37, D576)

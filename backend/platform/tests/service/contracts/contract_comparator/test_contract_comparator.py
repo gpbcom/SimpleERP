@@ -7,8 +7,8 @@ from typing import Dict, List
 import pytest
 from pydantic import JsonValue
 
-from erp_platform.models.contracts.contract_change import ContractChange
-from erp_platform.models.contracts.enums import ContractChangeKind
+from erp_models.outputs.contracts.contract_change import ContractChange
+from erp_models.outputs.contracts.enums import ContractChangeKind
 from erp_platform.service.contracts.contract_comparator import ContractComparator
 from tests.service.contracts.contract_comparator.helpers import (
     HEALTH_POINTER,

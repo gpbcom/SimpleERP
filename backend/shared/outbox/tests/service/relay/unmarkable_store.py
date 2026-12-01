@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import sqlite3
 
+from erp_models.exceptions.errors import SEOutboxStoreError
 from erp_models.ids.record_id import RecordId
-from erp_outbox.models.exceptions import SEOutboxStoreError
 from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
 
 

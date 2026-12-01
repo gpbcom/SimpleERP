@@ -8,8 +8,8 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 from pydantic import JsonValue
 
 # First-party imports
-from erp_platform.models.contracts.contract_change import ContractChange
-from erp_platform.models.contracts.enums import ContractChangeKind
+from erp_models.outputs.contracts.contract_change import ContractChange
+from erp_models.outputs.contracts.enums import ContractChangeKind
 
 
 class ContractComparator:

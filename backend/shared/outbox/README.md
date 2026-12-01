@@ -85,7 +85,7 @@ flowchart LR
    `event_id`, an `event_type`, a `company_id`, an `occurred_at` in UTC and a JSON `payload` whose schema belongs to the
    event type.
 3. **Commit or roll back both.** `add` never commits or rolls back. A failed write, or an `event_id` already in the
-   table, raises [`SEOutboxStoreError`](src/erp_outbox/models/exceptions/outbox_errors.py).
+   table, raises [`SEOutboxStoreError`](../../models/src/erp_models/exceptions/errors/outbox_errors.py).
 
 The table keeps the write order in `sequence`, the unique `event_id`, the envelope as JSON, and `published_at`, empty
 until the event is published.
@@ -134,9 +134,10 @@ backend/shared/outbox/
 │   ├── service/
 │   │   ├── relay/                          # OutboxRelay, one publishing pass
 │   │   └── factories/                      # RelayFactory, and sqlite/SqliteRelayFactory
-│   └── models/exceptions/                  # outbox_errors.py: SEOutboxError and its subclasses
 └── tests/                                  # Mirrors src/erp_outbox/, with refusing and unmarkable stand-ins
 ```
+
+Its `SEOutboxError` family moved to `erp_models.exceptions.errors` (`outbox_errors.py`).
 
 ## 🚀 Usage
 

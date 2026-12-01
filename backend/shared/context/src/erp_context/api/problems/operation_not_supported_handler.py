@@ -9,11 +9,11 @@ from starlette.requests import Request
 
 # First-party imports
 from erp_context.api.problems.problem_response import ProblemResponse
-from erp_context.models.refusals.problem import Problem
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_models.errors.catalogs.error_catalog import ErrorCatalog
 from erp_models.errors.catalogs.exceptions import SEErrorCatalogUnknownCode
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.schema.responses.problems.problem import Problem
 
 
 class OperationNotSupportedHandler:

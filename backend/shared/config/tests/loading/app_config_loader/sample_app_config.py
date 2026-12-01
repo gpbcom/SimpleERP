@@ -8,7 +8,7 @@ from pydantic import Field
 # First-party imports
 from backend.shared.config.tests.loading.app_config_loader.sample_mail_section import SampleMailSection
 from backend.shared.config.tests.loading.app_config_loader.sample_server_section import SampleServerSection
-from erp_config.models.config_section import ConfigSection
+from erp_models.configuration.config_section import ConfigSection
 
 
 class SampleAppConfig(ConfigSection):

@@ -7,7 +7,7 @@ from typing import Optional
 
 # First-party imports
 from erp_models.errors.catalogs.exceptions import SEErrorCatalogUnknownCode
-from erp_platform.models.problems.problem_details import ProblemDetails
+from erp_models.schema.responses.problems.problem_details import ProblemDetails
 from erp_platform.service.problems.exceptions import SEProblemUnknownCodeError
 from erp_platform.storage.catalogs.error_code_repository import ErrorCodeRepository
 

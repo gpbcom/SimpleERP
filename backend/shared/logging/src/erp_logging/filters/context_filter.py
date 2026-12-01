@@ -6,7 +6,7 @@ from typing import ClassVar, Optional
 
 # First-party imports
 from erp_logging.context.log_context import LogContext
-from erp_logging.models.exceptions import SELoggingConfigInvalidError
+from erp_models.exceptions.errors import SELoggingConfigInvalidError
 
 
 class ContextFilter(logging.Filter):

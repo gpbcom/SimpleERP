@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from erp_context.models.context.record_ref import RecordRef
-from erp_context.models.context.user_context import UserContext
-from erp_context.models.rights.enums import PolicyEffect
 from erp_context.service.rights.policy import Policy
+from erp_models.context.enums import PolicyEffect
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user_context import UserContext
 from tests.service.rights.allow_action_policy import AllowActionPolicy
 
 

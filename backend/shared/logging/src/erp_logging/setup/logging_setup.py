@@ -10,7 +10,7 @@ from typing import Dict, Optional
 import yaml
 
 # First-party imports
-from erp_logging.models.exceptions import SELoggingConfigInvalidError, SELoggingConfigUnreadableError
+from erp_models.exceptions.errors import SELoggingConfigInvalidError, SELoggingConfigUnreadableError
 
 
 class LoggingSetup:

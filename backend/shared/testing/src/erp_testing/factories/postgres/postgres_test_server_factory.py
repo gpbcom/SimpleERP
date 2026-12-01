@@ -5,8 +5,8 @@ from logging import Logger
 from typing import Optional
 
 # First-party imports
+from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
 from erp_testing.factories.helper_factory import HelperFactory
-from erp_testing.models.postgres.postgres_server_config import PostgresServerConfig
 from erp_testing.postgres.postgres_test_server import PostgresTestServer
 
 

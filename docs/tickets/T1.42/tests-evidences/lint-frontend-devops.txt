@@ -1,0 +1,13 @@
+$ pnpm --filter ./frontend/devops run --if-present lint
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/devops@0.0.0 lint /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/devops
+> eslint . --ignore-pattern '!e2e/**'
+
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/devops/src/components/DataTable.vue
+  25:5  warning  Prop 'sort' requires default value to be set        vue/require-default-prop
+  28:5  warning  Prop 'openHref' requires default value to be set    vue/require-default-prop
+  30:5  warning  Prop 'scrollHint' requires default value to be set  vue/require-default-prop
+
+✖ 3 problems (0 errors, 3 warnings)

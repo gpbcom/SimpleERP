@@ -11,7 +11,7 @@ import pytest
 from backend.shared.outbox.tests.service.relay.helpers import an_envelope, count_customers, write_change
 from backend.shared.outbox.tests.service.relay.refusing_publisher import RefusingPublisher
 from backend.shared.outbox.tests.service.relay.unmarkable_store import UnmarkableStore
-from erp_outbox.models.exceptions import SEOutboxStoreError
+from erp_models.exceptions.errors import SEOutboxStoreError
 from erp_outbox.service.relay.outbox_relay import OutboxRelay
 from erp_outbox.storage.publishers.recording_publisher import RecordingPublisher
 from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore

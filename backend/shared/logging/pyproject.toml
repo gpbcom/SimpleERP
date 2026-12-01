@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "The logging setup every SimpleERP service shares: coloured console and rotating file."
 license = "AGPL-3.0-only"
 requires-python = ">=3.13,<3.14"
-dependencies = ["colorlog>=6.12.0", "pyyaml>=6.0"]
+dependencies = ["colorlog>=6.12.0", "erp-models", "pyyaml>=6.0"]
+
+[tool.uv.sources]
+erp-models = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.12.21,<0.14"]

@@ -3,9 +3,9 @@ from __future__ import annotations
 import asyncio
 from typing import Optional
 
-from erp_context.models.context.request_context import RequestContext
-from erp_context.models.context.user_context import UserContext
 from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_models.context.request_context import RequestContext
+from erp_models.context.user_context import UserContext
 from erp_models.ids.company_id import CompanyId
 
 

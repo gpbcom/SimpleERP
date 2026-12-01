@@ -7,8 +7,8 @@ from typing import List, Union
 
 import pytest
 
-from erp_country_rules.models.packs.country_pack import CountryPack
 from erp_country_rules.service.rules.country_rules import CountryRules
+from erp_models.catalogs.countries.country_pack import CountryPack
 from erp_models.money.money import Money
 from tests.service.rules.country_rules.helpers import CASE_DAYS, VALUE_CASES
 

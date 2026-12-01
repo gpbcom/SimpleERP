@@ -75,6 +75,12 @@ ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {
     "storage": frozenset({"storage", "models"}),
     "models": frozenset({"models"}),
 }
+# The closed services, by distribution name (D388): they keep their own ``models/`` layer. Every other service is open.
+CLOSED_SERVICES: FrozenSet[str] = frozenset({"devops"})
+# The layers of an open service (D576): its Pydantic models are in ``erp_models``, so it has no ``models/`` layer.
+OPEN_SERVICE_LAYERS: Tuple[str, ...] = ("api", "service", "storage")
+# The names a class has when it is a Pydantic model: ``BaseModel`` and ``RootModel``.
+PYDANTIC_BASES: FrozenSet[str] = frozenset({"BaseModel", "RootModel"})
 # Names a third-party protocol owns, which may start with an underscore.
 THIRD_PARTY_ATTRIBUTES: FrozenSet[str] = frozenset()
 RUNNABLE_BASES = {"Runnable", "AsyncRunnable", "Command"}
@@ -176,3 +182,8 @@ def layout_converted(package_folder: Path) -> bool:
     """Tell whether the rules of T1.38 judge a package folder: it has a name not in ``SHAPES_PENDING``."""
     name = distribution_name(package_folder)
     return name is not None and name not in SHAPES_PENDING
+
+
+def closed_service(package_folder: Path) -> bool:
+    """Tell whether a package folder is a closed service (D388): its distribution name is in ``CLOSED_SERVICES``."""
+    return distribution_name(package_folder) in CLOSED_SERVICES

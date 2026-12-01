@@ -6,7 +6,7 @@ import pytest
 
 from erp_logging.context.log_context import LogContext
 from erp_logging.filters.context_filter import ContextFilter
-from erp_logging.models.exceptions import SELoggingConfigInvalidError
+from erp_models.exceptions.errors import SELoggingConfigInvalidError
 
 
 class TestContextFilter:
