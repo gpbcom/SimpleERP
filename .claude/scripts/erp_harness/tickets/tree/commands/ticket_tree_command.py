@@ -106,7 +106,11 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   files to resolve by hand, then ``--resolved``), removes the integrated worktrees, and records the task ids (TKT-11).
   It prints the tree of the integrated work, which ``diff --from`` compares with later. A file that another open
   ticket already owns is never applied nor taken as this ticket's own (TKT-16, L-34): it is listed under ``refused``
-  with its owner, and the rest of the hand-off is integrated. A derived file (``backend/models/importers.yaml``, a
+  with its owner, and the rest of the hand-off is integrated. A file the task does not list is judged against
+  ``PLAN.md`` (TKT-19): a new path under the task's own folders (a file's folder, or a new sub-folder of it) that no
+  other task nor open ticket holds is applied, appended to the task's ``files`` (the view rendered again) and written
+  in 📝 Events, listed under ``added``; a file of another task, or a new path elsewhere, is refused with its
+  ``reason``. A derived file (``backend/models/importers.yaml``, a
   container folder's graph) belongs to no ticket: it is never applied from a hand-off, and is written again in the
   home once the hand-offs are in, listed under ``derived`` (TKT-16, TKT-29, D576).
 - ``integrate-team`` (T1.13, UC-F25-33) cherry-picks the accepted handoffs of a team ticket, role by role in

@@ -11,6 +11,8 @@ from erp_harness.layout.derived_files import DerivedFiles
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
+from erp_harness.tickets.tree.scope.plan_additions import PlanAdditions
+from erp_harness.tickets.tree.scope.task_scope import TaskScope
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
 
@@ -25,6 +27,8 @@ class TicketIntegrator:
         states (TicketStates): Reads and writes the tickets' states.
         homes (TicketHomes): Finds the tickets' homes.
         derived (DerivedFiles): The files that belong to no ticket, redrawn after the hand-offs.
+        scope (TaskScope): Judges the files of a hand-off that its task does not list.
+        additions (PlanAdditions): Records the paths added to a task in ``PLAN.md`` and in 📝 Events.
         logger (Logger): Logger instance.
 
     Notes:
@@ -36,6 +40,11 @@ class TicketIntegrator:
           graph of a container folder are never applied from a hand-off nor recorded as the ticket's own. Once every
           hand-off is in, they are written again in the shared checkout from what it holds, and listed under
           ``derived``.
+        - **A hand-off's file its task does not list is judged against the plan** (TKT-19): a new path under the
+          task's own folders (a fixer's new module, or its own files moved to a new sub-folder) is applied, appended
+          to the task's ``files`` in ``PLAN.md`` and written in 📝 Events, listed under ``added``; a file of another
+          task, or a new path outside the task's folders, is never applied and is listed under ``refused`` with its
+          reason. Integrated again, an added path is the task's own and is added nothing twice (TKT-23).
     """
 
     def __init__(
@@ -46,6 +55,8 @@ class TicketIntegrator:
         states: Optional[TicketStates] = None,
         homes: Optional[TicketHomes] = None,
         derived: Optional[DerivedFiles] = None,
+        scope: Optional[TaskScope] = None,
+        additions: Optional[PlanAdditions] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the integration.
@@ -57,6 +68,8 @@ class TicketIntegrator:
             states (Optional[TicketStates]): Reads and writes the states. Defaults to new ones on ``git``.
             homes (Optional[TicketHomes]): Finds the homes. Defaults to new ones on ``git``.
             derived (Optional[DerivedFiles]): The files that belong to no ticket. Defaults to new ones.
+            scope (Optional[TaskScope]): Judges a hand-off's files. Defaults to a new one on ``git`` and ``states``.
+            additions (Optional[PlanAdditions]): Records the paths added. Defaults to a new one on ``states``.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
@@ -65,6 +78,8 @@ class TicketIntegrator:
         self.states = states if states else TicketStates(self.git)
         self.homes = homes if homes else TicketHomes(self.git)
         self.derived = derived if derived else DerivedFiles()
+        self.scope = scope if scope else TaskScope(self.git, self.states)
+        self.additions = additions if additions else PlanAdditions(self.states)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -99,8 +114,9 @@ class TicketIntegrator:
             resolved (bool): Whether the conflict of the first task was resolved by hand.
 
         Returns:
-            Tuple[Dict[str, object], int]: The tasks integrated, the conflicts, the files refused, the tasks left, the
-            derived files written again and the tree of the integrated work; and 1 on a conflict, else 0.
+            Tuple[Dict[str, object], int]: The tasks integrated, the conflicts, the files refused, the paths added to
+            their task, the tasks left, the derived files written again and the tree of the integrated work; and 1 on
+            a conflict, else 0.
 
         Raises:
             SETicketTreeError: When ``.rej`` files are left, or a task has no hand-off.
@@ -116,6 +132,7 @@ class TicketIntegrator:
         done: List[object] = []
         conflicts: List[object] = []
         refused: List[object] = []
+        added: List[object] = []
         remaining = list(tasks)
         containers = self.derived.container_folders(top)
         applied_names: List[str] = []
@@ -128,9 +145,10 @@ class TicketIntegrator:
                 raise SETicketTreeError(f"No hand-off for {task}: the worker must run handoff --task {task}.")
             meta: Dict[str, object] = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
             listed = meta.get("files") or []
-            changed = [
-                line.split("\t")[1:] for line in (listed if isinstance(listed, list) else []) if isinstance(line, str)
+            statuses = [
+                line.split("\t") for line in (listed if isinstance(listed, list) else []) if isinstance(line, str)
             ]
+            changed = [line[1:] for line in statuses]
             listed_names = sorted({name for names in changed for name in names})
             derived = [name for name in listed_names if self.derived.is_derived(name, containers)]
             names = [name for name in listed_names if name not in derived]
@@ -139,7 +157,10 @@ class TicketIntegrator:
                 owner = self.states.owner_of(name, owners)
                 if owner:
                     foreign[name] = owner
-            excluded = [f"--exclude={name}" for name in [*foreign, *derived]]
+            verdict = self.scope.judge(
+                top, ticket, task, statuses, {*foreign, *derived}, str(meta.get("base_tree") or "HEAD")
+            )
+            excluded = [f"--exclude={name}" for name in [*foreign, *derived, *verdict.refused]]
             if not resolved and patch.stat().st_size:
                 apply = ["apply", "--binary", "--whitespace=nowarn", *excluded]
                 code, _ = self.git.command(top, *apply, "--check", str(patch), check=False)
@@ -151,6 +172,10 @@ class TicketIntegrator:
                 self.git.command(top, *apply, str(patch))
             for name, owner in sorted(foreign.items()):
                 refused.append({"task": task, "file": name, "owner": owner})
+            for name, owner in sorted(verdict.refused.items()):
+                refused.append({"task": task, "file": name, "owner": owner, "reason": verdict.reasons[name]})
+            added.extend(self.additions.record(top, ticket, verdict.added))
+            kept = [name for name in names if name not in foreign and name not in verdict.refused]
             applied = folder / self.states.APPLIED
             applied.mkdir(parents=True, exist_ok=True)
             number = len(list(applied.glob("*.patch"))) + 1
@@ -161,9 +186,9 @@ class TicketIntegrator:
             state["integrated"] = [*(integrated if isinstance(integrated, list) else []), task]
             paths = state.get(self.states.PATHS_KEY)
             if isinstance(paths, list):
-                state[self.states.PATHS_KEY] = sorted({*paths, *(name for name in names if name not in foreign)})
+                state[self.states.PATHS_KEY] = sorted({*paths, *kept})
             self.remove_worktree(top, meta)
-            applied_names += [name for name in names if name not in foreign]
+            applied_names += kept
             done.append(task)
             remaining.pop(0)
             self.logger.info("Integrated %s of %s.", task, ticket)
@@ -179,6 +204,7 @@ class TicketIntegrator:
             "integrated": done,
             "conflicts": conflicts,
             "refused": refused,
+            "added": added,
             "remaining": remaining,
             "derived": written,
             "tree": state.get("tree") or "",

@@ -286,8 +286,18 @@ async function runTasks(tasks, phaseName, extra) {
 // LV-P0-05: ticket_tree.py integrate applies the hand-offs deterministically, and in P0 the sonnet integrator only ran
 // it (302 steps, 64.39M tokens, 0.19 % of them output). The runner runs it; the integrator is called only when it stops
 // (a conflict to resolve by hand, or any other refusal), with what it printed.
+// TKT-19: integrate also refuses a hand-off's file of another task, or a new path outside the task's folders, with its
+// reason; and it adds to the task (PLAN.md, 📝 Events) a new path under the task's own folders, listed under "added".
 function refusedOf(printed) {
-  return ((printed && printed.refused) || []).map(r => `${r.file} (owned by ${r.owner})`)
+  return ((printed && printed.refused) || []).map(r => r.reason ? `${r.file} (${r.reason})` : `${r.file} (owned by ${r.owner})`)
+}
+// The paths integrate added to a task are that task's from now on: the next fix round sends their failures to it.
+function adoptAdded(printed) {
+  for (const a of (printed && printed.added) || []) {
+    const t = tasks.find(x => x.id === a.task)
+    if (t && !t.files.includes(a.file)) t.files.push(a.file)
+    log(`Integrate: ${a.file} added to ${a.task} under its own folders (TKT-19)`)
+  }
 }
 async function integrate(results, label) {
   const ids = results.filter(r => r.result && r.result.status === 'done').map(r => r.task.id)
@@ -299,6 +309,7 @@ async function integrate(results, label) {
   let by = 'runner'
   if (ran && ran.passed && printed && Array.isArray(printed.integrated)) {
     merge = { integrated: printed.integrated, conflicts_resolved: [], blocked: refusedOf(printed), tree: String(printed.tree || '') }
+    adoptAdded(printed)
   } else {
     by = 'integrator'
     const stopped = ran ? `It stopped with exit code ${ran.exit_code} and printed: ${JSON.stringify(ran.problems)}.` : 'The runner did not report what it printed.'
@@ -482,6 +493,10 @@ async function fixRound(items, label) {
   collect(again)
   await integrate(again, label)
 }
+// TKT-19 (2026-12-01): a fix that needs a new path under the task's own folders (T1.40's entity_operations.py beside
+// K09's base classes, T1.42's K01 tests moved to a new modules/ sub-folder) no longer stops for a plan change.
+const FIX_NEW_FILES = 'A fix may also add new files, or move your own files, under the folders of your files (a new sub-folder included): ' +
+  'integrate adds them to your task. Any other file goes to blocked_by (TKT-19).'
 async function runFixers(groups, label) {
   return limited(groups, MAX_PARALLEL, g => {
     if (g.task.direct) {
@@ -490,7 +505,7 @@ async function runFixers(groups, label) {
         agentType: g.task.agent, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
       }).then(r => ({ task: g.task, result: r ? { status: 'done', blocked_by: [], assumptions: [], decisions: [] } : null, direct: true }))
     }
-    return agent(workerPrompt(g.task, `Fix only these problems, within your files: ${JSON.stringify(g.items)}`), {
+    return agent(workerPrompt(g.task, `Fix only these problems, within your files: ${JSON.stringify(g.items)}\n${FIX_NEW_FILES}`), {
       agentType: g.task.agent, isolation: 'worktree', schema: RESULT, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
     }).then(r => ({ task: g.task, result: r }))
   })
