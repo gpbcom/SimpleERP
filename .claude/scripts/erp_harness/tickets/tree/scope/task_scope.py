@@ -34,8 +34,8 @@ class TaskScope:
           no other task of the plan and no other open ticket holds it, and the deepest folder above it that exists
           there is the folder of one of the task's files: that folder itself, or a new sub-folder of it.
         - **Anything else the task does not list goes back, as before** (TKT-19): a file of another task of the plan,
-          and a new path outside the task's folders, are refused, never applied. An existing file no task owns is
-          applied as before (a lock file a manifest rewrote).
+          and a new path outside the task's folders, are refused, never applied, and so is the rest of their hand-off
+          (``TicketIntegrator``). An existing file no task owns is applied as before (a lock file a manifest rewrote).
         - A task the plan does not know (a fix task named after a file no task owns) is not judged: its files are
           applied as before.
         - The repository root is no folder of a task: a top-level file owns no folder. The ticket's own folder,

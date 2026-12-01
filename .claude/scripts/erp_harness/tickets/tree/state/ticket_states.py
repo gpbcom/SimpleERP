@@ -21,6 +21,7 @@ class TicketStates:
         PATHS_KEY (str): The key of the state that lists the ticket's own files.
         PENDING (str): The folder of the hand-offs not integrated yet.
         APPLIED (str): The folder of the hand-offs integrated.
+        REFUSED (str): The folder of the hand-offs refused as a whole, with a path out of their task's scope.
         INTEGRATED_PATCH (str): The patch of the ticket's whole integrated work.
         SLUG_PATTERN (re.Pattern[str]): The characters a task ID cannot keep in a file name.
         git (TicketGit): Runs git.
@@ -39,6 +40,7 @@ class TicketStates:
     PATHS_KEY: ClassVar[str] = "paths"
     PENDING: ClassVar[str] = "pending"
     APPLIED: ClassVar[str] = "applied"
+    REFUSED: ClassVar[str] = "refused"
     INTEGRATED_PATCH: ClassVar[str] = "integrated.patch"
     SLUG_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"[^A-Za-z0-9._-]+")
 

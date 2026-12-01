@@ -61,6 +61,15 @@ const MERGE = {
     integrated: { type: 'array', items: { type: 'string' } },
     conflicts_resolved: { type: 'array', items: { type: 'string' } },
     blocked: { type: 'array', items: { type: 'string' } },
+    // TKT-19: the hand-offs ticket_tree.py integrate refused as a whole, each with the paths out of its task's scope.
+    blocked_handoffs: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { task: { type: 'string' }, blocked_by: RESULT.properties.blocked_by },
+        required: ['task', 'blocked_by'],
+      },
+    },
     tree: { type: 'string' },
     home: { type: 'string' },
     pull_request: { type: 'string' },
@@ -291,6 +300,48 @@ async function runTasks(tasks, phaseName, extra) {
 function refusedOf(printed) {
   return ((printed && printed.refused) || []).map(r => r.reason ? `${r.file} (${r.reason})` : `${r.file} (owned by ${r.owner})`)
 }
+// TKT-19 (2026-12-01): integrate never half-applies a hand-off. In T1.12 K27's router was applied without the module it
+// imports (outside K27's files), and a fixer's edits to the importers of service/agent_run/ without the renames that
+// made that folder: the tree no longer loaded. A hand-off with any path out of its task's scope is now refused as a
+// whole, under "blocked_handoffs", and its task is blocked by those paths, as a worker reports it: a path another task
+// owns goes to that owner before one retry, and a path no task owns stops the run for a plan change (L-44).
+function blockHandOffs(results, merge, label) {
+  for (const h of (merge && merge.blocked_handoffs) || []) {
+    const r = results.find(x => x.task.id === h.task)
+    if (!r) continue
+    r.result = { ...r.result, status: 'blocked', blocked_by: h.blocked_by || [] }
+    r.handOffRefused = true
+    const files = r.result.blocked_by.map(b => b.file).join(', ')
+    log(`Integrate (${label}): nothing of the hand-off of ${h.task} applied, out of its scope: ${files} (TKT-19)`)
+    note(`Integrate (${label}): hand-off of ${h.task} refused as a whole, out of its scope: ${files}`, 'ticket_tree.py', '⛔')
+  }
+}
+// The paths no task of the plan owns that block a refused hand-off: the run stops for a plan change once the round ends.
+const planChanges = []
+function holdUnowned(results, label) {
+  const stuck = results.filter(r => r.handOffRefused).flatMap(unownedBlockers)
+  for (const u of stuck) {
+    planChanges.push(u)
+    note(`${label}: ${u.file} blocks ${u.task} and no task of the plan owns it, plan change needed`, 'workflow', '⛔')
+  }
+  return new Set(stuck.map(u => u.task))
+}
+// L-44: the stop for a plan change, naming each file no task of the approved plan owns, the task it blocks and the
+// problem, and the change the person approves and records before /ticket-run again (TKT-11).
+function planChangeOf(where, unowned, others) {
+  const files = [...new Set(unowned.map(u => u.file))]
+  const kept = `The integrated work stays uncommitted in ${HOME} on feature/tickets`
+  return {
+    blockedBy: unowned,
+    stopped: `${where}: blocked by file(s) no task of the approved plan owns, not retried (TKT-19): ` +
+      unowned.map(u => `${u.file} blocks ${u.task}${u.problem ? ` (${u.problem})` : ''}`).join('; ') +
+      (others.length ? `. Also ${others.join(', ')} not done after one retry` : '') + '.',
+    next: `No task of the approved plan owns ${files.join(', ')}. Change the plan in ${HOME}/docs/tickets/${ID}/PLAN.md ` +
+      `(a task that owns ${files.length > 1 ? 'each of these files' : 'this file'}, or a brief that no longer needs it), have the person approve the change, ` +
+      `record it in 📝 Events with python3 .claude/scripts/reports/progress.py event --ticket ${ID} --row "| <the plan change> | 👤 person | 🟢 |", ` +
+      `then run /ticket-run ${ID} again (TKT-11). ${kept}.`,
+  }
+}
 // The paths integrate added to a task are that task's from now on: the next fix round sends their failures to it.
 function adoptAdded(printed) {
   for (const a of (printed && printed.added) || []) {
@@ -308,7 +359,10 @@ async function integrate(results, label) {
   let merge = null
   let by = 'runner'
   if (ran && ran.passed && printed && Array.isArray(printed.integrated)) {
-    merge = { integrated: printed.integrated, conflicts_resolved: [], blocked: refusedOf(printed), tree: String(printed.tree || '') }
+    merge = {
+      integrated: printed.integrated, conflicts_resolved: [], blocked: refusedOf(printed),
+      blocked_handoffs: Array.isArray(printed.blocked_handoffs) ? printed.blocked_handoffs : [], tree: String(printed.tree || ''),
+    }
     adoptAdded(printed)
   } else {
     by = 'integrator'
@@ -319,11 +373,13 @@ async function integrate(results, label) {
       `First run python3 .claude/scripts/tickets/ticket_tree.py status --ticket ${ID}: a task it lists as integrated is done, never integrate it again. ` +
       `Resolve each conflict as your definition says (the .rej files by hand, then --resolved), then integrate the remaining tasks in order. ` +
       `ticket_tree.py prints a list "refused": the files another open ticket owns, never applied (TKT-16). Put every entry of it in blocked, as "<file> (owned by <owner>)". ` +
+      `It also prints "blocked_handoffs": the hand-offs it refused as a whole, nothing of them applied (TKT-19). Copy every entry of it, as printed, into blocked_handoffs. ` +
       `Then run the quick checks for what the conflicting tasks changed (ruff check, mypy, or pnpm typecheck as relevant). Commit nothing (TKT-5).`),
       { agentType: 'integrator', schema: MERGE, phase: label, label: `integrator ${label}` },
     )
   }
   if (merge && merge.blocked.length) log(`Integrate (${label}): blocked or refused: ${merge.blocked.join(', ')}`)
+  blockHandOffs(results, merge, label)
   note(`Integrate (${label})`, by, merge ? `✅ ${merge.integrated.length} integrated, ${merge.blocked.length} blocked, not committed` : '❌ failed')
   if (merge && /^[0-9a-f]{7,40}$/.test(merge.tree)) currentTree = merge.tree
   return merge
@@ -478,7 +534,8 @@ async function fixRound(items, label) {
   const handed = results.filter(r => !r.direct)
   collect(handed)
   await integrate(handed, label)
-  const blockers = blockersOf(results)
+  const held = holdUnowned(handed, label)
+  const blockers = blockersOf(results.filter(r => !held.has(r.task.id)))
   if (!blockers.length) return
   const blocked = [...new Set(blockers.map(b => b.by))]
   log(`${label}: ${blockers.length} file(s) of other tasks block ${blocked.map(t => t.id).join(', ')}; their owners fix them before the retry (TKT-19)`)
@@ -487,11 +544,13 @@ async function fixRound(items, label) {
   const ownedHanded = owned.filter(r => !r.direct)
   collect(ownedHanded)
   await integrate(ownedHanded, label)
+  holdUnowned(ownedHanded, label)
   const retry = groups.filter(g => blocked.includes(g.task))
   log(`${label}: retrying ${retry.length} blocked fixer(s) once`)
   const again = (await runFixers(retry, label)).filter(r => !r.direct)
   collect(again)
   await integrate(again, label)
+  holdUnowned(again, label)
 }
 // TKT-19 (2026-12-01): a fix that needs a new path under the task's own folders (T1.40's entity_operations.py beside
 // K09's base classes, T1.42's K01 tests moved to a new modules/ sub-folder) no longer stops for a plan change.
@@ -672,12 +731,49 @@ for (let w = 1; w <= waveCount; w++) {
     results = results.filter(r => (r.result && r.result.status === 'done') || held.has(r.task.id)).concat(again.map(r => laterOnly(r, w)))
   }
   collect(results)
+  await integrate(results, 'Waves')
+  // TKT-19: a hand-off integrate refused as a whole blocks its task. A path no task owns holds it for a plan change
+  // (L-44); otherwise each path goes to its owner (a task of this wave or an earlier one, already integrated), then the
+  // task is retried once and integrated again.
+  for (const u of results.filter(r => r.handOffRefused).flatMap(unownedBlockers)) {
+    unowned.push(u)
+    held.add(u.task)
+    note(`Wave ${w}: ${u.file} blocks ${u.task} and no task of the plan owns it, plan change needed`, 'workflow', '⛔')
+  }
+  const refusedAgain = results.filter(r => r.handOffRefused && !held.has(r.task.id))
+  if (refusedAgain.length) {
+    const sent = refusedAgain.flatMap(r => r.result.blocked_by.map(b => ({
+      file: b.file, check: 'a file that stops another task', detail: `${b.problem} (needed by the hand-off of ${r.task.id})`,
+    }))).filter(b => ownersOf({ file: b.file }).every(o => Number.isInteger(o.wave) && o.wave <= w))
+    if (sent.length) {
+      log(`Wave ${w}: ${sent.length} file(s) of other tasks in refused hand-offs go to their owners before the retry (TKT-19)`)
+      await fixRound(sent, 'Waves')
+    }
+    log(`Wave ${w}: retrying ${refusedAgain.length} task(s) whose hand-off was refused, once`)
+    const again = (await runTasks(refusedAgain.map(r => r.task), 'Waves',
+      `Your first hand-off was refused as a whole, nothing of it applied, because it changed files outside your task: ` +
+      `${refusedAgain.flatMap(r => r.result.blocked_by.map(b => b.file)).join(', ')}. Change only the files you may change ` +
+      `(a new file only under their folders); list any other file you need in blocked_by with exactly what to change (TKT-19).`))
+      .map(r => laterOnly(r, w))
+    collect(again)
+    await integrate(again, 'Waves')
+    for (const u of again.filter(r => r.handOffRefused).flatMap(unownedBlockers)) {
+      unowned.push(u)
+      held.add(u.task)
+    }
+    results = results.filter(r => !refusedAgain.includes(r)).concat(again)
+  }
+  // A fix round of this wave whose own hand-off a file no task owns refused stops the wave for the same plan change.
+  for (const u of planChanges.splice(0)) {
+    unowned.push(u)
+    held.add(u.task)
+  }
   const okCount = results.filter(r => r.result && r.result.status === 'done').length
   note(`Wave ${w}: ${okCount} of ${results.length} tasks done`, 'workers', okCount === results.length ? '✅' : '❌')
   const failed = results.filter(r => !r.result || r.result.status !== 'done')
-  await integrate(results, 'Waves')
-  if (failed.length) {
-    note(`Stopped in wave ${w}: ${failed.map(f => f.task.id).join(', ')} not done`, 'workflow', '❌')
+  if (failed.length || unowned.length) {
+    const stoppedIds = [...new Set([...failed.map(f => f.task.id), ...held])]
+    note(`Stopped in wave ${w}: ${stoppedIds.join(', ')} not done`, 'workflow', '❌')
     await recordEvents(progress, [{ name: 'timings', command: TIMINGS }], { phase: 'Waves', label: `events ${ID}` })
     const others = failed.filter(f => !held.has(f.task.id))
     const kept = `The integrated work stays uncommitted in ${HOME} on feature/tickets`
@@ -686,17 +782,7 @@ for (let w = 1; w <= waveCount; w++) {
         next: `${kept}; /ticket-run ${ID} continues from wave ${w} (TKT-11).` }
     }
     // L-44: the person changes the approved plan; the workflow never retries a task no fix can unblock.
-    const files = [...new Set(unowned.map(u => u.file))]
-    return {
-      ticket: ID, assumptions, blockedBy: unowned,
-      stopped: `Wave ${w}: blocked by file(s) no task of the approved plan owns, not retried (TKT-19): ` +
-        unowned.map(u => `${u.file} blocks ${u.task}${u.problem ? ` (${u.problem})` : ''}`).join('; ') +
-        (others.length ? `. Also ${others.map(f => f.task.id).join(', ')} not done after one retry` : '') + '.',
-      next: `No task of the approved plan owns ${files.join(', ')}. Change the plan in ${HOME}/docs/tickets/${ID}/PLAN.md ` +
-        `(a task that owns ${files.length > 1 ? 'each of these files' : 'this file'}, or a brief that no longer needs it), have the person approve the change, ` +
-        `record it in 📝 Events with python3 .claude/scripts/reports/progress.py event --ticket ${ID} --row "| <the plan change> | 👤 person | 🟢 |", ` +
-        `then run /ticket-run ${ID} again (TKT-11). ${kept}.`,
-    }
+    return { ticket: ID, assumptions, ...planChangeOf(`Wave ${w}`, unowned, others.map(f => f.task.id)) }
   }
 }
 
@@ -723,6 +809,7 @@ for (let round = 0; round <= MAX_FIX_ROUNDS; round++) {
     break
   }
   await fixRound(owned, 'Verify')
+  if (planChanges.length) break
 }
 const environmentFailure = Boolean(verdict && !verdict.passed && verdict.failures.some(f => f.environment))
 
@@ -743,7 +830,7 @@ function keep(findings) {
 // (P0 paid 8 extra full opus reviews for it). The tree the last review saw is kept for the next re-run.
 let lastReviewedTree = ''
 if (pushOnly) log('Review skipped: it was done before the person reviewed the code (TKT-18)')
-if (verdict && verdict.passed && !pushOnly) {
+if (verdict && verdict.passed && !pushOnly && !planChanges.length) {
   let reviewedTree = null
   if (openReview) {
     blocking = openReview.blocking
@@ -776,6 +863,7 @@ if (verdict && verdict.passed && !pushOnly) {
     if (!blocking.length || round === MAX_FIX_ROUNDS) break
     reviewedTree = currentTree
     await fixRound(blocking.map(f => ({ file: f.file, check: f.rule, detail: f.change })), 'Review')
+    if (planChanges.length) break
     verdict = await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Review', label: `verifier after review ${round + 1}` })
     if (!verdict || !verdict.passed) break
   }
@@ -793,7 +881,8 @@ const followUpRows = followUps.map(f => ({ file: f.file, change: f.change }))
 // with the timings when the run stops here. It runs before the scribe, which adds the follow-ups to the same file.
 if (done && !pushOnly) note(`Waiting for the person's code review: nothing is committed or pushed until PLAN.md says ${PUSH_APPROVED} (TKT-18)`, 'workflow', '👀')
 if (!done) {
-  const reason = environmentFailure ? 'environment problem (missing tool or module, Playwright timeouts on an overloaded machine, or checks.py past its Bash timeout), the person fixes the environment and re-runs'
+  const reason = planChanges.length ? 'a hand-off refused as a whole by a file no task of the approved plan owns, plan change needed (TKT-19)'
+    : environmentFailure ? 'environment problem (missing tool or module, Playwright timeouts on an overloaded machine, or checks.py past its Bash timeout), the person fixes the environment and re-runs'
     : !verdict ? 'the verifier did not report'
     : !verdict.passed ? 'checks failing'
     : 'blocking review findings left after the fix rounds; the person decides'
@@ -876,6 +965,8 @@ if (done) {
   await scribeWork
 }
 const merged = Boolean(finished && !finished.blocked.length)
+// TKT-19: a fix round whose hand-off was refused by a file no task owns stops the run for a plan change (L-44).
+const planChange = planChanges.length ? planChangeOf(verdict && verdict.passed ? 'Review' : 'Verify', planChanges, []) : null
 const pullRequest = finished && finished.pull_request ? finished.pull_request : ''
 
 return {
@@ -894,7 +985,9 @@ return {
   assumptions,
   decisions: decisions.length,
   awaitingReview,
-  next: awaitingReview
+  ...(planChange ? { blockedBy: planChange.blockedBy, stopped: planChange.stopped } : {}),
+  next: planChange ? planChange.next
+    : awaitingReview
     ? `Review the code before anything is committed or pushed (TKT-18): it is uncommitted in ${HOME} on feature/tickets ` +
       `(python3 .claude/scripts/tickets/ticket_tree.py diff --ticket ${ID} shows only this ticket's files; VS Code's Source Control shows every running ticket), explained file by file in ` +
       `${HOME}/docs/tickets/${ID}/EXPLAIN.md. When it suits you, change "${PUSH_AWAITING}" to "${PUSH_APPROVED}" in ` +

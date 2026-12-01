@@ -25,6 +25,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   fixer's `blocked_by`: `integrate` never applies a file of another task, nor a new path outside the task's folders
   (an existing sub-folder it does not own, another folder, the repository root), and lists it under `refused` with
   its reason.
+- **A hand-off is never half-applied.** When any path of a hand-off (either side of a rename, an addition, a deletion)
+  is out of its task's scope, `integrate` applies nothing of it and lists its task under `blocked_handoffs`, each
+  such path in `blocked_by`, and the workflow takes the task as blocked by them: a path another task owns goes to its
+  owner before one retry, a path no task owns stops the run for a plan change (L-44).
 - Only files of tasks of earlier waves are sent: a file a later wave writes is missing, not wrong. The others are
   logged and left to the retry.
 - **A blocking file that no task of the plan owns stops the run at once** (L-44): the blocked task is not retried,
@@ -55,6 +59,9 @@ in T1.40 the reviewer asked that K09's `BaseService` and `BaseRepository` share 
 `entities/entity_operations.py` beside them and its test; in T1.42 `tests/conventions` refused the six Python files of
 `tests/harness/layout/moves/`, and the fix moved K01's five test files into a new `modules/` sub-folder. Both paths
 sat under folders the task already owned, and both fixers, told to stay within their files, stopped as `blocked`.
+Later that day T1.12 broke twice because `integrate` applied a hand-off without its paths out of scope: K27's router
+without the new module it imports, and a fixer's edits to the importers of `service/agent_run/` without the renames
+that made that folder.
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md docs/harness/rules/tkt-19.md` finds the index entry and the
 heading; the wave of the workflow logs the blockers it sends before its retry, and so does `fixRound`;
@@ -72,4 +79,9 @@ file under its task's folder, or its files moved to a new sub-folder, is not int
 `PLAN.md` (still passing `check_plan.py` and `plan.py check`, still approved) and written in 📝 Events once, or when
 a new path outside the task's folders, a file of another task or a path another open ticket holds is applied;
 `tests/harness/workflows/blockers/test_fixer_new_files.py` fails when a fixer is not told it may add files under its
-task's folders and nothing else, or when a path `integrate` added does not go to its task in the next fix round.
+task's folders and nothing else, or when a path `integrate` added does not go to its task in the next fix round;
+`tests/harness/ticket_tree/fixer_files/test_ticket_tree_whole_handoffs.py` fails when any part of a hand-off with a
+path out of its task's scope (a new file, a rename target, another task's file) is applied, or when an in-scope
+hand-off or a fixer's new file under its own folder is not, and
+`tests/harness/workflows/blockers/test_refused_handoffs.py` fails when the task of a hand-off refused as a whole is not
+sent to the owner of its path before one retry, or not stopped for a plan change when no task owns it.

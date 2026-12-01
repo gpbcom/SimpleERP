@@ -906,7 +906,7 @@
       {
         "kind": "script",
         "path": ".claude/scripts/tickets/ticket_tree.py",
-        "what": "integrate applies a new path under the task's own folders, appends it to the task in PLAN.md and writes it in Events once; it refuses a file of another task and a new path outside the task's folders"
+        "what": "integrate applies a new path under the task's own folders, appends it to the task in PLAN.md and writes it in Events once; it refuses a file of another task and a new path outside the task's folders, and then applies nothing of that hand-off, listed under blocked_handoffs"
       },
       {
         "kind": "test",
@@ -917,6 +917,16 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/test_fixer_new_files.py",
         "what": "a fixer is told it may add files under its task's folders and nothing else; a path integrate added goes to its task in the next fix round; a refused path is logged with its reason"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/fixer_files/test_ticket_tree_whole_handoffs.py",
+        "what": "a hand-off with an out-of-scope new file, rename target or file of another task applies nothing and is listed under blocked_handoffs; an in-scope hand-off and a fixer's new file under its own folder are still applied"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/test_refused_handoffs.py",
+        "what": "the task of a hand-off refused as a whole is blocked by its paths: one another task owns goes to that owner before one retry, one no task owns stops the run for a plan change, in a wave and in a fix round"
       }
     ],
     "TKT-20": [

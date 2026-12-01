@@ -108,7 +108,9 @@ class TestTicketTreeFixerFiles:
             "new_at_the_root.py",
         ],
     )
-    def test_a_new_file_outside_the_task_s_folders_is_refused_and_not_applied(self, tmp_path: Path, name: str) -> None:
+    def test_a_new_file_outside_the_task_s_folders_is_refused_with_its_whole_hand_off(
+        self, tmp_path: Path, name: str
+    ) -> None:
         main = planned_repo(tmp_path)
         before = plan_files(main, "K01")
         worker_writes(main, "w1", "K01", {name: "x = 1\n", BASE_SERVICE: "class BaseService:\n    x = 1\n"})
@@ -116,7 +118,7 @@ class TestTicketTreeFixerFiles:
         assert refused_files(result) == [name]
         assert result["added"] == []
         assert not (main / name).exists()
-        assert (main / BASE_SERVICE).read_text(encoding="utf-8") == "class BaseService:\n    x = 1\n"
+        assert (main / BASE_SERVICE).read_text(encoding="utf-8") == "class BaseService:\n    pass\n"
         assert plan_files(main, "K01") == before
         assert name not in own_paths(main)
         assert "Fixer added" not in progress(main)

@@ -110,9 +110,11 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   ``PLAN.md`` (TKT-19): a new path under the task's own folders (a file's folder, or a new sub-folder of it) that no
   other task nor open ticket holds is applied, appended to the task's ``files`` (the view rendered again) and written
   in 📝 Events, listed under ``added``; a file of another task, or a new path elsewhere, is refused with its
-  ``reason``. A derived file (``backend/models/importers.yaml``, a
-  container folder's graph) belongs to no ticket: it is never applied from a hand-off, and is written again in the
-  home once the hand-offs are in, listed under ``derived`` (TKT-16, TKT-29, D576).
+  ``reason``, and then nothing of that hand-off is applied: its task is listed under ``blocked_handoffs`` with each
+  such path in ``blocked_by``, its patch kept in ``refused/``, never half-applied. A derived file
+  (``backend/models/importers.yaml``, a container folder's graph) belongs to no ticket: it is never applied from a
+  hand-off, and is written again in the home once the hand-offs are in, listed under ``derived`` (TKT-16, TKT-29,
+  D576).
 - ``integrate-team`` (T1.13, UC-F25-33) cherry-picks the accepted handoffs of a team ticket, role by role in
   dependency order, onto ``feature/team-<ID>-integration`` from the contract's starting commit, in a temporary
   worktree beside the main checkout. A conflict aborts the pick and sends the contract back to Draft for the
