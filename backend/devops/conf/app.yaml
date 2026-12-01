@@ -34,3 +34,7 @@ triage_targets:
     acknowledge_within_h: null
     resolve_within_h: null
     resolve_at_next_release: true
+store:
+  runs_path: data/agent_runs.jsonl
+  rights_path: data/agent_rights.jsonl
+  audit_path: data/audit.jsonl

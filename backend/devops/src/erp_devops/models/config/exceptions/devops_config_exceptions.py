@@ -10,5 +10,9 @@ class SEInvalidDevopsConfigException(Exception):
     """
 
 
+class SEDevopsConfigInvalidStore(SEInvalidDevopsConfigException):
+    """Exception raised when an invalid ``store`` is provided."""
+
+
 class SEDevopsConfigInvalidTriageTargets(SEInvalidDevopsConfigException):
     """Exception raised when an invalid ``triage_targets`` is provided."""

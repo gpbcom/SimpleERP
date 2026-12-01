@@ -13,11 +13,17 @@ from fastapi import FastAPI
 # First-party imports
 from erp_devops.api.app_lifespan import AppLifespan
 from erp_devops.api.exception_handlers.operation_problem_handler import OperationProblemHandler
+from erp_devops.api.v1.audit.audit_router import router as audit_router
 from erp_devops.api.v1.health import router as health_router
 from erp_devops.api.v1.intake.requests import router as requests_router
 from erp_devops.api.v1.intake.user_features import router as user_features_router
 from erp_devops.api.v1.intake.user_tickets import router as user_tickets_router
+from erp_devops.api.v1.rights.agent_rights_router import router as agent_rights_router
+from erp_devops.api.v1.runs.agent_run_router import router as agent_run_router
 from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.service.agent_rights.agent_rights_service import AgentRightsService
+from erp_devops.service.agent_run.agent_run_service import AgentRunService
+from erp_devops.service.audit.audit_service import AuditService
 from erp_devops.service.configuration.configuration_service import ConfigurationService
 from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
 from erp_devops.service.health.health_service import HealthService
@@ -47,6 +53,9 @@ class AppFactory:
           never listens.
         - The services are built once, here, and stored on ``app.state``: the providers of
           ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
+        - The agent services (runs, rights and audit, UC-F25-17 and BR-F25-11) are built from the store's
+          configuration, each with its own repositories on the store's files, so that ``api`` never imports
+          ``storage``.
         - A relative catalogue path is read from the working folder, as ``conf/app.yaml`` is. **When the working
           folder has no such file, the service folder answers instead**, so that the application also builds when a
           test runner starts from the repository root.
@@ -63,6 +72,9 @@ class AppFactory:
         {"name": "Intake requests", "description": "The bug or feature requests of the customers (E-F25-01)."},
         {"name": "User features", "description": "The USER features filed on GitHub (E-F25-02)."},
         {"name": "User tickets", "description": "The USER tickets filed on GitHub and their draft (E-F25-03)."},
+        {"name": "Agent runs", "description": "The runs of the agents and the reads they ask (BR-F25-11)."},
+        {"name": "agent-rights", "description": "The rights of the agents (UC-F25-17)."},
+        {"name": "Audit", "description": "The audit trail of the agents (UC-F25-17)."},
     ]
 
     def __init__(self, config: DevopsConfig, logger: Optional[Logger] = None) -> None:
@@ -149,7 +161,19 @@ class AppFactory:
         application.state.user_feature_service = UserFeatureService(intake, github, logger=self.logger)
         application.state.ticket_draft_service = TicketDraftService(intake, logger=self.logger)
         OperationProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
-        routers = (health_router, requests_router, user_features_router, user_tickets_router)
+        store = self.config.store
+        application.state.audit_service = AuditService(store, logger=self.logger)
+        application.state.agent_rights_service = AgentRightsService(store, logger=self.logger)
+        application.state.agent_run_service = AgentRunService(store, logger=self.logger)
+        routers = (
+            health_router,
+            requests_router,
+            user_features_router,
+            user_tickets_router,
+            agent_run_router,
+            agent_rights_router,
+            audit_router,
+        )
         for router in routers:
             application.include_router(router)
         self.logger.info("Built the application with %d routers.", len(routers))

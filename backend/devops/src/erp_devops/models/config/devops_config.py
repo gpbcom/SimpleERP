@@ -4,10 +4,11 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
-from erp_devops.models.config.exceptions import SEDevopsConfigInvalidTriageTargets
+from erp_devops.models.config.exceptions import SEDevopsConfigInvalidStore, SEDevopsConfigInvalidTriageTargets
 from erp_devops.models.config.intake.github_app_config import GithubAppConfig
 from erp_devops.models.config.intake.intake_config import IntakeConfig
 from erp_devops.models.config.triage_targets.triage_targets_config import TriageTargetsConfig
+from erp_devops.models.store.store_config import StoreConfig
 
 
 class DevopsConfig(BaseModel):
@@ -18,6 +19,7 @@ class DevopsConfig(BaseModel):
         intake (IntakeConfig): How the intake stores its records, retries and refuses health data.
         github (GithubAppConfig): How the intake reaches GitHub as its App.
         triage_targets (TriageTargetsConfig): The target times of every severity level (BR-F25-14).
+        store (StoreConfig): Where the agent runs, rights and audit are stored.
 
     Notes:
         - The address and the port are uvicorn's options, never the service's configuration.
@@ -32,6 +34,30 @@ class DevopsConfig(BaseModel):
     triage_targets: TriageTargetsConfig = Field(
         default_factory=TriageTargetsConfig, description="The target times of every severity level."
     )
+
+    store: StoreConfig = Field(default_factory=StoreConfig, description="Where the runs, rights and audit are stored.")
+
+    @field_validator("store", mode="before")
+    def validate_store(cls, value: JsonValue) -> JsonValue:
+        """Validate ``store``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The mapping or the ``StoreConfig``, or the default when it is ``None``.
+
+        Raises:
+            SEDevopsConfigInvalidStore: When it is neither a mapping nor a ``StoreConfig``.
+        """
+        if value is None:
+            return cls.model_fields["store"].get_default(call_default_factory=True)
+        if isinstance(value, (dict, StoreConfig)):
+            return value
+        raise SEDevopsConfigInvalidStore(
+            f"Invalid store: {value!r}. "  # noqa: E501
+            "Must be a mapping of paths."
+        )
 
     @field_validator("triage_targets", mode="before")
     def validate_triage_targets(cls, value: JsonValue) -> JsonValue:
