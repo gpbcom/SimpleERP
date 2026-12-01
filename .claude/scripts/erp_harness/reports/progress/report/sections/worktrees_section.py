@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.checks.trees.clean_trees import CleanTrees
 from erp_harness.reports.progress.models.exceptions import SEReportSourceFailed
 from erp_harness.reports.progress.report.report_commands import ReportCommands
 
@@ -17,8 +18,7 @@ class WorktreesSection:
 
     Attributes:
         CACHES (FrozenSet[str]): The folders whose files are no edit: caches and installed packages.
-        HIDDEN (Tuple[str, ...]): The parts of a path that make a worktree the harness's own: a workflow worker's
-            (``.claude/worktrees/``) or a clean tree of ``checks.py`` (``erp-checks``).
+        TASK_TREES (Tuple[str, ...]): The folder, under the main checkout, of the workflow workers' worktrees.
         FILES_SHOWN (int): The uncommitted files listed per worktree.
         COMMITS_SHOWN (int): The commits listed per worktree.
         STATUS_ICONS (Dict[str, str]): The icon of a file's git status: new, deleted, in conflict, changed.
@@ -32,12 +32,17 @@ class WorktreesSection:
           ``node_modules``) is no edit and is counted nowhere: a test run rewrites them while nobody edits anything.
         - ``gh pr checks`` has no ``--json``: its tab-separated output gives each check's state in its second column.
           Without ``gh``, a GitHub remote or the network, the pull requests give one ⚠️ line.
+        - **Only this repository's own trees are hidden** (``hidden``): a worker's under ``<main>/.claude/worktrees/``
+          and a clean tree of ``checks.py`` directly in ``CleanTrees``'s folder beside the main checkout. Any path
+          holding ``erp-checks`` was once hidden, so inside ``checks.py`` (whose pytest temporary folder is
+          ``.<repository>-erp-checks/erp-checks-<pid>-pytest/``) every worktree a test made disappeared, and a test of
+          this section failed in every ticket's gate.
     """
 
     CACHES: ClassVar[FrozenSet[str]] = frozenset(
         {"__pycache__", ".ruff_cache", ".pytest_cache", ".mypy_cache", ".venv", "node_modules"}
     )
-    HIDDEN: ClassVar[Tuple[str, ...]] = ("/.claude/worktrees/", "erp-checks")
+    TASK_TREES: ClassVar[Tuple[str, ...]] = (".claude", "worktrees")
     FILES_SHOWN: ClassVar[int] = 12
     COMMITS_SHOWN: ClassVar[int] = 3
     STATUS_ICONS: ClassVar[Dict[str, str]] = {"??": "🆕", "D": "🗑️", "U": "⚔️"}
@@ -138,6 +143,21 @@ class WorktreesSection:
     # Publicly Exposed Methods #
     ############################
 
+    def hidden(self, main: Path, path: Path) -> bool:
+        """Return whether a worktree is the harness's own: a workflow worker's, or a clean tree of ``checks.py``.
+
+        Args:
+            main (Path): The main checkout.
+            path (Path): The worktree.
+
+        Returns:
+            bool: True for a folder under ``<main>/.claude/worktrees/``, or an ``erp-checks-*`` folder directly in
+            ``<parent>/.<repository>-erp-checks/``.
+        """
+        checks = main.parent / f".{main.name}{CleanTrees.CHECKS_FOLDER_SUFFIX}"
+        clean = path.parent == checks and path.name.startswith(CleanTrees.TREE_PREFIX)
+        return clean or path.is_relative_to(main.joinpath(*self.TASK_TREES))
+
     def last_edit(self, tree: Path, names: List[str]) -> str:
         """Return the file of a checkout changed last.
 
@@ -182,7 +202,7 @@ class WorktreesSection:
             f" · 💤 left over {len(others) - locked}"
         ]
         for path, branch, _ in others:
-            if not any(part in path for part in self.HIDDEN):
+            if not self.hidden(main, Path(path)):
                 lines += self._tree_lines(path, branch)
         main_branch = next((branch for path, branch, _ in trees if Path(path) == main), "?")
         lines.append(f"✏️ uncommitted files in the main checkout ({main_branch}): {len(self._status(main))}")

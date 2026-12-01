@@ -54,19 +54,20 @@ or a table row, so that Markdown never runs two lines into one.
 | --- | --- | --- |
 | Header | `# 📋 <milestone> report · 🕒 HH:MM` | The references, or the phase of the run's ticket |
 | 🧭 Milestone | 🏁 bar of the tickets done of the group, done/total, left | `TicketGroups.members` (every ticket, done ones included) and `resolve` (the ones left) |
+| | 🗺️ the tickets of the roadmap's phase that the board does not hold under it (added to the ticket graph after `board.py bootstrap`), so not counted | `TicketGroups.off_board` and the ticket graph |
 | | 📊 counts: 🔄 running · 🔍 awaits your code review · 👀 in review (PR in CI) · ✅ approved · 📝 plan awaits approval · 🛠️ plan being written · ⬜ no plan | `TicketGroups.rows`, the one answer of `resolve`, `next` and `watch` |
 | | One line per ticket not approved nor done: its title, 🧩 plan tasks integrated and 📄 files for a running one, its pull request and checks for one in review, ⛓️ what it waits for, 🗂️ its areas | The rows, `PLAN.md`, the ticket's state, `gh` |
 | | `▶️ CAN START <ID>`, one per ticket that may start (`/issue-run` starts a run on each), or `▶️ nothing may start now` | The rows |
 | | 📊 weekly usage, only when `ERP_USAGE_CACHE` is set | The file it names |
 | | 🏁 every ticket merged, or ✋ waiting for the person | The rows |
-| ✋ Waiting tickets | Every approved ticket: ⛓️ the prerequisites it waits for, ✋ each problem of the start rule, ▶️ may start | The rows |
+| ✋ Waiting tickets | Every approved ticket: ⛓️ the prerequisites it waits for, ▶️ may start, then one nested ✋ line per ticket that holds it, with its area and file locks, at most 3 files or areas each then `… and N more` | The rows |
 | 👥 Live runs | `### ⏳ <ticket> · <workflow> · run <id> · ⏱️ <min> · 🪙 <tokens>` | The run's journal and transcripts |
 | | 📶 Steps bar: each phase of the workflow, ✅ counts 1, 🔄 a half | The phases of the workflow's script and the agents' phases |
 | | 🧩 Tasks bar: the tasks of `PLAN.md` that `ticket_tree.py status` lists as integrated | `PLAN.md`'s json block and `.git/erp/<ID>/state.json` |
 | | A table of every agent: state, label, model, time, tokens, result | The journal, each agent's transcript and meta file |
 | | 💰 tokens by model | The transcripts |
 | 🌿 Worktrees, background branches and pull requests | 🌳 worktrees besides the main checkout, 🔒 in use (locked), 💤 left over | `git worktree list --porcelain` |
-| | Each background worktree (not a workflow worker's, not a clean tree of `checks.py`): branch, ✏️ uncommitted, 🧾 commits ahead of `develop`, 🕘 last edit, then its files (🆕 new, ✏️ changed, 🗑️ deleted, ⚔️ conflict) and its commits | `git status`, `git rev-list`, `git log` |
+| | Each background worktree (not a workflow worker's under `<main>/.claude/worktrees/`, not a clean tree of `checks.py` in `.<repository>-erp-checks/`): branch, ✏️ uncommitted, 🧾 commits ahead of `develop`, 🕘 last edit, then its files (🆕 new, ✏️ changed, 🗑️ deleted, ⚔️ conflict) and its commits | `git status`, `git rev-list`, `git log` |
 | | ✏️ uncommitted files in the main checkout | `git status` |
 | | Every open pull request: 🔀 (🙋 needs the person, 📦 dependencies), labels, CI counts by state | `gh pr list --json`, `gh pr checks` (no `--json`: its tab output) |
 | 🖥️ Machine | 🧮 CPU % over half a second and its cores, 📈 load 1 / 5 / 15 | `/proc/stat`, `os.getloadavg` |
@@ -115,6 +116,8 @@ the variable the line is left out; with a file that cannot be read or holds no s
 
 The report is printed as one block, so one Monitor event holds it whole. The session relays it as printed, every
 line, never summarised, and re-arms the Monitor at each 30-minute expiry (`timeout_ms` 1800000) until the watch ends.
+A Monitor event cuts a long output, so no line is longer than 400 characters (`ProgressReport.LINE_MAX`, cut with `…`),
+and a start-rule reason is shortened in the report only: `tickets.py check` still lists every file.
 
 ## An example
 
@@ -128,6 +131,7 @@ area lock, a pull request, the usage file set):
 ## 🧭 Milestone
 
 - 🏁 Milestone 🟦🟦🟦▫️▫️▫️▫️▫️▫️▫️ 25% · 1/4 tickets done · ⏳ 3 left
+- 🗺️ T9.04 is in the roadmap but not under P9 on the board, so not counted: python3 .claude/scripts/github/board.py bootstrap adds it.
 - 📊 🔄 running 1 · 🔍 awaits your code review 0 · 👀 in review 0 · ✅ approved 1 · 📝 plan awaits approval 0 · 🛠️ plan being written 0 · ⬜ no plan 1
 - 🔄 T9.01  Marketing service, social accounts and brand kit · running · 🧩 2/3 tasks · 📄 1 files · 🗂️ backend/services/sales
 - ⬜ T9.03  Post composer and approval · no plan · ⛓️ waits for T9.01 · 🗂️ infra/terraform
@@ -136,7 +140,8 @@ area lock, a pull request, the usage file set):
 
 ## ✋ Waiting tickets
 
-- ✅ T9.02  Contacts and the consent register · approved · ✋ T9.01 is open in <main checkout> and changes backend/services/sales: wait for it (area lock). · 🗂️ backend/services/sales, frontend/backoffice
+- ✅ T9.02  Contacts and the consent register · approved · 🗂️ backend/services/sales, frontend/backoffice
+  - ✋ T9.01 is open: wait for it · area lock on backend/services/sales
 
 ## 👥 Live runs
 

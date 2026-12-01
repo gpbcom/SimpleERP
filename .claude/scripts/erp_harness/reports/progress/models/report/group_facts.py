@@ -19,6 +19,8 @@ class GroupFacts:
         startable (Tuple[str, ...]): The approved tickets that may start now.
         ended (bool): Whether every ticket is merged, or nothing moves and nothing may start: the group waits for the
             person.
+        off_board (Tuple[str, ...]): The tickets of the roadmap's phases named by the group that the board does not
+            hold under them, so not counted in ``total``.
     """
 
     refs: Tuple[str, ...]
@@ -26,6 +28,7 @@ class GroupFacts:
     rows: Tuple[GroupRow, ...]
     startable: Tuple[str, ...]
     ended: bool
+    off_board: Tuple[str, ...] = ()
 
     ############################
     # Publicly Exposed Methods #

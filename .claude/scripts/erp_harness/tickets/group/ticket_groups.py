@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.tickets.group.models.exceptions import SETicketGroupError
@@ -63,6 +63,43 @@ class TicketGroups:
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _identities(self, main: Path, refs: List[str]) -> Tuple[List[str], Dict[str, List[str]]]:
+        """Return the ticket, epic or phase ID each reference names, and the sub-issues of each issue.
+
+        Args:
+            main (Path): The main checkout.
+            refs (List[str]): The references of the group.
+
+        Returns:
+            Tuple[List[str], Dict[str, List[str]]]: The IDs, in the order of the references, and the sub-issues.
+
+        Raises:
+            SETicketGroupError: When a reference is unknown.
+        """
+        state = self.rule.done.github_state(main)
+        issues = state.get("issues", {})
+        known = issues.items() if isinstance(issues, dict) else []
+        by_number = {int(v["number"]): k for k, v in known if isinstance(v, dict) and "number" in v}
+        children: Dict[str, List[str]] = {}
+        links = state.get("subissues", [])
+        for parent, child in links if isinstance(links, list) else []:
+            children.setdefault(str(parent), []).append(str(child))
+        idents: List[str] = []
+        for ref in refs:
+            issue = self.ISSUE_REF.match(ref)
+            ident = by_number.get(int(issue.group(1))) if issue else ref
+            if ident is None or not (
+                self.TICKET_ID.match(ident) or self.EPIC_ID.match(ident) or self.PHASE_ID.match(ident)
+            ):
+                self.logger.info("Unknown reference %s.", ref)
+                raise SETicketGroupError(f"Unknown reference {ref}: use #<issue>, T0.10, E0.4 or P1.")
+            idents.append(ident)
+        return idents, children
+
+    ############################
     # Publicly Exposed Methods #
     ############################
 
@@ -96,23 +133,9 @@ class TicketGroups:
         Raises:
             SETicketGroupError: When a reference is unknown or holds no ticket.
         """
-        state = self.rule.done.github_state(main)
-        issues = state.get("issues", {})
-        known = issues.items() if isinstance(issues, dict) else []
-        by_number = {int(v["number"]): k for k, v in known if isinstance(v, dict) and "number" in v}
-        children: Dict[str, List[str]] = {}
-        links = state.get("subissues", [])
-        for parent, child in links if isinstance(links, list) else []:
-            children.setdefault(str(parent), []).append(str(child))
+        idents, children = self._identities(main, refs)
         wanted: List[str] = []
-        for ref in refs:
-            issue = self.ISSUE_REF.match(ref)
-            ident = by_number.get(int(issue.group(1))) if issue else ref
-            if ident is None or not (
-                self.TICKET_ID.match(ident) or self.EPIC_ID.match(ident) or self.PHASE_ID.match(ident)
-            ):
-                self.logger.info("Unknown reference %s.", ref)
-                raise SETicketGroupError(f"Unknown reference {ref}: use #<issue>, T0.10, E0.4 or P1.")
+        for ref, ident in zip(refs, idents, strict=True):
             found = self.expand(ident, children)
             if not found:
                 self.logger.info("%s holds no ticket.", ref)
@@ -121,6 +144,30 @@ class TicketGroups:
                 )
             wanted.extend(ticket for ticket in found if ticket not in wanted)
         return wanted
+
+    def off_board(self, main: Path, refs: List[str]) -> List[str]:
+        """Return the tickets of the roadmap's phases a group names that the board does not hold under them.
+
+        Args:
+            main (Path): The main checkout.
+            refs (List[str]): The references of the group.
+
+        Returns:
+            List[str]: The ticket IDs of the ticket graph, in the order of their ID, left out of ``members``.
+
+        Raises:
+            SETicketGroupError: When a reference is unknown or holds no ticket.
+
+        Notes:
+            A ticket added to the ticket graph after ``board.py bootstrap`` has no issue under its phase in
+            ``.claude/github.json``, so no group holds it: P1 counted 44 tickets while the roadmap held 45 (T1.45). The
+            progress report names these tickets, so that its count is not taken for the roadmap's.
+        """
+        held = set(self.members(main, refs))
+        phases = {f"T{ident[1:]}." for ident in self._identities(main, refs)[0] if self.PHASE_ID.match(ident)}
+        found = [t for t in self.rule.graph_file.graph(main) if t[: t.index(".") + 1] in phases and t not in held]
+        self.logger.debug("%d tickets of the roadmap are not on the board under %s.", len(found), " ".join(refs))
+        return sorted(found, key=self.rule.ledger.key)
 
     def resolve(self, main: Path, refs: List[str]) -> List[str]:
         """Return the tickets of a group, done ones left out, every prerequisite before the tickets that need it.
