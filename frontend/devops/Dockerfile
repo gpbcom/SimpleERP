@@ -11,7 +11,11 @@ RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./f
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 USER root
-RUN apk upgrade --no-cache
+# A new value per CI run (images.yml) makes this layer miss the build cache, so the security fixes published since
+# the layer was cached always reach the image.
+ARG OS_PACKAGES_REFRESH
+RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})." \
+    && apk upgrade --no-cache
 USER 101
 COPY frontend/devops/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/frontend/devops/dist /usr/share/nginx/html

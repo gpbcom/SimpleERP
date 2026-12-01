@@ -254,6 +254,11 @@
       },
       {
         "kind": "test",
+        "path": "tests/ci/images/test_os_packages_refresh.py",
+        "what": "every Dockerfile that upgrades its OS packages declares ARG OS_PACKAGES_REFRESH in that stage and uses it in that RUN, and images.yml gives it the run's ID and attempt in both of its builds, so the upgrade layer never comes from the actions cache"
+      },
+      {
+        "kind": "test",
         "path": "tests/harness/checks/gaps/test_checks_image_failures.py",
         "what": "a failed image test names the test and its package's Dockerfile"
       },

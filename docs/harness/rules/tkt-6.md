@@ -74,7 +74,12 @@ another ticket.
 Each image folder the ticket changes is built from the clean tree and scanned with the `trivy image` command of
 `.github/workflows/images.yml` (checks `docker build <folder>` and `trivy <folder>`); the image is always removed
 (TKT-27), a failure goes to the folder's `Dockerfile`, and a missing `docker` or `trivy` makes the scan not
-applicable. **A ticket that changes an image folder, `compose.e2e.yaml` or a front end also runs CI's end-to-end job
+applicable. **CI's builds upgrade the OS packages outside the layer cache**: each `Dockerfile` that runs
+`apk upgrade` or `apt-get upgrade` declares `ARG OS_PACKAGES_REFRESH` in that stage and uses it in that `RUN`, and
+`.github/workflows/images.yml` gives it the run's ID and attempt in both of its builds, so that layer never comes
+back `CACHED` from the actions cache and the security fixes published since reach the image, while the build
+stages above it stay cached (#1012 failed Trivy on a CVE Alpine had already fixed, from a cached `apk upgrade`).
+**A ticket that changes an image folder, `compose.e2e.yaml` or a front end also runs CI's end-to-end job
 before the push** (LV-P0-11: #888, #894 and #900 failed a check only after it): `compose up` starts the stack of
 `compose.e2e.yaml` from the clean tree, its images built from it and named after the checks' process, on free ports
 under its own project name, then each front end with an `e2e/` folder runs `playwright test` against it with
@@ -140,4 +145,5 @@ once `develop` moves, and without a remote the verdict says the checks ran on th
 or a failure of five offenders does not go to each of them, and
 `tests/harness/workflows/offenders/test_offender_routing.py` when an offender named in a verify failure's detail, or a
 path without `.py` or with its line, does not reach the task that owns it in the first fix round, or when a file no
-task owns gets a fixer.
+task owns gets a fixer; `tests/ci/images/test_os_packages_refresh.py` fails when a `Dockerfile` upgrades its
+OS packages without the refresh argument, or when `images.yml` does not give it a new value on every run.
