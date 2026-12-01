@@ -20,14 +20,13 @@
 </p>
 
 > [!NOTE]
-> **Status:** the skeleton, the request models, the closed intake API (`POST /v1/intake/requests`) and the read API of the
-> lists and reads under `GET /v1/intake/` are in place, with the sanitiser, the screenshot masker, the route selector,
-> the retrier, the record repository, the GitHub App client, the secret reader, and the triage of a request (severity,
-> priority from reach, target times, time left and lateness) with its triage targets in `conf/app.yaml`. The screens that
-> send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with T1.24, the vulnerability
-> case with T1.28, and the status follow-up with T1.26, all in phase P1
-> ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run record comes with
-> T1.12. The triage has no API or storage yet: the HTTP routes and the repository of the triage come later.
+> **Status:** the eight services, one per entity (requests, USER tickets, USER features, ticket drafts, triage, health,
+> configuration and logs), and their four repositories (requests, USER tickets, vulnerabilities and configuration) are in
+> place, on devops's own copies of the service and repository bases (T1.40). The intake API (`POST /v1/intake/requests`),
+> the read API under `/v1/intake/`, the health check and the triage service are in place too. The triage has no route or
+> repository yet. The screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the
+> board with T1.24, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
+> ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run record comes with T1.12.
 
 ## 📑 Table of contents
 
@@ -50,7 +49,8 @@ built and served like it: one uv package, one multi-stage
 [`erp_models`](../models/README.md) only, and no library of [`backend/shared/`](../shared/README.md) and no other
 service, so that its code stays closed and its licence stays its own.
 
-Its intake API receives a customer's request from SimpleERP. Who can reach it depends on where the service is deployed, not on the service itself: the code has no caller check, so the hosted edition's network must keep it to SimpleERP. It
+Its intake API receives a customer's request from SimpleERP. Who can reach it depends on where the service is deployed,
+not on the service itself: the code has no caller check, so the hosted edition's network must keep it to SimpleERP. It
 never answers a request with more than the receipt of the submission: the reference and the status a customer sees.
 
 It is staged in this repository under `backend/devops` because the ticket graph names it there. Its code is
@@ -59,12 +59,13 @@ belongs in a separate private repository, outside this one, as the
 [repository layout](../../docs/technical/architecture/repository-layout.md) states. It is laid out as
 [D438](../../docs/specs/06-decisions/technical/d438-repository-layout.md) asks.
 
-**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 has
-moved this service to `backend/devops/`, as the layout after the mega-trends decision asks. T1.38 has given its models one
-`enums.py` per model folder and grouped exceptions, `exceptions/<model>_exceptions.py` in the models and
-`exceptions/<domain>_errors.py` in each layer. T1.40 is still to come: it makes its `service/` and `storage/` eight
-services and four repositories on its own copies of the bases. It keeps its own models, because it may not link AGPL code
-(D388). Each ticket updates this README and its graph.
+**Layout ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The service is
+moved to `backend/devops/`, and its layers follow the layout after the mega-trends decision: one
+[`service/`](src/erp_devops/service/) and one [`storage/`](src/erp_devops/storage/) folder per entity, with a
+`<Entity>Service` on `BaseService` and a `<Entity>Repository` on `BaseRepository`. Its models keep one `enums.py` per
+model folder and grouped exceptions, `exceptions/<model>_exceptions.py` in the models and `exceptions/<domain>_errors.py`
+in each layer. The service keeps its own copies of the bases and of the other shared pieces, because it may not link
+AGPL code (D388). Each ticket updates this README and its graph.
 
 | Delivers | Specification |
 | --- | --- |
@@ -148,107 +149,145 @@ of customers out of GitHub.
   edition can sell its services without changing the licence of the core
   ([D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md),
   [D415](../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md)). The closed service keeps its own
-  models package in the shape of [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md):
+  bases and its own models package in the shape of [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md):
   its enums in `enums.py` and its `SE` exceptions grouped beside them, so that it never depends on the core's models.
   The boundary test of [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
 
-The other model of the flow (the agents' run record) comes with its ticket in phase P1.
-
 ## ⚙️ How it works
+
+Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/), and one repository, in
+[`storage/<entity>/`](src/erp_devops/storage/). The services of the eight entities are:
+
+| Entity | Service | Repository | Operations answered |
+| --- | --- | --- | --- |
+| Request | [`RequestService`](src/erp_devops/service/request/request_service.py) | [`RequestRepository`](src/erp_devops/storage/request/request_repository.py) | `create`, `get`, `list` |
+| USER ticket | [`UserTicketService`](src/erp_devops/service/user_ticket/user_ticket_service.py) | [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket_repository.py) | `create`, `get`, `list` |
+| USER feature | [`UserFeatureService`](src/erp_devops/service/user_feature/user_feature_service.py) | the USER ticket and request repositories | `get`, `list` |
+| Ticket draft | [`TicketDraftService`](src/erp_devops/service/ticket_draft/ticket_draft_service.py) | the request repository | `get` |
+| Triage | [`TriageService`](src/erp_devops/service/triage/triage_service.py) | none yet | `create` |
+| Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability_repository.py) | `create`, `read`, `list` |
+| Health | [`HealthService`](src/erp_devops/service/health/health_service.py) | none | `get` |
+| Configuration | [`ConfigurationService`](src/erp_devops/service/configuration/configuration_service.py) | [`ConfigurationRepository`](src/erp_devops/storage/configuration/configuration_repository.py) | `get` |
+| Log | [`LogService`](src/erp_devops/service/log/log_service.py) | none | `configure` at start, then `get` |
+
+The five operations of the bases are `create`, `get`, `update`, `delete` and `list` on a service, and `create`, `read`,
+`update`, `delete` and `list` on a repository. An entity that has no meaning for an operation does not implement it: the
+base answers it with `_unsupported()`, an `SEOperationNotSupportedError` that the
+[`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem_handler.py) answers as a
+`405` problem. A single resource has no key, so it is read with `get(None)`, as the health check, the configuration, the
+ticket draft and the logs do.
+
+The bases are devops's own, and are not the `erp_entities` library of [`backend/shared/`](../shared/README.md):
+
+- [`EntityOperations`](src/erp_devops/entities/entity_operations.py) is their abstract parent: it declares `create`,
+  `update`, `delete` and `list` and the single `_unsupported()` helper that every unsupported operation raises, so
+  that the classes of the layer that share a public name share a base class (D576);
+- [`BaseService`](src/erp_devops/entities/base_service.py) and [`BaseRepository`](src/erp_devops/entities/base_repository.py)
+  subclass it and add the fifth operation, `get` and `read`;
+- [`NoPayload`](src/erp_devops/models/base/no_payload.py) is the empty payload of an operation that takes none;
+- [`SEOperationNotSupportedError`](src/erp_devops/models/exceptions/operation_errors.py) is the error of the 405, and
+  [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem_handler.py) its handler.
+
+They are copied, not linked, because the closed service may not link or copy AGPL code (D388). The boundary test checks
+that no file of this service matches a file of the open core.
 
 ```mermaid
 flowchart TD
-    SUB["POST /v1/intake/requests: IntakeSubmission"] --> SVC["IntakeService.submit()"]
-    SVC --> LOAD{"Record already saved?"}
-    LOAD -- "filed" --> RCPT["IntakeReceipt"]
-    LOAD -- "new or to resume" --> OPEN["Mask the screenshot, choose the route, save the record"]
+    SUB["POST /v1/intake/requests: IntakeSubmission"] --> API["submit(): one call to RequestService.create()"]
+    API --> LOAD{"Record already filed?"}
+    LOAD -- "yes" --> RCPT["IntakeReceipt: reference and status"]
+    LOAD -- "no, or to resume" --> OPEN["_open(): mask the screenshot, choose the route, store the record"]
     OPEN --> ROUTE{"IntakeRoute"}
-    ROUTE -- "person" --> PERSON["Left to a person, no agent"]
-    ROUTE -- "private_advisory" --> ADV["Private GitHub advisory"]
-    ROUTE -- "public_issue" --> ISS["USER feature and its USER ticket, labelled"]
+    ROUTE -- "person" --> PERSON["Filed, left to a person, no agent"]
+    ROUTE -- "private_advisory" --> ADV["VulnerabilityRepository.create()"]
+    ROUTE -- "public_issue" --> ISS["USER feature, USER ticket and their link, through UserTicketRepository"]
     PERSON --> RCPT
     ADV --> RCPT
     ISS --> RCPT
 ```
 
 1. **Start.** uvicorn calls [`AppFactory.create()`](src/erp_devops/api/app_factory.py), a class method that takes no
-   argument. The factory is the only place that reads the working folder's `conf/` files.
-2. **Logging.** [`LoggingService`](src/erp_devops/service/logs/logging_service.py) creates the log folders and applies
-   [`conf/logger.yaml`](conf/logger.yaml) with `dictConfig`, so the rest of the start is logged.
-3. **Configuration.** [`ConfigService`](src/erp_devops/service/config/config_service.py) asks
-   [`ConfigFileRepository`](src/erp_devops/storage/config/config_file_repository.py) for the YAML of
-   [`conf/app.yaml`](conf/app.yaml), then validates it into a
-   [`DevopsConfig`](src/erp_devops/models/config/devops_config.py). An invalid file raises before any application exists,
-   so uvicorn exits and never listens.
-4. **Application.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) creates the FastAPI application, titled
-   `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/app_lifespan.py) as its lifespan. It builds the
-   services once and stores them on `app.state`, where the `get_*` providers of
-   [`api/dependencies.py`](src/erp_devops/api/dependencies.py) hand them to the endpoints through `Depends`. It
-   includes the routers of [`api/v1/`](src/erp_devops/api/v1/), one module per resource, each with its own `/v1`
-   prefix and tag: [`health.py`](src/erp_devops/api/v1/health.py) and, in [`intake/`](src/erp_devops/api/v1/intake/),
+   argument. The factory is the only place that reads the working folder's `conf/` files: it configures the logs from
+   [`conf/logger.yaml`](conf/logger.yaml) with [`LogService`](src/erp_devops/service/log/log_service.py), creates the
+   log folders, and loads [`conf/app.yaml`](conf/app.yaml) into a
+   [`DevopsConfig`](src/erp_devops/models/config/devops_config.py) through the
+   [`ConfigurationService`](src/erp_devops/service/configuration/configuration_service.py). An invalid file raises before
+   any application exists, so uvicorn exits and never listens.
+2. **Application.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) creates the FastAPI application, titled
+   `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/app_lifespan.py) as its lifespan. It builds the services
+   once and stores them on `app.state`, where the `get_*` providers of
+   [`api/dependencies.py`](src/erp_devops/api/dependencies.py) hand them to the endpoints through `Depends`. It registers
+   the problem handlers of [`api/exception_handlers/`](src/erp_devops/api/exception_handlers/) and includes the routers of
+   [`api/v1/`](src/erp_devops/api/v1/), one module per resource, each with its own `/v1` prefix and tag.
+3. **Async routers.** Every endpoint is an `async def` that makes one `await` on its service and holds no rule. The
+   routers are [`health.py`](src/erp_devops/api/v1/health.py) and, in [`intake/`](src/erp_devops/api/v1/intake/),
    [`requests.py`](src/erp_devops/api/v1/intake/requests.py), [`user_features.py`](src/erp_devops/api/v1/intake/user_features.py)
-   and [`user_tickets.py`](src/erp_devops/api/v1/intake/user_tickets.py). An endpoint makes one call to the service and
-   lets an `SE` error propagate: the [`read problem handler`](src/erp_devops/api/exception_handlers/read_problem_handler.py),
-   registered once, turns each one into its problem answer.
-5. **Health.** `GET /v1/health` calls [`HealthService.check()`](src/erp_devops/service/health/health_service.py) and
+   and [`user_tickets.py`](src/erp_devops/api/v1/intake/user_tickets.py). An `SE` error propagates out of the endpoint:
+   the [`ProblemHandler`](src/erp_devops/api/exception_handlers/problem_handler.py) and the
+   [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read_problem_handler.py), extended by the
+   `OperationProblemHandler`, turn each one into its problem answer.
+4. **Health.** `GET /v1/health` calls [`HealthService.get(None)`](src/erp_devops/service/health/health_service.py) and
    answers a [`ServiceHealth`](src/erp_devops/models/health/service_health.py) model.
-6. **Intake.** `POST /v1/intake/requests` hands the [`IntakeSubmission`](src/erp_devops/models/intake/intake_submission.py) to
-   [`IntakeService.submit()`](src/erp_devops/service/intake/intake_service.py), which:
-   1. loads the record of the submission from the [`IntakeRecordRepository`](src/erp_devops/storage/intake/intake_record_repository.py)
-      and returns its receipt at once when it is already filed;
-   2. otherwise masks the screenshot with the [`ScreenshotMasker`](src/erp_devops/service/screenshots/screenshot_masker.py),
-      chooses the route with the [`RouteSelector`](src/erp_devops/service/routing/route_selector.py) (health first, then
-      a security report, then a security term of the [`security_terms.yaml`](conf/catalogs/security_terms.yaml) catalogue)
-      and saves the new [`IntakeRecord`](src/erp_devops/models/intake/intake_record.py);
+5. **Request to receipt.** `POST /v1/intake/requests` ([`requests.py`](src/erp_devops/api/v1/intake/requests.py)) takes
+   an [`IntakeSubmission`](src/erp_devops/models/intake/intake_submission.py) and calls
+   [`RequestService.create()`](src/erp_devops/service/request/request_service.py), which answers the `RequestItem` of the
+   submission. The endpoint keeps only its `reference` and its `status`, and answers them as an
+   [`IntakeReceipt`](src/erp_devops/models/intake/intake_receipt.py) with `201 Created`. `RequestService.create()`:
+   1. loads the record of the submission from the [`RequestRepository`](src/erp_devops/storage/request/request_repository.py)
+      and returns its item at once when it is already filed;
+   2. otherwise, in `_open()`, masks the screenshot with `_mask()`, chooses the route with the security
+      terms of the [`security_terms.yaml`](conf/catalogs/security_terms.yaml) catalogue (health first, then a security
+      report) and saves the new [`IntakeRecord`](src/erp_devops/models/intake/intake_record.py);
    3. for `person`, marks the record filed and leaves it to a person;
-   4. for `private_advisory`, files a [`GithubAdvisoryDraft`](src/erp_devops/models/github/advisories/github_advisory_draft.py)
-      through the [`GithubAppClient`](src/erp_devops/storage/github/github_app_client.py);
-   5. for `public_issue`, opens the USER feature and its one ticket, labelled with a
-      [`UserLabel`](src/erp_devops/models/github/enums.py), with a
-      [`GithubIssueDraft`](src/erp_devops/models/github/issues/github_issue_draft.py), whose summary the
-      [`SummarySanitiser`](src/erp_devops/service/sanitising/summary_sanitiser.py) has cleaned against
-      [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml);
-   6. every call to GitHub goes through the [`CallRetrier`](src/erp_devops/service/retries/call_retrier.py), and a
-      record left half filed is saved, so that the next submission resumes it.
-7. **Credentials.** The GitHub App key is read by the [`SecretFileReader`](src/erp_devops/storage/secrets/secret_file_reader.py)
-   from the secret store, and never from the configuration or the logs.
+   4. for `private_advisory`, `_file_advisory()` files a
+      [`GithubAdvisoryDraft`](src/erp_devops/models/github/advisories/github_advisory_draft.py) through the
+      [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability_repository.py);
+   5. for `public_issue`, `_file_issues()` runs `_file_feature()`, `_file_ticket()` and `_file_link()`: the USER feature,
+      then its one USER ticket, labelled with a [`UserLabel`](src/erp_devops/models/github/enums.py), with a
+      [`GithubIssueDraft`](src/erp_devops/models/github/issues/github_issue_draft.py) whose summary `_sanitise()` has
+      cleaned against [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml), and then the link between
+      them. Each step stores the record again, so a record left half filed resumes at the step it stopped;
+   6. every call to GitHub goes through `_call()`, which `_retry()` wraps: a call that does not answer is retried with a
+      growing wait, and a refusal is never retried.
+6. **Credentials.** The GitHub App key is read from the secret store by the
+   [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket_repository.py) and the
+   [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability_repository.py), and never from the
+   configuration or the logs.
+7. **Read API.** Four routers under `/v1/intake/` answer the lists and reads that the screens of the customer and the
+   maintainers show:
 
-8. **Read API.** Four routers under `/v1/intake/` answer the lists and reads that the screens of the customer and the
-   maintainers show. They sit in [`api/v1/intake/`](src/erp_devops/api/v1/intake/) and call the readers of
-   [`service/reads/`](src/erp_devops/service/reads/):
-
-   | Route | Answers | Reader |
+   | Route | Answers | Service |
    | --- | --- | --- |
-   | `GET /v1/intake/requests` | A [`ListPage`](src/erp_devops/models/reads/list_page.py) of [`RequestItem`](src/erp_devops/models/reads/items/request_item.py) rows, filtered by company, kind and state | [`RequestReader`](src/erp_devops/service/reads/request_reader.py) |
-   | `GET /v1/intake/requests/{reference}` | One `RequestItem`, or a not-found problem | `RequestReader` |
-   | `GET /v1/intake/user-features` | A `ListPage` of [`UserFeatureItem`](src/erp_devops/models/reads/items/user_feature_item.py) rows | [`IssueReader`](src/erp_devops/service/reads/issue_reader.py) |
-   | `GET /v1/intake/user-tickets` | A `ListPage` of [`UserTicketItem`](src/erp_devops/models/reads/items/user_ticket_item.py) rows, filtered by state | `IssueReader` |
-   | `GET /v1/intake/user-tickets/draft` | The next [`TicketDraft`](src/erp_devops/models/reads/tickets/ticket_draft.py) to file | `RequestReader` |
-   | `GET /v1/intake/user-tickets/{issue}` | One [`UserTicketDetail`](src/erp_devops/models/reads/tickets/user_ticket_detail.py), with its triage | `IssueReader` |
+   | `GET /v1/intake/requests` | A [`ListPage`](src/erp_devops/models/reads/list_page.py) of [`RequestItem`](src/erp_devops/models/reads/items/request_item.py) rows, filtered by company, kind and state | `RequestService.list()` |
+   | `GET /v1/intake/requests/{reference}` | One `RequestItem`, or a not-found problem | `RequestService.get()` |
+   | `GET /v1/intake/user-features` | A `ListPage` of [`UserFeatureItem`](src/erp_devops/models/reads/items/user_feature_item.py) rows | `UserFeatureService.list()` |
+   | `GET /v1/intake/user-tickets` | A `ListPage` of [`UserTicketItem`](src/erp_devops/models/reads/items/user_ticket_item.py) rows, filtered by state | `UserTicketService.list()` |
+   | `GET /v1/intake/user-tickets/draft` | The next [`TicketDraft`](src/erp_devops/models/reads/tickets/ticket_draft.py) to file | `TicketDraftService.get(None)` |
+   | `GET /v1/intake/user-tickets/{issue}` | One [`UserTicketDetail`](src/erp_devops/models/reads/tickets/user_ticket_detail.py), with its triage | `UserTicketService.get()` |
 
-   - **Paging.** The list routes take `cursor`, `limit` (1 to 50, the default 50) and `view`, bound with their
-     filters as one query model of [`models/reads/filters/`](src/erp_devops/models/reads/filters/)
-     (`Annotated[RequestFilter, Query()]`), which ignores an unknown parameter and keeps each text as it is sent. The view is one of
-     `all`, `needs-attention` or `recently-changed`, the first named by the list being the default. The
-     [`ListPager`](src/erp_devops/service/reads/list_pager.py) cuts the rows, and the `next_cursor` it returns is an
-     opaque base64 offset that only this service decodes. A page also carries `total` and the `facets`, the counts of
-     each value of the filter fields, so a screen can show them without a second call.
-   - **Refusals.** A view the list does not name, a limit out of range and a cursor the service did not give are
-     refused with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/exception_handlers/read_problem_handler.py).
+   - **Paging.** The list routes take `cursor`, `limit` (1 to 50, the default 50) and `view`, bound with their filters as
+     one query model of [`models/reads/filters/`](src/erp_devops/models/reads/filters/) (`Annotated[RequestFilter, Query()]`),
+     which ignores an unknown parameter and keeps each text as it is sent. The view is one of `all`, `needs-attention` or
+     `recently-changed`, the first named by the list being the default. Each list service cuts its own rows with its
+     cursor helpers, and the `next_cursor` it returns is an opaque base64 offset that only this service decodes. A page
+     also carries `total` and the `facets`, the counts of each value of the filter fields, so a screen can show them
+     without a second call.
+   - **Refusals.** A view the list does not name, a limit out of range and a cursor the service did not give are refused
+     with their `SE` errors, answered by the [`read_problem_handler`](src/erp_devops/api/exception_handlers/read_problem_handler.py).
    - **Ticket labels.** The state and the triage of a USER ticket are read from its GitHub labels by the
-     [`TicketLabelReader`](src/erp_devops/service/reads/ticket_label_reader.py), never stored a second time.
+     `UserTicketService`, never stored a second time.
    - **Not read back.** A security report is listed as private, with no text and no issue, and never gets a draft
      (BR-F25-12, see Business logic).
 
 ### Triage
 
-The triage follows a request from the maintainer's confirmed severity to its resolution. It is a model and a service
-with no endpoint and no storage yet: the API and the repository of the triage come later.
+The triage follows a request from the maintainer's confirmed severity to its resolution. It is a service, with its
+model and its commands, and no route or storage yet: the API and the repository of the triage come later.
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Triaged: triage(ticket, severity, priority)
+    [*] --> Triaged: create(triage_creation)
     Triaged --> Acknowledged: acknowledge() while on time
     Triaged --> Late: check() after acknowledge_by
     Acknowledged --> Resolved: resolve()
@@ -259,40 +298,38 @@ stateDiagram-v2
 
 ```mermaid
 flowchart LR
-    SEV["Severity"] --> TGT["TriageTargetsConfig: target_for()"]
-    TGT --> TRI["TriageService.triage(), targets counted from now"]
-    PRI["TriagePrioritiser.rank(), by reach"] --> TRI
-    TRI --> LEFT["time_left(): seconds to each target"]
+    SEV["Severity"] --> TGT["_target_for(): the target of the severity"]
+    TGT --> CRE["TriageService.create(), targets counted from now"]
+    RNK["rank(), by reach"] --> CRE
+    CRE --> LEFT["_time_left(): seconds to each target"]
     LEFT --> CHK["check(): late once a target still applying has passed"]
-    CHK --> FLAG["flag_late(): flagged to the maintainers"]
+    CHK --> FLAG["flag_late(): the late triages, to the maintainers"]
 ```
 
-1. **Priority.** [`TriagePrioritiser.rank()`](src/erp_devops/service/priority/triage_prioritiser.py) takes the
+1. **Priority.** [`TriageService.rank()`](src/erp_devops/service/triage/triage_service.py) takes the
    [`Reach`](src/erp_devops/models/reach/reach.py) of each ticket, the companies, users and votes it affects, and sorts
    them in that order, widest first. The ticket number breaks a full tie, and the result is a priority from 1 upwards.
-2. **Severity and target.** The maintainer confirms the [`Severity`](src/erp_devops/models/triage/enums.py).
-   [`TriageService.target_for()`](src/erp_devops/service/triage/triage_service.py) returns the
+2. **Severity and target.** The maintainer confirms the [`Severity`](src/erp_devops/models/triage/enums.py) in a
+   [`TriageCreation`](src/erp_devops/models/triage/triage_creation.py). `_target_for()` returns the
    [`TriageTarget`](src/erp_devops/models/config/triage_targets/triage_target.py) of that severity, read from the
    `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) through
    [`TriageTargetsConfig`](src/erp_devops/models/config/triage_targets/triage_targets_config.py).
-3. **Triage.** [`TriageService.triage()`](src/erp_devops/service/triage/triage_service.py) counts the target times in
-   whole hours from the time the [`Clock`](src/erp_devops/service/clock/clock.py) gives, and builds a
-   [`Triage`](src/erp_devops/models/triage/triage.py) at the stage `triaged` and the state `on_time`. The
-   [`SystemClock`](src/erp_devops/service/clock/system_clock.py) reads the time in UTC; tests substitute a fixed clock.
-4. **Time left.** [`TriageService.time_left()`](src/erp_devops/service/triage/triage_service.py) returns a
-   [`TriageTimeLeft`](src/erp_devops/models/triage/triage_time_left.py) with the seconds left to each target that still
-   applies. A negative value means the target has passed, and a resolved triage has no time left.
-5. **Lateness.** [`TriageService.check()`](src/erp_devops/service/triage/triage_service.py) marks the triage `late`
-   when a target that still applies has passed, and a late triage stays late. `flag_late()` keeps the late ones, in the
-   order given, to flag them to the maintainers.
+3. **Create.** `TriageService.create()` counts the target times in whole hours from the current time, and builds a
+   [`Triage`](src/erp_devops/models/triage/triage.py) at the stage `triaged` and the state `on_time`. The time is read
+   from UTC, and a test substitutes its own time.
+4. **Time left.** `_time_left()` returns a [`TriageTimeLeft`](src/erp_devops/models/triage/triage_time_left.py) with the
+   seconds left to each target that still applies. A negative value means the target has passed, and a resolved triage
+   has no time left.
+5. **Lateness.** `check()` marks the triage `late` when a target that still applies has passed, and a late triage stays
+   late. `flag_late()` keeps the late ones, in the order given, to flag them to the maintainers.
 6. **Transitions.** `acknowledge()` moves a triaged request that is on time to `acknowledged`, and `resolve()` moves an
    acknowledged or late request to `resolved`. Any other move raises an `SE` transition error. Each step returns a new
    triage that the [`Triage`](src/erp_devops/models/triage/triage.py) model validates again, so a triage is never
    changed in place.
 
-The enums of the triage are [`TriageStage`](src/erp_devops/models/triage/enums.py) (`triaged`,
-`acknowledged`, `resolved`) and [`TriageState`](src/erp_devops/models/triage/enums.py) (`on_time`, `late`), both in the
-triage's [`enums.py`](src/erp_devops/models/triage/enums.py).
+The enums of the triage are [`TriageStage`](src/erp_devops/models/triage/enums.py) (`triaged`, `acknowledged`,
+`resolved`) and [`TriageState`](src/erp_devops/models/triage/enums.py) (`on_time`, `late`), both in the triage's
+[`enums.py`](src/erp_devops/models/triage/enums.py).
 
 The models are plain Pydantic classes, each in its own file under [`src/erp_devops/models/`](src/erp_devops/models/).
 Each model folder keeps its enums in one `enums.py` and its `SE` exceptions in `exceptions/<model>_exceptions.py`, such as
@@ -305,9 +342,9 @@ never log.
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the `GithubAppClient`, the
-`IntakeService`, the `IssueReader` and `RequestReader` readers, and the intake and read models. The
-[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the `RequestService`, the
+`UserTicketRepository` and the `BaseService` and `BaseRepository` bases. The [graph report](.graphify/GRAPH_REPORT.md)
+lists its communities.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
@@ -326,48 +363,43 @@ devops/
 │   │   ├── app_factory.py      # AppFactory: create(), served by uvicorn, and build()
 │   │   ├── app_lifespan.py     # AppLifespan, which logs the start and the stop
 │   │   ├── dependencies.py     # The get_* providers, which read the services from app.state
-│   │   ├── exception_handlers/ # ProblemHandler and ReadProblemHandler, SE errors in problem+json
+│   │   ├── exception_handlers/ # ProblemHandler, ReadProblemHandler and OperationProblemHandler, SE errors in problem+json
 │   │   └── v1/                 # health.py, the routers of version 1, one module per resource
 │   │       └── intake/         # requests.py, user_features.py and user_tickets.py
+│   ├── entities/               # The bases of the services and repositories, copied from the open core's shape
+│   │   ├── entity_operations.py # EntityOperations: create, update, delete, list and _unsupported()
+│   │   ├── base_service.py     # BaseService: EntityOperations plus get
+│   │   └── base_repository.py  # BaseRepository: EntityOperations plus read
 │   ├── models/                 # The Pydantic models, their enums.py and their SE exceptions, grouped per folder
+│   │   ├── base/               # NoPayload, the empty payload of an operation
+│   │   ├── exceptions/         # SEOperationNotSupportedError, the error of a 405
 │   │   ├── reads/              # ListPage, the query filters, the read items and details
-│   │   │   ├── enums.py        # The views and states of the reads
-│   │   │   ├── exceptions/     # list_page_exceptions.py, read_issue_exceptions.py
-│   │   │   ├── filters/        # The query filters, with their exceptions/
-│   │   │   ├── items/          # RequestItem, UserFeatureItem, UserTicketItem, with their exceptions/
-│   │   │   └── tickets/        # TicketDraft, UserTicketDetail, with their exceptions/
 │   │   ├── config/             # DevopsConfig, IntakeConfig, GithubAppConfig and the triage targets
-│   │   │   ├── exceptions/     # devops_config_exceptions.py
-│   │   │   ├── intake/         # IntakeConfig and GithubAppConfig, with their exceptions/
-│   │   │   └── triage_targets/ # TriageTargetsConfig, one TriageTarget per severity, with their exceptions/
 │   │   ├── github/             # UserFeature, UserTicket, issues and advisories: enums.py (labels), exceptions/
 │   │   ├── health/             # ServiceHealth and its state: enums.py, exceptions/
 │   │   ├── intake/             # IntakeSubmission, IntakeRecord, IntakeReceipt, IntakeRoute: enums.py, exceptions/
 │   │   │   └── screenshots/    # MaskedScreenshot and MaskRegion, with their exceptions/
-│   │   ├── requests/           # BugOrFeatureRequest, RequestStatus: enums.py, exceptions/
 │   │   ├── reach/              # Reach: the companies, users and votes a USER ticket affects, exceptions/
+│   │   ├── requests/           # BugOrFeatureRequest, RequestStatus: enums.py, exceptions/
 │   │   ├── routing/            # SecurityTermCatalog, with exceptions/
 │   │   ├── sanitising/         # SanitiserCatalog and the YAML catalogue reader, with exceptions/
-│   │   ├── triage/             # Triage, TriageTimeLeft: enums.py (severity, stage, state), exceptions/
+│   │   ├── triage/             # Triage, TriageCreation, TriageTimeLeft: enums.py (severity, stage, state), exceptions/
 │   │   └── vulnerabilities/    # VulnerabilityCase: enums.py (its severity), exceptions/
-│   ├── service/                # The business rules, each layer's SE errors in exceptions/<domain>_errors.py
-│   │   ├── reads/              # ListPager, RequestReader, IssueReader and TicketLabelReader, read_errors.py
-│   │   ├── clock/              # Clock, the source of the time, and SystemClock
-│   │   ├── config/             # ConfigService, devops_config_errors.py
+│   ├── service/                # The business rules, one folder per entity, each with its SE errors in exceptions/
+│   │   ├── configuration/      # ConfigurationService, devops_config_errors.py
 │   │   ├── health/             # HealthService
-│   │   ├── intake/             # IntakeService, the flow of a submission, intake_errors.py
-│   │   ├── logs/               # LoggingService, logging_errors.py
-│   │   ├── priority/           # TriagePrioritiser, the rank of each ticket from its reach
-│   │   ├── retries/            # CallRetrier, the waits before an error
-│   │   ├── routing/            # RouteSelector, the route of a submission
-│   │   ├── sanitising/         # SummarySanitiser
-│   │   ├── screenshots/        # ScreenshotMasker, screenshot_errors.py
-│   │   └── triage/             # TriageService, the severity, the time left, lateness and transitions, triage_errors.py
-│   └── storage/                # Reading and writing data, each layer's SE errors in exceptions/
-│       ├── config/             # ConfigFileRepository, config_storage_errors.py
-│       ├── github/             # GithubAppClient, the calls to GitHub, github_errors.py
-│       ├── intake/             # IntakeRecordRepository, intake_record_storage_errors.py
-│       └── secrets/            # SecretFileReader, the secret store, secret_errors.py
+│   │   ├── log/                # LogService, logging_errors.py
+│   │   ├── request/            # RequestService, the flow of a submission, intake_errors.py and screenshot_errors.py
+│   │   ├── ticket_draft/       # TicketDraftService, the next ticket to file
+│   │   ├── triage/             # TriageService, the severity, the time left, lateness and transitions, triage_errors.py
+│   │   ├── user_feature/       # UserFeatureService, the features and their reads
+│   │   └── user_ticket/        # UserTicketService, the tickets, their labels and their reads
+│   └── storage/                # Reading and writing data, one folder per entity, each with its SE errors in exceptions/
+│       ├── configuration/      # ConfigurationRepository, config_storage_errors.py
+│       ├── request/            # RequestRepository, intake_record_errors.py
+│       ├── user_ticket/        # UserTicketRepository, the calls to GitHub for the tickets and their features
+│       ├── vulnerability/      # VulnerabilityRepository, the private advisories of GitHub
+│       └── exceptions/         # GithubErrors, SecretErrors and the other storage-wide SE errors, grouped per family
 └── tests/                      # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
 
@@ -389,13 +421,13 @@ docker build -f backend/devops/Dockerfile -t simpleerp-devops .
 
 ## 🔧 Configuration
 
-[`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake), the `github` section (the GitHub App's connection) and the
-`triage_targets` section (the target times of each severity), with every default written out. The host and the port are
-uvicorn's options, never the service's. The settings of the intake are modelled: [`IntakeConfig`](src/erp_devops/models/config/intake/intake_config.py)
-holds the health sectors and the HDS certification of the model path, and
-[`GithubAppConfig`](src/erp_devops/models/config/intake/github_app_config.py) the GitHub App's connection. Logging is set in [`conf/logger.yaml`](conf/logger.yaml): a
-coloured console and a coloured rotating file in `logs/`. Secrets, such as the GitHub App key, come from a secret store
-and never from this file.
+[`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake), the `github` section (the
+GitHub App's connection) and the `triage_targets` section (the target times of each severity), with every default written
+out. The host and the port are uvicorn's options, never the service's. The settings of the intake are modelled:
+[`IntakeConfig`](src/erp_devops/models/config/intake/intake_config.py) holds the health sectors and the HDS certification
+of the model path, and [`GithubAppConfig`](src/erp_devops/models/config/intake/github_app_config.py) the GitHub App's
+connection. Logging is set in [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in
+`logs/`. Secrets, such as the GitHub App key, come from a secret store and never from this file.
 
 The `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) sets the target times of each severity (BR-F25-14).
 Each level has `acknowledge_within_h` (hours, or `null` for no target), `resolve_within_h` (hours, or `null`) and
@@ -416,11 +448,15 @@ The three catalogues of [`conf/catalogs/`](conf/catalogs/) are data, not code:
   before it leaves the service (BR-F25-13);
 - [`security_terms.yaml`](conf/catalogs/security_terms.yaml): the lower-case terms that make a report a possible
   vulnerability, kept private (BR-F25-12);
-- [`error_codes.yaml`](conf/catalogs/error_codes.yaml): the codes of the errors the API answers with, `DEVOPS-INTAKE-01` to `DEVOPS-INTAKE-03` and `DEVOPS-REQUEST-01`, read by the problem handler (D122).
+- [`error_codes.yaml`](conf/catalogs/error_codes.yaml): the codes of the errors the API answers with, `DEVOPS-INTAKE-01` to
+  `DEVOPS-INTAKE-03` and `DEVOPS-REQUEST-01`, read by the problem handlers (D122).
 
 ## ✅ Testing
 
-Run the tests from the repository root, one package at a time:
+Run the tests from the repository root, one package at a time. The tests mirror the layers: `tests/entities/` covers the
+three bases, `tests/service/<entity>/` the services of the entities, `tests/storage/<entity>/` the repositories of the
+request, USER ticket, vulnerability and configuration entities, and `tests/api/` the application, its handlers and its
+routers.
 
 ```bash
 uv run --package devops pytest backend/devops/tests -n 2
@@ -441,5 +477,7 @@ The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source 
 - [Supply chain and licences](../../docs/technical/security/supply-chain-and-licences.md) design page.
 - [F25 DevOps agents](../../docs/specs/02-functional/f25-devops-agents/README.md) and the
   [data pages](../../docs/specs/02-functional/f25-devops-agents/data/README.md).
+- [Repository layout](../../docs/technical/architecture/repository-layout.md) design page, for the layers of the service.
+- [T1.40 ticket](../../docs/tickets/T1.40/TICKET.md), which moved the layers to one service and one repository per entity.
 
 <p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · closed hosted service, not AGPL-3.0</sub></p>

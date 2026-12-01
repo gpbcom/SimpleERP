@@ -1,41 +1,53 @@
 from __future__ import annotations
 
 # Standard library imports
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from logging import Logger, getLogger
-from typing import List, Optional
+from typing import Callable, Dict, List, Optional
 
 # First-party imports
+from erp_devops.entities.base_service import BaseService
+from erp_devops.models.base.no_payload import NoPayload
 from erp_devops.models.config.triage_targets.triage_target import TriageTarget
 from erp_devops.models.config.triage_targets.triage_targets_config import TriageTargetsConfig
+from erp_devops.models.reach.reach import Reach
+from erp_devops.models.reads.list_page import ListPage
 from erp_devops.models.triage.enums import Severity, TriageStage, TriageState
 from erp_devops.models.triage.triage import Triage
+from erp_devops.models.triage.triage_creation import TriageCreation
 from erp_devops.models.triage.triage_time_left import TriageTimeLeft
-from erp_devops.service.clock.clock import Clock
 from erp_devops.service.triage.exceptions import SETriageTransitionError
 
 
-class TriageService:
+class TriageService(BaseService[Triage, int, TriageCreation, NoPayload, NoPayload]):
     """Everything the application does with the triage of a request.
 
     Attributes:
         targets (TriageTargetsConfig): The target times of each severity.
-        clock (Clock): The source of the current time.
+        clock (Optional[Callable[[], datetime]]): Returns the current timezone-aware time, or ``None`` for the system.
         logger (Logger): Logger instance.
 
     Notes:
         - A triage is the maintainer's confirmed triage, the agents only propose (BR-F25-07, BR-F25-14).
         - A target is in whole hours from the moment of the triage (BR-F25-14, E-F25-11).
         - A triage is late when the clock is strictly after a target that still applies, and late stays late.
+        - Named commands: ``rank``, ``check``, ``flag_late``, ``acknowledge`` and ``resolve``.
+        - Only ``create`` is an operation of the five: ``get``, ``update``, ``delete`` and ``list`` are not supported.
+        - The ranking is lexicographic on companies, users and votes, the lowest ticket number breaking a tie.
         - **A triage is never changed**: each step returns a new one that the model validates again.
     """
 
-    def __init__(self, targets: TriageTargetsConfig, clock: Clock, logger: Optional[Logger] = None) -> None:
+    def __init__(
+        self,
+        targets: TriageTargetsConfig,
+        clock: Optional[Callable[[], datetime]] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Initialise the service.
 
         Args:
             targets (TriageTargetsConfig): The target times of each severity.
-            clock (Clock): The source of the current time.
+            clock (Optional[Callable[[], datetime]]): Returns the current time, or ``None`` for the system clock.
             logger (Optional[Logger]): Logger instance.
         """
         self.targets = targets
@@ -46,8 +58,18 @@ class TriageService:
     # Internal Helpers Methods #
     ############################
 
+    def _now(self) -> datetime:
+        """Return the current time.
+
+        Returns:
+            datetime: The time of the given clock, or the system time in UTC without one.
+        """
+        if self.clock is not None:
+            return self.clock()
+        return datetime.now(UTC)
+
     def _updated(self, triage: Triage, stage: TriageStage, state: TriageState) -> Triage:
-        """Build a new triage from another with a new stage and state.
+        """Build a new triage from another with a new stage and state, and its time left counted again.
 
         Args:
             triage (Triage): The triage to start from.
@@ -60,6 +82,8 @@ class TriageService:
         data = triage.model_dump()
         data["stage"] = stage
         data["state"] = state
+        moved = Triage.model_validate(data)
+        data["time_left"] = self._time_left(moved)
         return Triage.model_validate(data)
 
     def _seconds_left(self, target: Optional[datetime], now: datetime) -> Optional[int]:
@@ -76,11 +100,7 @@ class TriageService:
             return None
         return int((target - now).total_seconds())
 
-    ############################
-    # Publicly Exposed Methods #
-    ############################
-
-    def target_for(self, severity: Severity) -> TriageTarget:
+    def _target_for(self, severity: Severity) -> TriageTarget:
         """Return the target times of a severity.
 
         Args:
@@ -99,38 +119,7 @@ class TriageService:
             case Severity.LOW:
                 return self.targets.low
 
-    def triage(self, ticket: int, severity: Severity, priority: int) -> Triage:
-        """Set the triage of one ticket.
-
-        Args:
-            ticket (int): The number of the user ticket.
-            severity (Severity): The severity the maintainer confirmed.
-            priority (int): The rank of the request.
-
-        Returns:
-            Triage: The triage, with its target times counted from now.
-        """
-        target = self.target_for(severity)
-        now = self.clock.now()
-        acknowledge_by: Optional[datetime] = None
-        resolve_by: Optional[datetime] = None
-        if target.acknowledge_within_h is not None:
-            acknowledge_by = now + timedelta(hours=target.acknowledge_within_h)
-        if target.resolve_within_h is not None:
-            resolve_by = now + timedelta(hours=target.resolve_within_h)
-        self.logger.debug("Severity %s gives targets %s and %s.", severity, acknowledge_by, resolve_by)
-        result = Triage(
-            ticket=ticket,
-            severity=severity,
-            priority=priority,
-            acknowledge_by=acknowledge_by,
-            resolve_by=resolve_by,
-            resolve_at_next_release=target.resolve_at_next_release,
-        )
-        self.logger.info("Set the triage of ticket %d.", ticket)
-        return result
-
-    def time_left(self, triage: Triage) -> TriageTimeLeft:
+    def _time_left(self, triage: Triage) -> TriageTimeLeft:
         """Count the time left before each target of a triage.
 
         Args:
@@ -139,7 +128,7 @@ class TriageService:
         Returns:
             TriageTimeLeft: The seconds left, ``None`` where no target applies.
         """
-        now = self.clock.now()
+        now = self._now()
         match triage.stage:
             case TriageStage.TRIAGED:
                 return TriageTimeLeft(
@@ -151,23 +140,48 @@ class TriageService:
             case TriageStage.RESOLVED:
                 return TriageTimeLeft()
 
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def rank(self, reaches: Dict[int, Reach]) -> Dict[int, int]:
+        """Rank tickets from the widest reach to the narrowest.
+
+        Args:
+            reaches (Dict[int, Reach]): The reach of each ticket, by ticket number.
+
+        Returns:
+            Dict[int, int]: The priority of each ticket, from 1 to the number of tickets, in rank order.
+        """
+        self.logger.debug("Ranking %d tickets.", len(reaches))
+        ordered: List[int] = sorted(
+            reaches,
+            key=lambda number: (-reaches[number].companies, -reaches[number].users, -reaches[number].votes, number),
+        )
+        ranks = {number: position for position, number in enumerate(ordered, start=1)}
+        self.logger.info("Ranked %d tickets.", len(ranks))
+        return ranks
+
     def check(self, triage: Triage) -> Triage:
-        """Mark a triage late when a target that still applies has passed.
+        """Mark a triage late when a target that still applies has passed, and count its time left.
 
         Args:
             triage (Triage): The triage.
 
         Returns:
-            Triage: The triage, late or not, or the same one when it is resolved or already late.
+            Triage: The triage with its time left, late or not. A resolved one is returned as it is.
         """
-        if triage.stage == TriageStage.RESOLVED or triage.state == TriageState.LATE:
-            self.logger.debug("Ticket %d needs no check.", triage.ticket)
+        if triage.stage == TriageStage.RESOLVED:
+            self.logger.debug("Ticket %d is resolved, so it needs no check.", triage.ticket)
             return triage
-        left = self.time_left(triage)
+        if triage.state == TriageState.LATE:
+            self.logger.debug("Ticket %d is already late.", triage.ticket)
+            return self._updated(triage, triage.stage, triage.state)
+        left = self._time_left(triage)
         passed = [value for value in (left.acknowledge_left_s, left.resolve_left_s) if value is not None and value < 0]
         if not passed:
             self.logger.debug("Ticket %d is within its targets.", triage.ticket)
-            return triage
+            return self._updated(triage, triage.stage, triage.state)
         self.logger.debug("Ticket %d has passed a target.", triage.ticket)
         return self._updated(triage, triage.stage, TriageState.LATE)
 
@@ -240,3 +254,79 @@ class TriageService:
         result = self._updated(checked, TriageStage.RESOLVED, checked.state)
         self.logger.info("Resolved ticket %d.", result.ticket)
         return result
+
+    async def create(self, payload: TriageCreation) -> Triage:
+        """Set the triage of one ticket.
+
+        Args:
+            payload (TriageCreation): The ticket, the severity the maintainer confirmed and the rank.
+
+        Returns:
+            Triage: The triage, with its target, its target times and its time left counted from now.
+        """
+        target = self._target_for(payload.severity)
+        now = self._now()
+        acknowledge_by: Optional[datetime] = None
+        resolve_by: Optional[datetime] = None
+        if target.acknowledge_within_h is not None:
+            acknowledge_by = now + timedelta(hours=target.acknowledge_within_h)
+        if target.resolve_within_h is not None:
+            resolve_by = now + timedelta(hours=target.resolve_within_h)
+        self.logger.debug("Severity %s gives targets %s and %s.", payload.severity, acknowledge_by, resolve_by)
+        created = Triage(
+            ticket=payload.ticket,
+            severity=payload.severity,
+            priority=payload.priority,
+            acknowledge_by=acknowledge_by,
+            resolve_by=resolve_by,
+            resolve_at_next_release=target.resolve_at_next_release,
+            target=target,
+        )
+        result = self._updated(created, created.stage, created.state)
+        self.logger.info("Set the triage of ticket %d.", result.ticket)
+        return result
+
+    async def get(self, key: int) -> Optional[Triage]:
+        """Refuse the read of one triage.
+
+        Args:
+            key (int): The ticket number.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("get")
+
+    async def update(self, key: int, change: NoPayload) -> Triage:
+        """Refuse the change of one triage.
+
+        Args:
+            key (int): The ticket number.
+            change (NoPayload): Nothing.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("update")
+
+    async def delete(self, key: int) -> None:
+        """Refuse the deletion of one triage.
+
+        Args:
+            key (int): The ticket number.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("delete")
+
+    async def list(self, query: NoPayload) -> ListPage:
+        """Refuse the listing of triages.
+
+        Args:
+            query (NoPayload): Nothing.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("list")

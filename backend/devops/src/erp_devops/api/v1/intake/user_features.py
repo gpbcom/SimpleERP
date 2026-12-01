@@ -8,10 +8,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 # First-party imports
-from erp_devops.api.dependencies import get_issue_reader, get_logger
+from erp_devops.api.dependencies import get_logger, get_user_feature_service
 from erp_devops.models.reads.filters.issue_filter import IssueFilter
 from erp_devops.models.reads.list_page import ListPage
-from erp_devops.service.reads.issue_reader import IssueReader
+from erp_devops.service.user_feature.user_feature_service import UserFeatureService
 
 router = APIRouter(prefix="/v1/intake/user-features", tags=["User features"])
 
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/v1/intake/user-features", tags=["User features"])
 @router.get("", status_code=status.HTTP_200_OK, response_model=ListPage)
 async def list_user_features(
     request: Annotated[IssueFilter, Query()],
-    reader: Annotated[IssueReader, Depends(get_issue_reader)],
+    service: Annotated[UserFeatureService, Depends(get_user_feature_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> ListPage:
     """Answer ``GET /v1/intake/user-features``: one page of the USER features (S-F25-L02, E-F25-02).
@@ -29,7 +29,7 @@ async def list_user_features(
     Args:
         request (IssueFilter): The query parameters, bound as one model: the cursor, the size and the view of the
             page, and the ``state`` filter.
-        reader (IssueReader): Reads the USER features.
+        service (UserFeatureService): Reads the USER features.
         logger (Logger): Logger instance.
 
     Returns:
@@ -44,9 +44,9 @@ async def list_user_features(
         SEReadSourceRefusedError: When GitHub refuses the read, answered with a 502 problem.
 
     Notes:
-        The endpoint holds no business rule: the reader raises the failures, and the problem handlers the application
+        The endpoint holds no business rule: the service raises the failures, and the problem handlers the application
         factory registers answer them.
     """
     filters = request.filters
     logger.debug("Listing the USER features with %d filters.", len(filters))
-    return await reader.list_features(request.cursor, request.limit, request.view, filters)
+    return await service.list(request)

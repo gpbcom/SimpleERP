@@ -8,6 +8,7 @@ from typing import ClassVar, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_devops.models.config.triage_targets.triage_target import TriageTarget
 from erp_devops.models.triage.enums import Severity, TriageStage, TriageState
 from erp_devops.models.triage.exceptions import (
     SETriageAcknowledgeAfterResolve,
@@ -19,8 +20,11 @@ from erp_devops.models.triage.exceptions import (
     SETriageInvalidSeverity,
     SETriageInvalidStage,
     SETriageInvalidState,
+    SETriageInvalidTarget,
     SETriageInvalidTicket,
+    SETriageInvalidTimeLeft,
 )
+from erp_devops.models.triage.triage_time_left import TriageTimeLeft
 
 
 class Triage(BaseModel):
@@ -37,6 +41,8 @@ class Triage(BaseModel):
         resolve_at_next_release (bool): Whether the request is resolved in the next release.
         stage (TriageStage): The stage the triage has reached.
         state (TriageState): Whether the target time is met.
+        target (Optional[TriageTarget]): The target times of the severity, ``None`` when none applies.
+        time_left (TriageTimeLeft): The seconds left before each target time.
 
     Notes:
         - A triage names exactly one resolution: ``resolve_by`` or ``resolve_at_next_release`` (BR-F25-14).
@@ -59,6 +65,10 @@ class Triage(BaseModel):
     )
     stage: TriageStage = Field(default=TriageStage.TRIAGED, description="The stage the triage has reached.")
     state: TriageState = Field(default=TriageState.ON_TIME, description="Whether the target time is met.")
+    target: Optional[TriageTarget] = Field(default=None, description="The target times of the severity.")
+    time_left: TriageTimeLeft = Field(
+        default_factory=TriageTimeLeft, description="The seconds left before each target time."
+    )
 
     ##############
     # Validators #
@@ -237,6 +247,48 @@ class Triage(BaseModel):
                 f"Must be one of {[member.value for member in TriageState]}."
             )
         return value
+
+    @field_validator("target", mode="before")
+    def validate_target(cls, value: JsonValue) -> JsonValue:
+        """Validate ``target``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The target, or ``None``.
+
+        Raises:
+            SETriageInvalidTarget: When it is neither a target nor a mapping.
+        """
+        if value is None or isinstance(value, (TriageTarget, dict)):
+            return value
+        raise SETriageInvalidTarget(
+            f"Invalid target: {value!r}. "  # noqa: E501
+            "Must be a target or a mapping of one."
+        )
+
+    @field_validator("time_left", mode="before")
+    def validate_time_left(cls, value: JsonValue) -> JsonValue:
+        """Validate ``time_left``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The time left, or its default for ``None``.
+
+        Raises:
+            SETriageInvalidTimeLeft: When it is neither a time left nor a mapping.
+        """
+        if value is None:
+            return cls.model_fields["time_left"].get_default(call_default_factory=True)
+        if isinstance(value, (TriageTimeLeft, dict)):
+            return value
+        raise SETriageInvalidTimeLeft(
+            f"Invalid time_left: {value!r}. "  # noqa: E501
+            "Must be a time left or a mapping of one."
+        )
 
     @model_validator(mode="after")
     def validate_targets(self) -> Triage:

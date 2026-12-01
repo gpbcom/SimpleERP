@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, status
 # First-party imports
 from erp_devops.api.dependencies import get_health_service
 from erp_devops.models.health.service_health import ServiceHealth
+from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.health.health_service import HealthService
 
 router = APIRouter(prefix="/v1/health", tags=["Health"])
@@ -25,5 +26,11 @@ async def health(service: Annotated[HealthService, Depends(get_health_service)])
 
     Returns:
         ServiceHealth: The health of the service.
+
+    Raises:
+        SEReadNotFoundError: When the service answers nothing, which never happens.
     """
-    return service.check()
+    result = await service.get(None)
+    if result is None:
+        raise SEReadNotFoundError("The health does not exist.")
+    return result

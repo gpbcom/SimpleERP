@@ -8,14 +8,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, status
 
 # First-party imports
-from erp_devops.api.dependencies import get_issue_reader, get_logger, get_request_reader
+from erp_devops.api.dependencies import get_logger, get_ticket_draft_service, get_user_ticket_service
 from erp_devops.models.reads.filters.issue_filter import IssueFilter
 from erp_devops.models.reads.list_page import ListPage
 from erp_devops.models.reads.tickets.ticket_draft import TicketDraft
 from erp_devops.models.reads.tickets.user_ticket_detail import UserTicketDetail
-from erp_devops.service.reads.exceptions import SEReadNotFoundError
-from erp_devops.service.reads.issue_reader import IssueReader
-from erp_devops.service.reads.request_reader import RequestReader
+from erp_devops.service.exceptions import SEReadNotFoundError
+from erp_devops.service.ticket_draft.ticket_draft_service import TicketDraftService
+from erp_devops.service.user_ticket.user_ticket_service import UserTicketService
 
 router = APIRouter(prefix="/v1/intake/user-tickets", tags=["User tickets"])
 
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/v1/intake/user-tickets", tags=["User tickets"])
 @router.get("", status_code=status.HTTP_200_OK, response_model=ListPage)
 async def list_user_tickets(
     request: Annotated[IssueFilter, Query()],
-    issues: Annotated[IssueReader, Depends(get_issue_reader)],
+    service: Annotated[UserTicketService, Depends(get_user_ticket_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> ListPage:
     """Answer ``GET /v1/intake/user-tickets``: one page of the USER tickets (S-F25-L03, E-F25-03).
@@ -33,7 +33,7 @@ async def list_user_tickets(
     Args:
         request (IssueFilter): The query parameters, bound as one model: the cursor, the size and the view of the
             page, and the ``state`` filter.
-        issues (IssueReader): Reads the USER tickets.
+        service (UserTicketService): Reads the USER tickets.
         logger (Logger): Logger instance.
 
     Returns:
@@ -48,17 +48,17 @@ async def list_user_tickets(
         SEReadSourceRefusedError: When GitHub refuses the read, answered with a 502 problem.
 
     Notes:
-        The endpoint holds no business rule: the reader raises the failures, and the problem handlers the application
+        The endpoint holds no business rule: the service raises the failures, and the problem handlers the application
         factory registers answer them.
     """
     filters = request.filters
     logger.debug("Listing the USER tickets with %d filters.", len(filters))
-    return await issues.list_tickets(request.cursor, request.limit, request.view, filters)
+    return await service.list(request)
 
 
 @router.get("/draft", status_code=status.HTTP_200_OK, response_model=TicketDraft)
-def get_draft(
-    requests: Annotated[RequestReader, Depends(get_request_reader)],
+async def get_draft(
+    service: Annotated[TicketDraftService, Depends(get_ticket_draft_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> TicketDraft:
     """Answer ``GET /v1/intake/user-tickets/draft``: the draft of the ticket of the next waiting request (S-F25-03).
@@ -66,7 +66,7 @@ def get_draft(
     \f
 
     Args:
-        requests (RequestReader): Reads the next waiting request.
+        service (TicketDraftService): Builds the draft.
         logger (Logger): Logger instance.
 
     Returns:
@@ -76,12 +76,12 @@ def get_draft(
         SEReadNotFoundError: When no public request waits, answered with a 404 problem.
 
     Notes:
-        - **It is a ``def`` and not an ``async def``**: the reader reads the stored records from the disk, a
-          blocking read that FastAPI runs in its thread pool for a ``def``.
+        - The service reads the stored records through the async repository, so that the endpoint never holds the
+          event loop.
         - It is declared before the endpoint of an issue number, so that ``draft`` is never read as a number.
         - **A waiting security report is never a draft** (BR-F25-12).
     """
-    draft = requests.next_draft()
+    draft = await service.get(None)
     if draft is None:
         logger.warning("No request waits for a draft.")
         raise SEReadNotFoundError("No request waits.")
@@ -91,7 +91,7 @@ def get_draft(
 @router.get("/{issue}", status_code=status.HTTP_200_OK, response_model=UserTicketDetail)
 async def get_user_ticket(
     issue: Annotated[int, Path(ge=1)],
-    issues: Annotated[IssueReader, Depends(get_issue_reader)],
+    service: Annotated[UserTicketService, Depends(get_user_ticket_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> UserTicketDetail:
     """Answer ``GET /v1/intake/user-tickets/{issue}``: one USER ticket with its feature and its triage (E-F25-03).
@@ -100,7 +100,7 @@ async def get_user_ticket(
 
     Args:
         issue (int): The number of the ticket issue, 1 or more.
-        issues (IssueReader): Reads the USER tickets.
+        service (UserTicketService): Reads the USER tickets.
         logger (Logger): Logger instance.
 
     Returns:
@@ -109,7 +109,7 @@ async def get_user_ticket(
     Raises:
         SEReadNotFoundError: When there is no such filed USER ticket, answered with a 404 problem.
     """
-    detail = await issues.get_ticket(issue)
+    detail = await service.get(issue)
     if detail is None:
         logger.warning("A USER ticket that does not exist was asked for.")
         raise SEReadNotFoundError("The USER ticket does not exist.")

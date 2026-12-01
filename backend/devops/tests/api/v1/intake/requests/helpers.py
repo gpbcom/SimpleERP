@@ -40,7 +40,12 @@ BUG_TEXT = (
 SECURITY_TEXT = "Anyone can read other companies' invoices with this link"
 FEATURE_TEXT = "Please let me export the customer list to a spreadsheet."
 TOKEN_BODY: Dict[str, JsonValue] = {"token": "ghs_installation", "expires_at": "2099-01-01T00:00:00Z"}
-ISSUE_BODY: Dict[str, JsonValue] = {"id": 9001, "number": FEATURE_NUMBER, "html_url": "https://github.example/issues/5"}
+ISSUE_BODY: Dict[str, JsonValue] = {
+    "id": 9001,
+    "number": FEATURE_NUMBER,
+    "html_url": "https://github.example/issues/5",
+    "updated_at": "2026-01-01T00:00:00Z",
+}
 ADVISORY_BODY: Dict[str, JsonValue] = {"ghsa_id": "GHSA-aaaa-bbbb-cccc", "html_url": "https://github.example/advisory"}
 
 

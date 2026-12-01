@@ -6,15 +6,18 @@ import signal
 import socket
 import subprocess
 import time
+from inspect import iscoroutinefunction
 from pathlib import Path
 from typing import ClassVar, List
 
 import httpx
 import pytest
 from fastapi import FastAPI
+from fastapi.routing import APIRoute
 
 from erp_devops.api.app_factory import AppFactory
 from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
 
 
 class TestAppFactory:
@@ -85,8 +88,34 @@ class TestAppFactory:
 
     def test_the_services_are_built_once_and_stored_on_the_state(self) -> None:
         application = self.built()
-        for name in ("logger", "health_service", "intake_service", "request_reader", "issue_reader"):
+        names = (
+            "logger",
+            "health_service",
+            "request_service",
+            "user_ticket_service",
+            "user_feature_service",
+            "ticket_draft_service",
+        )
+        for name in names:
             assert getattr(application.state, name) is not None
+
+    @pytest.mark.parametrize("name", ["intake_service", "request_reader", "issue_reader"])
+    def test_the_old_state_names_are_gone(self, name: str) -> None:
+        assert not hasattr(self.built().state, name)
+
+    def endpoint_routes(self, app: FastAPI) -> List[APIRoute]:
+        found: List[APIRoute] = []
+        for route in app.routes:
+            original = getattr(route, "original_router", None)
+            for inner in original.routes if original is not None else [route]:
+                if isinstance(inner, APIRoute):
+                    found.append(inner)
+        return found
+
+    def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
+        routes = self.endpoint_routes(self.built())
+        assert len(routes) == 8
+        assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.chdir(self.SERVICE_FOLDER)
@@ -116,6 +145,15 @@ class TestAppFactory:
         assert child.returncode != 0
         assert "Uvicorn running on" not in output
         assert self.CANARY not in output
+
+    async def test_an_invalid_configuration_raises_before_the_application_exists_inside_a_running_loop(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        shutil.copytree(self.SERVICE_FOLDER / "conf", tmp_path / "conf")
+        (tmp_path / "conf" / "app.yaml").write_text(f"unexpected_key: {self.CANARY}\n", encoding="utf-8")
+        monkeypatch.chdir(tmp_path)
+        with pytest.raises(SEDevopsConfigInvalidError):
+            AppFactory.create()
 
     async def test_the_created_application_reports_ok_over_asgi(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.chdir(self.SERVICE_FOLDER)

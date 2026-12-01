@@ -15,6 +15,10 @@ from erp_devops.models.intake.exceptions.intake_record_exceptions import (
     SEIntakeRecordInvalidTicketNumber,
     SEInvalidIntakeRecordException,
 )
+from erp_devops.models.intake.exceptions.intake_record_query_exceptions import (
+    SEIntakeRecordQueryInvalidRecentlyChangedFirst,
+    SEInvalidIntakeRecordQueryException,
+)
 from erp_devops.models.intake.exceptions.intake_submission_exceptions import (
     SEIntakeSubmissionInvalidCompanySectors,
     SEIntakeSubmissionInvalidExamples,
@@ -33,11 +37,13 @@ __all__ = [
     "SEIntakeRecordInvalidSubIssueLinked",
     "SEIntakeRecordInvalidTicketId",
     "SEIntakeRecordInvalidTicketNumber",
+    "SEIntakeRecordQueryInvalidRecentlyChangedFirst",
     "SEIntakeSubmissionInvalidCompanySectors",
     "SEIntakeSubmissionInvalidExamples",
     "SEIntakeSubmissionInvalidSecurity",
     "SEIntakeSubmissionInvalidSubmissionId",
     "SEInvalidIntakeReceiptException",
     "SEInvalidIntakeRecordException",
+    "SEInvalidIntakeRecordQueryException",
     "SEInvalidIntakeSubmissionException",
 ]

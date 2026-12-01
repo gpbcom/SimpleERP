@@ -13,7 +13,7 @@ from erp_devops.api.app_factory import AppFactory
 from erp_devops.models.config.devops_config import DevopsConfig
 from erp_devops.models.config.intake.github_app_config import GithubAppConfig
 from erp_devops.models.config.intake.intake_config import IntakeConfig
-from erp_devops.storage.intake.intake_record_repository import IntakeRecordRepository
+from erp_devops.storage.request.request_repository import RequestRepository
 from tests.api.v1.intake.requests.helpers import APP_ID, CATALOGS, INSTALLATION_ID, TOKEN_BODY, TOKEN_PATH
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer
@@ -50,8 +50,8 @@ def records_dir(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def repository(records_dir: Path) -> IntakeRecordRepository:
-    return IntakeRecordRepository(records_dir)
+def repository(records_dir: Path) -> RequestRepository:
+    return RequestRepository(records_dir)
 
 
 @pytest.fixture

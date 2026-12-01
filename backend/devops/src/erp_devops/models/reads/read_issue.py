@@ -8,6 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
 from erp_devops.models.reads.exceptions import (
+    SEReadIssueInvalidHtmlUrl,
+    SEReadIssueInvalidId,
     SEReadIssueInvalidLabels,
     SEReadIssueInvalidNumber,
     SEReadIssueInvalidUpdatedAt,
@@ -19,21 +21,27 @@ class ReadIssue(BaseModel):
 
     Attributes:
         NUMBER_MIN (int): The smallest ``number``.
+        ID_MIN (int): The smallest ``id``.
+        id (int): The GitHub identifier of the issue, 0 when unknown.
         number (int): The number of the issue, 1 or more.
         labels (List[str]): The names of the labels of the issue.
         updated_at (str): When the issue changed last, as GitHub writes it.
+        html_url (str): The address of the issue on GitHub, empty when unknown.
 
     Notes:
         GitHub sends many more fields, and every one the lists do not need is left out.
     """
 
     NUMBER_MIN: ClassVar[int] = 1
+    ID_MIN: ClassVar[int] = 0
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
+    id: int = Field(default=0, description="The GitHub identifier of the issue, 0 when unknown.")
     number: int = Field(description="The number of the issue, 1 or more.")
     labels: List[str] = Field(default_factory=list, description="The names of the labels of the issue.")
     updated_at: str = Field(description="When the issue changed last, as GitHub writes it.")
+    html_url: str = Field(default="", description="The address of the issue on GitHub, empty when unknown.")
 
     ##############
     # Validators #
@@ -98,5 +106,49 @@ class ReadIssue(BaseModel):
             raise SEReadIssueInvalidUpdatedAt(
                 f"Invalid updated_at: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
+            )
+        return value.strip()
+
+    @field_validator("id", mode="before")
+    def validate_id(cls, value: JsonValue) -> JsonValue:
+        """Validate ``id``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The identifier, or its default for ``None``.
+
+        Raises:
+            SEReadIssueInvalidId: When it is not an integer of ``ID_MIN`` or more.
+        """
+        if value is None:
+            return cls.model_fields["id"].get_default(call_default_factory=True)
+        if isinstance(value, bool) or not isinstance(value, int) or value < cls.ID_MIN:
+            raise SEReadIssueInvalidId(
+                f"Invalid id: {value!r}. "  # noqa: E501
+                f"Must be an integer of {cls.ID_MIN} or more."
+            )
+        return value
+
+    @field_validator("html_url", mode="before")
+    def validate_html_url(cls, value: JsonValue) -> JsonValue:
+        """Validate ``html_url``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The stripped text, or its default for ``None``.
+
+        Raises:
+            SEReadIssueInvalidHtmlUrl: When it is not a text.
+        """
+        if value is None:
+            return cls.model_fields["html_url"].get_default(call_default_factory=True)
+        if not isinstance(value, str):
+            raise SEReadIssueInvalidHtmlUrl(
+                f"Invalid html_url: {value!r}. "  # noqa: E501
+                "Must be a text."
             )
         return value.strip()

@@ -8,9 +8,10 @@ from fastapi import Request
 
 # First-party imports
 from erp_devops.service.health.health_service import HealthService
-from erp_devops.service.intake.intake_service import IntakeService
-from erp_devops.service.reads.issue_reader import IssueReader
-from erp_devops.service.reads.request_reader import RequestReader
+from erp_devops.service.request.request_service import RequestService
+from erp_devops.service.ticket_draft.ticket_draft_service import TicketDraftService
+from erp_devops.service.user_feature.user_feature_service import UserFeatureService
+from erp_devops.service.user_ticket.user_ticket_service import UserTicketService
 
 
 def get_logger(request: Request) -> Logger:
@@ -39,40 +40,53 @@ def get_health_service(request: Request) -> HealthService:
     return service
 
 
-def get_intake_service(request: Request) -> IntakeService:
-    """Return the service that files the bug or feature requests.
+def get_request_service(request: Request) -> RequestService:
+    """Return the service that files and reads the bug or feature requests.
 
     Args:
         request (Request): The request being answered.
 
     Returns:
-        IntakeService: The intake service of the application.
+        RequestService: The request service of the application.
     """
-    service: IntakeService = request.app.state.intake_service
+    service: RequestService = request.app.state.request_service
     return service
 
 
-def get_request_reader(request: Request) -> RequestReader:
-    """Return the reader of the stored bug or feature requests.
+def get_user_ticket_service(request: Request) -> UserTicketService:
+    """Return the service that reads the USER tickets.
 
     Args:
         request (Request): The request being answered.
 
     Returns:
-        RequestReader: The request reader of the application.
+        UserTicketService: The user ticket service of the application.
     """
-    reader: RequestReader = request.app.state.request_reader
-    return reader
+    service: UserTicketService = request.app.state.user_ticket_service
+    return service
 
 
-def get_issue_reader(request: Request) -> IssueReader:
-    """Return the reader of the USER features and tickets on GitHub.
+def get_user_feature_service(request: Request) -> UserFeatureService:
+    """Return the service that reads the USER features.
 
     Args:
         request (Request): The request being answered.
 
     Returns:
-        IssueReader: The issue reader of the application.
+        UserFeatureService: The user feature service of the application.
     """
-    reader: IssueReader = request.app.state.issue_reader
-    return reader
+    service: UserFeatureService = request.app.state.user_feature_service
+    return service
+
+
+def get_ticket_draft_service(request: Request) -> TicketDraftService:
+    """Return the service that builds the draft of the next ticket.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        TicketDraftService: The ticket draft service of the application.
+    """
+    service: TicketDraftService = request.app.state.ticket_draft_service
+    return service

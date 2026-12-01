@@ -17,7 +17,13 @@ class TestReadIssue:
         return error
 
     def valid_fields(self) -> Dict[str, JsonValue]:
-        return {"number": 7, "labels": ["USER", "late"], "updated_at": "2026-11-28T10:00:00Z"}
+        return {
+            "id": 9001,
+            "number": 7,
+            "labels": ["USER", "late"],
+            "updated_at": "2026-11-28T10:00:00Z",
+            "html_url": "https://github.com/acme/repo/issues/7",
+        }
 
     def test_full_valid_construction(self) -> None:
         values = self.valid_fields()
@@ -26,14 +32,14 @@ class TestReadIssue:
 
     def test_defaults(self) -> None:
         required: Dict[str, JsonValue] = {"number": 7, "updated_at": "2026-11-28T10:00:00Z"}
-        defaults: Dict[str, JsonValue] = {"labels": []}
+        defaults: Dict[str, JsonValue] = {"labels": [], "id": 0, "html_url": ""}
         built = self.model().model_validate(required)
         assert built.model_dump(mode="json") == {**required, **defaults}
 
-    @pytest.mark.parametrize("name", ["labels"])
+    @pytest.mark.parametrize("name", ["labels", "id", "html_url"])
     def test_none_becomes_the_default(self, name: str) -> None:
         values = self.valid_fields()
-        defaults: Dict[str, JsonValue] = {"labels": []}
+        defaults: Dict[str, JsonValue] = {"labels": [], "id": 0, "html_url": ""}
         values[name] = None
         built = self.model().model_validate(values)
         assert built.model_dump(mode="json")[name] == defaults[name]
@@ -72,6 +78,13 @@ class TestReadIssue:
             ("updated_at", "   ", "SEReadIssueInvalidUpdatedAt"),
             ("updated_at", 3, "SEReadIssueInvalidUpdatedAt"),
             ("updated_at", True, "SEReadIssueInvalidUpdatedAt"),
+            ("id", -1, "SEReadIssueInvalidId"),
+            ("id", True, "SEReadIssueInvalidId"),
+            ("id", "9001", "SEReadIssueInvalidId"),
+            ("id", 1.5, "SEReadIssueInvalidId"),
+            ("html_url", 12, "SEReadIssueInvalidHtmlUrl"),
+            ("html_url", True, "SEReadIssueInvalidHtmlUrl"),
+            ("html_url", ["a"], "SEReadIssueInvalidHtmlUrl"),
         ],
     )
     def test_rejects_bad_values(self, name: str, value: JsonValue, error: str) -> None:
@@ -81,10 +94,28 @@ class TestReadIssue:
             self.model().model_validate(values)
 
     @pytest.mark.parametrize(
-        "error", ["SEReadIssueInvalidNumber", "SEReadIssueInvalidLabels", "SEReadIssueInvalidUpdatedAt"]
+        "error",
+        [
+            "SEReadIssueInvalidNumber",
+            "SEReadIssueInvalidLabels",
+            "SEReadIssueInvalidUpdatedAt",
+            "SEReadIssueInvalidId",
+            "SEReadIssueInvalidHtmlUrl",
+        ],
     )
     def test_every_field_error_shares_the_base_exception(self, error: str) -> None:
         assert issubclass(self.error(error), self.error("SEInvalidReadIssueException"))
+
+    def test_the_html_url_is_stripped(self) -> None:
+        values = self.valid_fields()
+        values["html_url"] = "  https://github.com/acme/repo/issues/7  "
+        built = self.model().model_validate(values)
+        assert built.model_dump()["html_url"] == "https://github.com/acme/repo/issues/7"
+
+    def test_the_id_zero_is_accepted(self) -> None:
+        values = self.valid_fields()
+        values["id"] = 0
+        assert self.model().model_validate(values).model_dump()["id"] == 0
 
     def test_rejects_unknown_keys(self) -> None:
         values = self.valid_fields()

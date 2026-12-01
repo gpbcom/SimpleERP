@@ -19,8 +19,11 @@ from erp_devops.models.intake.screenshots.exceptions import (
     SEInvalidMaskRegionException,
 )
 from erp_devops.models.requests.exceptions import SEInvalidBugOrFeatureRequestException
-from erp_devops.service.intake.exceptions import SEIntakeRefusedError, SEIntakeSendFailedError
-from erp_devops.service.screenshots.exceptions import SEScreenshotUnreadableError
+from erp_devops.service.request.exceptions import (
+    SEIntakeRefusedError,
+    SEIntakeSendFailedError,
+    SEScreenshotUnreadableError,
+)
 
 
 class ProblemHandler:
