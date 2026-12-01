@@ -286,6 +286,21 @@
         "kind": "test",
         "path": "tests/harness/checks/pre_push/test_checks_onto_develop.py",
         "what": "the ticket's own changes are checked merged onto the fetched origin/develop, as CI does: a rule merged on develop after the shared branch left it fails the ticket before its push, a change that does not merge fails on the conflicting file, a verdict made on an older develop is not reused, and without a remote the verdict says the checks ran on the shared branch (gap 6)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/failures/test_checks_offender_lists.py",
+        "what": "the checks' pytest prints a convention test's whole list of offenders, and each offender gets its own failure opening on its own offence (L-45)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/offenders/test_offender_routing.py",
+        "what": "every offender a verify failure's detail names, or a path without .py or with its line, reaches the task that owns it in the first fix round; a file no task owns gets no fixer (L-45)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "the verifier and its prompt in ticket-run.js report one failure per offending file, with its exact path (L-45)"
       }
     ],
     "TKT-7": [

@@ -38,7 +38,10 @@ class TestCheckTouchedLayout:
         assert any(line.endswith(f"uv run ruff format --check {source}") for line in before)
         assert not any("pytest" in line for line in before)
         after = self.dry_run(tmp_path / "b", [source], ["backend/services/sales/tests/service/quotes"])
-        assert any(line.endswith("uv run --all-packages pytest backend/services/sales/tests -q -n 2") for line in after)
+        assert any(
+            line.endswith("uv run --all-packages pytest backend/services/sales/tests -q -n 2 -o verbosity_assertions=2")
+            for line in after
+        )
 
     def test_mypy_runs_on_the_source_folder_as_its_own_module_root(self, tmp_path: Path) -> None:
         lines = self.dry_run(tmp_path, ["backend/shared/lifecycle/src/erp_lifecycle/runnables/runnable.py"], [])
@@ -66,7 +69,10 @@ class TestCheckTouchedLayout:
     ) -> None:
         lines = self.dry_run(tmp_path, [source], [tests])
         assert any(line.endswith(f"uv run --all-packages mypy {package}/src") for line in lines)
-        assert any(line.endswith(f"uv run --all-packages pytest {package}/tests -q -n 2") for line in lines)
+        assert any(
+            line.endswith(f"uv run --all-packages pytest {package}/tests -q -n 2 -o verbosity_assertions=2")
+            for line in lines
+        )
 
     @pytest.mark.parametrize(
         ("test_file", "root"),
@@ -90,7 +96,9 @@ class TestCheckTouchedLayout:
     def test_a_harness_script_is_linted_and_runs_the_repository_tests(self, tmp_path: Path) -> None:
         lines = self.dry_run(tmp_path, [".claude/scripts/tickets/checks.py"], ["tests/harness/checks"])
         assert any(line.endswith("uv run ruff check .claude/scripts/tickets/checks.py") for line in lines)
-        assert any(line.endswith("uv run --all-packages pytest tests -q -n 2") for line in lines)
+        assert any(
+            line.endswith("uv run --all-packages pytest tests -q -n 2 -o verbosity_assertions=2") for line in lines
+        )
 
     @pytest.mark.parametrize("app", ["frontend/backoffice", "frontend/portals/customer", "frontend/packages/ui"])
     def test_a_front_end_change_lists_its_pnpm_checks(self, tmp_path: Path, app: str) -> None:

@@ -9,6 +9,7 @@ import pytest
 
 # First-party imports
 from erp_harness.checks.kinds.python_checks import PythonChecks
+from erp_harness.checks.kinds.python_packages import PythonPackages
 from erp_harness.checks.ticket_checks import TicketChecks
 from tests.harness.checks.recording_commands import RecordingCommands
 
@@ -43,7 +44,17 @@ class TestChecksHarnessPython:
         commands, _ = python_run(tmp_path, [changed])
         assert ["uv", "run", "ruff", "check", changed] in commands
         assert ["uv", "run", "ruff", "format", "--check", changed] in commands
-        assert ["uv", "run", "--all-packages", "pytest", "tests", "-q", "-n", "2"] in commands
+        assert [
+            "uv",
+            "run",
+            "--all-packages",
+            "pytest",
+            "tests",
+            "-q",
+            "-n",
+            "2",
+            *PythonPackages.ASSERTIONS_IN_FULL,
+        ] in commands
 
     def test_a_harness_change_runs_no_mypy_and_no_package_tests_as_ci_does_not(self, tmp_path: Path) -> None:
         commands, skipped = python_run(tmp_path, [".claude/scripts/erp_harness/x.py"])

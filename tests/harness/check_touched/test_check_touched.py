@@ -141,4 +141,7 @@ class TestCheckTouched:
         script.write_text("x = 1\n", encoding="utf-8")
         assert "pytest" not in run_hook(worker, "--dry-run").stdout
         (worker / "tests" / "harness" / "x").mkdir(parents=True)
-        assert "pytest tests: uv run --all-packages pytest tests -q -n 2" in run_hook(worker, "--dry-run").stdout
+        assert (
+            "pytest tests: uv run --all-packages pytest tests -q -n 2 -o verbosity_assertions=2"
+            in run_hook(worker, "--dry-run").stdout
+        )

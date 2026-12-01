@@ -19,11 +19,18 @@ class FailingFiles:
         LIST_LINE_FILES (int): The most changed files a line may name and still be a failure, not a list.
         PRINTED_PATH (re.Pattern[str]): A path of at least two components, as a tool prints it.
         IMAGE_TESTS (str): The folder of a package's image tests.
+        ERROR_LINE (re.Pattern[str]): A line of pytest's failure explanation, which starts with ``E``.
+        EXCERPT_MAX (int): The most characters kept of a line for one of the several files it names.
         logger (Logger): Logger instance.
 
     Notes:
-        A tool reports the file it fails on (``backend/services/sales/tests/service/test_x.py:27:18``), which is rarely
-        the first file it was given (L-32).
+        - A tool reports the file it fails on (``backend/services/sales/tests/service/test_x.py:27:18``), which is
+          rarely the first file it was given (L-32).
+        - **A line of pytest's failure explanation is a failure, however many files it names** (L-45): a convention
+          test asserts that its list of offenders is empty (``assert not [...]``), so its ``E`` line names every
+          offending file. Read as a list, it sent the failure to none of them. Each file named by a line that names
+          several keeps only its own part of the line, from its path to the next file's, so that its fixer reads its
+          own offence first.
     """
 
     FAILING_FILES_MAX: ClassVar[int] = 10
@@ -31,6 +38,8 @@ class FailingFiles:
     LIST_LINE_FILES: ClassVar[int] = 2
     PRINTED_PATH: ClassVar[re.Pattern[str]] = re.compile(r"[\w.\-]+(?:/[\w.\-]+)+")
     IMAGE_TESTS: ClassVar[str] = "/tests/image/"
+    ERROR_LINE: ClassVar[re.Pattern[str]] = re.compile(r"^E\s")
+    EXCERPT_MAX: ClassVar[int] = 400
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
         """Create the routing.
@@ -39,6 +48,45 @@ class FailingFiles:
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _position(self, line: str, name: str) -> int:
+        """Return where a line names a changed file.
+
+        Args:
+            line (str): A line of the output.
+            name (str): A changed file the line names.
+
+        Returns:
+            int: The index of its path in the line, whole or printed from a package root, or -1.
+        """
+        if name in line:
+            return line.index(name)
+        printed = [path for path in self.PRINTED_PATH.findall(line) if name.endswith("/" + path)]
+        return line.index(printed[0]) if printed else -1
+
+    def _excerpt(self, line: str, name: str, changed: List[str]) -> str:
+        """Return the part of a line about one changed file, when the line names several (L-45).
+
+        Args:
+            line (str): A line of the output that names ``name``.
+            name (str): The changed file.
+            changed (List[str]): The files the ticket changed.
+
+        Returns:
+            str: The line itself when it names no other changed file, else the text from the file's path to the next
+            changed file's path, at most ``EXCERPT_MAX`` characters.
+        """
+        start = self._position(line, name)
+        others = [self._position(line, other) for other in changed if other != name and self.names_file(line, other)]
+        later = [index for index in others if index > start]
+        if start < 0 or not others:
+            return line
+        end = min(later) if later else len(line)
+        return line[start:end].rstrip(" ,'\"[]")[: self.EXCERPT_MAX]
 
     ############################
     # Publicly Exposed Methods #
@@ -71,19 +119,27 @@ class FailingFiles:
 
         Notes:
             A line naming many of the ticket's files is a list (an echoed command, a list of files checked), not a
-            failure.
+            failure, unless it is a line of pytest's failure explanation, which lists the offenders of a test (L-45).
+            More than ``FAILING_FILES_MAX`` files are cut to that many, with a warning: the next round gets the rest.
         """
         lines = [
             line
             for line in out.splitlines()
-            if sum(self.names_file(line, name) for name in changed) <= self.LIST_LINE_FILES
+            if self.ERROR_LINE.match(line)
+            or sum(self.names_file(line, name) for name in changed) <= self.LIST_LINE_FILES
         ]
         found: List[Tuple[str, str]] = []
         for name in sorted(changed, key=len, reverse=True):
-            hits = [line for line in lines if self.names_file(line, name)]
+            hits = [self._excerpt(line, name, changed) for line in lines if self.names_file(line, name)]
             if hits and not any(name in other for other, _ in found):
                 found.append((name, "\n".join(hits[: self.HIT_LINES_MAX])))
         order = {name: index for index, name in enumerate(changed)}
+        if len(found) > self.FAILING_FILES_MAX:
+            self.logger.warning(
+                "The output names %d changed files: the failure goes to the first %d.",
+                len(found),
+                self.FAILING_FILES_MAX,
+            )
         return sorted(found, key=lambda pair: order.get(pair[0], 0))[: self.FAILING_FILES_MAX]
 
     def image_test_dockerfiles(self, out: str, files: List[str], root: Path) -> List[str]:

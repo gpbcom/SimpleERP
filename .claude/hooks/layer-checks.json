@@ -51,6 +51,8 @@
         "-q",
         "-n",
         "2",
+        "-o",
+        "verbosity_assertions=2",
         "{basetemp}"
       ],
       "skip_when_only_tests": true,

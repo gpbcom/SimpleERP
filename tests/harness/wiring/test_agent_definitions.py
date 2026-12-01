@@ -134,6 +134,15 @@ class TestAgentDefinitions:
         for name, text in (("verifier.md", body), ("ticket-run.js", workflow)):
             assert "pgrep -f" not in text, f"{name}: pgrep -f matches the shell of its own wait loop"
 
+    def test_the_verifier_reports_one_failure_per_offending_file_with_its_exact_path(self) -> None:
+        body = agent_body(agent_path("verifier"))
+        assert "One failure per offending file" in body
+        assert "exact path" in body
+        workflow = read_text(".claude/workflows/ticket-run.js")
+        prompt = workflow.split("function verifyPrompt()", 1)[-1].split("\n}\n", 1)[0]
+        assert "one per offending file" in prompt
+        assert "exact path" in prompt
+
     def test_the_runner_runs_one_command_and_only_has_bash(self) -> None:
         fields = agent_frontmatter(agent_path("runner"))
         assert fields.get("tools") == "Bash"
