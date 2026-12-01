@@ -6,6 +6,7 @@ from typing import Dict
 import yaml
 
 from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.store.store_config import StoreConfig
 
 
 class TestAppYaml:
@@ -30,3 +31,14 @@ class TestAppYaml:
     def test_the_file_holds_neither_a_host_nor_a_port(self) -> None:
         keys = set(self.read_mapping())
         assert keys.isdisjoint({"host", "port"})
+
+    def test_the_file_writes_out_the_three_store_paths(self) -> None:
+        assert self.read_mapping()["store"] == {
+            "runs_path": "data/agent_runs.jsonl",
+            "rights_path": "data/agent_rights.jsonl",
+            "audit_path": "data/audit.jsonl",
+        }
+
+    def test_devops_config_loads_the_store_section(self) -> None:
+        config = DevopsConfig.model_validate(self.read_mapping())
+        assert config.store == StoreConfig()

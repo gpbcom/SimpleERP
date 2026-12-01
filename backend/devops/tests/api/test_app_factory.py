@@ -14,10 +14,13 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
 
 from erp_devops.api.app_factory import AppFactory
 from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.store.store_config import StoreConfig
 from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
+from tests.api.v1.runs.helpers import a_run
 
 
 class TestAppFactory:
@@ -74,6 +77,36 @@ class TestAppFactory:
     def built(self) -> FastAPI:
         return AppFactory(DevopsConfig()).build()
 
+    @pytest.fixture
+    def client(self, tmp_path: Path) -> TestClient:
+        store = StoreConfig(
+            runs_path=str(tmp_path / "runs.jsonl"),
+            rights_path=str(tmp_path / "rights.jsonl"),
+            audit_path=str(tmp_path / "audit.jsonl"),
+        )
+        return TestClient(AppFactory(DevopsConfig(store=store)).build())
+
+    @pytest.mark.parametrize(
+        "path",
+        ["/v1/agent-runs", "/v1/agent-runs/{run_id}", "/v1/agent-runs/reads", "/v1/agent-rights", "/v1/audit"],
+    )
+    def test_the_openapi_document_lists_the_agent_routes(self, client: TestClient, path: str) -> None:
+        assert path in client.get("/openapi.json").json()["paths"]
+
+    def test_the_health_route_is_still_served(self, client: TestClient) -> None:
+        assert client.get("/v1/health").status_code == 200
+
+    def test_a_run_posted_through_the_application_is_found_in_the_audit(self, client: TestClient) -> None:
+        assert client.post("/v1/agent-runs", json=a_run()).status_code == 201
+        entries = client.get("/v1/audit").json()["entries"]
+        assert entries[0]["kind"] == "run_recorded"
+        assert entries[0]["run_id"] == "run-0001"
+
+    def test_the_run_files_are_written_at_the_configured_paths(self, client: TestClient, tmp_path: Path) -> None:
+        client.post("/v1/agent-runs", json=a_run())
+        assert (tmp_path / "runs.jsonl").is_file()
+        assert (tmp_path / "audit.jsonl").is_file()
+
     def test_build_returns_a_fastapi_application(self) -> None:
         assert isinstance(self.built(), FastAPI)
 
@@ -95,6 +128,9 @@ class TestAppFactory:
             "user_ticket_service",
             "user_feature_service",
             "ticket_draft_service",
+            "agent_run_service",
+            "agent_rights_service",
+            "audit_service",
         )
         for name in names:
             assert getattr(application.state, name) is not None
@@ -114,7 +150,7 @@ class TestAppFactory:
 
     def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
         routes = self.endpoint_routes(self.built())
-        assert len(routes) == 8
+        assert len(routes) == 15
         assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -7,6 +7,9 @@ from fastapi import FastAPI, Request
 
 from erp_devops.api.app_factory import AppFactory
 from erp_devops.api.dependencies import (
+    get_agent_rights_service,
+    get_agent_run_service,
+    get_audit_service,
     get_health_service,
     get_logger,
     get_request_service,
@@ -30,6 +33,9 @@ class TestDependencies:
             (get_user_ticket_service, "user_ticket_service"),
             (get_user_feature_service, "user_feature_service"),
             (get_ticket_draft_service, "ticket_draft_service"),
+            (get_agent_run_service, "agent_run_service"),
+            (get_agent_rights_service, "agent_rights_service"),
+            (get_audit_service, "audit_service"),
         ],
     )
     def test_each_provider_hands_out_what_the_factory_stored(

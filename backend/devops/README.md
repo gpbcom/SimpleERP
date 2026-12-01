@@ -26,7 +26,10 @@
 > the read API under `/v1/intake/`, the health check and the triage service are in place too. The triage has no route or
 > repository yet. The screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the
 > board with T1.24, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
-> ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run record comes with T1.12.
+> ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run records, the agents' rights
+> and the audit trail are in place too (T1.12): their routes are `/v1/agent-runs`, `/v1/agent-rights` and `/v1/audit`, and
+> they keep their files as set by the `store` section. The workflow step that sends the records comes with T1.04 and
+> T1.23, the costs and budgets with T1.25, and the governance screens with T1.33.
 
 ## 📑 Table of contents
 
@@ -80,6 +83,10 @@ AGPL code (D388). Each ticket updates this README and its graph.
 | The rules of the triage and of the approval before a request is ready | [BR-F25-14](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md), [BR-F25-07](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md) |
 | Open-core boundary of the hosted edition | [D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md) |
 | Supply-chain controls and licence checks | [D415](../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md) |
+| The record of each agent run, with its reads, writes, turns, tokens and cost | [E-F25-10](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md) |
+| The control of the agents' rights and their audit | [UC-F25-17](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), [D452](../../docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md) |
+| The agents' access: read-only on production, never merge or deploy | [D435](../../docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md), [BR-F25-04](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md), [BR-F25-05](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md) |
+| Every agent run metered and audited | [BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md) |
 
 ## 💼 Business logic
 
@@ -129,6 +136,26 @@ of customers out of GitHub.
   ([BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md),
   [E-F25-09](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-09-request-status.md)). The status follow-up
   comes with T1.26.
+- **Every agent run is recorded and metered.** Each run leaves one record with the repository, the request it served, the
+  turns, the input and output tokens and the cost in US dollars, and the reads and writes it made
+  ([E-F25-10](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md),
+  [BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md)).
+  A run is recorded once: a second record of the same run identifier is refused. Costs and budgets come with T1.25.
+- **Every read, write and rights change is audited.** Each read and each write of a run, and each change of an agent's
+  right, is appended to the audit trail with its decision, so that a maintainer can trace what an agent did
+  ([BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md),
+  [UC-F25-17](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md)).
+- **The agents read production only through a masked copy of their own customer.** A read of another customer's masked
+  copy is refused and recorded as refused, and a masked copy is read only while the masked-copy right is in force
+  ([BR-F25-04](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md)).
+- **The agents never merge, deploy, set ready or remove the approval label.** These four rights can never be granted,
+  and the service refuses each grant of them ([BR-F25-05](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md),
+  [D435](../../docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md)).
+- **The maintainer and the hosting engineer control the rights.** A right is granted or revoked at once, by the
+  repository maintainer (U47) or the hosting engineer (U48), and each change is audited
+  ([UC-F25-17](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md),
+  [D452](../../docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md)).
+- **Records hold references, never customer data.** A run stores the customer as a reference, never the customer's data.
 - **Security reports stay private.** A report that may be a vulnerability goes to a private advisory and never to a
   public issue, so that no exploit is published before a fix exists. The deadlines of the CRA apply, and the model
   refuses a case disclosed without a fix or with deadlines but no exploitation
@@ -336,6 +363,74 @@ Each model folder keeps its enums in one `enums.py` and its `SE` exceptions in `
 [`triage_exceptions.py`](src/erp_devops/models/triage/exceptions/triage_exceptions.py). They only load and validate, and
 never log.
 
+### Agent runs, rights and audit
+
+The agent layer keeps three append-only files, one JSON line per record: the runs, the rights and the audit trail. Its
+three services are an `AgentRunService`, an `AgentRightsService` and an `AuditService`, each on the `BaseService` of
+[`entities/`](src/erp_devops/entities/base_service.py) (the `AuditService` through the
+[`AuditingService`](src/erp_devops/service/audit/auditing_service.py) base, which holds the one audit entry builder), and their repositories are on `BaseRepository`. The application
+factory stores them on `app.state`, and its routers are mounted under `/v1` beside the intake routers. Nothing here
+calls GitHub: the sending of the runs comes later.
+
+```mermaid
+flowchart LR
+    RUN["POST /v1/agent-runs"] --> RS["AgentRunService.create()"]
+    RS --> RR["AgentRunRepository.create()"]
+    RS --> AU1["AgentRunService audit helper: run, each read and write"]
+    READ["POST /v1/agent-runs/reads"] --> AZ["AgentRunService.authorise()"]
+    AZ --> DEC["decide_read(): repository, specifications, masked copy"]
+    AZ --> AU2["AgentRunService audit helper: read, allowed or refused"]
+    RIGHT["POST /v1/agent-rights"] --> RSV["AgentRightsService.create()"]
+    RSV --> RRP["AgentRightRepository.create()"]
+    RSV --> AU3["AgentRightsService audit helper: rights change"]
+    AU1 --> AUR["AuditRepository.create()"]
+    AU2 --> AUR
+    AU3 --> AUR
+    AUR --> FILES[("runs, rights and audit .jsonl")]
+    RR --> FILES
+    RRP --> FILES
+```
+
+1. **Building.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) builds the
+   [`AuditService`](src/erp_devops/service/audit/audit_service.py), the
+   [`AgentRightsService`](src/erp_devops/service/agent_rights/agent_rights_service.py) and the
+   [`AgentRunService`](src/erp_devops/service/agent_run/agent_run_service.py), each with the `store` section of the
+   configuration, like the intake services take theirs. Each service builds, by default, the repositories it needs on the
+   store's paths, and takes them as optional parameters named after the entity, so that `api` never imports `storage`. The
+   run and rights services subclass [`AuditingService`](src/erp_devops/service/audit/auditing_service.py), which holds their
+   `audit` repository and the single `_record()` helper that writes an audit entry with its identifier and its time.
+2. **Files.** Each repository ([`AgentRunRepository`](src/erp_devops/storage/agent_run/agent_run_repository.py),
+   [`AgentRightRepository`](src/erp_devops/storage/agent_right/agent_right_repository.py) and
+   [`AuditRepository`](src/erp_devops/storage/audit/audit_repository.py)) owns one file and subclasses
+   [`JsonLinesRepository`](src/erp_devops/storage/json_lines/json_lines_repository.py), which holds the path and the single
+   copy of the private sync helpers `_append()` and `_read_lines()`: they add one line at the end of the file, creating its folders, and read every non-empty
+   line back in the order written, in UTF-8, refusing a line that holds a line break, through `asyncio.to_thread`. Nothing is rewritten or deleted. Their errors
+   are the family of [`json_lines_file_errors.py`](src/erp_devops/storage/exceptions/json_lines_file_errors.py).
+3. **Record a run.** `POST /v1/agent-runs` ([`agent_run_router.py`](src/erp_devops/api/v1/runs/agent_run_router.py))
+   takes an [`AgentRun`](src/erp_devops/models/runs/agent_run.py) and answers `201 Created`. `AgentRunService.create()`
+   refuses a second record of the same run identifier, stores the run, then `_audit_run()` writes one audit entry for the
+   run, then one per read and per write, in that order, and counts the refused ones.
+4. **Ask for a read.** `POST /v1/agent-runs/reads` takes a [`ReadRequest`](src/erp_devops/models/runs/read_request.py) and
+   calls `AgentRunService.authorise()`, which decides it and records it whatever the decision. `decide_read()` allows the
+   repository and the specifications, and for a masked copy it refuses a customer other than the run's own, and any
+   read while the masked-copy right is not in force. The answer is the
+   [`AuditEntry`](src/erp_devops/models/audit/audit_entry.py) with its decision.
+5. **Read the runs.** `GET /v1/agent-runs?request=` lists the runs of one request in recorded order, and
+   `GET /v1/agent-runs/{run_id}` gives one run, or a not-found problem.
+6. **Change a right.** `POST /v1/agent-rights` takes a [`RightChange`](src/erp_devops/models/rights/right_change.py) and
+   `AgentRightsService.create()` refuses MERGE, DEPLOY, SET_READY and REMOVE_APPROVAL_LABEL. It saves the change as an
+   [`AgentRight`](src/erp_devops/models/rights/agent_right.py) in the
+   [`AgentRightRepository`](src/erp_devops/storage/agent_right/agent_right_repository.py) and audits it.
+   `GET /v1/agent-rights?repository=` lists the last saved right of each permission of one repository, which is the one
+   in force.
+7. **Query the audit.** `GET /v1/audit` answers one [`AuditPage`](src/erp_devops/models/audit/audit_page.py) of the
+   trail, oldest first, filtered by the kind, the request, the run identifier and the moment given in an
+   [`AuditQuery`](src/erp_devops/models/audit/audit_query.py), through `AuditService.list()`.
+
+The enums are in their folders' `enums.py`: [`AgentPermission`](src/erp_devops/models/rights/enums.py) and
+[`RightAction`](src/erp_devops/models/rights/enums.py), [`ReadTarget`](src/erp_devops/models/runs/enums.py) and
+[`WriteKind`](src/erp_devops/models/runs/enums.py), and the audit's enums.
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/devops](.graphify/graph.svg)
@@ -365,12 +460,16 @@ devops/
 │   │   ├── dependencies.py     # The get_* providers, which read the services from app.state
 │   │   ├── exception_handlers/ # ProblemHandler, ReadProblemHandler and OperationProblemHandler, SE errors in problem+json
 │   │   └── v1/                 # health.py, the routers of version 1, one module per resource
-│   │       └── intake/         # requests.py, user_features.py and user_tickets.py
-│   ├── entities/               # The bases of the services and repositories, copied from the open core's shape
+│   │       ├── audit/          # audit_router.py: GET /v1/audit
+│   │       ├── intake/         # requests.py, user_features.py and user_tickets.py
+│   │       ├── rights/         # agent_rights_router.py: the rights of the agents
+│   │       └── runs/           # agent_run_router.py: the runs and the reads of the agents
+│   ├── entities/               # The bases of the services and repositories, shared by every entity
 │   │   ├── entity_operations.py # EntityOperations: create, update, delete, list and _unsupported()
 │   │   ├── base_service.py     # BaseService: EntityOperations plus get
 │   │   └── base_repository.py  # BaseRepository: EntityOperations plus read
 │   ├── models/                 # The Pydantic models, their enums.py and their SE exceptions, grouped per folder
+│   │   ├── audit/              # AuditEntry, AuditQuery, AuditPage: enums.py (kinds, decisions), exceptions/
 │   │   ├── base/               # NoPayload, the empty payload of an operation
 │   │   ├── exceptions/         # SEOperationNotSupportedError, the error of a 405
 │   │   ├── reads/              # ListPage, the query filters, the read items and details
@@ -381,11 +480,17 @@ devops/
 │   │   │   └── screenshots/    # MaskedScreenshot and MaskRegion, with their exceptions/
 │   │   ├── reach/              # Reach: the companies, users and votes a USER ticket affects, exceptions/
 │   │   ├── requests/           # BugOrFeatureRequest, RequestStatus: enums.py, exceptions/
+│   │   ├── rights/             # AgentRight, RightChange: enums.py (permissions, actions), exceptions/
 │   │   ├── routing/            # SecurityTermCatalog, with exceptions/
+│   │   ├── runs/               # AgentRun, AgentRead, AgentWrite, ReadRequest: enums.py (read targets, write kinds), exceptions/
 │   │   ├── sanitising/         # SanitiserCatalog and the YAML catalogue reader, with exceptions/
+│   │   ├── store/              # StoreConfig, the three files of the agent layer, with exceptions/
 │   │   ├── triage/             # Triage, TriageCreation, TriageTimeLeft: enums.py (severity, stage, state), exceptions/
 │   │   └── vulnerabilities/    # VulnerabilityCase: enums.py (its severity), exceptions/
 │   ├── service/                # The business rules, one folder per entity, each with its SE errors in exceptions/
+│   │   ├── agent_rights/       # AgentRightsService: grants and revokes the rights, refuses the four forbidden ones
+│   │   ├── agent_run/          # AgentRunService: records a run, decides its reads and writes, and audits them
+│   │   ├── audit/              # AuditService: records and queries the audit trail, AuditingService: the base that audits
 │   │   ├── configuration/      # ConfigurationService, devops_config_errors.py
 │   │   ├── health/             # HealthService
 │   │   ├── log/                # LogService, logging_errors.py
@@ -395,11 +500,15 @@ devops/
 │   │   ├── user_feature/       # UserFeatureService, the features and their reads
 │   │   └── user_ticket/        # UserTicketService, the tickets, their labels and their reads
 │   └── storage/                # Reading and writing data, one folder per entity, each with its SE errors in exceptions/
+│       ├── agent_right/        # AgentRightRepository, the history of the rights, with exceptions/
+│       ├── agent_run/          # AgentRunRepository, one record per run, with exceptions/
+│       ├── audit/              # AuditRepository, the append-only trail, with exceptions/
 │       ├── configuration/      # ConfigurationRepository, config_storage_errors.py
 │       ├── request/            # RequestRepository, intake_record_errors.py
 │       ├── user_ticket/        # UserTicketRepository, the calls to GitHub for the tickets and their features
 │       ├── vulnerability/      # VulnerabilityRepository, the private advisories of GitHub
-│       └── exceptions/         # GithubErrors, SecretErrors and the other storage-wide SE errors, grouped per family
+│       ├── exceptions/         # The error families several entities share: GitHub, secrets and JSON-lines files
+│       └── json_lines/         # JsonLinesRepository: the one base of the repositories that keep a JSON-lines file
 └── tests/                      # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
 
@@ -412,6 +521,18 @@ cd backend/devops
 uv run --package devops uvicorn --factory erp_devops.api.app_factory:AppFactory.create --port 8000
 curl http://localhost:8000/v1/health
 ```
+
+The agent routes answer under `/v1`:
+
+| Route | Does |
+| --- | --- |
+| `POST /v1/agent-runs` | Records one agent run, `201 Created` |
+| `GET /v1/agent-runs?request=` | Lists the runs of one request |
+| `GET /v1/agent-runs/{run_id}` | Gives one run |
+| `POST /v1/agent-runs/reads` | Asks for a read, decides it and audits it |
+| `POST /v1/agent-rights` | Grants or revokes one right of the agents |
+| `GET /v1/agent-rights?repository=` | Lists the rights in force on one repository |
+| `GET /v1/audit` | Gives one page of the audit trail |
 
 The image is built from the repository root, as every service's is:
 
@@ -441,6 +562,11 @@ acknowledgement later than its resolution.
 | `high` | 24 | 240 (10 days) | `false` |
 | `normal` | 120 (5 days) | `null` | `true` |
 | `low` | `null` | `null` | `true` |
+
+The `store` section of [`conf/app.yaml`](conf/app.yaml) gives the three files of the agent layer: `runs_path` (the agent
+runs, `data/agent_runs.jsonl`), `rights_path` (the rights of the agents, `data/agent_rights.jsonl`) and `audit_path` (the
+audit trail, `data/audit.jsonl`). [`StoreConfig`](src/erp_devops/models/store/store_config.py) refuses a path that is
+empty, and three paths that are not all distinct.
 
 The three catalogues of [`conf/catalogs/`](conf/catalogs/) are data, not code:
 
