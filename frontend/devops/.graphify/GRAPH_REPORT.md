@@ -44,8 +44,8 @@
 - createTriagesClient
 - useOnline.ts
 - tsconfig.json
-- @axe-core/playwright@4.14.1
-- jsdom@31.0.1
+- @axe-core/playwright@*
+- jsdom@*
 
 ## God Nodes (most connected - your core abstractions)
 1. `vue` - 34 edges
@@ -138,7 +138,7 @@ Nodes (17): compilerOptions, composite, isolatedModules, jsx, lib, module, modul
 
 ### Community 15 - "devDependencies"
 Cohesion: 0.13
-Nodes (15): devDependencies, axe-core@4.14.1, eslint@10.16.0, @playwright/test@1.65.1, @types/jsdom@30.0.0, @types/node@22.20.7, vite@8.4.0, vue-tsc@3.3.14 (+7 more)
+Nodes (15): devDependencies, axe-core@*, eslint@*, @playwright/test@*, @types/jsdom@*, @types/node@*, vite@*, vue-tsc@* (+7 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.13
@@ -150,11 +150,11 @@ Nodes (9): COLUMNS, emit, i18n, onPriority(), onSeverity(), props, SEVERITIES, s
 
 ### Community 18 - "package.json"
 Cohesion: 0.17
-Nodes (11): typescript@6.0.3, @vue/test-utils@2.6.0, engines, node, license, name, private, type (+3 more)
+Nodes (11): typescript@*, @vue/test-utils@*, engines, node, license, name, private, type (+3 more)
 
 ### Community 19 - "eslint.config.js"
 Cohesion: 0.18
-Nodes (10): @eslint/js@10.0.1, eslint-plugin-vue@10.12.1, globals@17.14.0, typescript-eslint@8.74.0, vue-eslint-parser@10.4.2, @eslint/js, eslint-plugin-vue, globals (+2 more)
+Nodes (10): @eslint/js@*, eslint-plugin-vue@*, globals@*, typescript-eslint@*, vue-eslint-parser@*, @eslint/js, eslint-plugin-vue, globals (+2 more)
 
 ### Community 20 - "triages.ts"
 Cohesion: 0.31
@@ -174,7 +174,7 @@ Nodes (9): TriageView, FACETS, TRANSITIONS, TriageCellChange, TriageChip, Triage
 
 ### Community 24 - "pinia"
 Cohesion: 0.22
-Nodes (9): dependencies, lucide-vue-next@1.0.0, pinia@4.1.0, @simpleerp/api-client@workspace:*, vue@3.5.46, vue-router@5.5.3, lucide-vue-next, pinia (+1 more)
+Nodes (9): dependencies, lucide-vue-next@*, pinia@*, @simpleerp/api-client@*, vue@*, vue-router@*, lucide-vue-next, pinia (+1 more)
 
 ### Community 25 - "TriageBulkBar.vue"
 Cohesion: 0.29
@@ -198,7 +198,7 @@ Nodes (5): i18n, props, Tone, tone, TONES
 
 ### Community 30 - "@vitejs/plugin-vue"
 Cohesion: 0.33
-Nodes (4): @vitejs/plugin-vue@6.0.11, vitest@5.1.2, @vitejs/plugin-vue, vitest
+Nodes (4): @vitejs/plugin-vue@*, vitest@*, @vitejs/plugin-vue, vitest
 
 ### Community 31 - "createTriagesClient"
 Cohesion: 1.00
@@ -222,7 +222,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.076) - this node is a cross-community bridge._
 - **Should `AggregatedList.vue` be split into smaller, more focused modules?**
   _Cohesion score 0.05061224489795919 - nodes in this community are weakly interconnected._
-- **Why does `devDependencies` connect `devDependencies` to `@axe-core/playwright@4.14.1`, `jsdom@31.0.1`, `package.json`, `eslint.config.js`, `@vitejs/plugin-vue`?**
+- **Why does `devDependencies` connect `devDependencies` to `@axe-core/playwright@*`, `jsdom@*`, `package.json`, `eslint.config.js`, `@vitejs/plugin-vue`?**
   _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `DuplicatesView.vue` be split into smaller, more focused modules?**
   _Cohesion score 0.05365402405180388 - nodes in this community are weakly interconnected._

@@ -21,10 +21,10 @@
 - findMissingKeys.ts
 - @simpleerp/config
 - vitest
-- jsdom@31.0.1
-- typescript@6.0.3
-- vite@8.4.0
-- yaml@2.9.1
+- jsdom@*
+- typescript@*
+- vite@*
+- yaml@*
 
 ## God Nodes (most connected - your core abstractions)
 1. `I18n` - 7 edges
@@ -48,7 +48,7 @@
 
 ### Community 0 - "createI18n.ts"
 Cohesion: 0.16
-Nodes (11): vue@3.5.46, peerDependencies, vue@^3.5.0, vue, createI18n(), I18N_KEY, pickCatalog(), useI18n() (+3 more)
+Nodes (11): vue@*, peerDependencies, vue@*, vue, createI18n(), I18N_KEY, pickCatalog(), useI18n() (+3 more)
 
 ### Community 1 - "package.json"
 Cohesion: 0.20
@@ -64,7 +64,7 @@ Nodes (6): ERROR_COMMON_KEYS, errorCatalog, ErrorCatalogEntry, errorCatalogs, FA
 
 ### Community 4 - "devDependencies"
 Cohesion: 0.29
-Nodes (7): devDependencies, eslint@10.16.0, @vue/test-utils@2.6.0, vue-tsc@3.3.14, eslint, @vue/test-utils, vue-tsc
+Nodes (7): devDependencies, eslint@*, @vue/test-utils@*, vue-tsc@*, eslint, @vue/test-utils, vue-tsc
 
 ### Community 5 - "catalogs.ts"
 Cohesion: 0.29
@@ -94,7 +94,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.415) - this node is a cross-community bridge._
 - **What connects `@simpleerp/config/tsconfig` to the rest of the system?**
   _1 weakly-connected nodes found - possible missing edges._
-- **Why does `devDependencies` connect `devDependencies` to `createI18n.ts`, `package.json`, `@simpleerp/config`, `vitest`, `jsdom@31.0.1`, `typescript@6.0.3`, `vite@8.4.0`, `yaml@2.9.1`?**
+- **Why does `devDependencies` connect `devDependencies` to `createI18n.ts`, `package.json`, `@simpleerp/config`, `vitest`, `jsdom@*`, `typescript@*`, `vite@*`, `yaml@*`?**
   _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **Why does `scripts` connect `scripts` to `package.json`?**
   _High betweenness centrality (0.060) - this node is a cross-community bridge._

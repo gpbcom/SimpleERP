@@ -90,35 +90,35 @@
 - backoffice/tsconfig.json
 - useOnline.ts
 - devops/tsconfig.json
-- @axe-core/playwright@4.14.1
-- globals@17.14.0
-- jsdom@31.0.1
-- @types/node@22.20.7
-- typescript@6.0.3
-- @vitejs/plugin-vue@6.0.11
-- @vue/test-utils@2.6.0
-- @eslint/js@10.0.1
-- globals@17.14.0
-- jsdom@31.0.1
-- @playwright/test@1.65.1
-- @types/node@22.20.7
-- typescript@6.0.3
-- typescript-eslint@8.74.0
-- vite@8.4.0
-- vitest@5.1.2
-- vue-eslint-parser@10.4.2
-- vue-tsc@3.3.14
-- eslint@10.16.0
-- globals@17.14.0
-- jsdom@31.0.1
-- postcss@8.5.34
-- @simpleerp/config@workspace:*
-- @testing-library/user-event@14.6.13
-- @types/node@22.20.7
-- @vitejs/plugin-vue@6.0.11
-- vitest@5.1.2
-- @vue/test-utils@2.6.0
-- vue-tsc@3.3.14
+- @axe-core/playwright@*
+- globals@*
+- jsdom@*
+- @types/node@*
+- typescript@*
+- @vitejs/plugin-vue@*
+- @vue/test-utils@*
+- @eslint/js@*
+- globals@*
+- jsdom@*
+- @playwright/test@*
+- @types/node@*
+- typescript@*
+- typescript-eslint@*
+- vite@*
+- vitest@*
+- vue-eslint-parser@*
+- vue-tsc@*
+- eslint@*
+- globals@*
+- jsdom@*
+- postcss@*
+- @simpleerp/config@*
+- @testing-library/user-event@*
+- @types/node@*
+- @vitejs/plugin-vue@*
+- vitest@*
+- @vue/test-utils@*
+- vue-tsc@*
 
 ## God Nodes (most connected - your core abstractions)
 1. `i18nKey` - 19 edges
@@ -163,15 +163,15 @@ Nodes (24): availableLanguages(), catalogs, modules, compare(), findMissingKeys(
 
 ### Community 3 - "i18n/package.json"
 Cohesion: 0.07
-Nodes (36): devDependencies, eslint@10.16.0, jsdom@31.0.1, @simpleerp/config@workspace:*, typescript@6.0.3, vite@8.4.0, vitest@5.1.2, vue@3.5.46 (+28 more)
+Nodes (36): devDependencies, eslint@*, jsdom@*, @simpleerp/config@*, typescript@*, vite@*, vitest@*, vue@* (+28 more)
 
 ### Community 4 - "api-client/package.json"
 Cohesion: 0.07
-Nodes (35): dependencies, openapi-fetch@0.17.0, devDependencies, eslint@10.16.0, globals@17.14.0, openapi-typescript@7.13.0, prettier@3.10.1, @simpleerp/config@workspace:* (+27 more)
+Nodes (35): dependencies, openapi-fetch@*, devDependencies, eslint@*, globals@*, openapi-typescript@*, prettier@*, @simpleerp/config@* (+27 more)
 
 ### Community 5 - "config/package.json"
 Cohesion: 0.07
-Nodes (35): dependencies, @eslint/js@^10.0.1, eslint-plugin-vue@^10.12.1, globals@^17.14.0, typescript-eslint@^8.74.0, vue-eslint-parser@^10.4.2, devDependencies, eslint@^10.16.0 (+27 more)
+Nodes (35): dependencies, @eslint/js@*, eslint-plugin-vue@*, globals@*, typescript-eslint@*, vue-eslint-parser@*, devDependencies, eslint@* (+27 more)
 
 ### Community 6 - "ReportBugView.vue"
 Cohesion: 0.07
@@ -187,7 +187,7 @@ Nodes (25): allowed, busy, chooseView(), clearFilters(), editFailed, empty, FACE
 
 ### Community 9 - "tokens/package.json"
 Cohesion: 0.08
-Nodes (29): devDependencies, @fontsource/inter@5.3.0, @fontsource/jetbrains-mono@5.3.0, @fontsource/plus-jakarta-sans@5.3.0, tsx@4.23.15, @types/node@22.20.7, typescript@5.9.3, vitest@5.1.2 (+21 more)
+Nodes (29): devDependencies, @fontsource/inter@*, @fontsource/jetbrains-mono@*, @fontsource/plus-jakarta-sans@*, tsx@*, @types/node@*, typescript@*, vitest@* (+21 more)
 
 ### Community 10 - "UserTicketView.vue"
 Cohesion: 0.08
@@ -251,11 +251,11 @@ Nodes (17): compilerOptions, composite, isolatedModules, jsx, lib, module, modul
 
 ### Community 25 - "dependencies"
 Cohesion: 0.12
-Nodes (16): dependencies, lucide-vue-next@1.0.0, pinia@4.1.0, @simpleerp/api-client@workspace:*, @simpleerp/i18n@workspace:*, @simpleerp/tokens@workspace:*, @simpleerp/ui@workspace:*, vue@3.5.46 (+8 more)
+Nodes (16): dependencies, lucide-vue-next@*, pinia@*, @simpleerp/api-client@*, @simpleerp/i18n@*, @simpleerp/tokens@*, @simpleerp/ui@*, vue@* (+8 more)
 
 ### Community 26 - "devDependencies"
 Cohesion: 0.13
-Nodes (15): devDependencies, axe-core@4.14.1, eslint@10.16.0, @playwright/test@1.65.1, @simpleerp/config@workspace:*, @types/jsdom@30.0.0, vitest@5.1.2, vue-tsc@3.3.14 (+7 more)
+Nodes (15): devDependencies, axe-core@*, eslint@*, @playwright/test@*, @simpleerp/config@*, @types/jsdom@*, vitest@*, vue-tsc@* (+7 more)
 
 ### Community 27 - "compilerOptions"
 Cohesion: 0.13
@@ -263,7 +263,7 @@ Nodes (14): compilerOptions, composite, isolatedModules, lib, module, moduleReso
 
 ### Community 28 - "ui/package.json"
 Cohesion: 0.15
-Nodes (14): dependencies, lucide-vue-next@1.0.0, @simpleerp/tokens@workspace:*, engines, node, exports, ./style.css, lucide-vue-next (+6 more)
+Nodes (14): dependencies, lucide-vue-next@*, @simpleerp/tokens@*, engines, node, exports, ./style.css, lucide-vue-next (+6 more)
 
 ### Community 29 - "createBackofficePlugins.ts"
 Cohesion: 0.29
@@ -283,7 +283,7 @@ Nodes (9): layout, phone, collapsed, items, layout, symbol, { t }, useLayoutStor
 
 ### Community 34 - "devDependencies"
 Cohesion: 0.15
-Nodes (13): devDependencies, axe-core@4.14.1, @axe-core/playwright@4.14.1, eslint@10.16.0, eslint-plugin-vue@10.12.1, @types/jsdom@30.0.0, @vue/test-utils@2.6.0, axe-core (+5 more)
+Nodes (13): devDependencies, axe-core@*, @axe-core/playwright@*, eslint@*, eslint-plugin-vue@*, @types/jsdom@*, @vue/test-utils@*, axe-core (+5 more)
 
 ### Community 36 - "compilerOptions"
 Cohesion: 0.17
@@ -299,7 +299,7 @@ Nodes (10): compilerOptions, composite, customConditions, noEmit, paths, tsBuild
 
 ### Community 39 - "dependencies"
 Cohesion: 0.18
-Nodes (11): dependencies, lucide-vue-next@1.0.0, pinia@4.1.0, @simpleerp/api-client@workspace:*, vue@3.5.46, vue-router@5.5.3, lucide-vue-next, pinia (+3 more)
+Nodes (11): dependencies, lucide-vue-next@*, pinia@*, @simpleerp/api-client@*, vue@*, vue-router@*, lucide-vue-next, pinia (+3 more)
 
 ### Community 40 - "triages.ts"
 Cohesion: 0.31
@@ -311,7 +311,7 @@ Nodes (9): DataTableColumn, DataTableSort, emit, keyOf(), props, Row, selectedSe
 
 ### Community 42 - "devDependencies"
 Cohesion: 0.18
-Nodes (11): devDependencies, axe-core@4.14.1, @testing-library/jest-dom@8.0.0, @testing-library/vue@8.1.0, typescript@6.0.3, vite@8.4.0, axe-core, typescript (+3 more)
+Nodes (11): devDependencies, axe-core@*, @testing-library/jest-dom@*, @testing-library/vue@*, typescript@*, vite@*, axe-core, typescript (+3 more)
 
 ### Community 43 - "ref_lucide_vue_next"
 Cohesion: 0.29
@@ -323,7 +323,7 @@ Nodes (8): content, emit, isError, onKeydown(), opener, panel, props, titleId
 
 ### Community 45 - "backoffice/package.json"
 Cohesion: 0.20
-Nodes (9): vite@8.4.0, engines, node, vite, license, name, private, type (+1 more)
+Nodes (9): vite@*, engines, node, vite, license, name, private, type (+1 more)
 
 ### Community 46 - "ref_vue"
 Cohesion: 0.20
@@ -331,7 +331,7 @@ Nodes (6): @simpleerp/tokens/tokens.css, @simpleerp/ui/style.css, *.vue, *.vue, 
 
 ### Community 47 - "devops/package.json"
 Cohesion: 0.20
-Nodes (9): @vitejs/plugin-vue@6.0.11, engines, node, @vitejs/plugin-vue, license, name, private, type (+1 more)
+Nodes (9): @vitejs/plugin-vue@*, engines, node, @vitejs/plugin-vue, license, name, private, type (+1 more)
 
 ### Community 48 - "usePagedList.ts"
 Cohesion: 0.20
@@ -455,7 +455,7 @@ Nodes (3): contrastRatio(), linearise(), relativeLuminance()
 
 ### Community 78 - "vue"
 Cohesion: 0.50
-Nodes (4): vue@3.5.46, vue, peerDependencies, vue@3.5.46
+Nodes (4): vue@*, vue, peerDependencies, vue@*
 
 ## Knowledge Gaps
 - **6 isolated node(s):** `@simpleerp/config/tsconfig`, `@simpleerp/config/tsconfig`, `@simpleerp/config/tsconfig`, `RFC-9457`, `@simpleerp/config/tsconfig` (+1 more)

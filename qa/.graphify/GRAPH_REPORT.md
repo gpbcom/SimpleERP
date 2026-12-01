@@ -83,7 +83,7 @@ Nodes (9): FeatureRequest, Finding, MilestoneEvent, MilestoneVerdict, PersonaDos
 
 ### Community 9 - "package.json"
 Cohesion: 0.12
-Nodes (16): description, devDependencies, jsdom@29.1.1, mermaid@12.3.0, engines, node, license, name (+8 more)
+Nodes (16): description, devDependencies, jsdom@*, mermaid@*, engines, node, license, name (+8 more)
 
 ### Community 10 - "typing"
 Cohesion: 0.20

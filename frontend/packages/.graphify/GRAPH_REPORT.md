@@ -34,11 +34,11 @@
 - @testing-library/jest-dom
 - @testing-library/user-event
 - @testing-library/vue
-- eslint@10.16.0
-- typescript@6.0.3
-- vitest@5.1.2
-- @vue/test-utils@2.6.0
-- vue-tsc@3.3.14
+- eslint@*
+- typescript@*
+- vitest@*
+- @vue/test-utils@*
+- vue-tsc@*
 
 ## God Nodes (most connected - your core abstractions)
 1. `invalid()` - 12 edges
@@ -75,7 +75,7 @@ Nodes (44): lucide-vue-next, attributes, emit, inert, isLink, onClick(), props, 
 
 ### Community 1 - "config/package.json"
 Cohesion: 0.06
-Nodes (35): dependencies, @eslint/js@^10.0.1, eslint-plugin-vue@^10.12.1, globals@^17.14.0, typescript-eslint@^8.74.0, vue-eslint-parser@^10.4.2, devDependencies, eslint@^10.16.0 (+27 more)
+Nodes (35): dependencies, @eslint/js@*, eslint-plugin-vue@*, globals@*, typescript-eslint@*, vue-eslint-parser@*, devDependencies, eslint@* (+27 more)
 
 ### Community 2 - "i18n/src/index.ts"
 Cohesion: 0.10
@@ -83,11 +83,11 @@ Nodes (24): availableLanguages(), catalogs, modules, compare(), findMissingKeys(
 
 ### Community 3 - "i18n/package.json"
 Cohesion: 0.07
-Nodes (36): devDependencies, eslint@10.16.0, jsdom@31.0.1, @simpleerp/config@workspace:*, typescript@6.0.3, vite@8.4.0, vitest@5.1.2, vue@3.5.46 (+28 more)
+Nodes (36): devDependencies, eslint@*, jsdom@*, @simpleerp/config@*, typescript@*, vite@*, vitest@*, vue@* (+28 more)
 
 ### Community 4 - "api-client/package.json"
 Cohesion: 0.07
-Nodes (35): dependencies, openapi-fetch@0.17.0, devDependencies, eslint@10.16.0, globals@17.14.0, openapi-typescript@7.13.0, prettier@3.10.1, @simpleerp/config@workspace:* (+27 more)
+Nodes (35): dependencies, openapi-fetch@*, devDependencies, eslint@*, globals@*, openapi-typescript@*, prettier@*, @simpleerp/config@* (+27 more)
 
 ### Community 5 - "token-source.ts"
 Cohesion: 0.10
@@ -95,7 +95,7 @@ Nodes (19): generate(), main(), parseArgs(), copyFonts(), FontFileMissingError, 
 
 ### Community 6 - "tokens/package.json"
 Cohesion: 0.08
-Nodes (29): @fontsource/inter, @fontsource/jetbrains-mono, @fontsource/plus-jakarta-sans, tsx, devDependencies, @fontsource/inter@5.3.0, @fontsource/jetbrains-mono@5.3.0, @fontsource/plus-jakarta-sans@5.3.0 (+21 more)
+Nodes (29): @fontsource/inter, @fontsource/jetbrains-mono, @fontsource/plus-jakarta-sans, tsx, devDependencies, @fontsource/inter@*, @fontsource/jetbrains-mono@*, @fontsource/plus-jakarta-sans@* (+21 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.08
@@ -111,7 +111,7 @@ Nodes (19): FONT_ROLES, invalid(), isObject(), Json, loadSource(), requireObject
 
 ### Community 10 - "devDependencies"
 Cohesion: 0.15
-Nodes (13): axe-core, devDependencies, axe-core@4.14.1, globals@17.14.0, jsdom@31.0.1, @simpleerp/config@workspace:*, @types/node@22.20.7, vite@8.4.0 (+5 more)
+Nodes (13): axe-core, devDependencies, axe-core@*, globals@*, jsdom@*, @simpleerp/config@*, @types/node@*, vite@* (+5 more)
 
 ### Community 11 - "compilerOptions"
 Cohesion: 0.17
@@ -135,7 +135,7 @@ Nodes (5): scripts, build, lint, test, typecheck
 
 ### Community 17 - "dependencies"
 Cohesion: 0.50
-Nodes (4): @simpleerp/tokens, dependencies, lucide-vue-next@1.0.0, @simpleerp/tokens@workspace:*
+Nodes (4): @simpleerp/tokens, dependencies, lucide-vue-next@*, @simpleerp/tokens@*
 
 ### Community 18 - "contrast-ratio.ts"
 Cohesion: 0.83
@@ -143,7 +143,7 @@ Nodes (3): contrastRatio(), linearise(), relativeLuminance()
 
 ### Community 19 - "vue"
 Cohesion: 0.50
-Nodes (4): vue@3.5.46, vue, peerDependencies, vue@3.5.46
+Nodes (4): vue@*, vue, peerDependencies, vue@*
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `@simpleerp/config/tsconfig`, `@simpleerp/config/tsconfig`
