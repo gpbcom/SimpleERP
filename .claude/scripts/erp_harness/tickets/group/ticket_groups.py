@@ -83,15 +83,15 @@ class TicketGroups:
             found.extend(self.expand(child, children))
         return found
 
-    def resolve(self, main: Path, refs: List[str]) -> List[str]:
-        """Return the tickets of a group, done ones left out, every prerequisite before the tickets that need it.
+    def members(self, main: Path, refs: List[str]) -> List[str]:
+        """Return every ticket of a group, done ones included, in the order the references name them.
 
         Args:
             main (Path): The main checkout.
             refs (List[str]): The references of the group.
 
         Returns:
-            List[str]: The ticket IDs, in order.
+            List[str]: The ticket IDs, each once.
 
         Raises:
             SETicketGroupError: When a reference is unknown or holds no ticket.
@@ -104,7 +104,6 @@ class TicketGroups:
         links = state.get("subissues", [])
         for parent, child in links if isinstance(links, list) else []:
             children.setdefault(str(parent), []).append(str(child))
-        tickets = self.rule.graph_file.graph(main)
         wanted: List[str] = []
         for ref in refs:
             issue = self.ISSUE_REF.match(ref)
@@ -121,6 +120,23 @@ class TicketGroups:
                     f"{ref} ({ident}) holds no ticket: run python3 .claude/scripts/github/board.py bootstrap first."
                 )
             wanted.extend(ticket for ticket in found if ticket not in wanted)
+        return wanted
+
+    def resolve(self, main: Path, refs: List[str]) -> List[str]:
+        """Return the tickets of a group, done ones left out, every prerequisite before the tickets that need it.
+
+        Args:
+            main (Path): The main checkout.
+            refs (List[str]): The references of the group.
+
+        Returns:
+            List[str]: The ticket IDs, in order.
+
+        Raises:
+            SETicketGroupError: When a reference is unknown or holds no ticket.
+        """
+        wanted = self.members(main, refs)
+        tickets = self.rule.graph_file.graph(main)
         done = self.rule.done.done_tickets(main)
         left = sorted((ticket for ticket in wanted if ticket not in done), key=self.rule.ledger.key)
         ordered: List[str] = []

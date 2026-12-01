@@ -44,7 +44,7 @@ class TimingsReport:
         """
         self.logger = logger if logger else getLogger(__name__)
         self.reader = reader if reader else TranscriptReader(self.logger)
-        self.paths = paths if paths else ProgressPaths(self.reader, self.logger)
+        self.paths = paths if paths else ProgressPaths(self.reader, logger=self.logger)
         self.formatter = formatter if formatter else ProgressFormat(self.logger)
 
     ############################

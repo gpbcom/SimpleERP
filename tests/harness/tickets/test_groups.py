@@ -29,6 +29,15 @@ from tests.harness.tickets.helpers import (
     write_plan,
 )
 
+SECTION_NAMES = [
+    "Milestone",
+    "Waiting tickets",
+    "Live runs",
+    "Worktrees, background branches and pull requests",
+    "Machine",
+    "Running for",
+]
+
 
 def resolved_closed(main: Path, closed: str, *refs: str) -> List[str]:
     result = run(main, "resolve", "--json", *refs, closed=closed)
@@ -174,6 +183,9 @@ class TestGroups:
         for ticket in (NEXT, SAME_AREA, OTHER_AREA):
             assert ticket in report
         assert f"▶️ CAN START {NEXT}" in report
+        headings = [line for line in report.splitlines() if line.startswith("#")]
+        assert headings[0].startswith(f"# 📋 {PHASE} report · 🕒 ")
+        assert [heading.split(" ", 2)[2] for heading in headings[1:]] == SECTION_NAMES
 
     def test_watch_keeps_going_while_the_plans_of_the_group_are_written(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

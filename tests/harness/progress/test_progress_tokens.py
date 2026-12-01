@@ -74,3 +74,4 @@ class TestProgressTokens:
         a_run(tmp_path)
         text = progress(tmp_path, "once", "--run", RUN_ID)
         assert "🪙 150k" in text
+        assert f"| ✅ | {TICKET} K01 implementer | 🔵 sonnet | 1m00s | 150k | status: done |" in text

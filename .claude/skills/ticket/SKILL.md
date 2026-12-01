@@ -84,7 +84,7 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | `python3 .claude/scripts/tickets/tickets.py approve <refs>` | The person's approval of every plan of the group that passes `check_plan.py` (Claude asks first) |
 | `/issue-run <refs>` | Runs the approved tickets of the group, every one the start rule allows at once, the others as soon as they may |
 | `python3 .claude/scripts/tickets/tickets.py resolve <refs>` | The tickets of a group, in order, with their state and what they wait for |
-| `python3 .claude/scripts/tickets/tickets.py watch <refs>` | The group's report every 2 minutes, with `▶️ CAN START <ID>` lines |
+| `python3 .claude/scripts/tickets/tickets.py watch <refs>` | The progress report of the group every 2 minutes (TKT-9), with `▶️ CAN START <ID>` lines: relayed whole, never summarised |
 | `python3 .claude/scripts/tickets/tickets.py list` | Every open ticket: the files it owns and its areas |
 | `python3 .claude/scripts/tickets/tickets.py prune` | Once everything is merged, puts the main checkout back on `develop`, then deletes every merged, integrated or superseded branch and worker worktree after a backup bundle (TKT-25) |
 | `python3 .claude/scripts/tickets/tickets.py branches` | Every branch with its verdict: 🔒 protected, 🔄 open, 🧹 delete, 🌱 live (the only ones to rebase) |
@@ -108,7 +108,7 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | `scripts/spec_ids.py` | `python3 .claude/skills/ticket/scripts/spec_ids.py <ID>...` | Prints the page of each specification ID, or `unknown` |
 | `.claude/scripts/tickets/checks.py` | `python3 .claude/scripts/tickets/checks.py --ticket <ID> [--base develop]` | Every applicable check of the code and the specifications, with the verdict in JSON |
 | `.claude/scripts/tickets/ticket_tree.py` | `python3 .claude/scripts/tickets/ticket_tree.py <command> --ticket <ID>` | The uncommitted work: `prepare`, `status`, `start`, `handoff`, `integrate`, `track` (a coordinator's fix outside the plan), `diff`, `changes` (the files and lines table of `EXPLAIN.md`), `docs` (every file and line of `EXPLAIN.md` and `IMPLEMENTATION.md` is a working clickable link), `finish` (the single commit, refused while `docs` finds a problem) |
-| `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py watch --every 120 --run <run id>` | The progress report of a run, every 2 minutes (TKT-9) |
+| `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py watch --every 120 --run <run id>` | The progress report of a run and its milestone, every 2 minutes, in the one format of [the progress report](../../../docs/harness/progress-report.md) (TKT-9): armed in the Monitor tool when the workflow starts, re-armed at each 30-minute expiry, relayed whole |
 | `.claude/scripts/reports/progress.py` | `python3 .claude/scripts/reports/progress.py timings --ticket <ID> --write` | Elapsed time and tokens in `PROGRESS.md` (TKT-10) |
 | `.claude/scripts/team/worker_worktrees.py` | `python3 .claude/scripts/team/worker_worktrees.py start --ticket <ID> --contract <path>` | The agent team's worktrees: one worktree and one local `team/<ID>/<role>` branch per role with tasks, from the contract's starting commit (TKT-32) |
 | `.claude/scripts/team/worker_checks.py` | `python3 .claude/scripts/team/worker_checks.py run --ticket <ID> --command "<string>"` | Records a team worker's check run with its command, exit code and commit (TKT-32) |
