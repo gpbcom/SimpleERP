@@ -111,19 +111,42 @@ class TicketChecks:
             bool: True when it passed.
 
         Notes:
-            A failure goes to the ticket's files its output names (``failing_files``), else to ``file``; with ``route``
-            off, always to ``file``. A failed image test also goes to its package's ``Dockerfile``.
+            The verdict is ``judge``'s, from the command's exit code and output.
         """
         folder = cwd if cwd else self.root
         code, out = self.runner.run(command, folder, env)
         self.save(name, f"$ {' '.join(command)}", f"cwd {folder.relative_to(self.root) or '.'}", out)
+        return self.judge(name, code, out, file, route)
+
+    def judge(
+        self, name: str, code: int, out: str, file: str, route: bool = True, blame_environment: bool = False
+    ) -> bool:
+        """Record the result of a check whose command already ran, and whose evidence is already saved.
+
+        Args:
+            name (str): The check.
+            code (int): Its exit code.
+            out (str): The output its failure is read from.
+            file (str): The file a failure goes to when its output names none of the ticket's.
+            route (bool): Whether a failure goes to the ticket's files its output names.
+            blame_environment (bool): Whether the caller already knows that a failure is the environment's fault.
+
+        Returns:
+            bool: True when it passed.
+
+        Notes:
+            A failure goes to the ticket's files its output names (``failing_files``), else to ``file``; with ``route``
+            off, always to ``file``. A failed image test also goes to its package's ``Dockerfile``. A failure of the
+            environment (a missing tool or module, or tests that ran out of time on an overloaded machine) goes to no
+            file's owner: it is flagged ``environment`` for the person (TKT-6).
+        """
         if code == 0:
             self.logger.debug("The check %s passed.", name)
             self.passed.append(name)
             return True
         detail = "\n".join(out.splitlines()[-self.DETAIL_LINES :])
-        if self.environment.environment_failure(code, out, self.root):
-            self.logger.info("The check %s failed for want of a tool or a module.", name)
+        if blame_environment or self.environment.environment_failure(code, out, self.root):
+            self.logger.info("The check %s failed because of the environment.", name)
             self.failures.append(
                 {"check": name, "file": file, "detail": detail[: self.DETAIL_MAX], "environment": True}
             )

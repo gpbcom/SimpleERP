@@ -674,7 +674,9 @@ for (let round = 0; round <= MAX_FIX_ROUNDS; round++) {
   verdict = await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Verify', label: `verifier round ${round + 1}` })
   note(`Verify ${round + 1}${verdict && verdict.not_applicable && verdict.not_applicable.length ? ` (${verdict.not_applicable.length} not applicable)` : ''}`, 'verifier', verdict && verdict.passed ? '✅ passed' : `❌ ${verdict ? verdict.failures.length : '?'} failures`)
   if (!verdict || verdict.passed || round === MAX_FIX_ROUNDS) break
-  // TKT-6: a missing tool or module is the environment's fault; fixers cannot repair it, so stop at once.
+  // TKT-6: a missing tool or module is the environment's fault; fixers cannot repair it, so stop at once. So are
+  // Playwright tests that ran out of time twice, the second time alone, on an overloaded machine (T1.40): a fixer
+  // could only make them pass by weakening the test.
   // Environment failures are left to the person; the other failures still go to their owners.
   const fixable = offendersOf(verdict.failures.filter(f => !f.environment))
   if (!fixable.length) {
@@ -759,7 +761,7 @@ const followUpRows = followUps.map(f => ({ file: f.file, change: f.change }))
 // with the timings when the run stops here. It runs before the scribe, which adds the follow-ups to the same file.
 if (done && !pushOnly) note(`Waiting for the person's code review: nothing is committed or pushed until PLAN.md says ${PUSH_APPROVED} (TKT-18)`, 'workflow', '👀')
 if (!done) {
-  const reason = environmentFailure ? 'environment problem (missing tool or module), the person fixes the environment and re-runs'
+  const reason = environmentFailure ? 'environment problem (missing tool or module, or Playwright timeouts on an overloaded machine), the person fixes the environment and re-runs'
     : !verdict ? 'the verifier did not report'
     : !verdict.passed ? 'checks failing'
     : 'blocking review findings left after the fix rounds; the person decides'

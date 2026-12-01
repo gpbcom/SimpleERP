@@ -37,8 +37,9 @@ class ChecksCommand(HarnessCommand):
     specification, TKT-2), which always runs, and ``plan.py check`` (the readable view of PLAN.md is up to date). Each
     check's output is saved to ``docs/tickets/<ID>/tests-evidences/<check>.txt``. The last line printed is the JSON
     verdict: ``{"passed": bool, "failures": [{"check", "file", "detail", "environment"}], "not_applicable": [...],
-    "passed_checks": [...]}``. A failure with ``environment: true`` comes from a missing tool or module, not from the
-    code. A wrong ticket prints the usage on stderr and exits 2.
+    "passed_checks": [...]}``. A failure with ``environment: true`` comes from a missing tool or module, or from
+    Playwright tests that ran out of time twice on an overloaded machine, not from the code. A wrong ticket prints the
+    usage on stderr and exits 2.
 
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
@@ -91,7 +92,8 @@ covered by ``ticket_refs.py check`` (TICKET.md, PLAN.md and PROGRESS.md refer to
 always runs, and ``plan.py check`` (the readable view of PLAN.md is up to date). Each check's output is saved to
 ``docs/tickets/<ID>/tests-evidences/<check>.txt``. The last line printed is the JSON verdict:
 ``{"passed": bool, "failures": [{"check", "file", "detail", "environment"}], "not_applicable": [...], "passed_checks": [...]}``.
-A failure with ``environment: true`` comes from a missing tool or module, not from the code.
+A failure with ``environment: true`` comes from a missing tool or module, or from Playwright tests that ran out of
+time twice on an overloaded machine, not from the code.
 
 Several tickets share the main checkout (TKT-16), and the AGENT.md tools read a whole workspace (``uv`` every
 member of the workspace, ``pnpm -r`` every package), so another ticket's half-built work would fail this one. When
@@ -103,6 +105,9 @@ Each changed image is built and scanned with Trivy as CI's images job does (``tr
 A ticket that changes an image folder, ``compose.e2e.yaml`` or a front end also starts the stack of
 ``compose.e2e.yaml`` from the clean tree (``compose up``, its images built from it) and runs each front end's
 Playwright tests against it, as CI's e2e job does, before the push; the stack and its images are removed afterwards.
+The whole step runs under a machine-wide lock, ``<git common dir>/erp/locks/e2e.lock``, so that two tickets' checks
+run theirs one after the other. Playwright runs on 4 workers, then its failed tests once more, alone and one at a
+time (``--last-failed --workers=1``): a test that passes then is flaky, written in the evidence, not a failure.
 
 The ticket is checked as CI will check it: ``origin/develop`` is fetched, and when it holds commits the shared branch
 lacks (a rule merged while the tickets run), the clean tree is ``HEAD`` with the ticket's own changes merged onto it
