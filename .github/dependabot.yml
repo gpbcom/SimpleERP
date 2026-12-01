@@ -54,3 +54,6 @@ updates:
       # The uv workspace is pinned to Python 3.13 (uv.lock, AGENT.md): its image takes patch updates of 3.13 only.
       - dependency-name: python
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The front ends run Node 22 (the engines of package.json, and CI): their image takes no Node major update.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
