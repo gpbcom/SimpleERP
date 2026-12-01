@@ -15,6 +15,16 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   that another task of the plan owns sent, in the same round, to their owners as fix items; the fix is integrated and
   the blocked fixer is retried once with its original items, before the next verifier or reviewer runs. It is one extra
   pass, never a recursion, and a file no task owns is not sent: the L-44 stop above applies.
+- **A fix may add new files under its task's own folders.** A fixer may create a path, or move its own files, under
+  the folder of one of its task's files or a new sub-folder of it, when that path is new in the ticket (absent from
+  the tree the worker started from) and no other task of the plan and no other open ticket holds it. `ticket_tree.py
+  integrate` applies it, appends it to the task's `files` in the json block of `PLAN.md` (the view rendered again,
+  the `**Plan:**` line untouched: the approval of TKT-3 stays valid), writes `| <time> | Fixer added <path> to
+  <task> | <agent> | ➕ added |` in 📝 Events, and prints it under `added`; the run takes it as that task's file from
+  then on. Integrated again, it adds nothing twice (TKT-23). Anything else outside the task's files stays the
+  fixer's `blocked_by`: `integrate` never applies a file of another task, nor a new path outside the task's folders
+  (an existing sub-folder it does not own, another folder, the repository root), and lists it under `refused` with
+  its reason.
 - Only files of tasks of earlier waves are sent: a file a later wave writes is missing, not wrong. The others are
   logged and left to the retry.
 - **A blocking file that no task of the plan owns stops the run at once** (L-44): the blocked task is not retried,
@@ -40,7 +50,11 @@ own into the main checkout's `.claude/rules/`, outside its files and its worktre
 file no task owned stayed out of the verifier's clean tree, and the checks failed twice more on it. In T1.18 the
 worker of K07 was blocked by `.github/workflows/agent.yml`, which no task owned: the wave retried K07 unchanged, which
 failed the same way, and the run stopped with "not done after one retry", naming neither the file nor the plan change
-the person had to approve.
+the person had to approve. On 2026-12-01 two runs stopped for the person over a plan change nobody needed to judge:
+in T1.40 the reviewer asked that K09's `BaseService` and `BaseRepository` share a parent class, which needed a new
+`entities/entity_operations.py` beside them and its test; in T1.42 `tests/conventions` refused the six Python files of
+`tests/harness/layout/moves/`, and the fix moved K01's five test files into a new `modules/` sub-folder. Both paths
+sat under folders the task already owned, and both fixers, told to stay within their files, stopped as `blocked`.
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md docs/harness/rules/tkt-19.md` finds the index entry and the
 heading; the wave of the workflow logs the blockers it sends before its retry, and so does `fixRound`;
@@ -53,4 +67,9 @@ misses the verifier's clean tree or the commit, or when `track` takes a file ano
 retried, or when the stop does not name the file, the task, the problem and the plan change to approve;
 `tests/harness/workflows/blockers/test_fix_round_blockers.py` fails when the owner of a file that blocks a fixer of a
 verify round is not given a fix agent in that round before the fixer's retry and the next verifier, or when a file no
-task owns gets one.
+task owns gets one; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
+file under its task's folder, or its files moved to a new sub-folder, is not integrated, appended to its task in
+`PLAN.md` (still passing `check_plan.py` and `plan.py check`, still approved) and written in 📝 Events once, or when
+a new path outside the task's folders, a file of another task or a path another open ticket holds is applied;
+`tests/harness/workflows/blockers/test_fixer_new_files.py` fails when a fixer is not told it may add files under its
+task's folders and nothing else, or when a path `integrate` added does not go to its task in the next fix round.

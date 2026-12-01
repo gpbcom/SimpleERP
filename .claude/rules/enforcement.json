@@ -491,6 +491,11 @@
         "kind": "test",
         "path": "tests/harness/ticket_tree/test_ticket_tree.py",
         "what": "status after a run"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py",
+        "what": "a path a fixer added under its task's folders keeps PLAN.md passing check_plan.py and plan.py check, still approved, with no stop for a plan change"
       }
     ],
     "TKT-12": [
@@ -867,6 +872,21 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/test_unowned_blockers.py",
         "what": "a blocking file no task of the plan owns stops the run without a retry, naming the file, the task, the problem and the plan change to approve (L-44)"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "integrate applies a new path under the task's own folders, appends it to the task in PLAN.md and writes it in Events once; it refuses a file of another task and a new path outside the task's folders"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py",
+        "what": "a fixer's new file under its task's folder, or its files moved to a new sub-folder, is integrated, appended to the task and written in Events once; a new path outside the task's folders, a file of another task or a path another open ticket holds is refused"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/test_fixer_new_files.py",
+        "what": "a fixer is told it may add files under its task's folders and nothing else; a path integrate added goes to its task in the next fix round; a refused path is logged with its reason"
       }
     ],
     "TKT-20": [
