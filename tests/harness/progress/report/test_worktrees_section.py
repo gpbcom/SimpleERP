@@ -40,6 +40,23 @@ class TestWorktreesSection:
         assert f"🕘 last edit: a.py at {time.strftime('%H:%M:%S', time.localtime(moment))}" in line
         assert not [line for line in lines if any(name.split("/")[0] in line for name in CACHES)]
 
+    def test_only_the_repository_s_own_clean_trees_and_task_worktrees_are_hidden(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        trees = {
+            "feature/harness-elsewhere": tmp_path / ".x-erp-checks" / "erp-checks-1-pytest" / "side",
+            "feature/harness-clean": main.parent / f".{main.name}-erp-checks" / "erp-checks-1-abcd",
+            "feature/harness-task": main / ".claude" / "worktrees" / "agent-1",
+        }
+        for branch, path in trees.items():
+            git(main, "worktree", "add", "-q", "-b", branch, str(path), "develop")
+        shown = "\n".join(WorktreesSection().lines(main))
+        assert "🤖 feature/harness-elsewhere · 📂 side" in shown
+        assert "feature/harness-clean" not in shown
+        assert "feature/harness-task" not in shown
+        assert "🌳 worktrees besides the main checkout: 3" in shown
+
     def test_the_pull_requests_and_their_checks_are_listed(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:

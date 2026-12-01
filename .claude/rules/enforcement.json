@@ -416,7 +416,7 @@
       {
         "kind": "test",
         "path": "tests/harness/progress/report/test_progress_report.py",
-        "what": "the header and the six sections in order, a failing source costs one warning line and the rest prints, the usage line only with ERP_USAGE_CACHE"
+        "what": "the header and the six sections in order, a failing source costs one warning line and the rest prints, the usage line only with ERP_USAGE_CACHE, a reason with many files shows three and how many more, no line longer than LINE_MAX, the milestone counts what resolve counts and names the roadmap tickets off the board"
       },
       {
         "kind": "test",
@@ -431,7 +431,7 @@
       {
         "kind": "test",
         "path": "tests/harness/progress/report/test_worktrees_section.py",
-        "what": "caches are no edit, the pull requests with their CI counts from gh pr checks"
+        "what": "caches are no edit, the pull requests with their CI counts from gh pr checks, only the repository's own clean trees and task worktrees hidden"
       }
     ],
     "TKT-10": [

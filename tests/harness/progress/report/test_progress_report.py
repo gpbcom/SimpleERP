@@ -8,6 +8,7 @@ import pytest
 
 # First-party imports
 from erp_harness.reports.progress.report.progress_report import ProgressReport
+from erp_harness.tickets.group.ticket_groups import TicketGroups
 from tests.harness.progress.report.helpers import (
     SECTIONS,
     a_repository,
@@ -15,9 +16,11 @@ from tests.harness.progress.report.helpers import (
     gate_done_verify_running,
     running_ticket,
 )
-from tests.harness.tickets.helpers import PHASE
+from tests.harness.tickets.file_lock.helpers import write_plan_with_files
+from tests.harness.tickets.helpers import APPROVED, FIELD, OTHER_AREA, PHASE, SAME_AREA, open_ticket, run
 
 USAGE_LINE = "10:58 week 72 resets 2026-12-04T09:00 | five 31\n"
+MANY_FILES = [f"backend/services/sales/src/erp_sales/storage/orders/order_repository_{n:02d}.py" for n in range(12)]
 
 
 def render(main: Path, *refs: str) -> str:
@@ -70,3 +73,44 @@ class TestProgressReport:
         cache.write_text(USAGE_LINE, encoding="utf-8")
         monkeypatch.setenv("ERP_USAGE_CACHE", str(cache))
         assert "📊 weekly usage: 72% (read at 10:58, resets 2026-12-04T09:00)" in render(main, PHASE)
+
+    def test_a_reason_that_lists_many_files_shows_three_and_how_many_more(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        write_plan_with_files(main, SAME_AREA, APPROVED, MANY_FILES)
+        open_ticket(main, SAME_AREA)
+        write_plan_with_files(main, OTHER_AREA, APPROVED, MANY_FILES)
+        waiting = render(main, PHASE).split(SECTIONS[1])[1].split(SECTIONS[2])[0]
+        shown = ", ".join(MANY_FILES[:3])
+        assert f"  - ✋ {SAME_AREA} is open: wait for it · file lock on {shown} … and 9 more" in waiting.splitlines()
+        assert str(main) not in waiting
+        assert all(name in run(main, "check", "--ticket", OTHER_AREA).stdout for name in MANY_FILES)
+
+    def test_no_line_of_the_report_is_longer_than_its_cap(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        write_plan_with_files(main, SAME_AREA, APPROVED, MANY_FILES)
+        open_ticket(main, SAME_AREA)
+        write_plan_with_files(main, OTHER_AREA, APPROVED, MANY_FILES)
+        monkeypatch.setenv("ERP_USAGE_CACHE", str(tmp_path / ("x" * 200) / ("y" * 200) / ("z" * 200)))
+        shown = render(main, PHASE).splitlines()
+        assert max(len(line) for line in shown) <= ProgressReport.LINE_MAX
+        assert any(line.startswith("- ⚠️ weekly usage: ") and line.endswith("…") for line in shown)
+
+    def test_the_milestone_counts_what_resolve_counts_and_names_the_roadmap_tickets_off_the_board(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        groups = TicketGroups()
+        members = groups.members(main, [PHASE])
+        left = len(groups.resolve(main, [PHASE]))
+        done = len([ticket for ticket in members if ticket in groups.rule.done.done_tickets(main)])
+        text = render(main, PHASE)
+        assert (done, left) == (1, 3)
+        assert f"· {done}/{len(members)} tickets done · ⏳ {left} left" in text
+        assert (
+            f"- 🗺️ {FIELD} is in the roadmap but not under {PHASE} on the board, so not counted: "
+            "python3 .claude/scripts/github/board.py bootstrap adds it." in text
+        )

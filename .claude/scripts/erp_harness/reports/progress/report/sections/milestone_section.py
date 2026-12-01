@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import os
+import re
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
@@ -23,6 +24,10 @@ class MilestoneSection:
         ACTIVE (Tuple[str, ...]): The states listed one line each in the milestone: every state but approved
             (listed in Waiting tickets) and merged.
         MOVING (Tuple[str, ...]): The states that keep a watch going.
+        SHOWN (int): The most files or areas a start-rule reason shows before ``… and N more``.
+        LISTED (re.Pattern[str]): A start-rule reason that names the ticket holding another, what both change and the
+            lock.
+        BOARD (str): The command that puts the roadmap's tickets on the board.
         groups (TicketGroups): The groups and the state of their tickets.
         group_report (GroupReport): The icons and labels of the states, and the pull request of a finished ticket.
         bars (ProgressBars): The bars and the plan tasks.
@@ -34,6 +39,10 @@ class MilestoneSection:
         - **The usage line is read from a file, never from the account**: the harness reads no credential. The
           session that wants it writes ``HH:MM week <pct> resets <iso> | ...`` in a file and names it in
           ``ERP_USAGE_CACHE``; without it the line is left out.
+        - **A start-rule reason is shortened here, never in the start rule**: ``tickets.py check`` still prints every
+          file, but the report gives one line per holding ticket, the first ``SHOWN`` files of each lock and how many
+          more, and leaves the main checkout out. T1.42 changes 485 files, and one Waiting tickets line of T1.44 grew
+          to 35 KB, more than a Monitor event shows.
     """
 
     USAGE_ENV: ClassVar[str] = "ERP_USAGE_CACHE"
@@ -48,6 +57,12 @@ class MilestoneSection:
     )
     ACTIVE: ClassVar[Tuple[str, ...]] = ("running", "code_review", "review", "planned", "planning", "no_plan")
     MOVING: ClassVar[Tuple[str, ...]] = ("running", "review", "planning")
+    SHOWN: ClassVar[int] = 3
+    LISTED: ClassVar[re.Pattern[str]] = re.compile(
+        r"^(?P<holder>\S+) (?P<state>.+?) and changes (?P<items>.+?)(?: too)?"
+        r": wait for it \((?P<lock>area|file) lock\)\.$"
+    )
+    BOARD: ClassVar[str] = "python3 .claude/scripts/github/board.py bootstrap"
 
     def __init__(
         self,
@@ -73,8 +88,47 @@ class MilestoneSection:
     # Internal Helpers Methods #
     ############################
 
-    def _detail(self, main: Path, row: GroupRow, areas: Dict[str, Dict[str, object]]) -> str:
-        """Return the line of one ticket: its state, its tasks and files, its pull request, what holds it, its areas."""
+    def _listed(self, items: List[str]) -> str:
+        """Return the first ``SHOWN`` items joined, followed by how many more there are."""
+        more = len(items) - self.SHOWN
+        return ", ".join(items[: self.SHOWN]) + (f" … and {more} more" if more > 0 else "")
+
+    def _reasons(self, main: Path, problems: List[str]) -> List[str]:
+        """Return the start-rule reasons of a ticket, short enough for the report: one line per ticket that holds it.
+
+        Args:
+            main (Path): The main checkout.
+            problems (List[str]): The reasons, as ``StartRule.problems`` gives them.
+
+        Returns:
+            List[str]: Such as ``✋ T1.42 is open: wait for it · area lock on backend/models · file lock on uv.lock``:
+            each holder with its locks, each lock with its first ``SHOWN`` files or areas, the main checkout left out
+            and any other path relative to it. A reason of another shape is kept, one line.
+        """
+        held: Dict[str, List[str]] = {}
+        for problem in problems:
+            text = re.sub(r" in " + re.escape(str(main)) + r"(?![\w.-])", "", problem).replace(f"{main.parent}/", "../")
+            found = self.LISTED.match(text)
+            if not found:
+                held.setdefault(text, [])
+                continue
+            head = f"{found.group('holder')} {found.group('state').rstrip(',')}: wait for it"
+            items = self._listed(found.group("items").split(", "))
+            held.setdefault(head, []).append(f"{found.group('lock')} lock on {items}")
+        return [f"✋ {' · '.join([head, *locks])}" for head, locks in held.items()]
+
+    def _detail(self, main: Path, row: GroupRow, areas: Dict[str, Dict[str, object]]) -> List[str]:
+        """Return the lines of one ticket.
+
+        Args:
+            main (Path): The main checkout.
+            row (GroupRow): The ticket and its state.
+            areas (Dict[str, Dict[str, object]]): The ticket graph.
+
+        Returns:
+            List[str]: Its line (its state, its tasks and files, its pull request, what it waits for, its areas), then
+            one nested ``✋`` line per ticket that holds it (``_reasons``), but the prerequisites ``⛓️`` already names.
+        """
         rule = self.groups.rule
         detail = GroupReport.LABEL[row.state]
         if row.state in ("running", "code_review"):
@@ -90,12 +144,13 @@ class MilestoneSection:
             detail += f" · ⛓️ waits for {', '.join(row.waits_for)}"
         if row.can_start:
             detail += " · ▶️ may start"
-        for problem in row.problems:
-            detail += f" · ✋ {problem}"
         area = ", ".join(sorted(rule.graph_file.area_of(areas, row.ticket)))
-        return f"{GroupReport.ICON[row.state]} {row.ticket}  {row.title[:60]} · {detail}" + (
+        line = f"- {GroupReport.ICON[row.state]} {row.ticket}  {row.title[:60]} · {detail}" + (
             f" · 🗂️ {area}" if area else ""
         )
+        named = f"{', '.join(row.waits_for)} not done yet " if row.waits_for else None
+        reasons = [problem for problem in row.problems if not (named and problem.startswith(named))]
+        return [line, *[f"  - {reason}" for reason in self._reasons(main, reasons)]]
 
     ############################
     # Publicly Exposed Methods #
@@ -116,12 +171,13 @@ class MilestoneSection:
             SETicketGroupError: When a reference is unknown or holds no ticket.
         """
         total = len(self.groups.members(main, refs))
+        off_board = tuple(self.groups.off_board(main, refs))
         rows = self.groups.rows(main, self.groups.resolve(main, refs))
         startable = tuple(row.ticket for row in rows if row.can_start)
         finished = all(row.state == "merged" for row in rows)
         moving = any(row.state in self.MOVING for row in rows) or bool(startable)
         self.logger.debug("Read the milestone %s: %d tickets, %d not done.", " ".join(refs), total, len(rows))
-        return GroupFacts(tuple(refs), total, tuple(rows), startable, finished or not moving)
+        return GroupFacts(tuple(refs), total, tuple(rows), startable, finished or not moving, off_board)
 
     def usage_line(self) -> str:
         """Return the weekly usage of the Claude account, from the file ``ERP_USAGE_CACHE`` names.
@@ -164,7 +220,20 @@ class MilestoneSection:
             f" · ⏳ {facts.total - facts.done} left",
             f"📊 {counts}",
         ]
-        lines += [f"- {self._detail(main, row, areas)}" for state in self.ACTIVE for row in rows if row.state == state]
+        if facts.off_board:
+            one = len(facts.off_board) == 1
+            lines.insert(
+                1,
+                f"🗺️ {self._listed(list(facts.off_board))} {'is' if one else 'are'} in the roadmap but not under "
+                f"{' '.join(facts.refs)} on the board, so not counted: {self.BOARD} adds {'it' if one else 'them'}.",
+            )
+        lines += [
+            line
+            for state in self.ACTIVE
+            for row in rows
+            if row.state == state
+            for line in self._detail(main, row, areas)
+        ]
         lines += [f"▶️ CAN START {ticket}" for ticket in facts.startable] or ["▶️ nothing may start now"]
         usage = self.usage_line()
         if usage:
@@ -184,8 +253,10 @@ class MilestoneSection:
             facts (GroupFacts): The milestone's tickets.
 
         Returns:
-            List[str]: One line per approved ticket, or one line saying there is none.
+            List[str]: The lines of each approved ticket, or one line saying there is none.
         """
         areas = self.groups.rule.graph_file.graph(main)
         approved = [row for row in facts.rows if row.state == "approved"]
-        return [f"- {self._detail(main, row, areas)}" for row in approved] or ["💤 no approved ticket is waiting"]
+        return [line for row in approved for line in self._detail(main, row, areas)] or [
+            "💤 no approved ticket is waiting"
+        ]

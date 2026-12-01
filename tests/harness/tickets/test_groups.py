@@ -9,12 +9,14 @@ from typing import List
 import pytest
 
 # First-party imports
+from erp_harness.tickets.group.ticket_groups import TicketGroups
 from tests.harness.tickets.helpers import (
     APPROVED,
     AWAITING,
     DONE,
     EPIC,
     FIELD,
+    GRAPH_ENV,
     ISSUES,
     NEXT,
     OTHER_AREA,
@@ -68,6 +70,16 @@ class TestGroups:
         self, tmp_path: Path, refs: List[str], expected: List[str]
     ) -> None:
         assert resolved(make_repo(tmp_path), *refs) == expected
+
+    @pytest.mark.parametrize(
+        ("refs", "expected"), [([PHASE], [FIELD]), ([f"#{ISSUES[PHASE]}"], [FIELD]), ([EPIC], []), ([NEXT], [])]
+    )
+    def test_a_phase_names_the_roadmap_tickets_the_board_does_not_hold_under_it(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refs: List[str], expected: List[str]
+    ) -> None:
+        main = make_repo(tmp_path)
+        monkeypatch.setenv(GRAPH_ENV, str(tmp_path / "graph.json"))
+        assert TicketGroups().off_board(main, refs) == expected
 
     def test_a_merged_ticket_is_left_out(self, tmp_path: Path) -> None:
         assert DONE not in resolved(make_repo(tmp_path), f"#{ISSUES[EPIC]}")
@@ -224,5 +236,5 @@ class TestGroups:
         report = run(main, "watch", PHASE, "--once").stdout
         assert f"🔄 {NEXT}" in report
         assert "CAN START" not in report
-        assert f"{NEXT} starts now and changes the same area" in report
+        assert f"✋ {NEXT} starts now: wait for it · area lock on the same area" in report
         assert lines(run(main, "next", PHASE)) == []

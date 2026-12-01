@@ -45,6 +45,7 @@ class ProgressReport:
     Attributes:
         SECTIONS (Tuple[str, ...]): The heading of each section, in order.
         KEPT_STARTS (Tuple[str, ...]): The starts of a line printed as it is: a list item, a table row, a heading.
+        LINE_MAX (int): The most characters of one line of a section, ``…`` included.
         FACTS_TIMEOUT_S (int): The seconds the milestone's facts may take (git, the ticket graph, GitHub).
         SECTION_TIMEOUT_S (int): The seconds any other section may take.
         groups (TicketGroups): The groups and the state of their tickets.
@@ -65,6 +66,8 @@ class ProgressReport:
           its section, and the other sections still print (``ReportGuard``).
         - It is printed as one block, so that one Monitor event holds the whole report, and every line of a section is
           a list item or a table row, so that Markdown never runs two lines into one.
+        - **No line is longer than ``LINE_MAX``**: a Monitor event cuts a long output, and one 35 KB line once hid
+          every section after it.
     """
 
     SECTIONS: ClassVar[Tuple[str, ...]] = (
@@ -76,6 +79,7 @@ class ProgressReport:
         "## ⏱️ Running for",
     )
     KEPT_STARTS: ClassVar[Tuple[str, ...]] = ("- ", "|", "#")
+    LINE_MAX: ClassVar[int] = 400
     FACTS_TIMEOUT_S: ClassVar[int] = 150
     SECTION_TIMEOUT_S: ClassVar[int] = 90
 
@@ -120,8 +124,9 @@ class ProgressReport:
     ############################
 
     def _item(self, line: str) -> str:
-        """Return a line of a section as a Markdown list item, a table row, a heading or a blank line kept as it is."""
-        return line if not line.strip() or line.lstrip().startswith(self.KEPT_STARTS) else f"- {line}"
+        """Return a line of a section as a list item, a table row, a heading or a blank line, cut to ``LINE_MAX``."""
+        item = line if not line.strip() or line.lstrip().startswith(self.KEPT_STARTS) else f"- {line}"
+        return item if len(item) <= self.LINE_MAX else f"{item[: self.LINE_MAX - 1]}…"
 
     def _milestone_parts(self, main: Path, refs: List[str]) -> Tuple[List[str], List[str], Optional[GroupFacts]]:
         """Return the lines of sections 1 and 2, and the milestone's facts when they could be read."""
