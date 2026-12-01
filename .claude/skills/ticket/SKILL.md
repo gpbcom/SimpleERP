@@ -45,6 +45,9 @@ approved brief or check is approved again and recorded in 📝 Events before the
 - **Gate:** `check_plan.py` runs again, then the start rule `tickets.py check` (TKT-16): every prerequisite merged on
   `origin/develop`, no open ticket on the same areas, no field ticket before its campaign. `/ticket-run <ID> --force`
   starts anyway on the person's decision.
+- **Stale paths (TKT-3):** at the gate, `check_plan_paths.py` reads the approved plan against the tree its merged
+  prerequisites left: a path the plan reads as existing that is not there and that no task creates stops the run
+  before any wave, for the person to fix and approve the plan (TKT-11).
 - **One checkout for every ticket (TKT-16):** `ticket_tree.py prepare` puts the main checkout on `feature/tickets`,
   the branch every running ticket shares (from `origin/develop` when no other ticket runs), and records the ticket's
   own files, starting with `docs/tickets/<ID>/`. Several tickets run at once, each touching only its own files. The
@@ -105,6 +108,7 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | --- | --- | --- |
 | `scripts/check_ticket.py` | `python3 .claude/skills/ticket/scripts/check_ticket.py <ID>` | `TICKET.md` against the template and `docs/specs/`: IDs, links, sections, screens (TKT-21) |
 | `scripts/check_plan.py` | `python3 .claude/skills/ticket/scripts/check_plan.py <ID> [--min-parallel N]` | The task graph of `PLAN.md`: ids, agents, dependencies, files, waves, the Playwright task of the screens (TKT-21) |
+| `scripts/check_plan_paths.py` | `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` | At the run gate only: every path the approved plan reads as existing is in the tree or made by one of its tasks (TKT-3) |
 | `scripts/spec_ids.py` | `python3 .claude/skills/ticket/scripts/spec_ids.py <ID>...` | Prints the page of each specification ID, or `unknown` |
 | `.claude/scripts/tickets/checks.py` | `python3 .claude/scripts/tickets/checks.py --ticket <ID> [--base develop]` | Every applicable check of the code and the specifications, with the verdict in JSON |
 | `.claude/scripts/tickets/ticket_tree.py` | `python3 .claude/scripts/tickets/ticket_tree.py <command> --ticket <ID>` | The uncommitted work: `prepare`, `status`, `start`, `handoff`, `integrate`, `track` (a coordinator's fix outside the plan), `diff`, `changes` (the files and lines table of `EXPLAIN.md`), `docs` (every file and line of `EXPLAIN.md` and `IMPLEMENTATION.md` is a working clickable link), `finish` (the single commit, refused while `docs` finds a problem) |

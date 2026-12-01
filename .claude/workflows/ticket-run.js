@@ -520,6 +520,11 @@ phase('Gate')
 // TKT-16: the start rule. Every prerequisite merged on develop, no open ticket on the same areas, no field ticket
 // before its campaign. --force (the person's choice) logs the problems and goes on. TKT-23: a ticket already done
 // (merged, or its issue closed) or already finished (its pull request open) is refused even with --force.
+// TKT-3, TKT-11: check_plan_paths.py reads the approved plan against the tree once its prerequisites are merged. A plan
+// is approved before they merge, and T1.12 stopped twice mid-run on it: K25 was to build in "T1.06's
+// .../api/http/app_builder.py", which T1.06 never built, and K26 owned the README of backend/services/, which T1.37
+// had removed. A stale path stops the run here, before prepare and any wave, for the person to fix the plan. With
+// --force (a prerequisite may not be merged) its problems are noted and the run goes on.
 // TKT-7: status and prepare run --brief. The gate reads their integrated tasks, home and tree, never the ticket's own
 // files, which a ticket of about 90 files printed twice, some 40 KB that overflowed the runner (gap 5 of T1.17).
 const PLAN_FILE = `docs/tickets/${ID}/PLAN.md`
@@ -531,7 +536,8 @@ const GATE_STEPS = [
   { name: 'review', command: `cat ${REVIEW_STATE}` },
   { name: 'plan', command: `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}` },
   { name: 'start', command: `python3 .claude/scripts/tickets/tickets.py check --ticket ${ID}${FORCE ? ' --force' : ''}` },
-  { name: 'prepare', command: `python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID} --brief`, when: ['status', 'outline', 'integrated', 'plan', 'start'] },
+  { name: 'paths', command: `python3 .claude/skills/ticket/scripts/check_plan_paths.py ${ID}`, when: ['plan'] },
+  { name: 'prepare', command: `python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID} --brief`, when: ['status', 'outline', 'integrated', 'plan', 'start', ...(FORCE ? [] : ['paths'])] },
   { name: 'board', command: `python3 .claude/scripts/github/board.py move --ticket ${ID} --status running`, when: ['prepare'] },
 ]
 const gate = await runSteps('', GATE_STEPS, { label: `gate ${ID}` })
@@ -553,6 +559,16 @@ if (!startRule.passed) {
     next: `Wait for what it names, or run /ticket-run ${ID} --force to start anyway.` }
 }
 if (startRule.problems.length) note(`Started with --force despite: ${startRule.problems.join(' / ')}`, '👤 person', '⚠️')
+const pathsCheck = verdictOf(gate.paths, { exit: 0, quiet: true })
+if (!pathsCheck.passed && !FORCE) {
+  return { ticket: ID, stopped: 'PLAN.md names paths that are not in the tree now that its prerequisites are merged (TKT-3)',
+    problems: pathsCheck.problems.length ? pathsCheck.problems : ['check_plan_paths.py did not report'],
+    next: `Nothing was started. Fix the plan in ${PLAN_FILE}: for each path named, point the brief at what the prerequisite really built, ` +
+      `give a task the path it creates, or drop the work that needs it; render it with python3 .claude/scripts/tickets/plan.py render --ticket ${ID}, ` +
+      `have the person approve the change, record it in 📝 Events with python3 .claude/scripts/reports/progress.py event --ticket ${ID} --row "| <the plan change> | 👤 person | 🟢 |", ` +
+      `then run /ticket-run ${ID} again (TKT-11).` }
+}
+if (!pathsCheck.passed) note(`Started with --force despite stale plan paths: ${pathsCheck.problems.join(' / ') || 'check_plan_paths.py did not report'}`, '👤 person', '⚠️')
 const outline = gate.outline.exit_code === 0 ? jsonOf(gate.outline.output) : null
 const integratedState = gate.integrated.exit_code === 0 ? jsonOf(gate.integrated.output) : null
 if (!Array.isArray(outline) || !outline.length || !integratedState) {
