@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build context: the repository root (uv.lock lives there).
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -15,7 +15,7 @@ COPY backend/platform/ backend/platform/
 COPY backend/devops/pyproject.toml backend/devops/
 RUN uv sync --locked --no-dev --package platform --no-editable
 
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1
 RUN apt-get update \
