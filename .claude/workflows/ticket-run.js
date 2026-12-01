@@ -234,7 +234,7 @@ function inHome(text) {
 // run was killed, on top of the first one's processes (TKT-27). A run that times out is an environment failure.
 function verifyPrompt() {
   return inHome(`Verify ticket ${ID}: python3 .claude/scripts/tickets/checks.py --ticket ${ID} checks only its own files. ` +
-    'Run it once, in the foreground, in one Bash call with timeout 600000, as your definition says; it may first wait for a heavy-work slot. ' +
+    'Run it once, in the foreground, in one Bash call with timeout 7200000, as your definition says; it may first wait for a heavy-work slot. ' +
     'Never run it again, in the background or otherwise: if the call times out, report it as one environment failure. ' +
     'Return every failure of its verdict as it printed it, one per offending file, each file its exact path: never merge, drop or shorten one (L-45).')
 }

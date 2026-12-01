@@ -116,11 +116,12 @@ worktree (`ticket_tree.py start` copies them), so the worktree is the tree the c
    pipe. The kernel closes the pipe when the harness process ends, however it ends, and the watchdog then kills every
    group still listed.
 
-The verifier runs `checks.py` once, in the foreground, in one Bash call of at most 600000 ms
+The verifier runs `checks.py` once, in the foreground, in one Bash call of at most 7200000 ms (2 hours)
 ([`verifier.md`](../../.claude/agents/verifier.md)). It never relaunches it: a call that times out is one failure
-flagged `environment`, and the workflow stops the run for the person. A gate that needs more than 10 minutes, its wait
-for a slot included, therefore stops the run: the lever is the Bash tool's limit (`BASH_MAX_TIMEOUT_MS` in the Claude
-Code settings) together with the verifier's timeout, which this change leaves at 600000 ms.
+flagged `environment`, and the workflow stops the run for the person. The Bash tool's own limit is 10 minutes by default, less than one full gate
+(`pytest tests` alone took about 8 minutes on 2026-12-01, before any wait for a slot). `.claude/settings.json` raises it
+with `"env": {"BASH_MAX_TIMEOUT_MS": "7200000"}`, and the verifier's timeout matches it, so only a gate that runs
+past 2 hours, its wait for a slot included, stops the run.
 
 ## Settings
 

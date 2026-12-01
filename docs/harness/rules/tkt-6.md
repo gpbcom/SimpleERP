@@ -99,7 +99,7 @@ run with the same key prints that verdict with `reused` and runs only the checks
 view`), which change between runs; one byte changed in the code, a failed verdict or `--no-reuse` runs every check.
 
 **The verifier runs `checks.py` once, in the foreground, and never again in that round**: one Bash call with a
-timeout of 600000 ms, never `nohup`, `&`, `run_in_background` or a wait loop (`pgrep -f` on a pattern matches its own
+timeout of 7200000 ms (the limit `BASH_MAX_TIMEOUT_MS` sets in `.claude/settings.json`), never `nohup`, `&`, `run_in_background` or a wait loop (`pgrep -f` on a pattern matches its own
 loop). A call that times out is one failure flagged `environment` (`check: checks.py`), which stops the run for the
 person. `checks.py` stays the full gate, whatever the worker's light hook ran (TKT-13): its code checks wait for and
 hold one of the machine's heavy-work slots (TKT-16), and every command they run is in a process group of its own,

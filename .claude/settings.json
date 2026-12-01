@@ -1,4 +1,7 @@
 {
+    "env": {
+        "BASH_MAX_TIMEOUT_MS": "7200000"
+    },
     "permissions": {
         "allow": [
             "Bash(python3 .claude/scripts/github/board.py show:*)",

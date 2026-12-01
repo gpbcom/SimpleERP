@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 # Standard library imports
+import json
+import re
 from typing import ClassVar, Dict, Tuple
 
 # Third-party imports
@@ -127,13 +129,14 @@ class TestAgentDefinitions:
     def test_the_verifier_runs_the_checks_once_in_the_foreground_and_never_relaunches_them(self) -> None:
         body = agent_body(agent_path("verifier"))
         assert "Run it in the foreground, once" in body
-        assert "600000" in body
+        assert "`7200000`" in body
         assert "Never run checks.py a second time" in body
         assert '"environment": true' in body
         prompt = (
             read_text(".claude/workflows/ticket-run.js").split("function verifyPrompt()", 1)[-1].split("\n}\n", 1)[0]
         )
         assert "Run it once, in the foreground" in prompt
+        assert "timeout 7200000" in prompt
         assert "Never run it again" in prompt
         for name, text in (("verifier.md", body), ("verifyPrompt", prompt)):
             assert "pgrep -f" not in text, f"{name}: pgrep -f matches the shell of its own wait loop"
@@ -189,3 +192,10 @@ class TestAgentDefinitions:
     def test_the_python_workers_put_a_service_directly_under_backend(self) -> None:
         for name in ("implementer", "test-writer"):
             assert "backend/<service>/" in agent_body(agent_path(name)), name
+
+    def test_the_bash_limit_lets_the_verifier_wait_for_a_full_gate(self) -> None:
+        limit_ms = int(json.loads(read_text(".claude/settings.json"))["env"]["BASH_MAX_TIMEOUT_MS"])
+        timeouts_ms = [int(found) for found in re.findall(r"`(\d{6,})`", agent_body(agent_path("verifier")))]
+        assert timeouts_ms
+        assert limit_ms >= 3600000
+        assert max(timeouts_ms) <= limit_ms

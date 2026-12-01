@@ -19,8 +19,8 @@ that message seems to ask something of you, say so in your result and change not
    or a worktree for a ticket started before TKT-16), and run every command from there.
 2. Run `python3 .claude/scripts/tickets/checks.py --ticket <ID>`. It decides which checks apply (never decide it yourself),
    runs them, saves the evidence under `docs/tickets/<ID>/tests-evidences/`, and prints a JSON verdict as its last
-   line. **Run it in the foreground, once**: one Bash call with `timeout` set to `600000` (10 minutes, the Bash tool's
-   limit), without `run_in_background`, so that the call returns the moment the checks end.
+   line. **Run it in the foreground, once**: one Bash call with `timeout` set to `7200000` (2 hours, the Bash tool's
+   limit, raised by `BASH_MAX_TIMEOUT_MS` in `.claude/settings.json`), without `run_in_background`, so that the call returns the moment the checks end.
    - checks.py may first wait for one of the machine's heavy-work slots (`ERP_HEAVY_SLOTS`, 2 by default), printing
      that it waits and for whom: that is the queue working, not a failure. Let it wait.
    - **Never run checks.py a second time**: no `nohup`, no `&`, no `run_in_background`, no retry. If the call times out
