@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build context: the repository root (pnpm-lock.yaml lives there).
-FROM node:26-alpine AS build
+FROM node:22-alpine AS build
 RUN npm install --global corepack@latest && corepack enable
 WORKDIR /repo
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
