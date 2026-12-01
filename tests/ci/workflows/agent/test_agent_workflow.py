@@ -52,6 +52,7 @@ class TestAgentWorkflow:
             "artifact_paths",
             "extra_allowed_tools",
             "allowed_tools",
+            "ref",
         }
         assert set(self.inputs()) == expected
 

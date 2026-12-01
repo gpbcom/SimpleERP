@@ -33,6 +33,7 @@ class TestWorkflowSecurity:
         "python.yml",
         "qa-ci.yml",
         "release.yml",
+        "revisions.yml",
         "spec-checks.yml",
         "spec-pull-request.yml",
         "specs-feature.yml",

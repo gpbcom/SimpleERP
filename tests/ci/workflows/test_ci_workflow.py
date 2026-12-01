@@ -26,7 +26,7 @@ class TestCiWorkflow:
         "images",
     }
     JOBS: ClassVar[Set[str]] = {"changes", "python", "typescript", "terraform", "helm", "images", "result"}
-    PUSH_BRANCHES: ClassVar[List[str]] = ["master", "develop", "release/**", "hotfix/**"]
+    PUSH_BRANCHES: ClassVar[List[str]] = ["master", "develop", "release/**", "hotfix/**", "feature/**", "bugfix/**"]
     PULL_REQUEST_BASES: ClassVar[List[str]] = ["develop", "master", "release/**"]
     CHECK_JOBS: ClassVar[Set[str]] = {"changes", "python", "typescript", "terraform"}
     IMAGES_PERMISSIONS: ClassVar[Dict[str, str]] = {"contents": "read", "packages": "write", "id-token": "write"}

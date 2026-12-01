@@ -11,6 +11,8 @@ on:
       - develop
       - "release/**"
       - "hotfix/**"
+      - "feature/**"
+      - "bugfix/**"
   pull_request:
     branches:
       - develop
