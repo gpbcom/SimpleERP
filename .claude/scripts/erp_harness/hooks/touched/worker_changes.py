@@ -187,20 +187,6 @@ class WorkerChanges:
                     index += 1
         return sorted(f for f in found if f and (top / f).exists())
 
-    def tree_changes(self, top: Path) -> List[str]:
-        """Return every file the worktree holds differently from ``HEAD``: the ticket's earlier waves and the worker's.
-
-        Args:
-            top (Path): The worktree.
-
-        Returns:
-            List[str]: The files, deleted ones too, so that the clean tree deletes them.
-        """
-        tree = self.snapshot(top)
-        if not tree:
-            return []
-        return sorted(name for name in self.git(top, "diff", "--name-only", "HEAD", tree)[1].splitlines() if name)
-
     def other_task_tests(self, top: Path, git_dir: Path, own: List[str]) -> Set[str]:
         """Return the test files of the ticket's other tasks: in the tree the worker started from, not in ``HEAD``.
 

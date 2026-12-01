@@ -3,7 +3,7 @@
   "rules": [
     {
       "name": "ruff check",
-      "match": "^(?:backend|plugins|sdk|tests|\\.claude)/.+\\.py$",
+      "match": "^(?:backend|plugins|sdk|tests|\\.claude|\\.github)/.+\\.py$",
       "run": [
         "uv",
         "run",
@@ -14,7 +14,7 @@
     },
     {
       "name": "ruff format",
-      "match": "^(?:backend|plugins|sdk|tests|\\.claude)/.+\\.py$",
+      "match": "^(?:backend|plugins|sdk|tests|\\.claude|\\.github)/.+\\.py$",
       "run": [
         "uv",
         "run",
@@ -86,7 +86,8 @@
         "--frozen-lockfile",
         "--prefer-offline"
       ],
-      "needs": "pnpm-workspace.yaml"
+      "needs": "pnpm-workspace.yaml",
+      "unless": "node_modules"
     },
     {
       "name": "pnpm lint {1}",

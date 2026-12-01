@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 # Standard library imports
-import os
-import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.checks.check_tools import CheckTools
+from erp_harness.checks.load.group_runs import GroupRuns
+from erp_harness.checks.load.heavy_slots import HeavySlots
+from erp_harness.checks.models.exceptions import SESlotWaitError
 from erp_harness.hooks.touched.builtin_checks import BuiltinChecks
 from erp_harness.hooks.touched.failure_classifier import FailureClassifier
 from erp_harness.hooks.touched.selection.check_planner import CheckPlanner
@@ -16,10 +17,11 @@ from erp_harness.hooks.touched.worker_changes import WorkerChanges
 
 
 class TouchedChecksRunner:
-    """The run of every check a worker's own files call for, in a clean tree, when the worker stops (TKT-13).
+    """The run of every check a worker's own files call for, in its own worktree, when the worker stops (TKT-13).
 
     Attributes:
         TIMEOUT_S (int): How long one check may run.
+        WAIT_LIMIT_S (int): How long the hook waits for a heavy-work slot before it leaves its checks to the verifier.
         TAIL_LINES (int): How many lines of a failed check's output are sent back.
         NOT_FOUND_CODE (int): The exit code given when a check's program is not installed.
         TIMED_OUT_CODE (int): The exit code given when a check runs too long.
@@ -29,13 +31,22 @@ class TouchedChecksRunner:
         classifier (FailureClassifier): Judges a failed check.
         builtins (BuiltinChecks): The checks the hook makes itself.
         notes (List[str]): The notes for the person, in the order they arise: the hook prints them on stderr.
+        slots (HeavySlots): The machine-wide queue of the heavy work, shared with ``checks.py``.
+        groups (GroupRuns): Runs each check in its own process group, and kills the whole group.
         logger (Logger): Logger instance.
 
     Notes:
-        - The checks run in a clean worktree of ``HEAD`` holding the worker's tree without its ignored files (no
-          built output, no ``node_modules``), made and removed by the verifier's ``CleanTrees.isolated_tree`` and
-          ``remove_tree`` (TKT-6, TKT-27): what fails in the verifier's clean tree fails here first.
-        - **The clean tree is always removed**, whether the checks pass, fail or raise.
+        - **The checks run in the worker's own worktree, never in a clean tree** (2026-12-01): a clean tree is a
+          checkout of about 94,000 files with a new ``.venv``, and up to 8 workers made one each at every stop while
+          the verifiers made theirs, which took the load to 100 to 150 on 22 cores and filled memory and swap. The
+          worktree keeps its ``.venv`` and ``node_modules`` from one stop to the next. What a clean tree caught here,
+          a file the worktree built but git ignores (T0.15's ``dist/tokens.css``), the verifier's ``checks.py``
+          still catches in its own clean tree, the full gate (TKT-6).
+        - **The commands hold a heavy-work slot** (``HeavySlots``, ``ERP_HEAVY_SLOTS``, TKT-16) for the whole run,
+          taken only once a command is planned. A hook that has none after ``WAIT_LIMIT_S`` leaves its checks to the
+          verifier with a note, before Claude Code's own timeout of the hook (1,800 s) ends it.
+        - Each check runs in a process group of its own, killed whole on its timeout or when the hook is stopped
+          (``GroupRuns``, TKT-27).
     """
 
     TIMEOUT_S: ClassVar[int] = 600
@@ -43,6 +54,7 @@ class TouchedChecksRunner:
     NOT_FOUND_CODE: ClassVar[int] = 127
     TIMED_OUT_CODE: ClassVar[int] = 124
     PYTEST_EXIT_NO_TESTS: ClassVar[int] = 5
+    WAIT_LIMIT_S: ClassVar[int] = 1200
 
     def __init__(
         self,
@@ -51,6 +63,8 @@ class TouchedChecksRunner:
         classifier: FailureClassifier,
         builtins: BuiltinChecks,
         notes: List[str],
+        slots: Optional[HeavySlots] = None,
+        groups: Optional[GroupRuns] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the runner.
@@ -61,6 +75,8 @@ class TouchedChecksRunner:
             classifier (FailureClassifier): Judges a failed check.
             builtins (BuiltinChecks): The checks the hook makes itself.
             notes (List[str]): The notes for the person, shared with the other parts of the hook.
+            slots (Optional[HeavySlots]): The queue of the heavy work. Defaults to the repository's.
+            groups (Optional[GroupRuns]): Runs the checks in their own process groups. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.changes = changes
@@ -68,6 +84,8 @@ class TouchedChecksRunner:
         self.classifier = classifier
         self.builtins = builtins
         self.notes = notes
+        self.slots = slots if slots else HeavySlots()
+        self.groups = groups if groups else GroupRuns()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -75,10 +93,10 @@ class TouchedChecksRunner:
     ############################
 
     def _run_command(self, root: Path, argv: List[str], env: Dict[str, str]) -> Tuple[int, str]:
-        """Run one check from the tree checked.
+        """Run one check from the worktree, in a process group of its own.
 
         Args:
-            root (Path): The tree checked.
+            root (Path): The worktree.
             argv (List[str]): The command line.
             env (Dict[str, str]): The variables it adds to the environment.
 
@@ -86,40 +104,44 @@ class TouchedChecksRunner:
             Tuple[int, str]: Its exit code and its output.
         """
         try:
-            result = subprocess.run(
-                argv,
-                cwd=root,
-                capture_output=True,
-                text=True,
-                timeout=self.TIMEOUT_S,
-                check=False,
-                env={**os.environ, **env} if env else None,
-            )
+            code, output = self.groups.run_group(argv, root, env, self.TIMEOUT_S)
         except FileNotFoundError:
             return self.NOT_FOUND_CODE, f"command not found: {argv[0]}"
-        except subprocess.TimeoutExpired:
+        if code is None:
             return self.TIMED_OUT_CODE, f"timed out after {self.TIMEOUT_S} s"
-        return result.returncode, (result.stdout + result.stderr).strip()
+        return code, output
 
-    def _clean_tree(self, top: Path, checks: Optional[CheckTools]) -> Path:
-        """Return a clean worktree holding the worker's tree without its ignored files.
+    def _run_planned(
+        self, top: Path, rules: List[Dict[str, object]], own: List[str], checks: Optional[CheckTools], others: List[str]
+    ) -> List[Tuple[str, str]]:
+        """Run the planned checks in the worktree and return the blocking failures.
 
         Args:
             top (Path): The worker's worktree.
+            rules (List[Dict[str, object]]): The rules of the catalogue.
+            own (List[str]): The worker's own files.
             checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
+            others (List[str]): The test files of the ticket's other tasks.
 
         Returns:
-            Path: The clean tree, or ``top`` when none can be made.
+            List[Tuple[str, str]]: The blocking failures, each with the name of its check and the tail of its output.
         """
-        if checks is None:
-            return top
-        try:
-            checks.trees.sweep_stale_trees(top)
-            return Path(checks.trees.isolated_tree(self.changes.tree_changes(top), top))
-        except (RuntimeError, OSError) as error:
-            self.logger.info("No clean tree for the checks (%s).", type(error).__name__)
-            self.notes.append(f"note: no clean tree for the checks ({type(error).__name__}), they run in the worktree.")
-            return top
+        failures: List[Tuple[str, str]] = []
+        tests_only = self.planner.only_tests(own)
+        for name, argv, env, kind in self.planner.plan_commands(top, rules, own, checks):
+            code, output = self._run_command(top, argv, env)
+            if code == 0 or (kind == "pytest-collect" and code == self.PYTEST_EXIT_NO_TESTS):
+                continue
+            if self.classifier.missing_tool(code, output, top, checks):
+                self.notes.append(f"note: {name} skipped, a tool or a third-party module is missing.")
+                continue
+            blocking, note = self.classifier.classify(kind, output, top, tests_only, set(others), checks)
+            if not blocking:
+                self.notes.append(f"note: {name}: {note}")
+                continue
+            self.logger.info("The check %s failed with exit code %d.", name, code)
+            failures.append((name, "\n".join(output.splitlines()[-self.TAIL_LINES :])))
+        return failures
 
     def _builtin_names(self, rules: List[Dict[str, object]]) -> Dict[str, str]:
         """Return the built-in rules the catalogue lists, by kind, with their names.
@@ -170,25 +192,15 @@ class TouchedChecksRunner:
                 failures.append((builtins[kind], "\n".join(sorted({text for _, text in problems}))))
         if not self.planner.plan_commands(top, rules, own, checks):
             return failures
-        tests_only = self.planner.only_tests(own)
-        others = self.changes.other_task_tests(top, git_dir, own)
-        root = self._clean_tree(top, checks)
+        others = sorted(self.changes.other_task_tests(top, git_dir, own))
+        holder = f"hook {ticket or 'worker'} {top.name}"
         try:
-            for name, argv, env, kind in self.planner.plan_commands(root, rules, own, checks):
-                code, output = self._run_command(root, argv, env)
-                output = output.replace(str(root), str(top)) if root != top else output
-                if code == 0 or (kind == "pytest-collect" and code == self.PYTEST_EXIT_NO_TESTS):
-                    continue
-                if self.classifier.missing_tool(code, output, root, checks):
-                    self.notes.append(f"note: {name} skipped, a tool or a third-party module is missing.")
-                    continue
-                blocking, note = self.classifier.classify(kind, output, root, tests_only, others, checks)
-                if not blocking:
-                    self.notes.append(f"note: {name}: {note}")
-                    continue
-                self.logger.info("The check %s failed with exit code %d.", name, code)
-                failures.append((name, "\n".join(output.splitlines()[-self.TAIL_LINES :])))
-        finally:
-            if root != top and checks is not None:
-                checks.trees.remove_tree(root, top)
+            with self.slots.held(top, holder, wait_limit_s=self.WAIT_LIMIT_S):
+                failures.extend(self._run_planned(top, rules, own, checks, others))
+        except SESlotWaitError as error:
+            self.logger.warning("%s had no heavy-work slot: its checks are left to the verifier.", holder)
+            self.notes.append(
+                f"note: no heavy-work slot freed itself within {self.WAIT_LIMIT_S} s (held by {error.holders}), "
+                "so the checks were not run here: the verifier runs them."
+            )
         return failures

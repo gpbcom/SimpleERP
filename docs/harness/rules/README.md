@@ -31,6 +31,14 @@ agent graph of `.claude/agents/` and `.claude/workflows/`. They apply to the per
 | Code rules | `AGENT.md` at the repository root |
 | Toolchains | uv (Python 3.13: ruff, mypy, pytest), pnpm (Node 22: the front ends, Vitest, Playwright), terraform and helm |
 
+## Design pages
+
+How parts of the harness work, beyond what one rule says:
+
+- [The load of the checks](../check-load.md): the machine-wide queue of the heavy work (`ERP_HEAVY_SLOTS`), the
+  worker's light stop hook against the verifier's full gate, process groups that leave no process behind, and the
+  VS Code settings that keep the editor off the workers' worktrees (TKT-6, TKT-13, TKT-16, TKT-27).
+
 ## The rules
 
 | ID | Rule |
@@ -61,7 +69,7 @@ agent graph of `.claude/agents/` and `.claude/workflows/`. They apply to the per
 | [TKT-24](tkt-24.md) | Harness scripts run anywhere: a shallow CI checkout, no local develop, no GitHub |
 | [TKT-25](tkt-25.md) | A branch lives as long as its work: only a live branch is rebased, the rest is deleted after a backup, and `master` is never rewritten |
 | [TKT-26](tkt-26.md) | A release reaches `master` by itself, with its changelog, its release notes and its test reports |
-| [TKT-27](tkt-27.md) | The harness cleans up after itself: every temporary file, folder and worktree goes when its run ends, even a killed one |
+| [TKT-27](tkt-27.md) | The harness cleans up after itself: every temporary file, folder, worktree and process goes when its run ends, even a killed one |
 | [TKT-28](tkt-28.md) | Every branch of the person's work is pushed with its pull request labelled `automerge`, without asking first |
 | [TKT-29](tkt-29.md) | Every folder's README is as professional as the root one, with a Mermaid diagram, a fresh graphify graph and the prose of how it works |
 | [TKT-30](tkt-30.md) | When a phase is done, the harness-efficiency analysis writes `docs/tickets/HARNESS-EFFICIENCY-P<n>.md`, with its ranked levers, before the next phase starts |

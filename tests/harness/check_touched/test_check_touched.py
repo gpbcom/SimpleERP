@@ -131,7 +131,7 @@ class TestCheckTouched:
         "path",
         [".claude/hooks/x.py", ".claude/scripts/x.py", ".claude/scripts/tickets/x.py", ".claude/skills/a/scripts/x.py"],
     )
-    def test_a_harness_script_change_lists_the_repository_tests_once_they_exist(
+    def test_a_harness_script_change_lists_the_convention_tests_once_they_exist(
         self, tmp_path: Path, path: str
     ) -> None:
         main = make_repo(tmp_path, None, detector_files())
@@ -140,8 +140,10 @@ class TestCheckTouched:
         script.parent.mkdir(parents=True, exist_ok=True)
         script.write_text("x = 1\n", encoding="utf-8")
         assert "pytest" not in run_hook(worker, "--dry-run").stdout
-        (worker / "tests" / "harness" / "x").mkdir(parents=True)
+        (worker / "tests" / "conventions").mkdir(parents=True)
+        listed = run_hook(worker, "--dry-run").stdout
         assert (
-            "pytest tests: uv run --all-packages pytest tests -q -n 2 -o verbosity_assertions=2"
-            in run_hook(worker, "--dry-run").stdout
+            "pytest tests/conventions: uv run --all-packages pytest tests/conventions -q -n 2 -o verbosity_assertions=2"
+            in listed
         )
+        assert "pytest tests:" not in listed

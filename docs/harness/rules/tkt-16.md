@@ -50,12 +50,20 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   so two tickets that each stay within the limit would otherwise break it together, unseen until CI. The worker's stop
   hook runs the same count, and sends back a task that changes a file another open ticket owns, before `integrate`
   refuses it (TKT-13).
-- **One end-to-end step at a time on the machine.** The end-to-end step of `checks.py` (TKT-6: `compose up`,
-  Playwright, `compose down` and the removal of its images) runs under `fcntl.flock` on
-  `<git common dir>/erp/locks/e2e.lock`, which every checkout, worktree and clean tree of the repository shares: two
-  tickets' checks run theirs one after the other. The waiting checks log every minute who holds it (its process,
-  ticket and start time, written in the file), and the kernel releases the lock when its holder dies, so it never
-  deadlocks. Outside a repository the step runs without it, with a warning (TKT-24).
+- **At most `ERP_HEAVY_SLOTS` heavy runs at once on the machine, and one end-to-end step.** Every run of `checks.py`
+  that runs the code checks (from its clean tree to its removal) and every SubagentStop hook run that runs a command
+  (TKT-13) holds one slot of a machine-wide counting semaphore: `fcntl.flock` on
+  `<git common dir>/erp/locks/heavy/slot-<n>.lock`, `ERP_HEAVY_SLOTS` slots (2 by default), shared by every checkout,
+  worktree and clean tree of the repository (`HeavySlots`). A run beyond them waits, tries every slot every 2 s (no
+  busy loop) and logs every minute what it waits for and who holds each slot (its process, what it runs and since
+  when, written in the slot file); a waiting run writes the same in `waiting-<pid>.txt` beside the slots. A reused
+  verdict holds no slot. A process that holds a slot sets `ERP_HEAVY_SLOT_HELD` for its children, so a harness
+  command a test runs under it takes none. Inside its slot, the end-to-end step of `checks.py` (TKT-6: `compose up`,
+  Playwright, `compose down` and the removal of its images) also holds `<git common dir>/erp/locks/e2e.lock`, a lock
+  of one slot (`E2eLock`): two tickets' checks run theirs one after the other, and the locks are always taken in that
+  order, so they never wait on each other in a circle. The kernel releases a slot when its holder dies, so neither
+  deadlocks. Outside a repository the work runs without them, with a warning (TKT-24). How to see the queue:
+  [the design of the checks' load](../check-load.md).
 - `finish` commits the lock files rebuilt from the ticket's own files, never the shared checkout's (TKT-5).
 - **The derived files belong to no ticket**: `backend/models/importers.yaml` (written by `python3
   .github/scripts/models/importers.py write`) and the graph (`.graphify/`) of each container folder, a folder whose
@@ -98,7 +106,11 @@ reaches the packages that import it, which the areas of the graph alone do not s
 also makes `importers.yaml` and the graphs of the folders above it stale: held by the tickets, these few files would
 put every ticket of the shared checkout behind one file lock. On 2026-12-01 two end-to-end steps of T1.40 ran at
 once on one machine of 22 cores and 30 GiB: the load reached about 90 with under 3 GiB free, and 33 Playwright tests
-failed on timeouts only, which the fixers then tried to get past by editing the tests.
+failed on timeouts only, which the fixers then tried to get past by editing the tests. Later that day, with one or
+two tickets verifying, the load reached 100 to 150 on 22 cores and the memory and the swap filled up: each
+`checks.py` run and each of up to 8 workers' SubagentStop hooks made its own clean tree of about 94,000 files with a
+new `.venv`, ran mypy cold and the repository suite, and a verifier relaunched `nohup checks.py` on top of a run that
+was killed. The e2e lock only serialised Playwright; the whole heavy work now waits in one queue.
 
 **Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass, among them
 `tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py` (a manifest holds its lock file),
@@ -106,6 +118,10 @@ failed on timeouts only, which the fixers then tried to get past by editing the 
 `tests/harness/check_touched/runs/test_check_touched_open_tickets.py` (the folder limit across tickets, in the verifier
 and in the worker), `tests/harness/checks/e2e_load/test_checks_e2e_lock.py` (the whole end-to-end step holds the lock
 in git's common directory, a second step waits for the first and says so, a killed holder releases it),
+`tests/harness/checks/load/test_heavy_slots.py` (a run beyond the slots starts only once another ends, a slot is freed
+when its holder is killed, a waiting run says what it waits for and who holds the slots, `ERP_HEAVY_SLOTS` sets their
+number, a run under a holder takes no second slot, the slots are in git's common directory),
+`tests/harness/check_touched/runs/test_check_touched_worktree.py` (the hook's checks hold a slot),
 `tests/harness/ticket_tree/test_ticket_tree_follow_develop.py` (nothing `develop` deleted or
 moved stays behind, a ticket's own files untouched),
 `tests/harness/tickets/start_rule/test_tickets_next_agrees_with_check.py` (`next`, `watch` and `check` agree on every

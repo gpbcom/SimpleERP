@@ -28,9 +28,14 @@ class CheckTouchedCommand(HarnessCommand):
     ``builtin`` is checked by the hook itself: ``ownership`` (a file another open ticket owns, TKT-16) and ``structure``
     (a folder over the limit of AGENT.md once the open tickets are merged), for a ticket's worker only.
 
-    The checks run in a clean worktree of ``HEAD`` holding the worker's tree, made and removed by ``checks.py`` (TKT-6,
-    TKT-27). A change made only of tests (Markdown aside) runs no test: it loads them, and an import of code not written
-    yet is expected (TKT-4, TKT-19). A missing tool is a note, never a failure.
+    The checks run in the worker's own worktree, never in a clean tree: ruff on the changed files, mypy on the changed
+    packages, the tests of the changed parts only (each package's own ``tests/``, the changed repository test folders,
+    ``tests/conventions`` for package or harness code, never the whole ``tests/``), the front ends' checks, and
+    ``pnpm install`` only where ``node_modules`` is missing. The verifier's ``checks.py`` stays the full gate (TKT-6).
+    A change made only of documentation (Markdown, ``docs/``, a ``README``, ``.graphify/``) runs nothing at all. The
+    commands hold one of the machine's heavy-work slots (``ERP_HEAVY_SLOTS``, shared with ``checks.py``), each in a
+    process group of its own (TKT-27). A change made only of tests (Markdown aside) runs no test: it loads them, and an
+    import of code not written yet is expected (TKT-4, TKT-19). A missing tool is a note, never a failure.
 
     Usage: Claude Code runs it when a sub-agent stops, with the payload on stdin: ``python3
     .claude/hooks/check_touched.py [--dry-run]``. Outside a linked worktree it does nothing. It exits 0 when nothing
@@ -146,6 +151,9 @@ class CheckTouchedCommand(HarnessCommand):
         catalogue = self.planner.catalogue(top)
         rules = list(catalogue["rules"])  # type: ignore[call-overload]
         own = self.changes.changed_files(top, git_dir)
+        if self.planner.only_documentation(own):
+            self.logger.debug("Only documentation changed: nothing to check.")
+            return self._verdict(git_dir, catalogue, [])
         checks = self.scripts.load_checks() if own else None
         if dry_run:
             for name, command, env, _ in self.planner.plan_commands(top, rules, own, checks):
