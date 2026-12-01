@@ -48,3 +48,11 @@ class SETriageInvalidState(SEInvalidTriageException):
 
 class SETriageInvalidTicket(SEInvalidTriageException):
     """Exception raised when an invalid ``ticket`` is provided."""
+
+
+class SETriageInvalidTarget(SEInvalidTriageException):
+    """Exception raised when an invalid ``target`` is provided."""
+
+
+class SETriageInvalidTimeLeft(SEInvalidTriageException):
+    """Exception raised when an invalid ``time_left`` is provided."""

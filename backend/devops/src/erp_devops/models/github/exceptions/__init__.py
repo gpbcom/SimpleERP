@@ -5,6 +5,14 @@ from erp_devops.models.github.exceptions.github_installation_token_exceptions im
     SEGithubInstallationTokenInvalidToken,
     SEInvalidGithubInstallationTokenException,
 )
+from erp_devops.models.github.exceptions.github_issue_query_exceptions import (
+    SEGithubIssueQueryInvalidLabel,
+    SEInvalidGithubIssueQueryException,
+)
+from erp_devops.models.github.exceptions.github_sub_issue_link_exceptions import (
+    SEGithubSubIssueLinkInvalidSubIssueId,
+    SEInvalidGithubSubIssueLinkException,
+)
 from erp_devops.models.github.exceptions.user_feature_exceptions import (
     SEInvalidUserFeatureException,
     SEUserFeatureInvalidIssue,
@@ -21,7 +29,11 @@ from erp_devops.models.github.exceptions.user_ticket_exceptions import (
 __all__ = [
     "SEGithubInstallationTokenInvalidExpiresAt",
     "SEGithubInstallationTokenInvalidToken",
+    "SEGithubIssueQueryInvalidLabel",
+    "SEGithubSubIssueLinkInvalidSubIssueId",
     "SEInvalidGithubInstallationTokenException",
+    "SEInvalidGithubIssueQueryException",
+    "SEInvalidGithubSubIssueLinkException",
     "SEInvalidUserFeatureException",
     "SEInvalidUserTicketException",
     "SEUserFeatureInvalidIssue",

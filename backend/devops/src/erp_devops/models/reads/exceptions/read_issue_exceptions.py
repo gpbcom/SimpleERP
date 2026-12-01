@@ -10,6 +10,14 @@ class SEInvalidReadIssueException(Exception):
     """
 
 
+class SEReadIssueInvalidHtmlUrl(SEInvalidReadIssueException):
+    """Exception raised when an invalid ``html_url`` is provided."""
+
+
+class SEReadIssueInvalidId(SEInvalidReadIssueException):
+    """Exception raised when an invalid ``id`` is provided."""
+
+
 class SEReadIssueInvalidLabels(SEInvalidReadIssueException):
     """Exception raised when an invalid ``labels`` is provided."""
 

@@ -6,7 +6,7 @@ from typing import Dict, Type
 import pytest
 from pydantic import BaseModel, JsonValue
 
-from erp_devops.service.reads.list_pager import ListPager
+from erp_devops.service.request.request_service import RequestService
 
 
 class TestPageFilter:
@@ -75,7 +75,7 @@ class TestPageFilter:
         assert self.model().model_validate(self.valid_fields()).filters == {}
 
     def test_the_default_limit_is_the_server_page_size(self) -> None:
-        assert self.model().LIMIT_DEFAULT == ListPager.LIMIT_MAX
+        assert self.model().LIMIT_DEFAULT == RequestService.LIMIT_MAX
 
     def test_round_trip(self) -> None:
         built = self.model().model_validate(self.valid_fields())

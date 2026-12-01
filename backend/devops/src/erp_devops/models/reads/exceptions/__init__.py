@@ -9,6 +9,8 @@ from erp_devops.models.reads.exceptions.list_page_exceptions import (
 )
 from erp_devops.models.reads.exceptions.read_issue_exceptions import (
     SEInvalidReadIssueException,
+    SEReadIssueInvalidHtmlUrl,
+    SEReadIssueInvalidId,
     SEReadIssueInvalidLabels,
     SEReadIssueInvalidNumber,
     SEReadIssueInvalidUpdatedAt,
@@ -90,6 +92,8 @@ __all__ = [
     "SEPageFilterInvalidCursor",
     "SEPageFilterInvalidLimit",
     "SEPageFilterInvalidView",
+    "SEReadIssueInvalidHtmlUrl",
+    "SEReadIssueInvalidId",
     "SEReadIssueInvalidLabels",
     "SEReadIssueInvalidNumber",
     "SEReadIssueInvalidUpdatedAt",

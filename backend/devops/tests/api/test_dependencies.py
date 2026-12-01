@@ -8,10 +8,11 @@ from fastapi import FastAPI, Request
 from erp_devops.api.app_factory import AppFactory
 from erp_devops.api.dependencies import (
     get_health_service,
-    get_intake_service,
-    get_issue_reader,
     get_logger,
-    get_request_reader,
+    get_request_service,
+    get_ticket_draft_service,
+    get_user_feature_service,
+    get_user_ticket_service,
 )
 from erp_devops.models.config.devops_config import DevopsConfig
 
@@ -25,9 +26,10 @@ class TestDependencies:
         [
             (get_logger, "logger"),
             (get_health_service, "health_service"),
-            (get_intake_service, "intake_service"),
-            (get_request_reader, "request_reader"),
-            (get_issue_reader, "issue_reader"),
+            (get_request_service, "request_service"),
+            (get_user_ticket_service, "user_ticket_service"),
+            (get_user_feature_service, "user_feature_service"),
+            (get_ticket_draft_service, "ticket_draft_service"),
         ],
     )
     def test_each_provider_hands_out_what_the_factory_stored(
@@ -38,4 +40,4 @@ class TestDependencies:
 
     def test_two_requests_of_one_application_share_the_same_service(self) -> None:
         application = AppFactory(DevopsConfig()).build()
-        assert get_request_reader(self.a_request(application)) is get_request_reader(self.a_request(application))
+        assert get_request_service(self.a_request(application)) is get_request_service(self.a_request(application))

@@ -5,6 +5,9 @@ from datetime import UTC, datetime
 import pytest
 
 from erp_devops.models.config.triage_targets.triage_targets_config import TriageTargetsConfig
+from erp_devops.models.triage.enums import Severity
+from erp_devops.models.triage.triage import Triage
+from erp_devops.models.triage.triage_creation import TriageCreation
 from erp_devops.service.triage.triage_service import TriageService
 from tests.service.triage.triage_service.fixed_clock import FixedClock
 
@@ -21,4 +24,9 @@ def targets() -> TriageTargetsConfig:
 
 @pytest.fixture
 def service(targets: TriageTargetsConfig, clock: FixedClock) -> TriageService:
-    return TriageService(targets, clock)
+    return TriageService(targets, clock=clock.now)
+
+
+@pytest.fixture
+async def critical(service: TriageService) -> Triage:
+    return await service.create(TriageCreation(ticket=313, severity=Severity.CRITICAL, priority=1))

@@ -5,7 +5,7 @@ from typing import Dict, List
 import httpx
 import pytest
 
-from erp_devops.storage.intake.intake_record_repository import IntakeRecordRepository
+from erp_devops.storage.request.request_repository import RequestRepository
 from tests.api.v1.intake.helpers import (
     APPROVAL,
     BUG,
@@ -23,10 +23,10 @@ class TestUserTicketsLists:
     def numbers(self, response: httpx.Response) -> List[int]:
         return [item["issue"] for item in response.json()["items"]]
 
-    def seed(self, server: StandInServer, repository: IntakeRecordRepository) -> None:
-        repository.save(a_record("sub-0001", feature=5, ticket=6))
-        repository.save(a_record("sub-0002", kind="feature", feature=7, ticket=8))
-        repository.save(a_record("sub-0003", feature=9, ticket=6))
+    async def seed(self, server: StandInServer, repository: RequestRepository) -> None:
+        await repository.create(a_record("sub-0001", feature=5, ticket=6))
+        await repository.create(a_record("sub-0002", kind="feature", feature=7, ticket=8))
+        await repository.create(a_record("sub-0003", feature=9, ticket=6))
         answer_search(
             server,
             [
@@ -38,9 +38,9 @@ class TestUserTicketsLists:
         )
 
     async def test_the_tickets_are_listed_with_their_issue_label_reporters_and_state(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         response = await client.get(TICKETS_PATH)
 
@@ -64,9 +64,9 @@ class TestUserTicketsLists:
         assert response.json() == {"items": [], "next_cursor": None, "total": 0, "facets": {"state": {}}}
 
     async def test_the_first_page_has_a_cursor_that_gives_the_next_page(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         first = await client.get(TICKETS_PATH, params={"limit": 2})
         second = await client.get(TICKETS_PATH, params={"limit": 2, "cursor": first.json()["next_cursor"]})
@@ -76,7 +76,7 @@ class TestUserTicketsLists:
         assert second.json()["next_cursor"] is None
 
     async def test_the_server_page_size_is_fifty(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
         answer_search(stand_in, [an_issue(number, [BUG, APPROVAL]) for number in range(1, 52)])
 
@@ -103,11 +103,11 @@ class TestUserTicketsLists:
         self,
         client: httpx.AsyncClient,
         stand_in: StandInServer,
-        repository: IntakeRecordRepository,
+        repository: RequestRepository,
         params: Dict[str, str],
         expected: List[int],
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         response = await client.get(TICKETS_PATH, params=params)
 
@@ -115,9 +115,9 @@ class TestUserTicketsLists:
         assert response.json()["total"] == len(expected)
 
     async def test_the_facets_count_the_filtered_tickets(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         response = await client.get(TICKETS_PATH, params={"state": "late"})
 
@@ -130,9 +130,9 @@ class TestUserTicketsLists:
         self,
         client: httpx.AsyncClient,
         stand_in: StandInServer,
-        repository: IntakeRecordRepository,
+        repository: RequestRepository,
         params: Dict[str, str],
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         assert is_problem(await client.get(TICKETS_PATH, params=params), 422)

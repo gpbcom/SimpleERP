@@ -162,11 +162,11 @@ here until then.
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the `GithubAppClient`,
-`FrozenErpModel`, the `IntakeService`, the `IssueReader`, `SEInvalidModelException`, the intake models
-(`IntakeRecord`, `IntakeSubmission`) and the `RequestReader`. The main communities are the application factories and
-problem handlers of the services, the devops intake, its reads and its triage, the logging setup, the company context, the shared models and their exceptions, the
-outbox, and the test helpers. The [graph report](.graphify/GRAPH_REPORT.md) lists every community.
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the `RequestService`,
+`FrozenErpModel`, `SEInvalidModelException`, the `UserTicketService`, `NoPayload`, `ListPage`, the `UserFeatureService`,
+the `UserTicketRepository` and the `IntakeRecord`. The main communities are the application factories and
+problem handlers of the services, the request and user-ticket services, the logging setup, the company context, the
+shared models and their exceptions, the outbox, and the test helpers. The [graph report](.graphify/GRAPH_REPORT.md) lists every community.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend

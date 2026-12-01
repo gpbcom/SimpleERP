@@ -5,7 +5,7 @@ from typing import List
 import httpx
 import pytest
 
-from erp_devops.storage.intake.intake_record_repository import IntakeRecordRepository
+from erp_devops.storage.request.request_repository import RequestRepository
 from tests.api.v1.intake.helpers import (
     APPROVAL,
     BUG,
@@ -23,9 +23,9 @@ class TestUserFeatures:
     def numbers(self, response: httpx.Response) -> List[int]:
         return [item["issue"] for item in response.json()["items"]]
 
-    def seed(self, server: StandInServer, repository: IntakeRecordRepository) -> None:
-        repository.save(a_record("sub-0001", feature=5, ticket=6))
-        repository.save(a_record("sub-0002", feature=7, ticket=8))
+    async def seed(self, server: StandInServer, repository: RequestRepository) -> None:
+        await repository.create(a_record("sub-0001", feature=5, ticket=6))
+        await repository.create(a_record("sub-0002", feature=7, ticket=8))
         answer_search(
             server,
             [
@@ -38,9 +38,9 @@ class TestUserFeatures:
         )
 
     async def test_the_features_are_listed_with_their_issue_label_ticket_and_state(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         response = await client.get(FEATURES_PATH)
 
@@ -56,9 +56,9 @@ class TestUserFeatures:
         }
 
     async def test_the_features_are_read_from_github_with_the_read_only_search(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         await client.get(FEATURES_PATH)
 
@@ -67,9 +67,9 @@ class TestUserFeatures:
         assert {request.method for request in stand_in.requests if request.path != SEARCH_PATH} == {"POST"}
 
     async def test_an_issue_no_intake_record_names_is_not_a_feature(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         assert 99 not in self.numbers(await client.get(FEATURES_PATH))
 
@@ -81,10 +81,10 @@ class TestUserFeatures:
         assert response.json() == {"items": [], "next_cursor": None, "total": 0, "facets": {"state": {}}}
 
     async def test_the_server_page_size_is_fifty_and_the_cursor_gives_the_rest(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
         for number in range(1, 52):
-            repository.save(a_record(f"sub-{number:04d}", feature=number, ticket=1000 + number))
+            await repository.create(a_record(f"sub-{number:04d}", feature=number, ticket=1000 + number))
         answer_search(stand_in, [an_issue(number, ["USER"]) for number in range(1, 52)])
 
         first = await client.get(FEATURES_PATH)
@@ -95,9 +95,9 @@ class TestUserFeatures:
         assert (self.numbers(second), second.json()["next_cursor"]) == ([51], None)
 
     async def test_the_state_filter_keeps_the_features_in_that_state(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         active = await client.get(FEATURES_PATH, params={"state": "active"})
         gone = await client.get(FEATURES_PATH, params={"state": "gone"})
@@ -106,9 +106,9 @@ class TestUserFeatures:
         assert gone.json() == {"items": [], "next_cursor": None, "total": 0, "facets": {"state": {}}}
 
     async def test_the_recently_changed_view_puts_the_last_updated_issue_first(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         recent = await client.get(FEATURES_PATH, params={"view": "recently-changed"})
         everything = await client.get(FEATURES_PATH, params={"view": "all"})
@@ -123,18 +123,18 @@ class TestUserFeatures:
         self,
         client: httpx.AsyncClient,
         stand_in: StandInServer,
-        repository: IntakeRecordRepository,
+        repository: RequestRepository,
         params: dict[str, str],
     ) -> None:
-        self.seed(stand_in, repository)
+        await self.seed(stand_in, repository)
 
         assert is_problem(await client.get(FEATURES_PATH, params=params), 422)
 
     async def test_a_security_report_is_never_a_feature(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        self.seed(stand_in, repository)
-        repository.save(a_record("sub-0003", security=True))
+        await self.seed(stand_in, repository)
+        await repository.create(a_record("sub-0003", security=True))
 
         response = await client.get(FEATURES_PATH)
 

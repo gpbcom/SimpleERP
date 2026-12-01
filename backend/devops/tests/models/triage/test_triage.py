@@ -9,6 +9,7 @@ import pytest
 from pydantic import JsonValue, ValidationError
 
 # First-party imports
+from erp_devops.models.config.triage_targets.triage_target import TriageTarget
 from erp_devops.models.triage.enums import Severity, TriageStage, TriageState
 from erp_devops.models.triage.exceptions import (
     SEInvalidTriageException,
@@ -21,9 +22,12 @@ from erp_devops.models.triage.exceptions import (
     SETriageInvalidSeverity,
     SETriageInvalidStage,
     SETriageInvalidState,
+    SETriageInvalidTarget,
     SETriageInvalidTicket,
+    SETriageInvalidTimeLeft,
 )
 from erp_devops.models.triage.triage import Triage
+from erp_devops.models.triage.triage_time_left import TriageTimeLeft
 
 
 class TestTriage:
@@ -43,6 +47,8 @@ class TestTriage:
             acknowledge_by=self.ACKNOWLEDGE_BY,
             resolve_by=self.RESOLVE_BY,
             resolve_at_next_release=False,
+            target=TriageTarget(acknowledge_within_h=4, resolve_within_h=48, resolve_at_next_release=False),
+            time_left=TriageTimeLeft(acknowledge_left_s=3600, resolve_left_s=7200),
         )
 
     def test_defaults(self) -> None:
@@ -53,6 +59,8 @@ class TestTriage:
         assert triage.resolve_at_next_release is True
         assert triage.stage == TriageStage.TRIAGED
         assert triage.state == TriageState.ON_TIME
+        assert triage.target is None
+        assert triage.time_left == TriageTimeLeft()
 
     def test_full_valid_construction(self) -> None:
         triage = Triage(
@@ -64,6 +72,8 @@ class TestTriage:
             resolve_at_next_release=False,
             stage="acknowledged",
             state="late",
+            target={"acknowledge_within_h": 4, "resolve_within_h": 48, "resolve_at_next_release": False},
+            time_left={"acknowledge_left_s": 60, "resolve_left_s": -5},
         )
         assert triage.ticket == 313
         assert triage.severity == Severity.CRITICAL
@@ -73,10 +83,21 @@ class TestTriage:
         assert triage.resolve_at_next_release is False
         assert triage.stage == TriageStage.ACKNOWLEDGED
         assert triage.state == TriageState.LATE
+        assert triage.target == TriageTarget(acknowledge_within_h=4, resolve_within_h=48, resolve_at_next_release=False)
+        assert triage.time_left == TriageTimeLeft(acknowledge_left_s=60, resolve_left_s=-5)
 
     @pytest.mark.parametrize(
         "name",
-        ["severity", "acknowledge_by", "resolve_by", "resolve_at_next_release", "stage", "state"],
+        [
+            "severity",
+            "acknowledge_by",
+            "resolve_by",
+            "resolve_at_next_release",
+            "stage",
+            "state",
+            "target",
+            "time_left",
+        ],
     )
     def test_none_becomes_the_default(self, name: str) -> None:
         default = self.a_triage()
@@ -115,6 +136,14 @@ class TestTriage:
             ("stage", 1, SETriageInvalidStage),
             ("state", "early", SETriageInvalidState),
             ("state", 1, SETriageInvalidState),
+            ("target", "soon", SETriageInvalidTarget),
+            ("target", 5, SETriageInvalidTarget),
+            ("target", True, SETriageInvalidTarget),
+            ("target", ["a"], SETriageInvalidTarget),
+            ("time_left", "soon", SETriageInvalidTimeLeft),
+            ("time_left", 5, SETriageInvalidTimeLeft),
+            ("time_left", True, SETriageInvalidTimeLeft),
+            ("time_left", ["a"], SETriageInvalidTimeLeft),
         ],
     )
     def test_rejects_bad_values(self, name: str, value: JsonValue, error: Type[Exception]) -> None:
@@ -192,3 +221,14 @@ class TestTriage:
         assert triage.severity == Severity.CRITICAL
         assert triage.priority == 1
         assert triage.state == TriageState.ON_TIME
+
+    def test_a_target_and_a_time_left_given_as_models_are_kept(self) -> None:
+        target = TriageTarget(resolve_within_h=24)
+        time_left = TriageTimeLeft(resolve_left_s=10)
+        triage = self.a_triage(target=target, time_left=time_left)
+        assert triage.target == target
+        assert triage.time_left == time_left
+
+    def test_the_target_and_the_time_left_errors_are_triage_exceptions(self) -> None:
+        assert issubclass(SETriageInvalidTarget, SEInvalidTriageException)
+        assert issubclass(SETriageInvalidTimeLeft, SEInvalidTriageException)

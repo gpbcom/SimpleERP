@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 # Standard library imports
+from asyncio import run
+from concurrent.futures import ThreadPoolExecutor
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
@@ -10,18 +12,20 @@ from fastapi import FastAPI
 
 # First-party imports
 from erp_devops.api.app_lifespan import AppLifespan
-from erp_devops.api.exception_handlers.read_problem_handler import ReadProblemHandler
+from erp_devops.api.exception_handlers.operation_problem_handler import OperationProblemHandler
 from erp_devops.api.v1.health import router as health_router
 from erp_devops.api.v1.intake.requests import router as requests_router
 from erp_devops.api.v1.intake.user_features import router as user_features_router
 from erp_devops.api.v1.intake.user_tickets import router as user_tickets_router
 from erp_devops.models.config.devops_config import DevopsConfig
-from erp_devops.service.config.config_service import ConfigService
+from erp_devops.service.configuration.configuration_service import ConfigurationService
+from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
 from erp_devops.service.health.health_service import HealthService
-from erp_devops.service.intake.intake_service import IntakeService
-from erp_devops.service.logs.logging_service import LoggingService
-from erp_devops.service.reads.issue_reader import IssueReader
-from erp_devops.service.reads.request_reader import RequestReader
+from erp_devops.service.log.log_service import LogService
+from erp_devops.service.request.request_service import RequestService
+from erp_devops.service.ticket_draft.ticket_draft_service import TicketDraftService
+from erp_devops.service.user_feature.user_feature_service import UserFeatureService
+from erp_devops.service.user_ticket.user_ticket_service import UserTicketService
 
 
 class AppFactory:
@@ -92,6 +96,31 @@ class AppFactory:
             return fallback
         return path
 
+    @classmethod
+    def _load(cls, logger: Logger) -> DevopsConfig:
+        """Read the configuration on an event loop of its own, in a worker thread.
+
+        Args:
+            logger (Logger): Logger instance.
+
+        Returns:
+            DevopsConfig: The validated configuration.
+
+        Raises:
+            SEDevopsConfigInvalidError: If the configuration file is invalid, or answers nothing.
+
+        Notes:
+            uvicorn calls the factory inside its own running event loop, where ``asyncio.run`` cannot start, so the
+            read runs on a private loop in a worker thread.
+        """
+        service = ConfigurationService(Path(cls.CONFIG_PATH), logger=logger)
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            config = executor.submit(run, service.get(None)).result()
+        if config is None:
+            logger.error("The configuration service answered nothing.")
+            raise SEDevopsConfigInvalidError(f"Invalid configuration file: {cls.CONFIG_PATH!r}.")
+        return config
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -114,10 +143,12 @@ class AppFactory:
         )
         application.state.logger = self.logger
         application.state.health_service = HealthService(self.logger)
-        application.state.intake_service = IntakeService.from_config(intake, self.config.github, self.logger)
-        application.state.request_reader = RequestReader.from_config(intake, self.logger)
-        application.state.issue_reader = IssueReader.from_config(intake, self.config.github, self.logger)
-        ReadProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
+        github = self.config.github
+        application.state.request_service = RequestService(intake, github, logger=self.logger)
+        application.state.user_ticket_service = UserTicketService(intake, github, logger=self.logger)
+        application.state.user_feature_service = UserFeatureService(intake, github, logger=self.logger)
+        application.state.ticket_draft_service = TicketDraftService(intake, logger=self.logger)
+        OperationProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
         routers = (health_router, requests_router, user_features_router, user_tickets_router)
         for router in routers:
             application.include_router(router)
@@ -135,10 +166,10 @@ class AppFactory:
             SELoggingConfigInvalidError: If the logging file is invalid.
             SEDevopsConfigInvalidError: If the configuration file is invalid.
         """
-        LoggingService(Path(cls.LOGGER_PATH)).configure()
+        LogService(Path(cls.LOGGER_PATH)).configure()
         logger = getLogger(cls.SERVICE)
         logger.debug("Creating the application of the %s service.", cls.SERVICE)
-        config = ConfigService(Path(cls.CONFIG_PATH), logger).load()
+        config = cls._load(logger)
         application = cls(config, logger).build()
         logger.info("Created the application of the %s service.", cls.SERVICE)
         return application

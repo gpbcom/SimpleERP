@@ -7,7 +7,7 @@ from typing import List
 import httpx
 import pytest
 
-from erp_devops.storage.intake.intake_record_repository import IntakeRecordRepository
+from erp_devops.storage.request.request_repository import RequestRepository
 from tests.api.v1.intake.helpers import (
     ADVISORY_ID,
     REQUESTS_PATH,
@@ -33,10 +33,10 @@ class TestRequestsReads:
         }
 
     async def test_the_first_page_has_a_cursor_that_gives_the_next_page(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
         for number in range(1, 4):
-            repository.save(a_record(f"sub-000{number}"))
+            await repository.create(a_record(f"sub-000{number}"))
 
         first = await client.get(REQUESTS_PATH, params={"limit": 2})
         second = await client.get(REQUESTS_PATH, params={"limit": 2, "cursor": first.json()["next_cursor"]})
@@ -49,10 +49,10 @@ class TestRequestsReads:
         assert first.json()["total"] == second.json()["total"] == 3
 
     async def test_the_server_page_size_is_fifty(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
         for number in range(1, 52):
-            repository.save(a_record(f"sub-{number:04d}"))
+            await repository.create(a_record(f"sub-{number:04d}"))
 
         first = await client.get(REQUESTS_PATH)
         second = await client.get(REQUESTS_PATH, params={"cursor": first.json()["next_cursor"]})
@@ -67,9 +67,9 @@ class TestRequestsReads:
         assert is_problem(await client.get(REQUESTS_PATH, params={"limit": limit}), 422)
 
     async def test_a_cursor_the_service_did_not_give_is_a_422_problem(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001"))
+        await repository.create(a_record("sub-0001"))
 
         assert is_problem(await client.get(REQUESTS_PATH, params={"cursor": "not-a-cursor"}), 422)
 
@@ -77,11 +77,11 @@ class TestRequestsReads:
         assert is_problem(await client.get(REQUESTS_PATH, params={"view": "needs-attention"}), 422)
 
     async def test_each_filter_and_the_facets_count_the_matching_requests(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001", kind="bug", company="Acme"))
-        repository.save(a_record("sub-0002", kind="bug", company="Beta"))
-        repository.save(a_record("sub-0003", kind="feature", company="Acme"))
+        await repository.create(a_record("sub-0001", kind="bug", company="Acme"))
+        await repository.create(a_record("sub-0002", kind="bug", company="Beta"))
+        await repository.create(a_record("sub-0003", kind="feature", company="Acme"))
 
         everything = await client.get(REQUESTS_PATH)
         bugs = await client.get(REQUESTS_PATH, params={"kind": "bug"})
@@ -101,10 +101,10 @@ class TestRequestsReads:
         assert (closed.json()["items"], closed.json()["total"]) == ([], 0)
 
     async def test_the_recently_changed_view_puts_the_last_saved_request_first(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository, records_dir: Path
+        self, client: httpx.AsyncClient, repository: RequestRepository, records_dir: Path
     ) -> None:
         for number, moment in ((1, 1_700_000_100), (2, 1_700_000_300), (3, 1_700_000_200)):
-            repository.save(a_record(f"sub-000{number}"))
+            await repository.create(a_record(f"sub-000{number}"))
             os.utime(records_dir / f"sub-000{number}.json", (moment, moment))
 
         recent = await client.get(REQUESTS_PATH, params={"view": "recently-changed"})
@@ -114,9 +114,9 @@ class TestRequestsReads:
         assert self.references(everything) == ["sub-0001", "sub-0002", "sub-0003"]
 
     async def test_an_unknown_query_parameter_is_ignored(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001"))
+        await repository.create(a_record("sub-0001"))
 
         response = await client.get(REQUESTS_PATH, params={"unknown": "1"})
 
@@ -124,9 +124,9 @@ class TestRequestsReads:
         assert self.references(response) == ["sub-0001"]
 
     async def test_an_empty_filter_is_sent_to_the_reader_as_it_is(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001"))
+        await repository.create(a_record("sub-0001"))
 
         response = await client.get(REQUESTS_PATH, params={"state": ""})
 
@@ -134,9 +134,9 @@ class TestRequestsReads:
         assert (response.json()["items"], response.json()["total"]) == ([], 0)
 
     async def test_a_request_is_read_by_its_reference_with_exactly_the_fields_of_the_entity(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001", feature=5, ticket=6))
+        await repository.create(a_record("sub-0001", feature=5, ticket=6))
 
         response = await client.get(f"{REQUESTS_PATH}/sub-0001")
 
@@ -159,9 +159,9 @@ class TestRequestsReads:
         assert is_problem(await client.get(f"{REQUESTS_PATH}/sub-0009"), 404)
 
     async def test_a_security_report_is_listed_and_read_as_private_with_no_issue_and_no_text(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001", security=True))
+        await repository.create(a_record("sub-0001", security=True))
 
         listed = await client.get(REQUESTS_PATH)
         read = await client.get(f"{REQUESTS_PATH}/sub-0001")
@@ -178,10 +178,10 @@ class TestRequestsReads:
             assert "advisory" not in body.lower()
 
     async def test_a_security_report_never_gives_an_issue_even_beside_a_public_request(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001", feature=5, ticket=6))
-        repository.save(a_record("sub-0002", security=True))
+        await repository.create(a_record("sub-0001", feature=5, ticket=6))
+        await repository.create(a_record("sub-0002", security=True))
 
         items = (await client.get(REQUESTS_PATH)).json()["items"]
 
@@ -191,9 +191,9 @@ class TestRequestsReads:
         ]
 
     async def test_a_security_report_is_read_with_exactly_the_keys_of_the_console(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0002", security=True))
+        await repository.create(a_record("sub-0002", security=True))
 
         response = await client.get(f"{REQUESTS_PATH}/sub-0002")
 

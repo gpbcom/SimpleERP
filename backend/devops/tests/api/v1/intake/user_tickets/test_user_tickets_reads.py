@@ -5,7 +5,7 @@ from typing import List
 import httpx
 import pytest
 
-from erp_devops.storage.intake.intake_record_repository import IntakeRecordRepository
+from erp_devops.storage.request.request_repository import RequestRepository
 from tests.api.v1.intake.helpers import (
     ADVISORY_ID,
     APPROVAL,
@@ -24,9 +24,9 @@ from tests.support.stand_in.stand_in_server import StandInServer
 
 class TestUserTicketsReads:
     async def test_a_ticket_is_read_with_its_feature_and_its_triage(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0002", kind="feature", feature=7, ticket=8))
+        await repository.create(a_record("sub-0002", kind="feature", feature=7, ticket=8))
         labels = [FEATURE_REQUEST, APPROVAL, "late", "severity:critical", "priority:3", "triage:late"]
         answer_issue(stand_in, an_issue(8, labels))
 
@@ -43,9 +43,9 @@ class TestUserTicketsReads:
         }
 
     async def test_a_ticket_without_triage_label_has_the_default_triage(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001", feature=5, ticket=6))
+        await repository.create(a_record("sub-0001", feature=5, ticket=6))
         answer_issue(stand_in, an_issue(6, [BUG, APPROVAL]))
 
         body = (await client.get(f"{TICKETS_PATH}/6")).json()
@@ -55,9 +55,9 @@ class TestUserTicketsReads:
 
     @pytest.mark.parametrize("number", [99, 5])
     async def test_an_unknown_ticket_or_an_issue_that_is_no_ticket_is_a_404_problem(
-        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: IntakeRecordRepository, number: int
+        self, client: httpx.AsyncClient, stand_in: StandInServer, repository: RequestRepository, number: int
     ) -> None:
-        repository.save(a_record("sub-0001", feature=5, ticket=6))
+        await repository.create(a_record("sub-0001", feature=5, ticket=6))
         answer_issue(stand_in, an_issue(5, ["USER"]))
 
         assert is_problem(await client.get(f"{TICKETS_PATH}/{number}"), 404)
@@ -69,11 +69,11 @@ class TestUserTicketsReads:
         assert is_problem(await client.get(f"{TICKETS_PATH}/{number}"), 422)
 
     async def test_the_next_waiting_request_is_the_draft_of_the_ticket(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001", filed=True))
-        repository.save(a_record("sub-0002", kind="feature", filed=False))
-        repository.save(a_record("sub-0003", filed=False))
+        await repository.create(a_record("sub-0001", filed=True))
+        await repository.create(a_record("sub-0002", kind="feature", filed=False))
+        await repository.create(a_record("sub-0003", filed=False))
 
         response = await client.get(DRAFT_PATH)
 
@@ -86,17 +86,17 @@ class TestUserTicketsReads:
         }
 
     async def test_no_waiting_request_is_a_404_problem(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
         assert is_problem(await client.get(DRAFT_PATH), 404)
-        repository.save(a_record("sub-0001", filed=True))
+        await repository.create(a_record("sub-0001", filed=True))
 
         assert is_problem(await client.get(DRAFT_PATH), 404)
 
     async def test_a_waiting_security_report_is_never_a_draft(
-        self, client: httpx.AsyncClient, repository: IntakeRecordRepository
+        self, client: httpx.AsyncClient, repository: RequestRepository
     ) -> None:
-        repository.save(a_record("sub-0001", security=True, filed=False))
+        await repository.create(a_record("sub-0001", security=True, filed=False))
 
         response = await client.get(DRAFT_PATH)
 

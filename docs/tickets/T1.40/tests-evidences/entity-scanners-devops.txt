@@ -1,0 +1,6 @@
+Scanners of tests/conventions run on backend/devops with ENTITY_LAYERS_PENDING reduced to LAYOUT_PENDING (tests/conventions untouched). An empty list means no offender.
+shared: []
+classes_off_their_base []
+repositories_with_other_public_methods []
+stray_entity_classes []
+stray_layer_files []
