@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from logging import Logger, getLogger
@@ -32,7 +31,9 @@ class GraphDrawer:
     Notes:
         - **A graph drawn twice is the same**: the tools are pinned, the date of the SVG and of the report are removed
           and the SVG carries the digest of its sources, so that a graph tells when it has gone stale.
-        - The code is copied to a temporary folder without its tests, drawn there and removed with it (TKT-27).
+        - The code is copied to a temporary folder without its tests, drawn there and removed with it (TKT-27). Each
+          file is copied as ``ReadmeSources.content`` gives it, the bytes its digest is made of, so that the graph
+          is drawn from exactly what the stamp covers.
     """
 
     MATPLOTLIB: ClassVar[str] = "matplotlib==3.10.7"
@@ -125,7 +126,7 @@ class GraphDrawer:
             for name in files:
                 target = corpus / name[len(folder) + 1 :]
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(root / name, target)
+                target.write_bytes(self.sources.content(name))
             config = Path(temp) / "matplotlib"
             config.mkdir()
             (config / "matplotlibrc").write_text(self.MATPLOTLIBRC, encoding="utf-8")

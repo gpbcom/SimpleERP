@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!-- graphify sources sha256:1bc6f3f4c9ae9f2c1ae62ecd714fb87f1eefca32f9a22b65721ff1dc29aadab5 nodes:126 -->
+<!-- graphify sources sha256:0d28a20fe0b79034f0f770554af7fb63476cc7fd4257334ba33acb9de2ce3d97 nodes:126 -->
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1432.8pt" height="1000.8pt" viewBox="0 0 1432.8 1000.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -2449,7 +2449,7 @@ z
    </g>
    <g id="text_27">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="735.209724" y="510.987647" transform="rotate(-0 735.209724 510.987647)">vue@3.5.46</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="735.209724" y="510.987647" transform="rotate(-0 735.209724 510.987647)">vue@*</text>
     </g>
    </g>
    <g id="text_28">
@@ -2459,7 +2459,7 @@ z
    </g>
    <g id="text_29">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="597.923826" y="430.096098" transform="rotate(-0 597.923826 430.096098)">vue@3.5.46</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="597.923826" y="430.096098" transform="rotate(-0 597.923826 430.096098)">vue@*</text>
     </g>
    </g>
    <g id="text_30">
@@ -2514,12 +2514,12 @@ z
    </g>
    <g id="text_40">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="918.263869" y="760.945635" transform="rotate(-0 918.263869 760.945635)">globals@17.14.0</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="918.263869" y="760.945635" transform="rotate(-0 918.263869 760.945635)">globals@*</text>
     </g>
    </g>
    <g id="text_41">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="965.7949" y="759.757402" transform="rotate(-0 965.7949 759.757402)">@simpleerp/config@workspace:*</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="965.7949" y="759.757402" transform="rotate(-0 965.7949 759.757402)">@simpleerp/config@*</text>
     </g>
    </g>
    <g id="text_42">
@@ -2564,12 +2564,12 @@ z
    </g>
    <g id="text_50">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="554.182595" y="470.699713" transform="rotate(-0 554.182595 470.699713)">lucide-vue-next@1.0.0</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="554.182595" y="470.699713" transform="rotate(-0 554.182595 470.699713)">lucide-vue-next@*</text>
     </g>
    </g>
    <g id="text_51">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="614.73453" y="649.932887" transform="rotate(-0 614.73453 649.932887)">@simpleerp/tokens@workspace:*</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="614.73453" y="649.932887" transform="rotate(-0 614.73453 649.932887)">@simpleerp/tokens@*</text>
     </g>
    </g>
    <g id="text_52">
@@ -2579,7 +2579,7 @@ z
    </g>
    <g id="text_53">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1125.030143" y="588.557829" transform="rotate(-0 1125.030143 588.557829)">axe-core@4.14.1</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1125.030143" y="588.557829" transform="rotate(-0 1125.030143 588.557829)">axe-core@*</text>
     </g>
    </g>
    <g id="text_54">
@@ -2589,7 +2589,7 @@ z
    </g>
    <g id="text_55">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="897.36508" y="724.679177" transform="rotate(-0 897.36508 724.679177)">eslint@10.16.0</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="897.36508" y="724.679177" transform="rotate(-0 897.36508 724.679177)">eslint@*</text>
     </g>
    </g>
    <g id="text_56">
@@ -2599,7 +2599,7 @@ z
    </g>
    <g id="text_57">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1106.055037" y="551.733527" transform="rotate(-0 1106.055037 551.733527)">postcss@8.5.34</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1106.055037" y="551.733527" transform="rotate(-0 1106.055037 551.733527)">postcss@*</text>
     </g>
    </g>
    <g id="text_58">
@@ -2609,7 +2609,7 @@ z
    </g>
    <g id="text_59">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1089.145295" y="645.945319" transform="rotate(-0 1089.145295 645.945319)">@testing-library/jest-dom@8.0.0</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1089.145295" y="645.945319" transform="rotate(-0 1089.145295 645.945319)">@testing-library/jest-dom@*</text>
     </g>
    </g>
    <g id="text_60">
@@ -2619,7 +2619,7 @@ z
    </g>
    <g id="text_61">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1088.397938" y="586.025497" transform="rotate(-0 1088.397938 586.025497)">@testing-library/user-event@14.6.13</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1088.397938" y="586.025497" transform="rotate(-0 1088.397938 586.025497)">@testing-library/user-event@*</text>
     </g>
    </g>
    <g id="text_62">
@@ -2629,7 +2629,7 @@ z
    </g>
    <g id="text_63">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1055.055295" y="533.052016" transform="rotate(-0 1055.055295 533.052016)">@testing-library/vue@8.1.0</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1055.055295" y="533.052016" transform="rotate(-0 1055.055295 533.052016)">@testing-library/vue@*</text>
     </g>
    </g>
    <g id="text_64">
@@ -2639,7 +2639,7 @@ z
    </g>
    <g id="text_65">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="968.393011" y="717.356855" transform="rotate(-0 968.393011 717.356855)">@types/node@22.20.7</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="968.393011" y="717.356855" transform="rotate(-0 968.393011 717.356855)">@types/node@*</text>
     </g>
    </g>
    <g id="text_66">
@@ -2689,7 +2689,7 @@ z
    </g>
    <g id="text_75">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="938.111903" y="731.955376" transform="rotate(-0 938.111903 731.955376)">vue-tsc@3.3.14</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="938.111903" y="731.955376" transform="rotate(-0 938.111903 731.955376)">vue-tsc@*</text>
     </g>
    </g>
    <g id="text_76">
@@ -2749,17 +2749,17 @@ z
    </g>
    <g id="text_87">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1119.458238" y="684.918726" transform="rotate(-0 1119.458238 684.918726)">vite@8.4.0</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1119.458238" y="684.918726" transform="rotate(-0 1119.458238 684.918726)">vite@*</text>
     </g>
    </g>
    <g id="text_88">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1093.257354" y="715.644706" transform="rotate(-0 1093.257354 715.644706)">@vitejs/plugin-vue@6.0.11</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1093.257354" y="715.644706" transform="rotate(-0 1093.257354 715.644706)">@vitejs/plugin-vue@*</text>
     </g>
    </g>
    <g id="text_89">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1047.15724" y="729.551106" transform="rotate(-0 1047.15724 729.551106)">vitest@5.1.2</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1047.15724" y="729.551106" transform="rotate(-0 1047.15724 729.551106)">vitest@*</text>
     </g>
    </g>
    <g id="text_90">
@@ -2864,17 +2864,17 @@ z
    </g>
    <g id="text_110">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="933.216771" y="645.233651" transform="rotate(-0 933.216771 645.233651)">jsdom@31.0.1</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="933.216771" y="645.233651" transform="rotate(-0 933.216771 645.233651)">jsdom@*</text>
     </g>
    </g>
    <g id="text_111">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1124.40784" y="623.736478" transform="rotate(-0 1124.40784 623.736478)">typescript@6.0.3</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1124.40784" y="623.736478" transform="rotate(-0 1124.40784 623.736478)">typescript@*</text>
     </g>
    </g>
    <g id="text_112">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1025.141821" y="594.518312" transform="rotate(-0 1025.141821 594.518312)">@vue/test-utils@2.6.0</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1025.141821" y="594.518312" transform="rotate(-0 1025.141821 594.518312)">@vue/test-utils@*</text>
     </g>
    </g>
    <g id="text_113">

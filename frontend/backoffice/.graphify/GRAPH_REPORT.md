@@ -53,7 +53,7 @@
 
 ### Community 0 - "package.json"
 Cohesion: 0.07
-Nodes (38): devDependencies, axe-core@4.14.1, @axe-core/playwright@4.14.1, eslint@10.16.0, globals@17.14.0, jsdom@31.0.1, @playwright/test@1.65.1, @simpleerp/config@workspace:* (+30 more)
+Nodes (38): devDependencies, axe-core@*, @axe-core/playwright@*, eslint@*, globals@*, jsdom@*, @playwright/test@*, @simpleerp/config@* (+30 more)
 
 ### Community 1 - "vue"
 Cohesion: 0.09
@@ -61,15 +61,15 @@ Nodes (22): vue, @simpleerp/tokens/tokens.css, @simpleerp/ui/style.css, *.vue, N
 
 ### Community 2 - "createBackofficePlugins.ts"
 Cohesion: 0.13
-Nodes (16): pinia@4.1.0, pinia, vue-router, createBackofficeApp(), BackofficeOptions, createBackofficePlugins(), createBackofficeI18n(), BackofficeLocale (+8 more)
+Nodes (16): pinia@*, pinia, vue-router, createBackofficeApp(), BackofficeOptions, createBackofficePlugins(), createBackofficeI18n(), BackofficeLocale (+8 more)
 
 ### Community 3 - "platformClient.ts"
 Cohesion: 0.13
-Nodes (14): @simpleerp/api-client@workspace:*, @simpleerp/api-client, checkPlatform(), callPlatform(), CallPlatformOptions, platformClient, Refusal, RefusalPresentation (+6 more)
+Nodes (14): @simpleerp/api-client@*, @simpleerp/api-client, checkPlatform(), callPlatform(), CallPlatformOptions, platformClient, Refusal, RefusalPresentation (+6 more)
 
 ### Community 4 - "@simpleerp/i18n"
 Cohesion: 0.14
-Nodes (13): dependencies, lucide-vue-next@1.0.0, @simpleerp/i18n@workspace:*, @simpleerp/tokens@workspace:*, vue@3.5.46, vue-router@5.5.3, lucide-vue-next, @simpleerp/i18n (+5 more)
+Nodes (13): dependencies, lucide-vue-next@*, @simpleerp/i18n@*, @simpleerp/tokens@*, vue@*, vue-router@*, lucide-vue-next, @simpleerp/i18n (+5 more)
 
 ### Community 5 - "compilerOptions"
 Cohesion: 0.18
@@ -81,7 +81,7 @@ Nodes (10): compilerOptions, composite, customConditions, noEmit, paths, tsBuild
 
 ### Community 7 - "ErrorOutlet.vue"
 Cohesion: 0.20
-Nodes (9): @simpleerp/ui@workspace:*, @simpleerp/ui, app, { banner, dialog }, errors, own, t(), label (+1 more)
+Nodes (9): @simpleerp/ui@*, @simpleerp/ui, app, { banner, dialog }, errors, own, t(), label (+1 more)
 
 ### Community 8 - "compilerOptions"
 Cohesion: 0.22

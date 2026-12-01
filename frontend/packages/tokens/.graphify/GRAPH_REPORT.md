@@ -20,9 +20,9 @@
 - contrast-ratio.ts
 - vitest
 - exports
-- @fontsource/jetbrains-mono@5.3.0
-- @fontsource/plus-jakarta-sans@5.3.0
-- typescript@5.9.3
+- @fontsource/jetbrains-mono@*
+- @fontsource/plus-jakarta-sans@*
+- typescript@*
 
 ## God Nodes (most connected - your core abstractions)
 1. `invalid()` - 12 edges
@@ -67,7 +67,7 @@ Nodes (7): engines, node, license, name, private, type, version
 
 ### Community 5 - "devDependencies"
 Cohesion: 0.29
-Nodes (7): devDependencies, @fontsource/inter@5.3.0, tsx@4.23.15, @types/node@22.20.7, @fontsource/inter, tsx, @types/node
+Nodes (7): devDependencies, @fontsource/inter@*, tsx@*, @types/node@*, @fontsource/inter, tsx, @types/node
 
 ### Community 6 - "scripts"
 Cohesion: 0.50
@@ -89,7 +89,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `TokenSource` connect `token-source.ts` to `load-source.ts`, `copy-fonts.ts`?**
   _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Why does `devDependencies` connect `devDependencies` to `package.json`, `vitest`, `@fontsource/jetbrains-mono@5.3.0`, `@fontsource/plus-jakarta-sans@5.3.0`, `typescript@5.9.3`?**
+- **Why does `devDependencies` connect `devDependencies` to `package.json`, `vitest`, `@fontsource/jetbrains-mono@*`, `@fontsource/plus-jakarta-sans@*`, `typescript@*`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Why does `scripts` connect `scripts` to `package.json`?**
   _High betweenness centrality (0.019) - this node is a cross-community bridge._

@@ -26,6 +26,11 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   integrate` redraws it in the shared checkout once a wave is in, `checks.py` in its clean tree, and `finish` commits
   it redrawn from the ticket's own files. A ticket still updates a container's README text when its prose changes.
   `backend/models/importers.yaml`, generated and no code, never makes a graph stale.
+- **A dependency bump never makes a graph stale.** graphify reads a `package.json` and labels each dependency with
+  its range (`vue@3.5.46`), so a Dependabot pull request, which changes only ranges and locks and cannot redraw a
+  graph, failed CI on every front-end graph. The graph is drawn from, and its digest made of, each manifest with every
+  range of its dependency blocks masked as `*` (`ReadmeSources.content`): a new or removed dependency still makes the
+  graph stale, a new range does not. Lock files are never drawn.
 - **A README deleted or moved by a ticket's uncommitted work is not reported missing.** The ticket's work is
   uncommitted (TKT-5), so git's index still lists the old path: the check reads the files on disk, skips a listed
   path that is no longer one, and finds a moved README at its new path as an untracked file.
@@ -38,11 +43,15 @@ from 7 to 126 lines, some a single sentence: a new developer, an operator or a r
 could not tell what it did, nor why. A graph drawn by hand goes stale; one stamped with the digest of its sources tells
 when it has. A container's graph is drawn from the code of every package below it, so every ticket that changes code
 made it stale: owned by each ticket's `doc-writer`, it put the tickets of the shared checkout behind one file lock,
-and redrawn in the shared checkout it carried the other tickets' uncommitted code.
+and redrawn in the shared checkout it carried the other tickets' uncommitted code. On 2026-12-01 the Dependabot pull
+requests #994 (`@types/node`) and #995 (TypeScript) failed the repository tests on the front-end graphs, made stale
+by a version range alone.
 
 **Check:** `python3 .claude/scripts/docs/readmes.py check` prints nothing; the tests of
 `tests/harness/docs/test_readmes.py` (the shape, the diagram, a missing, stale or empty graph, and every README of the
-repository), `tests/harness/docs/test_readme_sources.py` (a deleted or moved README is not reported missing) and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked),
+repository), `tests/harness/docs/test_readme_sources.py` (a deleted or moved README is not reported missing),
+`tests/harness/docs/test_readme_manifests.py` (a dependency bump leaves a graph fresh, a new dependency makes it stale)
+and of `tests/harness/checks/gaps/test_checks_readmes.py` (the READMEs above a changed file are checked),
 `tests/harness/layout/test_derived_files.py` (the container folders, their graphs derived and redrawn when stale),
 `tests/harness/checks/derived/test_checks_derived.py` (`checks.py` writes them again in its clean tree)
 and `tests/harness/ticket_tree/derived/test_ticket_tree_derived.py` (`integrate` and `finish` write the derived

@@ -29,6 +29,14 @@ updates:
       interval: weekly
     commit-message:
       prefix: deps
+    ignore:
+      # TypeScript stays on its major until typescript-eslint supports 7.0: the TypeScript 7.0 bump failed lint in
+      # every front end.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # @types/node stays on the Node major the front ends run (22, engines and CI).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # The services sit in backend/<service> (D576), and a folder without a Dockerfile (backend/models, backend/shared)
   # holds no image.
@@ -42,3 +50,7 @@ updates:
       interval: weekly
     commit-message:
       prefix: deps
+    ignore:
+      # The uv workspace is pinned to Python 3.13 (uv.lock, AGENT.md): its image takes patch updates of 3.13 only.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

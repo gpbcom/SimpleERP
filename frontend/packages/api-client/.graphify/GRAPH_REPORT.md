@@ -20,7 +20,7 @@
 - globals
 - openapi-fetch
 - vitest
-- typescript@6.0.3
+- typescript@*
 - engines
 
 ## God Nodes (most connected - your core abstractions)
@@ -52,7 +52,7 @@ Nodes (8): ApiClientOptions, createApiClient(), PlatformClient, rejectNonSuccess
 
 ### Community 1 - "generate.mjs"
 Cohesion: 0.28
-Nodes (5): openapi-typescript@7.13.0, openapi-typescript, generate(), main(), parseArgs()
+Nodes (5): openapi-typescript@*, openapi-typescript, generate(), main(), parseArgs()
 
 ### Community 2 - "tsconfig.json"
 Cohesion: 0.22
@@ -64,7 +64,7 @@ Nodes (7): exports, license, name, private, type, types, version
 
 ### Community 4 - "devDependencies"
 Cohesion: 0.29
-Nodes (7): devDependencies, eslint@10.16.0, prettier@3.10.1, @types/node@22.20.7, eslint, prettier, @types/node
+Nodes (7): devDependencies, eslint@*, prettier@*, @types/node@*, eslint, prettier, @types/node
 
 ### Community 5 - "scripts"
 Cohesion: 0.33
@@ -76,11 +76,11 @@ Nodes (5): components, $defs, operations, paths, webhooks
 
 ### Community 7 - "globals"
 Cohesion: 0.40
-Nodes (4): globals@17.14.0, @simpleerp/config@workspace:*, globals, @simpleerp/config
+Nodes (4): globals@*, @simpleerp/config@*, globals, @simpleerp/config
 
 ### Community 8 - "openapi-fetch"
 Cohesion: 0.67
-Nodes (3): dependencies, openapi-fetch@0.17.0, openapi-fetch
+Nodes (3): dependencies, openapi-fetch@*, openapi-fetch
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `@simpleerp/config/tsconfig`
@@ -96,5 +96,5 @@ _Questions this graph is uniquely positioned to answer:_
   _1 weakly-connected nodes found - possible missing edges._
 - **Why does `scripts` connect `scripts` to `package.json`?**
   _High betweenness centrality (0.114) - this node is a cross-community bridge._
-- **Why does `devDependencies` connect `devDependencies` to `generate.mjs`, `package.json`, `globals`, `vitest`, `typescript@6.0.3`?**
+- **Why does `devDependencies` connect `devDependencies` to `generate.mjs`, `package.json`, `globals`, `vitest`, `typescript@*`?**
   _High betweenness centrality (0.096) - this node is a cross-community bridge._

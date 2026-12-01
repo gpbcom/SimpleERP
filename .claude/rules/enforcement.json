@@ -1099,6 +1099,11 @@
         "what": "a README deleted or moved by uncommitted work is not listed nor reported missing, a moved one is found at its new path"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/docs/test_readme_manifests.py",
+        "what": "a new dependency range in a package.json (a Dependabot bump) never makes a graph stale, a new dependency does, and graphify is given the manifest with its ranges masked"
+      },
+      {
         "kind": "script",
         "path": ".claude/scripts/tickets/checks.py",
         "what": "readmes: the verifier checks the README of every folder above a file the ticket changes"

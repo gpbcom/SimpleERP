@@ -33,7 +33,7 @@
 10. `typescript` - 3 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `eslint@^10.16.0` --declares--> `eslint`  [EXTRACTED]
+- `eslint@*` --declares--> `eslint`  [EXTRACTED]
   package.json → package.json  _Bridges community 4 → community 5_
 
 ## Import Cycles
@@ -43,7 +43,7 @@
 
 ### Community 0 - "eslint.base.js"
 Cohesion: 0.22
-Nodes (11): dependencies, @eslint/js@^10.0.1, eslint-plugin-vue@^10.12.1, globals@^17.14.0, typescript-eslint@^8.74.0, vue-eslint-parser@^10.4.2, @eslint/js, eslint-plugin-vue (+3 more)
+Nodes (11): dependencies, @eslint/js@*, eslint-plugin-vue@*, globals@*, typescript-eslint@*, vue-eslint-parser@*, @eslint/js, eslint-plugin-vue (+3 more)
 
 ### Community 1 - "compilerOptions"
 Cohesion: 0.20
@@ -59,11 +59,11 @@ Nodes (5): files, name, private, type, version
 
 ### Community 4 - "devDependencies"
 Cohesion: 0.40
-Nodes (5): devDependencies, eslint@^10.16.0, @types/node@^22.0.0, eslint, @types/node
+Nodes (5): devDependencies, eslint@*, @types/node@*, eslint, @types/node
 
 ### Community 5 - "peerDependencies"
 Cohesion: 0.40
-Nodes (5): typescript@^6.0.3, peerDependencies, eslint@^10.16.0, typescript@^6.0.3, typescript
+Nodes (5): typescript@*, peerDependencies, eslint@*, typescript@*, typescript
 
 ### Community 6 - "scripts"
 Cohesion: 0.50

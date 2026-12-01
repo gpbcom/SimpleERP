@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import hashlib
+import json
 import os
 import subprocess
 from logging import Logger, getLogger
@@ -22,6 +23,9 @@ class ReadmeSources:
             that SimpleERP holds.
         EXCLUDED_PARTS (Set[str]): The folders that are not a folder's code: tests, generated and installed files.
         EXCLUDED_NAMES (Set[str]): The lock files and the generated map ``importers.yaml``, which are not code either.
+        MANIFEST_NAME (str): The npm manifest, whose dependency versions graphify draws.
+        VERSION_BLOCKS (Tuple[str, ...]): The blocks of a manifest whose values graphify reads as version ranges.
+        VERSION_MASK (str): The range every dependency of a manifest is given before it is drawn or digested.
         root (Path): The repository tree read.
         logger (Logger): Logger instance.
 
@@ -29,6 +33,10 @@ class ReadmeSources:
         - Files come from ``git ls-files`` with the untracked ones, so a new file counts before it is committed.
         - **A path git lists that is no longer on disk is left out**: a ticket's work is uncommitted (TKT-5), so the
           index still holds the README it deleted or moved, and the check would report it missing.
+        - **A dependency bump never makes a graph stale** (TKT-29): graphify labels each dependency of a
+          ``package.json`` with its range (``vue@3.5.46``), so a Dependabot pull request, which changes only ranges
+          and locks and cannot redraw a graph, failed CI. ``content`` gives graphify, and the digest, every range as
+          ``VERSION_MASK``: adding or removing a dependency still changes the graph, a new range does not.
         - The class is silent, because it runs for every file of the repository.
     """
 
@@ -71,6 +79,14 @@ class ReadmeSources:
         ".terraform.lock.hcl",
         "importers.yaml",
     }
+    MANIFEST_NAME: ClassVar[str] = "package.json"
+    VERSION_BLOCKS: ClassVar[Tuple[str, ...]] = (
+        "dependencies",
+        "devDependencies",
+        "optionalDependencies",
+        "peerDependencies",
+    )
+    VERSION_MASK: ClassVar[str] = "*"
 
     def __init__(self, root: Optional[Path] = None, logger: Optional[Logger] = None) -> None:
         """Create the reader.
@@ -132,6 +148,31 @@ class ReadmeSources:
                 found.append(name)
         return found
 
+    def content(self, name: str) -> bytes:
+        """Return a source file as graphify is given it: a ``package.json`` with its dependency ranges masked.
+
+        Args:
+            name (str): The file, relative to the root.
+
+        Returns:
+            bytes: The file itself, or, for a manifest that parses, the manifest with every range of its dependency
+                blocks replaced by ``VERSION_MASK``.
+        """
+        data = (self.root / name).read_bytes()
+        if name.rsplit("/", 1)[-1] != self.MANIFEST_NAME:
+            return data
+        try:
+            manifest = json.loads(data)
+        except ValueError:
+            return data
+        if not isinstance(manifest, dict):
+            return data
+        for block in self.VERSION_BLOCKS:
+            dependencies = manifest.get(block)
+            if isinstance(dependencies, dict):
+                manifest[block] = {dependency: self.VERSION_MASK for dependency in dependencies}
+        return f"{json.dumps(manifest, indent=2, ensure_ascii=False)}\n".encode()
+
     def digest(self, folder: str, files: List[str]) -> str:
         """Return the digest of the sources a graph is drawn from, with the graphify version that draws it.
 
@@ -140,10 +181,11 @@ class ReadmeSources:
             files (List[str]): Its code files.
 
         Returns:
-            str: The SHA-256 of the graphify pin, then each file's path inside the folder and its own digest.
+            str: The SHA-256 of the graphify pin, then each file's path inside the folder and the digest of its
+                ``content``.
         """
         hasher = hashlib.sha256(f"{self.GRAPHIFY}\n".encode())
         for name in files:
             hasher.update(f"{name[len(folder) + 1 :]}\0".encode())
-            hasher.update(hashlib.sha256((self.root / name).read_bytes()).digest())
+            hasher.update(hashlib.sha256(self.content(name)).digest())
         return hasher.hexdigest()
