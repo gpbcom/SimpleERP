@@ -50,6 +50,12 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   so two tickets that each stay within the limit would otherwise break it together, unseen until CI. The worker's stop
   hook runs the same count, and sends back a task that changes a file another open ticket owns, before `integrate`
   refuses it (TKT-13).
+- **One end-to-end step at a time on the machine.** The end-to-end step of `checks.py` (TKT-6: `compose up`,
+  Playwright, `compose down` and the removal of its images) runs under `fcntl.flock` on
+  `<git common dir>/erp/locks/e2e.lock`, which every checkout, worktree and clean tree of the repository shares: two
+  tickets' checks run theirs one after the other. The waiting checks log every minute who holds it (its process,
+  ticket and start time, written in the file), and the kernel releases the lock when its holder dies, so it never
+  deadlocks. Outside a repository the step runs without it, with a warning (TKT-24).
 - `finish` commits the lock files rebuilt from the ticket's own files, never the shared checkout's (TKT-5).
 - **The derived files belong to no ticket**: `backend/models/importers.yaml` (written by `python3
   .github/scripts/models/importers.py write`) and the graph (`.graphify/`) of each container folder, a folder whose
@@ -90,13 +96,17 @@ moves the services to `backend/<service>/` and every model into `erp_models`, wh
 rule must find a service in both layouts, and once every package's models sit in one library, a change to one model
 reaches the packages that import it, which the areas of the graph alone do not say. Every ticket that changes code
 also makes `importers.yaml` and the graphs of the folders above it stale: held by the tickets, these few files would
-put every ticket of the shared checkout behind one file lock.
+put every ticket of the shared checkout behind one file lock. On 2026-12-01 two end-to-end steps of T1.40 ran at
+once on one machine of 22 cores and 30 GiB: the load reached about 90 with under 3 GiB free, and 33 Playwright tests
+failed on timeouts only, which the fixers then tried to get past by editing the tests.
 
 **Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass, among them
 `tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py` (a manifest holds its lock file),
 `tests/harness/checks/gaps/test_checks_structure_across_tickets.py` and
 `tests/harness/check_touched/runs/test_check_touched_open_tickets.py` (the folder limit across tickets, in the verifier
-and in the worker), `tests/harness/ticket_tree/test_ticket_tree_follow_develop.py` (nothing `develop` deleted or
+and in the worker), `tests/harness/checks/e2e_load/test_checks_e2e_lock.py` (the whole end-to-end step holds the lock
+in git's common directory, a second step waits for the first and says so, a killed holder releases it),
+`tests/harness/ticket_tree/test_ticket_tree_follow_develop.py` (nothing `develop` deleted or
 moved stays behind, a ticket's own files untouched),
 `tests/harness/tickets/start_rule/test_tickets_next_agrees_with_check.py` (`next`, `watch` and `check` agree on every
 ticket of a fixture graph and of the real ticket graph), `tests/harness/tickets/file_lock/test_tickets_file_lock_derived.py`

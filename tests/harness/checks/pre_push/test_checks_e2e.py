@@ -99,7 +99,10 @@ class TestChecksE2e:
         assert ran[0] == [*compose, "up", "--build", "--detach", "--wait"]
         assert ran[1] == ["pnpm", "install", "--frozen-lockfile"]
         assert ran[2] == ["pnpm", "--dir", APP, "exec", "playwright", "install", "chromium"]
-        assert ran[3] == ["pnpm", "--dir", APP, "exec", "playwright", "test", "--config", "e2e/playwright.config.ts"]
+        assert ran[3] == [
+            *["pnpm", "--dir", APP, "exec", "playwright", "test", "--config", "e2e/playwright.config.ts"],
+            "--workers=4",
+        ]
         assert ran[4] == [*compose, "config", "--images"]
         assert ran[5] == [*compose, "down", "--volumes", "--remove-orphans"]
         prefix = project.removesuffix("-e2e")

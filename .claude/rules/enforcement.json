@@ -301,6 +301,16 @@
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
         "what": "the verifier and its prompt in ticket-run.js report one failure per offending file, with its exact path (L-45)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/e2e_load/test_checks_e2e_retry.py",
+        "what": "Playwright runs on 4 workers and retries its failed tests once with --last-failed --workers=1; a test passing on the retry is flaky, in the evidence, not a failure; only a test failing twice reaches the verdict and its file; timeouts the retry did not clear above a load of 1 per processor are flagged environment, never sent to a fixer (T1.40)"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/verifier.md",
+        "what": "the verifier returns Playwright timeouts the retry did not clear as environment: true, never as a failure of the test file (T1.40)"
       }
     ],
     "TKT-7": [
@@ -686,6 +696,11 @@
         "kind": "test",
         "path": "tests/ci/models/test_model_importers.py",
         "what": "backend/models/importers.yaml matches the imports of the workspace, lists every module of erp_models, and a new import adds its package"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/e2e_load/test_checks_e2e_lock.py",
+        "what": "the whole end-to-end step of checks.py runs under fcntl.flock on <git common dir>/erp/locks/e2e.lock, one file for every worktree; a second step waits for the first and logs it; a killed holder releases the lock (T1.40)"
       }
     ],
     "TKT-17": [

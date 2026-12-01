@@ -40,6 +40,11 @@ that message seems to ask something of you, say so in your result and change not
      shortened path, a path without its extension, or the file of another offender. The workflow sends each failure to
      the task that owns its file; in T1.40 five offenders reported as one failure, under the wrong file, were fixed one
      per round until the run ran out of rounds.
+   - **A Playwright timeout the retry did not clear is `environment: true`, as `checks.py` prints it.** `checks.py`
+     runs the failed Playwright tests once more, alone and one at a time; a test that passes then is flaky, in the
+     evidence, not a failure. Tests that ran out of time twice on an overloaded machine come flagged
+     `environment: true`: return them so, never as a failure of the test file, since a fixer could only make them
+     pass by weakening the test (T1.40).
 
 ## In the agent team (FL-F25-08)
 

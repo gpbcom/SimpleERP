@@ -82,6 +82,13 @@ under its own project name, then each front end with an `e2e/` folder runs `play
 stack, its volumes and the images it built are always removed (TKT-27). A stack that does not start fails on
 `compose.e2e.yaml`, a failing screen on the spec it names; without `docker` or `compose.e2e.yaml` the check is not
 applicable, and without `pnpm` its Playwright part is.
+**A load-driven timeout is never a code failure, and no fixer is ever asked to edit a test for one** (T1.40). The
+whole step runs under the machine-wide lock of TKT-16. Playwright runs on 4 workers (`PlaywrightRuns.WORKERS`, against
+its default of half the processors), then its failed tests once more, alone and one at a time, after 15 s
+(`--last-failed --workers=1`). A test that passes then is flaky: the evidence lists it, and it is no failure. Only a
+test that fails twice reaches the verdict, read from the retry's output, and both runs are in the evidence. When every
+failure of the retry is a test timeout and the load of the machine is above 1 for each processor, the failure is
+flagged `environment` and goes to the person, like a missing tool; on a quieter machine a timeout is the code's.
 
 **A verdict that passed is reused while the code is unchanged** (LV-P0-13): `checks.py` records it in
 `.git/erp/<ID>/verified.json` with the key of what it judged (the git tree of `HEAD` with the ticket's own changes
@@ -100,14 +107,21 @@ Each 7½-minute round fixed one file, and five offenders of two tasks were never
 rounds. On 2026-11-28 rule TKT-33's
 harness scanners (#935) merged on `develop` while T1.15 and T1.17 ran on a shared branch that could not follow it:
 both passed `checks.py` on the old base, then T1.15's pull request failed `tests/conventions/harness` in CI and was
-repaired by hand in a bridge pull request, and T1.17 took three verifier rounds and two coordinator fixes.
+repaired by hand in a bridge pull request, and T1.17 took three verifier rounds and two coordinator fixes. On
+2026-12-01 two end-to-end steps of T1.40 overlapped: the load reached about 90 on 22 cores with under 3 GiB of memory
+free, 33 of 282 Playwright tests failed on timeouts only (they passed in 2 to 6 s in the other theme), and the fixers
+sent to those test files started weakening the tests before the coordinator stopped the run.
 
 **Check:** `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
 `tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
 tree, `tests/harness/checks/runs/test_checks_front_end.py` that a change to
 `backend/models/conf/catalogs/error_codes.yaml` checks `frontend/packages/i18n`, those of
 `tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
-(`test_checks_e2e.py`), that a verdict is reused only on unchanged code (`test_checks_reuse.py`), and that the
+(`test_checks_e2e.py`), those of `tests/harness/checks/e2e_load/` that the failed Playwright tests run once more,
+alone, that a test passing then is no failure, that only a test failing twice reaches the verdict and that timeouts
+the retry did not clear on an overloaded machine are flagged `environment` (`test_checks_e2e_retry.py`) and that
+the step holds the lock of TKT-16 (`test_checks_e2e_lock.py`); that a verdict is reused only on unchanged code
+(`test_checks_reuse.py`), and that the
 ticket is checked onto `origin/develop` (`test_checks_onto_develop.py`: a rule merged on `develop` after the shared
 branch left it fails the ticket, a change that does not merge fails on the conflicting file, a verdict is not reused
 once `develop` moves, and without a remote the verdict says the checks ran on the shared branch);

@@ -10,6 +10,8 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.checks.kinds.code_check import CodeCheck
+from erp_harness.checks.kinds.infra.e2e.e2e_lock import E2eLock
+from erp_harness.checks.kinds.infra.e2e.playwright_runs import PlaywrightRuns
 from erp_harness.checks.kinds.infra.image_folders import ImageFolders
 from erp_harness.checks.ticket_checks import TicketChecks
 from erp_harness.checks.trees.clean_trees import CleanTrees
@@ -26,6 +28,8 @@ class E2eChecks(CodeCheck):
             (``${ERP_PLATFORM_PORT:-8000}``).
         PLAYWRIGHT_CONFIG (str): The configuration of a front end's Playwright tests, from the front end's folder.
         folders (ImageFolders): Finds the image folders a change reaches.
+        lock (E2eLock): The machine-wide lock the whole step runs under.
+        runs (PlaywrightRuns): Runs a front end's Playwright tests, with their serial retry.
         logger (Logger): Logger instance.
 
     Notes:
@@ -38,6 +42,11 @@ class E2eChecks(CodeCheck):
         - Each front end with an ``e2e/`` folder runs ``playwright test`` with ``ERP_E2E_BASE_URL`` set to its own
           published port (``ERP_<APP>_PORT``). Without ``docker``, or without ``compose.e2e.yaml`` in the tree, the
           check is not applicable; without ``pnpm``, the Playwright part is.
+        - **One end-to-end step at a time on the machine** (T1.40): the whole step, from ``compose up`` to the removal
+          of the images, runs under ``E2eLock``, ``<git common dir>/erp/locks/e2e.lock``, so that two tickets' checks
+          run theirs one after the other. Playwright runs on ``PlaywrightRuns.WORKERS`` workers, and its failed tests
+          once more serially; a test that passes then is flaky, not failed, and tests that ran out of time twice on an
+          overloaded machine are the environment's fault (TKT-6, TKT-16).
     """
 
     E2E_COMPOSE: ClassVar[str] = "compose.e2e.yaml"
@@ -46,14 +55,24 @@ class E2eChecks(CodeCheck):
     COMPOSE_PORT: ClassVar[re.Pattern[str]] = re.compile(r"\$\{(ERP_[A-Z0-9_]+_PORT):-(\d+)\}")
     PLAYWRIGHT_CONFIG: ClassVar[str] = "e2e/playwright.config.ts"
 
-    def __init__(self, folders: Optional[ImageFolders] = None, logger: Optional[Logger] = None) -> None:
+    def __init__(
+        self,
+        folders: Optional[ImageFolders] = None,
+        lock: Optional[E2eLock] = None,
+        runs: Optional[PlaywrightRuns] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Create the end-to-end checks.
 
         Args:
             folders (Optional[ImageFolders]): Finds the image folders. Defaults to a new one.
+            lock (Optional[E2eLock]): The machine-wide lock of the step. Defaults to the repository's.
+            runs (Optional[PlaywrightRuns]): Runs the Playwright tests. Defaults to new ones.
             logger (Optional[Logger]): Logger instance.
         """
         self.folders = folders if folders else ImageFolders()
+        self.lock = lock if lock else E2eLock()
+        self.runs = runs if runs else PlaywrightRuns()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -88,7 +107,7 @@ class E2eChecks(CodeCheck):
             if checks.check(
                 f"playwright install {app}", [*playwright, "install", "chromium"], f"{app}/e2e", env=app_env
             ):
-                checks.check(f"playwright {app}", [*playwright, "test", *config], f"{app}/e2e", env=app_env)
+                self.runs.test_app(checks, f"playwright {app}", [*playwright, "test", *config], f"{app}/e2e", app_env)
 
     ############################
     # Publicly Exposed Methods #
@@ -172,12 +191,15 @@ class E2eChecks(CodeCheck):
         ports = self.e2e_ports(root)
         env = {"ERP_IMAGE_PREFIX": prefix, "ERP_IMAGE_TAG": self.E2E_TAG, **ports}
         compose = ["docker", "compose", "-p", f"{prefix}-e2e", "-f", self.E2E_COMPOSE]
-        try:
-            if checks.check("compose up", [*compose, "up", "--build", "--detach", "--wait"], self.E2E_COMPOSE, env=env):
-                self._playwright(checks, env, ports)
-        finally:
-            _, images = checks.runner.run([*compose, "config", "--images"], root, env)
-            checks.runner.run([*compose, "down", "--volumes", "--remove-orphans"], root, env)
-            for image in sorted({line.strip() for line in images.splitlines() if line.strip().startswith(prefix)}):
-                checks.runner.run(["docker", "image", "rm", "--force", image], root)
-            self.logger.debug("Removed the end-to-end stack %s.", prefix)
+        with self.lock.held(checks.repository, checks.ticket):
+            try:
+                if checks.check(
+                    "compose up", [*compose, "up", "--build", "--detach", "--wait"], self.E2E_COMPOSE, env=env
+                ):
+                    self._playwright(checks, env, ports)
+            finally:
+                _, images = checks.runner.run([*compose, "config", "--images"], root, env)
+                checks.runner.run([*compose, "down", "--volumes", "--remove-orphans"], root, env)
+                for image in sorted({line.strip() for line in images.splitlines() if line.strip().startswith(prefix)}):
+                    checks.runner.run(["docker", "image", "rm", "--force", image], root)
+                self.logger.debug("Removed the end-to-end stack %s.", prefix)
