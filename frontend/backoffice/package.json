@@ -30,7 +30,7 @@
     "@playwright/test": "1.65.1",
     "@simpleerp/config": "workspace:*",
     "@types/jsdom": "30.0.0",
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.11",
     "@vitejs/plugin-vue": "6.0.11",
     "@vue/test-utils": "2.6.0",
     "axe-core": "4.14.1",
