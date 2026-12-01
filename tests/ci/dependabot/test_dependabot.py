@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 # Standard library imports
+import json
+import re
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import ClassVar, Dict, List, Set, Union
@@ -71,3 +73,18 @@ class TestDependabot:
     @pytest.mark.parametrize("dependency", ["typescript", "@types/node"])
     def test_typescript_and_the_node_types_take_no_major_update(self, dependency: str) -> None:
         assert self.ignored("npm", dependency) == {self.MAJOR}
+
+    def test_the_node_base_image_takes_no_major_update(self) -> None:
+        assert self.ignored("docker", "node") == {self.MAJOR}
+
+    def test_every_node_base_image_runs_the_node_major_of_the_engines(self) -> None:
+        engines = json.loads((self.ROOT / "package.json").read_text(encoding="utf-8"))["engines"]["node"]
+        major = re.sub(r"\D", "", engines)
+        images = {
+            str(path.relative_to(self.ROOT)): found
+            for path in self.ROOT.glob("frontend/**/Dockerfile")
+            if "node_modules" not in path.parts
+            for found in re.findall(r"^FROM node:(\d+)", path.read_text(encoding="utf-8"), flags=re.MULTILINE)
+        }
+        assert images
+        assert {path: found for path, found in images.items() if found != major} == {}
