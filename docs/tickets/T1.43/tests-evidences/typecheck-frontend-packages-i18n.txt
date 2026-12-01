@@ -1,0 +1,5 @@
+$ pnpm --filter ./frontend/packages/i18n run --if-present typecheck
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/i18n@0.0.0 typecheck /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1069185-equsddjw/frontend/packages/i18n
+> vue-tsc --noEmit

@@ -3,8 +3,8 @@ from __future__ import annotations
 # Standard library imports
 from abc import ABC, abstractmethod
 from collections.abc import Hashable
-from logging import Logger, getLogger
-from typing import List, NoReturn, Optional
+from logging import Logger
+from typing import List, Optional
 
 # First-party imports
 from erp_models.exceptions.errors import SEOperationNotSupportedError
@@ -14,7 +14,7 @@ class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](ABC):
     """The abstract, generic base of every repository.
 
     Attributes:
-        logger (Logger): Logger instance.
+        logger (Logger): Logger instance, set by each subclass in its own constructor.
 
     Notes:
         - ``RecordT`` is the type of the record a repository stores and returns.
@@ -22,34 +22,29 @@ class BaseRepository[RecordT, KeyT: Hashable, CreateT, ChangeT, QueryT](ABC):
         - ``CreateT`` is the type of the payload that creates one record.
         - ``ChangeT`` is the type of the change that updates one record.
         - ``QueryT`` is the type of the query that selects records: ``NoPayload`` when there is nothing to select.
-        - A repository that does not support an operation implements it with ``self._not_supported(...)``.
+        - A repository that does not support an operation implements it with ``raise self._unsupported("<operation>")``.
+        - **A subclass sets ``self.logger`` in its own ``__init__``**.
     """
 
-    def __init__(self, logger: Optional[Logger] = None) -> None:
-        """Initialise the base.
-
-        Args:
-            logger (Optional[Logger]): Logger instance, defaulting to the one of this module.
-        """
-        self.logger = logger if logger else getLogger(__name__)
+    logger: Logger
 
     ############################
     # Internal Helpers Methods #
     ############################
 
-    def _not_supported(self, operation: str) -> NoReturn:
-        """Refuse an operation that the repository does not support.
+    def _unsupported(self, operation: str) -> SEOperationNotSupportedError:
+        """Build the error of an operation that the repository does not support.
 
         Args:
             operation (str): The name of the refused operation.
 
-        Raises:
-            SEOperationNotSupportedError: Always.
+        Returns:
+            SEOperationNotSupportedError: The error to raise, never raised here.
         """
         self.logger.error("Operation %s is not supported by %s.", operation, type(self).__name__)
-        raise SEOperationNotSupportedError(
+        return SEOperationNotSupportedError(
             f"Operation {operation!r} is not supported. "  # noqa: E501
-            f"Repository: {type(self).__name__}."
+            f"Not offered by {type(self).__name__}."
         )
 
     ############################

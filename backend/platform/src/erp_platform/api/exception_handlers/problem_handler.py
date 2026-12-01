@@ -12,7 +12,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 # First-party imports
-from erp_platform.service.problems.problem_service import ProblemService
+from erp_platform.service.problem.problem_service import ProblemService
 
 
 class ProblemHandler:
@@ -55,7 +55,7 @@ class ProblemHandler:
     # Internal Helpers Methods #
     ############################
 
-    def _respond(self, code: str, status: int) -> JSONResponse:
+    async def _respond(self, code: str, status: int) -> JSONResponse:
         """Build the problem+json answer of one code.
 
         Args:
@@ -65,7 +65,7 @@ class ProblemHandler:
         Returns:
             JSONResponse: The answer, with the problem media type.
         """
-        problem = self.problem_service.problem(code, status)
+        problem = await self.problem_service.problem(code, status)
         return JSONResponse(
             status_code=status,
             content=problem.model_dump(mode="json"),
@@ -100,7 +100,7 @@ class ProblemHandler:
         status = error.status_code if isinstance(error, StarletteHttpException) else 500
         code = self.HTTP_CODES.get(status, self.INTERNAL_CODE)
         self.logger.info("Answered an HTTP %d with the code %s.", status, code)
-        return self._respond(code, status if 400 <= status <= 599 else 500)
+        return await self._respond(code, status if 400 <= status <= 599 else 500)
 
     async def handle_validation(self, request: Request, error: Exception) -> JSONResponse:
         """Answer an invalid request.
@@ -113,7 +113,7 @@ class ProblemHandler:
             JSONResponse: The 422 problem.
         """
         self.logger.info("Answered an invalid request with the code %s.", self.REQUEST_CODE)
-        return self._respond(self.REQUEST_CODE, 422)
+        return await self._respond(self.REQUEST_CODE, 422)
 
     async def handle_unexpected(self, request: Request, error: Exception) -> JSONResponse:
         """Answer any other failure.
@@ -126,4 +126,4 @@ class ProblemHandler:
             JSONResponse: The 500 problem.
         """
         self.logger.error("Unexpected failure of type %s.", type(error).__name__)
-        return self._respond(self.INTERNAL_CODE, 500)
+        return await self._respond(self.INTERNAL_CODE, 500)

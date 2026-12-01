@@ -24,7 +24,7 @@ console script or an argument parser, and `tests/conventions/entrypoints/` fails
 | Run an operation a person starts | An endpoint, behind the rights it needs |
 
 > [!NOTE]
-> The paths and commands of this page are the ones of the tree: T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)) moved `backend/services/platform` to `backend/platform` and updated these commands in the same pull request. Every resource of the API is answered through one `<Entity>Service` on `BaseService` (`create`, `get`, `update`, `delete`, `list`); an operation an entity does not support is not exposed, and if reached it is answered 405 problem+json (`SEOperationNotSupportedError`, D576).
+> The paths and commands of this page are the ones of the tree: T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)) moved `backend/services/platform` to `backend/platform` and updated these commands in the same pull request. Every resource of the API is answered through one `<Entity>Service` on `BaseService` (`create`, `get`, `update`, `delete`, `list`); an operation an entity does not support is not exposed, and if reached it is answered 405 problem+json (`SEOperationNotSupportedError`, D576). The platform service answers through `ContractService`, `HealthService` and `ProblemService`: `GET /v1/health` calls `get(None)` on `HealthService`, and its factory registers the 405 handler of an unsupported operation beside the problem handler.
 
 ## HTTP
 

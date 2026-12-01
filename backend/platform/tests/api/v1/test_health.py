@@ -9,11 +9,15 @@ from fastapi import FastAPI
 from erp_platform.api.dependencies import get_health_service, get_logger
 from erp_platform.api.v1.health import router
 from erp_platform.service.health.health_service import HealthService
+from tests.api.v1.recording_health_service import RecordingHealthService
 
 
 class TestHealth:
     def a_health_service(self) -> HealthService:
         return HealthService()
+
+    def the_recorder(self) -> RecordingHealthService:
+        return self.recorder
 
     def a_logger(self) -> logging.Logger:
         return logging.getLogger("platform.tests.health")
@@ -48,3 +52,15 @@ class TestHealth:
             response = await client.request(method, "/v1/health")
 
         assert response.status_code == 405
+
+    async def test_the_router_calls_get_with_no_key(self) -> None:
+        self.recorder = RecordingHealthService()
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[get_health_service] = self.the_recorder
+        app.dependency_overrides[get_logger] = self.a_logger
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get("/v1/health")
+
+        assert response.status_code == 200
+        assert self.recorder.keys == [None]

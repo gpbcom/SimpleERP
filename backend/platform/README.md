@@ -20,7 +20,8 @@
 
 > [!NOTE]
 > **Status:** built by T0.14 (the skeleton, its health check, its error format and its image) and T0.18 (the committed
-> OpenAPI document and the contract check). It holds no business feature yet: the platform core (companies,
+> OpenAPI document and the contract check). T1.43 has made its `service/` and `storage/` three services and two
+> repositories on `BaseService` and `BaseRepository`. It holds no business feature yet: the platform core (companies,
 > identity, audit, configuration, modules) comes in phase P2 ([roadmap](../../docs/specs/00-vision/roadmap/phases/README.md)).
 > The typed client, the Compose profiles, the Helm chart and the Bruno collection are built by their own tickets
 > (T0.19 to T0.24), outside this folder.
@@ -41,11 +42,19 @@
 
 The service is a regular FastAPI application, built by its application factory and served by uvicorn, with no command
 line ([D406](../../docs/specs/06-decisions/technical/d406-back-end.md)). It follows the layout of
-[D438](../../docs/specs/06-decisions/technical/d438-repository-layout.md) and the
-[back-end architecture](../../docs/technical/architecture/backend.md). Its package is `erp_platform`, not
-`platform`, which would shadow the standard-library module.
+[D438](../../docs/specs/06-decisions/technical/d438-repository-layout.md), its revision
+[D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md), and the
+[back-end architecture](../../docs/technical/architecture/backend.md). Its package is `erp_platform`, not `platform`,
+which would shadow the standard-library module.
 
-**Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** T1.37 has moved this service to `backend/platform/`, as D576 decides. T1.41 groups its enums in one `enums.py` per model folder and its exceptions in grouped files under `exceptions/`. T1.42 has moved its models into [`erp_models`](../models/README.md) by kind, so the service has no `models/` layer any more and keeps `api/`, `service/` and `storage/`. T1.43 is still to come: it makes its `service/` and `storage/` three services and two repositories on `BaseService` and `BaseRepository`, and it updates this README and its graph.
+Its `service/` layer holds three services, one per entity, on [`BaseService`](../shared/entities/README.md):
+[`ContractService`](src/erp_platform/service/contract/contract_service.py), which checks the OpenAPI contract,
+[`HealthService`](src/erp_platform/service/health/health_service.py), which answers the health check, and
+[`ProblemService`](src/erp_platform/service/problem/problem_service.py), which builds the problem bodies. Its `storage/`
+layer holds two repositories on `BaseRepository`: [`ContractRepository`](src/erp_platform/storage/contract/contract_repository.py)
+reads the committed OpenAPI document, and [`ProblemRepository`](src/erp_platform/storage/problem/problem_repository.py)
+reads the error-code catalogue. Each of them answers only the operations it supports, and any other is refused as an
+unsupported operation.
 
 It imports [`erp_models`](../models/README.md), where its configuration, its health and problem responses, and its contract outputs are defined, and four libraries of [`backend/shared/`](../shared/README.md):
 [`config`](../shared/config/README.md), [`context`](../shared/context/README.md),
@@ -75,6 +84,9 @@ The tickets that built it are [T0.14](../../docs/tickets/T0.14/TICKET.md) and
   ([REQ-T05-03](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md)).
 - **Each code explains itself.** A person gets a title, a reason and an action for each code, taken from the
   catalogue of error codes ([D122](../../docs/specs/06-decisions/ux/d122-error-message-standard.md)).
+- **An operation not supported is refused, never guessed.** An entity exposes only the operations it supports. Any
+  other is answered 405 in problem+json, with the code `OPERATION-NOT-SUPPORTED-01`
+  ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
 - **A client written today still works tomorrow.** The committed `openapi.json` must equal the one the application
   generates, and a field removed from the baseline is a breaking change that fails CI. A field added passes
   ([REQ-T05-05](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md)).
@@ -85,6 +97,7 @@ The tickets that built it are [T0.14](../../docs/tickets/T0.14/TICKET.md) and
 | --- | --- | --- |
 | `PLATFORM-ROUTE-01` | 404 | No route matches the path |
 | `PLATFORM-METHOD-01` | 405 | The route exists, but not for this method |
+| `OPERATION-NOT-SUPPORTED-01` | 405 | An entity is asked for an operation it does not support |
 | `PLATFORM-REQUEST-01` | 422 | The request is not valid |
 | `PLATFORM-INTERNAL-01` | 500 | An unexpected failure, reported without its cause |
 
@@ -100,14 +113,14 @@ flowchart TD
     AF --> AB[AppFactory.build]
     AB --> HR[api/v1/health.py, GET /v1/health]
     AB --> PH[ProblemHandler]
-    AB --> MW[CompanyContextMiddleware, from erp_context]
+    AB --> OH[OperationNotSupportedHandler, erp_context]
+    AB --> MW[CompanyContextMiddleware, erp_context]
     HR -->|Depends get_health_service| HS[HealthService]
-    PH --> PS[ProblemService]
-    PS --> ERP[ErrorCodeRepository]
-    ERP --> YAML[(error_codes.yaml)]
-    CS[ContractService] --> CC[ContractComparator]
-    CS --> OR[OpenApiDocumentRepository]
-    OR --> JSON[(openapi.json)]
+    PH -->|built with app.state.problem_service| PS[ProblemService]
+    PS --> PR[ProblemRepository]
+    PR --> YAML[(error_codes.yaml)]
+    CS[ContractService] --> CR[ContractRepository]
+    CR --> JSON[(openapi.json)]
     HS -.->|returns| HSM[HealthStatus, erp_models]
     PS -.->|returns| PDM[ProblemDetails, erp_models]
     CS -.->|returns| CRM[ContractReport, erp_models]
@@ -121,28 +134,34 @@ and `storage` all import. `api` never imports `storage`.
    `conf/app.yaml` with the environment overrides, validates it into a
    [`PlatformConfig`](../models/src/erp_models/configuration/platform_config.py) of `erp_models` and hands it to `build`.
    An invalid configuration raises its own exception before the application exists, so uvicorn exits without serving.
-2. **Build.** [`AppFactory.build`](src/erp_platform/api/app_factory.py) creates the `FastAPI` application, stores
-   the health service and the logger on `app.state`, includes the routers of [`api/v1/`](src/erp_platform/api/v1/),
-   registers the problem handlers and adds the company-context middleware with the configured public paths.
-3. **Health.** The router of [`api/v1/health.py`](src/erp_platform/api/v1/health.py), with its own `/v1/health`
-   prefix and its `Health` tag, serves `GET /v1/health`. Its endpoint gets the service from the `get_health_service`
-   provider of [`api/dependencies.py`](src/erp_platform/api/dependencies.py), which reads it from `app.state`, and is
-   answered by [`HealthService`](src/erp_platform/service/health/health_service.py) with a
+2. **Build.** [`AppFactory.build`](src/erp_platform/api/app_factory.py) creates the `FastAPI` application, builds the
+   three services and stores them on `app.state`, includes the router of [`api/v1/`](src/erp_platform/api/v1/),
+   registers the problem handler and the 405 handler of an unsupported operation, and adds the company-context
+   middleware with the configured public paths.
+3. **Providers.** [`api/dependencies.py`](src/erp_platform/api/dependencies.py) holds the `get_<x>` providers that
+   read the services and the logger from `app.state`: `get_health_service`, `get_problem_service`,
+   `get_contract_service` and `get_logger`. Only the endpoint of `api/v1/health.py` uses them, `get_health_service` and `get_logger` through `Depends`. No handler uses a provider, and nothing calls `get_problem_service` or `get_contract_service` yet.
+4. **Health.** The router of [`api/v1/health.py`](src/erp_platform/api/v1/health.py), with its own `/v1/health`
+   prefix and its `Health` tag, serves `GET /v1/health`. Its endpoint calls `get(None)` on the
+   [`HealthService`](src/erp_platform/service/health/health_service.py), which answers a
    [`HealthStatus`](../models/src/erp_models/schema/responses/health/health_status.py) of `{"status": "ok"}`.
-4. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem_handler.py), registered once by the
+5. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem_handler.py), registered once by the
    factory, turns an unknown path, a wrong method, an invalid request or any other failure into a
-   [`ProblemDetails`](../models/src/erp_models/schema/responses/problems/problem_details.py) built by
-   [`ProblemService`](src/erp_platform/service/problems/problem_service.py) from a code. The code is looked up in the
-   catalogue read by [`ErrorCodeRepository`](src/erp_platform/storage/catalogs/error_code_repository.py), and an unknown
+   [`ProblemDetails`](../models/src/erp_models/schema/responses/problems/problem_details.py), built by `problem` on the
+   [`ProblemService`](src/erp_platform/service/problem/problem_service.py) from a code. The code is looked up in the
+   catalogue read by the [`ProblemRepository`](src/erp_platform/storage/problem/problem_repository.py), and an unknown
    code raises `SEProblemUnknownCodeError`.
-5. **Contract.** [`ContractService.check`](src/erp_platform/service/contracts/contract_service.py) reads the committed
-   document through
-   [`OpenApiDocumentRepository`](src/erp_platform/storage/contracts/open_api_document_repository.py), says it is stale
-   when it differs from the live one by JSON equality, and, given a baseline, asks
-   [`ContractComparator`](src/erp_platform/service/contracts/contract_comparator.py) for the breaking changes. It
-   returns a [`ContractReport`](../models/src/erp_models/outputs/contracts/contract_report.py) of
+6. **Unsupported operations.** When an entity is asked for an operation it does not support, `SEOperationNotSupportedError`
+   is raised, and the factory has registered the `OperationNotSupportedHandler` of `erp_context` for it. That handler
+   answers 405 in problem+json with the `OPERATION-NOT-SUPPORTED-01` entry of
+   [`error_codes.yaml`](conf/catalogs/error_codes.yaml).
+7. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract_service.py) reads the committed
+   document through the [`ContractRepository`](src/erp_platform/storage/contract/contract_repository.py), says it is
+   stale when it differs from the live one by JSON equality, and, given a baseline, compares the two with its private
+   comparison methods (operations, parameters, schemas and properties) to find the breaking changes. It returns a
+   [`ContractReport`](../models/src/erp_models/outputs/contracts/contract_report.py) of
    [`ContractChange`](../models/src/erp_models/outputs/contracts/contract_change.py) entries.
-6. **Committed document.** There is no `export` in the service. The script
+8. **Committed document.** There is no `export` in the service. The script
    [`.github/scripts/api/export_openapi.py`](../../.github/scripts/api/export_openapi.py) writes
    [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
 
@@ -152,8 +171,11 @@ and `storage` all import. `api` never imports `storage`.
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `ContractComparator`, `ProblemHandler`, `HealthService`, `ProblemService`, `file`, `AppFactory`, `get_health` and `ErrorCodeRepository`. Its main communities are the contract check, the problem handling, the application factory with the health router and its providers, and the error catalogue. The
-[graph report](.graphify/GRAPH_REPORT.md) lists every community.
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `ContractService`,
+`ProblemService`, `HealthService`, `ContractRepository`, `ProblemRepository`, `ProblemHandler`, `AppFactory` and
+`get_health`. Its main communities are the contract check, the problem handling, the application factory with the
+health router and its providers, and the error catalogue. The [graph report](.graphify/GRAPH_REPORT.md) lists every
+community.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/platform
@@ -171,11 +193,18 @@ backend/platform/
 │   ├── logger.yaml               # Coloured console and rotating file in logs/
 │   └── catalogs/error_codes.yaml # The error-code catalogue
 ├── src/erp_platform/
-│   ├── api/                      # app_factory.py, dependencies.py, exception_handlers/ (ProblemHandler), v1/health.py
-│   ├── service/                  # health/, problems/ and contracts/ (HealthService, ProblemService, ContractService)
-│   │   ├── problems/exceptions/  # problem_errors.py, the SEProblem* error family
-│   ├── storage/                  # catalogs/ (ErrorCodeRepository) and contracts/ (OpenApiDocumentRepository)
-│   │   ├── catalogs/exceptions/  # error_code_storage_errors.py, the SEStorage* error family
+│   ├── api/                      # The application, its providers and its handlers
+│   │   ├── app_factory.py        # AppFactory: builds the FastAPI application
+│   │   ├── dependencies.py       # The get_<x> providers read from app.state
+│   │   ├── exception_handlers/   # ProblemHandler, the problem+json answers
+│   │   └── v1/health.py          # GET /v1/health, its router
+│   ├── service/                  # One service per entity, on BaseService
+│   │   ├── contract/             # ContractService: check, with its comparison as private methods
+│   │   ├── health/               # HealthService: get(None) answers the health status
+│   │   └── problem/              # ProblemService: problem, and its exceptions/ (problem_errors.py)
+│   └── storage/                  # One repository per entity, on BaseRepository
+│       ├── contract/             # ContractRepository: reads the committed OpenAPI document
+│       └── problem/              # ProblemRepository: reads the error-code catalogue, and its exceptions/
 └── tests/                        # Mirrors src/erp_platform/, plus conf, contracts and image
 ```
 
@@ -241,8 +270,9 @@ and calls the health check, and it is skipped where Docker is absent.
 
 ## 📖 Related documentation
 
-- [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) and
-  [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md).
+- [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md),
+  [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) and
+  [D576 Repository layout after mega trends](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md).
 - [Backend](../../docs/technical/architecture/backend.md) and
   [Configuration](../../docs/technical/architecture/configuration.md) design pages.
 - [REQ-T05-01](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-01-rest-openapi.md),

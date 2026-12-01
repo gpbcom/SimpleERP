@@ -5,7 +5,7 @@ from logging import Logger
 from typing import Annotated
 
 # Third-party imports
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
 # First-party imports
 from erp_models.schema.responses.health.health_status import HealthStatus
@@ -30,7 +30,13 @@ async def get_health(
 
     Returns:
         HealthStatus: The status given by the health service.
+
+    Raises:
+        HTTPException: With the status 404 when the service has no status to give.
     """
-    health = service.check()
+    health = await service.get(None)
+    if health is None:
+        logger.warning("Health has no status to answer.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     logger.debug("Health answered %s.", health.status.value)
     return health
