@@ -234,7 +234,8 @@ function inHome(text) {
 function verifyPrompt() {
   return inHome(`Verify ticket ${ID}: python3 .claude/scripts/tickets/checks.py --ticket ${ID} checks only its own files. ` +
     'Run it in the foreground, in one Bash call with timeout 600000, as your definition says. When it needs longer, ' +
-    'wait on the PID of its background run with kill -0, never with pgrep on a pattern.')
+    'wait on the PID of its background run with kill -0, never with pgrep on a pattern. ' +
+    'Return every failure of its verdict as it printed it, one per offending file, each file its exact path: never merge, drop or shorten one (L-45).')
 }
 // The tree of the integrated, uncommitted work after the last integration (TKT-5): the confirm-fixes review diffs from it.
 let currentTree = ''
@@ -318,8 +319,10 @@ async function integrate(results, label) {
 
 // Fix loop: send each failure or finding to every task that owns one of its files, each fixer only its own problems
 const ROOTS = ['backend/', 'frontend/', 'plugins/', 'sdk/', 'infra/', 'packs/', 'tests/', 'docs/', '.claude/', '.github/', '.githooks/']
+// L-45: a path is read as tools and agents print it: quoted or in brackets ("['a/b.py:49"), with a pytest node
+// ("a/b.py::TestX::test_y"), a line and a column ("a/b.py:27:18") or a range ("a/b.py:4-9").
 function normalise(file) {
-  let f = String(file || '').trim().replace(/:\d+(-\d+)?$/, '')
+  let f = String(file || '').trim().replace(/^[`'"[(<{]+|[`'"\])>},.;]+$/g, '').replace(/::.*$/, '').replace(/(:\d+)+(-\d+)?:?$/, '')
   // A path printed from another folder (the clean tree of the checks) is cut at its first root folder, so that
   // ".claude/scripts/x.py" never becomes "scripts/x.py"; a path already relative to the root stays as it is.
   if (!ROOTS.some(r => f.startsWith(r))) {
@@ -361,6 +364,11 @@ function docOwnerOf(item) {
 function namesAFile(f) {
   return /\.[A-Za-z0-9]+$/.test(f) || /(^|\/)(Dockerfile|Containerfile|Makefile|Justfile)(\.[A-Za-z0-9._-]+)?$/.test(f)
 }
+// L-45: a Python file named without its extension ("tests/x/test_writes", as the T1.40 verifier once wrote it) is the
+// task's file with ".py" added; only an exact path, so that a folder never becomes a file.
+function pythonFileOf(f, x) {
+  return !namesAFile(f) && (x === f + '.py' || x.endsWith('/' + f + '.py'))
+}
 function ownersOf(item) {
   const doc = docOwnerOf(item)
   if (doc) return [doc]
@@ -370,7 +378,7 @@ function ownersOf(item) {
   const files = pathsOf(item)
   for (const f of files) {
     const dir = f.replace(/\/$/, '') + '/'
-    tasks.filter(t => t.files.some(x => x === f || x.endsWith('/' + f) || f.endsWith('/' + x) || x.startsWith(dir))).forEach(add)
+    tasks.filter(t => t.files.some(x => x === f || x.endsWith('/' + f) || f.endsWith('/' + x) || x.startsWith(dir) || pythonFileOf(f, x))).forEach(add)
   }
   byId(String(item.check || '').match(/\bK\d{2}\b/g) || []).forEach(add)
   if (!owners.length) byId(String(item.detail || '').match(/\bK\d{2}\b/g) || []).forEach(add)
@@ -378,6 +386,38 @@ function ownersOf(item) {
   const f = files[0] || normalise(item.file) || 'unknown'
   if (!namesAFile(f)) return []
   return [{ id: `FIX-${f}`, title: `Fix ${f}`, agent: agentFor(f), files: files.length ? files : [f], brief: '', done_when: 'the verifier passes' }]
+}
+// L-45: a failure of the checks names every offending file it can (a convention test lists them all: "assert not
+// ['a/b.py:49 ...', 'c/d.py:93 ...']"), and the verifier once returned five offenders as one failure, its file the first
+// of them, or another one, so that each 7½-minute round fixed one file and T1.40 ran out of rounds with five left. So
+// each repository path the detail of a verify failure names, which a task of the plan owns exactly (its own path, or
+// the path of a Python file without ".py"), becomes a failure of its own, with that task's path in file: every offender
+// reaches its owner in the same round. Only exact paths count, so that a test of another ticket the detail names (the
+// convention test itself) gets no fixer; and only for the verifier's failures, never a reviewer's change text, which
+// mentions other files in passing.
+function detailPathsOf(item) {
+  return [...new Set((String(item.detail || '').match(/[\w.\/-]+\/[\w.\/-]+/g) || []).map(normalise))]
+}
+function ownedPathOf(f) {
+  const exact = x => x === f || (!namesAFile(f) && x === f + '.py')
+  const owner = tasks.find(t => t.files.some(exact))
+  return owner ? owner.files.find(exact) : ''
+}
+function offendersOf(failures) {
+  const items = []
+  const seen = new Set()
+  const push = it => {
+    const key = `${it.check}\n${pathsOf(it).join(' ') || it.file}`
+    if (!seen.has(key)) { seen.add(key); items.push(it) }
+  }
+  for (const failure of failures) {
+    push(failure)
+    const named = pathsOf(failure)
+    for (const path of detailPathsOf(failure).map(ownedPathOf).filter(Boolean)) {
+      if (!named.includes(path)) push({ ...failure, file: path })
+    }
+  }
+  return items
 }
 // L-34 e: one finding owned by several tasks is ONE fix task owning the union of their files (the first owner's agent),
 // and fix groups that share a file are merged, so that two fixers never change the same file in one round.
@@ -636,12 +676,12 @@ for (let round = 0; round <= MAX_FIX_ROUNDS; round++) {
   if (!verdict || verdict.passed || round === MAX_FIX_ROUNDS) break
   // TKT-6: a missing tool or module is the environment's fault; fixers cannot repair it, so stop at once.
   // Environment failures are left to the person; the other failures still go to their owners.
-  const fixable = verdict.failures.filter(f => !f.environment)
+  const fixable = offendersOf(verdict.failures.filter(f => !f.environment))
   if (!fixable.length) {
     log(`Environment failure (${verdict.failures.map(f => f.check).join(', ')}): no fix round, the person fixes the environment`)
     break
   }
-  if (fixable.length < verdict.failures.length) log(`Environment failures left to the person; the ${fixable.length} other failure(s) go to their owners`)
+  if (verdict.failures.some(f => f.environment)) log(`Environment failures left to the person; the ${fixable.length} other failure(s) go to their owners`)
   // L-34 b: a failure that names no file has no owner; a fix round for it would be spent for nothing.
   const owned = fixable.filter(f => ownersOf(f).length > 0)
   if (!owned.length) {

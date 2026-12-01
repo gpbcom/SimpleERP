@@ -204,7 +204,7 @@ class TestTicketWorkflows:
 
     def test_environment_failures_do_not_stop_the_fix_of_the_other_failures(self) -> None:
         text = read_text(self.RUN)
-        assert "const fixable = verdict.failures.filter(f => !f.environment)" in text
+        assert "const fixable = offendersOf(verdict.failures.filter(f => !f.environment))" in text
         assert "if (!fixable.length)" in text
         assert "verdict.failures.some(f => f.environment)) {" not in text
 

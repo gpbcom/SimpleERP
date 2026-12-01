@@ -56,6 +56,16 @@ goes to the owner of `<package>/Dockerfile`, since an image test fails as often 
 file named without an extension (a `Dockerfile`, a `Makefile`) gets an owner like any other file
 (`namesAFile` of `.claude/workflows/ticket-run.js`).
 
+**Every offender reaches its owner in the same round** (L-45). pytest prints every failed assertion in full
+(`-o verbosity_assertions=2`, in `checks.py` and the hand-back hook), so a convention test's list of offenders is never
+cut. A line of pytest's failure explanation (`E ...`) is a failure however many changed files it names, and gives
+each of them its own failure, its detail opening on that file's own offence. The verifier returns one failure per
+offending file, each with its exact path. `ticket-run.js` also reads the detail of each verify failure: every
+repository path in it that a task of the plan owns exactly becomes a failure of its own, sent to that task in the same
+fix round; a path is read without its quotes, `:line:column` or `::test`, and a Python file named without `.py` is
+still found. A file no task of the plan owns (the convention test itself) gets no fixer, and a reviewer's change text
+is never read for paths, as it names other files in passing.
+
 The repository's own tests judge the layout from its files, never from a list written by hand: what a change to a
 folder's `README.md` selects in CI follows the marker files present in that folder (`pyproject.toml`,
 `package.json`, `Dockerfile`, `Chart.yaml`), so a ticket that fills a folder of the layout does not break a test of
@@ -83,7 +93,11 @@ view`), which change between runs; one byte changed in the code, a failed verdic
 needs longer runs in the background with its output to a file, and the verifier waits on the process id it recorded
 (`kill -0`), never with `pgrep -f` on a pattern, which matches its own wait loop.
 
-**Why:** "done" must mean merged code that works and that someone else can understand. On 2026-11-28 rule TKT-33's
+**Why:** "done" must mean merged code that works and that someone else can understand. On 2026-11-29 two runs of
+T1.40 stopped with failing checks: a convention test listed its offenders, pytest under `-q` printed only the first
+and the last, the verifier reported one failure under the wrong file, and the workflow read paths from `file` only.
+Each 7½-minute round fixed one file, and five offenders of two tasks were never fixed before the run ran out of
+rounds. On 2026-11-28 rule TKT-33's
 harness scanners (#935) merged on `develop` while T1.15 and T1.17 ran on a shared branch that could not follow it:
 both passed `checks.py` on the old base, then T1.15's pull request failed `tests/conventions/harness` in CI and was
 repaired by hand in a bridge pull request, and T1.17 took three verifier rounds and two coordinator fixes.
@@ -96,4 +110,9 @@ tree, `tests/harness/checks/runs/test_checks_front_end.py` that a change to
 (`test_checks_e2e.py`), that a verdict is reused only on unchanged code (`test_checks_reuse.py`), and that the
 ticket is checked onto `origin/develop` (`test_checks_onto_develop.py`: a rule merged on `develop` after the shared
 branch left it fails the ticket, a change that does not merge fails on the conflicting file, a verdict is not reused
-once `develop` moves, and without a remote the verdict says the checks ran on the shared branch).
+once `develop` moves, and without a remote the verdict says the checks ran on the shared branch);
+`tests/harness/checks/failures/test_checks_offender_lists.py` fails when the checks' pytest cuts a list of offenders
+or a failure of five offenders does not go to each of them, and
+`tests/harness/workflows/offenders/test_offender_routing.py` when an offender named in a verify failure's detail, or a
+path without `.py` or with its line, does not reach the task that owns it in the first fix round, or when a file no
+task owns gets a fixer.

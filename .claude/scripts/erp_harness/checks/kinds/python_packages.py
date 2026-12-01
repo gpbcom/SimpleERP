@@ -16,6 +16,7 @@ class PythonPackages:
     Attributes:
         SHARED_PREFIXES (Tuple[str, ...]): The folders of the code every package depends on.
         SHARED_FILES (Tuple[str, ...]): The workspace files every package depends on.
+        ASSERTIONS_IN_FULL (Tuple[str, ...]): The pytest options that print every failed assertion in full.
         trees (CleanTrees): Names the clean trees and the temporary folders of pytest beside them.
         logger (Logger): Logger instance.
 
@@ -27,6 +28,7 @@ class PythonPackages:
 
     SHARED_PREFIXES: ClassVar[Tuple[str, ...]] = ("backend/models/", "backend/shared/")
     SHARED_FILES: ClassVar[Tuple[str, ...]] = ("pyproject.toml", "uv.lock")
+    ASSERTIONS_IN_FULL: ClassVar[Tuple[str, ...]] = ("-o", "verbosity_assertions=2")
 
     def __init__(self, trees: Optional[CleanTrees] = None, logger: Optional[Logger] = None) -> None:
         """Create the packages.
@@ -113,12 +115,15 @@ class PythonPackages:
             List[str]: The command.
 
         Notes:
-            In a clean tree, pytest keeps its temporary files beside it (``pytest_temp``), never in
-            ``/tmp/pytest-of-<user>``, so that they go with the tree; beside it rather than inside, so that no scan of
-            the tree finds the files a test writes there (TKT-27). pytest makes its ``--basetemp`` folder but not the
-            folders above it, so the folder beside the tree is made here.
+            - **pytest prints every assertion in full** (``ASSERTIONS_IN_FULL``, L-45), while ``-q`` keeps the progress
+              short: under ``-q`` it cut the middle out of a convention test's list of offenders, so only the first and
+              the last reached the fixers, one round after another (T1.40).
+            - In a clean tree, pytest keeps its temporary files beside it (``pytest_temp``), never in
+              ``/tmp/pytest-of-<user>``, so that they go with the tree; beside it rather than inside, so that no scan
+              of the tree finds the files a test writes there (TKT-27). pytest makes its ``--basetemp`` folder but not
+              the folders above it, so the folder beside the tree is made here.
         """
-        command = ["uv", "run", "--all-packages", "pytest", folder, "-q", "-n", "2"]
+        command = ["uv", "run", "--all-packages", "pytest", folder, "-q", "-n", "2", *self.ASSERTIONS_IN_FULL]
         if root.name.startswith(self.trees.TREE_PREFIX):
             self.trees.pytest_temp(root).mkdir(parents=True, exist_ok=True)
             command += ["--basetemp", str(self.trees.pytest_temp(root) / folder.replace("/", "-"))]

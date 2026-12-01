@@ -42,7 +42,9 @@ class TestCheckTouchedSelection:
     def test_a_shared_models_change_runs_the_tests_of_every_package(self, tmp_path: Path) -> None:
         committed = {"backend/services/sales/tests/test_quote.py": "x = 1\n"}
         lines = self.dry_run(tmp_path, committed, ["backend/models/src/erp_models/sales/quote.py"])
-        assert any(line.endswith("pytest backend/services/sales/tests -q -n 2") for line in lines)
+        assert any(
+            line.endswith("pytest backend/services/sales/tests -q -n 2 -o verbosity_assertions=2") for line in lines
+        )
 
     def test_a_front_end_change_installs_the_workspace_from_its_lock_once_it_exists(self, tmp_path: Path) -> None:
         install = "pnpm install: pnpm install --frozen-lockfile --prefer-offline"
