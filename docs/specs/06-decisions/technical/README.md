@@ -42,3 +42,4 @@ The decisions of this theme, in number order.
 | 📜 | D576 | [Repository layout after mega-trends](d576-repository-layout-after-mega-trends.md) | ✅ |
 | 📜 | D577 | [No `Any` and no `object` in type annotations](d577-no-any-and-no-object-in-type-annotations.md) | ✅ |
 | 📜 | D578 | [Every service and repository built like devops's](d578-every-service-and-repository-built-like-devops.md) | ✅ |
+| 📜 | D579 | [Product file names name the entity, not the layer](d579-product-file-names-name-the-entity-not-the-layer.md) | ✅ |
