@@ -1,0 +1,157 @@
+name: Revisions
+
+# Turns a maintainer's comment on an agent's pull request or issue into an approval, a refusal or a revision run
+# (UC-F25-12, UC-F25-13, FL-F25-04). The gate reads the comment with the scripts of the default branch; the record job
+# writes the approval; the revise job asks the agents for changes on the pull request's own branch; the report job
+# says what happened. Nothing here merges, approves or deploys (BR-F25-05, D434).
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      decision: ${{ steps.comment.outputs.decision }}
+      number: ${{ steps.comment.outputs.number }}
+      kind: ${{ steps.comment.outputs.kind }}
+      maintainer: ${{ steps.comment.outputs.maintainer }}
+      decided_at: ${{ steps.comment.outputs.decided_at }}
+      reason: ${{ steps.comment.outputs.reason }}
+      request: ${{ steps.comment.outputs.request }}
+      branch: ${{ steps.comment.outputs.branch }}
+      pull_request: ${{ steps.comment.outputs.pull_request }}
+      head_sha: ${{ steps.comment.outputs.head_sha }}
+      comment_url: ${{ steps.comment.outputs.comment_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Read the comment
+        id: comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          AGENTS_LOGIN: ${{ vars.DEVOPS_AGENTS_LOGIN }}
+        run: |
+          python3 .github/scripts/revisions/maintainer_comment.py \
+            --repo "$REPO" \
+            --event "$GITHUB_EVENT_PATH" \
+            --output "$GITHUB_OUTPUT" \
+            --agents-login "$AGENTS_LOGIN"
+
+  record:
+    needs: gate
+    if: needs.gate.outputs.decision == 'approve' || needs.gate.outputs.decision == 'refuse'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Record the decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ needs.gate.outputs.number }}
+          KIND: ${{ needs.gate.outputs.kind }}
+          DECISION: ${{ needs.gate.outputs.decision }}
+          MAINTAINER: ${{ needs.gate.outputs.maintainer }}
+          DECIDED_AT: ${{ needs.gate.outputs.decided_at }}
+          COMMENT_URL: ${{ needs.gate.outputs.comment_url }}
+          REASON: ${{ needs.gate.outputs.reason }}
+        run: |
+          python3 .github/scripts/revisions/record_approval.py \
+            --repo "$REPO" \
+            --number "$NUMBER" \
+            --kind "$KIND" \
+            --decision "$DECISION" \
+            --maintainer "$MAINTAINER" \
+            --decided-at "$DECIDED_AT" \
+            --comment-url "$COMMENT_URL" \
+            --reason "$REASON"
+
+  revise:
+    needs: gate
+    if: needs.gate.outputs.decision == 'revise'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/agent.yml
+    with:
+      ref: ${{ needs.gate.outputs.branch }}
+      stable_prompt: |
+        Revise the pull request on its own branch, which is checked out, as the maintainer asks below.
+        Commit your changes on the branch ${{ needs.gate.outputs.branch }}.
+        Push to that branch only and never to another one. Open no new pull request. Never merge anything.
+      prompt: |
+        Revise pull request #${{ needs.gate.outputs.pull_request }}. The maintainer asks:
+
+        ${{ needs.gate.outputs.request }}
+      model: claude-sonnet-5-5
+      max_turns: 60
+      max_budget_usd: 10
+      extra_allowed_tools: "Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*)"
+    secrets:
+      AGENTS_APP_PRIVATE_KEY: ${{ secrets.AGENTS_APP_PRIVATE_KEY }}
+
+  report:
+    needs: [gate, revise]
+    if: always() && (needs.gate.outputs.decision == 'revise' || needs.gate.outputs.decision == 'stuck')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Report the revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ needs.gate.outputs.number }}
+          MAINTAINER: ${{ needs.gate.outputs.maintainer }}
+          DECISION: ${{ needs.gate.outputs.decision }}
+          REVISE_RESULT: ${{ needs.revise.result }}
+          PULL_REQUEST: ${{ needs.gate.outputs.pull_request }}
+          HEAD_BEFORE: ${{ needs.gate.outputs.head_sha }}
+          PROBLEM: ${{ needs.gate.outputs.reason }}
+        run: |
+          if [ "$DECISION" = "stuck" ]; then
+            outcome=stuck
+          elif [ "$REVISE_RESULT" = "success" ]; then
+            outcome=success
+          else
+            outcome=failure
+          fi
+          options=()
+          if [ -n "$PULL_REQUEST" ]; then
+            options+=(--pull-request "$PULL_REQUEST")
+          fi
+          python3 .github/scripts/revisions/report_revision.py \
+            --repo "$REPO" \
+            --number "$NUMBER" \
+            --maintainer "$MAINTAINER" \
+            --outcome "$outcome" \
+            --head-before "$HEAD_BEFORE" \
+            --problem "$PROBLEM" \
+            "${options[@]}"

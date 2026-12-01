@@ -44,6 +44,11 @@ on:
         type: string
         required: false
         default: "@default"
+      ref:
+        description: The branch, tag or commit to check out, or empty for the default checkout of the event.
+        type: string
+        required: false
+        default: ""
     secrets:
       AGENTS_APP_PRIVATE_KEY:
         description: The private key of the agents' GitHub App.
@@ -118,6 +123,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ steps.app-token.outputs.token }}
+          ref: ${{ inputs.ref }}
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
