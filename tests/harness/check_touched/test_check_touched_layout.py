@@ -93,10 +93,18 @@ class TestCheckTouchedLayout:
         assert not any("pytest" in line and "--collect-only" not in line for line in lines)
         assert not any("mypy" in line for line in lines)
 
-    def test_a_harness_script_is_linted_and_runs_the_repository_tests(self, tmp_path: Path) -> None:
-        lines = self.dry_run(tmp_path, [".claude/scripts/tickets/checks.py"], ["tests/harness/checks"])
+    def test_a_harness_script_is_linted_and_runs_the_convention_tests_not_the_repository_suite(
+        self, tmp_path: Path
+    ) -> None:
+        lines = self.dry_run(
+            tmp_path, [".claude/scripts/tickets/checks.py"], ["tests/harness/checks", "tests/conventions"]
+        )
         assert any(line.endswith("uv run ruff check .claude/scripts/tickets/checks.py") for line in lines)
         assert any(
+            line.endswith("uv run --all-packages pytest tests/conventions -q -n 2 -o verbosity_assertions=2")
+            for line in lines
+        )
+        assert not any(
             line.endswith("uv run --all-packages pytest tests -q -n 2 -o verbosity_assertions=2") for line in lines
         )
 

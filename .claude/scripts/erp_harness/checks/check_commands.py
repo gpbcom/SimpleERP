@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 # Standard library imports
-import os
 import shutil
-import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
+
+# First-party imports
+from erp_harness.checks.load.group_runs import GroupRuns
 
 
 class CheckCommands:
@@ -16,22 +17,28 @@ class CheckCommands:
         TIMEOUT_S (int): How long one command may run.
         NOT_FOUND_CODE (int): The exit code of a command that is not installed.
         TIMED_OUT_CODE (int): The exit code of a command that ran past ``TIMEOUT_S``.
+        groups (GroupRuns): Runs each command in its own process group, and kills the whole group.
         logger (Logger): Logger instance.
 
     Notes:
-        Every command and every look-up of a tool goes through this class, so that a test can stand in for both.
+        - Every command and every look-up of a tool goes through this class, so that a test can stand in for both.
+        - **No command leaves a process behind** (TKT-27): each runs in a process group of its own, killed whole when
+          it runs past ``TIMEOUT_S``, when it ends with children still running, or when ``checks.py`` is stopped
+          (``GroupRuns``). Killing only the command left its pytest-xdist workers, node and docker children running.
     """
 
     TIMEOUT_S: ClassVar[int] = 900
     NOT_FOUND_CODE: ClassVar[int] = 127
     TIMED_OUT_CODE: ClassVar[int] = 124
 
-    def __init__(self, logger: Optional[Logger] = None) -> None:
+    def __init__(self, groups: Optional[GroupRuns] = None, logger: Optional[Logger] = None) -> None:
         """Create the runner.
 
         Args:
+            groups (Optional[GroupRuns]): Runs the commands in their own process groups. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
+        self.groups = groups if groups else GroupRuns()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -50,22 +57,14 @@ class CheckCommands:
             Tuple[int, str]: The exit code, 127 for a command not found and 124 after ``TIMEOUT_S``, and the output.
         """
         try:
-            result = subprocess.run(
-                command,
-                cwd=cwd,
-                capture_output=True,
-                text=True,
-                timeout=self.TIMEOUT_S,
-                check=False,
-                env={**os.environ, **env} if env else None,
-            )
+            code, output = self.groups.run_group(command, cwd, env, self.TIMEOUT_S)
         except FileNotFoundError as error:
             self.logger.debug("%s is not installed.", error.filename)
             return self.NOT_FOUND_CODE, f"command not found: {error.filename}"
-        except subprocess.TimeoutExpired:
+        if code is None:
             self.logger.debug("%s timed out.", command[0] if command else "")
             return self.TIMED_OUT_CODE, f"timed out after {self.TIMEOUT_S} s"
-        return result.returncode, (result.stdout + result.stderr).strip()
+        return code, output
 
     def which(self, name: str) -> Optional[str]:
         """Return the path of a tool on the ``PATH``.

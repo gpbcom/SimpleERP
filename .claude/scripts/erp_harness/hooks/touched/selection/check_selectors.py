@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import re
 from logging import Logger, getLogger
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
@@ -16,33 +16,31 @@ class CheckSelectors:
     """The selectors of the catalogue's rules: the folders and projects a worker's change calls checks for (TKT-13).
 
     Attributes:
-        PROJECT_PREFIXES (Tuple[str, ...]): The folders of project code, whose Python files select tests.
         PNPM_WORKSPACE_FILES (Tuple[str, ...]): The files of the pnpm workspace.
+        HARNESS_PREFIXES (Tuple[str, ...]): The folders of the harness's Python, judged by ``tests/conventions``.
+        REPOSITORY_TESTS (str): The repository's test folder, never run whole by the hook.
+        CONVENTIONS (str): The tests of the rules of ``AGENT.md``, run when package or harness code changed.
         TEST_MODULE (re.Pattern[str]): A test module, run by itself; any other test file loads its folder.
         notes (List[str]): The notes for the person, in the order they arise: the hook prints them on stderr.
         ci (CiSelection): CI's selection of the changed parts, from ``detect_changes.py`` of the tree checked.
         logger (Logger): Logger instance.
 
     Notes:
-        - ``python-tests``: the test folders the change selects, as the verifier (``checks.py``: ``tests/`` and each
-          changed package's ``tests/``, every package for a shared change) and CI (``detect_changes.py``: the
-          repository tests, the services and packages) select them.
+        - ``python-tests``: the tests of the change's own parts, never the whole ``tests/`` (2026-12-01): each changed
+          package's own ``tests/``, the folder of each changed repository test, and ``tests/conventions`` when package
+          or harness code changed. The hook ran CI's selection before, the whole repository suite for any file under
+          ``.claude/``, ``tests/`` or ``.github/`` and every package's tests for a shared change, in up to 8 worktrees
+          at once; the verifier's ``checks.py`` still runs that full selection, once, as the gate (TKT-6).
         - ``frontends``: the front-end projects ``detect_changes.py`` selects (a shared package selects every front
           end).
         - ``pnpm-workspace``: a change to a front end or to the workspace files, once the pnpm workspace exists.
         - ``test-roots``: the test files the task wrote, grouped by the folder pytest runs them from.
     """
 
-    PROJECT_PREFIXES: ClassVar[Tuple[str, ...]] = (
-        "backend/",
-        "frontend/",
-        "plugins/",
-        "sdk/",
-        "infra/",
-        "packs/",
-        "tests/",
-    )
     PNPM_WORKSPACE_FILES: ClassVar[Tuple[str, ...]] = ("package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml")
+    HARNESS_PREFIXES: ClassVar[Tuple[str, ...]] = (".claude/", ".github/scripts/")
+    REPOSITORY_TESTS: ClassVar[str] = "tests"
+    CONVENTIONS: ClassVar[str] = "tests/conventions"
     TEST_MODULE: ClassVar[re.Pattern[str]] = re.compile(r"(^|/)test_[^/]*\.py$|_test\.py$")
 
     def __init__(self, notes: List[str], ci: Optional[CiSelection] = None, logger: Optional[Logger] = None) -> None:
@@ -89,29 +87,35 @@ class CheckSelectors:
         return checks.packages.package_of(name) if checks is not None else None
 
     def _python_tests(self, root: Path, files: List[str], checks: Optional[CheckTools]) -> List[str]:
-        """Return the test folders the verifier and CI would run for these files, each run on its own.
+        """Return the test folders of the change's own parts, each run on its own, never the whole ``tests/``.
 
         Args:
-            root (Path): The tree checked.
+            root (Path): The worktree.
             files (List[str]): The worker's files.
             checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 
         Returns:
-            List[str]: The test folders, sorted.
+            List[str]: The test folders, sorted, none inside another.
         """
         folders: Set[str] = set()
-        python = any(name.endswith(".py") and name.startswith(self.PROJECT_PREFIXES) for name in files)
-        if python and checks is not None:
-            folders.update(checks.packages.test_folders(files, root))
-        selected = self._detect_changes(root, files)
-        if selected.get("repository") is True and (root / "tests").is_dir():
-            folders.add("tests")
-        for key in ("services", "packages"):
-            value = selected.get(key)
-            for folder in value if isinstance(value, list) else []:
-                if (root / str(folder) / "tests").is_dir():
-                    folders.add(f"{folder}/tests")
-        return sorted(folders)
+        conventions = False
+        for name in files:
+            if not name.endswith(".py"):
+                continue
+            package = self._package_folder(name, checks)
+            if package:
+                conventions = True
+                if (root / package / "tests").is_dir():
+                    folders.add(f"{package}/tests")
+            elif name.startswith(self.HARNESS_PREFIXES):
+                conventions = True
+            elif name.startswith(f"{self.REPOSITORY_TESTS}/"):
+                folder = str(PurePosixPath(name).parent)
+                if folder != self.REPOSITORY_TESTS and (root / folder).is_dir():
+                    folders.add(folder)
+        if conventions and (root / self.CONVENTIONS).is_dir():
+            folders.add(self.CONVENTIONS)
+        return sorted(folder for folder in folders if not any(folder.startswith(f"{other}/") for other in folders))
 
     def _test_roots(self, files: List[str], checks: Optional[CheckTools]) -> Dict[Tuple[str, ...], List[str]]:
         """Group the Python test files the task wrote by the folder pytest runs them from.

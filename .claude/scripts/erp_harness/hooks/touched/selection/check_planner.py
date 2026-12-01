@@ -19,6 +19,8 @@ class CheckPlanner:
 
     Attributes:
         CATALOGUE (str): The catalogue, relative to the worktree.
+        DOCUMENTATION (re.Pattern[str]): A file of documentation: Markdown, ``docs/``, a ``README``, a ``.graphify/``
+            graph.
         EMPTY_CATALOGUE (Dict[str, object]): The catalogue when none can be found.
         fallback_catalogue (Path): The catalogue beside the hook, read when the worktree has none.
         selectors (CheckSelectors): The selectors of the rules.
@@ -27,13 +29,19 @@ class CheckPlanner:
     Notes:
         - A rule picks the files it checks with a ``match`` regex, a ``select`` selector, or both; its ``run`` holds
           ``{1}``, ``{2}``... for the captured groups, ``{files}`` for its files and ``{basetemp}`` for pytest's
-          folder beside a clean tree.
+          folder beside a clean tree (none in a worktree).
         - **A change made only of tests (Markdown aside) runs no test**: it loads them, since the tests are written
           first (TKT-4) and an import of code not written yet is expected.
         - A rule with ``builtin`` is checked by ``BuiltinChecks``, never planned here.
+        - A rule with ``unless`` is left out when that path exists in the worktree: ``pnpm install`` runs only where
+          ``node_modules`` does not exist yet, never again at every stop.
+        - **A change made only of documentation runs nothing** (``only_documentation``): Markdown, ``docs/``, a
+          ``README`` and the ``.graphify/`` graphs. On 2026-12-01 a doc-writer's ``.md`` under ``.claude/`` ran the
+          whole repository suite, as CI's ``repository`` flag selects it.
     """
 
     CATALOGUE: ClassVar[str] = ".claude/hooks/layer-checks.json"
+    DOCUMENTATION: ClassVar[re.Pattern[str]] = re.compile(r"\.md$|^docs/|(^|/)README[^/]*$|(^|/)\.graphify/")
     EMPTY_CATALOGUE: ClassVar[Dict[str, object]] = {"max_blocks": 2, "rules": []}
 
     def __init__(self, fallback_catalogue: Path, selectors: CheckSelectors, logger: Optional[Logger] = None) -> None:
@@ -111,6 +119,17 @@ class CheckPlanner:
                 return loaded
         return dict(self.EMPTY_CATALOGUE)
 
+    def only_documentation(self, files: List[str]) -> bool:
+        """Tell whether a change is made only of documentation, for which the hook runs nothing.
+
+        Args:
+            files (List[str]): The worker's files.
+
+        Returns:
+            bool: ``True`` when every file is Markdown, under ``docs/``, a ``README`` or a ``.graphify/`` graph.
+        """
+        return bool(files) and all(self.DOCUMENTATION.search(name) for name in files)
+
     def only_tests(self, files: List[str]) -> bool:
         """Tell whether a change is made only of tests, Markdown aside: the tests are written first (TKT-4).
 
@@ -157,6 +176,9 @@ class CheckPlanner:
             for captured, members in groups.items():
                 needs = rule.get("needs")
                 if needs and not (root / self._substitute(str(needs), captured)).exists():
+                    continue
+                unless = rule.get("unless")
+                if unless and (root / self._substitute(str(unless), captured)).exists():
                     continue
                 argv: List[str] = []
                 for item in list(rule["run"]):  # type: ignore[call-overload]

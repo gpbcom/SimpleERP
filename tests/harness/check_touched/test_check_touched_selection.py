@@ -1,7 +1,8 @@
-"""The stop hook selects what the verifier and CI would run for the worker's change (TKT-13, LV-P0-01).
+"""The stop hook selects the checks of the worker's change, as CI selects the front ends (TKT-13, LV-P0-01).
 
-In P0, 39 of 97 verify rounds failed, mostly on checks the worker never ran: a repository test that another part of the
-change selects, a front end that a shared package breaks, a lock file out of date.
+In P0, 39 of 97 verify rounds failed, mostly on checks the worker never ran: a front end that a shared package breaks,
+a lock file out of date. Its Python tests are only the changed parts' own since 2026-12-01: every package's tests and
+the whole repository suite, in up to 8 worktrees at once, overloaded the machine; the verifier runs them, once.
 """
 
 from __future__ import annotations
@@ -39,12 +40,14 @@ class TestCheckTouchedSelection:
         assert f"pnpm typecheck {APP}: pnpm --filter ./{APP} run --if-present typecheck" in lines
         assert f"pnpm typecheck {UI}: pnpm --filter ./{UI} run --if-present typecheck" in lines
 
-    def test_a_shared_models_change_runs_the_tests_of_every_package(self, tmp_path: Path) -> None:
-        committed = {"backend/services/sales/tests/test_quote.py": "x = 1\n"}
+    def test_a_shared_models_change_runs_its_own_tests_not_every_package_s(self, tmp_path: Path) -> None:
+        committed = {
+            "backend/services/sales/tests/test_quote.py": "x = 1\n",
+            "backend/models/tests/sales/test_quote.py": "x = 1\n",
+        }
         lines = self.dry_run(tmp_path, committed, ["backend/models/src/erp_models/sales/quote.py"])
-        assert any(
-            line.endswith("pytest backend/services/sales/tests -q -n 2 -o verbosity_assertions=2") for line in lines
-        )
+        assert any(line.endswith("pytest backend/models/tests -q -n 2 -o verbosity_assertions=2") for line in lines)
+        assert not any("pytest backend/services/sales/tests" in line for line in lines)
 
     def test_a_front_end_change_installs_the_workspace_from_its_lock_once_it_exists(self, tmp_path: Path) -> None:
         install = "pnpm install: pnpm install --frozen-lockfile --prefer-offline"

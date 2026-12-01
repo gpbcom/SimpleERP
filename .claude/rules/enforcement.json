@@ -265,7 +265,7 @@
       {
         "kind": "test",
         "path": "tests/harness/wiring/test_agent_definitions.py",
-        "what": "the verifier and ticket-run.js run checks.py in the foreground (600000 ms, kill -0 on the recorded pid) and never use pgrep -f"
+        "what": "the verifier and its prompt in ticket-run.js run checks.py once, in the foreground (600000 ms), never relaunch it (no nohup, kill -0 or background run) and report a timeout as one environment failure"
       },
       {
         "kind": "test",
@@ -311,6 +311,21 @@
         "kind": "agent",
         "path": ".claude/agents/verifier.md",
         "what": "the verifier returns Playwright timeouts the retry did not clear as environment: true, never as a failure of the test file (T1.40)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/load/test_heavy_slots.py",
+        "what": "the code checks of checks.py queue for one of ERP_HEAVY_SLOTS machine-wide slots: a run beyond them starts only once another ends"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/load/test_group_runs.py",
+        "what": "every command of the checks runs in its own process group, killed whole on its timeout: a timed-out command's grandchild is dead afterwards"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/verifier.md",
+        "what": "the verifier runs checks.py once in the foreground and reports a timeout as an environment failure, never relaunching it"
       }
     ],
     "TKT-7": [
@@ -499,17 +514,22 @@
       {
         "kind": "test",
         "path": "tests/harness/check_touched/test_check_touched_selection.py",
-        "what": "the tests, front ends, lock install and Playwright listing the change selects, as the verifier and CI do (LV-P0-01)"
+        "what": "the front ends, lock install and Playwright listing the change selects, as CI does, and a shared models change runs its own tests, not every package's"
       },
       {
         "kind": "test",
         "path": "tests/harness/check_touched/test_check_touched_layout.py",
-        "what": "each layer's checks, whole test folders and mypy with its source folder on MYPYPATH"
+        "what": "each layer's checks, the changed packages' own test folders, tests/conventions for harness code, and mypy with its source folder on MYPYPATH"
       },
       {
         "kind": "test",
-        "path": "tests/harness/check_touched/runs/test_check_touched_clean_tree.py",
-        "what": "the checks run in a clean tree without ignored files, holding the earlier waves, removed afterwards"
+        "path": "tests/harness/check_touched/runs/test_check_touched_worktree.py",
+        "what": "the stop hook's checks run in the worker's worktree, holding the earlier waves, with no clean tree made, and hold a heavy-work slot while they run"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_scope.py",
+        "what": "a documentation-only change (a .claude/**/*.md page among them) runs nothing; a package or harness change runs its own tests and tests/conventions, never the whole tests suite nor another package's; pnpm install only where node_modules is missing"
       },
       {
         "kind": "test",
@@ -701,6 +721,16 @@
         "kind": "test",
         "path": "tests/harness/checks/e2e_load/test_checks_e2e_lock.py",
         "what": "the whole end-to-end step of checks.py runs under fcntl.flock on <git common dir>/erp/locks/e2e.lock, one file for every worktree; a second step waits for the first and logs it; a killed holder releases the lock (T1.40)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/load/test_heavy_slots.py",
+        "what": "at most ERP_HEAVY_SLOTS (2 by default) runs of checks.py and of the stop hook hold a slot of <git common dir>/erp/locks/heavy/ at once; the next waits and says for whom, a killed holder frees its slot, a run under a holder takes none"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_touched/runs/test_check_touched_worktree.py",
+        "what": "the stop hook holds a heavy-work slot while its checks run"
       }
     ],
     "TKT-17": [
@@ -1073,6 +1103,16 @@
         "kind": "test",
         "path": "tests/ci/gitignore/test_test_reports.py",
         "what": "test reports at the repository root are ignored and the harness's reports scripts stay tracked"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/load/test_group_runs.py",
+        "what": "no process outlives its check: a timed-out command's grandchild is dead, a command that ends leaves no child, a harness process stopped by SIGTERM or SIGKILL takes its command's whole group with it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/gitignore/test_vscode_settings.py",
+        "what": ".vscode/settings.json is tracked (the rest of .vscode/ stays ignored) and keeps VS Code's watcher and search off .claude/worktrees/"
       }
     ],
     "TKT-28": [

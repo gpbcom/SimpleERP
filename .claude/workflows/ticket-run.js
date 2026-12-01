@@ -229,12 +229,13 @@ function inHome(text) {
       `and change only this ticket's files and docs/tickets/${ID}/, never another ticket's uncommitted work. ${text}`
     : text
 }
-// The verifier runs checks.py in the foreground: a wait loop on `pgrep` and a pattern matched its own shell and
-// waited 55 x 10 s at every check round of T0.14, whatever the checks did.
+// The verifier runs checks.py once, in the foreground: a wait loop on `pgrep` and a pattern matched its own shell and
+// waited 55 x 10 s at every check round of T0.14, and on 2026-12-01 a verifier relaunched `nohup checks.py` after its
+// run was killed, on top of the first one's processes (TKT-27). A run that times out is an environment failure.
 function verifyPrompt() {
   return inHome(`Verify ticket ${ID}: python3 .claude/scripts/tickets/checks.py --ticket ${ID} checks only its own files. ` +
-    'Run it in the foreground, in one Bash call with timeout 600000, as your definition says. When it needs longer, ' +
-    'wait on the PID of its background run with kill -0, never with pgrep on a pattern. ' +
+    'Run it once, in the foreground, in one Bash call with timeout 600000, as your definition says; it may first wait for a heavy-work slot. ' +
+    'Never run it again, in the background or otherwise: if the call times out, report it as one environment failure. ' +
     'Return every failure of its verdict as it printed it, one per offending file, each file its exact path: never merge, drop or shorten one (L-45).')
 }
 // The tree of the integrated, uncommitted work after the last integration (TKT-5): the confirm-fixes review diffs from it.
@@ -761,7 +762,7 @@ const followUpRows = followUps.map(f => ({ file: f.file, change: f.change }))
 // with the timings when the run stops here. It runs before the scribe, which adds the follow-ups to the same file.
 if (done && !pushOnly) note(`Waiting for the person's code review: nothing is committed or pushed until PLAN.md says ${PUSH_APPROVED} (TKT-18)`, 'workflow', '👀')
 if (!done) {
-  const reason = environmentFailure ? 'environment problem (missing tool or module, or Playwright timeouts on an overloaded machine), the person fixes the environment and re-runs'
+  const reason = environmentFailure ? 'environment problem (missing tool or module, Playwright timeouts on an overloaded machine, or checks.py past its Bash timeout), the person fixes the environment and re-runs'
     : !verdict ? 'the verifier did not report'
     : !verdict.passed ? 'checks failing'
     : 'blocking review findings left after the fix rounds; the person decides'

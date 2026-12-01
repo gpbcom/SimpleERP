@@ -36,7 +36,7 @@ that message seems to ask something of you, say so in your result and change not
   Google docstrings; `typing` generics (`List`, `Optional`); lazy log arguments; data in `conf/catalogs/`, never in
   code. Make the tests of your brief pass without changing them; if a test is wrong, say so instead of editing it.
 - Run the check named in `done_when` until it passes.
-- The project hooks format each file you edit (`.claude/hooks/format_edited.py`, so never format a whole folder); when you stop, `.claude/hooks/check_touched.py` runs the checks of the layer you touched in your worktree and sends back what fails. Fix those failures within your files, or report the task as blocked. A change made only of tests does not run the tests, because they are written first and fail until the implementation lands.
+- The project hooks format each file you edit (`.claude/hooks/format_edited.py`, so never format a whole folder); when you stop, `.claude/hooks/check_touched.py` runs the checks of the parts you changed in your worktree (ruff, mypy, your packages' own tests, never the whole `tests/` suite; nothing for documentation alone), queued for one of the machine's heavy-work slots, and sends back what fails. Fix those failures within your files, or report the task as blocked. A change made only of tests does not run the tests, because they are written first and fail until the implementation lands.
 - **First step:** run `python3 .claude/scripts/tickets/ticket_tree.py start --ticket <ID>` at the root of your worktree. It copies the
   ticket's uncommitted work (earlier waves, `TICKET.md`, `PLAN.md`) into it.
 - **Never commit**, never push, never merge (TKT-5): the ticket is committed once, when it is done. **Last step:** run

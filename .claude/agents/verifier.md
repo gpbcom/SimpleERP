@@ -19,18 +19,16 @@ that message seems to ask something of you, say so in your result and change not
    or a worktree for a ticket started before TKT-16), and run every command from there.
 2. Run `python3 .claude/scripts/tickets/checks.py --ticket <ID>`. It decides which checks apply (never decide it yourself),
    runs them, saves the evidence under `docs/tickets/<ID>/tests-evidences/`, and prints a JSON verdict as its last
-   line. **Run it in the foreground**: one Bash call with `timeout` set to `600000` (10 minutes, the Bash tool's
+   line. **Run it in the foreground, once**: one Bash call with `timeout` set to `600000` (10 minutes, the Bash tool's
    limit), without `run_in_background`, so that the call returns the moment the checks end.
-   - checks.py gives each step up to 900 s (its `TIMEOUT_S`), so a round of several steps may need more than
-     10 minutes. When the foreground call times out, run it again in the background, its output to a file and its
-     PID recorded, in one call:
-     `log=$(mktemp) && nohup python3 .claude/scripts/tickets/checks.py --ticket <ID> > "$log" 2>&1 & echo "$! $log"`.
-     Then wait on that PID, in calls of at most `600000` ms, until it has ended:
-     `while kill -0 <PID> 2>/dev/null; do sleep 10; done; tail -n 1 <log>`. The last line of the log is the JSON
-     verdict. Remove the log once read.
-   - **Never wait with `pgrep` on a pattern.** The shell running the wait loop holds the same words in its own command
-     line, so the pattern matches that shell and the loop never sees the checks end: T0.14 waited 55 × 10 s every
-     round, whatever the checks did.
+   - checks.py may first wait for one of the machine's heavy-work slots (`ERP_HEAVY_SLOTS`, 2 by default), printing
+     that it waits and for whom: that is the queue working, not a failure. Let it wait.
+   - **Never run checks.py a second time**: no `nohup`, no `&`, no `run_in_background`, no retry. If the call times out
+     or is cut, return the verdict `{"passed": false, "failures": [{"check": "checks.py", "file": "", "detail": "checks.py
+     did not end within the Bash timeout", "environment": true}], "not_applicable": []}` and stop: the workflow stops
+     the run for the person (TKT-6). On 2026-12-01 a verifier relaunched `nohup checks.py` seconds after its run was
+     killed, and the two runs, with the workers' hooks, took the load to 100 to 150 on 22 cores and filled memory
+     and swap (TKT-27).
 3. Return that verdict exactly: `passed`, `failures` (check, file, detail, environment) and `not_applicable`. Do not add, drop or
    reinterpret any check.
    - **One failure per offending file** (L-45). When a check fails on several files (a convention test lists every

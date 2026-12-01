@@ -124,15 +124,21 @@ class TestAgentDefinitions:
         assert "check_ticket.py" in body
         assert "check_plan.py" in body
 
-    def test_the_verifier_runs_the_checks_in_the_foreground_and_never_waits_on_a_pattern(self) -> None:
+    def test_the_verifier_runs_the_checks_once_in_the_foreground_and_never_relaunches_them(self) -> None:
         body = agent_body(agent_path("verifier"))
-        assert "Run it in the foreground" in body
+        assert "Run it in the foreground, once" in body
         assert "600000" in body
-        assert "kill -0" in body
-        workflow = read_text(".claude/workflows/ticket-run.js")
-        assert "in the foreground" in workflow.split("function verifyPrompt()", 1)[-1].split("\n}\n", 1)[0]
-        for name, text in (("verifier.md", body), ("ticket-run.js", workflow)):
+        assert "Never run checks.py a second time" in body
+        assert '"environment": true' in body
+        prompt = (
+            read_text(".claude/workflows/ticket-run.js").split("function verifyPrompt()", 1)[-1].split("\n}\n", 1)[0]
+        )
+        assert "Run it once, in the foreground" in prompt
+        assert "Never run it again" in prompt
+        for name, text in (("verifier.md", body), ("verifyPrompt", prompt)):
             assert "pgrep -f" not in text, f"{name}: pgrep -f matches the shell of its own wait loop"
+            for relaunch in ("nohup python3", "kill -0", "& echo"):
+                assert relaunch not in text, f"{name} relaunches checks.py in the background: {relaunch}"
 
     def test_the_verifier_reports_one_failure_per_offending_file_with_its_exact_path(self) -> None:
         body = agent_body(agent_path("verifier"))

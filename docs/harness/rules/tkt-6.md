@@ -96,11 +96,19 @@ outside `docs/tickets/<ID>/`, written on a temporary index as `ticket_tree.py` w
 their base, the commit of `origin/develop` they are checked onto, `checks.py` itself, the tools on the `PATH` and the
 other open tickets' files): a verdict made onto an older `develop` is never reused once `develop` moves. A later
 run with the same key prints that verdict with `reused` and runs only the checks of the ticket's documents (`ticket refs`, `plan
-view`), which change between runs; one byte changed in the code, a failed verdict or `--no-reuse` runs every check. The verifier runs `checks.py` in the foreground, in one Bash call with a timeout of 600000 ms; a round that
-needs longer runs in the background with its output to a file, and the verifier waits on the process id it recorded
-(`kill -0`), never with `pgrep -f` on a pattern, which matches its own wait loop.
+view`), which change between runs; one byte changed in the code, a failed verdict or `--no-reuse` runs every check.
 
-**Why:** "done" must mean merged code that works and that someone else can understand. On 2026-11-29 two runs of
+**The verifier runs `checks.py` once, in the foreground, and never again in that round**: one Bash call with a
+timeout of 600000 ms, never `nohup`, `&`, `run_in_background` or a wait loop (`pgrep -f` on a pattern matches its own
+loop). A call that times out is one failure flagged `environment` (`check: checks.py`), which stops the run for the
+person. `checks.py` stays the full gate, whatever the worker's light hook ran (TKT-13): its code checks wait for and
+hold one of the machine's heavy-work slots (TKT-16), and every command they run is in a process group of its own,
+killed whole on its 900 s timeout or when `checks.py` is stopped (TKT-27).
+
+**Why:** "done" must mean merged code that works and that someone else can understand. On 2026-12-01 the verifier's
+instruction to run `checks.py` again in the background when its call timed out made two runs overlap: a verifier
+relaunched `nohup checks.py` seconds after its run was killed, whose pytest-xdist workers still ran, and the load
+reached 100 to 150 on 22 cores with memory and swap full. On 2026-11-29 two runs of
 T1.40 stopped with failing checks: a convention test listed its offenders, pytest under `-q` printed only the first
 and the last, the verifier reported one failure under the wrong file, and the workflow read paths from `file` only.
 Each 7½-minute round fixed one file, and five offenders of two tasks were never fixed before the run ran out of
@@ -120,7 +128,10 @@ tree, `tests/harness/checks/runs/test_checks_front_end.py` that a change to
 (`test_checks_e2e.py`), those of `tests/harness/checks/e2e_load/` that the failed Playwright tests run once more,
 alone, that a test passing then is no failure, that only a test failing twice reaches the verdict and that timeouts
 the retry did not clear on an overloaded machine are flagged `environment` (`test_checks_e2e_retry.py`) and that
-the step holds the lock of TKT-16 (`test_checks_e2e_lock.py`); that a verdict is reused only on unchanged code
+the step holds the lock of TKT-16 (`test_checks_e2e_lock.py`); those of `tests/harness/checks/load/` that the code
+checks queue for a heavy-work slot (`test_heavy_slots.py`) and that a timed-out command leaves no process behind
+(`test_group_runs.py`); `tests/harness/wiring/test_agent_definitions.py` that the verifier and its prompt in
+`ticket-run.js` run `checks.py` once, in the foreground, and never relaunch it; that a verdict is reused only on unchanged code
 (`test_checks_reuse.py`), and that the
 ticket is checked onto `origin/develop` (`test_checks_onto_develop.py`: a rule merged on `develop` after the shared
 branch left it fails the ticket, a change that does not merge fails on the conflicting file, a verdict is not reused

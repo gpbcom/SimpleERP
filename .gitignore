@@ -38,8 +38,10 @@ logs/
 !**/src/**/logs/
 !**/tests/**/logs/
 
-# Editor settings stay local to each person.
-.vscode/
+# Editor settings stay local to each person, but for the workspace settings that keep VS Code off the harness's
+# worktrees and caches (docs/harness/check-load.md).
+.vscode/*
+!.vscode/settings.json
 
 # Helm dependencies are packaged on build and never committed
 infra/helm/*/charts/

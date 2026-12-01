@@ -10,6 +10,7 @@ from typing import ClassVar, List, Optional
 # First-party imports
 from erp_harness.checks.check_commands import CheckCommands
 from erp_harness.checks.check_repository import CheckRepository
+from erp_harness.checks.load.heavy_slots import HeavySlots
 from erp_harness.checks.models.check_base import CheckBase
 from erp_harness.checks.models.exceptions import SEDevelopConflictError
 from erp_harness.checks.ticket_verifier import TicketVerifier
@@ -55,6 +56,7 @@ class ChecksCommand(HarnessCommand):
         store (VerdictStore): Records and reuses the verdict that passed.
         verifier (TicketVerifier): Runs the checks.
         derived (DerivedFiles): Writes again, in the clean tree, the files that belong to no ticket.
+        slots (HeavySlots): The machine-wide queue the code checks wait in, at most ``ERP_HEAVY_SLOTS`` at once.
         logger (Logger): Logger instance.
 
     Notes:
@@ -71,6 +73,11 @@ class ChecksCommand(HarnessCommand):
         - A verdict that passed is recorded with the key of what it checked; a later run with the same key reuses it
           instead of running the code checks again (``"reused"`` in the verdict, TKT-18), and the ticket's documents
           are always checked again. ``--no-reuse`` runs every check whatever was recorded.
+        - **The code checks queue for a heavy-work slot** (``HeavySlots``, TKT-16): from the clean tree to its
+          removal, a run holds one of the ``ERP_HEAVY_SLOTS`` slots (2 by default) of
+          ``<git common dir>/erp/locks/heavy/``, and a third run waits, saying for whom. A reused verdict holds
+          none. On 2026-12-01 one or two tickets' checks, with their workers' hooks, took the load to 100 to 150 on
+          22 cores and filled memory and swap.
         - **The derived files are written again in the clean tree before the checks** (TKT-16, TKT-29, D576):
           ``backend/models/importers.yaml`` and the graphs of the container folders belong to no ticket, and
           ``finish`` commits them written from the ticket's own files, so the checks judge them as they will be
@@ -109,6 +116,11 @@ The whole step runs under a machine-wide lock, ``<git common dir>/erp/locks/e2e.
 run theirs one after the other. Playwright runs on 4 workers, then its failed tests once more, alone and one at a
 time (``--last-failed --workers=1``): a test that passes then is flaky, written in the evidence, not a failure.
 
+The code checks wait for one of the machine's heavy-work slots, ``<git common dir>/erp/locks/heavy/slot-<n>.lock``,
+and hold it from the clean tree to its removal: at most ``ERP_HEAVY_SLOTS`` (2 by default) runs of checks.py and of
+the SubagentStop hook do heavy work at once, and the others wait, printing for whom. Every command runs in a process
+group of its own, killed whole on a timeout or when checks.py is stopped, so that no child outlives it.
+
 The ticket is checked as CI will check it: ``origin/develop`` is fetched, and when it holds commits the shared branch
 lacks (a rule merged while the tickets run), the clean tree is ``HEAD`` with the ticket's own changes merged onto it
 (``git merge-tree``, check ``onto develop``). A change that does not merge fails ``onto develop`` on each file that
@@ -142,6 +154,7 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
         self.store = VerdictStore(self.repository)
         self.verifier = TicketVerifier(self.runner)
         self.derived = DerivedFiles()
+        self.slots = HeavySlots(self.repository)
 
     ############################
     # Internal Helpers Methods #
@@ -229,23 +242,24 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
             verdict = self.verifier.reused_checks(ticket, recorded)
             print(json.dumps(verdict))
             return 0 if verdict["passed"] else 1
-        try:
-            tree = self._tree(ticket, changed, onto)
-        except SEDevelopConflictError as error:
-            verdict = self.verifier.conflict_checks(ticket, onto, error.files)
-            print(json.dumps(verdict))
-            return 1
-        try:
-            if tree != root:
-                self._refresh_derived(tree, changed)
-            verdict = self.verifier.run_checks(ticket, base, changed, tree, onto)
-        except Exception as error:
-            self.logger.info("The checks of %s stopped on %s.", ticket, type(error).__name__)
-            print(f"The checks stopped: {type(error).__name__}: {error}", file=sys.stderr)
-            raise
-        finally:
-            if tree != root:
-                self.trees.remove_tree(tree)
+        with self.slots.held(root, f"checks.py {ticket}"):
+            try:
+                tree = self._tree(ticket, changed, onto)
+            except SEDevelopConflictError as error:
+                verdict = self.verifier.conflict_checks(ticket, onto, error.files)
+                print(json.dumps(verdict))
+                return 1
+            try:
+                if tree != root:
+                    self._refresh_derived(tree, changed)
+                verdict = self.verifier.run_checks(ticket, base, changed, tree, onto)
+            except Exception as error:
+                self.logger.info("The checks of %s stopped on %s.", ticket, type(error).__name__)
+                print(f"The checks stopped: {type(error).__name__}: {error}", file=sys.stderr)
+                raise
+            finally:
+                if tree != root:
+                    self.trees.remove_tree(tree)
         if verdict["passed"]:
             self.store.record_verdict(ticket, key, verdict, self.store.code_check_names(verdict))
         print(json.dumps(verdict))

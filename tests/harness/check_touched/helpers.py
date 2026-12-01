@@ -125,7 +125,7 @@ def git_dir(cwd: Path) -> Path:
     return Path(git(cwd, "rev-parse", "--absolute-git-dir"))
 
 
-def run_hook(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def run_hook(cwd: Path, *args: str, env: Optional[Dict[str, str]] = None) -> subprocess.CompletedProcess[str]:
     payload = json.dumps({**SUBAGENT_STOP_PAYLOAD, CWD_KEY: str(cwd)})
     return subprocess.run(
         [sys.executable, str(script_path()), *args],
@@ -136,6 +136,7 @@ def run_hook(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
         text=True,
         encoding="utf-8",
         timeout=120,
+        env=env,
     )
 
 
