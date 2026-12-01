@@ -38,6 +38,8 @@ How parts of the harness work, beyond what one rule says:
 - [The load of the checks](../check-load.md): the machine-wide queue of the heavy work (`ERP_HEAVY_SLOTS`), the
   worker's light stop hook against the verifier's full gate, process groups that leave no process behind, and the
   VS Code settings that keep the editor off the workers' worktrees (TKT-6, TKT-13, TKT-16, TKT-27).
+- [The progress report](../progress-report.md): the one template of the 2-minute report that `tickets.py watch`
+  and `progress.py watch` print, its six sections, their sources, the bars and `ERP_USAGE_CACHE` (TKT-9, TKT-20).
 
 ## The rules
 

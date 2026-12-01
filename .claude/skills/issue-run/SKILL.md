@@ -25,9 +25,10 @@ The arguments are references: `#12` (a ticket issue, or an epic or phase issue w
    now. Call the **Workflow** tool with the saved workflow `ticket-run` and each ID as `args`, **all in the same
    message**, so that they run at once. The person asked for this command, which allows the Workflow tool. Keep the
    list of tickets already started, and never start one twice.
-4. Arm the **Monitor** tool (`timeout_ms` 1800000, re-armed at each expiry until the watch ends) with
-   `python3 .claude/scripts/tickets/tickets.py watch <refs> --every 120`. Relay each report to the person in full, keeping its
-   icons (TKT-9).
+4. Arm the **Monitor** tool (`timeout_ms` 1800000, re-armed at each 30-minute expiry until the watch ends) with
+   `python3 .claude/scripts/tickets/tickets.py watch <refs> --every 120`. Relay each report whole, as printed: the six
+   sections of its one format, every line and icon, never summarised (TKT-9,
+   [the progress report](../../../docs/harness/progress-report.md)).
 5. On each line `▶️ CAN START <ID>` of a report, for a ticket not started yet, call the Workflow tool with
    `ticket-run` and that ID. Each run stops for the person's code review (TKT-18): its card shows 🔍; when the person
    approves the push in its `PLAN.md`, run `ticket-run` for it again.

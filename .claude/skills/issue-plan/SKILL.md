@@ -15,9 +15,9 @@ The arguments are references: `#12` (a ticket issue, or an epic or phase issue w
 2. For every ticket of the group in state ⬜ **no plan**, call the **Workflow** tool with the saved workflow
    `ticket-plan` and the ticket ID as `args`, **all in the same message** so that they run at once. The person asked
    for this command, which allows the Workflow tool. Leave out the tickets that already have a plan.
-3. Arm the **Monitor** tool (`timeout_ms` 1800000, re-armed at each expiry while a plan runs) with
-   `python3 .claude/scripts/tickets/tickets.py watch <refs> --every 120`, and relay each report to the person in full, keeping
-   its icons (TKT-9). Each ticket whose `ticket-plan` workflow still runs shows as 🛠️ plan being written, read from the
+3. Arm the **Monitor** tool (`timeout_ms` 1800000, re-armed at each 30-minute expiry while a plan runs) with
+   `python3 .claude/scripts/tickets/tickets.py watch <refs> --every 120`, and relay each report whole, as printed, every
+   line and icon, never summarised (TKT-9). Each ticket whose `ticket-plan` workflow still runs shows as 🛠️ plan being written, read from the
    workflows' journals, so the watch keeps reporting until no plan is being written (TKT-20).
 4. When every plan is written, stop the monitor and tell the person, in a few lines:
    - which `PLAN.md` files to read (`docs/tickets/<ID>/PLAN.md`) and any plan check that failed;

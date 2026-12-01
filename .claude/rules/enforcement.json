@@ -406,12 +406,32 @@
       {
         "kind": "script",
         "path": ".claude/scripts/reports/progress.py",
-        "what": "the exhaustive progress report"
+        "what": "watch and once print the one progress report (ProgressReport) for the milestone of the run followed"
       },
       {
         "kind": "script",
         "path": ".claude/scripts/tickets/tickets.py",
-        "what": "the group report of tickets.py watch"
+        "what": "watch prints the same progress report for a group, with its CAN START lines"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/report/test_progress_report.py",
+        "what": "the header and the six sections in order, a failing source costs one warning line and the rest prints, the usage line only with ERP_USAGE_CACHE"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/report/test_progress_bars.py",
+        "what": "ten cells, the colour and the percentage of a bar, the Waves done once the plan is integrated, fix tasks not counted"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/report/test_runs_section.py",
+        "what": "a live run's bars from its journal and state, every agent a row with blocked reasons, a stopped or silent run not live"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/report/test_worktrees_section.py",
+        "what": "caches are no edit, the pull requests with their CI counts from gh pr checks"
       }
     ],
     "TKT-10": [

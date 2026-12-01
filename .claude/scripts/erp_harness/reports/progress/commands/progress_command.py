@@ -15,10 +15,10 @@ from erp_harness.commands.harness_command import HarnessCommand
 from erp_harness.reports.progress.coordinator.coordinator_page import CoordinatorPage
 from erp_harness.reports.progress.coordinator.coordinator_work import CoordinatorWork
 from erp_harness.reports.progress.events.events_log import EventsLog
-from erp_harness.reports.progress.live.workflow_report import WorkflowReport
 from erp_harness.reports.progress.models.events.event_row import EventRow
 from erp_harness.reports.progress.models.exceptions import SEProgressRowInvalid
 from erp_harness.reports.progress.progress_paths import ProgressPaths
+from erp_harness.reports.progress.report.progress_report import ProgressReport
 from erp_harness.reports.progress.timings.timings_report import TimingsReport
 from erp_harness.reports.progress.timings.timings_writer import TimingsWriter
 from erp_harness.reports.progress.transcripts.transcript_reader import TranscriptReader
@@ -57,7 +57,7 @@ class ProgressCommand(HarnessCommand):
 
     Notes:
         - ``watch`` and ``once`` print the report relayed to the person every two minutes during a ticket run (TKT-9):
-          **their output, icons included, never changes**.
+          ``ProgressReport``, the one template ``tickets.py watch`` prints too, for the milestone of the run's ticket.
         - ``timings``, ``event``, ``review`` and ``coordinator`` write the figures and the rows of TKT-10, TKT-18 and
           TKT-30.
         - It exits 2 on wrong arguments, 1 when no workflow is found or a run stalls, and 0 otherwise.
@@ -73,8 +73,10 @@ Usage, from the repository root:
 
 ``watch`` prints one report every ``--every`` seconds (default 120, rule TKT-9) and exits when the workflow ends (an end
 event, or every agent returned and the journal quiet for 90 seconds), or
-after 20 minutes without any change (stalled). Arm it with the Monitor tool: each report is one notification.
-``once`` prints a single report. Without ``--run``, the most recently changed workflow of this project is used.
+after 20 minutes without any change (stalled). Arm it with the Monitor tool: each report is one notification, one
+Markdown block in six sections (milestone, waiting tickets, live runs, worktrees and pull requests, machine, running
+for), the same template as tickets.py watch (docs/harness/progress-report.md). ``once`` prints a single report.
+Without ``--run``, the most recently changed workflow of this project is used.
 
     python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write] [--file <PROGRESS.md>]
 
@@ -108,8 +110,9 @@ on (harness and fix branches, the tickets' branch, the rest). The window starts 
 Tokens count each API call once: a transcript writes one row per content block of a reply, each with the reply's
 whole usage, so the rows of one message id are counted once.
 
-Legend: 🏁 ended · ⏳ running · ❌ failed · ⚠️ stalled | phases ✅ done 🔄 running ⬜ waiting |
-models 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable ⚪ other | 🪙 tokens (input + output, cache reads excluded).
+Legend: 🏁 ended · ⏳ running · ❌ failed · ⚠️ stalled | steps ✅ done 🔄 running ⬜ waiting | agents ⛔ blocked |
+models 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable ⚪ other | 🪙 tokens (input + output, cache reads excluded) |
+bars 🟦 in progress 🟩 complete ▫️ left.
 """  # noqa: E501
     STALL_S: ClassVar[int] = 20 * 60
     DEFAULT_EVERY_S: ClassVar[int] = 120
@@ -133,7 +136,7 @@ models 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable ⚪ other | 🪙 tokens (inpu
         """
         super().__init__(logger if logger else getLogger(__name__))
         self.reader = TranscriptReader(self.logger)
-        self.paths = paths if paths else ProgressPaths(self.reader, self.logger)
+        self.paths = paths if paths else ProgressPaths(self.reader, logger=self.logger)
 
     ############################
     # Internal Helpers Methods #
@@ -224,14 +227,25 @@ models 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable ⚪ other | 🪙 tokens (inpu
         print("\n".join(added) if added else "already recorded")
         return 0
 
-    def _follow(self, run: Path, started_at: float, every: int) -> int:
-        """Print a report every ``every`` seconds until the run ends or stalls."""
-        report = WorkflowReport(self.paths, self.reader, logger=self.logger)
+    def _follow(self, run: Path, every: int, once: bool) -> int:
+        """Print the progress report of a run every ``every`` seconds until the run ends or stalls.
+
+        Args:
+            run (Path): The folder of the run followed.
+            every (int): The seconds between two reports.
+            once (bool): Whether to print one report only.
+
+        Returns:
+            int: 0 when the run ended or one report was asked, 1 when it stalled.
+        """
+        main = self.paths.main_checkout()
+        report = ProgressReport(main, paths=self.paths, reader=self.reader, logger=self.logger)
+        refs = report.milestone_of(run)
         last_change, last_size = time.time(), -1
         while True:
-            text, ended = report.render(run, started_at)
-            print(text, flush=True)
-            if ended:
+            snapshot = report.render(main, refs, run)
+            print(snapshot.text, flush=True)
+            if once or snapshot.run_ended:
                 return 0
             size = (run / "journal.jsonl").stat().st_size
             if size != last_size:
@@ -274,8 +288,4 @@ models 🟣 opus 🔵 sonnet 🟢 haiku 🟠 fable ⚪ other | 🪙 tokens (inpu
             self.logger.info("No workflow found for this project.")
             print("⚠️ No workflow found for this project.")
             return 1
-        started_at = min(f.stat().st_mtime for f in run.iterdir())
-        if args[0] == "once":
-            print(WorkflowReport(self.paths, self.reader, logger=self.logger).render(run, started_at)[0], flush=True)
-            return 0
-        return self._follow(run, started_at, every)
+        return self._follow(run, every, args[0] == "once")

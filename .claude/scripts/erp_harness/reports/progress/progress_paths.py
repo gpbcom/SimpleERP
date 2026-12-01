@@ -20,6 +20,7 @@ class ProgressPaths:
     Attributes:
         REPOSITORY (Path): The root of the repository that holds this package.
         reader (TranscriptReader): Reads the journals of the runs.
+        repository (Path): The checkout whose worktrees, runs and tickets are read, ``REPOSITORY`` by default.
         logger (Logger): Logger instance.
 
     Notes:
@@ -31,15 +32,23 @@ class ProgressPaths:
 
     REPOSITORY: ClassVar[Path] = Path(__file__).resolve().parents[5]
 
-    def __init__(self, reader: Optional[TranscriptReader] = None, logger: Optional[Logger] = None) -> None:
+    def __init__(
+        self,
+        reader: Optional[TranscriptReader] = None,
+        repository: Optional[Path] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Create the locator.
 
         Args:
             reader (Optional[TranscriptReader]): Reads the journals. Defaults to a new one.
+            repository (Optional[Path]): A checkout of the repository to read. Defaults to the one of this package:
+                ``tickets.py watch`` gives the checkout it runs in.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
         self.reader = reader if reader else TranscriptReader(self.logger)
+        self.repository = repository if repository else self.REPOSITORY
 
     ############################
     # Publicly Exposed Methods #
@@ -51,7 +60,7 @@ class ProgressPaths:
         Returns:
             List[Worktree]: The checkouts of ``git worktree list``, or this repository alone when git fails.
         """
-        here = self.REPOSITORY
+        here = self.repository
         try:
             out = subprocess.run(
                 ["git", "-C", str(here), "worktree", "list", "--porcelain"], capture_output=True, text=True, check=True

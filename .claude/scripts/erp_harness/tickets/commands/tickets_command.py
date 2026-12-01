@@ -12,6 +12,7 @@ from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.reports.progress.report.progress_report import ProgressReport
 from erp_harness.tickets.cleanup.branch_verdicts import BranchVerdicts
 from erp_harness.tickets.cleanup.ticket_pruner import TicketPruner
 from erp_harness.tickets.group.group_report import GroupReport
@@ -65,8 +66,10 @@ class TicketsCommand(HarnessCommand):
         asks the person before Claude runs it.
       - ``next`` prints the approved tickets of the group that may start now, never two that change the same area or
         the same file of their plans.
-      - ``watch`` prints an exhaustive report of the group every ``--every`` seconds, with a ``▶️ CAN START <ID>``
-        line for each ticket that may start, and ends when the group is merged or waits for the person. A ticket whose
+      - ``watch`` prints the progress report of the group every ``--every`` seconds (TKT-9, ``ProgressReport``: the
+        milestone, the waiting tickets, the live runs, the worktrees and pull requests, the machine, the time each
+        running ticket has run), with a ``▶️ CAN START <ID>`` line for each ticket that may start, and ends when the
+        group is merged or waits for the person. A ticket whose
         ``ticket-plan`` workflow still runs is 🛠️ plan being written, read from the workflows' journals, and keeps the
         watch going while ``/issue-plan`` plans the group.
     - ``branches`` gives every branch, local and on GitHub, its verdict against ``origin/develop`` (TKT-25): 🔒
@@ -88,7 +91,7 @@ class TicketsCommand(HarnessCommand):
         plans (TicketPlans): Reads the tickets' documents.
         rule (StartRule): The start rule, with the graph, the ledger and the definition of done.
         groups (TicketGroups): The groups and the state of their tickets.
-        report (GroupReport): The report of a group.
+        report (GroupReport): The icons and labels of the states, and the lines of ``resolve``.
         approvals (PlanApprovals): The approval of a group's plans.
         pruner (TicketPruner): The cleanup of the worktrees and of ``develop``.
         branches (BranchVerdicts): The verdicts of the branches (TKT-25).
@@ -228,7 +231,7 @@ class TicketsCommand(HarnessCommand):
         return 1 if failed else 0
 
     def _watch(self, main: Path, refs: List[str], every_s: int, once: bool) -> int:
-        """Print the report of a group every ``every_s`` seconds, until it is merged or waits for the person.
+        """Print the progress report of a group every ``every_s`` seconds, until it is merged or waits for the person.
 
         Args:
             main (Path): The main checkout.
@@ -238,13 +241,18 @@ class TicketsCommand(HarnessCommand):
 
         Returns:
             int: 0.
+
+        Notes:
+            The report is the one template of ``ProgressReport`` (TKT-9), the same as ``progress.py watch``. The
+            references are checked once first, so that an unknown one ends the command instead of a ⚠️ line.
         """
-        group = self.groups.resolve(main, refs)
+        self.groups.members(main, refs)
+        report = ProgressReport(main, self.groups, self.report, logger=self.logger)
         while True:
-            text, _, ended = self.report.report(main, refs, group)
+            snapshot = report.render(main, refs)
             self._flush_notes()
-            print(text, flush=True)
-            if once or ended:
+            print(snapshot.text, flush=True)
+            if once or snapshot.group_ended:
                 return 0
             time.sleep(every_s)
 
