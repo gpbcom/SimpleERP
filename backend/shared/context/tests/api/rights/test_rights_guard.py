@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 
 from erp_context.api.rights.rights_guard import RightsGuard
-from erp_context.models.refusals.enums import RefusalReason
-from erp_context.models.refusals.exceptions import SEAccessDeniedError, SEAccessNoCompanyError
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_context.service.context.company_context_service import CompanyContextService
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.context.enums import RefusalReason
+from erp_models.exceptions.errors import SEAccessDeniedError, SEAccessNoCompanyError
 from tests.api.rights.allow_action_policy import AllowActionPolicy
 from tests.api.rights.helpers import OTHER_COMPANY_ID, a_record, build_rights
 

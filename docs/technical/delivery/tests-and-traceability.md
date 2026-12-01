@@ -77,7 +77,9 @@ The API level is one Bruno collection per service, `bruno/<service>/`, run headl
 
 The shared test library `backend/shared/testing` (package `erp_testing`, uv package `erp-testing`) holds the helpers
 every service's tests use. It holds no business rules: it only starts stand-ins, builds synthetic data and captures
-logs. Its helpers are, by class and module:
+logs. Its models (`PostgresServerConfig`, `PostgresConnection`, `StandInRoute`, `StandInRequest`, `StandInAnswer`,
+`HttpMethod`, `SyntheticCatalog`, `SyntheticCompany` and `SyntheticUser`) are in `erp_models.testing` (`postgres`,
+`stand_in`, `synthetic`), and the library keeps only its helpers. Its helpers are, by class and module:
 
 - `StandInServer` (`erp_testing.stand_in`): a local HTTP stand-in. A route with no configured answer answers a valid
   empty value of its real model, `[]` for a list (TEST-2).
@@ -115,8 +117,9 @@ flowchart LR
 No mock library is used in any test, as [D426](../../specs/06-decisions/technical/d426-testing-strategy.md) requires:
 the tests use the real stand-ins above instead. A test of the library checks that no test imports a mock library. The
 layout of the library follows [D438](../../specs/06-decisions/technical/d438-repository-layout.md); with T1.42
-([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)), its models move into `erp_models.testing` (`postgres`, `stand_in`, `synthetic`), and the library keeps
-its helpers only.
+([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)), its models moved into `erp_models.testing` (`postgres`, `stand_in`, `synthetic`), and the library keeps
+its helpers only. Two conventions rules hold the split: `models_outside_the_library` fails a Pydantic model declared
+outside `backend/models/`, and `models_packages_outside_the_library` fails a `models` package outside it.
 
 ## Tests first
 
@@ -163,4 +166,4 @@ tests; anonymised copies only for the hosted support assistant's reproductions, 
 
 Decided in [D426](../../specs/06-decisions/technical/d426-testing-strategy.md).
 
-Last reviewed: 2026-11-29 (T1.37)
+Last reviewed: 2026-11-29 (T1.42, T1.37)

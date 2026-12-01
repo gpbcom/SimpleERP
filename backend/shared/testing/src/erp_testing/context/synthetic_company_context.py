@@ -7,11 +7,12 @@ from types import TracebackType
 from typing import List, Optional, Type
 
 # First-party imports
-from erp_context.models.context.request_context import RequestContext
-from erp_context.models.context.user_context import UserContext
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
-from erp_testing.models.synthetic import SyntheticCompany, SyntheticUser
+from erp_models.context.request_context import RequestContext
+from erp_models.context.user_context import UserContext
+from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
+from erp_models.testing.synthetic.synthetic_user import SyntheticUser
 
 
 class SyntheticCompanyContext:

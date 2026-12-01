@@ -38,8 +38,10 @@
 
 `erp_context` sits in [`backend/shared/`](../README.md), in the layout of
 [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md). It imports `erp_models` (for `CompanyId`)
-and FastAPI, and every service imports it. It has the layers `api`, `service`, `storage` and `models` of
-[AGENT.md](../../../AGENT.md#layout).
+and FastAPI, and every service imports it. It has the layers `api`, `service` and `storage` of
+[AGENT.md](../../../AGENT.md#layout). Its public models are no longer in the library: they live in the shared models of
+[`erp_models`](../../models/README.md) (D576), in `context/`, `configuration/`, `catalogs/refusals/`,
+`schema/responses/problems/` and `exceptions/errors/`, so that every service and plugin reads the same contract.
 
 | Delivers | Specification |
 | --- | --- |
@@ -120,10 +122,9 @@ sequenceDiagram
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `RequestContext`,
-`UserContext`, `SEInvalidProblemException`, `RecordRef`, `SEInvalidRefusalCodeException`, `CompanyContextService`,
-`SEAccessError`, `Problem`, `RefusalReason` and `RightsService`. Its communities are the refusal exceptions, the
-context models, the middleware, the rights decision and the problem document. The
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `CompanyContextService`, `ProblemResponse`,
+`CompanyContextMiddleware`, `RightsService` and `ProblemBuilder`. Its communities are the middleware, the rights service,
+the problem document and the refusal handlers. The
 [graph report](.graphify/GRAPH_REPORT.md) lists them all.
 
 ```bash
@@ -145,13 +146,12 @@ backend/shared/context/
 │   ├── service/
 │   │   ├── context/                  # CompanyContextService
 │   │   └── rights/                   # RightsService and the Policy contract
-│   ├── storage/context/              # RequestContextStore, a ContextVar
-│   └── models/                       # Context, refusals and rights models
-│       ├── context/                  # RequestContext, UserContext, RecordRef, ContextConfig and their exceptions/
-│       ├── refusals/                 # Problem, RefusalCode, RefusalCatalog, enums.py and their exceptions/
-│       │   └── exceptions/           # One grouped file per family: access_errors.py, problem_exceptions.py...
-│       └── rights/                   # RightsDecision, enums.py and rights_decision_exceptions.py
-└── tests/                            # Mirrors src/erp_context/: api, service, storage, models
+│   └── storage/context/              # RequestContextStore, a ContextVar
+│                                     # Models: erp_models.context (RequestContext, UserContext, RecordRef,
+│                                     # RightsDecision, PolicyEffect, RefusalReason), erp_models.configuration
+│                                     # (ContextConfig), erp_models.catalogs.refusals (RefusalCatalog, RefusalCode),
+│                                     # erp_models.schema.responses.problems (Problem), erp_models.exceptions.errors
+└── tests/                            # Mirrors src/erp_context/: api, service, storage
 ```
 
 ## 🚀 Usage

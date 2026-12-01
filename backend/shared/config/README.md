@@ -35,8 +35,8 @@
 ## 🔭 Overview
 
 `erp_config` is one of the eight [shared libraries](../README.md) of the layout of
-[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md). It imports only Pydantic and PyYAML, and
-every service imports it.
+[D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md). It imports only Pydantic, PyYAML and
+[`erp_models`](../../models/README.md), where its section base and its errors live, and every service imports it.
 
 | Delivers | Specification |
 | --- | --- |
@@ -71,7 +71,8 @@ flowchart LR
     validate --> config[Frozen configuration]
 ```
 
-1. **Declare the sections.** Each section of a service subclasses [`ConfigSection`](src/erp_config/models/config_section.py).
+1. **Declare the sections.** Each section of a service subclasses [`ConfigSection`](../../models/src/erp_models/configuration/config_section.py) of
+   `erp_models`, the shared models of every public contract.
    It refuses unknown keys, validates its defaults and is frozen.
 2. **Read the file.** [`AppConfigLoader.read`](src/erp_config/loading/app_config_loader.py) loads the YAML. A file that
    cannot be read, or is not a mapping, raises `SEAppConfigUnreadableError`.
@@ -106,18 +107,15 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/config
 
 ```text
 backend/shared/config/
-├── pyproject.toml                       # The uv package erp-config (pydantic, pyyaml)
+├── pyproject.toml                       # The uv package erp-config (erp-models, pydantic, pyyaml)
 ├── src/erp_config/
-│   ├── loading/
-│   │   ├── app_config_loader.py         # Reads, checks, merges and validates the file
-│   │   └── environment_overrides.py     # The ERP__SECTION__FIELD variables
-│   └── models/
-│       ├── config_section.py            # Base of every section, guards the _key fields
-│       └── exceptions/
-│           ├── app_config_errors.py     # SEAppConfig* errors of loading the file
-│           └── config_section_exceptions.py  # SEConfigSection* errors of a section
+│   └── loading/
+│       ├── app_config_loader.py         # Reads, checks, merges and validates the file
+│       └── environment_overrides.py     # The ERP__SECTION__FIELD variables
 └── tests/                               # Mirrors src/erp_config/
 ```
+
+The models moved to `erp_models`: `ConfigSection`, the base of every section, is in `erp_models.configuration`, its `SEConfigSection*` errors in `erp_models.configuration.exceptions`, and the `SEAppConfig*` loading errors in `erp_models.exceptions.errors.configuration`.
 
 ## 🚀 Usage
 

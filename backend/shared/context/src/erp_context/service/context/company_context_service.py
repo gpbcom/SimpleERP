@@ -6,10 +6,10 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_context.models.context.request_context import RequestContext
-from erp_context.models.refusals.enums import RefusalReason
-from erp_context.models.refusals.exceptions import SEAccessNoCompanyError
 from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_models.context.enums import RefusalReason
+from erp_models.context.request_context import RequestContext
+from erp_models.exceptions.errors import SEAccessNoCompanyError
 
 
 class CompanyContextService:

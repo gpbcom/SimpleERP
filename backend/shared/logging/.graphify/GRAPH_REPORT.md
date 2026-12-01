@@ -1,36 +1,36 @@
 # Graph Report - logging
 
 ## Corpus Check
-- 13 files · ~1,550 words
+- 10 files · ~1,469 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 125 nodes · 148 edges · 15 communities (6 shown, 9 thin omitted)
+- 116 nodes · 128 edges · 16 communities (6 shown, 10 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 - LogContext
-- console
 - LoggingSetup
 - logger.yaml
-- SELoggingConfigInvalidError
+- console
+- file
 - file
 - json
-- json_lines_formatter.py
 - log_colors
+- JsonLinesFormatter
 
 ## God Nodes (most connected - your core abstractions)
 1. `file` - 9 edges
-2. `SELoggingConfigInvalidError` - 9 edges
-3. `LogContext` - 8 edges
-4. `LoggingSetup` - 8 edges
-5. `console` - 6 edges
-6. `log_colors` - 6 edges
-7. `file` - 6 edges
-8. `log_colors` - 6 edges
-9. `console` - 6 edges
-10. `SELoggingSetupError` - 6 edges
+2. `LogContext` - 8 edges
+3. `LoggingSetup` - 8 edges
+4. `console` - 6 edges
+5. `log_colors` - 6 edges
+6. `file` - 6 edges
+7. `log_colors` - 6 edges
+8. `console` - 6 edges
+9. `message` - 5 edges
+10. `ContextFilter` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `ContextFilter` --uses--> `LogContext`  [INFERRED]
@@ -39,19 +39,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (15 total, 9 thin omitted)
+## Communities (16 total, 10 thin omitted)
 
-### Community 1 - "console"
-Cohesion: 0.10
-Nodes (21): class, datefmt, filters, format, formatter, level, secondary_log_colors, stream (+13 more)
-
-### Community 3 - "logger.yaml"
+### Community 2 - "logger.yaml"
 Cohesion: 0.15
 Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
 
-### Community 4 - "SELoggingConfigInvalidError"
-Cohesion: 0.24
-Nodes (3): SELoggingConfigInvalidError, SELoggingConfigUnreadableError, SELoggingSetupError
+### Community 3 - "console"
+Cohesion: 0.18
+Nodes (11): class, datefmt, filters, format, formatter, level, stream, formatters (+3 more)
+
+### Community 4 - "file"
+Cohesion: 0.20
+Nodes (10): secondary_log_colors, datefmt, force_color, format, secondary_log_colors, file, CRITICAL, ERROR (+2 more)
 
 ### Community 5 - "file"
 Cohesion: 0.22
@@ -61,23 +61,21 @@ Nodes (9): backupCount, class, encoding, filename, filters, formatter, level, ma
 Cohesion: 0.22
 Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
 
-### Community 8 - "log_colors"
+### Community 7 - "log_colors"
 Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
 ## Knowledge Gaps
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `handlers` connect `logger.yaml` to `console`, `file`, `json`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
 - **Should `LogContext` be split into smaller, more focused modules?**
-  _Cohesion score 0.11255411255411256 - nodes in this community are weakly interconnected._
-- **Why does `formatters` connect `console` to `logger.yaml`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
-- **Should `console` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `SELoggingConfigInvalidError` connect `SELoggingConfigInvalidError` to `LogContext`, `LoggingSetup`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+  _Cohesion score 0.12380952380952381 - nodes in this community are weakly interconnected._
+- **Why does `formatters` connect `console` to `logger.yaml`, `file`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+- **Why does `LoggingSetup` connect `LoggingSetup` to `LogContext`?**
+  _High betweenness centrality (0.092) - this node is a cross-community bridge._

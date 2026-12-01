@@ -1,72 +1,41 @@
 # Graph Report - metering
 
 ## Corpus Check
-- 27 files · ~4,201 words
+- 9 files · ~1,750 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 213 nodes · 408 edges · 21 communities (5 shown, 16 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.92)
+- 81 nodes · 111 edges · 16 communities (0 shown, 16 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- PaidCall
-- calls/exceptions/__init__.py
-- UsageEvent
-- metering/exceptions/__init__.py
-- Reservation
 - UsageEventWriter
-- Settlement
-- BudgetCheck
+- MeteringClient
+- MeteringServerRepository
 
 ## God Nodes (most connected - your core abstractions)
-1. `PaidCall` - 22 edges
-2. `MeteringServerRepository` - 16 edges
-3. `UsageEvent` - 15 edges
-4. `MeteringClient` - 13 edges
-5. `SEInvalidPaidCallException` - 12 edges
-6. `Settlement` - 11 edges
-7. `SEInvalidUsageEventException` - 9 edges
-8. `UsageEventWriter` - 9 edges
-9. `SEMeteringError` - 8 edges
-10. `BudgetCheck` - 7 edges
+1. `MeteringServerRepository` - 12 edges
+2. `MeteringClient` - 10 edges
+3. `UsageEventWriter` - 8 edges
+4. `The client every paid call goes through: check, reserve, call, settle, emit.…` - 1 edges
+5. `Keep the server and the event writer. Args: server (MeteringServerRepository):…` - 1 edges
+6. `Stop a call that meets a spent budget, unless it is a legal duty. Args:…` - 1 edges
+7. `Check the budget and reserve the estimated cost. Args: paid_call (PaidCall):…` - 1 edges
+8. `Release a reservation after a failed call, without ever raising. Args:…` - 1 edges
+9. `Settle a reservation with the real cost, without ever raising. Args:…` - 1 edges
+10. `Make one paid call under the metering flow. Args: paid_call (PaidCall): The…` - 1 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `MeteringServerRepository` --uses--> `BudgetCheck`  [INFERRED]
-  src/erp_metering/storage/servers/metering_server_repository.py → src/erp_metering/models/calls/budget_check.py
-- `UsageEvent` --uses--> `PaidCall`  [INFERRED]
-  src/erp_metering/models/events/usage_event.py → src/erp_metering/models/calls/paid_call.py
-- `MeteringServerRepository` --uses--> `Reservation`  [INFERRED]
-  src/erp_metering/storage/servers/metering_server_repository.py → src/erp_metering/models/calls/reservation.py
-- `MeteringClient` --uses--> `Settlement`  [INFERRED]
-  src/erp_metering/service/metering/metering_client.py → src/erp_metering/models/calls/settlement.py
-- `MeteringServerRepository` --uses--> `Settlement`  [INFERRED]
-  src/erp_metering/storage/servers/metering_server_repository.py → src/erp_metering/models/calls/settlement.py
+- `MeteringClient` --uses--> `UsageEventWriter`  [INFERRED]
+  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/events/usage_event_writer.py
+- `MeteringClient` --uses--> `MeteringServerRepository`  [INFERRED]
+  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/servers/metering_server_repository.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (21 total, 16 thin omitted)
-
-### Community 0 - "PaidCall"
-Cohesion: 0.09
-Nodes (3): PaidCall, MeteringClient, MeteringServerRepository
-
-### Community 1 - "calls/exceptions/__init__.py"
-Cohesion: 0.10
-Nodes (13): SEBudgetCheckInvalidWithinBudget, SEInvalidBudgetCheckException, SEInvalidPaidCallException, SEPaidCallInvalidCompanyId, SEPaidCallInvalidConnector, SEPaidCallInvalidEstimatedCost, SEPaidCallInvalidFeature, SEPaidCallInvalidLegalDuty (+5 more)
-
-### Community 2 - "UsageEvent"
-Cohesion: 0.11
-Nodes (7): SEInvalidUsageEventException, SEUsageEventInvalidActualCost, SEUsageEventInvalidCall, SEUsageEventInvalidOverBudget, SEUsageEventInvalidReservationId, SEUsageEventInvalidSettledAt, UsageEvent
-
-### Community 5 - "metering/exceptions/__init__.py"
-Cohesion: 0.27
-Nodes (5): SEMeteringBudgetExhaustedError, SEMeteringError, SEMeteringReservationRefusedError, SEMeteringServerUnavailableError, SEMeteringUsageEventNotWrittenError
-
-### Community 6 - "Reservation"
-Cohesion: 0.17
-Nodes (3): SEInvalidReservationException, SEReservationInvalidReservationId, Reservation
+## Communities (16 total, 16 thin omitted)
 
 ## Knowledge Gaps
 - **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -74,17 +43,13 @@ Nodes (3): SEInvalidReservationException, SEReservationInvalidReservationId, Res
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `PaidCall` connect `PaidCall` to `UsageEvent`, `usage_event.py`, `field_validator`?**
-  _High betweenness centrality (0.223) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `PaidCall` (e.g. with `UsageEvent` and `MeteringClient`) actually correct?**
-  _`PaidCall` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `PaidCall` be split into smaller, more focused modules?**
-  _Cohesion score 0.09365079365079365 - nodes in this community are weakly interconnected._
-- **Why does `MeteringServerRepository` connect `PaidCall` to `usage_event.py`, `Reservation`, `Settlement`, `BudgetCheck`, `.__init__`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
-- **Are the 5 inferred relationships involving `MeteringServerRepository` (e.g. with `MeteringClient` and `BudgetCheck`) actually correct?**
-  _`MeteringServerRepository` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **Should `calls/exceptions/__init__.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.10338680926916222 - nodes in this community are weakly interconnected._
-- **Why does `UsageEvent` connect `UsageEvent` to `PaidCall`, `usage_event.py`, `UsageEventWriter`?**
-  _High betweenness centrality (0.125) - this node is a cross-community bridge._
+- **Why does `MeteringServerRepository` connect `MeteringServerRepository` to `metering_client.py`, `UsageEventWriter`, `MeteringClient`, `.__init__`, `.check_budget`, `._unavailable`, `.reserve`, `._send`, `.settle`?**
+  _High betweenness centrality (0.348) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `MeteringClient` (e.g. with `UsageEventWriter` and `MeteringServerRepository`) actually correct?**
+  _`MeteringClient` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Should `UsageEventWriter` be split into smaller, more focused modules?**
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `UsageEventWriter` connect `UsageEventWriter` to `metering_client.py`, `MeteringClient`?**
+  _High betweenness centrality (0.226) - this node is a cross-community bridge._
+- **Why does `MeteringClient` connect `MeteringClient` to `metering_client.py`, `UsageEventWriter`, `MeteringServerRepository`?**
+  _High betweenness centrality (0.210) - this node is a cross-community bridge._

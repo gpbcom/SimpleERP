@@ -13,6 +13,9 @@ class TestLayers:
     def test_every_service_has_every_layer(self) -> None:
         assert not ConventionScanner(ROOT).services_missing_layers()
 
+    def test_no_open_package_has_a_models_package(self) -> None:
+        assert not ConventionScanner(ROOT).models_packages_outside_the_library()
+
     def test_no_layer_package_sits_at_the_top_of_a_source_folder(self) -> None:
         assert not ConventionScanner(ROOT).top_level_layer_packages()
 

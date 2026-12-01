@@ -1,0 +1,30 @@
+$ pnpm --filter ./frontend/packages/ui run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/ui@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/ui
+> pnpm --filter @simpleerp/tokens run build && vitest run
+
+
+> @simpleerp/tokens@0.0.0 build /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens
+> tsx src/build/main.ts
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/tokens.css
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/tokens.ts
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/inter-latin-400-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/LICENSE-inter
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/inter-latin-500-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/inter-latin-600-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-600-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/LICENSE-plus-jakarta-sans
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-700-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-800-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/jetbrains-mono-latin-400-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/tokens/dist/fonts/LICENSE-jetbrains-mono
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3379696-remkw2pm/frontend/packages/ui
+
+
+ Test Files  14 passed (14)
+      Tests  273 passed (273)
+   Start at  16:58:42
+   Duration  2.69s (environment 35%, import 17%, tests 17%, transform 16%, setup 15%)

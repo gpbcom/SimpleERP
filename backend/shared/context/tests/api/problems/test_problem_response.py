@@ -6,7 +6,7 @@ import pytest
 from starlette.responses import JSONResponse
 
 from erp_context.api.problems.problem_response import ProblemResponse
-from erp_context.models.refusals.problem import Problem
+from erp_models.schema.responses.problems.problem import Problem
 
 
 class TestProblemResponse:

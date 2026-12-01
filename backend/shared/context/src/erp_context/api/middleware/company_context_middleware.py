@@ -11,12 +11,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 # First-party imports
 from erp_context.api.problems.problem_builder import ProblemBuilder
 from erp_context.api.problems.problem_response import ProblemResponse
-from erp_context.models.context.context_config import ContextConfig
-from erp_context.models.context.request_context import RequestContext
-from erp_context.models.context.user_context import UserContext
-from erp_context.models.refusals.enums import RefusalReason
-from erp_context.models.refusals.exceptions import SEAccessError, SEAccessNoCompanyError, SEAccessNoUserError
 from erp_context.service.context.company_context_service import CompanyContextService
+from erp_models.configuration.context_config import ContextConfig
+from erp_models.context.enums import RefusalReason
+from erp_models.context.request_context import RequestContext
+from erp_models.context.user_context import UserContext
+from erp_models.exceptions.errors import SEAccessError, SEAccessNoCompanyError, SEAccessNoUserError
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.exceptions import SECompanyIdInvalidValue
 

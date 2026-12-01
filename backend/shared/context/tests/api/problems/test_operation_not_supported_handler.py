@@ -10,10 +10,10 @@ from starlette.requests import Request
 
 from erp_context.api.problems.operation_not_supported_handler import OperationNotSupportedHandler
 from erp_context.api.problems.problem_response import ProblemResponse
-from erp_context.models.context.request_context import RequestContext
-from erp_context.models.context.user_context import UserContext
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_models.context.request_context import RequestContext
+from erp_models.context.user_context import UserContext
 from erp_models.errors.catalogs.error_catalog import ErrorCatalog
 from erp_models.errors.catalogs.exceptions import SEErrorCatalogUnknownCode
 from erp_models.errors.entries.error_code_entry import ErrorCodeEntry

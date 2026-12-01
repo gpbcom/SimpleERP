@@ -15,14 +15,14 @@ from erp_config.loading.app_config_loader import AppConfigLoader
 from erp_config.loading.environment_overrides import EnvironmentOverrides
 from erp_context.api.middleware.company_context_middleware import CompanyContextMiddleware
 from erp_context.api.problems.problem_builder import ProblemBuilder
-from erp_context.models.context.context_config import ContextConfig
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
 from erp_logging.setup.logging_setup import LoggingSetup
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.configuration.context_config import ContextConfig
+from erp_models.configuration.platform_config import PlatformConfig
 from erp_platform.api.exception_handlers.problem_handler import ProblemHandler
 from erp_platform.api.v1.health import router as health_router
-from erp_platform.models.config.platform_config import PlatformConfig
 from erp_platform.service.health.health_service import HealthService
 from erp_platform.service.problems.problem_service import ProblemService
 

@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 # First-party imports
-from erp_country_rules.models.config.country_rules_config import CountryRulesConfig
 from erp_country_rules.service.rules.country_rules import CountryRules
 from erp_country_rules.storage.packs.country_pack_repository import CountryPackRepository
+from erp_models.configuration.country_rules_config import CountryRulesConfig
 
 
 @pytest.fixture

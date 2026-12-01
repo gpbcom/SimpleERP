@@ -6,12 +6,12 @@ from typing import Optional
 
 import pytest
 
-from erp_context.models.context.request_context import RequestContext
-from erp_context.models.context.user_context import UserContext
-from erp_context.models.refusals.enums import RefusalReason
-from erp_context.models.refusals.exceptions import SEAccessNoCompanyError
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_models.context.enums import RefusalReason
+from erp_models.context.request_context import RequestContext
+from erp_models.context.user_context import UserContext
+from erp_models.exceptions.errors import SEAccessNoCompanyError
 from erp_models.ids.company_id import CompanyId
 
 

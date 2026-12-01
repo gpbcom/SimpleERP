@@ -8,7 +8,7 @@ from typing import Dict
 import pytest
 
 from erp_models.errors.entries.error_code_entry import ErrorCodeEntry
-from erp_platform.models.problems.problem_details import ProblemDetails
+from erp_models.schema.responses.problems.problem_details import ProblemDetails
 from erp_platform.service.problems.exceptions import SEProblemError, SEProblemUnknownCodeError
 from erp_platform.service.problems.problem_service import ProblemService
 from erp_platform.storage.catalogs.error_code_repository import ErrorCodeRepository

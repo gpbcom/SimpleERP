@@ -9,15 +9,15 @@ from erp_context.api.middleware.company_context_middleware import CompanyContext
 from erp_context.api.problems.problem_builder import ProblemBuilder
 from erp_context.api.problems.refusal_handler import RefusalHandler
 from erp_context.api.rights.rights_guard import RightsGuard
-from erp_context.models.context.context_config import ContextConfig
-from erp_context.models.context.record_ref import RecordRef
-from erp_context.models.context.user_context import UserContext
-from erp_context.models.refusals.exceptions import SEAccessError
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.service.rights.policy import Policy
 from erp_context.service.rights.rights_service import RightsService
 from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.configuration.context_config import ContextConfig
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user_context import UserContext
+from erp_models.exceptions.errors import SEAccessError
 from erp_models.ids.company_id import CompanyId
 
 USER_ID = "user-9b2c"

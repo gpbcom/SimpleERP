@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
 from erp_testing.factories.postgres.postgres_test_server_factory import PostgresTestServerFactory
-from erp_testing.models.postgres.postgres_server_config import PostgresServerConfig
 from erp_testing.postgres.postgres_test_server import PostgresTestServer
 
 

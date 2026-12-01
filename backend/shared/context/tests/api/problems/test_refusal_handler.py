@@ -5,7 +5,7 @@ from typing import Tuple
 import pytest
 from fastapi.testclient import TestClient
 
-from erp_context.models.refusals.enums import RefusalReason
+from erp_models.context.enums import RefusalReason
 from tests.api.rights.helpers import (
     COMPANY_ID,
     REQUEST_ID,

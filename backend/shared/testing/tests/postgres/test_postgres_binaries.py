@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from erp_testing.models.postgres.exceptions import SEPostgresBinariesNotFoundError
-from erp_testing.models.postgres.postgres_server_config import PostgresServerConfig
+from erp_models.testing.postgres.exceptions import SEPostgresBinariesNotFoundError
+from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
 from erp_testing.postgres.postgres_binaries import PostgresBinaries
 from tests.postgres.fake_postgres_binaries import FakePostgresBinaries
 

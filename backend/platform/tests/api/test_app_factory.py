@@ -12,10 +12,10 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from erp_context.models.refusals.enums import RefusalReason
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.configuration.platform_config import PlatformConfig
+from erp_models.context.enums import RefusalReason
 from erp_platform.api.app_factory import AppFactory
-from erp_platform.models.config.platform_config import PlatformConfig
 
 
 class TestAppFactory:

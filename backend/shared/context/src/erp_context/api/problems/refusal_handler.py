@@ -10,8 +10,8 @@ from starlette.requests import Request
 # First-party imports
 from erp_context.api.problems.problem_builder import ProblemBuilder
 from erp_context.api.problems.problem_response import ProblemResponse
-from erp_context.models.refusals.exceptions import SEAccessError
 from erp_context.service.context.company_context_service import CompanyContextService
+from erp_models.exceptions.errors import SEAccessError
 
 
 class RefusalHandler:

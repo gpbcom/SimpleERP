@@ -9,10 +9,10 @@ from fastapi import FastAPI
 
 from erp_context.api.middleware.company_context_middleware import CompanyContextMiddleware
 from erp_context.api.problems.problem_builder import ProblemBuilder
-from erp_context.models.context.context_config import ContextConfig
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
 from erp_context.service.context.company_context_service import CompanyContextService
 from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.configuration.context_config import ContextConfig
 
 COMPANY_HEADER = "X-Company-Id"
 USER_HEADER = "X-User-Id"

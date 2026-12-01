@@ -6,10 +6,9 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_metering.models.events.usage_event import UsageEvent
-from erp_metering.models.metering.exceptions import SEMeteringUsageEventNotWrittenError
 from erp_models.events.event_envelope import EventEnvelope
-from erp_outbox.models.exceptions import SEOutboxStoreError
+from erp_models.events.metering.usage_event import UsageEvent
+from erp_models.exceptions.errors import SEMeteringUsageEventNotWrittenError, SEOutboxStoreError
 from erp_outbox.storage.outbox_store import OutboxStore
 
 

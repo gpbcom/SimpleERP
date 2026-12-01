@@ -14,7 +14,6 @@ CLEAN_SERVICE: Dict[str, str] = {
     f"{SERVICE}/api/__init__.py": "",
     f"{SERVICE}/service/__init__.py": "",
     f"{SERVICE}/storage/__init__.py": "",
-    f"{SERVICE}/models/__init__.py": "",
 }
 
 
@@ -55,6 +54,8 @@ class TestConventionScanner:
         "lifecycle_offenders",
         "node_offenders",
         "models_outside_models",
+        "models_outside_the_library",
+        "models_packages_outside_the_library",
         "async_before_sync",
         "npm_scope_offenders",
         "module_level_code",
@@ -99,6 +100,10 @@ class TestConventionScanner:
             ("node_offenders", f"{SERVICE}/service/a.py", "class CheckNode:\n    async def run(self) -> None: ...\n"),
             ("models_outside_models", f"{SERVICE}/api/a.py", "class A(BaseModel): ...\n"),
             ("models_outside_models", "backend/shared/x/src/erp_x/a.py", "class A(BaseModel): ...\n"),
+            ("models_outside_the_library", f"{SERVICE}/api/a.py", "class A(BaseModel): ...\n"),
+            ("models_outside_the_library", "backend/shared/x/src/erp_x/a.py", "class A(RootModel): ...\n"),
+            ("models_packages_outside_the_library", f"{SERVICE}/models/__init__.py", ""),
+            ("models_packages_outside_the_library", "backend/shared/x/src/erp_x/models/__init__.py", ""),
             ("async_before_sync", f"{SERVICE}/service/a.py", f"class A:\n{HELPERS}{ASYNC_HELPER}{SYNC_HELPER}"),
             ("async_before_sync", f"{SERVICE}/service/a.py", f"class A:\n{PUBLIC}{ASYNC_PUBLIC}{SYNC_PUBLIC}"),
             ("async_before_sync", "tests/test_a.py", f"class TestA:\n{ASYNC_PUBLIC}{SYNC_PUBLIC}"),

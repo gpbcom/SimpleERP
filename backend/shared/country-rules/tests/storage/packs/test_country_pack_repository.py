@@ -6,9 +6,10 @@ from typing import ClassVar, Optional
 
 import pytest
 
-from erp_country_rules.models.config.country_rules_config import CountryRulesConfig
-from erp_country_rules.models.exceptions import SECountryPackNotFoundError, SECountryPackUnreadable
 from erp_country_rules.storage.packs.country_pack_repository import CountryPackRepository
+from erp_models.catalogs.countries.exceptions import SECountryPackUnreadable
+from erp_models.configuration.country_rules_config import CountryRulesConfig
+from erp_models.exceptions.errors import SECountryPackNotFoundError
 
 
 class TestCountryPackRepository:

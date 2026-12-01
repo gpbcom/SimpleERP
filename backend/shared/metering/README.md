@@ -38,7 +38,7 @@
 `erp_metering` sits in `backend/shared/`, the service kit of
 [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md), with no business rule of its own
 ([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports `erp_models` and
-[`erp_outbox`](../outbox/README.md), and no service. A service wraps each paid call (an AI model, a connector, a
+[`erp_outbox`](../outbox/README.md), and no service. Its public models are no longer in the library: they live in the shared models of [`erp_models`](../../models/README.md) (D576), so that every service and plugin reads the same contract. A service wraps each paid call (an AI model, a connector, a
 hosted service) in `MeteringClient.call`.
 
 | Delivers | Specification |
@@ -85,9 +85,9 @@ sequenceDiagram
 
 One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_client.py), in this order:
 
-1. **Check.** The client asks the server whether the budget of the [`PaidCall`](src/erp_metering/models/calls/paid_call.py)
+1. **Check.** The client asks the server whether the budget of the [`PaidCall`](../../models/src/erp_models/schema/requests/metering/paid_call.py)
    has room (`POST /v1/budget-checks`). A spent budget raises
-   [`SEMeteringBudgetExhaustedError`](src/erp_metering/models/metering/exceptions/metering_errors.py)
+   [`SEMeteringBudgetExhaustedError`](../../models/src/erp_models/exceptions/errors/metering_errors.py)
    unless the call has a legal duty, which is flagged `over_budget` and goes on.
 2. **Reserve.** The estimated cost is reserved (`POST /v1/reservations`). A `409` is a refusal, treated like a spent
    budget.
@@ -98,7 +98,7 @@ One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_c
 5. **Settle.** The real cost is sent (`POST /v1/reservations/{id}/settlement`). If the settlement fails, a warning is
    logged, and the call still returns its result and still writes its event.
 6. **Emit.** [`UsageEventWriter`](src/erp_metering/storage/events/usage_event_writer.py) wraps the
-   [`UsageEvent`](src/erp_metering/models/events/usage_event.py) in an `EventEnvelope` of type `metering.usage` and adds
+   [`UsageEvent`](../../models/src/erp_models/events/metering/usage_event.py) in an `EventEnvelope` of type `metering.usage` and adds
    it to the [outbox](../outbox/README.md) in its own transaction. Only identifiers are logged, never the cost.
 
 The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/servers/metering_server_repository.py), an
@@ -117,7 +117,7 @@ The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/serve
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
-a dashed edge a link graphify inferred rather than read. Its most connected nodes are `PaidCall` and its exception base
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are `MeteringServerRepository`, `MeteringClient` and `UsageEventWriter`. Its other nodes are `PaidCall` and its exception base
 `SEInvalidPaidCallException`, `MeteringServerRepository`, `UsageEvent`, `MeteringClient`, `SEMeteringError`,
 `Settlement` and `UsageEventWriter`. Most of the graph is Pydantic models and their field exceptions. The
 [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
@@ -132,12 +132,6 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/metering
 backend/shared/metering/
 ├── pyproject.toml                        # The uv package erp-metering (erp-models, erp-outbox, httpx)
 ├── src/erp_metering/
-│   ├── models/
-│   │   ├── calls/                        # PaidCall, BudgetCheck, Reservation, Settlement
-│   │   │   └── exceptions/               # Grouped by model: budget_check, paid_call, reservation, settlement
-│   │   ├── events/                       # UsageEvent, the metering.usage payload
-│   │   │   └── exceptions/               # usage_event_exceptions.py
-│   │   └── metering/exceptions/          # metering_errors.py: SEMeteringError and its four children
 │   ├── storage/
 │   │   ├── servers/                      # MeteringServerRepository, the HTTP client of the server
 │   │   └── events/                       # UsageEventWriter, writes through the outbox

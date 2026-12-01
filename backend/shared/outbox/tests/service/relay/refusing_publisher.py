@@ -4,7 +4,7 @@ from logging import Logger
 from typing import Optional
 
 from erp_models.events.event_envelope import EventEnvelope
-from erp_outbox.models.exceptions import SEOutboxPublishError
+from erp_models.exceptions.errors import SEOutboxPublishError
 from erp_outbox.storage.publishers.recording_publisher import RecordingPublisher
 
 

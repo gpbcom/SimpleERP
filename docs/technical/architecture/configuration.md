@@ -11,7 +11,7 @@ Where SimpleERP reads its settings.
 Each service keeps its configuration in its own `conf/` folder, next to its `src/` and `tests/` ([D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).
 
 > [!NOTE]
-> The paths above are the ones of the tree. T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)) moved the services from `backend/services/<service>/` to `backend/<service>/`; with T1.42, `ErrorCatalog` moves to `erp_models.catalogs.errors.error_catalog` and every configuration section of the open product to `erp_models.configuration`. Each ticket updates this page in its own pull request.
+> The paths above are the ones of the tree. T1.37 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)) moved the services from `backend/services/<service>/` to `backend/<service>/`; T1.42 moved the configuration models of the open product, `ConfigSection`, `PlatformConfig`, `ContextConfig` and `CountryRulesConfig`, to `erp_models.configuration`, with their exceptions beside them. `ErrorCatalog` moves to `erp_models.catalogs.errors.error_catalog`. Each ticket updates this page in its own pull request.
 
 - Secrets live in a secret store, never in configuration or logs. A field ending in `_key` names a secret store entry.
 - The log file holds colour codes: read it with `tail -f` or `less -R`.
@@ -49,4 +49,4 @@ does not go live.
 
 Decided in [D413](../../specs/06-decisions/technical/d413-configuration-layers.md).
 
-Last reviewed: 2026-11-29 (T1.37, GH-2)
+Last reviewed: 2026-11-29 (T1.42, T1.37, GH-2)

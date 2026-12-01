@@ -38,8 +38,8 @@
 
 `erp_country_rules` sits in [`backend/shared/`](../README.md), in the layout of
 [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md). It imports `erp_models` (for `Money`),
-Pydantic and PyYAML. It has the layers `models`, `storage` and `service`, and no `api` layer, because a library serves
-no request.
+Pydantic and PyYAML. It has the layers `storage` and `service`, and no `api` layer, because a library serves
+no request. Its public models are no longer in the library: they live in the shared models of [`erp_models`](../../models/README.md) (D576), so that every service and plugin reads the same contract.
 
 | Delivers | Specification |
 | --- | --- |
@@ -84,11 +84,11 @@ flowchart LR
    upper-cases the country and requires two ASCII letters. It reads `<packs_dir>/<country in lower case>/rules.yaml`
    once and keeps the pack in memory. A missing file raises `SECountryPackNotFoundError`, and an unreadable one
    `SECountryPackUnreadable`.
-3. **Validate the pack.** [`CountryPack`](src/erp_country_rules/models/packs/country_pack.py) holds `country`,
-   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](src/erp_country_rules/models/rules/country_rule.py)
+3. **Validate the pack.** [`CountryPack`](../../models/src/erp_models/catalogs/countries/country_pack.py) holds `country`,
+   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/countries/country_rule.py)
    refuses overlapping versions.
 4. **Find the rule.** An unknown name raises `SECountryRuleNotFoundError`.
-5. **Find the version.** A [`RuleVersion`](src/erp_country_rules/models/rules/rule_version.py) has `valid_from`, an
+5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/countries/rule_version.py) has `valid_from`, an
    optional inclusive `valid_to` and a `value`. The one with `valid_from <= date <= valid_to` wins. When none does,
    `SECountryRuleNotInForceError` is raised.
 6. **Return the value,** a `Decimal` or an `erp_models` `Money`, and log which version answered.
@@ -99,7 +99,7 @@ flowchart LR
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
-and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `CountryPack`,
+and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `CountryRules` and `CountryPackRepository`, the rules library and its pack reader. Its other nodes are `CountryPack`,
 `SEInvalidCountryPackException`, `SEInvalidRuleVersionException`, `CountryRule`, `RuleVersion`, `SECountryRulesError`,
 `CountryRules` and `CountryPackRepository`. Its communities are the service, the pack, the rule, the repository and the
 exception families. The [graph report](.graphify/GRAPH_REPORT.md) lists them all.
@@ -114,16 +114,6 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/country-ru
 backend/shared/country-rules/
 ├── pyproject.toml                    # The uv package erp-country-rules (erp-models, pydantic, pyyaml)
 ├── src/erp_country_rules/
-│   ├── models/
-│   │   ├── config/                   # CountryRulesConfig (packs_dir)
-│   │   ├── packs/                    # CountryPack
-│   │   ├── rules/                    # CountryRule and RuleVersion
-│   │   └── exceptions/               # SE exceptions, grouped by model and family (see below)
-│   │       ├── country_rules_config_exceptions.py  # SEInvalidCountryRulesConfigException and its errors
-│   │       ├── country_pack_exceptions.py          # SEInvalidCountryPackException and its errors
-│   │       ├── country_rule_exceptions.py          # SEInvalidCountryRuleException and its errors
-│   │       ├── rule_version_exceptions.py          # SEInvalidRuleVersionException and its errors
-│   │       └── country_rules_errors.py             # SECountryRulesError family
 │   ├── storage/packs/                # CountryPackRepository, reads and keeps the packs
 │   └── service/rules/                # CountryRules, answers the value in force
 └── tests/                            # Mirrors src/erp_country_rules/, with a sample pack for a made-up country

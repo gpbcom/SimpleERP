@@ -6,10 +6,10 @@ from json import dumps
 from typing import Dict, Optional
 
 # First-party imports
-from erp_testing.models.stand_in.enums import HttpMethod
-from erp_testing.models.stand_in.stand_in_answer import StandInAnswer
-from erp_testing.models.stand_in.stand_in_request import StandInRequest
-from erp_testing.models.stand_in.stand_in_route import StandInRoute
+from erp_models.testing.stand_in.enums import HttpMethod
+from erp_models.testing.stand_in.stand_in_answer import StandInAnswer
+from erp_models.testing.stand_in.stand_in_request import StandInRequest
+from erp_models.testing.stand_in.stand_in_route import StandInRoute
 from erp_testing.stand_in.stand_in_http_server import StandInHttpServer
 
 

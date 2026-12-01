@@ -7,7 +7,7 @@ import pytest
 from pydantic import JsonValue
 
 from erp_config.loading.environment_overrides import EnvironmentOverrides
-from erp_config.models.exceptions import SEAppConfigUnknownOverrideError
+from erp_models.exceptions.errors import SEAppConfigUnknownOverrideError
 
 
 class TestEnvironmentOverrides:

@@ -5,8 +5,8 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_platform.models.health.enums import HealthState
-from erp_platform.models.health.health_status import HealthStatus
+from erp_models.schema.responses.health.enums import HealthState
+from erp_models.schema.responses.health.health_status import HealthStatus
 
 
 class HealthService:

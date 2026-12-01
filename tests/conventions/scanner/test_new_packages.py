@@ -14,7 +14,6 @@ CLEAN: Dict[str, str] = {
     f"{SERVICE}/api/__init__.py": "",
     f"{SERVICE}/service/__init__.py": "",
     f"{SERVICE}/storage/__init__.py": "",
-    f"{SERVICE}/models/__init__.py": "",
     "backend/models/src/erp_models/__init__.py": "",
 }
 
@@ -42,6 +41,8 @@ class TestNewPackages:
         "lifecycle_offenders",
         "node_offenders",
         "models_outside_models",
+        "models_outside_the_library",
+        "models_packages_outside_the_library",
         "async_before_sync",
         "npm_scope_offenders",
         "shared_models_imports",

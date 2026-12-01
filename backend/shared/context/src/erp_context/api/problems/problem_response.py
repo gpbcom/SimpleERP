@@ -4,7 +4,7 @@ from __future__ import annotations
 from starlette.responses import JSONResponse
 
 # First-party imports
-from erp_context.models.refusals.problem import Problem
+from erp_models.schema.responses.problems.problem import Problem
 
 
 class ProblemResponse(JSONResponse):

@@ -10,7 +10,7 @@ import yaml
 from pydantic import JsonValue
 
 # First-party imports
-from erp_config.models.exceptions import SEAppConfigUnknownOverrideError
+from erp_models.exceptions.errors import SEAppConfigUnknownOverrideError
 
 
 class EnvironmentOverrides:

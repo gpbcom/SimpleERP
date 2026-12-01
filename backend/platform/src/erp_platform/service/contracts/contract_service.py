@@ -9,8 +9,8 @@ from typing import Dict, List, Optional
 from pydantic import JsonValue
 
 # First-party imports
-from erp_platform.models.contracts.contract_change import ContractChange
-from erp_platform.models.contracts.contract_report import ContractReport
+from erp_models.outputs.contracts.contract_change import ContractChange
+from erp_models.outputs.contracts.contract_report import ContractReport
 from erp_platform.service.contracts.contract_comparator import ContractComparator
 from erp_platform.storage.contracts.open_api_document_repository import OpenApiDocumentRepository
 

@@ -5,14 +5,13 @@ from logging import Logger, getLogger
 from typing import List, Optional
 
 # First-party imports
-from erp_context.models.context.record_ref import RecordRef
-from erp_context.models.context.user_context import UserContext
-from erp_context.models.refusals.enums import RefusalReason
-from erp_context.models.refusals.exceptions import SEAccessDeniedError
-from erp_context.models.refusals.refusal_catalog import RefusalCatalog
-from erp_context.models.rights.enums import PolicyEffect
-from erp_context.models.rights.rights_decision import RightsDecision
 from erp_context.service.rights.policy import Policy
+from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
+from erp_models.context.enums import PolicyEffect, RefusalReason
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.rights_decision import RightsDecision
+from erp_models.context.user_context import UserContext
+from erp_models.exceptions.errors import SEAccessDeniedError
 
 
 class RightsService:
