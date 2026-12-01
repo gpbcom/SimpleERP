@@ -130,4 +130,4 @@ The owner, on 1 December 2026, during phase P1, to be applied by
 
 ---
 
-⬅️ [D577 No `Any` and no `object` in type annotations](d577-no-any-and-no-object-in-type-annotations.md) · ⬆️ [Up](README.md)
+⬅️ [D577 No `Any` and no `object` in type annotations](d577-no-any-and-no-object-in-type-annotations.md) · ⬆️ [Up](README.md) · ➡️ [D579](d579-product-file-names-name-the-entity-not-the-layer.md)
