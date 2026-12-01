@@ -60,4 +60,4 @@ The owner, on 29 November 2026, during phase P1, to be applied by [T1.44](../../
 
 ---
 
-⬅️ [D576 Repository layout after mega-trends](d576-repository-layout-after-mega-trends.md) · ⬆️ [Up](README.md)
+⬅️ [D576 Repository layout after mega-trends](d576-repository-layout-after-mega-trends.md) · ⬆️ [Up](README.md) · ➡️ [D578](d578-every-service-and-repository-built-like-devops.md)
