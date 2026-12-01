@@ -23,11 +23,20 @@ other status.
   classes, signatures and exceptions the tests are written against, the same text for both, and `/ticket-plan` copies
   it into their briefs, which the workers read. A plan written before `interface` existed (no task carries it) keeps
   the check it was approved under, so that a ticket already running continues (TKT-11).
+- **The approved plan still holds when the run starts:** at the gate of `/ticket-run`, once the prerequisites are
+  merged (never at approval, when their paths do not exist yet), `check_plan_paths.py` refuses before any wave a path
+  a brief, interface or done-when reads as existing that is not in the tree and that no task creates, a path it
+  attributes to another ticket (`T1.06's <path>`) that is not there, and a `--folder`, `README.md` or `.graphify/` of
+  a folder that is not there and that no task builds, for the person to fix and approve the plan before the re-run
+  (TKT-11).
 
 **Why:** the person's single gate is the plan: once approved, the graph runs to the end without supervision. In P0
 (`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-03 and LV-P0-06) each plan cost 1.55M opus tokens, much of it finding
 again what a script reads in a second, 21 plans were changed later, mostly for a file another ticket owned, and 25
-rounds sent 49 test files back because the tests and the code had each guessed the interface.
+rounds sent 49 test files back because the tests and the code had each guessed the interface. On 2026-12-01 T1.12 stopped
+twice mid-run on paths its plan, approved before T1.06 and T1.37 merged, read as there (K25's "T1.06's
+`.../api/http/app_builder.py`", K26's README of the removed `backend/services/`), and eight more approved plans were as
+stale.
 
 **Check:** `/ticket-run` reads the status first and stops when it is not approved. `python3 .claude/skills/ticket/scripts/check_plan.py <ID>`
 prints nothing (graph, waves, file ownership, tests first, and the pinned interfaces): `/ticket-plan` runs it after
@@ -35,4 +44,7 @@ writing `PLAN.md`, and `/ticket-run` runs it at the gate. The tests of `tests/ha
 (a test-writer or an implementer that pins no interface is refused, a plan from before is not),
 `tests/harness/planner_facts/test_planner_facts.py` (each fact is read from a fixture repository) and
 `tests/harness/workflows/test_plan_facts_and_interfaces.py` (the planner is given the facts and the interface reaches
-both briefs) pass.
+both briefs) pass. `/ticket-run` runs `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` at the gate and
+stops before `prepare` when it prints anything: `tests/harness/plan_paths/` fails when the T1.12 K25 or K26 plan
+passes or a plan whose paths are all real is refused, and `tests/harness/workflows/stale_paths/` when a stale path
+does not stop the run before any wave with the plan change to make.

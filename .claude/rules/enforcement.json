@@ -75,6 +75,31 @@
         "kind": "agent",
         "path": ".claude/agents/planner.md",
         "what": "starts from the facts and pins one interface for the tests and the code"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/skills/ticket/scripts/check_plan_paths.py",
+        "what": "at the run gate, once the prerequisites are merged: refuses an approved plan that reads as existing a path the tree lacks and no task creates, a path attributed to a prerequisite that did not build it, a --folder of a done_when, or a README or graph of a folder nobody builds (T1.12 K25 and K26)"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-run.js",
+        "what": "the gate runs check_plan_paths.py and stops on a stale path before prepare and any wave, with the plan change to approve in next (TKT-11)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/plan_paths/test_stale_plan_paths.py",
+        "what": "the T1.12 K25 and K26 plans are refused and the fixed one passes; a cited path no task creates, a wrong command path, an attributed path owned by a task are refused; an integrated task is not read; a path on origin/develop counts"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/plan_paths/test_plan_path_readings.py",
+        "what": "no refusal for placeholders, globs, brace lists, URLs, examples and fixtures, paths said removed or moved, ignored outputs, package-relative paths, the ticket's own documents, or a new folder a task builds"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/stale_paths/test_stale_plan_paths_gate.py",
+        "what": "a stale path stops the run at the gate before prepare, with next telling the person to fix, approve and re-run the plan; --force notes it and goes on"
       }
     ],
     "TKT-4": [
