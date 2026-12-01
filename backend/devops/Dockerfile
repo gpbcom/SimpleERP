@@ -2,7 +2,7 @@
 # The build context is the repository root, where the shared lock file lives.
 
 # Stage 1: resolve and install the locked dependencies of the devops package alone.
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_PYTHON_DOWNLOADS=never \
@@ -27,7 +27,7 @@ COPY backend/devops/ backend/devops/
 RUN uv sync --locked --no-dev --package devops --no-editable
 
 # Stage 2: the slim image that serves the application.
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1
 RUN apt-get update \
