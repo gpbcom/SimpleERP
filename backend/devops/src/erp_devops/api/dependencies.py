@@ -10,6 +10,7 @@ from fastapi import Request
 from erp_devops.service.agent_rights.agent_rights_service import AgentRightsService
 from erp_devops.service.agent_run.agent_run_service import AgentRunService
 from erp_devops.service.audit.audit_service import AuditService
+from erp_devops.service.budgets.budget_service import BudgetService
 from erp_devops.service.health.health_service import HealthService
 from erp_devops.service.request.request_service import RequestService
 from erp_devops.service.ticket_draft.ticket_draft_service import TicketDraftService
@@ -131,4 +132,17 @@ def get_audit_service(request: Request) -> AuditService:
         AuditService: The audit service of the application.
     """
     service: AuditService = request.app.state.audit_service
+    return service
+
+
+def get_budget_service(request: Request) -> BudgetService:
+    """Return the service that sets the budgets, follows them and warns the maintainers.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        BudgetService: The budget service of the application.
+    """
+    service: BudgetService = request.app.state.budget_service
     return service

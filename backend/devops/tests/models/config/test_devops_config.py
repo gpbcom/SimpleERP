@@ -21,7 +21,15 @@ class TestDevopsConfig:
         assert config.copies == CopiesConfig()
 
     def test_the_sections_are_the_intake_and_the_github_app(self) -> None:
-        assert set(DevopsConfig.model_fields) == {"intake", "github", "triage_targets", "store", "copies"}
+        assert set(DevopsConfig.model_fields) == {
+            "intake",
+            "github",
+            "triage_targets",
+            "store",
+            "copies",
+            "budgets",
+            "quality",
+        }
 
     def test_the_copies_section_round_trips(self) -> None:
         config = DevopsConfig(copies={"copies_dir": "var/copies"})

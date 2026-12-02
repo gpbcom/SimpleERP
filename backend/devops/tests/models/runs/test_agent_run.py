@@ -10,7 +10,7 @@ from pydantic import JsonValue, ValidationError
 from erp_devops.models.runs.agent_read import AgentRead
 from erp_devops.models.runs.agent_run import AgentRun
 from erp_devops.models.runs.agent_write import AgentWrite
-from erp_devops.models.runs.enums import ReadTarget, WriteKind
+from erp_devops.models.runs.enums import ReadTarget, WorkKind, WriteKind
 from erp_devops.models.runs.exceptions import (
     SEAgentReadInvalidReference,
     SEAgentRunInvalidCostUsd,
@@ -239,6 +239,150 @@ class TestAgentRun:
         fields[key] = "free text of a customer"
         with pytest.raises(ValidationError):
             AgentRun.model_validate(fields)
+
+    KPI_DEFAULTS: Dict[str, object] = {
+        "requested_at": None,
+        "user_ticket_at": None,
+        "released_at": None,
+        "approved_first_time": None,
+        "first_candidate_passed": None,
+        "revision": None,
+        "candidates_rejected": 0,
+        "spec_checks_run": 0,
+        "spec_checks_passed": 0,
+        "work_kind": None,
+    }
+
+    def a_kpi_run(self) -> Dict[str, JsonValue]:
+        fields = self.a_run()
+        fields.update(
+            {
+                "requested_at": "2026-11-30T09:00:00+00:00",
+                "user_ticket_at": "2026-11-30T15:00:00+00:00",
+                "released_at": "2026-12-03T09:00:00+00:00",
+                "approved_first_time": True,
+                "first_candidate_passed": False,
+                "revision": True,
+                "candidates_rejected": 2,
+                "spec_checks_run": 5,
+                "spec_checks_passed": 4,
+                "work_kind": "bug",
+            }
+        )
+        return fields
+
+    def test_a_record_without_the_quality_keys_still_loads_with_their_defaults(self) -> None:
+        run = AgentRun.model_validate(self.a_run())
+        assert {name: getattr(run, name) for name in self.KPI_DEFAULTS} == self.KPI_DEFAULTS
+
+    def test_the_quality_facts_are_read_from_a_record(self) -> None:
+        run = AgentRun.model_validate(self.a_kpi_run())
+        assert run.requested_at == datetime(2026, 11, 30, 9, 0, tzinfo=UTC)
+        assert run.user_ticket_at == datetime(2026, 11, 30, 15, 0, tzinfo=UTC)
+        assert run.released_at == datetime(2026, 12, 3, 9, 0, tzinfo=UTC)
+        assert run.approved_first_time is True
+        assert run.first_candidate_passed is False
+        assert run.revision is True
+        assert (run.candidates_rejected, run.spec_checks_run, run.spec_checks_passed) == (2, 5, 4)
+        assert run.work_kind is WorkKind.BUG
+
+    def test_the_quality_facts_are_accepted_by_the_constructor(self) -> None:
+        run = AgentRun(
+            run_id="run-9",
+            repository="acme/app",
+            request=3,
+            workflow="fix",
+            started_at=datetime(2026, 12, 1, 10, 0, tzinfo=UTC),
+            ended_at=datetime(2026, 12, 1, 10, 1, tzinfo=UTC),
+            turns=1,
+            input_tokens=1,
+            output_tokens=1,
+            cost_usd=Decimal("0.1"),
+            requested_at=datetime(2026, 11, 30, 9, 0, tzinfo=UTC),
+            spec_checks_run=2,
+            spec_checks_passed=2,
+            work_kind=WorkKind.FEATURE,
+        )
+        assert run.work_kind is WorkKind.FEATURE
+        assert run.spec_checks_passed == 2
+
+    @pytest.mark.parametrize("field", list(KPI_DEFAULTS))
+    def test_none_becomes_the_default_of_a_quality_fact(self, field: str) -> None:
+        fields = self.a_kpi_run()
+        fields[field] = None
+        if field == "spec_checks_run":
+            fields["spec_checks_passed"] = 0
+        assert getattr(AgentRun.model_validate(fields), field) == self.KPI_DEFAULTS[field]
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("requested_at", "yesterday"),
+            ("requested_at", "2026-11-30T09:00:00"),
+            ("requested_at", 5),
+            ("user_ticket_at", "2026-11-30T15:00:00"),
+            ("user_ticket_at", "soon"),
+            ("released_at", "2026-12-03T09:00:00"),
+            ("released_at", 7),
+            ("approved_first_time", "yes"),
+            ("approved_first_time", 1),
+            ("first_candidate_passed", "no"),
+            ("first_candidate_passed", 0),
+            ("revision", "true"),
+            ("revision", 1),
+            ("candidates_rejected", -1),
+            ("candidates_rejected", True),
+            ("candidates_rejected", "2"),
+            ("candidates_rejected", 1.5),
+            ("spec_checks_run", -1),
+            ("spec_checks_run", False),
+            ("spec_checks_run", "5"),
+            ("spec_checks_passed", -1),
+            ("spec_checks_passed", True),
+            ("spec_checks_passed", 2.5),
+            ("work_kind", "merge"),
+            ("work_kind", ""),
+            ("work_kind", "Bug"),
+            ("work_kind", 3),
+        ],
+    )
+    def test_a_bad_quality_fact_is_refused(self, field: str, value: JsonValue) -> None:
+        fields = self.a_kpi_run()
+        fields[field] = value
+        with pytest.raises((ValidationError, SEInvalidAgentRunException)):
+            AgentRun.model_validate(fields)
+
+    @pytest.mark.parametrize("field", ["user_ticket_at", "released_at"])
+    def test_a_time_before_the_request_is_refused(self, field: str) -> None:
+        fields = self.a_kpi_run()
+        fields[field] = "2026-11-30T08:59:59+00:00"
+        with pytest.raises((ValidationError, SEInvalidAgentRunException)):
+            AgentRun.model_validate(fields)
+
+    @pytest.mark.parametrize("field", ["user_ticket_at", "released_at"])
+    def test_a_time_equal_to_the_request_is_accepted(self, field: str) -> None:
+        fields = self.a_kpi_run()
+        fields[field] = fields["requested_at"]
+        assert getattr(AgentRun.model_validate(fields), field) == datetime(2026, 11, 30, 9, 0, tzinfo=UTC)
+
+    def test_passed_spec_checks_above_the_run_ones_are_refused(self) -> None:
+        fields = self.a_kpi_run()
+        fields["spec_checks_passed"] = 6
+        with pytest.raises((ValidationError, SEInvalidAgentRunException)):
+            AgentRun.model_validate(fields)
+
+    def test_all_spec_checks_passing_is_accepted(self) -> None:
+        fields = self.a_kpi_run()
+        fields["spec_checks_passed"] = 5
+        assert AgentRun.model_validate(fields).spec_checks_passed == 5
+
+    def test_the_quality_facts_round_trip(self) -> None:
+        run = AgentRun.model_validate(self.a_kpi_run())
+        dumped = run.model_dump(mode="json")
+        assert dumped["work_kind"] == "bug"
+        assert dumped["spec_checks_passed"] == 4
+        assert AgentRun.model_validate(dumped) == run
+        assert AgentRun.model_validate_json(run.model_dump_json()) == run
 
     def test_it_is_frozen(self) -> None:
         run = AgentRun.model_validate(self.a_run())

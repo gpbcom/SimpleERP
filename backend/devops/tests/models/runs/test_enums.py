@@ -6,14 +6,14 @@ from typing import Dict, Type
 import pytest
 
 from erp_devops.models.runs import enums
-from erp_devops.models.runs.enums import ReadTarget, WriteKind
+from erp_devops.models.runs.enums import ReadTarget, WorkKind, WriteKind
 
 
 class TestEnums:
     def test_the_module_is_one_file(self) -> None:
         assert enums.__file__.endswith("enums.py")
 
-    @pytest.mark.parametrize("enum", [ReadTarget, WriteKind])
+    @pytest.mark.parametrize("enum", [ReadTarget, WorkKind, WriteKind])
     def test_every_enum_is_a_string_enum(self, enum: Type[StrEnum]) -> None:
         assert issubclass(enum, StrEnum)
 
@@ -21,6 +21,7 @@ class TestEnums:
         ("enum", "expected"),
         [
             (ReadTarget, {"REPOSITORY": "repository", "SPECS": "specs", "MASKED_COPY": "masked_copy"}),
+            (WorkKind, {"BUG": "bug", "FEATURE": "feature"}),
             (
                 WriteKind,
                 {"BRANCH": "branch", "PULL_REQUEST": "pull_request", "ISSUE": "issue", "COMMENT": "comment"},
@@ -39,6 +40,8 @@ class TestEnums:
             (ReadTarget, "repository"),
             (ReadTarget, "specs"),
             (ReadTarget, "masked_copy"),
+            (WorkKind, "bug"),
+            (WorkKind, "feature"),
             (WriteKind, "branch"),
             (WriteKind, "pull_request"),
             (WriteKind, "issue"),
@@ -54,6 +57,9 @@ class TestEnums:
             (ReadTarget, "production"),
             (ReadTarget, "Repository"),
             (ReadTarget, ""),
+            (WorkKind, "Bug"),
+            (WorkKind, "triage"),
+            (WorkKind, ""),
             (WriteKind, "merge"),
             (WriteKind, "push"),
             (WriteKind, ""),
@@ -63,7 +69,7 @@ class TestEnums:
         with pytest.raises(ValueError, match="is not a valid"):
             enum(value)
 
-    @pytest.mark.parametrize("enum", [ReadTarget, WriteKind])
+    @pytest.mark.parametrize("enum", [ReadTarget, WorkKind, WriteKind])
     def test_the_values_are_unique(self, enum: Type[StrEnum]) -> None:
         values = [member.value for member in enum]
         assert len(values) == len(set(values))

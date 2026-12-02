@@ -32,7 +32,8 @@
 > place too (T1.20, see [masked copies](#masked-copies)). The bug job that reproduces a bug on that copy comes with
 > T1.21, the sources of hosted companies come later, and the country-specific lists with T11. The workflow step that
 > sends the records comes with T1.04 and
-> T1.23, the costs and budgets with T1.25, and the governance screens with T1.33.
+> T1.23. The costs, budgets, turn limits and quality figures are in place (T1.25): their screens come with T1.33, and
+> the platform's cost management with P3.
 
 ## 📑 Table of contents
 
@@ -56,7 +57,9 @@ built and served like it: one uv package, one multi-stage
 service, so that its code stays closed and its licence stays its own.
 
 Its intake API receives a customer's request from SimpleERP. Who can reach it depends on where the service is deployed,
-not on the service itself: the code has no caller check, so the hosted edition's network must keep it to SimpleERP. It
+not on the service itself: the intake, run, right, audit and copy routes check no caller, so the hosted edition's network must keep them to
+SimpleERP. Only the cost, budget and quality routes check a caller's role, named in the `X-SimpleERP-Role` header
+([D452](../../docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md)). It
 never answers a request with more than the receipt of the submission: the reference and the status a customer sees.
 
 It is staged in this repository under `backend/devops` because the ticket graph names it there. Its code is
@@ -90,6 +93,7 @@ AGPL code (D388). Each ticket updates this README and its graph.
 | The control of the agents' rights and their audit | [UC-F25-17](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), [D452](../../docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md) |
 | The agents' access: read-only on production, never merge or deploy | [D435](../../docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md), [BR-F25-04](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md), [BR-F25-05](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md) |
 | Every agent run metered and audited | [BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md) |
+| The costs, the budgets and the quality of the agents | [UC-F25-18](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [UC-F25-19](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), [D398](../../docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md) |
 | The masked copy a bug is reproduced on, read by the agents of a run | [D442](../../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md), [UC-F25-08](../../docs/specs/02-functional/f25-devops-agents/use-cases/03-bugs/uc-f25-08-reproduce-a-bug-on-the-managed-simpleerp.md) |
 | The country pack that picks the masking of a copy | [BR-F25-01](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-01-agents-follow-the-country-pack.md) |
 | A health-data company is never copied | [BR-F25-13](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-13-health-data-out-of-reach.md) |
@@ -147,7 +151,37 @@ of customers out of GitHub.
   turns, the input and output tokens and the cost in US dollars, and the reads and writes it made
   ([E-F25-10](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md),
   [BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md)).
-  A run is recorded once: a second record of the same run identifier is refused. Costs and budgets come with T1.25.
+  A run is recorded once: a second record of the same run identifier is refused. Its request's budget is then
+  evaluated, as [costs, budgets and quality](#costs-budgets-and-quality) explain.
+- **Costs are counted per run, per request and per kind of work.** A run's cost is recorded in US dollars and counted
+  as euros one for one, since no exchange rate is specified yet. Each run is rounded to two decimals once, and every
+  total is the sum of the rounded runs, so the total, the lines per kind and the runs of a request always agree. The kind
+  of work of a run is its workflow ([UC-F25-18](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md),
+  [E-F25-10](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md)). A company needs it to know
+  what the agents cost on each request.
+- **A request has a money budget that warns, then stops ([D398](../../docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md)).**
+  A maintainer or the hosting engineer sets it in euros, and each change is kept as a new version with the role that set
+  it. The request is warned at each threshold set in configuration, 80 per cent by default, and reached at 100 per cent.
+  A request without a budget is always within it. The exception that D398 allows for legal duties is not in this service
+  yet.
+- **The maintainers are told once of each warning and of each budget reached.** A notice is stored once per request, budget
+  amount, kind and threshold, so a run recorded again raises nothing new, a budget the maintainers raise gets its own
+  notices, and each new notice is written to the log at `WARNING`. The
+  code stores and logs the notice and sends it through no other channel yet
+  ([notifications](../../docs/specs/02-functional/f25-devops-agents/notifications.md)).
+- **The next run of a request is stopped at its budget.** Run admission decides the next run only: a run in progress and
+  the recorded runs are never touched. Raising the budget allows the request again, since the decision is read from the
+  latest budget ([UC-F25-18](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md)).
+- **Turn limits are set per kind of run.** Each kind of work has its own turn limit, or else the default one, and a missing
+  limit means no limit. The admission answer states the limit of the kind. This service does not count the turns of a run
+  in progress.
+- **Quality is measured on the runs of a period, overall and per kind**
+  ([UC-F25-19](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md),
+  [BR-F25-16](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md)).
+  The figures are the approval rate, the time to triage and the time to ship (medians, in hours), the repair cycles and the
+  rework (means per ticket), the first-pass verification and the spec check pass rate. A period or a kind with fewer runs
+  than the minimum is reported with the message `Not enough runs`, and a figure is reliable only when its own sample
+  reaches that minimum. A request none of whose runs carries its request time is left out.
 - **Every read, write and rights change is audited.** Each read and each write of a run, and each change of an agent's
   right, is appended to the audit trail with its decision, so that a maintainer can trace what an agent did
   ([BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md),
@@ -511,6 +545,63 @@ The refresh is a job of the closed service's own lifecycle: [`CopyRefreshJob`](s
 is an `AsyncRunnable`, created by a `RunnableFactory`, and the application's lifespan runs the MCP session manager
 ([`AppLifespan`](src/erp_devops/api/app_lifespan.py)). See [Lifecycle](#lifecycle).
 
+### Costs, budgets and quality
+
+The costs, the budgets and the quality figures all read the run records of the runs file of the [`store`](conf/app.yaml).
+The budget versions and the notices are kept beside it, in `budgets.jsonl` and `budget_notices.jsonl`, and every amount is
+a `Decimal`, never a float.
+
+```mermaid
+flowchart LR
+    RUNS[("agent_runs.jsonl")] --> CS["CostService: run_cost(), request_costs(), page()"]
+    CS --> BS["BudgetService.status(): spend, share, state"]
+    POSTRUN["POST /v1/agent-runs"] --> EV["BudgetService.evaluate(): notices, once each"]
+    BS --> EV
+    EV --> NOT[("budget_notices.jsonl")]
+    PUT["PUT /v1/requests/{id}/budget"] --> VER[("budgets.jsonl, a new version")]
+    VER --> BS
+    ADM["GET /v1/requests/{id}/run-admission"] --> AS["AdmissionService.admit(): allowed or stopped"]
+    AS --> BS
+    RUNS --> QS["QualityService.report(): evaluation cases, figures"]
+```
+
+1. **Building.** [`BudgetServices`](src/erp_devops/service/budgets/budget_services.py) builds, from the `store` and the
+   `budgets` and `quality` sections, the repositories on the runs file's folder, then the
+   [`CostService`](src/erp_devops/service/costs/cost_service.py), the
+   [`BudgetService`](src/erp_devops/service/budgets/budget_service.py), the
+   [`AdmissionService`](src/erp_devops/service/budgets/admission_service.py) and the
+   [`QualityService`](src/erp_devops/service/quality/quality_service.py). The application factory stores them on
+   `app.state`, so the `api` layer never imports storage.
+2. **Cost of a run.** `CostService._to_run_cost()` makes a [`RunCost`](src/erp_devops/models/costs/run_cost.py) of each
+   run: its cost in US dollars, multiplied by `EUR_PER_USD` (one), and rounded to two decimals with `ROUND_HALF_UP`.
+   `run_cost()` answers one run by its identifier.
+3. **Cost of a request.** `request_costs()` and `_build()` make a [`RequestCosts`](src/erp_devops/models/costs/request_costs.py):
+   the total of its rounded runs, one [`KindCost`](src/erp_devops/models/costs/kind_cost.py) per kind of work with its
+   number of runs and its amount, and each run. `GET /v1/costs/requests/{request_id}` answers it, and a request without a
+   run has a total of zero. `page()` cuts the requests of [`GET /v1/costs/requests`](src/erp_devops/api/v1/costs/costs_router.py),
+   the most recently run first, so that only the requests of the page are built in full.
+4. **Budget.** `PUT /v1/requests/{request_id}/budget` takes the amount in euros, and `BudgetService.set_budget()` appends a
+   [`RequestBudget`](src/erp_devops/models/budgets/request_budget.py) version with the role and the time of the change. The
+   latest version is the one in force. `GET /v1/requests/{request_id}/budget` answers `status()`.
+5. **Where a request stands.** `_status_of()` divides the spend by the budget, as a share of 100 to two decimals. The state is
+   `reached` at 100 per cent or more, `warned` when a threshold of `warning_thresholds_pct` is reached, and `within`
+   otherwise, as a [`BudgetStatus`](src/erp_devops/models/budgets/budget_status.py). A request with no budget is `within`.
+6. **Notices.** `POST /v1/agent-runs` calls `evaluate()` once the run is stored. `evaluate()` raises a
+   [`BudgetNotice`](src/erp_devops/models/budgets/budget_notice.py) for each threshold crossed and one for the budget reached.
+   `_notify()` stores it through the [`BudgetNoticeRepository`](src/erp_devops/storage/budgets/budget_notice_repository.py),
+   which keeps a notice for a request, kind and threshold only once, and logs each new one at `WARNING`. A failure of the
+   evaluation is logged and never undoes the recorded run. `GET /v1/budget-notices` pages the notices, newest first.
+7. **Run admission.** `GET /v1/requests/{request_id}/run-admission?kind=` calls `AdmissionService.admit()`, which answers
+   `stopped` when the state is `reached` and `allowed` otherwise, in a [`RunAdmission`](src/erp_devops/models/budgets/run_admission.py).
+   The turn limit of the kind is its own entry of `turn_limits`, else `default_turn_limit`, else none.
+8. **Quality.** `GET /v1/quality?from=&to=` ([`quality_router.py`](src/erp_devops/api/v1/quality/quality_router.py)) calls
+   `QualityService.report()`. It keeps the runs that started from `from`, included, to `to`, excluded. The
+   [`EvaluationSetBuilder`](src/erp_devops/service/quality/evaluation_set_builder.py) groups them by repository and request,
+   in order of start, and gives each request one [`EvaluationCase`](src/erp_devops/models/quality/evaluation_case.py): the first
+   run that states each date or flag gives it. The [`KpiCalculator`](src/erp_devops/service/quality/kpi_calculator.py) then
+   computes one [`KpiFigure`](src/erp_devops/models/quality/kpi_figure.py) per [`KpiName`](src/erp_devops/models/quality/enums.py),
+   overall and per kind of work, in a [`QualityReport`](src/erp_devops/models/quality/quality_report.py).
+
 ### Lifecycle
 
 [`erp_devops/lifecycle/`](src/erp_devops/lifecycle/) holds the closed service's own lifecycle, apart from the AGPL
@@ -531,7 +622,7 @@ Their inputs go to the constructor and their results are read from attributes af
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
 and a dashed edge a link graphify inferred rather than read. Its most connected nodes are the `RequestService`, the
-`UserTicketRepository` and the `BaseService` and `BaseRepository` bases. The [graph report](.graphify/GRAPH_REPORT.md)
+`BudgetNotice` model, the `Masker`, the `AgentRunService` and the `UserTicketRepository`. The [graph report](.graphify/GRAPH_REPORT.md)
 lists its communities.
 
 ```bash
@@ -544,7 +635,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
 devops/
 ├── Dockerfile                  # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml              # The uv package, with the third-party dependencies only
-├── conf/                       # app.yaml (the `intake`, `github`, `triage_targets`, `store` and `copies` sections), logger.yaml and the catalogues
+├── conf/                       # app.yaml (the `intake`, `github`, `triage_targets`, `store`, `copies`, `budgets` and `quality` sections), logger.yaml and the catalogues
 │   └── catalogs/               # error_codes, masking, sanitiser_patterns and security_terms
 ├── src/erp_devops/
 │   ├── api/                    # The FastAPI application
@@ -555,8 +646,11 @@ devops/
 │   │   ├── mcp/                # copy_mcp_server.py: CopyMcpServer, the five read-only tools of a copy
 │   │   └── v1/                 # health.py, the routers of version 1, one module per resource
 │   │       ├── audit/          # audit_router.py: GET /v1/audit
+│   │       ├── budgets/        # budgets_router.py: the budgets, run admission and the notices
 │   │       ├── copies/         # copies_router.py: POST /v1/copies, GET /v1/copies/{run_id} and its mcp-config
+│   │       ├── costs/          # costs_router.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
 │   │       ├── intake/         # requests.py, user_features.py and user_tickets.py
+│   │       ├── quality/        # quality_router.py: GET /v1/quality
 │   │       ├── rights/         # agent_rights_router.py: the rights of the agents
 │   │       └── runs/           # agent_run_router.py: the runs and the reads of the agents
 │   ├── entities/               # The bases of the services and repositories, shared by every entity
@@ -569,9 +663,12 @@ devops/
 │   ├── models/                 # The Pydantic models, their enums.py and their SE exceptions, grouped per folder
 │   │   ├── audit/              # AuditEntry, AuditQuery, AuditPage: enums.py (kinds, decisions), exceptions/
 │   │   ├── base/               # NoPayload, the empty payload of an operation
+│   │   ├── budgets/            # BudgetStatus, RequestBudget, BudgetNotice, RunAdmission: enums.py (states, decisions), exceptions/
+│   │   ├── costs/              # RunCost, KindCost, RequestCosts and RequestCostsPage, with exceptions/
+│   │   ├── quality/            # EvaluationCase, KindQuality, KpiFigure and QualityReport: enums.py (KpiName), exceptions/
 │   │   ├── exceptions/         # SEOperationNotSupportedError, the error of a 405
 │   │   ├── reads/              # ListPage, the query filters, the read items and details
-│   │   ├── config/             # DevopsConfig, IntakeConfig, GithubAppConfig and the triage targets
+│   │   ├── config/             # DevopsConfig, IntakeConfig, GithubAppConfig, the triage targets, budgets/ (BudgetsConfig, QualityConfig)
 │   │   ├── github/             # UserFeature, UserTicket, issues and advisories: enums.py (labels), exceptions/
 │   │   ├── health/             # ServiceHealth and its state: enums.py, exceptions/
 │   │   ├── intake/             # IntakeSubmission, IntakeRecord, IntakeReceipt, IntakeRoute: enums.py, exceptions/
@@ -589,13 +686,16 @@ devops/
 │   │   ├── agent_rights/       # AgentRightsService: grants and revokes the rights, refuses the four forbidden ones
 │   │   ├── agent_run/          # AgentRunService: records a run, decides its reads and writes, and audits them
 │   │   ├── audit/              # AuditService: records and queries the audit trail, AuditingService: the base that audits
+│   │   ├── budgets/            # BudgetService, AdmissionService and BudgetServices, with exceptions/
 │   │   ├── configuration/      # ConfigurationService, devops_config_errors.py
 │   │   ├── copies/             # CopyServices, CopyReadService, CopyRefreshJob and their SE errors in exceptions/
+│   │   ├── costs/              # CostService: the cost of a run, of a request and of its pages, with exceptions/
 │   │   ├── eligibility/        # HealthDataGuard: refuses a company that may not be copied (BR-F25-13)
 │   │   ├── factories/copies/   # CopyRefreshJobFactory, the job of one refresh
 │   │   ├── masking/            # Masker: masks a snapshot, and any value read, by the country's rules
 │   │   ├── health/             # HealthService
 │   │   ├── log/                # LogService, logging_errors.py
+│   │   ├── quality/            # QualityService, EvaluationSetBuilder and KpiCalculator, with exceptions/
 │   │   ├── request/            # RequestService, the flow of a submission, intake_errors.py and screenshot_errors.py
 │   │   ├── ticket_draft/       # TicketDraftService, the next ticket to file
 │   │   ├── triage/             # TriageService, the severity, the time left, lateness and transitions, triage_errors.py
@@ -605,6 +705,7 @@ devops/
 │       ├── agent_right/        # AgentRightRepository, the history of the rights, with exceptions/
 │       ├── agent_run/          # AgentRunRepository, one record per run, with exceptions/
 │       ├── audit/              # AuditRepository, the append-only trail, with exceptions/
+│       ├── budgets/            # BudgetNoticeRepository and RequestBudgetRepository, with exceptions/
 │       ├── configuration/      # ConfigurationRepository, config_storage_errors.py
 │       ├── copy/               # CopyRepository: the masked copies, the live data and the record of reads, with exceptions/
 │       ├── request/            # RequestRepository, intake_record_errors.py
@@ -653,6 +754,20 @@ curl http://localhost:8000/v1/copies/<run_id>/mcp-config > mcp.json
 claude --mcp-config mcp.json
 ```
 
+The costs, the budgets and the quality figures answer under their own routes. The caller names its role in the
+`X-SimpleERP-Role` header: the maintainer, the hosting engineer or an owner. An owner only reads the costs and the budgets,
+a caller of any other role is refused with `403`, and the quality figures are the maintainer's alone.
+
+| Route | Does |
+| --- | --- |
+| `GET /v1/costs/requests?page=&size=` | Pages the costs of the requests, the most recently run first |
+| `GET /v1/costs/requests/{request_id}` | Gives the costs of one request: its total, its lines per kind of work and its runs |
+| `PUT /v1/requests/{request_id}/budget` | Sets the budget of a request in euros, as a new version |
+| `GET /v1/requests/{request_id}/budget` | Gives where a request stands against its budget |
+| `GET /v1/requests/{request_id}/run-admission?kind=` | Decides whether the next run of a kind of work may start |
+| `GET /v1/budget-notices?page=&size=` | Pages the notices to the maintainers, newest first |
+| `GET /v1/quality?from=&to=` | Gives the quality figures of a period, `from` included and `to` excluded |
+
 The image is built from the repository root, as every service's is:
 
 ```bash
@@ -681,6 +796,19 @@ acknowledgement later than its resolution.
 | `high` | 24 | 240 (10 days) | `false` |
 | `normal` | 120 (5 days) | `null` | `true` |
 | `low` | `null` | `null` | `true` |
+
+The `budgets` section of [`conf/app.yaml`](conf/app.yaml) sets how the budgets warn and stop (D398):
+
+- `warning_thresholds_pct` (`[80]` by default): the percentages of a budget at which a warning is raised. It is a non-empty,
+  strictly ascending list of whole numbers above 0 and below 100, since 100 is the stop and is never listed;
+- `turn_limits` (`{}` by default): the turn limit of each kind of run, a name mapped to a whole number of at least 1;
+- `default_turn_limit` (`null` by default): the turn limit of a kind with none of its own, a whole number of at least 1, or
+  `null` for no limit.
+
+The `quality` section of [`conf/app.yaml`](conf/app.yaml) sets `min_runs` (`10` by default), the number of runs below which
+a quality figure is not reliable. It is a whole number of at least 1
+([`QualityConfig`](src/erp_devops/models/config/budgets/quality_config.py),
+[`BudgetsConfig`](src/erp_devops/models/config/budgets/budgets_config.py)).
 
 The `store` section of [`conf/app.yaml`](conf/app.yaml) gives the three files of the agent layer: `runs_path` (the agent
 runs, `data/agent_runs.jsonl`), `rights_path` (the rights of the agents, `data/agent_rights.jsonl`) and `audit_path` (the
@@ -735,6 +863,7 @@ The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source 
 - [F25 DevOps agents](../../docs/specs/02-functional/f25-devops-agents/README.md) and the
   [data pages](../../docs/specs/02-functional/f25-devops-agents/data/README.md).
 - [Repository layout](../../docs/technical/architecture/repository-layout.md) design page, for the layers of the service.
+- [UC-F25-18](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md) and [UC-F25-19](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), the costs, budgets and quality pages of [F25 DevOps agents](../../docs/specs/02-functional/f25-devops-agents/README.md).
 - [T1.40 ticket](../../docs/tickets/T1.40/TICKET.md), which moved the layers to one service and one repository per entity.
 
 <p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · closed hosted service, not AGPL-3.0</sub></p>

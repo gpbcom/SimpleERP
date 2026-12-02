@@ -134,6 +134,17 @@ class AgentRunRepository(JsonLinesRepository[AgentRun, str, AgentRun, NoPayload,
         """
         raise self._unsupported("delete")
 
+    async def list_all(self) -> List[AgentRun]:
+        """List every stored run, in stored order.
+
+        Returns:
+            List[AgentRun]: The runs, empty when there are none.
+
+        Raises:
+            SEAgentRunRecordUnreadableError: If a stored line is not a valid run.
+        """
+        return await self._all()
+
     async def list(self, query: int) -> List[AgentRun]:
         """List the runs of one request, in stored order.
 
@@ -146,6 +157,6 @@ class AgentRunRepository(JsonLinesRepository[AgentRun, str, AgentRun, NoPayload,
         Raises:
             SEAgentRunRecordUnreadableError: If a stored line is not a valid run.
         """
-        runs = [run for run in await self._all() if run.request == query]
+        runs = [run for run in await self.list_all() if run.request == query]
         self.logger.debug("Found %d agent runs for request %d.", len(runs), query)
         return runs

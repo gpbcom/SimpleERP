@@ -5,6 +5,8 @@ from typing import Dict
 
 import yaml
 
+from erp_devops.models.config.budgets.budgets_config import BudgetsConfig
+from erp_devops.models.config.budgets.quality_config import QualityConfig
 from erp_devops.models.config.devops_config import DevopsConfig
 from erp_devops.models.store.store_config import StoreConfig
 
@@ -42,3 +44,18 @@ class TestAppYaml:
     def test_devops_config_loads_the_store_section(self) -> None:
         config = DevopsConfig.model_validate(self.read_mapping())
         assert config.store == StoreConfig()
+
+    def test_the_file_writes_out_every_budgets_default(self) -> None:
+        assert self.read_mapping()["budgets"] == {
+            "warning_thresholds_pct": [80],
+            "turn_limits": {},
+            "default_turn_limit": None,
+        }
+
+    def test_the_file_writes_out_the_quality_default(self) -> None:
+        assert self.read_mapping()["quality"] == {"min_runs": 10}
+
+    def test_devops_config_loads_the_budgets_and_quality_sections(self) -> None:
+        config = DevopsConfig.model_validate(self.read_mapping())
+        assert config.budgets == BudgetsConfig()
+        assert config.quality == QualityConfig()

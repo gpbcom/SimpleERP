@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import JsonValue, ValidationError
 
 # First-party imports
-from erp_devops.api.dependencies import get_agent_run_service, get_logger
+from erp_devops.api.dependencies import get_agent_run_service, get_budget_service, get_logger
 from erp_devops.api.v1.runs.run_problem_builder import RunProblemBuilder
 from erp_devops.models.audit.enums import AuditDecision
 from erp_devops.models.runs.agent_run import AgentRun
@@ -23,6 +23,8 @@ from erp_devops.models.runs.exceptions import (
 from erp_devops.models.runs.read_request import ReadRequest
 from erp_devops.service.agent_run.agent_run_service import AgentRunService
 from erp_devops.service.agent_run.exceptions import SEAgentRunDuplicateError
+from erp_devops.service.budgets.budget_service import BudgetService
+from erp_devops.service.budgets.exceptions import SEBudgetError
 
 router = APIRouter(prefix="/v1/agent-runs", tags=["Agent runs"])
 
@@ -31,6 +33,7 @@ router = APIRouter(prefix="/v1/agent-runs", tags=["Agent runs"])
 async def record_run(
     payload: Annotated[Dict[str, JsonValue], Body(description="The record of one agent run.")],
     service: Annotated[AgentRunService, Depends(get_agent_run_service)],
+    budgets: Annotated[BudgetService, Depends(get_budget_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> JSONResponse:
     """Answer ``POST /v1/agent-runs``: record one run (BR-F25-11, E-F25-10).
@@ -40,13 +43,16 @@ async def record_run(
     Args:
         payload (Dict[str, JsonValue]): The run, validated here with ``AgentRun``.
         service (AgentRunService): Records the run and audits it.
+        budgets (BudgetService): Evaluates the budget of the run's request once the run is stored.
         logger (Logger): Logger instance.
 
     Returns:
         JSONResponse: The run with 201, or a problem with 409 or 422.
 
     Notes:
-        The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.
+        - The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.
+        - **The budget is evaluated only after the record is stored**, so the maintainers are told at once (D398), and
+          a refused record raises no notice. A failure of the evaluation never undoes the record.
     """
     problems = RunProblemBuilder()
     try:
@@ -65,6 +71,10 @@ async def record_run(
     except SEAgentRunDuplicateError:
         logger.warning("Answered 409 for run %s.", run.run_id)
         return problems.problem(status.HTTP_409_CONFLICT, "The agent run is already recorded.", ["run_id"])
+    try:
+        await budgets.evaluate(recorded.request)
+    except SEBudgetError:
+        logger.warning("Could not evaluate the budget of the request of run %s.", recorded.run_id)
     return JSONResponse(status_code=status.HTTP_201_CREATED, content=recorded.model_dump(mode="json"))
 
 

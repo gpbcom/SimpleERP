@@ -131,6 +131,7 @@ class TestAppFactory:
             "agent_run_service",
             "agent_rights_service",
             "audit_service",
+            "budget_service",
         )
         for name in names:
             assert getattr(application.state, name) is not None
@@ -142,6 +143,26 @@ class TestAppFactory:
     @pytest.mark.parametrize("path", ["/v1/copies", "/v1/copies/{run_id}", "/v1/copies/{run_id}/mcp-config"])
     def test_the_openapi_document_lists_the_copies_routes(self, client: TestClient, path: str) -> None:
         assert path in client.get("/openapi.json").json()["paths"]
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/v1/costs/requests",
+            "/v1/costs/requests/{request_id}",
+            "/v1/requests/{request_id}/budget",
+            "/v1/requests/{request_id}/run-admission",
+            "/v1/budget-notices",
+            "/v1/quality",
+        ],
+    )
+    def test_the_openapi_document_lists_the_costs_budgets_and_quality_routes(
+        self, client: TestClient, path: str
+    ) -> None:
+        assert path in client.get("/openapi.json").json()["paths"]
+
+    def test_the_budget_files_are_written_beside_the_runs_file(self, client: TestClient, tmp_path: Path) -> None:
+        client.put("/v1/requests/7/budget", json={"amount_eur": "10.00"}, headers={"X-SimpleERP-Role": "maintainer"})
+        assert (tmp_path / "budgets.jsonl").is_file()
 
     def test_the_mcp_server_is_mounted_at_mcp(self) -> None:
         mounts = [getattr(route, "path", "") for route in self.built().routes if getattr(route, "path", "") == "/mcp"]
@@ -158,7 +179,7 @@ class TestAppFactory:
 
     def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
         routes = self.endpoint_routes(self.built())
-        assert len(routes) == 18
+        assert len(routes) == 25
         assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:

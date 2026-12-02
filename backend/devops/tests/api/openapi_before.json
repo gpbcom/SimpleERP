@@ -1218,6 +1218,71 @@
         ]
       }
     },
+    "/v1/budget-notices": {
+      "get": {
+        "description": "Answer ``GET /v1/budget-notices``: one page of notices, newest first.\n\nArgs:\n    page (int): The page, from the first.\n    size (int): How many notices a page holds at most.\n\nReturns:\n    Dict[str, JsonValue]: The items, the page, the size and the total.",
+        "operationId": "notices_v1_budget_notices_get",
+        "parameters": [
+          {
+            "description": "The page, from the first.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "The page, from the first.",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many notices a page holds.",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "How many notices a page holds.",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "title": "Response Notices V1 Budget Notices Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Page the notices to the maintainers, newest first.",
+        "tags": [
+          "Budgets"
+        ]
+      }
+    },
     "/v1/copies": {
       "post": {
         "description": "Answer ``POST /v1/copies``: refresh the copy of a company for a run.\n\nArgs:\n    payload (Dict[str, JsonValue]): The body, validated here with ``RefreshRequest``.\n\nReturns:\n    JSONResponse: The summary with 200, or a problem with 404, 409, 422 or 502.\n\nNotes:\n    The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.",
@@ -1342,6 +1407,121 @@
         "summary": "Give the MCP configuration of a copy.",
         "tags": [
           "Copies"
+        ]
+      }
+    },
+    "/v1/costs/requests": {
+      "get": {
+        "description": "Answer ``GET /v1/costs/requests``: one page of requests with their costs.\n\nArgs:\n    page (int): The page, from the first.\n    size (int): How many requests a page holds at most.\n\nReturns:\n    Dict[str, JsonValue]: The items, the page, the size and the total.",
+        "operationId": "page_v1_costs_requests_get",
+        "parameters": [
+          {
+            "description": "The page, from the first.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "The page, from the first.",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many requests a page holds.",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "How many requests a page holds.",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "title": "Response Page V1 Costs Requests Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Page the costs of the requests.",
+        "tags": [
+          "Costs"
+        ]
+      }
+    },
+    "/v1/costs/requests/{request_id}": {
+      "get": {
+        "description": "Answer ``GET /v1/costs/requests/{request_id}``: the costs of one request.\n\nArgs:\n    request_id (int): The request number.\n\nReturns:\n    Dict[str, JsonValue]: The total, the cost per kind and the cost of each run.",
+        "operationId": "request_costs_v1_costs_requests__request_id__get",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "title": "Response Request Costs V1 Costs Requests  Request Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give the costs of one request.",
+        "tags": [
+          "Costs"
         ]
       }
     },
@@ -1851,6 +2031,243 @@
           "User tickets"
         ]
       }
+    },
+    "/v1/quality": {
+      "get": {
+        "description": "Answer ``GET /v1/quality``: the key figures of a period, overall and per kind.\n\nArgs:\n    period_from (datetime): The start of the period, included.\n    period_to (datetime): The end of the period, excluded.\n\nReturns:\n    Dict[str, JsonValue]: The figures, the figures per kind, ``enough`` and its message.",
+        "operationId": "report_v1_quality_get",
+        "parameters": [
+          {
+            "description": "The start of the period, included.",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "description": "The start of the period, included.",
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The end of the period, excluded.",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "description": "The end of the period, excluded.",
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "title": "Response Report V1 Quality Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give the quality of the agents' work.",
+        "tags": [
+          "Quality"
+        ]
+      }
+    },
+    "/v1/requests/{request_id}/budget": {
+      "get": {
+        "description": "Answer ``GET /v1/requests/{request_id}/budget``: where a request stands against its budget.\n\nArgs:\n    request_id (int): The request number.\n\nReturns:\n    Dict[str, JsonValue]: The budget, the spend, the share and the state.",
+        "operationId": "budget_v1_requests__request_id__budget_get",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "title": "Response Budget V1 Requests  Request Id  Budget Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give where a request stands against its budget.",
+        "tags": [
+          "Budgets"
+        ]
+      },
+      "put": {
+        "description": "Answer ``PUT /v1/requests/{request_id}/budget``: set the budget of a request.\n\nArgs:\n    request (Request): The request being answered, which names the caller's role.\n    request_id (int): The request number.\n    payload (Dict[str, JsonValue]): The body, ``{\"amount_eur\": ...}``.\n\nReturns:\n    Dict[str, JsonValue]: The version of the budget kept.\n\nRaises:\n    SERequestBudgetInvalidAmountEur: If the amount is not a valid budget.",
+        "operationId": "set_budget_v1_requests__request_id__budget_put",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "description": "The budget: its amount in euros.",
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "title": "Response Set Budget V1 Requests  Request Id  Budget Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set the budget of a request.",
+        "tags": [
+          "Budgets"
+        ]
+      }
+    },
+    "/v1/requests/{request_id}/run-admission": {
+      "get": {
+        "description": "Answer ``GET /v1/requests/{request_id}/run-admission``: may the next run start?\n\nArgs:\n    request_id (int): The request number.\n    kind (str): The kind of work the run would do.\n\nReturns:\n    Dict[str, JsonValue]: The decision, the turn limit of the kind and the status.",
+        "operationId": "run_admission_v1_requests__request_id__run_admission_get",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The kind of work the run would do.",
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "description": "The kind of work the run would do.",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "title": "Response Run Admission V1 Requests  Request Id  Run Admission Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide whether the next run of a request may start.",
+        "tags": [
+          "Budgets"
+        ]
+      }
     }
   },
   "tags": [
@@ -1885,6 +2302,18 @@
     {
       "description": "The masked copies of a company for a run (D442, BR-F25-04).",
       "name": "Copies"
+    },
+    {
+      "description": "What the requests cost the agents (UC-F25-18).",
+      "name": "Costs"
+    },
+    {
+      "description": "The budgets of the requests, run admission and notices (D398).",
+      "name": "Budgets"
+    },
+    {
+      "description": "The quality of the agents' work (UC-F25-19).",
+      "name": "Quality"
     }
   ]
 }
