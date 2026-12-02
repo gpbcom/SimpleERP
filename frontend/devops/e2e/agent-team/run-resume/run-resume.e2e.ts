@@ -133,6 +133,7 @@ test.describe('S-F25-37 Run resume', () => {
     const shared = sharedTexts()
     await open(page, 'U48', theThreeRuns())
     await page.setViewportSize(PHONE)
+    await expect(page.getByText(text(shared, 'agentTeam.shared.desktopOnly'))).toBeVisible()
     await page.context().setOffline(true)
     await expect(page.getByText(text(shared, 'agentTeam.shared.offline'))).toBeVisible()
     await page.context().setOffline(false)
