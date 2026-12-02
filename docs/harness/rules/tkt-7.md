@@ -50,6 +50,6 @@ plan was approved: a relaunch passed the same gate.
 (`test_run_gate_and_integration.py`), each run under node with stand-in agents, and the gate's `status` and
 `prepare`, as `ticket-run.js` writes them, print under 2,000 bytes for a ticket of 90 files and still give the
 integrated tasks, the home and the tree (`gate_output/test_gate_output_size.py`), and the outline of a plan with long interfaces holds only the keys the gate
-reads and stays under 4,000 bytes (`tests/harness/plan/test_plan_outline.py`). A runner step that reports nothing is
+reads and stays under 4,000 bytes, and the outline of 44 tasks and 300 long paths stays under the runner's 30,000-character limit because `plan.py outline` groups each task's files by folder (`tests/harness/plan/test_plan_outline.py`), which `ticket-run.js` expands again (`tests/harness/workflows/gate_output/test_grouped_outline.py`). A runner step that reports nothing is
 retried once and never read as a verdict, in both workflows
 (`tests/harness/workflows/unreported/test_unreported_runner_steps.py`).

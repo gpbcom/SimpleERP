@@ -370,6 +370,16 @@
         "what": "the plan outline the run gate relays leaves out the interfaces and stays small"
       },
       {
+        "kind": "test",
+        "path": "tests/harness/plan/test_plan_outline.py",
+        "what": "a plan of 44 tasks and 300 long paths prints an outline under 30,000 characters whose grouped files expand back in order"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/gate_output/test_grouped_outline.py",
+        "what": "ticket-run.js expands the grouped files of the outline into each task's flat list"
+      },
+      {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
         "what": "one runner step per gate, each verdict its exit code; the integrator only on a conflict and at finish (LV-P0-04, LV-P0-05)"

@@ -41,6 +41,8 @@ class PlanCommand(HarnessCommand):
           **A field of unbounded length left in it overflows the runner**: a pinned ``interface`` made T1.19's outline
           33 KB, 27.7 KB of it interfaces, and the gate ended without a result. The gate reads only ``id``,
           ``title``, ``agent``, ``files`` and ``wave``.
+        - **The outline stays under the runner's 30,000-character limit (TKT-7)**: each task's ``files`` are grouped by
+          folder (``{"src/a/": ["x.py", "y.py"]}``) and the JSON is compact. ``ticket-run.js`` expands them again.
         - A worker loses nothing: a task's interface is already inside its brief (``check_plan.py`` refuses a plan
           whose brief lacks it, LV-P0-03), and ``task`` prints that brief.
     """
@@ -78,6 +80,23 @@ class PlanCommand(HarnessCommand):
         parser.add_argument("--id", help="The task id, for the task command.")
         return parser
 
+    def _group_files(self, files: List[object]) -> Dict[str, List[str]]:
+        """Group file paths by folder, keeping the order of the files.
+
+        Args:
+            files (List[object]): The paths of a task.
+
+        Returns:
+            Dict[str, List[str]]: The file names by folder, the folder with its trailing slash and ``""`` for a file
+            at the root.
+        """
+        grouped: Dict[str, List[str]] = {}
+        for path in files:
+            folder, separator, name = str(path).rpartition("/")
+            grouped.setdefault(folder + separator, []).append(name)
+        self.logger.debug("Grouped %d files into %d folders.", len(files), len(grouped))
+        return grouped
+
     def _show(self, graph: List[Dict[str, object]], command: str, task_id: Optional[str]) -> int:
         """Print the outline of the graph, or the brief and done-when of one task.
 
@@ -93,7 +112,11 @@ class PlanCommand(HarnessCommand):
             outline = [
                 {key: value for key, value in task.items() if key not in self.OUTLINE_LEFT_OUT} for task in graph
             ]
-            print(json.dumps(outline, ensure_ascii=False))
+            for entry in outline:
+                files = entry.get("files")
+                if isinstance(files, list):
+                    entry["files"] = self._group_files(files)
+            print(json.dumps(outline, ensure_ascii=False, separators=(",", ":")))
             return 0
         task = next((task for task in graph if task["id"] == task_id), None)
         if task is None:

@@ -15,6 +15,14 @@ TICKET = "T9.99"
 OUTLINE_KEYS = {"id", "title", "agent", "depends_on", "files", "wave"}
 OUTLINE_BUDGET_BYTES = 4_000
 TASK_COUNT = 30
+BIG_TASK_COUNT = 44
+BIG_FILE_COUNT = 300
+RUNNER_LIMIT_CHARS = 30_000
+FOLDERS = (
+    "frontend/devops/src/views/work/requests",
+    "backend/devops/src/erp_devops/service/work/requests",
+    "backend/devops/tests/service/work/requests/request_service",
+)
 INTERFACE = "class Thing: def run(self) -> None. " * 100
 
 
@@ -30,6 +38,21 @@ def a_task(number: int) -> Dict[str, object]:
         "interface": INTERFACE,
         "wave": 1,
     }
+
+
+def a_big_plan() -> List[Dict[str, object]]:
+    tasks = [a_task(n) for n in range(1, BIG_TASK_COUNT + 1)]
+    for index in range(BIG_FILE_COUNT):
+        extension = "vue" if index % 3 == 0 else "py"
+        path = f"{FOLDERS[index % len(FOLDERS)]}/a_long_descriptive_file_name_{index:03d}.{extension}"
+        files = tasks[index % BIG_TASK_COUNT]["files"]
+        assert isinstance(files, list)
+        files.append(path)
+    return tasks
+
+
+def flat(files: Dict[str, List[str]]) -> List[str]:
+    return [folder + name for folder, names in files.items() for name in names]
 
 
 def write_plan(root: Path, tasks: List[Dict[str, object]]) -> None:
@@ -61,6 +84,37 @@ class TestPlanOutline:
     ) -> None:
         printed = outline_of(tmp_path, [a_task(n) for n in range(1, TASK_COUNT + 1)], capsys)
         assert len(printed.encode("utf-8")) < OUTLINE_BUDGET_BYTES
+
+    def test_the_outline_of_a_plan_of_44_tasks_and_300_paths_fits_the_runner_limit(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        printed = outline_of(tmp_path, a_big_plan(), capsys)
+        assert len(printed) < RUNNER_LIMIT_CHARS
+
+    def test_the_grouped_files_expand_back_to_the_files_of_the_plan_in_order(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        plan = a_big_plan()
+        outline = json.loads(outline_of(tmp_path, plan, capsys))
+        for expanded, task in zip(outline, plan, strict=True):
+            files = flat(expanded["files"])
+            assert sorted(files) == sorted(task["files"])
+            for folder in FOLDERS:
+                assert [f for f in files if f.startswith(folder + "/")] == [
+                    f for f in task["files"] if f.startswith(folder + "/")
+                ]
+
+    def test_a_file_at_the_root_is_grouped_under_an_empty_folder(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        task = {**a_task(1), "files": ["pyproject.toml", "src/a.py", "src/b.py"]}
+        outline = json.loads(outline_of(tmp_path, [task], capsys))
+        assert outline[0]["files"] == {"": ["pyproject.toml"], "src/": ["a.py", "b.py"]}
+
+    def test_the_outline_is_printed_compact(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+        printed = outline_of(tmp_path, [a_task(1)], capsys)
+        assert ", " not in printed
+        assert '": ' not in printed
 
     def test_the_task_command_still_prints_the_brief_with_its_interface(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
