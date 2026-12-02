@@ -104,6 +104,9 @@ watch(requestId, load)
     <div
       v-if="showTable"
       class="duplicates__scroll"
+      role="region"
+      tabindex="0"
+      :aria-label="t('duplicates.title')"
     >
       <table :aria-busy="loading ? 'true' : undefined">
         <thead>

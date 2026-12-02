@@ -1,0 +1,297 @@
+{
+  "nav": {
+    "work": {
+      "studyNotes": "Study notes",
+      "agentPullRequests": "Agent pull requests",
+      "agentTickets": "Agent tickets",
+      "reproductions": "Reproductions",
+      "specCheckReports": "Spec check reports",
+      "specsFeatures": "SPECS features"
+    }
+  },
+  "work": {
+    "common": {
+      "errorTitle": "The screen cannot be loaded",
+      "errorWhy": "The service did not answer.",
+      "loading": "Loading the screen",
+      "masked": "Masked",
+      "offlineMessage": "Not available offline: go online. What is on screen stays visible, every action is disabled and nothing is queued until the connection is back.",
+      "offlineTitle": "Not available offline",
+      "retry": "Retry"
+    },
+    "list": {
+      "approvalOff": "No label",
+      "approvalOn": "Label on",
+      "ask": "Ask about this list",
+      "chart": "Chart",
+      "chartTitle": "Count by",
+      "clearFilters": "Clear filters",
+      "clearSelection": "Clear selection",
+      "closeFilters": "Close filters",
+      "delete": "Delete",
+      "emptyTitle": "Nothing here yet",
+      "emptyWhy": "Counts, totals, facets and the chart use only the records you may see.",
+      "export": "Export",
+      "filter": "Filter",
+      "filters": "Filters",
+      "footnote": "Counts, totals, facets and the chart use only the records you may see.",
+      "kpis": {
+        "total": "Total"
+      },
+      "new": "New",
+      "noResultTitle": "Nothing matches these filters",
+      "noResultWhy": "Change or remove a filter to see more records.",
+      "of": "of",
+      "plainWords": "Describe what you want to see...",
+      "removeFilter": "Remove",
+      "results": "results",
+      "select": "Select",
+      "selected": "selected",
+      "tag": "Tag",
+      "view": "View",
+      "views": {
+        "all": "All",
+        "recent": "Recently changed"
+      }
+    },
+    "states": {
+      "recorded": "Recorded",
+      "in-review": "In review",
+      "proposed": "Proposed",
+      "checked": "Checked",
+      "open": "Open",
+      "waiting": "Waiting",
+      "declined": "Declined",
+      "active": "Active",
+      "run": "Run",
+      "passed": "Passed",
+      "failed": "Failed"
+    },
+    "study": {
+      "title": "Study",
+      "empty": "No study running",
+      "readOnly": "Read only: Always read-only",
+      "recorded": "Recorded",
+      "request": "Request",
+      "specsRead": "Specs read",
+      "codeRead": "Code read",
+      "summary": "Summary",
+      "notices": "Notices"
+    },
+    "specPullRequest": {
+      "title": "Spec pull request",
+      "empty": "No pull request",
+      "readOnly": "Read only: Maintainers comment. Agents write.",
+      "number": "Pull request",
+      "repository": "Repository",
+      "branch": "Branch",
+      "changes": "Changes",
+      "change": "Change",
+      "pages": "Pages",
+      "checks": "Checks",
+      "passed": "Passed",
+      "failed": "Failed",
+      "backToAgent": "A check failed: the pull request goes back to the agent.",
+      "toReview": "All checks passed: the maintainer can review it.",
+      "reportLink": "Open the spec check report",
+      "githubLink": "Open on GitHub"
+    },
+    "specsFeature": {
+      "title": "Specs feature",
+      "empty": "No feature",
+      "readOnly": "Read only: Maintainers remove the label",
+      "issue": "Issue",
+      "specPullRequest": "Spec pull request",
+      "tickets": "Tickets",
+      "labelOn": "Approval label on",
+      "labelOff": "Approval label off",
+      "removeOnGithub": "Maintainers remove the label on GitHub.",
+      "board": {
+        "Backlog": "Backlog",
+        "Ready": "Ready"
+      },
+      "state": {
+        "active": "Active"
+      }
+    },
+    "specChecks": {
+      "title": "Spec checks",
+      "empty": "All checks passed",
+      "readOnly": "Read only: Always read-only",
+      "review": "The maintainer can review the pull request.",
+      "pullRequest": "Pull request",
+      "pullRequestState": {
+        "in-review": "In review",
+        "proposed": "Proposed",
+        "checked": "Checked",
+        "open": "Open",
+        "waiting": "Waiting",
+        "declined": "Declined"
+      },
+      "unsourced": "Unsourced",
+      "contradictions": "Contradictions",
+      "toolChecks": "Tool checks",
+      "tool": {
+        "links": "Links",
+        "templates": "Templates",
+        "prose": "Prose",
+        "coverage": "Coverage"
+      },
+      "toolPassed": "passed",
+      "toolFailed": "failed",
+      "result": "Result:",
+      "results": {
+        "passed": "Passed",
+        "back-to-agent": "Back to the agent"
+      }
+    },
+    "reproduce": {
+      "title": "Reproduce",
+      "empty": "No reproduction running",
+      "readOnly": "Read only: Masked, read-only",
+      "requestTitle": "Request",
+      "state": {
+        "active": "Active"
+      },
+      "healthExcluded": "Health data is excluded from this reproduction.",
+      "cannotReproduce": "The bug could not be reproduced",
+      "cannotReproduceWhy": "The agent found no matching error, so no steps are shown.",
+      "logsTitle": "Logs",
+      "stepsTitle": "Steps",
+      "evidenceTitle": "Evidence"
+    },
+    "rootCause": {
+      "title": "Root cause",
+      "empty": "No cause yet",
+      "readOnly": "Read only: Always read-only",
+      "trace": "Trace",
+      "cause": "Cause",
+      "unknown": "The cause is unknown for now.",
+      "location": "Location"
+    },
+    "fixPullRequest": {
+      "title": "Fix pull request",
+      "empty": "No fix yet",
+      "readOnly": "Read only: Maintainers merge",
+      "state": {
+        "in-review": "In review",
+        "proposed": "Proposed",
+        "checked": "Checked",
+        "open": "Open",
+        "waiting": "Waiting",
+        "declined": "Declined"
+      },
+      "tests": "Tests",
+      "test": "Test",
+      "beforeFix": "Before the fix",
+      "afterFix": "After the fix",
+      "notRun": "Not run",
+      "outcome": {
+        "passed": "Passed",
+        "failed": "Failed"
+      },
+      "notReproduced": "Not reproduced: a test passed before the fix, so the run stopped.",
+      "fix": "Fix",
+      "branch": "Branch",
+      "check": {
+        "passed": "passed",
+        "failed": "failed"
+      },
+      "pullRequest": "Pull request",
+      "toReview": "Ready for a maintainer to review.",
+      "onGithub": "Open #{number} on GitHub"
+    },
+    "productTicket": {
+      "title": "Product ticket",
+      "empty": "No ticket",
+      "readOnly": "Read only: Maintainers approve",
+      "active": "Active",
+      "issue": "Issue",
+      "family": "Family",
+      "approvalLabel": "Approval label",
+      "labelOn": "On",
+      "labelOff": "Off",
+      "boardStatus": "Board status",
+      "backlog": "Backlog",
+      "ready": "Ready",
+      "links": "Links",
+      "approveOnGithub": "Maintainers approve on GitHub.",
+      "triage": "Triage",
+      "severity": "Severity",
+      "priority": "Priority",
+      "targets": "Targets"
+    },
+    "studyNotes": {
+      "title": "Study notes",
+      "columns": {
+        "request": "Request",
+        "state": "State"
+      },
+      "kpis": {
+        "total": "Study notes"
+      }
+    },
+    "agentPullRequests": {
+      "title": "Agent pull requests",
+      "columns": {
+        "repository": "Repository",
+        "state": "State",
+        "kind": "Kind"
+      },
+      "kpis": {
+        "count": "Agent pull requests",
+        "attention": "need attention (open)"
+      }
+    },
+    "agentTickets": {
+      "title": "Agent tickets",
+      "columns": {
+        "issue": "Issue",
+        "state": "State"
+      },
+      "kpis": {
+        "total": "Agent tickets"
+      }
+    },
+    "reproductions": {
+      "title": "Reproductions",
+      "columns": {
+        "request": "Request",
+        "state": "State"
+      },
+      "kpis": {
+        "count": "Reproductions"
+      }
+    },
+    "specCheckReports": {
+      "title": "Spec check reports",
+      "columns": {
+        "pullRequest": "Pull request",
+        "state": "State",
+        "unsourced": "Unsourced",
+        "contradictions": "Contradictions",
+        "toolChecks": "Tool checks",
+        "result": "Result"
+      },
+      "kpis": {
+        "total": "Spec check reports",
+        "failed": "Failed"
+      }
+    },
+    "specsFeatures": {
+      "title": "SPECS features",
+      "columns": {
+        "title": "SPECS feature",
+        "issue": "Issue",
+        "specPullRequest": "Spec pull request",
+        "tickets": "Tickets",
+        "approvalLabel": "Approval label",
+        "boardStatus": "Board status",
+        "state": "State"
+      },
+      "kpis": {
+        "count": "SPECS features"
+      }
+    }
+  }
+}

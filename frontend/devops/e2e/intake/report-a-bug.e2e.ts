@@ -41,6 +41,7 @@ async function attachAndMask(page: Page, png: Buffer): Promise<void> {
   await page.getByLabel('Add a screenshot').setInputFiles({ name: 'screen.png', mimeType: 'image/png', buffer: png })
   const preview = page.getByRole('img', { name: 'Screenshot preview' })
   await expect(preview).toBeVisible()
+  await preview.scrollIntoViewIfNeeded()
   const box = await preview.boundingBox()
   if (!box) throw new Error('The screenshot preview has no box.')
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2)
