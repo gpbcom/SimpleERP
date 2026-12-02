@@ -1,0 +1,81 @@
+{
+  "title": "Reprise des exécutions",
+  "kpi": {
+    "label": "Exécutions par état",
+    "active": "Actives",
+    "queued": "En file",
+    "interrupted": "Interrompues"
+  },
+  "fields": {
+    "repository": "Dépôt"
+  },
+  "columns": {
+    "run": "Exécution",
+    "ticket": "Ticket",
+    "state": "État",
+    "cause": "Cause",
+    "lastCheckpoint": "Dernier point de reprise",
+    "elapsed": "Durée",
+    "cost": "Coût"
+  },
+  "badges": {
+    "queued": "En file",
+    "active": "Active",
+    "interrupted": "Interrompue",
+    "finished": "Terminée",
+    "abandoned": "Abandonnée"
+  },
+  "causes": {
+    "lost_runner": "Exécuteur perdu",
+    "timeout": "Délai de 30 minutes",
+    "turn_limit": "Limite de tours",
+    "budget": "Budget atteint"
+  },
+  "stages": {
+    "started": "Démarrée",
+    "workers_done": "Commits des agents",
+    "integrated": "Intégration faite",
+    "verified": "Vérification faite",
+    "pull_request_open": "Pull request ouverte"
+  },
+  "values": {
+    "minutes": "{count} min",
+    "commits": "{count} commits"
+  },
+  "checkpoint": {
+    "title": "Point de reprise de l'exécution {run}",
+    "startingCommit": "Commit de départ",
+    "branches": "{branches} branches d'agents, {commits} commits",
+    "integration": "Intégration vérifiée",
+    "draftPullRequest": "Pull request brouillon",
+    "repairCycles": "Cycles de réparation",
+    "interventions": "Interventions du mainteneur",
+    "nextStage": "Reprend à",
+    "none": "Aucune pour l'instant"
+  },
+  "actions": {
+    "label": "Actions sur l'exécution choisie",
+    "rerunFromTheCheckpoint": "Relancer depuis le point de reprise",
+    "openTheCheckpoint": "Ouvrir le point de reprise",
+    "abandon": "Abandonner",
+    "moveInTheQueue": "Déplacer dans la file",
+    "position": "Nouvelle position",
+    "savePosition": "Enregistrer la position",
+    "confirmQuestion": "L'exécution s'arrête pour de bon. Ses branches et son point de reprise sont conservés.",
+    "confirmStop": "Oui, arrêter l'exécution",
+    "keep": "Garder l'exécution"
+  },
+  "states": {
+    "loading": "Chargement des exécutions",
+    "empty": "Aucune exécution sur ce dépôt pour l'instant",
+    "emptyWhy": "Une exécution apparaît ici dès qu'un contrat de travail est approuvé.",
+    "error": "Les exécutions ne peuvent pas être chargées.",
+    "errorWhy": "La lecture a été refusée. Réessayez dans un instant.",
+    "readOnly": "Cette exécution est finale. Son point de reprise et ses mesures sont affichés, sans action.",
+    "checkpointTitle": "Cette exécution ne peut pas reprendre.",
+    "commitMissing": "Le commit {commit} est absent du dépôt.",
+    "unreadable": "Le point de reprise de l'exécution {run} est illisible.",
+    "actionFailed": "L'action a été refusée.",
+    "code": "Code"
+  }
+}

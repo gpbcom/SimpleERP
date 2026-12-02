@@ -1,5 +1,7 @@
 import type { App, InjectionKey } from 'vue'
 
+import { agentTeamCatalogue } from '@/locales/agentTeam'
+
 export type Params = Record<string, string | number>
 export type Translate = (key: string, params?: Params) => string
 
@@ -35,6 +37,7 @@ function messagesFor(language: string): Record<string, string> {
       flatten(catalogue, '', messages)
     }
   }
+  flatten(agentTeamCatalogue(language), '', messages)
   return messages
 }
 

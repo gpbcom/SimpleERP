@@ -1,0 +1,48 @@
+{
+  "title": "Candidate verification",
+  "for": "for",
+  "line": "line",
+  "noExitCode": "none",
+  "noVerdict": "No verdict yet.",
+  "supersededBy": "Superseded: open the verification of the new commit {commit}",
+  "retry": "Try again",
+  "errorTitle": "The verification cannot be loaded.",
+  "errorWhy": "The service refused the call. Try again in a moment.",
+  "actionFailed": "The action failed.",
+  "actionFailedWhy": "Nothing was changed. Try again in a moment.",
+  "evidenceUnreadable": "The evidence cannot be read.",
+  "badges": {
+    "running": "Running",
+    "checked": "Checked",
+    "changesRequested": "Changes requested",
+    "blocked": "Blocked",
+    "passed": "Passed",
+    "superseded": "Superseded"
+  },
+  "fields": {
+    "candidateCommit": "Commit",
+    "cycle": "Cycle {cycle} of {max}",
+    "requiredChecks": "Required checks",
+    "signals": "False confidence",
+    "reviewer": "Code reviewer, read-only",
+    "verdict": "Verdict",
+    "findings": "Findings"
+  },
+  "columns": {
+    "check": "Required check",
+    "command": "Command",
+    "exitCode": "Exit",
+    "evidence": "Evidence",
+    "result": "Result",
+    "open": "Raw output"
+  },
+  "actions": {
+    "openEvidence": "Open evidence",
+    "sendToRepair": "Send to repair",
+    "sendTheBlockersToTheMaintainer": "Send the blockers to the maintainer"
+  },
+  "empty": {
+    "title": "No candidate commit yet for this ticket",
+    "why": "The workers are still building."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "title": "Worker handoff",
+  "run": "Run",
+  "contractMark": "contract",
+  "yes": "yes",
+  "no": "no",
+  "noBlockers": "none",
+  "retry": "Retry",
+  "errorTitle": "The handoff cannot be loaded.",
+  "errorWhy": "The service refused the call. Try again in a moment.",
+  "actionFailed": "The action failed.",
+  "actionFailedWhy": "Nothing was changed. Try again in a moment.",
+  "decision": "Decision",
+  "decisionHelp": "Say what the worker may do now. The worker resumes and the handoff is Submitted again.",
+  "stopWhy": "The run stops, the handoff is Abandoned and the branch is kept.",
+  "empty": {
+    "title": "No handoff yet: the worker is still working",
+    "turns": "Turns",
+    "cost": "Cost so far"
+  },
+  "fields": {
+    "worktree": "Worktree",
+    "branch": "Branch",
+    "startingCommit": "Starting commit",
+    "commits": "Commits in order",
+    "changedFiles": "Changed files",
+    "checks": "Checks",
+    "blockers": "Blockers",
+    "reason": "Refusal reason"
+  },
+  "columns": {
+    "position": "#",
+    "commit": "Commit",
+    "message": "Message",
+    "check": "Check",
+    "command": "Command",
+    "exitCode": "Exit code",
+    "matches": "Matches the recorded run"
+  },
+  "badges": {
+    "submitted": "Submitted",
+    "accepted": "Accepted",
+    "refused": "Refused",
+    "blocked": "Blocked",
+    "integrated": "Integrated",
+    "abandoned": "Abandoned"
+  },
+  "actions": {
+    "openTheBranch": "Open the branch",
+    "openTheContract": "Open the contract",
+    "clearTheBlocker": "Clear the blocker",
+    "stopTheRun": "Stop the run",
+    "cancel": "Cancel"
+  }
+}

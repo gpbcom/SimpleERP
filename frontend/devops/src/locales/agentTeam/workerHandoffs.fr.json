@@ -1,0 +1,42 @@
+{
+  "title": "Remises des travailleurs",
+  "columns": {
+    "role": "Rôle",
+    "branch": "Branche",
+    "startingCommit": "Commit de départ",
+    "commits": "Commits",
+    "blockers": "Blocages",
+    "state": "État"
+  },
+  "facets": {
+    "role": "Rôle",
+    "contract": "Contrat",
+    "state": "État"
+  },
+  "kpi": {
+    "count": "Remises",
+    "needsAttention": "À traiter",
+    "newThisMonth": "Nouvelles ce mois-ci"
+  },
+  "views": {
+    "all": "Toutes",
+    "needsAttention": "À traiter",
+    "recentlyChanged": "Modifiées récemment"
+  },
+  "badges": {
+    "submitted": "Soumise",
+    "accepted": "Acceptée",
+    "refused": "Refusée",
+    "blocked": "Bloquée",
+    "integrated": "Intégrée",
+    "abandoned": "Abandonnée"
+  },
+  "chart": {
+    "byState": "Nombre par état"
+  },
+  "actions": {
+    "new": "Nouvelle remise",
+    "open": "Ouvrir"
+  },
+  "none": "-"
+}

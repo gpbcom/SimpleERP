@@ -1,0 +1,36 @@
+{
+  "title": "Cycles de réparation",
+  "fields": {
+    "cycleOf": "Cycle {used} sur {max} utilisé",
+    "blockers": "Blocages",
+    "blockersForMaintainer": "Blocages pour le mainteneur"
+  },
+  "columns": {
+    "cycle": "Cycle",
+    "finding": "Constat",
+    "role": "Rôle",
+    "newCommit": "Nouveau commit",
+    "result": "Résultat"
+  },
+  "results": {
+    "fixed": "Corrigé",
+    "rejected": "Rejeté"
+  },
+  "actions": {
+    "changeTheContract": "Modifier le contrat",
+    "askForChangesByHand": "Demander des changements à la main",
+    "takeOver": "Reprendre la main",
+    "declineTheRun": "Refuser l'exécution"
+  },
+  "states": {
+    "empty": "Aucune réparation pour l'instant",
+    "emptyWhy": "Le premier candidat a réussi ou est en cours de vérification.",
+    "readOnly": "Le mainteneur a décidé. Décision :",
+    "errorTitle": "Les cycles de réparation ne peuvent pas être chargés.",
+    "errorWhy": "La lecture a été refusée. Réessayez dans un instant.",
+    "decisionFailed": "La décision n'a pas pu être enregistrée.",
+    "handoffRefused": "La remise a été refusée.",
+    "handoffRefusedWhy": "Le test « {test} » a été affaibli. Le constat reste ouvert dans la liste.",
+    "code": "Code"
+  }
+}

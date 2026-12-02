@@ -1,0 +1,50 @@
+{
+  "title": "Work contracts",
+  "columns": {
+    "ticket": "Ticket",
+    "startingCommit": "Starting commit",
+    "version": "Version",
+    "gapsAndOverlaps": "Gaps and overlaps",
+    "requiredChecks": "Required checks",
+    "state": "State"
+  },
+  "facets": {
+    "ticket": "Ticket",
+    "gapsAndOverlaps": "Gaps and overlaps",
+    "state": "State"
+  },
+  "kpi": {
+    "count": "Work contracts",
+    "needsAttention": "Needs attention",
+    "newThisMonth": "New this month",
+    "countByState": "Count by state"
+  },
+  "views": {
+    "all": "All",
+    "needsAttention": "Needs attention",
+    "recentlyChanged": "Recently changed"
+  },
+  "badges": {
+    "draft": "Draft",
+    "proposed": "Proposed",
+    "approved": "Approved",
+    "refused": "Refused",
+    "closed": "Closed",
+    "abandoned": "Abandoned"
+  },
+  "gaps": {
+    "none": "none",
+    "one": "1 gap",
+    "many": "{count} gaps"
+  },
+  "chart": "Count by state",
+  "empty": "No work contract yet",
+  "actions": {
+    "new": "New work contract",
+    "changeState": "Change state",
+    "tag": "Tag",
+    "export": "Export",
+    "delete": "Delete",
+    "open": "Open"
+  }
+}

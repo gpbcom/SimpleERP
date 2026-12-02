@@ -1,0 +1,13 @@
+{
+  "offline": "Not available offline",
+  "offlineWhy": "A back-office screen on live, shared data. The app shows that it is offline and reloads the screen when the network is back.",
+  "desktopOnly": "Continue on a larger screen",
+  "desktopOnlyWhy": "This screen needs the width of a computer or a tablet. Open it there to continue.",
+  "copyFull": "Copy full",
+  "copied": "Copied",
+  "loading": "Loading",
+  "notAllowed": {
+    "title": "Not allowed",
+    "why": "Only a maintainer can open this screen. Ask a maintainer for access."
+  }
+}

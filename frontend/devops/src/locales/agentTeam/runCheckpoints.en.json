@@ -1,0 +1,39 @@
+{
+  "title": "Run checkpoints",
+  "create": "New run checkpoint",
+  "empty": "No run checkpoint yet",
+  "chart": "Count by state",
+  "open": "Open",
+  "owner": "Owner",
+  "none": "-",
+  "column": {
+    "run": "Run",
+    "repository": "Repository",
+    "stage": "Stage",
+    "stopCause": "Stop cause",
+    "savedAt": "Saved at",
+    "state": "State"
+  },
+  "state": {
+    "queued": "Queued",
+    "active": "Active",
+    "interrupted": "Interrupted",
+    "finished": "Finished",
+    "abandoned": "Abandoned"
+  },
+  "facet": {
+    "repository": "Repository",
+    "stopCause": "Stop cause",
+    "state": "State"
+  },
+  "view": {
+    "all": "All",
+    "needsAttention": "Needs attention",
+    "recentlyChanged": "Recently changed"
+  },
+  "kpi": {
+    "count": "Run checkpoints",
+    "needsAttention": "Needs attention",
+    "newThisMonth": "New this month"
+  }
+}

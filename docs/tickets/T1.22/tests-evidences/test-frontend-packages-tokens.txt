@@ -1,0 +1,14 @@
+$ pnpm --filter ./frontend/packages/tokens run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/tokens@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/tokens
+> vitest run
+
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/tokens
+
+
+ Test Files  8 passed (8)
+      Tests  255 passed (255)
+   Start at  11:35:10
+   Duration  1.10s (tests 36%, transform 33%, import 30%, worker 1%)

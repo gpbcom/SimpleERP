@@ -1,0 +1,13 @@
+{
+  "offline": "Indisponible hors ligne",
+  "offlineWhy": "Un écran de back-office sur des données partagées en direct. L'application indique qu'elle est hors ligne et recharge l'écran au retour du réseau.",
+  "desktopOnly": "Continuez sur un écran plus grand",
+  "desktopOnlyWhy": "Cet écran demande la largeur d'un ordinateur ou d'une tablette. Ouvrez-le sur l'un d'eux pour continuer.",
+  "copyFull": "Copier en entier",
+  "copied": "Copié",
+  "loading": "Chargement",
+  "notAllowed": {
+    "title": "Accès refusé",
+    "why": "Seul un mainteneur peut ouvrir cet écran. Demandez l'accès à un mainteneur."
+  }
+}

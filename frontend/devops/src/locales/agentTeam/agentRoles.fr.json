@@ -1,0 +1,38 @@
+{
+  "title": "Rôles d'agent",
+  "columns": {
+    "name": "Nom",
+    "tools": "Outils",
+    "writes": "Écriture",
+    "maxTurns": "Tours max.",
+    "budget": "Budget",
+    "state": "État"
+  },
+  "facets": {
+    "name": "Nom",
+    "writes": "Écriture",
+    "state": "État"
+  },
+  "kpi": {
+    "count": "rôles d'agent",
+    "needsAttention": "à traiter (suspendus)",
+    "newThisMonth": "nouveaux ce mois-ci"
+  },
+  "views": {
+    "all": "Tous",
+    "needsAttention": "À traiter",
+    "recentlyChanged": "Modifiés récemment"
+  },
+  "badges": {
+    "active": "Actif",
+    "suspended": "Suspendu",
+    "retired": "Retiré"
+  },
+  "writesValues": {
+    "yes": "oui",
+    "no": "non"
+  },
+  "chart": "Nombre par état",
+  "empty": "Aucun rôle d'agent pour le moment",
+  "new": "Nouveau rôle d'agent"
+}

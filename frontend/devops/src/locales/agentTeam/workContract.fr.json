@@ -1,0 +1,54 @@
+{
+  "title": "Contrat de travail",
+  "states": {
+    "empty": "Pas encore de contrat",
+    "emptyWhy": "L'Architecte l'écrit, avec l'avancement de la run et son coût à ce jour.",
+    "progress": "Avancement",
+    "cost": "Coût à ce jour",
+    "error": "Le contrat de travail ne peut pas être affiché",
+    "errorWhy": "Le contrat n'a pas pu être écrit ou lu. Le ticket reste en Prêt.",
+    "actionFailed": "L'action n'a pas pu être faite",
+    "readOnly": "Ce contrat est en lecture seule. Seule une nouvelle version peut le changer."
+  },
+  "actions": {
+    "openTheStudyNote": "Ouvrir la note d'étude",
+    "askForARevision": "Demander une révision",
+    "approveTheContract": "Approuver le contrat",
+    "stopTheRun": "Arrêter la run",
+    "stopTheRunWhy": "L'équipe s'arrête et le contrat est Abandonné.",
+    "cancel": "Annuler"
+  },
+  "fields": {
+    "ticket": "Ticket",
+    "startingCommit": "Commit de départ",
+    "version": "Version",
+    "state": "État",
+    "acceptanceCriteria": "Critères d'acceptation",
+    "number": "N°",
+    "criterion": "Critère",
+    "check": "Vérification",
+    "sharedContracts": "Contrats partagés",
+    "filesOwned": "Fichiers possédés",
+    "role": "Rôle",
+    "tasks": "Tâches",
+    "dependsOn": "Dépend de",
+    "requiredChecks": "Vérifications requises",
+    "handoffEvidence": "Preuves de remise",
+    "comment": "Commentaire pour l'Architecte",
+    "none": "-"
+  },
+  "badges": {
+    "draft": "Brouillon",
+    "proposed": "Proposé",
+    "approved": "Approuvé",
+    "refused": "Refusé",
+    "closed": "Clos",
+    "abandoned": "Abandonné"
+  },
+  "flags": {
+    "gap": "Manque : aucune vérification",
+    "overlap": "Chevauchement",
+    "ownedBy": "possédé par {roles}",
+    "and": "et"
+  }
+}

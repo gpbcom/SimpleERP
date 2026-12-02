@@ -1,0 +1,57 @@
+{
+  "title": "Intégration",
+  "header": {
+    "run": "Exécution {run}",
+    "ticket": "Ticket {ticket}",
+    "branch": "Branche",
+    "startingCommit": "Depuis",
+    "state": "État"
+  },
+  "runStates": {
+    "active": "Active",
+    "stopped": "Arrêtée",
+    "finished": "Terminée"
+  },
+  "columns": {
+    "order": "Ordre",
+    "role": "Rôle",
+    "commit": "Commit",
+    "message": "Message",
+    "result": "Résultat"
+  },
+  "picks": "Commits dans l'ordre des dépendances",
+  "results": {
+    "applied": "Appliqué",
+    "conflictAborted": "Conflit, annulé",
+    "waiting": "En attente"
+  },
+  "conflict": {
+    "title": "Conflit",
+    "files": "Fichiers",
+    "roles": "Rôles",
+    "commits": "Commits",
+    "sent": "Envoyé à l'Architecte à {time}.",
+    "waits": "La version {version} du contrat attend son approbation."
+  },
+  "candidate": {
+    "title": "Commit candidat",
+    "none": "aucun pour l'instant",
+    "checks": "Vérifications",
+    "noChecks": "non lancées",
+    "exitCode": "code de sortie {code}"
+  },
+  "actions": {
+    "openTheContract": "Ouvrir le contrat",
+    "openTheBranch": "Ouvrir la branche",
+    "stopTheRun": "Arrêter l'exécution",
+    "openTheVerification": "Ouvrir la vérification"
+  },
+  "states": {
+    "empty": "En attente des remises",
+    "emptyWhy": "Pas encore acceptées :",
+    "errorTitle": "L'intégration ne peut pas être chargée.",
+    "errorWhy": "La lecture a été refusée. Réessayez dans un instant.",
+    "stopFailed": "L'exécution n'a pas pu être arrêtée.",
+    "code": "Code"
+  }
+}

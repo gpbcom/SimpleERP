@@ -1,0 +1,21 @@
+$ uv run --all-packages mypy backend/devops/src backend/models/src backend/platform/src backend/shared/config/src backend/shared/context/src backend/shared/country-rules/src backend/shared/entities/src backend/shared/lifecycle/src backend/shared/logging/src backend/shared/metering/src backend/shared/outbox/src backend/shared/testing/src
+(cwd ., on the ticket's own files only)
+
+Success: no issues found in 600 source files
+   Building devops @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/devops
+   Building erp-context @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/context
+   Building erp-country-rules @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/country-rules
+   Building erp-entities @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/entities
+   Building erp-metering @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/metering
+   Building platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/platform
+   Building erp-testing @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/testing
+   Building erp-outbox @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/outbox
+      Built erp-testing @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/testing
+      Built erp-entities @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/entities
+      Built erp-country-rules @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/country-rules
+      Built erp-metering @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/metering
+      Built platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/platform
+      Built erp-outbox @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/outbox
+      Built erp-context @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/shared/context
+      Built devops @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/backend/devops
+Installed 39 packages in 16ms

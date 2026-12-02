@@ -22,8 +22,14 @@
 > [!NOTE]
 > **Status:** the three intake screens (report a bug, request a feature, follow a ticket), the three aggregated lists
 > (bug or feature requests, user features, user tickets) and, with ticket `T1.24`, the Duplicates screen, the Triage
-> board and the Triages list are built, with their tests, their image and their French and English messages. The
-> customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
+> board and the Triages list are built, with their tests, their image and their French and English messages. With
+> ticket `T1.34`, the agent-team screens (the work contract, its approval, the workers, the worker handoffs, the
+> integration, the verification, the repair cycles, the draft pull request, the run resume, and five lists) are built
+> with their Playwright tests. They are meant to read and act through the agent-team endpoints of the DevOps service,
+> which are a pending service contract with no ticket yet: the DevOps service serves none of them today. The
+> `GET /v1/me` call that gives the signed-in person's roles also returns a 404, so the roles come back empty, the seven
+> agent-team navigation items are hidden, and a route reached anyway is refused to `home?notAllowed=1`; a screen that
+> is reached regardless shows the error state of D122, not the empty state. The customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
 > private repository (see [Overview](#-overview)).
 
 ## 📑 Table of contents
@@ -62,6 +68,9 @@ It delivers these specification pages:
 | The screens of the intake and of the lists | [S-F25-01](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-01-report-a-bug.md), [S-F25-02](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-02-request-a-feature.md), [S-F25-03](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-03-user-ticket.md), [S-F25-L01](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l01-bug-or-feature-requests.md), [S-F25-L02](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l02-user-features.md), [S-F25-L03](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l03-user-tickets.md) |
 | The Duplicates screen, the Triage board and the Triages list | [S-F25-04](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md), [S-F25-21](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md), [S-F25-L11](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md) |
 | The duplicate match and the triage | [UC-F25-04](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md), [UC-F25-21](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md), [E-F25-11](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md) |
+| The agent team's detail screens | [S-F25-29](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-29-work-contract.md), [S-F25-30](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-30-contract-approval.md), [S-F25-31](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-31-agent-workers.md), [S-F25-32](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-32-worker-handoff.md), [S-F25-33](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-33-integration.md), [S-F25-34](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-34-candidate-verification.md), [S-F25-35](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-35-repair-cycles.md), [S-F25-36](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-36-draft-pull-request.md), [S-F25-37](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-37-run-resume.md) |
+| The agent team's lists | [S-F25-L19](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l19-work-contracts.md), [S-F25-L20](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l20-agent-roles.md), [S-F25-L21](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l21-worker-handoffs.md), [S-F25-L22](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l22-verifications.md), [S-F25-L23](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l23-run-checkpoints.md) |
+| The team builds a ticket | [FL-F25-08](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md), [UC-F25-29](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-29-write-the-work-contract-of-a-ticket.md) to [UC-F25-37](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-37-resume-an-interrupted-run.md) |
 | The response budget of the screens | [D408](../../docs/specs/06-decisions/technical/d408-performance-and-profiles.md), the first page of each screen within 1 second |
 
 ## 💼 Business logic
@@ -98,6 +107,34 @@ what the customer sees and what leaves their browser. The rules it serves are:
   (ticket `T1.16`). The Triage board ([S-F25-21](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md))
   and the Triages list ([S-F25-L11](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md))
   show what the service answers, and the maintainer confirms a triage or changes its severity.
+
+## 💼 Agent team business logic
+
+The agent team screens are for the maintainer (U47) and the hosting engineer (U48), not for customers. They show the work
+the agents do on a ticket, and the maintainer decides at each gate. The architecture is decided in
+[D567](../../docs/specs/06-decisions/f25-devops-agents/d567-the-agent-team-roles-contract-worktrees-one-commit-verification.md). The rules they serve are:
+
+- **A contract gives each role its own files.** The work contract is written per role, and approved before any worker
+  starts ([BR-F25-22](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-22-a-contract-gives-each-role-its-own-files.md),
+  [BR-F25-23](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-23-no-worker-starts-before-the-contract-is-approved.md),
+  [UC-F25-29](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-29-write-the-work-contract-of-a-ticket.md),
+  [UC-F25-30](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-30-approve-the-work-contract.md)).
+- **One role, one worktree, one starting commit** ([BR-F25-24](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-24-one-role-one-worktree-one-starting-commit.md),
+  [UC-F25-31](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-31-build-in-isolated-worktrees.md)).
+- **A handoff without its commits and checks is refused** ([BR-F25-25](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-25-a-handoff-without-its-commits-and-checks-is-refused.md),
+  [UC-F25-32](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-32-hand-over-a-workers-result.md)).
+- **A conflict goes back to the architect, never guessed** ([BR-F25-26](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-26-a-conflict-goes-back-to-the-architect-never-guessed.md),
+  [UC-F25-33](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-33-integrate-the-workers-commits.md)).
+- **An approval belongs to one commit** ([BR-F25-27](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-27-an-approval-belongs-to-one-commit.md),
+  [UC-F25-34](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-34-verify-the-candidate-commit.md)).
+- **Two repair cycles at most, then a maintainer decides** ([BR-F25-28](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-28-two-repair-cycles-at-most-then-a-maintainer-decides.md),
+  [UC-F25-35](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-35-repair-a-rejected-candidate.md)).
+- **A draft pull request carries its evidence and screenshots** ([BR-F25-29](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-29-a-draft-pull-request-carries-its-evidence-and-screenshots.md),
+  [UC-F25-36](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-36-open-the-draft-pull-request-with-its-evidence.md)).
+- **One active run per repository, resumed from its checkpoint** ([BR-F25-30](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md),
+  [UC-F25-37](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-37-resume-an-interrupted-run.md)).
+
+The flow of a ticket through these gates is [FL-F25-08](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md).
 
 ## ⚙️ How it works
 
@@ -173,6 +210,50 @@ flowchart TD
    with a long cache, `index.html` without one, and proxies `/v1/` to the DevOps service at `ERP_DEVOPS_URL`. Any other
    path falls back to `index.html`, so that the routes work on a reload.
 
+### The agent team screens
+
+```mermaid
+flowchart LR
+    Route["router/routes.ts"] --> Guard["router/requireRole.ts"]
+    Guard --> Roles["stores/currentRoles.ts"]
+    Guard --> View["views/agentTeam/*View.vue"]
+    View --> Shared["views/agentTeam/shared/"]
+    View --> Client["api/agentTeam/"]
+    Client --> Service["DevOps service /v1"]
+    View --> Locales["locales/agentTeam/"]
+```
+
+The agent team screens follow the path of the intake screens, with one more step: the role guard.
+
+18. **The routes and the role guard.** [`routes.ts`](src/router/routes.ts) declares one route per agent-team screen, with
+    the roles it is shown to in `meta.roles`. The maintainer sees the detail screens and most lists; the workers and the
+    agent roles are also open to the hosting engineer; the run resume to the hosting engineer and the owner; the draft
+    pull request to the owner. [`requireRole.ts`](src/router/requireRole.ts) lets a route through only to a user who
+    holds one of those roles.
+19. **The roles store.** [`currentRoles.ts`](src/stores/currentRoles.ts) holds the roles of the signed-in user, which
+    [`fetchCurrentRoles.ts`](src/api/session/fetchCurrentRoles.ts) reads from the session, so that the guard and the
+    screens agree.
+20. **The client.** [`src/api/agentTeam/`](src/api/agentTeam/) holds the calls to the DevOps service.
+    [`agentTeamClient.ts`](src/api/agentTeam/agentTeamClient.ts) reads the screens,
+    [`agentTeamActions.ts`](src/api/agentTeam/agentTeamActions.ts) posts the maintainer's decisions (approve or revise a
+    contract, stop, rerun or abandon a run, clear a blocker, send a verification to repair, follow or question a draft),
+    and [`agentTeamTypes.ts`](src/api/agentTeam/agentTeamTypes.ts) gives the wire types.
+21. **The screen state and the shared components.** [`src/views/agentTeam/shared/`](src/views/agentTeam/shared/) holds
+    what every screen uses: [`useScreenState.ts`](src/views/agentTeam/shared/useScreenState.ts) for the loading, empty
+    and error states, the shared list of [`list/`](src/views/agentTeam/shared/list/), the commit identifier, the state
+    badge and the offline and desktop-only notices.
+22. **The fourteen views.** Each screen is a `*View.vue` in [`src/views/agentTeam/`](src/views/agentTeam/), with its
+    composables and components in a folder of its own. The detail screens are the work contract, the contract approval,
+    the workers, the worker handoff, the integration, the candidate verification, the repair cycles, the draft pull
+    request and the run resume. The lists are the work contracts, the agent roles, the worker handoffs, the
+    verifications and the run checkpoints.
+23. **The messages.** [`src/locales/agentTeam/`](src/locales/agentTeam/) holds one French and one English catalogue per
+    screen, so that no label is written in a component.
+24. **The Playwright tests.** [`e2e/agent-team/`](e2e/agent-team/) holds one folder per screen, with its data and its
+    test, and [`support/`](e2e/agent-team/support/) the shared helpers. They run against the real images of
+    [`compose.e2e.yaml`](../../compose.e2e.yaml), as [D120](../../docs/specs/06-decisions/ux/d120-png-mockups.md) requires,
+    never a development server.
+
 ## 🕸️ Code graph
 
 ![graphify graph of frontend/devops](.graphify/graph.svg)
@@ -190,9 +271,12 @@ python3 .claude/scripts/docs/readmes.py graph --folder frontend/devops
 
 ```text
 devops/
-├── e2e/                    # Playwright tests of the intake, list, duplicates and triage screens
+├── e2e/                    # Playwright tests of the intake, list, duplicates, triage and agent-team screens
+│   └── agent-team/         # One folder per agent-team screen, with its data and test, and support/
 ├── src/
 │   ├── api/                # The intake, duplicates and triages clients, their types and the error
+│   │   ├── agentTeam/      # The agent-team client, its actions and its wire types
+│   │   ├── session/        # fetchCurrentRoles, the roles of the signed-in user
 │   │   └── types/          # The wire types of the duplicates and the triages
 │   ├── app/                # createDevopsApp, which assembles the app
 │   ├── components/         # The shared components: tables, forms, messages, badges, charts
@@ -201,18 +285,22 @@ devops/
 │   │   ├── triage/         # The triage board's row, badges and severity select
 │   │   └── triage-list/    # The triages list's table, facets, KPI strip and bulk bar
 │   ├── composables/        # useConnection, the online state of the console
-│   ├── format/            # formatTarget and formatTimeLeft, the times of the triage
+│   ├── format/             # formatTarget and formatTimeLeft, the times of the triage
 │   ├── i18n/               # The i18n plugin
 │   ├── locales/            # The English and French messages
+│   │   └── agentTeam/      # The agent-team catalogues, one per screen, in English and French
 │   ├── lists/              # usePagedList, the paging of a list
 │   ├── navigation/         # The items of the shell's navigation
 │   ├── network/            # Load progress and the online state
-│   ├── router/             # The router and its routes
+│   ├── router/             # The router, its routes and the role guard requireRole.ts
 │   ├── screenshot/         # The masking of a screenshot
 │   ├── shell/              # AppShell, the frame of every page
-│   ├── stores/             # The Pinia stores of the Duplicates, Triage board and Triages list
+│   ├── stores/             # The Pinia stores: duplicates, triage board, triages list and currentRoles
 │   ├── styles/             # The tokens' stylesheet
 │   └── views/
+│       ├── agentTeam/      # The fourteen agent-team views, with their shared screen state
+│       │   ├── shared/     # useScreenState, the shared list, the state badge and the notices
+│       │   └── ...         # One folder per screen: its types, composables and components
 │       ├── intake/         # The intake, duplicates and triage board views, with their routes
 │       └── lists/          # The list views, with their routes
 ├── tests/                  # Vitest unit tests: stores, clients, formats, states and stand-in servers

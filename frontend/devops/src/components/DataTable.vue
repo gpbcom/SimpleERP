@@ -112,9 +112,8 @@ function sortBy(column: DataTableColumn): void {
             <th
               v-if="openHref"
               scope="col"
-            >
-              <span class="data-table__sr">{{ openLabel }}</span>
-            </th>
+              :aria-label="openLabel"
+            />
           </tr>
         </thead>
         <tbody>
@@ -144,7 +143,7 @@ function sortBy(column: DataTableColumn): void {
                 :value="row[column.key]"
               >
                 {{ row[column.key] }}
-              </slot>
+              </slot>{{ ' ' }}
             </td>
             <td v-if="openHref">
               <a
@@ -171,7 +170,6 @@ tbody tr:hover, tbody tr:focus-within { background: var(--color-surface-alt); }
 .data-table__select { width: 40px; }
 .data-table__sort { all: unset; cursor: pointer; font: inherit; text-transform: inherit; }
 .data-table__sort:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.data-table__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 a { color: var(--color-primary); }
 @media (max-width: 640px) { .data-table__hint { display: block; } }
 </style>

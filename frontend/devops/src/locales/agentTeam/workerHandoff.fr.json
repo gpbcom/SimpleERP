@@ -1,0 +1,55 @@
+{
+  "title": "Remise du travailleur",
+  "run": "Exécution",
+  "contractMark": "contrat",
+  "yes": "oui",
+  "no": "non",
+  "noBlockers": "aucun",
+  "retry": "Réessayer",
+  "errorTitle": "La remise ne peut pas être chargée.",
+  "errorWhy": "Le service a refusé l'appel. Réessayez dans un instant.",
+  "actionFailed": "L'action a échoué.",
+  "actionFailedWhy": "Rien n'a été modifié. Réessayez dans un instant.",
+  "decision": "Décision",
+  "decisionHelp": "Dites ce que le travailleur peut faire maintenant. Il reprend et la remise est de nouveau Soumise.",
+  "stopWhy": "L'exécution s'arrête, la remise est Abandonnée et la branche est conservée.",
+  "empty": {
+    "title": "Pas encore de remise : le travailleur est encore au travail",
+    "turns": "Tours",
+    "cost": "Coût à ce jour"
+  },
+  "fields": {
+    "worktree": "Arbre de travail",
+    "branch": "Branche",
+    "startingCommit": "Commit de départ",
+    "commits": "Commits dans l'ordre",
+    "changedFiles": "Fichiers modifiés",
+    "checks": "Vérifications",
+    "blockers": "Blocages",
+    "reason": "Motif du refus"
+  },
+  "columns": {
+    "position": "N°",
+    "commit": "Commit",
+    "message": "Message",
+    "check": "Vérification",
+    "command": "Commande",
+    "exitCode": "Code de sortie",
+    "matches": "Correspond à l'exécution enregistrée"
+  },
+  "badges": {
+    "submitted": "Soumise",
+    "accepted": "Acceptée",
+    "refused": "Refusée",
+    "blocked": "Bloquée",
+    "integrated": "Intégrée",
+    "abandoned": "Abandonnée"
+  },
+  "actions": {
+    "openTheBranch": "Ouvrir la branche",
+    "openTheContract": "Ouvrir le contrat",
+    "clearTheBlocker": "Lever le blocage",
+    "stopTheRun": "Arrêter l'exécution",
+    "cancel": "Annuler"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Agent roles",
+  "columns": {
+    "name": "Name",
+    "tools": "Tools",
+    "writes": "Writes",
+    "maxTurns": "Max turns",
+    "budget": "Budget",
+    "state": "State"
+  },
+  "facets": {
+    "name": "Name",
+    "writes": "Writes",
+    "state": "State"
+  },
+  "kpi": {
+    "count": "agent roles",
+    "needsAttention": "need attention (suspended)",
+    "newThisMonth": "new this month"
+  },
+  "views": {
+    "all": "All",
+    "needsAttention": "Needs attention",
+    "recentlyChanged": "Recently changed"
+  },
+  "badges": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "retired": "Retired"
+  },
+  "writesValues": {
+    "yes": "yes",
+    "no": "no"
+  },
+  "chart": "Count by state",
+  "empty": "No agent role yet",
+  "new": "New agent role"
+}

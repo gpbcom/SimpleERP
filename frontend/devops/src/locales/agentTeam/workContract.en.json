@@ -1,0 +1,54 @@
+{
+  "title": "Work contract",
+  "states": {
+    "empty": "No contract yet",
+    "emptyWhy": "The Architect is writing it, with the run's progress and its cost so far.",
+    "progress": "Progress",
+    "cost": "Cost so far",
+    "error": "The work contract cannot be shown",
+    "errorWhy": "The contract could not be written or read. The ticket stays in Ready.",
+    "actionFailed": "The action could not be done",
+    "readOnly": "This contract is read-only. Only a new version can change it."
+  },
+  "actions": {
+    "openTheStudyNote": "Open the study note",
+    "askForARevision": "Ask for a revision",
+    "approveTheContract": "Approve the contract",
+    "stopTheRun": "Stop the run",
+    "stopTheRunWhy": "The team stops and the contract is Abandoned.",
+    "cancel": "Cancel"
+  },
+  "fields": {
+    "ticket": "Ticket",
+    "startingCommit": "Starting commit",
+    "version": "Version",
+    "state": "State",
+    "acceptanceCriteria": "Acceptance criteria",
+    "number": "No.",
+    "criterion": "Criterion",
+    "check": "Check",
+    "sharedContracts": "Shared contracts",
+    "filesOwned": "Files owned",
+    "role": "Role",
+    "tasks": "Tasks",
+    "dependsOn": "Depends on",
+    "requiredChecks": "Required checks",
+    "handoffEvidence": "Handoff evidence",
+    "comment": "Comment for the Architect",
+    "none": "-"
+  },
+  "badges": {
+    "draft": "Draft",
+    "proposed": "Proposed",
+    "approved": "Approved",
+    "refused": "Refused",
+    "closed": "Closed",
+    "abandoned": "Abandoned"
+  },
+  "flags": {
+    "gap": "Gap: no check",
+    "overlap": "Overlap",
+    "ownedBy": "owned by {roles}",
+    "and": "and"
+  }
+}

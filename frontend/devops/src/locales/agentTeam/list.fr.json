@@ -1,0 +1,60 @@
+{
+  "landmarks": {
+    "kpi": "Bandeau d'indicateurs",
+    "facets": "Facettes",
+    "toolbar": "Outils de la liste",
+    "bulkBar": "Actions groupées"
+  },
+  "kpiStrip": "Bandeau d'indicateurs",
+  "facetPanel": "Facettes",
+  "bulkBar": "Actions groupées",
+  "bulkActions": "Actions groupées",
+  "facets": "Facettes",
+  "toolbar": "Outils de la liste",
+  "toolbarControls": {
+    "filter": "Filtrer",
+    "chart": "Graphique",
+    "export": "Exporter",
+    "ask": "Interroger cette liste",
+    "askAboutThisList": "Interroger cette liste",
+    "facets": "Facettes"
+  },
+  "filter": "Filtrer",
+  "filters": "Filtres",
+  "chart": "Graphique",
+  "chartButton": "Graphique",
+  "export": "Exporter",
+  "ask": "Interroger cette liste",
+  "bulk": {
+    "changeState": "Changer l'état",
+    "tag": "Étiqueter",
+    "export": "Exporter",
+    "delete": "Supprimer"
+  },
+  "actions": {
+    "changeState": "Changer l'état",
+    "tag": "Étiqueter",
+    "export": "Exporter",
+    "delete": "Supprimer"
+  },
+  "tag": "Étiqueter",
+  "table": "Résultats",
+  "view": "Vue : {name}",
+  "resultCount": "{count} sur {total} résultats",
+  "removeFilter": "Retirer le filtre",
+  "remove": "Retirer",
+  "selected": "{count} sélectionné(s)",
+  "clearSelection": "Effacer la sélection",
+  "selectRow": "Sélectionner",
+  "open": "Ouvrir",
+  "close": "Fermer",
+  "scrollHint": "Faites défiler latéralement pour voir toutes les colonnes.",
+  "noResult": "Aucun résultat pour ces filtres",
+  "clearFilters": "Effacer les filtres",
+  "empty": "Rien à lister pour le moment",
+  "retry": "Réessayer",
+  "errorTitle": "La liste ne peut pas être chargée.",
+  "error": "La requête a échoué. Réessayez dans un instant.",
+  "footnote": "Les nombres, totaux, facettes et le graphique ne portent que sur les enregistrements que vous pouvez voir.",
+  "permissionNote": "Les nombres, totaux, facettes et le graphique ne portent que sur les enregistrements que vous pouvez voir."
+}

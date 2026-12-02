@@ -1,0 +1,16 @@
+{
+  "workContract": "Work contract",
+  "contractApproval": "Contract approval",
+  "workers": "Agent workers",
+  "workerHandoff": "Worker handoff",
+  "integration": "Integration",
+  "verification": "Candidate verification",
+  "repairCycles": "Repair cycles",
+  "draftPullRequest": "Draft pull request",
+  "runResume": "Run resume",
+  "workContracts": "Work contracts",
+  "agentRoles": "Agent roles",
+  "workerHandoffs": "Worker handoffs",
+  "verifications": "Verifications",
+  "runCheckpoints": "Run checkpoints"
+}

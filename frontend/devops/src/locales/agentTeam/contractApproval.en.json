@@ -1,0 +1,46 @@
+{
+  "title": "Contract approval",
+  "waiting": "Waiting {count}",
+  "columns": {
+    "ticket": "Ticket",
+    "title": "Title",
+    "version": "Version",
+    "start": "Start",
+    "roles": "Roles",
+    "flags": "Flags",
+    "costSoFar": "Cost so far"
+  },
+  "flags": {
+    "none": "none",
+    "overlap": "{count} overlap",
+    "gap": "{count} gap"
+  },
+  "detail": {
+    "title": "Ticket {ticket}",
+    "criteria": "Acceptance criteria ({count}), each with a check",
+    "order": "Order",
+    "checks": "Required checks",
+    "evidence": "Handoff evidence",
+    "changes": "Changed since version {version}"
+  },
+  "fields": {
+    "comment": "Comment"
+  },
+  "actions": {
+    "openTheContract": "Open the contract",
+    "refuseAndStopTheRun": "Refuse and stop the run",
+    "askForARevision": "Ask for a revision",
+    "approveVersion": "Approve version {version}"
+  },
+  "states": {
+    "empty": "No contract waits for approval",
+    "error": "The contracts cannot be shown",
+    "errorWhy": "The contracts waiting for approval could not be read. Try again in a moment.",
+    "readOnly": "This contract is in a locked state. Its values are shown and no action is offered.",
+    "notDone": "The contract is not approved",
+    "notDoneWhy": "The action was refused. The ticket stays in Ready and the workers do not start.",
+    "overlapLeft": "An overlap is left on {file}, owned by {first} and {second}. Resolve it, then approve again.",
+    "commentRequired": "A comment is required",
+    "commentRequiredWhy": "Write a comment for the Architect before you ask for a revision or refuse the contract."
+  }
+}

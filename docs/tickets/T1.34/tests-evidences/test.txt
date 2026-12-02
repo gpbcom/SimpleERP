@@ -1,0 +1,75 @@
+$ pnpm -r --if-present test
+(cwd ., on the ticket's own files only)
+
+Scope: 8 of 9 workspace projects
+frontend/packages/config test$ vitest run
+frontend/packages/tokens test$ vitest run
+frontend/packages/tokens test:  RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens
+frontend/packages/config test:  RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/config
+frontend/packages/config test:  Test Files  2 passed (2)
+frontend/packages/config test:       Tests  7 passed (7)
+frontend/packages/config test:    Start at  10:50:55
+frontend/packages/config test:    Duration  1.03s (tests 48%, import 40%, transform 11%, worker 1%)
+frontend/packages/config test: Done
+frontend/packages/tokens test:  Test Files  8 passed (8)
+frontend/packages/tokens test:       Tests  255 passed (255)
+frontend/packages/tokens test:    Start at  10:50:55
+frontend/packages/tokens test:    Duration  1.31s (transform 35%, tests 34%, import 29%, worker 1%)
+frontend/packages/tokens test: Done
+frontend/packages/api-client test$ vitest run
+frontend/packages/i18n test$ vitest run
+frontend/packages/ui test$ pnpm --filter @simpleerp/tokens run build && vitest run
+frontend/packages/ui test: > @simpleerp/tokens@0.0.0 build /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens
+frontend/packages/ui test: > tsx src/build/main.ts
+frontend/packages/api-client test:  RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/api-client
+frontend/packages/i18n test:  RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/i18n
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/tokens.css
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/tokens.ts
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/inter-latin-400-normal.woff2
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/LICENSE-inter
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/inter-latin-500-normal.woff2
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/inter-latin-600-normal.woff2
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-600-normal.woff2
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/LICENSE-plus-jakarta-sans
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-700-normal.woff2
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-800-normal.woff2
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/jetbrains-mono-latin-400-normal.woff2
+frontend/packages/ui test: /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/tokens/dist/fonts/LICENSE-jetbrains-mono
+frontend/packages/ui test:  RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/packages/ui
+frontend/packages/i18n test:  Test Files  11 passed (11)
+frontend/packages/i18n test:       Tests  107 passed (107)
+frontend/packages/i18n test:    Start at  10:50:57
+frontend/packages/i18n test:    Duration  1.13s (environment 87%, import 7%, transform 4%, tests 2%, worker 1%)
+frontend/packages/i18n test: Done
+frontend/packages/ui test:  Test Files  14 passed (14)
+frontend/packages/ui test:       Tests  273 passed (273)
+frontend/packages/ui test:    Start at  10:50:58
+frontend/packages/ui test:    Duration  2.74s (environment 37%, transform 19%, tests 16%, setup 15%, import 13%)
+frontend/packages/ui test: Done
+frontend/packages/api-client test:  Test Files  5 passed (5)
+frontend/packages/api-client test:       Tests  54 passed (54)
+frontend/packages/api-client test:    Start at  10:50:57
+frontend/packages/api-client test:    Duration  6.16s (tests 94%, transform 4%, import 2%)
+frontend/packages/api-client test: Done
+frontend/backoffice test$ vitest run
+frontend/devops test$ vitest run
+frontend/devops test:  RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/devops
+frontend/backoffice test:  RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1582033-k8fk5cyb/frontend/backoffice
+frontend/backoffice test: Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+frontend/backoffice test: Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+frontend/backoffice test: Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+frontend/backoffice test: Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+frontend/backoffice test: Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+frontend/backoffice test:  Test Files  11 passed (11)
+frontend/backoffice test:       Tests  128 passed (128)
+frontend/backoffice test:    Start at  10:51:03
+frontend/backoffice test:    Duration  3.84s (environment 47%, transform 33%, import 11%, tests 6%, setup 1%, worker 1%)
+frontend/backoffice test: Done
+frontend/devops test:  Test Files  32 passed (32)
+frontend/devops test:       Tests  457 passed (457)
+frontend/devops test:    Start at  10:51:03
+frontend/devops test:    Duration  4.14s (environment 58%, transform 19%, tests 14%, import 8%, worker 1%)
+frontend/devops test: Environment  jsdom was created 32 times · 36.09s total, 58% of tracked time
+frontend/devops test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+frontend/devops test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
+frontend/devops test: Done

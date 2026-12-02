@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { inject } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { computed, inject, onMounted } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 import { i18nKey } from '@/i18n/createDevopsI18n'
 import { navigationItems } from '@/navigation/items'
+import { useCurrentRolesStore } from '@/stores/currentRoles'
 
 const i18n = inject(i18nKey)
 const t = (key: string): string => (i18n ? i18n.t(key) : key)
+
+const route = useRoute()
+const rolesStore = useCurrentRolesStore()
+const visibleItems = computed(() =>
+  navigationItems.filter((item) => !item.roles || item.roles.some((role) => rolesStore.roles.includes(role))),
+)
+onMounted(() => {
+  void rolesStore.load()
+})
 
 function applyTheme(dark: boolean): void {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
@@ -35,7 +45,7 @@ query.addEventListener('change', (event) => applyTheme(event.matches))
     >
       <ul>
         <li
-          v-for="item in navigationItems"
+          v-for="item in visibleItems"
           :key="item.id"
         >
           <RouterLink :to="item.to">{{ t(item.labelKey) }}</RouterLink>
@@ -47,6 +57,13 @@ query.addEventListener('change', (event) => applyTheme(event.matches))
       class="content"
       tabindex="-1"
     >
+      <div
+        v-if="route.query.notAllowed"
+        role="alert"
+      >
+        <strong>{{ t('agentTeam.shared.notAllowed.title') }}</strong>
+        <p>{{ t('agentTeam.shared.notAllowed.why') }}</p>
+      </div>
       <RouterView />
     </main>
   </div>

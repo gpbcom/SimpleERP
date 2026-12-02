@@ -1,0 +1,42 @@
+{
+  "title": "Worker handoffs",
+  "columns": {
+    "role": "Role",
+    "branch": "Branch",
+    "startingCommit": "Starting commit",
+    "commits": "Commits",
+    "blockers": "Blockers",
+    "state": "State"
+  },
+  "facets": {
+    "role": "Role",
+    "contract": "Contract",
+    "state": "State"
+  },
+  "kpi": {
+    "count": "Worker handoffs",
+    "needsAttention": "Needs attention",
+    "newThisMonth": "New this month"
+  },
+  "views": {
+    "all": "All",
+    "needsAttention": "Needs attention",
+    "recentlyChanged": "Recently changed"
+  },
+  "badges": {
+    "submitted": "Submitted",
+    "accepted": "Accepted",
+    "refused": "Refused",
+    "blocked": "Blocked",
+    "integrated": "Integrated",
+    "abandoned": "Abandoned"
+  },
+  "chart": {
+    "byState": "Count by state"
+  },
+  "actions": {
+    "new": "New worker handoff",
+    "open": "Open"
+  },
+  "none": "-"
+}
