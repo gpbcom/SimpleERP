@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cause",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "causes", "specs"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["found", "unknown"],
+      "description": "found when at least one cause is located in the code, unknown otherwise."
+    },
+    "causes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "explanation"],
+        "properties": {
+          "path": {"type": "string", "description": "The file, relative to the repository root."},
+          "line": {"type": "integer", "minimum": 1, "description": "The line of the cause."},
+          "explanation": {"type": "string", "description": "A short explanation of why this line causes the bug."}
+        }
+      },
+      "description": "Each cause located in the code. Empty when the status is unknown."
+    },
+    "specs": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The specification pages and code files read before tracing, each by its path."
+    }
+  }
+}

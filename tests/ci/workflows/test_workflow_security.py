@@ -25,6 +25,7 @@ class TestWorkflowSecurity:
         "agent.yml",
         "approval-guard.yml",
         "automerge.yml",
+        "bug.yml",
         "ci.yml",
         "feature-study.yml",
         "gitflow.yml",

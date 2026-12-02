@@ -49,10 +49,29 @@ on:
         type: string
         required: false
         default: ""
+      extra_claude_args:
+        description: Extra arguments appended to the agent's command line, such as an MCP config, or empty for none.
+        type: string
+        required: false
+        default: ""
+      result_schema:
+        description: The path of a JSON schema the agent's final answer must follow, or empty for a free answer.
+        type: string
+        required: false
+        default: ""
     secrets:
       AGENTS_APP_PRIVATE_KEY:
         description: The private key of the agents' GitHub App.
         required: true
+      MASKED_COPY_MCP_URL:
+        description: The address of the masked copy's MCP server, for the callers that reach it.
+        required: false
+      MASKED_COPY_MCP_TOKEN:
+        description: The credential of the masked copy's MCP server, for the callers that reach it.
+        required: false
+      MASKED_COPY_RUN:
+        description: The identifier of the run sent to the masked copy's MCP server, for the callers that reach it.
+        required: false
     outputs:
       stop_reason:
         description: Why the agent stopped.
@@ -141,11 +160,27 @@ jobs:
           role: ${{ vars.AGENTS_VAULT_ROLE }}
           secrets: |
             ${{ vars.AGENTS_MODEL_KEY_PATH }} key | ANTHROPIC_API_KEY
+      - name: Read the result schema
+        id: schema
+        if: inputs.result_schema != ''
+        env:
+          RESULT_SCHEMA: ${{ inputs.result_schema }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          with open(os.environ["RESULT_SCHEMA"], encoding="utf-8") as handle:
+              schema = json.dumps(json.load(handle), separators=(",", ":")).replace("'", "\\u0027")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"schema={schema}\n")
+          PYTHON
       - name: Run the agent
         id: claude
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
         env:
           ANTHROPIC_BASE_URL: ${{ vars.AGENTS_MODEL_BASE_URL }}
+          MASKED_COPY_MCP_URL: ${{ secrets.MASKED_COPY_MCP_URL }}
+          MASKED_COPY_MCP_TOKEN: ${{ secrets.MASKED_COPY_MCP_TOKEN }}
+          MASKED_COPY_RUN: ${{ secrets.MASKED_COPY_RUN }}
         with:
           github_token: ${{ steps.app-token.outputs.token }}
           anthropic_api_key: ${{ steps.vault.outputs.ANTHROPIC_API_KEY }}
@@ -162,6 +197,8 @@ jobs:
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)${{ inputs.extra_allowed_tools != '' && format(',{0}', inputs.extra_allowed_tools) || '' }}"
             --disallowedTools "WebFetch,WebSearch"
             ${{ inputs.allowed_tools != '@default' && format('--tools "{0}"', inputs.allowed_tools) || '' }}
+            ${{ inputs.result_schema != '' && format('--json-schema ''{0}''', steps.schema.outputs.schema) || '' }}
+            ${{ inputs.extra_claude_args }}
       - name: Hand the agent's files to the next job
         if: inputs.artifact_name != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -174,6 +211,7 @@ jobs:
         if: always()
         env:
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+          STRUCTURED_OUTPUT: ${{ steps.claude.outputs.structured_output }}
         run: |
           python3 - <<'PYTHON'
           import json, os, uuid
@@ -184,6 +222,9 @@ jobs:
                   for element in json.load(handle):
                       if isinstance(element, dict) and element.get("type") == "result":
                           result = str(element.get("result") or "")
+          structured = os.environ.get("STRUCTURED_OUTPUT", "")
+          if structured:
+              result = json.dumps(json.loads(structured), separators=(",", ":"))
           delimiter = "EOF_" + uuid.uuid4().hex
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"result<<{delimiter}\n{result}\n{delimiter}\n")

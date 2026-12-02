@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reproduction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "steps", "evidence"],
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": ["reproduced", "not_reproduced", "excluded_health_data"],
+      "description": "Whether the bug was reproduced on the masked copy, not reproduced, or the copy refused for health data."
+    },
+    "steps": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The numbered steps that show the bug, in order. Empty when the outcome is excluded_health_data."
+    },
+    "evidence": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The masked evidence of the bug, with no personal datum and no secret. Empty when the outcome is excluded_health_data."
+    }
+  }
+}
