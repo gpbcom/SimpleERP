@@ -1,0 +1,81 @@
+{
+  "title": "Run resume",
+  "kpi": {
+    "label": "Runs by state",
+    "active": "Active",
+    "queued": "Queued",
+    "interrupted": "Interrupted"
+  },
+  "fields": {
+    "repository": "Repository"
+  },
+  "columns": {
+    "run": "Run",
+    "ticket": "Ticket",
+    "state": "State",
+    "cause": "Cause",
+    "lastCheckpoint": "Last checkpoint",
+    "elapsed": "Elapsed",
+    "cost": "Cost"
+  },
+  "badges": {
+    "queued": "Queued",
+    "active": "Active",
+    "interrupted": "Interrupted",
+    "finished": "Finished",
+    "abandoned": "Abandoned"
+  },
+  "causes": {
+    "lost_runner": "Lost runner",
+    "timeout": "30-minute timeout",
+    "turn_limit": "Turn limit",
+    "budget": "Budget reached"
+  },
+  "stages": {
+    "started": "Started",
+    "workers_done": "Worker commits",
+    "integrated": "Integration done",
+    "verified": "Verification done",
+    "pull_request_open": "Pull request open"
+  },
+  "values": {
+    "minutes": "{count} min",
+    "commits": "{count} commits"
+  },
+  "checkpoint": {
+    "title": "Checkpoint of run {run}",
+    "startingCommit": "Starting commit",
+    "branches": "{branches} worker branches, {commits} commits",
+    "integration": "Verified integration",
+    "draftPullRequest": "Draft pull request",
+    "repairCycles": "Repair cycles",
+    "interventions": "Maintainer interventions",
+    "nextStage": "Resumes at",
+    "none": "None yet"
+  },
+  "actions": {
+    "label": "Actions on the selected run",
+    "rerunFromTheCheckpoint": "Rerun from the checkpoint",
+    "openTheCheckpoint": "Open the checkpoint",
+    "abandon": "Abandon",
+    "moveInTheQueue": "Move in the queue",
+    "position": "New position",
+    "savePosition": "Save the position",
+    "confirmQuestion": "The run stops for good. Its branches and checkpoint are kept.",
+    "confirmStop": "Yes, stop the run",
+    "keep": "Keep the run"
+  },
+  "states": {
+    "loading": "Loading the runs",
+    "empty": "No run on this repository yet",
+    "emptyWhy": "A run appears here once a work contract is approved.",
+    "error": "The runs cannot be loaded.",
+    "errorWhy": "The read was refused. Try again in a moment.",
+    "readOnly": "This run is final. Its checkpoint and metrics are shown, and no action is offered.",
+    "checkpointTitle": "This run cannot resume.",
+    "commitMissing": "The commit {commit} is missing from the repository.",
+    "unreadable": "The checkpoint of run {run} cannot be read.",
+    "actionFailed": "The action was refused.",
+    "code": "Code"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "agentTeam": {
+    "agentWorkers": {
+      "title": "Agents de l'équipe",
+      "table": "Agents",
+      "blockers": "Blocages",
+      "exitCode": "code de sortie {code}",
+      "budget": "Budget du run {spent} sur {total} {currency}",
+      "time": "Durée {elapsed} sur {limit} min",
+      "header": {
+        "run": "Run",
+        "ticket": "Ticket",
+        "startingCommit": "Départ",
+        "contract": "Contrat",
+        "contractValue": "v{version} {state}"
+      },
+      "columns": {
+        "role": "Rôle",
+        "branch": "Branche",
+        "task": "Tâche",
+        "tools": "Outils",
+        "turns": "Tours",
+        "cost": "Coût",
+        "state": "État"
+      },
+      "actions": {
+        "stopThisWorker": "Arrêter cet agent",
+        "stopTheRun": "Arrêter le run",
+        "open": "Ouvrir",
+        "openTheRole": "Ouvrir le rôle"
+      },
+      "badges": {
+        "active": "Actif",
+        "suspended": "Suspendu",
+        "retired": "Retiré"
+      },
+      "kinds": {
+        "refused_write": "Écriture refusée",
+        "failed_check": "Contrôle échoué"
+      },
+      "states": {
+        "handedOver": "Transmis",
+        "working": "En cours",
+        "waiting": "En attente",
+        "stopped": "Arrêté",
+        "empty": "Aucun agent pour l'instant : le contrat attend son approbation.",
+        "readOnly": "Ce run est verrouillé : les valeurs sont affichées, aucune action n'est proposée.",
+        "offline": "Indisponible hors ligne",
+        "offlineWhy": "Un écran de back-office sur des données partagées en direct. L'application recharge l'écran au retour du réseau.",
+        "largerScreen": "Continuez sur un écran plus grand"
+      },
+      "errors": {
+        "title": "Les agents ne peuvent pas être lus.",
+        "why": "La requête a échoué. Réessayez dans un instant.",
+        "retry": "Réessayer",
+        "reference": "Référence"
+      }
+    }
+  }
+}

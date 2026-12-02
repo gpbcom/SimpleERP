@@ -1,0 +1,43 @@
+{
+  "title": "Vérifications",
+  "columns": {
+    "ticket": "Ticket",
+    "candidateCommit": "Commit candidat",
+    "cycle": "Cycle",
+    "verdict": "Verdict",
+    "startedAt": "Démarrée le",
+    "state": "État"
+  },
+  "facets": {
+    "ticket": "Ticket",
+    "verdict": "Verdict",
+    "state": "État"
+  },
+  "kpi": {
+    "count": "Vérifications",
+    "needsAttention": "À traiter",
+    "newThisMonth": "Nouvelles ce mois-ci"
+  },
+  "views": {
+    "all": "Toutes",
+    "needsAttention": "À traiter",
+    "recentlyChanged": "Modifiées récemment"
+  },
+  "badges": {
+    "running": "En cours",
+    "checked": "Contrôlée",
+    "changesRequested": "Modifications demandées",
+    "blocked": "Bloquée",
+    "passed": "Réussie",
+    "superseded": "Remplacée"
+  },
+  "chart": "Nombre par état",
+  "states": {
+    "empty": "Aucune vérification pour le moment"
+  },
+  "actions": {
+    "new": "Nouvelle vérification",
+    "open": "Ouvrir"
+  },
+  "none": "-"
+}

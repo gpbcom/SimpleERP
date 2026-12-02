@@ -1,0 +1,48 @@
+{
+  "title": "Vérification du candidat",
+  "for": "pour",
+  "line": "ligne",
+  "noExitCode": "aucun",
+  "noVerdict": "Pas encore de verdict.",
+  "supersededBy": "Remplacée : ouvrir la vérification du nouveau commit {commit}",
+  "retry": "Réessayer",
+  "errorTitle": "La vérification ne peut pas être chargée.",
+  "errorWhy": "Le service a refusé l'appel. Réessayez dans un instant.",
+  "actionFailed": "L'action a échoué.",
+  "actionFailedWhy": "Rien n'a été modifié. Réessayez dans un instant.",
+  "evidenceUnreadable": "La preuve ne peut pas être lue.",
+  "badges": {
+    "running": "En cours",
+    "checked": "Contrôlée",
+    "changesRequested": "Changements demandés",
+    "blocked": "Bloquée",
+    "passed": "Réussie",
+    "superseded": "Remplacée"
+  },
+  "fields": {
+    "candidateCommit": "Commit",
+    "cycle": "Cycle {cycle} sur {max}",
+    "requiredChecks": "Contrôles requis",
+    "signals": "Fausse confiance",
+    "reviewer": "Relecteur de code, lecture seule",
+    "verdict": "Verdict",
+    "findings": "Constats"
+  },
+  "columns": {
+    "check": "Contrôle requis",
+    "command": "Commande",
+    "exitCode": "Sortie",
+    "evidence": "Preuve",
+    "result": "Résultat",
+    "open": "Sortie brute"
+  },
+  "actions": {
+    "openEvidence": "Ouvrir la preuve",
+    "sendToRepair": "Envoyer en réparation",
+    "sendTheBlockersToTheMaintainer": "Envoyer les blocages au mainteneur"
+  },
+  "empty": {
+    "title": "Pas encore de commit candidat pour ce ticket",
+    "why": "Les travailleurs sont encore en train de construire."
+  }
+}

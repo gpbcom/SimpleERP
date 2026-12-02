@@ -1,0 +1,36 @@
+{
+  "title": "Repair cycles",
+  "fields": {
+    "cycleOf": "Cycle {used} of {max} used",
+    "blockers": "Blockers",
+    "blockersForMaintainer": "Blockers for the maintainer"
+  },
+  "columns": {
+    "cycle": "Cycle",
+    "finding": "Finding",
+    "role": "Role",
+    "newCommit": "New commit",
+    "result": "Result"
+  },
+  "results": {
+    "fixed": "Fixed",
+    "rejected": "Rejected"
+  },
+  "actions": {
+    "changeTheContract": "Change the contract",
+    "askForChangesByHand": "Ask for changes by hand",
+    "takeOver": "Take over",
+    "declineTheRun": "Decline the run"
+  },
+  "states": {
+    "empty": "No repair yet",
+    "emptyWhy": "The first candidate passed or is being verified.",
+    "readOnly": "The maintainer has decided. Decision:",
+    "errorTitle": "The repair cycles cannot be loaded.",
+    "errorWhy": "The read was refused. Try again in a moment.",
+    "decisionFailed": "The decision could not be saved.",
+    "handoffRefused": "The handoff was refused.",
+    "handoffRefusedWhy": "The test \"{test}\" was weakened. The finding stays open in the list.",
+    "code": "Code"
+  }
+}

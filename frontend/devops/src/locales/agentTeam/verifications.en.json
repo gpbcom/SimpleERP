@@ -1,0 +1,43 @@
+{
+  "title": "Verifications",
+  "columns": {
+    "ticket": "Ticket",
+    "candidateCommit": "Candidate commit",
+    "cycle": "Cycle",
+    "verdict": "Verdict",
+    "startedAt": "Started at",
+    "state": "State"
+  },
+  "facets": {
+    "ticket": "Ticket",
+    "verdict": "Verdict",
+    "state": "State"
+  },
+  "kpi": {
+    "count": "Verifications",
+    "needsAttention": "Needs attention",
+    "newThisMonth": "New this month"
+  },
+  "views": {
+    "all": "All",
+    "needsAttention": "Needs attention",
+    "recentlyChanged": "Recently changed"
+  },
+  "badges": {
+    "running": "Running",
+    "checked": "Checked",
+    "changesRequested": "Changes requested",
+    "blocked": "Blocked",
+    "passed": "Passed",
+    "superseded": "Superseded"
+  },
+  "chart": "Count by state",
+  "states": {
+    "empty": "No verification yet"
+  },
+  "actions": {
+    "new": "New verification",
+    "open": "Open"
+  },
+  "none": "-"
+}

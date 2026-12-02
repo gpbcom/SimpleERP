@@ -1,0 +1,51 @@
+{
+  "title": "Pull request en brouillon",
+  "badges": {
+    "draft": "Brouillon",
+    "merged": "Fusionnée",
+    "closed": "Fermée"
+  },
+  "commits": {
+    "head": "Tête",
+    "verified": "vérifié"
+  },
+  "sections": {
+    "issueAndProblem": "Demande et problème",
+    "changes": "Changements",
+    "acceptance": "Acceptation",
+    "commands": "Commandes",
+    "specification": "Spécification",
+    "knownLimits": "Limites connues",
+    "howToReview": "Comment relire",
+    "githubCi": "CI GitHub"
+  },
+  "columns": {
+    "command": "Commande",
+    "exitCode": "Code de sortie"
+  },
+  "acceptance": "{passed} sur {total} réussis sur",
+  "fields": {
+    "comment": "Ce qui doit changer"
+  },
+  "actions": {
+    "openInGitHub": "Ouvrir dans GitHub",
+    "openTheVerification": "Ouvrir la vérification",
+    "askForChanges": "Demander des changements",
+    "follow": "Suivre",
+    "evidence": "Preuves"
+  },
+  "states": {
+    "empty": "Pas encore de brouillon : le candidat est en cours de vérification.",
+    "offline": "Hors ligne. Le dernier état lu est affiché.",
+    "lastRead": "État lu le {date}",
+    "followWaits": "Le suivi attend le réseau.",
+    "following": "Vous serez prévenu quand cette demande change.",
+    "changesSent": "Votre demande de changements a été envoyée."
+  },
+  "errors": {
+    "title": "La pull request en brouillon ne peut pas être ouverte",
+    "headDiffers": "La tête {head} diffère du commit vérifié {verified}. Le brouillon n'est pas ouvert.",
+    "sectionMissing": "La section {section} du corps est absente. Le brouillon n'est pas ouvert.",
+    "generic": "Le serveur a refusé la demande ({code}). Réessayez ou prévenez un mainteneur."
+  }
+}

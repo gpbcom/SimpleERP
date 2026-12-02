@@ -1,0 +1,39 @@
+{
+  "title": "Points de reprise des runs",
+  "create": "Nouveau point de reprise",
+  "empty": "Aucun point de reprise pour le moment",
+  "chart": "Nombre par état",
+  "open": "Ouvrir",
+  "owner": "Responsable",
+  "none": "-",
+  "column": {
+    "run": "Run",
+    "repository": "Dépôt",
+    "stage": "Étape",
+    "stopCause": "Cause d'arrêt",
+    "savedAt": "Enregistré le",
+    "state": "État"
+  },
+  "state": {
+    "queued": "En attente",
+    "active": "Actif",
+    "interrupted": "Interrompu",
+    "finished": "Terminé",
+    "abandoned": "Abandonné"
+  },
+  "facet": {
+    "repository": "Dépôt",
+    "stopCause": "Cause d'arrêt",
+    "state": "État"
+  },
+  "view": {
+    "all": "Tous",
+    "needsAttention": "À traiter",
+    "recentlyChanged": "Modifiés récemment"
+  },
+  "kpi": {
+    "count": "Points de reprise",
+    "needsAttention": "À traiter",
+    "newThisMonth": "Nouveaux ce mois-ci"
+  }
+}

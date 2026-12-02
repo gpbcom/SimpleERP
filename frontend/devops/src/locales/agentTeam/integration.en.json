@@ -1,0 +1,57 @@
+{
+  "title": "Integration",
+  "header": {
+    "run": "Run {run}",
+    "ticket": "Ticket {ticket}",
+    "branch": "Branch",
+    "startingCommit": "From",
+    "state": "State"
+  },
+  "runStates": {
+    "active": "Active",
+    "stopped": "Stopped",
+    "finished": "Finished"
+  },
+  "columns": {
+    "order": "Order",
+    "role": "Role",
+    "commit": "Commit",
+    "message": "Message",
+    "result": "Result"
+  },
+  "picks": "Picks in dependency order",
+  "results": {
+    "applied": "Applied",
+    "conflictAborted": "Conflict, aborted",
+    "waiting": "Waiting"
+  },
+  "conflict": {
+    "title": "Conflict",
+    "files": "Files",
+    "roles": "Roles",
+    "commits": "Commits",
+    "sent": "Sent to the Architect at {time}.",
+    "waits": "Contract version {version} waits for approval."
+  },
+  "candidate": {
+    "title": "Candidate commit",
+    "none": "none yet",
+    "checks": "Checks",
+    "noChecks": "not run",
+    "exitCode": "exit code {code}"
+  },
+  "actions": {
+    "openTheContract": "Open the contract",
+    "openTheBranch": "Open the branch",
+    "stopTheRun": "Stop the run",
+    "openTheVerification": "Open the verification"
+  },
+  "states": {
+    "empty": "Waiting for handoffs",
+    "emptyWhy": "Not yet accepted:",
+    "errorTitle": "The integration cannot be loaded.",
+    "errorWhy": "The read was refused. Try again in a moment.",
+    "stopFailed": "The run could not be stopped.",
+    "code": "Code"
+  }
+}

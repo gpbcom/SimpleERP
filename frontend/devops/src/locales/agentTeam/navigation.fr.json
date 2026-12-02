@@ -1,0 +1,16 @@
+{
+  "workContract": "Contrat de travail",
+  "contractApproval": "Approbation du contrat",
+  "workers": "Agents de travail",
+  "workerHandoff": "Remise de travail",
+  "integration": "Intégration",
+  "verification": "Vérification du candidat",
+  "repairCycles": "Cycles de réparation",
+  "draftPullRequest": "Pull request brouillon",
+  "runResume": "Reprise d'exécution",
+  "workContracts": "Contrats de travail",
+  "agentRoles": "Rôles d'agent",
+  "workerHandoffs": "Remises de travail",
+  "verifications": "Vérifications",
+  "runCheckpoints": "Points de reprise"
+}

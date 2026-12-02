@@ -25,7 +25,7 @@
 > console (`devops/`) has its three intake screens and its three lists, with its image and its tests, and is the front
 > end of the closed hosted service. The five shared packages are built. The mobile app is an empty package, and the
 > portals do not exist: the roadmap brings them in phases P2, P4 and P5. The duplicate and triage screens of the
-> console are built by `T1.24`, and its customer screens come with `T1.35`.
+> console are built by `T1.24`, its agent-team screens by `T1.34`, which read endpoints (`/v1/agent-team/*`, and `/v1/me` for the roles) that the DevOps service does not serve yet: a pending service contract with no ticket, so the screens are hidden or show the error state until it lands. Its customer screens come with `T1.35`.
 
 ## 📑 Table of contents
 
@@ -50,7 +50,7 @@ components built on the design system's tokens. The design is described in
 | Folder | What it is | State |
 | --- | --- | --- |
 | [`backoffice/`](backoffice/README.md) | The back-office web app, `@simpleerp/backoffice` | Shell built, no business screen |
-| [`devops/`](devops/README.md) | The DevOps console of the closed hosted service, `@simpleerp/devops` | Intake and lists built |
+| [`devops/`](devops/README.md) | The DevOps console of the closed hosted service, `@simpleerp/devops` | Intake, lists and agent-team screens built |
 | [`mobile/`](mobile/README.md) | The offline-first mobile app, a progressive web app, `@simpleerp/mobile` | Empty package |
 | `portals/<portal>/` | The customer and supplier portals | Not created yet |
 | [`packages/`](packages/README.md) | Five shared packages: tokens, UI, i18n, API client and config | Built |

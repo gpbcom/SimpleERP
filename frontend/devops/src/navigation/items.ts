@@ -1,4 +1,19 @@
-import { Bug, ClipboardList, Gauge, Lightbulb, ListChecks, Ticket, Users } from 'lucide-vue-next'
+import {
+  Bot,
+  Bug,
+  ClipboardList,
+  FileCheck,
+  FileText,
+  Flag,
+  Gauge,
+  GitPullRequest,
+  Lightbulb,
+  ListChecks,
+  PlayCircle,
+  ShieldCheck,
+  Ticket,
+  Users,
+} from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 export interface NavigationItem {
@@ -6,6 +21,7 @@ export interface NavigationItem {
   labelKey: string
   to: string
   icon: Component
+  roles?: string[]
 }
 
 export const navigationItems: NavigationItem[] = [
@@ -16,4 +32,11 @@ export const navigationItems: NavigationItem[] = [
   { id: 'request-a-feature', labelKey: 'intake.feature.title', to: '/request-a-feature', icon: Lightbulb },
   { id: 'triage-board', labelKey: 'triageBoard.title', to: '/triage', icon: Gauge },
   { id: 'triages', labelKey: 'triages.title', to: '/triages', icon: ClipboardList },
+  { id: 'agent-team-run-resume', labelKey: 'agentTeam.navigation.runResume', to: '/agent-team/runs', icon: PlayCircle, roles: ['hosting_engineer', 'maintainer', 'owner'] },
+  { id: 'agent-team-contract-approval', labelKey: 'agentTeam.navigation.contractApproval', to: '/agent-team/approvals', icon: FileCheck, roles: ['maintainer'] },
+  { id: 'agent-team-work-contracts', labelKey: 'agentTeam.navigation.workContracts', to: '/agent-team/work-contracts', icon: FileText, roles: ['maintainer'] },
+  { id: 'agent-team-agent-roles', labelKey: 'agentTeam.navigation.agentRoles', to: '/agent-team/agent-roles', icon: Bot, roles: ['maintainer', 'hosting_engineer'] },
+  { id: 'agent-team-worker-handoffs', labelKey: 'agentTeam.navigation.workerHandoffs', to: '/agent-team/worker-handoffs', icon: GitPullRequest, roles: ['maintainer'] },
+  { id: 'agent-team-verifications', labelKey: 'agentTeam.navigation.verifications', to: '/agent-team/verifications', icon: ShieldCheck, roles: ['maintainer'] },
+  { id: 'agent-team-run-checkpoints', labelKey: 'agentTeam.navigation.runCheckpoints', to: '/agent-team/run-checkpoints', icon: Flag, roles: ['hosting_engineer', 'maintainer', 'owner'] },
 ]

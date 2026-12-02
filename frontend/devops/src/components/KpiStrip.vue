@@ -19,8 +19,7 @@ defineProps<{ label: string; items: KpiItem[]; busy?: boolean }>()
       :key="item.id"
       class="kpi-strip__item"
     >
-      <span class="kpi-strip__value">{{ item.value }}</span>
-      <span class="kpi-strip__label">{{ item.label }}</span>
+      <span class="kpi-strip__value">{{ item.value }}</span>{{ ' ' }}<span class="kpi-strip__label">{{ item.label }}</span>{{ ' ' }}
     </div>
     <slot />
   </section>

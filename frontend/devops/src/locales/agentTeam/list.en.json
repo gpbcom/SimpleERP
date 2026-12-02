@@ -1,0 +1,60 @@
+{
+  "landmarks": {
+    "kpi": "KPI strip",
+    "facets": "Facets",
+    "toolbar": "List tools",
+    "bulkBar": "Bulk actions"
+  },
+  "kpiStrip": "KPI strip",
+  "facetPanel": "Facets",
+  "bulkBar": "Bulk actions",
+  "bulkActions": "Bulk actions",
+  "facets": "Facets",
+  "toolbar": "List tools",
+  "toolbarControls": {
+    "filter": "Filter",
+    "chart": "Chart",
+    "export": "Export",
+    "ask": "Ask about this list",
+    "askAboutThisList": "Ask about this list",
+    "facets": "Facets"
+  },
+  "filter": "Filter",
+  "filters": "Filters",
+  "chart": "Chart",
+  "chartButton": "Chart",
+  "export": "Export",
+  "ask": "Ask about this list",
+  "bulk": {
+    "changeState": "Change state",
+    "tag": "Tag",
+    "export": "Export",
+    "delete": "Delete"
+  },
+  "actions": {
+    "changeState": "Change state",
+    "tag": "Tag",
+    "export": "Export",
+    "delete": "Delete"
+  },
+  "tag": "Tag",
+  "table": "Results",
+  "view": "View: {name}",
+  "resultCount": "{count} of {total} results",
+  "removeFilter": "Remove filter",
+  "remove": "Remove",
+  "selected": "{count} selected",
+  "clearSelection": "Clear selection",
+  "selectRow": "Select",
+  "open": "Open",
+  "close": "Close",
+  "scrollHint": "Scroll sideways to see every column.",
+  "noResult": "Nothing matches these filters",
+  "clearFilters": "Clear filters",
+  "empty": "Nothing to list yet",
+  "retry": "Retry",
+  "errorTitle": "The list cannot be loaded.",
+  "error": "The query failed. Try again in a moment.",
+  "footnote": "Counts, totals, facets and the chart use only the records you may see.",
+  "permissionNote": "Counts, totals, facets and the chart use only the records you may see."
+}

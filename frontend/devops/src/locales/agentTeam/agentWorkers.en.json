@@ -1,0 +1,60 @@
+{
+  "agentTeam": {
+    "agentWorkers": {
+      "title": "Agent workers",
+      "table": "Workers",
+      "blockers": "Blockers",
+      "exitCode": "exit code {code}",
+      "budget": "Run budget {spent} of {total} {currency}",
+      "time": "Time {elapsed} of {limit} min",
+      "header": {
+        "run": "Run",
+        "ticket": "Ticket",
+        "startingCommit": "Start",
+        "contract": "Contract",
+        "contractValue": "v{version} {state}"
+      },
+      "columns": {
+        "role": "Role",
+        "branch": "Branch",
+        "task": "Task",
+        "tools": "Tools",
+        "turns": "Turns",
+        "cost": "Cost",
+        "state": "State"
+      },
+      "actions": {
+        "stopThisWorker": "Stop this worker",
+        "stopTheRun": "Stop the run",
+        "open": "Open",
+        "openTheRole": "Open the role"
+      },
+      "badges": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "retired": "Retired"
+      },
+      "kinds": {
+        "refused_write": "Refused write",
+        "failed_check": "Failed check"
+      },
+      "states": {
+        "handedOver": "Handed over",
+        "working": "Working",
+        "waiting": "Waiting",
+        "stopped": "Stopped",
+        "empty": "No worker yet: the contract waits for approval.",
+        "readOnly": "This run is locked: values are shown, no action is offered.",
+        "offline": "Not available offline",
+        "offlineWhy": "A back-office screen on live, shared data. The app reloads the screen when the network is back.",
+        "largerScreen": "Continue on a larger screen"
+      },
+      "errors": {
+        "title": "The workers cannot be read.",
+        "why": "The request failed. Try again in a moment.",
+        "retry": "Retry",
+        "reference": "Reference"
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Draft pull request",
+  "badges": {
+    "draft": "Draft",
+    "merged": "Merged",
+    "closed": "Closed"
+  },
+  "commits": {
+    "head": "Head",
+    "verified": "verified"
+  },
+  "sections": {
+    "issueAndProblem": "Issue and problem",
+    "changes": "Changes",
+    "acceptance": "Acceptance",
+    "commands": "Commands",
+    "specification": "Specification",
+    "knownLimits": "Known limits",
+    "howToReview": "How to review",
+    "githubCi": "GitHub CI"
+  },
+  "columns": {
+    "command": "Command",
+    "exitCode": "Exit code"
+  },
+  "acceptance": "{passed} of {total} passed on",
+  "fields": {
+    "comment": "What should change"
+  },
+  "actions": {
+    "openInGitHub": "Open in GitHub",
+    "openTheVerification": "Open the verification",
+    "askForChanges": "Ask for changes",
+    "follow": "Follow",
+    "evidence": "Evidence"
+  },
+  "states": {
+    "empty": "No draft yet: the candidate is being verified.",
+    "offline": "Offline. The last status read is shown.",
+    "lastRead": "Status read on {date}",
+    "followWaits": "Following waits for the network.",
+    "following": "You will be told when this request changes.",
+    "changesSent": "Your request for changes was sent."
+  },
+  "errors": {
+    "title": "The draft pull request cannot be opened",
+    "headDiffers": "The head {head} differs from the verified commit {verified}. The draft is not opened.",
+    "sectionMissing": "The section {section} of the body is missing. The draft is not opened.",
+    "generic": "The server refused the request ({code}). Try again, or tell a maintainer."
+  }
+}

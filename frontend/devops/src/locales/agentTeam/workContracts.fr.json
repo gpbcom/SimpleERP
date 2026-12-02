@@ -1,0 +1,50 @@
+{
+  "title": "Contrats de travail",
+  "columns": {
+    "ticket": "Ticket",
+    "startingCommit": "Commit de départ",
+    "version": "Version",
+    "gapsAndOverlaps": "Manques et recouvrements",
+    "requiredChecks": "Contrôles requis",
+    "state": "État"
+  },
+  "facets": {
+    "ticket": "Ticket",
+    "gapsAndOverlaps": "Manques et recouvrements",
+    "state": "État"
+  },
+  "kpi": {
+    "count": "Contrats de travail",
+    "needsAttention": "À traiter",
+    "newThisMonth": "Nouveaux ce mois-ci",
+    "countByState": "Nombre par état"
+  },
+  "views": {
+    "all": "Tous",
+    "needsAttention": "À traiter",
+    "recentlyChanged": "Modifiés récemment"
+  },
+  "badges": {
+    "draft": "Brouillon",
+    "proposed": "Proposé",
+    "approved": "Approuvé",
+    "refused": "Refusé",
+    "closed": "Clos",
+    "abandoned": "Abandonné"
+  },
+  "gaps": {
+    "none": "aucun",
+    "one": "1 manque",
+    "many": "{count} manques"
+  },
+  "chart": "Nombre par état",
+  "empty": "Aucun contrat de travail pour le moment",
+  "actions": {
+    "new": "Nouveau contrat de travail",
+    "changeState": "Changer l'état",
+    "tag": "Étiqueter",
+    "export": "Exporter",
+    "delete": "Supprimer",
+    "open": "Ouvrir"
+  }
+}

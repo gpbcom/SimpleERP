@@ -1,0 +1,46 @@
+{
+  "title": "Approbation des contrats",
+  "waiting": "En attente : {count}",
+  "columns": {
+    "ticket": "Ticket",
+    "title": "Titre",
+    "version": "Version",
+    "start": "Départ",
+    "roles": "Rôles",
+    "flags": "Signaux",
+    "costSoFar": "Coût à ce jour"
+  },
+  "flags": {
+    "none": "aucun",
+    "overlap": "{count} chevauchement",
+    "gap": "{count} lacune"
+  },
+  "detail": {
+    "title": "Ticket {ticket}",
+    "criteria": "Critères d'acceptation ({count}), chacun avec une vérification",
+    "order": "Ordre",
+    "checks": "Vérifications requises",
+    "evidence": "Preuves de remise",
+    "changes": "Modifié depuis la version {version}"
+  },
+  "fields": {
+    "comment": "Commentaire"
+  },
+  "actions": {
+    "openTheContract": "Ouvrir le contrat",
+    "refuseAndStopTheRun": "Refuser et arrêter la run",
+    "askForARevision": "Demander une révision",
+    "approveVersion": "Approuver la version {version}"
+  },
+  "states": {
+    "empty": "Aucun contrat n'attend d'approbation",
+    "error": "Les contrats ne peuvent pas être affichés",
+    "errorWhy": "Les contrats en attente d'approbation n'ont pas pu être lus. Réessayez dans un instant.",
+    "readOnly": "Ce contrat est dans un état verrouillé. Ses valeurs sont affichées et aucune action n'est proposée.",
+    "notDone": "Le contrat n'est pas approuvé",
+    "notDoneWhy": "L'action a été refusée. Le ticket reste en Prêt et les workers ne démarrent pas.",
+    "overlapLeft": "Un chevauchement reste sur {file}, attribué à {first} et à {second}. Résolvez-le, puis approuvez à nouveau.",
+    "commentRequired": "Un commentaire est requis",
+    "commentRequiredWhy": "Écrivez un commentaire pour l'Architecte avant de demander une révision ou de refuser le contrat."
+  }
+}
