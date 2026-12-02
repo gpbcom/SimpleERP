@@ -1,0 +1,8 @@
+$ uv run --all-packages pytest backend/shared/entities/tests -q -n 2 -o verbosity_assertions=2 --basetemp /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-294251-hiohyw_k-pytest/backend-shared-entities-tests
+(cwd ., on the ticket's own files only)
+
+bringing up nodes...
+bringing up nodes...
+
+.................................................                        [100%]
+49 passed in 0.55s

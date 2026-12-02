@@ -4,6 +4,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_devops.models.config.copies.copies_config import CopiesConfig
 from erp_devops.models.config.exceptions import SEDevopsConfigInvalidStore, SEDevopsConfigInvalidTriageTargets
 from erp_devops.models.config.intake.github_app_config import GithubAppConfig
 from erp_devops.models.config.intake.intake_config import IntakeConfig
@@ -20,6 +21,7 @@ class DevopsConfig(BaseModel):
         github (GithubAppConfig): How the intake reaches GitHub as its App.
         triage_targets (TriageTargetsConfig): The target times of every severity level (BR-F25-14).
         store (StoreConfig): Where the agent runs, rights and audit are stored.
+        copies (CopiesConfig): Where the masked copies are made, read and audited (BR-F25-04, BR-F25-13).
 
     Notes:
         - The address and the port are uvicorn's options, never the service's configuration.
@@ -36,6 +38,7 @@ class DevopsConfig(BaseModel):
     )
 
     store: StoreConfig = Field(default_factory=StoreConfig, description="Where the runs, rights and audit are stored.")
+    copies: CopiesConfig = Field(default_factory=CopiesConfig, description="The settings of the masked copies.")
 
     @field_validator("store", mode="before")
     def validate_store(cls, value: JsonValue) -> JsonValue:

@@ -28,7 +28,10 @@
 > board with T1.24, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The agent run records, the agents' rights
 > and the audit trail are in place too (T1.12): their routes are `/v1/agent-runs`, `/v1/agent-rights` and `/v1/audit`, and
-> they keep their files as set by the `store` section. The workflow step that sends the records comes with T1.04 and
+> they keep their files as set by the `store` section. The masked copy of a reporting company and its MCP server are in
+> place too (T1.20, see [masked copies](#masked-copies)). The bug job that reproduces a bug on that copy comes with
+> T1.21, the sources of hosted companies come later, and the country-specific lists with T11. The workflow step that
+> sends the records comes with T1.04 and
 > T1.23, the costs and budgets with T1.25, and the governance screens with T1.33.
 
 ## 📑 Table of contents
@@ -87,6 +90,10 @@ AGPL code (D388). Each ticket updates this README and its graph.
 | The control of the agents' rights and their audit | [UC-F25-17](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), [D452](../../docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md) |
 | The agents' access: read-only on production, never merge or deploy | [D435](../../docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md), [BR-F25-04](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md), [BR-F25-05](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md) |
 | Every agent run metered and audited | [BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md) |
+| The masked copy a bug is reproduced on, read by the agents of a run | [D442](../../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md), [UC-F25-08](../../docs/specs/02-functional/f25-devops-agents/use-cases/03-bugs/uc-f25-08-reproduce-a-bug-on-the-managed-simpleerp.md) |
+| The country pack that picks the masking of a copy | [BR-F25-01](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-01-agents-follow-the-country-pack.md) |
+| A health-data company is never copied | [BR-F25-13](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-13-health-data-out-of-reach.md) |
+| Every read of a copy is audited, and writes are refused | [REQ-T09-07](../../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-07-read-only-namespace-access.md) |
 
 ## 💼 Business logic
 
@@ -179,6 +186,16 @@ of customers out of GitHub.
   bases and its own models package in the shape of [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md):
   its enums in `enums.py` and its `SE` exceptions grouped beside them, so that it never depends on the core's models.
   The boundary test of [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
+
+- **Agents read a masked copy, never production.** An agent of a run reads only the copy of one reporting company, made
+  for that run, never the live namespace of the company ([D442](../../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md),
+  [BR-F25-04](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md)).
+  The copy is masked by the rules of the company's country: personal data, secrets and matching text are replaced, so
+  that a bug is reproduced without the customer's data ([BR-F25-01](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-01-agents-follow-the-country-pack.md)).
+  A company in a health sector is never copied: its record is held for a person
+  ([BR-F25-13](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-13-health-data-out-of-reach.md)).
+  Writes are refused, and every read is audited ([REQ-T09-07](../../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-07-read-only-namespace-access.md)).
+  This serves the reproduction of a bug in [UC-F25-08](../../docs/specs/02-functional/f25-devops-agents/use-cases/03-bugs/uc-f25-08-reproduce-a-bug-on-the-managed-simpleerp.md).
 
 ## ⚙️ How it works
 
@@ -431,6 +448,82 @@ The enums are in their folders' `enums.py`: [`AgentPermission`](src/erp_devops/m
 [`RightAction`](src/erp_devops/models/rights/enums.py), [`ReadTarget`](src/erp_devops/models/runs/enums.py) and
 [`WriteKind`](src/erp_devops/models/runs/enums.py), and the audit's enums.
 
+### Masked copies
+
+A run gets its copy in five steps, then reads it through five tools. The copy is built from the company's source file,
+never written to, and the agent reaches it only through the MCP server of this service. The code of the copies is in
+[`service/copies/`](src/erp_devops/service/copies/), [`service/masking/`](src/erp_devops/service/masking/),
+[`service/eligibility/`](src/erp_devops/service/eligibility/), [`api/v1/copies/`](src/erp_devops/api/v1/copies/) and
+[`api/mcp/`](src/erp_devops/api/mcp/).
+
+```mermaid
+flowchart LR
+    Agent["Agent of a run"] -->|"POST /v1/copies"| Router["CopiesRouter"]
+    Router --> Factory["CopyRefreshJobFactory"]
+    Factory --> Job["CopyRefreshJob"]
+    Job --> Source["CopyRepository.profile and snapshot<br/>read only"]
+    Job --> Guard{"HealthDataGuard"}
+    Guard -->|"health sector, not certified"| Held["Record held_for_person"]
+    Guard -->|"allowed"| Masker["Masker.mask"]
+    Masker --> Copies["CopyRepository.create<br/>one file per run"]
+    Agent -->|"GET /v1/copies/{run_id}/mcp-config"| Config["McpConfig"]
+    Agent -->|"MCP tools at /mcp"| Server["CopyMcpServer"]
+    Server --> Read["CopyReadService.read"]
+    Read --> Audit["CopyRepository.append_read"]
+    Read --> Remask["Masker.mask_value"]
+```
+
+1. **The refresh request.** `POST /v1/copies` carries the run and the company. [`CopiesRouter.refresh`](src/erp_devops/api/v1/copies/copies_router.py)
+   validates it with [`RefreshRequest`](src/erp_devops/models/copies/api/refresh_request.py) inside the endpoint, so an
+   invalid body is a `422` and never a `500`. [`CopyServices.refresh_factory`](src/erp_devops/service/copies/copy_services.py)
+   then builds a [`CopyRefreshJobFactory`](src/erp_devops/service/factories/copies/copy_refresh_job_factory.py) for it.
+2. **The profile and the health-data check.** The job reads the company's profile with
+   [`CopyRepository.profile`](src/erp_devops/storage/copy/copy_repository.py), which reads one JSON
+   file per company from `source_dir`. [`HealthDataGuard.allows`](src/erp_devops/service/eligibility/health_data_guard.py)
+   refuses a company whose sectors are unknown, and a company with a health sector while the path is not certified
+   (`hds_certified_path`). A refused company gets a `held_for_person` record, and its snapshot is never read
+   ([`CopyRefreshJob`](src/erp_devops/service/copies/copy_refresh_job.py)). Before any of this, the job reads the
+   run's existing copy: **a run stays bound to the company of its first copy** (BR-F25-04, D442), so a refresh that
+   names another company saves nothing, keeps the old copy and answers `409` with the field `company_id`. A refresh of
+   the same run for the same company replaces the copy.
+3. **The source snapshot.** For an allowed company, `CopyRepository.snapshot` reads its records, logs and events.
+   Nothing is written back to the source.
+4. **The masking.** [`Masker.mask`](src/erp_devops/service/masking/masker.py) applies the rules of the company's country
+   from [`MaskingCatalog`](src/erp_devops/models/masking/masking_catalog.py): the personal-data and secret fields, matched
+   by lower-case name, and the text patterns (e-mail addresses, international phone numbers, IBANs and bearer tokens),
+   each replaced by `[masked]` ([`conf/catalogs/masking.yaml`](conf/catalogs/masking.yaml)). A country without its own
+   entry uses `default`, until the country packs bring theirs (BR-F25-01). The result is a `ready` copy, saved by
+   [`CopyRepository.create`](src/erp_devops/storage/copy/copy_repository.py) under the run.
+5. **The mcp-config.** `GET /v1/copies/{run_id}/mcp-config` answers `409` until the copy is `ready`. Then it gives the
+   file that `claude --mcp-config` reads: one HTTP MCP server named `simpleerp-copy`, at the base address of the request
+   followed by `mcp/`, with the header `X-SimpleERP-Run` set to the run
+   ([`McpConfig`](src/erp_devops/models/copies/api/mcp_config.py), [`McpServerEntry`](src/erp_devops/models/copies/api/mcp_server_entry.py)).
+6. **The five MCP tools.** [`CopyMcpServer`](src/erp_devops/api/mcp/copy_mcp_server.py) is mounted at `/mcp` by the
+   [application factory](src/erp_devops/api/app_factory.py). Its tools are `copy_status`, `copy_logs`, `copy_events`,
+   `copy_metrics` and `copy_browse`, each marked read-only. The run comes from the header, never from the arguments, and
+   a tool that is not one of them is sent to the read service to be refused.
+7. **The read audit.** [`CopyReadService.read`](src/erp_devops/service/copies/copy_read_service.py) refuses a read when
+   the run has no copy, the copy is not `ready`, the company is not the one of the run, or the page is unknown. Every
+   read, served or refused, is appended by [`CopyRepository.append_read`](src/erp_devops/storage/copy/copy_repository.py)
+   with no value read. A served answer is masked again with the country's rules before it leaves.
+
+The refresh is a job of the closed service's own lifecycle: [`CopyRefreshJob`](src/erp_devops/service/copies/copy_refresh_job.py)
+is an `AsyncRunnable`, created by a `RunnableFactory`, and the application's lifespan runs the MCP session manager
+([`AppLifespan`](src/erp_devops/api/app_lifespan.py)). See [Lifecycle](#lifecycle).
+
+### Lifecycle
+
+[`erp_devops/lifecycle/`](src/erp_devops/lifecycle/) holds the closed service's own lifecycle, apart from the AGPL
+`erp_lifecycle`, so that no AGPL code is linked into this service (D388). It has three parts:
+
+- [`Runnable`](src/erp_devops/lifecycle/runnables/runnable.py), a synchronous job with `initialize`, `run` and `close`,
+  and `execute` that calls the three and closes whatever happens;
+- [`AsyncRunnable`](src/erp_devops/lifecycle/runnables/async_runnable.py), the same three steps as coroutines;
+- [`RunnableFactory`](src/erp_devops/lifecycle/factories/runnable_factory.py), the abstract factory whose `create()`
+  builds a runnable. The concrete factories are in `service/factories/`.
+
+Their inputs go to the constructor and their results are read from attributes afterwards.
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/devops](.graphify/graph.svg)
@@ -451,16 +544,18 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
 devops/
 ├── Dockerfile                  # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml              # The uv package, with the third-party dependencies only
-├── conf/                       # app.yaml (the `intake`, `github` and `triage_targets` sections), logger.yaml and the catalogues
-│   └── catalogs/               # error_codes, sanitiser_patterns and security_terms
+├── conf/                       # app.yaml (the `intake`, `github`, `triage_targets`, `store` and `copies` sections), logger.yaml and the catalogues
+│   └── catalogs/               # error_codes, masking, sanitiser_patterns and security_terms
 ├── src/erp_devops/
 │   ├── api/                    # The FastAPI application
 │   │   ├── app_factory.py      # AppFactory: create(), served by uvicorn, and build()
 │   │   ├── app_lifespan.py     # AppLifespan, which logs the start and the stop
 │   │   ├── dependencies.py     # The get_* providers, which read the services from app.state
 │   │   ├── exception_handlers/ # ProblemHandler, ReadProblemHandler and OperationProblemHandler, SE errors in problem+json
+│   │   ├── mcp/                # copy_mcp_server.py: CopyMcpServer, the five read-only tools of a copy
 │   │   └── v1/                 # health.py, the routers of version 1, one module per resource
 │   │       ├── audit/          # audit_router.py: GET /v1/audit
+│   │       ├── copies/         # copies_router.py: POST /v1/copies, GET /v1/copies/{run_id} and its mcp-config
 │   │       ├── intake/         # requests.py, user_features.py and user_tickets.py
 │   │       ├── rights/         # agent_rights_router.py: the rights of the agents
 │   │       └── runs/           # agent_run_router.py: the runs and the reads of the agents
@@ -468,6 +563,9 @@ devops/
 │   │   ├── entity_operations.py # EntityOperations: create, update, delete, list and _unsupported()
 │   │   ├── base_service.py     # BaseService: EntityOperations plus get
 │   │   └── base_repository.py  # BaseRepository: EntityOperations plus read
+│   ├── lifecycle/              # The closed service's own Runnable, AsyncRunnable and RunnableFactory, apart from erp_lifecycle (D388)
+│   │   ├── factories/          # runnable_factory.py: RunnableFactory, the abstract factory of a runnable
+│   │   └── runnables/          # runnable.py (Runnable) and async_runnable.py (AsyncRunnable)
 │   ├── models/                 # The Pydantic models, their enums.py and their SE exceptions, grouped per folder
 │   │   ├── audit/              # AuditEntry, AuditQuery, AuditPage: enums.py (kinds, decisions), exceptions/
 │   │   ├── base/               # NoPayload, the empty payload of an operation
@@ -492,6 +590,10 @@ devops/
 │   │   ├── agent_run/          # AgentRunService: records a run, decides its reads and writes, and audits them
 │   │   ├── audit/              # AuditService: records and queries the audit trail, AuditingService: the base that audits
 │   │   ├── configuration/      # ConfigurationService, devops_config_errors.py
+│   │   ├── copies/             # CopyServices, CopyReadService, CopyRefreshJob and their SE errors in exceptions/
+│   │   ├── eligibility/        # HealthDataGuard: refuses a company that may not be copied (BR-F25-13)
+│   │   ├── factories/copies/   # CopyRefreshJobFactory, the job of one refresh
+│   │   ├── masking/            # Masker: masks a snapshot, and any value read, by the country's rules
 │   │   ├── health/             # HealthService
 │   │   ├── log/                # LogService, logging_errors.py
 │   │   ├── request/            # RequestService, the flow of a submission, intake_errors.py and screenshot_errors.py
@@ -504,6 +606,7 @@ devops/
 │       ├── agent_run/          # AgentRunRepository, one record per run, with exceptions/
 │       ├── audit/              # AuditRepository, the append-only trail, with exceptions/
 │       ├── configuration/      # ConfigurationRepository, config_storage_errors.py
+│       ├── copy/               # CopyRepository: the masked copies, the live data and the record of reads, with exceptions/
 │       ├── request/            # RequestRepository, intake_record_errors.py
 │       ├── user_ticket/        # UserTicketRepository, the calls to GitHub for the tickets and their features
 │       ├── vulnerability/      # VulnerabilityRepository, the private advisories of GitHub
@@ -533,6 +636,22 @@ The agent routes answer under `/v1`:
 | `POST /v1/agent-rights` | Grants or revokes one right of the agents |
 | `GET /v1/agent-rights?repository=` | Lists the rights in force on one repository |
 | `GET /v1/audit` | Gives one page of the audit trail |
+
+The masked copies answer under `/v1/copies`, and the MCP server of the copies is mounted at `/mcp`:
+
+| Route | Does |
+| --- | --- |
+| `POST /v1/copies` | Refreshes the copy of one company for one run: `200` with its summary, `404` when the company has no source, `409` when the run is bound to another company, `422` for an invalid body, `502` when the copy cannot be made |
+| `GET /v1/copies/{run_id}` | Gives the summary of the copy of a run, or `404` |
+| `GET /v1/copies/{run_id}/mcp-config` | Gives the file `claude --mcp-config` reads, or `409` while the copy is not ready |
+| `mcp/` under the base address | The MCP endpoint of the copies, with the header `X-SimpleERP-Run` and the five read tools |
+
+To give an agent its copy, save the configuration and start the agent with it:
+
+```bash
+curl http://localhost:8000/v1/copies/<run_id>/mcp-config > mcp.json
+claude --mcp-config mcp.json
+```
 
 The image is built from the repository root, as every service's is:
 
@@ -568,12 +687,24 @@ runs, `data/agent_runs.jsonl`), `rights_path` (the rights of the agents, `data/a
 audit trail, `data/audit.jsonl`). [`StoreConfig`](src/erp_devops/models/store/store_config.py) refuses a path that is
 empty, and three paths that are not all distinct.
 
+The `copies` section of [`conf/app.yaml`](conf/app.yaml) gives the folders and the rules of the masked copies:
+
+- `source_dir` (`data/sources`), where each company's source is one JSON file, `<company_id>.json`, read and never written;
+- `copies_dir` (`data/copies`), where each run's copy is saved;
+- `audit_path` (`data/audit/copy_reads.jsonl`), where every read of a copy is appended;
+- `masking_catalog_path` (`conf/catalogs/masking.yaml`), the masking rules;
+- `health_data_sectors` (`SC09` by default), the sector codes that hold health data, and `hds_certified_path` (`false`),
+  whether the path that makes the copy is certified for health data hosting. With `false`, a company in a health sector
+  is held for a person.
+
 The three catalogues of [`conf/catalogs/`](conf/catalogs/) are data, not code:
 
 - [`sanitiser_patterns.yaml`](conf/catalogs/sanitiser_patterns.yaml): the regular expressions removed from a summary
   before it leaves the service (BR-F25-13);
 - [`security_terms.yaml`](conf/catalogs/security_terms.yaml): the lower-case terms that make a report a possible
   vulnerability, kept private (BR-F25-12);
+- [`masking.yaml`](conf/catalogs/masking.yaml): the fields and the text patterns masked in a copy, by country; `default`
+  until the country packs bring their own (BR-F25-01, BR-F25-04). Its country-specific lists come with T11;
 - [`error_codes.yaml`](conf/catalogs/error_codes.yaml): the codes of the errors the API answers with, `DEVOPS-INTAKE-01` to
   `DEVOPS-INTAKE-03` and `DEVOPS-REQUEST-01`, read by the problem handlers (D122).
 

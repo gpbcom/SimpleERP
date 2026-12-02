@@ -23,7 +23,8 @@
 > in [`shared/`](shared/README.md) (T0.05 to T0.13) and the first service, [`platform`](platform/README.md)
 > (T0.14 and T0.18). Phase P1 staged the closed [`devops`](devops/README.md) service (T1.06), its closed intake API (T1.08) and the triage of a request with its target times (T1.11), which imports
 > neither `erp_models` nor `shared/`. The same service now records the agent runs with their reads and writes, the
-> rights of the agents and the audit trail (T1.12). Epic E1.10 is moving the services up to `backend/<service>/`: T1.37 has moved
+> rights of the agents and the audit trail (T1.12), and the masked copies of the reporting companies that the agents
+> read, with their MCP server (T1.20). Epic E1.10 is moving the services up to `backend/<service>/`: T1.37 has moved
 > them, and T1.38 to T1.44 are still to come. The business services (customers, accounting, stock and the others) are
 > not built yet: they come from phase P2 onwards, following the [roadmap](../docs/specs/00-vision/roadmap/phases/README.md).
 
@@ -50,7 +51,7 @@ The back end is a Python mono-repo part of the layout of
 | [`models/`](models/) | `erp_models`: the Pydantic models of every public contract (resources, events, money, paging, errors), with their `SE` exceptions | [models](models/README.md) |
 | [`shared/`](shared/) | Libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, event outbox, metering client, country-pack rules, test helpers | [shared](shared/README.md) |
 | [`platform/`](platform/) | The open service, recognised by its `Dockerfile`: the skeleton the next services copy (health check, problem+json errors, company context, OpenAPI contract check) | [platform](platform/README.md) |
-| [`devops/`](devops/) | The closed DevOps service of the hosted edition ([D388](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)), recognised by its `Dockerfile`: its closed intake API, triage and agent runs, rights and audit, third-party imports only | [devops](devops/README.md) |
+| [`devops/`](devops/) | The closed DevOps service of the hosted edition ([D388](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)), recognised by its `Dockerfile`: its closed intake API, triage, agent runs, rights and audit, and the masked copies that agents read through MCP, third-party imports only | [devops](devops/README.md) |
 
 **Layout revised ([D576](../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** Epic E1.10 of P1 moves each service to `backend/<service>/`, found by its
 `Dockerfile`. T1.37 has moved the services, and T1.38 to T1.44 are still to come. Those tickets keep only the layers
@@ -153,7 +154,9 @@ The dependencies point one way, down to the contracts:
 
 Today the services are [`platform`](platform/README.md), the skeleton the next services copy, and the closed
 [`devops`](devops/README.md) service, which depends on third-party packages only and copies no AGPL code
-([D388](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)). Its code belongs in a separate private
+([D388](../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md)). Its agents read only a masked copy of a
+reporting company, never the live data ([D442](../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md)),
+as the [devops README](devops/README.md#masked-copies) explains. Its code belongs in a separate private
 repository, as the [repository layout](../docs/technical/architecture/repository-layout.md) states, and it is staged
 here until then.
 
@@ -188,7 +191,7 @@ backend/
 │   ├── outbox/         # erp_outbox: the event outbox and its relay
 │   └── testing/        # erp_testing: helpers for the tests of every package
 ├── platform/           # The open service, recognised by its Dockerfile: the skeleton of the next ones
-└── devops/             # The closed DevOps service of the hosted edition: its closed intake API, triage and agent runs, third-party imports only
+└── devops/             # The closed DevOps service of the hosted edition: its closed intake API, triage, agent runs, masked copies, third-party imports only
 ```
 
 ## 🚀 Usage

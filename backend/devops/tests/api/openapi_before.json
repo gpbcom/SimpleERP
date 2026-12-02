@@ -1218,6 +1218,133 @@
         ]
       }
     },
+    "/v1/copies": {
+      "post": {
+        "description": "Answer ``POST /v1/copies``: refresh the copy of a company for a run.\n\nArgs:\n    payload (Dict[str, JsonValue]): The body, validated here with ``RefreshRequest``.\n\nReturns:\n    JSONResponse: The summary with 200, or a problem with 404, 409, 422 or 502.\n\nNotes:\n    The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.",
+        "operationId": "refresh_v1_copies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "description": "The company and run to copy.",
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh the masked copy of a run.",
+        "tags": [
+          "Copies"
+        ]
+      }
+    },
+    "/v1/copies/{run_id}": {
+      "get": {
+        "description": "Answer ``GET /v1/copies/{run_id}``: give the summary of a copy.\n\nArgs:\n    run_id (str): The run.\n\nReturns:\n    JSONResponse: The summary with 200, or a problem with 404.",
+        "operationId": "status_v1_copies__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give the state of a copy.",
+        "tags": [
+          "Copies"
+        ]
+      }
+    },
+    "/v1/copies/{run_id}/mcp-config": {
+      "get": {
+        "description": "Answer ``GET /v1/copies/{run_id}/mcp-config``: give the file ``claude --mcp-config`` reads.\n\nArgs:\n    run_id (str): The run.\n    request (Request): The request, whose base address is the one of the MCP server.\n\nReturns:\n    JSONResponse: The configuration with 200, or a problem with 404 or 409 when the copy is not ready.",
+        "operationId": "mcp_config_v1_copies__run_id__mcp_config_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give the MCP configuration of a copy.",
+        "tags": [
+          "Copies"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "description": "Answer ``GET /v1/health``.",
@@ -1754,6 +1881,10 @@
     {
       "description": "The audit trail of the agents (UC-F25-17).",
       "name": "Audit"
+    },
+    {
+      "description": "The masked copies of a company for a run (D442, BR-F25-04).",
+      "name": "Copies"
     }
   ]
 }

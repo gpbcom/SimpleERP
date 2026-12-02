@@ -1,0 +1,10 @@
+{
+  "company_id": "C-laptop-unknown",
+  "country": "FR",
+  "sectors": null,
+  "records": {
+    "customers": [
+      {"id": "CU-9", "name": "Anne Petit"}
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "company_id": "C-laptop-seeded",
+  "country": "FR",
+  "sectors": ["SC03"],
+  "records": {
+    "customers": [
+      {
+        "id": "CU-1",
+        "name": "Jeanne Martin",
+        "email": "jeanne.martin@example.fr",
+        "phone": "+33 6 12 34 56 78",
+        "iban": "FR7630006000011234567890189",
+        "balance": 1250.5
+      }
+    ],
+    "users": [
+      {
+        "id": "U-1",
+        "name": "Paul Durand",
+        "email": "paul.durand@example.fr",
+        "api_key": "sk-test-0123456789abcdef"
+      }
+    ]
+  },
+  "logs": [
+    "2027-03-01T10:00:00Z ERROR invoice INV-42 failed for jeanne.martin@example.fr",
+    "2027-03-01T10:00:01Z DEBUG Authorization: Bearer eyJhbGciOi.test.token"
+  ],
+  "events": [
+    {
+      "kind": "invoice.failed",
+      "at": "2027-03-01T10:00:00Z",
+      "detail": "Customer Jeanne Martin, IBAN FR7630006000011234567890189"
+    }
+  ],
+  "metrics": {
+    "http_requests_per_minute": 12.0,
+    "error_rate": 0.02
+  }
+}

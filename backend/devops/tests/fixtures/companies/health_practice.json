@@ -1,0 +1,10 @@
+{
+  "company_id": "C-laptop-health",
+  "country": "FR",
+  "sectors": ["SC09"],
+  "records": {
+    "patients": [
+      {"id": "PA-1", "name": "Luc Bernard", "email": "luc.bernard@example.fr"}
+    ]
+  }
+}
