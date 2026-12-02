@@ -18,7 +18,8 @@
 
 > [!NOTE]
 > **Status:** the Compose profiles, the laptop check and the Helm umbrella chart exist and install the `platform`
-> service and the back office (`T0.21`, `T0.25`, `T0.19`). The Terraform modules are interfaces with no resource yet
+> service and the back office (`T0.21`, `T0.25`, `T0.19`). The umbrella also lists the closed DevOps service, off by
+> default and never installed with a customer's SimpleERP. The Terraform modules are interfaces with no resource yet
 > (`T0.08`). The runners' cluster has its Terraform roots and its Helm chart (`T1.01`), with no cluster resource yet.
 > The full stack, backups, upgrades and the working Terraform deployment come in phase P2, epic
 > [E2.9](../docs/specs/00-vision/roadmap/phases/README.md).
@@ -53,6 +54,7 @@ from the production cluster. Its Terraform roots are in [`terraform/runners/`](t
 | Delivers | Specification |
 | --- | --- |
 | Runners in a separate, isolated European cluster | [D442](../docs/specs/06-decisions/f25-devops-agents/d442-devops-runners-isolated-cluster.md) |
+| Read-only access, never the live namespace | [REQ-T09-07](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-07-read-only-namespace-access.md) |
 | Compose and Helm from the same images | [REQ-T09-02](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-02-compose-and-helm.md) |
 | The laptop profile within 8 GB | [REQ-T09-03](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-03-laptop-profile.md) |
 | A Terraform project for OVHcloud and Scaleway | [REQ-T09-08](../docs/specs/03-technical/t09-install-backups-and-updates/requirements/req-t09-08-terraform-ovhcloud-scaleway.md) |
@@ -81,6 +83,7 @@ flowchart LR
     ci[CI: images workflow] --> img[(Images by commit SHA)]
     img --> compose[compose/: one server, laptop]
     img --> helm[helm/: umbrella chart]
+    helm -.->|devops.enabled, false by default| devops[closed DevOps service, isolated cluster only]
     tf[terraform/: network, cluster, registry, DNS] --> helm
     compose --> run[SimpleERP running]
     helm --> run
@@ -93,7 +96,8 @@ flowchart LR
 2. **Compose installs on one machine.** [`compose.yaml`](compose/compose.yaml) starts PostgreSQL, the platform service
    and the back office. The [laptop overlay](compose/compose.laptop.yaml) keeps the ports on the loopback address.
 3. **Helm installs on a cluster.** The [umbrella chart](helm/Chart.yaml) pulls one chart per image, with the same prefix
-   and tag as Compose.
+   and tag as Compose. Its [`devops`](helm/charts/devops) chart is off by default: it is the closed DevOps service, which
+   has no Kubernetes API right and reaches only the runners' namespace.
 4. **Terraform prepares the cloud.** The [roots](terraform/README.md) call six modules for network, cluster, storage,
    registry, DNS and the Helm release. The last one is meant to install the chart, once phase P2 fills the modules.
 5. **The same images are tested.** [`compose.e2e.yaml`](../compose.e2e.yaml) starts them for Playwright, so what is
@@ -126,6 +130,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder infra
 infra/
 ├── compose/       # Docker Compose profiles, the laptop installer and its checks
 ├── helm/          # The umbrella chart, one chart per image, and the runners' chart
+│   ├── charts/    # The sub-charts: platform, backoffice and the closed devops service
 │   └── runners/   # The runners' cluster chart: network policies, egress proxy, tests
 └── terraform/     # Cloud-neutral modules, provider modules, the two cloud roots
     └── runners/   # The runners' cluster roots, for OVHcloud and Scaleway

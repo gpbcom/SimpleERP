@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
 
+from erp_devops.api.app_factory import AppFactory
 from erp_devops.api.app_lifespan import AppLifespan
+from erp_devops.api.mcp.copy_mcp_server import CopyMcpServer
+from erp_devops.models.config.copies.copies_config import CopiesConfig
+from erp_devops.service.copies.copy_services import CopyServices
 
 
 class TestAppLifespan:
@@ -28,3 +33,13 @@ class TestAppLifespan:
         async with application.router.lifespan_context(application):
             pass
         assert {r.name for r in caplog.records if r.levelno == logging.INFO} == {own.name}
+
+    async def test_the_mcp_session_manager_runs_while_the_application_serves(self, tmp_path: Path) -> None:
+        services = CopyServices(
+            CopiesConfig(masking_catalog_path=AppFactory.SERVICE_ROOT / "conf/catalogs/masking.yaml")
+        )
+        server = CopyMcpServer(services.read_service)
+        application = FastAPI(lifespan=AppLifespan(mcp_server=server))
+        async with application.router.lifespan_context(application):
+            assert server.mcp.session_manager._task_group is not None  # noqa: SLF001
+        assert server.mcp.session_manager._task_group is None  # noqa: SLF001

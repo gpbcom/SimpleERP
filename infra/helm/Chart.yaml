@@ -11,3 +11,6 @@ dependencies:
   - name: backoffice
     version: 0.1.0
     condition: backoffice.enabled
+  - name: devops
+    version: 0.1.0
+    condition: devops.enabled

@@ -5,6 +5,7 @@ from typing import Dict
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from erp_devops.models.config.copies.copies_config import CopiesConfig
 from erp_devops.models.config.devops_config import DevopsConfig
 from erp_devops.models.config.exceptions import SEDevopsConfigInvalidStore, SEInvalidDevopsConfigException
 from erp_devops.models.config.intake.github_app_config import GithubAppConfig
@@ -17,9 +18,15 @@ class TestDevopsConfig:
         config = DevopsConfig()
         assert config.intake == IntakeConfig()
         assert config.github == GithubAppConfig()
+        assert config.copies == CopiesConfig()
 
     def test_the_sections_are_the_intake_and_the_github_app(self) -> None:
-        assert set(DevopsConfig.model_fields) == {"intake", "github", "triage_targets", "store"}
+        assert set(DevopsConfig.model_fields) == {"intake", "github", "triage_targets", "store", "copies"}
+
+    def test_the_copies_section_round_trips(self) -> None:
+        config = DevopsConfig(copies={"copies_dir": "var/copies"})
+        assert config.copies == CopiesConfig(copies_dir="var/copies")
+        assert DevopsConfig.model_validate(config.model_dump()) == config
 
     @pytest.mark.parametrize("name", ["host", "port"])
     def test_the_address_and_the_port_are_uvicorns_not_the_services(self, name: str) -> None:

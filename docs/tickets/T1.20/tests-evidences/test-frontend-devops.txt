@@ -1,0 +1,14 @@
+$ pnpm --filter ./frontend/devops run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/devops@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-294251-hiohyw_k/frontend/devops
+> vitest run
+
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-294251-hiohyw_k/frontend/devops
+
+
+ Test Files  17 passed (17)
+      Tests  225 passed (225)
+   Start at  09:11:22
+   Duration  1.89s (environment 71%, transform 15%, import 8%, tests 5%, worker 1%)

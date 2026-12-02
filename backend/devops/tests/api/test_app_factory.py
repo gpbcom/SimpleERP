@@ -139,6 +139,14 @@ class TestAppFactory:
     def test_the_old_state_names_are_gone(self, name: str) -> None:
         assert not hasattr(self.built().state, name)
 
+    @pytest.mark.parametrize("path", ["/v1/copies", "/v1/copies/{run_id}", "/v1/copies/{run_id}/mcp-config"])
+    def test_the_openapi_document_lists_the_copies_routes(self, client: TestClient, path: str) -> None:
+        assert path in client.get("/openapi.json").json()["paths"]
+
+    def test_the_mcp_server_is_mounted_at_mcp(self) -> None:
+        mounts = [getattr(route, "path", "") for route in self.built().routes if getattr(route, "path", "") == "/mcp"]
+        assert mounts == ["/mcp"]
+
     def endpoint_routes(self, app: FastAPI) -> List[APIRoute]:
         found: List[APIRoute] = []
         for route in app.routes:
@@ -150,7 +158,7 @@ class TestAppFactory:
 
     def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
         routes = self.endpoint_routes(self.built())
-        assert len(routes) == 15
+        assert len(routes) == 18
         assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:

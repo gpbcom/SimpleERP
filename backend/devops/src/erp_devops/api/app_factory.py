@@ -13,7 +13,9 @@ from fastapi import FastAPI
 # First-party imports
 from erp_devops.api.app_lifespan import AppLifespan
 from erp_devops.api.exception_handlers.operation_problem_handler import OperationProblemHandler
+from erp_devops.api.mcp.copy_mcp_server import CopyMcpServer
 from erp_devops.api.v1.audit.audit_router import router as audit_router
+from erp_devops.api.v1.copies.copies_router import CopiesRouter
 from erp_devops.api.v1.health import router as health_router
 from erp_devops.api.v1.intake.requests import router as requests_router
 from erp_devops.api.v1.intake.user_features import router as user_features_router
@@ -26,6 +28,7 @@ from erp_devops.service.agent_run.agent_run_service import AgentRunService
 from erp_devops.service.audit.audit_service import AuditService
 from erp_devops.service.configuration.configuration_service import ConfigurationService
 from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
+from erp_devops.service.copies.copy_services import CopyServices
 from erp_devops.service.health.health_service import HealthService
 from erp_devops.service.log.log_service import LogService
 from erp_devops.service.request.request_service import RequestService
@@ -75,6 +78,7 @@ class AppFactory:
         {"name": "Agent runs", "description": "The runs of the agents and the reads they ask (BR-F25-11)."},
         {"name": "agent-rights", "description": "The rights of the agents (UC-F25-17)."},
         {"name": "Audit", "description": "The audit trail of the agents (UC-F25-17)."},
+        {"name": "Copies", "description": "The masked copies of a company for a run (D442, BR-F25-04)."},
     ]
 
     def __init__(self, config: DevopsConfig, logger: Optional[Logger] = None) -> None:
@@ -145,7 +149,12 @@ class AppFactory:
                 routers under ``/v1``.
         """
         self.logger.debug("Building the application.")
-        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(self.logger), openapi_tags=self.TAGS)
+        copies = self.config.copies.model_copy(
+            update={"masking_catalog_path": self._locate(self.config.copies.masking_catalog_path)}
+        )
+        services = CopyServices(copies, self.logger)
+        mcp_server = CopyMcpServer(services.read_service, self.logger)
+        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(self.logger, mcp_server), openapi_tags=self.TAGS)
         sanitiser_path = self._locate(self.config.intake.sanitiser_catalog_path)
         intake = self.config.intake.model_copy(
             update={
@@ -176,7 +185,9 @@ class AppFactory:
         )
         for router in routers:
             application.include_router(router)
-        self.logger.info("Built the application with %d routers.", len(routers))
+        application.include_router(CopiesRouter(services, self.logger).router)
+        application.mount("/mcp", mcp_server.asgi_app())
+        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 1)
         return application
 
     @classmethod

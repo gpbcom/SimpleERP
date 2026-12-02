@@ -38,3 +38,11 @@ store:
   runs_path: data/agent_runs.jsonl
   rights_path: data/agent_rights.jsonl
   audit_path: data/audit.jsonl
+copies:
+  source_dir: data/sources
+  copies_dir: data/copies
+  audit_path: data/audit/copy_reads.jsonl
+  masking_catalog_path: conf/catalogs/masking.yaml
+  health_data_sectors:
+    - SC09
+  hds_certified_path: false

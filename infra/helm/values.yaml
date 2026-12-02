@@ -15,3 +15,8 @@ platform:
 # Install the back-office front end. Its other defaults are in charts/backoffice/values.yaml.
 backoffice:
   enabled: true
+
+# The closed DevOps service of the isolated cluster, never installed with a customer's SimpleERP.
+# Its other defaults are in charts/devops/values.yaml.
+devops:
+  enabled: false
