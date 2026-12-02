@@ -18,7 +18,7 @@ One run is active per repository, and a run has a 30-minute timeout, a turn limi
 `.github/scripts/agents/agent_run_report.py` reports the stop reason, the turns and the cost of each run
 ([BR-F25-11](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md)).
 `.github/workflows/agent-check.yml` is the first check: a manual run that checks once, on one runner pod, that the action
-runs on a self-hosted runner. If it fails, the Claude Agent SDK in workflow steps is the fallback that D437 kept, which is
+runs on a self-hosted runner. `.github/workflows/bug.yml` is the bug job: its prompts are in `.github/prompts/bugs/`. If it fails, the Claude Agent SDK in workflow steps is the fallback that D437 kept, which is
 not built. Not built yet: the agent run record sent to the closed service comes with T1.12, the agent roles and the
 harness's CI mode with T1.05, and run checkpoints and resume with T1.15.
 

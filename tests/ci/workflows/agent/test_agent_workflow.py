@@ -8,7 +8,7 @@ import pytest
 from pydantic import JsonValue
 
 # First-party imports
-from tests.ci.workflows.helpers import jobs, runs, steps, triggers, with_of, workflow
+from tests.ci.workflows.helpers import jobs, runs, step_using, steps, triggers, with_of, workflow
 
 NAME = "agent.yml"
 
@@ -53,6 +53,8 @@ class TestAgentWorkflow:
             "extra_allowed_tools",
             "allowed_tools",
             "ref",
+            "extra_claude_args",
+            "result_schema",
         }
         assert set(self.inputs()) == expected
 
@@ -61,6 +63,31 @@ class TestAgentWorkflow:
         assert self.inputs()[name]["type"] == "string"
         assert self.inputs()[name]["required"] is False
         assert self.inputs()[name]["default"] == ""
+
+    @pytest.mark.parametrize("name", ["extra_claude_args", "result_schema"])
+    def test_the_bug_inputs_are_optional_strings_empty_by_default(self, name: str) -> None:
+        assert self.inputs()[name]["type"] == "string"
+        assert self.inputs()[name]["required"] is False
+        assert self.inputs()[name]["default"] == ""
+
+    def test_the_extra_claude_args_end_the_command_line_and_are_empty_for_every_other_caller(self) -> None:
+        args = str(with_of(step_using(NAME, "run", "anthropics/claude-code-action"))["claude_args"]).strip()
+        assert args.endswith("${{ inputs.extra_claude_args }}")
+        assert args.count("inputs.extra_claude_args") == 1
+
+    def test_the_result_schema_is_passed_as_json_schema_only_when_set(self) -> None:
+        args = str(with_of(step_using(NAME, "run", "anthropics/claude-code-action"))["claude_args"])
+        assert "inputs.result_schema != ''" in args
+        assert "--json-schema" in args
+        schema = next(step for step in steps(NAME, "run") if step.get("id") == "schema")
+        assert schema["if"] == "inputs.result_schema != ''"
+
+    @pytest.mark.parametrize("name", ["MASKED_COPY_MCP_URL", "MASKED_COPY_MCP_TOKEN", "MASKED_COPY_RUN"])
+    def test_the_masked_copy_values_are_optional_secrets_given_to_the_agent_through_env(self, name: str) -> None:
+        secrets = cast(Dict[str, Dict[str, JsonValue]], triggers(NAME)["workflow_call"]["secrets"])
+        assert secrets[name]["required"] is False
+        env = cast(Dict[str, str], step_using(NAME, "run", "anthropics/claude-code-action")["env"])
+        assert env[name] == f"${{{{ secrets.{name} }}}}"
 
     def test_the_upload_comes_after_the_agent_and_runs_only_when_an_artifact_is_named(self) -> None:
         run_steps = steps(NAME, "run")

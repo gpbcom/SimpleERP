@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "masked-copy": {
+      "type": "http",
+      "url": "${MASKED_COPY_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${MASKED_COPY_MCP_TOKEN}",
+        "X-SimpleERP-Run": "${MASKED_COPY_RUN}"
+      }
+    }
+  }
+}

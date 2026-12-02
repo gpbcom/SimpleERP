@@ -1,0 +1,15 @@
+$ uv run ruff check .github/scripts/bugs/bug_comment.py .github/scripts/bugs/reproduction_record.py .github/scripts/erp_ci/bugs/bug_comment/__init__.py .github/scripts/erp_ci/bugs/bug_comment/bug_comment.py .github/scripts/erp_ci/bugs/bug_comment/commands/__init__.py .github/scripts/erp_ci/bugs/bug_comment/commands/bug_comment_command.py .github/scripts/erp_ci/bugs/bug_comment/models/__init__.py .github/scripts/erp_ci/bugs/bug_comment/models/exceptions/__init__.py .github/scripts/erp_ci/bugs/bug_comment/models/exceptions/se_bug_comment_post_failed.py .github/scripts/erp_ci/bugs/bug_comment/models/exceptions/se_bug_comment_record_invalid.py .github/scripts/erp_ci/bugs/reproduction_record/__init__.py .github/scripts/erp_ci/bugs/reproduction_record/commands/__init__.py .github/scripts/erp_ci/bugs/reproduction_record/commands/reproduction_record_command.py .github/scripts/erp_ci/bugs/reproduction_record/models/__init__.py .github/scripts/erp_ci/bugs/reproduction_record/models/exceptions/__init__.py .github/scripts/erp_ci/bugs/reproduction_record/models/exceptions/se_reproduction_record_invalid.py .github/scripts/erp_ci/bugs/reproduction_record/reproduction_record.py tests/ci/bug_comment/helpers.py tests/ci/bug_comment/test_bug_comment.py tests/ci/bug_reproduction/helpers.py tests/ci/bug_reproduction/test_reproduction_record.py tests/ci/workflows/agent/test_agent_workflow.py tests/ci/workflows/bugs/test_bug_agents.py tests/ci/workflows/bugs/test_bug_workflow.py tests/ci/workflows/test_workflow_security.py
+(cwd ., on the ticket's own files only)
+
+All checks passed!
+Using CPython 3.13.15
+Creating virtual environment at: .venv
+   Building erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/shared/config
+   Building erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/shared/lifecycle
+   Building erp-models @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/models
+   Building erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/shared/logging
+      Built erp-lifecycle @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/shared/lifecycle
+      Built erp-logging @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/shared/logging
+      Built erp-config @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/shared/config
+      Built erp-models @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1135601-sftlft2i/backend/models
+Installed 27 packages in 13ms

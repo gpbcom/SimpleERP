@@ -1,0 +1,265 @@
+from __future__ import annotations
+
+# Standard library imports
+import json
+import re
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import ClassVar, Dict, List, Optional, Tuple
+
+# First-party imports
+from erp_ci.bugs.reproduction_record.models.exceptions import SEReproductionRecordInvalid
+
+
+class ReproductionRecord:
+    """Build, check and write the record of a reproduced bug (E-F25-07).
+
+    Attributes:
+        OUTCOMES (Tuple[str, ...]): The outcomes of the reproduce agent.
+        REPRODUCED (str): The outcome of a bug that was reproduced.
+        REPRODUCTION_KEYS (Tuple[str, ...]): The keys of the reproduction file.
+        CAUSE_KEYS (Tuple[str, ...]): The keys of the cause file.
+        LOCATION_KEYS (Tuple[str, ...]): The keys of one located cause.
+        COMMIT_PATTERN (str): The pattern of a commit hash.
+        root (Path): The checkout that every location and specification page is checked against.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - **It never prints, calls the network or writes outside the file it is given.**
+        - A path of a location or a page that leaves ``root`` is refused, as a missing one is.
+    """
+
+    OUTCOMES: ClassVar[Tuple[str, ...]] = ("reproduced", "not_reproduced", "excluded_health_data")
+    REPRODUCED: ClassVar[str] = "reproduced"
+    REPRODUCTION_KEYS: ClassVar[Tuple[str, ...]] = ("evidence", "outcome", "steps")
+    CAUSE_KEYS: ClassVar[Tuple[str, ...]] = ("causes", "specs", "status")
+    LOCATION_KEYS: ClassVar[Tuple[str, ...]] = ("explanation", "line", "path")
+    COMMIT_PATTERN: ClassVar[str] = r"[0-9a-f]{40}"
+
+    def __init__(self, root: Path, logger: Optional[Logger] = None) -> None:
+        """Create the record builder.
+
+        Args:
+            root (Path): The checkout to check locations and pages against.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.root = root
+        self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _refuse(self, message: str) -> SEReproductionRecordInvalid:
+        """Log a refusal and build its exception.
+
+        Args:
+            message (str): The sentence that says why the record is refused.
+
+        Returns:
+            SEReproductionRecordInvalid: The exception to raise.
+        """
+        self.logger.debug("Reproduction record refused: %s", message)
+        return SEReproductionRecordInvalid(message)
+
+    def _read(self, path: Path, label: str) -> Dict[str, object]:
+        """Read a JSON object from a file.
+
+        Args:
+            path (Path): The file to read.
+            label (str): What the file is, for the messages.
+
+        Returns:
+            Dict[str, object]: The JSON object.
+
+        Raises:
+            SEReproductionRecordInvalid: When the file is unreadable, is not JSON or is not an object.
+        """
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise self._refuse(f"The {label} file {path} cannot be read as JSON.") from error
+        if not isinstance(data, dict):
+            raise self._refuse(f"The {label} file {path} must hold a JSON object.")
+        self.logger.debug("Read the %s file %s.", label, path)
+        return data
+
+    def _check_keys(self, data: Dict[str, object], keys: Tuple[str, ...], label: str) -> None:
+        """Check that an object has exactly the given keys.
+
+        Args:
+            data (Dict[str, object]): The object.
+            keys (Tuple[str, ...]): The keys it must have.
+            label (str): What the object is, for the messages.
+
+        Raises:
+            SEReproductionRecordInvalid: When a key is missing or unknown.
+        """
+        if sorted(data) != sorted(keys):
+            raise self._refuse(f"The {label} must have exactly the keys {', '.join(keys)}.")
+
+    def _strings(self, value: object, label: str) -> List[str]:
+        """Check that a value is a list of non-empty strings.
+
+        Args:
+            value (object): The value.
+            label (str): What the value is, for the messages.
+
+        Returns:
+            List[str]: The strings.
+
+        Raises:
+            SEReproductionRecordInvalid: When it is not a list of non-empty strings.
+        """
+        if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
+            raise self._refuse(f"The {label} must be a list of non-empty strings.")
+        return list(value)
+
+    def _existing(self, relative: str, label: str) -> Path:
+        """Find a file of the checkout.
+
+        Args:
+            relative (str): Its path relative to the root.
+            label (str): What it is, for the messages.
+
+        Returns:
+            Path: The file.
+
+        Raises:
+            SEReproductionRecordInvalid: When it is not a file inside the checkout.
+        """
+        root = self.root.resolve()
+        found = (root / relative).resolve()
+        if root not in found.parents or not found.is_file():
+            raise self._refuse(f"The {label} {relative} is not a file of the checkout.")
+        return found
+
+    def _check_location(self, item: object) -> None:
+        """Check one located cause: its keys, its file and its line.
+
+        Args:
+            item (object): The located cause.
+
+        Raises:
+            SEReproductionRecordInvalid: When it is malformed or points at nothing.
+        """
+        if not isinstance(item, dict):
+            raise self._refuse("Every cause must be a JSON object.")
+        self._check_keys(item, self.LOCATION_KEYS, "cause")
+        path, line, explanation = item["path"], item["line"], item["explanation"]
+        if not isinstance(path, str) or not path.strip():
+            raise self._refuse("The path of a cause must be a non-empty string.")
+        if not isinstance(explanation, str) or not explanation.strip():
+            raise self._refuse(f"The explanation of the cause at {path} must be a non-empty string.")
+        if isinstance(line, bool) or not isinstance(line, int):
+            raise self._refuse(f"The line of the cause at {path} must be an integer.")
+        count = len(self._existing(path, "cause path").read_text(encoding="utf-8").splitlines())
+        if not 1 <= line <= count:
+            raise self._refuse(f"The line {line} of the cause at {path} is outside the file, which has {count} lines.")
+
+    def _cause(self, cause: Dict[str, object]) -> Dict[str, object]:
+        """Check the cause file of a reproduced bug.
+
+        Args:
+            cause (Dict[str, object]): The content of the cause file.
+
+        Returns:
+            Dict[str, object]: The cause to record.
+
+        Raises:
+            SEReproductionRecordInvalid: When the cause is malformed or cannot be located.
+        """
+        self._check_keys(cause, self.CAUSE_KEYS, "cause file")
+        causes, specs = cause["causes"], cause["specs"]
+        pages = self._strings(specs, "cited specification pages")
+        if not isinstance(causes, list):
+            raise self._refuse("The causes must be a list.")
+        match cause["status"]:
+            case "found":
+                if not causes:
+                    raise self._refuse("A found cause must locate at least one cause.")
+                for item in causes:
+                    self._check_location(item)
+                for page in pages:
+                    self._existing(page, "specification page")
+            case "unknown":
+                if causes or pages:
+                    raise self._refuse("An unknown cause must have no located cause and no specification page.")
+            case _:
+                raise self._refuse("The status of the cause must be found or unknown.")
+        return dict(cause)
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def build(
+        self, request: str, commit: str, reproduction: Dict[str, object], cause: Optional[Dict[str, object]]
+    ) -> Dict[str, object]:
+        """Check the inputs and build the record.
+
+        Args:
+            request (str): The number of the bug request.
+            commit (str): The commit that was reproduced on.
+            reproduction (Dict[str, object]): The result of the reproduce agent.
+            cause (Optional[Dict[str, object]]): The result of the root-cause agent, if any.
+
+        Returns:
+            Dict[str, object]: The record.
+
+        Raises:
+            SEReproductionRecordInvalid: When an input is invalid.
+        """
+        if not re.fullmatch(r"[1-9][0-9]*", request):
+            raise self._refuse(f"The request {request!r} must be a positive integer.")
+        if not re.fullmatch(self.COMMIT_PATTERN, commit):
+            raise self._refuse(f"The commit {commit!r} must be a full lower-case hash.")
+        self._check_keys(reproduction, self.REPRODUCTION_KEYS, "reproduction file")
+        outcome = reproduction["outcome"]
+        steps = self._strings(reproduction["steps"], "steps")
+        evidence = self._strings(reproduction["evidence"], "evidence")
+        if outcome not in self.OUTCOMES:
+            raise self._refuse(f"The outcome {outcome!r} must be one of {', '.join(self.OUTCOMES)}.")
+        recorded: Optional[Dict[str, object]] = None
+        if outcome == self.REPRODUCED:
+            if not steps or not evidence:
+                raise self._refuse("A reproduced bug must have steps and evidence.")
+            unknown: Dict[str, object] = {"status": "unknown", "causes": [], "specs": []}
+            recorded = self._cause(cause) if cause is not None else unknown
+        else:
+            if cause is not None:
+                raise self._refuse("A cause file is only for a reproduced bug.")
+            if outcome == "excluded_health_data" and (steps or evidence):
+                raise self._refuse("A bug excluded for health data must have no step and no evidence.")
+        self.logger.debug("Built the record of request %s.", request)
+        return {
+            "request": int(request),
+            "commit": commit,
+            "outcome": outcome,
+            "steps": steps,
+            "evidence": evidence,
+            "cause": recorded,
+        }
+
+    def write(self, request: str, commit: str, reproduction: Path, cause: Optional[Path], out: Path) -> None:
+        """Read the inputs, check them and write the record, or nothing.
+
+        Args:
+            request (str): The number of the bug request.
+            commit (str): The commit that was reproduced on.
+            reproduction (Path): The reproduction file.
+            cause (Optional[Path]): The cause file, if any.
+            out (Path): The record file to write.
+
+        Raises:
+            SEReproductionRecordInvalid: When an input is invalid, before anything is written.
+        """
+        record = self.build(
+            request,
+            commit,
+            self._read(reproduction, "reproduction"),
+            self._read(cause, "cause") if cause is not None else None,
+        )
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        self.logger.info("Wrote the reproduction record of request %s to %s.", request, out)
