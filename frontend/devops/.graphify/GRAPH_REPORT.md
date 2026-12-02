@@ -1,94 +1,95 @@
 # Graph Report - devops
 
 ## Corpus Check
-- 213 files · ~49,165 words
+- 238 files · ~58,232 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1371 nodes · 2705 edges · 74 communities (68 shown, 6 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 56 edges (avg confidence: 0.85)
+- 1562 nodes · 3106 edges · 75 communities (73 shown, 2 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 60 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- CandidateVerificationView.vue
+- package.json
 - AgentWorkersView.vue
+- useWorkContract.ts
 - WorkerHandoffView.vue
-- createDevopsI18n.ts
+- CandidateVerificationView.vue
 - RepairCyclesView.vue
-- ContractBody.vue
-- DraftPullRequestView.vue
-- RunResumeView.vue
-- AgentTeamList.vue
+- WorkListView.vue
+- routes.ts
+- WorkerHandoffsListView.vue
 - TriagesListView.vue
+- WorkContractsListView.vue
 - AgentRolesListView.vue
+- vue
+- createDevopsI18n.ts
 - ReportBugView.vue
-- AggregatedList.vue
-- VerificationsListView.vue
+- i18nKey
+- AgentTeamList.vue
+- RunCheckpointsListView.vue
 - agentTeamClient.ts
 - intakeClient.ts
-- RunCheckpointsListView.vue
-- ApprovalTable.vue
+- VerificationsListView.vue
+- RunResumeView.vue
 - UserTicketView.vue
-- TriageFacets.vue
-- ScreenshotMasker.vue
-- WorkContractsListView.vue
-- RequestFeatureView.vue
-- triages.ts
-- useWorkContractsList.ts
-- i18nKey
-- IntegrationView.vue
-- useScreenState.ts
 - useRunResume.ts
+- workTypes.ts
 - TriageBoardView.vue
+- ScreenshotMasker.vue
+- AggregatedList.vue
+- triages.ts
+- RequestFeatureView.vue
+- agentTeamActions.ts
+- WorkScreenFrame.vue
+- ContractApprovalView.vue
+- useContractApproval.ts
+- IntegrationView.vue
 - TriageRow.vue
 - DuplicatesView.vue
 - compilerOptions
 - compilerOptions
-- WorkerHandoffsListView.vue
-- useIntegrationText.ts
-- triageList.ts
-- TriageListTable.vue
+- TriageBadges.vue
+- useScreenState.ts
+- SpecsFeatureView.vue
 - compilerOptions
-- devDependencies
-- stores/duplicates.ts
-- package.json
-- t
-- eslint.config.js
-- useContractApproval.ts
-- agentTeamActions.ts
-- useWorkContract.ts
-- IntakeClient
-- usePagedList.ts
+- triageList.ts
+- TriageFacets.vue
+- TriageListTable.vue
 - CommitId.vue
-- vue
-- useContractApproval
-- IntegrationPicks.vue
-- pinia
-- scripts
-- useWorkContractsList
-- createIntakeClient
-- SeveritySelect.vue
-- DuplicateRow.vue
+- stores/duplicates.ts
+- BugOrFeatureRequestsView.vue
+- FacetPanel.vue
+- useIntegrationText.ts
+- useDraftText.ts
 - intakeError.ts
-- @vitejs/plugin-vue
-- useWorkerHandoffsList
-- states/OfflineBanner.vue
-- useWorkerHandoffsText.ts
+- ApprovalTable.vue
+- SpecChecksView.vue
+- DataTable.vue
+- usePagedList.ts
+- useDraftPullRequest.ts
+- FixPullRequestView.vue
+- RunsTable.vue
 - useLoadProgress
+- IntegrationPicks.vue
+- SpecPullRequestView.vue
+- @simpleerp/api-client
+- SeveritySelect.vue
+- DraftPullRequestView.vue
+- DuplicateRow.vue
+- FormField.vue
 - reload
 - useAgentTeamList
-- CountChart.vue
+- reload
 - createDuplicatesClient
-- useOnline.ts
+- emit
+- rowRecord
 - tsconfig.json
-- @types/jsdom@*
-- vite@*
-- vue-tsc@*
 
 ## God Nodes (most connected - your core abstractions)
-1. `vue` - 91 edges
-2. `i18nKey` - 37 edges
-3. `vue-router` - 26 edges
+1. `vue` - 104 edges
+2. `i18nKey` - 48 edges
+3. `vue-router` - 40 edges
 4. `post()` - 17 edges
 5. `useScreenState()` - 16 edges
 6. `compilerOptions` - 16 edges
@@ -98,313 +99,333 @@
 10. `t()` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `useAgentTeamRefusals` --indirect_call--> `show()`  [INFERRED]
-  src/views/agentTeam/shared/useScreenState.ts → src/components/triage-list/TriageFacets.vue
-- `columns` --calls--> `t()`  [INFERRED]
-  src/views/agentTeam/WorkerHandoffsListView.vue → src/views/agentTeam/shared/list/AgentTeamList.vue
-- `actions` --calls--> `t()`  [INFERRED]
-  src/views/agentTeam/WorkerHandoffsListView.vue → src/views/agentTeam/shared/list/AgentTeamList.vue
 - `resultCount` --calls--> `t()`  [INFERRED]
   src/views/lists/TriagesListView.vue → src/components/states/OfflineBanner.vue
 - `viewLabel()` --calls--> `t()`  [INFERRED]
   src/views/lists/TriagesListView.vue → src/components/states/OfflineBanner.vue
+- `useAgentTeamRefusals` --indirect_call--> `show()`  [INFERRED]
+  src/views/agentTeam/shared/useScreenState.ts → src/components/triage-list/TriageFacets.vue
+- `createDevopsRouter()` --indirect_call--> `requireRole()`  [INFERRED]
+  src/router/createDevopsRouter.ts → src/router/requireRole.ts
+- `columns` --calls--> `t()`  [INFERRED]
+  src/views/agentTeam/AgentRolesListView.vue → src/views/agentTeam/shared/list/AgentTeamList.vue
 
 ## Import Cycles
 - None detected.
 
-## Communities (74 total, 6 thin omitted)
+## Communities (75 total, 2 thin omitted)
 
-### Community 0 - "CandidateVerificationView.vue"
-Cohesion: 0.06
-Nodes (41): fetchVerification(), DataTableColumn, DataTableSort, emit, keyOf(), props, Row, selectedSet (+33 more)
+### Community 0 - "package.json"
+Cohesion: 0.05
+Nodes (51): devDependencies, axe-core@*, @axe-core/playwright@*, eslint@*, @eslint/js@*, eslint-plugin-vue@*, globals@*, jsdom@* (+43 more)
 
 ### Community 1 - "AgentWorkersView.vue"
 Cohesion: 0.06
 Nodes (37): fetchWorkers(), Params, Blocker, Money, RoleState, useWorkersText(), Worker, WorkersItem (+29 more)
 
-### Community 2 - "WorkerHandoffView.vue"
-Cohesion: 0.06
-Nodes (42): clearBlocker(), describedby, errorId, helpId, invalid, props, canClear, canStop (+34 more)
-
-### Community 3 - "createDevopsI18n.ts"
+### Community 2 - "useWorkContract.ts"
 Cohesion: 0.07
-Nodes (30): vue-router, fetchCurrentRoles(), MeAnswer, createDevopsApp(), Catalogue, createDevopsI18n(), DevopsI18n, flatten() (+22 more)
+Nodes (37): ScreenStateName, criteriaColumns, gaps, list(), overlaps, props, roleColumns, roleNames() (+29 more)
 
-### Community 4 - "RepairCyclesView.vue"
+### Community 3 - "WorkerHandoffView.vue"
+Cohesion: 0.06
+Nodes (38): fetchHandoff(), canClear, canStop, confirmStop(), decision, emit, i18n, missing (+30 more)
+
+### Community 4 - "CandidateVerificationView.vue"
+Cohesion: 0.08
+Nodes (32): fetchVerification(), BADGE_TEXT_KEYS, BADGE_TONES, badgeKey(), MAX_CYCLES, VerificationCheckRecord, VerificationFindingRecord, VerificationRecord (+24 more)
+
+### Community 5 - "RepairCyclesView.vue"
 Cohesion: 0.07
 Nodes (35): decideRepairs(), fetchRepairs(), RepairDecision, DECISIONS, t, HandoffRefusal, Repair, RepairCycles (+27 more)
 
-### Community 5 - "ContractBody.vue"
+### Community 6 - "WorkListView.vue"
 Cohesion: 0.07
-Nodes (34): criteriaColumns, gaps, list(), overlaps, props, roleColumns, roleNames(), t (+26 more)
+Nodes (35): chartBars, chips, clearFilters(), closeButton, closeDrawer(), drawerButton, drawerOpen, facetGroups (+27 more)
 
-### Community 6 - "DraftPullRequestView.vue"
+### Community 7 - "routes.ts"
 Cohesion: 0.09
-Nodes (30): askDraftChanges(), followDraft(), fetchDraft(), t, t, props, t, tone (+22 more)
+Nodes (24): vue-router, requireRole(), routes, intakeRoutes, userTicketRoutes, listRoutes, COLUMNS, FACETS (+16 more)
 
-### Community 7 - "RunResumeView.vue"
-Cohesion: 0.08
-Nodes (30): confirmAbandon(), confirming, emit, moving, position, submitMove(), t, countOf() (+22 more)
-
-### Community 8 - "AgentTeamList.vue"
-Cohesion: 0.06
-Nodes (32): activeView, AgentTeamFacetOption, bulkActions, busy, chartShown, chips, CONTROL_KEYS, createAction (+24 more)
+### Community 8 - "WorkerHandoffsListView.vue"
+Cohesion: 0.07
+Nodes (34): fetchHandoffs(), actions, columns, savedViews, actions, columns, savedViews, lookup() (+26 more)
 
 ### Community 9 - "TriagesListView.vue"
 Cohesion: 0.07
 Nodes (32): t(), allowed, busy, chips, chooseView(), clearFilters(), editFailed, empty (+24 more)
 
-### Community 10 - "AgentRolesListView.vue"
-Cohesion: 0.09
-Nodes (27): fetchRoles(), RoleState, ACTION_ROLES, ATTENTION_FIRST_ROLES, badgeKey(), ROLE_STATES, STATE_TONES, WRITES_VALUES (+19 more)
+### Community 10 - "WorkContractsListView.vue"
+Cohesion: 0.08
+Nodes (28): fetchContracts(), ContractState, AgentTeamAction, AgentTeamColumn, useWorkContractsList(), checksText(), countOf(), gapsText() (+20 more)
 
-### Community 11 - "ReportBugView.vue"
+### Community 11 - "AgentRolesListView.vue"
+Cohesion: 0.09
+Nodes (26): fetchRoles(), RoleState, ACTION_ROLES, ATTENTION_FIRST_ROLES, badgeKey(), ROLE_STATES, STATE_TONES, WRITES_VALUES (+18 more)
+
+### Community 12 - "vue"
+Cohesion: 0.16
+Nodes (26): vue, RunCheckpoint, Verification, WorkerHandoff, CountChartItem, height, max, props (+18 more)
+
+### Community 13 - "createDevopsI18n.ts"
+Cohesion: 0.08
+Nodes (23): lucide-vue-next@*, lucide-vue-next, createDevopsApp(), Catalogue, createDevopsI18n(), DevopsI18n, flatten(), LANGUAGES (+15 more)
+
+### Community 14 - "ReportBugView.vue"
 Cohesion: 0.07
 Nodes (31): ScreenshotInput, canSend, caseState, client, dialog, Failure, failure, failureOf() (+23 more)
 
-### Community 12 - "AggregatedList.vue"
+### Community 15 - "i18nKey"
 Cohesion: 0.08
-Nodes (29): attentionCount, busy, chartItems, chips, chooseView(), clearFilters(), columns, errorReference (+21 more)
+Nodes (20): workClient, i18nKey, i18n, route, i18n, id, route, i18n (+12 more)
 
-### Community 13 - "VerificationsListView.vue"
-Cohesion: 0.08
-Nodes (22): fetchVerifications(), VerificationState, AgentTeamAction, useVerificationsList(), countOf(), load(), valueOptions(), Catalogue (+14 more)
+### Community 16 - "AgentTeamList.vue"
+Cohesion: 0.06
+Nodes (26): activeView, AgentTeamFacetOption, bulkActions, busy, chartShown, chips, CONTROL_KEYS, createAction (+18 more)
 
-### Community 14 - "agentTeamClient.ts"
-Cohesion: 0.11
-Nodes (28): fetchHandoff(), list(), one(), ProblemValues, resolveBaseUrl(), scalarValues(), send(), withQuery() (+20 more)
-
-### Community 15 - "intakeClient.ts"
-Cohesion: 0.13
-Nodes (22): RETRIED_STATUSES, IntakeClientOptions, IntakeSubmission, ListPage, ListQuery, MaskRegion, RequestKind, RequestListQuery (+14 more)
-
-### Community 16 - "RunCheckpointsListView.vue"
-Cohesion: 0.13
+### Community 17 - "RunCheckpointsListView.vue"
+Cohesion: 0.10
 Nodes (24): fetchCheckpoints(), ACTION_ROLES, CHECKPOINT_STATES, DEFAULT_VIEWS, hasCause(), SAVED_VIEWS, STATE_TONES, stateKey() (+16 more)
 
-### Community 17 - "ApprovalTable.vue"
-Cohesion: 0.09
-Nodes (18): order, props, t, comment, emit, props, t, columns (+10 more)
+### Community 18 - "agentTeamClient.ts"
+Cohesion: 0.11
+Nodes (27): fetchContract(), list(), one(), ProblemValues, resolveBaseUrl(), scalarValues(), send(), withQuery() (+19 more)
 
-### Community 18 - "UserTicketView.vue"
+### Community 19 - "intakeClient.ts"
+Cohesion: 0.14
+Nodes (20): IntakeClient, RETRIED_STATUSES, IntakeClientOptions, IntakeInput, IntakeReceipt, IntakeSubmission, ListPage, ListQuery (+12 more)
+
+### Community 20 - "VerificationsListView.vue"
+Cohesion: 0.09
+Nodes (21): fetchVerifications(), VerificationState, useVerificationsList(), countOf(), load(), valueOptions(), Catalogue, find() (+13 more)
+
+### Community 21 - "RunResumeView.vue"
+Cohesion: 0.10
+Nodes (22): confirmAbandon(), confirming, emit, moving, position, submitMove(), t, countOf() (+14 more)
+
+### Community 22 - "UserTicketView.vue"
 Cohesion: 0.08
 Nodes (27): client, errorAction, errorReference, errorTitle, errorWhy, failure, FEATURE_NEXT, filedIssue (+19 more)
 
-### Community 19 - "TriageFacets.vue"
-Cohesion: 0.08
-Nodes (22): button, close(), emit, FacetGroup, FacetOption, onDocumentKey(), open, phone (+14 more)
+### Community 23 - "useRunResume.ts"
+Cohesion: 0.12
+Nodes (22): Updated, fetchCheckpoint(), fetchRuns(), ofRun(), fetchCurrentRoles(), MeAnswer, show(), useCurrentRolesStore (+14 more)
 
-### Community 20 - "ScreenshotMasker.vue"
+### Community 24 - "workTypes.ts"
+Cohesion: 0.13
+Nodes (20): WorkClient, WorkClientOptions, AgentPullRequest, AgentTicket, Reproduction, RootCause, SpecCheckReport, SpecsFeature (+12 more)
+
+### Community 25 - "TriageBoardView.vue"
+Cohesion: 0.08
+Nodes (20): props, timer, visible, i18n, { online }, Connection, useConnection(), actionsDisabled (+12 more)
+
+### Community 26 - "ScreenshotMasker.vue"
 Cohesion: 0.12
 Nodes (24): MaskArea, maskPixels(), maskScreenshot(), areaBetween(), areas, bitmap, canvas, clear() (+16 more)
 
-### Community 21 - "WorkContractsListView.vue"
+### Community 27 - "AggregatedList.vue"
+Cohesion: 0.08
+Nodes (24): attentionCount, busy, chartItems, chips, columns, errorReference, facets, groups (+16 more)
+
+### Community 28 - "triages.ts"
+Cohesion: 0.14
+Nodes (14): createTriagesClient(), attempt(), call(), TriagesClient, Triage, TriageChange, TriagePage, TriagePageWire (+6 more)
+
+### Community 29 - "RequestFeatureView.vue"
 Cohesion: 0.10
-Nodes (19): ContractState, WorkContractRow, Catalogue, find(), useWorkContractsText(), ACTION_ROLES, badgeKey(), CONTRACT_STATES (+11 more)
+Nodes (23): OnlineState, useOnline(), canSend, client, dialog, example, Failure, failure (+15 more)
 
-### Community 22 - "RequestFeatureView.vue"
-Cohesion: 0.10
-Nodes (21): canSend, client, dialog, example, Failure, failure, failureOf(), i18n (+13 more)
+### Community 30 - "agentTeamActions.ts"
+Cohesion: 0.18
+Nodes (19): abandonRun(), askDraftChanges(), clearBlocker(), followDraft(), moveRun(), post(), refuseContract(), rerunRun() (+11 more)
 
-### Community 23 - "triages.ts"
-Cohesion: 0.16
-Nodes (11): TriagesClient, Triage, TriageChange, TriagePage, TriagePageWire, TriageQuery, TriagesClientOptions, TriageWire (+3 more)
-
-### Community 24 - "useWorkContractsList.ts"
-Cohesion: 0.28
-Nodes (16): CountChartItem, KpiItem, AgentRolesListModel, RunCheckpointsListModel, AgentTeamFacet, AGENT_TEAM_PAGE_SIZE, AgentTeamListModel, AgentTeamListState (+8 more)
-
-### Community 25 - "i18nKey"
+### Community 31 - "WorkScreenFrame.vue"
 Cohesion: 0.11
-Nodes (13): TriageState, button, choose(), emit, i18n, menuOpen, i18n, props (+5 more)
+Nodes (12): useOnline(), i18n, offline, online, phase, progress, props, record (+4 more)
 
-### Community 26 - "IntegrationView.vue"
+### Community 32 - "ContractApprovalView.vue"
+Cohesion: 0.14
+Nodes (12): order, props, t, comment, emit, props, t, Catalogue (+4 more)
+
+### Community 33 - "useContractApproval.ts"
+Cohesion: 0.18
+Nodes (15): approveContract(), fetchApprovals(), ValuedProblemError, ApprovalContract, ApprovalState, ApprovalTask, Failure, LOCKED_STATES (+7 more)
+
+### Community 34 - "IntegrationView.vue"
 Cohesion: 0.12
-Nodes (18): stopRun(), fetchIntegration(), ofRun(), busy, canAct, code, finished, IntegrationContext (+10 more)
+Nodes (17): stopRun(), fetchIntegration(), busy, canAct, code, finished, IntegrationContext, item (+9 more)
 
-### Community 27 - "useScreenState.ts"
-Cohesion: 0.12
-Nodes (11): @simpleerp/api-client@*, @simpleerp/api-client, narrow, t, online, props, t, Loaded (+3 more)
-
-### Community 28 - "useRunResume.ts"
-Cohesion: 0.19
-Nodes (15): Updated, fetchCheckpoint(), fetchRuns(), RunFailure, RunRow, RunStage, failureOf(), LIVE (+7 more)
-
-### Community 29 - "TriageBoardView.vue"
-Cohesion: 0.12
-Nodes (13): actionsDisabled, COLUMNS, errorCode, failed, i18n, loading, now, { online } (+5 more)
-
-### Community 30 - "TriageRow.vue"
+### Community 35 - "TriageRow.vue"
 Cohesion: 0.18
 Nodes (15): acknowledgeBy, confirmLabel, emit, i18n, locked, props, resolveBy, severityLabel (+7 more)
 
-### Community 31 - "DuplicatesView.vue"
+### Community 36 - "DuplicatesView.vue"
 Cohesion: 0.12
 Nodes (16): useDuplicatesStore, code, enabled, errorTitle, i18n, link(), loading, { online } (+8 more)
 
-### Community 32 - "compilerOptions"
+### Community 37 - "compilerOptions"
 Cohesion: 0.11
 Nodes (17): compilerOptions, composite, isolatedModules, jsx, lib, module, moduleResolution, noEmit (+9 more)
-
-### Community 33 - "compilerOptions"
-Cohesion: 0.11
-Nodes (17): compilerOptions, composite, isolatedModules, jsx, lib, module, moduleResolution, noEmit (+9 more)
-
-### Community 34 - "WorkerHandoffsListView.vue"
-Cohesion: 0.14
-Nodes (14): HandoffState, ACTION_ROLES, HANDOFF_STATES, STATE_TONES, actions, CLOSED_STATES, COLUMN_FIELDS, columns (+6 more)
-
-### Community 35 - "useIntegrationText.ts"
-Cohesion: 0.17
-Nodes (11): IntegrationResource, Conflict, locale, props, t, time, t, Catalogue (+3 more)
-
-### Community 36 - "triageList.ts"
-Cohesion: 0.14
-Nodes (14): createTriagesClient(), attempt(), call(), TriageView, i18n, items, props, FACETS (+6 more)
-
-### Community 37 - "TriageListTable.vue"
-Cohesion: 0.15
-Nodes (11): COLUMNS, emit, i18n, onPriority(), onSeverity(), props, SEVERITIES, showPlaceholders (+3 more)
 
 ### Community 38 - "compilerOptions"
+Cohesion: 0.11
+Nodes (17): compilerOptions, composite, isolatedModules, jsx, lib, module, moduleResolution, noEmit (+9 more)
+
+### Community 39 - "TriageBadges.vue"
+Cohesion: 0.13
+Nodes (11): TriageState, button, choose(), emit, i18n, menuOpen, i18n, props (+3 more)
+
+### Community 40 - "useScreenState.ts"
+Cohesion: 0.14
+Nodes (9): narrow, t, online, props, t, Loaded, Refusal, SharedKey (+1 more)
+
+### Community 41 - "SpecsFeatureView.vue"
+Cohesion: 0.16
+Nodes (11): client, featureId, i18n, route, stateLabel(), statusOf(), t(), BoardStatus (+3 more)
+
+### Community 42 - "compilerOptions"
 Cohesion: 0.13
 Nodes (14): compilerOptions, composite, isolatedModules, lib, module, moduleResolution, noEmit, resolveJsonModule (+6 more)
 
-### Community 39 - "devDependencies"
+### Community 43 - "triageList.ts"
 Cohesion: 0.15
-Nodes (13): devDependencies, axe-core@*, @axe-core/playwright@*, eslint@*, jsdom@*, @types/node@*, @vue/test-utils@*, axe-core (+5 more)
+Nodes (12): TriageView, i18n, items, props, FACETS, TRANSITIONS, TriageChip, TriageFacet (+4 more)
 
-### Community 40 - "stores/duplicates.ts"
+### Community 44 - "TriageFacets.vue"
+Cohesion: 0.16
+Nodes (11): FacetGroup, button, close(), closeButton, emit, i18n, onKey(), open (+3 more)
+
+### Community 45 - "TriageListTable.vue"
+Cohesion: 0.16
+Nodes (10): COLUMNS, emit, i18n, onPriority(), onSeverity(), props, SEVERITIES, showPlaceholders (+2 more)
+
+### Community 46 - "CommitId.vue"
+Cohesion: 0.16
+Nodes (9): props, t, tone, stateLabel(), t, copied, props, short (+1 more)
+
+### Community 47 - "stores/duplicates.ts"
 Cohesion: 0.28
 Nodes (7): DuplicatesClient, DuplicateCandidate, DuplicatesAnswer, DuplicatesClientOptions, DuplicatesWireAnswer, FiledRequest, DuplicatesStatus
 
-### Community 41 - "package.json"
-Cohesion: 0.17
-Nodes (11): @playwright/test@*, typescript@*, engines, node, license, name, private, type (+3 more)
+### Community 48 - "BugOrFeatureRequestsView.vue"
+Cohesion: 0.21
+Nodes (9): createIntakeClient(), pagePath(), ListRequest, client, config, client, config, client (+1 more)
 
-### Community 42 - "t"
-Cohesion: 0.17
-Nodes (12): actions, columns, savedViews, actions, columns, savedViews, lookup(), resultCount (+4 more)
-
-### Community 43 - "eslint.config.js"
+### Community 49 - "FacetPanel.vue"
 Cohesion: 0.18
-Nodes (10): @eslint/js@*, eslint-plugin-vue@*, globals@*, typescript-eslint@*, vue-eslint-parser@*, @eslint/js, eslint-plugin-vue, globals (+2 more)
+Nodes (10): button, close(), emit, FacetOption, onDocumentKey(), open, phone, props (+2 more)
 
-### Community 44 - "useContractApproval.ts"
-Cohesion: 0.29
-Nodes (9): ValuedProblemError, ApprovalContract, ApprovalState, ApprovalTask, Failure, LOCKED_STATES, Overlap, ContractApprovalScreen (+1 more)
+### Community 50 - "useIntegrationText.ts"
+Cohesion: 0.19
+Nodes (9): Conflict, locale, props, t, time, Catalogue, IntegrationText, useIntegrationLocale() (+1 more)
 
-### Community 45 - "agentTeamActions.ts"
-Cohesion: 0.38
-Nodes (9): abandonRun(), moveRun(), post(), refuseContract(), rerunRun(), reviseContract(), sendBlockers(), sendToRepair() (+1 more)
+### Community 51 - "useDraftText.ts"
+Cohesion: 0.23
+Nodes (7): t, formatDate, t, find(), Tree, useDraftDate(), useDraftText()
 
-### Community 46 - "useWorkContract.ts"
-Cohesion: 0.36
-Nodes (7): stopContractRun(), fetchContract(), useAgentTeamRefusals, useScreenState(), readReason(), useWorkContract(), load()
+### Community 52 - "intakeError.ts"
+Cohesion: 0.18
+Nodes (9): RFC-9457, call(), submit(), pause(), readProblem(), toBase64(), IntakeError, IntakeErrorKind (+1 more)
 
-### Community 47 - "IntakeClient"
+### Community 53 - "ApprovalTable.vue"
+Cohesion: 0.22
+Nodes (7): DataTableColumn, columns, emit, flags(), props, rows, t
+
+### Community 54 - "SpecChecksView.vue"
+Cohesion: 0.22
+Nodes (6): createWorkClient(), attempt(), read(), client, i18n, route
+
+### Community 55 - "DataTable.vue"
 Cohesion: 0.27
-Nodes (5): IntakeClient, IntakeInput, IntakeReceipt, RequestItem, TicketDraft
+Nodes (8): DataTableSort, emit, keyOf(), props, Row, selectedSet, sortBy(), toggle()
 
-### Community 48 - "usePagedList.ts"
+### Community 56 - "usePagedList.ts"
 Cohesion: 0.20
 Nodes (6): ListState, Page, PAGE_SIZE, PagedList, PageQuery, usePagedList()
 
-### Community 49 - "CommitId.vue"
-Cohesion: 0.22
-Nodes (6): stateLabel(), t, copied, props, short, t
+### Community 57 - "useDraftPullRequest.ts"
+Cohesion: 0.29
+Nodes (7): t, DraftCommand, DraftContext, DraftProblem, DraftPullRequest, DraftScreenshot, DraftState
 
-### Community 50 - "vue"
+### Community 58 - "FixPullRequestView.vue"
 Cohesion: 0.22
-Nodes (6): vue, props, timer, visible, *.vue, LoadProgress
+Nodes (5): client, i18n, outcomeText(), route, t()
 
-### Community 51 - "useContractApproval"
+### Community 59 - "RunsTable.vue"
+Cohesion: 0.31
+Nodes (8): RunState, COLUMNS, emit, pick(), props, rows, t, TONES
+
+### Community 60 - "useLoadProgress"
 Cohesion: 0.39
-Nodes (7): approveContract(), fetchApprovals(), useContractApproval(), act(), approve(), describe(), withComment()
+Nodes (7): LoadProgress, useLoadProgress(), clear(), start(), stop(), load(), load()
 
-### Community 52 - "IntegrationPicks.vue"
+### Community 61 - "IntegrationPicks.vue"
 Cohesion: 0.32
 Nodes (7): COLUMNS, props, RESULT_KEYS, RESULT_TONES, resultLabel(), rows, t
 
-### Community 53 - "pinia"
+### Community 62 - "SpecPullRequestView.vue"
+Cohesion: 0.25
+Nodes (3): i18n, id, route
+
+### Community 63 - "@simpleerp/api-client"
 Cohesion: 0.29
-Nodes (7): dependencies, lucide-vue-next@*, pinia@*, vue@*, vue-router@*, lucide-vue-next, pinia
+Nodes (7): dependencies, pinia@*, @simpleerp/api-client@*, vue@*, vue-router@*, pinia, @simpleerp/api-client
 
-### Community 54 - "scripts"
-Cohesion: 0.29
-Nodes (7): scripts, build, dev, lint, preview, test, typecheck
-
-### Community 55 - "useWorkContractsList"
-Cohesion: 0.48
-Nodes (7): fetchContracts(), useWorkContractsList(), checksText(), countOf(), gapsText(), load(), valueOptions()
-
-### Community 56 - "createIntakeClient"
-Cohesion: 0.33
-Nodes (7): createIntakeClient(), call(), submit(), pagePath(), pause(), readProblem(), toBase64()
-
-### Community 57 - "SeveritySelect.vue"
+### Community 64 - "SeveritySelect.vue"
 Cohesion: 0.33
 Nodes (5): Severity, emit, i18n, onChange(), SEVERITIES
 
-### Community 58 - "DuplicateRow.vue"
+### Community 65 - "DraftPullRequestView.vue"
 Cohesion: 0.33
+Nodes (6): draft, loading, offline, problemText, route, t
+
+### Community 66 - "DuplicateRow.vue"
+Cohesion: 0.40
 Nodes (5): i18n, percent, props, stateLabel, t()
 
-### Community 59 - "intakeError.ts"
+### Community 67 - "FormField.vue"
 Cohesion: 0.33
-Nodes (4): RFC-9457, IntakeError, IntakeErrorKind, IntakeProblem
+Nodes (5): describedby, errorId, helpId, invalid, props
 
-### Community 60 - "@vitejs/plugin-vue"
-Cohesion: 0.33
-Nodes (4): @vitejs/plugin-vue@*, vitest@*, @vitejs/plugin-vue, vitest
-
-### Community 61 - "useWorkerHandoffsList"
-Cohesion: 0.47
-Nodes (6): fetchHandoffs(), useWorkerHandoffsList(), countOf(), load(), valueOptions(), badgeKey()
-
-### Community 62 - "states/OfflineBanner.vue"
-Cohesion: 0.40
-Nodes (4): i18n, { online }, Connection, useConnection()
-
-### Community 63 - "useWorkerHandoffsText.ts"
-Cohesion: 0.40
-Nodes (3): Catalogue, find(), useWorkerHandoffsText()
-
-### Community 64 - "useLoadProgress"
-Cohesion: 0.60
-Nodes (6): useLoadProgress(), clear(), start(), stop(), load(), load()
-
-### Community 65 - "reload"
+### Community 68 - "reload"
 Cohesion: 0.33
 Nodes (6): chooseView(), clearFilters(), onSort(), reload(), removeChip(), toggleFacet()
 
-### Community 67 - "CountChart.vue"
+### Community 70 - "reload"
 Cohesion: 0.40
-Nodes (4): height, max, props, summary
+Nodes (5): chooseView(), clearFilters(), onFacets(), reload(), removeChip()
 
-### Community 68 - "createDuplicatesClient"
+### Community 71 - "createDuplicatesClient"
 Cohesion: 1.00
 Nodes (3): createDuplicatesClient(), attempt(), call()
 
+### Community 72 - "emit"
+Cohesion: 0.67
+Nodes (3): emit, onToolbar(), run()
+
+### Community 73 - "rowRecord"
+Cohesion: 0.67
+Nodes (3): rowRecord(), rowsOf(), selectedRows
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `RFC-9457`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 655 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 773 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vue` connect `vue` to `CandidateVerificationView.vue`, `AgentWorkersView.vue`, `WorkerHandoffView.vue`, `createDevopsI18n.ts`, `RepairCyclesView.vue`, `ContractBody.vue`, `DraftPullRequestView.vue`, `RunResumeView.vue`, `AgentTeamList.vue`, `TriagesListView.vue`, `AgentRolesListView.vue`, `ReportBugView.vue`, `AggregatedList.vue`, `VerificationsListView.vue`, `RunCheckpointsListView.vue`, `ApprovalTable.vue`, `UserTicketView.vue`, `TriageFacets.vue`, `ScreenshotMasker.vue`, `WorkContractsListView.vue`, `RequestFeatureView.vue`, `useWorkContractsList.ts`, `i18nKey`, `IntegrationView.vue`, `useScreenState.ts`, `useRunResume.ts`, `TriageBoardView.vue`, `TriageRow.vue`, `DuplicatesView.vue`, `WorkerHandoffsListView.vue`, `useIntegrationText.ts`, `triageList.ts`, `TriageListTable.vue`, `stores/duplicates.ts`, `package.json`, `useContractApproval.ts`, `useWorkContract.ts`, `usePagedList.ts`, `CommitId.vue`, `IntegrationPicks.vue`, `pinia`, `SeveritySelect.vue`, `DuplicateRow.vue`, `states/OfflineBanner.vue`, `useWorkerHandoffsText.ts`, `CountChart.vue`, `useOnline.ts`?**
-  _High betweenness centrality (0.434) - this node is a cross-community bridge._
+- **Why does `vue` connect `vue` to `package.json`, `AgentWorkersView.vue`, `useWorkContract.ts`, `WorkerHandoffView.vue`, `CandidateVerificationView.vue`, `RepairCyclesView.vue`, `WorkListView.vue`, `WorkerHandoffsListView.vue`, `TriagesListView.vue`, `WorkContractsListView.vue`, `AgentRolesListView.vue`, `createDevopsI18n.ts`, `ReportBugView.vue`, `i18nKey`, `AgentTeamList.vue`, `RunCheckpointsListView.vue`, `VerificationsListView.vue`, `RunResumeView.vue`, `UserTicketView.vue`, `useRunResume.ts`, `TriageBoardView.vue`, `ScreenshotMasker.vue`, `AggregatedList.vue`, `RequestFeatureView.vue`, `WorkScreenFrame.vue`, `ContractApprovalView.vue`, `useContractApproval.ts`, `IntegrationView.vue`, `TriageRow.vue`, `DuplicatesView.vue`, `TriageBadges.vue`, `useScreenState.ts`, `SpecsFeatureView.vue`, `triageList.ts`, `TriageFacets.vue`, `TriageListTable.vue`, `CommitId.vue`, `stores/duplicates.ts`, `FacetPanel.vue`, `useIntegrationText.ts`, `useDraftText.ts`, `ApprovalTable.vue`, `SpecChecksView.vue`, `DataTable.vue`, `usePagedList.ts`, `useDraftPullRequest.ts`, `FixPullRequestView.vue`, `RunsTable.vue`, `useLoadProgress`, `IntegrationPicks.vue`, `SpecPullRequestView.vue`, `@simpleerp/api-client`, `SeveritySelect.vue`, `DraftPullRequestView.vue`, `DuplicateRow.vue`, `FormField.vue`?**
+  _High betweenness centrality (0.407) - this node is a cross-community bridge._
 - **What connects `RFC-9457` to the rest of the system?**
   _1 weakly-connected nodes found - possible missing edges._
-- **Should `CandidateVerificationView.vue` be split into smaller, more focused modules?**
-  _Cohesion score 0.05844155844155844 - nodes in this community are weakly interconnected._
-- **Why does `i18nKey` connect `i18nKey` to `CandidateVerificationView.vue`, `AgentWorkersView.vue`, `WorkerHandoffView.vue`, `createDevopsI18n.ts`, `RepairCyclesView.vue`, `ContractBody.vue`, `DraftPullRequestView.vue`, `RunResumeView.vue`, `AgentTeamList.vue`, `TriagesListView.vue`, `AgentRolesListView.vue`, `ReportBugView.vue`, `AggregatedList.vue`, `VerificationsListView.vue`, `ApprovalTable.vue`, `UserTicketView.vue`, `TriageFacets.vue`, `ScreenshotMasker.vue`, `WorkContractsListView.vue`, `RequestFeatureView.vue`, `useScreenState.ts`, `TriageBoardView.vue`, `TriageRow.vue`, `DuplicatesView.vue`, `useIntegrationText.ts`, `triageList.ts`, `TriageListTable.vue`, `SeveritySelect.vue`, `DuplicateRow.vue`, `states/OfflineBanner.vue`, `useWorkerHandoffsText.ts`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.05185185185185185 - nodes in this community are weakly interconnected._
+- **Why does `i18nKey` connect `i18nKey` to `AgentWorkersView.vue`, `useWorkContract.ts`, `WorkerHandoffView.vue`, `CandidateVerificationView.vue`, `RepairCyclesView.vue`, `WorkListView.vue`, `WorkerHandoffsListView.vue`, `TriagesListView.vue`, `WorkContractsListView.vue`, `AgentRolesListView.vue`, `createDevopsI18n.ts`, `ReportBugView.vue`, `AgentTeamList.vue`, `RunCheckpointsListView.vue`, `VerificationsListView.vue`, `RunResumeView.vue`, `UserTicketView.vue`, `TriageBoardView.vue`, `ScreenshotMasker.vue`, `AggregatedList.vue`, `RequestFeatureView.vue`, `WorkScreenFrame.vue`, `ContractApprovalView.vue`, `TriageRow.vue`, `DuplicatesView.vue`, `TriageBadges.vue`, `useScreenState.ts`, `SpecsFeatureView.vue`, `triageList.ts`, `TriageFacets.vue`, `TriageListTable.vue`, `useIntegrationText.ts`, `useDraftText.ts`, `SpecChecksView.vue`, `FixPullRequestView.vue`, `SpecPullRequestView.vue`, `SeveritySelect.vue`, `DuplicateRow.vue`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Should `AgentWorkersView.vue` be split into smaller, more focused modules?**
   _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
-- **Why does `vue-router` connect `createDevopsI18n.ts` to `CandidateVerificationView.vue`, `AgentWorkersView.vue`, `WorkerHandoffView.vue`, `WorkerHandoffsListView.vue`, `RepairCyclesView.vue`, `TriageListTable.vue`, `DraftPullRequestView.vue`, `ContractBody.vue`, `package.json`, `AgentRolesListView.vue`, `VerificationsListView.vue`, `RunCheckpointsListView.vue`, `UserTicketView.vue`, `pinia`, `WorkContractsListView.vue`, `IntegrationView.vue`, `DuplicatesView.vue`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
-- **Should `WorkerHandoffView.vue` be split into smaller, more focused modules?**
-  _Cohesion score 0.055272108843537414 - nodes in this community are weakly interconnected._
+- **Why does `vue-router` connect `routes.ts` to `package.json`, `AgentWorkersView.vue`, `useWorkContract.ts`, `WorkerHandoffView.vue`, `CandidateVerificationView.vue`, `RepairCyclesView.vue`, `WorkListView.vue`, `WorkerHandoffsListView.vue`, `WorkContractsListView.vue`, `AgentRolesListView.vue`, `createDevopsI18n.ts`, `i18nKey`, `RunCheckpointsListView.vue`, `VerificationsListView.vue`, `UserTicketView.vue`, `workTypes.ts`, `IntegrationView.vue`, `DuplicatesView.vue`, `SpecsFeatureView.vue`, `TriageListTable.vue`, `BugOrFeatureRequestsView.vue`, `SpecChecksView.vue`, `FixPullRequestView.vue`, `SpecPullRequestView.vue`, `@simpleerp/api-client`, `DraftPullRequestView.vue`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Should `useWorkContract.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.06753006475485661 - nodes in this community are weakly interconnected._

@@ -85,7 +85,7 @@ query.addEventListener('change', (event) => applyTheme(event.matches))
 }
 .shell {
   display: grid;
-  grid-template-columns: 16rem 1fr;
+  grid-template-columns: 16rem minmax(0, 1fr);
   grid-template-rows: 3.5rem 1fr;
   min-height: 100vh;
 }
@@ -119,11 +119,12 @@ query.addEventListener('change', (event) => applyTheme(event.matches))
   color: var(--color-primary);
 }
 .content {
+  min-width: 0;
   padding: var(--space-4);
 }
 @media (max-width: 720px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 3.5rem auto 1fr;
   }
   .side-nav {

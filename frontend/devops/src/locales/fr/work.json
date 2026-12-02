@@ -1,0 +1,297 @@
+{
+  "nav": {
+    "work": {
+      "studyNotes": "Notes d'étude",
+      "agentPullRequests": "Pull requests des agents",
+      "agentTickets": "Tickets des agents",
+      "reproductions": "Reproductions",
+      "specCheckReports": "Rapports de contrôle des specs",
+      "specsFeatures": "Fonctionnalités des specs"
+    }
+  },
+  "work": {
+    "common": {
+      "errorTitle": "L'écran ne peut pas être chargé",
+      "errorWhy": "Le service n'a pas répondu.",
+      "loading": "Chargement de l'écran",
+      "masked": "Masqué",
+      "offlineMessage": "Indisponible hors ligne : passez en ligne. Ce qui est à l'écran reste visible, toute action est désactivée et rien n'est mis en attente tant que la connexion n'est pas rétablie.",
+      "offlineTitle": "Indisponible hors ligne",
+      "retry": "Réessayer"
+    },
+    "list": {
+      "approvalOff": "Sans étiquette",
+      "approvalOn": "Étiquette posée",
+      "ask": "Interroger cette liste",
+      "chart": "Graphique",
+      "chartTitle": "Nombre par",
+      "clearFilters": "Effacer les filtres",
+      "clearSelection": "Effacer la sélection",
+      "closeFilters": "Fermer les filtres",
+      "delete": "Supprimer",
+      "emptyTitle": "Rien pour le moment",
+      "emptyWhy": "Les nombres, totaux, facettes et le graphique ne portent que sur les enregistrements que vous pouvez voir.",
+      "export": "Exporter",
+      "filter": "Filtrer",
+      "filters": "Filtres",
+      "footnote": "Les nombres, totaux, facettes et le graphique ne portent que sur les enregistrements que vous pouvez voir.",
+      "kpis": {
+        "total": "Total"
+      },
+      "new": "Nouveau",
+      "noResultTitle": "Aucun résultat pour ces filtres",
+      "noResultWhy": "Modifiez ou retirez un filtre pour voir plus d'enregistrements.",
+      "of": "sur",
+      "plainWords": "Décrivez ce que vous voulez voir...",
+      "removeFilter": "Retirer",
+      "results": "résultats",
+      "select": "Sélectionner",
+      "selected": "sélectionnés",
+      "tag": "Étiqueter",
+      "view": "Vue",
+      "views": {
+        "all": "Toutes",
+        "recent": "Modifiées récemment"
+      }
+    },
+    "states": {
+      "recorded": "Enregistré",
+      "in-review": "En revue",
+      "proposed": "Proposé",
+      "checked": "Vérifié",
+      "open": "Ouvert",
+      "waiting": "En attente",
+      "declined": "Refusé",
+      "active": "Actif",
+      "run": "Lancé",
+      "passed": "Réussi",
+      "failed": "Échoué"
+    },
+    "study": {
+      "title": "Étude",
+      "empty": "Aucune étude en cours",
+      "readOnly": "Lecture seule : toujours en lecture seule",
+      "recorded": "Enregistré",
+      "request": "Demande",
+      "specsRead": "Specs lues",
+      "codeRead": "Code lu",
+      "summary": "Résumé",
+      "notices": "Remarques"
+    },
+    "specPullRequest": {
+      "title": "Pull request de specs",
+      "empty": "Aucune pull request",
+      "readOnly": "Lecture seule : les mainteneurs commentent. Les agents écrivent.",
+      "number": "Pull request",
+      "repository": "Dépôt",
+      "branch": "Branche",
+      "changes": "Changements",
+      "change": "Changement",
+      "pages": "Pages",
+      "checks": "Contrôles",
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "backToAgent": "Un contrôle a échoué : la pull request retourne à l'agent.",
+      "toReview": "Tous les contrôles ont réussi : le mainteneur peut la relire.",
+      "reportLink": "Ouvrir le rapport de contrôle des specs",
+      "githubLink": "Ouvrir sur GitHub"
+    },
+    "specsFeature": {
+      "title": "Fonctionnalité des specs",
+      "empty": "Aucune fonctionnalité",
+      "readOnly": "Lecture seule : les mainteneurs retirent l'étiquette",
+      "issue": "Ticket GitHub",
+      "specPullRequest": "Pull request de specs",
+      "tickets": "Tickets",
+      "labelOn": "Étiquette d'approbation posée",
+      "labelOff": "Étiquette d'approbation retirée",
+      "removeOnGithub": "Les mainteneurs retirent l'étiquette sur GitHub.",
+      "board": {
+        "Backlog": "Backlog",
+        "Ready": "Prêt"
+      },
+      "state": {
+        "active": "Actif"
+      }
+    },
+    "specChecks": {
+      "title": "Contrôles des specs",
+      "empty": "Tous les contrôles ont réussi",
+      "readOnly": "Lecture seule : toujours en lecture seule",
+      "review": "Le mainteneur peut relire la pull request.",
+      "pullRequest": "Pull request",
+      "pullRequestState": {
+        "in-review": "En revue",
+        "proposed": "Proposé",
+        "checked": "Vérifié",
+        "open": "Ouvert",
+        "waiting": "En attente",
+        "declined": "Refusé"
+      },
+      "unsourced": "Sans source",
+      "contradictions": "Contradictions",
+      "toolChecks": "Contrôles des outils",
+      "tool": {
+        "links": "Liens",
+        "templates": "Modèles",
+        "prose": "Rédaction",
+        "coverage": "Couverture"
+      },
+      "toolPassed": "réussi",
+      "toolFailed": "échoué",
+      "result": "Résultat :",
+      "results": {
+        "passed": "Réussi",
+        "back-to-agent": "Retour à l'agent"
+      }
+    },
+    "reproduce": {
+      "title": "Reproduire",
+      "empty": "Aucune reproduction en cours",
+      "readOnly": "Lecture seule : masqué, en lecture seule",
+      "requestTitle": "Demande",
+      "state": {
+        "active": "Actif"
+      },
+      "healthExcluded": "Les données de santé sont exclues de cette reproduction.",
+      "cannotReproduce": "Le bogue n'a pas pu être reproduit",
+      "cannotReproduceWhy": "L'agent n'a trouvé aucune erreur correspondante, donc aucune étape n'est affichée.",
+      "logsTitle": "Journaux",
+      "stepsTitle": "Étapes",
+      "evidenceTitle": "Preuves"
+    },
+    "rootCause": {
+      "title": "Cause racine",
+      "empty": "Aucune cause pour le moment",
+      "readOnly": "Lecture seule : toujours en lecture seule",
+      "trace": "Trace",
+      "cause": "Cause",
+      "unknown": "La cause est inconnue pour le moment.",
+      "location": "Emplacement"
+    },
+    "fixPullRequest": {
+      "title": "Pull request de correctif",
+      "empty": "Aucun correctif pour le moment",
+      "readOnly": "Lecture seule : les mainteneurs fusionnent",
+      "state": {
+        "in-review": "En revue",
+        "proposed": "Proposé",
+        "checked": "Vérifié",
+        "open": "Ouvert",
+        "waiting": "En attente",
+        "declined": "Refusé"
+      },
+      "tests": "Tests",
+      "test": "Test",
+      "beforeFix": "Avant le correctif",
+      "afterFix": "Après le correctif",
+      "notRun": "Non lancé",
+      "outcome": {
+        "passed": "Réussi",
+        "failed": "Échoué"
+      },
+      "notReproduced": "Non reproduit : un test a réussi avant le correctif, donc l'exécution s'est arrêtée.",
+      "fix": "Correctif",
+      "branch": "Branche",
+      "check": {
+        "passed": "réussi",
+        "failed": "échoué"
+      },
+      "pullRequest": "Pull request",
+      "toReview": "Prête pour la relecture d'un mainteneur.",
+      "onGithub": "Ouvrir #{number} sur GitHub"
+    },
+    "productTicket": {
+      "title": "Ticket produit",
+      "empty": "Aucun ticket",
+      "readOnly": "Lecture seule : les mainteneurs approuvent",
+      "active": "Actif",
+      "issue": "Ticket GitHub",
+      "family": "Famille",
+      "approvalLabel": "Étiquette d'approbation",
+      "labelOn": "Posée",
+      "labelOff": "Retirée",
+      "boardStatus": "Statut du tableau",
+      "backlog": "Backlog",
+      "ready": "Prêt",
+      "links": "Liens",
+      "approveOnGithub": "Les mainteneurs approuvent sur GitHub.",
+      "triage": "Tri",
+      "severity": "Gravité",
+      "priority": "Priorité",
+      "targets": "Cibles"
+    },
+    "studyNotes": {
+      "title": "Notes d'étude",
+      "columns": {
+        "request": "Demande",
+        "state": "État"
+      },
+      "kpis": {
+        "total": "Notes d'étude"
+      }
+    },
+    "agentPullRequests": {
+      "title": "Pull requests des agents",
+      "columns": {
+        "repository": "Dépôt",
+        "state": "État",
+        "kind": "Type"
+      },
+      "kpis": {
+        "count": "Pull requests des agents",
+        "attention": "demandent de l'attention (ouvertes)"
+      }
+    },
+    "agentTickets": {
+      "title": "Tickets des agents",
+      "columns": {
+        "issue": "Ticket GitHub",
+        "state": "État"
+      },
+      "kpis": {
+        "total": "Tickets des agents"
+      }
+    },
+    "reproductions": {
+      "title": "Reproductions",
+      "columns": {
+        "request": "Demande",
+        "state": "État"
+      },
+      "kpis": {
+        "count": "Reproductions"
+      }
+    },
+    "specCheckReports": {
+      "title": "Rapports de contrôle des specs",
+      "columns": {
+        "pullRequest": "Pull request",
+        "state": "État",
+        "unsourced": "Sans source",
+        "contradictions": "Contradictions",
+        "toolChecks": "Contrôles des outils",
+        "result": "Résultat"
+      },
+      "kpis": {
+        "total": "Rapports de contrôle des specs",
+        "failed": "Échoués"
+      }
+    },
+    "specsFeatures": {
+      "title": "Fonctionnalités des specs",
+      "columns": {
+        "title": "Fonctionnalité SPECS",
+        "issue": "Ticket GitHub",
+        "specPullRequest": "Pull request de specs",
+        "tickets": "Tickets",
+        "approvalLabel": "Étiquette d'approbation",
+        "boardStatus": "Statut du tableau",
+        "state": "État"
+      },
+      "kpis": {
+        "count": "Fonctionnalités des specs"
+      }
+    }
+  }
+}

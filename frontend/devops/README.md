@@ -29,7 +29,9 @@
 > which are a pending service contract with no ticket yet: the DevOps service serves none of them today. The
 > `GET /v1/me` call that gives the signed-in person's roles also returns a 404, so the roles come back empty, the seven
 > agent-team navigation items are hidden, and a route reached anyway is refused to `home?notAllowed=1`; a screen that
-> is reached regardless shows the error state of D122, not the empty state. The customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
+> is reached regardless shows the error state of D122, not the empty state. With ticket `T1.32`, the work screens (the
+> study, the spec pull request, the spec checks, the specs feature, the reproduction, the root cause, the fix pull request,
+> the product ticket, and six lists of the agents' records) are built, read-only, with their tests. The customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
 > private repository (see [Overview](#-overview)).
 
 ## 📑 Table of contents
@@ -70,6 +72,8 @@ It delivers these specification pages:
 | The duplicate match and the triage | [UC-F25-04](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md), [UC-F25-21](../../docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md), [E-F25-11](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md) |
 | The agent team's detail screens | [S-F25-29](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-29-work-contract.md), [S-F25-30](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-30-contract-approval.md), [S-F25-31](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-31-agent-workers.md), [S-F25-32](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-32-worker-handoff.md), [S-F25-33](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-33-integration.md), [S-F25-34](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-34-candidate-verification.md), [S-F25-35](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-35-repair-cycles.md), [S-F25-36](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-36-draft-pull-request.md), [S-F25-37](../../docs/specs/02-functional/f25-devops-agents/screens/08-team-builds-a-ticket/s-f25-37-run-resume.md) |
 | The agent team's lists | [S-F25-L19](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l19-work-contracts.md), [S-F25-L20](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l20-agent-roles.md), [S-F25-L21](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l21-worker-handoffs.md), [S-F25-L22](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l22-verifications.md), [S-F25-L23](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l23-run-checkpoints.md) |
+| The work screens of the agents' records | [S-F25-05](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-05-study.md), [S-F25-06](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-06-spec-pull-request.md), [S-F25-07](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-07-specs-feature.md), [S-F25-23](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-23-spec-checks.md), [S-F25-08](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-08-reproduce.md), [S-F25-09](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-09-root-cause.md), [S-F25-10](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-10-fix-pull-request.md), [S-F25-11](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-11-product-ticket.md) |
+| The work lists | [S-F25-L04](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l04-study-notes.md), [S-F25-L05](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l05-agent-pull-requests.md), [S-F25-L06](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l06-agent-tickets.md), [S-F25-L07](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l07-reproductions.md), [S-F25-L13](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l13-spec-check-reports.md), [S-F25-L15](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l15-specs-features.md) |
 | The team builds a ticket | [FL-F25-08](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md), [UC-F25-29](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-29-write-the-work-contract-of-a-ticket.md) to [UC-F25-37](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-37-resume-an-interrupted-run.md) |
 | The response budget of the screens | [D408](../../docs/specs/06-decisions/technical/d408-performance-and-profiles.md), the first page of each screen within 1 second |
 
@@ -107,6 +111,39 @@ what the customer sees and what leaves their browser. The rules it serves are:
   (ticket `T1.16`). The Triage board ([S-F25-21](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md))
   and the Triages list ([S-F25-L11](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md))
   show what the service answers, and the maintainer confirms a triage or changes its severity.
+
+## 💼 Work screens business logic
+
+The work screens show the maintainer and the hosting engineer what the agents studied, proposed, reproduced and fixed. They
+only read: the console has no write method for a work record, and every action on a pull request or a ticket is taken
+on GitHub by a person. The rules they serve are:
+
+- **Agents never merge or deploy.** A pull request an agent opened stays open until a maintainer merges it on GitHub. The
+  screens show its state and never offer a merge
+  ([BR-F25-05](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md)).
+- **Production is read only.** The console reads the records of production and never writes to them
+  ([BR-F25-04](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md)).
+- **Specifications and code are studied first.** The study screen shows the notes an agent recorded before it proposed a
+  change ([BR-F25-06](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-06-specs-and-code-studied-first.md),
+  [S-F25-05](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-05-study.md)).
+- **Approval comes before Ready.** While the approval label is on, a pull request or a ticket shows the board status Backlog, and the API's status once a
+  maintainer removes the label on GitHub
+  ([BR-F25-07](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md)).
+- **A fix starts from a failing test.** The fix screen shows the reproduction that failed before the fix, so that the
+  maintainer sees the test first ([BR-F25-08](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-08-fixes-test-first.md),
+  [S-F25-10](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-10-fix-pull-request.md)).
+- **Spec pull requests are checked first.** The spec checks report what the checks found before a specification change
+  is reviewed ([BR-F25-16](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md),
+  [S-F25-23](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-23-spec-checks.md)).
+- **Logs are masked and health data is out of reach.** The screens show the logs with their secrets masked, and no health
+  data ([BR-F25-13](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-13-health-data-out-of-reach.md)).
+- **An agent ticket waits in Backlog.** A ticket an agent wrote carries `needs-maintainer-approval` and stays in Backlog
+  until a maintainer removes the label on GitHub, so the list shows it as waiting, never as started.
+
+The screens' design is in [FL-F25-02](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-02-feature-requests.md)
+(feature requests), [FL-F25-03](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-03-bugs.md) (bugs), and the
+architecture of the team is decided in [D567](../../docs/specs/06-decisions/f25-devops-agents/d567-the-agent-team-roles-contract-worktrees-one-commit-verification.md),
+with [D437](../../docs/specs/06-decisions/f25-devops-agents/d437-devops-agents-in-the-ci.md) for the agents in the CI.
 
 ## 💼 Agent team business logic
 
@@ -254,6 +291,49 @@ The agent team screens follow the path of the intake screens, with one more step
     [`compose.e2e.yaml`](../../compose.e2e.yaml), as [D120](../../docs/specs/06-decisions/ux/d120-png-mockups.md) requires,
     never a development server.
 
+### The work screens
+
+```mermaid
+flowchart LR
+    Route["router/routes.ts"] --> View["views/work/*"]
+    View --> List["work/WorkListView.vue"]
+    View --> Frame["work/WorkScreenFrame.vue"]
+    List --> Frame
+    Frame --> Client["api/work/workClient.ts"]
+    Client --> Service["DevOps service /v1"]
+    Frame --> Locales["locales/"]
+```
+
+The work screens read the agents' records and never write them. Each one follows the same path, from the route to the
+service, with one read-only client.
+
+1. **The routes and the menu.** [`routes.ts`](src/router/routes.ts) declares one route per work screen, under
+   `/study-notes`, `/agent-pull-requests`, `/agent-tickets`, `/reproductions`, `/spec-check-reports` and `/specs-features`
+   for the lists, and under `/study-notes/:id`, `/agent-pull-requests/:id` and their fix, and the other detail paths, for
+   the detail screens. The items of the shell's menu are in [`navigation/`](src/navigation/), each with its label key. The
+   work items and routes carry no role in their metadata.
+2. **The read-only client.** [`workClient.ts`](src/api/work/workClient.ts) has three methods: `getRecord` reads one
+   record, `getRootCause` reads the root cause of a reproduction, and `list` reads one page with its facets. It sends only
+   `GET`, retries once on a network failure or a 5xx, answers `null` on a 404 and rejects any other failure with the typed
+   error of `toApiError`. Its wire types are in [`workTypes.ts`](src/api/work/workTypes.ts): the study note, the agent pull
+   request, the spec check report, the agent ticket, the reproduction and the root cause.
+3. **The screen frame.** [`WorkScreenFrame.vue`](src/work/WorkScreenFrame.vue) loads the record through its `load` prop and
+   sets `data-screen-state` to one of six values: offline, error, loading, empty, read-only or normal. It shows the offline
+   banner while the console is offline, and a lock with its read-only message only when the record is read only (`record.readOnly`),
+   so that the maintainer sees at once that nothing can be changed here. [`useOnline.ts`](src/work/useOnline.ts) gives the online state.
+4. **The shared list view.** [`WorkListView.vue`](src/work/WorkListView.vue) is the list of every work list. It takes its
+   columns, its facets and its key figures as props, reads one page through the client, and opens a row with the route
+   its `openRoute` gives. [`boardStatus.ts`](src/work/boardStatus.ts) gives the board status to show, Backlog while the approval label
+   is on (BR-F25-07), and [`MaskedText.vue`](src/work/MaskedText.vue) shows masked text, as the reproduction screen does.
+5. **The views.** [`src/views/work/feature-requests/`](src/views/work/feature-requests/) holds the study, the spec pull
+   request, the spec checks and the specs feature; [`src/views/work/bugs/`](src/views/work/bugs/) holds the reproduction,
+   the root cause, the fix pull request and the product ticket; and [`src/views/work/lists/`](src/views/work/lists/) holds
+   the six lists. Each view is one screen built on these components.
+6. **The messages and the tests.** The labels come from the message catalogues of [`src/locales/`](src/locales/). The unit
+   tests are in [`tests/work/`](tests/work/), and the Playwright tests of each screen are in
+   [`e2e/work/`](e2e/work/), one folder per feature or bug, run against the real image of
+   [`compose.e2e.yaml`](../../compose.e2e.yaml).
+
 ## 🕸️ Code graph
 
 ![graphify graph of frontend/devops](.graphify/graph.svg)
@@ -271,10 +351,12 @@ python3 .claude/scripts/docs/readmes.py graph --folder frontend/devops
 
 ```text
 devops/
-├── e2e/                    # Playwright tests of the intake, list, duplicates, triage and agent-team screens
+├── e2e/                    # Playwright tests of the intake, list, duplicates, triage, agent-team and work screens
+│   ├── work/               # One folder per work feature, bug and list
 │   └── agent-team/         # One folder per agent-team screen, with its data and test, and support/
 ├── src/
 │   ├── api/                # The intake, duplicates and triages clients, their types and the error
+│   │   ├── work/           # workClient, the read-only client of the agents' records, and its wire types
 │   │   ├── agentTeam/      # The agent-team client, its actions and its wire types
 │   │   ├── session/        # fetchCurrentRoles, the roles of the signed-in user
 │   │   └── types/          # The wire types of the duplicates and the triages
@@ -295,6 +377,7 @@ devops/
 │   ├── router/             # The router, its routes and the role guard requireRole.ts
 │   ├── screenshot/         # The masking of a screenshot
 │   ├── shell/              # AppShell, the frame of every page
+│   ├── work/               # WorkScreenFrame, WorkListView and the state helpers of the work screens
 │   ├── stores/             # The Pinia stores: duplicates, triage board, triages list and currentRoles
 │   ├── styles/             # The tokens' stylesheet
 │   └── views/
@@ -302,8 +385,10 @@ devops/
 │       │   ├── shared/     # useScreenState, the shared list, the state badge and the notices
 │       │   └── ...         # One folder per screen: its types, composables and components
 │       ├── intake/         # The intake, duplicates and triage board views, with their routes
-│       └── lists/          # The list views, with their routes
+│       ├── lists/          # The list views, with their routes
+│       └── work/           # The work views: bugs, feature-requests and lists of the agents' records
 ├── tests/                  # Vitest unit tests: stores, clients, formats, states and stand-in servers
+│   └── work/               # The tests of the work frame, the list view, the badges and the masked text
 ├── Dockerfile              # The image: a Node build, then nginx
 ├── nginx.conf              # Serves the app and proxies /v1/ to the service
 ├── index.html              # The page that mounts the app
@@ -340,6 +425,9 @@ the catalogues of messages.
 ```bash
 pnpm --filter ./frontend/devops run test
 ```
+
+The work screens have their own unit tests in [`tests/work/`](tests/work/) and Playwright tests in
+[`e2e/work/`](e2e/work/), which open each work screen against the real image.
 
 The end-to-end tests are Playwright tests in [`e2e/`](e2e/). They open the three intake screens, the three lists, the
 Duplicates screen, the Triage board and the Triages list, in light and dark mode, and check them with axe. They run against the real image started by
