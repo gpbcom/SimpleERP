@@ -24,8 +24,8 @@ gather unrelated files in one layer folder:
   `OfflineBanner.vue` and `PlaceholderRows.vue` both in `src/components/` and `src/components/states/`.
 - **No test of `tests/conventions/` checks** which files share a folder, nor two modules of one name in a front end.
 
-T1.44 already moves and renames the product files (D579) with the module codemod of T1.42, `move_modules.py`, before it
-removes the layout codemods.
+T1.44 already moves and renames the product files (D579) with the module codemod of T1.42, `move_modules.py`, and
+then removes the layout codemods from the tree; the codemod stays on `develop` until T1.44 is merged.
 
 ## Options
 
@@ -94,7 +94,8 @@ The owner, on 2 December 2026, during phase P1, to be applied by
     `shared/`;
   - two files of one front-end app's `src/` with the same name, but for `index.ts`.
 - **T1.44 moves every file** that breaks the rule, `src/` and `tests/`: the back end with `move_modules.py` of T1.42,
-  before it removes the layout codemods, each test file and test folder following its source; the front ends with
+  run from its copy on `develop` outside the repository (T1.44 removes it from the tree and does not restore it), each
+  test file and test folder following its source; the front ends with
   their imports rewritten, `vue-tsc`, the unit tests and Playwright passing. The moved paths are rewritten in the
   documents of the done tickets like the other moved paths, the READMEs and graphs of the packages it touches are
   redrawn (TKT-29), and the design pages that name a moved file follow.
