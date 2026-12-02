@@ -92,7 +92,9 @@ The third option, with these rules:
   description alone; no other docstring holds `\f`. In every docstring of `backend/`, `plugins/`, `sdk/` and the
   harness (`.claude/`, `.github/scripts/`), tests left out, the summary line is followed only by Google sections
   (`Attributes:`, `Args:`, `Returns:`, `Yields:`, `Raises:`, `Notes:`): every explanation, usage or other detail sits
-  under `Notes:`. A test of `tests/conventions/` enforces each of the three (T1.44).
+  under `Notes:`. Those sections are complete: `Args:` lists every parameter but `self` and `cls`, a function that
+  returns a value has `Returns:` (or `Yields:`), and one whose own body raises has `Raises:` (added by the owner on
+  2 December 2026). A test of `tests/conventions/` enforces each of the four (T1.44).
 - **Logs everywhere but in the Pydantic models.** Every endpoint logs at `INFO` what it did, at least once, so that
   each request can be traced. Every other function and method of `backend/`, `plugins/`, `sdk/` and the harness
   logs at each level that applies to it: `DEBUG` for its decisions and small steps, `INFO` for what it actually did,
