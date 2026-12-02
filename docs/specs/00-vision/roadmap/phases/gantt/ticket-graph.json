@@ -656,11 +656,12 @@
   },
   "T1.44": {
    "deps": [
+    "T1.32",
     "T1.40",
     "T1.43"
    ],
    "external": [],
-   "area": "docs, .claude, .github, tests, backend/models, backend/shared, backend/devops, backend/platform",
+   "area": "docs, .claude, .github, tests, backend/models, backend/shared, backend/devops, backend/platform, frontend/devops, frontend/backoffice",
    "size": "L"
   },
   "T1.45": {

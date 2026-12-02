@@ -122,4 +122,4 @@ The owner, on 1 December 2026, during phase P1, to be applied by
 
 ---
 
-⬅️ [D578 Every service and repository built like devops's](d578-every-service-and-repository-built-like-devops.md) · ⬆️ [Up](README.md)
+⬅️ [D578 Every service and repository built like devops's](d578-every-service-and-repository-built-like-devops.md) · ⬆️ [Up](README.md) · ➡️ [D580](d580-one-folder-per-entity.md)
