@@ -6,7 +6,11 @@ from typing import ClassVar, Dict, Tuple
 # First-party imports
 from erp_devops.api.exception_handlers.problem_handler import ProblemHandler
 from erp_devops.api.exception_handlers.read_problem_handler import ReadProblemHandler
+from erp_devops.models.budgets.exceptions import SEInvalidRequestBudgetException
 from erp_devops.models.exceptions import SEOperationNotSupportedError
+from erp_devops.service.budgets.exceptions import SEBudgetRequestUnknownError
+from erp_devops.service.costs.exceptions import SECostRequestUnknownError
+from erp_devops.service.quality.exceptions import SEQualityInvalidPeriodError
 
 
 class OperationProblemHandler(ReadProblemHandler):
@@ -14,7 +18,8 @@ class OperationProblemHandler(ReadProblemHandler):
 
     Attributes:
         ANSWERS (ClassVar[Dict[type, Tuple[str, int]]]): The code and the status of each error of the service, the
-            reads' and the 405 of an operation an entity does not support.
+            reads', the 405 of an operation an entity does not support and the 422 of a bad request, period or budget.
+        INVALID_REQUESTS (ClassVar[Tuple[type, ...]]): The errors of an invalid request, the reads' and a bad budget.
 
     Notes:
         - An ``SEOperationNotSupportedError`` is answered 405 with ``DEVOPS-REQUEST-01``, because the catalogue holds
@@ -25,4 +30,11 @@ class OperationProblemHandler(ReadProblemHandler):
     ANSWERS: ClassVar[Dict[type, Tuple[str, int]]] = {
         **ReadProblemHandler.ANSWERS,
         SEOperationNotSupportedError: (ProblemHandler.REQUEST_CODE, 405),
+        SEBudgetRequestUnknownError: (ProblemHandler.REQUEST_CODE, 422),
+        SECostRequestUnknownError: (ProblemHandler.REQUEST_CODE, 422),
+        SEQualityInvalidPeriodError: (ProblemHandler.REQUEST_CODE, 422),
     }
+    INVALID_REQUESTS: ClassVar[Tuple[type, ...]] = (
+        *ReadProblemHandler.INVALID_REQUESTS,
+        SEInvalidRequestBudgetException,
+    )

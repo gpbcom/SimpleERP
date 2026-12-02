@@ -12,19 +12,30 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, m
 # First-party imports
 from erp_devops.models.runs.agent_read import AgentRead
 from erp_devops.models.runs.agent_write import AgentWrite
+from erp_devops.models.runs.enums import WorkKind
 from erp_devops.models.runs.exceptions import (
+    SEAgentRunInvalidApprovedFirstTime,
+    SEAgentRunInvalidCandidatesRejected,
     SEAgentRunInvalidCostUsd,
     SEAgentRunInvalidCustomerRef,
     SEAgentRunInvalidEndedAt,
+    SEAgentRunInvalidFirstCandidatePassed,
     SEAgentRunInvalidInputTokens,
     SEAgentRunInvalidOutputTokens,
     SEAgentRunInvalidReads,
+    SEAgentRunInvalidReleasedAt,
     SEAgentRunInvalidRepository,
     SEAgentRunInvalidRequest,
+    SEAgentRunInvalidRequestedAt,
+    SEAgentRunInvalidRevision,
     SEAgentRunInvalidRunId,
+    SEAgentRunInvalidSpecChecksPassed,
+    SEAgentRunInvalidSpecChecksRun,
     SEAgentRunInvalidStartedAt,
     SEAgentRunInvalidTurns,
+    SEAgentRunInvalidUserTicketAt,
     SEAgentRunInvalidWorkflow,
+    SEAgentRunInvalidWorkKind,
     SEAgentRunInvalidWrites,
 )
 
@@ -46,6 +57,16 @@ class AgentRun(BaseModel):
         cost_usd (Decimal): What the run cost, in US dollars.
         reads (List[AgentRead]): What the run read.
         writes (List[AgentWrite]): What the run wrote.
+        requested_at (Optional[datetime]): When the request was created.
+        user_ticket_at (Optional[datetime]): When the USER ticket was created.
+        released_at (Optional[datetime]): When the work was released.
+        approved_first_time (Optional[bool]): Whether the first draft pull request was approved.
+        first_candidate_passed (Optional[bool]): Whether the first candidate passed its checks.
+        revision (Optional[bool]): Whether this is a revision run.
+        candidates_rejected (int): How many candidate commits were rejected before the draft pull request.
+        spec_checks_run (int): How many specification checks ran (BR-F25-16).
+        spec_checks_passed (int): How many specification checks passed (BR-F25-16).
+        work_kind (Optional[WorkKind]): The kind of work the request asked for.
         RUN_ID_MAX (int): The longest run identifier.
         RUN_ID_PATTERN (str): The shape of a run identifier.
         REPOSITORY_MAX (int): The longest repository.
@@ -59,6 +80,9 @@ class AgentRun(BaseModel):
         INPUT_TOKENS_MIN (int): The fewest input tokens.
         OUTPUT_TOKENS_MIN (int): The fewest output tokens.
         COST_USD_MIN (Decimal): The lowest cost.
+        CANDIDATES_REJECTED_MIN (int): The fewest rejected candidates.
+        SPEC_CHECKS_RUN_MIN (int): The fewest specification checks run.
+        SPEC_CHECKS_PASSED_MIN (int): The fewest specification checks passed.
 
     Notes:
         References only are kept, never content.
@@ -80,6 +104,9 @@ class AgentRun(BaseModel):
     INPUT_TOKENS_MIN: ClassVar[int] = 0
     OUTPUT_TOKENS_MIN: ClassVar[int] = 0
     COST_USD_MIN: ClassVar[Decimal] = Decimal("0")
+    CANDIDATES_REJECTED_MIN: ClassVar[int] = 0
+    SPEC_CHECKS_RUN_MIN: ClassVar[int] = 0
+    SPEC_CHECKS_PASSED_MIN: ClassVar[int] = 0
 
     run_id: str = Field(description="The identifier of the run.")
     repository: str = Field(description="The repository the run worked on, as owner/name.")
@@ -96,6 +123,22 @@ class AgentRun(BaseModel):
     cost_usd: Decimal = Field(description="What the run cost, in US dollars.")
     reads: List[AgentRead] = Field(default_factory=list, description="What the run read, as references.")
     writes: List[AgentWrite] = Field(default_factory=list, description="What the run wrote, as references.")
+    requested_at: Optional[datetime] = Field(default=None, description="When the request was created.")
+    user_ticket_at: Optional[datetime] = Field(default=None, description="When the USER ticket was created.")
+    released_at: Optional[datetime] = Field(default=None, description="When the work was released.")
+    approved_first_time: Optional[bool] = Field(
+        default=None, description="Whether the first draft pull request was approved."
+    )
+    first_candidate_passed: Optional[bool] = Field(
+        default=None, description="Whether the first candidate passed its checks."
+    )
+    revision: Optional[bool] = Field(default=None, description="Whether this is a revision run.")
+    candidates_rejected: int = Field(
+        default=0, description="How many candidate commits were rejected before the draft pull request."
+    )
+    spec_checks_run: int = Field(default=0, description="How many specification checks ran (BR-F25-16).")
+    spec_checks_passed: int = Field(default=0, description="How many specification checks passed (BR-F25-16).")
+    work_kind: Optional[WorkKind] = Field(default=None, description="The kind of work the request asked for.")
 
     ##############
     # Validators #
@@ -413,6 +456,255 @@ class AgentRun(BaseModel):
             )
         return value
 
+    @field_validator("requested_at", mode="before")
+    def validate_requested_at(cls, value: JsonValue) -> object:
+        """Validate ``requested_at``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            object: The moment, as a ``datetime`` with its time zone, or ``None`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidRequestedAt: When it is not a moment in ISO 8601 with a time zone.
+        """
+        if value is None:
+            return None
+        moment: object = value
+        if isinstance(value, str):
+            try:
+                moment = datetime.fromisoformat(value.strip())
+            except ValueError as error:
+                raise SEAgentRunInvalidRequestedAt(
+                    f"Invalid requested_at: {value!r}. "  # noqa: E501
+                    "Must be a moment in ISO 8601 with a time zone."
+                ) from error
+        if not isinstance(moment, datetime) or moment.tzinfo is None:
+            raise SEAgentRunInvalidRequestedAt(
+                f"Invalid requested_at: {value!r}. "  # noqa: E501
+                "Must be a moment in ISO 8601 with a time zone."
+            )
+        return moment
+
+    @field_validator("user_ticket_at", mode="before")
+    def validate_user_ticket_at(cls, value: JsonValue) -> object:
+        """Validate ``user_ticket_at``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            object: The moment, as a ``datetime`` with its time zone, or ``None`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidUserTicketAt: When it is not a moment in ISO 8601 with a time zone.
+        """
+        if value is None:
+            return None
+        moment: object = value
+        if isinstance(value, str):
+            try:
+                moment = datetime.fromisoformat(value.strip())
+            except ValueError as error:
+                raise SEAgentRunInvalidUserTicketAt(
+                    f"Invalid user_ticket_at: {value!r}. "  # noqa: E501
+                    "Must be a moment in ISO 8601 with a time zone."
+                ) from error
+        if not isinstance(moment, datetime) or moment.tzinfo is None:
+            raise SEAgentRunInvalidUserTicketAt(
+                f"Invalid user_ticket_at: {value!r}. "  # noqa: E501
+                "Must be a moment in ISO 8601 with a time zone."
+            )
+        return moment
+
+    @field_validator("released_at", mode="before")
+    def validate_released_at(cls, value: JsonValue) -> object:
+        """Validate ``released_at``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            object: The moment, as a ``datetime`` with its time zone, or ``None`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidReleasedAt: When it is not a moment in ISO 8601 with a time zone.
+        """
+        if value is None:
+            return None
+        moment: object = value
+        if isinstance(value, str):
+            try:
+                moment = datetime.fromisoformat(value.strip())
+            except ValueError as error:
+                raise SEAgentRunInvalidReleasedAt(
+                    f"Invalid released_at: {value!r}. "  # noqa: E501
+                    "Must be a moment in ISO 8601 with a time zone."
+                ) from error
+        if not isinstance(moment, datetime) or moment.tzinfo is None:
+            raise SEAgentRunInvalidReleasedAt(
+                f"Invalid released_at: {value!r}. "  # noqa: E501
+                "Must be a moment in ISO 8601 with a time zone."
+            )
+        return moment
+
+    @field_validator("approved_first_time", mode="before")
+    def validate_approved_first_time(cls, value: JsonValue) -> JsonValue:
+        """Validate ``approved_first_time``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The flag, unchanged, or ``None`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidApprovedFirstTime: When it is not a boolean.
+        """
+        if value is None:
+            return None
+        if not isinstance(value, bool):
+            raise SEAgentRunInvalidApprovedFirstTime(
+                f"Invalid approved_first_time: {value!r}. "  # noqa: E501
+                "Must be true or false."
+            )
+        return value
+
+    @field_validator("first_candidate_passed", mode="before")
+    def validate_first_candidate_passed(cls, value: JsonValue) -> JsonValue:
+        """Validate ``first_candidate_passed``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The flag, unchanged, or ``None`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidFirstCandidatePassed: When it is not a boolean.
+        """
+        if value is None:
+            return None
+        if not isinstance(value, bool):
+            raise SEAgentRunInvalidFirstCandidatePassed(
+                f"Invalid first_candidate_passed: {value!r}. "  # noqa: E501
+                "Must be true or false."
+            )
+        return value
+
+    @field_validator("revision", mode="before")
+    def validate_revision(cls, value: JsonValue) -> JsonValue:
+        """Validate ``revision``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The flag, unchanged, or ``None`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidRevision: When it is not a boolean.
+        """
+        if value is None:
+            return None
+        if not isinstance(value, bool):
+            raise SEAgentRunInvalidRevision(
+                f"Invalid revision: {value!r}. "  # noqa: E501
+                "Must be true or false."
+            )
+        return value
+
+    @field_validator("candidates_rejected", mode="before")
+    def validate_candidates_rejected(cls, value: JsonValue) -> JsonValue:
+        """Validate ``candidates_rejected``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The number, unchanged, or ``CANDIDATES_REJECTED_MIN`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidCandidatesRejected: When it is not a whole number of at least ``CANDIDATES_REJECTED_MIN``.
+        """
+        if value is None:
+            return cls.CANDIDATES_REJECTED_MIN
+        if isinstance(value, bool) or not isinstance(value, int) or value < cls.CANDIDATES_REJECTED_MIN:
+            raise SEAgentRunInvalidCandidatesRejected(
+                f"Invalid candidates_rejected: {value!r}. "  # noqa: E501
+                f"Must be a whole number of at least {cls.CANDIDATES_REJECTED_MIN}."
+            )
+        return value
+
+    @field_validator("spec_checks_run", mode="before")
+    def validate_spec_checks_run(cls, value: JsonValue) -> JsonValue:
+        """Validate ``spec_checks_run``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The number, unchanged, or ``SPEC_CHECKS_RUN_MIN`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidSpecChecksRun: When it is not a whole number of at least ``SPEC_CHECKS_RUN_MIN``.
+        """
+        if value is None:
+            return cls.SPEC_CHECKS_RUN_MIN
+        if isinstance(value, bool) or not isinstance(value, int) or value < cls.SPEC_CHECKS_RUN_MIN:
+            raise SEAgentRunInvalidSpecChecksRun(
+                f"Invalid spec_checks_run: {value!r}. "  # noqa: E501
+                f"Must be a whole number of at least {cls.SPEC_CHECKS_RUN_MIN}."
+            )
+        return value
+
+    @field_validator("spec_checks_passed", mode="before")
+    def validate_spec_checks_passed(cls, value: JsonValue) -> JsonValue:
+        """Validate ``spec_checks_passed``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The number, unchanged, or ``SPEC_CHECKS_PASSED_MIN`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidSpecChecksPassed: When it is not a whole number of at least ``SPEC_CHECKS_PASSED_MIN``.
+        """
+        if value is None:
+            return cls.SPEC_CHECKS_PASSED_MIN
+        if isinstance(value, bool) or not isinstance(value, int) or value < cls.SPEC_CHECKS_PASSED_MIN:
+            raise SEAgentRunInvalidSpecChecksPassed(
+                f"Invalid spec_checks_passed: {value!r}. "  # noqa: E501
+                f"Must be a whole number of at least {cls.SPEC_CHECKS_PASSED_MIN}."
+            )
+        return value
+
+    @field_validator("work_kind", mode="before")
+    def validate_work_kind(cls, value: JsonValue) -> JsonValue:
+        """Validate ``work_kind``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The kind, or ``None`` when none is given.
+
+        Raises:
+            SEAgentRunInvalidWorkKind: When it is not a ``WorkKind`` value.
+        """
+        if value is None:
+            return None
+        if isinstance(value, WorkKind):
+            return value
+        if not isinstance(value, str) or value not in {kind.value for kind in WorkKind}:
+            raise SEAgentRunInvalidWorkKind(
+                f"Invalid work_kind: {value!r}. "  # noqa: E501
+                f"Must be one of {[kind.value for kind in WorkKind]}."
+            )
+        return value
+
     ####################
     # Model validators #
     ####################
@@ -431,5 +723,35 @@ class AgentRun(BaseModel):
             raise SEAgentRunInvalidEndedAt(
                 f"Invalid ended_at: {self.ended_at!r}. "  # noqa: E501
                 f"Must not be before started_at: {self.started_at!r}."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def validate_quality_facts(self) -> AgentRun:
+        """Check the times against the request and the passed checks against the run ones.
+
+        Returns:
+            AgentRun: The model, unchanged.
+
+        Raises:
+            SEAgentRunInvalidUserTicketAt: When ``user_ticket_at`` is before ``requested_at``.
+            SEAgentRunInvalidReleasedAt: When ``released_at`` is before ``requested_at``.
+            SEAgentRunInvalidSpecChecksPassed: When ``spec_checks_passed`` is above ``spec_checks_run``.
+        """
+        requested = self.requested_at
+        if requested is not None and self.user_ticket_at is not None and self.user_ticket_at < requested:
+            raise SEAgentRunInvalidUserTicketAt(
+                f"Invalid user_ticket_at: {self.user_ticket_at!r}. "  # noqa: E501
+                f"Must not be before requested_at: {requested!r}."
+            )
+        if requested is not None and self.released_at is not None and self.released_at < requested:
+            raise SEAgentRunInvalidReleasedAt(
+                f"Invalid released_at: {self.released_at!r}. "  # noqa: E501
+                f"Must not be before requested_at: {requested!r}."
+            )
+        if self.spec_checks_passed > self.spec_checks_run:
+            raise SEAgentRunInvalidSpecChecksPassed(
+                f"Invalid spec_checks_passed: {self.spec_checks_passed!r}. "  # noqa: E501
+                f"Must not be above spec_checks_run: {self.spec_checks_run!r}."
             )
         return self

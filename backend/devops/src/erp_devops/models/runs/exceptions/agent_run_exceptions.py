@@ -10,6 +10,14 @@ class SEInvalidAgentRunException(Exception):
     """
 
 
+class SEAgentRunInvalidApprovedFirstTime(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``approved_first_time`` is provided."""
+
+
+class SEAgentRunInvalidCandidatesRejected(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``candidates_rejected`` is provided."""
+
+
 class SEAgentRunInvalidCostUsd(SEInvalidAgentRunException):
     """Exception raised when an invalid ``cost_usd`` is provided."""
 
@@ -20,6 +28,10 @@ class SEAgentRunInvalidCustomerRef(SEInvalidAgentRunException):
 
 class SEAgentRunInvalidEndedAt(SEInvalidAgentRunException):
     """Exception raised when an invalid ``ended_at`` is provided."""
+
+
+class SEAgentRunInvalidFirstCandidatePassed(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``first_candidate_passed`` is provided."""
 
 
 class SEAgentRunInvalidInputTokens(SEInvalidAgentRunException):
@@ -34,6 +46,10 @@ class SEAgentRunInvalidReads(SEInvalidAgentRunException):
     """Exception raised when an invalid ``reads`` is provided."""
 
 
+class SEAgentRunInvalidReleasedAt(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``released_at`` is provided."""
+
+
 class SEAgentRunInvalidRepository(SEInvalidAgentRunException):
     """Exception raised when an invalid ``repository`` is provided."""
 
@@ -42,8 +58,24 @@ class SEAgentRunInvalidRequest(SEInvalidAgentRunException):
     """Exception raised when an invalid ``request`` is provided."""
 
 
+class SEAgentRunInvalidRequestedAt(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``requested_at`` is provided."""
+
+
+class SEAgentRunInvalidRevision(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``revision`` is provided."""
+
+
 class SEAgentRunInvalidRunId(SEInvalidAgentRunException):
     """Exception raised when an invalid ``run_id`` is provided."""
+
+
+class SEAgentRunInvalidSpecChecksPassed(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``spec_checks_passed`` is provided."""
+
+
+class SEAgentRunInvalidSpecChecksRun(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``spec_checks_run`` is provided."""
 
 
 class SEAgentRunInvalidStartedAt(SEInvalidAgentRunException):
@@ -52,6 +84,14 @@ class SEAgentRunInvalidStartedAt(SEInvalidAgentRunException):
 
 class SEAgentRunInvalidTurns(SEInvalidAgentRunException):
     """Exception raised when an invalid ``turns`` is provided."""
+
+
+class SEAgentRunInvalidUserTicketAt(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``user_ticket_at`` is provided."""
+
+
+class SEAgentRunInvalidWorkKind(SEInvalidAgentRunException):
+    """Exception raised when an invalid ``work_kind`` is provided."""
 
 
 class SEAgentRunInvalidWorkflow(SEInvalidAgentRunException):

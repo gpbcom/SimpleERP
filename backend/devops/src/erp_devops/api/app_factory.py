@@ -15,17 +15,21 @@ from erp_devops.api.app_lifespan import AppLifespan
 from erp_devops.api.exception_handlers.operation_problem_handler import OperationProblemHandler
 from erp_devops.api.mcp.copy_mcp_server import CopyMcpServer
 from erp_devops.api.v1.audit.audit_router import router as audit_router
+from erp_devops.api.v1.budgets.budgets_router import BudgetsRouter
 from erp_devops.api.v1.copies.copies_router import CopiesRouter
+from erp_devops.api.v1.costs.costs_router import CostsRouter
 from erp_devops.api.v1.health import router as health_router
 from erp_devops.api.v1.intake.requests import router as requests_router
 from erp_devops.api.v1.intake.user_features import router as user_features_router
 from erp_devops.api.v1.intake.user_tickets import router as user_tickets_router
+from erp_devops.api.v1.quality.quality_router import QualityRouter
 from erp_devops.api.v1.rights.agent_rights_router import router as agent_rights_router
 from erp_devops.api.v1.runs.agent_run_router import router as agent_run_router
 from erp_devops.models.config.devops_config import DevopsConfig
 from erp_devops.service.agent_rights.agent_rights_service import AgentRightsService
 from erp_devops.service.agent_run.agent_run_service import AgentRunService
 from erp_devops.service.audit.audit_service import AuditService
+from erp_devops.service.budgets.budget_services import BudgetServices
 from erp_devops.service.configuration.configuration_service import ConfigurationService
 from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
 from erp_devops.service.copies.copy_services import CopyServices
@@ -79,6 +83,9 @@ class AppFactory:
         {"name": "agent-rights", "description": "The rights of the agents (UC-F25-17)."},
         {"name": "Audit", "description": "The audit trail of the agents (UC-F25-17)."},
         {"name": "Copies", "description": "The masked copies of a company for a run (D442, BR-F25-04)."},
+        {"name": "Costs", "description": "What the requests cost the agents (UC-F25-18)."},
+        {"name": "Budgets", "description": "The budgets of the requests, run admission and notices (D398)."},
+        {"name": "Quality", "description": "The quality of the agents' work (UC-F25-19)."},
     ]
 
     def __init__(self, config: DevopsConfig, logger: Optional[Logger] = None) -> None:
@@ -174,6 +181,8 @@ class AppFactory:
         application.state.audit_service = AuditService(store, logger=self.logger)
         application.state.agent_rights_service = AgentRightsService(store, logger=self.logger)
         application.state.agent_run_service = AgentRunService(store, logger=self.logger)
+        budgets = BudgetServices(store, self.config.budgets, self.config.quality, self.logger)
+        application.state.budget_service = budgets.budget_service
         routers = (
             health_router,
             requests_router,
@@ -186,8 +195,11 @@ class AppFactory:
         for router in routers:
             application.include_router(router)
         application.include_router(CopiesRouter(services, self.logger).router)
+        application.include_router(CostsRouter(budgets.cost_service, self.logger).router)
+        application.include_router(BudgetsRouter(budgets.budget_service, budgets.admission_service, self.logger).router)
+        application.include_router(QualityRouter(budgets.quality_service, self.logger).router)
         application.mount("/mcp", mcp_server.asgi_app())
-        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 1)
+        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 4)
         return application
 
     @classmethod

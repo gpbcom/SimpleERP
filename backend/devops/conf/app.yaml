@@ -46,3 +46,10 @@ copies:
   health_data_sectors:
     - SC09
   hds_certified_path: false
+budgets:
+  warning_thresholds_pct:
+    - 80
+  turn_limits: {}
+  default_turn_limit: null
+quality:
+  min_runs: 10

@@ -20,6 +20,19 @@ class ReadTarget(StrEnum):
 
 
 @unique
+class WorkKind(StrEnum):
+    """The kind of work a request asks for (E-F25-01, UC-F25-19).
+
+    Attributes:
+        BUG (str): A bug report.
+        FEATURE (str): A feature request.
+    """
+
+    BUG = "bug"
+    FEATURE = "feature"
+
+
+@unique
 class WriteKind(StrEnum):
     """What an agent can write during a run (BR-F25-05).
 

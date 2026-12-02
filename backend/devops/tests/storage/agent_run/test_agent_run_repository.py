@@ -194,3 +194,13 @@ class TestAgentRunRepository:
 
         with pytest.raises(SEJsonLinesFileUnwritableError):
             await asyncio.to_thread(repository._append, "a\nb")
+
+    async def test_every_run_is_listed_in_stored_order(self, tmp_path: Path) -> None:
+        repository = a_repository(tmp_path)
+        await repository.create(a_run("run-1", request=1))
+        await repository.create(a_run("run-2", request=2))
+
+        assert [run.run_id for run in await repository.list_all()] == ["run-1", "run-2"]
+
+    async def test_no_run_lists_as_empty(self, tmp_path: Path) -> None:
+        assert await a_repository(tmp_path).list_all() == []
