@@ -633,7 +633,8 @@ const integratedState = gate.integrated.exit_code === 0 ? jsonOf(gate.integrated
 if (!Array.isArray(outline) || !outline.length || !integratedState) {
   return { ticket: ID, stopped: 'The plan outline or the integrated tasks could not be read', problems: [...gate.outline.output, ...gate.integrated.output] }
 }
-const tasks = outline
+// TKT-7: plan.py outline groups each task's files by folder ({ "dir/": ["name"] }) to stay under the runner's limit.
+const tasks = outline.map(t => ({ ...t, files: Array.isArray(t.files) ? t.files : Object.entries(t.files || {}).flatMap(([dir, names]) => names.map(n => dir + n)) }))
 const alreadyDone = new Set(Array.isArray(integratedState.integrated) ? integratedState.integrated : [])
 // TKT-12, LV-P0-07: the blocking findings the last review of an earlier run left open, and the tree it reviewed.
 const reviewState = gate.review.exit_code === 0 ? jsonOf(gate.review.output) : null
