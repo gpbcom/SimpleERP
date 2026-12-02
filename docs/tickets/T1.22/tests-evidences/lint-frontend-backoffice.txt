@@ -1,0 +1,24 @@
+$ pnpm --filter ./frontend/backoffice run --if-present lint
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/backoffice@0.0.0 lint /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/backoffice
+> eslint . --ignore-pattern '!e2e/**'
+
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/backoffice/src/shell/BottomTabBar.vue
+  11:31  warning  'data-shell' should be on a new line      vue/max-attributes-per-line
+  11:51  warning  ':aria-label' should be on a new line     vue/max-attributes-per-line
+  12:36  warning  ':key' should be on a new line            vue/max-attributes-per-line
+  19:36  warning  'class' should be on a new line           vue/max-attributes-per-line
+  19:65  warning  'aria-hidden' should be on a new line     vue/max-attributes-per-line
+  19:84  warning  ':size' should be on a new line           vue/max-attributes-per-line
+  22:22  warning  'class' should be on a new line           vue/max-attributes-per-line
+  22:51  warning  'type' should be on a new line            vue/max-attributes-per-line
+  22:65  warning  'aria-disabled' should be on a new line   vue/max-attributes-per-line
+  22:86  warning  ':data-nav-item' should be on a new line  vue/max-attributes-per-line
+  23:36  warning  'class' should be on a new line           vue/max-attributes-per-line
+  23:65  warning  'aria-hidden' should be on a new line     vue/max-attributes-per-line
+  23:84  warning  ':size' should be on a new line           vue/max-attributes-per-line
+
+✖ 13 problems (0 errors, 13 warnings)
+  0 errors and 5 warnings potentially fixable with the `--fix` option.

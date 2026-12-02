@@ -22,6 +22,7 @@ class TestWorkflowSecurity:
     EXPECTED: ClassVar[List[str]] = [
         "agent-check.yml",
         "agent-draft-pull-request.yml",
+        "agent-fix.yml",
         "agent.yml",
         "approval-guard.yml",
         "automerge.yml",

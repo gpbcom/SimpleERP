@@ -1,0 +1,95 @@
+$ pnpm --filter ./frontend/packages/ui run --if-present lint
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/ui@0.0.0 lint /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui
+> eslint .
+
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui/src/components/UiCard.vue
+  73:5   warning  Disallow self-closing on HTML void elements (<input/>)                              vue/html-self-closing
+  74:30  warning  ':id' should be on a new line                                                       vue/max-attributes-per-line
+  74:44  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  75:22  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  75:44  warning  ':href' should be on a new line                                                     vue/max-attributes-per-line
+  76:37  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  76:59  warning  ':for' should be on a new line                                                      vue/max-attributes-per-line
+  77:24  warning  Expected 1 line break after opening tag (`<template>`), but no line breaks found    vue/singleline-html-element-content-newline
+  77:35  warning  Expected 1 line break before closing tag (`</template>`), but no line breaks found  vue/singleline-html-element-content-newline
+  79:43  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  79:66  warning  ':icon' should be on a new line                                                     vue/max-attributes-per-line
+  79:80  warning  ':size' should be on a new line                                                     vue/max-attributes-per-line
+  80:25  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  81:38  warning  Require self-closing on HTML elements (<div>)                                       vue/html-self-closing
+  82:63  warning  Require self-closing on HTML elements (<div>)                                       vue/html-self-closing
+  84:17  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  85:24  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  85:48  warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found           vue/singleline-html-element-content-newline
+  85:60  warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found         vue/singleline-html-element-content-newline
+  86:24  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+  86:48  warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found           vue/singleline-html-element-content-newline
+  86:60  warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found         vue/singleline-html-element-content-newline
+  89:32  warning  'class' should be on a new line                                                     vue/max-attributes-per-line
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui/src/components/UiFormField.vue
+   70:41  warning  ':for' should be on a new line                          vue/max-attributes-per-line
+   72:29  warning  'class' should be on a new line                         vue/max-attributes-per-line
+   72:57  warning  'aria-hidden' should be on a new line                   vue/max-attributes-per-line
+   82:27  warning  ':icon' should be on a new line                         vue/max-attributes-per-line
+   82:40  warning  ':size' should be on a new line                         vue/max-attributes-per-line
+   97:7   warning  Disallow self-closing on HTML void elements (<input/>)  vue/html-self-closing
+   98:25  warning  'class' should be on a new line                         vue/max-attributes-per-line
+   99:33  warning  ':size' should be on a new line                         vue/max-attributes-per-line
+  100:29  warning  ':icon' should be on a new line                         vue/max-attributes-per-line
+  100:42  warning  ':size' should be on a new line                         vue/max-attributes-per-line
+  102:23  warning  ':id' should be on a new line                           vue/max-attributes-per-line
+  102:39  warning  'class' should be on a new line                         vue/max-attributes-per-line
+  102:70  warning  ':class' should be on a new line                        vue/max-attributes-per-line
+  103:28  warning  ':icon' should be on a new line                         vue/max-attributes-per-line
+  103:48  warning  ':size' should be on a new line                         vue/max-attributes-per-line
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui/src/components/UiIcon.vue
+  23:25  warning  ':size' should be on a new line          vue/max-attributes-per-line
+  23:38  warning  ':stroke-width' should be on a new line  vue/max-attributes-per-line
+  23:56  warning  'color' should be on a new line          vue/max-attributes-per-line
+  23:77  warning  'v-bind' should be on a new line         vue/max-attributes-per-line
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui/src/components/UiSpinner.vue
+  18:30  warning  ':icon' should be on a new line   vue/max-attributes-per-line
+  18:51  warning  ':size' should be on a new line   vue/max-attributes-per-line
+  18:64  warning  ':label' should be on a new line  vue/max-attributes-per-line
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui/src/components/UiToast.vue
+  65:36  warning  ':icon' should be on a new line                                              vue/max-attributes-per-line
+  65:49  warning  ':size' should be on a new line                                              vue/max-attributes-per-line
+  66:34  warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found    vue/singleline-html-element-content-newline
+  66:47  warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found  vue/singleline-html-element-content-newline
+  67:46  warning  'type' should be on a new line                                               vue/max-attributes-per-line
+  67:60  warning  'class' should be on a new line                                              vue/max-attributes-per-line
+  67:85  warning  '@click' should be on a new line                                             vue/max-attributes-per-line
+  70:27  warning  'class' should be on a new line                                              vue/max-attributes-per-line
+  70:68  warning  ':aria-label' should be on a new line                                        vue/max-attributes-per-line
+  70:93  warning  '@click' should be on a new line                                             vue/max-attributes-per-line
+  71:25  warning  ':size' should be on a new line                                              vue/max-attributes-per-line
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui/src/errors/ErrorBanner.vue
+  32:29   warning  'role' should be on a new line                                               vue/max-attributes-per-line
+  33:40   warning  ':icon' should be on a new line                                              vue/max-attributes-per-line
+  33:60   warning  ':size' should be on a new line                                              vue/max-attributes-per-line
+  35:38   warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found    vue/singleline-html-element-content-newline
+  35:49   warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found  vue/singleline-html-element-content-newline
+  36:36   warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found    vue/singleline-html-element-content-newline
+  36:45   warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found  vue/singleline-html-element-content-newline
+  37:41   warning  'class' should be on a new line                                              vue/max-attributes-per-line
+  37:73   warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found    vue/singleline-html-element-content-newline
+  37:109  warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found  vue/singleline-html-element-content-newline
+  39:48   warning  'variant' should be on a new line                                            vue/max-attributes-per-line
+  39:68   warning  ':label' should be on a new line                                             vue/max-attributes-per-line
+  39:89   warning  '@click' should be on a new line                                             vue/max-attributes-per-line
+  47:25   warning  ':size' should be on a new line                                              vue/max-attributes-per-line
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1908722-ouh5l5rn/frontend/packages/ui/tests/components/ui-nav-item.spec.ts
+  12:34  warning  There is more than one component in this file  vue/one-component-per-file
+  28:26  warning  There is more than one component in this file  vue/one-component-per-file
+
+✖ 72 problems (0 errors, 72 warnings)
+  0 errors and 46 warnings potentially fixable with the `--fix` option.
