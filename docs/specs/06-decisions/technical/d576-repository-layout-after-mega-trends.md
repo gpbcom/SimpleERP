@@ -158,6 +158,12 @@ The owner, on 2026-11-29, on the layout proposal after mega-trends (not kept in 
 - Follow-up: once side by side in `erp_models`, `ProblemDetails` (platform) and `Problem` (context) are both
   problem+json bodies; this decision does not merge them.
 
+Revised by [D581](d581-a-service-package-holds-only-its-layers-and-utils.md) on 2026-12-03: a service package holds
+only `api`, `service`, `storage` and `utils`, and the closed `devops` service keeps no `models/` package: its models
+move into `erp_models`, by kind. Its copies of the two bases stay, each in the layer it serves. "One `<Entity>Service`
+and one `<Entity>Repository` per entity" means every operation on one entity in one class and one file, in each layer,
+and no service lives outside the service layer.
+
 ## Related
 
 - [D438 Repository layout](d438-repository-layout.md)

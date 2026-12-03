@@ -41,6 +41,10 @@ customer's company and write branches, pull requests and issues through their Gi
 drives DNS, registrar and CDN APIs; the feature factory (F19) builds plugins with the plugin SDK and publishes them
 through the store's signing. None links or copies AGPL code; the lawyer reviews these interfaces.
 
+Revised by [D581](../technical/d581-a-service-package-holds-only-its-layers-and-utils.md) on 2026-12-03: the closed
+`devops` service's models move into the open models library `erp_models`, under its licence, and `devops` imports it.
+The rest of this decision stands.
+
 ## Related
 
 - [Licence](../../00-vision/business/licence.md)
