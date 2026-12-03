@@ -3,6 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import sys
 from logging import Logger, getLogger
+from pathlib import Path
 from typing import ClassVar, List, Optional
 
 # First-party imports
@@ -46,11 +47,12 @@ class ReadmesCommand(HarnessCommand):
         - ``check [--folder <path>]...`` prints one line per problem (a missing section or diagram, a missing or stale
           graph) and exits 1 when there is one. It never runs graphify: a graph is stale when the digest of its folder's
           sources differs from the one it carries.
-        - ``verify [--folder <path>]... [--changed]`` redraws the graph of each folder with the pinned graphify,
-          compares it byte for byte with the committed one, writes the committed one back, and prints one line per
-          graph that differs or is missing, exiting 1 when there is one. With ``--changed``, the folders are those
-          above the changed paths read from stdin, one per line (``git diff --name-only <base> <head>``). CI runs it
-          on every pull request (``ci.yml``, job ``graphs``).
+        - ``verify [--folder <path>]... [--changed] [--keep <folder>]`` redraws the graph of each folder with the
+          pinned graphify, compares it byte for byte with the committed one, writes the committed one back, and prints
+          one line per graph that differs or is missing, exiting 1 when there is one. With ``--changed``, the folders
+          are those above the changed paths read from stdin, one per line (``git diff --name-only <base> <head>``).
+          CI runs it on every pull request (``ci.yml``, job ``graphs``). With ``--keep``, each drawn file that
+          differs is also written under that folder, which CI uploads when the job fails.
 
         - ``folders`` prints every folder that has a README of the shape, ``graph`` draws their graphs with the pinned
           graphify, and ``check`` prints one line per problem and exits 1 when there is one.
@@ -59,7 +61,7 @@ class ReadmesCommand(HarnessCommand):
 
     USAGE: ClassVar[str] = (
         "usage: readmes.py folders | graph [--folder <path>]... | check [--folder <path>]..."
-        " | verify [--folder <path>]... [--changed]"
+        " | verify [--folder <path>]... [--changed] [--keep <folder>]"
     )
 
     def __init__(self, sources: Optional[ReadmeSources] = None, logger: Optional[Logger] = None) -> None:
@@ -81,7 +83,7 @@ class ReadmesCommand(HarnessCommand):
 
         Args:
             argv (List[str]): ``folders``, ``graph``, ``check`` or ``verify``, then its ``--folder`` options, and
-                ``--changed`` for ``verify``.
+                ``--changed`` and ``--keep <folder>`` for ``verify``.
 
         Returns:
             int: 0 when done, 1 when ``check`` or ``verify`` found problems, 2 when the arguments are wrong.
@@ -102,7 +104,8 @@ class ReadmesCommand(HarnessCommand):
                 print(f"{folder}: {svg.relative_to(self.sources.root) if svg else 'no code, no graph'}")
             return 0
         if argv[0] == "verify":
-            verifier = GraphVerifier(self.sources, logger=self.logger)
+            keep = [Path(argv[index + 1]) for index, value in enumerate(argv) if value == "--keep"]
+            verifier = GraphVerifier(self.sources, keep=keep[0] if keep else None, logger=self.logger)
             if "--changed" in argv:
                 folders = verifier.folders_reached([line for line in sys.stdin.read().splitlines() if line.strip()])
             problems = verifier.verify(folders)

@@ -43,6 +43,15 @@ class TestGraphVerifier:
         ]
         assert (root / FOLDER / SVG).read_text(encoding="utf-8") == "<svg>edited</svg>\n"
 
+    def test_a_graph_that_differs_is_kept_as_drawn_for_ci_to_upload(self, tmp_path: Path) -> None:
+        edited = {**COMMITTED, f"{FOLDER}/{SVG}": "<svg>edited</svg>\n"}
+        root = a_tree(tmp_path, edited)
+        tree = sources(root)
+        keep = tmp_path / "kept"
+        GraphVerifier(tree, FixedDrawer(tree, GRAPH), keep=keep).verify([FOLDER])
+        assert (keep / FOLDER / SVG).read_text(encoding="utf-8") == GRAPH[SVG]
+        assert not (keep / FOLDER / REPORT).exists()
+
     def test_a_missing_graph_is_reported_and_the_drawn_one_is_removed(self, tmp_path: Path) -> None:
         root = a_tree(tmp_path, {})
         tree = sources(root)

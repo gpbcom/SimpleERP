@@ -1411,7 +1411,7 @@
       {
         "kind": "test",
         "path": "tests/harness/docs/drawer/test_graph_drawer_environment.py",
-        "what": "NumPy draws with its baseline kernels, so a laptop and CI draw the same bytes"
+        "what": "NumPy and OpenBLAS draw with their baseline kernels on one thread, so a laptop and CI draw the same bytes"
       }
     ],
     "TKT-30": [

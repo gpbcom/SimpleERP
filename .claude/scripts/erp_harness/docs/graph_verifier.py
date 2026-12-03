@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
+from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
@@ -18,6 +19,7 @@ class GraphVerifier:
         REDRAW (str): The command that draws a folder's graph, with ``{folder}`` for the folder.
         sources (ReadmeSources): The folders and the code files of the tree.
         drawer (GraphDrawer): Draws a folder's graph with the pinned graphify.
+        keep (Optional[Path]): The folder that receives each drawn graph file that differs, or ``None``.
         logger (Logger): Logger instance.
 
     Notes:
@@ -31,6 +33,8 @@ class GraphVerifier:
           running it twice changes nothing (TKT-23).
         - A folder without code has no graph to verify. A folder whose graph files are missing is reported, as the
           README check would.
+        - With ``keep``, each drawn file that differs is also written there, under its path from the root, so that
+          CI can upload what it drew and a person can compare it with the committed one.
     """
 
     GRAPH_FILES: ClassVar[Tuple[str, ...]] = (ReadmeSources.GRAPH_SVG, f"{ReadmeSources.GRAPH_FOLDER}/GRAPH_REPORT.md")
@@ -40,6 +44,7 @@ class GraphVerifier:
         self,
         sources: Optional[ReadmeSources] = None,
         drawer: Optional[GraphDrawer] = None,
+        keep: Optional[Path] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the verifier.
@@ -47,11 +52,13 @@ class GraphVerifier:
         Args:
             sources (Optional[ReadmeSources]): The tree to verify. Defaults to the repository that holds the harness.
             drawer (Optional[GraphDrawer]): Draws the graphs. Defaults to one on the same tree.
+            keep (Optional[Path]): The folder that receives each drawn graph file that differs. Defaults to none.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
         self.sources = sources if sources else ReadmeSources(logger=self.logger)
         self.drawer = drawer if drawer else GraphDrawer(self.sources, self.logger)
+        self.keep = keep
 
     ############################
     # Internal Helpers Methods #
@@ -85,6 +92,20 @@ class GraphVerifier:
             else:
                 path.write_bytes(content)
 
+    def _keep(self, name: str, drawn: Optional[bytes]) -> None:
+        """Write a drawn graph file into the ``keep`` folder, when there is one.
+
+        Args:
+            name (str): The graph file, relative to the root.
+            drawn (Optional[bytes]): Its drawn bytes, or ``None`` when graphify drew none.
+        """
+        if self.keep is None or drawn is None:
+            return
+        path = self.keep / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(drawn)
+        self.logger.info("Kept the drawn %s in %s.", name, self.keep)
+
     def _verify_folder(self, folder: str, names: List[str]) -> List[str]:
         """Redraw one folder's graph and compare it with the committed one.
 
@@ -114,6 +135,7 @@ class GraphVerifier:
                 problems.append(f"{name}: missing. Run {redraw} and commit it.")
             elif content != after[name]:
                 problems.append(f"{name}: not the graph graphify draws from the code. Run {redraw} and commit it.")
+                self._keep(name, after[name])
         if problems:
             self.logger.warning("The graph of %s differs from the one its code draws.", folder)
         else:

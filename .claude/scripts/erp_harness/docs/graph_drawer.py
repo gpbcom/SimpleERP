@@ -27,6 +27,7 @@ class GraphDrawer:
         NUMPY (str): The pinned NumPy that computes the layout.
         NUMPY_DISPATCH (str): The CPU features the pinned NumPy picks at run time on x86-64, all turned off.
         X86_64 (Tuple[str, ...]): The names ``platform.machine()`` gives an x86-64 machine.
+        PINNED_MATHS (Dict[str, str]): The environment that holds the maths to one code on every x86-64 machine.
         GRAPH_REPORT (str): The report graphify writes with the graph, relative to its folder.
         MATPLOTLIBRC (str): The matplotlib settings that make a graph drawn twice the same.
         sources (ReadmeSources): The folders and the code files of the tree.
@@ -38,11 +39,13 @@ class GraphDrawer:
         - The code is copied to a temporary folder without its tests, drawn there and removed with it (TKT-27). Each
           file is copied as ``ReadmeSources.content`` gives it, the bytes its digest is made of, so that the graph
           is drawn from exactly what the stamp covers.
-        - **A graph drawn on two machines is the same**: NumPy picks its SIMD kernels from the CPU at run time, and
-          an AVX-512 kernel rounds the last bit of some results otherwise than an AVX2 one. ``spring_layout`` turns
-          that bit into another picture on a large graph (``backend``, 6,367 nodes, drew otherwise on a GitHub runner,
-          2026-12-03). With every dispatched feature off, NumPy runs its ``X86_V2`` baseline, the same code on every
-          x86-64 machine, so a laptop and CI draw the same bytes (``readmes.py verify``).
+        - **A graph drawn on two machines is the same**: from 500 nodes, ``spring_layout`` minimises an energy with
+          SciPy's L-BFGS-B, and turns the last bit of any rounding into another picture (``backend``, 6,367 nodes,
+          drew otherwise on a GitHub runner, 2026-12-03). The machine changes that bit three ways, each pinned:
+          NumPy picks its SIMD kernels from the CPU (every dispatched feature off, so it runs its ``X86_V2``
+          baseline), OpenBLAS picks its kernel from the CPU (held to ``Nehalem``, which every x86-64-v2 CPU runs),
+          and OpenBLAS splits a sum over as many threads as the machine has (held to one). A laptop and CI then draw
+          the same bytes (``readmes.py verify``).
         - On another architecture (an ARM laptop), the baseline is another code: its graphs may differ from CI's, and
           the drawer warns.
     """
@@ -53,6 +56,12 @@ class GraphDrawer:
     NUMPY: ClassVar[str] = "numpy==2.5.5"
     NUMPY_DISPATCH: ClassVar[str] = "X86_V3 X86_V4 AVX512_ICL AVX512_SPR"
     X86_64: ClassVar[Tuple[str, ...]] = ("x86_64", "AMD64")
+    PINNED_MATHS: ClassVar[Dict[str, str]] = {
+        "NPY_DISABLE_CPU_FEATURES": NUMPY_DISPATCH,
+        "OPENBLAS_CORETYPE": "Nehalem",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+    }
     GRAPH_REPORT: ClassVar[str] = f"{ReadmeSources.GRAPH_FOLDER}/GRAPH_REPORT.md"
     MATPLOTLIBRC: ClassVar[str] = "svg.hashsalt: simpleerp\nsvg.fonttype: none\n"
 
@@ -146,12 +155,12 @@ class GraphDrawer:
             machine (Optional[str]): The machine's architecture. Defaults to ``platform.machine()``.
 
         Returns:
-            Dict[str, str]: The environment, with matplotlib's settings and NumPy held to its baseline kernels.
+            Dict[str, str]: The environment, with matplotlib's settings and the maths held to ``PINNED_MATHS``.
         """
         machine = machine if machine else platform.machine()
         env = {**os.environ, "MPLCONFIGDIR": str(config)}
         if machine in self.X86_64:
-            env["NPY_DISABLE_CPU_FEATURES"] = self.NUMPY_DISPATCH
+            env.update(self.PINNED_MATHS)
         else:
             self.logger.warning("Drawing on %s, not x86-64: the graph may differ from the one CI draws.", machine)
         return env

@@ -135,10 +135,19 @@ jobs:
           BASE: ${{ needs.changes.outputs.base }}
         run: |
           if [ -z "$BASE" ]; then
-            python3 .claude/scripts/docs/readmes.py verify
+            python3 .claude/scripts/docs/readmes.py verify --keep "$RUNNER_TEMP/graphs"
           else
-            git diff --name-only "$BASE" "$GITHUB_SHA" | python3 .claude/scripts/docs/readmes.py verify --changed
+            git diff --name-only "$BASE" "$GITHUB_SHA" |
+              python3 .claude/scripts/docs/readmes.py verify --changed --keep "$RUNNER_TEMP/graphs"
           fi
+      - name: Upload the graphs CI drew that differ from the committed ones
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: graphs-drawn-by-ci
+          path: ${{ runner.temp }}/graphs
+          if-no-files-found: ignore
+          retention-days: 7
 
   result:
     needs: [changes, python, typescript, terraform, helm, images, graphs]

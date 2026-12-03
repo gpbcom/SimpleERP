@@ -156,6 +156,11 @@ class TestCiWorkflow:
         assert step_using(NAME, "graphs", "astral-sh/setup-uv")
         run = runs(NAME, "graphs")
         assert "python3 .claude/scripts/docs/readmes.py check" in run
-        assert "| python3 .claude/scripts/docs/readmes.py verify --changed" in run
-        assert "python3 .claude/scripts/docs/readmes.py verify\n" in run
+        assert 'python3 .claude/scripts/docs/readmes.py verify --changed --keep "$RUNNER_TEMP/graphs"' in run
+        assert 'python3 .claude/scripts/docs/readmes.py verify --keep "$RUNNER_TEMP/graphs"\n' in run
         assert run.index("readmes.py check") < run.index("readmes.py verify")
+
+    def test_the_graphs_job_uploads_what_it_drew_when_a_graph_differs(self) -> None:
+        upload = step_using(NAME, "graphs", "actions/upload-artifact")
+        assert upload["if"] == "failure()"
+        assert with_of(upload)["path"] == "${{ runner.temp }}/graphs"
