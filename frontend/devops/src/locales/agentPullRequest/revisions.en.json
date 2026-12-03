@@ -1,0 +1,30 @@
+{
+  "agentPullRequest": {
+    "revisions": {
+      "title": "Revisions",
+      "empty": "No revision asked",
+      "readOnly": "Customers read the revisions.",
+      "comments": "Comments",
+      "rounds": "Rounds",
+      "round": "Round {round}",
+      "checks": {
+        "passed": "Checks passed",
+        "failed": "Checks failed",
+        "running": "Checks running"
+      },
+      "comment": "Comment",
+      "send": "Send comment",
+      "handedOver": "The agent cannot revise: the maintainer takes over.",
+      "errorTitle": "The comment was not sent",
+      "errorWhy": "Your text is kept. Try again.",
+      "state": {
+        "in-review": "In review",
+        "proposed": "Proposed",
+        "checked": "Checked",
+        "open": "Open",
+        "waiting": "Waiting",
+        "declined": "Declined"
+      }
+    }
+  }
+}

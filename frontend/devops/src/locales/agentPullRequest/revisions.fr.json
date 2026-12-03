@@ -1,0 +1,30 @@
+{
+  "agentPullRequest": {
+    "revisions": {
+      "title": "Révisions",
+      "empty": "Aucune révision demandée",
+      "readOnly": "Les clients lisent les révisions.",
+      "comments": "Commentaires",
+      "rounds": "Tours",
+      "round": "Tour {round}",
+      "checks": {
+        "passed": "Contrôles réussis",
+        "failed": "Contrôles en échec",
+        "running": "Contrôles en cours"
+      },
+      "comment": "Commentaire",
+      "send": "Envoyer le commentaire",
+      "handedOver": "L'agent ne peut pas réviser : le mainteneur reprend la main.",
+      "errorTitle": "Le commentaire n'a pas été envoyé",
+      "errorWhy": "Votre texte est conservé. Réessayez.",
+      "state": {
+        "in-review": "En revue",
+        "proposed": "Proposée",
+        "checked": "Vérifiée",
+        "open": "Ouverte",
+        "waiting": "En attente",
+        "declined": "Refusée"
+      }
+    }
+  }
+}

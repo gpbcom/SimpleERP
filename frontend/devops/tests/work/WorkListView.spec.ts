@@ -13,6 +13,7 @@ interface Row {
   request: string
   approvalLabel: boolean
   boardStatus: 'Backlog' | 'Ready'
+  cost?: number
 }
 
 type Handler = (query: WorkListQuery, call: number) => Promise<WorkList<Row>>
@@ -56,7 +57,24 @@ function filteredToNothing(): Handler {
   return (query) => Promise.resolve(query.filters?.state ? NOTHING : PAGE)
 }
 
-async function mountList(handler: Handler): Promise<{ wrapper: VueWrapper; client: StandInClient; router: Router }> {
+const COST_COLUMNS: WorkListColumn[] = [
+  { key: 'request', labelKey: 'work.list.columns.request', format: 'link' },
+  { key: 'cost', labelKey: 'work.list.columns.cost', format: 'amount' },
+]
+
+const COST_KPIS: WorkListKpi[] = [{ labelKey: 'work.list.kpis.total' }, { labelKey: 'work.list.kpis.cost', sum: 'cost' }]
+
+const COST_ROWS: Row[] = [
+  { id: 'a1', state: 'recorded', request: 'Add a late fee', approvalLabel: true, boardStatus: 'Ready', cost: 12.5 },
+  { id: 'a2', state: 'recorded', request: 'Export the ledger', approvalLabel: false, boardStatus: 'Ready', cost: 3 },
+]
+
+interface MountOptions {
+  columns?: WorkListColumn[]
+  kpis?: WorkListKpi[]
+}
+
+async function mountList(handler: Handler, options: MountOptions = {}): Promise<{ wrapper: VueWrapper; client: StandInClient; router: Router }> {
   const client = new StandInClient(handler)
   const router = createRouter({
     history: createMemoryHistory(),
@@ -72,9 +90,9 @@ async function mountList(handler: Handler): Promise<{ wrapper: VueWrapper; clien
       screenId: 'S-F25-L04',
       resource: 'study-notes',
       titleKey: 'work.list.studyNotes.title',
-      columns: COLUMNS,
+      columns: options.columns ?? COLUMNS,
       facets: ['state'],
-      kpis: KPIS,
+      kpis: options.kpis ?? KPIS,
       openRoute: (row: { id: string }) => ({ path: `/work/${row.id}` }),
       client: client as never,
     },
@@ -284,5 +302,27 @@ describe('TestWorkListView', () => {
     const box = wrapper.find('input:not([type="checkbox"]), textarea')
     expect(box.exists()).toBe(true)
     expect(box.attributes('disabled')).toBeDefined()
+  })
+
+  it('shows an amount with two decimals and EUR, right-aligned', async () => {
+    const page: WorkList<Row> = { items: COST_ROWS, total: 2, facets: {}, totals: { cost: 15.5 } }
+    const { wrapper } = await mountList(answering(page), { columns: COST_COLUMNS, kpis: COST_KPIS })
+    const cells = wrapper.findAll('[data-testid="amount-cell"]')
+    expect(cells).toHaveLength(2)
+    expect(cells[0]?.text()).toBe('12.50 EUR')
+    expect(cells[1]?.text()).toBe('3.00 EUR')
+    expect(`${cells[0]?.attributes('class') ?? ''} ${cells[0]?.attributes('style') ?? ''}`).toMatch(/right/)
+  })
+
+  it('shows the sum KPI read from the totals of the page', async () => {
+    const page: WorkList<Row> = { items: COST_ROWS, total: 2, facets: {}, totals: { cost: 15.5 } }
+    const { wrapper } = await mountList(answering(page), { columns: COST_COLUMNS, kpis: COST_KPIS })
+    expect(wrapper.find('[data-testid="kpi-strip"]').text()).toContain('15.50 EUR')
+  })
+
+  it('shows 0.00 EUR for the sum KPI when the page has no totals', async () => {
+    const page: WorkList<Row> = { items: COST_ROWS, total: 2, facets: {} }
+    const { wrapper } = await mountList(answering(page), { columns: COST_COLUMNS, kpis: COST_KPIS })
+    expect(wrapper.find('[data-testid="kpi-strip"]').text()).toContain('0.00 EUR')
   })
 })

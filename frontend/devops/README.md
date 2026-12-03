@@ -31,7 +31,7 @@
 > agent-team navigation items are hidden, and a route reached anyway is refused to `home?notAllowed=1`; a screen that
 > is reached regardless shows the error state of D122, not the empty state. With ticket `T1.32`, the work screens (the
 > study, the spec pull request, the spec checks, the specs feature, the reproduction, the root cause, the fix pull request,
-> the product ticket, and six lists of the agents' records) are built, read-only, with their tests. The customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
+> the product ticket, and six lists of the agents' records) are built, read-only, with their tests. With ticket `T1.33`, the governance screens (the approvals, the revisions, the agent rights, the agent costs, the agent quality, and the approvals and agent runs lists) are built with their clients and routes, and the customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
 > private repository (see [Overview](#-overview)).
 
 ## 📑 Table of contents
@@ -74,6 +74,7 @@ It delivers these specification pages:
 | The agent team's lists | [S-F25-L19](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l19-work-contracts.md), [S-F25-L20](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l20-agent-roles.md), [S-F25-L21](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l21-worker-handoffs.md), [S-F25-L22](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l22-verifications.md), [S-F25-L23](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l23-run-checkpoints.md) |
 | The work screens of the agents' records | [S-F25-05](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-05-study.md), [S-F25-06](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-06-spec-pull-request.md), [S-F25-07](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-07-specs-feature.md), [S-F25-23](../../docs/specs/02-functional/f25-devops-agents/screens/02-feature-requests/s-f25-23-spec-checks.md), [S-F25-08](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-08-reproduce.md), [S-F25-09](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-09-root-cause.md), [S-F25-10](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-10-fix-pull-request.md), [S-F25-11](../../docs/specs/02-functional/f25-devops-agents/screens/03-bugs/s-f25-11-product-ticket.md) |
 | The work lists | [S-F25-L04](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l04-study-notes.md), [S-F25-L05](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l05-agent-pull-requests.md), [S-F25-L06](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l06-agent-tickets.md), [S-F25-L07](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l07-reproductions.md), [S-F25-L13](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l13-spec-check-reports.md), [S-F25-L15](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l15-specs-features.md) |
+| The governance screens | [S-F25-12](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-12-approvals.md), [S-F25-13](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-13-revisions.md), [S-F25-17](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-17-agent-rights.md), [S-F25-18](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-18-agent-costs.md), [S-F25-19](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-19-agent-quality.md), [S-F25-L08](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l08-approvals.md) and [S-F25-L10](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l10-agent-runs.md) |
 | The team builds a ticket | [FL-F25-08](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md), [UC-F25-29](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-29-write-the-work-contract-of-a-ticket.md) to [UC-F25-37](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-37-resume-an-interrupted-run.md) |
 | The response budget of the screens | [D408](../../docs/specs/06-decisions/technical/d408-performance-and-profiles.md), the first page of each screen within 1 second |
 
@@ -173,6 +174,38 @@ the agents do on a ticket, and the maintainer decides at each gate. The architec
 
 The flow of a ticket through these gates is [FL-F25-08](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md).
 
+## 💼 Governance business logic
+
+The governance screens are for the maintainer (U47), the hosting engineer (U48) and, for the revisions, the owner (U13), who reads them without commenting.
+They approve what the agents propose, comment on their revisions, set what each agent may do, and watch what they cost
+and how well they work. Every action is taken on the screen and checked again by the DevOps service. The rules they serve
+are:
+
+- **Approval comes before Ready.** The approvals screen lists the tickets waiting for an approval, and a maintainer
+  approves or refuses each one. The console never removes the approval label itself: it stays on GitHub, under the
+  maintainer's hand ([BR-F25-07](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-07-approval-before-ready.md),
+  [S-F25-12](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-12-approvals.md)).
+- **Agents never merge or deploy.** The revisions screen lets the maintainer comment on an agent's pull request, shows it
+  read-only to the owner, and offers no merge or deploy action
+  ([BR-F25-05](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md),
+  [S-F25-13](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-13-revisions.md)).
+- **Agents are metered and audited.** The agent costs screen shows what each request spent and the budget set on it, and
+  the budget notices flag the requests that near their limit. The agent rights screen shows the rights of each agent per
+  repository, with their audit trail
+  ([BR-F25-11](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md),
+  [S-F25-17](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-17-agent-rights.md),
+  [S-F25-18](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-18-agent-costs.md)).
+- **Agents' spec pull requests are checked first.** The agent quality screen reports, over a period, how the agents' work
+  fared, so that the maintainer judges the agents on their record
+  ([BR-F25-16](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md),
+  [S-F25-19](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-19-agent-quality.md)).
+- **Declined requests stay public as votes.** A declined request stays visible as a vote and is not removed from the
+  record ([BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)).
+
+The approvals list ([S-F25-L08](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l08-approvals.md))
+and the agent runs list ([S-F25-L10](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l10-agent-runs.md))
+give the same records as the detail screens, with their facets and their actions only as the roles allow.
+
 ## ⚙️ How it works
 
 The app is a Vue 3 application that a few modules assemble. A route opens a view, the view calls the intake client,
@@ -249,6 +282,41 @@ flowchart TD
    context, then copies the `dist/` folder into an unprivileged nginx image. [`nginx.conf`](nginx.conf) serves the assets
    with a long cache, `index.html` without one, and proxies `/v1/` to the DevOps service at `ERP_DEVOPS_URL`. Any other
    path falls back to `index.html`, so that the routes work on a reload.
+
+### The governance screens
+
+```mermaid
+flowchart LR
+    Route["router/routes.ts"] --> Guard["router/requireRole.ts"]
+    Guard --> View["views/approval/, views/agentRun/, views/agentPullRequest/"]
+    View --> Client["api/approval/, api/agentRun/, api/agentPullRequest/"]
+    Client --> Service["DevOps service /v1"]
+    View --> Locales["locales/approval/, locales/agentRun/, locales/agentPullRequest/"]
+```
+
+The governance screens follow the same path as the work screens, with the role guard in front of them.
+
+19. **The routes and the role guard.** [`routes.ts`](src/router/routes.ts) declares one route per governance screen:
+    `/approvals/review` (S-F25-12) for the maintainer and the hosting engineer, `/revisions` (S-F25-13) for the maintainer
+    and the owner, `/agent-rights` (S-F25-17) for the hosting engineer and the maintainer, `/agent-costs` (S-F25-18) for the
+    hosting engineer, the maintainer and the owner, `/agent-quality` (S-F25-19) for the maintainer, and the lists
+    `/approvals` (S-F25-L08) for the maintainer and `/agent-runs` (S-F25-L10) for the maintainer and the hosting engineer.
+    [`requireRole.ts`](src/router/requireRole.ts) lets a route through only to a user who holds one of those roles.
+20. **The clients.** Each screen calls the DevOps service through its own client, one folder per kind of call:
+    [`approvalClient.ts`](src/api/approval/approvalClient.ts) reads the waiting approvals and posts an approve or a refuse
+    to `/v1/approvals/{ticketId}/`; [`revisionClient.ts`](src/api/agentPullRequest/revisionClient.ts) reads `/v1/revisions`
+    and posts a comment; [`agentRightClient.ts`](src/api/agentRun/agentRightClient.ts) reads and changes `/v1/agent-rights`
+    and reads `/v1/audit`; [`agentCostClient.ts`](src/api/agentRun/agentCostClient.ts) reads `/v1/costs/requests`, the budget
+    of a request (`GET` and `PUT` on `/v1/requests/{id}/budget`) and `/v1/budget-notices`; and
+    [`agentQualityClient.ts`](src/api/agentRun/agentQualityClient.ts) reads `/v1/quality` for a period. Their wire types sit
+    beside each client.
+21. **The views.** [`src/views/approval/`](src/views/approval/) holds the approvals, the approvals list and the agent quality
+    screens, [`src/views/agentRun/`](src/views/agentRun/) the agent rights, the agent costs and the agent runs list, and
+    [`src/views/agentPullRequest/`](src/views/agentPullRequest/) the revisions screen. Each screen is one `*View.vue`, and
+    the agent rights view also has its [`AgentRightsEditor.vue`](src/views/agentRun/AgentRightsEditor.vue) component.
+22. **The messages.** [`src/locales/approval/`](src/locales/approval/), [`src/locales/agentRun/`](src/locales/agentRun/)
+    and [`src/locales/agentPullRequest/`](src/locales/agentPullRequest/) hold one French and one English catalogue per
+    governance screen, so that no label is written in a component.
 
 ### The agent team screens
 
@@ -362,6 +430,9 @@ devops/
 │   └── agent-team/         # One folder per agent-team screen, with its data and test, and support/
 ├── src/
 │   ├── api/                # The calls to the DevOps service, one folder per kind of call
+│   │   ├── agentPullRequest/ # The revisions client and its wire types
+│   │   ├── agentRun/       # The rights, costs and quality clients and their wire types
+│   │   ├── approval/       # The approvals client and its wire types
 │   │   ├── agentTeam/      # The agent-team client, its actions and its wire types
 │   │   ├── duplicates/     # duplicatesClient and the wire types of the duplicates
 │   │   ├── intake/         # intakeClient, its IntakeError and its wire types
@@ -379,7 +450,10 @@ devops/
 │   ├── format/             # formatTarget and formatTimeLeft, the times of the triage
 │   ├── i18n/               # The i18n plugin
 │   ├── locales/            # The English and French messages, one folder per group of screens
-│   │   └── agentTeam/      # The agent-team catalogues, one per screen, in English and French
+│   │   ├── agentPullRequest/ # The revisions catalogues, in English and French
+│   │   ├── agentRun/       # The agent rights, costs and runs catalogues, in English and French
+│   │   ├── agentTeam/      # The agent-team catalogues, one per screen, in English and French
+│   │   └── approval/       # The governance catalogues, one per screen, in English and French
 │   ├── lists/              # usePagedList, the paging of a list
 │   ├── navigation/         # The items of the shell's navigation
 │   ├── network/            # Load progress and the online state
@@ -390,6 +464,9 @@ devops/
 │   ├── stores/             # The Pinia stores, one folder each: duplicates, triageBoard, triageList and currentRoles
 │   ├── styles/             # The tokens' stylesheet
 │   └── views/
+│       ├── agentPullRequest/ # RevisionsView, the revisions of the agents' pull requests
+│       ├── agentRun/       # The agent rights, costs and runs views
+│       ├── approval/       # The approvals, approvals list and agent quality views
 │       ├── agentTeam/      # The fourteen agent-team views, with their shared screen state
 │       │   ├── shared/     # useScreenState, the shared list, the commit identifier and the notices
 │       │   └── ...         # One folder per screen: its types, composables and components

@@ -1,0 +1,26 @@
+{
+  "agentRun": {
+    "agentCosts": {
+      "title": "Agent costs",
+      "empty": "No run yet",
+      "readOnly": "Owners read the costs.",
+      "request": "Request {request}",
+      "total": "Total",
+      "runs": "{runs} runs",
+      "budgetLabel": "Budget in euros",
+      "setBudget": "Set budget",
+      "setFailed": "The budget was not set",
+      "setFailedWhy": "The service refused the amount. Check it and try again.",
+      "notices": "Budget notices",
+      "budget": {
+        "within": "Within budget",
+        "warned": "Warning: {share} % spent",
+        "reached": "Stopped: budget reached"
+      },
+      "notice": {
+        "warning": "Request {request}: {threshold} % of the budget reached ({spent} of {amount}).",
+        "reached": "Request {request}: budget reached, the agents are stopped ({spent} of {amount})."
+      }
+    }
+  }
+}

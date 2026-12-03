@@ -1,0 +1,26 @@
+{
+  "agentRun": {
+    "agentCosts": {
+      "title": "Coûts des agents",
+      "empty": "Aucune exécution",
+      "readOnly": "Les propriétaires consultent les coûts.",
+      "request": "Demande {request}",
+      "total": "Total",
+      "runs": "{runs} exécutions",
+      "budgetLabel": "Budget en euros",
+      "setBudget": "Fixer le budget",
+      "setFailed": "Le budget n'a pas été fixé",
+      "setFailedWhy": "Le service a refusé le montant. Vérifiez-le et réessayez.",
+      "notices": "Avis de budget",
+      "budget": {
+        "within": "Dans le budget",
+        "warned": "Alerte : {share} % dépensé",
+        "reached": "Arrêt : budget atteint"
+      },
+      "notice": {
+        "warning": "Demande {request} : {threshold} % du budget atteint ({spent} sur {amount}).",
+        "reached": "Demande {request} : budget atteint, les agents sont arrêtés ({spent} sur {amount})."
+      }
+    }
+  }
+}

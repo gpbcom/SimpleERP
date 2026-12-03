@@ -1,0 +1,34 @@
+{
+  "approval": {
+    "approvals": {
+      "title": "Approbations",
+      "empty": "Rien à approuver",
+      "readOnly": "Les ingénieurs d'hébergement lisent les approbations.",
+      "approvalActive": "Active",
+      "specChecks": "Contrôles des spécifications",
+      "checks": {
+        "run": "En cours",
+        "passed": "Réussis",
+        "failed": "Échoués",
+        "none": "Non lancés"
+      },
+      "boardStatus": "Statut du tableau",
+      "approve": "Approuver",
+      "refuse": "Refuser",
+      "checksWaiting": "En attente des contrôles des spécifications",
+      "publicVote": "Vote public",
+      "actionErrorTitle": "La réponse n'a pas été enregistrée",
+      "actionErrorWhy": "Le ticket reste en attente. Réessayez."
+    },
+    "approvalsList": {
+      "title": "Approbations",
+      "columns": {
+        "ticket": "Ticket",
+        "state": "État"
+      },
+      "kpis": {
+        "total": "Approbations"
+      }
+    }
+  }
+}
