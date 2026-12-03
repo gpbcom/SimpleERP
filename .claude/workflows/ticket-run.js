@@ -316,10 +316,12 @@ function blockHandOffs(results, merge, label) {
     note(`Integrate (${label}): hand-off of ${h.task} refused as a whole, out of its scope: ${files}`, 'ticket_tree.py', '⛔')
   }
 }
-// The paths no task of the plan owns that block a refused hand-off: the run stops for a plan change once the round ends.
+// The paths no task of the plan owns that block a fixer, or its refused hand-off: the run stops for a plan change once
+// the round ends (L-44). T1.45 (2026-12-03): a fixer blocked by four erp_ci folders no task owned was not held, so the
+// Verify phase ran a second 22-minute verifier round that could only fail the same way.
 const planChanges = []
 function holdUnowned(results, label) {
-  const stuck = results.filter(r => r.handOffRefused).flatMap(unownedBlockers)
+  const stuck = results.filter(r => r.handOffRefused || (r.result && r.result.status === 'blocked')).flatMap(unownedBlockers)
   for (const u of stuck) {
     planChanges.push(u)
     note(`${label}: ${u.file} blocks ${u.task} and no task of the plan owns it, plan change needed`, 'workflow', '⛔')
@@ -892,7 +894,7 @@ const followUpRows = followUps.map(f => ({ file: f.file, change: f.change }))
 // with the timings when the run stops here. It runs before the scribe, which adds the follow-ups to the same file.
 if (done && !pushOnly) note(`Waiting for the person's code review: nothing is committed or pushed until PLAN.md says ${PUSH_APPROVED} (TKT-18)`, 'workflow', '👀')
 if (!done) {
-  const reason = planChanges.length ? 'a hand-off refused as a whole by a file no task of the approved plan owns, plan change needed (TKT-19)'
+  const reason = planChanges.length ? 'a fixer blocked, or a hand-off refused as a whole, by a file no task of the approved plan owns, plan change needed (TKT-19)'
     : environmentFailure ? 'environment problem (missing tool or module, Playwright timeouts on an overloaded machine, or checks.py past its Bash timeout), the person fixes the environment and re-runs'
     : !verdict ? 'the verifier did not report'
     : !verdict.passed ? 'checks failing'
