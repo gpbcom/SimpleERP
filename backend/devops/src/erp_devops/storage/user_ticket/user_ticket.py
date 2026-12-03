@@ -97,7 +97,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         return f"/repos/{self.config.owner}/{self.config.repository}/{suffix}"
 
     def _refuse(self, reason: str) -> SEGithubRefusedError:
-        """Log a refusal and build the exception to raise.
+        """Build the exception for a refusal.
 
         Args:
             reason (str): The reason, never a secret or a request text.
@@ -105,11 +105,10 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         Returns:
             SEGithubRefusedError: The exception to raise.
         """
-        self.logger.error("GitHub refused the call: %s.", reason)
         return SEGithubRefusedError(f"GitHub refused the call. {reason}.")
 
     def _not_answering(self, reason: str) -> SEGithubNotAnsweringError:
-        """Log an unanswered call and build the exception to raise.
+        """Build the exception for an unanswered call.
 
         Args:
             reason (str): The reason, never a secret or a request text.
@@ -117,11 +116,10 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         Returns:
             SEGithubNotAnsweringError: The exception to raise.
         """
-        self.logger.error("GitHub did not answer the call: %s.", reason)
         return SEGithubNotAnsweringError(f"GitHub did not answer the call. {reason}.")
 
     def _unreadable(self, key: str, reason: str) -> SESecretUnreadableError:
-        """Log an unreadable secret and build the exception to raise.
+        """Build the exception for an unreadable secret.
 
         Args:
             key (str): The key that was asked.
@@ -130,7 +128,6 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         Returns:
             SESecretUnreadableError: The exception to raise.
         """
-        self.logger.error("Cannot read the secret %r: %s.", key, reason)
         return SESecretUnreadableError(f"Cannot read the secret {key!r}. {reason}.")
 
     def _read_private_key(self) -> str:
@@ -145,12 +142,15 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         key = self.config.private_key_key
         self.logger.debug("Reading the secret %r.", key)
         if not key or key in (".", "..") or Path(key).name != key or "\\" in key:
+            self.logger.error("Cannot read the secret %r: The key must be a plain file name.", key)
             raise self._unreadable(key, "The key must be a plain file name")
         try:
             value = (self.secrets_dir / key).read_text(encoding="utf-8").strip()
         except (OSError, UnicodeDecodeError) as error:
+            self.logger.error("Cannot read the secret %r: The file is unreadable (%s).", key, type(error).__name__)
             raise self._unreadable(key, f"The file is unreadable ({type(error).__name__})") from error
         if not value:
+            self.logger.error("Cannot read the secret %r: The file is empty.", key)
             raise self._unreadable(key, "The file is empty")
         self.logger.info("Read the secret %r.", key)
         return value
@@ -166,6 +166,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
             SESecretUnreadableError: If the private key cannot be read.
         """
         if self.config.app_id is None:
+            self.logger.error("GitHub refused the call: The App id is not set.")
             raise self._refuse("The App id is not set")
         key = self._read_private_key()
         issued_at = int(time()) - self.JWT_BACKDATE_S
@@ -173,6 +174,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         try:
             return jwt.encode(claims, key, algorithm="RS256")
         except (ValueError, TypeError, jwt.PyJWTError) as error:
+            self.logger.error("GitHub refused the call: The private key cannot sign (%s).", type(error).__name__)
             raise self._refuse(f"The private key cannot sign ({type(error).__name__})") from error
 
     def _kept_fields(self, model: Type[BaseModel], response: httpx.Response) -> Dict[str, JsonValue]:
@@ -191,8 +193,10 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         try:
             data = response.json()
         except ValueError as error:
+            self.logger.error("GitHub refused the call: The answer is not JSON (%s).", type(error).__name__)
             raise self._refuse(f"The answer is not JSON ({type(error).__name__})") from error
         if not isinstance(data, dict):
+            self.logger.error("GitHub refused the call: The answer is not a JSON object.")
             raise self._refuse("The answer is not a JSON object")
         return {name: data[name] for name in model.model_fields if name in data}
 
@@ -210,7 +214,9 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         if 200 <= status < 300:
             return
         if status >= 500 or status == 429:
+            self.logger.error("GitHub did not answer the call: HTTP %s.", status)
             raise self._not_answering(f"HTTP {status}")
+        self.logger.error("GitHub refused the call: HTTP %s.", status)
         raise self._refuse(f"HTTP {status}")
 
     def _token_of(self, response: httpx.Response) -> str:
@@ -228,8 +234,10 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         try:
             token = GithubInstallationToken.model_validate(self._kept_fields(GithubInstallationToken, response)).token
         except (ValidationError, SEInvalidGithubInstallationTokenException) as error:
+            self.logger.error("GitHub refused the call: The answer is not valid (%s).", type(error).__name__)
             raise self._refuse(f"The answer is not valid ({type(error).__name__})") from error
         if not token:
+            self.logger.error("GitHub refused the call: The answer holds no token.")
             raise self._refuse("The answer holds no token")
         return token
 
@@ -248,6 +256,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         try:
             data: JsonValue = response.json()
         except ValueError as error:
+            self.logger.error("GitHub refused the call: The answer is not JSON (%s).", type(error).__name__)
             raise self._refuse(f"The answer is not JSON ({type(error).__name__})") from error
         return self._read_issue_of(data)
 
@@ -264,6 +273,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
             SEGithubRefusedError: If the issue is not a JSON object or is not valid.
         """
         if not isinstance(data, dict):
+            self.logger.error("GitHub refused the call: The answer holds an issue that is not a JSON object.")
             raise self._refuse("The answer holds an issue that is not a JSON object")
         raw_labels = data.get("labels")
         names: List[JsonValue] = []
@@ -280,6 +290,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         try:
             return ReadIssue.model_validate(fields)
         except (ValidationError, SEInvalidReadIssueException) as error:
+            self.logger.error("GitHub refused the call: The answer is not valid (%s).", type(error).__name__)
             raise self._refuse(f"The answer is not valid ({type(error).__name__})") from error
 
     def _items_of(self, response: httpx.Response) -> List[JsonValue]:
@@ -297,9 +308,11 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         try:
             data = response.json()
         except ValueError as error:
+            self.logger.error("GitHub refused the call: The answer is not JSON (%s).", type(error).__name__)
             raise self._refuse(f"The answer is not JSON ({type(error).__name__})") from error
         items = data.get("items") if isinstance(data, dict) else None
         if not isinstance(items, list):
+            self.logger.error("GitHub refused the call: The answer holds no list of issues.")
             raise self._refuse("The answer holds no list of issues")
         return items
 
@@ -325,6 +338,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         try:
             response = await client.post(path, headers=self._headers(bearer), json=body)
         except httpx.TransportError as error:
+            self.logger.error("GitHub did not answer the call: %s.", type(error).__name__)
             raise self._not_answering(type(error).__name__) from error
         self._check(response)
         return response
@@ -344,6 +358,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
             SESecretUnreadableError: If the private key cannot be read.
         """
         if self.config.installation_id is None:
+            self.logger.error("GitHub refused the call: The installation id is not set.")
             raise self._refuse("The installation id is not set")
         app_jwt = self._app_jwt()
         self.logger.debug("Asking an installation token.")
@@ -392,6 +407,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
             try:
                 return await client.get(path, headers=self._headers(token), params=params)
             except httpx.TransportError as error:
+                self.logger.error("GitHub did not answer the call: %s.", type(error).__name__)
                 raise self._not_answering(type(error).__name__) from error
 
     ############################

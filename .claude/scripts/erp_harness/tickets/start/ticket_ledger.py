@@ -76,6 +76,7 @@ class TicketLedger:
         Returns:
             str: The reference.
         """
+        self.logger.debug("Develop ref: main %s.", main)
         if self.git.has_remote(main):
             if fetch:
                 self.git.command(main, "fetch", "--quiet", self.git.REMOTE, self.git.DEVELOP, check=False)
@@ -94,6 +95,7 @@ class TicketLedger:
         Returns:
             Set[str]: The ticket IDs.
         """
+        self.logger.debug("Merged tickets: main %s, ref %s.", main, ref)
         names = self.git.command(main, "ls-tree", "-r", "--name-only", ref, "docs/tickets", check=False)[1].splitlines()
         return {name.split("/")[2] for name in names if name.endswith("/EXPLAIN.md")}
 
@@ -107,6 +109,7 @@ class TicketLedger:
         Returns:
             Set[str]: The ticket IDs.
         """
+        self.logger.debug("Finished tickets: main %s, ref %s.", main, ref)
         prefix, shared = TicketHomes.BRANCH_PREFIX, TicketHomes.SHARED_BRANCH
         found: Set[str] = set()
         heads = self.git.command(main, "for-each-ref", "--format=%(refname:short)", f"refs/heads/{prefix}", check=False)
@@ -128,6 +131,7 @@ class TicketLedger:
         Returns:
             Dict[str, Path]: Each open ticket's home, in ID order.
         """
+        self.logger.debug("Open tickets: main %s.", main)
         prefix = TicketHomes.BRANCH_PREFIX
         found: Dict[str, Path] = {ticket: main for ticket in self.states.open_states(main)}
         for path, branch in self.git.worktrees(main):
@@ -146,5 +150,6 @@ class TicketLedger:
         Returns:
             Path: Its ``docs/tickets/<ID>/`` folder.
         """
+        self.logger.debug("Folder of: main %s, ticket %s.", main, ticket)
         home = self.open_tickets(main).get(ticket, main)
         return home / "docs" / "tickets" / ticket

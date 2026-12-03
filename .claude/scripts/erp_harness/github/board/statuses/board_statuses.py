@@ -93,7 +93,9 @@ class BoardStatuses:
             text=True,
             check=False,
         )
-        return result.returncode == 0 and result.stdout.strip() not in ("", "0")
+        ahead = result.returncode == 0 and result.stdout.strip() not in ("", "0")
+        self.logger.debug("The worktree %s is ahead of origin/develop: %s.", home, ahead)
+        return ahead
 
     ############################
     # Publicly Exposed Methods #
@@ -108,6 +110,7 @@ class BoardStatuses:
         Returns:
             str: The key of the column.
         """
+        self.logger.debug("Reading the column of %s from its state on disk.", ticket)
         if ticket in self.done:
             return "done"
         home = self.homes.find_home(self.config.root, ticket)
@@ -126,7 +129,9 @@ class BoardStatuses:
             return "planned"
         graph_tickets = cast(Dict[str, JsonTypes.Object], self.graph["tickets"])
         deps = cast(List[str], graph_tickets[ticket]["deps"])
-        return "ready" if all(d in self.done for d in deps) and "field" not in graph_tickets[ticket] else "backlog"
+        ready = all(d in self.done for d in deps) and "field" not in graph_tickets[ticket]
+        self.logger.debug("%s waits in the %s column.", ticket, "ready" if ready else "backlog")
+        return "ready" if ready else "backlog"
 
     def parent_status(self, children: List[str], statuses: Dict[str, str]) -> str:
         """Return the column of an epic or a phase from its children's.
@@ -144,6 +149,7 @@ class BoardStatuses:
             never shows as Running.
         """
         values = [statuses[c] for c in children if c in statuses]
+        self.logger.debug("Reading the column of a parent from %d children.", len(values))
         if values and all(v == "done" for v in values):
             return "done"
         if any(v in ("planned", "running", "review", "done") for v in values):

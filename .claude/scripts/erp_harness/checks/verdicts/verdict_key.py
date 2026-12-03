@@ -70,6 +70,7 @@ class VerdictKey:
         digest = hashlib.sha256()
         for path in sorted(self.PACKAGE.rglob("*.py")):
             digest.update(str(path.relative_to(self.PACKAGE)).encode("utf-8") + b"\0" + path.read_bytes())
+        self.logger.debug("Digested the code of the checks.")
         return digest.hexdigest()
 
     ############################
@@ -91,7 +92,9 @@ class VerdictKey:
             review note), so they never make the code checks run again; they are checked again on every run instead.
         """
         folder = f"docs/tickets/{ticket}/"
-        return [name for name in changed if not name.startswith(folder)]
+        kept = [name for name in changed if not name.startswith(folder)]
+        self.logger.debug("%d of %d changed files are code of %s.", len(kept), len(changed), ticket)
+        return kept
 
     def ticket_tree_id(self, changed: List[str], root: Optional[Path] = None) -> str:
         """Return the git tree of ``HEAD`` with the given changes of ``root``, as ``CleanTrees.changes_tree`` writes it.

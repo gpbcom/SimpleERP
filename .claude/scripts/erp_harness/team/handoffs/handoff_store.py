@@ -66,6 +66,7 @@ class HandoffStore:
         Returns:
             List[Path]: The files.
         """
+        self.logger.debug("Return the handoff files of a role, oldest first.")
         folder = self.record.handoffs_dir(top, ticket, role)
         return sorted(folder.glob("*.json")) if folder.is_dir() else []
 
@@ -83,7 +84,7 @@ class HandoffStore:
         """
         loaded = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(loaded, dict):
-            self.logger.info("The stored handoff %s is not a JSON object.", path)
+            self.logger.error("The stored handoff %s is not a JSON object.", path)
             raise SETeamHandoffError(f"The stored handoff {path} is not a JSON object.")
         handoff: JsonTypes.Object = loaded
         return handoff
@@ -114,7 +115,7 @@ class HandoffStore:
         try:
             loaded = json.loads(Path(file).read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
-            self.logger.info("The handoff file %s cannot be read as JSON.", file)
+            self.logger.error("The handoff file %s cannot be read as JSON.", file)
             raise SETeamHandoffError(f"The handoff file {file} cannot be read as JSON.") from error
         handoff = self.validator.validate(loaded)
         role = str(handoff["role"])

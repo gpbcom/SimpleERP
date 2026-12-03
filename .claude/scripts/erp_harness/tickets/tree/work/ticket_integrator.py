@@ -105,6 +105,7 @@ class TicketIntegrator:
             List[JsonTypes.Value]: One entry per refused path, with its task, its owner and, for the plan's, its
             reason.
         """
+        self.logger.debug("Refusals: task %s, %d foreign.", task, len(foreign))
         entries: List[JsonTypes.Value] = []
         for name, owner in sorted(foreign.items()):
             entries.append({"task": task, "file": name, "owner": owner})
@@ -199,7 +200,7 @@ class TicketIntegrator:
         top = self.homes.require_home(top, ticket)
         left = self.trees.rejects(top)
         if left:
-            self.logger.info("Refused integrate: %d .rej files are left.", len(left))
+            self.logger.error("Refused integrate: %d .rej files are left.", len(left))
             raise SETicketTreeError(f"Resolve and delete these .rej files first: {', '.join(left)}.")
         folder = self.states.state_dir(top, ticket)
         state = self.states.load_state(top, ticket)
@@ -217,7 +218,7 @@ class TicketIntegrator:
             patch = folder / self.states.PENDING / f"{self.states.slug(task)}.patch"
             meta_path = patch.with_suffix(".json")
             if not patch.is_file():
-                self.logger.info("Refused integrate: %s has no hand-off.", task)
+                self.logger.error("Refused integrate: %s has no hand-off.", task)
                 raise SETicketTreeError(f"No hand-off for {task}: the worker must run handoff --task {task}.")
             meta: JsonTypes.Object = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
             listed = meta.get("files") or []

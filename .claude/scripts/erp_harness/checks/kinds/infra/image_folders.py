@@ -43,4 +43,5 @@ class ImageFolders:
                     folders.add(str(folder))
                     break
                 folder = folder.parent
+        self.logger.debug("%d changed files belong to %d image folders.", len(changed), len(folders))
         return sorted(folders)

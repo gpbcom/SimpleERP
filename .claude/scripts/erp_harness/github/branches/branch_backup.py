@@ -145,7 +145,7 @@ class BranchBackup:
         try:
             self.git.command(main, "bundle", "create", "--quiet", str(bundle), *refs, *saved)
         except Exception as error:
-            self.logger.info("The backup bundle %s could not be written: %s.", bundle, type(error).__name__)
+            self.logger.error("The backup bundle %s could not be written: %s.", bundle, type(error).__name__)
             self.printer.err(
                 f"error: the backup bundle could not be written ({type(error).__name__}): nothing deleted."
             )

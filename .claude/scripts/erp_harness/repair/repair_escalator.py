@@ -80,6 +80,7 @@ class RepairEscalator:
         Returns:
             SERepairEscalation: The escalation.
         """
+        self.logger.debug("Write the blocker carrying every verification.")
         folder = self.store.ticket_folder(top, ticket)
         findings: List[JsonTypes.Object] = []
         verifications: List[JsonTypes.Object] = []

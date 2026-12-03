@@ -89,22 +89,6 @@ class RepairActions:
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
-    # Internal Helpers Methods #
-    ############################
-
-    def _fail(self, message: str) -> SERepairError:
-        """Log a refusal and return it, to raise.
-
-        Args:
-            message (str): The reason.
-
-        Returns:
-            SERepairError: The error.
-        """
-        self.logger.info(message)
-        return SERepairError(message)
-
-    ############################
     # Publicly Exposed Methods #
     ############################
 
@@ -125,13 +109,18 @@ class RepairActions:
         """
         latest = self.verification.latest(top, ticket)
         if latest is None:
-            raise self._fail(f"The ticket {ticket} has no verification.")
+            message = f"The ticket {ticket} has no verification."
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         records = self.verification.load_all(top, ticket)
         if latest["state"] == VerificationState.BLOCKED:
             reason = "The verification is Blocked, so the maintainer decides. No repair cycle is used."
+            self.logger.error("Escalated the repair of %s to the maintainer.", ticket)
             raise self.escalator.escalation_of(top, ticket, reason, records)
         if latest["state"] != VerificationState.CHANGES_REQUESTED:
-            raise self._fail(f"Only a rejected candidate is repaired, and this verification is {latest['state']}.")
+            message = f"Only a rejected candidate is repaired, and this verification is {latest['state']}."
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         state = self.store.load_state(top, ticket)
         cycles = self.records.items_of(state, "cycles")
         if cycles and cycles[-1]["verification"] == latest["number"]:
@@ -141,10 +130,13 @@ class RepairActions:
             reason = (
                 f"The candidate was rejected after {self.MAX_REPAIR_CYCLES} repair cycles, so the maintainer decides."
             )
+            self.logger.error("Escalated the repair of %s to the maintainer.", ticket)
             raise self.escalator.escalation_of(top, ticket, reason, records)
         contract = self.contract.load_contract(Path(contract_path))
         if contract["state"] != VerificationContract.APPROVED:
-            raise self._fail(f"The contract is {contract['state']}, and only an Approved contract assigns findings.")
+            message = f"The contract is {contract['state']}, and only an Approved contract assigns findings."
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         state["cycle"] = number
         state["contract_version"] = contract["version"]
         state["file_ownership"] = contract["file_ownership"]
@@ -179,7 +171,9 @@ class RepairActions:
         cycle = self.store.current_cycle(state)
         finding = self.cycles.find_finding(cycle, finding_id)
         if finding["status"] == FindingStatus.ESCALATED:
-            raise self._fail(f"The finding {finding_id} is escalated to the maintainer.")
+            message = f"The finding {finding_id} is escalated to the maintainer."
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         finding["files"] = list(dict.fromkeys(files))
         self.ownership.assign_roles(finding, self.ownership.ownership_of(state))
         roles = ", ".join(self.ownership.string_list(finding["roles"])) or "no role"
@@ -201,6 +195,7 @@ class RepairActions:
         Returns:
             JsonTypes.Object: The ``escalated`` finding, the maintainer it goes ``to`` and the ``reason``.
         """
+        self.logger.debug("Send a finding that contradicts the contract to the maintainer, not to a worker.")
         state = self.store.load_state(top, ticket)
         cycle = self.store.current_cycle(state)
         finding = self.cycles.find_finding(cycle, finding_id)
@@ -241,7 +236,9 @@ class RepairActions:
         cycle = self.store.current_cycle(state)
         waiting = self.cycles.waiting_of(cycle)
         if waiting:
-            raise self._fail(f"The findings {', '.join(waiting)} have no file, so they wait for assign.")
+            message = f"The findings {', '.join(waiting)} have no file, so they wait for assign."
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         unowned = self.cycles.unowned_of(cycle)
         if unowned:
             contract = self.contract.load_contract(Path(contract_path))
@@ -249,16 +246,20 @@ class RepairActions:
             known = state.get("contract_version")
             higher = isinstance(version, int) and isinstance(known, int) and version > known
             if contract["state"] != VerificationContract.APPROVED or not higher:
-                raise self._fail(
+                message = (
                     f"No role owns {', '.join(unowned)}. "  # noqa: E501
                     "An Approved contract of a higher version must own it (BR-F25-23)."
                 )
+                self.logger.error("%s", message)
+                raise SERepairError(message)
             state["file_ownership"] = contract["file_ownership"]
             for finding in self.cycles.live(cycle):
                 self.ownership.assign_roles(finding, self.ownership.ownership_of(state))
             unowned = self.cycles.unowned_of(cycle)
             if unowned:
-                raise self._fail(f"The contract version {version} still has no owner for {', '.join(unowned)}.")
+                message = f"The contract version {version} still has no owner for {', '.join(unowned)}."
+                self.logger.error("%s", message)
+                raise SERepairError(message)
             state["contract_version"] = version
         if not cycle["started"]:
             cycle["started"] = True
@@ -288,10 +289,14 @@ class RepairActions:
         state = self.store.load_state(top, ticket)
         cycle = self.store.current_cycle(state)
         if not cycle["started"]:
-            raise self._fail(f"The repair cycle {cycle['cycle']} is not started.")
+            message = f"The repair cycle {cycle['cycle']} is not started."
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         ids = self.cycles.assignments_of(cycle).get(role, [])
         if not ids:
-            raise self._fail(f"The role {role} has no open finding in the cycle {cycle['cycle']}.")
+            message = f"The role {role} has no open finding in the cycle {cycle['cycle']}."
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         mine = [finding for finding in self.cycles.live(cycle) if finding["id"] in ids]
         base = self.git.full_commit(top, base_text, "base")
         head = self.git.full_commit(top, head_text, "head")
@@ -305,7 +310,9 @@ class RepairActions:
             self.store.add_event(state, role, "handoff_refused", f"The hand-off of {', '.join(ids)} weakens a test.")
             self.store.save_state(top, state)
             kinds = sorted({str(item.get("kind")) for item in weakenings})
-            raise self._fail(f"The hand-off of {role} weakens a test ({', '.join(kinds)}). {json.dumps(weakenings)}")
+            message = f"The hand-off of {role} weakens a test ({', '.join(kinds)}). {json.dumps(weakenings)}"
+            self.logger.error("%s", message)
+            raise SERepairError(message)
         for finding in mine:
             done = [*self.ownership.string_list(finding.get("done_roles")), role]
             finding["done_roles"] = done
@@ -327,6 +334,7 @@ class RepairActions:
         Returns:
             JsonTypes.Object: The ``ticket``, ``cycle``, ``max_cycles``, ``findings`` and ``escalations``.
         """
+        self.logger.debug("Return the cycle, its findings and the number of escalations.")
         state = self.store.load_state(top, ticket)
         cycles = self.records.items_of(state, "cycles")
         findings = [

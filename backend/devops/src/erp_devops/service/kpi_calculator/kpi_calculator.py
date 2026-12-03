@@ -58,6 +58,7 @@ class KpiCalculator:
         """
         value, sample_size = measure
         enough = value is not None and sample_size >= self.config.min_runs
+        self.logger.debug("Figure %s has %d samples and is enough: %s.", name, sample_size, enough)
         return KpiFigure(name=name, value=value, unit=unit, sample_size=sample_size, enough=enough)
 
     def _share(self, flags: List[bool]) -> Tuple[Optional[float], int]:
@@ -70,6 +71,7 @@ class KpiCalculator:
             Tuple[Optional[float], int]: The percentage, or ``None`` when empty, and the sample size.
         """
         if not flags:
+            self.logger.debug("No flag to share.")
             return None, 0
         return self.PERCENT * sum(1 for flag in flags if flag) / len(flags), len(flags)
 
@@ -110,6 +112,7 @@ class KpiCalculator:
             end = case.user_ticket_at if triage else case.released_at
             if end is not None:
                 hours.append((end - case.requested_at).total_seconds() / self.SECONDS_PER_HOUR)
+        self.logger.debug("Measured %d hours on %d cases, for the triage: %s.", len(hours), len(cases), triage)
         return hours
 
     def _spec_checks(self, cases: List[EvaluationCase]) -> Tuple[Optional[float], int]:
@@ -124,6 +127,7 @@ class KpiCalculator:
         with_checks = [case for case in cases if case.spec_checks_run > 0]
         run = sum(case.spec_checks_run for case in with_checks)
         if run == 0:
+            self.logger.debug("No spec check ran on %d cases.", len(cases))
             return None, 0
         return self.PERCENT * sum(case.spec_checks_passed for case in with_checks) / run, len(with_checks)
 

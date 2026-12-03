@@ -66,14 +66,17 @@ class DraftGithub:
         Returns:
             Optional[JsonTypes.Object]: The object, or a ``{"items": [...]}`` wrapper of a list, or ``None``.
         """
+        self.logger.debug("Running gh %s.", " ".join(command[:2]))
         code, out, err = self.runner.call(["gh", *command])
         name = " ".join(command[:2])
         if code != 0:
+            self.logger.warning("The call gh %s failed.", name)
             self.reasons.append(f"The call gh {name} failed: {err.strip() or 'no message'}")
             return None
         try:
             loaded = json.loads(out)
         except json.JSONDecodeError:
+            self.logger.warning("The call gh %s did not answer with JSON.", name)
             self.reasons.append(f"The call gh {name} did not answer with JSON.")
             return None
         return cast(JsonTypes.Object, loaded) if isinstance(loaded, dict) else {"items": loaded}
@@ -87,6 +90,7 @@ class DraftGithub:
         Returns:
             List[str]: The names.
         """
+        self.logger.debug("Reading the names of the labels.")
         if not isinstance(labels, list):
             return []
         return [str(label["name"]) for label in labels if isinstance(label, dict) and "name" in label]
@@ -101,6 +105,7 @@ class DraftGithub:
         Args:
             sha (str): The verified commit.
         """
+        self.logger.debug("Checking the remote head of %s.", self.options.branch)
         options = self.options
         code, out, err = self.runner.call(
             ["gh", "api", f"repos/{options.repo}/git/ref/heads/{options.branch}", "--jq", ".object.sha"]

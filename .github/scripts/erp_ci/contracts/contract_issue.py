@@ -111,6 +111,7 @@ class ContractIssue:
         Returns:
             List[str]: The label names, empty when it has none.
         """
+        self.logger.debug("Reading the labels of the issue #%d.", self.issue)
         labels = issue.get("labels")
         return [str(item.get("name")) for item in labels if isinstance(item, dict)] if isinstance(labels, list) else []
 
@@ -123,6 +124,7 @@ class ContractIssue:
         Returns:
             str: The status name, empty when no card has one.
         """
+        self.logger.debug("Reading the status of the issue #%d.", self.issue)
         items = issue.get("projectItems")
         for item in items if isinstance(items, list) else []:
             status = item.get("status") if isinstance(item, dict) else None

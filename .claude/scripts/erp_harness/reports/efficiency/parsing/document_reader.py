@@ -70,6 +70,9 @@ class DocumentReader:
         Returns:
             JsonTypes.Object: Verdict of a ``REVIEW.md`` and its counts of assumptions accepted and follow-ups.
         """
+        self.logger.debug(
+            "Returning the verdict of a ``REVIEW.md`` and its counts of assumptions accepted and follow-ups."
+        )
         verdict = re.search(r"^\*\*Verdict:\*\*\s*(.+?)(?: · |$)", text, re.MULTILINE)
 
         return {
@@ -88,6 +91,7 @@ class DocumentReader:
         Returns:
             JsonTypes.Object: Tasks, waves and agents of the json block of a ``PLAN.md``.
         """
+        self.logger.debug("Returning the tasks, waves and agents of the json block of a ``PLAN.md``.")
         blocks = re.findall(r"^```json[ \t]*\n(.*?)\n```[ \t]*$", text, re.DOTALL | re.MULTILINE)
         try:
             tasks = json.loads(blocks[-1]) if blocks else []
@@ -109,6 +113,7 @@ class DocumentReader:
         Returns:
             Tuple[str, bool]: Kind of agent of a timings step (``K04 test-writer (fix)`` is a test-writer fix) and if it is a fix.
         """  # noqa: E501
+        self.logger.debug("Returning the kind of agent of a timings step.")
         task = self.STEP_LABEL.match(label)
         if task:
             return task.group(2), bool(task.group(3))
@@ -127,6 +132,9 @@ class DocumentReader:
         Returns:
             str: The title, or the ID when the ticket has no ``TICKET.md`` or no heading.
         """
+        self.logger.debug(
+            "Returning the title of a ticket, from the first heading of its ``TICKET.md`` without the ID."
+        )
         path = folder / "TICKET.md"
         first = (
             next((line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("# ")), "")
@@ -145,6 +153,9 @@ class DocumentReader:
         Returns:
             str: Phase's name from its roadmap page (``# 🛣️ P0: Foundations``), or an empty string.
         """
+        self.logger.debug(
+            "Returning the phase's name from its roadmap page (``# 🛣️ P0: Foundations``), or an empty string."
+        )
         for path in (root / "docs/specs/00-vision/roadmap/phases").glob(f"[0-9][0-9]-p{number}-*.md"):
             found = re.search(rf"^# \S+ P{number}: (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
             if found:

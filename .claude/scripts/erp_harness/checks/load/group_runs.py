@@ -96,7 +96,9 @@ class GroupRuns:
         try:
             os.killpg(group, 0)
         except (ProcessLookupError, PermissionError):
+            self.logger.debug("The process group %d has no process left.", group)
             return False
+        self.logger.debug("The process group %d still has a process.", group)
         return True
 
     def _signal_group(self, group: int, number: int) -> None:
@@ -203,7 +205,7 @@ class GroupRuns:
         Raises:
             SystemExit: Always, with ``128 + number``, the code of a process ended by that signal.
         """
-        self.logger.warning("Stopped by signal %d: the running checks' processes are killed.", number)
+        self.logger.error("Stopped by signal %d: the running checks' processes are killed.", number)
         raise SystemExit(128 + number)
 
     def _trap(self) -> Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]]:
@@ -214,11 +216,13 @@ class GroupRuns:
             back.
         """
         if threading.current_thread() is not threading.main_thread():
+            self.logger.debug("Not the main thread: no signal is trapped.")
             return {}
         previous: Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]] = {}
         for number in self.TRAPPED:
             previous[number] = signal.getsignal(number)
             signal.signal(number, self._interrupted)
+        self.logger.debug("Trapped %d signals.", len(previous))
         return previous
 
     def _untrap(self, previous: Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]]) -> None:

@@ -54,6 +54,7 @@ class FactsRenderer:
         Returns:
             str: **All** row of the rework table: the sums over the phase's tickets, the waits as total and count.
         """
+        self.logger.debug("Returning the **All** row of the rework table.")
         plan_waits = [int(r["events"]["plan_wait_min"]) for r in rows if r["events"]["plan_wait_min"] is not None]  # type: ignore
         review_waits = [int(w) for r in rows for w in r["events"]["code_review_wait_min"]]  # type: ignore
         review_times = [int(w) for r in rows for w in r["events"].get("code_review_min", [])]  # type: ignore
@@ -81,6 +82,7 @@ class FactsRenderer:
         Returns:
             str: One line on the tickets' pull requests: how many, how many commits, how many with a failing check.
         """
+        self.logger.debug("Returning one line on the tickets' pull requests.")
         seen: Dict[int, JsonTypes.Object] = {}
         for r in rows:
             merge = r["merge"]
@@ -106,6 +108,7 @@ class FactsRenderer:
         Returns:
             List[str]: Section of the coordinator's work: the main session and its helper agents, by kind of branch.
         """
+        self.logger.debug("Returning the section of the coordinator's work.")
         work: JsonTypes.Object = facts["coordinator"]  # type: ignore
         name = CoordinatorReader.WORK_FILE.format(number=str(facts["phase"])[1:])
         out = ["", f"## Coordinator's work (`docs/tickets/{name}`)", ""]
@@ -137,6 +140,7 @@ class FactsRenderer:
         Returns:
             str: Facts as Markdown tables, the data every number of the report comes from.
         """
+        self.logger.debug("Returning the facts as Markdown tables, the data every number of the report comes from.")
         rows: List[JsonTypes.Object] = facts["tickets"]  # type: ignore
         window: JsonTypes.Object = facts["window"]  # type: ignore
         total_tokens = sum(int(r["timings"]["tokens_total"]) for r in rows)  # type: ignore

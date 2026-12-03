@@ -64,6 +64,7 @@ class RunningForSection:
         Returns:
             str: Its first start, how long ago, its runs and the time agents worked over them, or ``no timing yet``.
         """
+        self.logger.debug("Returning a ticket's ``ticket-run`` runs in one line, from its timings.")
         runs = self.RUN_LINE.findall(timings)
         if not runs:
             return "no ticket-run timing yet"
@@ -86,6 +87,7 @@ class RunningForSection:
         Returns:
             List[str]: One line per ticket, or one line saying none runs.
         """
+        self.logger.debug("Returning the ⏱️ Running for section.")
         if not tickets:
             return ["💤 no ticket is running"]
         return [f"- ⏱️ {ticket}: {self.summary(self.timings.render(ticket))}" for ticket in tickets]

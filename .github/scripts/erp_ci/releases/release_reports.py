@@ -56,6 +56,7 @@ class ReleaseReports:
         Returns:
             Suite: The suite with its counts and its duration.
         """
+        self.logger.debug("Reading the JUnit report of %s.", name)
         passed = failed = skipped = 0
         seconds = 0.0
         root = ElementTree.parse(path).getroot()
@@ -80,6 +81,7 @@ class ReleaseReports:
         Returns:
             Suite: The suite with its counts, and a note when no test ran.
         """
+        self.logger.debug("Reading the log report of %s.", name)
         counts: Dict[str, int] = {"passed": 0, "failed": 0, "skipped": 0}
         text = path.read_text(encoding="utf-8", errors="replace")
         for broken, passed, ignored in self.VITEST_RESULT.findall(text):

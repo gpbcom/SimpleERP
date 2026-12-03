@@ -1,7 +1,7 @@
 # Graph Report - metering
 
 ## Corpus Check
-- 9 files · ~1,750 words
+- 9 files · ~1,789 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -43,7 +43,7 @@
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MeteringServerRepository` connect `MeteringServerRepository` to `metering_client.py`, `UsageEventWriter`, `MeteringClient`, `.__init__`, `.check_budget`, `._unavailable`, `.reserve`, `._send`, `.settle`?**
+- **Why does `MeteringServerRepository` connect `MeteringServerRepository` to `metering_client.py`, `UsageEventWriter`, `MeteringClient`, `.__init__`, `.check_budget`, `._unsupported`, `.reserve`, `._send`, `.settle`?**
   _High betweenness centrality (0.348) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `MeteringClient` (e.g. with `MeteringServerRepository` and `UsageEventWriter`) actually correct?**
   _`MeteringClient` has 2 INFERRED edges - model-reasoned connections that need verification._

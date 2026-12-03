@@ -67,6 +67,7 @@ class SyncBranchesCommand(HarnessCommand):
         Returns:
             Optional[str]: The reason, or None when the sync may start.
         """
+        self.logger.debug("Checking whether the environment turns the sync off.")
         if os.environ.get(self.SWITCH_ENV, "").strip() == "0":
             return f"{self.SWITCH_ENV}=0"
         if os.environ.get(self.CI_ENV, "").strip():

@@ -62,6 +62,7 @@ class RulesetsCommand(CiCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Syncing the rulesets from %d arguments.", len(argv))
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("command", choices=["apply", "check"])
         parser.add_argument("--repo", required=True)

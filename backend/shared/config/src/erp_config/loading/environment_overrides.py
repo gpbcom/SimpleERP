@@ -62,7 +62,7 @@ class EnvironmentOverrides:
             return text
 
     def _unknown(self, name: str, cause: Optional[Exception] = None) -> SEAppConfigUnknownOverrideError:
-        """Log and build the error for a variable whose path does not exist.
+        """Build the error for a variable whose path does not exist.
 
         Args:
             name (str): Name of the variable.
@@ -71,7 +71,7 @@ class EnvironmentOverrides:
         Returns:
             SEAppConfigUnknownOverrideError: The error to raise.
         """
-        self.logger.error("Variable %s names a path the configuration does not hold.", name)
+        self.logger.debug("Built the unknown override error of variable %s.", name)
         error = SEAppConfigUnknownOverrideError(f"Unknown override: {name!r}. The path is not in the configuration.")
         error.__cause__ = cause
         return error
@@ -90,9 +90,11 @@ class EnvironmentOverrides:
         node: JsonValue = data
         for segment in segments[:-1]:
             if not isinstance(node, dict) or segment not in node:
+                self.logger.error("Variable %s names a path the configuration does not hold.", name)
                 raise self._unknown(name)
             node = node[segment]
         if not isinstance(node, dict) or segments[-1] not in node:
+            self.logger.error("Variable %s names a path the configuration does not hold.", name)
             raise self._unknown(name)
         node[segments[-1]] = self._parse(name)
         self.logger.debug("Applied variable %s.", name)
@@ -108,7 +110,9 @@ class EnvironmentOverrides:
             List[str]: The sorted names that start with the upper-case prefix and the separator.
         """
         start = self.prefix.upper() + self.SEPARATOR
-        return sorted(name for name in self.environ if name.startswith(start))
+        names = sorted(name for name in self.environ if name.startswith(start))
+        self.logger.debug("Found %d variables that apply.", len(names))
+        return names
 
     def apply(self, data: Dict[str, JsonValue]) -> Dict[str, JsonValue]:
         """Apply every variable to a copy of the data.

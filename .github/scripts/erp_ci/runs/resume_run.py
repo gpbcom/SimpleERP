@@ -80,25 +80,31 @@ class ResumeRun:
         Raises:
             SEResumeCheckpointBroken: When the file cannot be read, is not a JSON object, or lacks a field.
         """
+        self.logger.debug("Loading the checkpoint %s.", self.checkpoint_path)
         try:
             with open(self.checkpoint_path, encoding="utf-8") as handle:
                 data = json.load(handle)
         except (OSError, json.JSONDecodeError) as error:
+            self.logger.error("The checkpoint %s cannot be read.", self.checkpoint_path)
             raise SEResumeCheckpointBroken(
                 f"Cannot read the checkpoint {self.checkpoint_path}: {type(error).__name__}."
             ) from error
         if not isinstance(data, dict):
+            self.logger.error("The checkpoint %s is not a JSON object.", self.checkpoint_path)
             raise SEResumeCheckpointBroken(f"Invalid checkpoint {self.checkpoint_path}. Must be a JSON object.")
         missing = [name for name in self.REQUIRED if name not in data]
         if missing:
+            self.logger.error("The checkpoint %s lacks %d fields.", self.checkpoint_path, len(missing))
             raise SEResumeCheckpointBroken(
                 f"Invalid checkpoint {self.checkpoint_path}. Missing fields: {', '.join(missing)}."
             )
         if data["stage"] not in self.STAGES:
+            self.logger.error("The checkpoint %s has an unknown stage.", self.checkpoint_path)
             raise SEResumeCheckpointBroken(
                 f"Invalid stage: {data['stage']!r}. Must be one of {', '.join(self.STAGES)}."
             )
         if not isinstance(data["worker_branches"], list):
+            self.logger.error("The checkpoint %s has no list of worker branches.", self.checkpoint_path)
             raise SEResumeCheckpointBroken("Invalid worker_branches. Must be a list.")
         return data
 
@@ -122,6 +128,7 @@ class ResumeRun:
         Returns:
             Optional[str]: The commit, or ``None`` when the branch is gone.
         """
+        self.logger.debug("Reading the head of %s on %s.", branch, self.remote)
         result = self._git("rev-parse", "--verify", "--quiet", f"refs/remotes/{self.remote}/{branch}^{{commit}}")
         return result.stdout.strip() if result.returncode == 0 else None
 
@@ -135,6 +142,7 @@ class ResumeRun:
         Returns:
             bool: ``True`` when the branch exists and holds the commit.
         """
+        self.logger.debug("Checking that %s is on %s.", commit, branch)
         if self._head(branch) is None:
             return False
         result = self._git("merge-base", "--is-ancestor", commit, f"refs/remotes/{self.remote}/{branch}")
@@ -151,9 +159,11 @@ class ResumeRun:
         """
         for worker in workers:
             if not isinstance(worker, dict):
+                self.logger.error("A worker branch entry is not an object.")
                 raise SEResumeCheckpointBroken("Invalid worker_branches. Each entry must be an object.")
             role, branch, commits = worker.get("role"), worker.get("branch"), worker.get("commits")
             if not isinstance(branch, str) or not isinstance(commits, list):
+                self.logger.error("A worker branch entry lacks its branch or its commits.")
                 raise SEResumeCheckpointBroken("Invalid worker_branches. Each entry needs a branch and its commits.")
             for commit in commits:
                 if not self._on_branch(str(commit), branch):
@@ -172,6 +182,7 @@ class ResumeRun:
         Returns:
             str: The stage.
         """
+        self.logger.debug("Computing the stage to resume from.")
         stage = str(data["stage"])
         if stage == "verified":
             verified = data.get("verified_commit")

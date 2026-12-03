@@ -122,6 +122,7 @@ class AuditRepository(
             SEAuditRecordUnreadableError: If a line is not a valid audit entry.
             SEJsonLinesFileUnreadableError: If the file cannot be read.
         """
+        self.logger.debug("Reading every stored audit entries.")
         lines = await asyncio.to_thread(self._read_lines)
         return self._parse_all(lines)
 

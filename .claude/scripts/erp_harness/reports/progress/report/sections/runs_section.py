@@ -82,6 +82,9 @@ class RunsSection:
         Returns:
             bool: ``True`` when the run is listed.
         """
+        self.logger.debug(
+            "Returning whether a run read from its journal is listed: live, or ended normally a moment ago."
+        )
         if not run.ended:
             return now - run.last_change <= self.workflows.RUN_STALLED_S
         return not run.failed and now - run.last_change <= self.RECENT_END_S
@@ -96,6 +99,7 @@ class RunsSection:
         Returns:
             List[str]: The lines of the run's part.
         """
+        self.logger.debug("Returning the part of one run: its heading, its bars, its agents and its tokens by model.")
         fmt = self.formatter
         head = ("❌" if run.failed else "🏁") if run.ended else "⏳"
         name = " ".join(run.tickets) or run.workflow
@@ -171,6 +175,7 @@ class RunsSection:
         Returns:
             List[str]: Each run's part, or one line saying no run is live.
         """
+        self.logger.debug("Returning the 👥 Live runs section.")
         if not runs:
             return ["💤 no workflow run is live (none changed in the last 20 minutes, or each was stopped)"]
         lines: List[str] = []

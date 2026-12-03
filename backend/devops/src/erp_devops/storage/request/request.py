@@ -74,13 +74,15 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         Raises:
             OSError: If the folder or the file cannot be written.
         """
+        self.logger.debug("Writing the file %s atomically.", path)
         self.records_dir.mkdir(parents=True, exist_ok=True)
         descriptor, temporary = tempfile.mkstemp(dir=self.records_dir, prefix=".record-", suffix=".tmp")
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
                 stream.write(content)
             os.replace(temporary, path)
-        except OSError:
+        except OSError as error:
+            self.logger.error("Cannot write the file %s: %s.", path, type(error).__name__)
             Path(temporary).unlink(missing_ok=True)
             raise
 

@@ -71,6 +71,7 @@ class FixTestFirstCommand(CiCommand):
             sub.add_argument("--head", required=True)
             sub.add_argument("--runner", required=True)
             sub.add_argument("--record", required=True)
+        self.logger.debug("Built the parser of the red and green checks.")
         return parser
 
     def _check(self, args: argparse.Namespace, git: FixGit, reporter: FixReporter) -> FixRecord:
@@ -85,6 +86,7 @@ class FixTestFirstCommand(CiCommand):
             FixRecord: The record of the check.
         """
         checks = FixTestFirst(git, args.runner)
+        self.logger.debug("Running the %s check.", args.mode)
         if args.mode == "red":
             return checks.red(args.base, args.head)
         return checks.green(reporter.read(Path(args.red_record)), args.head)
@@ -107,9 +109,11 @@ class FixTestFirstCommand(CiCommand):
         try:
             record = self._check(args, FixGit(Path.cwd()), reporter)
         except SEFixTestFirstError as error:
+            self.logger.error("The check failed: %s.", type(error).__name__)
             print(str(error), file=sys.stderr)
             return 2
         reporter.write(record, Path(args.record))
+        self.logger.info("Wrote the verdict %s.", record.verdict)
         print(f"verdict: {record.verdict}")
         print(f"reason: {record.reason}")
         return 0

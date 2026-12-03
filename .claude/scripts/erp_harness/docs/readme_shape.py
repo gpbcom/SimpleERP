@@ -70,6 +70,7 @@ class ReadmeShape:
                 body.append(line)
         if title is not None:
             found.append((title, "\n".join(body)))
+        self.logger.debug("Found %d sections in a README.", len(found))
         return found
 
     def problems(self, folder: str, text: str, has_graph: bool) -> List[str]:
@@ -104,4 +105,5 @@ class ReadmeShape:
             )
         if not re.search(r"^```(text)?\s*$", bodies.get("Structure", ""), re.M):
             problems.append(f"{folder}/README.md: 'Structure' has no fenced tree")
+        self.logger.debug("The README of %s has %d problems of shape.", folder, len(problems))
         return problems

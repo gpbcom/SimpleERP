@@ -46,7 +46,10 @@ class ReportComment:
             List[JsonTypes.Object]: The objects of the list, empty when the key is missing.
         """
         value = data.get(key)
-        return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+        if not isinstance(value, list):
+            self.logger.debug("The key %s holds no list.", key)
+            return []
+        return [item for item in value if isinstance(item, dict)]
 
     def _link(self, pull_request: str, page: str) -> str:
         """Return the URL of a page on the repository of the pull request.
@@ -72,6 +75,7 @@ class ReportComment:
         lines = ["| Check | Result |", "| --- | --- |"]
         for check in self._items(report, "tool_checks"):
             lines.append(f"| {check.get('name')} | {'passed' if check.get('passed') else 'failed'} |")
+        self.logger.debug("Wrote a table of %d tool checks.", len(lines) - 2)
         return lines
 
     ############################

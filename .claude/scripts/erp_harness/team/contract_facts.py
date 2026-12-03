@@ -55,10 +55,10 @@ class ContractFacts:
         try:
             contract = json.loads(Path(path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
-            self.logger.info("Cannot read the work contract %s.", path)
+            self.logger.error("Cannot read the work contract %s.", path)
             raise SETeamContractFactsError(f"Cannot read the work contract {path}: {type(error).__name__}.") from error
         if not isinstance(contract, dict):
-            self.logger.info("The work contract %s is not a JSON object.", path)
+            self.logger.error("The work contract %s is not a JSON object.", path)
             raise SETeamContractFactsError(f"The work contract {path} is not a json object.")
         loaded: JsonTypes.Object = contract
         return loaded
@@ -74,7 +74,7 @@ class ContractFacts:
         """
         verdict = self.lifecycle.gate(contract, [], ContractLifecycle.READY)
         if not verdict["may_start"]:
-            self.logger.info("The work contract is not usable.")
+            self.logger.error("The work contract is not usable.")
             raise SETeamContractFactsError("The work contract is not usable. " + " ".join(verdict["reasons"]))
 
     def _resolve_commit(self, value: Optional[str], top: str) -> str:
@@ -91,7 +91,7 @@ class ContractFacts:
             SETeamContractFactsError: When the contract has no starting commit or the commit does not resolve.
         """
         if not value:
-            self.logger.info("The work contract has no starting commit.")
+            self.logger.error("The work contract has no starting commit.")
             raise SETeamContractFactsError("The work contract has no starting commit.")
         done = subprocess.run(
             ["git", "-C", top, "rev-parse", "--verify", f"{value}^{{commit}}"],
@@ -101,7 +101,7 @@ class ContractFacts:
             check=False,
         )
         if done.returncode != 0:
-            self.logger.info("The starting commit %s does not resolve.", value)
+            self.logger.error("The starting commit %s does not resolve.", value)
             raise SETeamContractFactsError(f"The starting commit {value} does not resolve in {top}.")
         return done.stdout.strip()
 
@@ -115,6 +115,7 @@ class ContractFacts:
         Returns:
             List[str]: The checks.
         """
+        self.logger.debug("Return the checks of one role.")
         if isinstance(checks, dict):
             return [str(check) for check in checks.get(role) or []]
         if isinstance(checks, list):

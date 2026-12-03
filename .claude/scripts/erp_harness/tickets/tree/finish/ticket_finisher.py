@@ -121,6 +121,7 @@ class TicketFinisher:
         Returns:
             str: The title (``T0.07: Set up the continuous integration``), or the ticket ID.
         """
+        self.logger.debug("Ticket title: home %s, ticket %s.", home, ticket)
         ticket_md = home / self.states.ticket_folder(ticket) / "TICKET.md"
         if ticket_md.is_file():
             for line in ticket_md.read_text(encoding="utf-8").splitlines():
@@ -205,6 +206,7 @@ class TicketFinisher:
         Returns:
             str: The commit, or an empty string.
         """
+        self.logger.debug("Unpublished commit: home %s, ticket %s.", home, ticket)
         code, listed = self.git.command(
             home, "log", "--format=%H %s", "HEAD", "--not", f"--remotes={self.git.REMOTE}", check=False
         )
@@ -231,14 +233,14 @@ class TicketFinisher:
         """
         left = self.trees.rejects(home)
         if left:
-            self.logger.info("Refused finish: %d .rej files are left.", len(left))
+            self.logger.error("Refused finish: %d .rej files are left.", len(left))
             raise SETicketTreeError(f"Resolve and delete these .rej files first: {', '.join(left)}.")
         state = self.states.load_state(home, ticket)
         paths = self.states.ticket_paths(state, ticket)
         if not self.git.command(home, "diff", "--name-only", "HEAD", self.trees.snapshot(home), "--", *paths)[1]:
             pending = self._unpublished_commit(home, ticket) if self.git.has_remote(home) else ""
             if not pending:
-                self.logger.info("Refused finish: %s has nothing to commit.", ticket)
+                self.logger.error("Refused finish: %s has nothing to commit.", ticket)
                 raise SETicketTreeError("There is nothing to commit for this ticket.")
             resumed: JsonTypes.Object = {
                 "commit": pending,
@@ -253,7 +255,7 @@ class TicketFinisher:
         self.table.regenerate(home, ticket)
         problems = self.documents.problems(home, ticket)
         if problems:
-            self.logger.info("Refused finish: the documents of %s have %d problems.", ticket, len(problems))
+            self.logger.error("Refused finish: the documents of %s have %d problems.", ticket, len(problems))
             raise SETicketTreeError("Fix the ticket's documents before its commit (TKT-14):\n" + "\n".join(problems))
         title = self._ticket_title(home, ticket)
         tasks = self.states.integrated_ids(state)
@@ -289,6 +291,7 @@ class TicketFinisher:
         Notes:
             One finish runs at a time: a lock in the common git directory serialises them.
         """
+        self.logger.debug("Finish: top %s, ticket %s.", top, ticket)
         home = self.homes.require_home(top, ticket)
         lock_path = self.git.common_dir(home) / self.states.STATE_FOLDER / self.FINISH_LOCK
         lock_path.parent.mkdir(parents=True, exist_ok=True)

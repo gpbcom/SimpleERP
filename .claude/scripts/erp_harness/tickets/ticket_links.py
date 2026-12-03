@@ -3,7 +3,8 @@ from __future__ import annotations
 # Standard library imports
 import os
 import re
-from typing import ClassVar, List, Tuple
+from logging import Logger, getLogger
+from typing import ClassVar, List, Optional, Tuple
 
 
 class TicketLinks:
@@ -13,14 +14,23 @@ class TicketLinks:
         LINK (re.Pattern[str]): A Markdown link, with its text and its target.
         EXTERNAL (Tuple[str, ...]): The starts of a target that leaves the repository.
         TICKETS (str): The folder of the tickets' documents, relative to the root.
+        logger (Logger): Logger instance.
 
     Notes:
-        The class is silent, because it runs for every link of every document.
+        - Runs for every event: its callers log the outcome of each check.
     """
 
     LINK: ClassVar[re.Pattern[str]] = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
     EXTERNAL: ClassVar[Tuple[str, ...]] = ("http://", "https://", "mailto:")
     TICKETS: ClassVar[str] = "docs/tickets"
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Create the reader of ticket links.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Publicly Exposed Methods #
@@ -46,6 +56,7 @@ class TicketLinks:
         Returns:
             Tuple[str, str]: The path, and the anchor without its ``#`` (empty when there is none).
         """
+        self.logger.debug("Split target: target %s.", target)
         path, _, anchor = target.partition("#")
         return path, anchor
 

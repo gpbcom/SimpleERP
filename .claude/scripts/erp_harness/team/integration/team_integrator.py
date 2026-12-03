@@ -123,6 +123,7 @@ class TeamIntegrator:
         Args:
             path (Path): The contract file.
         """
+        self.logger.debug("Set the contract file's state to Draft.")
         contract = self.values.read(path, "contract")
         contract["state"] = self.DRAFT
         contract["approval"] = None

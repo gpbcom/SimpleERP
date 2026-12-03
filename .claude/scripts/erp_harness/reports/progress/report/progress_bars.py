@@ -60,6 +60,7 @@ class ProgressBars:
         Returns:
             str: Such as ``🟦🟦🟦🟦▫️▫️▫️▫️▫️▫️ 40%``, all green at 100 %, all left when ``total`` is 0.
         """
+        self.logger.debug("Returning a bar of ten cells and its percentage.")
         ratio = 0.0 if total <= 0 else max(0.0, min(1.0, done / total))
         full = int(ratio * self.WIDTH + 0.5)
         cell = self.DONE_CELL if ratio >= 1 else self.BUSY_CELL
@@ -74,6 +75,7 @@ class ProgressBars:
         Returns:
             List[str]: The ``id`` of every task of its json block, none when it has no plan or no block that parses.
         """
+        self.logger.debug("Returning the task IDs of a ``PLAN.md``.")
         if not plan.is_file():
             return []
         found = self.JSON_BLOCK.search(plan.read_text(encoding="utf-8"))
@@ -108,6 +110,9 @@ class ProgressBars:
         Returns:
             str: Such as ``📶 Steps 🟦🟦🟦🟦🟦▫️▫️▫️▫️▫️ 50% · 2/5 done, now Verify (✅ Gate ▸ ...)``.
         """
+        self.logger.debug(
+            "Returning the 📶 line of a run: its steps bar, the steps done, the one running and every step's state."
+        )
         if not steps:
             return "📶 Steps: the workflow names no phase"
         done = sum(self.STEP_WEIGHTS.get(icon, 0.0) for icon, _ in steps)
@@ -127,6 +132,7 @@ class ProgressBars:
         Returns:
             str: Such as ``🧩 Tasks 🟦🟦🟦🟦🟦▫️▫️▫️▫️▫️ 50% · 2/4 plan tasks integrated``.
         """
+        self.logger.debug("Returning the 🧩 line of a ticket: the tasks of its plan that are integrated.")
         if not plan_ids:
             return "🧩 Tasks: no plan tasks yet"
         done = len([task for task in plan_ids if task in set(integrated)])

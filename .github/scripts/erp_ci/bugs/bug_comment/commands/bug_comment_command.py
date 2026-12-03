@@ -56,6 +56,8 @@ class BugCommentCommand(CiCommand):
         parser.add_argument("--repo", required=True)
         parser.add_argument("--record", required=True)
         args = parser.parse_args(argv)
+        self.logger.debug("Posting the comment of the record %s.", args.record)
         request = BugComment(args.repo, Path(args.record)).post()
+        self.logger.info("Commented on the issue %s.", request)
         print(f"Commented on issue {request}.")
         return 0

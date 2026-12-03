@@ -66,6 +66,7 @@ class FailingFiles:
         if name in line:
             return line.index(name)
         printed = [path for path in self.PRINTED_PATH.findall(line) if name.endswith("/" + path)]
+        self.logger.debug("%s is printed from a package root in %d places.", name, len(printed))
         return line.index(printed[0]) if printed else -1
 
     def _excerpt(self, line: str, name: str, changed: List[str]) -> str:
@@ -84,8 +85,10 @@ class FailingFiles:
         others = [self._position(line, other) for other in changed if other != name and self.names_file(line, other)]
         later = [index for index in others if index > start]
         if start < 0 or not others:
+            self.logger.debug("The line names no other changed file than %s.", name)
             return line
         end = min(later) if later else len(line)
+        self.logger.debug("The line names %d other changed files: %s is cut out.", len(others), name)
         return line[start:end].rstrip(" ,'\"[]")[: self.EXCERPT_MAX]
 
     ############################
@@ -105,7 +108,9 @@ class FailingFiles:
         """
         if name in line:
             return True
-        return any(name.endswith("/" + printed) for printed in self.PRINTED_PATH.findall(line))
+        named = any(name.endswith("/" + printed) for printed in self.PRINTED_PATH.findall(line))
+        self.logger.debug("The line names %s from a package root: %s.", name, named)
+        return named
 
     def failing_files(self, out: str, changed: List[str]) -> List[Tuple[str, str]]:
         """Return the ticket's files a failed check's output names, each with the output lines that name it (L-32).

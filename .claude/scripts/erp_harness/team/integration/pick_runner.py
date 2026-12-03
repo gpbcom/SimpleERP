@@ -69,6 +69,7 @@ class PickRunner:
         Returns:
             List[str]: The files.
         """
+        self.logger.debug("Return the files a commit changes.")
         output = self.git.git(top, "diff-tree", "--no-commit-id", "--name-only", "-r", commit)[1]
         return [name for name in output.splitlines() if name]
 
@@ -86,6 +87,7 @@ class PickRunner:
         Returns:
             JsonTypes.Object: The conflict.
         """
+        self.logger.debug("Return the conflict.")
         text_of = self.values.text_of
         roles: List[str] = [text_of(failed["role"])]
         commits: List[str] = [text_of(failed["source_commit"])]
@@ -126,7 +128,7 @@ class PickRunner:
         text_of = self.values.text_of
         if previous is None:
             message = f"The branch {branch} exists and has no integration record: it is not continued."
-            self.logger.info(message)
+            self.logger.error(message)
             raise SETeamIntegrationError(message)
         entries = [
             e
@@ -136,12 +138,12 @@ class PickRunner:
         sources = [text_of(entry.get("source_commit")) for entry in entries]
         if sources != [text_of(pick["source_commit"]) for pick in picks[: len(sources)]]:
             message = f"The applied commits of {branch} are not the first commits of the new order."
-            self.logger.info(message)
+            self.logger.error(message)
             raise SETeamIntegrationError(message)
         expected = text_of(entries[-1].get("commit")) if entries else text_of(previous.get("starting_commit"))
         if self.checker.resolve_commit(top, branch) != self.checker.resolve_commit(top, expected):
             message = f"The head of {branch} is not the last commit applied: it is not continued."
-            self.logger.info(message)
+            self.logger.error(message)
             raise SETeamIntegrationError(message)
         return entries
 
@@ -194,6 +196,7 @@ class PickRunner:
         Returns:
             List[JsonTypes.Object]: The ``command`` and ``exit_code`` of each check.
         """
+        self.logger.debug("Run each required check once through the shell in a worktree.")
         results: List[JsonTypes.Object] = []
         for command in commands:
             done = subprocess.run(

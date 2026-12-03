@@ -100,6 +100,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check head: ticket_id %s.", ticket_id)
         problems: List[str] = []
         lines = self.sections.without_comments(text).strip().splitlines()
         first = lines[0] if lines else ""
@@ -122,6 +123,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check headings: %d headings.", len(headings))
         problems: List[str] = []
         allowed = (*self.HEADINGS, self.OPTIONAL_HEADING)
         for heading in self.HEADINGS:
@@ -147,6 +149,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check roadmap: ticket_id %s.", ticket_id)
         problems: List[str] = []
         lines: Dict[str, str] = {}
         for key in self.ROADMAP_KEYS:
@@ -177,6 +180,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check ids.")
         problems: List[str] = []
         found = {match.group(0) for match in self.parser.SPEC_ID.finditer(self.sections.without_comments(text))}
         for spec_id in sorted(found):
@@ -194,6 +198,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check links: ticket_id %s.", ticket_id)
         problems: List[str] = []
         for label, target in self.links.links(self.sections.without_comments(text)):
             if self.links.is_external(target):
@@ -220,6 +225,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check technical: %d bodies, ticket_id %s.", len(bodies), ticket_id)
         problems: List[str] = []
         for _, target in self.links.links(bodies.get("Technical pages it builds on", "")):
             if self.links.is_external(target):
@@ -239,6 +245,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check touched: %d bodies, ticket_id %s.", len(bodies), ticket_id)
         problems: List[str] = []
         for heading in ("Screens touched", "Budgets touched"):
             body = bodies.get(heading)
@@ -269,6 +276,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check criteria: %d bodies.", len(bodies))
         body = bodies.get("Acceptance criteria")
         if body is None:
             return []
@@ -297,6 +305,7 @@ class TicketChecker:
         Returns:
             List[str]: The problems found.
         """
+        self.logger.debug("Check text.")
         problems: List[str] = []
         for placeholder in sorted(set(self.PLACEHOLDER.findall(text))):
             problems.append(f"placeholder left in the ticket: {placeholder!r}.")

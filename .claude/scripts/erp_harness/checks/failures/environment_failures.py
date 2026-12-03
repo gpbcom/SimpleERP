@@ -66,8 +66,11 @@ class EnvironmentFailures:
         where = root if root is not None else CheckRepository.ROOT
         top = module.split(".")[0]
         if top in ("tests", "conftest") or (where / top).exists():
+            self.logger.debug("%s is a module of the repository.", top)
             return True
-        return any((where / folder / "src" / top).exists() for folder in BackendLayout(where).package_folders())
+        found = any((where / folder / "src" / top).exists() for folder in BackendLayout(where).package_folders())
+        self.logger.debug("%s is %s a package of the repository.", top, "" if found else "not")
+        return found
 
     def environment_failure(self, code: int, out: str, root: Optional[Path] = None) -> bool:
         """Tell whether a failed check comes from the environment (a missing tool or third-party module), not the code.
@@ -82,8 +85,13 @@ class EnvironmentFailures:
         """
         where = root if root is not None else CheckRepository.ROOT
         if code == self.NOT_FOUND_CODE or any(marker in out for marker in self.ENVIRONMENT_MARKERS):
+            self.logger.debug("The check failed on a missing tool, with exit code %d.", code)
             return True
         missing = self.MISSING_MODULE.findall(out)
-        return bool(missing) and not any(
+        environment = bool(missing) and not any(
             self.first_party(name, where) or self.first_party(name, self.repository) for name in missing
         )
+        self.logger.debug(
+            "The check names %d missing modules: the environment is at fault: %s.", len(missing), environment
+        )
+        return environment

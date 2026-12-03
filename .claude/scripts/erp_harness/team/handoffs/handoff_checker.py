@@ -79,7 +79,7 @@ class HandoffChecker:
         """
         files = self.store.numbered(top, ticket, role)
         if not files:
-            self.logger.info("The role %s has submitted no handoff.", role)
+            self.logger.error("The role %s has submitted no handoff.", role)
             raise SETeamHandoffError(f"The role {role} has submitted no handoff for {ticket}.")
         path = files[-1]
         handoff = self.store.read(path)
@@ -121,6 +121,7 @@ class HandoffChecker:
         Returns:
             JsonTypes.Object: The ``accepted`` list, each with its ``role``, ``number`` and ``commits``.
         """
+        self.logger.debug("Return the latest handoff of each role of the team when it is Accepted.")
         roles = self.record.load_team(top, ticket).get("roles")
         listed: List[JsonTypes.Value] = []
         for role in roles if isinstance(roles, dict) else {}:

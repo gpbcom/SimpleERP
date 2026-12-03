@@ -65,7 +65,9 @@ class TriageService(BaseService[Triage, int, TriageCreation, NoPayload, NoPayloa
             datetime: The time of the given clock, or the system time in UTC without one.
         """
         if self.clock is not None:
+            self.logger.debug("Reading the time from the given clock.")
             return self.clock()
+        self.logger.debug("Reading the system time.")
         return datetime.now(UTC)
 
     def _updated(self, triage: Triage, stage: TriageStage, state: TriageState) -> Triage:
@@ -84,6 +86,7 @@ class TriageService(BaseService[Triage, int, TriageCreation, NoPayload, NoPayloa
         data["state"] = state
         moved = Triage.model_validate(data)
         data["time_left"] = self._time_left(moved)
+        self.logger.debug("Updated one triage to the stage %s and the state %s.", stage, state)
         return Triage.model_validate(data)
 
     def _seconds_left(self, target: Optional[datetime], now: datetime) -> Optional[int]:
@@ -97,6 +100,7 @@ class TriageService(BaseService[Triage, int, TriageCreation, NoPayload, NoPayloa
             Optional[int]: The seconds left, negative once passed, or ``None`` for no target.
         """
         if target is None:
+            self.logger.debug("No target to count the seconds to.")
             return None
         return int((target - now).total_seconds())
 
@@ -129,6 +133,7 @@ class TriageService(BaseService[Triage, int, TriageCreation, NoPayload, NoPayloa
             TriageTimeLeft: The seconds left, ``None`` where no target applies.
         """
         now = self._now()
+        self.logger.debug("Counting the time left of a triage in the stage %s.", triage.stage)
         match triage.stage:
             case TriageStage.TRIAGED:
                 return TriageTimeLeft(

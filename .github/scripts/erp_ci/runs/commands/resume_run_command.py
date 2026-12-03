@@ -57,6 +57,7 @@ class ResumeRunCommand(CiCommand):
         Returns:
             int: The exit code of the decision.
         """
+        self.logger.debug("Deciding how to resume from %d arguments.", len(argv))
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--checkpoint", required=True, help="The checkpoint file (JSON).")
         parser.add_argument("--remote", default="origin", help="The remote whose branches are checked.")

@@ -57,7 +57,7 @@ class RoleGuard:
         """
         role = request.headers.get(self.HEADER, "")
         if role not in self.allowed:
-            self.logger.warning("Refused a caller whose role is not allowed here.")
+            self.logger.error("Refused a caller whose role is not allowed here.")
             raise HTTPException(status.HTTP_403_FORBIDDEN, detail="SERoleForbidden")
         self.logger.debug("Accepted a caller with the role %s.", role)
         return role

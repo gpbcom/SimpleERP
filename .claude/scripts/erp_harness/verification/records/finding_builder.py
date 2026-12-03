@@ -38,7 +38,7 @@ class FindingBuilder:
     ############################
 
     def _fail(self, message: str) -> SEVerificationError:
-        """Log a refusal and return it, to raise.
+        """Build a refusal, to be logged and raised.
 
         Args:
             message (str): The reason.
@@ -46,7 +46,6 @@ class FindingBuilder:
         Returns:
             SEVerificationError: The error.
         """
-        self.logger.info(message)
         return SEVerificationError(message)
 
     ############################
@@ -79,6 +78,7 @@ class FindingBuilder:
                         "correction": "Change the code so that the check passes.",
                     }
                 )
+        self.logger.debug("Made %d findings of failed checks.", len(findings))
         return findings
 
     def signal_findings(self, signals: List[JsonTypes.Object], first: int) -> List[JsonTypes.Object]:
@@ -106,6 +106,7 @@ class FindingBuilder:
                     "correction": self.CORRECTIONS.get(kind, "Remove the cause of the signal."),
                 }
             )
+        self.logger.debug("Made %d findings of open signals.", len(findings))
         return findings
 
     def read_findings(self, path: Optional[str], inline: Optional[str] = None) -> List[JsonTypes.Object]:
@@ -122,22 +123,32 @@ class FindingBuilder:
             SEVerificationError: When the findings are missing, unreadable or incomplete.
         """
         if path and inline:
-            raise self._fail("Give the findings with --findings or with --findings-json, not both.")
+            refusal = self._fail("Give the findings with --findings or with --findings-json, not both.")
+            self.logger.error("%s", refusal)
+            raise refusal
         if not path and not inline:
-            raise self._fail(
+            refusal = self._fail(
                 "CHANGES_REQUESTED needs the findings of the code reviewer, with --findings or --findings-json."
             )
+            self.logger.error("%s", refusal)
+            raise refusal
         try:
             text = inline if inline else Path(str(path)).read_text(encoding="utf-8")
             data = json.loads(text)
         except (OSError, json.JSONDecodeError) as error:
-            raise self._fail(f"The findings cannot be read: {type(error).__name__}.") from error
+            refusal = self._fail(f"The findings cannot be read: {type(error).__name__}.")
+            self.logger.error("%s", refusal)
+            raise refusal from error
         if not isinstance(data, list) or not data:
-            raise self._fail("CHANGES_REQUESTED needs at least one finding.")
+            refusal = self._fail("CHANGES_REQUESTED needs at least one finding.")
+            self.logger.error("%s", refusal)
+            raise refusal
         found: List[JsonTypes.Object] = []
         for index, item in enumerate(data, start=1):
             if not isinstance(item, dict):
-                raise self._fail(f"The finding {index} is not an object.")
+                refusal = self._fail(f"The finding {index} is not an object.")
+                self.logger.error("%s", refusal)
+                raise refusal
             line = item.get("line")
             texts = {key: item.get(key) for key in ("file", "consequence", "correction")}
             if (
@@ -146,9 +157,11 @@ class FindingBuilder:
                 or line < 1
                 or not all(isinstance(text, str) and text.strip() for text in texts.values())
             ):
-                raise self._fail(
+                refusal = self._fail(
                     f"The finding {index} is incomplete. "  # noqa: E501
                     "It needs a file, a line from 1, a consequence and a correction."
                 )
+                self.logger.error("%s", refusal)
+                raise refusal
             found.append({"id": f"F{index}", "source": "review", "line": line, **texts})
         return found

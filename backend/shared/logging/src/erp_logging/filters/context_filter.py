@@ -59,6 +59,9 @@ class ContextFilter(Filter):
 
         Returns:
             bool: Always ``True``, so that no record is dropped.
+
+        Notes:
+            - Runs for every event: its outcome is logged once, by the configuration that attaches the filter.
         """
         record.service = self.service
         record.company = LogContext.company() or self.UNSET

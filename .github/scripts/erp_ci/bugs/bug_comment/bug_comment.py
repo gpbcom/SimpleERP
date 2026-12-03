@@ -102,6 +102,7 @@ class BugComment:
         lines += [f"{number}. {step}" for number, step in enumerate(self._strings(record.get("steps")), start=1)]
         lines += ["", "**Evidence**", ""]
         lines += [f"- `{item}`" for item in self._strings(record.get("evidence"))]
+        self.logger.debug("Rendered the steps and the evidence.")
         return lines
 
     def _causes(self, record: JsonTypes.Object, cause: JsonTypes.Object) -> List[str]:
@@ -138,7 +139,9 @@ class BugComment:
             Optional[JsonTypes.Object]: The cause, or ``None`` when it is absent or unknown.
         """
         if isinstance(cause, dict) and cause.get("status") == "found" and cause.get("causes"):
+            self.logger.debug("The cause is located.")
             return cause
+        self.logger.debug("The cause is not located.")
         return None
 
     def _render(self, record: JsonTypes.Object) -> str:

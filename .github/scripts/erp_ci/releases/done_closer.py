@@ -77,6 +77,7 @@ class DoneCloser:
         Returns:
             JsonTypes.Object: The ``repository`` of the answer.
         """
+        self.logger.debug("Running a GraphQL query on #%d.", number)
         owner, name = self.repo.split("/", 1)
         out = self.gh.output(
             [
@@ -105,6 +106,7 @@ class DoneCloser:
         Returns:
             JsonTypes.Object: The issue as GitHub answers it.
         """
+        self.logger.debug("Reading the issue #%d.", number)
         issue = self._graphql(self.ISSUE, number)["issue"]
         assert isinstance(issue, dict)
         return issue
@@ -141,6 +143,7 @@ class DoneCloser:
         Returns:
             Optional[int]: The milestone, or ``None`` when the issue has none.
         """
+        self.logger.debug("Reading the milestone of an issue.")
         milestone = issue.get("milestone")
         if isinstance(milestone, dict) and isinstance(milestone.get("number"), int):
             number = milestone["number"]
@@ -157,6 +160,7 @@ class DoneCloser:
         Returns:
             bool: ``True`` when the parent can be closed. An issue this run closed counts as closed.
         """
+        self.logger.debug("Checking the children of #%d.", number)
         issue = self._graphql(self.CHILDREN, number)["issue"]
         assert isinstance(issue, dict)
         children = issue.get("subIssues")
@@ -213,9 +217,11 @@ class DoneCloser:
         Returns:
             List[int]: The issues GitHub links to it and those its body names with a closing keyword, sorted.
         """
+        self.logger.debug("Reading the pull request #%d.", pr)
         data = self._graphql(self.PULL_REQUEST, pr)["pullRequest"]
         assert isinstance(data, dict)
         if data.get("merged") is not True:
+            self.logger.info("The pull request #%d is not merged.", pr)
             self.emit(f"#{pr} is not merged: nothing to close.")
             return []
         numbers: Set[int] = set()
@@ -246,6 +252,7 @@ class DoneCloser:
             - **A parent with an open sub-issue stays open**, and so does a milestone with an open issue: only what
               is entirely done is closed.
         """
+        self.logger.debug("Closing %d issues and their parents.", len(numbers))
         milestones: List[int] = []
         parents: List[int] = []
         seen: Set[int] = set()

@@ -78,6 +78,7 @@ class ReleaseNotesCommand(CiCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Preparing a release from %d arguments.", len(argv))
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--root", type=Path, default=Path.cwd())
         sub = parser.add_subparsers(dest="command", required=True)
@@ -95,16 +96,19 @@ class ReleaseNotesCommand(CiCommand):
         try:
             version = git.next_version(args.requested)
         except SEReleaseVersionInvalid as error:
+            self.logger.warning("The requested version is invalid.")
             print(str(error), file=sys.stderr)
             return self.USAGE_EXIT
         if args.releasing:
             summary = ReleaseWriter(root, git).write(version, args.reports.resolve(), args.date)
+            self.logger.info("Wrote the release v%s.", version)
             print(
                 f"v{version}: {summary.changes} changes, {summary.tickets} tickets, {summary.suites} test suites, "
                 f"written to {summary.folder}"
             )
             return 0
         if f"v{version}" in git.tags():
+            self.logger.warning("The version v%s is already released.", version)
             print(f"v{version} is already released: ask for another version.", file=sys.stderr)
             return 1
         print(f"version={version}")

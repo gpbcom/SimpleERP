@@ -127,4 +127,5 @@ class PythonPackages:
         if root.name.startswith(self.trees.TREE_PREFIX):
             self.trees.pytest_temp(root).mkdir(parents=True, exist_ok=True)
             command += ["--basetemp", str(self.trees.pytest_temp(root) / folder.replace("/", "-"))]
+        self.logger.debug("The pytest command of %s has %d words.", folder, len(command))
         return command

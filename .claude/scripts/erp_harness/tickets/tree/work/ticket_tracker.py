@@ -79,13 +79,13 @@ class TicketTracker:
         parts = PurePosixPath(path.strip()).parts
         name = "/".join(part for part in parts if part != ".")
         if not name or PurePosixPath(name).is_absolute() or ".." in parts or parts[0] == ".git":
-            self.logger.info("Refused to track %r: not a path of the repository.", path)
+            self.logger.error("Refused to track %r: not a path of the repository.", path)
             raise SETicketTreeError(
                 f"Invalid path: {path!r}. "  # noqa: E501
                 "Must be a file or folder of the repository, relative to its root."
             )
         if not (home / name).exists() and self.git.command(home, "cat-file", "-e", f"HEAD:{name}", check=False)[0]:
-            self.logger.info("Refused to track %s: no such file.", name)
+            self.logger.error("Refused to track %s: no such file.", name)
             raise SETicketTreeError(
                 f"No such file: {name}. "  # noqa: E501
                 "Must exist in the ticket's home or in HEAD."
@@ -137,7 +137,7 @@ class TicketTracker:
         """
         home = self.homes.require_home(top, ticket)
         if not (self.states.state_dir(home, ticket) / self.states.STATE_FILE).is_file():
-            self.logger.info("Refused to track files for %s: it is not prepared.", ticket)
+            self.logger.error("Refused to track files for %s: it is not prepared.", ticket)
             raise SETicketTreeError(f"{ticket} is not open: run prepare first, then track its files.")
         names = sorted({self._normalised(home, path) for path in paths})
         state = self.states.load_state(home, ticket)
@@ -151,7 +151,7 @@ class TicketTracker:
         holders = self._holders(home, ticket, set(added))
         if holders:
             held = "; ".join(f"{other} holds {', '.join(files)}" for other, files in holders.items())
-            self.logger.info("Refused to track %d files for %s: other open tickets hold them.", len(added), ticket)
+            self.logger.error("Refused to track %d files for %s: other open tickets hold them.", len(added), ticket)
             raise SETicketTreeError(
                 f"Another open ticket holds these files: {held}. "  # noqa: E501
                 "Nothing was added. "

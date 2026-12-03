@@ -75,5 +75,6 @@ class PlanLabels:
         Returns:
             str: The date for a reader.
         """
+        self.logger.debug("Writing an ISO date as ``7 Dec`` or ``7 Dec 2026``.")
         y, m, d = (int(part) for part in iso.split("-"))
         return f"{d} {self.MONTHS[m - 1]}" + (f" {y}" if year else "")

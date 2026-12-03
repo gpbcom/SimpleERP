@@ -84,9 +84,13 @@ class WorkerChanges:
         ):
             branch = "origin/develop"
         elif not self._branch_exists(top, branch):
+            self.logger.debug("The branch %s does not exist: there is no base.", branch)
             return None
         code, base = self.git(top, "merge-base", branch, "HEAD")
-        return base if code == 0 and base else None
+        if code != 0 or not base:
+            self.logger.debug("The branch %s has no merge-base with HEAD.", branch)
+            return None
+        return base
 
     ############################
     # Publicly Exposed Methods #
@@ -105,6 +109,7 @@ class WorkerChanges:
         try:
             result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=False)
         except (FileNotFoundError, NotADirectoryError):
+            self.logger.debug("Git cannot run in %s.", cwd)
             return self.NOT_FOUND_CODE, ""
         return result.returncode, result.stdout.strip()
 
@@ -169,6 +174,7 @@ class WorkerChanges:
             if tree:
                 start = marker.read_text(encoding="utf-8").strip()
                 names = self.git(top, "diff", "--name-only", start, tree)[1].splitlines()
+                self.logger.debug("The worker changed files since its start tree: %d names.", len(names))
                 return sorted(f for f in names if f and (top / f).exists())
         found = set()
         base = self._find_base(top)
@@ -185,6 +191,7 @@ class WorkerChanges:
                 found.add(entry[3:])
                 if entry[0] in "RC":
                     index += 1
+        self.logger.debug("The worker changed %d files since the base.", len(found))
         return sorted(f for f in found if f and (top / f).exists())
 
     def other_task_tests(self, top: Path, git_dir: Path, own: List[str]) -> Set[str]:
@@ -204,9 +211,12 @@ class WorkerChanges:
         """
         marker = git_dir / self.BASE_TREE_FILE
         if not marker.is_file():
+            self.logger.debug("The worker has no start tree: no other task has tests.")
             return set()
         names = self.git(top, "diff", "--name-only", "HEAD", marker.read_text(encoding="utf-8").strip())[1].splitlines()
-        return {name for name in names if name and self.TESTS_PATTERN.search(name) and name not in own}
+        others = {name for name in names if name and self.TESTS_PATTERN.search(name) and name not in own}
+        self.logger.debug("The other tasks have %d test files.", len(others))
+        return others
 
     def worker_ticket(self, git_dir: Path) -> str:
         """Return the ticket the worker started for (``ticket_tree.py start``).
@@ -218,4 +228,7 @@ class WorkerChanges:
             str: The ticket ID, or an empty string.
         """
         path = git_dir / self.TICKET_FILE
-        return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+        if not path.is_file():
+            self.logger.debug("The worker has no ticket file.")
+            return ""
+        return path.read_text(encoding="utf-8").strip()

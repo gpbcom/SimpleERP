@@ -105,6 +105,7 @@ class StagedTidier:
         Returns:
             List[str]: The sources of the folder's graph among them, a deleted code file included.
         """
+        self.logger.debug("Looking for the dirty code files of %s.", folder)
         found = ReadmeSources(root, logger=self.logger).sources(folder, sorted(dirty))
         deleted = [
             name

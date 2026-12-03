@@ -53,6 +53,9 @@ class HistoryReader:
         Returns:
             List[JsonTypes.Object]: First-parent merges of ``ref``, oldest first, with their pull request, size and own commits.
         """  # noqa: E501
+        self.logger.debug(
+            "Returning the first-parent merges of ``ref``, oldest first, with their pull request, size and own commits."
+        )
         code, out = self.git.command(
             root,
             "log",
@@ -115,6 +118,9 @@ class HistoryReader:
         Returns:
             str: What a merge brought: ``ticket``, ``harness``, ``ci``, ``fix`` or ``other``, from its subject.
         """
+        self.logger.debug(
+            "Returning what a merge brought: ``ticket``, ``harness``, ``ci``, ``fix`` or ``other``, from its subject."
+        )
         subject = str(merge["subject"])
         if subject.startswith("Harness:") or "feature/harness-" in subject:
             return "harness"
@@ -135,6 +141,7 @@ class HistoryReader:
         Returns:
             List[str]: Tickets a merge brought: its ticket commits, or the IDs its subject names.
         """
+        self.logger.debug("Returning the tickets a merge brought: its ticket commits, or the IDs its subject names.")
         found = [
             m.group(1)
             for m in (TicketPublisher.TICKET_SUBJECT.match(str(c["subject"])) for c in merge["commits"])  # type: ignore
@@ -158,6 +165,7 @@ class HistoryReader:
         Returns:
             Dict[str, int]: Size, on ``ref``, of the instruction files loaded into every session.
         """
+        self.logger.debug("Returning the size, on ``ref``, of the instruction files loaded into every session.")
         listed = self.git.command(root, "ls-tree", "--name-only", f"{ref}:.claude/rules", check=False)
         rules = (
             sorted(f".claude/rules/{name}" for name in listed[1].splitlines() if name.endswith(".md"))

@@ -82,6 +82,7 @@ class VerificationCommand(HarnessCommand):
                 where.add_argument("--head")
                 where.add_argument("--branch")
                 sub.add_argument("--contract")
+        self.logger.debug("Built the parser of the seven commands.")
         return parser
 
     def _dispatch(self, top: Path, args: argparse.Namespace) -> JsonTypes.Object:
@@ -95,6 +96,7 @@ class VerificationCommand(HarnessCommand):
             JsonTypes.Object: The result.
         """
         actions = self.actions
+        self.logger.debug("Dispatching the command %s.", args.command)
         match args.command:
             case "open":
                 return actions.open_candidate(top, args.ticket, args.commit, args.contract, args.cycle)

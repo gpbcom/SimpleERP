@@ -49,6 +49,7 @@ class EvaluationSetBuilder:
         groups: Dict[Tuple[str, int], List[DevopsAgentRun]] = {}
         for run in sorted(runs, key=self._started):
             groups.setdefault((run.repository, run.request), []).append(run)
+        self.logger.debug("Grouped %d runs into %d requests.", len(runs), len(groups))
         return groups
 
     def _started(self, run: DevopsAgentRun) -> float:

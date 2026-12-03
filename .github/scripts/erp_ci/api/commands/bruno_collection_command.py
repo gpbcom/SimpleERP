@@ -79,6 +79,7 @@ class BrunoCollectionCommand(CiCommand):
         Returns:
             Optional[argparse.Namespace]: The parsed arguments, or None when they are bad.
         """
+        self.logger.debug("Reading the arguments of the Bruno collection command.")
         parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False, exit_on_error=False)
         parser.add_argument("command")
         parser.add_argument("--service")
@@ -86,11 +87,14 @@ class BrunoCollectionCommand(CiCommand):
         try:
             args, unknown = parser.parse_known_args(argv)
         except (argparse.ArgumentError, SystemExit):
+            self.logger.warning("The arguments of the command are not valid.")
             return None
         if unknown or args.command not in self.COMMANDS or not args.service:
+            self.logger.warning("The arguments of the command are not valid.")
             return None
         parts = args.service.strip("/").split("/")
         if len(parts) != 2 or parts[0] != ChangeDiscovery.BACKEND or parts[1] in ChangeDiscovery.BACKEND_LIBRARIES:
+            self.logger.warning("The arguments of the command are not valid.")
             return None
         return args
 
@@ -104,8 +108,10 @@ class BrunoCollectionCommand(CiCommand):
             Optional[JsonTypes.Object]: The document, or None.
         """
         try:
+            self.logger.debug("Reading the OpenAPI document %s.", path.name)
             document = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            self.logger.warning("The OpenAPI document cannot be read.")
             return None
         return document if isinstance(document, dict) else None
 
@@ -119,6 +125,7 @@ class BrunoCollectionCommand(CiCommand):
         Returns:
             int: The exit code, 0.
         """
+        self.logger.debug("Generating the collection of %s.", files.collection.name)
         files.write(rendered)
         print(f"Generated {len(rendered)} files in {files.collection}.")
         return 0
@@ -134,6 +141,7 @@ class BrunoCollectionCommand(CiCommand):
         Returns:
             int: The exit code: 0 when the collection is fresh, else 1.
         """
+        self.logger.debug("Checking the collection of %s.", files.collection.name)
         missing, changed, unexpected = files.differences(rendered)
         if not (missing or changed or unexpected):
             print("The Bruno collection is fresh.")

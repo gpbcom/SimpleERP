@@ -3,6 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from http.server import BaseHTTPRequestHandler
 from json import dumps
+from logging import Logger, getLogger
 from typing import Dict, Optional
 
 # First-party imports
@@ -36,7 +37,11 @@ class StandInHandler(BaseHTTPRequestHandler):
         Raises:
             TypeError: When the handler is served by another kind of server.
         """
+        self.server_logger.debug("Looking for the stand-in server of the handler.")
         if not isinstance(self.server, StandInHttpServer):
+            self.server_logger.error(
+                "The handler is served by a %s, not a StandInHttpServer.", type(self.server).__name__
+            )
             raise TypeError("StandInHandler must be served by a StandInHttpServer.")
         return self.server
 
@@ -47,6 +52,7 @@ class StandInHandler(BaseHTTPRequestHandler):
             str: The body, empty when the request has none.
         """
         length = int(self.headers.get("Content-Length") or 0)
+        self.server_logger.debug("Reading a request body of %d bytes.", length)
         return self.rfile.read(length).decode("utf-8") if length > 0 else ""
 
     def _send_answer(self, status: int, headers: Dict[str, str], body: Optional[str]) -> None:
@@ -58,6 +64,7 @@ class StandInHandler(BaseHTTPRequestHandler):
             body (Optional[str]): The JSON text, or ``None`` for no body.
         """
         payload = body.encode("utf-8") if body is not None else b""
+        self.server_logger.debug("Sending status %d with %d bytes.", status, len(payload))
         self.send_response(status)
         names = {name.lower() for name in headers}
         if body is not None and "content-type" not in names:
@@ -77,6 +84,7 @@ class StandInHandler(BaseHTTPRequestHandler):
         Returns:
             str: ``[]`` for a list route, else the JSON of the model built with its defaults.
         """
+        self.server_logger.debug("Building the empty value of %s.", route.path)
         if route.many:
             return "[]"
         return dumps(route.model().model_dump(mode="json"))
@@ -110,6 +118,15 @@ class StandInHandler(BaseHTTPRequestHandler):
     # Publicly Exposed Methods #
     ############################
 
+    @property
+    def server_logger(self) -> Logger:
+        """Return the logger of the server that owns this handler.
+
+        Returns:
+            Logger: The server's logger, or a logger named after the module when the server is of another kind.
+        """
+        return self.server.logger if isinstance(self.server, StandInHttpServer) else getLogger(__name__)
+
     def do_GET(self) -> None:  # noqa: N802
         """Answer a GET request."""
         self._handle_method(HttpMethod.GET)
@@ -137,4 +154,4 @@ class StandInHandler(BaseHTTPRequestHandler):
             format (str): The ``%`` format of the message.
             *args (object): The values of the format.
         """
-        self._stand_in_server().logger.debug(format, *args)
+        self.server_logger.debug(format, *args)

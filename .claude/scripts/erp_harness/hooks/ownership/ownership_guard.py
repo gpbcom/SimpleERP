@@ -63,6 +63,7 @@ class OwnershipGuard(PreToolUseGuard):
             ["git", "-C", str(existing), "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False
         )
         if result.returncode != 0 or not result.stdout.strip():
+            self.logger.debug("The folder %s is outside a repository.", existing)
             return None
         return Path(result.stdout.strip()).resolve()
 
@@ -78,10 +79,12 @@ class OwnershipGuard(PreToolUseGuard):
         tool = payload.get("tool_name")
         tool_input = payload.get("tool_input")
         if tool not in self.WRITE_TOOLS or not isinstance(tool_input, dict):
+            self.logger.debug("The tool call is no write.")
             return None
         key = "notebook_path" if tool == "NotebookEdit" else "file_path"
         raw = tool_input.get(key)
         if not isinstance(raw, str) or not raw:
+            self.logger.debug("The write names no file.")
             return None
         cwd = Path(str(payload.get("cwd") or ".")).resolve()
         path = Path(raw)
@@ -127,16 +130,19 @@ class OwnershipGuard(PreToolUseGuard):
             try:
                 team = self.record.load_team(top, ticket)
             except (SETeamRecordError, OSError, ValueError):
+                self.logger.warning("The team record of %s cannot be read: the write is refused.", ticket)
                 return PreToolUseDecision(
                     "deny", f"The team record of {ticket} cannot be read, so {relative} is not written (BR-F25-22)."
                 )
             ownership = team.get("ownership")
             if not isinstance(ownership, dict) or role not in ownership:
+                self.logger.info("The team record of %s has no files for %s: the write is refused.", ticket, role)
                 return PreToolUseDecision(
                     "deny", f"The team record of {ticket} has no files for {role}, so {relative} is not written."
                 )
             owner = self.record.owner_of(relative, ownership)
             if owner == role:
+                self.logger.debug("The role %s owns the file: the write is allowed.", role)
                 return None
             if owner:
                 reason = f"{relative} belongs to {owner}, not to {role} (BR-F25-22). Record it as a blocker."
@@ -148,6 +154,7 @@ class OwnershipGuard(PreToolUseGuard):
             "owner": owner,
             "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
+        self.logger.info("The write of %s is refused: it is not owned.", role)
         self._record_blocker(top, marker, entry)
         return PreToolUseDecision("deny", reason)
 

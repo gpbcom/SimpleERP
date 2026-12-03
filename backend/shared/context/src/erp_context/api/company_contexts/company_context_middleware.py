@@ -91,6 +91,7 @@ class CompanyContextMiddleware:
         """
         value = headers.get(name.lower())
         if value is None or not value.strip():
+            self.logger.debug("Header %s is absent or empty.", name)
             return None
         return value.strip()
 
@@ -107,12 +108,12 @@ class CompanyContextMiddleware:
             SEAccessNoCompanyError: When the company is missing or refused by the company id type.
         """
         if raw is None:
-            self.logger.debug("The request carries no company header.")
+            self.logger.error("The request carries no company header.")
             raise SEAccessNoCompanyError(RefusalReason.NO_COMPANY, "The request names no company.")
         try:
             return CompanyId(value=raw)
         except SECompanyIdInvalidValue as error:
-            self.logger.debug("The company header was invalid.")
+            self.logger.error("The company header was invalid.")
             raise SEAccessNoCompanyError(RefusalReason.NO_COMPANY, "The company of the request is invalid.") from error
 
     async def _refuse(
@@ -180,7 +181,7 @@ class CompanyContextMiddleware:
         try:
             company_id = self._company(self._read(headers, self.config.company_header))
             if user_id is None:
-                self.logger.debug("The request carries no user header.")
+                self.logger.error("The request carries no user header.")
                 raise SEAccessNoUserError(RefusalReason.NO_USER, "The request has no user.")
         except SEAccessError as error:
             await self._refuse(scope, receive, send, error, request_id, user_id)

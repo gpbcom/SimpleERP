@@ -57,7 +57,7 @@ class ContractFiles:
         try:
             return json.loads(Path(path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
-            self.logger.info("Cannot read the json file %s: %s.", path, type(error).__name__)
+            self.logger.error("Cannot read the json file %s: %s.", path, type(error).__name__)
             raise SEContractFileError(f"Cannot read the json file {path}: {error}.") from error
 
     def read_dict(self, path: str) -> Dict:
@@ -74,7 +74,7 @@ class ContractFiles:
         """
         loaded = self.read_json(path)
         if not isinstance(loaded, dict):
-            self.logger.info("The file %s does not hold a json object.", path)
+            self.logger.error("The file %s does not hold a json object.", path)
             raise SEContractFileError(f"The file {path} does not hold a json object.")
         return loaded
 
@@ -107,21 +107,21 @@ class ContractFiles:
             try:
                 text = Path(path).read_text(encoding="utf-8")
             except OSError as error:
-                self.logger.info("Cannot read the plan %s: %s.", path, type(error).__name__)
+                self.logger.error("Cannot read the plan %s: %s.", path, type(error).__name__)
                 raise SEContractFileError(f"Cannot read the plan {path}: {error}.") from error
             blocks = self.JSON_BLOCK.findall(text)
             if len(blocks) != 1:
-                self.logger.info("The plan %s holds %d json blocks.", path, len(blocks))
+                self.logger.error("The plan %s holds %d json blocks.", path, len(blocks))
                 raise SEContractFileError(f"The plan {path} must hold exactly one json block, not {len(blocks)}.")
             try:
                 loaded = json.loads(blocks[0])
             except json.JSONDecodeError as error:
-                self.logger.info("The json block of %s does not parse.", path)
+                self.logger.error("The json block of %s does not parse.", path)
                 raise SEContractFileError(f"The json block of {path} does not parse: {error}.") from error
         if isinstance(loaded, dict):
             loaded = loaded.get("tasks")
         if not isinstance(loaded, list) or not all(isinstance(task, dict) for task in loaded):
-            self.logger.info("The task graph of %s is not a list of tasks.", path)
+            self.logger.error("The task graph of %s is not a list of tasks.", path)
             raise SEContractFileError(f"The task graph of {path} is not a list of tasks.")
         return [task for task in loaded if isinstance(task, dict)]
 

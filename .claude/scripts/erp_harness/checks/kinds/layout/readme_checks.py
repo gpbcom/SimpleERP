@@ -60,6 +60,7 @@ class ReadmeChecks(CodeCheck):
                 folder = "/".join(parts[:depth])
                 if (root / folder / "README.md").is_file():
                     folders.add(folder)
+        self.logger.debug("%d changed files are covered by %d READMEs.", len(changed), len(folders))
         return sorted(folders)
 
     def apply(self, checks: TicketChecks, changed: List[str]) -> None:

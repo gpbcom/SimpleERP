@@ -73,6 +73,7 @@ class TicketSpecReferences:
         Returns:
             Optional[str]: A specification ID, ``technical``, ``non-functional``, or ``None`` for any other page.
         """
+        self.logger.debug("Spec kind: target %s.", target)
         if target.suffix != ".md":
             return None
         found = self.parser.SPEC_ID.search(text)
@@ -132,6 +133,7 @@ class TicketSpecReferences:
         Returns:
             str: The section, without a final new line.
         """
+        self.logger.debug("Section: %d links.", len(links))
         lines = [
             self.START,
             "## 📚 Specifications",
@@ -156,6 +158,7 @@ class TicketSpecReferences:
         Returns:
             str: The document with the section; after its title when it has no status line, at its top without one.
         """
+        self.logger.debug("With section.")
         if self.START in text and self.END in text:
             return text[: text.index(self.START)] + block + text[text.index(self.END) + len(self.END) :]
         status = self.STATUS_LINE.search(text)

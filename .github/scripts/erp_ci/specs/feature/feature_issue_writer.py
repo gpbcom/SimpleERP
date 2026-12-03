@@ -95,7 +95,7 @@ class FeatureIssueWriter:
             if result.returncode == 0:
                 continue
             if "404" not in result.stderr and "Not Found" not in result.stderr:
-                self.logger.info("gh could not read the label %s.", name)
+                self.logger.error("gh could not read the label %s.", name)
                 raise SECiError(f"gh api labels failed: {result.stderr.strip()}")
             self.logger.info("Creating the label %s.", name)
             self.reader.post("labels", ["-f", f"name={name}", "-f", f"color={colour}"])

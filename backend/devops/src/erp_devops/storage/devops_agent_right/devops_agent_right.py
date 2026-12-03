@@ -91,6 +91,7 @@ class DevopsAgentRightRepository(
         Returns:
             Dict[AgentPermission, DevopsAgentRight]: The last right per permission.
         """
+        self.logger.debug("Keeping the last right of each permission of %s.", repository)
         last: Dict[AgentPermission, DevopsAgentRight] = {}
         for right in rights:
             if right.repository == repository:
@@ -118,6 +119,7 @@ class DevopsAgentRightRepository(
             SEDevopsAgentRightRecordUnreadableError: If a line is not a valid right.
             SEJsonLinesFileUnreadableError: If the file cannot be read.
         """
+        self.logger.debug("Reading every stored agent right changes.")
         lines = await asyncio.to_thread(self._read_lines)
         return self._parse_all(lines)
 

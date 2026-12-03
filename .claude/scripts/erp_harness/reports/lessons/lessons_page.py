@@ -207,6 +207,7 @@ class LessonsPage:
         Returns:
             List[str]: Its lines: the heading, a blank line and one bullet per part.
         """
+        self.logger.debug("Writing the section of the lesson %s.", lesson.ident)
         bullets = [
             self._bullet("Status", self.STATUS_LABELS[lesson.status]),
             self._bullet("Seen", lesson.seen),

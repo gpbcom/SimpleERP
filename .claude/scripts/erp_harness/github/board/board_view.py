@@ -60,7 +60,7 @@ class BoardView:
         """
         key, statuses = self.text.key, self.config.STATUSES
         if not self.config.cache.is_file():
-            self.logger.info("The board has no cache yet.")
+            self.logger.error("The board has no cache yet.")
             raise SystemExit("No board cache yet: run python3 .claude/scripts/github/board.py sync")
         cache = json.loads(self.config.cache.read_text(encoding="utf-8"))
         status, numbers, titles = cache["status"], cache["numbers"], cache["titles"]

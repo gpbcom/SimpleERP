@@ -58,7 +58,9 @@ class VerificationGit:
             List[str]: The lines.
         """
         done = self.git(top, *args)
-        return [line for line in done.stdout.splitlines() if line.strip()] if done.returncode == 0 else []
+        found = [line for line in done.stdout.splitlines() if line.strip()] if done.returncode == 0 else []
+        self.logger.debug("Git printed %d lines, with exit code %d.", len(found), done.returncode)
+        return found
 
     def top_of(self, cwd: Path) -> Path:
         """Return the root of the working tree that holds a folder.
@@ -74,8 +76,9 @@ class VerificationGit:
         """
         done = self.git(cwd, "rev-parse", "--show-toplevel")
         if done.returncode != 0:
-            self.logger.info("The current folder is not in a git working tree.")
-            raise SEVerificationError("The current folder is not in a git working tree.")
+            refusal = SEVerificationError("The current folder is not in a git working tree.")
+            self.logger.error("%s", refusal)
+            raise refusal
         return Path(done.stdout.strip())
 
     def head_of(self, top: Path) -> str:
@@ -88,7 +91,10 @@ class VerificationGit:
             str: The commit, empty when there is none.
         """
         done = self.git(top, "rev-parse", "HEAD")
-        return done.stdout.strip() if done.returncode == 0 else ""
+        if done.returncode != 0:
+            self.logger.debug("The checkout %s has no commit.", top)
+            return ""
+        return done.stdout.strip()
 
     def commit_exists(self, top: Path, commit: str) -> bool:
         """Tell whether a value names a commit of the repository.
@@ -118,10 +124,12 @@ class VerificationGit:
         """
         if not self.FULL_COMMIT.match(commit):
             message = f"The {what} {commit!r} is not a full 40 character commit identifier."
-            self.logger.info(message)
-            raise SEVerificationError(message)
+            refusal = SEVerificationError(message)
+            self.logger.error("%s", refusal)
+            raise refusal
         if not self.commit_exists(top, commit):
             message = f"The {what} {commit} is not a commit of this repository."
-            self.logger.info(message)
-            raise SEVerificationError(message)
+            refusal = SEVerificationError(message)
+            self.logger.error("%s", refusal)
+            raise refusal
         return commit.lower()

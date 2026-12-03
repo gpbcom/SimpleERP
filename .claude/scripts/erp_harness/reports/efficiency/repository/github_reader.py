@@ -46,6 +46,7 @@ class GithubReader:
         Returns:
             str: The ``repo`` of the file, empty when the file is missing or unreadable.
         """
+        self.logger.debug("Returning the GitHub repository named by ``.claude/harness.json`` of a checkout.")
         path = root / self.DEFAULT_REPO_FILE
         try:
             return str(json.loads(path.read_text(encoding="utf-8")).get("repo", "")) if path.is_file() else ""
@@ -62,6 +63,9 @@ class GithubReader:
         Returns:
             Optional[str]: Run ``gh`` and return its output, or None when it is missing, offline or refused (TKT-24).
         """
+        self.logger.debug(
+            "Running ``gh`` and return its output, or None when it is missing, offline or refused (TKT-24)."
+        )
         try:
             result = subprocess.run(["gh", *args], cwd=root, capture_output=True, text=True, check=False, timeout=60)
         except (OSError, subprocess.TimeoutExpired):
@@ -80,6 +84,9 @@ class GithubReader:
         Returns:
             Optional[JsonTypes.Object]: Pull request's open-to-merge minutes and, when asked, the check runs of each of its commits.
         """  # noqa: E501
+        self.logger.debug(
+            "Returning a pull request's open-to-merge minutes and, when asked, the check runs of each of its commits."
+        )
         shown = self.gh(root, "pr", "view", str(number), "-R", repo, "--json", "createdAt,mergedAt,commits,labels")
         if shown is None:
             return None

@@ -114,6 +114,7 @@ class RevisionFinder:
             if self.reader.text(node, "author", "login") == self.agents_login
             and self.reader.text(node, "state") in ("", "OPEN")
         ]
+        self.logger.debug("Issue %d has %d open pull requests of the agents.", number, len(found))
         if len(found) != 1:
             return self._stuck(
                 f"Issue {number} needs exactly one open pull request of the agents, and it has {len(found)}."

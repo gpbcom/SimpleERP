@@ -58,6 +58,7 @@ class TestCiCommand:
         assert result.returncode == 1
         assert result.stdout == ""
         assert result.stderr == (
+            "ERROR erp_ci.releases.release_writer: No test report in none.\n"
             f"No test report in {tmp_path / 'none'}: a release never reaches master without its tests.\n"
         )
 

@@ -175,6 +175,7 @@ bars 🟦 in progress 🟩 complete ▫️ left.
         Returns:
             int: The exit code of the command.
         """
+        self.logger.debug("Printing or write the timings of a ticket.")
         ticket = args[args.index("--ticket") + 1] if "--ticket" in args else ""
         if not self.TICKET_PATTERN.fullmatch(ticket):
             return self._refuse(self.TIMINGS_USAGE)

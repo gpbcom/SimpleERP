@@ -84,7 +84,9 @@ async def list_requests(
     """
     filters = request.filters
     logger.debug("Listing the requests with %d filters.", len(filters))
-    return await service.list(request)
+    page = await service.list(request)
+    logger.info("Answered a page of requests with %d filters.", len(filters))
+    return page
 
 
 @router.get("/{reference}", status_code=status.HTTP_200_OK, response_model=RequestItem)
@@ -115,6 +117,7 @@ async def get_request(
     """
     item = await service.get(reference)
     if item is None:
-        logger.warning("A request that does not exist was asked for.")
+        logger.error("A request that does not exist was asked for.")
         raise SEReadNotFoundError("The request does not exist.")
+    logger.info("Answered the request %s.", reference)
     return item

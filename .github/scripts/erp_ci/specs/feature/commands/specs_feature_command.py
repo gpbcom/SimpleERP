@@ -55,6 +55,7 @@ class SpecsFeatureCommand(CiCommand):
         Returns:
             int: 0 when the feature and its tickets exist.
         """
+        self.logger.debug("Creating the feature from %d arguments.", len(argv))
         parser = argparse.ArgumentParser(prog="specs_feature.py", description=self.USAGE)
         parser.add_argument("--repo", required=True, help="The repository, owner/name.")
         parser.add_argument("--pr", required=True, type=int, help="The specifications pull request.")

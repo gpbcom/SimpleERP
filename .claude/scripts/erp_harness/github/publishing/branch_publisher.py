@@ -105,7 +105,7 @@ class BranchPublisher:
                 f"labels[]={TicketPublisher.AUTOMERGE_LABEL}",
             )
             if code != 0:
-                self.logger.info("Labelling the pull request %s failed.", number)
+                self.logger.error("Labelling the pull request %s failed.", number)
                 raise SEPublishingError(f"The branch is pushed but its pull request could not be labelled: {output}")
             self.logger.info("Labelled the open pull request %s of %s.", number, branch)
             return url
@@ -123,7 +123,7 @@ class BranchPublisher:
         ]
         code, url = self.tool.run_tool(home, "gh", *args, "--label", TicketPublisher.AUTOMERGE_LABEL)
         if code != 0:
-            self.logger.info("Opening the pull request of %s failed.", branch)
+            self.logger.error("Opening the pull request of %s failed.", branch)
             raise SEPublishingError(f"The branch is pushed but the pull request could not be opened: {url}")
         self.logger.info("Opened the pull request of %s.", branch)
         return url.splitlines()[-1]
@@ -152,6 +152,7 @@ class BranchPublisher:
         Returns:
             Optional[str]: The reason, or ``None`` when the branch may be published.
         """
+        self.logger.debug("Checking whether %s may be published.", branch)
         if branch in self.REFUSED:
             return f"{branch} changes only through pull requests (TKT-15)."
         if branch == TicketHomes.SHARED_BRANCH:
@@ -177,13 +178,13 @@ class BranchPublisher:
         branch = self.git.current_branch(home)
         reason = self.refusal(branch)
         if reason:
-            self.logger.info("%s is refused: %s", branch, reason)
+            self.logger.error("%s is refused: %s", branch, reason)
             raise SEPublishingError(reason)
         code, output = self.git.command(
             home, "push", "--quiet", "--set-upstream", TicketGit.REMOTE, branch, check=False
         )
         if code != 0:
-            self.logger.info("git push %s %s failed.", TicketGit.REMOTE, branch)
+            self.logger.error("git push %s %s failed.", TicketGit.REMOTE, branch)
             raise SEPublishingError(f"git push {TicketGit.REMOTE} {branch} failed: {output}")
         url = self._open_pull_request(home, branch, title, body)
         self.logger.info("Published %s to %s.", branch, self.base_of(branch))

@@ -116,4 +116,5 @@ class EditGuard:
         self.store.save(top, record)
         files = edit["files"]
         named = ", ".join(map(str, files if isinstance(files, list) else []))
+        self.logger.info("The checkout was edited: the refusal is returned.")
         return SEVerificationError(f"The checkout was edited, which is refused: {named}.")

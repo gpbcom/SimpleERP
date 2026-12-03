@@ -60,6 +60,7 @@ class PlaywrightReport:
                 continue
             if inside and " › " in line:
                 titles.append(line.strip())
+        self.logger.debug("The summary lists %d failed tests.", len(titles))
         return titles
 
     def failure_blocks(self, out: str) -> List[str]:
@@ -79,6 +80,7 @@ class PlaywrightReport:
                 break
             elif blocks:
                 blocks[-1].append(line)
+        self.logger.debug("The output holds %d failure blocks.", len(blocks))
         return ["\n".join(block) for block in blocks]
 
     def first_error(self, block: str) -> str:
@@ -107,8 +109,10 @@ class PlaywrightReport:
         """
         blocks = self.failure_blocks(out)
         failed = self.failed_tests(out)
-        return (
+        only = (
             bool(blocks)
             and len(blocks) == len(failed)
             and all(self.TEST_TIMEOUT.search(self.first_error(block)) for block in blocks)
         )
+        self.logger.debug("%d failures of %d failed tests: timeouts only is %s.", len(blocks), len(failed), only)
+        return only

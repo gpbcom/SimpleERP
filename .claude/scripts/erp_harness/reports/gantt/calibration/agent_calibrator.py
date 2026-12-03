@@ -70,6 +70,9 @@ class AgentCalibrator:
         Returns:
             Optional[float]: The hours, or ``None`` when its ``PROGRESS.md`` holds no timing.
         """
+        self.logger.debug(
+            "Returning the agent hours measured on a ticket (``Time with agents working`` of its timings)."
+        )
         progress = self.paths.tickets / ticket / "PROGRESS.md"
         found = self.AGENT_TIME.search(progress.read_text(encoding="utf-8")) if progress.is_file() else None
         if not found:
@@ -85,6 +88,7 @@ class AgentCalibrator:
         Returns:
             float: The middle value, or the mean of the two middle ones.
         """
+        self.logger.debug("Returning the median of a list of values.")
         ordered = sorted(values)
         middle = len(ordered) // 2
         return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
@@ -123,7 +127,7 @@ class AgentCalibrator:
             estimated += float(hours["agent"][size])
         total = sum(sum(values) for values in measured.values())
         if not estimated:
-            self.logger.info("No merged ticket of P%d has its agent time measured.", number)
+            self.logger.error("No merged ticket of P%d has its agent time measured.", number)
             raise SERoadmapCalibrationError(
                 f"No merged ticket of P{number} has its agent time measured: nothing to calibrate from."
             )
@@ -160,6 +164,7 @@ class AgentCalibrator:
         Returns:
             str: A line of totals and one row per size.
         """
+        self.logger.debug("Returning the calibration as a table.")
         sizes = cast(Dict[str, JsonTypes.Object], found["sizes"])
         agent = cast(Dict[str, float], found["agent"])
         lines = [

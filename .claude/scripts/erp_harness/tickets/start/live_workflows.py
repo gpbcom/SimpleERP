@@ -81,22 +81,28 @@ class LiveWorkflows:
             newest = max(path.stat().st_mtime for path in run.iterdir())
             quiet_s = now - journal.stat().st_mtime
             if now - newest > self.RUN_STALLED_S:
+                self.logger.debug("Run %s stalled.", run.name)
                 return None
             lines = journal.read_text(encoding="utf-8").splitlines()
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
+            self.logger.debug("Run %s has no readable journal: %s.", run.name, type(error).__name__)
             return None
         events: List[JsonTypes.Object] = []
         for line in lines:
             try:
                 events.append(json.loads(line))
             except json.JSONDecodeError:
+                self.logger.warning("Run %s: skipped a journal line that is not JSON.", run.name)
                 continue
         if any(str(event.get("type", "")) not in self.JOURNAL_TYPES for event in events):
+            self.logger.debug("Run %s has an end event.", run.name)
             return None
         started = {str(event.get("key")) for event in events if event.get("type") == "started"}
         returned = {str(event.get("key")) for event in events if event.get("type") == "result"}
         if started <= returned and quiet_s > self.JOURNAL_QUIET_S:
+            self.logger.debug("Run %s is between two agents for too long.", run.name)
             return None
+        self.logger.debug("Run %s still runs.", run.name)
         return events
 
     ############################
@@ -112,6 +118,7 @@ class LiveWorkflows:
         Returns:
             List[Path]: The folders, under ``CLAUDE_CONFIG_DIR`` when it is set, else under ``~/.claude`` (TKT-24).
         """
+        self.logger.debug("Claude projects: main %s.", main)
         configured = os.environ.get(self.CONFIG_ENV, "").strip()
         config = Path(configured).expanduser() if configured else Path.home() / ".claude"
         names = {re.sub(r"[^A-Za-z0-9]", "-", str(path)) for path in (main, main.resolve())}
@@ -130,6 +137,7 @@ class LiveWorkflows:
         Notes:
             A run still runs by the rule of ``_active_events``.
         """
+        self.logger.debug("Plan run active: run %s.", run)
         events = self._active_events(run, now)
         if events is None:
             return None

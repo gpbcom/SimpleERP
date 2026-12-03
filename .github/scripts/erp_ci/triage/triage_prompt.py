@@ -84,6 +84,7 @@ class TriagePrompt:
         Returns:
             str: The fenced block.
         """
+        self.logger.debug("Fencing the untrusted data.")
         nonce = secrets.token_hex(16)
         return f"<<<UNTRUSTED DATA {nonce} BEGIN>>>\n{content}\n<<<UNTRUSTED DATA {nonce} END>>>\n"
 
@@ -99,6 +100,7 @@ class TriagePrompt:
         Raises:
             SystemExit: When ``gh`` fails or prints something else than JSON.
         """
+        self.logger.debug("Listing the open issues labelled %s.", label)
         command = [
             "gh", "issue", "list", "--repo", self.repo, "--label", label, "--state", "open",
             "--limit", self.LIMIT, "--json", "number,title,body",
@@ -106,12 +108,15 @@ class TriagePrompt:
         try:
             done = subprocess.run(command, capture_output=True, text=True, check=False)
         except OSError as error:
+            self.logger.error("Cannot run gh: %s.", type(error).__name__)
             raise SystemExit(f"Cannot run gh: {type(error).__name__}.") from error
         if done.returncode != 0:
+            self.logger.error("gh failed for label %s.", label)
             raise SystemExit(f"gh failed for label {label}: {done.stderr.strip() or 'no message'}")
         try:
             return cast(List[JsonTypes.Object], json.loads(done.stdout))
         except json.JSONDecodeError as error:
+            self.logger.error("gh printed invalid JSON for label %s.", label)
             raise SystemExit(f"gh printed invalid JSON for label {label}.") from error
 
     def _candidates(self, number: int) -> List[JsonTypes.Object]:
@@ -123,6 +128,7 @@ class TriagePrompt:
         Returns:
             List[JsonTypes.Object]: The candidates, sorted by number.
         """
+        self.logger.debug("Collecting the candidates other than #%d.", number)
         seen: Set[int] = set()
         found: List[JsonTypes.Object] = []
         for label in self.LABELS:
@@ -143,6 +149,7 @@ class TriagePrompt:
         Raises:
             SystemExit: When ``gh`` fails, so that no file is written.
         """
+        self.logger.debug("Building the triage prompt of %s.", self.repo)
         issue = json.loads(self.event.read_text(encoding="utf-8"))["issue"]
         candidates = self._candidates(int(issue["number"]))
         parts = [self.template.read_text(encoding="utf-8")]

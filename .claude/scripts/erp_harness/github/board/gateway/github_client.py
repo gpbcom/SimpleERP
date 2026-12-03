@@ -91,9 +91,9 @@ class GithubClient:
                 self.printer.out(f"   ⏳ GitHub throttles ({error.strip().splitlines()[-1][:80]}), waiting {wait} s")
                 time.sleep(wait)
                 continue
-            self.logger.info("gh %s failed.", " ".join(args[:3]))
+            self.logger.error("gh %s failed.", " ".join(args[:3]))
             raise SystemExit(f"gh {' '.join(args[:3])} failed: {error.strip()}")
-        self.logger.info("GitHub kept throttling.")
+        self.logger.error("GitHub kept throttling.")
         raise SystemExit("GitHub kept throttling: run the same command again later, it resumes.")
 
     def gql(self, query: str, tolerate_existing: bool = False, **variables: JsonTypes.Value) -> JsonTypes.Object:
@@ -115,7 +115,7 @@ class GithubClient:
             return {}
         assert isinstance(data, dict)
         if data.get("errors"):
-            self.logger.info("GitHub answered with GraphQL errors.")
+            self.logger.error("GitHub answered with GraphQL errors.")
             raise SystemExit(f"GraphQL error: {data['errors']}")
         answer: JsonTypes.Object = data["data"]
         return answer
@@ -135,4 +135,5 @@ class GithubClient:
             JsonTypes.Value: The decoded answer, or None when it is empty or tolerated.
         """
         args = ["api", "-X", method, path, "--input", "-"] if payload is not None else ["api", "-X", method, path]
+        self.logger.debug("Calling %s %s.", method, path)
         return self.gh(args, payload, tolerate_existing)

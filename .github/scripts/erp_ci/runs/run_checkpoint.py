@@ -65,10 +65,12 @@ class RunCheckpoint:
             SECheckpointRefused: When the file or the save is refused.
             SECheckpointUnreadable: When the stored checkpoint or GitHub is unreadable.
         """
+        self.logger.debug("Saving the checkpoint file %s.", file.name)
         path = self.files.outside(file)
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
+            self.logger.error("The checkpoint file %s is not readable JSON.", file.name)
             raise SECheckpointRefused(f"Invalid file: {str(file)!r}. Must be readable JSON.") from error
         checkpoint = self.validator.validate(data, False)
         self.comments.store(checkpoint, self.comments.find(str(checkpoint["run"])))

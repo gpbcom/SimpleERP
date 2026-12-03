@@ -75,7 +75,7 @@ class FeatureDraftReader:
                 value, index = decoder.raw_decode(text, index)
                 values.append(value)
         except json.JSONDecodeError as error:
-            self.logger.info("gh printed no JSON.")
+            self.logger.error("gh printed no JSON.")
             raise SECiError("GitHub answered with something that is not JSON.") from error
         if values and all(isinstance(value, list) for value in values):
             return [item for value in values if isinstance(value, list) for item in value]
@@ -90,6 +90,7 @@ class FeatureDraftReader:
         Returns:
             str: The login, empty when there is none.
         """
+        self.logger.debug("Reading the login of a comment.")
         login = self.mapping(entry.get("user")).get("login")
         return login if isinstance(login, str) else ""
 
@@ -106,7 +107,9 @@ class FeatureDraftReader:
         Raises:
             SECiError: The value is not a non-blank string.
         """
+        self.logger.debug("Checking the draft text %s.", name)
         if not isinstance(value, str) or not value.strip():
+            self.logger.error("Invalid draft: %s is not a non-blank string.", name)
             raise self.refuse(f"Invalid draft: {name} must be a non-blank string.")
         return value.strip()
 
@@ -214,15 +217,19 @@ class FeatureDraftReader:
         Raises:
             SECiError: The pull request is not ``feature/specs-<n>`` of this repository with the marker of ``n``.
         """
+        self.logger.debug("Reading the pull request #%d.", pr)
         pull = self.mapping(self.get(f"pulls/{pr}"))
         head = self.mapping(pull.get("head"))
         matched = re.fullmatch(r"feature/specs-(\d+)", str(head.get("ref")))
         if not matched:
+            self.logger.error("Pull request #%d is not a feature branch.", pr)
             raise self.refuse(f"Pull request #{pr} is not a feature/specs-<n> branch.")
         if self.mapping(head.get("repo")).get("full_name") != self.repo:
+            self.logger.error("Pull request #%d comes from another repository.", pr)
             raise self.refuse(f"Pull request #{pr} comes from another repository.")
         number = int(matched.group(1))
         if f"<!-- erp:user-feature={number} -->" not in str(pull.get("body")):
+            self.logger.error("Pull request #%d does not name its feature.", pr)
             raise self.refuse(f"Pull request #{pr} does not name the USER feature #{number} in its body.")
         return number
 
@@ -248,6 +255,7 @@ class FeatureDraftReader:
             if permission in self.MAINTAINER_PERMISSIONS:
                 self.logger.debug("Pull request #%d is approved by a maintainer.", pr)
                 return
+        self.logger.error("Pull request #%d has no approval of a maintainer.", pr)
         raise self.refuse(f"Pull request #{pr} has no approval of an admin or a maintainer as its latest review.")
 
     def draft(self, pr: int, author: str) -> Tuple[str, str, List[Dict[str, str]]]:
@@ -263,28 +271,35 @@ class FeatureDraftReader:
         Raises:
             SECiError: There is no draft, or it is invalid.
         """
+        self.logger.debug("Reading the draft of pull request #%d.", pr)
         bodies = [
             str(comment.get("body"))
             for comment in self.comments(pr)
             if self._login(comment) == author and self.DRAFT_MARKER in str(comment.get("body"))
         ]
         if not bodies:
+            self.logger.error("Pull request #%d has no draft comment.", pr)
             raise self.refuse(f"Pull request #{pr} has no draft comment of {author}.")
         block = re.search(r"```json\s*\n(.*?)\n\s*```", bodies[-1], re.DOTALL)
         if not block:
+            self.logger.error("The draft comment has no json block.")
             raise self.refuse("The draft comment has no json block.")
         try:
             draft = json.loads(block.group(1))
         except json.JSONDecodeError as error:
+            self.logger.error("The json block of the draft is not valid JSON.")
             raise self.refuse("The json block of the draft is not valid JSON.") from error
         if not isinstance(draft, dict) or set(draft) != set(self.DRAFT_KEYS):
+            self.logger.error("The keys of the draft are not the expected ones.")
             raise self.refuse(f"Invalid draft: the keys must be exactly {', '.join(self.DRAFT_KEYS)}.")
         raw = draft["tickets"]
         if not isinstance(raw, list) or not raw:
+            self.logger.error("The draft holds no ticket.")
             raise self.refuse("Invalid draft: tickets must hold at least one ticket.")
         tickets: List[Dict[str, str]] = []
         for position, item in enumerate(raw, start=1):
             if not isinstance(item, dict) or set(item) != set(self.TICKET_KEYS):
+                self.logger.error("The ticket %d of the draft has other keys than the expected ones.", position)
                 raise self.refuse(
                     f"Invalid draft: ticket {position} must have exactly the keys {', '.join(self.TICKET_KEYS)}."
                 )

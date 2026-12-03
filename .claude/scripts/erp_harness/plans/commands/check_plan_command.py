@@ -84,6 +84,7 @@ class CheckPlanCommand(HarnessCommand):
                 elif ticket_id is None and not arg.startswith("--"):
                     ticket_id = arg
                 else:
+                    self.logger.error("Unknown argument of check_plan.py.")
                     raise ValueError(arg)
         except (IndexError, ValueError) as error:
             self.logger.info("Refused the arguments of check_plan.py: %s.", type(error).__name__)

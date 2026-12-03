@@ -388,10 +388,21 @@ def __init__(self, config: DatabaseConfig, logger: Optional[Logger] = None) -> N
   | `WARNING` | A degraded result the code recovers from |
   | `ERROR` | A failure, just before raising |
 
-- **Every method logs, at each level that applies to it, except in `tests/` and `src/models/`.** Not every method has a
-  failure to report, so do not invent one, but every failure path has its `WARNING` or `ERROR`.
-- These stay silent, because they have nothing to report: one-line getters and predicates, data holders, and code that
-  runs for every event. Log the outcome one level up instead.
+- **Every endpoint of an `api/` layer logs at `INFO`, at least once, what it did,** so that each request can be traced.
+- **Every other function and method of `backend/`, `plugins/`, `sdk/` and the harness logs, at each level that applies
+  to it,** through the logger its class takes. Not every method has a failure to report, so do not invent one, but
+  every failure path has its `WARNING` or `ERROR`. The levels are the table above: `DEBUG` for decisions and small
+  steps, `INFO` for what was done, `WARNING` for a degraded result the code recovers from, and `ERROR` just before each
+  `raise`. `raise self._unsupported(...)` is covered by the `ERROR` log of the helper.
+- **The exempt kinds stay silent,** because they have nothing to report, and their outcome is logged one level up:
+  - the Pydantic models and every `models/` package, which never log;
+  - `tests/`;
+  - one-line getters and predicates, a body of one statement, its docstring left out;
+  - constructors (`__init__`) and abstract methods;
+  - data holders: dataclasses, `NamedTuple`, `TypedDict`, `Protocol`, enums and exceptions;
+  - code that runs for every event, marked by a `Notes:` bullet `- Runs for every event: <where its outcome is
+    logged>.`
+- The harness logs to stderr at `ERP_HARNESS_LOG_LEVEL`, so that its stdout never changes.
 - The log file holds colour codes. Read it with `tail -f` or `less -R`.
 - `DEBUG` lines are written by default, because the root level in `conf/logger.yaml` is `DEBUG`. Keep them short.
 - **Never log a secret or a typed value.** If an error might quote one, log `type(error).__name__`.
@@ -445,25 +456,13 @@ rule may share a validator.
 
 ## READMEs
 
-**Every `README.md` of a folder is as professional as the root `README.md`**, its model: every service, shared
-library, front end, package, infra module, pack, `plugins/` and `sdk/`, and every container folder above them
-(`backend/`, `frontend/packages/`). The root one and those of `docs/`, `.claude/` and `.github/` are left out. A new
-package gets its README in the ticket that creates it, and a ticket that changes a folder's code updates its README
-and redraws its graph (TKT-29). The `readme` skill (`.claude/skills/readme/`) and its template give the shape:
-
-- the header of the root README: centred title, badges for what the folder really uses, a pitch, a status callout;
-- then, in this order, the sections 📑 Table of contents, 🔭 Overview, 💼 Business logic, ⚙️ How it works, 🕸️ Code
-  graph and 📁 Structure, then Usage, Configuration, Testing and Related documentation as they apply;
-- **prose that explains how it works**: the technical mechanism step by step, each step linked to its file; the
-  business logic, the rules it enforces and why a company needs them, with the specification IDs; the tree of the
-  folder, one comment per entry;
-- **a Mermaid diagram** in How it works;
-- **a graphify graph** in Code graph: `.graphify/graph.svg`, drawn from the folder's code without its tests by
-  `python3 .claude/scripts/docs/readmes.py graph --folder <folder>` with a pinned graphify, and stamped with the digest
-  of its sources. When the graph is empty (no code yet, or only Terraform), a line `> No code graph: <why>` replaces
-  the image.
-
-`python3 .claude/scripts/docs/readmes.py check` prints every README that lacks a section, its diagram or a fresh graph.
+Every `README.md` of a folder is as professional as the root one: every service, shared library, front end, package,
+infra module, pack, `plugins/` and `sdk/`, and every container folder above them (`backend/`, `frontend/packages/`).
+A new package gets its README in the ticket that creates it, and a ticket that changes a folder's code updates its
+README and redraws its graph (TKT-29). The `readme` skill (`.claude/skills/readme/`) gives the shape: the root
+README's header, the sections in order, prose on how it works, a Mermaid diagram, and a graphify graph
+(`.graphify/graph.svg`, drawn by `python3 .claude/scripts/docs/readmes.py graph --folder <folder>`). An empty graph
+is replaced by `> No code graph: <why>`. `python3 .claude/scripts/docs/readmes.py check` lists the gaps.
 
 ## Harness code
 

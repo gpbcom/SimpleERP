@@ -82,7 +82,7 @@ class ParallelPlan:
         nodes = graphs.nodes(self.graph)
         missing = sorted(set(self.rows) ^ set(nodes), key=self.text.key)
         if missing:
-            self.logger.info("The graph and the phase pages differ on %d tickets.", len(missing))
+            self.logger.error("The graph and the phase pages differ on %d tickets.", len(missing))
             raise SERoadmapMismatchError(f"ticket-graph.json and the phase pages differ on: {', '.join(missing)}")
         self.external_items = graphs.external_items(self.graph)
         self.field = [t for t in nodes if nodes[t].field is not None and t not in self.done]
@@ -126,6 +126,7 @@ class ParallelPlan:
         Returns:
             float: Its own agent and review hours plus the largest rank of the tickets after it.
         """
+        self.logger.debug("Returning the hours of work from a ticket to the end of its longest chain, and keep them.")
         if ticket not in self.rank:
             own = self.agent[self.size[ticket]] + self.human[self.size[ticket]]
             self.rank[ticket] = own + max([self._rank_of(t) for t in self.after[ticket]], default=0.0)
@@ -140,6 +141,9 @@ class ParallelPlan:
         Returns:
             int: Its wave, from 1.
         """
+        self.logger.debug(
+            "Returning a ticket's wave, one more than the latest wave of the tickets it needs, and keep it."
+        )
         if ticket not in self.wave:
             self.wave[ticket] = 1 + max([self._wave_of(d) for d in self.deps[ticket]], default=0)
         return self.wave[ticket]
@@ -150,6 +154,7 @@ class ParallelPlan:
         Returns:
             List[str]: The tickets of the chain, in order.
         """
+        self.logger.debug("Returning the longest chain of tickets, from the one with the most work after it.")
         path = [max(self.soft, key=lambda t: (self.rank[t], -self.text.key(t)[0]))]
         while self.after[path[-1]]:
             path.append(max(self.after[path[-1]], key=lambda t: self.rank[t]))
@@ -177,6 +182,9 @@ class ParallelPlan:
         Returns:
             Dict[str, Dict[str, float]]: The ``start`` and the ``end`` hour of each ticket.
         """
+        self.logger.debug(
+            "Returning the start and merge hour of every ticket on ``lanes`` lanes, review time times ``factor``."
+        )
         now = 0.0
         running: List[Tuple[float, Tuple[int, int], str]] = []
         waiting: List[str] = []
@@ -220,6 +228,7 @@ class ParallelPlan:
         Returns:
             List[str]: The days as ISO dates.
         """
+        self.logger.debug("Returning the next working days, Monday to Friday, from the day the schedule starts.")
         days: List[str] = []
         day = self.as_of
         while len(days) < count:
@@ -263,6 +272,7 @@ class ParallelPlan:
         Returns:
             float: The review hours of every software ticket over the length of the schedule.
         """
+        self.logger.debug("Returning the share of the schedule the person spends reviewing in a scenario.")
         factor = next(f for n, _, f in self.lanes if n == scenario)
         return sum(self.human[self.size[t]] * factor for t in self.soft) / self.end(scenario)
 

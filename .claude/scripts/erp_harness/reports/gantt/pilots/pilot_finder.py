@@ -105,6 +105,9 @@ class PilotFinder:
         Returns:
             int: The depth, 0 for a ticket with no prerequisite in the phase.
         """
+        self.logger.debug(
+            "Returning how many prerequisites of the same phase come before a ticket, along its longest chain."
+        )
         if ticket not in seen:
             seen[ticket] = 1 + max((self._depth(dep, deps, seen) for dep in deps.get(ticket, [])), default=-1)
         return seen[ticket]
@@ -171,6 +174,7 @@ class PilotFinder:
         Returns:
             str: One line per pilot, or the line that says none is left.
         """
+        self.logger.debug("Returning the pilots as lines for a reader.")
         if not found:
             return f"no pilot left: every kind of new area of P{number} is rehearsed, start the rest of the phase."
         lines = [f"🧱 Pilots of P{number}: run them first, alone, fix the harness gaps they meet, then start the rest."]

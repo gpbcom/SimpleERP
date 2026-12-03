@@ -106,6 +106,7 @@ class StudyNoteCommand(CiCommand):
             Optional[JsonTypes.Object]: The note, or ``None`` when it cannot be read.
         """
         try:
+            self.logger.debug("Reading the note %s.", note_path)
             text = Path(note_path).read_text(encoding="utf-8")
         except OSError as error:
             self.problems.append(f"Unreadable note: {note_path!r} ({type(error).__name__}).")
@@ -132,6 +133,7 @@ class StudyNoteCommand(CiCommand):
         if not isinstance(value, str) or not value.strip():
             self.problems.append(f"Invalid {field}: {value!r}. Must be a path.")
             return
+        self.logger.debug("Checking the path of %s.", field)
         pure = PurePosixPath(value)
         if pure.is_absolute() or ".." in pure.parts or "\\" in value:
             self.problems.append(f"Invalid {field}: {value!r}. Must be relative, with no '..'.")
@@ -157,6 +159,7 @@ class StudyNoteCommand(CiCommand):
             List[str]: The paths of the well-formed entries.
         """
         entries = note.get(field)
+        self.logger.debug("Checking the reads of %s.", field)
         paths: List[str] = []
         if not isinstance(entries, list) or not entries:
             self.problems.append(f"Invalid {field}: {entries!r}. Must be a non-empty list.")
@@ -183,6 +186,7 @@ class StudyNoteCommand(CiCommand):
             note (JsonTypes.Object): The note.
             read (List[str]): Every path the note says it read.
         """
+        self.logger.debug("Checking the met_by and the answer of the note.")
         met_by = note.get("met_by")
         if not isinstance(met_by, dict):
             self.problems.append(f"Invalid met_by: {met_by!r}. Must be an object with a kind and a path.")
@@ -209,6 +213,7 @@ class StudyNoteCommand(CiCommand):
         """
         for key in sorted(set(note) - set(self.KEYS)):
             self.problems.append(f"Invalid key: {key!r}. Must be one of the note keys.")
+        self.logger.debug("Checking the note of the issue #%d.", issue)
         request = note.get("request")
         if isinstance(request, bool) or not isinstance(request, int) or request != issue:
             self.problems.append(f"Invalid request: {request!r}. Must be {issue}.")
@@ -257,6 +262,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             List[JsonTypes.Object]: The entries that are objects.
         """
+        self.logger.debug("Listing the entries of %s.", field)
         value = note.get(field)
         if not isinstance(value, list):
             return []
@@ -274,6 +280,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             List[str]: One bullet per entry.
         """
+        self.logger.debug("Linking the files of %s.", field)
         lines: List[str] = []
         for entry in self._entries(note, field):
             path = str(entry.get("path"))
@@ -290,6 +297,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             int: The exit code, 1.
         """
+        self.logger.warning("The command failed.")
         sys.stderr.write(f"{message}\n")
         return 1
 
@@ -302,6 +310,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             Optional[JsonTypes.Object]: The note, or ``None``, with the problem recorded.
         """
+        self.logger.debug("Reading a note with a known outcome.")
         note = self._load(note_path)
         if note is None:
             return None
@@ -338,6 +347,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Printing the outcome of the note.")
         note = self._read_valid(arguments.note)
         if note is None:
             return self._fail("\n".join(self.problems))
@@ -353,6 +363,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Rendering the note.")
         note = self._read_valid(arguments.note)
         if note is None:
             return self._fail("\n".join(self.problems))
@@ -376,6 +387,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Answering from the note.")
         note = self._read_valid(arguments.note)
         if note is None:
             return self._fail("\n".join(self.problems))
@@ -394,6 +406,7 @@ class StudyNoteCommand(CiCommand):
         Returns:
             argparse.ArgumentParser: The parser, with one sub-command per command.
         """
+        self.logger.debug("Building the parser of the study note command.")
         parser = argparse.ArgumentParser(
             prog="study_note.py", description=self.USAGE, formatter_class=argparse.RawDescriptionHelpFormatter
         )

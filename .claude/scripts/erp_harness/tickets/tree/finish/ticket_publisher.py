@@ -81,6 +81,7 @@ class TicketPublisher:
         Returns:
             Optional[int]: The issue number, or ``None`` when the board does not know the ticket.
         """
+        self.logger.debug("Issue number: top %s, ticket %s.", top, ticket)
         for checkout in (top, self.git.main_checkout(top)):
             path = checkout / self.GITHUB_STATE
             if path.is_file():
@@ -98,6 +99,7 @@ class TicketPublisher:
         Returns:
             List[Tuple[str, str]]: Each ticket and the subject of its commit, oldest first.
         """
+        self.logger.debug("Tickets on branch: home %s.", home)
         develop = self.git.DEVELOP
         base = f"{self.git.REMOTE}/{develop}" if self.git.has_remote(home) else develop
         subjects = self.git.command(home, "log", "--reverse", "--format=%s", f"{base}..HEAD", check=False)[1]
@@ -193,7 +195,7 @@ class TicketPublisher:
             for update in updates:
                 code, output = self.run_tool(home, "gh", *update)
                 if code != 0:
-                    self.logger.info("gh api exited with %d.", code)
+                    self.logger.error("gh api exited with %d.", code)
                     raise SETicketTreeError(f"The branch is pushed but its pull request could not be updated: {output}")
             self.logger.info("Updated the pull request %s.", url)
             return url
@@ -214,7 +216,7 @@ class TicketPublisher:
             label,
         )
         if code != 0:
-            self.logger.info("gh pr create exited with %d.", code)
+            self.logger.error("gh pr create exited with %d.", code)
             raise SETicketTreeError(f"The branch is pushed but the pull request could not be opened: {url}")
         self.logger.info("Opened the pull request of %s.", branch)
         return url.splitlines()[-1]
@@ -244,7 +246,7 @@ class TicketPublisher:
                 home, "push", "--quiet", "--force-with-lease", "--set-upstream", remote, branch, check=False
             )
         if code != 0:
-            self.logger.info("git push %s %s exited with %d.", remote, branch, code)
+            self.logger.error("git push %s %s exited with %d.", remote, branch, code)
             raise SETicketTreeError(f"git push {remote} {branch} failed: {output}")
         result: JsonTypes.Object = {"pushed": True, "branch": branch}
         if open_pull_request:

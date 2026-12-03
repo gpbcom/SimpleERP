@@ -54,7 +54,7 @@ class FolderCounts:
         """
         spec = importlib.util.spec_from_file_location(self.RULES_MODULE, root / self.CONVENTION_RULES)
         if spec is None or spec.loader is None:
-            self.logger.info("No loader for %s.", root / self.CONVENTION_RULES)
+            self.logger.error("No loader for %s.", root / self.CONVENTION_RULES)
             raise SEConventionRulesError(root / self.CONVENTION_RULES)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

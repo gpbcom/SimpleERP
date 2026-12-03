@@ -173,6 +173,7 @@ class PlanView:
         """
         if any(self.FENCE_LINE.match(line) for line in text.splitlines()):
             fence = "~" * max(4, 1 + max((len(m) for m in self.TILDES.findall(text)), default=0))
+            self.logger.debug("A text holds a fence line: shown as a fenced block.")
             return f"{fence}text\n{text}\n{fence}"
         text = self.BACKTICKS.sub(self._entities, text)
         parts: List[str] = []
@@ -182,6 +183,7 @@ class PlanView:
             parts.append(match.group(0))
             last = match.end()
         parts.append(text[last:].replace("<", "&lt;"))
+        self.logger.debug("Escaped a text of %d code spans.", len(parts) // 2)
         return "".join(parts)
 
     def _mermaid_label(self, task: JsonTypes.Object) -> str:
@@ -194,6 +196,7 @@ class PlanView:
             str: The quoted label, its ID, agent and title, with the characters Mermaid reads written as entities.
         """
         title = str(task["title"]).replace("`", "").replace('"', "#quot;").replace("<", "#lt;").replace(">", "#gt;")
+        self.logger.debug("Labelled the node of task %s.", task["id"])
         return f'"{task["id"]} \u00b7 {self._agent_label(str(task["agent"]))}<br/>{title}"'
 
     def _task_section(self, task: JsonTypes.Object, unblocks: Dict[str, List[str]]) -> List[str]:
@@ -229,6 +232,7 @@ class PlanView:
             self._prose(str(task["brief"])),
             "",
         ]
+        self.logger.debug("Wrote the section of task %s: %d lines.", task_id, len(lines))
         return lines
 
     ############################

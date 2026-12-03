@@ -119,6 +119,7 @@ class ReportRevision:
         if self.run_url:
             body += f" The run: {self.run_url}"
         self._comment(self.number, body)
+        self.logger.info("Sent #%d back to %s.", self.number, self.maintainer)
         return f"Sent #{self.number} back to @{self.maintainer}."
 
     ############################

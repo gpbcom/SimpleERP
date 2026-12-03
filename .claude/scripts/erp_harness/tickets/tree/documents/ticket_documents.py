@@ -83,6 +83,7 @@ class TicketDocuments:
         Returns:
             List[str]: The problems, one sentence each.
         """
+        self.logger.debug("Document problems: top %s, folder %s.", top, folder)
         path = folder / name
         if not path.is_file():
             return [f"{name}: missing."]
@@ -145,5 +146,6 @@ class TicketDocuments:
         Returns:
             Tuple[str, int]: The problems, one per line, and 1 when there is any, else 0.
         """
+        self.logger.debug("Documents: top %s, ticket %s.", top, ticket)
         problems = self.problems(top, ticket)
         return "\n".join(problems), 1 if problems else 0

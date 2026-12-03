@@ -92,6 +92,7 @@ class ProgressPaths:
         Returns:
             Path: The folder of the ticket's documents.
         """
+        self.logger.debug("Returning ``docs/tickets/<ID>/`` in the ticket's own worktree.")
         for worktree in self.worktrees():
             if worktree.branch in (f"feature/{ticket}", f"ticket/{ticket}"):
                 return worktree.path / "docs" / "tickets" / ticket
@@ -103,6 +104,7 @@ class ProgressPaths:
         Returns:
             Path: ``CLAUDE_CONFIG_DIR`` when set (one per account), else ``~/.claude``.
         """
+        self.logger.debug("Returning Claude Code's configuration folder.")
         configured = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
         return Path(configured).expanduser() if configured else Path.home() / ".claude"
 
@@ -123,6 +125,7 @@ class ProgressPaths:
         Returns:
             Optional[Path]: The folder of the run, ``None`` when there is none.
         """
+        self.logger.debug("Returning the folder of a workflow run.")
         journals = list(self.project_dir().glob("*/subagents/workflows/*/journal.jsonl"))
         if run_id:
             journals = [journal for journal in journals if journal.parent.name == run_id]
@@ -137,6 +140,7 @@ class ProgressPaths:
         Returns:
             WorkflowMeta: Read from the workflow's script, ``workflow`` and no phases when it is not found.
         """
+        self.logger.debug("Returning the name and the phases of the workflow a run belongs to.")
         scripts = list(run.parents[2].glob(f"workflows/scripts/*-{run.name}.js"))
         if not scripts:
             return WorkflowMeta("workflow", [])
@@ -154,6 +158,7 @@ class ProgressPaths:
         Returns:
             List[Path]: The folders of the runs with a step labelled with the ticket.
         """
+        self.logger.debug("Returning the workflow runs that worked on a ticket.")
         runs: List[Path] = []
         for journal in self.project_dir().glob("*/subagents/workflows/*/journal.jsonl"):
             rows = self.reader.read_jsonl(journal)

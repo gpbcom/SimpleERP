@@ -136,6 +136,7 @@ class UserFeatureService(BaseService[UserFeatureItem, int, NoPayload, NoPayload,
         ordered = pairs
         if view is ReadView.RECENTLY_CHANGED:
             ordered = sorted(pairs, key=lambda pair: pair[1], reverse=True)
+        self.logger.debug("Ordered %d rows for the view %s.", len(ordered), view.value)
         return [row for row, _ in ordered]
 
     def _view_of(self, view: Optional[str]) -> ReadView:
@@ -233,6 +234,7 @@ class UserFeatureService(BaseService[UserFeatureItem, int, NoPayload, NoPayload,
             for field in self.FACETS:
                 value = str(row.get(field))
                 facets[field][value] = facets[field].get(value, 0) + 1
+        self.logger.debug("Counted %d facets on %d rows.", len(facets), len(rows))
         return facets
 
     def _page(self, rows: List[Dict[str, JsonValue]], filters: Dict[str, str], offset: int, limit: int) -> ListPage:
@@ -265,7 +267,9 @@ class UserFeatureService(BaseService[UserFeatureItem, int, NoPayload, NoPayload,
             List[IntakeRecord]: The records of the public route, by submission identifier.
         """
         records = await self.requests.list(IntakeRecordQuery())
-        return [record for record in records if not record.submission.security]
+        public = [record for record in records if not record.submission.security]
+        self.logger.debug("Kept %d public records out of %d.", len(public), len(records))
+        return public
 
     async def _issues(self, labels: List[str]) -> List[ReadIssue]:
         """Read the issues that carry one of the labels, each once, by number.
@@ -286,6 +290,7 @@ class UserFeatureService(BaseService[UserFeatureItem, int, NoPayload, NoPayload,
                 for issue in await self.user_tickets.list(GithubIssueQuery(label=label)):
                     found[issue.number] = issue
             except SEGithubError as error:
+                self.logger.error("Reading the issues failed (%s).", type(error).__name__)
                 raise self._source_error(error) from error
         self.logger.debug("Read %d issues.", len(found))
         return [found[number] for number in sorted(found)]
@@ -377,4 +382,5 @@ class UserFeatureService(BaseService[UserFeatureItem, int, NoPayload, NoPayload,
             if family in issue.labels and issue.number in tickets:
                 feature = self._feature(issue.number, tickets[issue.number])
                 pairs.append((feature.model_dump(mode="json"), issue.updated_at))
+        self.logger.debug("Listing %d features in the view %s.", len(pairs), chosen.value)
         return self._page(self._by_update(pairs, chosen), query.filters, offset, query.limit)

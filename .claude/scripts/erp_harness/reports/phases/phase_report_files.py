@@ -89,6 +89,7 @@ class PhaseReportFiles:
         Returns:
             List[int]: The phase numbers.
         """
+        self.logger.debug("Returning the phases that have a report file in ``root``, in order.")
         folder = root / self.REPORTS
         found = (
             [self.REPORT_FILE.match(path.name) for path in folder.glob("HARNESS-EFFICIENCY-P*.md")]

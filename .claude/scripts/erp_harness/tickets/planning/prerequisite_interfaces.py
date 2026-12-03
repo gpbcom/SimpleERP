@@ -72,6 +72,7 @@ class PrerequisiteInterfaces:
         Returns:
             List[Tuple[str, str]]: Each commit and its subject, newest first.
         """
+        self.logger.debug("Ticket commits: main %s, ref %s.", main, ref)
         listed = self.git.command(main, "log", "--no-merges", "--format=%H%x09%s", ref, check=False)[1].splitlines()
         found: List[Tuple[str, str]] = []
         for line in listed:
@@ -92,6 +93,7 @@ class PrerequisiteInterfaces:
         Returns:
             List[str]: The lines of their interfaces.
         """
+        self.logger.debug("Interface of: main %s, ref %s.", main, ref)
         lines: List[str] = []
         for path in sorted(set(paths)):
             parts = Path(path).parts
@@ -120,6 +122,7 @@ class PrerequisiteInterfaces:
         Returns:
             List[str]: The files, commit by commit.
         """
+        self.logger.debug("Changed paths: main %s, %d commits.", main, len(commits))
         paths: List[str] = []
         for sha, _ in commits:
             shown = self.git.command(main, "show", "--name-only", "--format=", sha, check=False)[1]

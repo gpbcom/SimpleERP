@@ -67,6 +67,9 @@ class CoordinatorWork:
             Tuple[List[Path], List[Path]]: The transcripts of the main sessions, then those of the agents
                 outside the workflows.
         """
+        self.logger.debug(
+            "Returning the transcripts of the main sessions and of the agents they started outside the workflows."
+        )
         project = self.paths.project_dir()
         return sorted(project.glob("*.jsonl")), sorted(project.glob("*/subagents/agent-*.jsonl"))
 
@@ -83,6 +86,7 @@ class CoordinatorWork:
         Returns:
             str: ``harness`` (harness and fix branches), ``tickets`` or ``other``.
         """
+        self.logger.debug("Returning what work a branch holds.")
         if branch.startswith(self.HARNESS_BRANCHES):
             return "harness"
         if branch.startswith(self.TICKET_BRANCHES) or self.TICKET_BRANCH.match(branch):
@@ -100,6 +104,9 @@ class CoordinatorWork:
             CoordinatorFacts: The time between two rows of the window at most ``ACTIVE_GAP_S`` apart is active time,
                 counted for the later row's branch.
         """
+        self.logger.debug(
+            "Returning the active time and the tokens of the coordinator's work between two moments, by kind of branch."
+        )
         sessions, helpers = self._transcripts()
         kinds = self.reader.TOKEN_KINDS
         active_s: Dict[str, float] = {kind: 0.0 for kind in self.KINDS}
@@ -146,6 +153,9 @@ class CoordinatorWork:
         Returns:
             Optional[float]: The earliest ``Ticket started`` moment, ``None`` when no ticket has timings.
         """
+        self.logger.debug(
+            "Returning the moment the first ticket of a phase started, read from the timings of its ``PROGRESS.md``."
+        )
         found: List[float] = []
         for path in (top / "docs" / "tickets").glob(f"T{number}.*/PROGRESS.md"):
             pattern = r"Ticket started \| (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)"

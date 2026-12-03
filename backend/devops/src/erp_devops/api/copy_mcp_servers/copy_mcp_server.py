@@ -109,7 +109,7 @@ class CopyMcpServer:
         try:
             content = await self.read_service.get(run_id, tool.value, company_id, page)
         except SECopyReadRefusedError as error:
-            self.logger.warning("Refused the call of tool %s for run %s.", tool.value, run_id)
+            self.logger.error("Refused the call of tool %s for run %s.", tool.value, run_id)
             raise ToolError(str(error)) from error
         self.logger.debug("Answered the call of tool %s for run %s.", tool.value, run_id)
         return json.dumps(content, ensure_ascii=False)
@@ -215,7 +215,7 @@ class CopyMcpServer:
         try:
             await self.read_service.get(run_id, name, company_id)
         except SECopyReadRefusedError as error:
-            self.logger.warning("Refused the unknown tool %s for run %s.", name, run_id)
+            self.logger.error("Refused the unknown tool %s for run %s.", name, run_id)
             raise ToolError(str(error)) from error
         self.logger.error("The unknown tool %s was served for run %s.", name, run_id)
         raise ToolError(f"Refused: {name!r} is not a read tool of the copy.")

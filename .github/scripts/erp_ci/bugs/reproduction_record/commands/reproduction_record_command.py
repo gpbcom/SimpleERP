@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_ci.bugs.reproduction_record.models.exceptions import SEReproductionRecordInvalid
 from erp_ci.bugs.reproduction_record.reproduction_record import ReproductionRecord
 from erp_ci.commands.ci_command import CiCommand
 
@@ -54,7 +55,11 @@ class ReproductionRecordCommand(CiCommand):
             argv (List[str]): The options of the usage above.
 
         Returns:
-            int: 0 once the record is written.
+            int: 0 once the record is written, 1 when an input is refused.
+
+        Notes:
+            - A refusal is already on stderr, as the one ``ERROR`` line the record logs before it raises, so it is
+              not printed a second time.
         """
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--request", required=True)
@@ -64,7 +69,13 @@ class ReproductionRecordCommand(CiCommand):
         parser.add_argument("--out", required=True, type=Path)
         parser.add_argument("--cause", type=Path)
         args = parser.parse_args(argv)
+        self.logger.debug("Writing the record of the request %s.", args.request)
         record = ReproductionRecord(args.root)
-        record.write(args.request, args.commit, args.reproduction, args.cause, args.out)
+        try:
+            record.write(args.request, args.commit, args.reproduction, args.cause, args.out)
+        except SEReproductionRecordInvalid:
+            self.logger.debug("The record of the request %s is refused.", args.request)
+            return 1
+        self.logger.info("Wrote the reproduction record of the request %s.", args.request)
         print(f"Wrote the reproduction record of request {args.request} to {args.out}.")
         return 0

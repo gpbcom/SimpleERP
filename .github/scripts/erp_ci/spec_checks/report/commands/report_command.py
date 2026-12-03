@@ -78,6 +78,7 @@ class ReportCommand(CiCommand):
         parser.add_argument("--findings", type=Path, help="The AI checker's findings, JSON.")
         parser.add_argument("--out", required=True, type=Path, help="Where to write the report, JSON.")
         parser.add_argument("--comment", required=True, type=Path, help="Where to write the comment, Markdown.")
+        self.logger.debug("Built the parser of the report.")
         return parser
 
     ############################
@@ -99,6 +100,7 @@ class ReportCommand(CiCommand):
         args = self._parser().parse_args(argv)
         try:
             if not args.root.is_dir():
+                self.logger.error("%s is not a folder.", args.root)
                 raise ValueError(f"{args.root} is not a folder.")
             tools = self._read(args.tools)
             statements = self._read(args.statements)

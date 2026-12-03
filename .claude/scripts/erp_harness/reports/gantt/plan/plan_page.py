@@ -54,6 +54,7 @@ markers below is written by `python3 .claude/scripts/reports/roadmap_gantt.py bu
         Returns:
             str: The page with the block.
         """
+        self.logger.debug("Putting the generated block between the markers of a page, or at its end.")
         if PlanMarkdown.START not in page or PlanMarkdown.END not in page:
             return page.rstrip() + "\n\n" + block + "\n"
         start, end = page.index(PlanMarkdown.START), page.index(PlanMarkdown.END) + len(PlanMarkdown.END)
@@ -65,6 +66,7 @@ markers below is written by `python3 .claude/scripts/reports/roadmap_gantt.py bu
         Returns:
             Dict[Path, str]: The interactive page and the plan page, each with its text.
         """
+        self.logger.debug("Returning the text each output should hold now.")
         plan = ParallelPlan(self.paths)
         renderer = PlanRenderer(plan)
         page = self.paths.page.read_text(encoding="utf-8") if self.paths.page.is_file() else self.PAGE_HEAD

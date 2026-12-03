@@ -16,8 +16,12 @@ the version and `latest` at a release. Each service and front end has exactly on
 ## Logs
 
 - Locally, the coloured console and `logs/` (rotating, see [Configuration](../architecture/configuration.md)).
+- Each request leaves at least one `INFO` line from its endpoint, and every failure leaves an `ERROR` line just before
+  it is raised, as [Logging](../../../AGENT.md#logging) and the [conventions](../architecture/conventions.md) state.
+- A Pydantic model never logs: it only raises (see [Logging](../../../AGENT.md#logging)).
 - On a stage, the services' logs are saved in the run's `stage-reports` artifact (`compose-logs.txt`).
-- The harness tools log to `~/.local/state/claude-harness/<tool>.log`, never to the console.
+- The harness tools log to stderr, at the level of `ERP_HARNESS_LOG_LEVEL` (`WARNING` by default), so their stdout is
+  unchanged.
 
 ## Target design (specified in GH-2, not built yet)
 

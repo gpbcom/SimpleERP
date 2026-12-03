@@ -127,6 +127,7 @@ class RepositoryPaths:
                 and not any(f"{relative}{name}/".startswith(left) for left in left_out)
             ]
             found.extend(Path(current) / name for name in files)
+        self.logger.debug("Walked %s and found %d files.", folder, len(found))
         return found
 
     def _read(self, relative: str) -> Optional[str]:
@@ -177,6 +178,7 @@ class RepositoryPaths:
         """
         targets = [(found.group(1), found.group(2)) for found in self.MARKDOWN_LINK_PATTERN.finditer(text)]
         targets.extend(("", found.group(1)) for found in self.HTML_LINK_PATTERN.finditer(text))
+        self.logger.debug("Found %d links in a document.", len(targets))
         return targets
 
     def _is_relative(self, target: str) -> bool:
@@ -189,8 +191,11 @@ class RepositoryPaths:
             bool: ``True`` when it has no scheme and does not start with ``#``, ``/`` or ``<``.
         """
         if not target or self.links.SCHEME_PATTERN.match(target):
+            self.logger.debug("The target %s is not a relative path.", target)
             return False
-        return not target.startswith(("#", "/", "<"))
+        relative = not target.startswith(("#", "/", "<"))
+        self.logger.debug("The target %s is a relative path: %s.", target, relative)
+        return relative
 
     def _copy_sources(self, arguments: str) -> List[str]:
         """Read the sources of a ``COPY`` or ``ADD`` instruction.
@@ -206,14 +211,18 @@ class RepositoryPaths:
             try:
                 loaded = json.loads(arguments)
             except ValueError:
+                self.logger.warning("A COPY instruction in JSON form cannot be read.")
                 return []
             words = [word for word in loaded if isinstance(word, str)]
         else:
             words = arguments.split()
         if any(word.startswith("--from") or word.startswith("<<") for word in words):
+            self.logger.debug("The copy comes from another stage or a here-document.")
             return []
         words = [word for word in words if not word.startswith("--")]
-        return words[:-1] if len(words) >= 2 else []
+        sources = words[:-1] if len(words) >= 2 else []
+        self.logger.debug("Read %d sources of a copy.", len(sources))
+        return sources
 
     def _dockerfile_instructions(self, text: str) -> List[Tuple[int, str]]:
         """Join the continuation lines of a Dockerfile.
@@ -237,6 +246,7 @@ class RepositoryPaths:
                 continue
             joined.append((start, pending + line))
             pending = ""
+        self.logger.debug("Joined a Dockerfile into %d instructions.", len(joined))
         return joined
 
     def _dockerfile_problems(self, relative: str, text: str) -> List[str]:
@@ -280,6 +290,7 @@ class RepositoryPaths:
         problems: List[str] = []
         services = document.get("services")
         if not isinstance(services, dict):
+            self.logger.debug("%s has no services.", relative)
             return problems
         folder = (self.root / relative).parent
         for name, service in services.items():
@@ -301,6 +312,7 @@ class RepositoryPaths:
                 and not (folder / context / dockerfile).is_file()
             ):
                 problems.append(f"{relative}: the dockerfile {dockerfile} of {name} is not a file.")
+        self.logger.debug("Checked the build contexts of %s: %d problems.", relative, len(problems))
         return problems
 
     def _dependabot_problems(self, relative: str, document: JsonTypes.Object) -> List[str]:
@@ -316,6 +328,7 @@ class RepositoryPaths:
         problems: List[str] = []
         updates = document.get("updates")
         if not isinstance(updates, list):
+            self.logger.debug("%s has no updates.", relative)
             return problems
         for update in updates:
             if not isinstance(update, dict):
@@ -328,6 +341,7 @@ class RepositoryPaths:
                     continue
                 if not (self.root / directory.lstrip("/")).is_dir():
                     problems.append(f"{relative}: the directory {directory} is not a folder.")
+        self.logger.debug("Checked the directories of %s: %d problems.", relative, len(problems))
         return problems
 
     def _package_problems(self, relative: str, text: str) -> List[str]:
@@ -343,8 +357,10 @@ class RepositoryPaths:
         try:
             scripts = json.loads(text).get("scripts", {})
         except (ValueError, AttributeError):
+            self.logger.warning("The file %s cannot be read as a package manifest.", relative)
             return [f"{relative}: cannot be read."]
         if not isinstance(scripts, dict):
+            self.logger.debug("%s has no scripts.", relative)
             return []
         folder = (self.root / relative).parent
         problems: List[str] = []
@@ -353,6 +369,7 @@ class RepositoryPaths:
                 path = found.group(1).strip("\"'")
                 if not self._is_variable_or_url(path) and not (folder / path).exists():
                     problems.append(f"{relative}: the script input {path} does not exist.")
+        self.logger.debug("Checked the scripts of %s: %d problems.", relative, len(problems))
         return problems
 
     def _yaml_problems(self, relative: str, text: str) -> List[str]:
@@ -369,14 +386,18 @@ class RepositoryPaths:
             document = yaml.safe_load(self.TAG_PATTERN.sub(r"\1", text))
         except yaml.YAMLError:
             if "compose" in relative.rsplit("/", 1)[-1] or relative == ".github/dependabot.yml":
+                self.logger.warning("The file %s cannot be parsed as YAML.", relative)
                 return [f"{relative}: cannot be read."]
+            self.logger.debug("The file %s is not YAML and is left out.", relative)
             return []
         if not isinstance(document, dict):
+            self.logger.debug("The file %s holds no mapping and is left out.", relative)
             return []
         if relative == ".github/dependabot.yml":
             return self._dependabot_problems(relative, document)
         if isinstance(document.get("services"), dict):
             return self._compose_problems(relative, document)
+        self.logger.debug("The file %s is neither a Compose file nor the Dependabot configuration.", relative)
         return []
 
     ############################

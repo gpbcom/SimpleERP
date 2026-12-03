@@ -121,6 +121,7 @@ class RecordApproval:
             str: One sentence: who decided what, when and why.
         """
         why = "" if record.reason == "-" else f" Reason: {record.reason}"
+        self.logger.debug("Wrote the sentence of the decision on #%d.", self.number)
         return f"@{record.maintainer} {record.decision} #{self.number} on {record.decided_at}.{why}"
 
     def _recorded(self, bodies: List[str], comment_url: str) -> bool:

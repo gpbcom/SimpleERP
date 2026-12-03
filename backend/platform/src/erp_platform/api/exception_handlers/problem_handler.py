@@ -66,6 +66,7 @@ class ProblemHandler:
             JSONResponse: The answer, with the problem media type.
         """
         problem = await self.problem_service.problem(code, status)
+        self.logger.debug("Built the problem of the code %s.", code)
         return JSONResponse(
             status_code=status,
             content=problem.model_dump(mode="json"),

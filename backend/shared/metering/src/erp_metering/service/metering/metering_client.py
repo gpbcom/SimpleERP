@@ -104,6 +104,7 @@ class MeteringClient:
             return None, True
         except SEMeteringServerUnavailableError:
             if not paid_call.legal_duty:
+                self.logger.error("Metering server unavailable for a call of %s: it is stopped.", paid_call.module)
                 raise
             self.logger.warning(
                 "Metering server unavailable for a legal-duty call of %s: no reservation.", paid_call.module
@@ -165,6 +166,7 @@ class MeteringClient:
         except Exception:
             await self._release(reservation_id)
             self.logger.warning("A paid call of %s failed: its reservation is released.", paid_call.module)
+            self.logger.error("A paid call of %s failed: its error goes on.", paid_call.module)
             raise
         await self._settle(reservation_id, actual_cost)
         await self.events.write(

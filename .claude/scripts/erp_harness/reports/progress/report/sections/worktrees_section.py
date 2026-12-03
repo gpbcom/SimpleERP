@@ -71,6 +71,9 @@ class WorktreesSection:
         Returns:
             List[Tuple[str, str, bool]]: The folder, the branch and the locked flag of each checkout.
         """
+        self.logger.debug(
+            "Returning every checkout of the repository: its folder, its branch and whether it is locked (in use)."
+        )
         out = self.commands.output(["git", "-C", str(main), "worktree", "list", "--porcelain"])
         found: List[Tuple[str, str, bool]] = []
         for block in out.strip().split("\n\n"):
@@ -89,6 +92,9 @@ class WorktreesSection:
         Returns:
             List[Tuple[str, str]]: Each uncommitted file with its git status code.
         """
+        self.logger.debug(
+            "Returning each uncommitted file of a checkout with its git status code, the files of caches left out."
+        )
         out = self.commands.output(["git", "-C", str(tree), "status", "--porcelain", "--untracked-files=all"])
         changed = [(line[:2].strip(), line[3:].split(" -> ")[-1].strip('"')) for line in out.splitlines() if line]
         return [(code, name) for code, name in changed if not self.CACHES & set(Path(name).parts)]
@@ -102,6 +108,9 @@ class WorktreesSection:
         Returns:
             str: The number of commits ahead of ``develop``, or ``?``.
         """
+        self.logger.debug(
+            "Returning how many commits a checkout has that ``develop`` has not, ``?`` without a ``develop``."
+        )
         for base in ("origin/develop", "develop"):
             try:
                 return self.commands.output(["git", "-C", str(tree), "rev-list", "--count", f"{base}..HEAD"]).strip()
@@ -130,6 +139,9 @@ class WorktreesSection:
         Returns:
             List[str]: The lines of the worktree.
         """
+        self.logger.debug(
+            "Returning the lines of one background worktree: its counts, its files, its last edit and its commits."
+        )
         tree = Path(path)
         changed = self._status(tree)
         edit = self.last_edit(tree, [name for code, name in changed if "D" not in code])
@@ -197,6 +209,9 @@ class WorktreesSection:
             bool: True for a folder under ``<main>/.claude/worktrees/``, or an ``erp-checks-*`` folder directly in
             ``<parent>/.<repository>-erp-checks/``.
         """
+        self.logger.debug(
+            "Returning whether a worktree is the harness's own: a workflow worker's, or a clean tree of ``checks.py``."
+        )
         checks = main.parent / f".{main.name}{CleanTrees.CHECKS_FOLDER_SUFFIX}"
         clean = path.parent == checks and path.name.startswith(CleanTrees.TREE_PREFIX)
         return clean or path.is_relative_to(main.joinpath(*self.TASK_TREES))
@@ -211,6 +226,7 @@ class WorktreesSection:
         Returns:
             str: ``last edit: <file> at HH:MM:SS``, or the time of its last commit when no file is uncommitted.
         """
+        self.logger.debug("Returning the file of a checkout changed last.")
         newest: Optional[Tuple[float, str]] = None
         for name in names:
             try:

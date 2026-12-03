@@ -72,6 +72,7 @@ class EventReader:
         Returns:
             List[Dict[str, str]]: Rows of the 📝 Events table of a ``PROGRESS.md``: time, event, by, result.
         """
+        self.logger.debug("Returning the rows of the 📝 Events table of a ``PROGRESS.md``: time, event, by, result.")
         found: List[Dict[str, str]] = []
         for line in self.progress.section(text, "📝 Events").splitlines():
             if not re.match(r"^\| \d{4}-\d\d-\d\d", line):
@@ -98,6 +99,9 @@ class EventReader:
         Returns:
             JsonTypes.Object: Count each kind of event, the blocking findings and blocked files, and the person's waiting times.
         """  # noqa: E501
+        self.logger.debug(
+            "Counting each kind of event, the blocking findings and blocked files, and the person's waiting times."
+        )
         counts: Dict[str, int] = {name: 0 for name, _ in self.EVENT_KINDS}
         blocking = 0
         blocked_files = 0
@@ -167,6 +171,9 @@ class EventReader:
         Returns:
             Tuple[int, int]: Follow-ups of ``PROGRESS.md``, and how many of them name a harness file (``.claude/``).
         """
+        self.logger.debug(
+            "Returning the follow-ups of ``PROGRESS.md``, and how many of them name a harness file (``.claude/``)."
+        )
         rows = [
             row
             for row in self.progress.table_rows(self.progress.section(text, "🔜 Follow-ups"))

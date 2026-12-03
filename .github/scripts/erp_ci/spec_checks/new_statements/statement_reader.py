@@ -95,8 +95,10 @@ class StatementReader:
             bool: ``True`` for a Markdown page under ``PAGES``, outside the excluded folders.
         """
         if not path.endswith(".md") or not path.startswith(self.PAGES + "/"):
+            self.logger.debug("%s is not a page of %s.", path, self.PAGES)
             return False
         relative = path[len(self.PAGES) + 1 :]
+        self.logger.debug("Checked whether %s is in an excluded folder.", path)
         return not any(relative.startswith(folder) or f"/{folder}" in relative for folder in self.EXCLUDED)
 
     def _added_lines(self) -> Dict[str, List[int]]:
@@ -150,6 +152,7 @@ class StatementReader:
                 fenced.add(position)
                 if match and match.group(1) == fence:
                     fence = None
+        self.logger.debug("Found %d fenced lines.", len(fenced))
         return fenced
 
     def _is_row(self, line: str) -> bool:
@@ -176,6 +179,7 @@ class StatementReader:
             lines and the status line.
         """
         line = lines[position].strip()
+        self.logger.debug("Checking whether line %d is a statement.", position + 1)
         if position in fenced or not line or self.HEADING.match(line) or line.startswith(self.NAVIGATION):
             return False
         if line.startswith("**Status:**") or self.RULE.fullmatch(line):
@@ -197,6 +201,7 @@ class StatementReader:
             bool: ``False`` for a blank line, a heading, a fenced line or a table row.
         """
         line = lines[position].strip()
+        self.logger.debug("Checking whether line %d continues its paragraph.", position + 1)
         return bool(line) and position not in fenced and not self.HEADING.match(line) and not self._is_row(line)
 
     def _bounds(self, lines: List[str], position: int, fenced: Set[int]) -> Tuple[int, int]:
@@ -211,6 +216,7 @@ class StatementReader:
             Tuple[int, int]: The first and last line numbers, counted from 1. A table row is its own paragraph.
         """
         if self._is_row(lines[position]):
+            self.logger.debug("Line %d is a table row, its own paragraph.", position + 1)
             return position + 1, position + 1
         first = position
         while first > 0 and self._continues(lines, first - 1, fenced):
@@ -218,6 +224,7 @@ class StatementReader:
         last = position
         while last + 1 < len(lines) and self._continues(lines, last + 1, fenced):
             last += 1
+        self.logger.debug("The paragraph of line %d runs from %d to %d.", position + 1, first + 1, last + 1)
         return first + 1, last + 1
 
     def _page_statements(self, page: str, numbers: List[int]) -> List[Tuple[int, int, int]]:
@@ -239,6 +246,7 @@ class StatementReader:
             if 0 <= position < len(lines) and self._is_statement(lines, position, fenced):
                 first, last = self._bounds(lines, position, fenced)
                 found.append((number, first, last))
+        self.logger.debug("Found %d statements in %s.", len(found), page)
         return found
 
     ############################

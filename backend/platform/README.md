@@ -165,6 +165,10 @@ and `storage` all import. `api` never imports `storage`.
    [`.github/scripts/api/export_openapi.py`](../../.github/scripts/api/export_openapi.py) writes
    [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
 
+**Logs.** Each class takes its logger in its constructor, or falls back to `getLogger(__name__)`: the endpoint logs at
+`INFO` what it answered, every method logs its decisions at `DEBUG`, and each failure is logged at `ERROR` just before
+it is raised or answered, with the error type name and never a secret.
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/platform](.graphify/graph.svg)

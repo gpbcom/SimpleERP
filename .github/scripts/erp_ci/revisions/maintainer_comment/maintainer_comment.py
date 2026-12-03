@@ -72,8 +72,10 @@ class MaintainerComment:
         first, _, rest = text.partition("\n")
         found = self.COMMAND.match(first.strip())
         if not found:
+            self.logger.debug("The comment holds no command.")
             return "", ""
         remainder = f"{found.group(2) or ''}\n{rest}".strip()
+        self.logger.debug("The comment holds the command %s.", found.group(1).lower())
         return found.group(1).lower(), remainder
 
     def _is_agents_work(self, event: JsonTypes.Value) -> bool:
@@ -86,7 +88,9 @@ class MaintainerComment:
             bool: ``True`` when it carries the approval label or its author is the agents.
         """
         labels = [self.reader.text(label, "name") for label in self.reader.objects(event, "issue", "labels")]
-        return self.APPROVAL_LABEL in labels or self.reader.text(event, "issue", "user", "login") == self.agents_login
+        agents = self.APPROVAL_LABEL in labels or self.reader.text(event, "issue", "user", "login") == self.agents_login
+        self.logger.debug("The issue is the agents' work: %s.", agents)
+        return agents
 
     def _revision(self, base: CommentDecision, request: str, target: RevisionTarget) -> CommentDecision:
         """Complete a ``/revise`` decision with its target.

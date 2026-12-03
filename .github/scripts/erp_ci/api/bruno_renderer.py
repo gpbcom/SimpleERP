@@ -72,6 +72,7 @@ class BrunoRenderer:
         Returns:
             str: The text of the file.
         """
+        self.logger.debug("Writing bruno.json of %s.", name)
         document = {"version": "1", "name": name, "type": "collection", "ignore": ["node_modules", ".git"]}
         return json.dumps(document, indent=2) + "\n"
 
@@ -102,6 +103,7 @@ class BrunoRenderer:
         Returns:
             str: The name of the request.
         """
+        self.logger.debug("Naming the request %s %s.", method, path)
         for key in ("summary", "operationId"):
             value = operation.get(key)
             if isinstance(value, str) and value.strip():
@@ -119,6 +121,7 @@ class BrunoRenderer:
         Returns:
             str: The file name of the request.
         """
+        self.logger.debug("Naming the request file of %s %s.", method, path)
         value = operation.get("operationId")
         base = self._slug(value) if isinstance(value, str) else ""
         return f"{base or self._slug(f'{method} {path}')}.bru"
@@ -132,6 +135,7 @@ class BrunoRenderer:
         Returns:
             str: The name of the folder.
         """
+        self.logger.debug("Picking the folder of a request.")
         tags = operation.get("tags")
         if isinstance(tags, list) and tags and isinstance(tags[0], str):
             return self._slug(tags[0]) or self.DEFAULT_FOLDER
@@ -147,6 +151,7 @@ class BrunoRenderer:
         Returns:
             List[str]: The parameter names.
         """
+        self.logger.debug("Listing the %s parameters.", location)
         names: Set[str] = set()
         parameters = operation.get("parameters")
         if isinstance(parameters, list):
@@ -166,6 +171,7 @@ class BrunoRenderer:
         Returns:
             bool: Whether it takes a JSON body.
         """
+        self.logger.debug("Looking for a JSON body.")
         body = operation.get("requestBody")
         if not isinstance(body, dict):
             return False
@@ -186,6 +192,7 @@ class BrunoRenderer:
         Returns:
             str: The text of the request file.
         """
+        self.logger.debug("Writing the request %s %s.", method, path)
         url = "{{baseUrl}}" + self.PATH_PARAMETER.sub(r"{{\1}}", path)
         json_body = self._has_json_body(operation)
         lines = [
@@ -219,6 +226,7 @@ class BrunoRenderer:
         Returns:
             List[Tuple[str, str, JsonTypes.Object]]: The operations, sorted.
         """
+        self.logger.debug("Listing the operations of the document.")
         found: List[Tuple[str, str, JsonTypes.Object]] = []
         paths = document.get("paths")
         if not isinstance(paths, dict):

@@ -106,6 +106,7 @@ class PlaywrightRuns:
             f"Failed twice, the verdict: {len(twice)}",
             *[f"  - {title}" for title in twice],
         ]
+        self.logger.debug("Wrote the evidence of two runs: %d flaky tests, %d failed twice.", len(flaky), len(twice))
         return "\n".join(lines)
 
     ############################

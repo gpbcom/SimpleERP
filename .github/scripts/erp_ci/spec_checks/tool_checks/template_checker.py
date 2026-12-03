@@ -59,11 +59,14 @@ class TemplateChecker:
             Optional[str]: The file name in ``_templates/``, or None for a page that is not checked.
         """
         if not spec_id:
+            self.logger.debug("The page has no ID, so it has no template.")
             return None
         parts = spec_id.split("-")
         kind = parts[0] if len(parts) > 1 else "D"
         if kind == "S" and parts[-1].startswith("L"):
+            self.logger.debug("The ID %s is a list view.", spec_id)
             return "list-view.md"
+        self.logger.debug("The ID %s is of the kind %s.", spec_id, kind)
         return self.TEMPLATES.get(kind)
 
     def _sections(self, lines: List[str]) -> List[str]:

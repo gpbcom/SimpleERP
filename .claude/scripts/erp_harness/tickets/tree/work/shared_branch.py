@@ -151,6 +151,7 @@ class SharedBranch:
         Returns:
             str: ``origin/develop``, fetched, when there is a remote, else ``develop``.
         """
+        self.logger.debug("Shared start: main %s.", main)
         if self.git.has_remote(main):
             self.git.command(main, "fetch", "--quiet", self.git.REMOTE, self.git.DEVELOP, check=False)
             remote_develop = f"{self.git.REMOTE}/{self.git.DEVELOP}"
@@ -174,7 +175,7 @@ class SharedBranch:
                 checkout is on another branch.
         """
         if self.homes.is_worker(top):
-            self.logger.info("Refused prepare in a worker worktree.")
+            self.logger.error("Refused prepare in a worker worktree.")
             raise SETicketTreeError("Run prepare in the main checkout, not in a worker worktree.")
         shared = self.homes.SHARED_BRANCH
         develop = self.git.DEVELOP
@@ -185,7 +186,7 @@ class SharedBranch:
             others = [other for other in self.states.open_states(home) if other != ticket]
             if branch == develop:
                 if not self.git.is_clean(home):
-                    self.logger.info("Refused prepare: %s has changes.", develop)
+                    self.logger.error("Refused prepare: %s has changes.", develop)
                     raise SETicketTreeError(
                         f"{develop} has changes to tracked files in {home}: commit them on a feature branch or put "
                         f"them aside, then run again. The tickets work on {shared}."
@@ -197,7 +198,7 @@ class SharedBranch:
                 if not others and caught_up == 0:
                     self.git.command(home, "merge", "--quiet", "--ff-only", start_point, check=False)
             else:
-                self.logger.info("Refused prepare: the main checkout is on %s.", branch or "a detached HEAD")
+                self.logger.error("Refused prepare: the main checkout is on %s.", branch or "a detached HEAD")
                 raise SETicketTreeError(
                     f"The main checkout is on {branch or 'a detached HEAD'}: the tickets work on {shared}, "
                     f"started from {develop}. Switch it to {develop} or {shared}, then run again."
@@ -245,7 +246,7 @@ class SharedBranch:
         shared = self.homes.SHARED_BRANCH
         develop = self.git.DEVELOP
         if self.git.current_branch(home) != shared:
-            self.logger.info("Refused follow-develop: the main checkout is not on %s.", shared)
+            self.logger.error("Refused follow-develop: the main checkout is not on %s.", shared)
             raise SETicketTreeError(f"The main checkout is not on {shared}: there is no shared branch to move.")
         target = self.git.command(home, "rev-parse", self.shared_start(home))[1]
         current = self.git.head(home)
@@ -253,7 +254,7 @@ class SharedBranch:
             self.logger.debug("%s is already at %s.", shared, target)
             return {"moved": False, "head": current}
         if self.git.command(home, "merge-base", "--is-ancestor", current, target, check=False)[0] != 0:
-            self.logger.info("Refused follow-develop: %s holds commits of its own.", shared)
+            self.logger.error("Refused follow-develop: %s holds commits of its own.", shared)
             raise SETicketTreeError(
                 f"{shared} holds commits {develop} does not have yet: let their pull request merge, then run again."
             )
@@ -286,7 +287,7 @@ class SharedBranch:
         if ignored:
             self.logger.info("Named resolved but not in conflict, merged as usual: %s", " ".join(ignored))
         if conflicts:
-            self.logger.info("Refused follow-develop: %d files conflict.", len(conflicts))
+            self.logger.error("Refused follow-develop: %d files conflict.", len(conflicts))
             raise SETicketTreeError(
                 f"{develop} and the running tickets both changed these files and they do not merge: "
                 f"{', '.join(conflicts)}. Nothing was changed."

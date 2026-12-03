@@ -36,7 +36,7 @@ async def get_health(
     """
     health = await service.get(None)
     if health is None:
-        logger.warning("Health has no status to answer.")
+        logger.error("Health has no status to answer.")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    logger.debug("Health answered %s.", health.status.value)
+    logger.info("Health answered %s.", health.status.value)
     return health

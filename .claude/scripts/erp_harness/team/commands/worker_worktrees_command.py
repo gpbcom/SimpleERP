@@ -60,6 +60,7 @@ class WorkerWorktreesCommand(HarnessCommand):
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Build the parser of the two commands.")
         parser = argparse.ArgumentParser(prog=self.PROGRAM, description="Worktrees and branches of a ticket's team.")
         commands = parser.add_subparsers(dest="command", required=True)
         start_parser = commands.add_parser("start", help="Create one worktree and branch per role with tasks.")

@@ -77,6 +77,9 @@ class RunReader:
             Tuple[Dict[str, JournalAgent], List[str], Optional[str]]: The agents by key, the keys in start order
                 and the end event, ``None`` while the run lives.
         """
+        self.logger.debug(
+            "Reading the journal of a run: its agents by key, the keys in the order they started and its end event."
+        )
         agents: Dict[str, JournalAgent] = {}
         order: List[str] = []
         ended: Optional[str] = None
@@ -107,6 +110,7 @@ class RunReader:
         Returns:
             Tuple[Tuple[str, str], ...]: Each phase with its state icon.
         """
+        self.logger.debug("Returning each phase of the workflow with its state icon.")
         running_phases = {str(agent.phase) for agent in agents.values() if not agent.done}
         seen_phases = {str(agent.phase) for agent in agents.values()}
         states: List[Tuple[str, str]] = []
@@ -128,6 +132,9 @@ class RunReader:
         Returns:
             List[str]: One text per blocking file, with its problem.
         """
+        self.logger.debug(
+            "Returning the files another task must fix before an agent goes on (TKT-19), each with its problem."
+        )
         if not isinstance(result, dict):
             return []
         blocked = result.get("blocked_by")

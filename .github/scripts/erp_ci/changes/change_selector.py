@@ -178,6 +178,7 @@ class ChangeSelector:
         Returns:
             bool: Whether every package imports it.
         """
+        self.logger.debug("Judging whether %s is broad.", module)
         parts = module.split("/")
         return (
             module in self.BROAD_MODULES
@@ -194,6 +195,7 @@ class ChangeSelector:
         Returns:
             bool: Whether ``importers.yaml`` is stale.
         """
+        self.logger.debug("Looking for stale importers in %d paths.", len(paths))
         python = any(path.endswith(".py") and path.startswith(self.PYTHON_PREFIXES) for path in paths)
         return python and not self.importers.is_fresh()
 
@@ -211,6 +213,7 @@ class ChangeSelector:
             ``tests/<dir>/test_<name>.py`` mirrors ``<dir>/<name>.py``; a test in a folder named after a module,
             ``tests/<dir>/<name>/...``, mirrors ``<dir>/<name>.py``.
         """
+        self.logger.debug("Looking for the model module of %s.", path)
         if path.startswith(self.MODELS_SOURCE_PREFIX):
             module = path.removeprefix(self.MODELS_SOURCE_PREFIX)
             return module if module in modules else None

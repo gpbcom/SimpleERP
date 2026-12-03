@@ -90,6 +90,7 @@ class GitTrees:
             only. ``follow-develop`` then never removed the old path of a file ``develop`` moved (out of ``api/http/``
             in #942), which stayed in the main checkout as an untracked leftover (TKT-16).
         """
+        self.logger.debug("Changed names: top %s, tree %s.", top, tree)
         names = self.git.command(top, "diff", "--no-renames", "--name-only", base, tree)[1]
         return [line for line in names.splitlines() if line]
 
@@ -102,6 +103,7 @@ class GitTrees:
         Returns:
             List[str]: The files, relative to the checkout.
         """
+        self.logger.debug("Rejects: top %s.", top)
         others = self.git.command(top, "ls-files", "--others", "--exclude-standard")[1].splitlines()
         return [name for name in others if name.endswith(".rej")]
 
@@ -116,6 +118,7 @@ class GitTrees:
         Returns:
             Optional[bytes]: The content, or ``None`` when the commit does not hold the file.
         """
+        self.logger.debug("Blob: home %s, commit %s.", home, commit)
         result = subprocess.run(["git", "-C", str(home), "show", f"{commit}:{name}"], capture_output=True, check=False)
         return result.stdout if result.returncode == 0 else None
 

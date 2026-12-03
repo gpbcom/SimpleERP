@@ -57,6 +57,7 @@ class DraftPullRequestCommand(CiCommand):
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Building the argument parser.")
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--repo", required=True)
         parser.add_argument("--branch", required=True)
@@ -83,6 +84,7 @@ class DraftPullRequestCommand(CiCommand):
         Returns:
             int: ``0`` when the pull request is open, ``1`` when it is refused.
         """
+        self.logger.debug("Drafting a pull request from %d arguments.", len(argv))
         arguments = self._parser().parse_args(argv)
         options = DraftOptions(
             repo=str(arguments.repo),
@@ -104,5 +106,6 @@ class DraftPullRequestCommand(CiCommand):
             return 1
         for warning in outcome.warnings:
             print(warning, file=sys.stderr)
+        self.logger.info("Drafted the pull request %s.", outcome.pull_request)
         print(f"pull_request={outcome.pull_request}")
         return 0

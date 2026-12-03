@@ -56,6 +56,7 @@ class RoleCommandWords:
             index += 2 if words[index] in valued else 1
         if wrapper == "timeout" and index < len(words):
             index += 1
+        self.logger.debug("The wrapper %s runs the command from the word %d.", wrapper, index)
         return words[index:]
 
     ############################
@@ -74,6 +75,7 @@ class RoleCommandWords:
         index = 0
         while index < len(words) and self.ASSIGNMENT.match(words[index]):
             index += 1
+        self.logger.debug("Skipped %d assignments.", index)
         return words[index:]
 
     def command_words(self, words: List[str]) -> List[str]:
@@ -94,6 +96,7 @@ class RoleCommandWords:
             if rest[0] not in self.WRAPPERS:
                 return rest
             rest = self._after_wrapper(rest)
+        self.logger.debug("The command is wrapped more than %d times.", self.UNWRAP_LIMIT)
         return rest
 
     def positionals(self, words: List[str]) -> List[str]:
@@ -114,4 +117,5 @@ class RoleCommandWords:
                 skip = True
             elif not word.startswith("-"):
                 found.append(word)
+        self.logger.debug("The command has %d positional words.", len(found))
         return found

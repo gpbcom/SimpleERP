@@ -73,6 +73,7 @@ class CheckPlanner:
         """
         for number, value in enumerate(groups, start=1):
             text = text.replace(f"{{{number}}}", value)
+        self.logger.debug("Put %d captured groups in the text of a rule.", len(groups))
         return text
 
     def _expand_item(
@@ -94,6 +95,7 @@ class CheckPlanner:
             return list(members)
         if item == "{basetemp}":
             if checks is None or not root.name.startswith(checks.trees.TREE_PREFIX):
+                self.logger.debug("The tree %s is no clean tree: {basetemp} gives no words.", root.name)
                 return []
             folder = checks.trees.pytest_temp(root)
             folder.mkdir(parents=True, exist_ok=True)
@@ -142,7 +144,9 @@ class CheckPlanner:
         """
         pattern = WorkerChanges.TESTS_PATTERN
         tests = [name for name in files if pattern.search(name)]
-        return bool(tests) and all(pattern.search(name) or name.endswith(".md") for name in files)
+        only = bool(tests) and all(pattern.search(name) or name.endswith(".md") for name in files)
+        self.logger.debug("%d of %d files are tests: only tests is %s.", len(tests), len(files), only)
+        return only
 
     def plan_commands(
         self, root: Path, rules: List[JsonTypes.Object], files: List[str], checks: Optional[CheckTools] = None

@@ -54,13 +54,13 @@ class ReportCommands:
         try:
             result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=False, timeout=self.TIMEOUT_S)
         except FileNotFoundError as error:
-            self.logger.warning("%s is not installed.", args[0])
+            self.logger.error("%s is not installed.", args[0])
             raise SEReportSourceFailed(f"{args[0]} is not installed.") from error
         except subprocess.TimeoutExpired as error:
-            self.logger.warning("%s gave no answer in %d s.", " ".join(args[:3]), self.TIMEOUT_S)
+            self.logger.error("%s gave no answer in %d s.", " ".join(args[:3]), self.TIMEOUT_S)
             raise SEReportSourceFailed(f"{' '.join(args[:3])} gave no answer in {self.TIMEOUT_S} s.") from error
         if result.returncode != 0 and not any_exit:
             reason = (result.stderr.strip().splitlines() or ["no message"])[-1][:120]
-            self.logger.warning("%s exited %d.", " ".join(args[:3]), result.returncode)
+            self.logger.error("%s exited %d.", " ".join(args[:3]), result.returncode)
             raise SEReportSourceFailed(f"{' '.join(args[:3])} exited {result.returncode}: {reason}")
         return result.stdout

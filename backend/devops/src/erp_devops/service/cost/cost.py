@@ -66,6 +66,7 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
             RunCost: Its request, kind of work, cost in euros and turns.
         """
         cost_eur = (run.cost_usd * self.EUR_PER_USD).quantize(self.PLACES, rounding=ROUND_HALF_UP)
+        self.logger.debug("Converted run %s to its cost in euros.", run.run_id)
         return RunCost(
             run_id=run.run_id, request=run.request, work_kind=run.workflow, cost_eur=cost_eur, turns=run.turns
         )

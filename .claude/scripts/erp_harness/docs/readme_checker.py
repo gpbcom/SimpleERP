@@ -76,7 +76,9 @@ class ReadmeChecker:
         """
         svg = self.sources.root / folder / ReadmeSources.GRAPH_SVG
         stamp = self.STAMP.search(self._head(svg)) if svg.is_file() else None
-        return int(stamp.group(2)) if stamp else 0
+        nodes = int(stamp.group(2)) if stamp else 0
+        self.logger.debug("The graph of %s draws %d nodes.", folder, nodes)
+        return nodes
 
     def graph_problems(self, folder: str, files: List[str]) -> List[str]:
         """Return why the graph of a folder is missing or stale, if it is.
@@ -90,14 +92,18 @@ class ReadmeChecker:
                 code.
         """
         if not files:
+            self.logger.debug("%s has no code, so no graph to check.", folder)
             return []
         svg = self.sources.root / folder / ReadmeSources.GRAPH_SVG
         command = f"python3 .claude/scripts/docs/readmes.py graph --folder {folder}"
         if not svg.is_file():
+            self.logger.warning("The graph of %s is missing.", folder)
             return [f"{folder}/{ReadmeSources.GRAPH_SVG}: missing, run: {command}"]
         stamp = self.STAMP.search(self._head(svg))
         if not stamp or stamp.group(1) != self.sources.digest(folder, files):
+            self.logger.warning("The graph of %s is stale.", folder)
             return [f"{folder}/{ReadmeSources.GRAPH_SVG}: stale, run: {command}"]
+        self.logger.debug("The graph of %s is fresh.", folder)
         return []
 
     def check(self, folders: List[str]) -> List[str]:
@@ -114,9 +120,11 @@ class ReadmeChecker:
         for folder in folders:
             readme = self.sources.root / folder / "README.md"
             if not readme.is_file():
+                self.logger.warning("%s has no README.", folder)
                 problems.append(f"{folder}/README.md: missing")
                 continue
             files = self.sources.sources(folder, names)
             problems += self.shape.problems(folder, readme.read_text(encoding="utf-8"), self.drawn_nodes(folder) > 0)
             problems += self.graph_problems(folder, files)
+        self.logger.info("Checked the READMEs of %d folders and found %d problems.", len(folders), len(problems))
         return problems

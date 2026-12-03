@@ -77,6 +77,7 @@ class CopiesRouter(ResourceRouter):
         summary = CopySummary(
             run_id=copy.run_id, company_id=copy.company_id, state=copy.state, refreshed_at=copy.refreshed_at
         )
+        self.logger.debug("Built the summary of run %s.", copy.run_id)
         return JSONResponse(status_code=status.HTTP_200_OK, content=summary.model_dump(mode="json"))
 
     ############################
@@ -90,12 +91,14 @@ class CopiesRouter(ResourceRouter):
         Returns:
             APIRouter: The router of prefix ``/v1/copies``.
         """
+        self.logger.debug("Building the router of the copies.")
         router = APIRouter(prefix=self.PREFIX, tags=["Copies"])
         router.add_api_route("", self.refresh, methods=["POST"], summary="Refresh the masked copy of a run.")
         router.add_api_route("/{run_id}", self.status, methods=["GET"], summary="Give the state of a copy.")
         router.add_api_route(
             "/{run_id}/mcp-config", self.mcp_config, methods=["GET"], summary="Give the MCP configuration of a copy."
         )
+        self.logger.info("Built the router of the copies with %d routes.", len(router.routes))
         return router
 
     async def refresh(
@@ -142,7 +145,7 @@ class CopiesRouter(ResourceRouter):
             JSONResponse: The summary with 200.
         """
         copy = await self.services.read_service.copy_of(run_id)
-        self.logger.debug("Answered the status of run %s.", run_id)
+        self.logger.info("Answered the status of run %s.", run_id)
         return self._summary_of(copy)
 
     async def mcp_config(self, run_id: str, request: Request) -> JSONResponse:

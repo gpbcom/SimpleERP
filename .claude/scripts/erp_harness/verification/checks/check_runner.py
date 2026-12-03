@@ -113,7 +113,10 @@ class CheckRunner:
             str: The slug, ``check`` when the name holds no letter or digit.
         """
         text = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-        return text if text else "check"
+        if not text:
+            self.logger.debug("The check name holds no letter or digit: its slug is check.")
+            return "check"
+        return text
 
     def run_checks(
         self, cwd: Path, checks: List[Dict[str, str]], evidence_dir: Path, timeout_s: int

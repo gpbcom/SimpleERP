@@ -89,6 +89,7 @@ class ContractChecker:
         Returns:
             bool: ``True`` when the dependencies form a cycle.
         """
+        self.logger.debug("Tell whether the dependencies of the tasks hold a cycle.")
         pending: Dict[str, Set[str]] = {}
         for task in tasks:
             pending[str(task.get("id"))] = {str(dep) for dep in self._list(task.get("depends_on"))}
@@ -175,6 +176,7 @@ class ContractChecker:
         Returns:
             Set[str]: The IDs of its ancestors.
         """
+        self.logger.debug("Return every task that the task named ``start`` depends on, directly or not.")
         deps = {str(task.get("id")): [str(dep) for dep in self._list(task.get("depends_on"))] for task in tasks}
         seen: Set[str] = set()
         todo = list(deps.get(start, []))
@@ -216,6 +218,7 @@ class ContractChecker:
         Returns:
             List[Dict]: The overlap flags.
         """
+        self.logger.debug("Return one overlap flag for each path that two roles own.")
         owners: Dict[str, Set[str]] = {}
         for role, paths in self._dict(contract.get("file_ownership")).items():
             for path in self._list(paths):
@@ -238,6 +241,7 @@ class ContractChecker:
         Returns:
             List[Dict]: The gap flags.
         """
+        self.logger.debug("Return one gap for each file of the study note or of a task that no role owns.")
         owned = {
             str(path) for paths in self._dict(contract.get("file_ownership")).values() for path in self._list(paths)
         }
@@ -263,6 +267,7 @@ class ContractChecker:
         Returns:
             List[Dict]: The gap flags.
         """
+        self.logger.debug("Return the gaps of the criteria that have no known task or no check.")
         ids = {str(task.get("id")) for task in self._tasks(contract)}
         flags: List[Dict] = []
         for criterion in self._list(contract.get("acceptance_criteria")):
@@ -288,6 +293,7 @@ class ContractChecker:
         Returns:
             List[Dict]: The gap flags.
         """
+        self.logger.debug("Return the gaps of a bug contract whose fix does not come after a failing test.")
         tasks = self._tasks(contract)
         if contract.get("kind") != "bug" or not tasks:
             return []
@@ -314,6 +320,7 @@ class ContractChecker:
         Returns:
             Dict[Tuple[str, str, str], JsonTypes.Value]: The acceptances.
         """
+        self.logger.debug("Return the acceptance of each existing flag, by kind, code and subject.")
         found: Dict[Tuple[str, str, str], JsonTypes.Value] = {}
         for flag in self._list(contract.get("flags")):
             if isinstance(flag, dict) and flag.get("accepted"):

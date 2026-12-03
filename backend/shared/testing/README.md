@@ -105,6 +105,9 @@ A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_p
 
 Every runnable is built through its factory and closed in a `finally` block.
 
+**Logging.** Each fixture and builder logs its steps at `DEBUG`, and what it did at `INFO`, such as a started server or
+found binaries. A failure is logged at `ERROR` just before it is raised, so a failing test names the step that broke.
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/shared/testing](.graphify/graph.svg)

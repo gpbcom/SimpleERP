@@ -66,6 +66,7 @@ class WorkerUsage:
         Returns:
             Set[Path]: The worktrees, resolved.
         """
+        self.logger.debug("Listing the locked worktrees of %s.", main)
         found: Set[Path] = set()
         path: Optional[Path] = None
         for line in self.git.command(main, "worktree", "list", "--porcelain")[1].splitlines():

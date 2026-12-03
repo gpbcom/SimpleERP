@@ -190,15 +190,15 @@ class TeamRecord:
         """
         path = self.team_dir(top, ticket) / self.TEAM_FILE
         if not path.is_file():
-            self.logger.info("The team record of %s does not exist.", ticket)
+            self.logger.error("The team record of %s does not exist.", ticket)
             raise SETeamRecordError(f"The team record of {ticket} does not exist at {path}.")
         try:
             loaded = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
-            self.logger.info("The team record of %s cannot be read.", ticket)
+            self.logger.error("The team record of %s cannot be read.", ticket)
             raise SETeamRecordError(f"The team record of {ticket} at {path} cannot be read.") from error
         if not isinstance(loaded, dict):
-            self.logger.info("The team record of %s is not a JSON object.", ticket)
+            self.logger.error("The team record of %s is not a JSON object.", ticket)
             raise SETeamRecordError(f"The team record of {ticket} at {path} is not a JSON object.")
         record: JsonTypes.Object = loaded
         return record
@@ -213,6 +213,7 @@ class TeamRecord:
         Returns:
             Optional[str]: The role, or ``None`` when no role owns the path.
         """
+        self.logger.debug("Return the role that owns a path.")
         for role, entries in ownership.items():
             for entry in entries:
                 if entry.endswith("/"):
@@ -269,6 +270,7 @@ class TeamRecord:
         Returns:
             List[JsonTypes.Object]: The entries, empty when the file does not exist.
         """
+        self.logger.debug("Return the entries of a JSON list file.")
         if not path.is_file():
             return []
         text = path.read_text(encoding="utf-8").strip()

@@ -86,12 +86,14 @@ class CostsRouter(ResourceRouter):
         Returns:
             APIRouter: The router of prefix ``/v1/costs``, open to the readers of the costs only.
         """
+        self.logger.debug("Building the router of the costs.")
         guard = Depends(RoleGuard(self.READERS, self.logger))
         router = APIRouter(prefix=self.PREFIX, tags=["Costs"], dependencies=[guard])
         router.add_api_route("/requests", self.page, methods=["GET"], summary="Page the costs of the requests.")
         router.add_api_route(
             "/requests/{request_id}", self.request_costs, methods=["GET"], summary="Give the costs of one request."
         )
+        self.logger.info("Built the router of the costs with %d routes.", len(router.routes))
         return router
 
     async def page(
@@ -116,7 +118,7 @@ class CostsRouter(ResourceRouter):
             Dict[str, JsonValue]: The items, the page, the size and the total.
         """
         result = await self.costs.list((page, size))
-        self.logger.debug("Answered a page of %d costs.", len(result.items))
+        self.logger.info("Answered a page of %d costs.", len(result.items))
         return {
             "items": [self._costs_of(item) for item in result.items],
             "page": result.page,
@@ -135,4 +137,6 @@ class CostsRouter(ResourceRouter):
         Returns:
             Dict[str, JsonValue]: The total, the cost per kind and the cost of each run.
         """
-        return self._costs_of(await self.costs.request_costs(request_id))
+        answer = self._costs_of(await self.costs.request_costs(request_id))
+        self.logger.info("Answered the costs of request %d.", request_id)
+        return answer

@@ -130,6 +130,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Build the parser, one sub-command each, every one with ``--now``.")
         parser = argparse.ArgumentParser(prog="work_contract.py", description="Work contract of a ticket.")
         commands = parser.add_subparsers(dest="command", required=True)
         for name, options in self.COMMANDS.items():
@@ -150,6 +151,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Build a Draft contract and write it, or write nothing when it is refused.")
         graph = self.files.read_graph(args.graph)
         ticket = self.files.read_dict(args.ticket)
         note = self.files.read_dict(args.study_note)
@@ -171,6 +173,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Print each error and flag, and exit 1 on an error or a flag not accepted.")
         checked = self.checker.check(self.files.read_dict(args.contract))
         problems = 0
         for error in checked["errors"]:
@@ -193,6 +196,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Move the contract to Proposed, in place.")
         try:
             proposed = self.lifecycle.propose(self.files.read_dict(args.contract), now)
         except SEContractTransitionRefusedError as error:
@@ -211,6 +215,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Apply a decision in place, audited even when refused.")
         outcome = self.lifecycle.decide(self.files.read_dict(args.contract), self.files.read_dict(args.decision), now)
         self.files.write_contract(args.contract, outcome["contract"])
         if outcome["result"] == "applied":
@@ -229,6 +234,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Replace the content of the contract, in place.")
         try:
             changed = self.lifecycle.change(
                 self.files.read_dict(args.contract), self.files.read_dict(args.revised), args.actor_role, now
@@ -248,6 +254,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Exit 0 when workers may start, else 1 with the reasons.")
         ticket = self.files.read_dict(args.ticket)
         labels = [str(label) for label in ticket.get("labels") or []]
         answer = self.lifecycle.gate(self.files.read_dict(args.contract), labels, str(ticket.get("status") or ""))
@@ -266,6 +273,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Print the contract as markdown.")
         sys.stdout.write(self.renderer.render_markdown(self.files.read_dict(args.contract)).rstrip("\n") + "\n")
         return 0
 
@@ -275,6 +283,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code, 0.
         """
+        self.logger.debug("Print the marker of a contract comment.")
         self._print_json(
             {
                 "marker": self.renderer.MARKER,
@@ -294,6 +303,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code, 0.
         """
+        self.logger.debug("Print the digest of the contract's content, as JSON.")
         self._print_json({"digest": self.lifecycle.digest(self.files.read_dict(args.contract))})
         return 0
 
@@ -325,6 +335,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code, 0 once printed, whether the decision is applied or refused.
         """
+        self.logger.debug("Print the outcome of a decision, as JSON, and write nothing.")
         outcome = self.lifecycle.decide(self.files.read_dict(args.contract), self.files.read_dict(args.decision), now)
         self._print_json(outcome)
         return 0
@@ -338,6 +349,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code, 0 once printed, whether the gate is open or closed.
         """
+        self.logger.debug("Print whether workers may start and why not, as JSON.")
         ticket = self.files.read_dict(args.ticket)
         labels = [str(label) for label in ticket.get("labels") or []]
         answer = self.lifecycle.gate(self.files.read_dict(args.contract), labels, str(ticket.get("status") or ""))
@@ -357,6 +369,7 @@ class WorkContractCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Run the sub-command named on the command line.")
         try:
             args = self._parser().parse_args(argv)
         except SystemExit as error:

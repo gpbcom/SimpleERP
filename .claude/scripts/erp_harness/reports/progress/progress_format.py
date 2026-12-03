@@ -61,6 +61,7 @@ class ProgressFormat:
         Returns:
             str: ``4m05s``, or ``?`` when unknown.
         """
+        self.logger.debug("Returning a duration as minutes and seconds.")
         if seconds is None:
             return "?"
         minutes, secs = divmod(int(seconds), 60)
@@ -75,6 +76,7 @@ class ProgressFormat:
         Returns:
             str: ``1h04m05s`` or ``4m05s``, or ``?`` when unknown.
         """
+        self.logger.debug("Returning a duration with its hours when it has some.")
         if seconds is None:
             return "?"
         hours, rest = divmod(int(seconds), 3600)
@@ -123,6 +125,7 @@ class ProgressFormat:
         Returns:
             str: Its first five scalar fields and list sizes, or its text cut to 80 characters.
         """
+        self.logger.debug("Returning an agent's result in one short line.")
         if not isinstance(result, dict):
             text = str(result)
             return (text[: self.RESULT_WIDTH] + "…") if result and len(text) > self.RESULT_WIDTH else str(result or "")

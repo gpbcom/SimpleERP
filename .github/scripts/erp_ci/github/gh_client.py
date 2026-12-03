@@ -65,11 +65,11 @@ class GhClient:
             SEGhCallFailed: ``gh`` exited with an error.
 
         Notes:
-            The failure is logged at ``INFO``, not ``ERROR``: the command prints the message itself, as its own
-            line on stderr, and a log line at ``ERROR`` would add a second one (``AGENT.md``, "Harness code").
+            The failure is logged at ``ERROR`` just before it is raised, with the arguments but never the token.
+            Logs go to stderr, so stdout, which workflows parse, never changes.
         """
         result = self.run(args, token)
         if result.returncode != 0:
-            self.logger.info("gh %s ended with exit code %d.", " ".join(args[:2]), result.returncode)
+            self.logger.error("gh %s ended with exit code %d.", " ".join(args[:2]), result.returncode)
             raise SEGhCallFailed(f"gh {' '.join(args[:words])} failed: {result.stderr.strip()}")
         return result.stdout

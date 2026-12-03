@@ -65,6 +65,7 @@ class TriageProposal:
         Returns:
             Optional[int]: The HTTP status, or None on a timeout or a connection error.
         """
+        self.logger.debug("Posting a proposal comment.")
         request = urllib.request.Request(
             url,
             data=body,
@@ -75,8 +76,10 @@ class TriageProposal:
             with urllib.request.urlopen(request, timeout=self.TIMEOUT_S) as response:  # noqa: S310
                 return int(response.status)
         except urllib.error.HTTPError as error:
+            self.logger.warning("GitHub answered %d to the proposal.", error.code)
             return int(error.code)
         except (urllib.error.URLError, OSError):
+            self.logger.warning("The proposal could not be posted.")
             return None
 
     ############################

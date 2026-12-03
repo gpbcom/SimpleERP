@@ -62,6 +62,9 @@ class TranscriptReader:
 
         Returns:
             str: The model named, or an empty string.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``agent_stats`` and ``agent_window``.
         """
         meta_file = run / f"agent-{agent_id}.meta.json"
         return json.loads(meta_file.read_text(encoding="utf-8")).get("model", "") if meta_file.exists() else ""
@@ -75,6 +78,9 @@ class TranscriptReader:
 
         Returns:
             List[JsonTypes.Object]: The rows of the transcript, none without one.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``read_jsonl``.
         """
         transcript = run / f"agent-{agent_id}.jsonl"
         return self.read_jsonl(transcript) if transcript.exists() else []
@@ -92,6 +98,7 @@ class TranscriptReader:
         Returns:
             List[JsonTypes.Object]: One entry per readable line.
         """
+        self.logger.debug("Reading a JSON lines file, leaving out the lines that are not JSON.")
         rows: List[JsonTypes.Object] = []
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
@@ -108,6 +115,9 @@ class TranscriptReader:
 
         Returns:
             Optional[float]: Its timestamp in seconds since the epoch, ``None`` when it has no readable one.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``agent_window``.
         """
         stamp = row.get("timestamp")
         if not isinstance(stamp, str):
@@ -127,6 +137,9 @@ class TranscriptReader:
         Returns:
             Optional[Tuple[Dict[str, int], str]]: The usage by kind and the model, ``None`` for a row with no usage
                 or whose reply was counted.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``api_calls``.
         """
         message = row.get("message")
         usage = message.get("usage") if isinstance(message, dict) else None
@@ -148,6 +161,7 @@ class TranscriptReader:
         Returns:
             List[ApiCall]: The moment, the usage and the model of each call.
         """
+        self.logger.debug("Returning each API call of a transcript once, in order.")
         found: List[ApiCall] = []
         seen: Set[str] = set()
         for row in rows:
@@ -166,6 +180,7 @@ class TranscriptReader:
         Returns:
             AgentStats: Its model, its input and output tokens and the seconds between its first and last row.
         """
+        self.logger.debug("Returning the model, the tokens and the duration of an agent of a run.")
         rows = self._rows_of(run, agent_id)
         moments = [moment for moment in (self.stamp_of(row) for row in rows) if moment is not None]
         used = sum(call.usage["input_tokens"] + call.usage["output_tokens"] for call in self.api_calls(rows))
@@ -187,6 +202,9 @@ class TranscriptReader:
             anything: the system prompt, the tools, the instruction files and the brief. Its smallest value over the
             steps measures the fixed context every step loads (LV-P0-15).
         """
+        self.logger.debug(
+            "Returning a step's first and last moment, its tokens by kind, its model and the context of its first call."
+        )
         model = self._model_of(run, agent_id)
         rows = self._rows_of(run, agent_id)
         moments = [moment for moment in (self.stamp_of(row) for row in rows) if moment is not None]

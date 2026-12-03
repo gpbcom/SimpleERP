@@ -121,7 +121,7 @@ class CleanTrees:
         """
         own = self.changes_tree(changed, where)
         if not own:
-            self.logger.info("git could not write the tree of the ticket's changes.")
+            self.logger.error("git could not write the tree of the ticket's changes.")
             raise SECleanTreeError("Could not write the tree of the ticket's changes for the checks.")
         code, out = self.runner.run(
             [
@@ -139,13 +139,13 @@ class CleanTrees:
         lines = [line.strip() for line in out.splitlines() if line.strip()]
         if code == 1:
             conflicts = sorted(set(lines[1:]))
-            self.logger.info("The ticket's changes conflict with origin/develop in %d files.", len(conflicts))
+            self.logger.error("The ticket's changes conflict with origin/develop in %d files.", len(conflicts))
             raise SEDevelopConflictError(
                 f"The ticket's changes do not merge onto origin/develop {base.develop[:12]}: {', '.join(conflicts)}.",
                 conflicts,
             )
         if code != 0 or not lines:
-            self.logger.info("git could not merge the ticket's changes onto origin/develop.")
+            self.logger.error("git could not merge the ticket's changes onto origin/develop.")
             raise SECleanTreeError(f"Could not merge the ticket's changes onto origin/develop: {out}")
         return lines[0]
 
@@ -173,6 +173,7 @@ class CleanTrees:
         main = self.repository.main_checkout(self._root(root))
         folder = main.parent / f".{main.name}{self.CHECKS_FOLDER_SUFFIX}"
         folder.mkdir(parents=True, exist_ok=True)
+        self.logger.debug("The checks make their clean trees in %s.", folder)
         return folder
 
     def isolated_tree(self, changed: List[str], root: Optional[Path] = None, temp: Optional[Path] = None) -> Path:
@@ -201,7 +202,7 @@ class CleanTrees:
             - **A tree that cannot be made or filled leaves nothing** (TKT-27).
             - Each copy gets a fresh modification time, never the source's (``copy2``): a tool that judges freshness by
               time (the mypy cache) must see the copy as new, never reuse what it built from an older version.
-            - A failure is logged at ``INFO``: the caller reports it, and the stderr of the hooks stays their own.
+            - A failure is logged at ``ERROR`` just before it is raised, and the caller reports it.
         """
         where = self._root(root)
         folder = temp if temp is not None else self.checks_folder(where)
@@ -211,7 +212,7 @@ class CleanTrees:
         )
         if code != 0:
             self.remove_tree(tree, where)
-            self.logger.info("git could not make the clean worktree %s.", tree.name)
+            self.logger.error("git could not make the clean worktree %s.", tree.name)
             raise SECleanTreeError(f"Could not make the clean worktree for the checks: {out}")
         try:
             for name in changed:
@@ -223,7 +224,7 @@ class CleanTrees:
                     target.unlink()
                     self._drop_empty_parents(tree, target)
         except BaseException:
-            self.logger.info("The clean worktree %s could not be filled.", tree.name)
+            self.logger.error("The clean worktree %s could not be filled.", tree.name)
             self.remove_tree(tree, where)
             raise
         self.logger.debug("Made the clean worktree %s with %d changed files.", tree.name, len(changed))
@@ -297,7 +298,7 @@ class CleanTrees:
             code, out = self.runner.run([*self.GIT_WITHOUT_LFS, "read-tree", "--reset", "-u", merged], cwd=tree)
         if code != 0:
             self.remove_tree(tree, where)
-            self.logger.info("git could not make the clean worktree %s onto origin/develop.", tree.name)
+            self.logger.error("git could not make the clean worktree %s onto origin/develop.", tree.name)
             raise SECleanTreeError(f"Could not make the clean worktree for the checks onto origin/develop: {out}")
         self.logger.debug("Made the clean worktree %s onto origin/develop %s.", tree.name, base.develop[:12])
         return tree
@@ -339,9 +340,12 @@ class CleanTrees:
         try:
             os.kill(pid, 0)
         except ProcessLookupError:
+            self.logger.debug("The process %d is gone.", pid)
             return False
         except PermissionError:
+            self.logger.debug("The process %d belongs to another user.", pid)
             return True
+        self.logger.debug("The process %d runs.", pid)
         return True
 
     def stale_tree(self, tree: Path) -> bool:
@@ -356,6 +360,7 @@ class CleanTrees:
         match = re.match(rf"{re.escape(self.TREE_PREFIX)}(\d+)-", tree.name)
         if match:
             return not self.process_alive(int(match.group(1)))
+        self.logger.debug("The tree %s carries no process id: its age tells.", tree.name)
         return time.time() - tree.stat().st_mtime > self.UNNAMED_TREE_STALE_S
 
     def sweep_stale_trees(self, root: Optional[Path] = None, temp: Optional[Path] = None) -> List[Path]:

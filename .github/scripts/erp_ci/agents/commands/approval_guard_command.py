@@ -75,6 +75,7 @@ class ApprovalGuardCommand(CiCommand):
         Returns:
             int: The exit code of the guard.
         """
+        self.logger.debug("Reading the arguments of the approval guard.")
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--repo", required=True)
         parser.add_argument("--event-name", required=True)

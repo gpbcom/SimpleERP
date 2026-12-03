@@ -54,8 +54,8 @@ class MeteringServerRepository:
     # Internal Helpers Methods #
     ############################
 
-    def _unavailable(self, message: str, error: Optional[Exception] = None) -> SEMeteringServerUnavailableError:
-        """Log an error and build the exception to raise.
+    def _unsupported(self, message: str, error: Optional[Exception] = None) -> SEMeteringServerUnavailableError:
+        """Log an error and return the exception to raise.
 
         Args:
             message (str): The message of the exception.
@@ -88,9 +88,9 @@ class MeteringServerRepository:
                 method, path, content=content, headers={"Content-Type": "application/json"} if content else None
             )
         except httpx.HTTPError as error:
-            raise self._unavailable(f"The metering server cannot be reached for {method} {path}.", error) from error
+            raise self._unsupported(f"The metering server cannot be reached for {method} {path}.", error) from error
         if response.status_code not in expected:
-            raise self._unavailable(
+            raise self._unsupported(
                 f"Unexpected status {response.status_code} "  # noqa: E501
                 f"for {method} {path}."
             )
@@ -116,7 +116,7 @@ class MeteringServerRepository:
         try:
             check = BudgetCheck.model_validate_json(response.content)
         except (ValidationError, SEInvalidModelException) as error:
-            raise self._unavailable("The budget check answer is invalid.", error) from error
+            raise self._unsupported("The budget check answer is invalid.", error) from error
         self.logger.info("Checked a budget: within_budget=%s.", check.within_budget)
         return check
 
@@ -145,7 +145,7 @@ class MeteringServerRepository:
         try:
             reservation = Reservation.model_validate_json(response.content)
         except (ValidationError, SEInvalidModelException) as error:
-            raise self._unavailable("The reservation answer is invalid.", error) from error
+            raise self._unsupported("The reservation answer is invalid.", error) from error
         self.logger.info("Reserved %s.", reservation.reservation_id)
         return reservation
 
@@ -166,7 +166,7 @@ class MeteringServerRepository:
         try:
             settled = Settlement.model_validate_json(response.content)
         except (ValidationError, SEInvalidModelException) as error:
-            raise self._unavailable("The settlement answer is invalid.", error) from error
+            raise self._unsupported("The settlement answer is invalid.", error) from error
         self.logger.info("Settled %s.", settled.reservation_id)
         return settled
 

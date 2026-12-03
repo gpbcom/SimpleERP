@@ -75,6 +75,7 @@ class ReleaseGit:
         Returns:
             str: The group of the commit: ``ticket``, one of the known prefixes, or ``other``.
         """
+        self.logger.debug("Classifying a change of kind %s.", merge_kind)
         if self.TICKET.match(subject) or self.TICKET.match(merge_kind + " "):
             return "ticket"
         for word in (subject.split(":", 1)[0], merge_kind):
@@ -101,7 +102,7 @@ class ReleaseGit:
         """
         result = subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True, check=False)
         if result.returncode != 0:
-            self.logger.debug("git %s ended with exit code %d.", args[0] if args else "", result.returncode)
+            self.logger.error("git %s ended with exit code %d.", args[0] if args else "", result.returncode)
             raise SEReleaseGitFailed(f"git {' '.join(args)} failed: {result.stderr.strip()}")
         return result.stdout.strip()
 
@@ -111,6 +112,7 @@ class ReleaseGit:
         Returns:
             List[str]: The release tags, newest version first.
         """
+        self.logger.debug("Listing the release tags.")
         listed = self.git("tag", "--list", "v*", "--sort=-v:refname").splitlines()
         return [tag for tag in listed if self.VERSION.match(tag)]
 
@@ -129,7 +131,7 @@ class ReleaseGit:
         if requested:
             match = self.VERSION.match(requested.strip())
             if not match:
-                self.logger.info("The requested version is not x.y.z.")
+                self.logger.error("The requested version is not x.y.z.")
                 raise SEReleaseVersionInvalid(f"Invalid version: {requested!r}. Must be x.y.z.")
             return ".".join(match.groups())
         existing = self.tags()
@@ -191,6 +193,7 @@ class ReleaseGit:
         Returns:
             List[DeliveredTicket]: Each ticket with its title and the specification pages it links.
         """
+        self.logger.debug("Listing the tickets delivered since %s.", since or "the first commit")
         now = set(self.git("ls-tree", "-r", "--name-only", "HEAD", "docs/tickets").splitlines())
         before = set(self.git("ls-tree", "-r", "--name-only", since, "docs/tickets").splitlines()) if since else set()
         found: List[DeliveredTicket] = []

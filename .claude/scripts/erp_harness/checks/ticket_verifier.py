@@ -115,6 +115,7 @@ class TicketVerifier:
         checks.check(
             self.TICKET_REFS, ["python3", ".claude/scripts/tickets/ticket_refs.py", "check", "--ticket", ticket], folder
         )
+        self.logger.debug("Checked the references of %s.", ticket)
         if (checks.root / folder / "PLAN.md").is_file():
             checks.check(
                 self.PLAN_VIEW,
@@ -134,8 +135,10 @@ class TicketVerifier:
             checked on the old base, never in silence (TKT-24).
         """
         if onto is None:
+            self.logger.debug("No base is given: the base is not recorded.")
             return
         if onto.reason:
+            self.logger.warning("The code checks do not run onto origin/develop: %s", onto.reason)
             checks.skip(self.ONTO_DEVELOP, onto.reason)
             return
         where = (
@@ -238,4 +241,5 @@ class TicketVerifier:
         verdict["passed_checks"] = [*reused, *checks.passed]
         verdict["not_applicable"] = [str(name) for name in skipped] if isinstance(skipped, list) else []
         verdict["reused"] = {"tree": str(recorded.get("tree")), "at": str(recorded.get("at"))}
+        self.logger.info("Reused the verdict of %s: %d checks passed before.", ticket, len(reused))
         return verdict

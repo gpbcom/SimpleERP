@@ -147,6 +147,7 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
         ordered = pairs
         if view is ReadView.RECENTLY_CHANGED:
             ordered = sorted(pairs, key=lambda pair: pair[1], reverse=True)
+        self.logger.debug("Ordered %d rows for the view %s.", len(ordered), view.value)
         return [row for row, _ in ordered]
 
     def _value_of(self, labels: List[str], prefix: str) -> Optional[str]:
@@ -162,6 +163,7 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
         for label in labels:
             if label.startswith(prefix):
                 return label[len(prefix) :]
+        self.logger.debug("No label starts with %s.", prefix)
         return None
 
     def _component(self, labels: List[str]) -> Optional[UserTicketLabel]:
@@ -176,6 +178,7 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
         for component in UserTicketLabel:
             if component.value in labels:
                 return component
+        self.logger.debug("No component label found.")
         return None
 
     def _state(self, labels: List[str]) -> TicketState:
@@ -190,6 +193,7 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
         for state in TicketState:
             if state is not TicketState.OPEN and state.value in labels:
                 return state
+        self.logger.debug("No state label found, the ticket is open.")
         return TicketState.OPEN
 
     def _triage(self, labels: List[str]) -> TriageSummary:
@@ -318,6 +322,7 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
             for field in self.FACETS:
                 value = str(row.get(field))
                 facets[field][value] = facets[field].get(value, 0) + 1
+        self.logger.debug("Counted %d facets on %d rows.", len(facets), len(rows))
         return facets
 
     def _page(self, rows: List[Dict[str, JsonValue]], filters: Dict[str, str], offset: int, limit: int) -> ListPage:
@@ -350,7 +355,9 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
             List[IntakeRecord]: The records of the public route, by submission identifier.
         """
         records = await self.requests.list(IntakeRecordQuery())
-        return [record for record in records if not record.submission.security]
+        public = [record for record in records if not record.submission.security]
+        self.logger.debug("Kept %d public records out of %d.", len(public), len(records))
+        return public
 
     async def _issues(self, labels: List[str]) -> List[ReadIssue]:
         """Read the issues that carry one of the labels, each once, by number.
@@ -371,6 +378,7 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
                 for issue in await self.user_tickets.list(GithubIssueQuery(label=label)):
                     found[issue.number] = issue
             except SEGithubError as error:
+                self.logger.error("Reading the issues failed (%s).", type(error).__name__)
                 raise self._source_error(error) from error
         self.logger.debug("Read %d issues.", len(found))
         return [found[number] for number in sorted(found)]
@@ -410,6 +418,7 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
         try:
             issue = await self.user_tickets.read(key)
         except SEGithubError as error:
+            self.logger.error("Reading the ticket failed (%s).", type(error).__name__)
             raise self._source_error(error) from error
         if issue is None:
             return None
@@ -495,4 +504,5 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
                 state=state,
             )
             pairs.append((ticket.model_dump(mode="json"), issue.updated_at))
+        self.logger.debug("Listing %d tickets in the view %s.", len(pairs), chosen.value)
         return self._page(self._by_update(pairs, chosen), query.filters, offset, query.limit)

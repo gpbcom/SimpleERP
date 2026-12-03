@@ -51,18 +51,6 @@ class ReproductionRecord:
     # Internal Helpers Methods #
     ############################
 
-    def _refuse(self, message: str) -> SEReproductionRecordInvalid:
-        """Log a refusal and build its exception.
-
-        Args:
-            message (str): The sentence that says why the record is refused.
-
-        Returns:
-            SEReproductionRecordInvalid: The exception to raise.
-        """
-        self.logger.debug("Reproduction record refused: %s", message)
-        return SEReproductionRecordInvalid(message)
-
     def _read(self, path: Path, label: str) -> JsonTypes.Object:
         """Read a JSON object from a file.
 
@@ -79,9 +67,13 @@ class ReproductionRecord:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
-            raise self._refuse(f"The {label} file {path} cannot be read as JSON.") from error
+            message = f"The {label} file {path} cannot be read as JSON."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message) from error
         if not isinstance(data, dict):
-            raise self._refuse(f"The {label} file {path} must hold a JSON object.")
+            message = f"The {label} file {path} must hold a JSON object."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         self.logger.debug("Read the %s file %s.", label, path)
         return data
 
@@ -97,7 +89,9 @@ class ReproductionRecord:
             SEReproductionRecordInvalid: When a key is missing or unknown.
         """
         if sorted(data) != sorted(keys):
-            raise self._refuse(f"The {label} must have exactly the keys {', '.join(keys)}.")
+            message = f"The {label} must have exactly the keys {', '.join(keys)}."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
 
     def _strings(self, value: JsonTypes.Value, label: str) -> List[str]:
         """Check that a value is a list of non-empty strings.
@@ -113,7 +107,10 @@ class ReproductionRecord:
             SEReproductionRecordInvalid: When it is not a list of non-empty strings.
         """
         if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
-            raise self._refuse(f"The {label} must be a list of non-empty strings.")
+            message = f"The {label} must be a list of non-empty strings."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
+        self.logger.debug("Checked %d %s.", len(value), label)
         return [str(item) for item in value]
 
     def _existing(self, relative: str, label: str) -> Path:
@@ -132,7 +129,10 @@ class ReproductionRecord:
         root = self.root.resolve()
         found = (root / relative).resolve()
         if root not in found.parents or not found.is_file():
-            raise self._refuse(f"The {label} {relative} is not a file of the checkout.")
+            message = f"The {label} {relative} is not a file of the checkout."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
+        self.logger.debug("Found the %s %s.", label, relative)
         return found
 
     def _check_location(self, item: JsonTypes.Value) -> None:
@@ -145,18 +145,29 @@ class ReproductionRecord:
             SEReproductionRecordInvalid: When it is malformed or points at nothing.
         """
         if not isinstance(item, dict):
-            raise self._refuse("Every cause must be a JSON object.")
+            message = "Every cause must be a JSON object."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         self._check_keys(item, self.LOCATION_KEYS, "cause")
         path, line, explanation = item["path"], item["line"], item["explanation"]
         if not isinstance(path, str) or not path.strip():
-            raise self._refuse("The path of a cause must be a non-empty string.")
+            message = "The path of a cause must be a non-empty string."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         if not isinstance(explanation, str) or not explanation.strip():
-            raise self._refuse(f"The explanation of the cause at {path} must be a non-empty string.")
+            message = f"The explanation of the cause at {path} must be a non-empty string."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         if isinstance(line, bool) or not isinstance(line, int):
-            raise self._refuse(f"The line of the cause at {path} must be an integer.")
+            message = f"The line of the cause at {path} must be an integer."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
+        self.logger.debug("Checking the cause at %s line %d.", path, line)
         count = len(self._existing(path, "cause path").read_text(encoding="utf-8").splitlines())
         if not 1 <= line <= count:
-            raise self._refuse(f"The line {line} of the cause at {path} is outside the file, which has {count} lines.")
+            message = f"The line {line} of the cause at {path} is outside the file, which has {count} lines."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
 
     def _cause(self, cause: JsonTypes.Object) -> JsonTypes.Object:
         """Check the cause file of a reproduced bug.
@@ -174,20 +185,29 @@ class ReproductionRecord:
         causes, specs = cause["causes"], cause["specs"]
         pages = self._strings(specs, "cited specification pages")
         if not isinstance(causes, list):
-            raise self._refuse("The causes must be a list.")
+            message = "The causes must be a list."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         match cause["status"]:
             case "found":
                 if not causes:
-                    raise self._refuse("A found cause must locate at least one cause.")
+                    message = "A found cause must locate at least one cause."
+                    self.logger.error("Reproduction record refused: %s", message)
+                    raise SEReproductionRecordInvalid(message)
                 for item in causes:
                     self._check_location(item)
                 for page in pages:
                     self._existing(page, "specification page")
             case "unknown":
                 if causes or pages:
-                    raise self._refuse("An unknown cause must have no located cause and no specification page.")
+                    message = "An unknown cause must have no located cause and no specification page."
+                    self.logger.error("Reproduction record refused: %s", message)
+                    raise SEReproductionRecordInvalid(message)
             case _:
-                raise self._refuse("The status of the cause must be found or unknown.")
+                message = "The status of the cause must be found or unknown."
+                self.logger.error("Reproduction record refused: %s", message)
+                raise SEReproductionRecordInvalid(message)
+        self.logger.debug("Checked the cause file with the status %s.", cause["status"])
         return dict(cause)
 
     ############################
@@ -212,26 +232,38 @@ class ReproductionRecord:
             SEReproductionRecordInvalid: When an input is invalid.
         """
         if not re.fullmatch(r"[1-9][0-9]*", request):
-            raise self._refuse(f"The request {request!r} must be a positive integer.")
+            message = f"The request {request!r} must be a positive integer."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         if not re.fullmatch(self.COMMIT_PATTERN, commit):
-            raise self._refuse(f"The commit {commit!r} must be a full lower-case hash.")
+            message = f"The commit {commit!r} must be a full lower-case hash."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         self._check_keys(reproduction, self.REPRODUCTION_KEYS, "reproduction file")
         outcome = reproduction["outcome"]
         steps = self._strings(reproduction["steps"], "steps")
         evidence = self._strings(reproduction["evidence"], "evidence")
         if outcome not in self.OUTCOMES:
-            raise self._refuse(f"The outcome {outcome!r} must be one of {', '.join(self.OUTCOMES)}.")
+            message = f"The outcome {outcome!r} must be one of {', '.join(self.OUTCOMES)}."
+            self.logger.error("Reproduction record refused: %s", message)
+            raise SEReproductionRecordInvalid(message)
         recorded: Optional[JsonTypes.Object] = None
         if outcome == self.REPRODUCED:
             if not steps or not evidence:
-                raise self._refuse("A reproduced bug must have steps and evidence.")
+                message = "A reproduced bug must have steps and evidence."
+                self.logger.error("Reproduction record refused: %s", message)
+                raise SEReproductionRecordInvalid(message)
             unknown: JsonTypes.Object = {"status": "unknown", "causes": [], "specs": []}
             recorded = self._cause(cause) if cause is not None else unknown
         else:
             if cause is not None:
-                raise self._refuse("A cause file is only for a reproduced bug.")
+                message = "A cause file is only for a reproduced bug."
+                self.logger.error("Reproduction record refused: %s", message)
+                raise SEReproductionRecordInvalid(message)
             if outcome == "excluded_health_data" and (steps or evidence):
-                raise self._refuse("A bug excluded for health data must have no step and no evidence.")
+                message = "A bug excluded for health data must have no step and no evidence."
+                self.logger.error("Reproduction record refused: %s", message)
+                raise SEReproductionRecordInvalid(message)
         self.logger.debug("Built the record of request %s.", request)
         return {
             "request": int(request),

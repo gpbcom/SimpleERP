@@ -83,5 +83,6 @@ class ReportGuard:
         Returns:
             List[str]: The section's lines, or its ⚠️ line.
         """
+        self.logger.debug("Returning the lines of a section, or the one ⚠️ line that replaces them.")
         value, warning = self.call(title, source, timeout_s)
         return [str(line) for line in value] if isinstance(value, list) else [warning]

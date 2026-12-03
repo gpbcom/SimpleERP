@@ -88,6 +88,7 @@ class RepositoryPaths:
             folders[:] = [name for name in folders if name not in self.SKIPPED_FOLDERS]
             relative = Path(folder).relative_to(self.root)
             files.extend((relative / name).as_posix() for name in names)
+        self.logger.debug("Walked %d files in %s.", len(files), self.root)
         return files
 
     def _listing(self) -> Set[str]:
@@ -138,7 +139,9 @@ class RepositoryPaths:
             bool: ``True`` when a listed path ends with ``/<path>``.
         """
         self._listing()
-        return self.tails is not None and path in self.tails
+        ends = self.tails is not None and path in self.tails
+        self.logger.debug("%s ends a listed path: %s.", path, ends)
+        return ends
 
     def ignored(self, path: str) -> bool:
         """Tell whether git ignores a path: a build output, a log or a secret, which no commit ever holds.
@@ -165,4 +168,5 @@ class RepositoryPaths:
         names = {name.split("/", 1)[0] for name in self._listing()}
         if self.root.is_dir():
             names.update(entry.name for entry in self.root.iterdir() if entry.name != ".git")
+        self.logger.debug("Found %d root names in %s.", len(names), self.root)
         return names

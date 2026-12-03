@@ -52,6 +52,7 @@ class PlanRenderer:
         Returns:
             JsonTypes.Object: The calendar, the critical path, the scenarios, the tickets and the phases.
         """
+        self.logger.debug("Returning what the interactive page draws.")
         plan = self.plan
         rows = []
         for ticket in sorted(plan.nodes, key=plan.text.key):
@@ -107,6 +108,7 @@ class PlanRenderer:
         Returns:
             Dict[str, str]: Each ``__TOKEN__`` of the template and the text that replaces it.
         """
+        self.logger.debug("Returning the figures the page text quotes.")
         plan = self.plan
         k4, serial = plan.end("k4") / plan.per_day, plan.end("serial") / plan.per_day
         per_day_k4 = len(plan.soft) * plan.tokens / (plan.end("k4") / plan.per_day)
@@ -143,6 +145,7 @@ class PlanRenderer:
         Returns:
             Dict[str, str]: The ``__PHASE_LIGHT__`` and ``__PHASE_DARK__`` tokens of the template.
         """
+        self.logger.debug("Returning the CSS custom properties of the phase colours, light and dark.")
         phases: List[Dict[str, str]] = self.plan.phases
         light = ";".join(f"--p{i}:#{self.pages.phase_colour(int(p['number']))[0]}" for i, p in enumerate(phases))
         dark = ";".join(f"--p{i}:#{self.pages.phase_colour(int(p['number']))[1]}" for i, p in enumerate(phases))

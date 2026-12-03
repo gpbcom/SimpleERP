@@ -60,6 +60,7 @@ class RoleOrderer:
         Returns:
             Dict[str, str]: The role of each task.
         """
+        self.logger.debug("Return the role of each task ID of the contract.")
         roles: Dict[str, str] = {}
         for task in self.values.list_of(contract.get("tasks")):
             if isinstance(task, dict):
@@ -91,7 +92,7 @@ class RoleOrderer:
             for dependency in self.values.list_of(task.get("depends_on")):
                 if self.values.text_of(dependency) not in owners:
                     message = f"Task {self.values.text_of(task.get('id'))} depends on the unknown task {dependency!r}."
-                    self.logger.info(message)
+                    self.logger.error(message)
                     raise SETeamIntegrationError(message)
                 parent = owners[self.values.text_of(dependency)]
                 if parent != role:
@@ -100,7 +101,7 @@ class RoleOrderer:
         while len(ordered) < len(first):
             ready = [role for role in first if role not in ordered and before[role] <= set(ordered)]
             if not ready:
-                self.logger.info("The role dependencies of the contract form a cycle.")
+                self.logger.error("The role dependencies of the contract form a cycle.")
                 raise SETeamIntegrationError("The role dependencies of the contract form a cycle.")
             ordered.append(min(ready, key=lambda role: first[role]))
         self.logger.debug("The roles are integrated in the order %s.", ordered)

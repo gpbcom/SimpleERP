@@ -67,6 +67,7 @@ class FeatureBoard:
         try:
             board = self.reader.mapping(json.loads(Path(path).read_text(encoding="utf-8")))
         except (OSError, json.JSONDecodeError) as error:
+            self.logger.error("The board file %s cannot be read.", path)
             raise self.reader.refuse(f"The board file {path} cannot be read.") from error
         project = self.reader.mapping(board.get("project"))
         found = {
@@ -75,6 +76,7 @@ class FeatureBoard:
             "backlog": self.reader.mapping(project.get("status")).get("backlog"),
         }
         if not all(isinstance(value, str) and value for value in found.values()):
+            self.logger.error("The board file %s lacks an identifier.", path)
             raise self.reader.refuse(
                 f"The board file {path} lacks the project, its status field or its backlog option."
             )

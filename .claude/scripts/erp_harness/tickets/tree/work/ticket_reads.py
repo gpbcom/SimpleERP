@@ -96,6 +96,7 @@ class TicketReads:
         Returns:
             str: The diff, of the ticket's own files only.
         """
+        self.logger.debug("Diff: top %s, ticket %s.", top, ticket)
         top = self.homes.require_home(top, ticket)
         base = from_tree or self.git.head(top)
         options = ["--name-status"] if name_only else ["--no-color"]

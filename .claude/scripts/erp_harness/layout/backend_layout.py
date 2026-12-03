@@ -74,13 +74,15 @@ class BackendLayout:
             bool: True for ``backend/<name>`` that is no library folder.
         """
         parts = folder.strip("/").split("/")
-        return (
+        found = (
             len(parts) == 2
             and parts[0] == self.BACKEND
             and parts[1] not in self.LIBRARY_FOLDERS
             and self._visible(parts[1])
             and "." not in parts[1]
         )
+        self.logger.debug("%s is a service folder: %s.", folder, found)
+        return found
 
     def service_of(self, path: str) -> Optional[str]:
         """Return the service folder a path, read as text, sits in.
@@ -93,7 +95,9 @@ class BackendLayout:
         """
         parts = path.strip("/").split("/")
         folder = "/".join(parts[:2])
-        return folder if len(parts) >= 2 and self.is_service_folder(folder) else None
+        service = folder if len(parts) >= 2 and self.is_service_folder(folder) else None
+        self.logger.debug("%s sits in the service %s.", path, service)
+        return service
 
     def service_folders(self) -> List[str]:
         """Return the service folders of the tree.
@@ -106,12 +110,15 @@ class BackendLayout:
         """
         backend = self.root / self.BACKEND
         if not backend.is_dir():
+            self.logger.debug("The tree has no %s folder.", self.BACKEND)
             return []
-        return sorted(
+        found = sorted(
             f"{self.BACKEND}/{p.name}"
             for p in backend.iterdir()
             if p.is_dir() and self.is_service_folder(f"{self.BACKEND}/{p.name}") and (p / self.SERVICE_MARKER).is_file()
         )
+        self.logger.debug("Found %d service folders.", len(found))
+        return found
 
     def package_folders(self) -> List[str]:
         """Return every Python package folder of the tree: the shared models, the libraries, the services, the plugins.
@@ -120,7 +127,9 @@ class BackendLayout:
             List[str]: The folders relative to the root, sorted.
         """
         found = {p.relative_to(self.root).as_posix() for pattern in self.PACKAGE_GLOBS for p in self.root.glob(pattern)}
-        return sorted({folder for folder in found if (self.root / folder).is_dir()} | set(self.service_folders()))
+        folders = sorted({folder for folder in found if (self.root / folder).is_dir()} | set(self.service_folders()))
+        self.logger.debug("Found %d package folders.", len(folders))
+        return folders
 
     def package_of(self, path: str) -> Optional[str]:
         """Return the Python package folder a path, read as text, belongs to.
@@ -135,9 +144,12 @@ class BackendLayout:
         for pattern in self.PACKAGE_GLOBS:
             depth = pattern.count("/") + 1
             if len(parts) > depth and Path("/".join(parts[:depth])).match(pattern):
+                self.logger.debug("%s belongs to the package %s.", path, "/".join(parts[:depth]))
                 return "/".join(parts[:depth])
         service = self.service_of(path)
-        return service if service and len(parts) > service.count("/") + 1 else None
+        package = service if service and len(parts) > service.count("/") + 1 else None
+        self.logger.debug("%s belongs to the package %s.", path, package)
+        return package
 
     def distributions(self) -> Dict[str, str]:
         """Return the folder of each workspace distribution, by its normalised name.

@@ -68,7 +68,7 @@ async def list_audit(
             }
         )
     except (SEInvalidAuditQueryException, ValidationError) as error:
-        logger.warning("Refused an invalid audit query: %s.", type(error).__name__)
+        logger.error("Refused an invalid audit query: %s.", type(error).__name__)
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)) from error
     page = await service.list(query)
     logger.info("Answered an audit page of %d entries.", len(page.entries))

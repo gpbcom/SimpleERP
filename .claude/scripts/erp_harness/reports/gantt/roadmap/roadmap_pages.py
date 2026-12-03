@@ -118,7 +118,7 @@ class RoadmapPages:
             text = (self.paths.roadmap / page).read_text(encoding="utf-8")
             title = self.PHASE_TITLE.search(text)
             if not title or int(title.group(1)) != number:
-                self.logger.info("The title of %s does not name P%d.", page, number)
+                self.logger.error("The title of %s does not name P%d.", page, number)
                 raise SERoadmapMismatchError(
                     f"{self.paths.ROADMAP_PATH}/{page}: its title must read '# 🛣️ P{number}: <name>'."
                 )
@@ -143,6 +143,7 @@ class RoadmapPages:
         Returns:
             Dict[str, Dict[str, str]]: For each ticket ID, its ``phase``, ``sprint`` and ``title``.
         """
+        self.logger.debug("Returning each ticket's phase, sprint and title, read from the phase pages.")
         rows: Dict[str, Dict[str, str]] = {}
         for phase, name in self.phase_pages():
             lines = (self.paths.roadmap / name).read_text(encoding="utf-8").splitlines()
@@ -178,6 +179,9 @@ class RoadmapPages:
         Returns:
             Optional[JsonTypes.Object]: The ``months`` and the ``end``, or ``None`` when no phase has dates.
         """
+        self.logger.debug(
+            "Returning the length in months and the last day of the roadmap's own plan, from the phases' dates."
+        )
         starts = [p["start"] for p in found if p["start"]]
         ends = [p["end"] for p in found if p["end"]]
         if not starts or not ends:

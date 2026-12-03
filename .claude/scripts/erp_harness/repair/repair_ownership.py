@@ -47,6 +47,7 @@ class RepairOwnership:
         Returns:
             Dict[str, List[str]]: The files of each role.
         """
+        self.logger.debug("Return the file ownership of the contract the state was opened with.")
         value = state.get("file_ownership")
         owned = value if isinstance(value, dict) else {}
         return {str(role): self.string_list(paths) for role, paths in owned.items()}
@@ -61,6 +62,7 @@ class RepairOwnership:
         Returns:
             List[str]: The roles.
         """
+        self.logger.debug("Return the roles owning a file.")
         exact = [role for role, paths in ownership.items() if file in paths]
         if exact:
             return exact
@@ -86,6 +88,7 @@ class RepairOwnership:
         Returns:
             List[str]: The files.
         """
+        self.logger.debug("Return the files a finding is about.")
         assigned = self.string_list(finding.get("files"))
         if assigned:
             return assigned
@@ -99,6 +102,7 @@ class RepairOwnership:
             finding (JsonTypes.Object): The finding.
             ownership (Dict[str, List[str]]): The files of each role.
         """
+        self.logger.debug("Set the roles and the unowned files of a finding from the contract ownership.")
         roles: List[str] = []
         unowned: List[str] = []
         for file in self.files_of(finding):

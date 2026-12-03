@@ -53,19 +53,19 @@ class PlanReader:
         """
         blocks = list(self.JSON_BLOCK.finditer(text))
         if len(blocks) != 1:
-            self.logger.info("The plan holds %d json blocks.", len(blocks))
+            self.logger.error("The plan holds %d json blocks.", len(blocks))
             raise SEPlanError(f"expected exactly one ```json block, found {len(blocks)}")
         try:
             graph = json.loads(blocks[0].group(1))
         except json.JSONDecodeError as error:
-            self.logger.info("The json block of the plan does not parse.")
+            self.logger.error("The json block of the plan does not parse.")
             raise SEPlanError(f"the json block does not parse: {error}") from error
         if not isinstance(graph, list) or not all(isinstance(task, dict) for task in graph):
-            self.logger.info("The json block of the plan is not an array of objects.")
+            self.logger.error("The json block of the plan is not an array of objects.")
             raise SEPlanError("the json block is not an array of task objects")
         for task in graph:
             for key in self.TASK_KEYS:
                 if key not in task:
-                    self.logger.info("A task of the plan has no %s.", key)
+                    self.logger.error("A task of the plan has no %s.", key)
                     raise SEPlanError(f"task {task.get('id', '?')} has no {key!r}")
         return blocks[0], graph

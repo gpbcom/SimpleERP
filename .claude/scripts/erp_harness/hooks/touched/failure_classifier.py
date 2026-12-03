@@ -79,13 +79,17 @@ class FailureClassifier:
         """
         found = self.NO_MODULE.search(line) or self.NO_NAME.search(line)
         if not found:
+            self.logger.debug("The collection error imports no missing module.")
             return None
         module = found.group(1)
         top = module.split(".")[0]
         if top in self.TEST_MODULE_ROOTS:
+            self.logger.debug("The missing module %s is a test module: the error is real.", top)
             return None
         if top.startswith("erp_") or (checks is not None and checks.failures.first_party(top, root)):
+            self.logger.debug("The missing module %s is code not written yet.", module)
             return module
+        self.logger.debug("The missing module %s is not the repository's: the error is real.", top)
         return None
 
     def _classify_collection(self, out: str, root: Path, checks: Optional[CheckTools]) -> Tuple[bool, str]:
@@ -101,6 +105,7 @@ class FailureClassifier:
         """
         headers = list(self.COLLECT_SECTION.finditer(out))
         if not headers:
+            self.logger.debug("The collection output has no error section: it blocks.")
             return True, ""
         expected: List[str] = []
         for index, header in enumerate(headers):
@@ -111,8 +116,10 @@ class FailureClassifier:
             errors = [line for line in body.splitlines() if line.startswith("E ")]
             module = self._expected_import(errors[-1], root, checks) if errors else None
             if module is None:
+                self.logger.debug("A collection error is real: it blocks.")
                 return True, ""
             expected.append(f"{header.group(1)} imports {module}")
+        self.logger.debug("Every one of %d collection errors imports code not written yet.", len(expected))
         return False, f"tests that import code not written yet, as expected: {'; '.join(expected)}."
 
     def _classify_typescript(self, out: str, tests_only: bool) -> Tuple[bool, str]:
@@ -126,17 +133,21 @@ class FailureClassifier:
             Tuple[bool, str]: Whether it blocks, and the note when it does not.
         """
         if not tests_only:
+            self.logger.debug("The change is not made only of tests: the type check blocks.")
             return True, ""
         errors = [*self.TS_ERROR.findall(out), *[("", text) for text in self.NODE_ERROR.findall(out)]]
         if not errors:
+            self.logger.debug("The output holds no type error: it blocks.")
             return True, ""
         modules: List[str] = []
         for code, text in errors:
             found = self.TS_MISSING.search(text)
             module = (found.group(1) or found.group(2)) if found else ""
             if (code and code not in self.TS_MISSING_CODES) or not module.startswith(self.PROJECT_MODULE_PREFIXES):
+                self.logger.debug("A type error is real: it blocks.")
                 return True, ""
             modules.append(module)
+        self.logger.debug("Every one of %d type errors is a project module not written yet.", len(errors))
         return False, f"tests that import code not written yet, as expected: {', '.join(sorted(set(modules)))}."
 
     def _classify_pytest(self, out: str, others: Set[str]) -> Tuple[bool, str]:
@@ -150,6 +161,7 @@ class FailureClassifier:
             Tuple[bool, str]: Whether it blocks, and the note when it does not.
         """
         failing = set(self.PYTEST_FAILED.findall(out))
+        self.logger.debug("%d test files fail, %d belong to other tasks.", len(failing), len(failing & others))
         if failing and failing <= others:
             return False, f"only tests of the ticket's other tasks fail ({', '.join(sorted(failing))}): left to them."
         return True, ""
@@ -174,6 +186,7 @@ class FailureClassifier:
         Returns:
             Tuple[bool, str]: Whether it blocks, and the note when it does not.
         """
+        self.logger.debug("Classifying a failed command of the kind %s.", kind or "(none)")
         if kind == "pytest-collect":
             return self._classify_collection(out, root, checks)
         if kind == "typescript":
@@ -195,5 +208,8 @@ class FailureClassifier:
             bool: ``True`` when the environment, not the worker, is at fault.
         """
         if code == self.NOT_FOUND_CODE or self.MISSING_TOOL.search(out):
+            self.logger.debug("The command failed on a missing tool, with exit code %d.", code)
             return True
-        return checks is not None and bool(checks.failures.environment_failure(code, out, root))
+        missing = checks is not None and bool(checks.failures.environment_failure(code, out, root))
+        self.logger.debug("The environment is at fault: %s.", missing)
+        return missing

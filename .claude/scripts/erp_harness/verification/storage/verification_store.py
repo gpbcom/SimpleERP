@@ -53,8 +53,9 @@ class VerificationStore:
         """
         done = self.git.git(top, "rev-parse", "--path-format=absolute", "--git-common-dir")
         if done.returncode != 0:
-            self.logger.info("The git common directory cannot be found.")
-            raise SEVerificationError("The git common directory cannot be found.")
+            refusal = SEVerificationError("The git common directory cannot be found.")
+            self.logger.error("%s", refusal)
+            raise refusal
         return Path(done.stdout.strip()) / "erp" / ticket / "verifications"
 
     def load_all(self, top: Path, ticket: str) -> List[JsonTypes.Object]:
@@ -69,9 +70,12 @@ class VerificationStore:
         """
         folder = self.store_dir(top, ticket)
         if not folder.is_dir():
+            self.logger.debug("The ticket %s has no verification folder.", ticket)
             return []
         files = sorted((path for path in folder.glob("*.json") if path.stem.isdigit()), key=lambda path: int(path.stem))
-        return [json.loads(path.read_text(encoding="utf-8")) for path in files]
+        records = [json.loads(path.read_text(encoding="utf-8")) for path in files]
+        self.logger.debug("Read %d verification records of %s.", len(records), ticket)
+        return records
 
     def latest(self, top: Path, ticket: str) -> Optional[JsonTypes.Object]:
         """Return the latest record of a ticket.
@@ -84,7 +88,10 @@ class VerificationStore:
             Optional[JsonTypes.Object]: The record, or ``None`` when the ticket has none.
         """
         records = self.load_all(top, ticket)
-        return records[-1] if records else None
+        if not records:
+            self.logger.debug("The ticket %s has no verification record.", ticket)
+            return None
+        return records[-1]
 
     def require_latest(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the latest record of a ticket, or refuse when it has none.
@@ -101,8 +108,9 @@ class VerificationStore:
         """
         record = self.latest(top, ticket)
         if record is None:
-            self.logger.info("The ticket %s has no verification.", ticket)
-            raise SEVerificationError(f"The ticket {ticket} has no verification.")
+            refusal = SEVerificationError(f"The ticket {ticket} has no verification.")
+            self.logger.error("%s", refusal)
+            raise refusal
         return record
 
     def save(self, top: Path, record: JsonTypes.Object) -> None:
@@ -139,5 +147,6 @@ class VerificationStore:
         try:
             return int(str(json.loads(path.read_text(encoding="utf-8")).get("cycle", 0)))
         except (OSError, ValueError) as error:
-            self.logger.info("The repair state cannot be read.")
-            raise SEVerificationError(f"The repair state cannot be read: {type(error).__name__}.") from error
+            refusal = SEVerificationError(f"The repair state cannot be read: {type(error).__name__}.")
+            self.logger.error("%s", refusal)
+            raise refusal from error

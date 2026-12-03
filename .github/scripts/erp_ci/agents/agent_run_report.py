@@ -80,6 +80,7 @@ class AgentRunReport:
             float: The number.
         """
         if isinstance(value, bool) or not isinstance(value, (int, float)):
+            self.logger.debug("The value is no number: it counts as zero.")
             return 0.0
         return float(value)
 

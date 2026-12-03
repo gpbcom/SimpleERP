@@ -57,6 +57,9 @@ class FixPullRequestCommand(CiCommand):
         if path:
             with Path(path).open("a", encoding="utf-8") as file:
                 file.write(f"{line}\n")
+            self.logger.debug("Appended an output line.")
+        else:
+            self.logger.debug("GITHUB_OUTPUT is not set.")
 
     ############################
     # Publicly Exposed Methods #
@@ -84,19 +87,23 @@ class FixPullRequestCommand(CiCommand):
         opening.add_argument("--green-record", required=True, type=Path)
         opening.add_argument("--run-url", required=True)
         args = parser.parse_args(argv)
+        self.logger.debug("Running the %s command for the issue %d.", args.command, args.issue)
         maker = FixPullRequest(args.repo)
         try:
             if args.command == "branch":
                 name = maker.branch(args.issue, args.base)
+                self.logger.info("Created or reused the branch %s.", name)
                 print(f"branch: {name}")
                 self._output(f"branch={name}")
             else:
                 number = maker.open(
                     args.issue, args.branch, args.base, args.red_record, args.green_record, args.run_url
                 )
+                self.logger.info("Opened or updated the pull request %d.", number)
                 print(f"pull-request: {number}")
                 self._output(f"number={number}")
         except SEFixRecordsRefused as error:
+            self.logger.error("The records are refused: %s.", type(error).__name__)
             print(str(error), file=sys.stderr)
             return 2
         return 0

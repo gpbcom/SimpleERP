@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import logging
-from logging import Logger, LogRecord
+from logging import Logger, LogRecord, getLogger
 from types import TracebackType
 from typing import List, Optional, Type
 
@@ -16,26 +16,35 @@ class LogCapture(logging.Handler):
         level (int): The lowest level captured.
         previous_level (Optional[int]): The logger's own level before ``attach``, or ``None`` when not attached.
         target (Optional[Logger]): The logger the handler is attached to, or ``None`` when detached.
+        logger (Logger): Logger instance.
 
     Notes:
-        - This class is a data holder that runs for every log event, so it does not log itself, as AGENT.md
-          "Logging" allows. A log call here would also feed back into its own records.
+        - ``emit`` runs for every log event, so it stays silent: a log call there would feed back into its own
+          records. ``attach`` and ``detach`` log before the handler is added and after it is removed, so that their
+          own lines are never captured.
         - **The logger's level is lowered while attached and restored by ``detach``**, so a capture never changes the
           level a test sees afterwards.
     """
 
-    def __init__(self, logger_name: Optional[str] = None, level: int = logging.DEBUG) -> None:
+    def __init__(
+        self,
+        logger_name: Optional[str] = None,
+        level: int = logging.DEBUG,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Create a capture, not yet attached.
 
         Args:
             logger_name (Optional[str]): The logger to capture, or ``None`` for the root logger.
             level (int): The lowest level to capture.
+            logger (Optional[Logger]): Logger to use. A logger named after the module is created when it is ``None``.
         """
         super().__init__(level)
         self.records: List[LogRecord] = []
         self.logger_name = logger_name
         self.previous_level: Optional[int] = None
         self.target: Optional[Logger] = None
+        self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Publicly Exposed Methods #
@@ -54,6 +63,7 @@ class LogCapture(logging.Handler):
         if self.target is not None:
             return
         logger = logging.getLogger(self.logger_name)
+        self.logger.debug("Attaching to the logger %r at level %d.", self.logger_name, self.level)
         self.previous_level = logger.level
         if logger.getEffectiveLevel() > self.level:
             logger.setLevel(self.level)
@@ -67,8 +77,10 @@ class LogCapture(logging.Handler):
         self.target.removeHandler(self)
         if self.previous_level is not None:
             self.target.setLevel(self.previous_level)
+        name = self.target.name
         self.target = None
         self.previous_level = None
+        self.logger.debug("Detached from the logger %r.", name)
 
     def messages(self, level: Optional[int] = None) -> List[str]:
         """Return the formatted messages captured.
@@ -103,6 +115,7 @@ class LogCapture(logging.Handler):
         Returns:
             LogCapture: This capture.
         """
+        self.logger.debug("Entering a log capture.")
         self.attach()
         return self
 

@@ -61,7 +61,9 @@ class RecordApprovalCommand(CiCommand):
         parser.add_argument("--comment-url", required=True)
         parser.add_argument("--reason", default="")
         args = parser.parse_args(argv)
+        self.logger.debug("Recording the decision %s on #%d.", args.decision, args.number)
         recorder = RecordApproval(args.repo, args.number, args.kind)
         outcome = recorder.record(args.decision, args.maintainer, args.decided_at, args.comment_url, args.reason)
+        self.logger.info("Recorded the decision on #%d.", args.number)
         print(f"#{args.number}: {outcome}.")
         return 0

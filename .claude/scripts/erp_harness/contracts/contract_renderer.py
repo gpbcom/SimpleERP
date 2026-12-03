@@ -96,6 +96,7 @@ class ContractRenderer:
         Returns:
             List[str]: The rows, files sorted, each with its owner, its gap or its overlap.
         """
+        self.logger.debug("Write one table row per file of the study note and of the ownership map.")
         owners: Dict[str, List[str]] = {}
         ownership = contract.get("file_ownership")
         if isinstance(ownership, dict):
@@ -127,6 +128,7 @@ class ContractRenderer:
         Returns:
             str: The bullet, with the acceptance and its reason when the flag is accepted.
         """
+        self.logger.debug("Write one flag as a bullet.")
         accepted = flag.get("accepted")
         line = f"- {flag.get('kind')} `{flag.get('code')}`: {flag.get('message')}"
         if isinstance(accepted, dict):

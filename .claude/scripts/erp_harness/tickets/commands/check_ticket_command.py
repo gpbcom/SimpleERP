@@ -66,6 +66,7 @@ class CheckTicketCommand(HarnessCommand):
         Returns:
             Optional[Tuple[str, Path]]: The ID and the root, or ``None`` when the arguments are wrong.
         """
+        self.logger.debug("Parse: %d argv.", len(argv))
         root = self.root
         args = list(argv)
         if self.ROOT_OPTION in args:

@@ -81,6 +81,7 @@ class BudgetsRouter(ResourceRouter):
         """
         body = status.model_dump(mode="json")
         body["request_id"] = body.pop("request")
+        self.logger.debug("Built the answer of the status of request %s.", body["request_id"])
         return body
 
     def _notice_of(self, notice: BudgetNotice) -> Dict[str, JsonValue]:
@@ -95,6 +96,7 @@ class BudgetsRouter(ResourceRouter):
         body = notice.model_dump(mode="json")
         body["request_id"] = body.pop("request")
         body["kind"] = body.pop("notice_kind")
+        self.logger.debug("Built the answer of the notice of request %s.", body["request_id"])
         return body
 
     def _amount_of(self, payload: Dict[str, JsonValue]) -> Decimal:
@@ -111,7 +113,7 @@ class BudgetsRouter(ResourceRouter):
         """
         raw = payload.get("amount_eur")
         if sorted(payload) != list(self.BODY_KEYS) or isinstance(raw, bool) or not isinstance(raw, (str, int)):
-            self.logger.warning("Refused a budget body that is not an amount.")
+            self.logger.error("Refused a budget body that is not an amount.")
             raise SERequestBudgetInvalidAmountEur(
                 f"Invalid amount_eur: {raw!r}. "  # noqa: E501
                 "Must be the only key of the body, a number of euros."
@@ -119,7 +121,7 @@ class BudgetsRouter(ResourceRouter):
         try:
             return Decimal(str(raw).strip())
         except InvalidOperation as error:
-            self.logger.warning("Refused a budget that is not a number.")
+            self.logger.error("Refused a budget that is not a number.")
             raise SERequestBudgetInvalidAmountEur(
                 f"Invalid amount_eur: {raw!r}. "  # noqa: E501
                 "Must be a number of euros."
@@ -136,6 +138,7 @@ class BudgetsRouter(ResourceRouter):
         Returns:
             APIRouter: The router of the budgets, their admission and their notices.
         """
+        self.logger.debug("Building the router of the budgets.")
         read = [Depends(RoleGuard(self.READERS, self.logger))]
         write = [Depends(RoleGuard(self.SETTERS, self.logger))]
         router = APIRouter(tags=["Budgets"])
@@ -167,6 +170,7 @@ class BudgetsRouter(ResourceRouter):
             dependencies=read,
             summary="Page the notices to the maintainers, newest first.",
         )
+        self.logger.info("Built the router of the budgets with %d routes.", len(router.routes))
         return router
 
     async def set_budget(
@@ -192,6 +196,7 @@ class BudgetsRouter(ResourceRouter):
         saved = await self.budgets.set_budget(request_id, self._amount_of(payload), role)
         body = saved.model_dump(mode="json")
         body["request_id"] = body.pop("request")
+        self.logger.info("Set the budget of request %d as the role %s.", request_id, role.value)
         return body
 
     async def budget(
@@ -205,7 +210,9 @@ class BudgetsRouter(ResourceRouter):
         Returns:
             Dict[str, JsonValue]: The budget, the spend, the share and the state.
         """
-        return self._status_of(await self.budgets.status(request_id))
+        answer = self._status_of(await self.budgets.status(request_id))
+        self.logger.info("Answered the budget of request %d.", request_id)
+        return answer
 
     async def run_admission(
         self,
@@ -224,6 +231,7 @@ class BudgetsRouter(ResourceRouter):
             Dict[str, JsonValue]: The decision, the turn limit of the kind and the status.
         """
         admission = await self.admission.admit(request_id, kind)
+        self.logger.info("Answered the run admission of request %d.", request_id)
         return {
             "request_id": admission.request,
             "kind": admission.work_kind,
@@ -252,5 +260,5 @@ class BudgetsRouter(ResourceRouter):
         every = await self.budgets.notices_repository.list((0, BudgetService.NOTICES_LIMIT))
         start = (page - self.PAGE_MIN) * size
         items: List[JsonValue] = [self._notice_of(notice) for notice in every[start : start + size]]
-        self.logger.debug("Answered a page of %d notices.", len(items))
+        self.logger.info("Answered a page of %d notices.", len(items))
         return {"items": items, "page": page, "size": size, "total": len(every)}

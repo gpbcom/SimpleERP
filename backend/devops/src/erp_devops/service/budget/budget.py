@@ -273,9 +273,11 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         """
         status = await self.status(request)
         if status.amount_eur is None:
+            self.logger.debug("Request %d has no budget, so no notice is raised.", request)
             return status
         for threshold in status.thresholds_reached:
             await self._notify(status, status.amount_eur, BudgetNoticeKind.WARNING, threshold)
         if status.state == BudgetState.REACHED:
             await self._notify(status, status.amount_eur, BudgetNoticeKind.REACHED, self.FULL_PCT)
+        self.logger.info("Evaluated request %d, state %s.", request, status.state.value)
         return status

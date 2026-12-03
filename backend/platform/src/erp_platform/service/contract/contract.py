@@ -121,6 +121,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
             place, name = parameter.get("in"), parameter.get("name")
             if isinstance(place, str) and isinstance(name, str):
                 indexed[self._pointer(self._pointer("", place), name)[1:]] = parameter
+        self.logger.debug("Indexed %d parameters.", len(indexed))
         return indexed
 
     def _compare_operation(
@@ -137,6 +138,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         new_parameters = self._parameters_of(after)
         for key in self._parameters_of(before):
             if key not in new_parameters:
+                self.logger.debug("A parameter was removed at %s.", location)
                 found.append(
                     ContractChange(
                         kind=ContractChangeKind.PARAMETER_REMOVED,
@@ -176,6 +178,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         """
         before, after = self._child(baseline, self.PATHS), self._child(current, self.PATHS)
         root = self._pointer("#", self.PATHS)
+        self.logger.debug("Compared %d committed paths.", len(before))
         for path, item in before.items():
             location = self._pointer(root, path)
             if path in after:
@@ -194,6 +197,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
             location (str): The pointer of the node.
             found (List[ContractChange]): Where the changes are added.
         """
+        self.logger.debug("Compared the node at %s.", location)
         if any(before.get(keyword) != after.get(keyword) for keyword in self.TYPE_KEYWORDS):
             found.append(ContractChange(kind=ContractChangeKind.TYPE_CHANGED, location=location))
         new_properties = self._child(after, self.PROPERTIES)
@@ -224,6 +228,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
         before = self._child(self._child(baseline, self.COMPONENTS), self.SCHEMAS)
         after = self._child(self._child(current, self.COMPONENTS), self.SCHEMAS)
         root = self._pointer(self._pointer("#", self.COMPONENTS), self.SCHEMAS)
+        self.logger.debug("Compared %d committed schemas.", len(before))
         for name, schema in before.items():
             location = self._pointer(root, name)
             if name in after:

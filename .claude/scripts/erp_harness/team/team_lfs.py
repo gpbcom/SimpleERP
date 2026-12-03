@@ -58,6 +58,7 @@ class TeamLfs:
         Returns:
             bool: Whether no LFS file holds its content.
         """
+        self.logger.debug("Tell whether every file of the worktree stored in Git LFS is checked out as its pointer.")
         names = [name for name in self.git.git(top, "ls-files", "-z", "--", self.LFS_FILES)[1].split("\0") if name]
         for name in names:
             path = top / name

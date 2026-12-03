@@ -68,9 +68,13 @@ class EditedFileFormatter:
                 ["git", "rev-parse", "--show-toplevel"], cwd=folder, capture_output=True, text=True, check=False
             )
         except (FileNotFoundError, NotADirectoryError):
+            self.logger.debug("The folder %s cannot be read by git.", folder)
             return None
         out = result.stdout.strip()
-        return Path(out).resolve() if result.returncode == 0 and out else None
+        if result.returncode != 0 or not out:
+            self.logger.debug("The folder %s is outside a work tree.", folder)
+            return None
+        return Path(out).resolve()
 
     def _load_formatters(self, top: Path) -> List[JsonTypes.Object]:
         """Load the catalogue of the work tree, else the one beside the hook.
@@ -103,6 +107,7 @@ class EditedFileFormatter:
         """
         parts = formatter.get("run")
         if not isinstance(parts, list):
+            self.logger.debug("The formatter %s has no command.", formatter.get("name"))
             return []
         return [str(part).replace("{file}", relative) for part in parts]
 
@@ -122,7 +127,9 @@ class EditedFileFormatter:
         """
         needs = formatter.get("needs")
         names = [needs] if isinstance(needs, str) else needs if isinstance(needs, list) else []
-        return all((top / str(name)).exists() for name in names)
+        ready = all((top / str(name)).exists() for name in names)
+        self.logger.debug("The formatter needs %d paths: ready is %s.", len(names), ready)
+        return ready
 
     def _run_formatter(self, formatter: JsonTypes.Object, top: Path, relative: str) -> FormatOutcome:
         """Run one formatter on one file.
@@ -170,16 +177,21 @@ class EditedFileFormatter:
             Optional[Path]: The resolved file, or ``None`` when the call is no edit or the file does not exist.
         """
         if not isinstance(payload, dict) or payload.get("tool_name") not in self.TOOLS:
+            self.logger.debug("The payload is no edit tool call.")
             return None
         tool_input = payload.get("tool_input")
         raw = tool_input.get("file_path") if isinstance(tool_input, dict) else None
         if not raw or not isinstance(raw, str):
+            self.logger.debug("The edit tool call names no file.")
             return None
         path = Path(raw)
         if not path.is_absolute():
             path = Path(str(payload.get("cwd") or ".")) / path
         path = path.resolve()
-        return path if path.is_file() else None
+        if not path.is_file():
+            self.logger.debug("The edited file %s does not exist.", path)
+            return None
+        return path
 
     ############################
     # Publicly Exposed Methods #
@@ -197,13 +209,16 @@ class EditedFileFormatter:
         """
         path = self._edited_file(payload)
         if path is None:
+            self.logger.debug("No edited file to format.")
             return FormatOutcome(0, None)
         top = self._top_of(path.parent)
         if top is None:
+            self.logger.debug("The edited file is outside a work tree: it is left as it is.")
             return FormatOutcome(0, None)
         try:
             relative = path.relative_to(top).as_posix()
         except ValueError:
+            self.logger.debug("The edited file is outside %s: it is left as it is.", top)
             return FormatOutcome(0, None)
         for formatter in self._load_formatters(top):
             if re.search(str(formatter.get("match", "")), relative):

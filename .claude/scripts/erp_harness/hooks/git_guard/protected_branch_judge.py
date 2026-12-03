@@ -56,10 +56,13 @@ class ProtectedBranchJudge:
                 if not word.startswith("-") and (index == 0 or words[index - 1] != "--onto")
             ]
             if len(positional) >= 2 and positional[1] in self.PROTECTED:
+                self.logger.debug("A rebase of the protected branch %s is found.", positional[1])
                 return positional[1]
             if len(positional) < 2 and branch in self.PROTECTED:
+                self.logger.debug("A rebase of the current protected branch %s is found.", branch)
                 return branch
         if self.RESET.search(command) and branch == "master":
+            self.logger.debug("A reset of the branch master is found.")
             return branch
         for push in self.PUSH.finditer(command):
             words = push.group(1).split()
@@ -67,5 +70,7 @@ class ProtectedBranchJudge:
             for word in words:
                 name = word.lstrip("+").split(":")[-1]
                 if name in self.PROTECTED and (forced or word.startswith(("+", ":"))):
+                    self.logger.debug("A forced push or delete of the protected branch %s is found.", name)
                     return name
+        self.logger.debug("The command rewrites no protected branch.")
         return ""

@@ -45,7 +45,7 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
     ############################
 
     def _refuse(self, error: Exception) -> SEConfigFileUnreadableError:
-        """Log a read failure and build the exception to raise.
+        """Build the exception for a read failure.
 
         Args:
             error (Exception): The cause of the failure.
@@ -53,7 +53,6 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
         Returns:
             SEConfigFileUnreadableError: The exception to raise from ``error``.
         """
-        self.logger.error("Cannot read the configuration file %s: %s.", self.path, type(error).__name__)
         return SEConfigFileUnreadableError(f"Cannot read the configuration file {str(self.path)!r}.")
 
     def _read_file(self) -> Dict[str, JsonValue]:
@@ -70,11 +69,13 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
             with self.path.open(encoding="utf-8") as stream:
                 document = yaml.safe_load(stream)
         except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+            self.logger.error("Cannot read the configuration file %s: %s.", self.path, type(error).__name__)
             raise self._refuse(error) from error
         if document is None:
             document = {}
         if not isinstance(document, dict):
             cause = TypeError("The top level is not a mapping")
+            self.logger.error("Cannot read the configuration file %s: %s.", self.path, type(cause).__name__)
             raise self._refuse(cause) from cause
         self.logger.info("Read the configuration file %s.", self.path)
         return document

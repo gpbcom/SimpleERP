@@ -110,7 +110,9 @@ class ReadmeSources:
         """
         command = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
         out = subprocess.run(command, cwd=self.root, capture_output=True, text=True, check=True).stdout
-        return sorted(name for name in out.split("\0") if name and os.path.lexists(self.root / name))
+        names = sorted(name for name in out.split("\0") if name and os.path.lexists(self.root / name))
+        self.logger.debug("Listed %d files of the tree.", len(names))
+        return names
 
     def readme_folders(self) -> List[str]:
         """Return every folder whose README must follow the shape, relative to the root.
@@ -125,6 +127,7 @@ class ReadmeSources:
             if self.EXCLUDED_PARTS & set(name.split("/")[:-1]) or (self.root / name).is_symlink():
                 continue
             folders.append(name.rsplit("/", 1)[0])
+        self.logger.debug("Found %d folders with a README to check.", len(folders))
         return folders
 
     def sources(self, folder: str, names: Optional[List[str]] = None) -> List[str]:
@@ -146,6 +149,7 @@ class ReadmeSources:
                 continue
             if name.endswith(self.CODE_SUFFIXES) and (self.root / name).is_file():
                 found.append(name)
+        self.logger.debug("Found %d sources in %s.", len(found), folder)
         return found
 
     def content(self, name: str) -> bytes:
@@ -164,13 +168,16 @@ class ReadmeSources:
         try:
             manifest = json.loads(data)
         except ValueError:
+            self.logger.warning("%s is not valid JSON, so it is read as it is.", name)
             return data
         if not isinstance(manifest, dict):
+            self.logger.warning("%s is not a JSON object, so it is read as it is.", name)
             return data
         for block in self.VERSION_BLOCKS:
             dependencies = manifest.get(block)
             if isinstance(dependencies, dict):
                 manifest[block] = {dependency: self.VERSION_MASK for dependency in dependencies}
+        self.logger.debug("Masked the dependency ranges of %s.", name)
         return f"{json.dumps(manifest, indent=2, ensure_ascii=False)}\n".encode()
 
     def digest(self, folder: str, files: List[str]) -> str:
@@ -188,4 +195,5 @@ class ReadmeSources:
         for name in files:
             hasher.update(f"{name[len(folder) + 1 :]}\0".encode())
             hasher.update(hashlib.sha256(self.content(name)).digest())
+        self.logger.debug("Hashed %d sources of %s.", len(files), folder)
         return hasher.hexdigest()
