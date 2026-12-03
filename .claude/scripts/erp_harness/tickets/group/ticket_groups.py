@@ -96,7 +96,7 @@ class TicketGroups:
             if ident is None or not (
                 self.TICKET_ID.match(ident) or self.EPIC_ID.match(ident) or self.PHASE_ID.match(ident)
             ):
-                self.logger.info("Unknown reference %s.", ref)
+                self.logger.error("Unknown reference %s.", ref)
                 raise SETicketGroupError(f"Unknown reference {ref}: use #<issue>, T0.10, E0.4 or P1.")
             idents.append(ident)
         return idents, children
@@ -115,6 +115,7 @@ class TicketGroups:
         Returns:
             List[str]: The ticket IDs, the ticket itself for a ticket.
         """
+        self.logger.debug("Expand: ident %s, %d children.", ident, len(children))
         if self.TICKET_ID.match(ident):
             return [ident]
         found: List[str] = []
@@ -140,7 +141,7 @@ class TicketGroups:
         for ref, ident in zip(refs, idents, strict=True):
             found = self.expand(ident, children)
             if not found:
-                self.logger.info("%s holds no ticket.", ref)
+                self.logger.error("%s holds no ticket.", ref)
                 raise SETicketGroupError(
                     f"{ref} ({ident}) holds no ticket: run python3 .claude/scripts/github/board.py bootstrap first."
                 )
@@ -184,6 +185,7 @@ class TicketGroups:
         Raises:
             SETicketGroupError: When a reference is unknown or holds no ticket.
         """
+        self.logger.debug("Resolve: main %s, %d refs.", main, len(refs))
         wanted = self.members(main, refs)
         tickets = self.rule.graph_file.graph(main)
         done = self.rule.done.done_tickets(main)

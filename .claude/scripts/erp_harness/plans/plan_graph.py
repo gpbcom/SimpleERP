@@ -88,6 +88,7 @@ class PlanGraph:
         wave = task.get("wave")
         if not self._is_wave(wave):
             problems.append(f"task {label}: wave must be an integer of 1 or more: {wave!r}.")
+        self.logger.debug("Checked the fields of task %s: %d problems.", label, len(problems))
         return problems
 
     def _find_cycle(self, graph: Dict[str, List[str]]) -> List[str]:
@@ -114,6 +115,7 @@ class PlanGraph:
                 elif child in graph:
                     stack.append((child, iter(graph[child])))
                     path.append(child)
+        self.logger.debug("Searched %d tasks for a cycle: %d on one.", len(graph), len(on_cycle))
         return sorted(on_cycle)
 
     def _ancestors(self, task_id: str, graph: Dict[str, List[str]]) -> Set[str]:
@@ -133,6 +135,7 @@ class PlanGraph:
             if current not in seen:
                 seen.add(current)
                 todo.extend(graph.get(current, []))
+        self.logger.debug("Task %s has %d ancestors.", task_id, len(seen))
         return seen
 
     def _check_ids(self, tasks: List[JsonTypes.Object]) -> Tuple[List[str], List[str]]:
@@ -154,6 +157,7 @@ class PlanGraph:
                 problems.append(f"duplicate task id: {task_id!r}.")
             else:
                 ids.append(task_id)
+        self.logger.debug("Checked %d task ids: %d problems.", len(tasks), len(problems))
         return ids, problems
 
     def _check_shared_files(self, valid: List[JsonTypes.Object], waves: Dict[str, int]) -> List[str]:
@@ -181,6 +185,7 @@ class PlanGraph:
                     problems.append(f"tasks {owners[key]} and {task_id} share {path!r} in wave {waves[task_id]}.")
                 else:
                     owners[key] = task_id
+        self.logger.debug("Checked the files of %d tasks: %d problems.", len(valid), len(problems))
         return problems
 
     def _check_width(self, waves: Dict[str, int], min_parallel: int) -> List[str]:
@@ -193,6 +198,7 @@ class PlanGraph:
         Returns:
             List[str]: The problem found, or nothing.
         """
+        self.logger.debug("Checking the width of %d waved tasks against %d.", len(waves), min_parallel)
         if waves:
             counts: Dict[int, int] = {}
             for wave in waves.values():

@@ -63,6 +63,7 @@ class TriageVerdict:
         Returns:
             Optional[JsonTypes.Object]: The object, or ``None`` when the text is anything else.
         """
+        self.logger.debug("Parsing the answer of the agent.")
         body = text.strip()
         fenced = self.FENCE.match(body)
         if fenced:
@@ -70,6 +71,7 @@ class TriageVerdict:
         try:
             value = json.loads(body)
         except ValueError:
+            self.logger.warning("The answer of the agent is not valid JSON.")
             return None
         if not isinstance(value, dict):
             return None
@@ -84,6 +86,7 @@ class TriageVerdict:
         Returns:
             bool: ``True`` when every key is valid.
         """
+        self.logger.debug("Checking the keys of the answer.")
         if set(answer) != self.KEYS:
             return False
         verdict = answer["verdict"]

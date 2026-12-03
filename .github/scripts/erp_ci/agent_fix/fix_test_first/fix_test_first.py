@@ -73,6 +73,7 @@ class FixTestFirst:
         """
         pure = PurePosixPath(path)
         named = pure.name.startswith(self.TEST_PREFIX) or pure.name.endswith(self.TEST_SUFFIX)
+        self.logger.debug("Checked whether %s is a test file.", path)
         return pure.suffix == ".py" and named and self.TESTS_FOLDER in pure.parent.parts
 
     def _is_test_support(self, path: str) -> bool:
@@ -85,6 +86,7 @@ class FixTestFirst:
             bool: ``True`` for a ``.py`` file under a folder named ``tests``.
         """
         pure = PurePosixPath(path)
+        self.logger.debug("Checked whether %s is a test support file.", path)
         return pure.suffix == ".py" and self.TESTS_FOLDER in pure.parent.parts
 
     def _tail(self, text: str) -> str:
@@ -186,6 +188,7 @@ class FixTestFirst:
             SEFixTestFirstGitFailed: When the base or the head is unknown, or git or the runner cannot run.
         """
         started_at = self._now()
+        self.logger.debug("Checking the red run of %s against %s.", head, base)
         base_sha = self.git.resolve(base)
         head_sha = self.git.resolve(head)
         files = self.git.changed_files(base_sha, head_sha)
@@ -230,6 +233,7 @@ class FixTestFirst:
             SEFixTestFirstGitFailed: When the head is unknown, or git or the runner cannot run.
         """
         started_at = self._now()
+        self.logger.debug("Checking the green run of %s.", head)
         head_sha = self.git.resolve(head)
         args = (head_sha, started_at, red.files, red.tests)
         if red.verdict != "red":
@@ -244,6 +248,7 @@ class FixTestFirst:
         try:
             descends = self.git.is_ancestor(red.commit, head_sha)
         except SEFixTestFirstGitFailed:
+            self.logger.warning("Cannot tell whether the head descends from the red commit.")
             descends = False
         if not descends:
             reason = "The head does not descend from the commit of the red check."

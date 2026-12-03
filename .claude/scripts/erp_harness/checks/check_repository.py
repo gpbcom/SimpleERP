@@ -85,7 +85,10 @@ class CheckRepository:
         """
         where = root if root is not None else self.ROOT
         code, out = self.runner.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=where)
-        return Path(out.strip()) if code == 0 and out.strip() else None
+        if code != 0 or not out.strip():
+            self.logger.debug("%s is no git checkout: it has no common directory.", where)
+            return None
+        return Path(out.strip())
 
     def main_checkout(self, root: Optional[Path] = None) -> Path:
         """Return the main checkout of the repository a checkout belongs to.
@@ -98,7 +101,9 @@ class CheckRepository:
         """
         where = root if root is not None else self.ROOT
         common = self.common_dir(where)
-        return common.parent if common is not None and common.name == ".git" else where
+        main = common.parent if common is not None and common.name == ".git" else where
+        self.logger.debug("The main checkout of %s is %s.", where, main)
+        return main
 
     def recorded_paths(self, state: Path) -> Optional[List[str]]:
         """Return the ``paths`` a ticket's ``state.json`` records.
@@ -110,7 +115,10 @@ class CheckRepository:
             Optional[List[str]]: The paths, or None when the file or the list is missing.
         """
         paths = json.loads(state.read_text(encoding="utf-8")).get("paths") if state.is_file() else None
-        return [str(path) for path in paths] if isinstance(paths, list) else None
+        if not isinstance(paths, list):
+            self.logger.debug("%s records no paths.", state)
+            return None
+        return [str(path) for path in paths]
 
     def own_paths(self, ticket: str, root: Optional[Path] = None) -> Optional[List[str]]:
         """Return the files and folders a ticket recorded as its own (TKT-16).
@@ -123,11 +131,13 @@ class CheckRepository:
             Optional[List[str]]: The paths, or None when the ticket recorded none.
         """
         if not ticket:
+            self.logger.debug("No ticket is given: it has no recorded paths.")
             return None
         common = self.common_dir(root)
-        return (
-            self.recorded_paths(common / self.STATE_FOLDER / ticket / self.STATE_FILE) if common is not None else None
-        )
+        if common is None:
+            self.logger.debug("No git common directory: %s has no recorded paths.", ticket)
+            return None
+        return self.recorded_paths(common / self.STATE_FOLDER / ticket / self.STATE_FILE)
 
     def changed_files(self, base: str, ticket: str = "", root: Optional[Path] = None) -> List[str]:
         """Return the files the ticket changed since its branch left the base, untracked files included.

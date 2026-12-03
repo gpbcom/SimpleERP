@@ -33,13 +33,20 @@ class LogContext:
         Args:
             company (Optional[str]): The opaque company id.
             request (Optional[str]): The request id.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the request middleware that binds it.
         """
         cls.COMPANY.set(company)
         cls.REQUEST.set(request)
 
     @classmethod
     def clear(cls) -> None:
-        """Reset the company and the request of the current context."""
+        """Reset the company and the request of the current context.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the request middleware that clears it.
+        """
         cls.COMPANY.set(None)
         cls.REQUEST.set(None)
 

@@ -49,6 +49,7 @@ class SpecPullRequestCommand(CiCommand):
         Returns:
             int: 0 when the pull request is open.
         """
+        self.logger.debug("Opening the pull request from %d arguments.", len(argv))
         parser = argparse.ArgumentParser(prog="spec_pull_request.py", description=self.USAGE)
         parser.add_argument("--repo", required=True, help="The repository, owner/name.")
         parser.add_argument("--issue", required=True, type=int, help="The number of the USER feature.")

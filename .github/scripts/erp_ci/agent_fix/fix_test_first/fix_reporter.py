@@ -102,4 +102,5 @@ class FixReporter:
         }
         lines = ["### Tests-first fix", ""]
         lines.extend(f"- **{name}:** {value}" for name, value in fields.items())
+        self.logger.debug("Rendered the summary of the verdict %s.", record.verdict)
         return "\n".join(lines) + "\n"

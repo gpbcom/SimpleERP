@@ -58,6 +58,7 @@ async def record_run(
         await budgets.evaluate(recorded.request)
     except SEBudgetError:
         logger.warning("Could not evaluate the budget of the request of run %s.", recorded.run_id)
+    logger.info("Recorded the run %s.", recorded.run_id)
     return JSONResponse(status_code=status.HTTP_201_CREATED, content=recorded.model_dump(mode="json"))
 
 
@@ -80,7 +81,7 @@ async def list_runs(
         List[Dict[str, JsonValue]]: The runs in recorded order, empty when there are none.
     """
     runs = await service.list(request)
-    logger.debug("Answered the list of %d runs of a request.", len(runs))
+    logger.info("Answered the list of %d runs of a request.", len(runs))
     return [run.model_dump(mode="json") for run in runs]
 
 
@@ -108,6 +109,8 @@ async def authorise_read(
     read = ReadRequest.model_validate(payload)
     entry = await service.authorise(read)
     code = status.HTTP_403_FORBIDDEN if entry.decision is AuditDecision.REFUSED else status.HTTP_200_OK
+    logger.debug("Decided the read with the status %d.", code)
+    logger.info("Authorised and audited one read.")
     return JSONResponse(status_code=code, content=entry.model_dump(mode="json"))
 
 
@@ -136,4 +139,5 @@ async def get_run(
     if run is None:
         logger.error("Answered 404 for an unknown run.")
         raise SEReadNotFoundError(f"Run not found: {run_id!r}.")
+    logger.info("Answered the run %s.", run_id)
     return JSONResponse(status_code=status.HTTP_200_OK, content=run.model_dump(mode="json"))

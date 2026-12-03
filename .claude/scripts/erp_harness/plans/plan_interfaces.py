@@ -61,7 +61,9 @@ class PlanInterfaces:
         """
         files = task.get("files")
         names = [f for f in files if isinstance(f, str)] if isinstance(files, list) else []
-        return [f for f in names if f.endswith(self.MODULE_SUFFIXES) and not self.TEST_FILE.search(f)]
+        modules = [f for f in names if f.endswith(self.MODULE_SUFFIXES) and not self.TEST_FILE.search(f)]
+        self.logger.debug("Task %s creates %d modules.", task.get("id"), len(modules))
+        return modules
 
     def _defers(self, task: JsonTypes.Object) -> bool:
         """Tell whether a task's interface points to another task's text instead of writing it.
@@ -88,12 +90,14 @@ class PlanInterfaces:
         """
         interface = task.get(self.INTERFACE_KEY)
         brief = task.get("brief")
-        return (
+        pinned = (
             isinstance(interface, str)
             and bool(interface.strip())
             and isinstance(brief, str)
             and interface.strip() in brief
         )
+        self.logger.debug("Task %s pins its interface: %s.", task.get("id"), pinned)
+        return pinned
 
     ############################
     # Publicly Exposed Methods #

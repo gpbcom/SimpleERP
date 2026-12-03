@@ -145,6 +145,7 @@ class DraftInputs:
         Args:
             verification (JsonTypes.Object): The verification record.
         """
+        self.logger.debug("Checking the verification.")
         state = verification.get("state")
         verdict = verification.get("verdict")
         if state != "Passed" or verdict != "PASS":
@@ -185,6 +186,7 @@ class DraftInputs:
         Returns:
             str: The path of the template.
         """
+        self.logger.debug("Looking for the template in the checkout.")
         own = Path(top) / self.TEMPLATE_PATH if top else None
         if own is not None and own.is_file():
             return str(own)
@@ -203,6 +205,7 @@ class DraftInputs:
         Returns:
             str: The template text, empty when it cannot be read.
         """
+        self.logger.debug("Checking the inputs of the draft.")
         template = ""
         path = self.options.template_file or self._default_template(top)
         try:
@@ -233,6 +236,7 @@ class DraftInputs:
         Returns:
             Optional[JsonTypes.Object]: The object, or ``None``.
         """
+        self.logger.debug("Reading the %s file.", what)
         try:
             loaded = json.loads(Path(path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
@@ -263,6 +267,7 @@ class DraftInputs:
         Args:
             sha (str): The verified commit.
         """
+        self.logger.debug("Checking %d screenshots at %s.", len(self.options.screenshots), sha)
         if self.options.frontend and not self.options.screenshots:
             self.reasons.append("A FRONTEND ticket needs at least one --screenshot.")
         for path in self.options.screenshots:

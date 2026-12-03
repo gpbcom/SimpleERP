@@ -83,5 +83,8 @@ class RetiredLines:
             str: The line with each retired prefix replaced, or the line itself when it states the move.
         """
         if self.records_move(line):
+            self.logger.debug("The line states a move and is left as it is.")
             return line
-        return self.REWRITE_PATTERN.sub(self.NEW_PREFIX, line)
+        rewritten = self.REWRITE_PATTERN.sub(self.NEW_PREFIX, line)
+        self.logger.debug("Rewrote a line: %s.", rewritten != line)
+        return rewritten

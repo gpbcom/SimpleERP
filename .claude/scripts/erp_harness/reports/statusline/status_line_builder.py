@@ -71,6 +71,7 @@ class StatusLineBuilder:
         Returns:
             str: What git printed, empty when it failed.
         """
+        self.logger.debug("Running one git command in a folder and return its trimmed standard output.")
         result = subprocess.run(
             ["git", "-C", cwd, *args], capture_output=True, text=True, check=False, timeout=self.GIT_TIMEOUT_S
         )

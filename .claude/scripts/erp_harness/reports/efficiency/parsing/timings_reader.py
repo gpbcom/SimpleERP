@@ -44,6 +44,9 @@ class TimingsReader:
         Returns:
             JsonTypes.Object: Timings block of a ``PROGRESS.md``, as written by ``progress.py timings`` (TKT-10).
         """
+        self.logger.debug(
+            "Returning the timings block of a ``PROGRESS.md``, as written by ``progress.py timings`` (TKT-10)."
+        )
         block = (
             text.split("<!-- timings -->", 1)[1].split("<!-- /timings -->", 1)[0] if "<!-- timings -->" in text else ""
         )
@@ -118,6 +121,7 @@ class TimingsReader:
         Returns:
             Optional[Dict[str, int]]: Smallest, median and largest context of the steps' first calls (``34k · 37k · 54k``), or None.
         """  # noqa: E501
+        self.logger.debug("Returning the smallest.")
         parts = [part.strip() for part in text.split("·")]
         if len(parts) != 3 or not all(re.fullmatch(r"[\d.]+[kM]", part) for part in parts):
             return None

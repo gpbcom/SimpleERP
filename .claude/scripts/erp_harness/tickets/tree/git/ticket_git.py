@@ -65,10 +65,10 @@ class TicketGit:
         try:
             result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, env=env, check=False)
         except FileNotFoundError as error:
-            self.logger.info("git is not installed.")
+            self.logger.error("git is not installed.")
             raise SETicketTreeError("git is not installed.") from error
         if check and result.returncode != 0:
-            self.logger.info("git %s exited with %d.", args[0] if args else "", result.returncode)
+            self.logger.error("git %s exited with %d.", args[0] if args else "", result.returncode)
             raise SETicketTreeError(f"git {' '.join(args)} failed: {result.stderr.strip() or result.stdout.strip()}")
         return result.returncode, result.stdout.strip()
 
@@ -103,6 +103,7 @@ class TicketGit:
         Returns:
             Path: The common git directory, resolved.
         """
+        self.logger.debug("Common dir: top %s.", top)
         path = Path(self.command(top, "rev-parse", "--git-common-dir")[1])
         return (path if path.is_absolute() else top / path).resolve()
 
@@ -132,7 +133,7 @@ class TicketGit:
         for line in self.command(top, "worktree", "list", "--porcelain")[1].splitlines():
             if line.startswith(self.WORKTREE_LINE):
                 return Path(line[len(self.WORKTREE_LINE) :])
-        self.logger.info("git worktree list printed no worktree in %s.", top)
+        self.logger.error("git worktree list printed no worktree in %s.", top)
         raise SETicketTreeError("git worktree list printed no worktree.")
 
     def head(self, top: Path) -> str:
@@ -178,6 +179,7 @@ class TicketGit:
         Returns:
             List[Tuple[Path, str]]: Each checkout and its branch, empty when its ``HEAD`` is detached.
         """
+        self.logger.debug("Worktrees: top %s.", top)
         found: List[Tuple[Path, str]] = []
         path: Optional[Path] = None
         for line in [*self.command(top, "worktree", "list", "--porcelain")[1].splitlines(), ""]:

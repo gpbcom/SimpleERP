@@ -67,7 +67,9 @@ class GitflowRules:
             str: Its name, empty on a detached head.
         """
         result = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True, check=False)
-        return result.stdout.strip()
+        branch = result.stdout.strip()
+        self.logger.debug("The current branch is %r.", branch)
+        return branch
 
     def bypassed(self) -> bool:
         """Tell whether the person stepped outside the rules for this command.
@@ -94,7 +96,9 @@ class GitflowRules:
             or self.TEAM.match(name)
             or not name
         ):
+            self.logger.debug("The branch %r is allowed.", name)
             return None
+        self.logger.debug("The branch %r is not a GitFlow branch.", name)
         return f"the branch {name!r} is not a GitFlow branch."
 
     def commit_refusal(self, current: str) -> Optional[GitflowRefusal]:
@@ -106,6 +110,7 @@ class GitflowRules:
         Returns:
             Optional[GitflowRefusal]: The refusal, ``None`` when the commit is allowed.
         """
+        self.logger.debug("Checking a commit on %s.", current)
         if current in self.PROTECTED:
             return GitflowRefusal(
                 f"no commit on {current}: it changes through pull requests.",
@@ -134,6 +139,7 @@ class GitflowRules:
         Returns:
             Optional[GitflowRefusal]: The refusal, ``None`` when the message is allowed.
         """
+        self.logger.debug("Checking the message of a commit on %s.", current)
         if subject.startswith(("Merge ", "Revert ", "fixup! ", "squash! ")):
             return None
         if current == self.SHARED_BRANCH and not self.ANY_TICKET.match(subject):
@@ -159,6 +165,7 @@ class GitflowRules:
         Returns:
             Optional[GitflowRefusal]: The first refusal, ``None`` when the push is allowed.
         """
+        self.logger.debug("Checking a push of %d refs.", len(lines))
         for line in lines:
             parts = line.split()
             if len(parts) != 4:

@@ -81,7 +81,7 @@ class ContractHarness:
                 arguments += [f"--{name}", str(path)]
             code, out, err = self.runner.call([*arguments, *(options or [])])
         if code != 0:
-            self.logger.info("work_contract.py %s ended with exit code %d.", command, code)
+            self.logger.error("work_contract.py %s ended with exit code %d.", command, code)
             raise SEContractHarnessFailed(f"work_contract.py {command} failed: {err.strip()}")
         self.logger.debug("work_contract.py %s answered in %d characters.", command, len(out))
         return out
@@ -104,10 +104,10 @@ class ContractHarness:
         try:
             value: JsonTypes.Value = json.loads(out)
         except json.JSONDecodeError as error:
-            self.logger.info("work_contract.py %s printed no JSON.", command)
+            self.logger.error("work_contract.py %s printed no JSON.", command)
             raise SEContractHarnessFailed(f"work_contract.py {command} printed no JSON: {error}.") from error
         if not isinstance(value, dict):
-            self.logger.info("work_contract.py %s printed JSON that is not an object.", command)
+            self.logger.error("work_contract.py %s printed JSON that is not an object.", command)
             raise SEContractHarnessFailed(f"work_contract.py {command} printed JSON that is not an object.")
         return {str(key): item for key, item in value.items()}
 
@@ -131,6 +131,7 @@ class ContractHarness:
         Returns:
             List[str]: The reasons, empty when it has none.
         """
+        self.logger.debug("Reading the reasons of an answer.")
         reasons = answer.get("reasons")
         return [str(reason) for reason in reasons] if isinstance(reasons, list) else []
 
@@ -209,7 +210,7 @@ class ContractHarness:
         answer = self._ask("outcome", inputs, ["--now", now])
         updated = answer.get("contract")
         if not isinstance(updated, dict):
-            self.logger.info("The outcome of the decision holds no contract.")
+            self.logger.error("The outcome of the decision holds no contract.")
             raise SEContractHarnessFailed("work_contract.py outcome printed no contract.")
         outcome = ContractOutcome(
             contract={str(key): value for key, value in updated.items()},

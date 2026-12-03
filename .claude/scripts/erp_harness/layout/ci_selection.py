@@ -110,7 +110,9 @@ class CiSelection:
             List[str]: The folders of the front-end projects, as CI lists them.
         """
         value = self.select(root, files).get(self.TYPESCRIPT)
-        return [str(folder) for folder in value] if isinstance(value, list) else []
+        folders = [str(folder) for folder in value] if isinstance(value, list) else []
+        self.logger.debug("CI checks %d front-end projects for %d files.", len(folders), len(files))
+        return folders
 
     def e2e(self, root: Path, files: List[str]) -> Optional[bool]:
         """Tell whether CI runs Playwright against the real images for these files.
@@ -124,4 +126,6 @@ class CiSelection:
             older than it), for the caller to decide.
         """
         value = self.select(root, files).get(self.E2E)
-        return value if isinstance(value, bool) else None
+        answer = value if isinstance(value, bool) else None
+        self.logger.debug("CI's e2e answer for %d files is %s.", len(files), answer)
+        return answer

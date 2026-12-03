@@ -87,6 +87,9 @@ class PlanPathReferences:
 
         Returns:
             List[str]: The texts, in order.
+
+        Notes:
+            - Runs for every event: its outcome is logged by ``references``.
         """
         if isinstance(value, str):
             return [value]
@@ -104,6 +107,9 @@ class PlanPathReferences:
 
         Returns:
             Optional[str]: The path, or ``None`` when the word names no single path of the tree, or a made-up one.
+
+        Notes:
+            - Runs for every event: its outcome is logged by ``references``.
         """
         if "/" not in word or "://" in word or word.startswith(("/", "~", "www.")) or self.PLACEHOLDER.search(word):
             return None
@@ -124,6 +130,9 @@ class PlanPathReferences:
 
         Returns:
             Tuple[str, str]: The text before the path and the text after it, in the same clause.
+
+        Notes:
+            - Runs for every event: its outcome is logged by ``references``.
         """
         before = text[max(0, start - self.WINDOW) : start]
         breaks = list(self.CLAUSE_BREAK.finditer(before))
@@ -144,6 +153,9 @@ class PlanPathReferences:
 
         Returns:
             Optional[str]: The ticket the text says built the path.
+
+        Notes:
+            - Runs for every event: its outcome is logged by ``references``.
         """
         found = [match for match in self.TICKET.finditer(before) if match.group(0) != ticket]
         if not found:

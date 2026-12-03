@@ -69,6 +69,7 @@ class RepairStore:
         Returns:
             JsonTypes.Object: The object.
         """
+        self.logger.debug("Read a JSON object, or return a default when the file does not exist.")
         if not path.is_file():
             return default
         loaded: JsonTypes.Object = json.loads(path.read_text(encoding="utf-8"))
@@ -81,6 +82,7 @@ class RepairStore:
             path (Path): The file.
             data (JsonTypes.Value): The JSON value.
         """
+        self.logger.debug("Write JSON to a path, replacing the file as a whole.")
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -96,6 +98,7 @@ class RepairStore:
         Returns:
             JsonTypes.Object: The state.
         """
+        self.logger.debug("Return the repair state of a ticket, empty when no cycle was opened.")
         empty: JsonTypes.Object = {
             "ticket": ticket,
             "cycle": 0,
@@ -143,6 +146,6 @@ class RepairStore:
         """
         cycles = self.records.items_of(state, "cycles")
         if not cycles:
-            self.logger.info("No repair cycle is open for this ticket.")
+            self.logger.error("No repair cycle is open for this ticket.")
             raise SERepairError("No repair cycle is open for this ticket.")
         return cycles[-1]

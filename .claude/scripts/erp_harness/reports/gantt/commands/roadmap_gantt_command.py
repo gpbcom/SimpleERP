@@ -110,7 +110,7 @@ class RoadmapGanttCommand(HarnessCommand):
         """
         match = self.PHASE.fullmatch(text or "")
         if not match:
-            self.logger.info("Refused the phase %r.", text)
+            self.logger.error("The phase is not written as P0, P1 ...")
             raise SERoadmapPhaseError(f"Unknown phase {text!r}: use P0, P1 ...")
         return int(match.group(1))
 
@@ -123,6 +123,7 @@ class RoadmapGanttCommand(HarnessCommand):
         Returns:
             int: 0.
         """
+        self.logger.debug("Printing the calibration from a phase, and write it with ``--write``.")
         calibrator = AgentCalibrator(self.paths)
         found = calibrator.calibration(self._phase_option(arguments.from_phase))
         print(calibrator.table(found))
@@ -143,6 +144,7 @@ class RoadmapGanttCommand(HarnessCommand):
         Returns:
             int: 0.
         """
+        self.logger.debug("Printing the pilots of a phase.")
         finder = PilotFinder(self.paths)
         number = self._phase_option(arguments.phase)
         listed = finder.pilots(number)
@@ -158,6 +160,7 @@ class RoadmapGanttCommand(HarnessCommand):
         Returns:
             int: 0, or 1 when ``check`` finds a stale output.
         """
+        self.logger.debug("Building the outputs, or print the ones that are stale.")
         page = PlanPage(self.paths)
         if command == "build":
             page.build()
@@ -184,6 +187,7 @@ class RoadmapGanttCommand(HarnessCommand):
         Returns:
             int: The exit code: 0 when all is well, 1 for a stale output or a failure the roadmap explains.
         """
+        self.logger.debug("Running one subcommand.")
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("command", choices=list(self.COMMANDS))
         parser.add_argument("--from-phase", default="")

@@ -82,6 +82,7 @@ class UnsourcedValues:
                 continue
             if citation.spec_id not in cited:
                 cited.append(citation.spec_id)
+        self.logger.debug("Found %d IDs cited from line %d to %d.", len(cited), first, last)
         return cited
 
     def _linked(self, page: str, lines: List[str], first: int, last: int) -> List[str]:
@@ -105,6 +106,7 @@ class UnsourcedValues:
                     continue
                 if (folder / path).resolve().is_file() and path not in linked:
                     linked.append(path)
+        self.logger.debug("Found %d links that open a file in %s.", len(linked), page)
         return linked
 
     def _has_value(self, line: str, number: int, citations: List[SpecIdCitation]) -> bool:
@@ -129,7 +131,9 @@ class UnsourcedValues:
         marker = self.LIST_MARKER.match(line)
         if marker:
             hidden.update(range(marker.end()))
-        return any(character.isdigit() and column not in hidden for column, character in enumerate(line))
+        has_value = any(character.isdigit() and column not in hidden for column, character in enumerate(line))
+        self.logger.debug("Line %d holds a value: %s.", number, has_value)
+        return has_value
 
     ############################
     # Publicly Exposed Methods #

@@ -64,6 +64,7 @@ class WorkerChecksCommand(HarnessCommand):
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Build the parser of the two commands.")
         root = argparse.ArgumentParser(prog=self.PROGRAM, description="Record the checks a team worker runs.")
         commands = root.add_subparsers(dest="command_name", required=True)
         run = commands.add_parser("run", help="Run a check and record it.")
@@ -130,6 +131,7 @@ class WorkerChecksCommand(HarnessCommand):
         Returns:
             int: 0, or 1 when this is no worktree of the team.
         """
+        self.logger.debug("Print the role and its recorded checks as JSON.")
         marker = self._worktree_role(ticket)
         if marker is None:
             return 1
@@ -151,6 +153,7 @@ class WorkerChecksCommand(HarnessCommand):
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Run one command and return its exit code.")
         args = self._parser().parse_args(argv)
         if args.command_name == "run":
             return self._run_check(args.ticket, args.command)

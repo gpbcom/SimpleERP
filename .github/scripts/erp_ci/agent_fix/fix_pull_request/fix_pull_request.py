@@ -65,6 +65,7 @@ class FixPullRequest:
         """
         out = self.gh.output(["issue", "view", str(issue), "-R", self.repo, "--json", "title"])
         title = json.loads(out).get("title")
+        self.logger.debug("Read the title of the issue %d.", issue)
         return title if isinstance(title, str) else ""
 
     def _slug(self, title: str) -> str:
@@ -77,6 +78,7 @@ class FixPullRequest:
             str: Lower case words joined by hyphens, at most ``SLUG_MAX`` characters, or ``SLUG_FALLBACK``.
         """
         slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[: self.SLUG_MAX].strip("-")
+        self.logger.debug("Slugged a title into %r.", slug if slug else self.SLUG_FALLBACK)
         return slug if slug else self.SLUG_FALLBACK
 
     def _ref_sha(self, name: str) -> Optional[str]:
@@ -113,6 +115,7 @@ class FixPullRequest:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(data, dict):
+                self.logger.error("The record %s is not a JSON object.", path.name)
                 raise TypeError("The record is not a JSON object.")
             return FixRecord.from_dict(data)
         except (OSError, ValueError, TypeError, SEFixTestFirstRecordUnreadable) as error:
@@ -153,6 +156,7 @@ class FixPullRequest:
             str: The body, with ``Refs #<issue>`` and no closing keyword.
         """
         files = "\n".join(f"  - `{name}`" for name in red.files)
+        self.logger.debug("Wrote the body of the pull request of the issue %d.", issue)
         return (
             f"Refs #{issue}\n\n"
             "## Red run\n\n"
@@ -182,6 +186,7 @@ class FixPullRequest:
         try:
             with os.fdopen(handle, "w", encoding="utf-8") as file:
                 file.write(body)
+            self.logger.debug("Wrote the body to a temporary file.")
             return self.gh.output([*args, "--body-file", name])
         finally:
             Path(name).unlink(missing_ok=True)

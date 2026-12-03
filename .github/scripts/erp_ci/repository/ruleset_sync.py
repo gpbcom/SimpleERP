@@ -67,6 +67,7 @@ class RulesetSync:
         Returns:
             JsonTypes.Value: The decoded JSON answer.
         """
+        self.logger.debug("Reading gh %s.", " ".join(args[:2]))
         parsed: JsonTypes.Value = json.loads(self.gh.output(args, words=2))
         return parsed
 
@@ -83,7 +84,7 @@ class RulesetSync:
         for path in sorted(self.folder.glob("*.json")):
             content = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(content, dict) or not isinstance(content.get("name"), str):
-                self.logger.info("The ruleset file %s has no name.", path.name)
+                self.logger.error("The ruleset file %s has no name.", path.name)
                 raise SERulesetFileUnnamed(f"The ruleset file {path} has no name.")
             wanted[path] = content
         return wanted
@@ -94,6 +95,7 @@ class RulesetSync:
         Returns:
             Dict[str, JsonTypes.Object]: The live rulesets by name.
         """
+        self.logger.debug("Reading the live rulesets of %s.", self.repo)
         listing = self._read(["api", f"repos/{self.repo}/rulesets"])
         live: Dict[str, JsonTypes.Object] = {}
         if not isinstance(listing, list):
@@ -115,6 +117,7 @@ class RulesetSync:
         Returns:
             JsonTypes.Value: The same value with every list of rules sorted.
         """
+        self.logger.debug("Normalising a ruleset value.")
         if isinstance(value, dict):
             return {
                 key: self._sorted_rules(item) if key == "rules" else self._normal(item) for key, item in value.items()
@@ -132,6 +135,7 @@ class RulesetSync:
         Returns:
             JsonTypes.Value: The normalised rules sorted by their JSON text.
         """
+        self.logger.debug("Sorting the rules of a ruleset.")
         if not isinstance(value, list):
             return self._normal(value)
         return sorted([self._normal(item) for item in value], key=self._rule_key)
@@ -157,6 +161,7 @@ class RulesetSync:
         Returns:
             bool: True when the live ruleset holds every key of the file with the same value.
         """
+        self.logger.debug("Comparing a wanted ruleset with the live one.")
         for key, value in wanted.items():
             if self._rule_key(self._normal({key: value})) != self._rule_key(self._normal({key: live.get(key)})):
                 return False
@@ -176,7 +181,7 @@ class RulesetSync:
         """
         result = self.gh.run(["api", "-X", method, path, "--input", str(file)])
         if result.returncode != 0:
-            self.logger.info("The ruleset %s could not be written.", name)
+            self.logger.error("The ruleset %s could not be written.", name)
             raise SERulesetWriteFailed(f"The ruleset {name} could not be written: {result.stderr.strip()}")
         self.logger.info("Wrote the ruleset %s.", name)
 
@@ -190,6 +195,7 @@ class RulesetSync:
         Returns:
             int: The exit code, 0 when every ruleset is as its file says.
         """
+        self.logger.debug("Applying the rulesets to %s.", self.repo)
         live = self._live()
         base = f"repos/{self.repo}/rulesets"
         for path, wanted in self._wanted().items():
@@ -205,6 +211,7 @@ class RulesetSync:
                 if not self.dry_run:
                     self._write("PUT", f"{base}/{current['id']}", path, name)
                 self.emit(f"{'would update' if self.dry_run else 'updated'} {name}")
+        self.logger.info("Applied the rulesets to %s.", self.repo)
         return 0
 
     def check(self) -> int:
@@ -213,6 +220,7 @@ class RulesetSync:
         Returns:
             int: 0 when every ruleset is live, equal and active, otherwise 1.
         """
+        self.logger.debug("Checking the rulesets of %s.", self.repo)
         live = self._live()
         problems: List[str] = []
         for wanted in self._wanted().values():
@@ -226,4 +234,5 @@ class RulesetSync:
                 problems.append(f"The ruleset {name} is different from its file.")
         for problem in problems:
             self.emit(problem)
+        self.logger.info("Checked the rulesets of %s: %d problems.", self.repo, len(problems))
         return 1 if problems else 0

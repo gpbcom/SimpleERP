@@ -102,6 +102,9 @@ class AreaResolver:
         Returns:
             Set[str]: The folders, or ``{"*"}``.
         """
+        self.logger.debug(
+            "Returning the areas a ticket changes, as folders of the layout; ``*`` when it may change any of them."
+        )
         found = {area.rstrip("/") for area in self.AREA.findall(text)}
         if known is not None:
             names = known

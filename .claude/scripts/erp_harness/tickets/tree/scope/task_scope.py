@@ -83,6 +83,7 @@ class TaskScope:
         Returns:
             List[str]: The files and folders, without ``./``.
         """
+        self.logger.debug("Files.")
         files = task.get("files")
         return (
             [str(name).strip().removeprefix("./") for name in files or [] if str(name).strip()]
@@ -100,6 +101,7 @@ class TaskScope:
         Returns:
             bool: True when ``entry`` covers ``name``.
         """
+        self.logger.debug("Covers: entry %s, name %s.", entry, name)
         folder = entry.rstrip("/")
         return bool(folder) and (name == folder or name.startswith(folder + "/"))
 
@@ -112,6 +114,7 @@ class TaskScope:
         Returns:
             Set[str]: The folders, without a trailing slash, the repository root left out.
         """
+        self.logger.debug("Folders.")
         found: Set[str] = set()
         for entry in self._files(task):
             folder = entry.rstrip("/") if entry.endswith("/") else str(PurePosixPath(entry).parent)
@@ -129,6 +132,7 @@ class TaskScope:
         Returns:
             Set[str]: The folders, relative to the repository, empty when the tree cannot be read.
         """
+        self.logger.debug("Existing folders: top %s, tree %s.", top, tree)
         code, listed = self.git.command(top, "ls-tree", "-r", "-d", "--name-only", tree, check=False)
         return set(listed.splitlines()) if code == 0 else set()
 
@@ -142,6 +146,7 @@ class TaskScope:
         Returns:
             str: The folder, or ``""`` for the repository root.
         """
+        self.logger.debug("Deepest existing: name %s, %d existing.", name, len(existing))
         for parent in PurePosixPath(name).parents:
             if str(parent) in existing:
                 return str(parent)
@@ -158,6 +163,7 @@ class TaskScope:
         Returns:
             str: The other ticket, or ``""``.
         """
+        self.logger.debug("Holder: top %s, ticket %s.", top, ticket)
         if self.plans is None:
             self.plans = TicketPlans()
         main = self.git.main_checkout(top)
@@ -203,6 +209,7 @@ class TaskScope:
         Returns:
             List[JsonTypes.Object]: The tasks, in the order of the ID, none when one of them is not in the plan.
         """
+        self.logger.debug("Tasks of: task %s, %d graph.", task, len(graph))
         by_id = {str(item.get("id")): item for item in graph}
         if task in by_id:
             return [by_id[task]]

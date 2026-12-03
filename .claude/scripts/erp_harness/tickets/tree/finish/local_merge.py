@@ -78,7 +78,7 @@ class LocalMerge:
         main = self.git.main_checkout(home)
         if self.git.current_branch(main) == develop:
             if not self.git.is_clean(main):
-                self.logger.info("Refused the local merge: %s has changes.", develop)
+                self.logger.error("Refused the local merge: %s has changes.", develop)
                 raise SETicketTreeError(
                     f"The ticket is committed on {branch}, but {develop} has changes: merge it by hand."
                 )
@@ -93,12 +93,13 @@ class LocalMerge:
             )
             if code != 0:
                 self.git.command(target, "merge", "--abort", check=False)
-                self.logger.info("%s does not merge %s cleanly.", develop, branch)
+                self.logger.error("%s does not merge %s cleanly.", develop, branch)
                 raise SETicketTreeError(f"{develop} does not merge {branch} cleanly: {output}")
             merged = self.git.head(target)
             self.logger.info("Merged %s into %s.", branch, develop)
             return merged
         except SETicketTreeError:
+            self.logger.error("The merge of %s into %s stopped.", branch, develop)
             self.notes.append(f"note: the merge into {develop} stopped ({self.ERROR_NAME}).")
             raise
         finally:

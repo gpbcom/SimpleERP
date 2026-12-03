@@ -98,6 +98,7 @@ class Masker:
             text = text.replace(value, self.catalog.mask)
         for pattern in patterns:
             text = pattern.sub(self.catalog.mask, text)
+        self.logger.debug("Masked one text with %d values and %d patterns.", len(values), len(patterns))
         return text
 
     def _mask_node(
@@ -132,6 +133,7 @@ class Masker:
                     result[key] = self.catalog.mask
                 else:
                     result[key] = self._mask_node(item, names, values, patterns, counter)
+            self.logger.debug("Masked one object of %d keys, %d fields masked so far.", len(value), counter[0])
             return result
         return value
 

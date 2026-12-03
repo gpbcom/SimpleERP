@@ -67,6 +67,7 @@ class ExportOpenapiCommand(CiCommand):
             print(self.USAGE, file=sys.stderr)
             return 2
         argument = names[0].rstrip("/") or names[0]
+        self.logger.debug("Exporting the OpenAPI document of %s.", argument)
         exporter = OpenapiExporter(self.logger)
         try:
             if not check:
@@ -75,7 +76,7 @@ class ExportOpenapiCommand(CiCommand):
                 return 0
             current = exporter.is_current(Path(argument).resolve(), argument)
         except SEOpenapiError as error:
-            print(str(error), file=sys.stderr)
+            self.logger.debug("Refused to export %s: %s.", argument, type(error).__name__)
             return 2
         if current:
             print(f"{argument}/openapi.json is the exported document.")

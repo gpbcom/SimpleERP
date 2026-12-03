@@ -97,6 +97,7 @@ class RoleGuard(PreToolUseGuard):
         for word in words:
             redirection = set(word) <= set(BashCommandReader.SEPARATORS + "<>") and ">" in word
             if word == "tee" or word.startswith("--output") or redirection:
+                self.logger.debug("A simple command writes its output.")
                 return True
         return False
 
@@ -125,11 +126,14 @@ class RoleGuard(PreToolUseGuard):
         name = str(role.get("name"))
         segments = self.reader.segments(command)
         if segments is None:
+            self.logger.info("The Bash command cannot be read: it is refused.")
             return f"The Bash command cannot be read, so it is refused. {self.BR_SUFFIX}"
         for segment in segments:
             found = self.judge.refused_command(segment.words)
             if found:
+                self.logger.info("A simple command is refused to the role %s.", name)
                 return f"Role {name} cannot {found}. {self.BR_SUFFIX}"
+        self.logger.debug("No simple command is refused to the role %s.", name)
         return ""
 
     def _find_role(self, payload: JsonTypes.Object) -> Optional[JsonTypes.Object]:
@@ -151,6 +155,7 @@ class RoleGuard(PreToolUseGuard):
         for role in roles:
             if wanted and role.get("name") == wanted:
                 return role
+        self.logger.debug("No role is known for the agent type.")
         return None
 
     def _bash_prefix_reason(self, name: str, command: str, prefixes: List[JsonTypes.Value]) -> str:
@@ -165,6 +170,7 @@ class RoleGuard(PreToolUseGuard):
             str: The reason, or an empty string when every simple command starts with a listed prefix.
         """
         listed = [str(prefix) for prefix in prefixes]
+        self.logger.debug("The role %s may run %d command prefixes.", name, len(listed))
         if any(marker in command for marker in self.SUBSTITUTIONS):
             return (
                 f"Role {name} may only run commands that start with one of {', '.join(listed)}, "

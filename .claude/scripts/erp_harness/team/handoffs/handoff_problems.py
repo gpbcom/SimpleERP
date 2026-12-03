@@ -87,6 +87,7 @@ class HandoffProblems:
         Returns:
             List[str]: The problems.
         """
+        self.logger.debug("Return the problems of the starting commit and of the listed commits.")
         problems: List[str] = []
         listed = self.fields.string_list(handoff["commits"]) or []
         given = str(handoff["starting_commit"])
@@ -130,6 +131,7 @@ class HandoffProblems:
         Returns:
             List[str]: The problems.
         """
+        self.logger.debug("Return the problems of the changed files.")
         problems: List[str] = []
         listed = self.fields.string_list(handoff["changed_files"]) or []
         changed = self._git_lines(top, "diff", "--name-only", "--no-renames", start, branch)
@@ -161,6 +163,7 @@ class HandoffProblems:
         Returns:
             Optional[JsonTypes.Object]: The run, or ``None``.
         """
+        self.logger.debug("Return the latest recorded run of a command.")
         found = [run for run in runs if run.get("command") == command]
         return found[-1] if found else None
 
@@ -180,6 +183,7 @@ class HandoffProblems:
         Returns:
             List[str]: The problems.
         """
+        self.logger.debug("Return the problems of the required checks against the handoff and the recorded runs.")
         problems: List[str] = []
         runs = self.record.read_entries(self.record.checks_path(top, ticket, role))
         listed = self.fields.listed_checks(handoff)
@@ -220,6 +224,7 @@ class HandoffProblems:
         Returns:
             List[str]: The problems.
         """
+        self.logger.debug("Return one problem for each refused write that no blocker of the handoff names.")
         blockers = self.fields.string_list(handoff["blockers"]) or []
         problems: List[str] = []
         for write in self.record.read_entries(self.record.blockers_path(top, ticket, role)):

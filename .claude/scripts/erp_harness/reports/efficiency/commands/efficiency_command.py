@@ -115,7 +115,7 @@ machine's local time. Token figures are summed from the rounded values of ``PROG
         """
         match = self.PHASE_ID.match(text)
         if not match:
-            self.logger.info("%s is not a phase.", text)
+            self.logger.error("The phase is not written as P0, P1 ...")
             raise SystemExit(f"Unknown phase {text}: use P0, P1 ...")
         return int(match.group(1))
 
@@ -129,6 +129,9 @@ machine's local time. Token figures are summed from the rounded values of ``PROG
         Returns:
             List[str]: The problems, one line each.
         """
+        self.logger.debug(
+            "Returning the problems of each report present and the missing report of each done phase (TKT-30)."
+        )
         tickets = self.graph_file.graph(root)
         done = set(self.done.done_tickets(root))
         wanted = sorted(set(self.files.present_reports(root)) | set(self.numbers.done_phases(tickets.keys(), done)))
@@ -151,6 +154,7 @@ machine's local time. Token figures are summed from the rounded values of ``PROG
         Returns:
             int: 0, or 1 when ``check`` finds a problem.
         """
+        self.logger.debug("Parsing the command line and run ``collect`` or ``check``.")
         parser = argparse.ArgumentParser(
             description=self.USAGE.splitlines()[0],
             epilog=self.USAGE,

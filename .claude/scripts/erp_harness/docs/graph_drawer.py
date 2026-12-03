@@ -130,6 +130,7 @@ class GraphDrawer:
         if not ReadmeChecker.STAMP.search(svg[: ReadmeChecker.STAMP_WINDOW]):
             svg = f"{stamp}\n{svg}"
         (target / "graph.svg").write_text(svg, encoding="utf-8")
+        self.logger.debug("Wrote the graph of %s with %d nodes.", folder, nodes)
 
     def _write_report(self, out: Path, target: Path, temp: str) -> None:
         """Write graphify's report of a folder, without its date or its temporary path.
@@ -142,6 +143,7 @@ class GraphDrawer:
         report = (out / "GRAPH_REPORT.md").read_text(encoding="utf-8")
         report = re.sub(r"^(# Graph Report - [^\n(]*?)\s*\(\d{4}-\d{2}-\d{2}\)", r"\1", report, count=1, flags=re.M)
         (target / "GRAPH_REPORT.md").write_text(report.replace(temp, "."), encoding="utf-8")
+        self.logger.debug("Wrote the graph report in %s.", target)
 
     ############################
     # Publicly Exposed Methods #

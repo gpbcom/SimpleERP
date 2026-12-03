@@ -89,6 +89,7 @@ class BoardCommand(HarnessCommand):
         fresh.add_argument("--dry-run", action="store_true")
         view = sub.add_parser("show")
         view.add_argument("--all", action="store_true")
+        self.logger.debug("Built the parser of the five sub-commands.")
         return parser
 
     def _run(self, argv: List[str]) -> int:
@@ -102,6 +103,7 @@ class BoardCommand(HarnessCommand):
         """
         config = BoardConfig()
         args = self._parser(config).parse_args(argv)
+        self.logger.debug("Running the sub-command %s.", args.command)
         if args.command == "show":
             BoardView(config).show(args.all)
             return 0
@@ -135,5 +137,5 @@ class BoardCommand(HarnessCommand):
         try:
             return self._run(argv)
         except SERoadmapError as error:
-            self.logger.info("The roadmap cannot be read: %s", error)
+            self.logger.error("The roadmap cannot be read: %s", error)
             raise SystemExit(str(error)) from error

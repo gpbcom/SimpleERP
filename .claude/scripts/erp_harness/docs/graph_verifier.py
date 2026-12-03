@@ -73,6 +73,7 @@ class GraphVerifier:
         Returns:
             Dict[str, Optional[bytes]]: Each graph file, relative to the root, with its bytes, or ``None`` when absent.
         """
+        self.logger.debug("Reading the graph files of %s.", folder)
         found: Dict[str, Optional[bytes]] = {}
         for name in self.GRAPH_FILES:
             path = self.sources.root / folder / name

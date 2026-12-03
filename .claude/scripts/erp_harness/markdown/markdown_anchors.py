@@ -37,6 +37,9 @@ class MarkdownAnchors:
 
         Returns:
             str: Its anchor.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the check that reads the page.
         """
         text = self.TAG.sub("", heading).strip().lower()
         return self.PUNCTUATION.sub("", text).replace(" ", "-")
@@ -49,6 +52,9 @@ class MarkdownAnchors:
 
         Returns:
             List[str]: Every anchor of the page.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the check that reads the page.
         """
         text = page.read_text(encoding="utf-8")
         anchors = self.ID_ANCHOR.findall(text)

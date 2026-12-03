@@ -105,6 +105,7 @@ class BudgetNoticeRepository(
             SEBudgetNoticeRecordUnreadableError: If a line is not a valid notice.
             SEJsonLinesFileUnreadableError: If the file cannot be read.
         """
+        self.logger.debug("Reading every stored budget notices.")
         lines = await asyncio.to_thread(self._read_lines)
         return [self._parse(line) for line in lines]
 

@@ -56,6 +56,7 @@ class DoneTickets:
         Returns:
             JsonTypes.Object: The recorded state.
         """
+        self.logger.debug("Github state: main %s.", main)
         path = main / self.GITHUB_STATE
         if not path.is_file():
             return {"issues": {}, "subissues": []}
@@ -140,6 +141,7 @@ class DoneTickets:
         Returns:
             str: The reason, or an empty string when the ticket still has work.
         """
+        self.logger.debug("Finished reason: main %s, ticket %s.", main, ticket)
         done = self.done_tickets(main, fetch=True)
         if ticket in done:
             return f"{ticket} is already done ({done[ticket]}): there is nothing to plan or run."

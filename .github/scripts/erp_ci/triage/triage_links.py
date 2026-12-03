@@ -79,34 +79,45 @@ class TriageLinks:
         Raises:
             ValueError: When the decision is malformed.
         """
+        self.logger.debug("Validating a triage decision.")
         if not isinstance(raw, dict):
+            self.logger.error("Invalid decision: it is not an object.")
             raise ValueError("The decision must be a JSON object.")
         for key in ("issue", "decision", "duplicate_of", "triage"):
             if key not in raw:
+                self.logger.error("Invalid decision: it lacks a key.")
                 raise ValueError(f"The decision lacks {key!r}.")
         number = raw["issue"]
         if not isinstance(number, int) or not self._is_number(number):
+            self.logger.error("Invalid decision: it has no valid issue.")
             raise ValueError("Invalid issue: it must be a positive integer.")
         kind = raw["decision"]
         if not isinstance(kind, str) or kind not in self.DECISIONS:
+            self.logger.error("Invalid decision: it has no valid decision.")
             raise ValueError("Invalid decision: it must be duplicate, unsure or filed.")
         original = raw["duplicate_of"]
         if original is not None and (not isinstance(original, int) or not self._is_number(original)):
+            self.logger.error("Invalid decision: it has no valid duplicate_of.")
             raise ValueError("Invalid duplicate_of: it must be null or a positive integer.")
         if kind == self.DUPLICATE and original is None:
+            self.logger.error("Invalid decision: it is a duplicate without an original.")
             raise ValueError("A duplicate must name the issue it repeats.")
         if original == number:
+            self.logger.error("Invalid decision: it is a duplicate of itself.")
             raise ValueError("An issue cannot be a duplicate of itself.")
         triage = raw["triage"]
         proposal: Optional[Tuple[str, str]] = None
         if triage is not None:
             if not isinstance(triage, dict):
+                self.logger.error("Invalid decision: it has an invalid triage.")
                 raise ValueError("Invalid triage: it must be null or an object.")
             severity = triage.get("severity")
             priority = triage.get("priority")
             if not isinstance(severity, str) or severity not in self.SEVERITIES:
+                self.logger.error("Invalid decision: it has an invalid severity.")
                 raise ValueError("Invalid severity in triage.")
             if not self._is_number(priority):
+                self.logger.error("Invalid decision: it has an invalid priority.")
                 raise ValueError("Invalid priority in triage: it must be a positive integer.")
             proposal = (severity, str(priority))
         return number, kind, original, proposal
@@ -151,6 +162,7 @@ class TriageLinks:
         Returns:
             JsonTypes.Object: The state and the comments of the issue.
         """
+        self.logger.debug("Viewing the issue #%d.", number)
         out = self._gh(["issue", "view", str(number), "--json", "state,comments"])
         return dict(json.loads(out))
 
@@ -164,6 +176,7 @@ class TriageLinks:
         Returns:
             bool: True when a comment starts with the marker.
         """
+        self.logger.debug("Looking for the marker in the comments.")
         comments = view.get("comments")
         if not isinstance(comments, list):
             return False
@@ -221,6 +234,7 @@ class TriageLinks:
             original (Optional[int]): The number of the possible original, if any.
             view (JsonTypes.Object): The state and the comments of the request.
         """
+        self.logger.debug("Commenting that the agents are unsure about #%d.", number)
         line = "The agents are unsure whether this request repeats an open one"
         line += f", possibly #{original}. " if original is not None else ". "
         self._comment(number, view, self._marker("unsure", number), [line + "A maintainer decides."])
@@ -239,6 +253,7 @@ class TriageLinks:
             ValueError: When the decision is malformed, before any write.
             RuntimeError: When a ``gh`` call fails.
         """
+        self.logger.debug("Writing the links of a triage decision.")
         number, kind, original, proposal = self._validate(raw)
         view = self._view(number)
         if kind == self.DUPLICATE and original is not None:

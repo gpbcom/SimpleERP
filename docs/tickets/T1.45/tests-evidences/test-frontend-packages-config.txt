@@ -1,0 +1,14 @@
+$ pnpm --filter ./frontend/packages/config run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/config@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3755785-23yqbw54/frontend/packages/config
+> vitest run
+
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3755785-23yqbw54/frontend/packages/config
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  18:56:05
+   Duration  842ms (tests 48%, import 45%, transform 7%)

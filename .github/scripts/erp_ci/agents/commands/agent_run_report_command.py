@@ -81,6 +81,7 @@ gives ``timeout`` when the step was cancelled and ``error`` otherwise, never a t
         Returns:
             int: The exit code.
         """
+        self.logger.debug("Reading the arguments of the run report.")
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         commands = parser.add_subparsers(dest="command", required=True)
         run = commands.add_parser("run")

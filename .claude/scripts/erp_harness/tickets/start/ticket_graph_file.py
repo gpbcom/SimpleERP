@@ -48,6 +48,7 @@ class TicketGraphFile:
         Returns:
             Dict[str, JsonTypes.Object]: Each ticket's entry, by ID.
         """
+        self.logger.debug("Graph: main %s.", main)
         path = Path(os.environ.get(self.GRAPH_ENV, str(main / self.GRAPH)))
         tickets: Dict[str, JsonTypes.Object] = json.loads(path.read_text(encoding="utf-8"))["tickets"]
         return tickets
@@ -74,5 +75,6 @@ class TicketGraphFile:
         Returns:
             List[str]: Its prerequisites, none for a ticket the graph does not hold.
         """
+        self.logger.debug("Deps of: %d tickets, ticket %s.", len(tickets), ticket)
         deps = tickets.get(ticket, {}).get("deps", [])
         return [str(dep) for dep in deps] if isinstance(deps, list) else []

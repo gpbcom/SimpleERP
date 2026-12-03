@@ -63,6 +63,7 @@ class CloseDoneCommand(CiCommand):
         Returns:
             int: 0 once everything is closed, or when the pull request is not merged.
         """
+        self.logger.debug("Closing the done issues from %d arguments.", len(argv))
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--repo", required=True)
         target = parser.add_mutually_exclusive_group(required=True)
@@ -72,5 +73,6 @@ class CloseDoneCommand(CiCommand):
         closer = DoneCloser(args.repo, print)
         numbers = closer.issues_of(args.pr) if args.pr is not None else list(args.issue)
         closer.close_done(numbers)
+        self.logger.info("Closed %d issues and %d milestones.", len(closer.closed), len(closer.milestones_closed))
         print(f"Closed {len(closer.closed)} issues and {len(closer.milestones_closed)} milestones.")
         return 0

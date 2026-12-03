@@ -73,9 +73,11 @@ class BoardRoadmap:
         """
         label, target = match.group(1), match.group(2)
         if re.match(r"^[a-z]+:", target):
+            self.logger.debug("The link to %s is absolute and kept.", target)
             return match.group(0)
         if target.startswith("#"):
             return f"[{label}]({self.config.blob}{page}{target})"
+        self.logger.debug("Made the link to %s absolute.", target)
         return f"[{label}]({self.config.tree}{posixpath.normpath(posixpath.join(self.config.roadmap_path, target))})"
 
     ############################

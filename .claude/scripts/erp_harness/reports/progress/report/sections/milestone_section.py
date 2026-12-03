@@ -98,6 +98,7 @@ class MilestoneSection:
         Returns:
             str: The first items joined, followed by how many more there are.
         """
+        self.logger.debug("Returning the first ``SHOWN`` items joined, followed by how many more there are.")
         more = len(items) - self.SHOWN
         return ", ".join(items[: self.SHOWN]) + (f" … and {more} more" if more > 0 else "")
 
@@ -113,6 +114,7 @@ class MilestoneSection:
             each holder with its locks, each lock with its first ``SHOWN`` files or areas, the main checkout left out
             and any other path relative to it. A reason of another shape is kept, one line.
         """
+        self.logger.debug("Returning the start-rule reasons of a ticket.")
         held: Dict[str, List[str]] = {}
         for problem in problems:
             text = re.sub(r" in " + re.escape(str(main)) + r"(?![\w.-])", "", problem).replace(f"{main.parent}/", "../")
@@ -137,6 +139,7 @@ class MilestoneSection:
             List[str]: Its line (its state, its tasks and files, its pull request, what it waits for, its areas), then
             one nested ``✋`` line per ticket that holds it (``_reasons``), but the prerequisites ``⛓️`` already names.
         """
+        self.logger.debug("Returning the lines of one ticket.")
         rule = self.groups.rule
         detail = GroupReport.LABEL[row.state]
         if row.state in ("running", "code_review"):
@@ -217,6 +220,9 @@ class MilestoneSection:
         Returns:
             List[str]: The lines of the section.
         """
+        self.logger.debug(
+            "Returning the 🧭 Milestone section: the bar, the counts, each active ticket, what may start, the usage."
+        )
         rows = list(facts.rows)
         areas = self.groups.rule.graph_file.graph(main)
         counts = " · ".join(
@@ -263,6 +269,7 @@ class MilestoneSection:
         Returns:
             List[str]: The lines of each approved ticket, or one line saying there is none.
         """
+        self.logger.debug("Returning the ✋ Waiting tickets section: every approved ticket, with what it waits for.")
         areas = self.groups.rule.graph_file.graph(main)
         approved = [row for row in facts.rows if row.state == "approved"]
         return [line for row in approved for line in self._detail(main, row, areas)] or [  # type: ignore

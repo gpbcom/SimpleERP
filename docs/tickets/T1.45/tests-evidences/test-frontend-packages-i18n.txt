@@ -1,0 +1,14 @@
+$ pnpm --filter ./frontend/packages/i18n run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/i18n@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3755785-23yqbw54/frontend/packages/i18n
+> vitest run
+
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3755785-23yqbw54/frontend/packages/i18n
+
+
+ Test Files  11 passed (11)
+      Tests  107 passed (107)
+   Start at  18:56:09
+   Duration  923ms (environment 87%, import 6%, transform 4%, tests 2%, worker 1%)

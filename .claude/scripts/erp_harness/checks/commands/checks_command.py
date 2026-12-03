@@ -254,7 +254,7 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
                     self._refresh_derived(tree, changed)
                 verdict = self.verifier.run_checks(ticket, base, changed, tree, onto)
             except Exception as error:
-                self.logger.info("The checks of %s stopped on %s.", ticket, type(error).__name__)
+                self.logger.error("The checks of %s stopped on %s.", ticket, type(error).__name__)
                 print(f"The checks stopped: {type(error).__name__}: {error}", file=sys.stderr)
                 raise
             finally:

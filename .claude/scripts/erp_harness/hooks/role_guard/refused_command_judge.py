@@ -68,6 +68,7 @@ class RefusedCommandJudge:
         for segment in self.reader.segments(command) or []:
             found = self.refused_command(segment.words, depth + 1)
             if found:
+                self.logger.debug("A nested command at depth %d is refused.", depth + 1)
                 return found
         return ""
 
@@ -87,6 +88,7 @@ class RefusedCommandJudge:
         """
         words = self.words.command_words(words)
         if not words:
+            self.logger.debug("The command has no words to judge.")
             return ""
         program = words[0]
         if program == "gh":
@@ -103,4 +105,5 @@ class RefusedCommandJudge:
             found = self._refused_inside(words[words.index("-c") + 1], depth)
             if found:
                 return found
+        self.logger.debug("The command %s refuses nothing.", program)
         return ""

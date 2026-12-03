@@ -70,6 +70,7 @@ class ReleaseWriter:
         Args:
             section (str): The Markdown section of the release.
         """
+        self.logger.debug("Writing the changelog.")
         path = self.root / self.renderer.CHANGELOG
         old = path.read_text(encoding="utf-8") if path.is_file() else self.CHANGELOG_HEADER
         head, _, rest = old.partition("\n## ")
@@ -100,7 +101,7 @@ class ReleaseWriter:
         """
         suites = self.report_reader.read(reports) if reports.is_dir() else []
         if not suites:
-            self.logger.info("No test report in %s.", reports.name)
+            self.logger.error("No test report in %s.", reports.name)
             raise SEReleaseReportsMissing(
                 f"No test report in {reports}: a release never reaches master without its tests."
             )

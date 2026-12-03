@@ -63,10 +63,13 @@ class ProductTicketCommand(CiCommand):
         parser.add_argument("--pull-request", type=int, required=True)
         parser.add_argument("--branch", required=True)
         args = parser.parse_args(argv)
+        self.logger.debug("Creating the PRODUCT ticket of the issue %d.", args.issue)
         number = ProductTicket(args.repo).create(args.issue, args.pull_request, args.branch)
         if number is None:
+            self.logger.error("The USER ticket %d has no parent feature.", args.issue)
             print(f"The USER ticket #{args.issue} has no parent feature: no ticket was created.", file=sys.stderr)
             return 2
+        self.logger.info("The PRODUCT ticket is %d.", number)
         print(f"product-ticket: {number}")
         output = os.environ.get("GITHUB_OUTPUT")
         if output:

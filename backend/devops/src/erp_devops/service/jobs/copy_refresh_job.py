@@ -173,7 +173,7 @@ class CopyRefreshJob(AsyncRunnable):
         existing = await self.copies.read(self.run_id)
         if existing is not None and existing.company_id != self.company_id:
             self.state = CopyState.FAILED
-            self.logger.warning(
+            self.logger.error(
                 "Refused to move run %s from company %s to company %s.",
                 self.run_id,
                 existing.company_id,

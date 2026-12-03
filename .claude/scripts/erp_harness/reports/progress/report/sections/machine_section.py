@@ -55,6 +55,7 @@ class MachineSection:
         Returns:
             Tuple[int, int]: The total and idle CPU time since boot.
         """
+        self.logger.debug("Returning the total and idle CPU time since boot, from ``/proc/stat``.")
         fields = [int(value) for value in Path("/proc/stat").read_text(encoding="utf-8").split("\n", 1)[0].split()[1:]]
         return sum(fields), fields[3] + (fields[4] if len(fields) > 4 else 0)
 
@@ -64,6 +65,7 @@ class MachineSection:
         Returns:
             str: The line of the CPU used, the cores and the load.
         """
+        self.logger.debug("Returning the CPU used over a short sample, the cores and the load.")
         total, idle = self._cpu_times()
         time.sleep(self.CPU_SAMPLE_S)
         total_2, idle_2 = self._cpu_times()
@@ -77,6 +79,7 @@ class MachineSection:
         Returns:
             List[str]: The lines of the memory and the swap.
         """
+        self.logger.debug("Returning the memory used and available, and the swap, from ``/proc/meminfo``.")
         info: Dict[str, int] = {}
         for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
             name, _, value = line.partition(":")
@@ -94,6 +97,7 @@ class MachineSection:
         Returns:
             int: The number of Claude Code processes.
         """
+        self.logger.debug("Returning how many Claude Code processes run, read from each process's command line.")
         count = 0
         for folder in Path("/proc").iterdir():
             if not folder.name.isdigit():

@@ -131,6 +131,7 @@ class IssueBodies:
             "",
             f"<!-- erp:id={ticket['id']} -->",
         ]
+        self.logger.debug("Wrote the body of the issue of %s.", ticket["id"])
         return "\n".join(lines)
 
     def epic_body(self, epic: Dict[str, str]) -> str:
@@ -174,6 +175,7 @@ class IssueBodies:
             str: The Markdown body, ending with the ``erp:id`` marker of the phase.
         """
         blob = self.config.blob
+        self.logger.debug("Wrote the body of the issue of %s.", phase["id"])
         return "\n".join(
             [
                 "> [!NOTE]",
@@ -204,6 +206,7 @@ class IssueBodies:
                 if all(d in placed or d not in self.by_id for d in graph_tickets[ticket]["deps"]):
                     placed.append(ticket)
                     pending.remove(ticket)
+        self.logger.debug("Ordered %d tickets by prerequisite.", len(placed))
         return [self.by_id[t] for t in placed]
 
     def expected_issues(self) -> Dict[str, Tuple[str, str, List[str]]]:
@@ -226,4 +229,5 @@ class IssueBodies:
             labels += ["critical-path"] if ticket["id"] in self.critical else []
             labels += ["field"] if info["external"] or "field" in info else []
             expected[ticket["id"]] = (f"{ticket['id']}: {ticket['title']}", self.ticket_body(ticket), labels)
+        self.logger.debug("Wrote the expected content of %d issues.", len(expected))
         return expected

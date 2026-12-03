@@ -43,6 +43,7 @@ class DraftBody:
         Returns:
             str: The fenced block.
         """
+        self.logger.debug("Fencing %d lines.", len(lines))
         longest = max([len(run) for line in lines for run in re.findall(r"`+", line)] + [2])
         fence = "`" * (longest + 1)
         return "\n".join([fence, *lines, fence])
@@ -58,6 +59,7 @@ class DraftBody:
         Returns:
             Dict[str, str]: The text of each placeholder.
         """
+        self.logger.debug("Computing the placeholders of %s.", sha)
         changes = "\n".join(f"- {item}" for item in cast(List[str], summary["changes"]))
         entries = cast(List[Dict[str, str]], summary["acceptance"])
         acceptance = "\n".join(f"- {entry['criterion']}: {entry['result']}" for entry in entries)

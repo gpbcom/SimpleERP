@@ -60,6 +60,7 @@ class AgentsTokenProbeCommand(CiCommand):
         Returns:
             int: The exit code of the probe.
         """
+        self.logger.debug("Reading the arguments of the token probe.")
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--repo", required=True)
         parser.add_argument("--suffix", default=None)

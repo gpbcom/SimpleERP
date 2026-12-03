@@ -78,6 +78,9 @@ class PhaseCollector:
         Returns:
             JsonTypes.Object: Every fact of phase ``number`` that the repository holds (and GitHub, unless ``offline``).
         """  # noqa: E501
+        self.logger.debug(
+            "Returning every fact of phase ``number`` that the repository holds (and GitHub, unless ``offline``)."
+        )
         tickets = self.graph_file.graph(root)
         members = self.numbers.phases_of(tickets.keys()).get(number, [])
         hours = (

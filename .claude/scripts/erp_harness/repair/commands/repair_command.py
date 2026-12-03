@@ -68,6 +68,7 @@ class RepairCommand(HarnessCommand):
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Build the parser of the six commands.")
         parser = argparse.ArgumentParser(
             prog=self.PROGRAM, description="Repair a rejected candidate commit, in at most two cycles."
         )
@@ -99,6 +100,7 @@ class RepairCommand(HarnessCommand):
         Returns:
             JsonTypes.Object: The result.
         """
+        self.logger.debug("Run the command the arguments name.")
         actions = self.actions
         match args.command:
             case "open":

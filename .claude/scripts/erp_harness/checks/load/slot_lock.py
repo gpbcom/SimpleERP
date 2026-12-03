@@ -98,7 +98,9 @@ class SlotLock:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
+            self.logger.debug("The slot %s is held.", handle.name)
             return False
+        self.logger.debug("Took the slot %s.", handle.name)
         return True
 
     def _holder(self, path: Path) -> str:
@@ -113,6 +115,7 @@ class SlotLock:
         try:
             text = path.read_text(encoding="utf-8").strip()
         except OSError:
+            self.logger.debug("The slot %s cannot be read.", path)
             return "unknown"
         return text if text else "unknown"
 
@@ -197,7 +200,7 @@ class SlotLock:
                     next_log_s = waited + self.WAIT_LOG_S
                 if wait_limit_s is not None and waited >= wait_limit_s:
                     holders = self._holders(slots)
-                    self.logger.warning("%s gave up waiting for the %s after %.0f s.", holder, self.WHAT, waited)
+                    self.logger.error("%s gave up waiting for the %s after %.0f s.", holder, self.WHAT, waited)
                     raise SESlotWaitError(f"No {self.WHAT} freed itself within {wait_limit_s:.0f} s.", holders)
                 time.sleep(self.poll_s)
         finally:
@@ -214,6 +217,7 @@ class SlotLock:
         handle.truncate()
         handle.write(f"{self._stamp(holder)}\n")
         handle.flush()
+        self.logger.debug("Recorded %s in the slot %s.", holder, handle.name)
 
     def _release(self, handle: TextIO) -> None:
         """Empty the slot and release it.
@@ -225,6 +229,7 @@ class SlotLock:
         handle.truncate()
         handle.flush()
         fcntl.flock(handle, fcntl.LOCK_UN)
+        self.logger.debug("Emptied and released the slot %s.", handle.name)
 
     ############################
     # Publicly Exposed Methods #
@@ -243,6 +248,7 @@ class SlotLock:
             return self.folder
         common = self.repository.common_dir(root)
         if common is None:
+            self.logger.debug("No git common directory: %s has no lock folder.", root)
             return None
         folder = common / self.repository.STATE_FOLDER / self.LOCK_FOLDER
         return folder / self.SUBFOLDER if self.SUBFOLDER else folder
@@ -257,7 +263,9 @@ class SlotLock:
             List[Path]: The slot files, none outside a repository.
         """
         folder = self.lock_folder(root)
-        return [folder / name for name in self._slot_names()] if folder is not None else []
+        paths = [folder / name for name in self._slot_names()] if folder is not None else []
+        self.logger.debug("The lock has %d slots.", len(paths))
+        return paths
 
     @contextmanager
     def held(self, root: Path, holder: str, wait_limit_s: Optional[float] = None) -> Iterator[float]:

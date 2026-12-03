@@ -104,6 +104,7 @@ class PlannerFacts:
         Returns:
             Dict[str, Set[str]]: Each other ticket and its files.
         """
+        self.logger.debug("Held by: main %s, ticket %s.", main, ticket)
         found: Dict[str, Set[str]] = {}
         for other in self.tickets.ledger.open_tickets(main):
             if other != ticket:
@@ -123,6 +124,7 @@ class PlannerFacts:
         Returns:
             List[str]: The lines of the section.
         """
+        self.logger.debug("Open section: %d holders, %d finished.", len(holders), len(finished))
         lines = ["## 🔒 Open tickets and the files they hold (file lock, TKT-16)", ""]
         if not holders:
             return [*lines, "- None: no other ticket is open or waiting to be merged.", ""]
@@ -147,6 +149,7 @@ class PlannerFacts:
         Returns:
             List[str]: The files, sorted.
         """
+        self.logger.debug("Shared candidates: main %s, %d holders.", main, len(holders))
         readmes = [f"{folder}/README.md" for folder in self.derived.container_folders(main)]
         names: Set[str] = {name for name in (*self.ROOT_SHARED_FILES, *readmes) if (main / name).is_file()}
         for files in holders.values():
@@ -164,6 +167,7 @@ class PlannerFacts:
         Returns:
             List[str]: The lines of the section.
         """
+        self.logger.debug("Shared section: main %s, %d holders.", main, len(holders))
         lines = [
             "## 🧩 Shared files",
             "",

@@ -65,9 +65,12 @@ class TicketDocumentsRewriter:
         """
         following = found.string[found.end() : found.end() + 2]
         if following and (following[0].isalnum() or following[0] in self.NAME_CONTINUATION):
+            self.logger.debug("%s starts a longer name and is kept.", found.group(0))
             return found.group(0)
         if following[:1] == "." and following[1:].isalnum():
+            self.logger.debug("%s starts a longer name and is kept.", found.group(0))
             return found.group(0)
+        self.logger.debug("Replaced %s with its new name.", found.group(0))
         return self.moves[found.group(0)]
 
     def _documents(self, ticket: str) -> List[Path]:
@@ -101,6 +104,7 @@ class TicketDocumentsRewriter:
         rewritten = "".join(self.retired.rewrite_line(line) for line in text.splitlines(keepends=True))
         if self.pattern is not None:
             rewritten = self.pattern.sub(self._replace_move, rewritten)
+        self.logger.debug("Rewrote a text of %d characters.", len(text))
         return rewritten
 
     def would_change(self, ticket: str) -> List[str]:

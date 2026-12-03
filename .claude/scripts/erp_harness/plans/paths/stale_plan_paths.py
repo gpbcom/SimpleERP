@@ -101,8 +101,11 @@ class StalePlanPaths:
         """
         files = task.get("files")
         if not isinstance(files, list):
+            self.logger.debug("Task %s lists no files.", task.get("id", "?"))
             return []
-        return [name.strip().rstrip("/") for name in files if isinstance(name, str) and name.strip().rstrip("/")]
+        entries = [name.strip().rstrip("/") for name in files if isinstance(name, str) and name.strip().rstrip("/")]
+        self.logger.debug("Task %s owns %d paths.", task.get("id", "?"), len(entries))
+        return entries
 
     def _described_folder(self, entry: str) -> Optional[str]:
         """Return the folder a ``README.md`` or a ``.graphify`` graph describes, or ``None`` for another path.
@@ -115,8 +118,10 @@ class StalePlanPaths:
         """
         parts = entry.split("/")
         if parts[-1] == self.DESCRIBING_FILE:
+            self.logger.debug("%s describes a folder: its own.", entry)
             return "/".join(parts[:-1])
         if self.DESCRIBING_FOLDER in parts:
+            self.logger.debug("%s is in a folder of graphs.", entry)
             return "/".join(parts[: parts.index(self.DESCRIBING_FOLDER)])
         return None
 
@@ -130,7 +135,9 @@ class StalePlanPaths:
             List[str]: The path, then its trailing parts.
         """
         parts = entry.split("/")
-        return ["/".join(parts[start:]) for start in range(len(parts))]
+        tails = ["/".join(parts[start:]) for start in range(len(parts))]
+        self.logger.debug("%s has %d trailing parts.", entry, len(tails))
+        return tails
 
     def _builds_in(self, folder: str, entries: List[str]) -> bool:
         """Tell whether a task of the plan builds something in a folder: a path under it that describes nothing.
@@ -160,9 +167,12 @@ class StalePlanPaths:
         for entry in entries:
             for tail in self._tails(entry):
                 if tail == path or path.startswith(tail + "/"):
+                    self.logger.debug("%s is planned: a task owns it.", path)
                     return True
                 if tail.startswith(path + "/") and self._described_folder(entry) is None:
+                    self.logger.debug("%s is planned: a task builds under it.", path)
                     return True
+        self.logger.debug("%s is planned by no task.", path)
         return False
 
     def _in_harness(self, path: str) -> bool:
@@ -188,7 +198,9 @@ class StalePlanPaths:
             the root.
         """
         parts = path.split("/")
-        return parts[0] in self.PACKAGE_FOLDERS and not paths.exists("/".join(parts[:2]))
+        relative = parts[0] in self.PACKAGE_FOLDERS and not paths.exists("/".join(parts[:2]))
+        self.logger.debug("%s is relative to a package: %s.", path, relative)
+        return relative
 
     def _integrated(self, root: Path, ticket: str) -> Set[str]:
         """Return the tasks of the ticket already integrated, or none when no state can be read.
@@ -227,6 +239,7 @@ class StalePlanPaths:
         if self._relative_to_a_package(path, paths) or paths.ignored(path):
             return None
         where = f"its {reference.field}"
+        self.logger.debug("%s is cited by %s and does not exist.", path, where)
         if reference.folder_argument:
             if self._builds_in(path, entries):
                 return None
@@ -235,12 +248,14 @@ class StalePlanPaths:
                 "plan builds anything."
             )
         if reference.attributed_to:
+            self.logger.debug("%s is attributed to another ticket.", path)
             return (
                 f"{where} reads {path} as {reference.attributed_to}'s, but it does not exist: "
                 f"{reference.attributed_to} built something else."
             )
         if self._planned(path, entries):
             return None
+        self.logger.debug("%s is stale: no task creates it.", path)
         return f"{where} cites {path}, which does not exist and which no task of the plan creates."
 
     ############################

@@ -49,6 +49,7 @@ class HandoffFields:
         Returns:
             Optional[List[str]]: The strings, or ``None``.
         """
+        self.logger.debug("Return a value when it is a list of strings.")
         if isinstance(value, list) and all(isinstance(item, str) for item in value):
             return [str(item) for item in value]
         return None
@@ -62,6 +63,7 @@ class HandoffFields:
         Returns:
             List[JsonTypes.Object]: The checks.
         """
+        self.logger.debug("Return the checks of the handoff that are objects.")
         checks = handoff["checks"]
         return [item for item in checks if isinstance(item, dict)] if isinstance(checks, list) else []
 
@@ -75,6 +77,7 @@ class HandoffFields:
         Returns:
             Optional[JsonTypes.Object]: The entry, or ``None``.
         """
+        self.logger.debug("Return the entry of a role in the team record.")
         roles = record.get("roles")
         entry = roles.get(role) if isinstance(roles, dict) else None
         return entry if isinstance(entry, dict) else None

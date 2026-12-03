@@ -68,6 +68,7 @@ Exit codes: 0 done, 1 refused with nothing written, 2 usage, 3 unreadable, 4 no 
         Returns:
             argparse.ArgumentParser: The parser, with its three subcommands.
         """
+        self.logger.debug("Building the argument parser.")
         parser = argparse.ArgumentParser(prog="run_checkpoint.py", usage=self.USAGE)
         commands = parser.add_subparsers(dest="command", required=True)
         for name in ("save", "mark", "load"):
@@ -104,6 +105,7 @@ Exit codes: 0 done, 1 refused with nothing written, 2 usage, 3 unreadable, 4 no 
         Returns:
             int: ``0`` done, ``1`` refused, ``3`` unreadable, ``4`` when the run has no checkpoint.
         """
+        self.logger.debug("Running a checkpoint command from %d arguments.", len(argv))
         arguments = self._parser().parse_args(argv)
         store = RunCheckpoint(arguments.repo, arguments.issue)
         try:
@@ -124,8 +126,10 @@ Exit codes: 0 done, 1 refused with nothing written, 2 usage, 3 unreadable, 4 no 
                 case _:
                     return store.load(arguments.run, arguments.out)
         except (SECheckpointRefused, ValueError) as error:
+            self.logger.warning("The checkpoint command is refused: %s.", type(error).__name__)
             print(f"Refused: {error}", file=sys.stderr)
             return RunCheckpoint.REFUSED
         except (SECheckpointUnreadable, RuntimeError) as error:
+            self.logger.warning("The checkpoint cannot be read: %s.", type(error).__name__)
             print(str(error), file=sys.stderr)
             return RunCheckpoint.UNREADABLE

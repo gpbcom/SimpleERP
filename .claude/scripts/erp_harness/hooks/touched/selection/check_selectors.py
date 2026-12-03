@@ -72,6 +72,7 @@ class CheckSelectors:
         """
         selected = self.ci.select(root, files)
         if self.ci.failure:
+            self.logger.debug("%s did not run.", self.ci.DETECT_CHANGES)
             self.notes.append(f"note: {self.ci.DETECT_CHANGES} did not run ({self.ci.failure}).")
         return selected
 
@@ -116,7 +117,9 @@ class CheckSelectors:
                     folders.add(folder)
         if conventions and (root / self.CONVENTIONS).is_dir():
             folders.add(self.CONVENTIONS)
-        return sorted(folder for folder in folders if not any(folder.startswith(f"{other}/") for other in folders))
+        found = sorted(folder for folder in folders if not any(folder.startswith(f"{other}/") for other in folders))
+        self.logger.debug("Selected %d Python test folders for %d files.", len(found), len(files))
+        return found
 
     def _test_roots(self, files: List[str], checks: Optional[CheckTools]) -> Dict[Tuple[str, ...], List[str]]:
         """Group the Python test files the task wrote by the folder pytest runs them from.
@@ -138,6 +141,7 @@ class CheckSelectors:
             members = groups.setdefault((folder,), [])
             if member not in members:
                 members.append(member)
+        self.logger.debug("Grouped the test files of the task in %d folders.", len(groups))
         return groups
 
     ############################
@@ -159,6 +163,7 @@ class CheckSelectors:
             Dict[Tuple[str, ...], List[str]]: For each group, its captured values and its files; nothing for an
             unknown selector.
         """
+        self.logger.debug("Selecting with the selector %s.", kind)
         if kind == "python-tests":
             return {(folder,): [] for folder in self._python_tests(root, files, checks)}
         if kind == "frontends":

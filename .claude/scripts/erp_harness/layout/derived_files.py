@@ -131,7 +131,9 @@ class DerivedFiles:
         sources = ReadmeSources(tree, logger=self.logger)
         checker = ReadmeChecker(sources, logger=self.logger)
         names = sources.tracked()
-        return [folder for folder in folders if checker.graph_problems(folder, sources.sources(folder, names))]
+        stale = [folder for folder in folders if checker.graph_problems(folder, sources.sources(folder, names))]
+        self.logger.debug("%d of %d graphs are stale in %s.", len(stale), len(folders), tree)
+        return stale
 
     def _redraw(self, tree: Path, folders: List[str]) -> Tuple[List[str], List[str]]:
         """Redraw the stale graphs of some README folders of a tree.
@@ -191,6 +193,7 @@ class DerivedFiles:
                 and not any((root / folder / marker).is_file() for marker in self.PROJECT_MARKERS)
                 and not any((root / folder).glob("*.tf"))
             )
+            self.logger.debug("Found %d container folders in %s.", len(self.containers[key]), key)
         return self.containers[key]
 
     def is_derived(self, name: str, containers: List[str]) -> bool:
@@ -205,9 +208,12 @@ class DerivedFiles:
         """
         bare = name.strip().removeprefix("./").rstrip("/")
         if bare == self.IMPORTERS:
+            self.logger.debug("%s is the importers map, a derived file.", bare)
             return True
         graphs = [f"{folder}/{ReadmeSources.GRAPH_FOLDER}" for folder in containers]
-        return any(bare == graph or bare.startswith(f"{graph}/") for graph in graphs)
+        derived = any(bare == graph or bare.startswith(f"{graph}/") for graph in graphs)
+        self.logger.debug("%s is derived: %s.", bare, derived)
+        return derived
 
     def owned(self, names: Iterable[str], root: Path) -> Set[str]:
         """Return the names a ticket may hold: every given name but the derived files.
@@ -221,9 +227,12 @@ class DerivedFiles:
         """
         listed = set(names)
         if not listed:
+            self.logger.debug("No name to filter.")
             return listed
         containers = self.container_folders(root)
-        return {name for name in listed if not self.is_derived(name, containers)}
+        kept = {name for name in listed if not self.is_derived(name, containers)}
+        self.logger.debug("Kept %d of %d names that are not derived.", len(kept), len(listed))
+        return kept
 
     def stale_containers(self, changed: Iterable[str], root: Path) -> List[str]:
         """Return the container folders above the changed files, whose graph the change may make stale.
@@ -237,7 +246,9 @@ class DerivedFiles:
         """
         containers = self.container_folders(root)
         code = [name for name in changed if not self.is_derived(name, containers)]
-        return sorted({folder for folder in containers for name in code if name.startswith(f"{folder}/")})
+        stale = sorted({folder for folder in containers for name in code if name.startswith(f"{folder}/")})
+        self.logger.debug("%d container graphs may be stale.", len(stale))
+        return stale
 
     def graph_folders(self, changed: Iterable[str], root: Path) -> List[str]:
         """Return every README folder above the changed files, a project's as well as a container's.
@@ -260,7 +271,9 @@ class DerivedFiles:
         if not code:
             return []
         folders = self._readme_folders(root)
-        return sorted({folder for folder in folders for name in code if name.startswith(f"{folder}/")})
+        above = sorted({folder for folder in folders for name in code if name.startswith(f"{folder}/")})
+        self.logger.debug("%d README folders are above the changed files.", len(above))
+        return above
 
     def stale_graphs(self, changed: Iterable[str], root: Path) -> List[str]:
         """Return the README folders above the changed files whose graph is missing or stale.
@@ -288,7 +301,9 @@ class DerivedFiles:
             bool: True when a Python file changed and the tree holds ``erp_models`` and the writer.
         """
         python = any(name.endswith(".py") for name in changed)
-        return python and (root / self.MODELS_SOURCE).is_dir() and (root / self.IMPORTERS_WRITER).is_file()
+        writes = python and (root / self.MODELS_SOURCE).is_dir() and (root / self.IMPORTERS_WRITER).is_file()
+        self.logger.debug("The importers map is written again: %s.", writes)
+        return writes
 
     def refresh(self, tree: Path, changed: Iterable[str]) -> Tuple[List[str], List[str]]:
         """Format the changed Python files and write the derived files and graphs they make stale, in a tree.

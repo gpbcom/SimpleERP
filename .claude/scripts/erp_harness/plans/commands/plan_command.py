@@ -85,6 +85,7 @@ class PlanCommand(HarnessCommand):
         parser.add_argument("--ticket", required=True)
         parser.add_argument("--id", help="The task id, for the task command.")
         parser.add_argument("--part", help="The slice I/N of the outline to print, such as 2/3.")
+        self.logger.debug("Built the parser of plan.py.")
         return parser
 
     def _part(self, text: Optional[str]) -> Optional[Tuple[int, int]]:
@@ -99,6 +100,7 @@ class PlanCommand(HarnessCommand):
         """
         found = self.PART_PATTERN.fullmatch(text) if text else None
         if found is None or int(found.group(1)) > int(found.group(2)):
+            self.logger.debug("The part is absent or invalid: the whole outline.")
             return None
         return int(found.group(1)), int(found.group(2))
 

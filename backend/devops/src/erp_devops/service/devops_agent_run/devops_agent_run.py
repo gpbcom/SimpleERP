@@ -108,7 +108,9 @@ class DevopsAgentRunService(AuditingService[DevopsAgentRun, str, DevopsAgentRun,
             bool: ``False`` when no right was saved or the last one is revoked.
         """
         right = await self.rights.read((repository, permission))
-        return right is not None and right.granted
+        granted = right is not None and right.granted
+        self.logger.debug("Permission %s on a repository is granted: %s.", permission.value, granted)
+        return granted
 
     async def _audit_run(self, run: DevopsAgentRun) -> int:
         """Audit a run, its reads and its writes, in that order.
@@ -150,6 +152,7 @@ class DevopsAgentRunService(AuditingService[DevopsAgentRun, str, DevopsAgentRun,
                 repository=run.repository,
                 subject=write.reference,
             )
+        self.logger.info("Audited run %s, %d refused.", run.run_id, refused)
         return refused
 
     ############################

@@ -115,7 +115,9 @@ class GitGuard(PreToolUseGuard):
         result = subprocess.run(
             ["git", "-C", cwd, "branch", "--show-current"], capture_output=True, text=True, check=False
         )
-        return result.stdout.strip()
+        branch = result.stdout.strip()
+        self.logger.debug("The folder %s is on the branch %s.", cwd, branch or "(none)")
+        return branch
 
     def _decide_command(self, command: str, cwd: str) -> Optional[PreToolUseDecision]:
         """Judge one Bash command run from a folder.
@@ -132,6 +134,7 @@ class GitGuard(PreToolUseGuard):
         if self.NO_VERIFY.search(command):
             return PreToolUseDecision("deny", self.NO_VERIFY_REASON)
         branch = self._branch_of(folder)
+        self.logger.debug("Judging a Bash command run on the branch %s.", branch or "(none)")
         protected = self.judge.rewritten(command, branch)
         if protected:
             return PreToolUseDecision("deny", self.REWRITE_REASON.format(target=protected))
@@ -146,6 +149,7 @@ class GitGuard(PreToolUseGuard):
         target = self.PUSH_PROTECTED.search(command)
         if target:
             return PreToolUseDecision("ask", self.PUSH_REASON.format(target=target.group(1)))
+        self.logger.debug("No rule judges the Bash command: it runs.")
         return None
 
     ############################

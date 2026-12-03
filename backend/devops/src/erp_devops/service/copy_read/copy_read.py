@@ -76,6 +76,7 @@ class CopyReadService(BaseService[JsonValue, str, NoPayload, NoPayload, NoPayloa
         Returns:
             Optional[JsonValue]: The answer, or ``None`` when the page is not a record kind of the copy.
         """
+        self.logger.debug("Building the answer of tool %s.", tool.value)
         match tool:
             case CopyTool.COPY_STATUS:
                 return {

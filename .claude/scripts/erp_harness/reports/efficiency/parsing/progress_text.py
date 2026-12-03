@@ -35,6 +35,9 @@ class ProgressText:
         Returns:
             Optional[int]: Seconds of a duration of ``progress.py`` (``4h15m31s``, ``0m06s``), or None for ``?``.
         """
+        self.logger.debug(
+            "Returning the seconds of a duration of ``progress.py`` (``4h15m31s``, ``0m06s``), or None for ``?``."
+        )
         match = re.fullmatch(r"\*{0,2}(?:(\d+)h)?(\d+)m(\d+)s\*{0,2}", text.strip())
         if not match:
             return None
@@ -49,6 +52,9 @@ class ProgressText:
         Returns:
             int: Tokens of a rounded figure of ``progress.py`` (``0k``, ``155k``, ``**1.40M**``).
         """
+        self.logger.debug(
+            "Returning the tokens of a rounded figure of ``progress.py`` (``0k``, ``155k``, ``**1.40M**``)."
+        )
         match = re.fullmatch(r"\*{0,2}([\d.]+)([kM])\*{0,2}", text.strip())
         if not match:
             return 0
@@ -75,6 +81,9 @@ class ProgressText:
         Returns:
             str: Body of the ``## `` or ``### `` section whose heading starts with ``heading``.
         """
+        self.logger.debug(
+            "Returning the body of the ``## `` or ``### `` section whose heading starts with ``heading``."
+        )
         match = re.search(
             rf"^(#{{2,3}}) {re.escape(heading)}[^\n]*\n(.*?)(?=^#{{2,3}} |\Z)", text, re.DOTALL | re.MULTILINE
         )
@@ -89,6 +98,9 @@ class ProgressText:
         Returns:
             List[List[str]]: Data rows of the Markdown tables of ``body``, without their header and separator rows.
         """
+        self.logger.debug(
+            "Returning the data rows of the Markdown tables of ``body``, without their header and separator rows."
+        )
         rows: List[List[str]] = []
         lines = [line for line in body.splitlines()]
         for index, line in enumerate(lines):
@@ -109,6 +121,7 @@ class ProgressText:
         Returns:
             Optional[datetime]: Local time of ``PROGRESS.md`` (``2026-11-27 18:14`` or with seconds), or None.
         """
+        self.logger.debug("Returning a local time of ``PROGRESS.md`` (``2026-11-27 18:14`` or with seconds), or None.")
         for shape in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
             try:
                 return datetime.strptime(text.strip(), shape)

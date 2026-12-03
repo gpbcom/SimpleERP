@@ -54,7 +54,10 @@ class VerdictStore:
             Optional[Path]: The record, or None outside a repository.
         """
         common = self.repository.common_dir(root)
-        return common / self.repository.STATE_FOLDER / ticket / self.VERIFIED_FILE if common is not None else None
+        if common is None:
+            self.logger.debug("No git common directory: %s has no verdict record.", ticket)
+            return None
+        return common / self.repository.STATE_FOLDER / ticket / self.VERIFIED_FILE
 
     def recorded_verdict(
         self, ticket: str, key: Dict[str, str], root: Optional[Path] = None
@@ -125,6 +128,8 @@ class VerdictStore:
             List[str]: The names of the code checks that passed.
         """
         passed = verdict["passed_checks"]
-        return (
+        names = (
             [str(name) for name in passed if str(name) not in self.DOCUMENT_CHECKS] if isinstance(passed, list) else []
         )
+        self.logger.debug("%d passed checks judge the code.", len(names))
+        return names

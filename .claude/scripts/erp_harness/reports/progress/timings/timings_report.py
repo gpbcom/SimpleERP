@@ -61,6 +61,7 @@ class TimingsReport:
         Returns:
             List[TimingStep]: The steps measured.
         """
+        self.logger.debug("Measuring each step a run's journal started.")
         results: JsonTypes.Object = {}
         events = self.reader.read_jsonl(folder / "journal.jsonl")
         for event in events:
@@ -97,6 +98,7 @@ class TimingsReport:
         Returns:
             List[TimingRun]: The runs measured.
         """
+        self.logger.debug("Measuring every run of the ticket that has steps with a moment.")
         runs: List[TimingRun] = []
         for run in self.paths.ticket_runs(ticket):
             meta = self.paths.workflow_meta(run)
@@ -126,6 +128,7 @@ class TimingsReport:
         Returns:
             str: The cells of a table row.
         """
+        self.logger.debug("Returning the tokens by kind as the cells of a table row, with their total in bold.")
         kinds = " | ".join(self.formatter.figure(used.get(name, 0)) for _, name in self.reader.TOKEN_KINDS)
         return f"{kinds} | **{self.formatter.figure(sum(used.values()))}**"
 
@@ -138,6 +141,9 @@ class TimingsReport:
         Returns:
             str: The smallest, median and largest context, as one cell.
         """
+        self.logger.debug(
+            "Returning the smallest, median and largest context of the steps' first API calls, as ``37k · 52k · 90k``."
+        )
         sizes = sorted(step.context for run in runs for step in run.steps if step.context)
         if not sizes:
             return "not known"
@@ -156,6 +162,7 @@ class TimingsReport:
         Returns:
             List[str]: The lines of the run's section.
         """
+        self.logger.debug("Returning the section of one run: its phases, its tokens and its steps.")
         fmt = self.formatter
         lines = [
             "",

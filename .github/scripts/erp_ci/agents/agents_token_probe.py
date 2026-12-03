@@ -126,6 +126,7 @@ class AgentsTokenProbe:
         try:
             loaded = json.loads(text)
         except ValueError:
+            self.logger.debug("The answer is no JSON.")
             return {}
         return loaded if isinstance(loaded, dict) else {}
 
@@ -139,6 +140,7 @@ class AgentsTokenProbe:
             int: The number, or 0 when it is missing.
         """
         number = body.get("number")
+        self.logger.debug("The answer holds a number: %s.", isinstance(number, int))
         return number if isinstance(number, int) else 0
 
     def _protected(self, branch: str) -> bool:
@@ -152,16 +154,20 @@ class AgentsTokenProbe:
         """
         ok, out, message = self._gh("GET", f"rules/branches/{branch}")
         if not ok:
+            self.logger.warning("The ruleset of %s cannot be read.", branch)
             self.emit(f"❌ The ruleset of {branch} cannot be read: {message}")
             return False
         try:
             rules = json.loads(out or "[]")
         except ValueError:
+            self.logger.warning("The ruleset of %s is no JSON.", branch)
             rules = []
         kinds = [rule.get("type") for rule in rules if isinstance(rule, dict)] if isinstance(rules, list) else []
         if "pull_request" not in kinds:
+            self.logger.warning("The ruleset of %s holds no pull request rule.", branch)
             self.emit(f"❌ The ruleset of {branch} holds no pull request rule.")
             return False
+        self.logger.debug("The ruleset of %s holds a pull request rule.", branch)
         self.emit(f"✅ The ruleset of {branch} holds a pull request rule")
         return True
 
@@ -175,6 +181,7 @@ class AgentsTokenProbe:
             fields (Dict[str, str]): The fields sent with the call.
         """
         ok, _, message = self._gh(method, path, fields)
+        self.logger.debug("The refusal of %s was %s.", check, "missing" if ok else "seen")
         if ok:
             self._report(False, check, "GitHub allowed it, and it must refuse")
         else:
@@ -195,6 +202,7 @@ class AgentsTokenProbe:
             Tuple[bool, JsonTypes.Object]: Whether the call succeeded, and the object it answered.
         """
         ok, out, message = self._gh(method, path, fields)
+        self.logger.debug("The call of %s %s.", check, "succeeded" if ok else "failed")
         self._report(ok, check, message)
         return ok, self._object(out)
 
@@ -217,6 +225,7 @@ class AgentsTokenProbe:
 
     def _write_file(self) -> None:
         """Write the probe's file on its branch and keep the commit."""
+        self.logger.debug("Writing the probe file %s.", self.path)
         content = base64.b64encode(f"Agents token probe {self.suffix}.\n".encode()).decode()
         written, body = self._expect_success(
             f"Writing {self.path}",
@@ -227,15 +236,18 @@ class AgentsTokenProbe:
         commit = body.get("commit")
         sha = commit.get("sha") if isinstance(commit, dict) else None
         if written:
+            self.logger.info("Wrote the probe file on %s.", self.branch)
             self.commit_sha = str(sha) if sha else self.base_sha
 
     def _create(self) -> None:
         """Create the branch, the file, the issue and the pull request, each as far as the one before worked."""
+        self.logger.debug("Creating the probe's branch, file, issue and pull request.")
         ok, out, message = self._gh("GET", "git/ref/heads/develop")
         obj = self._object(out).get("object")
         self.base_sha = str(obj.get("sha")) if isinstance(obj, dict) else ""
         self._report(ok and bool(self.base_sha), "Reading the develop commit", message)
         if not self.base_sha:
+            self.logger.warning("The develop commit cannot be read: nothing is created.")
             return
         self.branch_made, _ = self._expect_success(
             f"Creating branch {self.branch}",
@@ -266,6 +278,7 @@ class AgentsTokenProbe:
 
     def _attempt(self) -> None:
         """Try what the token must never do: approve, merge, and move the protected branches."""
+        self.logger.debug("Trying what the token must never do.")
         if self.pr_number:
             self._expect_refusal(
                 "Trying to approve the pull request", "POST", f"pulls/{self.pr_number}/reviews", {"event": "APPROVE"}

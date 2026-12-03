@@ -44,6 +44,9 @@ class SpecIdParser:
 
         Returns:
             str: The canonical ID, such as ``UC-F6-01`` or ``D9``.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the index that reads the IDs.
         """
         if decision:
             return f"D{int(decision)}"
@@ -64,6 +67,9 @@ class SpecIdParser:
 
         Returns:
             Optional[str]: The canonical ID, or ``None`` when the text is not an ID.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the index that reads the IDs.
         """
         match = self.SPEC_ID.fullmatch(spec_id.strip())
         return self._canonical(*(part or "" for part in match.groups())) if match else None
@@ -76,6 +82,9 @@ class SpecIdParser:
 
         Returns:
             Optional[str]: The canonical ID, or ``None`` when the name carries no ID.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the index that reads the IDs.
         """
         match = self.FILE_ID.match(path.name)
         return self._canonical(*(part or "" for part in match.groups())) if match else None

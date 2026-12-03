@@ -55,22 +55,6 @@ class IntegrationChecker:
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
-    # Internal Helpers Methods #
-    ############################
-
-    def _fail(self, message: str) -> SETeamIntegrationError:
-        """Log a refusal and return it, to raise.
-
-        Args:
-            message (str): The reason.
-
-        Returns:
-            SETeamIntegrationError: The error.
-        """
-        self.logger.info(message)
-        return SETeamIntegrationError(message)
-
-    ############################
     # Publicly Exposed Methods #
     ############################
 
@@ -84,6 +68,7 @@ class IntegrationChecker:
         Returns:
             Optional[str]: The sha, or ``None`` when it is not a commit of the repository.
         """
+        self.logger.debug("Return the full sha of a commit.")
         if not commit:
             return None
         code, output = self.git.git(top, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}", check=False)
@@ -105,20 +90,28 @@ class IntegrationChecker:
         """
         text_of = self.values.text_of
         if text_of(contract.get("state")) != self.APPROVED:
-            raise self._fail(
+            message = (
                 f"The contract is {text_of(contract.get('state'))!r}, not {self.APPROVED!r}: "
                 "no worker commit is integrated."
             )
+            self.logger.error("%s", message)
+            raise SETeamIntegrationError(message)
         verdict = self.lifecycle.gate(contract, [], ContractLifecycle.READY)
         if not verdict["may_start"]:
-            raise self._fail(
-                "The contract is not approved as it stands: " + " ".join(str(reason) for reason in verdict["reasons"])
+            message = "The contract is not approved as it stands: " + " ".join(
+                str(reason) for reason in verdict["reasons"]
             )
+            self.logger.error("%s", message)
+            raise SETeamIntegrationError(message)
         if contract.get("ticket") != ticket:
-            raise self._fail(f"The contract is for {contract.get('ticket')!r}, not for {ticket}.")
+            message = f"The contract is for {contract.get('ticket')!r}, not for {ticket}."
+            self.logger.error("%s", message)
+            raise SETeamIntegrationError(message)
         start = self.resolve_commit(top, text_of(contract.get("starting_commit")))
         if start is None:
-            raise self._fail(f"The starting commit {contract.get('starting_commit')!r} is unknown.")
+            message = f"The starting commit {contract.get('starting_commit')!r} is unknown."
+            self.logger.error("%s", message)
+            raise SETeamIntegrationError(message)
         return start
 
     def check_handoffs(
@@ -145,24 +138,38 @@ class IntegrationChecker:
             handoff = self.values.read(path, "handoff")
             role = text_of(handoff.get("role"))
             if role not in roles:
-                raise self._fail(f"The handoff {path.name} is of the role {role!r}, which has no task.")
+                message = f"The handoff {path.name} is of the role {role!r}, which has no task."
+                self.logger.error("%s", message)
+                raise SETeamIntegrationError(message)
             if role in by_role:
-                raise self._fail(f"The role {role!r} has two handoffs.")
+                message = f"The role {role!r} has two handoffs."
+                self.logger.error("%s", message)
+                raise SETeamIntegrationError(message)
             if text_of(handoff.get("state")) not in (self.ACCEPTED, self.INTEGRATED):
-                raise self._fail(f"The handoff of {role!r} is {handoff.get('state')!r}, not {self.ACCEPTED!r}.")
+                message = f"The handoff of {role!r} is {handoff.get('state')!r}, not {self.ACCEPTED!r}."
+                self.logger.error("%s", message)
+                raise SETeamIntegrationError(message)
             if self.resolve_commit(top, text_of(handoff.get("starting_commit"))) != start:
-                raise self._fail(f"The handoff of {role!r} starts from another commit than the contract.")
+                message = f"The handoff of {role!r} starts from another commit than the contract."
+                self.logger.error("%s", message)
+                raise SETeamIntegrationError(message)
             owner = handoff.get("contract")
             version = owner.get("version") if isinstance(owner, dict) else None
             if version != contract.get("version"):
-                raise self._fail(f"The handoff of {role!r} is of contract version {version!r}, not the current one.")
+                message = f"The handoff of {role!r} is of contract version {version!r}, not the current one."
+                self.logger.error("%s", message)
+                raise SETeamIntegrationError(message)
             for commit in self.values.list_of(handoff.get("commits")):
                 if self.resolve_commit(top, text_of(commit)) is None:
-                    raise self._fail(f"The commit {commit!r} of {role!r} is unknown.")
+                    message = f"The commit {commit!r} of {role!r} is unknown."
+                    self.logger.error("%s", message)
+                    raise SETeamIntegrationError(message)
             by_role[role] = handoff
         for role in roles:
             if role not in by_role:
-                raise self._fail(f"The role {role!r} has tasks and no handoff.")
+                message = f"The role {role!r} has tasks and no handoff."
+                self.logger.error("%s", message)
+                raise SETeamIntegrationError(message)
         return by_role
 
     def picks_of(self, top: Path, roles: List[str], by_role: Dict[str, JsonTypes.Object]) -> List[JsonTypes.Object]:
@@ -176,6 +183,7 @@ class IntegrationChecker:
         Returns:
             List[JsonTypes.Object]: The picks.
         """
+        self.logger.debug("Return the commits to pick in order, with their role, full sha and message.")
         picks: List[JsonTypes.Object] = []
         for role in roles:
             for commit in self.values.list_of(by_role[role].get("commits")):

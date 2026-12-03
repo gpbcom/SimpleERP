@@ -131,6 +131,9 @@ class ProgressReport:
         Returns:
             str: The line as a list item, a table row, a heading or a blank line, cut to ``LINE_MAX``.
         """
+        self.logger.debug(
+            "Returning a line of a section as a list item, a table row, a heading or a blank line, cut to ``LINE_MAX``."
+        )
         item = line if not line.strip() or line.lstrip().startswith(self.KEPT_STARTS) else f"- {line}"
         return item if len(item) <= self.LINE_MAX else f"{item[: self.LINE_MAX - 1]}…"
 
@@ -145,6 +148,7 @@ class ProgressReport:
             Tuple[List[str], List[str], Optional[GroupFacts]]: The lines of sections 1 and 2, and the milestone's facts
                 when they could be read.
         """
+        self.logger.debug("Returning the lines of sections 1 and 2, and the milestone's facts when they could be read.")
         if not refs:
             line = "🧭 no milestone: the run names no ticket"
             return [line], [line], None
@@ -168,6 +172,7 @@ class ProgressReport:
         Returns:
             List[str]: ``["P1"]`` for a run of ``T1.40``, empty when the run names no ticket.
         """
+        self.logger.debug("Returning the milestone a run belongs to: the phase of the ticket it works on.")
         tickets = self.reader.read(run).tickets
         return [f"P{tickets[0][1:].split('.')[0]}"] if tickets else []
 

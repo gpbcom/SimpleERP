@@ -97,6 +97,21 @@ flowchart LR
    keys `time` (UTC, milliseconds), `level`, `logger`, `message`, `service`, `company` and `request`, plus `exception`
    when there is one.
 
+The services and libraries that log follow one scale, set by [AGENT.md](../../../AGENT.md#logging), so that a level
+means the same thing everywhere:
+
+| Level | For |
+| --- | --- |
+| `DEBUG` | Decisions and small steps |
+| `INFO` | What was actually done |
+| `WARNING` | A degraded result the code recovers from |
+| `ERROR` | A failure, logged just before it is raised |
+
+Every method logs at each level that applies to it. The exempt kinds stay silent, because they have nothing to report:
+one-line getters and predicates, data holders, and code that runs for every event, whose outcome is logged one level
+up. The `models` layer never logs; it raises. Logs use lazy arguments, never an f-string, and never carry a secret or
+a typed value.
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/shared/logging](.graphify/graph.svg)

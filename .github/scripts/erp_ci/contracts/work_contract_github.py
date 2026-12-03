@@ -82,6 +82,7 @@ class WorkContractGithub:
         Returns:
             Optional[JsonTypes.Object]: The contract, or None when the bot posted no readable one.
         """
+        self.logger.debug("Looking for the contract of the issue #%d.", self.github.issue)
         body = self.github.contract_comment(issue, marker)
         return None if body is None else self.harness.read_comment(body)
 

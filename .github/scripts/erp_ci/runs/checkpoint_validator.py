@@ -83,9 +83,11 @@ class CheckpointValidator:
         Raises:
             SECheckpointRefused: When the value is not 40 lowercase hexadecimal characters.
         """
+        self.logger.debug("Checking the commit %s.", field)
         if value is None and optional:
             return None
         if not isinstance(value, str) or not re.fullmatch(self.COMMIT, value):
+            self.logger.error("Invalid %s: not a commit.", field)
             raise SECheckpointRefused(f"Invalid {field}: {value!r}. Must be 40 lowercase hexadecimal characters.")
         return value
 
@@ -103,9 +105,11 @@ class CheckpointValidator:
         Raises:
             SECheckpointRefused: When the value is not a non-empty string.
         """
+        self.logger.debug("Checking the text %s.", field)
         if value is None and optional:
             return None
         if not isinstance(value, str) or not value.strip():
+            self.logger.error("Invalid %s: not a text.", field)
             raise SECheckpointRefused(f"Invalid {field}: {value!r}. Must be a non-empty string.")
         return value.strip()
 
@@ -123,7 +127,9 @@ class CheckpointValidator:
         Raises:
             SECheckpointRefused: When the value is not one of the choices.
         """
+        self.logger.debug("Checking the choice %s.", field)
         if not isinstance(value, str) or value not in choices:
+            self.logger.error("Invalid %s: not one of the choices.", field)
             raise SECheckpointRefused(f"Invalid {field}: {value!r}. Must be one of {', '.join(choices)}.")
         return value
 
@@ -139,16 +145,20 @@ class CheckpointValidator:
         Raises:
             SECheckpointRefused: When the list or one of its entries is invalid.
         """
+        self.logger.debug("Checking the worker branches.")
         if not isinstance(value, list):
+            self.logger.error("Invalid worker_branches: not a list.")
             raise SECheckpointRefused(f"Invalid worker_branches: {value!r}. Must be a list.")
         workers: List[JsonTypes.Object] = []
         for entry in value:
             if not isinstance(entry, dict) or set(entry) != {"role", "branch", "commits"}:
+                self.logger.error("Invalid worker_branches: an entry lacks its role, branch or commits.")
                 raise SECheckpointRefused(
                     f"Invalid worker_branches: {entry!r}. Must hold a role, a branch and commits."
                 )
             commits = entry["commits"]
             if not isinstance(commits, list):
+                self.logger.error("Invalid worker_branches commits: not a list.")
                 raise SECheckpointRefused(f"Invalid worker_branches commits: {commits!r}. Must be a list.")
             workers.append(
                 {
@@ -171,13 +181,16 @@ class CheckpointValidator:
         Raises:
             SECheckpointRefused: When a metric is missing, unknown, negative or not a number.
         """
+        self.logger.debug("Checking the metrics.")
         if not isinstance(value, dict) or set(value) != set(self.METRICS):
+            self.logger.error("Invalid metrics: not the expected counters.")
             raise SECheckpointRefused(f"Invalid metrics: {value!r}. Must hold {', '.join(self.METRICS)}.")
         for name in self.METRICS:
             number = value[name]
             whole = name in self.COUNTERS
             kind = int if whole else (int, float)
             if isinstance(number, bool) or not isinstance(number, kind) or not math.isfinite(number) or number < 0:
+                self.logger.error("Invalid metrics %s: not a number of 0 or more.", name)
                 raise SECheckpointRefused(f"Invalid metrics {name}: {number!r}. Must be a number of 0 or more.")
         return dict(value)
 
@@ -199,26 +212,32 @@ class CheckpointValidator:
             SECheckpointRefused: When a field is missing, unknown or invalid.
         """
         if not isinstance(data, dict):
+            self.logger.error("Invalid checkpoint: not a JSON object.")
             raise SECheckpointRefused(f"Invalid checkpoint: {data!r}. Must be a JSON object.")
         required = [name for name in self.FIELDS if name != "saved_at" or require_saved_at]
         missing = [name for name in required if name not in data]
         unknown = [name for name in data if name not in self.FIELDS]
         if missing or unknown:
+            self.logger.error("Invalid fields: %d missing and %d unknown.", len(missing), len(unknown))
             raise SECheckpointRefused(
                 f"Invalid fields: missing {missing}, unknown {unknown}. Must match the checkpoint."
             )
         issue = data["issue"]
         if isinstance(issue, bool) or not isinstance(issue, int) or issue != self.issue:
+            self.logger.error("Invalid issue: not the issue of the run.")
             raise SECheckpointRefused(f"Invalid issue: {issue!r}. Must be {self.issue}.")
         if data["repository"] != self.repo:
+            self.logger.error("Invalid repository: not the repository of the run.")
             raise SECheckpointRefused(f"Invalid repository: {data['repository']!r}. Must be {self.repo}.")
         pull_request = data["draft_pull_request"]
         if pull_request is not None and (
             isinstance(pull_request, bool) or not isinstance(pull_request, int) or pull_request < 1
         ):
+            self.logger.error("Invalid draft_pull_request: not a number or null.")
             raise SECheckpointRefused(f"Invalid draft_pull_request: {pull_request!r}. Must be a number or null.")
         saved_at = data.get("saved_at", "")
         if not isinstance(saved_at, str):
+            self.logger.error("Invalid saved_at: not a string.")
             raise SECheckpointRefused(f"Invalid saved_at: {saved_at!r}. Must be a string.")
         self.logger.debug("Validating the checkpoint of run %s.", data["run"])
         return {
@@ -250,26 +269,33 @@ class CheckpointValidator:
             SECheckpointRefused: When the stored run has ended, or the save changes the starting commit, loses a
                 worker branch or commit, replaces the draft pull request or lowers a metric.
         """
+        self.logger.debug("Checking the invariants of run %s.", stored["run"])
         if stored["state"] in self.ENDED:
+            self.logger.error("Run %s has ended, so its checkpoint is never changed.", stored["run"])
             raise SECheckpointRefused(
                 f"Run {stored['run']} is {stored['state']}. A checkpoint that has ended is never changed."
             )
         if stored["starting_commit"] != new["starting_commit"]:
+            self.logger.error("The starting commit of run %s changes.", stored["run"])
             raise SECheckpointRefused("The starting commit never changes.")
         kept = {str(w["branch"]): w for w in cast(List[JsonTypes.Object], new["worker_branches"])}
         for worker in cast(List[JsonTypes.Object], stored["worker_branches"]):
             branch = str(worker["branch"])
             now = kept.get(branch)
             if now is None or now["role"] != worker["role"]:
+                self.logger.error("The worker branch %s is lost.", branch)
                 raise SECheckpointRefused(f"The worker branch {branch} is lost. No worker branch is dropped.")
             lost = [c for c in cast(List[str], worker["commits"]) if c not in cast(List[str], now["commits"])]
             if lost:
+                self.logger.error("The worker branch %s loses %d commits.", branch, len(lost))
                 raise SECheckpointRefused(f"The worker branch {branch} loses commits: {lost}. No commit is dropped.")
         pull_request = stored["draft_pull_request"]
         if pull_request is not None and new["draft_pull_request"] != pull_request:
+            self.logger.error("The draft pull request of run %s is replaced.", stored["run"])
             raise SECheckpointRefused(f"The draft pull request {pull_request} is recorded. It is never replaced.")
         old_metrics = cast(Dict[str, float], stored["metrics"])
         new_metrics = cast(Dict[str, float], new["metrics"])
         for name in self.METRICS:
             if new_metrics[name] < old_metrics[name]:
+                self.logger.error("The metric %s decreases.", name)
                 raise SECheckpointRefused(f"The metric {name} decreases. Metrics are added up across resumes.")

@@ -50,13 +50,15 @@ async def change_right(
     try:
         change = RightChange.model_validate(body)
     except (ValidationError, SEInvalidRightChangeException) as error:
-        logger.warning("Refused an invalid rights request: %s.", type(error).__name__)
+        logger.error("Refused an invalid rights request: %s.", type(error).__name__)
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=type(error).__name__) from error
     try:
-        return await service.create(change)
+        saved = await service.create(change)
     except SEDevopsAgentRightForbiddenError as error:
-        logger.warning("Refused a forbidden grant on %s.", change.repository)
+        logger.error("Refused a forbidden grant on %s.", change.repository)
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=type(error).__name__) from error
+    logger.info("Saved a change of right on %s.", change.repository)
+    return saved
 
 
 @router.get("", response_model=List[DevopsAgentRight])
@@ -81,6 +83,8 @@ async def list_rights(
         HTTPException: 422 when the repository is not written ``owner/name``.
     """
     if not RightChange.REPOSITORY_PATTERN.fullmatch(repository):
-        logger.warning("Refused an invalid rights request: %s.", ValueError.__name__)
+        logger.error("Refused an invalid rights request: %s.", ValueError.__name__)
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=ValueError.__name__)
-    return await service.list(repository)
+    rights = await service.list(repository)
+    logger.info("Answered %d rights of %s.", len(rights), repository)
+    return rights

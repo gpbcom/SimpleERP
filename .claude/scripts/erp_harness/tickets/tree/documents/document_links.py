@@ -66,6 +66,7 @@ class DocumentLinks:
         Returns:
             str: Its prose.
         """
+        self.logger.debug("Strip non prose.")
         text = self.COMMENT_PATTERN.sub(" ", text)
         return self.FENCE_PATTERN.sub(" ", text)
 

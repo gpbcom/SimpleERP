@@ -74,7 +74,7 @@ class TeamWorktrees:
         Returns:
             SETeamWorktreeError: The error.
         """
-        self.logger.info(message)
+        self.logger.error("%s", message)
         return SETeamWorktreeError(message)
 
     def _plan_workers(

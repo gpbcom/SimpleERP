@@ -52,10 +52,10 @@ class TeamGit:
                 ["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", check=False
             )
         except FileNotFoundError as error:
-            self.logger.info("git is not installed.")
+            self.logger.error("git is not installed.")
             raise SETeamGitError("git is not installed.") from error
         if check and result.returncode != 0:
-            self.logger.info("git %s failed with exit code %d.", args[0] if args else "", result.returncode)
+            self.logger.error("git %s failed with exit code %d.", args[0] if args else "", result.returncode)
             raise SETeamGitError(f"git {' '.join(args)} failed: {result.stderr.strip() or result.stdout.strip()}")
         return result.returncode, result.stdout.strip()
 
@@ -90,6 +90,7 @@ class TeamGit:
         Returns:
             Path: The common directory, resolved.
         """
+        self.logger.debug("Return the git directory shared by the main checkout and every worktree.")
         path = Path(self.git(top, "rev-parse", "--git-common-dir")[1])
         return (path if path.is_absolute() else top / path).resolve()
 
@@ -108,7 +109,7 @@ class TeamGit:
         for line in self.git(top, "worktree", "list", "--porcelain")[1].splitlines():
             if line.startswith("worktree "):
                 return Path(line[len("worktree ") :])
-        self.logger.info("git worktree list printed no worktree.")
+        self.logger.error("git worktree list printed no worktree.")
         raise SETeamGitError("git worktree list printed no worktree.")
 
     def branch_exists(self, top: Path, branch: str) -> bool:

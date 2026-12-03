@@ -101,13 +101,16 @@ class DetectChangesCommand(CiCommand):
         Returns:
             Optional[argparse.Namespace]: The parsed arguments, or None when they are bad.
         """
+        self.logger.debug("Reading the arguments of the change detection.")
         parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False, exit_on_error=False)
         parser.add_argument("--root", type=Path, default=self.REPOSITORY)
         parser.add_argument("--all", action="store_true", dest="everything")
         try:
             args, unknown = parser.parse_known_args(argv)
         except argparse.ArgumentError:
+            self.logger.warning("The arguments of the change detection are not valid.")
             return None
+        self.logger.debug("Found %d unknown arguments.", len(unknown))
         return None if unknown else args
 
     def _read_paths(self, text: str) -> List[str]:

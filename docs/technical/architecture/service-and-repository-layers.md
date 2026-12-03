@@ -52,7 +52,8 @@ flowchart LR
   takes.
 - An operation the entity does not support is refused through `_unsupported(operation)`, a private helper of the base.
   It logs at `ERROR` and returns `SEOperationNotSupportedError` (`erp_models.exceptions.errors`), and the operation
-  raises it: `raise self._unsupported("<operation>")`. Each edition answers the error with its own 405 handler:
+  raises it: `raise self._unsupported("<operation>")`. The helper's own `ERROR` line is the log of that refusal, so the
+  operation adds none. Each edition answers the error with its own 405 handler:
   `OperationNotSupportedHandler` of `erp_context` for the open product, and the copy in `devops` for the closed service
   ([D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)). Its route is not exposed.
 - A business command, beyond the five methods, is a named public method of the service. Its `Notes:` lists every command
@@ -61,6 +62,20 @@ flowchart LR
   each refused operation raises `SEOperationNotSupportedError`.
 - The closed `devops` service keeps its own copies of the two bases, of `NoPayload` and of the error and its handler,
   because it may not link or copy AGPL code.
+
+## Logs
+
+Every method of a service and of a repository logs, at each level that applies to it, as [Logging](../../../AGENT.md#logging)
+sets out:
+
+- `DEBUG` for the decisions and small steps it takes;
+- `INFO` for what it actually did;
+- `WARNING` for a degraded result it recovers from;
+- `ERROR` just before it raises a failure.
+
+Each service and repository takes its logger as the last constructor argument. The logs of the layers are checked by
+`tests/conventions/logs/`, which holds the scanners for the endpoint logs, the logs before a raise and the silent
+functions. Its rules are listed in [the conventions](conventions.md).
 
 ## One layer, one base per public method name
 

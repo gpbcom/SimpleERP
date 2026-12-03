@@ -54,16 +54,16 @@ class ContractBuilder:
             SEContractRefusedError: When the ticket awaits approval, the study note is missing or the commit is empty.
         """
         if self.APPROVAL_LABEL in list(ticket.get("labels") or []):  # type: ignore[arg-type]
-            self.logger.info("Ticket %s still carries %s.", ticket.get("id"), self.APPROVAL_LABEL)
+            self.logger.error("Ticket %s still carries %s.", ticket.get("id"), self.APPROVAL_LABEL)
             raise SEContractRefusedError(f"Ticket {ticket.get('id')} still carries {self.APPROVAL_LABEL}.")
         if not study_note or not study_note.get("pages") or not study_note.get("files"):
-            self.logger.info("The study note of ticket %s is missing or cites nothing.", ticket.get("id"))
+            self.logger.error("The study note of ticket %s is missing or cites nothing.", ticket.get("id"))
             raise SEContractRefusedError(
                 "The study note is missing or cites nothing. "  # noqa: E501
                 "Write the study first."
             )
         if not str(commit).strip():
-            self.logger.info("The starting commit of ticket %s is empty.", ticket.get("id"))
+            self.logger.error("The starting commit of ticket %s is empty.", ticket.get("id"))
             raise SEContractRefusedError("The starting commit is empty.")
 
     def _tasks(self, graph: List[JsonTypes.Object], roles: Dict[str, str]) -> List[JsonTypes.Object]:
@@ -83,7 +83,7 @@ class ContractBuilder:
         for node in graph:
             agent = str(node["agent"])
             if agent not in roles:
-                self.logger.info("The agent %s of task %s has no role.", agent, node["id"])
+                self.logger.error("The agent %s of task %s has no role.", agent, node["id"])
                 raise SEContractRefusedError(f"The agent {agent} of task {node['id']} has no role.")
             tasks.append(
                 {
@@ -110,6 +110,7 @@ class ContractBuilder:
         Returns:
             bool: ``True`` when ``start`` reaches ``target``.
         """
+        self.logger.debug("Tell whether ``start`` depends on ``target``, directly or transitively.")
         seen: Set[str] = set()
         pending = [start]
         while pending:
@@ -152,6 +153,7 @@ class ContractBuilder:
         Returns:
             Dict[str, List[str]]: The files of each role.
         """
+        self.logger.debug("Give each role the sorted union of its tasks' files.")
         files: Dict[str, Set[str]] = {}
         for task in tasks:
             files.setdefault(str(task["role"]), set()).update(task["files"])  # type: ignore[arg-type]
@@ -166,6 +168,7 @@ class ContractBuilder:
         Returns:
             List[str]: The checks.
         """
+        self.logger.debug("List the tasks' checks in order, without duplicates.")
         checks: List[str] = []
         for task in tasks:
             if str(task["check"]) not in checks:

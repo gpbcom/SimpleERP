@@ -101,6 +101,7 @@ class SpecIdsCommand(HarnessCommand):
             else:
                 rest.append(argument)
             position += 1
+        self.logger.debug("Split %d arguments: %d left, root lacks its value: %s.", len(argv), len(rest), missing)
         return root, as_json, scan, rest, missing
 
     def _refuse(self, reason: str) -> int:

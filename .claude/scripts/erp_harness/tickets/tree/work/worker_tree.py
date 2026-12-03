@@ -87,7 +87,7 @@ class WorkerTree:
                 the copy differs from the ticket's work.
         """
         if not self.git.is_linked_worktree(top) or self.homes.find_home(top, ticket) == top:
-            self.logger.info("Refused start outside a worker worktree.")
+            self.logger.error("Refused start outside a worker worktree.")
             raise SETicketTreeError(
                 "Run start in a worker worktree, not in the main checkout or the ticket's worktree."
             )
@@ -104,7 +104,7 @@ class WorkerTree:
             }
         home = self.homes.home_of(top, ticket)
         if self.trees.snapshot(top) != self.git.command(top, "rev-parse", "HEAD^{tree}")[1]:
-            self.logger.info("Refused start: the worktree %s already has changes.", top)
+            self.logger.error("Refused start: the worktree %s already has changes.", top)
             raise SETicketTreeError("This worktree already has changes: run start before changing anything.")
         moved_from = ""
         if self.git.head(top) != self.git.head(home):
@@ -118,7 +118,7 @@ class WorkerTree:
                 self.git.command(top, "apply", "--binary", "--whitespace=nowarn", str(patch))
         base_tree = self.trees.snapshot(top)
         if base_tree != home_tree:
-            self.logger.info("Refused start: the copy of the work of %s differs from it.", ticket)
+            self.logger.error("Refused start: the copy of the work of %s differs from it.", ticket)
             raise SETicketTreeError("The copy of the ticket's work differs from it: check .gitignore and file modes.")
         marker.write_text(base_tree + "\n", encoding="utf-8")
         (folder / self.TICKET_FILE).write_text(ticket + "\n", encoding="utf-8")
@@ -145,7 +145,7 @@ class WorkerTree:
         """
         marker = self.git.git_dir(top) / self.BASE_TREE_FILE
         if not self.git.is_linked_worktree(top) or not marker.is_file():
-            self.logger.info("Refused handoff outside a started worker worktree.")
+            self.logger.error("Refused handoff outside a started worker worktree.")
             raise SETicketTreeError("Run handoff in a worker worktree after start.")
         base_tree = marker.read_text(encoding="utf-8").strip()
         tree = self.trees.snapshot(top)

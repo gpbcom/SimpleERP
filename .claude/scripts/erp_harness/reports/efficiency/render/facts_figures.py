@@ -63,6 +63,7 @@ class FactsFigures:
         Returns:
             str: Share of the prompt tokens read from the cache: cache read over input, cache write and cache read.
         """
+        self.logger.debug("Returning the share of the prompt tokens read from the cache.")
         prompt = used.get("in", 0) + used.get("cache_write", 0) + used.get("cache_read", 0)
         return self.pct(used.get("cache_read", 0), prompt)
 
@@ -87,6 +88,9 @@ class FactsFigures:
         Returns:
             int: Sum over the tickets of the number at ``path`` of each one (a list counts its items).
         """
+        self.logger.debug(
+            "Returning the sum over the tickets of the number at ``path`` of each one (a list counts its items)."
+        )
         found = 0
         for r in rows:
             value: JsonTypes.Value = r

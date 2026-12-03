@@ -99,8 +99,11 @@ class RunProblemHandler(OperationProblemHandler):
         """
         if isinstance(error, ValidationError):
             names = {str(item["loc"][0]) for item in error.errors() if item["loc"]}
+            self.logger.debug("Named %d fields of a validation error.", len(names))
             return sorted(names)
         found = re.match(self.FIELD_PATTERN, type(error).__name__)
         if found and isinstance(error, self.FIELD_ERRORS):
+            self.logger.debug("Named the field of %s.", type(error).__name__)
             return [self._snake(found.group(1))]
+        self.logger.debug("Named no field for %s.", type(error).__name__)
         return []

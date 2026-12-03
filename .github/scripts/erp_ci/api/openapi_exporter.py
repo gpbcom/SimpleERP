@@ -32,8 +32,9 @@ class OpenapiExporter:
           ``render`` is the one place the text is made; ``is_current`` compares the committed bytes with it, never
           the parsed JSON, and ``python.yml`` runs it under two hash seeds for every service that commits a document.
         - **Any failure of the import or of the factory is reported**, whatever its type, because the service's own
-          code runs here and the CI needs one line, not a traceback. Both failures are logged at ``INFO``: the
-          command prints the message itself.
+          code runs here and the CI needs one line, not a traceback. Both failures are logged at ``ERROR``
+          just before they are raised, with their message, and that log line is the one line the command leaves on
+          stderr: the command prints nothing more for them.
     """
 
     DOCUMENT: ClassVar[str] = "openapi.json"
@@ -59,8 +60,10 @@ class OpenapiExporter:
         Returns:
             List[str]: The package names, sorted.
         """
+        self.logger.debug("Looking for the packages of %s.", folder.name)
         source = folder / "src"
         if not source.is_dir():
+            self.logger.debug("%s has no src folder.", folder.name)
             return []
         return sorted(path.name for path in source.iterdir() if path.is_dir() and not path.name.startswith((".", "_")))
 
@@ -84,18 +87,18 @@ class OpenapiExporter:
         """
         packages = self._find_packages(folder)
         if len(packages) != 1:
-            self.logger.info("The service folder holds %d packages.", len(packages))
-            raise SEOpenapiPackageCountError(f"Expected one package under {argument}/src, found {len(packages)}.")
+            message = f"Expected one package under {argument}/src, found {len(packages)}."
+            self.logger.error("%s", message)
+            raise SEOpenapiPackageCountError(message)
         try:
             os.chdir(folder)
             module = importlib.import_module(f"{packages[0]}.api.app_factory")
             document = module.AppFactory.create().openapi()
             text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
         except Exception as error:
-            self.logger.info("The export failed on %s.", type(error).__name__)
-            raise SEOpenapiExportFailedError(
-                f"Cannot export {argument}: {type(error).__name__}: {' '.join(str(error).split())}"
-            ) from error
+            message = f"Cannot export {argument}: {type(error).__name__}: {' '.join(str(error).split())}"
+            self.logger.error("%s", message)
+            raise SEOpenapiExportFailedError(message) from error
         self.logger.debug("Rendered the OpenAPI document of %s.", packages[0])
         return text
 

@@ -50,6 +50,7 @@ class TriagePromptCommand(CiCommand):
         Returns:
             int: 0 once both files are written.
         """
+        self.logger.debug("Building the triage prompt from %d arguments.", len(argv))
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         parser.add_argument("--repo", required=True)
         parser.add_argument("--event", type=Path, required=True)

@@ -48,6 +48,7 @@ class PhaseMeasures:
         Returns:
             Tuple[List[str], int]: Chain of the phase's tickets, along their prerequisites, with the most agent time, and that time.
         """  # noqa: E501
+        self.logger.debug("Returning the chain of the phase's tickets.")
         best: Dict[str, Tuple[int, List[str]]] = {}
         for ticket in members:
             before = [best[d] for d in deps.get(ticket, []) if d in best]
@@ -67,6 +68,7 @@ class PhaseMeasures:
         Returns:
             int: Most tickets in flight at the same moment, from their start and merge times.
         """
+        self.logger.debug("Returning the most tickets in flight at the same moment, from their start and merge times.")
         edges = sorted([(start, 1) for start, _ in spans] + [(end, -1) for _, end in spans])
         current = peak = 0
         for _, step in edges:
@@ -83,6 +85,9 @@ class PhaseMeasures:
         Returns:
             int: Seconds during which at least one of the spans runs: the union of the intervals.
         """
+        self.logger.debug(
+            "Returning the seconds during which at least one of the spans runs: the union of the intervals."
+        )
         total = 0
         reach: Optional[datetime] = None
         for start, end in sorted(spans):

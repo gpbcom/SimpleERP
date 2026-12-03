@@ -80,6 +80,7 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
             KindQuality: Its figures, with the message when its runs are below the minimum.
         """
         enough = len(runs) >= self.config.min_runs
+        self.logger.debug("Kind %s has %d runs and is enough: %s.", kind, len(runs), enough)
         return KindQuality(
             kind=kind,
             run_count=len(runs),

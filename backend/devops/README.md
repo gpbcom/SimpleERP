@@ -804,6 +804,20 @@ of the model path, and [`GithubAppConfig`](src/erp_devops/models/github_app_conf
 connection. Logging is set in [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in
 `logs/`. Secrets, such as the GitHub App key, come from a secret store and never from this file.
 
+**Logging.** The service logs to the coloured console and to `logs/devops.log`, which rotates at 5 MB and keeps five
+backups. The root level is `DEBUG`, so every level is written by default, and `asyncio` is kept at `WARNING`. The levels
+mean:
+
+| Level | What it holds |
+| --- | --- |
+| `DEBUG` | Decisions and small steps, such as a file read or a route chosen |
+| `INFO` | What was actually done: each endpoint leaves one line when it answers or records, and the start and the stop of the service |
+| `WARNING` | A degraded result the service recovers from, such as a budget notice stored and logged |
+| `ERROR` | A failure, written just before it is raised |
+
+Each request leaves one `INFO` line from its endpoint, and no secret is logged: where an error might quote one, the log
+names only its type. The GitHub App key and the other secrets never reach a line of the log.
+
 The `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) sets the target times of each severity (BR-F25-14).
 Each level has `acknowledge_within_h` (hours, or `null` for no target), `resolve_within_h` (hours, or `null`) and
 `resolve_at_next_release`. A level names exactly one resolution: when `resolve_within_h` is given, the default of

@@ -63,6 +63,7 @@ class CheckpointComments:
         Returns:
             str: The marker, a sentence and the JSON block.
         """
+        self.logger.debug("Rendering the comment of run %s.", checkpoint["run"])
         block = json.dumps(checkpoint, indent=2, sort_keys=True)
         return f"{self.MARKER}{checkpoint['run']} -->\n{self.SENTENCE}\n\n```json\n{block}\n```\n"
 
@@ -79,17 +80,22 @@ class CheckpointComments:
         Raises:
             SECheckpointUnreadable: When the comment holds no readable JSON block or an invalid checkpoint.
         """
+        self.logger.debug("Decoding the checkpoint of run %s.", run)
         found = re.search(r"```json\n(.*?)\n```", body, re.DOTALL)
         if found is None:
+            self.logger.error("The checkpoint of run %s has no json block.", run)
             raise SECheckpointUnreadable(f"Unreadable checkpoint of run {run}: no json block.")
         try:
             data = json.loads(found.group(1))
             checkpoint = self.validator.validate(data, True)
         except json.JSONDecodeError as error:
+            self.logger.error("The checkpoint of run %s is invalid json.", run)
             raise SECheckpointUnreadable(f"Unreadable checkpoint of run {run}: invalid json, {error.msg}.") from error
         except (SECheckpointRefused, ValueError) as error:
+            self.logger.error("The checkpoint of run %s is refused: %s.", run, type(error).__name__)
             raise SECheckpointUnreadable(f"Unreadable checkpoint of run {run}: {error}") from error
         if checkpoint["run"] != run:
+            self.logger.error("The checkpoint of run %s holds another run.", run)
             raise SECheckpointUnreadable(f"Unreadable checkpoint of run {run}: its run is {checkpoint['run']}.")
         return checkpoint
 
@@ -109,7 +115,7 @@ class CheckpointComments:
         try:
             done = subprocess.run(["gh", *args], capture_output=True, text=True, check=True)
         except (OSError, subprocess.CalledProcessError) as error:
-            self.logger.info("gh %s failed: %s.", " ".join(args[:2]), type(error).__name__)
+            self.logger.error("gh %s failed: %s.", " ".join(args[:2]), type(error).__name__)
             raise SECheckpointUnreadable(f"GitHub could not be reached: {type(error).__name__}.") from error
         return done.stdout
 
@@ -122,6 +128,7 @@ class CheckpointComments:
         Raises:
             SECheckpointUnreadable: When the listing cannot be read.
         """
+        self.logger.debug("Reading the comments of issue %s.", self.issue)
         path = f"repos/{self.repo}/issues/{self.issue}/comments?per_page=100"
         text = self._gh(["api", path, "--paginate", "--jq", ".[] | {id, body, login: .user.login}"])
         decoder = json.JSONDecoder()
@@ -136,6 +143,7 @@ class CheckpointComments:
                 item, position = decoder.raw_decode(text, position)
                 comments.append(cast(JsonTypes.Object, item))
         except json.JSONDecodeError as error:
+            self.logger.error("The comments of issue %s are unreadable.", self.issue)
             raise SECheckpointUnreadable("The comments of the issue are unreadable: invalid json.") from error
 
     ############################
@@ -163,6 +171,7 @@ class CheckpointComments:
         first_line = f"{self.MARKER}{run} -->"
         author = os.environ.get(self.AUTHOR_ENV, "").strip()
         if not author:
+            self.logger.error("The environment variable %s is not set.", self.AUTHOR_ENV)
             raise SECheckpointRefused(f"Missing {self.AUTHOR_ENV}. Must be the login of the agents' GitHub App.")
         mine = [
             c
@@ -170,6 +179,7 @@ class CheckpointComments:
             if c.get("login") == author and str(c.get("body", "")).splitlines()[:1] == [first_line]
         ]
         if len(mine) > 1:
+            self.logger.error("Run %s has %d checkpoint comments.", run, len(mine))
             raise SECheckpointUnreadable(f"Unreadable checkpoint of run {run}: {len(mine)} comments hold it.")
         if not mine:
             self.logger.debug("Run %s has no checkpoint.", run)

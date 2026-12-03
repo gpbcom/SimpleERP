@@ -107,6 +107,10 @@ until the event is published.
 
 The relay makes one pass and does not loop, retry or wait. The service schedules its passes.
 
+**Logging.** The relay logs each batch rather than each event: one `DEBUG` line with the number of pending events it
+found, a `WARNING` for a refused event, and one `INFO` line with the number it published. The store logs each add
+and each mark at `DEBUG` or `INFO`, and an `ERROR` just before it raises. A payload is never logged.
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/shared/outbox](.graphify/graph.svg)

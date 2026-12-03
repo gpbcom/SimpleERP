@@ -86,6 +86,7 @@ class ContractLifecycle:
         Returns:
             Dict: The copy.
         """
+        self.logger.debug("Return a copy of the contract with one audit entry added.")
         copy = deepcopy(contract)
         copy.setdefault("audit", [])
         copy["audit"].append(
@@ -130,6 +131,7 @@ class ContractLifecycle:
         Returns:
             Dict: The outcome.
         """
+        self.logger.debug("Build the result of an applied decision, audited.")
         updated = self._audited(
             contract, str(decision.get("actor")), str(decision.get("action")), "applied", reason, now
         )
@@ -145,6 +147,7 @@ class ContractLifecycle:
         Returns:
             List[str]: The reasons, empty when none.
         """
+        self.logger.debug("Return why the ticket's label or status stops an approval or a start.")
         reasons: List[str] = []
         if self.APPROVAL_LABEL in ticket_labels:
             reasons.append(
@@ -164,6 +167,7 @@ class ContractLifecycle:
         Returns:
             Dict[str, List]: The ``flags``, the ``overlaps`` and the ``open`` items.
         """
+        self.logger.debug("Re-run the check.")
         checked = self.checker.check(contract)
         overlaps = [flag["message"] for flag in checked["flags"] if flag["kind"] == "overlap"]
         open_items = [flag["message"] for flag in checked["flags"] if flag["kind"] == "gap" and not flag["accepted"]]
@@ -180,6 +184,7 @@ class ContractLifecycle:
         Returns:
             Dict: The outcome.
         """
+        self.logger.debug("Mark the gap named by the decision's subject as accepted, or refuse when it is no gap.")
         subject = decision.get("subject")
         for flag in contract.get("flags", []):
             if flag.get("subject") != subject:
@@ -239,6 +244,7 @@ class ContractLifecycle:
         Returns:
             str: The digest.
         """
+        self.logger.debug("Return the SHA-256 hex digest of the content of a contract (version included).")
         fields = {name: contract.get(name) for name in self.DIGEST_FIELDS}
         text = json.dumps(fields, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -257,13 +263,13 @@ class ContractLifecycle:
             SEContractTransitionRefusedError: When the state is not Draft or the check finds errors.
         """
         if contract.get("state") != "Draft":
-            self.logger.info("Refused to propose a contract that is %s.", contract.get("state"))
+            self.logger.error("Refused to propose a contract that is %s.", contract.get("state"))
             raise SEContractTransitionRefusedError(
                 f"Only a Draft contract can be proposed. This one is {contract.get('state')}."
             )
         checked = self.checker.check(contract)
         if checked["errors"]:
-            self.logger.info("Refused to propose a contract with %d field errors.", len(checked["errors"]))
+            self.logger.error("Refused to propose a contract with %d field errors.", len(checked["errors"]))
             raise SEContractTransitionRefusedError("The contract breaks field rules. " + " ".join(checked["errors"]))
         proposed = deepcopy(contract)
         proposed["flags"] = checked["flags"]
@@ -330,12 +336,12 @@ class ContractLifecycle:
             SEContractTransitionRefusedError: When the role is not the Architect or the contract is in an end state.
         """
         if actor_role != self.ARCHITECT:
-            self.logger.info("Refused a change by the role %s.", actor_role)
+            self.logger.error("Refused a change by the role %s.", actor_role)
             raise SEContractTransitionRefusedError(
                 f"Only the {self.ARCHITECT} can change a work contract, not {actor_role!r}."
             )
         if contract.get("state") in self.END_STATES:
-            self.logger.info("Refused to change a contract that is %s.", contract.get("state"))
+            self.logger.error("Refused to change a contract that is %s.", contract.get("state"))
             raise SEContractTransitionRefusedError(
                 f"A contract in the state {contract.get('state')} cannot be changed."
             )
@@ -403,7 +409,7 @@ class ContractLifecycle:
             SEContractTransitionRefusedError: When the contract is already in an end state.
         """
         if contract.get("state") in self.END_STATES:
-            self.logger.info("Refused to abandon a contract that is %s.", contract.get("state"))
+            self.logger.error("Refused to abandon a contract that is %s.", contract.get("state"))
             raise SEContractTransitionRefusedError(
                 f"A contract in the state {contract.get('state')} cannot be abandoned."
             )

@@ -116,6 +116,9 @@ sequenceDiagram
    error catalogue of `erp_models`, under the code `OPERATION-NOT-SUPPORTED-01`, and never quotes the message of the
    error. A service registers it once with `app.add_exception_handler(SEOperationNotSupportedError, handler)`.
 
+**Logs.** Each class logs its steps at `DEBUG`, each refused request at `INFO` or `WARNING`, and each refusal at `ERROR`
+just before it is raised, with the code or the user id, never a secret or a header value.
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/shared/context](.graphify/graph.svg)

@@ -90,6 +90,7 @@ class ProductTicket:
         )
         found = json.loads(out)["data"]["repository"]["issue"]
         assert isinstance(found, dict)
+        self.logger.debug("Read the USER ticket #%d.", issue)
         return found
 
     def _find(self, branch: str) -> Optional[int]:
@@ -122,7 +123,9 @@ class ProductTicket:
             if isinstance(found, dict) and marker in str(found.get("body") or ""):
                 number = found["number"]
                 assert isinstance(number, int)
+                self.logger.debug("Found the PRODUCT ticket #%d.", number)
                 return number
+        self.logger.debug("No PRODUCT ticket marks the branch %s.", branch)
         return None
 
     def _body(self, branch: str, feature: int, issue: int, pull_request: int) -> str:
@@ -160,6 +163,7 @@ class ProductTicket:
         try:
             with os.fdopen(handle, "w", encoding="utf-8") as stream:
                 stream.write(body)
+            self.logger.debug("Wrote the body to a temporary file.")
             return self.gh.output([*args, "--body-file", str(path)])
         finally:
             path.unlink(missing_ok=True)

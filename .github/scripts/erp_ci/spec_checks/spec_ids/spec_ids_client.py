@@ -114,7 +114,9 @@ class SpecIdsClient:
             ValueError: When a number is not one.
         """
         if not isinstance(item, dict):
+            self.logger.error("A citation of the scan is not an object.")
             raise TypeError("citation")
+        self.logger.debug("Read one citation of the scan.")
         return SpecIdCitation(
             int(cast(Union[int, str], item["line"])),
             int(cast(Union[int, str], item["column"])),
@@ -137,6 +139,7 @@ class SpecIdsClient:
         """
         try:
             if not isinstance(entry, dict):
+                self.logger.error("An entry of the scan is not an object.")
                 raise TypeError("entry")
             citations = [self._citation(item) for item in cast(List[JsonTypes.Value], entry["citations"])]
             return SpecIdFile(str(entry["path"]), self._optional(entry["id"]), citations)
@@ -161,8 +164,10 @@ class SpecIdsClient:
             SESpecIdsFailed: When ``spec_ids.py`` fails or prints anything but its JSON object.
         """
         if not spec_ids:
+            self.logger.debug("No ID to resolve.")
             return {}
         answer = self._ask(["--json"], spec_ids)
+        self.logger.debug("Resolved %d IDs.", len(answer))
         return {key: self._optional(page) for key, page in answer.items()}
 
     def citations(self, paths: List[str]) -> Dict[str, SpecIdFile]:

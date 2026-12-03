@@ -58,6 +58,7 @@ class ReleaseRenderer:
         Returns:
             str: The Markdown bullet of the change.
         """
+        self.logger.debug("Rendering the line of a change of kind %s.", change.kind)
         suffix = (
             f" (#{change.pull_request})"
             if change.pull_request and f"(#{change.pull_request})" not in change.subject
@@ -74,6 +75,7 @@ class ReleaseRenderer:
         Returns:
             List[str]: The lines of the Markdown table.
         """
+        self.logger.debug("Rendering the table of the suites.")
         lines = [
             "| Suite | ✅ Passed | ❌ Failed | ⏭️ Skipped | ⏱️ Time | Report |",
             "| --- | --- | --- | --- | --- | --- |",
@@ -113,6 +115,7 @@ class ReleaseRenderer:
         Returns:
             str: The section, with its heading.
         """
+        self.logger.debug("Rendering the changelog section of v%s.", version)
         lines = [f"## [v{version}]({self.RELEASES.as_posix()}/v{version}/RELEASE_NOTES.md) - {day}", ""]
         for kind, title in self.GROUPS:
             group = [change for change in found if change.kind == kind]
@@ -133,6 +136,7 @@ class ReleaseRenderer:
         Returns:
             str: The page.
         """
+        self.logger.debug("Rendering the test report of v%s.", version)
         passed, failed, skipped = self._totals(suites)
         verdict = f"❌ {failed} failed" if failed else "✅ Every test passed"
         return "\n".join(
@@ -178,6 +182,7 @@ class ReleaseRenderer:
         Returns:
             str: The page.
         """
+        self.logger.debug("Rendering the release notes of v%s.", version)
         passed, failed, skipped = self._totals(suites)
         lines = [
             f"# 🚀 {self.PRODUCT} v{version}",

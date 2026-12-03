@@ -86,6 +86,7 @@ Usage:
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Build the parser of the three commands.")
         root = argparse.ArgumentParser(
             prog=self.PROGRAM, description=self.USAGE, formatter_class=argparse.RawDescriptionHelpFormatter
         )

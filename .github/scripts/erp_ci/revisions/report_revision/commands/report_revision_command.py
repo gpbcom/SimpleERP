@@ -85,7 +85,9 @@ class ReportRevisionCommand(CiCommand):
         parser.add_argument("--head-before", default="")
         parser.add_argument("--problem", default="")
         args = parser.parse_args(argv)
+        self.logger.debug("Reporting the outcome %s of the revision of #%d.", args.outcome, args.number)
         reporter = ReportRevision(args.repo, args.number, args.maintainer, self._run_url(), GhClient())
         message = reporter.report(args.outcome, args.pull_request, args.head_before, args.problem)
+        self.logger.info("Reported the outcome %s of the revision of #%d.", args.outcome, args.number)
         print(message)
         return 0

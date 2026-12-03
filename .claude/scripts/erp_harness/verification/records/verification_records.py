@@ -74,7 +74,9 @@ class VerificationRecords:
             List[JsonTypes.Object]: The dictionaries.
         """
         value = record.get(key)
-        return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+        items = [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+        self.logger.debug("The record holds %d items under %s.", len(items), key)
+        return items
 
     def add_event(self, record: JsonTypes.Object, role: str, event: str, detail: str) -> None:
         """Add one audit event to a record (BR-F25-11).
@@ -117,8 +119,9 @@ class VerificationRecords:
         allowed = new_state in self.TRANSITIONS.get(VerificationState(current), ())
         voided = override and new_state == VerificationState.SUPERSEDED and current != VerificationState.SUPERSEDED
         if not allowed and not voided:
-            self.logger.info("A verification cannot go from %s to %s.", current, new_state.value)
-            raise SEVerificationError(f"A verification cannot go from {current} to {new_state.value}.")
+            refusal = SEVerificationError(f"A verification cannot go from {current} to {new_state.value}.")
+            self.logger.error("%s", refusal)
+            raise refusal
         record["state"] = new_state.value
         self.add_event(record, role, event, detail)
 
@@ -154,4 +157,5 @@ class VerificationRecords:
             "opened",
             f"The candidate commit {commit} was named, cycle {cycle}.",
         )
+        self.logger.debug("Made the record %d of %s.", number, ticket)
         return record

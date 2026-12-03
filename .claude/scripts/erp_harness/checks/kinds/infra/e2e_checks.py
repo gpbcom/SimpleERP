@@ -102,14 +102,17 @@ class E2eChecks(CodeCheck):
         root = checks.root
         apps = self.e2e_apps(root)
         if not apps:
+            self.logger.debug("No front end has an e2e/ folder: Playwright is skipped.")
             checks.skip("playwright", "no front end has an e2e/ folder")
             return
         if checks.runner.which("pnpm") is None:
+            self.logger.warning("pnpm is not installed on the PATH: Playwright is skipped.")
             checks.skip("playwright", "pnpm is not installed on the PATH")
             return
         if "pnpm install" not in checks.passed and not checks.check(
             "pnpm install", ["pnpm", "install", "--frozen-lockfile"], "pnpm-lock.yaml"
         ):
+            self.logger.info("The dependencies are not installed: Playwright is not run.")
             return
         for app in apps:
             port = ports.get(f"ERP_{Path(app).name.upper().replace('-', '_')}_PORT")
@@ -120,6 +123,7 @@ class E2eChecks(CodeCheck):
                 f"playwright install {app}", [*playwright, "install", "chromium"], f"{app}/e2e", env=app_env
             ):
                 self.runs.test_app(checks, f"playwright {app}", [*playwright, "test", *config], f"{app}/e2e", app_env)
+        self.logger.info("Ran the Playwright tests of %d front ends.", len(apps))
 
     ############################
     # Publicly Exposed Methods #
@@ -168,7 +172,9 @@ class E2eChecks(CodeCheck):
             stack of another ticket's checks.
         """
         text = (root / self.E2E_COMPOSE).read_text(encoding="utf-8")
-        return {name: str(self.free_port()) for name in sorted({name for name, _ in self.COMPOSE_PORT.findall(text)})}
+        ports = {name: str(self.free_port()) for name in sorted({name for name, _ in self.COMPOSE_PORT.findall(text)})}
+        self.logger.debug("Found %d free ports for the e2e stack.", len(ports))
+        return ports
 
     def e2e_apps(self, root: Path) -> List[str]:
         """Return the front ends that have Playwright tests (an ``e2e/`` folder), as ``.github/scripts/playwright.sh``.

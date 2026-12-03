@@ -53,7 +53,9 @@ async def list_user_tickets(
     """
     filters = request.filters
     logger.debug("Listing the USER tickets with %d filters.", len(filters))
-    return await service.list(request)
+    page = await service.list(request)
+    logger.info("Answered a page of USER tickets with %d filters.", len(filters))
+    return page
 
 
 @router.get("/draft", status_code=status.HTTP_200_OK, response_model=TicketDraft)
@@ -83,8 +85,9 @@ async def get_draft(
     """
     draft = await service.get(None)
     if draft is None:
-        logger.warning("No request waits for a draft.")
+        logger.error("No request waits for a draft.")
         raise SEReadNotFoundError("No request waits.")
+    logger.info("Answered the draft of the next ticket.")
     return draft
 
 
@@ -111,6 +114,7 @@ async def get_user_ticket(
     """
     detail = await service.get(issue)
     if detail is None:
-        logger.warning("A USER ticket that does not exist was asked for.")
+        logger.error("A USER ticket that does not exist was asked for.")
         raise SEReadNotFoundError("The USER ticket does not exist.")
+    logger.info("Answered the USER ticket %d.", issue)
     return detail

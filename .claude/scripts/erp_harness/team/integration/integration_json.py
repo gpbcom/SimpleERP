@@ -68,10 +68,10 @@ class IntegrationJson:
         try:
             loaded = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
-            self.logger.info("The %s %s cannot be read.", what, path)
+            self.logger.error("The %s %s cannot be read.", what, path)
             raise SETeamIntegrationError(f"The {what} {path} cannot be read: {type(error).__name__}.") from error
         if not isinstance(loaded, dict):
-            self.logger.info("The %s %s is not a JSON object.", what, path)
+            self.logger.error("The %s %s is not a JSON object.", what, path)
             raise SETeamIntegrationError(f"The {what} {path} is not a JSON object.")
         found: JsonTypes.Object = loaded
         return found
@@ -83,5 +83,6 @@ class IntegrationJson:
             path (Path): The file.
             data (JsonTypes.Object): The data.
         """
+        self.logger.debug("Write data to a path as indented JSON.")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

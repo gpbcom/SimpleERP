@@ -22,6 +22,7 @@ def get_logger(request: Request) -> Logger:
         Logger: The logger the application factory was given.
     """
     logger: Logger = request.app.state.logger
+    logger.debug("Provided the logger of the service.")
     return logger
 
 
@@ -35,6 +36,7 @@ def get_contract_service(request: Request) -> ContractService:
         ContractService: The contract service of the application.
     """
     service: ContractService = request.app.state.contract_service
+    request.app.state.logger.debug("Provided the contract service.")
     return service
 
 
@@ -48,6 +50,7 @@ def get_health_service(request: Request) -> HealthService:
         HealthService: The health service of the application.
     """
     service: HealthService = request.app.state.health_service
+    request.app.state.logger.debug("Provided the health service.")
     return service
 
 
@@ -61,4 +64,5 @@ def get_problem_service(request: Request) -> ProblemService:
         ProblemService: The problem service of the application.
     """
     service: ProblemService = request.app.state.problem_service
+    request.app.state.logger.debug("Provided the problem service.")
     return service

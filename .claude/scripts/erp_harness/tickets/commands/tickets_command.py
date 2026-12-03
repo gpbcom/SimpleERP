@@ -158,6 +158,7 @@ class TicketsCommand(HarnessCommand):
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Parser.")
         parser = argparse.ArgumentParser(description=self.DESCRIPTION)
         sub = parser.add_subparsers(dest="command", required=True)
         sub.add_parser("done").add_argument("--ticket", required=True)
@@ -181,6 +182,7 @@ class TicketsCommand(HarnessCommand):
 
     def _flush_notes(self) -> None:
         """Print the notes that arose since the last call on stderr, in order."""
+        self.logger.debug("Flush notes.")
         for note in self.notes:
             print(note, file=sys.stderr)
         self.notes.clear()
@@ -196,6 +198,7 @@ class TicketsCommand(HarnessCommand):
         Returns:
             int: 0 when the ticket may start (or ``force``), else 1.
         """
+        self.logger.debug("Check: main %s, ticket %s.", main, ticket)
         reason = self.rule.done.finished_reason(main, ticket)
         if reason:
             print(reason)
@@ -213,6 +216,7 @@ class TicketsCommand(HarnessCommand):
             refs (List[str]): The references of the group.
             as_json (bool): Whether to print the rows as JSON.
         """
+        self.logger.debug("Resolve: main %s, %d refs.", main, len(refs))
         found = self.groups.rows(main, self.groups.resolve(main, refs))
         self._flush_notes()
         if as_json:
@@ -231,6 +235,7 @@ class TicketsCommand(HarnessCommand):
             refs (List[str]): The references of the group.
             as_json (bool): Whether to print them as JSON.
         """
+        self.logger.debug("Next: main %s, %d refs.", main, len(refs))
         startable = [row.ticket for row in self.groups.rows(main, self.groups.resolve(main, refs)) if row.can_start]
         self._flush_notes()
         print(json.dumps(startable)) if as_json else print("\n".join(startable))
@@ -245,6 +250,7 @@ class TicketsCommand(HarnessCommand):
         Returns:
             int: 0, or 1 when a plan failed its check and was left awaiting approval.
         """
+        self.logger.debug("Approve: main %s, %d refs.", main, len(refs))
         failed = 0
         for ticket in self.approvals.awaiting(main, self.groups.resolve(main, refs)):
             self._flush_notes()
@@ -270,6 +276,7 @@ class TicketsCommand(HarnessCommand):
             The report is the one template of ``ProgressReport`` (TKT-9), the same as ``progress.py watch``. The
             references are checked once first, so that an unknown one ends the command instead of a ⚠️ line.
         """
+        self.logger.debug("Watch: main %s, %d refs.", main, len(refs))
         self.groups.members(main, refs)
         report = ProgressReport(main, self.groups, self.report, logger=self.logger)
         while True:
@@ -286,6 +293,7 @@ class TicketsCommand(HarnessCommand):
         Args:
             main (Path): The main checkout.
         """
+        self.logger.debug("List: main %s.", main)
         ledger = self.rule.ledger
         running = ledger.open_tickets(main)
         if not running:
@@ -310,6 +318,7 @@ class TicketsCommand(HarnessCommand):
             main (Path): The main checkout.
             dry_run (bool): Whether only to say what would be deleted.
         """
+        self.logger.debug("Prune: main %s.", main)
         if not dry_run:
             for line in self.pruner.prune(main):
                 print(line)
@@ -321,6 +330,7 @@ class TicketsCommand(HarnessCommand):
         Args:
             main (Path): The main checkout.
         """
+        self.logger.debug("Setup: main %s.", main)
         for name, value in self.GIT_CONFIG.items():
             self.rule.ledger.git.command(main, "config", name, value)
         print(f"🪝 GitFlow hooks on ({self.HOOKS_PATH}/), push sets its upstream, fetch prunes deleted branches")
@@ -336,6 +346,7 @@ class TicketsCommand(HarnessCommand):
         Returns:
             int: The exit code of the sub-command.
         """
+        self.logger.debug("Run: main %s.", main)
         match args.command:
             case "done":
                 reason = self.rule.done.finished_reason(main, args.ticket)

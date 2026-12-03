@@ -114,6 +114,7 @@ class TicketPlans:
             folder. Two such tickets running at once leave the shared checkout's lock holding both their packages,
             which neither can commit (T0.09, T0.10 and T0.12 stopped on it in P0): the file lock keeps them apart.
         """
+        self.logger.debug("With lock files: %d names.", len(names))
         implied: Set[str] = set()
         layout = BackendLayout(Path())
         for name in names:
@@ -175,6 +176,7 @@ class TicketPlans:
         Returns:
             Set[str]: The files, the derived files left out.
         """
+        self.logger.debug("Held files: main %s, ticket %s.", main, ticket)
         recorded = self.ledger.states.load_state(main, ticket).get("paths")
         changed = {str(path) for path in recorded} if isinstance(recorded, list) else set()
         folder = self.ledger.states.ticket_folder(ticket)
@@ -191,6 +193,7 @@ class TicketPlans:
         Returns:
             str: ``no_plan``, ``planned``, ``approved``, or ``code_review`` while its push awaits the person's review.
         """
+        self.logger.debug("Plan state: main %s, ticket %s.", main, ticket)
         plan = self.ledger.folder_of(main, ticket) / "PLAN.md"
         if not plan.is_file():
             return "no_plan"

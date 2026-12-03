@@ -56,6 +56,7 @@ class RewriteTicketDocumentsCommand(HarnessCommand):
         parser.add_argument("--ticket", action="append", required=True, help="A ticket ID, repeatable.")
         parser.add_argument("--root", default=str(self.REPOSITORY), help="The repository's root.")
         parser.add_argument("--check", action="store_true", help="Rewrite nothing, list what would change.")
+        self.logger.debug("Built the parser of the command line.")
         return parser
 
     def _read_moves(self, path: Path) -> Optional[Dict[str, str]]:

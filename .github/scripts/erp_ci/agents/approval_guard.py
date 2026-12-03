@@ -152,6 +152,7 @@ class ApprovalGuard:
         args = ["api", "graphql", "-f", f"query={query}"]
         for key, value in strings.items():
             args += ["-f", f"{key}={value}"]
+        self.logger.debug("Running a GraphQL call with %d variables.", len(strings))
         return self._dict(self._dict(json.loads(self.gh.output(args, token))).get("data"))
 
     def _issue_query(self, number: int) -> JsonTypes.Object:
@@ -166,6 +167,7 @@ class ApprovalGuard:
         owner, name = self.repo.split("/", 1)
         args = ["api", "graphql", "-f", f"query={self.ISSUE}", "-f", f"owner={owner}", "-f", f"name={name}"]
         args += ["-F", f"number={number}"]
+        self.logger.debug("Reading the issue #%d.", number)
         data = self._dict(self._dict(json.loads(self.gh.output(args, self.project_token))).get("data"))
         return self._dict(self._dict(data.get("repository")).get("issue"))
 
@@ -179,6 +181,7 @@ class ApprovalGuard:
             List[str]: The label names.
         """
         nodes = self._list(self._dict(issue.get("labels")).get("nodes"))
+        self.logger.debug("The issue holds %d labels.", len(nodes))
         return [str(self._dict(node).get("name")) for node in nodes]
 
     def _off_backlog(self, card: JsonTypes.Object) -> Optional[str]:
@@ -191,9 +194,11 @@ class ApprovalGuard:
             Optional[str]: The status, or None when the card is not on the board or is in Backlog.
         """
         if self._dict(card.get("project")).get("title") != self.project_title:
+            self.logger.debug("The card is not on the board.")
             return None
         name = self._dict(card.get("fieldValueByName")).get("name")
         if name == self.BACKLOG:
+            self.logger.debug("The card is in Backlog.")
             return None
         return str(name) if name else "no status"
 
@@ -212,6 +217,7 @@ class ApprovalGuard:
             status = self._off_backlog(card)
             if status is not None:
                 found.append((str(card.get("id")), status))
+        self.logger.debug("%d cards are outside Backlog.", len(found))
         return found
 
     def _is_maintainer(self, sender: JsonTypes.Object) -> bool:
@@ -225,9 +231,11 @@ class ApprovalGuard:
         """
         login = sender.get("login")
         if sender.get("type") != "User" or not isinstance(login, str):
+            self.logger.debug("The sender is not a User.")
             return False
         result = self.gh.run(["api", f"repos/{self.repo}/collaborators/{login}/permission"])
         if result.returncode != 0:
+            self.logger.warning("The permission of the sender cannot be read.")
             return False
         return self._dict(json.loads(result.stdout)).get("role_name") in self.ROLES
 
@@ -281,7 +289,7 @@ class ApprovalGuard:
                 if found.get("name") == self.BACKLOG:
                     self.board = {"project": str(project["id"]), "field": str(field["id"]), "option": str(found["id"])}
                     return self.board
-        self.logger.info("The board %r has no %r option.", self.project_title, self.BACKLOG)
+        self.logger.error("The board %r has no %r option.", self.project_title, self.BACKLOG)
         raise SEApprovalBoardOptionMissing(f"The board {self.project_title!r} has no {self.BACKLOG!r} option.")
 
     def _move_back(self, card: str) -> None:
@@ -305,6 +313,7 @@ class ApprovalGuard:
             restore_label (bool): Whether the approval label must be put back.
             cards (List[Tuple[str, str]]): The id and status of each card to move back.
         """
+        self.logger.debug("Reverting #%d: %d cards to move.", number, len(cards))
         done: List[str] = []
         if restore_label:
             self._put_label(number)
@@ -314,6 +323,7 @@ class ApprovalGuard:
         self._report(number, " ".join([cause, *done, self.CITATION]))
         for card, _ in cards:
             self._move_back(card)
+        self.logger.info("Reverted #%d.", number)
 
     def _missing_token(self) -> int:
         """Print the error of an empty PROJECT_TOKEN and return the failing exit code.
@@ -338,6 +348,7 @@ class ApprovalGuard:
         label = self._dict(event.get("label")).get("name")
         number = self._dict(event.get("issue")).get("number")
         if action not in ("labeled", "unlabeled") or label != self.LABEL or not isinstance(number, int):
+            self.logger.debug("The event is not about the approval label.")
             return 0
         sender = self._dict(event.get("sender"))
         actor = str(sender.get("login"))
@@ -371,6 +382,7 @@ class ApprovalGuard:
         payload = self._dict(event.get("client_payload"))
         item = self._dict(payload.get("projects_v2_item"))
         if item.get("content_type") != "Issue" or payload.get("action") == "deleted":
+            self.logger.debug("The event is not about an issue card.")
             return 0
         if not self.project_token:
             return self._missing_token()
@@ -381,8 +393,10 @@ class ApprovalGuard:
         status = self._off_backlog(node)
         repository = self._dict(content.get("repository")).get("nameWithOwner")
         if not node or not isinstance(number, int) or status is None or repository != self.repo:
+            self.logger.debug("The card is not an issue of this repository outside Backlog.")
             return 0
         if content.get("state") != "OPEN" or self.LABEL not in self._labels(content):
+            self.logger.debug("The issue is closed or holds no approval label.")
             return 0
         actor = self._dict(payload.get("sender")).get("login")
         cause = f"`{actor}` moved the card of #{number} to `{status}` while the label `{self.LABEL}` is on."
@@ -410,6 +424,7 @@ class ApprovalGuard:
                     numbers.append(number)
             page = self._dict(issues.get("pageInfo"))
             if page.get("hasNextPage") is not True or not isinstance(page.get("endCursor"), str):
+                self.logger.debug("Read %d labelled issues.", len(numbers))
                 return numbers
             cursor = str(page["endCursor"])
 
@@ -429,6 +444,7 @@ class ApprovalGuard:
             if cards:
                 cause = f"The sweep found the card of #{number} in `{cards[0][1]}` while the label is on."
                 self._revert(number, cause, False, cards)
+        self.logger.info("The sweep is done.")
         return 0
 
     ############################

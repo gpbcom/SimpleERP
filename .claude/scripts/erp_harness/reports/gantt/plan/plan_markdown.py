@@ -58,6 +58,7 @@ class PlanMarkdown:
         Returns:
             str: The item's ID, or an empty string when the ticket waits for none.
         """
+        self.logger.debug("Returning the external item a ticket only exists after.")
         field = self.plan.nodes[ticket].field
         return field.after if field else ""
 

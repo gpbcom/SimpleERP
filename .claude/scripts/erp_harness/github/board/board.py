@@ -93,7 +93,7 @@ class Board:
         graph_tickets = cast(JsonTypes.Object, self.graph["tickets"])
         differ = sorted(set(self.by_id) ^ set(graph_tickets), key=self.text.key)
         if differ:
-            self.logger.info("The ticket graph and the phase pages differ on %d tickets.", len(differ))
+            self.logger.error("The ticket graph and the phase pages differ on %d tickets.", len(differ))
             raise SystemExit(f"ticket-graph.json and the phase pages differ on: {', '.join(differ)}")
         self.critical = self._critical_path()
         external = {
@@ -121,7 +121,9 @@ class Board:
         """
         html = self.config.roadmap / "gantt" / "parallel-plan.html"
         match = re.search(r'"crit":\[([^\]]*)\]', html.read_text(encoding="utf-8")) if html.is_file() else None
-        return re.findall(r"T\d+\.\d+", match.group(1)) if match else []
+        critical = re.findall(r"T\d+\.\d+", match.group(1)) if match else []
+        self.logger.debug("The critical path holds %d tickets.", len(critical))
+        return critical
 
     def _step(self, message: str) -> None:
         """Say one step done and, unless in a dry run, save the state and pause before the next call.
@@ -136,6 +138,7 @@ class Board:
         self.printer.out(message)
         if not self.dry_run:
             self.state.save()
+            self.logger.debug("Saved the state and paused for %s s.", self.config.pause_s)
             time.sleep(self.config.pause_s)
 
     def _write_cache(self, statuses: Dict[str, str]) -> None:
@@ -156,6 +159,7 @@ class Board:
                 f"Phase P{number} of the roadmap: {phase['name']}",
             )
         if self.dry_run:
+            self.logger.debug("A dry run lists %d labels.", len(wanted))
             self.printer.out(f"🏷️  {len(wanted)} labels")
             return
         listed = cast(
@@ -178,6 +182,7 @@ class Board:
                         description,
                     ]
                 )
+                self.logger.info("Created the label %s.", name)
                 self._step(f"🏷️  label {name}")
 
     def _milestones(self) -> None:
@@ -204,6 +209,7 @@ class Board:
             never makes a second one.
         """
         if self.state.has_project() or self.dry_run:
+            self.logger.debug("The project is not created: it exists or this is a dry run.")
             return
         config, gql = self.config, self.client.gql
         owner = gql(f"query($login:String!){{ {config.owner_field}(login:$login){{ id }} }}", login=config.owner)[
@@ -264,6 +270,7 @@ class Board:
                     v=view["createProjectV2View"]["projectV2View"]["id"],  # type: ignore[index]
                     f=query,
                 )
+        self.logger.info("Created the project of the board.")
         self._step(f"🗂️  project {project['url']}")
 
     def _create_issue(self, ident: str, title: str, body: str, labels: List[str], phase: str) -> None:
@@ -277,18 +284,22 @@ class Board:
             phase (str): The phase whose milestone the issue goes in.
         """
         if ident in self.state.issues:
+            self.logger.debug("The issue of %s exists already.", ident)
             return
         if self.dry_run:
+            self.logger.debug("A dry run does not create the issue of %s.", ident)
             self.printer.out(f"📝 issue {title}")
             return
         payload = {"title": title, "body": body, "labels": labels, "milestone": self.state.milestones[phase]}
         created = cast(JsonTypes.Object, self.client.rest("POST", f"repos/{self.config.repo}/issues", payload))
         self.state.issues[ident] = {"number": created["number"], "node": created["node_id"], "db": created["id"]}
+        self.logger.info("Created the issue %s for %s.", created["number"], ident)
         self._step(f"📝 #{created['number']} {title}")
 
     def _issues(self) -> None:
         """Create the issue of every phase, epic and ticket of the roadmap that has none yet."""
         phase_of = {e["id"]: e["phase"] for e in self.epics} | {t["id"]: t["phase"] for t in self.tickets}
+        self.logger.debug("Creating the issues of the roadmap that have none yet.")
         for ident, (title, body, labels) in self.bodies.expected_issues().items():
             self._create_issue(ident, title, body, labels, phase_of.get(ident, ident))
 
@@ -307,6 +318,7 @@ class Board:
                 if isinstance(issue, dict) and "pull_request" not in issue:
                     found[int(issue["number"])] = issue
             if len(batch) < 100:
+                self.logger.debug("Read %d issues of GitHub.", len(found))
                 return found
             page += 1
 
@@ -330,6 +342,7 @@ class Board:
                 s=issues[child]["node"],
             )
             self.state.subissues.append([parent, child])
+            self.logger.info("Linked %s as a sub-issue of %s.", child, parent)
             self._step(f"🌳 {parent} › {child}")
         for ticket in self.bodies.ticket_order():
             for dep in graph_tickets[ticket["id"]]["deps"]:
@@ -343,6 +356,7 @@ class Board:
                     b=issues[dep]["node"],
                 )
                 self.state.blocked.append([ticket["id"], dep])
+                self.logger.info("Marked %s as blocked by %s.", ticket["id"], dep)
                 self._step(f"⛓️  {ticket['id']} blocked by {dep}")
 
     def _set_status(self, ident: str, status: str) -> None:
@@ -373,6 +387,7 @@ class Board:
             )
             item["status"] = status
         items[ident] = item
+        self.logger.info("Moved the card of %s to %s.", ident, status)
         self._step(f"{self.config.ICON[status]} {ident} → {status}")
 
     def _close(self, ident: str, done: bool) -> None:
@@ -401,11 +416,13 @@ class Board:
         number = self.state.milestones.get(phase)
         marker = f"milestone:{phase}"
         if number is None or marker in self.state.closed:
+            self.logger.debug("The milestone of %s is not to close.", phase)
             return
         self.client.rest(
             "PATCH", f"repos/{self.config.repo}/milestones/{number}", {"state": "closed"}, tolerate_existing=True
         )
         self.state.closed.append(marker)
+        self.logger.info("Closed the milestone of %s.", phase)
         self._step(f"🏆 closed the milestone of {phase}")
 
     ############################
@@ -440,6 +457,7 @@ class Board:
             number = self.state.issues.get(ident, {}).get("number")
             issue = current.get(int(cast(int, number))) if number else None
             if issue is None:
+                self.logger.warning("The issue of %s is not on GitHub.", ident)
                 continue
             names = {str(label["name"]) for label in cast(List[JsonTypes.Object], issue.get("labels", []))}
             roadmap = {n for n in names if n in managed or n.startswith(("phase:", "size:"))}
@@ -457,6 +475,7 @@ class Board:
             }
             self.client.rest("PATCH", f"repos/{repo}/issues/{number}", payload)
             self._step(f"✏️  #{number} {ident} updated")
+        self.logger.info("Found %d issues to update.", stale)
         self.printer.out(f"{stale} issues to update" if self.dry_run else f"{stale} issues updated")
         for phase in self.phases:
             milestone = self.state.milestones.get(phase["id"])
@@ -472,6 +491,7 @@ class Board:
                 )
         if not self.dry_run:
             self.place()
+        self.logger.info("Refreshed the board of %s.", repo)
 
     def place(self) -> None:
         """Move every card to the column the repository gives it, close what is done and write the local cache."""
@@ -487,6 +507,7 @@ class Board:
                 if statuses.get(phase["id"]) == "done":
                     self._close_milestone(phase["id"])
         self._write_cache(statuses)
+        self.logger.info("Placed %d cards.", len(statuses))
 
     def bootstrap(self) -> None:
         """Create, or complete after a stop, the labels, milestones, project, issues, links and columns of the board."""
@@ -504,6 +525,7 @@ class Board:
             )
         else:
             self.printer.out(f"✅ Board ready: {self.state.project['url']}")
+        self.logger.info("Bootstrapped the board of %s.", self.config.repo)
 
     def move(self, ticket: str, status: str) -> None:
         """Move a ticket's card, and those of its epic and its phase, then write the local cache.
@@ -522,4 +544,5 @@ class Board:
                     self._set_status(parent, statuses[parent])
         self._write_cache(statuses)
         name = {k: n for k, n, _, _ in self.config.STATUSES}[status]
+        self.logger.info("Moved %s to %s.", ticket, status)
         self.printer.out(f"{self.config.ICON[status]} {ticket} → {name}")

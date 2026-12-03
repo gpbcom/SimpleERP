@@ -64,6 +64,7 @@ class GhCommandJudge:
             elif word.startswith("--remove-label="):
                 value = word.split("=", 1)[1]
             labels.update(part.strip() for part in value.split(","))
+        self.logger.debug("The command removes %d labels.", len(labels))
         return labels
 
     ############################
@@ -81,6 +82,7 @@ class GhCommandJudge:
         """
         names = self.words.positionals(words)
         pair = (names[0], names[1]) if len(names) >= 2 else ("", "")
+        self.logger.debug("Judging a gh command of %d words.", len(words))
         if pair in self.GH_REFUSED:
             return self.GH_REFUSED[pair]
         if pair in (("issue", "edit"), ("pr", "edit")) and self.APPROVAL_LABEL in self._removed_labels(words):
@@ -99,4 +101,5 @@ class GhCommandJudge:
             deleting = any(word.upper() in ("DELETE", "-XDELETE", "--METHOD=DELETE") for word in words)
             if deleting and any(f"labels/{self.APPROVAL_LABEL}" in word for word in words):
                 return "remove the approval label"
+        self.logger.debug("The gh command refuses nothing.")
         return ""

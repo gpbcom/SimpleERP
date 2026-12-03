@@ -41,3 +41,4 @@ class BoardPrinter:
         stream = self.stdout if self.stdout else sys.stdout
         stream.write(f"{line}\n")
         stream.flush()
+        self.logger.debug("Wrote a line of %d characters.", len(line))

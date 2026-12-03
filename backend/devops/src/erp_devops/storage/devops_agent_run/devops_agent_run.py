@@ -86,6 +86,7 @@ class DevopsAgentRunRepository(
             SEDevopsAgentRunRecordUnreadableError: If a line is not a valid run.
             SEJsonLinesFileUnreadableError: If the file cannot be read.
         """
+        self.logger.debug("Reading every stored agent runs.")
         lines = await asyncio.to_thread(self._read_lines)
         return self._parse_all(lines)
 

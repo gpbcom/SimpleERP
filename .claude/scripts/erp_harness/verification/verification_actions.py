@@ -87,7 +87,7 @@ class VerificationActions:
     ############################
 
     def _fail(self, message: str) -> SEVerificationError:
-        """Log a refusal and return it, to raise.
+        """Build a refusal, to be logged and raised.
 
         Args:
             message (str): The reason.
@@ -95,7 +95,6 @@ class VerificationActions:
         Returns:
             SEVerificationError: The error.
         """
-        self.logger.info(message)
         return SEVerificationError(message)
 
     def _parse_cycle(self, text: str) -> int:
@@ -113,9 +112,13 @@ class VerificationActions:
         try:
             cycle = int(text)
         except ValueError as error:
-            raise self._fail(f"The cycle {text!r} is not a number.") from error
+            refusal = self._fail(f"The cycle {text!r} is not a number.")
+            self.logger.error("%s", refusal)
+            raise refusal from error
         if not self.CYCLE_MIN <= cycle <= self.CYCLE_MAX:
-            raise self._fail(f"The cycle {cycle} is outside {self.CYCLE_MIN} to {self.CYCLE_MAX}.")
+            refusal = self._fail(f"The cycle {cycle} is outside {self.CYCLE_MIN} to {self.CYCLE_MAX}.")
+            self.logger.error("%s", refusal)
+            raise refusal
         return cycle
 
     ############################
@@ -176,18 +179,26 @@ class VerificationActions:
         record = self.store.require_latest(top, ticket)
         contract = self.contract.approved_contract(top, contract_path)
         if record["state"] != VerificationState.RUNNING:
-            raise self._fail(f"Only a Running verification is checked, and this one is {record['state']}.")
+            refusal = self._fail(f"Only a Running verification is checked, and this one is {record['state']}.")
+            self.logger.error("%s", refusal)
+            raise refusal
         commit = str(record["candidate_commit"])
         if self.git.head_of(top) != commit:
-            raise self._fail(f"The checkout is not on the candidate commit {commit}.")
+            refusal = self._fail(f"The checkout is not on the candidate commit {commit}.")
+            self.logger.error("%s", refusal)
+            raise refusal
         edit = self.guard.guard_record(top, record)
         if edit:
-            raise self.guard.refuse_edit(top, record, edit)
+            refusal = self.guard.refuse_edit(top, record, edit)
+            self.logger.error("%s", refusal)
+            raise refusal
         evidence = self.store.store_dir(top, ticket).parent / "evidence" / str(record["number"])
         results = self.runner.run_checks(top, self.contract.checks_of(contract), evidence, timeout_s)
         edit = self.guard.guard_record(top, record)
         if edit:
-            raise self.guard.refuse_edit(top, record, edit)
+            refusal = self.guard.refuse_edit(top, record, edit)
+            self.logger.error("%s", refusal)
+            raise refusal
         record["checks"] = results
         blocked = [result for result in results if result["status"] == "blocked"]
         role = VerificationRole.TEST_ENGINEER
@@ -247,6 +258,7 @@ class VerificationActions:
             f"The check {check} cannot run: {reason}",
         )
         self.store.save(top, record)
+        self.logger.info("Recorded that the check %s of %s cannot run.", check, ticket)
         return record
 
     def guard_checkout(self, top: Path, ticket: str) -> JsonTypes.Object:
@@ -265,7 +277,9 @@ class VerificationActions:
         record = self.store.require_latest(top, ticket)
         edit = self.guard.guard_record(top, record)
         if edit:
-            raise self.guard.refuse_edit(top, record, edit)
+            refusal = self.guard.refuse_edit(top, record, edit)
+            self.logger.error("%s", refusal)
+            raise refusal
         return {"clean": True}
 
     def verdict(
@@ -298,14 +312,19 @@ class VerificationActions:
         try:
             commit = self.git.full_commit(top, commit_text, "commit")
             if commit != record["candidate_commit"]:
-                raise self._fail(
+                refusal = self._fail(
                     f"The verdict is for {commit}, and the candidate commit is {record['candidate_commit']}."
                 )
+                self.logger.error("%s", refusal)
+                raise refusal
             if record["state"] != VerificationState.CHECKED:
-                raise self._fail(f"Only a Checked verification gets a verdict, and this one is {record['state']}.")
+                refusal = self._fail(f"Only a Checked verification gets a verdict, and this one is {record['state']}.")
+                self.logger.error("%s", refusal)
+                raise refusal
         except SEVerificationError as error:
             self.records.add_event(record, role, "verdict_refused", str(error))
             self.store.save(top, record)
+            self.logger.error("The verdict is refused: %s", error)
             raise
         signals = self.records.items_of(record, "signals")
         if verdict == "PASS" and not signals:
@@ -324,13 +343,16 @@ class VerificationActions:
                 f"PASS refused, {len(signals)} signals are open.",
             )
             self.store.save(top, record)
-            raise self._fail(f"PASS is refused while {len(signals)} false-confidence signals are open.")
+            refusal = self._fail(f"PASS is refused while {len(signals)} false-confidence signals are open.")
+            self.logger.error("%s", refusal)
+            raise refusal
         else:
             try:
                 found = self.findings.read_findings(findings_path, findings_json)
             except SEVerificationError as error:
                 self.records.add_event(record, role, "verdict_refused", str(error))
                 self.store.save(top, record)
+                self.logger.error("The verdict is refused: %s", error)
                 raise
             record["verdict"] = "CHANGES_REQUESTED"
             record["findings"] = found
@@ -367,7 +389,9 @@ class VerificationActions:
         else:
             done = self.git.git(top, "rev-parse", "--verify", "--quiet", f"{branch}^{{commit}}")
             if done.returncode != 0:
-                raise self._fail(f"The branch {branch} is not a branch of this repository.")
+                refusal = self._fail(f"The branch {branch} is not a branch of this repository.")
+                self.logger.error("%s", refusal)
+                raise refusal
             head = done.stdout.strip()
         if contract_path:
             self.contract.approved_contract(top, contract_path)

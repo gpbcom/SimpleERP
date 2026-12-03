@@ -92,6 +92,7 @@ class TicketStates:
         Returns:
             JsonTypes.Object: The state, or an empty one when the ticket has none.
         """
+        self.logger.debug("Load state: top %s, ticket %s.", top, ticket)
         path = self.state_dir(top, ticket) / self.STATE_FILE
         if path.is_file():
             loaded: JsonTypes.Object = json.loads(path.read_text(encoding="utf-8"))
@@ -120,6 +121,7 @@ class TicketStates:
         Returns:
             List[str]: The ticket IDs, sorted.
         """
+        self.logger.debug("Open states: top %s.", top)
         root = self.git.common_dir(top) / self.STATE_FOLDER
         if not root.is_dir():
             return []
@@ -139,6 +141,7 @@ class TicketStates:
         Returns:
             List[str]: The files and folders, sorted, or ``["."]`` for a state written before TKT-16.
         """
+        self.logger.debug("Ticket paths: ticket %s.", ticket)
         recorded = state.get(self.PATHS_KEY)
         if not isinstance(recorded, list):
             return ["."]
@@ -175,6 +178,7 @@ class TicketStates:
         Returns:
             Optional[str]: The owner, or ``None``.
         """
+        self.logger.debug("Owner of: name %s, %d owners.", name, len(owners))
         for path, ticket in owners.items():
             if name == path.rstrip("/") or name.startswith(path.rstrip("/") + "/"):
                 return ticket
@@ -189,6 +193,7 @@ class TicketStates:
         Returns:
             List[str]: The task IDs, once each, in order.
         """
+        self.logger.debug("Integrated ids.")
         seen: List[str] = []
         recorded = state.get("integrated") or []
         for task in recorded if isinstance(recorded, list) else []:

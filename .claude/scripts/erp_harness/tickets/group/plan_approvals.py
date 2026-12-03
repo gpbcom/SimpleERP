@@ -57,6 +57,7 @@ class PlanApprovals:
         Args:
             progress (Path): The ``PROGRESS.md`` of the ticket.
         """
+        self.logger.debug("Record event: progress %s.", progress)
         text = progress.read_text(encoding="utf-8")
         row = (
             f"| {datetime.now().strftime('%Y-%m-%d %H:%M')} | Plan approved by the person (group approval) "
@@ -94,6 +95,7 @@ class PlanApprovals:
         Returns:
             bool: True when the check exits 0 and prints nothing.
         """
+        self.logger.debug("Check plan passes: main %s, ticket %s.", main, ticket)
         command = os.environ.get(self.CHECK_PLAN_ENV)
         if command:
             args = shlex.split(command)

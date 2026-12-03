@@ -61,7 +61,9 @@ class SignalFinder:
         done = subprocess.run(
             ["git", "-C", str(top), *arguments], check=True, capture_output=True, text=True, encoding="utf-8"
         )
-        return [line for line in done.stdout.splitlines() if line.strip()]
+        lines = [line for line in done.stdout.splitlines() if line.strip()]
+        self.logger.debug("Git %s printed %d lines.", arguments[0] if arguments else "", len(lines))
+        return lines
 
     def _git_text(self, top: Path, commit: str, relative: str) -> Optional[str]:
         """Return a file's content at a commit.
@@ -77,7 +79,10 @@ class SignalFinder:
         done = subprocess.run(
             ["git", "-C", str(top), "show", f"{commit}:{relative}"], capture_output=True, text=True, encoding="utf-8"
         )
-        return done.stdout if done.returncode == 0 else None
+        if done.returncode != 0:
+            self.logger.debug("The file %s cannot be read at the commit.", relative)
+            return None
+        return done.stdout
 
     def _split_app(self, path: str) -> Optional[List[str]]:
         """Split a front-end path into its app folder and the path inside it.
@@ -89,7 +94,10 @@ class SignalFinder:
             Optional[List[str]]: The app folder and the inner path, or ``None`` outside a front end.
         """
         found = self.APP_PATTERN.match(path)
-        return [found.group(1), found.group(2)] if found else None
+        if not found:
+            self.logger.debug("The path %s is outside a front end.", path)
+            return None
+        return [found.group(1), found.group(2)]
 
     def _is_stubbed(self, content: str) -> bool:
         """Tell whether a spec intercepts the network.

@@ -29,22 +29,6 @@ class HandoffValidator:
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
-    # Internal Helpers Methods #
-    ############################
-
-    def _fail(self, message: str) -> SETeamHandoffError:
-        """Log a refusal and return it, to raise.
-
-        Args:
-            message (str): The reason.
-
-        Returns:
-            SETeamHandoffError: The error.
-        """
-        self.logger.info(message)
-        return SETeamHandoffError(message)
-
-    ############################
     # Publicly Exposed Methods #
     ############################
 
@@ -61,20 +45,32 @@ class HandoffValidator:
             SETeamHandoffError: When the value is not a handoff.
         """
         if not isinstance(loaded, dict):
-            raise self._fail("The handoff is not a JSON object.")
+            message = "The handoff is not a JSON object."
+            self.logger.error("%s", message)
+            raise SETeamHandoffError(message)
         missing = [name for name in self.fields.FIELDS if name not in loaded]
         if missing:
-            raise self._fail(f"The handoff lacks the fields {', '.join(missing)}.")
+            message = f"The handoff lacks the fields {', '.join(missing)}."
+            self.logger.error("%s", message)
+            raise SETeamHandoffError(message)
         for name in ("role", "worktree", "branch", "starting_commit"):
             if not isinstance(loaded[name], str) or not loaded[name]:
-                raise self._fail(f"The handoff field {name} must be a non-empty string.")
+                message = f"The handoff field {name} must be a non-empty string."
+                self.logger.error("%s", message)
+                raise SETeamHandoffError(message)
         if not isinstance(loaded["contract"], dict):
-            raise self._fail("The handoff field contract must be an object.")
+            message = "The handoff field contract must be an object."
+            self.logger.error("%s", message)
+            raise SETeamHandoffError(message)
         for name in ("commits", "changed_files", "blockers"):
             if self.fields.string_list(loaded[name]) is None:
-                raise self._fail(f"The handoff field {name} must be a list of strings.")
+                message = f"The handoff field {name} must be a list of strings."
+                self.logger.error("%s", message)
+                raise SETeamHandoffError(message)
         checks = loaded["checks"]
         if not isinstance(checks, list) or not all(isinstance(item, dict) for item in checks):
-            raise self._fail("The handoff field checks must be a list of objects.")
+            message = "The handoff field checks must be a list of objects."
+            self.logger.error("%s", message)
+            raise SETeamHandoffError(message)
         handoff: JsonTypes.Object = dict(loaded)
         return handoff

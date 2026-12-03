@@ -69,6 +69,7 @@ class GroupReport:
         Returns:
             List[str]: The lines.
         """
+        self.logger.debug("Row lines: %d found.", len(found))
         lines: List[str] = []
         for row in found:
             waits = f" · ⛓️ waits for {', '.join(row.waits_for)}" if row.waits_for else ""
@@ -88,6 +89,7 @@ class GroupReport:
         Returns:
             str: `` · #<number> ✅.. ❌.. ⏳.. ⏭️..``, or an empty string.
         """
+        self.logger.debug("Pull request line: main %s, ticket %s.", main, ticket)
         ledger = self.groups.rule.ledger
         if not ledger.git.has_remote(main):
             return ""

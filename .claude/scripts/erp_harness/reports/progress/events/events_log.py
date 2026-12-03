@@ -91,6 +91,9 @@ class EventsLog:
             ``lines`` is changed in place when the section or its table is missing: the section goes before the follow-ups
             and the timings, or at the end.
         """  # noqa: E501
+        self.logger.debug(
+            "Returning where the table of ``lines`` starts and ends, made when missing, as indices into ``lines``."
+        )
         if self.HEADING not in lines:
             where = next((i for i, line in enumerate(lines) if line.strip().startswith(self.AFTER_EVENTS)), len(lines))
             lines[where:where] = [self.HEADING, "", *self.HEAD, ""]
@@ -122,8 +125,10 @@ class EventsLog:
         Raises:
             SEProgressRowInvalid: When the row has fewer than three cells.
         """
+        self.logger.debug("Returning the event, by and result of a row of the Events table.")
         parts = [part.strip() for part in text.strip().strip("|").split("|")]
         if len(parts) < 3:
+            self.logger.error("A row of the Events table has %d cells and needs three.", len(parts))
             raise SEProgressRowInvalid(f"A row needs an event, a by and a result: {text!r}.")
         return "|".join(parts[:-2]).strip(), parts[-2], parts[-1]
 

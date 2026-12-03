@@ -71,6 +71,7 @@ class PostgresBinaries:
         """
         name = folder.name
         digits = name.split(".")[0]
+        self.logger.debug("Ranking the folder %s.", name)
         if digits.isdigit():
             return (1, int(digits), name)
         return (0, 0, name)
@@ -85,6 +86,7 @@ class PostgresBinaries:
             List[Path]: The folder itself, then the ``<version>/bin`` children, newest version first.
         """
         root = Path(search_dir)
+        self.logger.debug("Listing the candidates of %s.", root)
         candidates: List[Path] = [root]
         if root.is_dir():
             versions = sorted((child for child in root.iterdir() if child.is_dir()), key=self._version_key)

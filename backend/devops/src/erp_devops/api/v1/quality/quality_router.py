@@ -72,9 +72,11 @@ class QualityRouter(ResourceRouter):
         Returns:
             APIRouter: The router of ``/v1/quality``, open to the maintainer only.
         """
+        self.logger.debug("Building the router of the quality.")
         guard = Depends(RoleGuard(self.READERS, self.logger))
         router = APIRouter(prefix=self.PREFIX, tags=["Quality"], dependencies=[guard])
         router.add_api_route("", self.report, methods=["GET"], summary="Give the quality of the agents' work.")
+        self.logger.info("Built the router of the quality with %d routes.", len(router.routes))
         return router
 
     async def report(
@@ -93,6 +95,7 @@ class QualityRouter(ResourceRouter):
         """
         report = await self.quality.report(self._aware(period_from), self._aware(period_to))
         body = report.model_dump(mode="json")
+        self.logger.info("Answered the quality report of a period.")
         return {
             "from": body["period_from"],
             "to": body["period_to"],

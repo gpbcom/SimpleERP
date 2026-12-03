@@ -101,6 +101,7 @@ class ProblemHandler:
             JSONResponse: The answer, filled from the catalogue, and the fields at fault when there are some.
         """
         entry = self.codes[code]
+        self.logger.debug("Built the problem of the code %s with the status %d.", code, status)
         body: Dict[str, JsonValue] = {
             "type": "about:blank",
             "title": entry["title"],

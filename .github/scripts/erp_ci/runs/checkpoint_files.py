@@ -58,8 +58,10 @@ class CheckpointFiles:
         Raises:
             SECheckpointRefused: When the path is inside the checkout.
         """
+        self.logger.debug("Checking that the path is outside the checkout.")
         resolved = path.resolve()
         top = self._toplevel()
         if top is not None and (resolved == top or top in resolved.parents):
+            self.logger.error("The path is inside the checkout.")
             raise SECheckpointRefused(f"Invalid path: {str(path)!r}. Must be outside the checkout.")
         return resolved

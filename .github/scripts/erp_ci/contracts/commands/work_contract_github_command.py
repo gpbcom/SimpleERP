@@ -70,6 +70,7 @@ class WorkContractGithubCommand(CiCommand):
         Returns:
             argparse.ArgumentParser: The parser.
         """
+        self.logger.debug("Building the parser of the work contract command.")
         parser = argparse.ArgumentParser(description=self.USAGE, formatter_class=argparse.RawDescriptionHelpFormatter)
         commands = parser.add_subparsers(dest="command", required=True)
         for name in self.COMMANDS:
@@ -95,6 +96,7 @@ class WorkContractGithubCommand(CiCommand):
         Returns:
             ContractReply: How the sub-command ended.
         """
+        self.logger.debug("Running %s on the issue #%d.", args.command, args.issue)
         work = WorkContractGithub(ContractHarness(self.REPOSITORY), ContractIssue(args.repo, args.issue))
         match args.command:
             case "start":

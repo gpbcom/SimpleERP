@@ -52,6 +52,7 @@ class SourceInterfaces:
         Returns:
             str: The module, ``erp_models.customers.customer``.
         """
+        self.logger.debug("Module of: path %s.", path)
         parts = list(Path(path).with_suffix("").parts)
         inner = parts[parts.index("src") + 1 :] if "src" in parts else parts
         if inner and inner[-1] == "__init__":
@@ -67,6 +68,7 @@ class SourceInterfaces:
         Returns:
             str: The signature, or an empty string for a node that is no function.
         """
+        self.logger.debug("Signature.")
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             return ""
         marks = [ast.unparse(d) for d in node.decorator_list if ast.unparse(d) in self.CALL_DECORATORS]
@@ -96,6 +98,7 @@ class SourceInterfaces:
         Returns:
             List[str]: One line per member.
         """
+        self.logger.debug("Class members.")
         members: List[str] = []
         for item in node.body:
             if (
@@ -160,6 +163,7 @@ class SourceInterfaces:
         Returns:
             List[str]: The lines of its interface, or nothing when it exports nothing.
         """
+        self.logger.debug("Typescript interface: path %s.", path)
         if path.endswith(".vue"):
             return [f"- `{path}`: component `{Path(path).stem}`"]
         exported = [

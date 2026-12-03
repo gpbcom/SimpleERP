@@ -87,7 +87,8 @@ flowchart LR
    a vault entry name of at most 128 characters. It runs before the field types, so a number raises
    `SEConfigSectionInvalidKey`.
 
-**Nothing logs a value:** a validation error is logged by its type only, because its text may quote the input.
+**Nothing logs a value:** a validation error is logged by its type only, because its text may quote the input. The
+overrides log the names of the variables they apply, at `DEBUG`, and an unknown path at `ERROR` before it is raised.
 
 ## 🕸️ Code graph
 

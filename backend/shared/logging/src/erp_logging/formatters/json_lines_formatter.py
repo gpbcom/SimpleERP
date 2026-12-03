@@ -36,6 +36,9 @@ class JsonLinesFormatter(logging.Formatter):
 
         Returns:
             str: One JSON object, with no line break.
+
+        Notes:
+            - Runs for every event: its outcome is logged once, by the configuration that sets the formatter.
         """
         created = datetime.fromtimestamp(record.created, tz=UTC)
         data: Dict[str, str] = {

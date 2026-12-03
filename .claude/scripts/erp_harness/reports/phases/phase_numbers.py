@@ -41,6 +41,9 @@ class PhaseNumbers:
         Returns:
             Optional[int]: The phase number.
         """
+        self.logger.debug(
+            "Returning the phase number of a ticket ID (``T0.10`` is in phase 0), or None for another name."
+        )
         match = self.TICKET_PHASE.match(ticket)
         return int(match.group(1)) if match else None
 
@@ -53,6 +56,7 @@ class PhaseNumbers:
         Returns:
             Dict[int, List[str]]: The tickets of each phase.
         """
+        self.logger.debug("Returning the tickets of each phase, in ID order.")
         found: Dict[int, List[str]] = {}
         for ticket in sorted(tickets, key=lambda t: tuple(int(n) for n in t[1:].split("."))):
             number = self.phase_of(ticket)

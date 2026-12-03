@@ -49,6 +49,9 @@ class CoordinatorReader:
             The figures are between the ``<!-- coordinator -->`` markers: the measures, then one row per kind of work (harness
             and fix branches, the tickets' branch, the rest) with its active time and tokens.
         """  # noqa: E501
+        self.logger.debug(
+            "Returning the coordinator's work of a phase, written by ``progress.py coordinator`` (TKT-10, TKT-30)."
+        )
         block = text.split("<!-- coordinator -->", 1)[1].split("<!-- /coordinator -->", 1)[0] if text else ""
         measures: Dict[str, str] = {}
         work: Dict[str, JsonTypes.Object] = {}

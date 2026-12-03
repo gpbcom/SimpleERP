@@ -52,6 +52,7 @@ class HelmChecks(CodeCheck):
                     charts.add(str(folder))
                     break
                 folder = folder.parent
+        self.logger.debug("%d changed files belong to %d Helm charts.", len(changed), len(charts))
         return sorted(charts)
 
     def apply(self, checks: TicketChecks, changed: List[str]) -> None:

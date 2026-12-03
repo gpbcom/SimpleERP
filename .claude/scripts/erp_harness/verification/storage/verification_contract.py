@@ -38,7 +38,7 @@ class VerificationContract:
     ############################
 
     def _fail(self, message: str) -> SEVerificationError:
-        """Log a refusal and return it, to raise.
+        """Build a refusal, to be logged and raised.
 
         Args:
             message (str): The reason.
@@ -46,7 +46,6 @@ class VerificationContract:
         Returns:
             SEVerificationError: The error.
         """
-        self.logger.info(message)
         return SEVerificationError(message)
 
     ############################
@@ -70,9 +69,13 @@ class VerificationContract:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
-            raise self._fail(f"The contract {path} cannot be read: {type(error).__name__}.") from error
+            refusal = self._fail(f"The contract {path} cannot be read: {type(error).__name__}.")
+            self.logger.error("%s", refusal)
+            raise refusal from error
         if not isinstance(data, dict):
-            raise self._fail(f"The contract {path} is not a JSON object.")
+            refusal = self._fail(f"The contract {path} is not a JSON object.")
+            self.logger.error("%s", refusal)
+            raise refusal
         checks: List[Dict[str, str]] = []
         for entry in data.get("required_checks") or []:
             if isinstance(entry, str) and entry.strip():
@@ -82,7 +85,9 @@ class VerificationContract:
             ):
                 checks.append({"name": entry["name"], "command": entry["command"]})
             else:
-                raise self._fail(f"The contract {path} has a required check with no name or no command.")
+                refusal = self._fail(f"The contract {path} has a required check with no name or no command.")
+                self.logger.error("%s", refusal)
+                raise refusal
         criteria: List[Dict[str, str]] = []
         for index, entry in enumerate(data.get("acceptance_criteria") or [], start=1):
             if isinstance(entry, dict):
@@ -119,10 +124,14 @@ class VerificationContract:
         """
         contract = self.load_contract(Path(path))
         if contract["state"] != self.APPROVED:
-            raise self._fail(f"The contract is {contract['state']}, and only an Approved contract is verified.")
+            refusal = self._fail(f"The contract is {contract['state']}, and only an Approved contract is verified.")
+            self.logger.error("%s", refusal)
+            raise refusal
         starting = str(contract["starting_commit"] or "")
         if not self.git.FULL_COMMIT.match(starting) or not self.git.commit_exists(top, starting):
-            raise self._fail("The starting commit of the contract is not a commit of this repository.")
+            refusal = self._fail("The starting commit of the contract is not a commit of this repository.")
+            self.logger.error("%s", refusal)
+            raise refusal
         return contract
 
     def checks_of(self, contract: JsonTypes.Object) -> List[Dict[str, str]]:
@@ -135,7 +144,9 @@ class VerificationContract:
             List[Dict[str, str]]: The checks.
         """
         value = contract["required_checks"]
-        return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+        checks = [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+        self.logger.debug("The contract requires %d checks.", len(checks))
+        return checks
 
     def criteria_of(self, contract: JsonTypes.Object) -> List[Dict[str, str]]:
         """Return the acceptance criteria of a loaded contract that name one of its required checks.
@@ -149,4 +160,6 @@ class VerificationContract:
         names = {check["name"] for check in self.checks_of(contract)}
         value = contract["acceptance_criteria"]
         found = [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-        return [criterion for criterion in found if criterion["check"] in names]
+        criteria = [criterion for criterion in found if criterion["check"] in names]
+        self.logger.debug("%d of %d criteria name a required check.", len(criteria), len(found))
+        return criteria

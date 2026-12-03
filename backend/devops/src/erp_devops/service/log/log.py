@@ -62,6 +62,7 @@ class LogService(BaseService[Dict[str, JsonValue], None, NoPayload, NoPayload, N
         if document is None:
             return {}
         if not isinstance(document, dict):
+            self.logger.error("The top level of the logger file %s is not a mapping.", self.path)
             raise TypeError("The top level is not a mapping")
         return document
 

@@ -39,6 +39,10 @@ into `AGENT.md`, where the rule's section is.
 - A class outside `src/models/` that logs and does not take `logger: Optional[Logger] = None` as its last constructor
   argument, set with `self.logger = logger if logger else getLogger(__name__)` or passed last to `super().__init__`. See
   [Logging](../../../AGENT.md#logging).
+- An endpoint of an `api/` layer with no `INFO` log. See [Logging](../../../AGENT.md#logging).
+- A `raise` with no `ERROR` log before it in its block. See [Logging](../../../AGENT.md#logging).
+- A function of more than one statement that logs nothing, the exempt kinds left out. See
+  [Logging](../../../AGENT.md#logging).
 - A method under a class's "Internal Helpers Methods" banner whose name does not start with an underscore. See
   [File shape](../../../AGENT.md#file-shape).
 - An attribute starting with an underscore: `self.process`, never `self._process`. Methods may start with one. The only

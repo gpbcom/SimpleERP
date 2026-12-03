@@ -80,7 +80,10 @@ class AiFindings:
             List[JsonTypes.Object]: The objects of the list, empty when the key is missing.
         """
         value = data.get(key)
-        return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+        if not isinstance(value, list):
+            self.logger.debug("The key %s holds no list.", key)
+            return []
+        return [item for item in value if isinstance(item, dict)]
 
     def location(self, item: JsonTypes.Object) -> Tuple[JsonTypes.Value, JsonTypes.Value]:
         """Return the page and the line of a finding.

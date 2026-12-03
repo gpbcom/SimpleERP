@@ -87,6 +87,7 @@ class TicketChecks:
         slug = self.SLUG.sub("-", name.lower()).strip("-")
         where = "the ticket's own files only" if self.root != self.repository else "the main checkout"
         (self.evidence / f"{slug}.txt").write_text(f"{command}\n({context}, on {where})\n\n{out}\n", encoding="utf-8")
+        self.logger.debug("Saved the evidence of %s.", name)
 
     def check(
         self,
@@ -115,6 +116,7 @@ class TicketChecks:
         """
         folder = cwd if cwd else self.root
         code, out = self.runner.run(command, folder, env)
+        self.logger.debug("Ran %s with exit code %d.", name, code)
         self.save(name, f"$ {' '.join(command)}", f"cwd {folder.relative_to(self.root) or '.'}", out)
         return self.judge(name, code, out, file, route)
 

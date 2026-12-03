@@ -65,16 +65,19 @@ class GitFolderResolver:
             environment, a special one (``$1``, ``$?``) or a command substitution is unknown.
         """
         if "`" in word:
+            self.logger.debug("A word holds a command substitution: it is unknown.")
             return None
         parts: List[str] = []
         last = 0
         for match in self.VARIABLE.finditer(word):
             value = variables.get(match.group(1) or match.group(2))
             if value is None or "$" in word[last : match.start()]:
+                self.logger.debug("A word holds a variable the command did not assign: it is unknown.")
                 return None
             parts += [word[last : match.start()], value]
             last = match.end()
         if "$" in word[last:]:
+            self.logger.debug("A word holds a variable the guard cannot expand: it is unknown.")
             return None
         return "".join([*parts, word[last:]])
 
@@ -96,6 +99,7 @@ class GitFolderResolver:
             if match is None:
                 break
             variables[match.group(1)] = self._expand_variables(match.group(2), variables) if persistent else None
+        self.logger.debug("The command assigned %d variables, persistent is %s.", len(assignments), persistent)
 
     def _moved(self, current: Path, word: str, variables: Dict[str, Optional[str]]) -> Path:
         """Return the folder a ``cd`` or a ``git -C`` to a word leads to, or the current one when it leads nowhere.
@@ -110,7 +114,10 @@ class GitFolderResolver:
         """
         target = self._expand_variables(word, variables)
         candidate = current / Path(target).expanduser() if target is not None else current
-        return candidate.resolve() if candidate.is_dir() else current
+        if not candidate.is_dir():
+            self.logger.debug("The folder named does not exist: the command stays in %s.", current)
+            return current
+        return candidate.resolve()
 
     ############################
     # Publicly Exposed Methods #
@@ -129,6 +136,7 @@ class GitFolderResolver:
         current = Path(cwd)
         segments = self.reader.segments(command)
         if segments is None:
+            self.logger.debug("The command cannot be read: the git write runs in %s.", current)
             return str(current)
         variables: Dict[str, Optional[str]] = {}
         for words, in_session in segments:

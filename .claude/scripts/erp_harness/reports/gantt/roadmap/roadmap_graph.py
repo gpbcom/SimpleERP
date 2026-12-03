@@ -56,13 +56,13 @@ class RoadmapGraph:
             SERoadmapMissingError: When there is no phase page, or no ticket graph.
         """
         if not self.pages.phase_pages():
-            self.logger.info("The roadmap has no phase page in %s.", self.paths.roadmap)
+            self.logger.error("The roadmap has no phase page in %s.", self.paths.roadmap)
             raise SERoadmapMissingError(
                 f"No phase page in {self.paths.ROADMAP_PATH}/ yet (NN-pK-<slug>.md, such as 01-p0-foundations.md): "
                 "write the roadmap first."
             )
         if not self.paths.graph.is_file():
-            self.logger.info("The roadmap has no ticket graph at %s.", self.paths.graph)
+            self.logger.error("The roadmap has no ticket graph at %s.", self.paths.graph)
             raise SERoadmapMissingError(
                 f"{self.paths.ROADMAP_PATH}/gantt/ticket-graph.json is missing: write the ticket graph first."
             )
@@ -76,6 +76,7 @@ class RoadmapGraph:
         Raises:
             SERoadmapMissingError: When the roadmap has no phase page or no ticket graph yet.
         """
+        self.logger.debug("Returning the ticket graph as the JSON file holds it.")
         self.require()
         graph: JsonTypes.Object = json.loads(self.paths.graph.read_text(encoding="utf-8"))
         return graph
@@ -100,6 +101,7 @@ class RoadmapGraph:
         Returns:
             Dict[str, TicketNode]: Each ticket's node, by ID, in the graph's order.
         """
+        self.logger.debug("Returning the tickets of a graph as typed nodes.")
         found: Dict[str, TicketNode] = {}
         for ticket, info in self.raw_tickets(graph).items():
             field = cast(Optional[Dict[str, str]], info.get("field")) if "field" in info else None
@@ -121,6 +123,7 @@ class RoadmapGraph:
         Returns:
             GraphHours: The agent hours, the review hours and the hours of a working day.
         """
+        self.logger.debug("Returning the hours per size of a graph.")
         raw = cast(JsonTypes.Object, graph["hours"])
         return GraphHours(
             agent=cast(Dict[str, float], raw["agent"]),

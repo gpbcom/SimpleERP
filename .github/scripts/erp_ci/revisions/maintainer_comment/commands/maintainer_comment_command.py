@@ -66,6 +66,7 @@ class MaintainerCommentCommand(CiCommand):
                 continue
             delimiter = f"EOF_{secrets.token_hex(16)}"
             lines.extend([f"{name}<<{delimiter}", value, delimiter])
+        self.logger.debug("Formatted %d outputs.", len(outputs))
         return "\n".join(lines) + "\n"
 
     ############################
@@ -87,9 +88,11 @@ class MaintainerCommentCommand(CiCommand):
         parser.add_argument("--output", required=True)
         parser.add_argument("--agents-login", default="")
         args = parser.parse_args(argv)
+        self.logger.debug("Deciding what the comment of the event file asks.")
         event = json.loads(Path(args.event).read_text(encoding="utf-8"))
         decision = MaintainerComment(args.repo, args.agents_login).decide(event)
         with Path(args.output).open("a", encoding="utf-8") as output:
             output.write(self._format(decision.outputs()))
+        self.logger.info("Decided %s.", decision.decision)
         print(f"Decision: {decision.decision}.")
         return 0

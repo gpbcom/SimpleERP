@@ -70,6 +70,7 @@ class TicketHomes:
         Returns:
             Optional[Path]: The worktree on ``feature/<ID>`` or ``ticket/<ID>``, or ``None``.
         """
+        self.logger.debug("Find home: top %s, ticket %s.", top, ticket)
         for path, branch in self.git.worktrees(top):
             if branch in (self.ticket_branch(ticket), f"{self.LEGACY_PREFIX}{ticket}"):
                 return path
@@ -96,6 +97,7 @@ class TicketHomes:
         Returns:
             Path: ``<repository>-tickets/``.
         """
+        self.logger.debug("Tickets root: top %s.", top)
         main = self.git.main_checkout(top)
         return main.parent / f"{main.name}{self.TICKETS_SUFFIX}"
 
@@ -125,7 +127,7 @@ class TicketHomes:
                 in place.
         """
         if self.is_worker(top):
-            self.logger.info("Refused a worker worktree as the home of %s.", ticket)
+            self.logger.error("Refused a worker worktree as the home of %s.", ticket)
             raise SETicketTreeError(
                 "Run this command in the main checkout or the ticket's worktree, not in a worker worktree."
             )

@@ -78,4 +78,5 @@ class E2eLock(SlotLock):
             Optional[Path]: ``<git common dir>/erp/locks/e2e.lock``, or None outside a repository.
         """
         paths = self.slot_paths(root)
+        self.logger.debug("The e2e lock of %s is at %s.", root, paths[0] if paths else None)
         return paths[0] if paths else None

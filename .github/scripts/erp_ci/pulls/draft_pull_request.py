@@ -65,6 +65,7 @@ class DraftPullRequest:
             Optional[int]: The pull request number to update, or ``None`` when a draft must be created or when the
                 checkpoint cannot be read.
         """
+        self.logger.debug("Finding the pull request to update.")
         checkpoint: Optional[JsonTypes.Object] = None
         if self.options.checkpoint_file is not None:
             checkpoint = self.inputs.read_json(self.options.checkpoint_file, "checkpoint")

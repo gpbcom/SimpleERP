@@ -84,6 +84,7 @@ class BranchRebaser:
         Returns:
             bool: ``True`` when their merge conflicts; ``False`` when it does not, or git cannot tell.
         """
+        self.logger.debug("Checking whether %s conflicts with %s.", branch, ref)
         code, _ = self.git.command(main, "merge-tree", "--write-tree", "--quiet", ref, branch, check=False)
         return code == 1
 

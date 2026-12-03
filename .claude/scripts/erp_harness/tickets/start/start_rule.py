@@ -91,6 +91,7 @@ class StartRule:
         Returns:
             Set[str]: Its areas, ``*`` for every area.
         """
+        self.logger.debug("Areas of: main %s, %d tickets.", main, len(tickets))
         areas = self.graph_file.area_of(tickets, ticket)
         if "*" in areas:
             return areas
@@ -118,6 +119,7 @@ class StartRule:
         Returns:
             bool: True when ``path`` covers ``name``.
         """
+        self.logger.debug("Covers: path %s, name %s.", path, name)
         folder = path.rstrip("/")
         return name.rstrip("/") == folder or name.startswith(folder + "/")
 
@@ -146,6 +148,7 @@ class StartRule:
         Returns:
             List[str]: One sentence per ticket that holds a file of the plan.
         """
+        self.logger.debug("File problems: main %s, ticket %s.", main, ticket)
         mine = self.plans.plan_files(main, ticket)
         found: List[str] = []
         for other, where in holders.items():
@@ -233,6 +236,7 @@ class StartRule:
             str: ``SAME_AREA``, the shared files followed by ``too``, or an empty string when they change nothing in
             common.
         """
+        self.logger.debug("Overlap: main %s, ticket %s.", main, ticket)
         tickets = self.graph_file.graph(main)
         if self.shared_areas(self.areas_of(main, tickets, ticket), self.areas_of(main, tickets, other)):
             return self.SAME_AREA
@@ -251,6 +255,7 @@ class StartRule:
         Returns:
             List[str]: One sentence per such ticket.
         """
+        self.logger.debug("Starting overlaps: main %s, ticket %s.", main, ticket)
         found: List[str] = []
         for other in sorted(starting - {ticket}):
             what = self.overlap(main, ticket, other)

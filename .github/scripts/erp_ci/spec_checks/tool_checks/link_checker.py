@@ -60,6 +60,7 @@ class LinkChecker:
             str: Its anchor.
         """
         text = self.TAG.sub("", heading).strip().lower()
+        self.logger.debug("Slugged the heading %r.", text)
         return self.PUNCTUATION.sub("", text).replace(" ", "-")
 
     def _anchors_of(self, page: Path) -> List[str]:
@@ -78,6 +79,7 @@ class LinkChecker:
             base = self._slug(heading)
             anchors.append(f"{base}-{seen[base]}" if base in seen else base)
             seen[base] = seen.get(base, 0) + 1
+        self.logger.debug("Found %d anchors in %s.", len(anchors), page.name)
         return anchors
 
     ############################

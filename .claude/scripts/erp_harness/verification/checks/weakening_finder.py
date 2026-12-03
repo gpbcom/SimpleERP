@@ -77,6 +77,7 @@ class WeakeningFinder:
         done = subprocess.run(
             ["git", "-c", "core.quotepath=off", *args], cwd=top, check=True, capture_output=True, text=True
         )
+        self.logger.debug("Ran git %s.", args[0] if args else "")
         return done.stdout
 
     def _normal(self, text: str) -> str:
@@ -123,6 +124,7 @@ class WeakeningFinder:
                 files[current][-1].removed.append(line[1:])
             elif in_hunk and current and line.startswith("+"):
                 files[current][-1].added.append(line[1:])
+        self.logger.debug("Parsed the hunks of %d files.", len(files))
         return files
 
     def _item(self, file: str, line: int, kind: str, text: str) -> JsonTypes.Object:
@@ -181,6 +183,7 @@ class WeakeningFinder:
                     old_skips[key] -= 1
                     continue
                 found.append(self._item(name, hunk.new_line + offset, "skipped_test", text))
+        self.logger.debug("Found %d weakenings in %s.", len(found), name)
         return found
 
     ############################
@@ -198,8 +201,11 @@ class WeakeningFinder:
         """
         parts = path.split("/")
         if any(part in self.TEST_DIRS for part in parts[:-1]):
+            self.logger.debug("%s is in a tests folder.", path)
             return True
-        return self.TEST_NAME.search(parts[-1]) is not None
+        named = self.TEST_NAME.search(parts[-1]) is not None
+        self.logger.debug("%s is named as a test: %s.", path, named)
+        return named
 
     def find(self, top: Path, base: str, head: Optional[str]) -> List[JsonTypes.Object]:
         """Find the weakened tests between a base commit and a head commit.

@@ -49,12 +49,14 @@ class UsageEventWriter:
             SEOutboxStoreError: When the outbox cannot be opened or written.
             sqlite3.Error: When the commit fails.
         """
+        self.logger.debug("Opening a transaction for event %s.", envelope.event_id.value)
         connection = self.outbox.connect()
         try:
             self.outbox.add(connection, envelope)
             connection.commit()
-        except (SEOutboxStoreError, sqlite3.Error):
+        except (SEOutboxStoreError, sqlite3.Error) as error:
             connection.rollback()
+            self.logger.error("Cannot store event %s: %s.", envelope.event_id.value, type(error).__name__)
             raise
         finally:
             connection.close()

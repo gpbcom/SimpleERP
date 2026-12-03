@@ -37,6 +37,7 @@ class TicketText:
         Returns:
             Tuple[int, int]: The phase and the number, or ``(99, 99)`` for another name.
         """
+        self.logger.debug("Sorting ticket IDs by phase, then number.")
         match = self.TICKET_ID.match(ticket)
         return (int(match.group(1)), int(match.group(2))) if match else (99, 99)
 
@@ -60,6 +61,7 @@ class TicketText:
         Returns:
             List[str]: The IDs of the ranges first, then the ones written alone.
         """
+        self.logger.debug("Returning the ticket IDs of a text, ``T0.01 to T0.03`` included.")
         found = [
             f"T{a}.{n:02d}"
             for a, b, c in re.findall(r"T(\d+)\.(\d+) to T\d+\.(\d+)", text)
@@ -76,6 +78,7 @@ class TicketText:
         Returns:
             str: Its first clause, at most 112 characters.
         """
+        self.logger.debug("Shortening a ticket row to a title.")
         text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text).replace("`", "").replace("**", "")
         text = re.split(r"(?<=[a-z)]): |; | \((?!UC-|BR-|S-F|E-F|FL-|REQ-|D\d|F\d|T\d)|\. ", text)[0]
         return text[:110].rsplit(" ", 1)[0] + "…" if len(text) > 112 else text

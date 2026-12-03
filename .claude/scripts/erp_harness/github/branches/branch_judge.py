@@ -79,7 +79,9 @@ class BranchJudge:
         """
         for prefix in (TicketHomes.BRANCH_PREFIX, TicketHomes.LEGACY_PREFIX):
             if branch.startswith(prefix) and TicketStates.TICKET_PATTERN.match(branch[len(prefix) :]):
+                self.logger.debug("%s is the branch of the ticket %s.", branch, branch[len(prefix) :])
                 return branch[len(prefix) :]
+        self.logger.debug("%s is the branch of no ticket.", branch)
         return ""
 
     def judge(
@@ -111,6 +113,7 @@ class BranchJudge:
               any branch, so that ``prune`` removes what finished runs left.
         """
         name = branch
+        self.logger.debug("Judging the branch %s.", branch)
         target = f"{TicketGit.REMOTE}/{branch}" if remote else branch
         ticket = self.ticket_of_branch(branch)
         worker = branch.startswith(TicketHomes.WORKTREE_BRANCH_PREFIX)

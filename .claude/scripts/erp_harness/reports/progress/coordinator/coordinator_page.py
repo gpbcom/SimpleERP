@@ -67,6 +67,9 @@ class CoordinatorPage:
         Returns:
             str: The Markdown page.
         """
+        self.logger.debug(
+            "Returning the page of the coordinator's work of a phase, its figures between the ``coordinator`` markers."
+        )
         fmt = self.formatter
         short_names = [name for _, name in TranscriptReader.TOKEN_KINDS]
         every = {name: sum(facts.tokens[kind][name] for kind, _ in self.WORK_KINDS) for name in short_names}

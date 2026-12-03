@@ -86,8 +86,9 @@ class PlanPage:
             heading = self.TASK_GRAPH.search(text)
             position = heading.start() if heading else len(text)
             text = text[:position] + view + "\n\n" + text[position:]
+        self.logger.debug("Rendered a page of %d tasks.", len(graph))
         _, again = self.reader.read_graph(text)
         if again != graph:
-            self.logger.info("Rendering would change the task graph.")
+            self.logger.error("Rendering would change the task graph.")
             raise SEPlanError("rendering changed the task graph; nothing was written")
         return text

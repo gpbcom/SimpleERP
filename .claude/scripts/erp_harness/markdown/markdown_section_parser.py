@@ -48,6 +48,9 @@ class MarkdownSectionParser:
 
         Returns:
             MarkdownSections: The headings in order, and the body of each.
+
+        Notes:
+            - Runs for every event: its outcome is logged by the check that reads the page.
         """
         headings: List[str] = []
         bodies: Dict[str, str] = {}

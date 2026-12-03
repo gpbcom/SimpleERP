@@ -1,0 +1,5 @@
+$ pnpm --filter ./frontend/packages/config run --if-present typecheck
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/config@0.0.0 typecheck /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-3755785-23yqbw54/frontend/packages/config
+> tsc --noEmit -p tsconfig.json

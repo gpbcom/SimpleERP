@@ -77,6 +77,7 @@ class TicketScreens:
         Returns:
             List[str]: The screen IDs (``S-F6-01``).
         """
+        self.logger.debug("Screens of.")
         found: List[str] = []
         for _, target in self.links.links(self.sections.without_comments(body)):
             if self.links.is_external(target):

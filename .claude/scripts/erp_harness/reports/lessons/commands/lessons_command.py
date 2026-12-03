@@ -72,6 +72,7 @@ class LessonsCommand(HarnessCommand):
         Returns:
             argparse.ArgumentParser: The parser, one sub-command per action.
         """
+        self.logger.debug("Building the parser of lessons.py.")
         parser = argparse.ArgumentParser(prog="lessons.py", description=self.DESCRIPTION)
         actions = parser.add_subparsers(dest="action", required=True)
         statuses = [status.value for status in LessonStatus]
@@ -177,6 +178,7 @@ class LessonsCommand(HarnessCommand):
             int: 0 when changed, 1 when refused.
         """
         lesson = self._find(lessons, arguments.ident)
+        self.logger.info("Updating the lesson %s.", arguments.ident)
         changed = dataclasses.replace(
             lesson,
             status=LessonStatus(arguments.status) if arguments.status else lesson.status,
@@ -199,6 +201,7 @@ class LessonsCommand(HarnessCommand):
             Two sessions may record a lesson at once: the page is locked from its read to its write, so that
             neither loses the other's lesson.
         """
+        self.logger.debug("Locking the lessons page for the action %s.", arguments.action)
         path = self.root / self.checker.PAGE
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a+", encoding="utf-8") as handle:

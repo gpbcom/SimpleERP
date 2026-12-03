@@ -78,6 +78,7 @@ class RequestBudgetRepository(
             SERequestBudgetRecordUnreadableError: If a line is not a valid budget.
             SEJsonLinesFileUnreadableError: If the file cannot be read.
         """
+        self.logger.debug("Reading every stored request budgets.")
         lines = await asyncio.to_thread(self._read_lines)
         return [self._parse(line) for line in lines]
 

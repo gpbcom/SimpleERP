@@ -84,8 +84,10 @@ class ChangeDiscovery:
         Returns:
             List[str]: The folders, sorted, relative to the root.
         """
+        self.logger.debug("Listing the folders of %s holding %s.", parent, marker)
         folder = self.root / parent
         if not folder.is_dir():
+            self.logger.debug("%s is no folder.", parent)
             return []
         return sorted(
             f"{parent}/{child.name}"
@@ -185,6 +187,7 @@ class ChangeDiscovery:
         Notes:
             The path is judged by its shape alone, so that a document of a service removed by the change still counts.
         """
+        self.logger.debug("Judging the shape of %s.", path)
         parts = path.split("/")
         if parts[-1] != name or parts[0] != self.BACKEND:
             return False
@@ -196,6 +199,7 @@ class ChangeDiscovery:
         Returns:
             List[WorkspacePackage]: The packages that name a project, sorted by folder.
         """
+        self.logger.debug("Reading the packages of the workspace.")
         found = [self._package(folder) for folder in sorted(self.services() + self.packages())]
         return [package for package in found if package is not None]
 
@@ -205,6 +209,7 @@ class ChangeDiscovery:
         Returns:
             List[str]: The package folders, sorted.
         """
+        self.logger.debug("Listing the shared Python packages.")
         found = [folder for folder in self.PACKAGE_FOLDERS if (self.root / folder / "pyproject.toml").is_file()]
         for group in self.PACKAGE_GROUPS:
             found += self._children(group, "pyproject.toml")
@@ -219,6 +224,7 @@ class ChangeDiscovery:
         Returns:
             List[str]: The folders, sorted.
         """
+        self.logger.debug("Listing the front ends holding %s.", marker)
         apps = [
             folder
             for folder in self._children(self.FRONTEND, marker)
@@ -232,8 +238,10 @@ class ChangeDiscovery:
         Returns:
             List[str]: The folders, sorted.
         """
+        self.logger.debug("Listing the Terraform folders.")
         base = self.root / self.TERRAFORM
         if not base.is_dir():
+            self.logger.debug("There is no Terraform folder.")
             return []
         found: Set[str] = set()
         for file in base.rglob("*.tf"):
@@ -249,6 +257,7 @@ class ChangeDiscovery:
         Returns:
             List[str]: The folders, sorted.
         """
+        self.logger.debug("Listing the folders that build an image.")
         frontends = [folder for folder in self.frontends("Dockerfile") if not folder.startswith(self.FRONTEND_PACKAGES)]
         return sorted(self._backend_services(self.SERVICE_MARKER) + frontends)
 
@@ -273,6 +282,7 @@ class ChangeDiscovery:
             **Two folders never share an image name**: ``IMAGE_NAMES`` renames the console of the hosted edition,
             whose name is also its service's, as both are built, scanned and pushed under their name.
         """
+        self.logger.debug("Naming the image of %s.", folder)
         if folder in self.IMAGE_NAMES:
             return self.IMAGE_NAMES[folder]
         name = folder.rsplit("/", 1)[-1]

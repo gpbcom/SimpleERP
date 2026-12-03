@@ -70,6 +70,7 @@ class BashCommandReader:
                 ending = heredoc.group(1)
             if not line.lstrip().startswith("#"):
                 lines.append(line)
+        self.logger.debug("Read %d logical lines of %d.", len(lines), len(command.splitlines()))
         return self.CONTINUATION.sub("", "\n".join(lines))
 
     def code_of(self, command: str) -> str:

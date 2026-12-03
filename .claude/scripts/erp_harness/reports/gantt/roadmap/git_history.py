@@ -49,6 +49,7 @@ class GitHistory:
         Returns:
             Tuple[int, str]: The exit code and the standard output.
         """
+        self.logger.debug("Running one git command in the repository and return its exit code and stdout.")
         result = subprocess.run(["git", *args], cwd=self.paths.root, check=False, capture_output=True, text=True)
         return result.returncode, result.stdout
 
@@ -110,6 +111,9 @@ class GitHistory:
         Returns:
             Tuple[float, float]: The mean agent minutes and the mean millions of tokens, ``0.0`` when none is known.
         """
+        self.logger.debug(
+            "Returning the mean agent minutes and the mean tokens (millions) of the merged tickets, from PROGRESS.md."
+        )
         minutes: List[float] = []
         tokens: List[float] = []
         for ticket in done:

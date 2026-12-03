@@ -95,8 +95,10 @@ class SpecPullRequest:
         Raises:
             SECiError: ``git`` exited with an error.
         """
+        self.logger.debug("Running git %s.", args[0])
         code, out, err = self.runner.call(["git", *args])
         if code != 0:
+            self.logger.error("git %s failed.", args[0])
             raise self._refuse(f"git {args[0]} failed: {err.strip()}")
         return out
 
@@ -106,6 +108,7 @@ class SpecPullRequest:
         Returns:
             List[str]: The changed paths, empty when the branch changes nothing.
         """
+        self.logger.debug("Listing the files changed by %s.", self.branch)
         self._git(["fetch", "origin", self.BASE, self.branch])
         diff = self._git(["diff", "--no-renames", "--name-only", f"origin/{self.BASE}...origin/{self.branch}"])
         return [line for line in diff.splitlines() if line.strip()]
@@ -118,12 +121,15 @@ class SpecPullRequest:
         """
         expected = f"{self.BRANCH_PREFIX}{self.issue}"
         if self.branch != expected:
+            self.logger.error("The branch %s is not the expected one.", self.branch)
             raise self._refuse(f"Refused: the branch must be {expected}, not {self.branch}.")
         files = self._changed_files()
         if not files:
+            self.logger.error("The branch %s changes no file.", self.branch)
             raise self._refuse(f"Refused: {self.branch} changes no file against {self.BASE}.")
         outside = [name for name in files if not name.startswith(self.SPEC_FOLDER)]
         if outside:
+            self.logger.error("The branch %s changes %d files outside the specifications.", self.branch, len(outside))
             raise self._refuse(f"Refused: files outside {self.SPEC_FOLDER}: " + ", ".join(outside))
         self.logger.debug("%s changes %d spec files.", self.branch, len(files))
 
@@ -136,10 +142,12 @@ class SpecPullRequest:
         Raises:
             SECiError: ``gh`` failed or answered without a title.
         """
+        self.logger.debug("Reading the title of issue #%d.", self.issue)
         raw = self.gh.output(["issue", "view", str(self.issue), "--repo", self.repo, "--json", "title,state"], words=2)
         try:
             return str(json.loads(raw)["title"])
         except (ValueError, KeyError, TypeError) as error:
+            self.logger.error("gh issue view answered no title: %s.", type(error).__name__)
             raise self._refuse(f"Failed: gh issue view answered no title ({type(error).__name__}).") from error
 
     def _open_number(self) -> Optional[int]:
@@ -151,12 +159,14 @@ class SpecPullRequest:
         Raises:
             SECiError: ``gh`` failed or answered something unreadable.
         """
+        self.logger.debug("Looking for the open pull request of %s.", self.branch)
         args = ["pr", "list", "--repo", self.repo, "--head", self.branch, "--state", "open", "--json", "number,url"]
         raw = self.gh.output(args, words=2)
         try:
             listed = json.loads(raw)
             return int(listed[0]["number"]) if listed else None
         except (ValueError, KeyError, TypeError, IndexError) as error:
+            self.logger.error("gh pr list answered no number: %s.", type(error).__name__)
             raise self._refuse(f"Failed: gh pr list answered no number ({type(error).__name__}).") from error
 
     def _create(self, title: str) -> int:
@@ -179,6 +189,7 @@ class SpecPullRequest:
             url = self.gh.output(args, words=2).strip()
         tail = url.rsplit("/", 1)[-1]
         if not tail.isdigit():
+            self.logger.error("gh pr create printed no pull request address.")
             raise self._refuse(f"Failed: gh pr create printed no pull request address: {url!r}")
         self.logger.info("Opened pull request %s.", tail)
         return int(tail)

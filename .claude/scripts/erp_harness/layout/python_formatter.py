@@ -91,6 +91,7 @@ class PythonFormatter:
         Returns:
             Optional[str]: The tree's locked ruff, the repository's, the one on the ``PATH``, or ``None``.
         """
+        self.logger.debug("Looking for the ruff of %s.", tree)
         for candidate in (tree / self.VENV_TOOL, self.repository / self.VENV_TOOL):
             if candidate.is_file():
                 return str(candidate)

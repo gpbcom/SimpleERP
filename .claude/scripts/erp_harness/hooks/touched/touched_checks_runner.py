@@ -107,9 +107,12 @@ class TouchedChecksRunner:
         try:
             code, output = self.groups.run_group(argv, root, env, self.TIMEOUT_S)
         except FileNotFoundError:
+            self.logger.warning("The command %s was not found.", argv[0])
             return self.NOT_FOUND_CODE, f"command not found: {argv[0]}"
         if code is None:
+            self.logger.warning("The command %s timed out after %s s.", argv[0], self.TIMEOUT_S)
             return self.TIMED_OUT_CODE, f"timed out after {self.TIMEOUT_S} s"
+        self.logger.debug("The command %s ended with exit code %d.", argv[0], code)
         return code, output
 
     def _run_planned(

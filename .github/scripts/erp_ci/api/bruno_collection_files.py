@@ -40,6 +40,7 @@ class BrunoCollectionFiles:
         folder = self.collection / BrunoRenderer.REQUESTS
         if not folder.is_dir():
             return
+        self.logger.debug("Removing the empty folders of %s.", folder.name)
         for path in sorted(folder.rglob("*"), reverse=True):
             if path.is_dir() and not any(path.iterdir()):
                 path.rmdir()
@@ -56,7 +57,9 @@ class BrunoCollectionFiles:
         """
         folder = self.collection / BrunoRenderer.REQUESTS
         if not folder.is_dir():
+            self.logger.debug("The collection has no requests folder.")
             return []
+        self.logger.debug("Listing the requests of %s.", self.collection.name)
         return sorted(path.relative_to(self.collection).as_posix() for path in folder.rglob("*") if path.is_file())
 
     def write(self, files: Dict[str, str]) -> None:

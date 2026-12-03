@@ -55,8 +55,9 @@ class HarnessScriptLoader:
         """
         spec = importlib.util.spec_from_file_location(name, path)
         if spec is None or spec.loader is None:
-            self.logger.info("No loader for the script %s.", path)
-            raise SEHookScriptUnloadableError(f"Cannot load {path}.")
+            refusal = SEHookScriptUnloadableError(f"Cannot load {path}.")
+            self.logger.error("%s", refusal)
+            raise refusal
         module = importlib.util.module_from_spec(spec)
         if register:
             sys.modules[name] = module

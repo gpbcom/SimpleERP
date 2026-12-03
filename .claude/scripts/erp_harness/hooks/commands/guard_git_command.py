@@ -62,5 +62,8 @@ class GuardGitCommand(HarnessCommand):
         payload: JsonTypes.Object = json.loads(sys.stdin.read() or "{}")
         found = self.guard.decide(payload)
         if found:
+            self.logger.info("The git guard printed a decision.")
             print(json.dumps(found.output()))
+        else:
+            self.logger.debug("The git guard has no decision to print.")
         return 0

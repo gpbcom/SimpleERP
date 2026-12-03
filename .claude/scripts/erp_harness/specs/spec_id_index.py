@@ -82,6 +82,9 @@ class SpecIdIndex:
 
         Returns:
             Optional[Path]: The page, or ``None`` when the text is no ID or no page carries it.
+
+        Notes:
+            - Runs for every event: its outcome is logged by ``pages``.
         """
         key = self.parser.normalise(spec_id)
         return self.pages().get(key) if key else None

@@ -221,6 +221,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         lines.append("Reporters: 1")
         if submission.screenshot is not None:
             lines.append("A masked screenshot is kept by the intake service.")
+        self.logger.debug("Built a body of %d paragraphs.", len(lines))
         return "\n\n".join(lines)
 
     def _ticket_labels(self, submission: IntakeSubmission) -> List[UserLabel]:
@@ -237,6 +238,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
                 component = UserLabel.USER_REPORTED_BUG
             case RequestKind.FEATURE:
                 component = UserLabel.USER_FEATURE_REQUEST
+        self.logger.debug("Chose the label %s.", component.value)
         return [component, UserLabel.NEEDS_MAINTAINER_APPROVAL]
 
     def _is_health(self, submission: IntakeSubmission) -> bool:
@@ -249,6 +251,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             bool: ``True`` when a sector is a health sector and the model path is not HDS-certified.
         """
         if self.intake.hds_certified_model_path:
+            self.logger.debug("The model path is HDS-certified, so no health restriction applies.")
             return False
         return any(sector in self.intake.health_sectors for sector in submission.company_sectors)
 
@@ -262,7 +265,9 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             bool: ``True`` when one term is found, whatever its case.
         """
         lowered = [text.lower() for text in [submission.request.text, *submission.examples]]
-        return any(term in text for term in self.terms.terms for text in lowered)
+        matched = any(term in text for term in self.terms.terms for text in lowered)
+        self.logger.debug("Searched %d texts for the security terms, found: %s.", len(lowered), matched)
+        return matched
 
     def _select(self, submission: IntakeSubmission) -> IntakeRoute:
         """Choose where a submission is filed.
@@ -336,6 +341,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         """
         request = record.submission.request
         private = record.submission.security
+        self.logger.debug("Showing one request, private: %s.", private)
         return RequestItem(
             reference=record.submission.submission_id,
             company=request.company,
@@ -445,6 +451,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             for field in self.FACETS:
                 value = str(row.get(field))
                 facets[field][value] = facets[field].get(value, 0) + 1
+        self.logger.debug("Counted %d facets on %d rows.", len(facets), len(rows))
         return facets
 
     def _page(self, rows: List[Dict[str, JsonValue]], filters: Dict[str, str], offset: int, limit: int) -> ListPage:
@@ -642,6 +649,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         record = await self._file_feature(record, title, body)
         record = await self._file_ticket(record, title, body)
         record = await self._file_link(record)
+        self.logger.info("Filed the issues of submission %s.", submission.submission_id)
         return await self._store(record.model_copy(update={"filed": True}))
 
     ############################
@@ -749,4 +757,5 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         recent = IntakeRecordQuery(recently_changed_first=chosen is ReadView.RECENTLY_CHANGED)
         records = await self.requests.list(recent)
         rows: List[Dict[str, JsonValue]] = [self._item(record).model_dump(mode="json") for record in records]
+        self.logger.debug("Listing %d requests in the view %s.", len(rows), chosen.value)
         return self._page(rows, query.filters, offset, query.limit)

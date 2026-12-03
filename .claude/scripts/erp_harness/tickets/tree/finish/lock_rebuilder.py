@@ -110,10 +110,10 @@ class LockRebuilder:
                 list(command), cwd=tree, capture_output=True, text=True, timeout=self.LOCK_TIMEOUT_S, check=False
             )
         except subprocess.TimeoutExpired as error:
-            self.logger.info("%s timed out.", " ".join(command))
+            self.logger.error("%s timed out.", " ".join(command))
             raise SETicketTreeError(f"{' '.join(command)} timed out after {self.LOCK_TIMEOUT_S} s.") from error
         if result.returncode != 0:
-            self.logger.info("%s exited with %d.", " ".join(command), result.returncode)
+            self.logger.error("%s exited with %d.", " ".join(command), result.returncode)
             tail = "\n".join((result.stdout + result.stderr).strip().splitlines()[-self.TAIL_LINES :])
             raise SETicketTreeError(
                 f"{lock} could not be rebuilt from the ticket's own files with {' '.join(command)}. "  # noqa: E501
@@ -137,6 +137,7 @@ class LockRebuilder:
             bool: True when a changed Python file exists, the importers map is written, a container lies above the
             changes or a README folder above them has a stale graph.
         """
+        self.logger.debug("Derives: home %s, %d own.", home, len(own))
         if self.derived.formatter.python_files(home, own) or self.derived.writes_importers(own, home):
             return True
         return bool(self.derived.stale_containers(own, home)) or bool(self.derived.stale_graphs(own, home))
@@ -155,6 +156,7 @@ class LockRebuilder:
             A lock is rebuilt when the ticket changed a file it is computed from (a ``pyproject.toml``, a
             ``package.json``) or the lock itself, and the repository has that lock.
         """
+        self.logger.debug("Locks to rebuild: home %s, %d own.", home, len(own))
         found = []
         for lock, sources, command in self.LOCK_FILES:
             calls = any(Path(name).name in sources or name == lock for name in own)
@@ -177,6 +179,7 @@ class LockRebuilder:
         Raises:
             SETicketTreeError: When a lock cannot be rebuilt from the ticket's own files: CI would refuse it too.
         """
+        self.logger.debug("Rebuilt locks: home %s, %d paths.", home, len(paths))
         changed = self.git.command(
             home, "diff", "--no-renames", "--name-only", "HEAD", self.trees.snapshot(home), "--", *paths
         )[1]

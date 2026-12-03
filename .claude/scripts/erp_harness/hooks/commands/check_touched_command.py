@@ -186,4 +186,5 @@ class CheckTouchedCommand(HarnessCommand):
                 print(note, file=sys.stderr)
         for message in messages:
             print(message, file=sys.stderr)
+        self.logger.debug("The touched checks end with code %d and %d messages.", code, len(messages))
         return code

@@ -49,4 +49,6 @@ async def list_user_features(
     """
     filters = request.filters
     logger.debug("Listing the USER features with %d filters.", len(filters))
-    return await service.list(request)
+    page = await service.list(request)
+    logger.info("Answered a page of USER features with %d filters.", len(filters))
+    return page

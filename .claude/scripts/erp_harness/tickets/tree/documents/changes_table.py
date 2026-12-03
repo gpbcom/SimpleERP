@@ -111,6 +111,7 @@ class ChangesTable:
         Returns:
             List[Tuple[int, int]]: The merged ranges, in order.
         """
+        self.logger.debug("Line ranges: %d numbers.", len(numbers))
         merged: List[Tuple[int, int]] = []
         for first, last in sorted(numbers):
             if merged and first <= merged[-1][1] + 1:
@@ -128,6 +129,7 @@ class ChangesTable:
         Returns:
             bool: ``True`` for a file under a graph folder, or a lock file.
         """
+        self.logger.debug("Is generated: path %s.", path)
         posix = PurePosixPath(path)
         return posix.name in self.GENERATED_NAMES or not self.GENERATED_FOLDERS.isdisjoint(posix.parts[:-1])
 
@@ -156,6 +158,7 @@ class ChangesTable:
         Returns:
             str: The new path when it is known, else the path as printed.
         """
+        self.logger.debug("Statuses key: %d statuses.", len(statuses))
         braces = self.RENAME_PATTERN.match(numstat_path)
         if braces:
             candidate = f"{braces.group(1)}{braces.group(3)}{braces.group(4)}".replace("//", "/")
@@ -267,7 +270,7 @@ class ChangesTable:
         path = top / self.states.ticket_folder(ticket) / self.EXPLAIN
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         if self.CHANGES_START not in text or self.CHANGES_END not in text:
-            self.logger.info("%s of %s has no changes markers.", path.name, ticket)
+            self.logger.error("%s of %s has no changes markers.", path.name, ticket)
             raise SETicketTreeError(f"{path.name} has no {self.CHANGES_START} ... {self.CHANGES_END} markers.")
         before, rest = text.split(self.CHANGES_START, 1)
         _, after = rest.split(self.CHANGES_END, 1)
@@ -293,6 +296,7 @@ class ChangesTable:
             Another ticket's commit on the shared branch moves ``HEAD``, so the line ranges of a table written before
             it no longer match (L-42).
         """
+        self.logger.debug("Regenerate: top %s, ticket %s.", top, ticket)
         explain = top / self.states.ticket_folder(ticket) / self.EXPLAIN
         if explain.is_file() and self.CHANGES_START in explain.read_text(encoding="utf-8"):
             self.changes(top, ticket, self.WRITE)

@@ -213,6 +213,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         Returns:
             argparse.ArgumentParser: The parser, one sub-command per command.
         """
+        self.logger.debug("Parser.")
         root = argparse.ArgumentParser(description=self.USAGE, formatter_class=argparse.RawDescriptionHelpFormatter)
         commands = root.add_subparsers(dest="command", required=True)
         for name in self.COMMANDS:
@@ -280,7 +281,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         try:
             record, code = self.team.integrate(top, ticket, contract, handoffs)
         except SETeamError as error:
-            self.logger.info("The team integration of %s was refused.", ticket)
+            self.logger.error("The team integration of %s was refused.", ticket)
             raise SETicketTreeError(str(error)) from error
         return record, code
 
@@ -296,6 +297,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         Raises:
             SETicketTreeError: When the sub-command cannot do what it was asked.
         """
+        self.logger.debug("Dispatch.")
         top = self.git.top_of(Path.cwd())
         ticket = str(args.ticket)
         match args.command:
@@ -330,6 +332,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
 
     def _print_notes(self) -> None:
         """Print the notes the classes reported, in the order they arose, and forget them."""
+        self.logger.debug("Print notes.")
         for note in self.notes:
             print(note, file=sys.stderr)
         self.notes.clear()
