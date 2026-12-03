@@ -31,8 +31,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `readmes.py check` on every README, then `readmes.py verify --changed`, which redraws each graph the change reaches
   with the pinned graphify and compares it byte for byte with the committed one (`GraphVerifier`), and writes the
   committed one back. The stamp only proves a graph was drawn from the code as it is; the redraw also refuses a graph
-  edited by hand or drawn by another graphify. The drawing is deterministic: the same bytes on every run tried and as
-  the committed graphs (2026-12-03). A graph file reaches only its own folder, never the containers above it.
+  edited by hand or drawn by another graphify. The drawing is deterministic on every x86-64 machine: the tools are
+  pinned, NumPy included, and NumPy runs its baseline kernels (`GraphDrawer.environment`), since the AVX-512 kernels
+  of a GitHub runner rounded otherwise than a laptop's AVX2 ones and drew `backend` as another picture (2026-12-03). A graph file reaches only its own folder, never the containers above it.
   `backend/models/importers.yaml`, generated and no code, never makes a graph stale.
 - **A dependency bump never makes a graph stale.** graphify reads a `package.json` and labels each dependency with
   its range (`vue@3.5.46`), so a Dependabot pull request, which changes only ranges and locks and cannot redraw a
@@ -56,7 +57,8 @@ requests #994 (`@types/node`) and #995 (TypeScript) failed the repository tests 
 by a version range alone.
 
 **Check:** `tests/harness/docs/verify/` (a graph edited by hand or missing fails with the command, the committed one
-is written back, a change reaches only the folders above it) and `tests/ci/workflows/test_ci_workflow.py` (the
+is written back, a change reaches only the folders above it), `tests/harness/docs/drawer/` (NumPy draws with every
+dispatched feature of its pinned version off) and `tests/ci/workflows/test_ci_workflow.py` (the
 `graphs` job checks then verifies on every run) pass; `python3 .claude/scripts/docs/readmes.py check` prints nothing;
 the tests of
 `tests/harness/docs/test_readmes.py` (the shape, the diagram, a missing, stale or empty graph, and every README of the

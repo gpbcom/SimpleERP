@@ -3,12 +3,13 @@ from __future__ import annotations
 # Standard library imports
 import json
 import os
+import platform
 import re
 import subprocess
 import tempfile
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.docs.models.exceptions import SEReadmeGraphifyFailed
@@ -23,6 +24,9 @@ class GraphDrawer:
         MATPLOTLIB (str): The pinned matplotlib that draws the SVG.
         SCIPY (str): The pinned SciPy: ``spring_layout`` needs it past 500 nodes.
         NETWORKX (str): The pinned NetworkX that draws the layout.
+        NUMPY (str): The pinned NumPy that computes the layout.
+        NUMPY_DISPATCH (str): The CPU features the pinned NumPy picks at run time on x86-64, all turned off.
+        X86_64 (Tuple[str, ...]): The names ``platform.machine()`` gives an x86-64 machine.
         GRAPH_REPORT (str): The report graphify writes with the graph, relative to its folder.
         MATPLOTLIBRC (str): The matplotlib settings that make a graph drawn twice the same.
         sources (ReadmeSources): The folders and the code files of the tree.
@@ -34,11 +38,21 @@ class GraphDrawer:
         - The code is copied to a temporary folder without its tests, drawn there and removed with it (TKT-27). Each
           file is copied as ``ReadmeSources.content`` gives it, the bytes its digest is made of, so that the graph
           is drawn from exactly what the stamp covers.
+        - **A graph drawn on two machines is the same**: NumPy picks its SIMD kernels from the CPU at run time, and
+          an AVX-512 kernel rounds the last bit of some results otherwise than an AVX2 one. ``spring_layout`` turns
+          that bit into another picture on a large graph (``backend``, 6,367 nodes, drew otherwise on a GitHub runner,
+          2026-12-03). With every dispatched feature off, NumPy runs its ``X86_V2`` baseline, the same code on every
+          x86-64 machine, so a laptop and CI draw the same bytes (``readmes.py verify``).
+        - On another architecture (an ARM laptop), the baseline is another code: its graphs may differ from CI's, and
+          the drawer warns.
     """
 
     MATPLOTLIB: ClassVar[str] = "matplotlib==3.10.7"
     SCIPY: ClassVar[str] = "scipy==1.18.1"
     NETWORKX: ClassVar[str] = "networkx==3.7"
+    NUMPY: ClassVar[str] = "numpy==2.5.5"
+    NUMPY_DISPATCH: ClassVar[str] = "X86_V3 X86_V4 AVX512_ICL AVX512_SPR"
+    X86_64: ClassVar[Tuple[str, ...]] = ("x86_64", "AMD64")
     GRAPH_REPORT: ClassVar[str] = f"{ReadmeSources.GRAPH_FOLDER}/GRAPH_REPORT.md"
     MATPLOTLIBRC: ClassVar[str] = "svg.hashsalt: simpleerp\nsvg.fonttype: none\n"
 
@@ -78,6 +92,8 @@ class GraphDrawer:
             self.SCIPY,
             "--with",
             self.NETWORKX,
+            "--with",
+            self.NUMPY,
             "graphify",
         ]
         command += arguments
@@ -122,6 +138,24 @@ class GraphDrawer:
     # Publicly Exposed Methods #
     ############################
 
+    def environment(self, config: Path, machine: Optional[str] = None) -> Dict[str, str]:
+        """Return the environment graphify draws with: the same bytes on every x86-64 machine.
+
+        Args:
+            config (Path): The folder that holds the ``matplotlibrc`` of the drawing.
+            machine (Optional[str]): The machine's architecture. Defaults to ``platform.machine()``.
+
+        Returns:
+            Dict[str, str]: The environment, with matplotlib's settings and NumPy held to its baseline kernels.
+        """
+        machine = machine if machine else platform.machine()
+        env = {**os.environ, "MPLCONFIGDIR": str(config)}
+        if machine in self.X86_64:
+            env["NPY_DISABLE_CPU_FEATURES"] = self.NUMPY_DISPATCH
+        else:
+            self.logger.warning("Drawing on %s, not x86-64: the graph may differ from the one CI draws.", machine)
+        return env
+
     def draw(self, folder: str) -> Optional[Path]:
         """Draw the graph of a folder into ``<folder>/.graphify/``.
 
@@ -148,7 +182,7 @@ class GraphDrawer:
             config = Path(temp) / "matplotlib"
             config.mkdir()
             (config / "matplotlibrc").write_text(self.MATPLOTLIBRC, encoding="utf-8")
-            env = {**os.environ, "MPLCONFIGDIR": str(config)}
+            env = self.environment(config)
             self._graphify(["update", str(corpus), "--force"], Path(temp), env)
             out = corpus / "graphify-out"
             self._graphify(["export", "svg", "--graph", str(out / "graph.json")], Path(temp), env)
