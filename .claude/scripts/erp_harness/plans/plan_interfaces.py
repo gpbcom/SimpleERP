@@ -73,7 +73,9 @@ class PlanInterfaces:
             bool: ``True`` when the interface holds a deferral such as ``Same text as K03``.
         """
         interface = task.get(self.INTERFACE_KEY)
-        return isinstance(interface, str) and bool(self.DEFERRAL.search(interface))
+        defers = isinstance(interface, str) and bool(self.DEFERRAL.search(interface))
+        self.logger.debug("Task %s defers its interface: %s.", task.get("id"), defers)
+        return defers
 
     def _pinned(self, task: JsonTypes.Object) -> bool:
         """Tell whether a task pins its interface, and its brief carries it to the worker.
