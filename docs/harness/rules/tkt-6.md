@@ -85,7 +85,8 @@ end-to-end job took 15 to 27 minutes on every pull request that built any image)
 committed OpenAPI document changed, the API every screen calls, or a shared path that selects everything
 (`compose.e2e.yaml`, `.github/scripts/playwright.sh`); `ci.yml` passes it to `images.yml`, whose `e2e` job runs only
 then, and always on a push to `develop` or `master` made by a person, the runs that publish images. A back-end change
-that leaves the API as it was builds and scans its image without Playwright. **The committed OpenAPI document is
+that leaves the API as it was builds and scans its image without Playwright, and a redrawn code graph
+(`.graphify/`) selects nothing at all, since the `graphs` job checks it (L-58). **The committed OpenAPI document is
 deterministic**, since its change decides that run: `python.yml` runs `export_openapi.py --check` on each service
 that commits one, under two hash seeds, and fails unless the document is, byte for byte, what the export writes.
 **A ticket for which CI runs Playwright also runs CI's end-to-end job before the push**, as CI's selection decides it

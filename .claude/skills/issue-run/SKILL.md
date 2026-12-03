@@ -18,8 +18,9 @@ The arguments are references: `#12` (a ticket issue, or an epic or phase issue w
    per kind of area that no earlier phase built (a new service image, a front end, Compose, Helm, Terraform, the
    harness...), with its pilot ticket. Start **only those pilots** (the ones `tickets.py next` allows), each alone in
    its kind, and nothing else of that phase. Each harness gap a pilot meets (a check, a CI job, an image, a README the
-   harness does not handle yet) is closed the harness way, on a `feature/harness-*` branch with its test and its rule
-   (TKT-22), before the rest starts. Once `pilots` prints `no pilot left` (each kind has a ticket merged), go on with
+   harness does not handle yet) is recorded at once as a lesson (`python3 .claude/scripts/reports/lessons.py add`), then
+   closed the harness way, on a `feature/harness-*` branch with its test and its rule, where
+   `lessons.py update <ID> --status closed` records the proof (TKT-22), before the rest starts. Once `pilots` prints `no pilot left` (each kind has a ticket merged), go on with
    step 3 for the rest of the group. The person may skip the rehearsal by asking for it; say so in the report.
 3. Run `python3 .claude/scripts/tickets/tickets.py next <refs>`: one ticket ID per line, the approved tickets that may start
    now. Call the **Workflow** tool with the saved workflow `ticket-run` and each ID as `args`, **all in the same

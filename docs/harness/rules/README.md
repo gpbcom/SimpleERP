@@ -16,6 +16,8 @@ agent graph of `.claude/agents/` and `.claude/workflows/`. They apply to the per
   the index, and its enforcers in [`.claude/rules/enforcement.json`](../../../.claude/rules/enforcement.json) (TKT-22).
 - **A gap found in the harness is closed with three things:** the fix, a test that fails without it, and the rule that
   makes it a gap (a new rule or a changed one), with its enforcers in `.claude/rules/enforcement.json`.
+  It is recorded first as a lesson of [`docs/tickets/LESSONS.md`](../../tickets/LESSONS.md), by
+  `python3 .claude/scripts/reports/lessons.py add`, the day it is met, and closed there with its test and its rule.
 - A rule that changes changes its page, and its statement in the index when the change is one the statement says.
 
 ## What the rules work on
@@ -66,7 +68,7 @@ How parts of the harness work, beyond what one rule says:
 | [TKT-19](tkt-19.md) | A worker blocked by another task's file reports it, and that task's owner fixes it before the retry |
 | [TKT-20](tkt-20.md) | A GitHub issue with its child issues, or a group of issues, is planned at once, approved once and run as fast as the start rule allows |
 | [TKT-21](tkt-21.md) | A ticket that changes a front end lists the screens it builds and plans a Playwright test for them |
-| [TKT-22](tkt-22.md) | Every rule names what enforces it, and more than a reading alone |
+| [TKT-22](tkt-22.md) | Every rule names what enforces it, and more than a reading alone; every gap met is a lesson of `docs/tickets/LESSONS.md` |
 | [TKT-23](tkt-23.md) | "Done" has one definition, and every harness command can run again safely |
 | [TKT-24](tkt-24.md) | Harness scripts run anywhere: a shallow CI checkout, no local develop, no GitHub |
 | [TKT-25](tkt-25.md) | A branch lives as long as its work: only a live branch is rebased, by itself after each merge, the rest is deleted after a backup, and `master` is never rewritten |

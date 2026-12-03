@@ -71,8 +71,8 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
   A ticket that changes `frontend/` lists every screen it builds under Screens touched, as links to `S-F<n>-MM` pages,
   and its plan has a Playwright test task in `frontend/<app>/e2e/`.
 - <a id="tkt-22"></a>[**TKT-22**](../../docs/harness/rules/tkt-22.md) **Every rule names what enforces it.** Every rule
-  names its enforcers in `.claude/rules/enforcement.json`, at least one of them not an agent's reading; this index lists
-  each rule once and links its page, which holds its Rule, Why and Check.
+  names its enforcers in `.claude/rules/enforcement.json`, one at least not an agent's reading; each gap met is a lesson
+  of `docs/tickets/LESSONS.md` (`lessons.py`); this index lists each rule once and links its page (Rule, Why, Check).
 - <a id="tkt-23"></a>[**TKT-23**](../../docs/harness/rules/tkt-23.md) **One definition of done, and commands that can run again.**
   Done is defined once, by `done_tickets()` of `tickets.py` (merged on `origin/develop`, or its issue closed), and every
   harness command can run again on the same input and does nothing twice.
@@ -82,7 +82,7 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
 - <a id="tkt-25"></a>[**TKT-25**](../../docs/harness/rules/tkt-25.md) **A branch lives as long as its work.** Every
   branch has one verdict (`tickets.py branches`): only a 🌱 live one is rebased onto `develop`; `prune` deletes the 🧹
   ones after a backup bundle; `develop` and `master` are never rewritten. After a merge, GitHub rebases the open pull
-  requests and each session start runs `tickets.py sync`, which prunes and rebases the local branches.
+  requests, and `tickets.py sync` prunes and rebases the local branches at each session start.
 - <a id="tkt-26"></a>[**TKT-26**](../../docs/harness/rules/tkt-26.md) **A release reaches master by itself.** `/release`
   starts `release.yml` on `develop`: every suite runs, the changelog, release notes and test reports are written on
   `release/<version>`, and `automerge.yml` merges, tags, publishes and brings it back.

@@ -26,6 +26,7 @@ class ChangeSelector:
         SHARED_FILES (FrozenSet[str]): The files whose change selects everything that exists.
         REPOSITORY_PREFIXES (Tuple[str, ...]): The folders whose change makes the repository tests run.
         FRONTEND_MIRRORS (Dict[str, str]): The back-end catalogues a front-end project's tests read, with that project.
+        GRAPH_FOLDER (str): The folder of a README's code graph, which the ``graphs`` job checks.
         discovery (ChangeDiscovery): The folders CI can check.
         importers (ModelImporters): The packages that import each module of ``erp_models``, read from the tree.
         model_importers (Optional[Dict[str, List[str]]]): The importers of each module, read once when needed.
@@ -61,6 +62,9 @@ class ChangeSelector:
           shared path, which selects everything (``compose.e2e.yaml``, ``.github/scripts/playwright.sh``). A back-end
           change that leaves the API as it was builds and scans its image without the 15 to 27 minutes of
           Playwright, and ``ci.yml`` still runs Playwright on every push to ``develop`` and ``master``.
+        - **A redrawn code graph selects nothing** (``GRAPH_FOLDER``, TKT-29): ``.graphify/`` is in no image and no
+          test reads it, and the ``graphs`` job of ``ci.yml`` redraws and compares it whatever this selects. A graph
+          redrawn under ``frontend/`` built the console's image and ran 30 minutes of Playwright for nothing (L-58).
     """
 
     SERVICE_OPENAPI: ClassVar[str] = "openapi.json"
@@ -96,6 +100,7 @@ class ChangeSelector:
         "backend/platform/conf/catalogs/error_codes.yaml": "frontend/packages/i18n",
         "backend/shared/context/conf/catalogs/refusal_codes.yaml": "frontend/packages/i18n",
     }
+    GRAPH_FOLDER: ClassVar[str] = ".graphify"
 
     def __init__(
         self,
@@ -141,6 +146,17 @@ class ChangeSelector:
             bool: Whether the path selects everything.
         """
         return path in self.SHARED_FILES or path.startswith(self.SHARED_PREFIXES)
+
+    def _is_graph(self, path: str) -> bool:
+        """Tell whether a changed path is a file of a README's code graph, which no job but ``graphs`` needs.
+
+        Args:
+            path (str): A changed path, relative to the root of the repository.
+
+        Returns:
+            bool: Whether the path is under a ``.graphify/`` folder.
+        """
+        return self.GRAPH_FOLDER in path.split("/")[:-1]
 
     def _is_service_openapi(self, path: str) -> bool:
         """Tell whether a changed path is the committed OpenAPI document of a service, in either layout.
@@ -269,7 +285,10 @@ class ChangeSelector:
         terraform: Set[str] = set()
         repository = False
         helm = False
-        for path in [] if everything else paths:
+        graphs = [path for path in paths if self._is_graph(path)]
+        if graphs:
+            self.logger.debug("%d graph files left to the graphs job.", len(graphs))
+        for path in [] if everything else [path for path in paths if path not in graphs]:
             mirror = self.FRONTEND_MIRRORS.get(path)
             if mirror and mirror in all_typescript:
                 typescript.add(mirror)
