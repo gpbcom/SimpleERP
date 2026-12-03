@@ -82,8 +82,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   --no-renames`), so the old path is removed with the stale `__pycache__` bytecode of a removed Python file and the
   folders left empty, and the output lists them (`removed`, `cleaned`). A running ticket's own uncommitted file is
   never touched: a ticket's new file in such a folder stays, a moved file a ticket changed conflicts, and a file a
-  ticket moved is never brought back. While the branch cannot move, `checks.py` still checks each ticket's own
-  changes merged onto `origin/develop`, as CI will (TKT-6).
+  ticket moved is never brought back. **A file already merged with `develop` by hand is named `--resolved <file>`**
+  (repeatable): when it conflicts, it keeps its working copy instead of stopping the move, unless it still holds a
+  conflict marker, and the output lists it (`kept`). While the branch cannot move, `checks.py` still checks each
+  ticket's own changes merged onto `origin/develop`, as CI will (TKT-6).
 - `python3 .claude/scripts/tickets/tickets.py list` shows the open tickets and the files each owns; `prune` removes the
   worktrees of tickets started before this rule once they are merged, and puts the main checkout back on `develop`
   once no ticket is open and `feature/tickets` is merged. VS Code's Source Control shows the uncommitted work of every
@@ -110,7 +112,9 @@ failed on timeouts only, which the fixers then tried to get past by editing the 
 two tickets verifying, the load reached 100 to 150 on 22 cores and the memory and the swap filled up: each
 `checks.py` run and each of up to 8 workers' SubagentStop hooks made its own clean tree of about 94,000 files with a
 new `.venv`, ran mypy cold and the repository suite, and a verifier relaunched `nohup checks.py` on top of a run that
-was killed. The e2e lock only serialised Playwright; the whole heavy work now waits in one queue.
+was killed. The e2e lock only serialised Playwright; the whole heavy work now waits in one queue. On 2026-12-03 the fixers of T1.45 merged `develop`'s version
+of four files into the ticket's, as CI asked: from the old base, the three-way merge still saw both sides change the
+same lines, so `follow-develop` refused for good and the checks kept failing on those four files.
 
 **Check:** the tests of `tests/harness/tickets/` and `tests/harness/ticket_tree/` pass, among them
 `tests/harness/tickets/file_lock/test_tickets_file_lock_lock_files.py` (a manifest holds its lock file),
@@ -123,7 +127,8 @@ when its holder is killed, a waiting run says what it waits for and who holds th
 number, a run under a holder takes no second slot, the slots are in git's common directory),
 `tests/harness/check_touched/runs/test_check_touched_worktree.py` (the hook's checks hold a slot),
 `tests/harness/ticket_tree/test_ticket_tree_follow_develop.py` (nothing `develop` deleted or
-moved stays behind, a ticket's own files untouched),
+moved stays behind, a ticket's own files untouched, a file named resolved keeps its working copy unless it holds a
+conflict marker),
 `tests/harness/tickets/start_rule/test_tickets_next_agrees_with_check.py` (`next`, `watch` and `check` agree on every
 ticket of a fixture graph and of the real ticket graph), `tests/harness/tickets/file_lock/test_tickets_file_lock_derived.py`
 (a model module locks the areas of its importers, a derived file holds no plan, a service folder of either layout holds
