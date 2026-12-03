@@ -8,6 +8,7 @@ from typing import ClassVar, List, Optional, Set
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
+from erp_harness.plans.paths.plan_file_globs import PlanFileGlobs
 from erp_harness.plans.rendering.plan_reader import PlanReader
 from erp_harness.tickets.start.ticket_plans import TicketPlans
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
@@ -26,6 +27,7 @@ class TaskScope:
         states (TicketStates): Reads the tickets' states and folders.
         reader (PlanReader): Reads the task graph of a ``PLAN.md``.
         plans (Optional[TicketPlans]): The files the other open tickets hold, made when first needed.
+        globs (PlanFileGlobs): Reads the globs of ``files``.
         logger (Logger): Logger instance.
 
     Notes:
@@ -39,6 +41,9 @@ class TaskScope:
           (``TicketIntegrator``). An existing file no task owns is applied as before (a lock file a manifest rewrote).
         - A task the plan does not know (a fix task named after a file no task owns) is not judged: its files are
           applied as before.
+        - **A glob of ``files`` covers every path it matches** (``backend/models/src/erp_models/**``): a path under
+          it is the task's own, never judged (``PlanFileGlobs.covers``). Read as a literal prefix, it covered
+          nothing, and T1.46's integrate refused all 152 paths K10 moved under its own glob.
         - The repository root is no folder of a task: a top-level file owns no folder. The ticket's own folder,
           ``docs/tickets/<ID>/``, is the ticket's, never judged.
     """
@@ -53,6 +58,7 @@ class TaskScope:
         states: Optional[TicketStates] = None,
         reader: Optional[PlanReader] = None,
         plans: Optional[TicketPlans] = None,
+        globs: Optional[PlanFileGlobs] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the judgement.
@@ -62,12 +68,14 @@ class TaskScope:
             states (Optional[TicketStates]): Reads the states. Defaults to new ones on ``git``.
             reader (Optional[PlanReader]): Reads the task graph. Defaults to a new one.
             plans (Optional[TicketPlans]): The files the open tickets hold. Defaults to new ones, when first needed.
+            globs (Optional[PlanFileGlobs]): Reads the globs of ``files``. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.git = git if git else TicketGit()
         self.states = states if states else TicketStates(self.git)
         self.reader = reader if reader else PlanReader()
         self.plans = plans
+        self.globs = globs if globs else PlanFileGlobs()
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -92,18 +100,16 @@ class TaskScope:
         )
 
     def _covers(self, entry: str, name: str) -> bool:
-        """Tell whether a file of a plan is the path ``name``, or a folder that holds it.
+        """Tell whether a file of a plan is the path ``name``, a folder that holds it, or a glob that matches it.
 
         Args:
-            entry (str): A file or a folder of a task.
+            entry (str): A file, a folder or a glob of a task.
             name (str): A path.
 
         Returns:
             bool: True when ``entry`` covers ``name``.
         """
-        self.logger.debug("Covers: entry %s, name %s.", entry, name)
-        folder = entry.rstrip("/")
-        return bool(folder) and (name == folder or name.startswith(folder + "/"))
+        return self.globs.covers(entry, name)
 
     def _folders(self, task: JsonTypes.Object) -> Set[str]:
         """Return the folders a task owns: the folder of each of its files, and each folder it lists.

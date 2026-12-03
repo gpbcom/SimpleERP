@@ -26,6 +26,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   fixer's `blocked_by`: `integrate` never applies a file of another task, nor a new path outside the task's folders
   (an existing sub-folder it does not own, another folder, the repository root), and lists it under `refused` with
   its reason.
+- **A glob of a task's `files` owns every path it matches** (`backend/models/src/erp_models/**`,
+  `backend/shared/*/src/**`): `integrate` judges such a path the task's own, as it does a path under a folder it
+  lists, through the one reading of the globs the gate shares (`PlanFileGlobs`, TKT-3).
 - **A hand-off is never half-applied.** When any path of a hand-off (either side of a rename, an addition, a deletion)
   is out of its task's scope, `integrate` applies nothing of it and lists its task under `blocked_handoffs`, each
   such path in `blocked_by`, and the workflow takes the task as blocked by them: a path another task owns goes to its
@@ -78,7 +81,7 @@ retried, or when the stop does not name the file, the task, the problem and the 
 `tests/harness/workflows/blockers/test_fix_round_blockers.py` fails when the owner of a file that blocks a fixer of a
 verify round is not given a fix agent in that round before the fixer's retry and the next verifier, when a file no
 task owns gets one, or when a fixer blocked by a file no task owns does not stop the run for a plan change before the
-next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
+next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py` fails when a path a task creates or moves under its own glob is refused, or when the glob covers a sibling folder (L-60); `tests/harness/plan_paths/test_plan_file_globs.py` fails when an entry covers a path beside it or misses one it matches; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
 file under its task's folder, or its files moved to a new sub-folder, is not integrated, appended to its task in
 `PLAN.md` (still passing `check_plan.py` and `plan.py check`, still approved) and written in 📝 Events once, or when
 a new path outside the task's folders, a file of another task or a path another open ticket holds is applied;

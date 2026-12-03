@@ -59,6 +59,7 @@ happened, so that each problem is closed once and never met twice
 | [L-57](#l-57) | 2026-12-03 | A ticket's finish drew graphs with an older drawer than develop's, so CI's full graph check failed | 🟡 Worked around |
 | [L-58](#l-58) | 2026-12-03 | A redrawn code graph ran Playwright | 🟢 Closed |
 | [L-59](#l-59) | 2026-12-03 | The stale-plan-path gate refused what a task creates under its glob | 🟢 Closed |
+| [L-60](#l-60) | 2026-12-03 | Integrate refused what a task creates under its glob | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -554,3 +555,16 @@ happened, so that each problem is closed once and never met twice
   records, and a path under it is one the task may create.
 - **Test:** `tests/harness/plan_paths/test_stale_plan_paths.py`
 - **Rule:** [TKT-3](../../.claude/rules/tickets.md#tkt-3)
+
+### <a id="l-60"></a>L-60: Integrate refused what a task creates under its glob
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, run wf_18884b12-e19, 2026-12-03
+- **What happened:** Integrate refused all 152 paths of K10's hand-off as a new path outside the folders of K10,
+  although each lies under K10's own files glob backend/models/src/erp_models/**.
+- **Cause:** TaskScope compared each files entry as a literal prefix, so a glob covered nothing; L-59 had fixed the same
+  reading in the gate only.
+- **Fix:** One reading of the files entries, PlanFileGlobs, shared by the gate (StalePlanPaths) and integrate
+  (TaskScope): a glob covers every path it matches.
+- **Test:** `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)

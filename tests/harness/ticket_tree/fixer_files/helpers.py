@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import json
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 # Third-party imports
 from pydantic import JsonValue
@@ -88,8 +88,8 @@ def own_paths(main: Path) -> List[str]:
     return [str(path) for path in state["paths"]]
 
 
-def planned_repo(base: Path) -> Path:
-    """Return a checkout whose ticket is prepared with an approved plan of three tasks over committed files."""
+def planned_repo(base: Path, tasks: Optional[List[Dict[str, JsonValue]]] = None) -> Path:
+    """Return a checkout whose ticket is prepared with an approved plan (``TASKS`` by default) over committed files."""
     main = make_repo(base)
     write(
         main,
@@ -103,7 +103,7 @@ def planned_repo(base: Path) -> Path:
     )
     git(main, "add", "-A", "--", "backend", "tests")
     git(main, "commit", "-q", "-m", "code")
-    (main / TICKET_FOLDER / "PLAN.md").write_text(plan_text(TICKET, TASKS), encoding="utf-8")
+    (main / TICKET_FOLDER / "PLAN.md").write_text(plan_text(TICKET, tasks if tasks else TASKS), encoding="utf-8")
     assert run(main, "prepare").returncode == 0
     return main
 

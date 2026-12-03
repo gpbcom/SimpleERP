@@ -1012,6 +1012,16 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/test_refused_handoffs.py",
         "what": "the task of a hand-off refused as a whole is blocked by its paths: one another task owns goes to that owner before one retry, one no task owns stops the run for a plan change, in a wave and in a fix round"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py",
+        "what": "a path a task creates or moves under a glob of its files (dir/**, a/*/b/**) is integrated as its own, and the glob covers no sibling folder (L-60)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/plan_paths/test_plan_file_globs.py",
+        "what": "the one reading of a files entry, shared by the gate and integrate: a path, a folder or a glob covers what it names, holds or matches, and nothing beside it"
       }
     ],
     "TKT-20": [
