@@ -2,19 +2,23 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
+from typing import Optional
 
 # Third-party imports
 import pytest
 
 # First-party imports
 from erp_harness.reports.progress.report.sections.runs_section import RunsSection
+from erp_harness.tickets.start.live_workflows import LiveWorkflows
 from tests.harness.progress.report.helpers import (
+    RUN_ID,
     a_repository,
     a_ticket_run,
     gate_done_verify_running,
     returned,
     running_ticket,
     started,
+    waiting_on_a_call,
 )
 
 
@@ -72,3 +76,26 @@ class TestRunsSection:
         main = a_repository(tmp_path, monkeypatch)
         a_ticket_run(tmp_path / "config", main, events, age_s)
         assert "no workflow run is live" in section_text(main, tmp_path / "config")
+
+    @pytest.mark.parametrize(
+        ("timeout_ms", "age_s", "live"),
+        [
+            (7_200_000, 30 * 60, True),
+            (None, 30 * 60, False),
+            (7_200_000, 2 * 60 * 60 + 30 * 60, False),
+        ],
+        ids=[
+            "a checks.py call of two hours, 30 minutes in",
+            "a call of the default timeout",
+            "past the call's timeout",
+        ],
+    )
+    def test_a_run_waiting_on_one_long_tool_call_stays_live_until_the_call_times_out(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, timeout_ms: Optional[int], age_s: float, live: bool
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        run = a_ticket_run(tmp_path / "config", main, gate_done_verify_running())
+        waiting_on_a_call(run, "a2", timeout_ms, age_s)
+        text = section_text(main, tmp_path / "config")
+        assert ("no workflow run is live" not in text) is live
+        assert (RUN_ID in LiveWorkflows().running_runs(main)) is live

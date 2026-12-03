@@ -125,3 +125,15 @@ def gate_done_verify_running() -> List[JsonTypes.Object]:
         returned("a1", {"status": "done"}),
         started("a2", "verifier", "Verify"),
     ]
+
+
+def waiting_on_a_call(run: Path, agent: str, timeout_ms: Optional[int], age_s: float) -> None:
+    """Make ``agent`` of the run wait on one Bash call of ``timeout_ms``, every file of the run untouched ``age_s``."""
+    call: JsonTypes.Object = {"command": "python3 .claude/scripts/tickets/checks.py --ticket T9.01"}
+    if timeout_ms is not None:
+        call["timeout"] = timeout_ms
+    entry = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": call}]}}
+    (run / f"agent-{agent}.jsonl").write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    moment = time.time() - age_s
+    for path in run.iterdir():
+        os.utime(path, (moment, moment))
