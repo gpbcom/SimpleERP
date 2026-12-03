@@ -131,4 +131,4 @@ The owner, on 2 December 2026, during phase P1, to be applied by
 
 ---
 
-⬅️ [D579 Product file names name the entity, not the layer](d579-product-file-names-name-the-entity-not-the-layer.md) · ⬆️ [Up](README.md)
+⬅️ [D579 Product file names name the entity, not the layer](d579-product-file-names-name-the-entity-not-the-layer.md) · ⬆️ [Up](README.md) · ➡️ [D581](d581-a-service-package-holds-only-its-layers-and-utils.md)
