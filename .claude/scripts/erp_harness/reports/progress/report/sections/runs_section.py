@@ -29,8 +29,9 @@ class RunsSection:
         logger (Logger): Logger instance.
 
     Notes:
-        - A run is live while it has no end event, a file of it changed in the last 20 minutes (``LiveWorkflows``'
-          limit, after which a run counts as killed) and an agent still works or its journal changed in the last 90
+        - A run is live while it has no end event, it has not stalled (``LiveWorkflows.stalled``: a file of it
+          changed in the last 20 minutes, or an agent waits on a tool call still within its ``timeout``, such as the
+          verifier's one long ``checks.py`` call) and an agent still works or its journal changed in the last 90
           seconds. **A run stopped on purpose** (an end event that says it failed, was stopped or killed) **is not
           listed**, and one that ended normally only for ``RECENT_END_S``.
         - The run a ``progress.py watch --run`` follows is always listed, so its last report shows how it ended.
@@ -73,7 +74,7 @@ class RunsSection:
     ############################
 
     def _shown(self, run: LiveRun, now: float) -> bool:
-        """Return whether a run read from its journal is listed: live, or ended normally a moment ago.
+        """Return whether a run read from its journal, and not stalled, is listed: live, or ended normally a moment ago.
 
         Args:
             run (LiveRun): The run read from its journal.
@@ -86,7 +87,7 @@ class RunsSection:
             "Returning whether a run read from its journal is listed: live, or ended normally a moment ago."
         )
         if not run.ended:
-            return now - run.last_change <= self.workflows.RUN_STALLED_S
+            return True
         return not run.failed and now - run.last_change <= self.RECENT_END_S
 
     def _run_lines(self, main: Path, run: LiveRun) -> List[str]:
@@ -156,7 +157,7 @@ class RunsSection:
         for folder in folders:
             if target and folder.resolve() == target.resolve():
                 continue
-            if now - self.runs.last_change(folder) > self.workflows.RUN_STALLED_S:
+            if self.workflows.stalled(folder, now):
                 continue
             run = self.runs.read(folder)
             if self._shown(run, now):

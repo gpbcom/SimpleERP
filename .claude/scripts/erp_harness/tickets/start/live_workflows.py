@@ -22,6 +22,8 @@ class LiveWorkflows:
         JOURNAL_TYPES (FrozenSet[str]): The events of a journal while its run goes on.
         JOURNAL_QUIET_S (int): The longest gap between two agents of a run.
         RUN_STALLED_S (int): How long a run may leave its files untouched before it counts as killed.
+        CALL_DEFAULT_S (int): How long a tool call may last when it names no ``timeout``: the Bash tool's default.
+        CALL_MAX_S (int): The longest a tool call may last: the ceiling of the Bash tool's ``timeout``.
         TICKET_IN_LABEL (re.Pattern[str]): A ticket ID in the label of an agent.
         CONFIG_ENV (str): The variable that moves Claude Code's configuration folder.
         logger (Logger): Logger instance.
@@ -38,6 +40,11 @@ class LiveWorkflows:
           files (2026-11-28, T1.08 then T1.20 and T1.29 in ``backend/devops``, TKT-16).
         - ``running_runs`` tells the branch verdicts which worker worktrees a run still uses (TKT-25): the others are
           judged like any branch, so that ``prune`` and ``sync`` remove what finished runs left.
+        - **An agent waiting on one long tool call writes nothing until it returns.** The verifier runs ``checks.py``
+          in one Bash call of up to two hours, so a run with nothing else to do left its files untouched for 26
+          minutes, counted as killed: the progress report showed no live run while T1.45 verified (2026-12-03,
+          TKT-9). A run therefore stays live while an agent it started waits on a tool call still within its
+          ``timeout``, read from the last line of the agent's transcript (``stalled``).
     """
 
     PLAN_WORKFLOW: ClassVar[str] = "ticket-plan"
@@ -45,6 +52,8 @@ class LiveWorkflows:
     JOURNAL_TYPES: ClassVar[FrozenSet[str]] = frozenset({"launched", "started", "result"})
     JOURNAL_QUIET_S: ClassVar[int] = 90
     RUN_STALLED_S: ClassVar[int] = 20 * 60
+    CALL_DEFAULT_S: ClassVar[int] = 2 * 60
+    CALL_MAX_S: ClassVar[int] = 2 * 60 * 60
     TICKET_IN_LABEL: ClassVar[re.Pattern[str]] = re.compile(r"T\d+\.\d{2}")
     CONFIG_ENV: ClassVar[str] = "CLAUDE_CONFIG_DIR"
 
@@ -60,6 +69,84 @@ class LiveWorkflows:
     # Internal Helpers Methods #
     ############################
 
+    def _journal_events(self, journal: Path) -> Optional[List[JsonTypes.Object]]:
+        """Return the events of a run's journal, leaving out a line being written.
+
+        Args:
+            journal (Path): The run's ``journal.jsonl``.
+
+        Returns:
+            Optional[List[JsonTypes.Object]]: The events, or None when the journal cannot be read.
+        """
+        try:
+            lines = journal.read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError):
+            self.logger.debug("No journal to read in %s.", journal.parent.name)
+            return None
+        events: List[JsonTypes.Object] = []
+        for line in lines:
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                self.logger.debug("Skipped a journal line being written in %s.", journal.parent.name)
+                continue
+        return events
+
+    def _call_timeout_s(self, run: Path, agent_id: str) -> float:
+        """Return how long the tool call an agent of the run waits on may last.
+
+        Args:
+            run (Path): The folder of the run, with the agent's ``agent-<id>.jsonl``.
+            agent_id (str): The agent, as the journal's ``agentId`` names it.
+
+        Returns:
+            float: The call's ``timeout`` in seconds (``CALL_DEFAULT_S`` when it names none, at most ``CALL_MAX_S``),
+            or 0 when the agent's last line is no tool call.
+        """
+        try:
+            last = (run / f"agent-{agent_id}.jsonl").read_bytes().rstrip().rsplit(b"\n", 1)[-1]
+            entry = json.loads(last)
+        except (OSError, ValueError):
+            self.logger.debug("No transcript to read for agent %s.", agent_id)
+            return 0.0
+        message = entry.get("message") if isinstance(entry, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, list) or entry.get("type") != "assistant":
+            return 0.0
+        longest = 0.0
+        for block in content:
+            if not isinstance(block, dict) or block.get("type") != "tool_use":
+                continue
+            call = block.get("input")
+            timeout_ms = call.get("timeout") if isinstance(call, dict) else None
+            seconds = float(self.CALL_DEFAULT_S)
+            if isinstance(timeout_ms, (int, float)) and not isinstance(timeout_ms, bool) and timeout_ms > 0:
+                seconds = float(timeout_ms) / 1000
+            longest = max(longest, min(seconds, float(self.CALL_MAX_S)))
+        self.logger.debug("Agent %s waits on a tool call of up to %d s.", agent_id, longest)
+        return longest
+
+    def _stall_limit_s(self, run: Path, events: List[JsonTypes.Object]) -> float:
+        """Return how long the run may leave its files untouched before it counts as killed.
+
+        Args:
+            run (Path): The folder of the run.
+            events (List[JsonTypes.Object]): The events of its journal.
+
+        Returns:
+            float: ``RUN_STALLED_S``, or longer while an agent that has not returned waits on a longer tool call.
+        """
+        returned = {str(event.get("key")) for event in events if event.get("type") == "result"}
+        waiting = [
+            str(event.get("agentId"))
+            for event in events
+            if event.get("type") == "started" and event.get("agentId") and str(event.get("key")) not in returned
+        ]
+        calls_s = [self._call_timeout_s(run, agent) for agent in waiting]
+        limit = max([float(self.RUN_STALLED_S), *(call_s + self.JOURNAL_QUIET_S for call_s in calls_s)])
+        self.logger.debug("Run %s may stay untouched for %d s.", run.name, limit)
+        return limit
+
     def _active_events(self, run: Path, now: float) -> Optional[List[JsonTypes.Object]]:
         """Return the events of a workflow run's journal while the run still runs.
 
@@ -72,28 +159,22 @@ class LiveWorkflows:
 
         Notes:
             - **The one rule of a run that still runs**, for ``plan_run_active`` and ``running_runs``: it has no end
-              event, a file of it changed in the last 20 minutes (a killed run stops there), and an agent has not
-              returned or its journal changed in the last 90 seconds (the gap between two agents).
+              event, it has not stalled (``stalled``: a file of it changed in the last 20 minutes, or an agent waits
+              on a tool call within its ``timeout``), and an agent has not returned or its journal changed in the
+              last 90 seconds (the gap between two agents).
             - The times are read before the journal, so that the many runs that ended long ago cost one ``stat``.
         """
         journal = run / "journal.jsonl"
+        if self.stalled(run, now):
+            return None
         try:
-            newest = max(path.stat().st_mtime for path in run.iterdir())
             quiet_s = now - journal.stat().st_mtime
-            if now - newest > self.RUN_STALLED_S:
-                self.logger.debug("Run %s stalled.", run.name)
-                return None
-            lines = journal.read_text(encoding="utf-8").splitlines()
-        except (OSError, ValueError) as error:
+        except OSError as error:
             self.logger.debug("Run %s has no readable journal: %s.", run.name, type(error).__name__)
             return None
-        events: List[JsonTypes.Object] = []
-        for line in lines:
-            try:
-                events.append(json.loads(line))
-            except json.JSONDecodeError:
-                self.logger.warning("Run %s: skipped a journal line that is not JSON.", run.name)
-                continue
+        events = self._journal_events(journal)
+        if events is None:
+            return None
         if any(str(event.get("type", "")) not in self.JOURNAL_TYPES for event in events):
             self.logger.debug("Run %s has an end event.", run.name)
             return None
@@ -108,6 +189,35 @@ class LiveWorkflows:
     ############################
     # Publicly Exposed Methods #
     ############################
+
+    def stalled(self, run: Path, now: float) -> bool:
+        """Return whether a run left its files untouched longer than it may, so that it counts as killed.
+
+        Args:
+            run (Path): The folder of the run, with its ``journal.jsonl`` and its agents' transcripts.
+            now (float): The time now.
+
+        Returns:
+            bool: True when no file of the run changed in ``RUN_STALLED_S`` and no agent of it waits on a tool call
+            still within its ``timeout``.
+
+        Notes:
+            - A run untouched for longer than ``RUN_STALLED_S`` plus ``CALL_MAX_S`` has stalled whatever it waits on,
+              so that the runs that ended long ago cost one ``stat`` each.
+        """
+        try:
+            idle_s = now - max(path.stat().st_mtime for path in run.iterdir())
+        except (OSError, ValueError):
+            self.logger.debug("Run %s has no file to read.", run.name)
+            return True
+        if idle_s <= self.RUN_STALLED_S:
+            return False
+        if idle_s > self.RUN_STALLED_S + self.CALL_MAX_S:
+            return True
+        events = self._journal_events(run / "journal.jsonl") or []
+        stalled = idle_s > self._stall_limit_s(run, events)
+        self.logger.debug("Run %s, untouched for %d s, stalled: %s.", run.name, idle_s, stalled)
+        return stalled
 
     def claude_projects(self, main: Path) -> List[Path]:
         """Return the folders of Claude Code's transcripts for the main checkout.

@@ -51,7 +51,8 @@ report itself, in one format, so the person never has to ask for it again.
 **Check:** `tests/harness/progress/report/` fails when the report lacks its header or one of its six sections, or
 prints them out of order; when a bar has not ten cells, its colour or its percentage; when the Waves step does not
 count as done once every task of the plan is integrated, or a fix task fills the tasks bar; when a blocked agent does
-not say why, or a stopped run is listed as live; when a failing milestone or an offline `gh` costs more than its one
+not say why, or a stopped run is listed as live, or a run whose agent waits on one long tool call within its
+`timeout` (the verifier's `checks.py`) is not; when a failing milestone or an offline `gh` costs more than its one
 ⚠️ line, or stops the sections after it; when a cache counts as the last edit of a worktree; when the usage line
 shows without `ERP_USAGE_CACHE`, or not with it. `tests/harness/tickets/test_groups.py` checks the milestone lines of
 `tickets.py watch` (`▶️ CAN START`, 🛠️ plan being written, ✋ waiting for the person). The conversation shows the
