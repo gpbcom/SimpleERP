@@ -178,6 +178,11 @@ The owner, on 3 December 2026, during phase P1, to be applied by
   repositories from its configuration, and `api/` builds the services.
 - **The renames change the names of the schemas** in `devops`'s OpenAPI document, but not its paths:
   `backend/devops/tests/api/openapi_before.json` is regenerated with them.
+- **Entity folders are named in the singular** ([D580](d580-one-folder-per-entity.md), revised the same day):
+  `service/devops_agent/`, `storage/budget/`. T1.46 renames every entity folder of `backend/`, `plugins/` and `sdk/`
+  still in the plural, its test folder with it, and `AGENT.md`'s "A folder's entity is its name made singular, so
+  `request_budgets/` holds the `request_budget` files" becomes "A folder's entity is its name, so `request_budget/`
+  holds the `request_budget` files".
 - **`AGENT.md`** changes with T1.46: Layout gains the `utils/` row and loses the `models/` row of the devops
   exception, Models library and Mono-repo lose that exception, and Rules a test enforces gains the new test.
 - **[D578](d578-every-service-and-repository-built-like-devops.md) and [D580](d580-one-folder-per-entity.md) stand**:

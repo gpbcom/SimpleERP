@@ -682,7 +682,7 @@
     "T1.44"
    ],
    "external": [],
-   "area": "backend/devops, backend/models, tests/conventions, docs",
+   "area": "backend/devops, backend/models, backend/shared, tests/conventions, docs",
    "size": "L"
   },
   "T2.01": {

@@ -48,12 +48,12 @@ one module per purpose.** The rules:
   `sdk/`, in `src/` and in `tests/`, which mirrors `src/`. The harness (`.claude/`, `.github/`) keeps its own layout
   (TKT-33).
 - **One entity per folder.** Below each layer folder (`api/v1/`, `service/`, `storage/`, `models/`, and below each kind
-  of `erp_models`), a folder is named after one entity, in the plural and in `snake_case` (`request_budgets/`), and
+  of `erp_models`), a folder is named after one entity, in the singular and in `snake_case` (`request_budget/`), and
   holds only that entity's files: the file of its class (named after it, D579), its `enums.py`, its `exceptions/`, and
   its helpers, every file's name starting with the entity's name (`request_budget.py`,
   `exceptions/request_budget_exceptions.py`). A domain folder that holds several entities is split into one sibling
-  folder per entity: `models/budgets/request_budget.py` moves to `models/request_budgets/request_budget.py`, and
-  `service/budgets/admission.py`, the admission of a run, to `service/run_admissions/run_admission.py`.
+  folder per entity: `models/budgets/request_budget.py` moves to `models/request_budget/request_budget.py`, and
+  `service/budgets/admission.py`, the admission of a run, to `service/run_admission/run_admission.py`.
 - **What is about no entity stays where it is**: the files at the root of a layer (`api/app_factory.py`,
   `api/dependencies.py`), and the folders whose files are about no entity (the base classes of `erp_models/base/`, the
   error families of `exceptions/errors/`, the runnables of `lifecycle/runnables/`, the exception handlers of
@@ -79,6 +79,13 @@ The owner, on 2 December 2026, during phase P1, to be applied by
 [T1.44](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-44), after
 [T1.32](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-32) is merged.
 
+Revised by the owner on 3 December 2026: **an entity folder is named in the singular**, the entity's own name
+(`service/devops_agent/devops_agent.py`, `ids/company_id/company_id.py`), and never in the plural. T1.44 left both
+forms in the tree (87 plural folders and 70 singular ones in `backend/`), so one rule is needed. It holds for every
+folder this decision covers, `erp_models` and the shared libraries included, and is applied by
+[T1.46](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-46), whose test of `tests/conventions/` fails on a
+folder named in the plural of the entity its files start with.
+
 ## Consequences
 
 - **`AGENT.md`'s File shape** gains the rule: "One folder per entity: below each layer, a folder is named after one
@@ -88,8 +95,8 @@ The owner, on 2 December 2026, during phase P1, to be applied by
   every file sits in a sub-folder named after one entity, or in `shared/`; no two files of one app's `src/` share a
   name, but for `index.ts`." Its Rules a test enforces gains both, with their links.
 - **Tests of `tests/conventions/`**, each failing on a fixture of its breach and passing on the repository:
-  - a back-end folder below a layer holding a file whose name does not start with the folder's entity (its plural
-    name made singular), but for the listed folders, and a listed folder that names no folder;
+  - a back-end folder below a layer holding a file whose name does not start with the folder's entity (its name),
+    but for the listed folders, and a listed folder that names no folder;
   - a file of a front-end app's layer folder that sits directly in it rather than in an entity sub-folder or
     `shared/`;
   - two files of one front-end app's `src/` with the same name, but for `index.ts`.
@@ -108,8 +115,8 @@ The owner, on 2 December 2026, during phase P1, to be applied by
 - Rules out: a folder below a layer that mixes entities, a file directly in a front end's layer folder, and two copies
   of one module in one app.
 - **Assumptions**, the most conservative option where the owner did not say (TKT-8):
-  - A file belongs to an entity when its name starts with the entity's name. A folder's entity is its name made
-    singular (`request_budgets` gives `request_budget`, `audit` stays `audit`): `audit_entry.py`, `audit_page.py` and
+  - A file belongs to an entity when its name starts with the entity's name. A folder's entity is its name
+    (`request_budget/` holds the `request_budget` files): `audit_entry.py`, `audit_page.py` and
     `audit_query.py` stay together in `models/audit/`. The reviewer of T1.44 checks each split, and the owner may ask
     for a finer one.
   - `erp_models`'s kind folders (`ids/`, `money/`, `times/`, `paging/`, `events/`) hold one file per entity, so each
