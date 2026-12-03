@@ -51,6 +51,12 @@ The imports, in T1.44's working tree, from outside each folder:
 | `quality/` | `service/quality/` only |
 | `wiring/` | `api/app_factory.py` and `api/v1/copies/copy_router.py` only |
 
+`wiring/` holds `CopyServices` and `BudgetServices`: two classes outside the service layer that build the services of
+the copies, the costs, the budgets, the run admission and the quality, and the repositories under them, so that `api/`
+never imports `storage/`. `entities/` holds `BaseService` and `AuditingService`, the bases of every service, beside
+`BaseRepository`. `backend/platform` builds no service outside `service/`: each service builds its own repository
+from its configuration when none is given (`ProblemService`, `ContractService`).
+
 ## Options
 
 - **Keep the folders as they are.** Nothing moves, but a service package grows one folder per helper, and a reader
@@ -66,7 +72,8 @@ The imports, in T1.44's working tree, from outside each folder:
 
 The fourth option: **a service package holds only `api/`, `service/` and `storage/`, plus `utils/` for the code several
 layers share, and `devops`'s models move into `erp_models`.** The owner decided the same day that, inside
-each layer, every operation on one entity is in one class and one file. The rules:
+each layer, every operation on one entity is in one class and one file, and that no service lives outside the
+service layer. The rules:
 
 - **Scope.** Every service of `backend/`, present and future, recognised by its `Dockerfile` (D576), in
   `backend/<service>/src/<service_pkg>/`. The shared libraries of `backend/shared/`, `backend/models`, `plugins/`,
@@ -76,6 +83,11 @@ each layer, every operation on one entity is in one class and one file. The rule
 - **A folder used by several layers moves into `utils/`**, the one shared folder of a service package. Every file of
   `utils/` but `__init__.py` sits in a folder named after one entity or one purpose, as D580 shapes every layer:
   `utils/entities/`.
+- **No service outside the service layer.** Every class that is a service, holds services or builds them (a
+  `<Entity>Service`, a base of the services, a container such as `wiring/`'s `CopyServices`) is in `service/`. A
+  service builds its own repositories, and the other services it needs, from the configuration it is given, as
+  `backend/platform`'s do, and takes them as optional constructor arguments so that tests can pass their own. `api/`
+  builds the services from the configuration and never a repository, and `storage/` and `utils/` hold no service.
 - **No `models/` in any service.** Every Pydantic model, enum and model exception of every service, the closed
   `devops` included, is in `erp_models`, by kind (`AGENT.md`, "Models library"), and `importers.yaml` maps the packages
   that import it.
@@ -84,12 +96,14 @@ each layer, every operation on one entity is in one class and one file. The rule
   | Folder | Goes to | Why |
   | --- | --- | --- |
   | `models/` | `erp_models`, by kind | The owner's choice: one models library for every component |
-  | `entities/` | `utils/entities/` | `service/` and `storage/` use it, and `storage/` may not import `service/`. The copy itself stays (D578) |
-  | `wiring/` | `api/` | Only `api/` imports it |
+  | `entities/services/` | `service/` | `BaseService` and `AuditingService` are the bases of the services: no service outside the service layer. The copy itself stays (D578) |
+  | `entities/repositories/` | `storage/` | `BaseRepository` is the base of the repositories, used by `storage/` only |
+  | `entities/entity_operations.py` | `utils/entities/` | `EntityOperations`, the abstract base of `BaseService` and `BaseRepository`: two layers use it, and `storage/` may not import `service/` |
+  | `wiring/` | Dissolved into `service/` | Its two classes build services: `CopyService` and `BudgetService` build their repositories, and the services they need, from their configuration, and `api/` builds the services, as in `backend/platform` |
   | `quality/` | `service/` | Only `service/quality/` imports it |
-  | `lifecycle/` | `service/` | Its copy-refresh job and factories are runnables, which D576 puts in `service/factories/` and `service/jobs/`, with the `Runnable` bases they use. `api/` reaches them through `wiring/`, and `api/` may import `service/` |
-  | `eligibility/` | `utils/eligibility/` | Two layers import it: the copy-refresh job in `service/`, and `api/`, which builds it in `wiring/` |
-  | `masking/` | `utils/masking/` | Two layers import it: `service/` (the copies and the copy-refresh job), and `api/`, which builds it in `wiring/` |
+  | `lifecycle/` | `service/` | Its copy-refresh job and factories are runnables, which D576 puts in `service/factories/` and `service/jobs/`, with the `Runnable` bases they use. `api/` reaches the job's factory through `CopyService` |
+  | `eligibility/` | `service/` | Once `wiring/` is dissolved, only the service layer imports it: the copy-refresh job and `CopyService` |
+  | `masking/` | `service/` | Once `wiring/` is dissolved, only the service layer imports it: the copies and the copy-refresh job |
 
 - **Moves keep the code.** A move changes paths and imports only, and each test folder follows its source.
 
@@ -109,8 +123,8 @@ the one `<Entity>Service`, `storage/<entity>/<entity>.py` the one `<Entity>Repos
   | Layer | One class | Merges |
   | --- | --- | --- |
   | `service/devops_agent/devops_agent.py` | `DevOpsAgentService` | `DevopsAgentRunService` (runs, read and write decisions) and `DevopsAgentRightsService` (rights) |
-  | `service/budget/budget.py` | `BudgetService` | `RunAdmissionService`, as `admit()` |
-  | `service/copy/copy.py` | `CopyService` | `CopyReadService` and the `copy/` error family. The copy-refresh job stays a runnable built by its factory |
+  | `service/budget/budget.py` | `BudgetService` | `RunAdmissionService`, as `admit()`, and `wiring/`'s `BudgetServices`: it builds its repository and its `CostService` from its configuration |
+  | `service/copy/copy.py` | `CopyService` | `CopyReadService`, the `copy/` error family and `wiring/`'s `CopyServices`: it builds its repositories, its masker and its eligibility guard from its configuration, and gives the copy-refresh job's factory. The job stays a runnable built by its factory |
   | `service/request/request.py` | `RequestService` | `TriageService` (ranking, acknowledging, resolving, lateness), and the `intake/` and `screenshot/` error families |
   | `service/user_ticket/user_ticket.py` | `UserTicketService` | `TicketDraftService` |
   | `service/configuration/configuration.py` | `ConfigurationService` | The `devops_config/` error family: the errors of loading the service's own configuration |
@@ -124,6 +138,7 @@ the one `<Entity>Service`, `storage/<entity>/<entity>.py` the one `<Entity>Repos
 
   `AuditService`, `CostService`, `HealthService`, `LogService`, `QualityService` and `UserFeatureService` stay as they
   are: USER features keep their own service, apart from USER tickets, as their own screens and labels do.
+  `QualityService` builds its own repository from its configuration, which `BudgetServices` built for it.
 - **`DevOps`, not `Devops`, in every Python name of `devops`**: models, enums, exceptions, services and repositories
   (`DevOpsAgentRun`, `SEDevOpsAgentRunError`, `DevOpsConfig`). The front ends keep their own names.
 
@@ -143,7 +158,8 @@ The owner, on 3 December 2026, during phase P1, to be applied by
   link too.
 - **Revises [D576](d576-repository-layout-after-mega-trends.md) on the same point.** Its "the closed `devops` service
   keeps a `models/` package of its own" and `AGENT.md`'s "Only the closed devops service, at `backend/devops`, keeps
-  its own `models/` package" no longer hold. `devops` keeps its own copies of the two bases (D576, D578), in
+  its own `models/` package" no longer hold. `devops` keeps its own copies of the two bases (D576, D578): the base
+  of the services in `service/`, the base of the repositories in `storage/`, and their common abstract base in
   `utils/entities/`.
 - **The AGPL boundary test** of `backend/devops/tests/boundary/` lets `devops` import `erp_models` and still refuses
   every other AGPL package and every copied source. `devops`'s `pyproject.toml` depends on `erp-models`.
@@ -154,9 +170,12 @@ The owner, on 3 December 2026, during phase P1, to be applied by
   folders name the same entity once made singular (`cost/` and `costs/`); two folders share an entity prefix of two
   words or more, or one is another's name and a suffix (`devops_agent_rights/` and `devops_agent_run/`, `copy/` and
   `copy_read/`); an entity folder holds no `<Entity>Service` (or `<Entity>Repository`) or more than one; or a package
-  holds only an `__init__.py`. The reviewer checks what no name can tell, such as two entities that share no prefix.
+  holds only an `__init__.py`. It also fails on a class outside `service/` whose name ends in `Service` or
+  `Services`, or that subclasses a base of the services. The reviewer checks what no name can tell, such as two
+  entities that share no prefix, or a class of another name that builds services.
 - **`AGENT.md`'s "One service and one repository per entity"** gains "every operation on one entity in one class and
-  one file", with the merged class's shape.
+  one file", with the merged class's shape, and "no service outside the service layer": a service builds its own
+  repositories from its configuration, and `api/` builds the services.
 - **The renames change the names of the schemas** in `devops`'s OpenAPI document, but not its paths:
   `backend/devops/tests/api/openapi_before.json` is regenerated with them.
 - **`AGENT.md`** changes with T1.46: Layout gains the `utils/` row and loses the `models/` row of the devops
@@ -165,11 +184,17 @@ The owner, on 3 December 2026, during phase P1, to be applied by
   the shape of a service and a repository, and one folder per entity. Only the folders above the layers change.
 - **[D438](d438-repository-layout.md)'s layers**, as D576 revised them, stand: `api`, `service`, `storage`.
 - Rules out: a `models/` package in any service, any other folder at the top of a service package, a file directly
-  in `utils/`, and two services, two repositories or two routers for one entity.
+  in `utils/`, two services, two repositories or two routers for one entity, and a service, a base of the services
+  or a class that builds services outside `service/`.
 - **Assumptions**, the most conservative option where the owner did not say (TKT-8):
-  - "Used by several layers" is read literally: a folder that two layers import goes to `utils/`, even when one of
-    them only builds it (`eligibility/`, `masking/`). `lifecycle/` goes to `service/`, because its runnables are the
-    service layer's and `api/` reaches them only through their factory.
+  - "Used by several layers" is read literally: a folder that two layers import goes to `utils/`. Once `wiring/` is
+    dissolved, `eligibility/` and `masking/` are imported by `service/` only, so they go to `service/`. `lifecycle/`
+    goes to `service/`, because its runnables are the service layer's and `api/` reaches them only through
+    `CopyService`.
+  - "No service outside the service layer" covers the service packages only. The bases of `erp_entities`, a shared
+    library of `backend/shared/` (D576, D578), stay where they are.
+  - `api/` reads the configuration and passes each section to the service that needs it, as `backend/platform`'s
+    application factory does: building a service from its configuration is not building its repositories.
   - Where a `devops` model has a twin in `erp_models` (on `develop`, `NoPayload` and `SEOperationNotSupportedError`),
     T1.46's plan names each twin and says which one is kept, and the owner approves it with the plan (TKT-3).
   - The exact sub-folders inside each layer and inside `erp_models` follow D580 and the kinds of D576, and are set by
@@ -182,7 +207,7 @@ The owner, on 3 December 2026, during phase P1, to be applied by
 - [D388 Hosted edition: closed services around the open core](../vision/d388-hosted-edition-open-core.md): revised
   for the models.
 - [D578 Every service and repository built like devops's](d578-every-service-and-repository-built-like-devops.md):
-  the copies of the bases that move to `utils/entities/`.
+  the copies of the bases, split between `service/`, `storage/` and `utils/entities/`.
 - [D580 One folder per entity, in the back end and the front ends](d580-one-folder-per-entity.md): how each layer and
   `utils/` are split.
 - [D438 Repository layout](d438-repository-layout.md)
