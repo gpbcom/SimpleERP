@@ -14,7 +14,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - **The same holds in the verify and review fix rounds.** A fixer that reports `blocked` has its `blocked_by` files
   that another task of the plan owns sent, in the same round, to their owners as fix items; the fix is integrated and
   the blocked fixer is retried once with its original items, before the next verifier or reviewer runs. It is one extra
-  pass, never a recursion, and a file no task owns is not sent: the L-44 stop above applies.
+  pass, never a recursion, and a file no task owns is not sent: the L-44 stop below applies, at the end of that
+  round, with no further verifier or reviewer round, since none can reach that file.
 - **A fix may add new files under its task's own folders.** A fixer may create a path, or move its own files, under
   the folder of one of its task's files or a new sub-folder of it, when that path is new in the ticket (absent from
   the tree the worker started from) and no other task of the plan and no other open ticket holds it. `ticket_tree.py
@@ -61,7 +62,9 @@ in T1.40 the reviewer asked that K09's `BaseService` and `BaseRepository` share 
 sat under folders the task already owned, and both fixers, told to stay within their files, stopped as `blocked`.
 Later that day T1.12 broke twice because `integrate` applied a hand-off without its paths out of scope: K27's router
 without the new module it imports, and a fixer's edits to the importers of `service/agent_run/` without the renames
-that made that folder.
+that made that folder. On 2026-12-03 the fixer of T1.45's K02 was blocked by four `erp_ci` folders no task owned, but
+only a refused hand-off stopped a fix round for a plan change: the Verify phase ran a second 22-minute verifier round
+that could only fail the same way, until the person stopped the run.
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md docs/harness/rules/tkt-19.md` finds the index entry and the
 heading; the wave of the workflow logs the blockers it sends before its retry, and so does `fixRound`;
@@ -73,8 +76,9 @@ misses the verifier's clean tree or the commit, or when `track` takes a file ano
 `tests/harness/workflows/blockers/test_unowned_blockers.py` fails when a task blocked by a file no task owns is
 retried, or when the stop does not name the file, the task, the problem and the plan change to approve;
 `tests/harness/workflows/blockers/test_fix_round_blockers.py` fails when the owner of a file that blocks a fixer of a
-verify round is not given a fix agent in that round before the fixer's retry and the next verifier, or when a file no
-task owns gets one; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
+verify round is not given a fix agent in that round before the fixer's retry and the next verifier, when a file no
+task owns gets one, or when a fixer blocked by a file no task owns does not stop the run for a plan change before the
+next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
 file under its task's folder, or its files moved to a new sub-folder, is not integrated, appended to its task in
 `PLAN.md` (still passing `check_plan.py` and `plan.py check`, still approved) and written in 📝 Events once, or when
 a new path outside the task's folders, a file of another task or a path another open ticket holds is applied;

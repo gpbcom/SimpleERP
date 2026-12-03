@@ -896,7 +896,7 @@
       {
         "kind": "test",
         "path": "tests/harness/workflows/blockers/test_fix_round_blockers.py",
-        "what": "a fixer of a verify round blocked by another task's file has it fixed by its owner in the same round, then is retried; a file no task owns gets no fix agent"
+        "what": "a fixer of a verify round blocked by another task's file has it fixed by its owner in the same round, then is retried; a file no task owns gets no fix agent and stops the run for a plan change before the next verifier round (L-44)"
       },
       {
         "kind": "test",
