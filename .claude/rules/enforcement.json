@@ -810,7 +810,7 @@
       {
         "kind": "test",
         "path": "tests/harness/ticket_tree/test_ticket_tree_follow_develop.py",
-        "what": "follow-develop moves the shared branch to develop keeping the tickets' uncommitted work, merges a file both changed, changes nothing on a conflict or when the branch holds its own commits; removes every path develop deleted or moved away, its stale bytecode and the folders left empty, keeps a ticket's own file there, refuses a moved file a ticket changed and never brings back a file a ticket moved"
+        "what": "follow-develop moves the shared branch to develop keeping the tickets' uncommitted work, merges a file both changed, changes nothing on a conflict or when the branch holds its own commits; removes every path develop deleted or moved away, its stale bytecode and the folders left empty, keeps a ticket's own file there, refuses a moved file a ticket changed and never brings back a file a ticket moved; a conflicting file named --resolved keeps its working copy, refused while it holds a conflict marker"
       },
       {
         "kind": "test",

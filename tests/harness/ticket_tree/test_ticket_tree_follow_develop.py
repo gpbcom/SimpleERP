@@ -91,6 +91,30 @@ class TestTicketTreeFollowDevelop:
         assert (main / "a.txt").read_text(encoding="utf-8") == "A\nb\nc\n"
         assert not (main / "harness.txt").exists()
 
+    def test_a_conflicting_file_named_resolved_keeps_its_working_copy(self, tmp_path: Path) -> None:
+        main, _ = tickets_at_work(tmp_path)
+        target = develop_moves(tmp_path, main, {"a.txt": "X\nb\nc\n", "harness.txt": "fixed\n"})
+        (main / "a.txt").write_text("X with the ticket's A\nb\nc\n", encoding="utf-8")
+        result = run_json(main, "follow-develop", "--resolved", "a.txt", "--resolved", "harness.txt")
+        assert result["moved"] is True
+        assert result["kept"] == ["a.txt"]
+        assert git(main, "rev-parse", "HEAD") == target
+        assert (main / "a.txt").read_text(encoding="utf-8") == "X with the ticket's A\nb\nc\n"
+        assert (main / "harness.txt").read_text(encoding="utf-8") == "fixed\n"
+        assert (main / "mine.txt").is_file()
+
+    def test_a_file_named_resolved_with_conflict_markers_changes_nothing(self, tmp_path: Path) -> None:
+        main, before = tickets_at_work(tmp_path)
+        develop_moves(tmp_path, main, {"a.txt": "X\nb\nc\n", "harness.txt": "fixed\n"})
+        half_merged = "<<<<<<< ours\nA\n=======\nX\n>>>>>>> theirs\nb\nc\n"
+        (main / "a.txt").write_text(half_merged, encoding="utf-8")
+        result = run(main, "follow-develop", "--resolved", "a.txt")
+        assert result.returncode == 1
+        assert "conflict markers" in result.stderr
+        assert git(main, "rev-parse", "HEAD") == before
+        assert (main / "a.txt").read_text(encoding="utf-8") == half_merged
+        assert not (main / "harness.txt").exists()
+
     def test_a_shared_branch_with_its_own_commits_is_left_alone(self, tmp_path: Path) -> None:
         main, _ = tickets_at_work(tmp_path)
         (main / "committed.txt").write_text("finished ticket\n", encoding="utf-8")

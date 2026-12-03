@@ -86,6 +86,7 @@ Usage (any command but start and handoff may run from the main checkout or from 
     python3 .claude/scripts/tickets/ticket_tree.py diff      --ticket T0.07 [--from TREE] [--name-only]
     python3 .claude/scripts/tickets/ticket_tree.py changes   --ticket T0.07 [--write | --check]
     python3 .claude/scripts/tickets/ticket_tree.py docs      --ticket T0.07                 (prints nothing when all is well)
+    python3 .claude/scripts/tickets/ticket_tree.py follow-develop --ticket T0.07 [--resolved <file> ...]
     python3 .claude/scripts/tickets/ticket_tree.py finish    --ticket T0.07 [--no-pull-request]
 
 Every ticket lives in its own worktree, its *home*: ``<repository>-tickets/<ID>/`` beside the main checkout, on the
@@ -137,7 +138,9 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
 - ``follow-develop`` moves the shared branch to ``origin/develop`` while tickets run, when ``develop`` already holds
   every commit of the branch (the tickets committed on it are merged): a harness fix merged on ``develop`` then reaches
   the running tickets. Their uncommitted work stays: a file only ``develop`` changed is updated, a file both changed
-  gets a three-way merge, and nothing changes at all when one of them conflicts (TKT-5, TKT-16).
+  gets a three-way merge, and nothing changes at all when one of them conflicts (TKT-5, TKT-16). A file already
+  merged with ``develop`` by hand is named with ``--resolved <file>`` (repeatable): it keeps its working copy instead
+  of conflicting, unless it still holds a conflict marker.
 - ``finish`` makes the one commit on ``feature/<ID>``. With a remote ``origin``, it rebases that commit on
   ``origin/develop`` when ``develop`` moved, pushes the branch and opens its pull request to ``develop`` (``Closes #n``,
   label ``automerge``): GitHub merges it once CI passes (TKT-15). An open pull request is updated through the REST
@@ -219,6 +222,8 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
                 command.add_argument("--task", action="append", required=True)
             if name == "integrate":
                 command.add_argument("--resolved", action="store_true")
+            if name == "follow-develop":
+                command.add_argument("--resolved", action="append", default=[])
             if name in ("status", "prepare"):
                 command.add_argument("--brief", action="store_true")
             if name == "track":
@@ -297,7 +302,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
             case "prepare":
                 return self._shown(self.shared.prepare(top, ticket), args.brief), 0
             case "follow-develop":
-                return self.shared.follow_develop(top), 0
+                return self.shared.follow_develop(top, args.resolved), 0
             case "home":
                 return {"home": str(self.homes.home_of(top, ticket))}, 0
             case "status":

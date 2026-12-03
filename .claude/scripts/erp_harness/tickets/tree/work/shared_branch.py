@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
 from erp_harness.layout.derived_files import DerivedFiles
@@ -25,6 +25,7 @@ class SharedBranch:
         homes (TicketHomes): Finds the tickets' homes.
         derived (DerivedFiles): The files that belong to no ticket.
         logger (Logger): Logger instance.
+        CONFLICT_MARKERS (Tuple[bytes, ...]): The lines git writes in a file it could not merge.
 
     Notes:
         - ``prepare`` puts the main checkout on the shared branch, from ``origin/develop`` when no other ticket runs,
@@ -40,7 +41,12 @@ class SharedBranch:
         - **A derived file never conflicts** (D576): ``importers.yaml`` and a container's graph that both ``develop``
           and the checkout changed take ``develop``'s version, then are written again from the checkout once the
           branch has moved (``derived``), since they belong to no ticket.
+        - **A file named ``resolved`` keeps its working copy** when it conflicts: the person or a fixer already
+          merged ``develop``'s version into it, so the old base no longer tells the change apart. It is refused while
+          it still holds a conflict marker, and a resolved file that does not conflict is merged as any other.
     """
+
+    CONFLICT_MARKERS: ClassVar[Tuple[bytes, ...]] = (b"<<<<<<< ", b"\n=======\n", b">>>>>>> ")
 
     def __init__(
         self,
@@ -71,6 +77,31 @@ class SharedBranch:
     ############################
     # Internal Helpers Methods #
     ############################
+
+    def _kept(self, name: str, ours: Optional[bytes], resolved: Set[str]) -> bool:
+        """Tell whether a conflicting file keeps its working copy, because it was named resolved.
+
+        Args:
+            name (str): The file, relative to the checkout.
+            ours (Optional[bytes]): Its working copy, or ``None`` when the checkout deleted it.
+            resolved (Set[str]): The files named resolved.
+
+        Returns:
+            bool: ``True`` when the file was named resolved and holds no conflict marker.
+
+        Raises:
+            SETicketTreeError: When a file named resolved still holds a conflict marker.
+        """
+        if name not in resolved:
+            return False
+        if ours is not None and any(marker in ours for marker in self.CONFLICT_MARKERS):
+            self.logger.error("Refused follow-develop: %s still holds conflict markers.", name)
+            raise SETicketTreeError(
+                f"{name} is named resolved but still holds conflict markers. "  # noqa: E501
+                f"Finish its merge, then run again."
+            )
+        self.logger.debug("Kept the working copy of %s, named resolved.", name)
+        return True
 
     def _clean_after(self, home: Path, removed: List[str]) -> List[str]:
         """Remove the bytecode of the removed Python files and the folders the removed files leave empty.
@@ -191,21 +222,24 @@ class SharedBranch:
             "paths": list(self.states.ticket_paths(state, ticket)),
         }
 
-    def follow_develop(self, top: Path) -> JsonTypes.Object:
+    def follow_develop(self, top: Path, resolved: Optional[List[str]] = None) -> JsonTypes.Object:
         """Move the shared branch to ``origin/develop``, keeping every running ticket's uncommitted work (TKT-16).
 
         Args:
             top (Path): A checkout of the repository.
+            resolved (Optional[List[str]]): The files, relative to the checkout, already merged with ``develop`` by
+                hand, whose working copy is kept when they conflict.
 
         Returns:
             JsonTypes.Object: Whether the branch moved, its head, and, once moved, the files written (``updated``),
             the files ``develop`` deleted or moved away that were removed from the checkout (``removed``), the stale
             bytecode and empty folders removed after them (``cleaned``), the derived files written again
-            (``derived``), and the open tickets.
+            (``derived``), the files named resolved whose working copy was kept (``kept``), and the open tickets.
 
         Raises:
             SETicketTreeError: When the main checkout is not on the shared branch, when the branch holds commits
-                ``develop`` lacks, or when ``develop`` and the running tickets changed a file in ways that conflict.
+                ``develop`` lacks, when ``develop`` and the running tickets changed a file in ways that conflict, or
+                when a file named resolved still holds a conflict marker.
         """
         home = self.git.main_checkout(top)
         shared = self.homes.SHARED_BRANCH
@@ -227,6 +261,8 @@ class SharedBranch:
         local = set(self.trees.changed_names(home, current, self.trees.snapshot(home)))
         merged: Dict[str, Optional[bytes]] = {}
         conflicts: List[str] = []
+        kept: List[str] = []
+        named = set(resolved or [])
         containers = self.derived.container_folders(home)
         for name in upstream:
             theirs = self.trees.blob(home, target, name)
@@ -237,14 +273,18 @@ class SharedBranch:
             ours = (home / name).read_bytes() if (home / name).is_file() else None
             if theirs == ours:
                 continue
-            if base is None or ours is None or theirs is None:
-                conflicts.append(name)
-                continue
-            result = self.trees.three_way(base, ours, theirs)
-            if result is None:
-                conflicts.append(name)
-            else:
+            result = (
+                None if base is None or ours is None or theirs is None else self.trees.three_way(base, ours, theirs)
+            )
+            if result is not None:
                 merged[name] = result
+            elif self._kept(name, ours, named):
+                kept.append(name)
+            else:
+                conflicts.append(name)
+        ignored = sorted(named - set(kept))
+        if ignored:
+            self.logger.info("Named resolved but not in conflict, merged as usual: %s", " ".join(ignored))
         if conflicts:
             self.logger.info("Refused follow-develop: %d files conflict.", len(conflicts))
             raise SETicketTreeError(
@@ -282,5 +322,6 @@ class SharedBranch:
             "removed": list(sorted(removed)),
             "cleaned": list(cleaned),
             "derived": list(derived),
+            "kept": list(sorted(kept)),
             "tickets": list(self.states.open_states(home)),
         }
