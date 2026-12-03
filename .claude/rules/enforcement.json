@@ -1022,6 +1022,11 @@
         "kind": "test",
         "path": "tests/harness/plan_paths/test_plan_file_globs.py",
         "what": "the one reading of a files entry, shared by the gate and integrate: a path, a folder or a glob covers what it names, holds or matches, and nothing beside it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/test_glob_owners.py",
+        "what": "a blocking file under a task's files glob has that task as its owner: a later wave's counts the blocked task as done (L-37), an earlier wave's gets a fix, a sibling folder still stops the run (L-61)"
       }
     ],
     "TKT-20": [
