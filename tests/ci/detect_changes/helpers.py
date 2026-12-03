@@ -15,6 +15,7 @@ REPOSITORY_KEY = "repository"
 IMAGES_KEY = "images"
 TERRAFORM_KEY = "terraform"
 HELM_KEY = "helm"
+E2E_KEY = "e2e"
 KEYS = [
     SERVICES_KEY,
     PACKAGES_KEY,
@@ -23,6 +24,7 @@ KEYS = [
     IMAGES_KEY,
     TERRAFORM_KEY,
     HELM_KEY,
+    E2E_KEY,
 ]
 SALES = "backend/sales"
 STOCK = "backend/stock"
@@ -121,6 +123,7 @@ def nothing() -> Dict[str, str]:
         IMAGES_KEY: "[]",
         TERRAFORM_KEY: "[]",
         HELM_KEY: "false",
+        E2E_KEY: "false",
     }
 
 
@@ -133,6 +136,7 @@ def everything() -> Dict[str, str]:
         IMAGES_KEY: compact(sorted(ALL_IMAGES, key=lambda image: image["folder"])),
         TERRAFORM_KEY: compact(ALL_TERRAFORM),
         HELM_KEY: "true",
+        E2E_KEY: "true",
     }
 
 

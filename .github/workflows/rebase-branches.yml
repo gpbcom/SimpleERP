@@ -1,0 +1,68 @@
+name: rebase-branches
+
+# TKT-25: once develop moves, every open pull request to develop whose branch is behind it is rebased onto it by
+# GitHub (updatePullRequestBranch, REBASE), so that each is checked and merged on top of what develop holds now.
+# develop moves when automerge.yml merges a pull request, with GITHUB_TOKEN, whose push starts no workflow: this one
+# listens for automerge's run to end instead, and for a person's push to develop.
+# The rebase is pushed with RELEASE_TOKEN: a push made with GITHUB_TOKEN starts no CI either, so the rebased pull
+# request would never be checked, and automerge would never merge it. Without RELEASE_TOKEN nothing is rebased.
+# Left as they are: a draft (the agent team's, BR-F25-05), a pull request from a fork, feature/tickets (the ticket
+# workflows push it again at their next finish, TKT-16, and a rebase made here would refuse that push), and a branch
+# GitHub cannot rebase without a conflict, which is reported and stays for its author.
+
+on:
+  workflow_run:
+    workflows: [automerge]
+    types: [completed]
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rebase-branches
+  cancel-in-progress: true
+
+jobs:
+  rebase:
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Rebase every open pull request to develop that is behind it
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::RELEASE_TOKEN is not set: no branch is rebased, since a push made with GITHUB_TOKEN starts no CI."
+            exit 0
+          fi
+          mutation='mutation($id: ID!, $head: GitObjectID!) {
+            updatePullRequestBranch(input: {pullRequestId: $id, expectedHeadOid: $head, updateMethod: REBASE}) {
+              pullRequest { number }
+            }
+          }'
+          gh pr list -R "$REPO" --base develop --state open --limit 200 \
+            --json id,number,headRefName,headRefOid,isCrossRepository,isDraft \
+            --jq '.[] | select((.isCrossRepository | not) and (.isDraft | not)) | "\(.id) \(.number) \(.headRefOid) \(.headRefName)"' |
+          while read -r id number head branch; do
+            case "$branch" in
+              develop|master|main|feature/tickets)
+                echo "#$number ($branch) is left as it is."
+                continue
+                ;;
+            esac
+            behind=$(gh api "repos/$REPO/compare/develop...$head" --jq .behind_by)
+            if [ "$behind" = 0 ]; then
+              echo "#$number ($branch) is up to date with develop."
+              continue
+            fi
+            if gh api graphql -f query="$mutation" -f id="$id" -f head="$head" --silent; then
+              echo "Rebased #$number ($branch) onto develop: it was $behind commit(s) behind."
+            else
+              echo "::warning::#$number ($branch) cannot be rebased onto develop, a conflict or a moved head: its author rebases it."
+            fi
+          done

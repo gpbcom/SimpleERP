@@ -12,6 +12,7 @@ import pytest
 from tests.ci.detect_changes.helpers import (
     BACKOFFICE,
     CUSTOMER_PORTAL,
+    E2E_KEY,
     HELM_KEY,
     IMAGES_KEY,
     KEYS,
@@ -95,6 +96,7 @@ class TestDetectChanges:
             **nothing(),
             TYPESCRIPT_KEY: compact([BACKOFFICE]),
             IMAGES_KEY: compact([{"folder": BACKOFFICE, "name": "backoffice"}]),
+            E2E_KEY: "true",
         }
 
     def test_a_portal_image_is_named_after_the_portal(self, tmp_path: Path) -> None:
@@ -167,6 +169,7 @@ class TestDetectChanges:
                     {"folder": CUSTOMER_PORTAL, "name": "portal-customer"},
                 ]
             ),
+            E2E_KEY: "true",
         }
 
     @pytest.mark.parametrize(

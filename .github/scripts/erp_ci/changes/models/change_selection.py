@@ -16,6 +16,7 @@ class ChangeSelection(NamedTuple):
         images (List[str]): The folders whose image is built, sorted.
         terraform (List[str]): The ``infra/terraform/`` folders to validate, sorted.
         helm (bool): Whether the umbrella chart is linted.
+        e2e (bool): Whether Playwright runs against the real images: a front-end image is built, or everything is.
     """
 
     services: List[str]
@@ -25,3 +26,4 @@ class ChangeSelection(NamedTuple):
     images: List[str]
     terraform: List[str]
     helm: bool
+    e2e: bool

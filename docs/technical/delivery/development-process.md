@@ -101,6 +101,7 @@ makes it a gap, with its enforcers.
 | PreToolUse (Edit, Write, MultiEdit, NotebookEdit) | `.claude/hooks/guard_ownership.py` | In a team worker's worktree, refuses a write outside its role's files and records it as a blocker (BR-F25-22) |
 | PostToolUse (Edit, Write) | `.claude/hooks/format_edited.py` | Formats only the edited file, with the formatter of its language (TKT-13) |
 | SubagentStop | `.claude/hooks/check_touched.py` | Runs, in a worker's worktree, the checks of the layers its task touched (TKT-13) |
-| git pre-commit, commit-msg, pre-push | `.githooks/` | Refuse a commit or push on `develop` or `master`, a branch outside GitFlow and a ticket commit without its ID (TKT-15). The agent team's `team/<ID>/<role>` branches are local: no script of `.claude/scripts/team/` pushes them |
+| SessionStart | `.claude/hooks/session/sync_branches.py` | Starts `tickets.py sync` in the background: fetch, prune the 🧹 branches and unused worker worktrees after a backup, rebase the 🌱 live ones onto `origin/develop` (TKT-25) |
+| git pre-commit, commit-msg, pre-push | `.githooks/` | Refuse a commit or push on `develop` or `master`, a branch outside GitFlow and a ticket commit without its ID (TKT-15). The pre-commit hook then formats the staged Python files and redraws the stale graphs above them (`tidy_staged.py`, TKT-13). The agent team's `team/<ID>/<role>` branches are local: no script of `.claude/scripts/team/` pushes them |
 
 Last reviewed: 2026-11-28 (T1.10)

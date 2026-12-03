@@ -2,8 +2,8 @@ name: images
 
 # Steps 3 to 5 of the pipeline (AGENT.md, "CI/CD"; D415 and D419): scan the lock files, build each changed image from
 # the repository root, scan it, write its SBOM, push it under a run tag, sign and attest it by digest, run Playwright
-# against the real images of compose.e2e.yaml, then add the commit SHA tag to the same digest from develop and master
-# only. Images are ghcr.io/<owner>/<repo>-<name>, such as ghcr.io/gpbcom/simpleerp-sales. compose.e2e.yaml names its
+# against the real images of compose.e2e.yaml when `e2e` is true, then add the commit SHA tag to the same digest from
+# develop and master only, where ci.yml always runs Playwright, since publishing needs it. Images are ghcr.io/<owner>/<repo>-<name>, such as ghcr.io/gpbcom/simpleerp-sales. compose.e2e.yaml names its
 # images ${ERP_IMAGE_PREFIX}-<name>:${ERP_IMAGE_TAG}. Reusable only: ci.yml calls it.
 # Each build passes OS_PACKAGES_REFRESH, new on every run, to the ARG declared just before the OS package upgrade of
 # each Dockerfile: that layer never comes from the actions cache, so the security fixes published since it was cached
@@ -16,6 +16,11 @@ on:
         description: 'Compact JSON array of {"folder": ..., "name": ...} objects, from detect_changes.py.'
         type: string
         required: true
+      e2e:
+        description: "Run Playwright against the real images: a front-end image is built, or the run publishes."
+        type: boolean
+        required: false
+        default: true
       publish:
         description: "Add the commit SHA tag to the images once the end-to-end tests pass."
         type: boolean
@@ -127,6 +132,7 @@ jobs:
 
   e2e:
     needs: image
+    if: inputs.e2e
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

@@ -25,6 +25,16 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   `frontend`, `frontend/packages`, `infra`, `packs`...). Its `.graphify/` belongs to no ticket: `ticket_tree.py
   integrate` redraws it in the shared checkout once a wave is in, `checks.py` in its clean tree, and `finish` commits
   it redrawn from the ticket's own files. A ticket still updates a container's README text when its prose changes.
+  **The same refresh redraws the stale graph of every README folder above the ticket's changes**, a leaf's too, and
+  the git pre-commit hook does it for a commit made by hand (TKT-13), so a stale graph never costs a review round.
+- **CI checks every graph outside the harness** (job `graphs` of `ci.yml`, on every run whatever changed):
+  `readmes.py check` on every README, then `readmes.py verify --changed`, which redraws each graph the change reaches
+  with the pinned graphify and compares it byte for byte with the committed one (`GraphVerifier`), and writes the
+  committed one back. The stamp only proves a graph was drawn from the code as it is; the redraw also refuses a graph
+  edited by hand or drawn by another graphify. The drawing is deterministic on every x86-64 machine: the tools are
+  pinned, NumPy included, and so are the maths (`GraphDrawer.environment`): NumPy runs its baseline kernels, OpenBLAS
+  its `Nehalem` kernel on one thread. A GitHub runner had drawn `backend` as another picture (2026-12-03), since a
+  layout of 500 nodes or more turns the last bit of a CPU's or a thread count's rounding into another picture. A graph file reaches only its own folder, never the containers above it.
   `backend/models/importers.yaml`, generated and no code, never makes a graph stale.
 - **A dependency bump never makes a graph stale.** graphify reads a `package.json` and labels each dependency with
   its range (`vue@3.5.46`), so a Dependabot pull request, which changes only ranges and locks and cannot redraw a
@@ -47,7 +57,11 @@ and redrawn in the shared checkout it carried the other tickets' uncommitted cod
 requests #994 (`@types/node`) and #995 (TypeScript) failed the repository tests on the front-end graphs, made stale
 by a version range alone.
 
-**Check:** `python3 .claude/scripts/docs/readmes.py check` prints nothing; the tests of
+**Check:** `tests/harness/docs/verify/` (a graph edited by hand or missing fails with the command, the committed one
+is written back, a change reaches only the folders above it), `tests/harness/docs/drawer/` (NumPy and OpenBLAS draw
+with their baseline kernels on one thread) and `tests/ci/workflows/test_ci_workflow.py` (the
+`graphs` job checks then verifies on every run) pass; `python3 .claude/scripts/docs/readmes.py check` prints nothing;
+the tests of
 `tests/harness/docs/test_readmes.py` (the shape, the diagram, a missing, stale or empty graph, and every README of the
 repository), `tests/harness/docs/test_readme_sources.py` (a deleted or moved README is not reported missing),
 `tests/harness/docs/test_readme_manifests.py` (a dependency bump leaves a graph fresh, a new dependency makes it stale)

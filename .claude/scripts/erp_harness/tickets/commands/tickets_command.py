@@ -12,6 +12,7 @@ from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.github.branches.sync.branch_sync import BranchSync
 from erp_harness.reports.progress.report.progress_report import ProgressReport
 from erp_harness.tickets.cleanup.branch_verdicts import BranchVerdicts
 from erp_harness.tickets.cleanup.ticket_pruner import TicketPruner
@@ -39,6 +40,7 @@ class TicketsCommand(HarnessCommand):
         approvals (PlanApprovals): The approval of a group's plans.
         pruner (TicketPruner): The cleanup of the worktrees and of ``develop``.
         branches (BranchVerdicts): The verdicts of the branches (TKT-25).
+        syncer (BranchSync): The sync of the local branches with ``origin/develop`` (TKT-25).
         logger (Logger): Logger instance.
 
     Notes:
@@ -55,6 +57,7 @@ class TicketsCommand(HarnessCommand):
             python3 .claude/scripts/tickets/tickets.py watch <refs> [--every 120] [--once]
             python3 .claude/scripts/tickets/tickets.py branches
             python3 .claude/scripts/tickets/tickets.py prune [--dry-run]
+            python3 .claude/scripts/tickets/tickets.py sync [--dry-run]
             python3 .claude/scripts/tickets/tickets.py setup
 
         Every running ticket shares the main checkout and the branch ``feature/tickets``; its files live in
@@ -106,6 +109,14 @@ class TicketsCommand(HarnessCommand):
           uncommitted work included, to a bundle in ``.git/erp/backups/`` (TKT-25). ``--dry-run`` only says what it
           would
           delete.
+        - ``sync``, from the main checkout only and one at a time (``<git common dir>/erp/locks/sync.lock``), fetches
+          ``origin`` with ``--prune``, deletes every 🧹 local branch, its worktree and the leftover ticket folders after
+          the same backup as ``prune``, then rebases every 🌱 live local branch onto ``origin/develop``: in its clean
+          worktree, or in a temporary one beside the main checkout. A branch in a worktree with uncommitted changes,
+          the branch of the main checkout and a rebase that conflicts (aborted) are left, each with a line. It never
+          pushes, and never touches ``develop``, ``master`` or ``feature/tickets``. The ``SessionStart`` hook
+          ``.claude/hooks/session/sync_branches.py`` starts it in the background at every session start.
+          ``--dry-run`` changes nothing. See ``BranchSync``.
         - ``setup`` turns on the GitFlow git hooks of ``.githooks/`` for this clone (TKT-15).
     """
 
@@ -135,6 +146,7 @@ class TicketsCommand(HarnessCommand):
         self.approvals = PlanApprovals(self.groups)
         self.pruner = TicketPruner(self.rule.ledger)
         self.branches = BranchVerdicts(self.rule.done)
+        self.syncer = BranchSync(self.branches)
 
     ############################
     # Internal Helpers Methods #
@@ -163,7 +175,8 @@ class TicketsCommand(HarnessCommand):
         watch.add_argument("--once", action="store_true")
         for name in ("list", "branches", "setup"):
             sub.add_parser(name)
-        sub.add_parser("prune").add_argument("--dry-run", action="store_true")
+        for name in ("prune", "sync"):
+            sub.add_parser(name).add_argument("--dry-run", action="store_true")
         return parser
 
     def _flush_notes(self) -> None:
@@ -312,10 +325,11 @@ class TicketsCommand(HarnessCommand):
             self.rule.ledger.git.command(main, "config", name, value)
         print(f"🪝 GitFlow hooks on ({self.HOOKS_PATH}/), push sets its upstream, fetch prunes deleted branches")
 
-    def _run(self, main: Path, args: argparse.Namespace) -> int:
+    def _run(self, top: Path, main: Path, args: argparse.Namespace) -> int:
         """Run the sub-command parsed.
 
         Args:
+            top (Path): The checkout the command runs in.
             main (Path): The main checkout.
             args (argparse.Namespace): The parsed command line.
 
@@ -345,6 +359,8 @@ class TicketsCommand(HarnessCommand):
                 self.branches.show(verdicts, ref)
             case "prune":
                 self._prune(main, args.dry_run)
+            case "sync":
+                return self.syncer.sync(top, args.dry_run)
             case _:
                 self._setup(main)
         return 0
@@ -364,9 +380,10 @@ class TicketsCommand(HarnessCommand):
         """
         args = self._parser().parse_args(argv)
         git = self.rule.ledger.git
-        main = git.main_checkout(Path(git.command(Path.cwd(), "rev-parse", "--show-toplevel")[1]))
+        top = git.top_of(Path.cwd())
+        main = git.main_checkout(top)
         try:
-            return self._run(main, args)
+            return self._run(top, main, args)
         except SETicketGroupError as error:
             self._flush_notes()
             self.logger.info("Refused the references %s.", " ".join(getattr(args, "refs", [])))

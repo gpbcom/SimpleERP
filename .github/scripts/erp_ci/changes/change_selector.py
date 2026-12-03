@@ -56,6 +56,11 @@ class ChangeSelector:
           exists: ``frontend/packages/i18n``'s tests read the error and refusal codes of the back end and hold the
           front-end catalogue to exactly them, so a code added to ``backend/platform/conf/catalogs/error_codes.yaml``,
           which selects only its service otherwise, would fail them on the next front-end change instead (T1.39).
+        - **Playwright runs only when a front-end image is built** (``e2e``, TKT-6): a change to a front end, to a
+          shared front-end package or to a service's committed OpenAPI document, the API every screen calls, or a
+          shared path, which selects everything (``compose.e2e.yaml``, ``.github/scripts/playwright.sh``). A back-end
+          change that leaves the API as it was builds and scans its image without the 15 to 27 minutes of
+          Playwright, and ``ci.yml`` still runs Playwright on every push to ``develop`` and ``master``.
     """
 
     SERVICE_OPENAPI: ClassVar[str] = "openapi.json"
@@ -312,7 +317,8 @@ class ChangeSelector:
             terraform = set(all_terraform)
             repository = True
             helm = helm_exists
-        self.logger.debug("Selected %d services and %d images.", len(services), len(images))
+        e2e = any(folder in frontend_images for folder in images)
+        self.logger.debug("Selected %d services and %d images, Playwright %s.", len(services), len(images), e2e)
         return ChangeSelection(
             sorted(services),
             sorted(packages),
@@ -321,4 +327,5 @@ class ChangeSelector:
             sorted(images),
             sorted(terraform),
             helm,
+            e2e,
         )

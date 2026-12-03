@@ -150,7 +150,12 @@ class TestChecksE2e:
     @pytest.mark.parametrize(
         ("changed", "tools", "compose", "reason"),
         [
-            (["docs/x.md"], ("docker", "pnpm"), True, "e2e: no image folder, compose.e2e.yaml or front end changed"),
+            (
+                ["docs/x.md"],
+                ("docker", "pnpm"),
+                True,
+                "e2e: CI runs no Playwright for this change: no front end, OpenAPI document or stack changed",
+            ),
             ([SCREEN], ("docker", "pnpm"), False, "e2e: no compose.e2e.yaml in the tree yet"),
             ([SCREEN], ("pnpm",), True, "e2e: docker not installed on the PATH"),
         ],

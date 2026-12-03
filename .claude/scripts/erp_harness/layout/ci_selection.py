@@ -18,6 +18,7 @@ class CiSelection:
     Attributes:
         DETECT_CHANGES (str): CI's selection of the changed parts, relative to the root of a tree.
         TYPESCRIPT (str): The key of CI's selection that lists the front-end projects to check.
+        E2E (str): The key of CI's selection that says whether Playwright runs against the real images.
         TIMEOUT_S (int): How long CI's selection may run.
         scripts (Optional[Path]): The tree whose ``detect_changes.py`` runs, or None for the tree checked.
         failure (Optional[str]): The name of the error that kept the last selection from running, or None.
@@ -37,6 +38,7 @@ class CiSelection:
 
     DETECT_CHANGES: ClassVar[str] = ".github/scripts/changes/detect_changes.py"
     TYPESCRIPT: ClassVar[str] = "typescript"
+    E2E: ClassVar[str] = "e2e"
     TIMEOUT_S: ClassVar[int] = 600
 
     def __init__(self, scripts: Optional[Path] = None, logger: Optional[Logger] = None) -> None:
@@ -109,3 +111,17 @@ class CiSelection:
         """
         value = self.select(root, files).get(self.TYPESCRIPT)
         return [str(folder) for folder in value] if isinstance(value, list) else []
+
+    def e2e(self, root: Path, files: List[str]) -> Optional[bool]:
+        """Tell whether CI runs Playwright against the real images for these files.
+
+        Args:
+            root (Path): The tree checked.
+            files (List[str]): The changed files, relative to the root of the tree.
+
+        Returns:
+            Optional[bool]: CI's answer, or ``None`` when its selection did not run or has no ``e2e`` line (a tree
+            older than it), for the caller to decide.
+        """
+        value = self.select(root, files).get(self.E2E)
+        return value if isinstance(value, bool) else None

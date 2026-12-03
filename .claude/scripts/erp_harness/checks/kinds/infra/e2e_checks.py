@@ -15,6 +15,7 @@ from erp_harness.checks.kinds.infra.e2e.playwright_runs import PlaywrightRuns
 from erp_harness.checks.kinds.infra.image_folders import ImageFolders
 from erp_harness.checks.ticket_checks import TicketChecks
 from erp_harness.checks.trees.clean_trees import CleanTrees
+from erp_harness.layout.ci_selection import CiSelection
 
 
 class E2eChecks(CodeCheck):
@@ -28,11 +29,19 @@ class E2eChecks(CodeCheck):
             (``${ERP_PLATFORM_PORT:-8000}``).
         PLAYWRIGHT_CONFIG (str): The configuration of a front end's Playwright tests, from the front end's folder.
         folders (ImageFolders): Finds the image folders a change reaches.
+        ci (CiSelection): CI's selection, which says whether CI runs Playwright for a change.
         lock (E2eLock): The machine-wide lock the whole step runs under.
         runs (PlaywrightRuns): Runs a front end's Playwright tests, with their serial retry.
         logger (Logger): Logger instance.
 
     Notes:
+        - **It runs when CI runs Playwright for the change, and only then** (TKT-6): CI's selection
+          (``detect_changes.py``, its ``e2e`` line) runs it when a front-end image is built, that is when a front end,
+          a shared front-end package or a service's OpenAPI document changed, or a shared path such as
+          ``compose.e2e.yaml``. A back-end change that leaves the API as it was no longer holds a ticket for the
+          stack and Playwright, as it no longer holds a pull request; ``ci.yml`` runs them on every push to
+          ``develop``. When CI's selection cannot run, the older, wider rule applies: an image folder,
+          ``compose.e2e.yaml`` or a front end changed.
         - CI's images job starts the real images with ``compose.e2e.yaml`` and runs every front end's Playwright tests
           against them; the local checks did neither, so a broken stack or screen was found only after the push
           (LV-P0-11).
@@ -60,6 +69,7 @@ class E2eChecks(CodeCheck):
         folders: Optional[ImageFolders] = None,
         lock: Optional[E2eLock] = None,
         runs: Optional[PlaywrightRuns] = None,
+        ci: Optional[CiSelection] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the end-to-end checks.
@@ -68,12 +78,14 @@ class E2eChecks(CodeCheck):
             folders (Optional[ImageFolders]): Finds the image folders. Defaults to a new one.
             lock (Optional[E2eLock]): The machine-wide lock of the step. Defaults to the repository's.
             runs (Optional[PlaywrightRuns]): Runs the Playwright tests. Defaults to new ones.
+            ci (Optional[CiSelection]): CI's selection. Defaults to the one of the tree checked.
             logger (Optional[Logger]): Logger instance.
         """
         self.folders = folders if folders else ImageFolders()
         self.lock = lock if lock else E2eLock()
         self.runs = runs if runs else PlaywrightRuns()
         self.logger = logger if logger else getLogger(__name__)
+        self.ci = ci if ci else CiSelection(logger=self.logger)
 
     ############################
     # Internal Helpers Methods #
@@ -114,15 +126,20 @@ class E2eChecks(CodeCheck):
     ############################
 
     def e2e_changed(self, changed: List[str], root: Path) -> bool:
-        """Tell whether a change reaches the end-to-end tests: an image folder, ``compose.e2e.yaml`` or a front end.
+        """Tell whether a change reaches the end-to-end tests, as CI's selection decides.
 
         Args:
             changed (List[str]): The files the ticket changed.
             root (Path): The tree the checks run in.
 
         Returns:
-            bool: True when the stack or a screen may behave differently.
+            bool: CI's ``e2e`` answer; without one, True when an image folder, ``compose.e2e.yaml`` or a front end
+            changed.
         """
+        selected = self.ci.e2e(root, changed)
+        if selected is not None:
+            self.logger.debug("CI's selection runs Playwright for this change: %s.", selected)
+            return selected
         return bool(self.folders.image_folders(changed, root)) or any(
             name == self.E2E_COMPOSE or name.startswith("frontend/") for name in changed
         )
@@ -179,7 +196,7 @@ class E2eChecks(CodeCheck):
         name = "e2e"
         root = checks.root
         if not self.e2e_changed(changed, root):
-            checks.skip(name, "no image folder, compose.e2e.yaml or front end changed")
+            checks.skip(name, "CI runs no Playwright for this change: no front end, OpenAPI document or stack changed")
             return
         if not (root / self.E2E_COMPOSE).is_file():
             checks.skip(name, f"no {self.E2E_COMPOSE} in the tree yet")

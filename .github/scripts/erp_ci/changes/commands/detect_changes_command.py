@@ -28,7 +28,7 @@ class DetectChangesCommand(CiCommand):
             git diff --name-only <base> <head> | python3 .github/scripts/changes/detect_changes.py [--root <repo root>]
             python3 .github/scripts/changes/detect_changes.py --all [--root <repo root>]
 
-        It prints seven ``key=value`` lines for ``$GITHUB_OUTPUT``, in this order:
+        It prints eight ``key=value`` lines for ``$GITHUB_OUTPUT``, in this order:
 
         - ``services``: a compact JSON list of the service folders to check;
         - ``packages``: a compact JSON list of the shared Python packages to check (``backend/models``,
@@ -44,7 +44,9 @@ class DetectChangesCommand(CiCommand):
           ``infra/terraform/`` selects all of them, because the modules are shared, and sets ``repository``;
         - ``helm``: ``true`` when ``infra/helm/Chart.yaml`` exists and a changed path is under ``infra/helm/`` or
           everything is selected. A change under ``infra/helm/`` also sets ``repository``, because the chart tests
-          live in ``tests/infra/helm/``, but only once the umbrella chart exists.
+          live in ``tests/infra/helm/``, but only once the umbrella chart exists;
+        - ``e2e``: ``true`` when Playwright runs against the real images: a front-end image is selected (a change to
+          a front end, a shared front-end package or a service's OpenAPI document), or everything is.
 
         A changed committed OpenAPI document of a service (``<service>/openapi.json``) selects, besides the service
         and its image, what a change under ``frontend/packages/`` selects: every front-end project with a
@@ -71,9 +73,9 @@ class DetectChangesCommand(CiCommand):
         that exists. ``--all`` does the same without reading stdin. A folder that does not exist yet is never listed, so
         every list is empty on a repository with no service and no front end.
 
-        The seven ``key=value`` lines are written for ``$GITHUB_OUTPUT``, in this order: ``services``, ``packages``,
-        ``typescript``, ``repository``, ``images`` (a list of ``{"folder": ..., "name": ...}``), ``terraform`` and
-        ``helm``. ``--all`` selects everything that exists without reading stdin.
+        The eight ``key=value`` lines are written for ``$GITHUB_OUTPUT``, in this order: ``services``, ``packages``,
+        ``typescript``, ``repository``, ``images`` (a list of ``{"folder": ..., "name": ...}``), ``terraform``,
+        ``helm`` and ``e2e``. ``--all`` selects everything that exists without reading stdin.
     """
 
     USAGE: ClassVar[str] = "usage: detect_changes.py [--root <repo root>] [--all]"
@@ -135,7 +137,7 @@ class DetectChangesCommand(CiCommand):
     ############################
 
     def handle(self, argv: List[str]) -> int:
-        """Print the seven output lines for the changed paths on stdin.
+        """Print the eight output lines for the changed paths on stdin.
 
         Args:
             argv (List[str]): ``[--root <repo root>] [--all]``.
@@ -159,4 +161,5 @@ class DetectChangesCommand(CiCommand):
         print(f"images={self._compact(images)}")
         print(f"terraform={self._compact(selection.terraform)}")
         print(f"helm={str(selection.helm).lower()}")
+        print(f"e2e={str(selection.e2e).lower()}")
         return 0

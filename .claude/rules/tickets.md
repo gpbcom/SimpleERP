@@ -81,7 +81,8 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
   `CLAUDE_CONFIG_DIR` when it is set.
 - <a id="tkt-25"></a>[**TKT-25**](../../docs/harness/rules/tkt-25.md) **A branch lives as long as its work.** Every
   branch has one verdict (`tickets.py branches`): only a 🌱 live one is rebased onto `develop`; `prune` deletes the 🧹
-  ones after a backup bundle; `develop` and `master` are never rewritten.
+  ones after a backup bundle; `develop` and `master` are never rewritten. After a merge, GitHub rebases the open pull
+  requests and each session start runs `tickets.py sync`, which prunes and rebases the local branches.
 - <a id="tkt-26"></a>[**TKT-26**](../../docs/harness/rules/tkt-26.md) **A release reaches master by itself.** `/release`
   starts `release.yml` on `develop`: every suite runs, the changelog, release notes and test reports are written on
   `release/<version>`, and `automerge.yml` merges, tags, publishes and brings it back.

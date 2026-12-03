@@ -36,8 +36,8 @@ the code, in `.claude/`.
   `/ticket-run <ID>` runs the plan, then stops for the person's code review (TKT-18); the next run commits it once
   and opens its pull request to `develop` (TKT-5, TKT-15). Several run at once in the main checkout, on
   `feature/tickets`, under the start rule (TKT-16); `/issue-plan` and `/issue-run` take a group (TKT-20).
-- **Commands:** `python3 .claude/scripts/tickets/tickets.py list|prune|branches|setup` (open tickets, cleanup, branch
-  verdicts, the git hooks once per clone), `/board` (TKT-17), `/release` (TKT-26), and
+- **Commands:** `python3 .claude/scripts/tickets/tickets.py list|prune|branches|sync|setup` (open tickets, cleanup,
+  branch verdicts, pruning and rebasing, the git hooks once per clone), `/board` (TKT-17), `/release` (TKT-26), and
   `python3 .claude/scripts/github/publish.py --title "<title>" --body-file <file>` to push a branch with its
   `automerge` pull request (TKT-28).
 - **Progress every 2 minutes** (TKT-9): when a ticket workflow starts, arm the Monitor tool with

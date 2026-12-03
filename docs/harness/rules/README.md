@@ -69,7 +69,7 @@ How parts of the harness work, beyond what one rule says:
 | [TKT-22](tkt-22.md) | Every rule names what enforces it, and more than a reading alone |
 | [TKT-23](tkt-23.md) | "Done" has one definition, and every harness command can run again safely |
 | [TKT-24](tkt-24.md) | Harness scripts run anywhere: a shallow CI checkout, no local develop, no GitHub |
-| [TKT-25](tkt-25.md) | A branch lives as long as its work: only a live branch is rebased, the rest is deleted after a backup, and `master` is never rewritten |
+| [TKT-25](tkt-25.md) | A branch lives as long as its work: only a live branch is rebased, by itself after each merge, the rest is deleted after a backup, and `master` is never rewritten |
 | [TKT-26](tkt-26.md) | A release reaches `master` by itself, with its changelog, its release notes and its test reports |
 | [TKT-27](tkt-27.md) | The harness cleans up after itself: every temporary file, folder, worktree and process goes when its run ends, even a killed one |
 | [TKT-28](tkt-28.md) | Every branch of the person's work is pushed with its pull request labelled `automerge`, without asking first |

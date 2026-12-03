@@ -10,6 +10,7 @@ from typing import ClassVar, Dict, List, Optional, Set
 from erp_harness.github.branches.branch_judge import BranchJudge
 from erp_harness.github.branches.models.branch_kind import BranchKind
 from erp_harness.github.branches.models.branch_verdict import BranchVerdict
+from erp_harness.github.branches.workers.worker_usage import WorkerUsage
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 
@@ -22,11 +23,14 @@ class BranchClassifier:
         git (TicketGit): Runs git.
         homes (TicketHomes): Finds the folder of the tickets' own worktrees.
         judge (BranchJudge): Judges one branch.
+        workers (WorkerUsage): Reads what still uses the workers' worktrees.
         logger (Logger): Logger instance.
 
     Notes:
         - The branch checked out in the main checkout, and a branch another worktree has checked out (a worker's
-          excepted), are open: someone works on them.
+          excepted), are open: someone works on them. Their verdict keeps, as ``own_kind``, the one their commits
+          alone give.
+        - A worker's branch is open while its worktree is in use, read once per classification (``WorkerUsage``).
     """
 
     REMOTE_PREFIX: ClassVar[str] = f"refs/remotes/{TicketGit.REMOTE}/"
@@ -36,6 +40,7 @@ class BranchClassifier:
         git: Optional[TicketGit] = None,
         homes: Optional[TicketHomes] = None,
         judge: Optional[BranchJudge] = None,
+        workers: Optional[WorkerUsage] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the classifier.
@@ -44,11 +49,13 @@ class BranchClassifier:
             git (Optional[TicketGit]): Runs git. Defaults to a new one.
             homes (Optional[TicketHomes]): Finds the tickets' folder. Defaults to one on ``git``.
             judge (Optional[BranchJudge]): Judges one branch. Defaults to one on ``git``.
+            workers (Optional[WorkerUsage]): Reads what uses the workers' worktrees. Defaults to one on ``git``.
             logger (Optional[Logger]): Logger instance.
         """
         self.git = git if git else TicketGit()
         self.homes = homes if homes else TicketHomes(self.git)
         self.judge = judge if judge else BranchJudge(self.git)
+        self.workers = workers if workers else WorkerUsage(self.git)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -71,19 +78,24 @@ class BranchClassifier:
         current = self.git.command(main, "branch", "--show-current")[1]
         found: List[BranchVerdict] = []
         local = self.git.command(main, "for-each-ref", "--format=%(refname:short)", "refs/heads")[1].splitlines()
+        use = self.workers.in_use(main, open_ids)
         for branch in sorted(local):
-            verdict = self.judge.judge(main, ref, branch, done, open_ids, remote=False)
-            if branch == current and verdict.kind not in (BranchKind.PROTECTED, BranchKind.OPEN):
-                verdict = BranchVerdict(branch, BranchKind.OPEN, "checked out in the main checkout")
             path = checked_out.get(branch)
+            worker = branch.startswith(TicketHomes.WORKTREE_BRANCH_PREFIX)
+            in_use = use.reason(branch, path) if worker else None
+            verdict = self.judge.judge(main, ref, branch, done, open_ids, remote=False, in_use=in_use)
+            own_kind = verdict.kind if verdict.kind != BranchKind.OPEN else None
+            if branch == current and verdict.kind not in (BranchKind.PROTECTED, BranchKind.OPEN):
+                verdict = BranchVerdict(branch, BranchKind.OPEN, "checked out in the main checkout", own_kind=own_kind)
             if path is not None and path.resolve() != main.resolve():
                 verdict = replace(verdict, worktree=path)
-                elsewhere = (
-                    not branch.startswith(TicketHomes.WORKTREE_BRANCH_PREFIX) and verdict.kind != BranchKind.PROTECTED
-                )
-                if elsewhere:
+                if not worker and verdict.kind != BranchKind.PROTECTED:
                     verdict = BranchVerdict(
-                        branch, BranchKind.OPEN, f"checked out in {path}: someone works on it", worktree=path
+                        branch,
+                        BranchKind.OPEN,
+                        f"checked out in {path}: someone works on it",
+                        worktree=path,
+                        own_kind=own_kind,
                     )
             found.append(verdict)
         remote_refs = self.git.command(main, "for-each-ref", "--format=%(refname)", self.REMOTE_PREFIX)[1].splitlines()

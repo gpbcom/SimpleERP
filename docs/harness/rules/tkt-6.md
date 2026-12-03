@@ -79,8 +79,18 @@ applicable. **CI's builds upgrade the OS packages outside the layer cache**: eac
 `.github/workflows/images.yml` gives it the run's ID and attempt in both of its builds, so that layer never comes
 back `CACHED` from the actions cache and the security fixes published since reach the image, while the build
 stages above it stay cached (#1012 failed Trivy on a CVE Alpine had already fixed, from a cached `apk upgrade`).
-**A ticket that changes an image folder, `compose.e2e.yaml` or a front end also runs CI's end-to-end job
-before the push** (LV-P0-11: #888, #894 and #900 failed a check only after it): `compose up` starts the stack of
+**Playwright runs only when a front-end image is built** (the person's request of 2026-12-03, to merge faster: CI's
+end-to-end job took 15 to 27 minutes on every pull request that built any image). CI's selection
+(`detect_changes.py`, its `e2e` line) asks for it when a front end, a shared front-end package or a service's
+committed OpenAPI document changed, the API every screen calls, or a shared path that selects everything
+(`compose.e2e.yaml`, `.github/scripts/playwright.sh`); `ci.yml` passes it to `images.yml`, whose `e2e` job runs only
+then, and always on a push to `develop` or `master` made by a person, the runs that publish images. A back-end change
+that leaves the API as it was builds and scans its image without Playwright. **The committed OpenAPI document is
+deterministic**, since its change decides that run: `python.yml` runs `export_openapi.py --check` on each service
+that commits one, under two hash seeds, and fails unless the document is, byte for byte, what the export writes.
+**A ticket for which CI runs Playwright also runs CI's end-to-end job before the push**, as CI's selection decides it
+(`E2eChecks` asks `CiSelection`; without it, a change to an image folder, `compose.e2e.yaml` or a front end does)
+(LV-P0-11: #888, #894 and #900 failed a check only after it): `compose up` starts the stack of
 `compose.e2e.yaml` from the clean tree, its images built from it and named after the checks' process, on free ports
 under its own project name, then each front end with an `e2e/` folder runs `playwright test` against it with
 `ERP_E2E_BASE_URL` set to its own port (checks `compose up`, `playwright install <app>`, `playwright <app>`); the
@@ -125,7 +135,13 @@ repaired by hand in a bridge pull request, and T1.17 took three verifier rounds 
 free, 33 of 282 Playwright tests failed on timeouts only (they passed in 2 to 6 s in the other theme), and the fixers
 sent to those test files started weakening the tests before the coordinator stopped the run.
 
-**Check:** `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
+**Check:** `tests/ci/detect_changes/e2e/` (a front end, a shared front-end package, an OpenAPI document or a shared
+path runs Playwright, a back-end change that keeps the API does not), `tests/harness/checks/e2e_selection/` (the
+checks run the stack exactly when CI does), `tests/ci/workflows/test_ci_workflow.py` and
+`tests/ci/workflows/checks/test_images_workflow.py` (the `e2e` switch, always on where images are published) and
+`tests/ci/export_openapi/test_export_openapi_check.py` with `tests/ci/workflows/checks/test_python_workflow.py` (the
+document is checked byte for byte under two hash seeds, and a document built from a set fails) pass;
+`/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
 `tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
 tree, `tests/harness/checks/runs/test_checks_front_end.py` that a change to
 `backend/models/conf/catalogs/error_codes.yaml` checks `frontend/packages/i18n`, those of

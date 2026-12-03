@@ -3,6 +3,9 @@ name: ci
 # The entry point of the pipeline (AGENT.md, "CI/CD"): detect what changed, check only that (python.yml,
 # typescript.yml, terraform.yml, helm.yml), then build, scan, sign and test the changed images (images.yml),
 # published from develop and master only. The `result` job is the one check that says whether the whole run passed.
+# Playwright runs only when a front-end image is built (the `e2e` output of detect_changes.py: a front end, a shared
+# front-end package or a service's OpenAPI document changed), and on every push to develop and master, the runs that
+# publish images, so a back-end change that broke a screen is still found there (TKT-6).
 
 on:
   push:
@@ -38,6 +41,8 @@ jobs:
       terraform: ${{ steps.detect.outputs.terraform }}
       helm: ${{ steps.detect.outputs.helm }}
       images: ${{ steps.detect.outputs.images }}
+      e2e: ${{ steps.detect.outputs.e2e }}
+      base: ${{ steps.detect.outputs.base }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,6 +67,7 @@ jobs:
             python3 .github/scripts/changes/detect_changes.py --all >> "$GITHUB_OUTPUT"
           else
             git diff --name-only "$BASE" "$HEAD_SHA" | python3 .github/scripts/changes/detect_changes.py >> "$GITHUB_OUTPUT"
+            echo "base=$BASE" >> "$GITHUB_OUTPUT"
           fi
           echo "Selected:"
           cat "$GITHUB_OUTPUT"
@@ -106,10 +112,45 @@ jobs:
       id-token: write
     with:
       images: ${{ needs.changes.outputs.images }}
+      e2e: ${{ needs.changes.outputs.e2e == 'true' || (github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master')) }}
       publish: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master') }}
 
+  # TKT-29: every README and the stamp of its graph, then the graphs a change reaches redrawn with the pinned
+  # graphify and compared byte for byte with the committed ones, on every run, whatever changed: a back-end pull
+  # request with a stale or hand-edited graph fails here, not in a review round. Without a base, every graph is redrawn.
+  graphs:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Check every README and the stamp of its graph
+        run: python3 .claude/scripts/docs/readmes.py check
+      - name: Redraw the graphs the change reaches and compare them with the committed ones
+        env:
+          BASE: ${{ needs.changes.outputs.base }}
+        run: |
+          if [ -z "$BASE" ]; then
+            python3 .claude/scripts/docs/readmes.py verify --keep "$RUNNER_TEMP/graphs"
+          else
+            git diff --name-only "$BASE" "$GITHUB_SHA" |
+              python3 .claude/scripts/docs/readmes.py verify --changed --keep "$RUNNER_TEMP/graphs"
+          fi
+      - name: Upload the graphs CI drew that differ from the committed ones
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: graphs-drawn-by-ci
+          path: ${{ runner.temp }}/graphs
+          if-no-files-found: ignore
+          retention-days: 7
+
   result:
-    needs: [changes, python, typescript, terraform, helm, images]
+    needs: [changes, python, typescript, terraform, helm, images, graphs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

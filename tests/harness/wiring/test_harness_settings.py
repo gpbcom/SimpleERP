@@ -79,3 +79,14 @@ class TestHarnessSettings:
             ]
             assert commands, tool
             assert all(isinstance(hook.get("timeout"), int) for hook in commands)
+
+    def test_session_start_syncs_the_branches_in_the_background(self) -> None:
+        commands = [
+            hook
+            for hook in self.hook_commands("SessionStart")
+            if hook.get("type") == "command"
+            and "$CLAUDE_PROJECT_DIR" in str(hook.get("command"))
+            and ".claude/hooks/session/sync_branches.py" in str(hook.get("command"))
+        ]
+        assert commands
+        assert all(isinstance(hook.get("timeout"), int) and int(str(hook.get("timeout"))) <= 10 for hook in commands)

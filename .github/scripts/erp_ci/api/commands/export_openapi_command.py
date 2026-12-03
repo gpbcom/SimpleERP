@@ -13,7 +13,7 @@ from erp_ci.commands.ci_command import CiCommand
 
 
 class ExportOpenapiCommand(CiCommand):
-    """The command ``export_openapi.py``: write the committed OpenAPI document of a service (REQ-T05-01, D406).
+    """The command ``export_openapi.py``: write or check the committed OpenAPI document of a service (REQ-T05-01).
 
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
@@ -21,23 +21,23 @@ class ExportOpenapiCommand(CiCommand):
 
     Notes:
         Usage:
-            uv run --package <service> python .github/scripts/api/export_openapi.py <service folder>
+            uv run --package <service> python .github/scripts/api/export_openapi.py [--check] <service folder>
 
         A service has no command line: its FastAPI application serves its OpenAPI, and this script writes the committed
         copy. It finds the one package of ``<service folder>/src/``, changes the working folder to the service folder,
         imports ``<package>.api.app_factory``, calls ``AppFactory.create()`` and writes ``app.openapi()`` to ``<service
         folder>/openapi.json``, indented, unescaped, in UTF-8 and ending with a newline.
 
-        It prints ``Wrote <service folder>/openapi.json.`` and exits 0. It exits 2 with one line on stderr for a missing
-        argument, a folder without exactly one package, or a failed import or factory. It never prints the document.
-
-
         It prints ``Wrote <service folder>/openapi.json.`` and exits 0. It exits 2 with one line on stderr for a
         missing argument, a folder without exactly one package, or a failed import or factory. It never prints the
         document.
+
+        With ``--check`` it writes nothing: it exits 0 when the committed document is, byte for byte, what it would
+        write, and 1 with the command that regenerates it otherwise. CI runs it under two hash seeds (``python.yml``),
+        so that a document that is not deterministic fails as surely as a stale one.
     """
 
-    USAGE: ClassVar[str] = "Usage: export_openapi.py <service folder>"
+    USAGE: ClassVar[str] = "Usage: export_openapi.py [--check] <service folder>"
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
         """Create the command.
@@ -52,22 +52,38 @@ class ExportOpenapiCommand(CiCommand):
     ############################
 
     def handle(self, argv: List[str]) -> int:
-        """Export the OpenAPI document of the service named on the command line.
+        """Export, or check, the OpenAPI document of the service named on the command line.
 
         Args:
-            argv (List[str]): The service folder.
+            argv (List[str]): ``--check`` or not, then the service folder.
 
         Returns:
-            int: 0 once the document is written, 2 otherwise.
+            int: 0 once the document is written or found current, 1 when ``--check`` finds it is not, 2 otherwise.
         """
-        if len(argv) != 1:
+        check = argv[:1] == ["--check"]
+        names = argv[1:] if check else argv
+        if len(names) != 1 or names[0].startswith("-"):
+            self.logger.info("Refused the arguments of export_openapi.py.")
             print(self.USAGE, file=sys.stderr)
             return 2
-        argument = argv[0].rstrip("/") or argv[0]
+        argument = names[0].rstrip("/") or names[0]
+        exporter = OpenapiExporter(self.logger)
         try:
-            OpenapiExporter().export(Path(argument).resolve(), argument)
+            if not check:
+                exporter.export(Path(argument).resolve(), argument)
+                print(f"Wrote {argument}/openapi.json.")
+                return 0
+            current = exporter.is_current(Path(argument).resolve(), argument)
         except SEOpenapiError as error:
             print(str(error), file=sys.stderr)
             return 2
-        print(f"Wrote {argument}/openapi.json.")
-        return 0
+        if current:
+            print(f"{argument}/openapi.json is the exported document.")
+            return 0
+        print(
+            f"{argument}/openapi.json is not, byte for byte, the exported document. "  # noqa: E501
+            f"Regenerate it with: uv run --package {Path(argument).name} python "
+            f".github/scripts/api/export_openapi.py {argument}",
+            file=sys.stderr,
+        )
+        return 1
