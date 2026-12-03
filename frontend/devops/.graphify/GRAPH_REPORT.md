@@ -1,7 +1,7 @@
 # Graph Report - devops
 
 ## Corpus Check
-- 238 files · ~58,232 words
+- 238 files · ~58,235 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
