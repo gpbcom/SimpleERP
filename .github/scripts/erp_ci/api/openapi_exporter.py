@@ -26,6 +26,11 @@ class OpenapiExporter:
           indented, unescaped, in UTF-8 and ending with a newline.
         - **The package comes from the environment** (``uv run --package <service>``), not from ``sys.path``: the
           export never edits the import path of the process.
+        - **The document is deterministic, and CI holds it so** (TKT-6): a change to a committed document runs
+          Playwright against the real images and regenerates the api-client, so a document whose bytes moved with
+          no change to the API, from a hash seed, a set or a format, would cost a 15 to 27 minute run for nothing.
+          ``render`` is the one place the text is made; ``is_current`` compares the committed bytes with it, never
+          the parsed JSON, and ``python.yml`` runs it under two hash seeds for every service that commits a document.
         - **Any failure of the import or of the factory is reported**, whatever its type, because the service's own
           code runs here and the CI needs one line, not a traceback. Both failures are logged at ``INFO``: the
           command prints the message itself.
@@ -63,12 +68,15 @@ class OpenapiExporter:
     # Publicly Exposed Methods #
     ############################
 
-    def export(self, folder: Path, argument: str) -> None:
-        """Write ``<folder>/openapi.json`` from the application of the service.
+    def render(self, folder: Path, argument: str) -> str:
+        """Return the text of the OpenAPI document of the service, as it is committed.
 
         Args:
             folder (Path): The service folder, resolved.
             argument (str): The service folder as the caller wrote it, for the messages.
+
+        Returns:
+            str: ``app.openapi()``, indented, unescaped and ending with a newline.
 
         Raises:
             SEOpenapiPackageCountError: ``<folder>/src`` does not hold exactly one package.
@@ -88,5 +96,41 @@ class OpenapiExporter:
             raise SEOpenapiExportFailedError(
                 f"Cannot export {argument}: {type(error).__name__}: {' '.join(str(error).split())}"
             ) from error
+        self.logger.debug("Rendered the OpenAPI document of %s.", packages[0])
+        return text
+
+    def export(self, folder: Path, argument: str) -> None:
+        """Write ``<folder>/openapi.json`` from the application of the service.
+
+        Args:
+            folder (Path): The service folder, resolved.
+            argument (str): The service folder as the caller wrote it, for the messages.
+
+        Raises:
+            SEOpenapiPackageCountError: ``<folder>/src`` does not hold exactly one package.
+            SEOpenapiExportFailedError: The import, the factory or the document failed.
+        """
+        text = self.render(folder, argument)
         (folder / self.DOCUMENT).write_text(text, encoding="utf-8", newline="\n")
-        self.logger.info("Wrote the OpenAPI document of %s.", packages[0])
+        self.logger.info("Wrote the OpenAPI document of %s.", argument)
+
+    def is_current(self, folder: Path, argument: str) -> bool:
+        """Tell whether ``<folder>/openapi.json`` holds, byte for byte, what ``export`` would write now.
+
+        Args:
+            folder (Path): The service folder, resolved.
+            argument (str): The service folder as the caller wrote it, for the messages.
+
+        Returns:
+            bool: True when the committed document exists and is the exact text; it is never written.
+
+        Raises:
+            SEOpenapiPackageCountError: ``<folder>/src`` does not hold exactly one package.
+            SEOpenapiExportFailedError: The import, the factory or the document failed.
+        """
+        committed = folder / self.DOCUMENT
+        text = self.render(folder, argument)
+        current = committed.is_file() and committed.read_bytes() == text.encode("utf-8")
+        if not current:
+            self.logger.warning("The committed OpenAPI document of %s is not the exported one.", argument)
+        return current

@@ -10,7 +10,7 @@ import pytest
 from pydantic import JsonValue
 
 # First-party imports
-from tests.ci.workflows.helpers import ROOT, SCRIPTS, jobs, steps, triggers, with_of, workflow
+from tests.ci.workflows.helpers import ROOT, SCRIPTS, jobs, runs, step_using, steps, triggers, with_of, workflow
 
 NAME = "ci.yml"
 
@@ -24,8 +24,9 @@ class TestCiWorkflow:
         "terraform",
         "helm",
         "images",
+        "e2e",
     }
-    JOBS: ClassVar[Set[str]] = {"changes", "python", "typescript", "terraform", "helm", "images", "result"}
+    JOBS: ClassVar[Set[str]] = {"changes", "python", "typescript", "terraform", "helm", "images", "graphs", "result"}
     PUSH_BRANCHES: ClassVar[List[str]] = ["master", "develop", "release/**", "hotfix/**", "feature/**", "bugfix/**"]
     PULL_REQUEST_BASES: ClassVar[List[str]] = ["develop", "master", "release/**"]
     CHECK_JOBS: ClassVar[Set[str]] = {"changes", "python", "typescript", "terraform"}
@@ -72,7 +73,7 @@ class TestCiWorkflow:
         )
         printed = {line.split("=", 1)[0] for line in result.stdout.splitlines()}
         outputs = cast(Dict[str, str], jobs(NAME)["changes"]["outputs"])
-        assert set(outputs) == printed == self.OUTPUT_KEYS
+        assert set(outputs) - {"base"} == printed == self.OUTPUT_KEYS
         for key, value in outputs.items():
             assert value == "${{ steps.detect.outputs." + key + " }}"
 
@@ -133,3 +134,28 @@ class TestCiWorkflow:
         run = " ".join(str(step.get("run", "")) for step in steps(NAME, "result"))
         assert "failure|cancelled" in run
         assert "exit 1" in run
+
+    def test_the_changes_job_gives_the_base_it_compared_with_only_when_it_had_one(self) -> None:
+        assert jobs(NAME)["changes"]["outputs"]["base"] == "${{ steps.detect.outputs.base }}"
+        [detect] = [step for step in steps(NAME, "changes") if step.get("id") == "detect"]
+        run = str(detect["run"])
+        assert 'echo "base=$BASE" >> "$GITHUB_OUTPUT"' in run
+        assert run.index("--all") < run.index("base=$BASE")
+
+    def test_playwright_runs_when_the_change_builds_a_front_end_image_and_on_every_publishing_push(self) -> None:
+        e2e = str(cast(Dict[str, str], jobs(NAME)["images"]["with"])["e2e"])
+        assert "needs.changes.outputs.e2e == 'true'" in e2e
+        for expected in self.PUBLISH_CONDITIONS:
+            assert expected in e2e
+
+    def test_the_graphs_job_checks_every_readme_then_redraws_what_the_change_reaches(self) -> None:
+        graphs = jobs(NAME)["graphs"]
+        assert graphs["needs"] == "changes"
+        assert "if" not in graphs
+        assert with_of(steps(NAME, "graphs")[0])["fetch-depth"] == 0
+        assert step_using(NAME, "graphs", "astral-sh/setup-uv")
+        run = runs(NAME, "graphs")
+        assert "python3 .claude/scripts/docs/readmes.py check" in run
+        assert "| python3 .claude/scripts/docs/readmes.py verify --changed" in run
+        assert "python3 .claude/scripts/docs/readmes.py verify\n" in run
+        assert run.index("readmes.py check") < run.index("readmes.py verify")

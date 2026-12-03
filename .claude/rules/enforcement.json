@@ -361,6 +361,41 @@
         "kind": "agent",
         "path": ".claude/agents/verifier.md",
         "what": "the verifier runs checks.py once in the foreground and reports a timeout as an environment failure, never relaunching it"
+      },
+      {
+        "kind": "script",
+        "path": ".github/scripts/erp_ci/changes/change_selector.py",
+        "what": "selects e2e: Playwright runs only when a front-end image is built, or everything is"
+      },
+      {
+        "kind": "workflow",
+        "path": ".github/workflows/images.yml",
+        "what": "runs the e2e job only when ci.yml asks for it, always where images are published"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/erp_harness/checks/kinds/infra/e2e_checks.py",
+        "what": "runs the stack and Playwright before the push exactly when CI's selection does"
+      },
+      {
+        "kind": "workflow",
+        "path": ".github/workflows/python.yml",
+        "what": "checks each committed openapi.json byte for byte under two hash seeds (export_openapi.py --check)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/detect_changes/e2e/test_e2e_changes.py",
+        "what": "which changes run Playwright and which do not"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/e2e_selection/test_e2e_selection.py",
+        "what": "the checks follow CI's e2e selection"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/export_openapi/test_export_openapi_check.py",
+        "what": "a stale, reformatted or seed-dependent OpenAPI document fails the check"
       }
     ],
     "TKT-7": [
@@ -615,6 +650,31 @@
         "kind": "test",
         "path": "tests/harness/format_edited/test_format_edited.py",
         "what": "the format hook"
+      },
+      {
+        "kind": "hook",
+        "path": ".githooks/pre-commit",
+        "what": "runs gitflow.py pre-commit, then tidy_staged.py, which formats the staged Python files and redraws stale graphs"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/erp_harness/layout/derived_files.py",
+        "what": "formats the ticket's Python files and redraws stale graphs at integrate, checks.py and finish"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tidy_staged/test_staged_tidier.py",
+        "what": "the pre-commit step formats, stages, refuses partly staged work and lets a missing tool through"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/layout/test_derived_files.py",
+        "what": "the refresh formats the changed Python files and redraws stale leaf graphs"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/finish_modes/test_finish_modes.py",
+        "what": "finish commits a rewritten file with its own mode"
       }
     ],
     "TKT-14": [
@@ -1134,6 +1194,36 @@
         "kind": "test",
         "path": "tests/harness/tickets/prune/test_prune_lfs.py",
         "what": "the backup of a worktree runs no LFS filter there, and keeps its uncommitted work and its LFS pointers"
+      },
+      {
+        "kind": "workflow",
+        "path": ".github/workflows/rebase-branches.yml",
+        "what": "after each merge, GitHub rebases every open pull request to develop that is behind it"
+      },
+      {
+        "kind": "hook",
+        "path": ".claude/hooks/session/sync_branches.py",
+        "what": "each session start runs tickets.py sync in the background"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/sync/test_sync.py",
+        "what": "sync prunes, rebases, leaves dirty or conflicting branches, never pushes, does nothing twice"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/sync/test_worker_branches.py",
+        "what": "a worker branch is open only while its worktree is in use"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/sync_branches/test_sync_branches.py",
+        "what": "the session hook returns at once and stays off in CI, in a linked worktree or when turned off"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/workflows/branches/test_rebase_branches_workflow.py",
+        "what": "the GitHub rebase: its triggers, token, REBASE method and the branches it leaves"
       }
     ],
     "TKT-26": [
@@ -1302,6 +1392,21 @@
         "kind": "test",
         "path": "tests/harness/checks/derived/test_checks_derived.py",
         "what": "checks.py writes the derived files again in its clean tree before the checks, never in the main checkout, and only when the ticket changed Python code"
+      },
+      {
+        "kind": "workflow",
+        "path": ".github/workflows/ci.yml",
+        "what": "the graphs job checks every README, then redraws the graphs a change reaches and compares them byte for byte"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/erp_harness/docs/graph_verifier.py",
+        "what": "redraws a graph with the pinned graphify and compares it with the committed one"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/docs/verify/test_graph_verifier.py",
+        "what": "an edited or missing graph fails, the committed one is written back"
       }
     ],
     "TKT-30": [

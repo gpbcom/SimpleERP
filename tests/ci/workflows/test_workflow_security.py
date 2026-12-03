@@ -34,6 +34,7 @@ class TestWorkflowSecurity:
         "images.yml",
         "python.yml",
         "qa-ci.yml",
+        "rebase-branches.yml",
         "release.yml",
         "revisions.yml",
         "spec-checks.yml",

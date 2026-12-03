@@ -99,3 +99,16 @@ class TestPythonWorkflow:
 
     def test_the_bruno_check_reads_no_input_directly(self) -> None:
         assert "${{ inputs" not in str(self.bruno_step().get("run", ""))
+
+    def test_the_services_job_checks_the_openapi_document_byte_for_byte_under_two_hash_seeds(self) -> None:
+        names = [step.get("name") for step in steps(NAME, "services")]
+        name = "OpenAPI document deterministic and up to date"
+        assert names.index(name) > names.index("Install the workspace")
+        [step] = [step for step in steps(NAME, "services") if step.get("name") == name]
+        assert "if" not in step
+        assert "continue-on-error" not in step
+        run = str(step["run"])
+        assert "for seed in 0 1; do" in run
+        assert 'PYTHONHASHSEED="$seed"' in run
+        assert '.github/scripts/api/export_openapi.py --check "$FOLDER"' in run
+        assert "${{ inputs" not in run

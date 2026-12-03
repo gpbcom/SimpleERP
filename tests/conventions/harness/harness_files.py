@@ -27,7 +27,7 @@ class HarnessFiles:
 
     GLOBS: ClassVar[Tuple[str, ...]] = (
         ".claude/scripts/**/*.py",
-        ".claude/hooks/*.py",
+        ".claude/hooks/**/*.py",
         ".claude/skills/*/scripts/*.py",
         ".github/scripts/**/*.py",
     )

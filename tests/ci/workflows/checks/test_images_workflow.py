@@ -30,11 +30,16 @@ class TestImagesWorkflow:
         [found] = [step for step in steps(NAME, job) if step.get("name") == name]
         return found
 
-    def test_it_is_a_reusable_workflow_taking_the_images_and_the_publish_switch(self) -> None:
+    def test_it_is_a_reusable_workflow_taking_the_images_and_the_e2e_and_publish_switches(self) -> None:
         assert list(triggers(NAME)) == ["workflow_call"]
         inputs = cast(Dict[str, Dict[str, JsonValue]], triggers(NAME)["workflow_call"]["inputs"])
-        assert set(inputs) == {"images", "publish"}
+        assert set(inputs) == {"images", "e2e", "publish"}
         assert inputs["publish"]["default"] is False
+        assert inputs["e2e"]["default"] is True
+
+    def test_e2e_runs_only_when_asked_and_publish_needs_it(self) -> None:
+        assert jobs(NAME)["e2e"]["if"] == "inputs.e2e"
+        assert jobs(NAME)["publish"]["needs"] == "e2e"
 
     def test_the_jobs_run_in_order(self) -> None:
         assert list(jobs(NAME)) == self.JOBS

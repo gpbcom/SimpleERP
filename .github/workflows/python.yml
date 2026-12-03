@@ -60,6 +60,17 @@ jobs:
         run: bash .github/scripts/check_contract.sh "$FOLDER" "$CONTRACT_BASE"
       - name: Bruno collection up to date (REQ-T05-05)
         run: uv run python .github/scripts/api/bruno_collection.py check --service "$FOLDER"
+      # A change to a committed OpenAPI document runs Playwright and regenerates the api-client (TKT-6): the document
+      # must be, byte for byte, what the export writes, under any hash seed, so that only a real API change moves it.
+      - name: OpenAPI document deterministic and up to date
+        run: |
+          if [ ! -f "$FOLDER/openapi.json" ]; then
+            echo "$FOLDER commits no OpenAPI document."
+            exit 0
+          fi
+          for seed in 0 1; do
+            PYTHONHASHSEED="$seed" uv run --package "${FOLDER##*/}" python .github/scripts/api/export_openapi.py --check "$FOLDER"
+          done
       - name: Keep the test reports (TKT-26)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

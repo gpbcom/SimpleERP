@@ -15,6 +15,8 @@ import pytest
 
 # First-party imports
 from erp_harness.layout.derived_files import DerivedFiles
+from erp_harness.layout.python_formatter import PythonFormatter
+from tests.harness.tidy_staged.helpers import graph_problems, only_git, with_fake_uvx
 
 IMPORTERS = "backend/models/importers.yaml"
 WRITER = f"""#!{sys.executable}
@@ -131,4 +133,50 @@ class TestDerivedFiles:
         assert notes == [
             "the graph of backend is not redrawn: uvx is not installed.",
             "the graph of backend/shared is not redrawn: uvx is not installed.",
+            "the graph of backend/shared/outbox is not redrawn: uvx is not installed.",
         ]
+
+    def test_the_changed_python_files_are_formatted_and_only_those_that_changed_are_returned(
+        self, tmp_path: Path
+    ) -> None:
+        root = a_tree(tmp_path, {"pkg/a.py": "x=1\n", "pkg/b.py": "y = 2\n", "pkg/c.py": "z=3\n"})
+        written, notes = DerivedFiles().refresh(root, ["pkg/a.py", "pkg/b.py", "pkg/gone.py", "pkg/notes.md"])
+        assert written == ["pkg/a.py"]
+        assert notes == []
+        assert (root / "pkg/a.py").read_text(encoding="utf-8") == "x = 1\n"
+        assert (root / "pkg/c.py").read_text(encoding="utf-8") == "z=3\n"
+        assert not (root / ".ruff_cache").exists()
+
+    def test_a_missing_ruff_is_a_note_never_a_failure(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        root = a_tree(tmp_path, {"pkg/a.py": "x=1\n"})
+        monkeypatch.setenv("PATH", only_git(tmp_path))
+        files = DerivedFiles(formatter=PythonFormatter(repository=tmp_path / "no-ruff"))
+        written, notes = files.refresh(root, ["pkg/a.py"])
+        assert written == []
+        assert notes == ["the Python files are not formatted: ruff is not installed."]
+        assert (root / "pkg/a.py").read_text(encoding="utf-8") == "x=1\n"
+
+    def test_the_stale_graph_of_a_project_s_readme_is_redrawn_too(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        code = "frontend/app/src/main.ts"
+        root = a_tree(tmp_path, {"frontend/app/README.md": "# App\n", code: "export const a = 1;\n"})
+        monkeypatch.setenv("PATH", with_fake_uvx(tmp_path))
+        written, notes = DerivedFiles().refresh(root, [code])
+        assert notes == []
+        assert written == ["frontend/app/.graphify/GRAPH_REPORT.md", "frontend/app/.graphify/graph.svg"]
+        assert graph_problems(root, "frontend/app") == []
+
+    @pytest.mark.parametrize(
+        ("changed", "folders"),
+        [
+            (["backend/shared/outbox/src/erp_outbox/store.py"], ["backend", "backend/shared", "backend/shared/outbox"]),
+            (["infra/helm/runners/values.yaml"], ["infra", "infra/helm", "infra/helm/runners"]),
+            (["backend/shared/outbox/.graphify/graph.svg", IMPORTERS, "docs/technical/page.md"], []),
+        ],
+        ids=["code", "chart", "graphs-map-and-docs"],
+    )
+    def test_every_readme_folder_above_a_changed_file_is_looked_at(
+        self, tmp_path: Path, changed: List[str], folders: List[str]
+    ) -> None:
+        assert DerivedFiles().graph_folders(changed, a_tree(tmp_path)) == folders

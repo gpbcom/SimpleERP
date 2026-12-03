@@ -11,6 +11,7 @@ from tests.ci.detect_changes.helpers import (
     ALL_TYPESCRIPT,
     BACKOFFICE,
     CUSTOMER_PORTAL,
+    E2E_KEY,
     IMAGES_KEY,
     SALES,
     SERVICES_KEY,
@@ -67,6 +68,7 @@ class TestSharedChanges:
             IMAGES_KEY: compact(
                 [{"folder": BACKOFFICE, "name": "backoffice"}, {"folder": CUSTOMER_PORTAL, "name": "portal-customer"}]
             ),
+            E2E_KEY: "true",
         }
 
     def test_a_repository_without_any_project_gives_empty_lists_and_runs_the_repository_tests(

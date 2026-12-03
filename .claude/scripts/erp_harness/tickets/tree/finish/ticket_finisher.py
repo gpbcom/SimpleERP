@@ -30,7 +30,7 @@ class TicketFinisher:
 
     Attributes:
         FINISH_LOCK (str): The lock, in the state folder, that lets one finish run at a time.
-        BLOB_MODE (str): The mode a rebuilt lock file is committed with.
+        BLOB_MODE (str): The mode a rebuilt or derived file is committed with when the index holds no mode for it.
         notes (List[str]): The notes for the person, in the order they arise: the command prints them on stderr.
         git (TicketGit): Runs git.
         trees (GitTrees): Writes the trees.
@@ -151,7 +151,9 @@ class TicketFinisher:
               identity is read before anything is written, so a refusal leaves the branch as it was.
             - The commit is built on a temporary index from ``HEAD`` and these paths, so the other tickets' work is
               never staged; the real index then follows the new ``HEAD`` for these paths only. A file of ``contents``
-              (a rebuilt lock file) is committed with that content, and its working copy is left as it is.
+              (a rebuilt lock file, a formatted Python file, a redrawn graph) is committed with that content and the
+              mode the index gives it, so an executable script stays executable, and its working copy is left as it
+              is.
         """
         trailers = self.signature.trailers(home)
         present = [
@@ -168,9 +170,9 @@ class TicketFinisher:
                 blob_file = Path(folder) / "blob"
                 blob_file.write_bytes(content)
                 blob_id = self.git.command(home, "hash-object", "-w", str(blob_file))[1]
-                self.git.command(
-                    home, "update-index", "--add", "--cacheinfo", f"{self.BLOB_MODE},{blob_id},{name}", index=index
-                )
+                staged = self.git.command(home, "ls-files", "--stage", "--", name, index=index)[1].split()
+                mode = staged[0] if staged else self.BLOB_MODE
+                self.git.command(home, "update-index", "--add", "--cacheinfo", f"{mode},{blob_id},{name}", index=index)
             tree = self.git.command(home, "write-tree", index=index)[1]
         commit = self.git.command(home, "commit-tree", tree, "-p", old, "-m", title, "-m", body, "-m", trailers)[1]
         branch = f"refs/heads/{self.git.current_branch(home)}"

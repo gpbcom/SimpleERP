@@ -14,7 +14,7 @@ from erp_harness.models.json_types import JsonTypes
 
 
 class LiveWorkflows:
-    """The ticket workflows running now (``ticket-plan`` and ``ticket-run``), read from the journals of Claude Code.
+    """The workflow runs going on now, the ticket workflows or any other, read from the journals of Claude Code.
 
     Attributes:
         PLAN_WORKFLOW (str): The workflow that writes a ticket's plan.
@@ -36,6 +36,8 @@ class LiveWorkflows:
           Until then the ticket looked approved and free: ``watch`` printed ``CAN START`` for it, and for every
           ticket sharing its area, so ``/issue-run`` could start a ticket twice or start two tickets on the same
           files (2026-11-28, T1.08 then T1.20 and T1.29 in ``backend/devops``, TKT-16).
+        - ``running_runs`` tells the branch verdicts which worker worktrees a run still uses (TKT-25): the others are
+          judged like any branch, so that ``prune`` and ``sync`` remove what finished runs left.
     """
 
     PLAN_WORKFLOW: ClassVar[str] = "ticket-plan"
@@ -53,6 +55,49 @@ class LiveWorkflows:
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _active_events(self, run: Path, now: float) -> Optional[List[JsonTypes.Object]]:
+        """Return the events of a workflow run's journal while the run still runs.
+
+        Args:
+            run (Path): The folder of the run, with its ``journal.jsonl``.
+            now (float): The time now.
+
+        Returns:
+            Optional[List[JsonTypes.Object]]: The events, or None when the run ended, stalled or has no journal.
+
+        Notes:
+            - **The one rule of a run that still runs**, for ``plan_run_active`` and ``running_runs``: it has no end
+              event, a file of it changed in the last 20 minutes (a killed run stops there), and an agent has not
+              returned or its journal changed in the last 90 seconds (the gap between two agents).
+            - The times are read before the journal, so that the many runs that ended long ago cost one ``stat``.
+        """
+        journal = run / "journal.jsonl"
+        try:
+            newest = max(path.stat().st_mtime for path in run.iterdir())
+            quiet_s = now - journal.stat().st_mtime
+            if now - newest > self.RUN_STALLED_S:
+                return None
+            lines = journal.read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError):
+            return None
+        events: List[JsonTypes.Object] = []
+        for line in lines:
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+        if any(str(event.get("type", "")) not in self.JOURNAL_TYPES for event in events):
+            return None
+        started = {str(event.get("key")) for event in events if event.get("type") == "started"}
+        returned = {str(event.get("key")) for event in events if event.get("type") == "result"}
+        if started <= returned and quiet_s > self.JOURNAL_QUIET_S:
+            return None
+        return events
 
     ############################
     # Publicly Exposed Methods #
@@ -83,33 +128,37 @@ class LiveWorkflows:
             Optional[str]: The ticket ID, or None when the run ended or names no ticket.
 
         Notes:
-            A run still runs while it has no end event, a file of it changed in the last 20 minutes (a killed run
-            stops there), and an agent has not returned or its journal changed in the last 90 seconds (the gap between
-            two agents).
+            A run still runs by the rule of ``_active_events``.
         """
-        journal = run / "journal.jsonl"
-        try:
-            lines = journal.read_text(encoding="utf-8").splitlines()
-            newest = max(path.stat().st_mtime for path in run.iterdir())
-            quiet_s = now - journal.stat().st_mtime
-        except (OSError, ValueError):
+        events = self._active_events(run, now)
+        if events is None:
             return None
-        events: List[JsonTypes.Object] = []
-        for line in lines:
-            try:
-                events.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue
-        if any(str(event.get("type", "")) not in self.JOURNAL_TYPES for event in events):
-            return None
-        if now - newest > self.RUN_STALLED_S:
-            return None
-        started = {str(e.get("key")): str(e.get("label", "")) for e in events if e.get("type") == "started"}
-        returned = {str(e.get("key")) for e in events if e.get("type") == "result"}
-        if set(started) <= returned and quiet_s > self.JOURNAL_QUIET_S:
-            return None
-        found = self.TICKET_IN_LABEL.search(" ".join(started.values()))
+        labels = [str(event.get("label", "")) for event in events if event.get("type") == "started"]
+        found = self.TICKET_IN_LABEL.search(" ".join(labels))
         return found.group(0) if found else None
+
+    def running_runs(self, main: Path) -> Set[str]:
+        """Return the IDs of every workflow run of the main checkout that still runs, whatever its workflow.
+
+        Args:
+            main (Path): The main checkout.
+
+        Returns:
+            Set[str]: The run IDs, such as ``wf_fe57dc66-93a``: the folder names of their journals.
+
+        Notes:
+            - A run's journal is ``<claude config>/projects/<project>/<session>/subagents/workflows/<run>/``, and the
+              worktree of its agent number ``n`` is ``.claude/worktrees/<run>-<n>`` on ``worktree-<run>-<n>``.
+            - A run still runs by the rule of ``_active_events``, the same as ``plan_run_active``.
+        """
+        now = time.time()
+        found: Set[str] = set()
+        for project in self.claude_projects(main):
+            for run in project.glob("*/subagents/workflows/*"):
+                if run.is_dir() and self._active_events(run, now) is not None:
+                    found.add(run.name)
+        self.logger.debug("%d workflow runs still run.", len(found))
+        return found
 
     def live_tickets(self, main: Path, workflow: str) -> Set[str]:
         """Return the tickets a workflow (``ticket-plan`` or ``ticket-run``) works on now, read from its journals.

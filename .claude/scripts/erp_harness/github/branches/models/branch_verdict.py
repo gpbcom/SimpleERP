@@ -23,6 +23,11 @@ class BranchVerdict:
         remote (bool): Whether the branch is the one on GitHub.
         worktree (Optional[Path]): The worktree that has the branch checked out.
         folder (Optional[Path]): The leftover ticket folder, when the verdict is about a folder.
+        own_kind (Optional[BranchKind]): The verdict its commits alone give, when being checked out made it open.
+
+    Notes:
+        - ``own_kind`` lets ``tickets.py sync`` rebase a 🌱 live branch checked out in a clean worktree, which the
+          verdict keeps open so that ``prune`` never deletes it.
     """
 
     DELETABLE: ClassVar[Tuple[BranchKind, ...]] = (BranchKind.MERGED, BranchKind.INTEGRATED, BranchKind.SUPERSEDED)
@@ -34,6 +39,7 @@ class BranchVerdict:
     remote: bool = False
     worktree: Optional[Path] = None
     folder: Optional[Path] = None
+    own_kind: Optional[BranchKind] = None
 
     ############################
     # Publicly Exposed Methods #
@@ -58,3 +64,12 @@ class BranchVerdict:
             bool: ``True`` for a 🧹 verdict.
         """
         return self.kind in self.DELETABLE
+
+    @property
+    def rebasable(self) -> bool:
+        """Return whether the local branch has commits of its own to rebase: 🌱 live, checked out or not.
+
+        Returns:
+            bool: ``True`` for a local branch whose verdict, or the verdict of its commits alone, is live.
+        """
+        return not self.remote and self.folder is None and BranchKind.LIVE in (self.kind, self.own_kind)

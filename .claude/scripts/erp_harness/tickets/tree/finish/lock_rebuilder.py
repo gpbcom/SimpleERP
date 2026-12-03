@@ -42,6 +42,12 @@ class LockRebuilder:
         - **The derived files are rebuilt the same way** (TKT-16, TKT-29, D576): ``backend/models/importers.yaml`` and
           the graphs of the container folders the ticket's files sit under belong to no ticket, so they are written
           again in the clean tree and committed from there, never from the shared checkout.
+        - **The ticket's own files are tidied there too**: the changed Python files are formatted with the locked ruff
+          and the stale graph of every README folder above the changes is redrawn (``DerivedFiles.refresh``), so the
+          commit holds what CI's ``ruff format --check`` and README test want. ``git commit-tree`` runs no git hook,
+          so the pre-commit step cannot do it here. A clean tree is made when a lock is rebuilt, the importers map
+          is written, a container lies above the changes, a changed Python file exists, or a README folder above the
+          changes has a stale graph: the last is judged from the digests only, never by running graphify.
     """
 
     LOCK_FILES: ClassVar[Tuple[Tuple[str, Tuple[str, ...], Tuple[str, ...]], ...]] = (
@@ -120,6 +126,21 @@ class LockRebuilder:
     # Publicly Exposed Methods #
     ############################
 
+    def derives(self, home: Path, own: List[str]) -> bool:
+        """Tell whether the ticket's own changes call for writing files again in a clean tree.
+
+        Args:
+            home (Path): The ticket's home.
+            own (List[str]): The files the ticket changes.
+
+        Returns:
+            bool: True when a changed Python file exists, the importers map is written, a container lies above the
+            changes or a README folder above them has a stale graph.
+        """
+        if self.derived.formatter.python_files(home, own) or self.derived.writes_importers(own, home):
+            return True
+        return bool(self.derived.stale_containers(own, home)) or bool(self.derived.stale_graphs(own, home))
+
     def locks_to_rebuild(self, home: Path, own: List[str]) -> List[Tuple[str, Tuple[str, ...]]]:
         """Return the lock files the ticket's own changes call for rebuilding, each with its command.
 
@@ -167,7 +188,7 @@ class LockRebuilder:
             if not shutil.which(command[0])
         ]
         wanted = [(lock, command) for lock, command in wanted if shutil.which(command[0])]
-        derived = self.derived.writes_importers(own, home) or bool(self.derived.stale_containers(own, home))
+        derived = self.derives(home, own)
         checks = self.clean_trees if wanted or derived else None
         if checks is None:
             return {}, notes + [f"{lock} is not rebuilt: no clean tree can be made." for lock, _ in wanted]

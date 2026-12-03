@@ -83,7 +83,14 @@ class BranchJudge:
         return ""
 
     def judge(
-        self, main: Path, ref: str, branch: str, done: Set[str], open_ids: Set[str], remote: bool
+        self,
+        main: Path,
+        ref: str,
+        branch: str,
+        done: Set[str],
+        open_ids: Set[str],
+        remote: bool,
+        in_use: Optional[str] = None,
     ) -> BranchVerdict:
         """Return the verdict of one branch.
 
@@ -94,9 +101,14 @@ class BranchJudge:
             done (Set[str]): The tickets that are done.
             open_ids (Set[str]): The tickets that are open.
             remote (bool): Whether the branch judged is the one on GitHub.
+            in_use (Optional[str]): Why a local worker's branch is still in use (``WorkerUse.reason``), or None.
 
         Returns:
             BranchVerdict: What to do with the branch.
+
+        Notes:
+            - A worker's branch is open only while its worktree is in use (``in_use``); otherwise it is judged like
+              any branch, so that ``prune`` removes what finished runs left.
         """
         name = branch
         target = f"{TicketGit.REMOTE}/{branch}" if remote else branch
@@ -110,8 +122,8 @@ class BranchJudge:
             )
         if ticket and ticket in open_ids:
             return BranchVerdict(name, BranchKind.OPEN, f"the branch of the open ticket {ticket}", remote)
-        if worker and open_ids and not remote:
-            return BranchVerdict(name, BranchKind.OPEN, "a ticket is open: its workers may be running", remote)
+        if worker and in_use and not remote:
+            return BranchVerdict(name, BranchKind.OPEN, in_use, remote)
         if self.git.command(main, "merge-base", "--is-ancestor", target, ref, check=False)[0] == 0:
             return BranchVerdict(name, BranchKind.MERGED, f"merged into {ref}: delete", remote)
         subjects = self.own_commits(main, ref, target)

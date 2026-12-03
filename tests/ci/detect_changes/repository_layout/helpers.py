@@ -6,6 +6,7 @@ from typing import Dict, List
 
 # First-party imports
 from tests.ci.detect_changes.helpers import (
+    E2E_KEY,
     HELM_KEY,
     IMAGES_KEY,
     PACKAGES_KEY,
@@ -106,6 +107,8 @@ def readme_selection(root: Path, folder: str) -> Dict[str, str]:
             continue
         if key == IMAGES_KEY:
             expected[key] = compact([{"folder": folder, "name": image_name(folder)}])
+            if folder.startswith("frontend/"):
+                expected[E2E_KEY] = "true"
         elif key == HELM_KEY:
             expected[HELM_KEY] = "true"
             expected[REPOSITORY_KEY] = "true"
