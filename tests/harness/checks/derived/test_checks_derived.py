@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.checks.pre_push.helpers import copy_checks, git
 
 TICKET = "T9.08"
@@ -64,7 +65,7 @@ def a_ticket(tmp_path: Path) -> Tuple[Path, Path, Path]:
     return main, tools, log
 
 
-def verify(main: Path, tools: Path) -> Dict[str, object]:
+def verify(main: Path, tools: Path) -> JsonTypes.Object:
     env: Dict[str, str] = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
     script = main / ".claude" / "scripts" / "tickets" / "checks.py"
     result = subprocess.run(
@@ -78,7 +79,7 @@ def verify(main: Path, tools: Path) -> Dict[str, object]:
     )
     lines: List[str] = result.stdout.splitlines()
     assert lines, result.stderr
-    verdict: Dict[str, object] = json.loads(lines[-1])
+    verdict: JsonTypes.Object = json.loads(lines[-1])
     return verdict
 
 

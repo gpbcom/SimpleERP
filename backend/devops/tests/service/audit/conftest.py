@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 
 from erp_devops.models.store.store_config import StoreConfig
-from erp_devops.service.audit.audit_service import AuditService
-from erp_devops.storage.audit.audit_repository import AuditRepository
+from erp_devops.service.audit.audit import AuditService
+from erp_devops.storage.audit.audit import AuditRepository
 
 
 @pytest.fixture

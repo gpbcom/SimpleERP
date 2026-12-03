@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.config.budgets.quality_config import QualityConfig
-from erp_devops.service.quality.evaluation_set_builder import EvaluationSetBuilder
-from erp_devops.service.quality.kpi_calculator import KpiCalculator
-from erp_devops.service.quality.quality_service import QualityService
-from erp_devops.storage.agent_run.agent_run_repository import AgentRunRepository
+from erp_devops.models.quality_configs.quality_config import QualityConfig
+from erp_devops.service.evaluation_set_builder.evaluation_set_builder import EvaluationSetBuilder
+from erp_devops.service.kpi_calculator.kpi_calculator import KpiCalculator
+from erp_devops.service.quality.quality import QualityService
+from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
 
 
 @pytest.fixture
@@ -17,8 +17,8 @@ def runs_path(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def runs_repository(runs_path: Path) -> AgentRunRepository:
-    return AgentRunRepository(runs_path)
+def runs_repository(runs_path: Path) -> DevopsAgentRunRepository:
+    return DevopsAgentRunRepository(runs_path)
 
 
 @pytest.fixture
@@ -37,5 +37,5 @@ def calculator(quality_config: QualityConfig) -> KpiCalculator:
 
 
 @pytest.fixture
-def quality_service(runs_repository: AgentRunRepository, quality_config: QualityConfig) -> QualityService:
+def quality_service(runs_repository: DevopsAgentRunRepository, quality_config: QualityConfig) -> QualityService:
     return QualityService(runs_repository, quality_config)

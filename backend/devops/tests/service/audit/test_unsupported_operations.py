@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from erp_devops.models.base.no_payload import NoPayload
-from erp_devops.models.exceptions import SEOperationNotSupportedError
-from erp_devops.service.audit.audit_service import AuditService
+from erp_devops.models.no_payloads.no_payload import NoPayload
+from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
+from erp_devops.service.audit.audit import AuditService
 
 
 class TestUnsupportedOperations:

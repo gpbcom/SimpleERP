@@ -3,11 +3,12 @@ from __future__ import annotations
 # Standard library imports
 import json
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_ci.github.gh_client import GhClient
 from erp_ci.github.models.exceptions import SEGhCallFailed
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.revisions.maintainer_comment.json_reader import JsonReader
 from erp_ci.revisions.maintainer_comment.models.revision_target import RevisionTarget
 
@@ -107,7 +108,7 @@ class RevisionFinder:
         except (SEGhCallFailed, ValueError):
             return self._stuck(f"The pull requests of issue {number} could not be read from GitHub.")
         nodes = self.reader.objects(data, "data", "repository", "issue", "closedByPullRequestsReferences", "nodes")
-        found: List[Dict[str, object]] = [
+        found: List[JsonTypes.Object] = [
             node
             for node in nodes
             if self.reader.text(node, "author", "login") == self.agents_login

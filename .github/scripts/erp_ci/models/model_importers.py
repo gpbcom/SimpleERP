@@ -67,7 +67,14 @@ class ModelImporters:
     ############################
 
     def _module_file(self, dotted: str) -> Optional[str]:
-        """Return the module of ``erp_models`` a dotted name stands for, relative to the package, if it exists."""
+        """Return the module of ``erp_models`` a dotted name stands for, relative to the package, if it exists.
+
+        Args:
+            dotted (str): The dotted name of a module, such as ``erp_models.ids``.
+
+        Returns:
+            Optional[str]: The path of the module file relative to the package, or None when it does not exist.
+        """
         parts = dotted.split(".")
         if parts[0] != self.PACKAGE:
             return None
@@ -76,13 +83,27 @@ class ModelImporters:
         return next((name for name in candidates if (self.root / self.SOURCE / name).is_file()), None)
 
     def _run_by(self, dotted: str) -> Set[str]:
-        """Return the modules that importing a dotted name runs: the module and every package above it."""
+        """Return the modules that importing a dotted name runs: the module and every package above it.
+
+        Args:
+            dotted (str): The dotted name of a module.
+
+        Returns:
+            Set[str]: The files of the module and of every package above it that exist in ``erp_models``.
+        """
         parts = dotted.split(".")
         found = {self._module_file(".".join(parts[:depth])) for depth in range(1, len(parts) + 1)}
         return {name for name in found if name}
 
     def _parse(self, path: Path) -> Optional[ast.Module]:
-        """Parse one Python file, None when it cannot be read or parsed."""
+        """Parse one Python file, None when it cannot be read or parsed.
+
+        Args:
+            path (Path): The Python file to parse.
+
+        Returns:
+            Optional[ast.Module]: The syntax tree, or None when the file cannot be read or parsed.
+        """
         try:
             return ast.parse(path.read_text(encoding="utf-8"))
         except (OSError, SyntaxError, UnicodeDecodeError) as error:
@@ -96,6 +117,13 @@ class ModelImporters:
 
     def _imported_names(self, tree: ast.Module, package: Optional[str]) -> Set[str]:
         """Return the dotted names of ``erp_models`` a module imports, its relative imports resolved from ``package``.
+
+        Args:
+            tree (ast.Module): The syntax tree of the module.
+            package (Optional[str]): The dotted package of the module, None when relative imports are skipped.
+
+        Returns:
+            Set[str]: The dotted names of ``erp_models`` that the module imports.
 
         Notes:
             ``from x import y`` yields ``x`` and ``x.y``: ``y`` is a submodule when such a module exists, and
@@ -118,7 +146,14 @@ class ModelImporters:
         return {name for name in names if name == self.PACKAGE or name.startswith(f"{self.PACKAGE}.")}
 
     def _internal_imports(self, module: str) -> Set[str]:
-        """Return the modules of ``erp_models`` that one of its modules runs when it is imported, read once."""
+        """Return the modules of ``erp_models`` that one of its modules runs when it is imported, read once.
+
+        Args:
+            module (str): The path of a module of ``erp_models``, relative to the package.
+
+        Returns:
+            Set[str]: The modules of ``erp_models`` that the module runs when it is imported.
+        """
         if module not in self.internal:
             tree = self._parse(self.root / self.SOURCE / module)
             parts = [self.PACKAGE, *module.removesuffix(".py").split("/")]
@@ -130,7 +165,14 @@ class ModelImporters:
         return self.internal[module]
 
     def _closure(self, start: Set[str]) -> Set[str]:
-        """Return the modules ``start`` runs, with every module of ``erp_models`` they import in turn."""
+        """Return the modules ``start`` runs, with every module of ``erp_models`` they import in turn.
+
+        Args:
+            start (Set[str]): The modules to start from.
+
+        Returns:
+            Set[str]: The start modules and every module they run in turn.
+        """
         seen = set(start)
         waiting = sorted(start)
         while waiting:
@@ -141,7 +183,14 @@ class ModelImporters:
         return seen
 
     def _code_files(self, folder: str) -> List[Path]:
-        """Return the Python files of a package's ``src/`` and ``tests/``, caches and environments left out."""
+        """Return the Python files of a package's ``src/`` and ``tests/``, caches and environments left out.
+
+        Args:
+            folder (str): The package folder, relative to the repository root.
+
+        Returns:
+            List[Path]: The Python files of its ``src/`` and ``tests/``.
+        """
         found: List[Path] = []
         for sub in self.CODE_FOLDERS:
             base = self.root / folder / sub

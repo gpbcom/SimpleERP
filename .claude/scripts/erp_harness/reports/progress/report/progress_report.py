@@ -31,17 +31,6 @@ from erp_harness.tickets.group.ticket_groups import TicketGroups
 class ProgressReport:
     """The 2-minute progress report, one template for ``tickets.py watch`` and ``progress.py watch`` (TKT-9).
 
-    The report is one Markdown block, its sections always in this order:
-
-    1. ``## 🧭 Milestone``: the 🏁 bar of the tickets done, the counts by state, each ticket not approved nor done,
-       the ``▶️ CAN START <ID>`` lines and the 📊 weekly usage when ``ERP_USAGE_CACHE`` names its file;
-    2. ``## ✋ Waiting tickets``: every approved ticket, with what it waits for;
-    3. ``## 👥 Live runs``: each live run, its 📶 steps and 🧩 tasks bars, a table of every agent and its tokens by
-       model;
-    4. ``## 🌿 Worktrees, background branches and pull requests``;
-    5. ``## 🖥️ Machine``: CPU and load, memory, swap, processes, containers, disks;
-    6. ``## ⏱️ Running for``: each running ticket's first run, runs and time worked.
-
     Attributes:
         SECTIONS (Tuple[str, ...]): The heading of each section, in order.
         KEPT_STARTS (Tuple[str, ...]): The starts of a line printed as it is: a list item, a table row, a heading.
@@ -59,6 +48,16 @@ class ProgressReport:
         logger (Logger): Logger instance.
 
     Notes:
+        The report is one Markdown block, its sections always in this order:
+
+        1. ``## 🧭 Milestone``: the 🏁 bar of the tickets done, the counts by state, each ticket not approved nor done,
+           the ``▶️ CAN START <ID>`` lines and the 📊 weekly usage when ``ERP_USAGE_CACHE`` names its file;
+        2. ``## ✋ Waiting tickets``: every approved ticket, with what it waits for;
+        3. ``## 👥 Live runs``: each live run, its 📶 steps and 🧩 tasks bars, a table of every agent and its tokens by
+           model;
+        4. ``## 🌿 Worktrees, background branches and pull requests``;
+        5. ``## 🖥️ Machine``: CPU and load, memory, swap, processes, containers, disks;
+        6. ``## ⏱️ Running for``: each running ticket's first run, runs and time worked.
         - **The owner asked for this report again and again, from 2026-11-27 to 2026-12-01**: exhaustive, colourised,
           with icons, well organised, never summarised; the session improvised it in a shell script each time. The
           harness prints it now, so the session only relays it, whole.
@@ -124,12 +123,28 @@ class ProgressReport:
     ############################
 
     def _item(self, line: str) -> str:
-        """Return a line of a section as a list item, a table row, a heading or a blank line, cut to ``LINE_MAX``."""
+        """Return a line of a section as a list item, a table row, a heading or a blank line, cut to ``LINE_MAX``.
+
+        Args:
+            line (str): A line of a section.
+
+        Returns:
+            str: The line as a list item, a table row, a heading or a blank line, cut to ``LINE_MAX``.
+        """
         item = line if not line.strip() or line.lstrip().startswith(self.KEPT_STARTS) else f"- {line}"
         return item if len(item) <= self.LINE_MAX else f"{item[: self.LINE_MAX - 1]}…"
 
     def _milestone_parts(self, main: Path, refs: List[str]) -> Tuple[List[str], List[str], Optional[GroupFacts]]:
-        """Return the lines of sections 1 and 2, and the milestone's facts when they could be read."""
+        """Return the lines of sections 1 and 2, and the milestone's facts when they could be read.
+
+        Args:
+            main (Path): The main checkout.
+            refs (List[str]): The references of the milestone.
+
+        Returns:
+            Tuple[List[str], List[str], Optional[GroupFacts]]: The lines of sections 1 and 2, and the milestone's facts
+                when they could be read.
+        """
         if not refs:
             line = "🧭 no milestone: the run names no ticket"
             return [line], [line], None

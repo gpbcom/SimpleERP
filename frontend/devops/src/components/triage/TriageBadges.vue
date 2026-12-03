@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 
-import type { TriageState } from '@/api/types/triages'
-import StateBadge from '@/components/StateBadge.vue'
+import type { TriageState } from '@/api/triages/triagesTypes'
+import StateBadge from '@/components/shared/StateBadge.vue'
 import { i18nKey } from '@/i18n/createDevopsI18n'
 
 type Tone = 'neutral' | 'success' | 'warning' | 'error'

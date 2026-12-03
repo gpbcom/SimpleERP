@@ -7,17 +7,19 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class CheckRunner:
     """The run of the required checks of a work contract, keeping their command, exit code and evidence.
-
-    The exit code decides, never a reading of the output (UC-F25-34, steps 2 and 3, error flows 2e and 2f).
 
     Attributes:
         CANNOT_RUN_EXIT_CODES (Tuple[int, ...]): The exit codes of a shell that could not run the command.
         logger (Logger): Logger instance.
 
     Notes:
+        - The exit code decides, never a reading of the output (UC-F25-34, steps 2 and 3, error flows 2e and 2f).
         **A check that cannot run is ``blocked``, never ``passed``**: an exit code of 126 or 127, a timeout or an
         operating system error.
     """
@@ -38,7 +40,7 @@ class CheckRunner:
 
     def _result_of(
         self, check: Dict[str, str], exit_code: Optional[int], evidence: Path, status: str, reason: str
-    ) -> Dict[str, object]:
+    ) -> JsonTypes.Object:
         """Return the result record of one check.
 
         Args:
@@ -49,7 +51,7 @@ class CheckRunner:
             reason (str): Why, empty for a passed check.
 
         Returns:
-            Dict[str, object]: The result.
+            JsonTypes.Object: The result.
         """
         return {
             "name": check["name"],
@@ -60,7 +62,7 @@ class CheckRunner:
             "reason": reason,
         }
 
-    def _run_check(self, cwd: Path, check: Dict[str, str], evidence: Path, timeout_s: int) -> Dict[str, object]:
+    def _run_check(self, cwd: Path, check: Dict[str, str], evidence: Path, timeout_s: int) -> JsonTypes.Object:
         """Run one check with bash, writing its standard output and standard error together to the evidence.
 
         Args:
@@ -70,7 +72,7 @@ class CheckRunner:
             timeout_s (int): The longest the check may run, in seconds.
 
         Returns:
-            Dict[str, object]: The result.
+            JsonTypes.Object: The result.
         """
         try:
             with evidence.open("w", encoding="utf-8") as log:
@@ -115,7 +117,7 @@ class CheckRunner:
 
     def run_checks(
         self, cwd: Path, checks: List[Dict[str, str]], evidence_dir: Path, timeout_s: int
-    ) -> List[Dict[str, object]]:
+    ) -> List[JsonTypes.Object]:
         """Run every check in order, even after a failure, and return their results.
 
         Args:
@@ -125,10 +127,10 @@ class CheckRunner:
             timeout_s (int): The longest each check may run, in seconds.
 
         Returns:
-            List[Dict[str, object]]: One result per check.
+            List[JsonTypes.Object]: One result per check.
         """
         evidence_dir.mkdir(parents=True, exist_ok=True)
-        results: List[Dict[str, object]] = []
+        results: List[JsonTypes.Object] = []
         used: Dict[str, int] = {}
         for check in checks:
             base = self.slug(check["name"])

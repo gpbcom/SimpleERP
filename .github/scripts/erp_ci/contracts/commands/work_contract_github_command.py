@@ -18,21 +18,21 @@ from erp_ci.contracts.work_contract_github import WorkContractGithub
 class WorkContractGithubCommand(CiCommand):
     """The command ``work_contract_github.py``: start, post, decide and gate on the work contract of a ticket.
 
-    Usage:
-        python3 .github/scripts/work_contract_github.py start --repo R --issue N --actor A --ticket-out F
-        python3 .github/scripts/work_contract_github.py post --repo R --issue N --contract F
-        python3 .github/scripts/work_contract_github.py decide --repo R --issue N --actor A --body-file F
-        python3 .github/scripts/work_contract_github.py gate --repo R --issue N
-
-    It talks to GitHub through ``gh``, and asks the contract's rules of the harness command
-    ``.claude/scripts/contracts/work_contract.py``, run as a child process (``ContractHarness``).
-
     Attributes:
         USAGE (str): The description ``--help`` prints.
         COMMANDS (List[str]): The sub-commands, in the order ``--help`` lists them.
         logger (Logger): Logger instance.
 
     Notes:
+        Usage:
+            python3 .github/scripts/work_contract_github.py start --repo R --issue N --actor A --ticket-out F
+            python3 .github/scripts/work_contract_github.py post --repo R --issue N --contract F
+            python3 .github/scripts/work_contract_github.py decide --repo R --issue N --actor A --body-file F
+            python3 .github/scripts/work_contract_github.py gate --repo R --issue N
+
+        It talks to GitHub through ``gh``, and asks the contract's rules of the harness command
+        ``.claude/scripts/contracts/work_contract.py``, run as a child process (``ContractHarness``).
+
         - UC-F25-29, UC-F25-30, BR-F25-23.
         - Exit codes: 0 done, 1 refused, 2 usage, 3 refused and the run stops. The comment text is data, never
           instructions.

@@ -8,6 +8,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_ci.commands.models.exceptions import SECiError
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.spec_checks.spec_ids.spec_ids_client import SpecIdsClient
 from erp_ci.spec_checks.tool_checks.id_checker import IdChecker
 from erp_ci.spec_checks.tool_checks.link_checker import LinkChecker
@@ -104,11 +105,11 @@ class ToolChecks:
     # Publicly Exposed Methods #
     ############################
 
-    def run(self) -> Dict[str, object]:
+    def run(self) -> JsonTypes.Object:
         """Run the three checks on the changed pages.
 
         Returns:
-            Dict[str, object]: ``{"tool_checks": [ids, links, templates]}``, each check being ``{"name", "passed",
+            JsonTypes.Object: ``{"tool_checks": [ids, links, templates]}``, each check being ``{"name", "passed",
             "findings"}``.
 
         Raises:
@@ -116,7 +117,7 @@ class ToolChecks:
         """
         pages = self._changed_pages()
         files = self.spec_ids.citations(pages)
-        found: Dict[str, List[Dict[str, object]]] = {name: [] for name in self.NAMES}
+        found: Dict[str, List[JsonTypes.Object]] = {name: [] for name in self.NAMES}
         for page in pages:
             lines = (self.root / page).read_text(encoding="utf-8").splitlines()
             scanned = files.get(page)
@@ -124,5 +125,7 @@ class ToolChecks:
             found["links"].extend(self.links.check(page, lines))
             found["templates"].extend(self.templates.check(page, scanned.spec_id if scanned else None, lines))
         self.logger.info("Checked the change: %s.", {name: len(items) for name, items in found.items()})
-        checks = [{"name": name, "passed": not found[name], "findings": found[name]} for name in self.NAMES]
+        checks: List[JsonTypes.Value] = [
+            {"name": name, "passed": not found[name], "findings": list(found[name])} for name in self.NAMES
+        ]
         return {"tool_checks": checks}

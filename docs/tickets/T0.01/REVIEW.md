@@ -4,7 +4,7 @@
 
 ## What changed
 
-- `backend/models` (package `erp_models`, built with `uv_build`) and `sdk` (a virtual member with no build system) are now real members of the uv workspace, recorded in the `[manifest]` of the one `uv.lock`. The other declared globs (`backend/shared/*`, `backend/services/*`, `plugins/*`) stay empty.
+- `backend/models` (package `erp_models`, built with `uv_build`) and `sdk` (a virtual member with no build system) are now real members of the uv workspace, recorded in the `[manifest]` of the one `uv.lock`. The other declared globs (`backend/shared/*`, `backend/*`, `plugins/*`) stay empty.
 - New pnpm workspace: a private root `package.json` with `engines.node` `^22` and `packageManager` `pnpm@10.34.9`, read by `pnpm/action-setup` in CI. `pnpm-workspace.yaml` lists the back office, mobile, `portals/*` and `packages/*`. `pnpm-lock.yaml` is a single YAML document with three importers.
 - Every D438 folder named by the ticket has a README that says what it holds and links D438 and the layout page.
 - The README quick start now installs from both locks (`uv sync --locked`, `pnpm install --frozen-lockfile`). The configuration page gains a Workspaces table and per-service `conf/` paths, and the layout page's Today section lists what exists on disk.

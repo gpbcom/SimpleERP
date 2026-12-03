@@ -17,14 +17,16 @@ from erp_ci.spec_checks.tool_checks.tool_checks import ToolChecks
 class ToolChecksCommand(CiCommand):
     """The command ``tool_checks.py``: run the tool checks of a spec pull request (UC-F25-23, BR-F25-16).
 
-    Usage:
-        python3 .github/scripts/spec_checks/tool_checks.py --root <repo> --base <ref> --head <ref> --out <file>
-
-    It writes ``{"tool_checks": [ids, links, templates]}`` to ``--out`` and exits 0, whatever the findings. It exits
-    2 on a usage error, a git failure or a failure of ``spec_ids.py``, with the reason on stderr and no file written.
-
     Attributes:
         logger (Logger): Logger instance.
+
+    Notes:
+        Usage:
+            python3 .github/scripts/spec_checks/tool_checks.py --root <repo> --base <ref> --head <ref> --out <file>
+
+        It writes ``{"tool_checks": [ids, links, templates]}`` to ``--out`` and exits 0, whatever the findings. It
+        exits 2 on a usage error, a git failure or a failure of ``spec_ids.py``, with the reason on stderr and no file
+        written.
     """
 
     def __init__(self, logger: Optional[Logger] = None) -> None:

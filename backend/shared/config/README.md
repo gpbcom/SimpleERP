@@ -71,7 +71,7 @@ flowchart LR
     validate --> config[Frozen configuration]
 ```
 
-1. **Declare the sections.** Each section of a service subclasses [`ConfigSection`](../../models/src/erp_models/configuration/config_section.py) of
+1. **Declare the sections.** Each section of a service subclasses [`ConfigSection`](../../models/src/erp_models/configuration/config_sections/config_section.py) of
    `erp_models`, the shared models of every public contract.
    It refuses unknown keys, validates its defaults and is frozen.
 2. **Read the file.** [`AppConfigLoader.read`](src/erp_config/loading/app_config_loader.py) loads the YAML. A file that
@@ -115,7 +115,7 @@ backend/shared/config/
 └── tests/                               # Mirrors src/erp_config/
 ```
 
-The models moved to `erp_models`: `ConfigSection`, the base of every section, is in `erp_models.configuration`, its `SEConfigSection*` errors in `erp_models.configuration.exceptions`, and the `SEAppConfig*` loading errors in `erp_models.exceptions.errors.configuration`.
+The models moved to `erp_models`: `ConfigSection`, the base of every section, is in `erp_models.configuration.config_sections.config_section`, its `SEConfigSection*` errors in `erp_models.configuration.config_sections.exceptions`, and the `SEAppConfig*` loading errors in `erp_models.exceptions.errors.configuration`. Each section of the platform has its own folder beside it: `platform_configs/`, `context_configs/` and `country_rules_configs/`.
 
 ## 🚀 Usage
 

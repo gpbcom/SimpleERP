@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.repair.models.exceptions import SERepairEscalation
 from erp_harness.repair.repair_store import RepairStore
 from erp_harness.verification.models.verification_role import VerificationRole
@@ -46,16 +47,16 @@ class RepairEscalator:
     # Publicly Exposed Methods #
     ############################
 
-    def write_blocker(self, top: Path, ticket: str, blocker: Dict[str, object]) -> Dict[str, object]:
+    def write_blocker(self, top: Path, ticket: str, blocker: JsonTypes.Object) -> JsonTypes.Object:
         """Append a blocker for the maintainer to ``blockers.json`` and record the escalation.
 
         Args:
             top (Path): A checkout of the repository.
             ticket (str): The ticket ID.
-            blocker (Dict[str, object]): The blocker.
+            blocker (JsonTypes.Object): The blocker.
 
         Returns:
-            Dict[str, object]: The blocker.
+            JsonTypes.Object: The blocker.
         """
         path = self.store.ticket_folder(top, ticket) / "blockers.json"
         held = self.store.load_json(path, {"ticket": ticket, "blockers": []})
@@ -67,23 +68,21 @@ class RepairEscalator:
         self.logger.info("Escalated %s to the maintainer.", ticket)
         return blocker
 
-    def escalation_of(
-        self, top: Path, ticket: str, reason: str, records: List[Dict[str, object]]
-    ) -> SERepairEscalation:
+    def escalation_of(self, top: Path, ticket: str, reason: str, records: List[JsonTypes.Object]) -> SERepairEscalation:
         """Write the blocker carrying every verification, its findings and its evidence, and return it to raise.
 
         Args:
             top (Path): A checkout of the repository.
             ticket (str): The ticket ID.
             reason (str): Why the maintainer decides.
-            records (List[Dict[str, object]]): The verification records of the ticket.
+            records (List[JsonTypes.Object]): The verification records of the ticket.
 
         Returns:
             SERepairEscalation: The escalation.
         """
         folder = self.store.ticket_folder(top, ticket)
-        findings: List[Dict[str, object]] = []
-        verifications: List[Dict[str, object]] = []
+        findings: List[JsonTypes.Object] = []
+        verifications: List[JsonTypes.Object] = []
         for record in records:
             number = record["number"]
             verifications.append(
@@ -99,7 +98,7 @@ class RepairEscalator:
             findings.extend(
                 {"verification": number, **finding} for finding in self.records.items_of(record, "findings")
             )
-        blocker: Dict[str, object] = {
+        blocker: JsonTypes.Object = {
             "to": VerificationRole.MAINTAINER.value,
             "reason": reason,
             "at": self.records.now(),

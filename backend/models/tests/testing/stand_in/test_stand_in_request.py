@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
 from erp_models.testing.stand_in.enums import HttpMethod
 from erp_models.testing.stand_in.exceptions import (
@@ -33,7 +33,7 @@ class TestStandInRequest:
         assert request.body == '{"a": 1}'
 
     @pytest.mark.parametrize(("name", "expected"), [("headers", {}), ("body", "")])
-    def test_none_becomes_the_default(self, name: str, expected: object) -> None:
+    def test_none_becomes_the_default(self, name: str, expected: JsonValue) -> None:
         request = StandInRequest.model_validate({"method": "GET", "path": "/a", name: None})
         assert getattr(request, name) == expected
 
@@ -55,8 +55,8 @@ class TestStandInRequest:
             ("body", {"a": 1}, SEStandInRequestInvalidBody),
         ],
     )
-    def test_rejects_bad_values(self, field: str, value: object, error: Type[Exception]) -> None:
-        data: Dict[str, object] = {"method": "GET", "path": "/a"}
+    def test_rejects_bad_values(self, field: str, value: JsonValue, error: Type[Exception]) -> None:
+        data: Dict[str, JsonValue] = {"method": "GET", "path": "/a"}
         data[field] = value
         with pytest.raises(error):
             StandInRequest.model_validate(data)

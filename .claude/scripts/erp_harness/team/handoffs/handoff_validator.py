@@ -2,9 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import Dict, Optional
+from typing import Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.handoffs.handoff_fields import HandoffFields
 from erp_harness.team.handoffs.models.exceptions import SETeamHandoffError
 
@@ -47,14 +48,14 @@ class HandoffValidator:
     # Publicly Exposed Methods #
     ############################
 
-    def validate(self, loaded: object) -> Dict[str, object]:
+    def validate(self, loaded: JsonTypes.Value) -> JsonTypes.Object:
         """Return the handoff when it has the fields of E-F25-21 with the right types.
 
         Args:
-            loaded (object): The JSON value read from the handoff file.
+            loaded (JsonTypes.Value): The JSON value read from the handoff file.
 
         Returns:
-            Dict[str, object]: The handoff.
+            JsonTypes.Object: The handoff.
 
         Raises:
             SETeamHandoffError: When the value is not a handoff.
@@ -75,5 +76,5 @@ class HandoffValidator:
         checks = loaded["checks"]
         if not isinstance(checks, list) or not all(isinstance(item, dict) for item in checks):
             raise self._fail("The handoff field checks must be a list of objects.")
-        handoff: Dict[str, object] = dict(loaded)
+        handoff: JsonTypes.Object = dict(loaded)
         return handoff

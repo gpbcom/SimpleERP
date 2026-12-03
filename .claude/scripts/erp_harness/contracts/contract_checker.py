@@ -4,6 +4,9 @@ from __future__ import annotations
 from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class ContractChecker:
     """Check a work contract: its field rules (E-F25-19) and its overlaps and gaps (BR-F25-22, UC-F25-29).
@@ -44,22 +47,22 @@ class ContractChecker:
     # Internal Helpers Methods #
     ############################
 
-    def _list(self, value: object) -> List:
+    def _list(self, value: JsonTypes.Value) -> List:
         """Return the value when it is a list, else an empty list.
 
         Args:
-            value (object): Any field of a contract.
+            value (JsonTypes.Value): Any field of a contract.
 
         Returns:
             List: The list.
         """
         return value if isinstance(value, list) else []
 
-    def _dict(self, value: object) -> Dict:
+    def _dict(self, value: JsonTypes.Value) -> Dict:
         """Return the value when it is a dictionary, else an empty one.
 
         Args:
-            value (object): Any field of a contract.
+            value (JsonTypes.Value): Any field of a contract.
 
         Returns:
             Dict: The dictionary.
@@ -302,16 +305,16 @@ class ContractChecker:
                 flags.append(self._flag("gap", "fix-not-test-first", name, [role], message))
         return flags
 
-    def _existing_accepted(self, contract: Dict) -> Dict[Tuple[str, str, str], object]:
+    def _existing_accepted(self, contract: Dict) -> Dict[Tuple[str, str, str], JsonTypes.Value]:
         """Return the acceptance of each existing flag, by kind, code and subject.
 
         Args:
             contract (Dict): The contract.
 
         Returns:
-            Dict[Tuple[str, str, str], object]: The acceptances.
+            Dict[Tuple[str, str, str], JsonTypes.Value]: The acceptances.
         """
-        found: Dict[Tuple[str, str, str], object] = {}
+        found: Dict[Tuple[str, str, str], JsonTypes.Value] = {}
         for flag in self._list(contract.get("flags")):
             if isinstance(flag, dict) and flag.get("accepted"):
                 found[(str(flag.get("kind")), str(flag.get("code")), str(flag.get("subject")))] = flag["accepted"]
@@ -344,7 +347,7 @@ class ContractChecker:
             key = (flag["kind"], flag["code"], flag["subject"])
             if key in unique:
                 continue
-            previous: Optional[object] = accepted.get(key)
+            previous: Optional[JsonTypes.Value] = accepted.get(key)
             if flag["kind"] == "gap" and previous:
                 flag["accepted"] = previous
             unique[key] = flag

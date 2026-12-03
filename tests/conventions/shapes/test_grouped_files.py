@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import ClassVar, Dict, Optional
+from typing import ClassVar, Dict
 
 import pytest
 
 from tests.conventions.convention_scanner import ConventionScanner
 from tests.conventions.exceptions.exception_scanner import ExceptionScanner
-from tests.conventions.helpers import layout_converted
 
 
 class TestGroupedFiles:
@@ -28,10 +27,9 @@ class TestGroupedFiles:
         "service/exceptions/y_errors.py": TWO_ERRORS,
     }
 
-    def write(self, root: Path, files: Dict[str, str], name: Optional[str] = "sales") -> Path:
+    def write(self, root: Path, files: Dict[str, str], name: str = "sales") -> Path:
         files = {"backend/sales/Dockerfile": "FROM scratch\n", **files}
-        if name:
-            files["backend/sales/pyproject.toml"] = f'[project]\nname = "{name}"\n'
+        files["backend/sales/pyproject.toml"] = f'[project]\nname = "{name}"\n'
         for path, text in files.items():
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_text(text, encoding="utf-8")
@@ -54,34 +52,6 @@ class TestGroupedFiles:
         root = self.write(tmp_path, {f"{self.SRC}/{path}": text})
         assert ConventionScanner(root).files_with_several_classes() == [f"{self.SRC}/{path}"]
 
-    def test_grouped_exceptions_of_a_converted_package_are_left_out(self, tmp_path: Path) -> None:
+    def test_grouped_exceptions_of_a_package_are_left_out(self, tmp_path: Path) -> None:
         root = self.write(tmp_path, {f"{self.SRC}/models/exceptions/x_exceptions.py": self.TWO_EXCEPTIONS})
         assert ExceptionScanner(root).misplaced_exceptions() == []
-
-    def test_a_grouped_file_of_a_package_with_no_name_is_reported(self, tmp_path: Path) -> None:
-        path = f"{self.SRC}/models/exceptions/x_exceptions.py"
-        root = self.write(tmp_path, {path: self.ONE_EXCEPTION}, None)
-        assert ExceptionScanner(root).misplaced_exceptions() == [f"{path}:1"]
-
-    def test_a_grouped_file_of_a_tree_with_no_pyproject_is_reported(self, tmp_path: Path) -> None:
-        path = f"{self.SRC}/models/exceptions/x_exceptions.py"
-        (tmp_path / path).parent.mkdir(parents=True)
-        (tmp_path / path).write_text(self.ONE_EXCEPTION, encoding="utf-8")
-        (tmp_path / "backend/sales/Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
-        assert ExceptionScanner(tmp_path).misplaced_exceptions() == [f"{path}:1"]
-
-    @pytest.mark.parametrize(
-        ("manifest", "expected"),
-        [
-            ('[project]\nname = "sales"\n', True),
-            ('[project]\nname = "platform"\n', True),
-            ('[project]\nversion = "1"\n', False),
-            (None, False),
-        ],
-    )
-    def test_a_package_is_converted_when_it_has_a_name_and_none_is_pending(
-        self, tmp_path: Path, manifest: Optional[str], expected: bool
-    ) -> None:
-        if manifest is not None:
-            (tmp_path / "pyproject.toml").write_text(manifest, encoding="utf-8")
-        assert layout_converted(tmp_path) is expected

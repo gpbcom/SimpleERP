@@ -11,10 +11,11 @@ from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.role_guard import RoleGuard
-from erp_devops.service.quality.quality_service import QualityService
+from erp_devops.api.v1.resource_router import ResourceRouter
+from erp_devops.service.quality.quality import QualityService
 
 
-class QualityRouter:
+class QualityRouter(ResourceRouter):
     """Serve the quality of the agents' work over a period (UC-F25-19, S-F25-19).
 
     Attributes:
@@ -46,7 +47,7 @@ class QualityRouter:
     # Internal Helpers Methods #
     ############################
 
-    def aware(self, moment: datetime) -> datetime:
+    def _aware(self, moment: datetime) -> datetime:
         """Give a date with a time zone.
 
         Args:
@@ -90,7 +91,7 @@ class QualityRouter:
         Returns:
             Dict[str, JsonValue]: The figures, the figures per kind, ``enough`` and its message.
         """
-        report = await self.quality.report(self.aware(period_from), self.aware(period_to))
+        report = await self.quality.report(self._aware(period_from), self._aware(period_to))
         body = report.model_dump(mode="json")
         return {
             "from": body["period_from"],

@@ -4,6 +4,7 @@ from typing import Dict
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import JsonValue
 
 from tests.api.v1.costs.helpers import a_cost_run, as_role, is_problem, money
 
@@ -69,7 +70,7 @@ class TestBudgetsRouter:
         ],
     )
     def test_a_bad_budget_is_refused_with_a_problem_and_not_saved(
-        self, client: TestClient, body: Dict[str, object]
+        self, client: TestClient, body: Dict[str, JsonValue]
     ) -> None:
         response = client.put("/v1/requests/313/budget", json=body, headers=as_role("maintainer"))
         assert is_problem(response.status_code, response.headers["content-type"], response.json(), 422)

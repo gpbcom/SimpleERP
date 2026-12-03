@@ -5,9 +5,9 @@ from http.server import ThreadingHTTPServer
 from threading import Thread
 from typing import List, Optional
 
+from tests.support.stand_in.stand_in import StandInRequest
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_handler import StandInHandler
-from tests.support.stand_in.stand_in_request import StandInRequest
 from tests.support.stand_in.stand_in_state import StandInState
 
 

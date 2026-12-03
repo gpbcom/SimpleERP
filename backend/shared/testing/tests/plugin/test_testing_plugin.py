@@ -5,7 +5,7 @@ import logging
 import subprocess
 import urllib.request
 
-from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_context.storage.request_contexts.request_context import RequestContextStore
 from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
 from erp_models.testing.stand_in.enums import HttpMethod
 from erp_models.testing.stand_in.stand_in_answer import StandInAnswer

@@ -17,7 +17,7 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 | # | Decision | Chosen | Main alternative | Trade-off accepted |
 | --- | --- | --- | --- | --- |
-| [D1](#d1) | Where the closed code is built | Staged in `backend/services/devops` of the AGPL repository | A private repository now | Closed code reaches the public repository until it is moved |
+| [D1](#d1) | Where the closed code is built | Staged in `backend/devops` of the AGPL repository | A private repository now | Closed code reaches the public repository until it is moved |
 | [D2](#d2) | How it shares code with the open core | Own configuration and logging, third-party dependencies only | Reuse `erp_config`, `erp_logging`, `erp_models` | Some duplicated behaviour |
 | [D3](#d3) | How "no AGPL source is copied" is checked | A pytest scanner of normalised lines, imports and dependencies | A licence header or review check | Conservative, may flag short common code |
 | [D4](#d4) | Configuration of the skeleton | An empty `DevopsConfig` and `{}` | Invent settings | Later tickets add the fields |
@@ -28,7 +28,7 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 ## <a id="d1"></a>D1: Where the closed code is built
 
-**Chosen:** a uv package in `backend/services/devops` of this checkout · **Where:** [`backend/services/devops/pyproject.toml:2-5`](../../../backend/services/devops/pyproject.toml#L2-L5) · **Source:** [PLAN.md](PLAN.md) assumptions
+**Chosen:** a uv package in `backend/devops` of this checkout · **Where:** [`backend/devops/pyproject.toml:2-5`](../../../backend/devops/pyproject.toml#L2-L5) · **Source:** [PLAN.md](PLAN.md) assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 ## <a id="d2"></a>D2: Own configuration and logging, third-party dependencies only
 
-**Chosen:** [`ConfigFileRepository`](../../../backend/services/devops/src/erp_devops/storage/config/config_file_repository.py#L16), [`ConfigService`](../../../backend/services/devops/src/erp_devops/service/config/config_service.py#L18) and [`LoggingService`](../../../backend/services/devops/src/erp_devops/service/logs/logging_service.py#L18) · **Where:** dependencies at [`pyproject.toml:8-14`](../../../backend/services/devops/pyproject.toml#L8-L14) · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** [`ConfigFileRepository`](../../../backend/devops/src/erp_devops/storage/configuration/configuration.py#L16), [`ConfigService`](../../../backend/devops/src/erp_devops/service/config/config_service.py#L18) and [`LoggingService`](../../../backend/devops/src/erp_devops/service/logs/logging_service.py#L18) · **Where:** dependencies at [`pyproject.toml:8-14`](../../../backend/devops/pyproject.toml#L8-L14) · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -54,21 +54,21 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 ## <a id="d3"></a>D3: How "CI checks that no AGPL source is copied" is done
 
-**Chosen:** [`AgplBoundaryScanner.offenders`](../../../backend/services/devops/tests/boundary/agpl_boundary_scanner.py#L165) in `tests/boundary/`, failing on a whole-file copy, a window of consecutive lines, an import of an AGPL package or a dependency on an AGPL project · **Source:** [PLAN.md](PLAN.md), assumption of the reviewer
+**Chosen:** [`AgplBoundaryScanner.offenders`](../../../backend/devops/tests/boundary/agpl_boundary_scanner.py#L165) in `tests/boundary/`, failing on a whole-file copy, a window of consecutive lines, an import of an AGPL package or a dependency on an AGPL project · **Source:** [PLAN.md](PLAN.md), assumption of the reviewer
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ A pytest in the service's tests | AGENT.md says a check is a test; CI runs it with the service's tests; it fails without a copy test, so the check is itself tested ([`test_agpl_boundary_scanner.py`](../../../backend/services/devops/tests/boundary/test_agpl_boundary_scanner.py)) | Lines are matched after stripping and dropping blanks, so a renamed copy passes. The size thresholds (5 and 20 lines) are the planner's choice, no measurement backs them |
+| ✅ A pytest in the service's tests | AGENT.md says a check is a test; CI runs it with the service's tests; it fails without a copy test, so the check is itself tested ([`test_agpl_boundary_scanner.py`](../../../backend/devops/tests/boundary/test_agpl_boundary_scanner.py)) | Lines are matched after stripping and dropping blanks, so a renamed copy passes. The size thresholds (5 and 20 lines) are the planner's choice, no measurement backs them |
 | A script of `.github/scripts/` | Could scan before the tests | Not in the service's own CI, which D388 and the plan keep apart from the harness |
 | Review by reading | No code | Not enforceable, so not a check |
 
-**Trade-off:** the test fails rather than skips when the AGPL tree is not found ([`test_agpl_boundary.py:10-14`](../../../backend/services/devops/tests/boundary/test_agpl_boundary.py#L10-L14)), so a CI checkout of the closed service alone must set `ERP_AGPL_SOURCES`.
+**Trade-off:** the test fails rather than skips when the AGPL tree is not found ([`test_agpl_boundary.py:10-14`](../../../backend/devops/tests/boundary/test_agpl_boundary.py#L10-L14)), so a CI checkout of the closed service alone must set `ERP_AGPL_SOURCES`.
 
 **Revisit when:** the service lives in its own repository (it would need the AGPL tree fetched), or the thresholds flag honest code. The reason the script option was not chosen is an open point: the plan gives only the first option.
 
 ## <a id="d4"></a>D4: An empty configuration
 
-**Chosen:** `DevopsConfig` without a field and `conf/app.yaml` as `{}` · **Where:** [`devops_config.py`](../../../backend/services/devops/src/erp_devops/models/config/devops_config.py) · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** `DevopsConfig` without a field and `conf/app.yaml` as `{}` · **Where:** [`devops_config.py`](../../../backend/devops/src/erp_devops/models/devops_configs/devops_config.py) · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 ## <a id="d5"></a>D5: The lifecycle is the application's
 
-**Chosen:** the lifespan logs the start and the stop ([`app_lifespan.py:35-48`](../../../backend/services/devops/src/erp_devops/api/http/app_lifespan.py#L35-L48)) · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** the lifespan logs the start and the stop ([`app_lifespan.py:35-48`](../../../backend/devops/src/erp_devops/api/http/app_lifespan.py#L35-L48)) · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 ## <a id="d6"></a>D6: `release` is optional until shipped
 
-**Chosen:** `release` is `Optional` and [`validate_shipped_has_release`](../../../backend/services/devops/src/erp_devops/models/requests/request_status.py#L113) refuses a shipped status without it · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** `release` is `Optional` and [`validate_shipped_has_release`](../../../backend/devops/src/erp_devops/models/requests/request_status.py#L113) refuses a shipped status without it · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 ## <a id="d7"></a>D7: The vulnerability case rules
 
-**Chosen:** [`validate_rules`](../../../backend/services/devops/src/erp_devops/models/vulnerabilities/vulnerability_case.py#L189) refuses deadlines unless exploited and a disclosure without a fix, and all dates stay optional · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** [`validate_rules`](../../../backend/devops/src/erp_devops/models/vulnerabilities/vulnerability_case.py#L189) refuses deadlines unless exploited and a disclosure without a fix, and all dates stay optional · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ The workers reported no decision. The choices below come from [PLAN.md](PLAN.md)
 
 ## <a id="d8"></a>D8: The health model is named `ServiceHealth`
 
-**Chosen:** [`ServiceHealth`](../../../backend/services/devops/src/erp_devops/models/health/service_health.py) · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** [`ServiceHealth`](../../../backend/devops/src/erp_devops/models/service_health/service_health.py) · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |

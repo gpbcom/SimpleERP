@@ -4,19 +4,22 @@ export interface OnlineState {
   online: Readonly<Ref<boolean>>
 }
 
-/** Follow the browser's online and offline events (Offline state of S-F25-01 to S-F25-03). */
+/** Follow navigator.onLine and the window's online and offline events (Offline state of S-F25-01 to S-F25-03 and of the work screens). */
 export function useOnline(): OnlineState {
   const online = ref<boolean>(typeof navigator === 'undefined' ? true : navigator.onLine)
-  const update = (): void => {
-    online.value = navigator.onLine
+  const goOnline = (): void => {
+    online.value = true
+  }
+  const goOffline = (): void => {
+    online.value = false
   }
   if (typeof window !== 'undefined') {
-    window.addEventListener('online', update)
-    window.addEventListener('offline', update)
+    window.addEventListener('online', goOnline)
+    window.addEventListener('offline', goOffline)
     if (getCurrentScope()) {
       onScopeDispose(() => {
-        window.removeEventListener('online', update)
-        window.removeEventListener('offline', update)
+        window.removeEventListener('online', goOnline)
+        window.removeEventListener('offline', goOffline)
       })
     }
   }

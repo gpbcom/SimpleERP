@@ -11,7 +11,7 @@ from erp_ci.models.model_importers import ModelImporters
 
 
 class ChangeSelector:
-    """Select what CI checks from the paths a push or a pull request changes (layouts D438 and D576).
+    """Select what CI checks from the paths a push or a pull request changes (layout D576).
 
     Attributes:
         SERVICE_OPENAPI (str): The committed OpenAPI document of a service.
@@ -115,19 +115,48 @@ class ChangeSelector:
     ############################
 
     def _owner(self, path: str, folders: List[str]) -> Optional[str]:
-        """Return the folder of ``folders`` that holds ``path``, if any."""
+        """Return the folder of ``folders`` that holds ``path``, if any.
+
+        Args:
+            path (str): A changed path, relative to the root of the repository.
+            folders (List[str]): The folders to look in.
+
+        Returns:
+            Optional[str]: The owning folder, or None.
+        """
         return next((folder for folder in folders if path.startswith(f"{folder}/")), None)
 
     def _is_shared(self, path: str) -> bool:
-        """Tell whether a changed path selects everything that exists."""
+        """Tell whether a changed path selects everything that exists.
+
+        Args:
+            path (str): A changed path, relative to the root of the repository.
+
+        Returns:
+            bool: Whether the path selects everything.
+        """
         return path in self.SHARED_FILES or path.startswith(self.SHARED_PREFIXES)
 
     def _is_service_openapi(self, path: str) -> bool:
-        """Tell whether a changed path is the committed OpenAPI document of a service, in either layout."""
+        """Tell whether a changed path is the committed OpenAPI document of a service, in either layout.
+
+        Args:
+            path (str): A changed path, relative to the root of the repository.
+
+        Returns:
+            bool: Whether it is such a document.
+        """
         return self.discovery.is_service_path(path, self.SERVICE_OPENAPI)
 
     def _is_broad(self, module: str) -> bool:
-        """Tell whether a module of ``erp_models`` is one every package imports."""
+        """Tell whether a module of ``erp_models`` is one every package imports.
+
+        Args:
+            module (str): A module of ``erp_models``, as a relative path.
+
+        Returns:
+            bool: Whether every package imports it.
+        """
         parts = module.split("/")
         return (
             module in self.BROAD_MODULES
@@ -136,12 +165,26 @@ class ChangeSelector:
         )
 
     def _stale_importers(self, paths: List[str]) -> bool:
-        """Tell whether a changed Python file of a package leaves ``importers.yaml`` out of step with the imports."""
+        """Tell whether a changed Python file of a package leaves ``importers.yaml`` out of step with the imports.
+
+        Args:
+            paths (List[str]): The changed paths, relative to the root of the repository.
+
+        Returns:
+            bool: Whether ``importers.yaml`` is stale.
+        """
         python = any(path.endswith(".py") and path.startswith(self.PYTHON_PREFIXES) for path in paths)
         return python and not self.importers.is_fresh()
 
     def _model_module(self, path: str, modules: Set[str]) -> Optional[str]:
         """Return the module of ``erp_models`` a changed path is, or the one its test mirrors, if the tree holds it.
+
+        Args:
+            path (str): A changed path, relative to the root of the repository.
+            modules (Set[str]): The modules of ``erp_models``, as relative paths.
+
+        Returns:
+            Optional[str]: The module, or None.
 
         Notes:
             ``tests/<dir>/test_<name>.py`` mirrors ``<dir>/<name>.py``; a test in a folder named after a module,

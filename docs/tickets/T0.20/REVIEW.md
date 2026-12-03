@@ -6,8 +6,8 @@
 
 - There is a new pnpm package, `@simpleerp/api-client`. It takes its path types from the committed `platform` OpenAPI document through openapi-typescript and wraps openapi-fetch (both MIT). It ships its TypeScript source with no build step. Callers type their calls with path strings such as `client.GET('/v1/health')`.
 - Every non-2xx answer rejects the call with a typed error, thrown from an openapi-fetch middleware. A problem+json body with a usable `code` becomes `ApiProblemError {code, status}`. Every other error answer becomes `ApiUnexpectedResponseError {status}`. The error is built only from the status, the content type and the problem body. The Request, its headers and the Response are never kept.
-- `scripts/generate.mjs --check` fails when the committed `src/generated/platform.ts` differs from what the generator would write (prettier-formatted). A Vitest case runs it against the real `backend/services/platform/openapi.json`, so the package's `test` script fails in CI on a stale client.
-- CI change detection: a change to `backend/services/<service>/openapi.json`, matched at that exact depth, now also selects every front-end project and image. A regenerated document alone therefore runs the stale check.
+- `scripts/generate.mjs --check` fails when the committed `src/generated/platform.ts` differs from what the generator would write (prettier-formatted). A Vitest case runs it against the real `backend/platform/openapi.json`, so the package's `test` script fails in CI on a stale client.
+- CI change detection: a change to `backend/<service>/openapi.json`, matched at that exact depth, now also selects every front-end project and image. A regenerated document alone therefore runs the stale check.
 - The docs gain a client paragraph in `docs/technical/interfaces/api.md`, a selection sentence in `docs/technical/delivery/ci-cd-and-stages.md`, and a package README.
 
 ### Acceptance criteria
@@ -31,7 +31,7 @@
 ### Assumptions accepted
 
 - The code member is `code`. It matches `Problem.code` of `erp_context` and the platform's ProblemDetails.
-- The committed document lives at `backend/services/<service>/openapi.json`. It is the only tracked OpenAPI file, from T0.18.
+- The committed document lives at `backend/<service>/openapi.json`. It is the only tracked OpenAPI file, from T0.18.
 - Stricter-than-needed leak checks (title, stack) and treating unparseable problem bodies or bad generator input conservatively are in line with REQ-T05-03.
 - No separate CI step for `check:generated`: typescript.yml runs the package's Vitest suite, which contains the check.
 - The full list is in the structured result.

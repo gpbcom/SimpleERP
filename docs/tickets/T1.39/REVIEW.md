@@ -18,8 +18,8 @@
 6. Docs, READMEs and infrastructure updated, `readmes.py check` empty: met. Evidence: `readmes.txt` is empty, and `readmes.py check` printed nothing on re-run. The backend/shared library table still lacks the entities row (follow-up).
 
 ### What to look at first
-- `backend/shared/context/src/erp_context/api/problems/operation_not_supported_handler.py`: the body comes from the catalogue only, `instance` is only the request id, and no company data or error text reaches the caller. The tests check that a secret in the message stays out of the response.
-- `backend/shared/entities/src/erp_entities/service/base_service.py` and `storage/base_repository.py`: the type parameters, `KeyT: Hashable` (`None` for a single resource), and `_not_supported` returning `NoReturn`.
+- `backend/shared/context/src/erp_context/api/operation_not_supported_handlers/operation_not_supported_handler.py`: the body comes from the catalogue only, `instance` is only the request id, and no company data or error text reaches the caller. The tests check that a secret in the message stays out of the response.
+- `backend/shared/entities/src/erp_entities/service/base.py` and `storage/base_repository.py`: the type parameters, `KeyT: Hashable` (`None` for a single resource), and `_not_supported` returning `NoReturn`.
 - `tests/conventions/entities/entity_layer_scanner.py`: `_is_stray` and `_has_base`. An own-package base is accepted for every service, not only the closed one (follow-up).
 - `tests/conventions/helpers.py`: `ENTITY_LAYERS_PENDING`.
 

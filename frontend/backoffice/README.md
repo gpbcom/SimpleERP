@@ -104,26 +104,26 @@ flowchart LR
 2. **Assemble.** [`createBackofficeApp.ts`](src/app/createBackofficeApp.ts) creates the Vue app and installs the plugins
    built by [`createBackofficePlugins.ts`](src/app/createBackofficePlugins.ts): the router, Pinia, and i18n in the
    language chosen by [`resolveInitialLocale.ts`](src/i18n/resolveInitialLocale.ts) from `navigator.languages`.
-   [`createBackofficeI18n.ts`](src/i18n/createBackofficeI18n.ts) loads the catalogues of [`src/locales/`](src/locales/en.json).
+   [`createBackofficeI18n.ts`](src/i18n/createBackofficeI18n.ts) loads the catalogues of [`src/locales/shared/`](src/locales/shared/en.json).
 3. **Route.** [`routes.ts`](src/router/routes.ts) declares Home and Tasks, both on
-   [`PlaceholderView.vue`](src/views/PlaceholderView.vue), each with a `titleKey`, and sends any other path home.
+   [`PlaceholderView.vue`](src/views/placeholder/PlaceholderView.vue), each with a `titleKey`, and sends any other path home.
    [`createBackofficeRouter.ts`](src/router/createBackofficeRouter.ts) uses the browser history.
 4. **Frame.** [`AppShell.vue`](src/shell/AppShell.vue) lays out [`AppSidebar.vue`](src/shell/AppSidebar.vue),
    [`TopBar.vue`](src/shell/TopBar.vue), [`BottomTabBar.vue`](src/shell/BottomTabBar.vue) and
    [`SkipLink.vue`](src/shell/SkipLink.vue). Both bars read one list, [`navigation/items.ts`](src/navigation/items.ts),
    where each item says in which bar it shows.
-5. **Layout state.** [`stores/layout.ts`](src/stores/layout.ts) follows two media queries (phone under 768 px, desktop
+5. **Layout state.** [`stores/layout/layout.ts`](src/stores/layout/layout.ts) follows two media queries (phone under 768 px, desktop
    from 1200 px). The sidebar is collapsed by default on a tablet, and a person's choice wins.
-6. **Theme.** [`stores/theme.ts`](src/stores/theme.ts) keeps the preference (`system`, `light` or `dark`) in
+6. **Theme.** [`stores/theme/theme.ts`](src/stores/theme/theme.ts) keeps the preference (`system`, `light` or `dark`) in
    `localStorage` under `simpleerp.theme`, follows `prefers-color-scheme`, and writes `data-theme` on `<html>`, which
    the tokens read. [`ThemeSwitch.vue`](src/shell/ThemeSwitch.vue) toggles it.
-7. **Call the platform.** [`api/platformClient.ts`](src/api/platformClient.ts) builds the one typed client on the
+7. **Call the platform.** [`api/platform/platformClient.ts`](src/api/platform/platformClient.ts) builds the one typed client on the
    page's own origin. `callPlatform` runs a call and, on failure, puts a refusal in the error store and rethrows.
-   [`api/checkPlatform.ts`](src/api/checkPlatform.ts) calls `GET /v1/health` once at start.
+   [`api/platform/checkPlatform.ts`](src/api/platform/checkPlatform.ts) calls `GET /v1/health` once at start.
 8. **Explain the refusal.** [`errors/toRefusal.ts`](src/errors/toRefusal.ts) maps an `ApiProblemError` to message keys
    with `resolveErrorCode` of the i18n package. It never copies the body or a stack trace. A refusal with a `field`
    becomes a field error ([`useFieldErrors.ts`](src/errors/useFieldErrors.ts)).
-9. **Show it.** [`stores/errors.ts`](src/stores/errors.ts) holds the refusals as a dialog, a banner or field errors,
+9. **Show it.** [`stores/errors/errors.ts`](src/stores/errors/errors.ts) holds the refusals as a dialog, a banner or field errors,
    with an optional retry action. [`ErrorOutlet.vue`](src/errors/ErrorOutlet.vue) renders them translated.
 10. **Serve.** The [`Dockerfile`](Dockerfile) builds the tokens, the UI and the app, and copies the result into an
     unprivileged nginx. [`nginx.conf`](nginx.conf) serves the app on port 8080 with a fallback to `index.html`, and
@@ -159,16 +159,16 @@ backoffice/
     ├── main.ts             # Entry point
     ├── App.vue             # Root component
     ├── app/                # Creation of the app and its plugins
-    ├── api/                # The platform client and the health check
+    ├── api/                # The platform client and the health check, in platform/
     ├── errors/             # Refusals, their mapping, the outlet and field errors
     ├── i18n/               # The i18n setup and the choice of the initial locale
     ├── locales/            # French and English message catalogues
     ├── navigation/         # The navigation items of the sidebar and the tab bar
     ├── router/             # Routes and router
     ├── shell/              # Shell components
-    ├── stores/             # Pinia stores: layout, theme, errors
+    ├── stores/             # Pinia stores: layout, theme, errors, one folder each
     ├── styles/             # The base stylesheet
-    └── views/              # Page views
+    └── views/              # Page views: placeholder/, the view of the two routes
 ```
 
 ## 🚀 Usage

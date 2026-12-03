@@ -5,12 +5,12 @@ import type { RouteLocationRaw } from 'vue-router'
 import { workClient } from '@/api/work/workClient'
 import type { WorkClient } from '@/api/work/workClient'
 import type { WorkList, WorkListQuery, WorkResource } from '@/api/work/workTypes'
-import ErrorMessage from '@/components/ErrorMessage.vue'
-import PlaceholderRows from '@/components/PlaceholderRows.vue'
+import ErrorMessage from '@/components/shared/ErrorMessage.vue'
+import PlaceholderRows from '@/components/shared/PlaceholderRows.vue'
 import { i18nKey } from '@/i18n/createDevopsI18n'
 
 import { boardStatusOf } from './boardStatus'
-import StateBadge from './StateBadge.vue'
+import StateBadge from '../components/shared/StateBadge.vue'
 import type { WorkListColumn, WorkListKpi, WorkListRow } from './workListTypes'
 
 const props = defineProps<{

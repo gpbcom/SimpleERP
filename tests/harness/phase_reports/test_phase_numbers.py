@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import List, Set
+from typing import List, Optional, Set
 
 # Third-party imports
 import pytest
@@ -12,7 +12,7 @@ from erp_harness.reports.phases.phase_numbers import PhaseNumbers
 
 class TestPhaseNumbers:
     @pytest.mark.parametrize(("ticket", "expected"), [("T0.10", 0), ("T10.03", 10), ("E0.1", None), ("T1.1", None)])
-    def test_a_ticket_is_in_the_phase_of_its_first_number(self, ticket: str, expected: object) -> None:
+    def test_a_ticket_is_in_the_phase_of_its_first_number(self, ticket: str, expected: Optional[int]) -> None:
         assert PhaseNumbers().phase_of(ticket) == expected
 
     def test_the_tickets_of_a_phase_are_in_id_order(self) -> None:

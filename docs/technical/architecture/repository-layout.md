@@ -3,14 +3,35 @@
 How the SimpleERP repository is organised: back end, front end, shared models and libraries, plugins, SDK,
 infrastructure, packs, documentation and workflows.
 
+## The transition is over
+
+The move to the layout of [D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by
+[D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md), is complete. Every service sits at
+`backend/<service>/`, and the shared models, libraries and entity layers follow the rules below. One layout is read by
+the harness, by CI and by the start rule of the ticket graph, so no path has two spellings. The layout codemods that moved
+the files are removed, and no test or script still maps an old path to a new one.
+
+The tests of `tests/conventions/` and `tests/layout/` enforce the layout on every package:
+
+- the file-name rules: a product file is named after its entity or action, and a class keeps its suffix, with the four
+  exceptions of `ENTITY_NAMED_FILES` in `tests/conventions/helpers.py` ([service and repository layers](service-and-repository-layers.md));
+- the endpoint rules: a router holds its `router` and the endpoints it decorates, and no service has a command line
+  ([AGENT.md](../../../AGENT.md#layout));
+- the docstring rules: a Google docstring on every class and method of `src/`;
+- the typing rules: no `|` in a type, and no `Any` or `object` in a type annotation
+  ([D577](../../specs/06-decisions/technical/d577-no-any-and-no-object-in-type-annotations.md));
+- the path rules of `tests/layout/test_repository_paths.py`, which reject a link to a missing file and a retired path.
+
+The old services folder is named here only once, as `backend/services/<service>`, which is now `backend/<service>`.
+
 ## Today
 
-The repository follows the layout of D438 for its first folders. Every folder of the tree exists, with a README saying
-what it holds:
+The repository follows the layout of D438 for all its folders. Every folder of the tree exists, with a README saying what
+it holds:
 
 - [`backend/`](../../../backend/README.md), with [`backend/models/`](../../../backend/models/README.md) (package
-  `erp_models`, which holds every model of the open product), [`backend/shared/`](../../../backend/shared/README.md), and the services T1.37 moved up
-  from the former services folder: [`backend/platform/`](../../../backend/platform/README.md) and
+  `erp_models`, which holds every model of the open product), [`backend/shared/`](../../../backend/shared/README.md), and
+  the services [`backend/platform/`](../../../backend/platform/README.md) and
   [`backend/devops/`](../../../backend/devops/README.md), each with its README;
 - [`frontend/`](../../../frontend/README.md), with [`frontend/backoffice/`](../../../frontend/backoffice/README.md),
   [`frontend/mobile/`](../../../frontend/mobile/README.md) and [`frontend/packages/`](../../../frontend/packages/README.md);
@@ -21,24 +42,18 @@ what it holds:
   [`packs/sectors/`](../../../packs/sectors/README.md).
 
 The uv workspace (`pyproject.toml` at the root) has as members `backend/models`, `backend/shared/*`, `backend/*`,
-`plugins/*` and `sdk`. Those that exist on disk are `backend/models`, `backend/platform`, `backend/devops` and `sdk`; the
-other members come with the tickets that create them. The pnpm workspace (`pnpm-workspace.yaml`) has two members that exist on disk: `frontend/backoffice` and
-`frontend/mobile`. `frontend/portals/` and the front-end packages of `frontend/packages/` come with the later tickets of
-the roadmap, as do the services, the shared libraries and the plugins.
+`plugins/*` and `sdk`. The pnpm workspace (`pnpm-workspace.yaml`) has `frontend/backoffice` and `frontend/mobile`.
+`frontend/portals/` and the front-end packages of `frontend/packages/` come with later tickets of the roadmap.
 
 The import rules of the layout are enforced by the tests of `tests/conventions/`, through the rules of its
 `ConventionScanner` (`tests/conventions/convention_scanner.py`): `shared_models_imports`, where `erp_models` imports no
 other package of the repository; `shared_library_imports`, where a library of `backend/shared/` imports only `erp_models`
-and other libraries; and `plugin_and_sdk_imports`, where `plugins/` and `sdk/` import only `erp_models`. Two more rules hold the models:
-`models_outside_the_library`, where a Pydantic model lives only in `backend/models/`, and
-`models_packages_outside_the_library`, where a `models` package lives only there too. The packages are
-found from the folders, so a new library or plugin needs no change to the tests.
+and other libraries; and `plugin_and_sdk_imports`, where `plugins/` and `sdk/` import only `erp_models`. Two more rules hold
+the models: `models_outside_the_library`, where a Pydantic model lives only in `backend/models/`, and
+`models_packages_outside_the_library`, where a `models` package lives only there too. The packages are found from the
+folders, so a new library or plugin needs no change to the tests.
 
-## Target design (specified in GH-2, not built yet)
-
-**Layout (D438, revised by D576).** One mono-repo, the back end and the front end separated. Epic E1.10 of P1 (T1.37
-to T1.44) moves the code into this tree. T1.37 has moved the services from the former services folder to
-`backend/<service>/`; T1.38 to T1.44 move the rest, the shared libraries and the packages' `models/` layers:
+## The layout
 
 ```text
 backend/
@@ -50,11 +65,12 @@ backend/
                      start rule
   shared/            shared libraries imported by the services (lifecycle, logging, configuration, company context and
                      rights, event outbox, metering client, country-pack rules library, test helpers, and entities:
-                     BaseRepository and BaseService); no business rules and no models
+                     the abstract bases BaseService and BaseRepository); no business rules and no models
   <service>/         one service per folder, recognised by its Dockerfile: Dockerfile, pyproject.toml, conf/, tests/
     src/erp_<service>/
-      storage/       one <entity>/<entity>_repository.py per entity with stored data, on BaseRepository
-      service/       one <entity>/<entity>_service.py per entity, on BaseService; factories/ and jobs/ for the runnables
+      storage/       one <entity>/<entity>.py per entity with stored data, holding its <Entity>Repository
+      service/       one <entity>/<entity>.py per entity, holding its <Entity>Service; factories/ and jobs/ for the
+                     runnables
       api/           the FastAPI application: routers, handlers, the app factory
 frontend/
   backoffice/        one web app (D407)
@@ -77,42 +93,55 @@ pyproject.toml, uv.lock   the uv workspace root: backend/models, backend/shared/
 compose.e2e.yaml     the real images for Playwright (AGENT.md)
 ```
 
-**Rules.**
+## Rules
 
 - Each back-end micro-service sits directly under `backend/`, as `backend/<service>/`, recognised by its `Dockerfile`.
   Its package, `erp_<service>` (`erp_<service>_service` when a library already holds that name, as for the `config`
   service), is layered: storage (the repositories), service (the business logic), api (the endpoints); each layer calls
   only the one below, and all three import `erp_models` (AGENT.md, D576).
 - **One service and one repository per entity**, an entity being a resource of the API: one `<Entity>Service` in
-  `service/<entity>/<entity>_service.py` and one `<Entity>Repository` in `storage/<entity>/<entity>_repository.py`,
-  each folder holding nothing else but its `exceptions/`. Every helper is a private method of the class that uses it,
-  and a service may call another entity's repository. An entity with no stored data has no repository (D576).
-- **One abstract generic base per layer**, in the shared library `erp-entities` (`backend/shared/entities/`):
-  `BaseRepository` (`create`, `read`, `update`, `delete`, `list`) and `BaseService` (`create`, `get`, `update`,
-  `delete`, `list`), generic in the syntax of PEP 695 and `async`. Every repository and every service implements the
-  five; an operation the entity does not support raises `SEOperationNotSupportedError`, answered 405 problem+json, and
-  its route is not exposed; `get` answers `None` as 404, and a single resource answers `get(None)` (D576).
+  `service/<entity>/<entity>.py` and one `<Entity>Repository` in `storage/<entity>/<entity>.py`, each folder holding
+  nothing else but its `exceptions/`. The file is named after the entity, and its class keeps its suffix
+  ([D579](../../specs/06-decisions/technical/d579-product-file-names-name-the-entity-not-the-layer.md)). Every helper is a
+  private method of the class that uses it, and a service may call another entity's repository. An entity with no stored
+  data has no repository (D576).
+- **The abstract bases**, in the shared library `erp-entities` (`backend/shared/entities/`): `BaseService`, in
+  `erp_entities/service/base.py`, and `BaseRepository`, in `erp_entities/storage/base.py`. They have no `__init__`, are
+  generic in the syntax of PEP 695 and `async`, and declare five operations each: `create`, `get`, `update`, `delete` and
+  `list` for a service, `create`, `read`, `update`, `delete` and `list` for a repository. An operation the entity does not
+  support is refused through `_unsupported(operation)`, which logs at `ERROR` and returns `SEOperationNotSupportedError`
+  to raise; each edition answers it with its own 405 handler, `erp_context`'s for the open product and `devops`'s own
+  copy. `get` answers `None` as 404, and a single resource answers `get(None)` (D576, D578).
+- **One shape for every class** ([D578](../../specs/06-decisions/technical/d578-every-service-and-repository-built-like-devops.md)):
+  the constructor takes its logger last, each repository it uses is a constructor parameter named after its entity, and
+  each class has a parametrised `test_unsupported_operations.py`. Its `Notes:` lists its commands and its unsupported
+  operations.
 - `backend/models/` is the one models library of the open product: every Pydantic model, enum and model exception is
   defined there once, by kind, never by the package that uses it, and `importers.yaml` says which packages import each
-  module. Each folder's enums are in one `enums.py`, and each model's exceptions in one
-  `exceptions/<model>_exceptions.py` (D576).
+  module. Each folder's enums are in one `enums.py`, and each model's exceptions in one `exceptions/<model>_exceptions.py`
+  (D576).
 - What several business domains share is a library under `backend/shared/`, imported by the services; a service never
-  imports another service. The one-service-per-entity and one-repository-per-entity rules do not apply to the
-  libraries.
+  imports another service. The one-service-per-entity and one-repository-per-entity rules do not apply to the libraries.
+- **One folder per entity, in the back end and the front ends** ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)).
+  Below each layer of a package (below each kind folder of `erp_models`), a folder is named after one entity and holds
+  only that entity's files, each file's name starting with the entity's name. A folder's entity is its name made singular.
+  A domain that mixes entities is split into sibling folders. The folders about no entity are listed in
+  `tests/conventions/helpers.py`. In a front end's `api/`, `components/`, `composables/`, `stores/`, `views/` and
+  `locales/`, each file sits in an entity sub-folder or in `shared/`, and no two files of one app's `src/` share a name,
+  except `index.ts`. The rule is checked by `tests/conventions/entity_folders/test_entity_folders.py`, whose scanner
+  `tests/conventions/entity_folders/entity_folder_scanner.py` reads every package of the tree, and by the tests of
+  `tests/conventions/entity_folders/test_entity_folder_scanner.py` that pin the scanner's own behaviour.
 - Plugins and the SDK are separate: `plugins/` holds first-party plugins, `sdk/` the plugin SDK.
 - No package has a command line: every service is a regular FastAPI application, built by its application factory and
   served by uvicorn, and no package of `backend/`, `plugins/` or `sdk/` holds a `cli` module, a `__main__.py` or a
   console script ([D406](../../specs/06-decisions/technical/d406-back-end.md), `AGENT.md`, "Layout").
 - Outside this repository: the closed hosted services (D388, D415), the store's plugins and generated features, and the
-  private GitOps repository of the hosted clusters (D420). The closed `devops` service keeps its own `models/` package
-  and its own copies of the two bases, in the same shape, because it may not link AGPL code (D388, D576).
-- Left out of the mega-trends layout: a shared storage library, shared Docker base images, a single root `tests/`,
-  `__main__.py` and console scripts (D576).
-- AGENT.md's "Mono-repo" section and the conventions tests (`tests/conventions/`) follow this layout since
-  2026-11-27; the first tickets of phase P0 create its folders, and the tickets of E1.10 bring AGENT.md and the
-  conventions tests to D576, rule by rule.
+  private GitOps repository of the hosted clusters (D420). The closed `devops` service keeps its own `models/` package and
+  its own copies of the two bases, in the same shape, because it may not link AGPL code (D388, D576).
+- Left out of the layout: a shared storage library, shared Docker base images, a single root `tests/`, `__main__.py` and
+  console scripts (D576).
 
 Decided in [D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by
 [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md).
 
-Last reviewed: 2026-11-29 (T1.42, T1.37, D576)
+Last reviewed: 2026-12-03 (T1.44, D576, D578, D579, D580)

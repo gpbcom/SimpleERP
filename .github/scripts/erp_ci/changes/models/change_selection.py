@@ -8,7 +8,7 @@ class ChangeSelection(NamedTuple):
     """What CI checks for one set of changed paths.
 
     Attributes:
-        services (List[str]): The service folders to check, ``backend/services/<service>`` or ``backend/<service>``,
+        services (List[str]): The service folders to check, ``backend/<service>``,
             sorted.
         packages (List[str]): The shared Python packages to check, sorted.
         typescript (List[str]): The front-end projects to check, sorted.

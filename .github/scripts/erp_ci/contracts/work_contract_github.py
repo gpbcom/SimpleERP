@@ -5,13 +5,14 @@ import json
 from datetime import UTC, datetime
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_ci.contracts.contract_comment_parser import ContractCommentParser
 from erp_ci.contracts.contract_harness import ContractHarness
 from erp_ci.contracts.contract_issue import ContractIssue
 from erp_ci.contracts.models.contract_reply import ContractReply
+from erp_ci.models.json_types import JsonTypes
 
 
 class WorkContractGithub:
@@ -71,15 +72,15 @@ class WorkContractGithub:
         """
         return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    def _contract(self, issue: Dict[str, object], marker: str) -> Optional[Dict[str, object]]:
+    def _contract(self, issue: JsonTypes.Object, marker: str) -> Optional[JsonTypes.Object]:
         """Return the contract of the latest bot comment that holds the marker, whoever else wrote one.
 
         Args:
-            issue (Dict[str, object]): The issue, with its comments.
+            issue (JsonTypes.Object): The issue, with its comments.
             marker (str): The line that opens a contract in a comment.
 
         Returns:
-            Optional[Dict[str, object]]: The contract, or None when the bot posted no readable one.
+            Optional[JsonTypes.Object]: The contract, or None when the bot posted no readable one.
         """
         body = self.github.contract_comment(issue, marker)
         return None if body is None else self.harness.read_comment(body)
@@ -98,13 +99,13 @@ class WorkContractGithub:
         self.logger.info("Refused on the issue #%d with exit code %d.", self.github.issue, code)
         return ContractReply(code, [text])
 
-    def _audit(self, actor: str, action: str, version: object, reasons: List[str]) -> str:
+    def _audit(self, actor: str, action: str, version: JsonTypes.Value, reasons: List[str]) -> str:
         """Return the audit comment of a refused decision.
 
         Args:
             actor (str): Who asked for the decision.
             action (str): The decision asked.
-            version (object): The version of the contract.
+            version (JsonTypes.Value): The version of the contract.
             reasons (List[str]): Why it was refused.
 
         Returns:
@@ -162,7 +163,7 @@ class WorkContractGithub:
         Returns:
             ContractReply: The exit code.
         """
-        contract: Dict[str, object] = json.loads(contract_path.read_text(encoding="utf-8"))
+        contract: JsonTypes.Object = json.loads(contract_path.read_text(encoding="utf-8"))
         self.github.comment(self.harness.render_comment(contract))
         self.logger.info("Posted the contract of the issue #%d.", self.github.issue)
         return ContractReply(self.DONE, [])
@@ -184,15 +185,11 @@ class WorkContractGithub:
         if decision is None or contract is None:
             reason = "The comment holds no known command." if decision is None else "The ticket has no contract."
             return self._refuse(self._audit(actor, "unknown", None, [reason]), self.REFUSED)
-        decision.update(
-            {
-                "actor": actor,
-                "actor_is_agent": self.github.is_agent(actor),
-                "actor_is_maintainer": self.github.is_maintainer(actor),
-                "ticket_labels": self.github.labels(issue),
-                "ticket_status": self.github.status(issue),
-            }
-        )
+        decision["actor"] = actor
+        decision["actor_is_agent"] = self.github.is_agent(actor)
+        decision["actor_is_maintainer"] = self.github.is_maintainer(actor)
+        decision["ticket_labels"] = list(self.github.labels(issue))
+        decision["ticket_status"] = self.github.status(issue)
         decision.setdefault("version", contract.get("version"))
         outcome = self.harness.decision_outcome(contract, decision, self._now())
         if not outcome.applied:

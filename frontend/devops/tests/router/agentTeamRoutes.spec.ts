@@ -56,7 +56,7 @@ describe('the agent-team routes', () => {
   it.each(EXPECTED)('$name loads its view $view', async ({ name, view }) => {
     const loader = recordOf(name)?.components?.default as () => Promise<{ default: { __file?: string } }>
     const loaded = await loader()
-    expect(loaded.default.__file).toMatch(new RegExp(`src/views/agentTeam/${view}\\.vue$`))
+    expect(loaded.default.__file).toMatch(new RegExp(`src/views/agentTeam/[A-Za-z]+/${view}\\.vue$`))
   })
 
   it.each(EXPECTED)('$name reads the roles $roles', ({ name, roles }) => {

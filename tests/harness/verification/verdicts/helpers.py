@@ -9,6 +9,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 TICKET = "T9.01"
 BRANCH = "main"
 MOCKS_ONLY_SPEC = (
@@ -76,14 +79,14 @@ def write_contract(tmp_path: Path, starting_commit: str, commands: Dict[str, str
     return path
 
 
-def write_findings(tmp_path: Path, findings: List[Dict[str, object]]) -> Path:
+def write_findings(tmp_path: Path, findings: List[JsonTypes.Object]) -> Path:
     """Write the reviewer's findings as a JSON list and return its path."""
     path = tmp_path / "findings.json"
     path.write_text(json.dumps(findings), encoding="utf-8")
     return path
 
 
-def a_finding() -> Dict[str, object]:
+def a_finding() -> JsonTypes.Object:
     """Return one complete finding of the code reviewer."""
     return {
         "file": "work.txt",
@@ -93,7 +96,7 @@ def a_finding() -> Dict[str, object]:
     }
 
 
-def verification(repo: Path, *args: str) -> Tuple[int, Dict[str, object]]:
+def verification(repo: Path, *args: str) -> Tuple[int, JsonTypes.Object]:
     """Run the verification script in ``repo`` and return its exit code and the JSON of its last stdout line."""
     script = repo_root() / ".claude" / "scripts" / "verification" / "verification.py"
     result = subprocess.run(
@@ -104,7 +107,7 @@ def verification(repo: Path, *args: str) -> Tuple[int, Dict[str, object]]:
         encoding="utf-8",
     )
     lines = [line for line in result.stdout.splitlines() if line.strip()]
-    payload: Dict[str, object] = json.loads(lines[-1]) if lines else {}
+    payload: JsonTypes.Object = json.loads(lines[-1]) if lines else {}
     return result.returncode, payload
 
 
@@ -121,7 +124,7 @@ def a_checked_record(
     return repo, candidate, contract
 
 
-def records(repo: Path) -> List[Dict[str, object]]:
+def records(repo: Path) -> List[JsonTypes.Object]:
     """Return every record of the ticket in the store of the git common directory, in opening order."""
     common = Path(git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir"))
     folder = common / "erp" / TICKET / "verifications"
@@ -129,6 +132,6 @@ def records(repo: Path) -> List[Dict[str, object]]:
     return [json.loads(path.read_text(encoding="utf-8")) for path in files]
 
 
-def latest_record(repo: Path) -> Dict[str, object]:
+def latest_record(repo: Path) -> JsonTypes.Object:
     """Return the latest record of the ticket, read from the store."""
     return records(repo)[-1]

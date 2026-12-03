@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import ClassVar
+from typing import ClassVar, Union
 
 # Third-party imports
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
@@ -82,14 +82,14 @@ class BudgetNotice(BaseModel):
         return value
 
     @field_validator("notice_kind", mode="before")
-    def validate_notice_kind(cls, value: JsonValue) -> object:
+    def validate_notice_kind(cls, value: JsonValue) -> Union[BudgetNoticeKind, str]:
         """Validate ``notice_kind``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The member or its value.
+            Union[BudgetNoticeKind, str]: The member or its value.
 
         Raises:
             SEBudgetNoticeInvalidNoticeKind: When it is not a ``BudgetNoticeKind``.
@@ -129,14 +129,14 @@ class BudgetNotice(BaseModel):
         return value
 
     @field_validator("spent_eur", mode="before")
-    def validate_spent_eur(cls, value: JsonValue) -> object:
+    def validate_spent_eur(cls, value: JsonValue) -> Decimal:
         """Validate ``spent_eur``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The amount, as a ``Decimal``.
+            Decimal: The amount, as a ``Decimal``.
 
         Raises:
             SEBudgetNoticeInvalidSpentEur: When it is not a finite number of at least ``SPENT_EUR_MIN``.
@@ -158,14 +158,14 @@ class BudgetNotice(BaseModel):
         return amount
 
     @field_validator("amount_eur", mode="before")
-    def validate_amount_eur(cls, value: JsonValue) -> object:
+    def validate_amount_eur(cls, value: JsonValue) -> Decimal:
         """Validate ``amount_eur``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The amount, as a ``Decimal``.
+            Decimal: The amount, as a ``Decimal``.
 
         Raises:
             SEBudgetNoticeInvalidAmountEur: When it is not a finite number of at least ``AMOUNT_EUR_MIN``
@@ -190,19 +190,19 @@ class BudgetNotice(BaseModel):
         return amount
 
     @field_validator("raised_at", mode="before")
-    def validate_raised_at(cls, value: JsonValue) -> object:
+    def validate_raised_at(cls, value: JsonValue) -> datetime:
         """Validate ``raised_at``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The moment, as a ``datetime`` with its time zone.
+            datetime: The moment, as a ``datetime`` with its time zone.
 
         Raises:
             SEBudgetNoticeInvalidRaisedAt: When it is not a moment in ISO 8601 with a time zone.
         """
-        moment: object = value
+        moment: Union[JsonValue, datetime] = value
         if isinstance(value, str):
             try:
                 moment = datetime.fromisoformat(value.strip())

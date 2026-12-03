@@ -32,7 +32,7 @@
 
 ## <a id="d1"></a>D1: Where the copy comes from
 
-**Chosen:** the refresh job reads one JSON export per company from `copies.source_dir`, and masks it · **Where:** [`backend/devops/src/erp_devops/storage/copy/copy_repository.py:70`](../../../backend/devops/src/erp_devops/storage/copy/copy_repository.py#L70) · **Source:** [PLAN.md](PLAN.md) assumptions
+**Chosen:** the refresh job reads one JSON export per company from `copies.source_dir`, and masks it · **Where:** [`backend/devops/src/erp_devops/storage/copy/copy.py:70`](../../../backend/devops/src/erp_devops/storage/copy/copy.py#L70) · **Source:** [PLAN.md](PLAN.md) assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -45,11 +45,11 @@
 
 ## <a id="d2"></a>D2: One storage class
 
-**Chosen:** `CopyRepository` holds the live-source reads, the masked copies and the read audit · **Where:** [`backend/devops/src/erp_devops/storage/copy/copy_repository.py:29`](../../../backend/devops/src/erp_devops/storage/copy/copy_repository.py#L29) · **Source:** K21, asked by the person (criterion 8)
+**Chosen:** `CopyRepository` holds the live-source reads, the masked copies and the read audit · **Where:** [`backend/devops/src/erp_devops/storage/copy/copy.py:29`](../../../backend/devops/src/erp_devops/storage/copy/copy.py#L29) · **Source:** K21, asked by the person (criterion 8)
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ One repository | D578: one repository per entity on the devops `BaseRepository`; a single class for the callers | Three concerns in one class; `update`, `delete` and `list` are refused ([`:288-311`](../../../backend/devops/src/erp_devops/storage/copy/copy_repository.py#L288-L311)) |
+| ✅ One repository | D578: one repository per entity on the devops `BaseRepository`; a single class for the callers | Three concerns in one class; `update`, `delete` and `list` are refused ([`:149-175`](../../../backend/devops/src/erp_devops/storage/copy/copy.py#L149-L175)) |
 | Three repositories (first build) | Each class has one job | Contradicts criterion 8 and D578 |
 
 **Trade-off:** a wider class and three unsupported base operations, for the layout the person asked for.
@@ -58,7 +58,7 @@
 
 ## <a id="d3"></a>D3: Binding a run to a company
 
-**Chosen:** a run is tied to the company of its first copy record. Another company gives `SECopyRunBoundToAnotherCompanyError` and `409`, and the old copy is kept · **Where:** [`backend/devops/src/erp_devops/service/copies/copy_refresh_job.py:114-126`](../../../backend/devops/src/erp_devops/service/copies/copy_refresh_job.py#L114-L126) · **Source:** reviewer's round 1 blocking finding
+**Chosen:** a run is tied to the company of its first copy record. Another company gives `SECopyRunBoundToAnotherCompanyError` and `409`, and the old copy is kept · **Where:** [`backend/devops/src/erp_devops/service/jobs/copy_refresh_job.py:114-126`](../../../backend/devops/src/erp_devops/service/jobs/copy_refresh_job.py#L114-L126) · **Source:** reviewer's round 1 blocking finding
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -72,7 +72,7 @@
 
 ## <a id="d4"></a>D4: Who is held for a person
 
-**Chosen:** a company with unknown sectors, or a sector in `health_data_sectors` (default SC09) without an HDS path, gets a `held_for_person` record and no content · **Where:** [`backend/devops/src/erp_devops/service/eligibility/health_data_guard.py:40`](../../../backend/devops/src/erp_devops/service/eligibility/health_data_guard.py#L40) · **Source:** [PLAN.md](PLAN.md) assumptions
+**Chosen:** a company with unknown sectors, or a sector in `health_data_sectors` (default SC09) without an HDS path, gets a `held_for_person` record and no content · **Where:** [`backend/devops/src/erp_devops/service/health_data_guard/health_data_guard.py:40`](../../../backend/devops/src/erp_devops/service/health_data_guard/health_data_guard.py#L40) · **Source:** [PLAN.md](PLAN.md) assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -85,7 +85,7 @@
 
 ## <a id="d5"></a>D5: How masking works
 
-**Chosen:** three steps, in [`backend/devops/src/erp_devops/service/masking/masker.py:162`](../../../backend/devops/src/erp_devops/service/masking/masker.py#L162): the value of every listed field, each such value wherever it appears in free text, and every text pattern. The rules are in [`backend/devops/conf/catalogs/masking.yaml`](../../../backend/devops/conf/catalogs/masking.yaml), one entry per country with a `default`, and the read masks again ([`backend/devops/src/erp_devops/service/masking/masker.py:198`](../../../backend/devops/src/erp_devops/service/masking/masker.py#L198)) · **Source:** [PLAN.md](PLAN.md) assumptions
+**Chosen:** three steps, in [`backend/devops/src/erp_devops/service/masker/masker.py:162`](../../../backend/devops/src/erp_devops/service/masker/masker.py#L162): the value of every listed field, each such value wherever it appears in free text, and every text pattern. The rules are in [`backend/devops/conf/catalogs/masking.yaml`](../../../backend/devops/conf/catalogs/masking.yaml), one entry per country with a `default`, and the read masks again ([`backend/devops/src/erp_devops/service/masker/masker.py:198`](../../../backend/devops/src/erp_devops/service/masker/masker.py#L198)) · **Source:** [PLAN.md](PLAN.md) assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -98,11 +98,11 @@
 
 ## <a id="d6"></a>D6: The MCP server
 
-**Chosen:** the official `mcp` SDK (`FastMCP`), stateless streamable HTTP with JSON responses, mounted at `/mcp`, tied to a run by the `X-SimpleERP-Run` header · **Where:** [`backend/devops/src/erp_devops/api/mcp/copy_mcp_server.py:44`](../../../backend/devops/src/erp_devops/api/mcp/copy_mcp_server.py#L44) · **Source:** [PLAN.md](PLAN.md) assumptions
+**Chosen:** the official `mcp` SDK (`FastMCP`), stateless streamable HTTP with JSON responses, mounted at `/mcp`, tied to a run by the `X-SimpleERP-Run` header · **Where:** [`backend/devops/src/erp_devops/api/copy_mcp_servers/copy_mcp_server.py:44`](../../../backend/devops/src/erp_devops/api/copy_mcp_servers/copy_mcp_server.py#L44) · **Source:** [PLAN.md](PLAN.md) assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ Official SDK | `--mcp-config` of the build study expects an MCP server; tools are marked read-only; the server is a mounted ASGI app, so uvicorn serves it with no command line (AGENT.md) | A new dependency (`mcp>=1.9,<2`), a change to [`uv.lock`](../../../uv.lock), and the code sets a call handler through the SDK's `_mcp_server` ([`:70`](../../../backend/devops/src/erp_devops/api/mcp/copy_mcp_server.py#L70)) so that an unknown tool is refused and audited |
+| ✅ Official SDK | `--mcp-config` of the build study expects an MCP server; tools are marked read-only; the server is a mounted ASGI app, so uvicorn serves it with no command line (AGENT.md) | A new dependency (`mcp>=1.9,<2`), a change to [`uv.lock`](../../../uv.lock), and the code sets a call handler through the SDK's `_mcp_server` ([`:70`](../../../backend/devops/src/erp_devops/api/copy_mcp_servers/copy_mcp_server.py#L70)) so that an unknown tool is refused and audited |
 | Own JSON-RPC handler | No dependency | Reimplements the protocol; no alternative was worked in this ticket |
 
 **Trade-off:** one dependency, and a hook on an SDK internal.
@@ -111,7 +111,7 @@
 
 ## <a id="d7"></a>D7: Browser on the copy
 
-**Chosen:** `copy_browse` lists the record kinds, then a kind's masked records · **Where:** [`backend/devops/src/erp_devops/service/copies/copy_read_service.py:134-167`](../../../backend/devops/src/erp_devops/service/copies/copy_read_service.py#L134-L167) · **Source:** [PLAN.md](PLAN.md) assumptions
+**Chosen:** `copy_browse` lists the record kinds, then a kind's masked records · **Where:** [`backend/devops/src/erp_devops/service/copy_read/copy_read.py:134-167`](../../../backend/devops/src/erp_devops/service/copy_read/copy_read.py#L134-L167) · **Source:** [PLAN.md](PLAN.md) assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -124,7 +124,7 @@
 
 ## <a id="d8"></a>D8: Read audit
 
-**Chosen:** an append-only JSON-lines record held by `CopyRepository` ([`backend/devops/src/erp_devops/storage/copy/copy_repository.py:217`](../../../backend/devops/src/erp_devops/storage/copy/copy_repository.py#L217)) · **Source:** [PLAN.md](PLAN.md) assumptions
+**Chosen:** an append-only JSON-lines record held by `CopyReadRepository` ([`backend/devops/src/erp_devops/storage/copy_read/copy_read.py:102`](../../../backend/devops/src/erp_devops/storage/copy_read/copy_read.py#L102)) · **Source:** [PLAN.md](PLAN.md) assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -150,7 +150,7 @@
 
 ## <a id="d10"></a>D10: The `409` and the OpenAPI snapshot
 
-**Chosen:** regenerate [`backend/devops/tests/api/openapi_before.json`](../../../backend/devops/tests/api/openapi_before.json) (only the `/v1/copies` description differed) and keep the router docstring "404, 409, 422 or 502" · **Where:** [`backend/devops/src/erp_devops/api/v1/copies/copies_router.py:131`](../../../backend/devops/src/erp_devops/api/v1/copies/copies_router.py#L131) · **Source:** FIX-K21+K18+K17
+**Chosen:** regenerate [`backend/devops/tests/api/openapi_before.json`](../../../backend/devops/tests/api/openapi_before.json) (only the `/v1/copies` description differed) and keep the router docstring "404, 409, 422 or 502" · **Where:** [`backend/devops/src/erp_devops/api/v1/copies/copy_router.py:131`](../../../backend/devops/src/erp_devops/api/v1/copies/copy_router.py#L131) · **Source:** FIX-K21+K18+K17
 
 | Option | For | Against |
 | --- | --- | --- |

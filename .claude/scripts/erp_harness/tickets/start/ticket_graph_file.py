@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Set
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
 
 
@@ -38,24 +39,24 @@ class TicketGraphFile:
     # Publicly Exposed Methods #
     ############################
 
-    def graph(self, main: Path) -> Dict[str, Dict[str, object]]:
+    def graph(self, main: Path) -> Dict[str, JsonTypes.Object]:
         """Return the tickets of the ticket graph, read from ``ERP_TICKET_GRAPH`` when it is set.
 
         Args:
             main (Path): The main checkout.
 
         Returns:
-            Dict[str, Dict[str, object]]: Each ticket's entry, by ID.
+            Dict[str, JsonTypes.Object]: Each ticket's entry, by ID.
         """
         path = Path(os.environ.get(self.GRAPH_ENV, str(main / self.GRAPH)))
-        tickets: Dict[str, Dict[str, object]] = json.loads(path.read_text(encoding="utf-8"))["tickets"]
+        tickets: Dict[str, JsonTypes.Object] = json.loads(path.read_text(encoding="utf-8"))["tickets"]
         return tickets
 
-    def area_of(self, tickets: Dict[str, Dict[str, object]], ticket: str) -> Set[str]:
+    def area_of(self, tickets: Dict[str, JsonTypes.Object], ticket: str) -> Set[str]:
         """Return the areas a ticket of the graph changes, the graph's own services and front ends known by name.
 
         Args:
-            tickets (Dict[str, Dict[str, object]]): The tickets of the graph.
+            tickets (Dict[str, JsonTypes.Object]): The tickets of the graph.
             ticket (str): The ticket ID.
 
         Returns:
@@ -63,11 +64,11 @@ class TicketGraphFile:
         """
         return self.areas.areas(str(tickets.get(ticket, {}).get("area", "")), self.areas.known_folders(tickets))
 
-    def deps_of(self, tickets: Dict[str, Dict[str, object]], ticket: str) -> List[str]:
+    def deps_of(self, tickets: Dict[str, JsonTypes.Object], ticket: str) -> List[str]:
         """Return the prerequisites of a ticket of the graph.
 
         Args:
-            tickets (Dict[str, Dict[str, object]]): The tickets of the graph.
+            tickets (Dict[str, JsonTypes.Object]): The tickets of the graph.
             ticket (str): The ticket ID.
 
         Returns:

@@ -8,6 +8,9 @@ import sys
 from pathlib import Path
 from typing import Dict
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 GIT_ENV: Dict[str, str] = {
     "GIT_AUTHOR_NAME": "Test",
     "GIT_AUTHOR_EMAIL": "test@example.com",
@@ -49,7 +52,7 @@ def commit(main: Path, message: str, **extra: str) -> subprocess.CompletedProces
     return git(main, "commit", "-m", message, **extra)
 
 
-def guard(command: str, cwd: Path) -> Dict[str, object]:
+def guard(command: str, cwd: Path) -> JsonTypes.Object:
     """Run the PreToolUse hook on a Bash command and return its decision (empty when it lets it run)."""
     payload = {
         "hook_event_name": "PreToolUse",
@@ -68,5 +71,5 @@ def guard(command: str, cwd: Path) -> Dict[str, object]:
     assert result.returncode == 0, result.stderr
     if not result.stdout.strip():
         return {}
-    decision: Dict[str, object] = json.loads(result.stdout)["hookSpecificOutput"]
+    decision: JsonTypes.Object = json.loads(result.stdout)["hookSpecificOutput"]
     return decision

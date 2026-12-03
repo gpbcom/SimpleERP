@@ -1,52 +1,56 @@
 # Graph Report - shared
 
 ## Corpus Check
-- 102 files · ~17,114 words
+- 107 files · ~17,224 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 872 nodes · 1278 edges · 103 communities (13 shown, 90 thin omitted)
+- 884 nodes · 1297 edges · 128 communities (11 shown, 117 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- metering_client.py
 - EnvironmentOverrides
-- CompanyContextMiddleware
-- Runnable
 - country_rules.py
-- PostgresBinaries
 - user_builder.py
 - LogCapture
 - BaseService
 - BaseRepository
-- erp_models_exceptions_errors
 - StandInHandler
-- rights_service.py
 - LogContext
-- OutboxStore
-- TestingPlugin
+- MeteringServerRepository
 - SqliteOutboxStore
-- ProblemResponse
-- StandInServer
 - LoggingSetup
-- SyntheticCompanyContext
-- UsageEventWriter
-- OutboxRelay
-- logger.yaml
+- PostgresBinaries
+- OutboxStore
 - testing_plugin.py
-- PostgresTestServer
+- CompanyBuilder
+- OutboxRelay
+- company_context_middleware.py
 - CompanyContextService
-- json_lines_formatter.py
+- stand_in_server.py
+- logger.yaml
+- MeteringClient
 - Publisher
+- StandInServer
+- ProblemResponse
+- RightsService
+- UsageEventWriter
+- erp_models_exceptions_errors
+- json_lines_formatter.py
+- SyntheticCompanyContext
 - entries
+- AsyncRunnable
+- Runnable
 - file
 - file
 - json
 - UserBuilder
-- StandInHttpServer
-- RecordingPublisher
-- company_context_service.py
+- runnable.py
+- typing
+- HelperFactory
+- CompanyContextMiddleware
+- runnable_factory.py
 - log_colors
 - console
 - console
@@ -66,90 +70,82 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `SyntheticCompanyContext` --uses--> `CompanyContextService`  [INFERRED]
-  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/service/context/company_context_service.py
+  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/service/company_contexts/company_context.py
 - `SyntheticCompanyContext` --uses--> `RequestContextStore`  [INFERRED]
-  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/storage/context/request_context_store.py
+  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/storage/request_contexts/request_context.py
 - `HelperFactory` --uses--> `AsyncRunnable`  [INFERRED]
   testing/src/erp_testing/factories/helper_factory.py → lifecycle/src/erp_lifecycle/runnables/async_runnable.py
 - `HelperFactory` --uses--> `Runnable`  [INFERRED]
   testing/src/erp_testing/factories/helper_factory.py → lifecycle/src/erp_lifecycle/runnables/runnable.py
 - `UsageEventWriter` --uses--> `OutboxStore`  [INFERRED]
-  metering/src/erp_metering/storage/events/usage_event_writer.py → outbox/src/erp_outbox/storage/outbox_store.py
+  metering/src/erp_metering/storage/usage_events/usage_event_writer.py → outbox/src/erp_outbox/storage/outbox.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (103 total, 90 thin omitted)
+## Communities (128 total, 117 thin omitted)
 
-### Community 3 - "Runnable"
-Cohesion: 0.06
-Nodes (3): RunnableFactory, AsyncRunnable, Runnable
+### Community 13 - "testing_plugin.py"
+Cohesion: 0.20
+Nodes (3): PostgresTestServerFactory, TestingPlugin, PostgresTestServer
 
-### Community 12 - "rights_service.py"
-Cohesion: 0.15
-Nodes (3): RightsGuard, Policy, RightsService
-
-### Community 22 - "OutboxRelay"
+### Community 16 - "OutboxRelay"
 Cohesion: 0.21
 Nodes (3): RelayFactory, SqliteRelayFactory, OutboxRelay
 
-### Community 23 - "logger.yaml"
+### Community 22 - "logger.yaml"
 Cohesion: 0.15
 Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
 
-### Community 25 - "testing_plugin.py"
-Cohesion: 0.29
-Nodes (3): HelperFactory, PostgresTestServerFactory, StandInServerFactory
-
-### Community 33 - "entries"
+### Community 37 - "entries"
 Cohesion: 0.22
 Nodes (8): entries, action_key, code, reason, reference, status, title_key, why_key
 
-### Community 34 - "file"
+### Community 41 - "file"
 Cohesion: 0.22
 Nodes (9): backupCount, class, encoding, filename, filters, formatter, level, maxBytes (+1 more)
 
-### Community 35 - "file"
+### Community 42 - "file"
 Cohesion: 0.22
 Nodes (9): datefmt, force_color, format, secondary_log_colors, file, CRITICAL, ERROR, WARNING (+1 more)
 
-### Community 36 - "json"
+### Community 43 - "json"
 Cohesion: 0.22
 Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
 
-### Community 41 - "log_colors"
+### Community 52 - "log_colors"
 Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
-### Community 42 - "console"
+### Community 53 - "console"
 Cohesion: 0.33
 Nodes (6): class, filters, formatter, level, stream, console
 
-### Community 43 - "console"
+### Community 54 - "console"
 Cohesion: 0.33
 Nodes (6): datefmt, format, secondary_log_colors, formatters, console, json
 
-### Community 44 - "synthetic.yaml"
+### Community 55 - "synthetic.yaml"
 Cohesion: 0.33
 Nodes (5): company_words, email_domain, first_names, last_names, sectors
 
 ## Knowledge Gaps
-- **90 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **117 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CompanyContextService` connect `CompanyContextService` to `CompanyContextMiddleware`, `company_context_service.py`, `erp_models_exceptions_errors`, `rights_service.py`, `SyntheticCompanyContext`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Why does `CompanyContextService` connect `CompanyContextService` to `.bind`, `SyntheticCompanyContext`, `typing`, `company_context_middleware.py`, `CompanyContextMiddleware`, `.__call__`, `ProblemResponse`, `RightsService`, `erp_models_exceptions_errors`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `CompanyContextService` (e.g. with `CompanyContextMiddleware` and `OperationNotSupportedHandler`) actually correct?**
   _`CompanyContextService` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **Should `metering_client.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.05731523378582202 - nodes in this community are weakly interconnected._
-- **Why does `PostgresTestServer` connect `PostgresTestServer` to `Runnable`, `PostgresBinaries`, `TestingPlugin`, `testing_plugin.py`, `postgres_test_server.py`?**
+- **Should `EnvironmentOverrides` be split into smaller, more focused modules?**
+  _Cohesion score 0.06765327695560254 - nodes in this community are weakly interconnected._
+- **Why does `PostgresTestServer` connect `testing_plugin.py` to `postgres_test_server.py`, `.connection`, `.data_dir`, `Runnable`, `PostgresBinaries`, `.__init__`, `._execute`?**
   _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `PostgresTestServer` (e.g. with `PostgresTestServerFactory` and `TestingPlugin`) actually correct?**
   _`PostgresTestServer` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `EnvironmentOverrides` be split into smaller, more focused modules?**
-  _Cohesion score 0.06565656565656566 - nodes in this community are weakly interconnected._
-- **Why does `StandInServer` connect `StandInServer` to `Runnable`, `StandInHttpServer`, `StandInHandler`, `TestingPlugin`, `testing_plugin.py`, `typing`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Should `country_rules.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.07394957983193277 - nodes in this community are weakly interconnected._
+- **Why does `StandInServer` connect `StandInServer` to `.answer`, `.__init__`, `StandInHandler`, `Runnable`, `testing_plugin.py`, `.__init__`, `CompanyBuilder`, `HelperFactory`, `stand_in_server.py`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._

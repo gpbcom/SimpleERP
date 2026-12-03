@@ -7,6 +7,7 @@ from typing import ClassVar, Dict, List, Optional, Set
 
 # First-party imports
 from erp_harness.layout.model_importer_areas import ModelImporterAreas
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.phases.phase_gate import PhaseGate
 from erp_harness.tickets.group.done_tickets import DoneTickets
 from erp_harness.tickets.start.live_workflows import LiveWorkflows
@@ -79,12 +80,12 @@ class StartRule:
     # Publicly Exposed Methods #
     ############################
 
-    def areas_of(self, main: Path, tickets: Dict[str, Dict[str, object]], ticket: str) -> Set[str]:
+    def areas_of(self, main: Path, tickets: Dict[str, JsonTypes.Object], ticket: str) -> Set[str]:
         """Return the areas a ticket changes: its areas in the graph, and those its plan's model files reach.
 
         Args:
             main (Path): The main checkout.
-            tickets (Dict[str, Dict[str, object]]): The tickets of the graph.
+            tickets (Dict[str, JsonTypes.Object]): The tickets of the graph.
             ticket (str): The ticket ID.
 
         Returns:

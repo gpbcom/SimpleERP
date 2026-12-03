@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 
 import type { IntegrationResource } from '@/api/agentTeam/agentTeamTypes'
-import DataTable from '@/components/DataTable.vue'
+import DataTable from '@/components/shared/DataTable.vue'
 
 import CommitId from '../shared/CommitId.vue'
-import StateBadge from '../shared/StateBadge.vue'
+import StateBadge from '../../../components/shared/StateBadge.vue'
 import { useIntegrationText } from './useIntegrationText'
 
 const props = defineProps<{ picks: IntegrationResource['picks'] }>()

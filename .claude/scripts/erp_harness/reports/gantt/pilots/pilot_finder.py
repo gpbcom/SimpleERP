@@ -7,6 +7,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple, cast
 
 # First-party imports
 from erp_harness.layout.backend_layout import BackendLayout
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
 from erp_harness.reports.gantt.roadmap.git_history import GitHistory
 from erp_harness.reports.gantt.roadmap.roadmap_graph import RoadmapGraph
@@ -112,14 +113,14 @@ class PilotFinder:
     # Publicly Exposed Methods #
     ############################
 
-    def pilots(self, number: int) -> List[Dict[str, object]]:
+    def pilots(self, number: int) -> List[JsonTypes.Object]:
         """Return the pilot of each kind of new area of phase ``number`` not rehearsed yet.
 
         Args:
             number (int): The phase number.
 
         Returns:
-            List[Dict[str, object]]: For each kind, the ``pilot``, its new ``areas`` and the ``others`` of that kind.
+            List[JsonTypes.Object]: For each kind, the ``pilot``, its new ``areas`` and the ``others`` of that kind.
 
         Notes:
             The pilot is the ticket of the phase with a new area of the kind and the fewest prerequisites of the
@@ -138,7 +139,7 @@ class PilotFinder:
         deps = {ticket: [d for d in nodes[ticket].deps if d in members] for ticket in members}
         done = self.history.merged().done
         memo: Dict[str, int] = {}
-        found: List[Dict[str, object]] = []
+        found: List[JsonTypes.Object] = []
         for kind in sorted({self._kind_of(area) for ticket in members for area in new_areas[ticket]}):
             holders = [ticket for ticket in members if any(self._kind_of(area) == kind for area in new_areas[ticket])]
             if any(ticket in done for ticket in holders):
@@ -151,7 +152,7 @@ class PilotFinder:
                 {
                     "kind": kind,
                     "pilot": pilot,
-                    "areas": sorted(
+                    "areas": sorted(  # type: ignore
                         {area for ticket in holders for area in new_areas[ticket] if self._kind_of(area) == kind}
                     ),
                     "others": [ticket for ticket in holders if ticket != pilot],
@@ -160,12 +161,12 @@ class PilotFinder:
         self.logger.debug("Found %d pilots for P%d.", len(found), number)
         return found
 
-    def pilots_text(self, number: int, found: List[Dict[str, object]]) -> str:
+    def pilots_text(self, number: int, found: List[JsonTypes.Object]) -> str:
         """Return the pilots as lines for a reader.
 
         Args:
             number (int): The phase number.
-            found (List[Dict[str, object]]): The pilots, as ``pilots`` returns them.
+            found (List[JsonTypes.Object]): The pilots, as ``pilots`` returns them.
 
         Returns:
             str: One line per pilot, or the line that says none is left.

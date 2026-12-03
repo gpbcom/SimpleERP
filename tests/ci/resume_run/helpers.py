@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from tests.harness.ticket_tree.helpers import environment, git, repo_root
 
 SCRIPT = repo_root() / ".github" / "scripts" / "resume_run.py"
@@ -64,9 +65,9 @@ def a_checkpoint(
     state: str = "interrupted",
     verified_commit: Optional[str] = None,
     draft_pull_request: Optional[int] = None,
-) -> Dict[str, object]:
+) -> JsonTypes.Object:
     """Return the checkpoint of E-F25-23 for the run built by ``a_run_checkout``."""
-    workers: List[Dict[str, object]] = [
+    workers: List[JsonTypes.Object] = [
         {"role": role, "branch": branch, "commits": [run[f"{role}-1"], run[f"{role}-2"]]}
         for role, branch in WORKER_BRANCHES.items()
     ]
@@ -89,7 +90,7 @@ def a_checkpoint(
     }
 
 
-def run_resume(tmp_path: Path, checkout: Path, checkpoint: object) -> subprocess.CompletedProcess[str]:
+def run_resume(tmp_path: Path, checkout: Path, checkpoint: JsonTypes.Value) -> subprocess.CompletedProcess[str]:
     """Write ``checkpoint`` (a mapping, or raw text) and run the script in ``checkout``."""
     path = tmp_path / "checkpoint.json"
     path.write_text(checkpoint if isinstance(checkpoint, str) else json.dumps(checkpoint), encoding="utf-8")

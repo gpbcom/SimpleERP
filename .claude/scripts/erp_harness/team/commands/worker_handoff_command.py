@@ -19,19 +19,6 @@ from erp_harness.team.team_git import TeamGit
 class WorkerHandoffCommand(HarnessCommand):
     """The command ``worker_handoff.py <submit|check|accepted>``: submit and check a worker's handoff.
 
-    Submit and check a worker's handoff: Accepted, Refused or Blocked (BR-F25-25, BR-F25-24, BR-F25-22, UC-F25-32).
-
-    The check is deterministic: it reads the team record, the branch and the recorded runs, and never a model's word.
-    Integration takes only the handoffs this command lists as Accepted, so nothing of a refused handoff is integrated.
-
-    Usage:
-        worker_handoff.py submit --ticket <ID> --file <path>
-        worker_handoff.py check --ticket <ID> --role <role>
-        worker_handoff.py accepted --ticket <ID>
-
-    It prints a JSON object and exits 0 (``check`` exits 1 for a handoff that is not Accepted), or prints the error on
-    standard error and exits 2.
-
     Attributes:
         PROGRAM (str): The name of the command in its usage.
         USAGE (str): The description printed by ``--help``.
@@ -39,6 +26,21 @@ class WorkerHandoffCommand(HarnessCommand):
         store (HandoffStore): The handoff files.
         checker (HandoffChecker): Gives the verdict on a handoff.
         logger (Logger): Logger instance.
+
+    Notes:
+        Submit and check a worker's handoff: Accepted, Refused or Blocked (BR-F25-25, BR-F25-24, BR-F25-22, UC-F25-32).
+
+        The check is deterministic: it reads the team record, the branch and the recorded runs, and never a model's
+        word. Integration takes only the handoffs this command lists as Accepted, so nothing of a refused handoff is
+        integrated.
+
+        Usage:
+            worker_handoff.py submit --ticket <ID> --file <path>
+            worker_handoff.py check --ticket <ID> --role <role>
+            worker_handoff.py accepted --ticket <ID>
+
+        It prints a JSON object and exits 0 (``check`` exits 1 for a handoff that is not Accepted), or prints the error
+        on standard error and exits 2.
     """
 
     PROGRAM: ClassVar[str] = "worker_handoff.py"

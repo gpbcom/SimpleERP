@@ -26,41 +26,41 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-11-29 19:34 | Integrate (Waves) | runner | ✅ 2 integrated, 0 blocked, not committed |
 | 2026-11-29 19:34 | Wave 3: 3 of 3 tasks done | workers | ✅ |
 | 2026-11-29 19:34 | Integrate (Waves) | runner | ✅ 3 integrated, 0 blocked, not committed |
-| 2026-11-29 19:34 | Wave 4: 2 blocking file(s) sent to their owners: backend/devops/tests/service/request/request_service/creation/conftest.py, backend/devops/tests/service/request/request_service/creation/test_failed_sends.py | workers | 🔁 |
+| 2026-11-29 19:34 | Wave 4: 2 blocking file(s) sent to their owners: backend/devops/tests/service/request/request/creation/conftest.py, backend/devops/tests/service/request/request/creation/test_request_failed_sends.py | workers | 🔁 |
 | 2026-11-29 19:34 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-11-29 19:34 | Wave 4: 4 of 4 tasks done | workers | ✅ |
 | 2026-11-29 19:34 | Integrate (Waves) | runner | ✅ 4 integrated, 0 blocked, not committed |
-| 2026-11-29 19:34 | Wave 5: 3 blocking file(s) sent to their owners: backend/devops/tests/api/test_app_factory.py, backend/devops/tests/api/test_app_factory.py, backend/devops/tests/api/v1/intake/requests/helpers.py | workers | 🔁 |
+| 2026-11-29 19:34 | Wave 5: 3 blocking file(s) sent to their owners: backend/devops/tests/api/test_app_factory.py, backend/devops/tests/api/test_app_factory.py, backend/devops/tests/api/v1/requests/helpers.py | workers | 🔁 |
 | 2026-11-29 19:34 | Wave 5: 1 of 1 tasks done | workers | ✅ |
-| 2026-11-29 19:34 | Wave 6: backend/devops/tests/models/reads/filters/test_page_filter.py blocks K19 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-11-29 19:34 | Wave 6: backend/devops/tests/models/page_filters/test_page_filter.py blocks K19 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-11-29 19:34 | Wave 6: 0 of 1 tasks done | workers | ❌ |
 | 2026-11-29 19:34 | Stopped in wave 6: K19 not done | workflow | ❌ |
-| 2026-11-29 19:36 | Plan change: task K21 added (wave 6) | the person, via the main session | ✅ Approved by the person (TKT-11). K19 stopped: backend/devops/tests/models/reads/filters/test_page_filter.py imports the deleted erp_devops.service.reads.list_pager and no task owned it. K21 points it at the code that replaced ListPager, or drops only the paging cases covered elsewhere (TKT-8 assumption). The other blockers of K19 (log_service.py K13, intake API tests and sync-before-async K08/K01, README K20, operation_errors.py K09) go back to their owners on the re-run. |
+| 2026-11-29 19:36 | Plan change: task K21 added (wave 6) | the person, via the main session | ✅ Approved by the person (TKT-11). K19 stopped: backend/devops/tests/models/page_filters/test_page_filter.py imports the deleted erp_devops.service.reads.list_pager and no task owned it. K21 points it at the code that replaced ListPager, or drops only the paging cases covered elsewhere (TKT-8 assumption). The other blockers of K19 (log_service.py K13, intake API tests and sync-before-async K08/K01, README K20, operation_errors.py K09) go back to their owners on the re-run. |
 | 2026-11-29 19:39 | Wave 6: backend/devops/src/erp_devops/models/github/issues/exceptions/github_issue_exceptions.py and backend/devops/src/erp_devops/models/github/issues/exceptions/__init__.py blocks K19 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-11-29 19:39 | Wave 6: 1 of 2 tasks done | workers | ❌ |
 | 2026-11-29 19:39 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-11-29 19:39 | Stopped in wave 6: K19 not done | workflow | ❌ |
 | 2026-11-29 19:39 | Plan change: K19 owns the GithubIssue exceptions files | the person, via the main session | ✅ Approved by the person (TKT-11), with a standing OK for further unowned leftovers of the old modules inside backend/devops/ during this cleanup. K19 now owns models/github/issues/exceptions/github_issue_exceptions.py and its __init__.py (T1.38 put the old GithubIssue exceptions there, not in models/github/exceptions/). A scan of imports of every module K19 deletes found no other unowned file. |
-| 2026-11-29 20:59 | Wave 6: 2 blocking file(s) sent to their owners: backend/devops/src/erp_devops/service/log/log_service.py, backend/devops/tests/api/v1/intake/ (conftest.py, test_user_features.py, user_tickets/test_user_tickets_lists.py, user_tickets/test_user_tickets_reads.py, requests/test_requests_reads.py) | workers | 🔁 |
+| 2026-11-29 20:59 | Wave 6: 2 blocking file(s) sent to their owners: backend/devops/src/erp_devops/service/log/log.py, backend/devops/tests/api/v1/intake/ (conftest.py, test_user_features.py, user_tickets/test_user_tickets_lists.py, user_tickets/test_user_tickets_reads.py, requests/test_requests_reads.py) | workers | 🔁 |
 | 2026-11-29 20:59 | Integrate (Waves) | runner | ✅ 2 integrated, 0 blocked, not committed |
 | 2026-11-29 20:59 | Wave 6: 1 of 1 tasks done | workers | ✅ |
 | 2026-11-29 20:59 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-11-29 20:59 | Wave 7: 1 of 1 tasks done | workers | ✅ |
 | 2026-11-29 20:59 | Verify 1 | verifier | ❌ 2 failures |
 | 2026-11-29 20:59 | Integrate (Verify) | runner | ✅ 1 integrated, 0 blocked, not committed |
-| 2026-11-29 20:59 | Verify: 2 blocking file(s) sent to their owners: backend/devops/tests/api/exception_handlers/test_operation_problem_handler.py, backend/devops/src/erp_devops/storage/request/exceptions/intake_record_errors.py | workers | 🔁 |
+| 2026-11-29 20:59 | Verify: 2 blocking file(s) sent to their owners: backend/devops/tests/api/exception_handlers/test_operation_problem_handler.py, backend/devops/src/erp_devops/storage/intake_record/exceptions/intake_record_errors.py | workers | 🔁 |
 | 2026-11-29 20:59 | Integrate (Verify) | runner | ✅ 2 integrated, 0 blocked, not committed |
 | 2026-11-29 20:59 | Verify 2 (3 not applicable) | verifier | ❌ 4 failures |
 | 2026-11-29 20:59 | Integrate (Verify) | runner | ✅ 3 integrated, 0 blocked, not committed |
 | 2026-11-29 20:59 | Verify 3 (4 not applicable) | verifier | ❌ 3 failures |
-| 2026-11-29 20:59 | Stopped: checks failing. Open: pytest backend/devops/.graphify/graph.svg: E Left contains one more item: 'backend/devops/.graphify/graph.svg: stale, run: python3 .claude/scripts/docs/readmes.py graph --folder backend/devops' ... E AssertionError: assert (1, 'backend/...end/devops\n') == (0, '') E E ; pytest backend/devops/tests/service/configuration/test_configuration_service.py: E AssertionError: assert not ['backend/devops/tests/service/configuration/test_configuration_service.py:47 TestConfigurationService.test_the_refusa...checks_with_the_same_clock_give_the_same_answer after async tes; readmes backend/devops/.graphify/graph.svg: backend/devops/.graphify/graph.svg: stale, run: python3 .claude/scripts/docs/readmes.py graph --folder backend/devops ... backend/devops/.graphify/graph.svg: stale, run: python3 .claude/scripts/docs/readmes.py graph --folder backend/devops | workflow | ❌ |
+| 2026-11-29 20:59 | Stopped: checks failing. Open: pytest backend/devops/.graphify/graph.svg: E Left contains one more item: 'backend/devops/.graphify/graph.svg: stale, run: python3 .claude/scripts/docs/readmes.py graph --folder backend/devops' ... E AssertionError: assert (1, 'backend/...end/devops\n') == (0, '') E E ; pytest backend/devops/tests/service/configuration/test_configuration.py: E AssertionError: assert not ['backend/devops/tests/service/configuration/test_configuration.py:47 TestConfigurationService.test_the_refusa...checks_with_the_same_clock_give_the_same_answer after async tes; readmes backend/devops/.graphify/graph.svg: backend/devops/.graphify/graph.svg: stale, run: python3 .claude/scripts/docs/readmes.py graph --folder backend/devops ... backend/devops/.graphify/graph.svg: stale, run: python3 .claude/scripts/docs/readmes.py graph --folder backend/devops | workflow | ❌ |
 | 2026-11-29 20:59 | Work left uncommitted in /home/guillaume/Documents/Projects/Others/simple-erp on feature/tickets; /ticket-run T1.40 continues it | workflow | ⚠️ |
 | 2026-11-29 21:26 | Verify 1 | verifier | ❌ 3 failures |
 | 2026-11-29 21:26 | Integrate (Verify) | runner | ✅ 2 integrated, 0 blocked, not committed |
 | 2026-11-29 21:26 | Verify 2 (4 not applicable) | verifier | ❌ 1 failures |
 | 2026-11-29 21:26 | Integrate (Verify) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-11-29 21:26 | Verify 3 (4 not applicable) | verifier | ❌ 1 failures |
-| 2026-11-29 21:26 | Stopped: checks failing. Open: pytest backend/devops/tests/service/user_feature/test_user_feature_service.py: AssertionError: the convention test test_async_methods_come_after_the_sync_methods_of_their_section fails. ConventionScanner.async_before_sync() reports: backend/devops/tests/service/user_feature/test_user_feature_service | workflow | ❌ |
+| 2026-11-29 21:26 | Stopped: checks failing. Open: pytest backend/devops/tests/service/user_feature/test_user_feature.py: AssertionError: the convention test test_async_methods_come_after_the_sync_methods_of_their_section fails. ConventionScanner.async_before_sync() reports: backend/devops/tests/service/user_feature/test_user_feature_service | workflow | ❌ |
 | 2026-11-29 21:26 | Work left uncommitted in /home/guillaume/Documents/Projects/Others/simple-erp on feature/tickets; /ticket-run T1.40 continues it | workflow | ⚠️ |
 | 2026-12-01 12:34 | Verify 1 | verifier | ❌ 6 failures |
 | 2026-12-01 12:34 | Integrate (Verify) | runner | ✅ 2 integrated, 0 blocked, not committed |

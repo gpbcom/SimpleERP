@@ -28,8 +28,8 @@ The other checks pass too: lint (0 errors), typecheck, Vitest (225 and 128 tests
 
 ## Look at first
 
-- **The assumed API contract.** No `/v1/triages` or `/v1/requests/{id}/duplicates` route exists in `backend/devops`. In production these screens would get 404 until T1.11 and T1.16 build them. See `frontend/devops/src/api/triagesClient.ts`, `duplicatesClient.ts` and `types/*.ts`.
-- **Permissions and company data isolation.** The console filters nothing itself. Read-only comes from the answer's `read_only`, and which rows a persona sees (S-F25-L11: U47 sees only their own) is left entirely to the server. Read `frontend/devops/src/stores/triageList.ts`, `triageBoard.ts` and `duplicates.ts`. No secret or company id is sent or logged.
+- **The assumed API contract.** No `/v1/triages` or `/v1/requests/{id}/duplicates` route exists in `backend/devops`. In production these screens would get 404 until T1.11 and T1.16 build them. See `frontend/devops/src/api/triages/triagesClient.ts`, `duplicatesClient.ts` and `types/*.ts`.
+- **Permissions and company data isolation.** The console filters nothing itself. Read-only comes from the answer's `read_only`, and which rows a persona sees (S-F25-L11: U47 sees only their own) is left entirely to the server. Read `frontend/devops/src/stores/triageList/triageList.ts`, `triageBoard.ts` and `duplicates.ts`. No secret or company id is sent or logged.
 - **The open-core boundary (D388).** The closed console now bundles the AGPL `@simpleerp/api-client`. The README still says the console is self-contained. See `frontend/devops/package.json`, `Dockerfile` and `README.md`.
 - **The accessibility of the open menu.** The K03 fix closes the menu before the axe scan, so the open-menu state is never scanned. See `frontend/devops/e2e/lists/triages.e2e.ts:~118` and `src/components/triage-list/TriageBulkBar.vue`.
 - **Duplicated state pieces.** `src/components/states/*` and `src/composables/useConnection.ts` duplicate T1.09's `src/components/*` and `src/network/useOnline.ts`.

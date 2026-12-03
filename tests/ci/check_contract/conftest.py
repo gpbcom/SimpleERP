@@ -20,7 +20,7 @@ def documents() -> Tuple[str, str]:
 @pytest.fixture
 def repo(tmp_path: Path, documents: Tuple[str, str]) -> Path:
     folder = tmp_path / "repo"
-    document = folder / "backend" / "services" / "platform" / "openapi.json"
+    document = folder / "backend" / "platform" / "openapi.json"
     document.parent.mkdir(parents=True)
     steps: List[List[str]] = [
         ["init", "-q"],

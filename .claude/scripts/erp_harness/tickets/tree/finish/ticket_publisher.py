@@ -7,9 +7,10 @@ import subprocess
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 
@@ -107,7 +108,7 @@ class TicketPublisher:
                 found.append((match.group(1), subject))
         return found
 
-    def _open_pull_request(self, home: Path, branch: str) -> List[object]:
+    def _open_pull_request(self, home: Path, branch: str) -> List[JsonTypes.Value]:
         """Return the open pull request of a branch, as ``gh pr list`` gives it.
 
         Args:
@@ -115,7 +116,7 @@ class TicketPublisher:
             branch (str): The branch.
 
         Returns:
-            List[object]: The pull requests listed, or nothing when ``gh`` gave no answer.
+            List[JsonTypes.Value]: The pull requests listed, or nothing when ``gh`` gave no answer.
         """
         code, listed = self.run_tool(
             home, "gh", "pr", "list", "--head", branch, "--state", "open", "--json", "number,url"
@@ -184,10 +185,10 @@ class TicketPublisher:
         )
         found = self._open_pull_request(home, branch)
         if found and isinstance(found[0], dict):
-            number, url = found[0].get("number"), str(found[0].get("url") or "")
+            pull_number, url = found[0].get("number"), str(found[0].get("url") or "")
             updates = (
-                ("api", "-X", "PATCH", f"{self.PULLS_API}/{number}", "-f", f"title={title}", "-f", f"body={body}"),
-                ("api", "-X", "POST", f"{self.ISSUES_API}/{number}/labels", "-f", f"labels[]={label}"),
+                ("api", "-X", "PATCH", f"{self.PULLS_API}/{pull_number}", "-f", f"title={title}", "-f", f"body={body}"),
+                ("api", "-X", "POST", f"{self.ISSUES_API}/{pull_number}/labels", "-f", f"labels[]={label}"),
             )
             for update in updates:
                 code, output = self.run_tool(home, "gh", *update)
@@ -218,7 +219,7 @@ class TicketPublisher:
         self.logger.info("Opened the pull request of %s.", branch)
         return url.splitlines()[-1]
 
-    def publish(self, home: Path, ticket: str, open_pull_request: bool) -> Dict[str, object]:
+    def publish(self, home: Path, ticket: str, open_pull_request: bool) -> JsonTypes.Object:
         """Push the branch that holds the ticket's commit and open or update its pull request (TKT-15).
 
         Args:
@@ -227,7 +228,7 @@ class TicketPublisher:
             open_pull_request (bool): Whether to open or update the pull request after the push.
 
         Returns:
-            Dict[str, object]: Whether it pushed, the branch, and the pull request or the error of its step.
+            JsonTypes.Object: Whether it pushed, the branch, and the pull request or the error of its step.
 
         Raises:
             SETicketTreeError: When the push fails.
@@ -245,7 +246,7 @@ class TicketPublisher:
         if code != 0:
             self.logger.info("git push %s %s exited with %d.", remote, branch, code)
             raise SETicketTreeError(f"git push {remote} {branch} failed: {output}")
-        result: Dict[str, object] = {"pushed": True, "branch": branch}
+        result: JsonTypes.Object = {"pushed": True, "branch": branch}
         if open_pull_request:
             try:
                 result["pull_request"] = self.pull_request(home, branch)

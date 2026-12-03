@@ -15,13 +15,6 @@ from erp_harness.plans.paths.stale_plan_paths import StalePlanPaths
 class CheckPlanPathsCommand(HarnessCommand):
     """The command ``check_plan_paths.py <ID> [--root <repo root>]``: the stale paths of an approved plan (TKT-3).
 
-    Usage, from the repository root: ``python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID> [--root <repo
-    root>]`` reads ``docs/tickets/<ID>/PLAN.md`` against the tree and prints nothing and exits 0 when every path it
-    reads as existing is there or made by one of its tasks; it prints one stale path per line, each prefixed with the
-    path of the plan, and exits 1 otherwise, and exits 2 on wrong arguments. ``/ticket-run`` runs it at the gate, once
-    every prerequisite is merged, and stops before any wave on a refusal (TKT-11). The work is ``StalePlanPaths`` of
-    ``erp_harness.plans.paths``.
-
     Attributes:
         ID_PATTERN (re.Pattern[str]): A ticket ID, such as ``T1.07``.
         ROOT_OPTION (str): The option that names another repository root.
@@ -32,6 +25,13 @@ class CheckPlanPathsCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Usage, from the repository root: ``python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID> [--root
+        <repo root>]`` reads ``docs/tickets/<ID>/PLAN.md`` against the tree and prints nothing and exits 0 when
+        every path it reads as existing is there or made by one of its tasks; it prints one stale path per line,
+        each prefixed with the path of the plan, and exits 1 otherwise, and exits 2 on wrong arguments.
+        ``/ticket-run`` runs it at the gate, once every prerequisite is merged, and stops before any wave on a
+        refusal (TKT-11). The work is ``StalePlanPaths`` of ``erp_harness.plans.paths``.
+
         - **Never run it when the plan is approved** (``check_plan.py`` does that part): at approval the paths of the
           prerequisites legitimately do not exist yet.
         - The gate's output travels through one runner step (TKT-7): past ``MAX_LINES`` problems the command prints
@@ -69,6 +69,9 @@ class CheckPlanPathsCommand(HarnessCommand):
 
         Returns:
             int: 0 when no path is stale, 1 when one is, 2 when the arguments are wrong.
+
+        Raises:
+            ValueError: Raised on an unknown argument, caught in the method and turned into exit code 2.
         """
         args = list(argv)
         root = self.root

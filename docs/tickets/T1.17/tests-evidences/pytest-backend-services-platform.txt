@@ -1,4 +1,4 @@
-$ uv run --all-packages pytest backend/services/platform/tests -q -n 2 --basetemp /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-2843246-2rgteimi-pytest/backend-services-platform-tests
+$ uv run --all-packages pytest backend/platform/tests -q -n 2 --basetemp /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-2843246-2rgteimi-pytest/backend-services-platform-tests
 (cwd ., on the ticket's own files only)
 
 bringing up nodes...

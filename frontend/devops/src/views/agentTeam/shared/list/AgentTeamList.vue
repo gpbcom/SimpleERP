@@ -1,10 +1,10 @@
 <script setup lang="ts" generic="T extends object">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import DataTable, { type DataTableColumn, type DataTableSort } from '@/components/DataTable.vue'
-import EmptyState from '@/components/EmptyState.vue'
-import ErrorMessage from '@/components/ErrorMessage.vue'
-import KpiStrip, { type KpiItem } from '@/components/KpiStrip.vue'
+import DataTable, { type DataTableColumn, type DataTableSort } from '@/components/shared/DataTable.vue'
+import EmptyState from '@/components/shared/EmptyState.vue'
+import ErrorMessage from '@/components/shared/ErrorMessage.vue'
+import KpiStrip, { type KpiItem } from '@/components/shared/KpiStrip.vue'
 import { i18nKey, type Params } from '@/i18n/createDevopsI18n'
 import messagesEn from '@/locales/agentTeam/list.en.json'
 import messagesFr from '@/locales/agentTeam/list.fr.json'

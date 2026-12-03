@@ -7,6 +7,9 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, Optional, Tuple
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 
 class AgentRunReport:
     """The stop reason, turns and cost of one agent run, and the verdict on them (BR-F25-30, BR-F25-11, D437).
@@ -43,14 +46,14 @@ class AgentRunReport:
     # Internal Helpers Methods #
     ############################
 
-    def _read_result(self, path: Path) -> Optional[Dict[str, object]]:
+    def _read_result(self, path: Path) -> Optional[JsonTypes.Object]:
         """Read the last ``result`` element of an execution file.
 
         Args:
             path (Path): The execution file.
 
         Returns:
-            Optional[Dict[str, object]]: The element, or ``None`` when the file is missing, malformed or has none.
+            Optional[JsonTypes.Object]: The element, or ``None`` when the file is missing, malformed or has none.
         """
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -60,18 +63,18 @@ class AgentRunReport:
         if not isinstance(data, list):
             self.logger.info("The execution file holds no list.")
             return None
-        found: Optional[Dict[str, object]] = None
+        found: Optional[JsonTypes.Object] = None
         for element in data:
             if isinstance(element, dict) and element.get("type") == "result":
                 found = element
         self.logger.debug("The execution file holds %d elements.", len(data))
         return found
 
-    def _number(self, value: object) -> float:
+    def _number(self, value: JsonTypes.Value) -> float:
         """Return a number read from the file, or zero when it is not one.
 
         Args:
-            value (object): The raw value.
+            value (JsonTypes.Value): The raw value.
 
         Returns:
             float: The number.

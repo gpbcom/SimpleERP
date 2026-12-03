@@ -4,13 +4,14 @@ from decimal import Decimal
 from typing import Dict, Optional
 
 from fastapi.testclient import TestClient
+from pydantic import JsonValue
 
 from erp_devops.api.app_factory import AppFactory
-from erp_devops.models.config.budgets.budgets_config import BudgetsConfig
-from erp_devops.models.config.budgets.quality_config import QualityConfig
-from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.budgets_configs.budgets_config import BudgetsConfig
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
+from erp_devops.models.quality_configs.quality_config import QualityConfig
 from erp_devops.models.store.store_config import StoreConfig
-from tests.api.v1.runs.helpers import a_run
+from tests.api.v1.devops_agent_runs.helpers import a_run
 
 ROLE_HEADER = "X-SimpleERP-Role"
 FEATURE_WORKFLOW = "t1-05-feature-to-pull-request"
@@ -31,7 +32,7 @@ def build_client(
         rights_path=f"{folder}/rights.jsonl",
         audit_path=f"{folder}/audit.jsonl",
     )
-    options: Dict[str, object] = {"store": store}
+    options: Dict[str, JsonValue] = {"store": store}
     if budgets is not None:
         options["budgets"] = budgets
     if quality is not None:
@@ -41,15 +42,15 @@ def build_client(
 
 def a_cost_run(
     run_id: str, request: int = 313, workflow: str = BUG_WORKFLOW, cost: str = "10.00", turns: int = 12
-) -> Dict[str, object]:
+) -> Dict[str, JsonValue]:
     return {**a_run(run_id, request), "workflow": workflow, "cost_usd": cost, "turns": turns}
 
 
-def money(value: object) -> Decimal:
+def money(value: JsonValue) -> Decimal:
     return Decimal(str(value))
 
 
-def is_problem(response_status: int, content_type: str, body: Dict[str, object], expected: int) -> bool:
+def is_problem(response_status: int, content_type: str, body: Dict[str, JsonValue], expected: int) -> bool:
     return (
         response_status == expected
         and content_type.split(";")[0] == "application/problem+json"

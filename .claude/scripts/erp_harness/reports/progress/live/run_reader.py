@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.progress.models.journal_agent import JournalAgent
 from erp_harness.reports.progress.models.report.live_run import LiveRun
 from erp_harness.reports.progress.models.report.run_agent import RunAgent
@@ -67,7 +68,15 @@ class RunReader:
     ############################
 
     def _read_journal(self, run: Path) -> Tuple[Dict[str, JournalAgent], List[str], Optional[str]]:
-        """Read the journal of a run: its agents by key, the keys in the order they started and its end event."""
+        """Read the journal of a run: its agents by key, the keys in the order they started and its end event.
+
+        Args:
+            run (Path): The folder of the run.
+
+        Returns:
+            Tuple[Dict[str, JournalAgent], List[str], Optional[str]]: The agents by key, the keys in start order
+                and the end event, ``None`` while the run lives.
+        """
         agents: Dict[str, JournalAgent] = {}
         order: List[str] = []
         ended: Optional[str] = None
@@ -88,7 +97,16 @@ class RunReader:
     def _phase_states(
         self, phases: List[str], agents: Dict[str, JournalAgent], ended: Optional[str]
     ) -> Tuple[Tuple[str, str], ...]:
-        """Return each phase of the workflow with its state icon."""
+        """Return each phase of the workflow with its state icon.
+
+        Args:
+            phases (List[str]): The phases of the workflow, in order.
+            agents (Dict[str, JournalAgent]): The agents of the journal, by key.
+            ended (Optional[str]): The end event of the run, ``None`` while it lives.
+
+        Returns:
+            Tuple[Tuple[str, str], ...]: Each phase with its state icon.
+        """
         running_phases = {str(agent.phase) for agent in agents.values() if not agent.done}
         seen_phases = {str(agent.phase) for agent in agents.values()}
         states: List[Tuple[str, str]] = []
@@ -101,8 +119,15 @@ class RunReader:
                 states.append(("⬜", phase))
         return tuple(states)
 
-    def _blocked_reasons(self, result: object) -> List[str]:
-        """Return the files another task must fix before an agent goes on (TKT-19), each with its problem."""
+    def _blocked_reasons(self, result: JsonTypes.Value) -> List[str]:
+        """Return the files another task must fix before an agent goes on (TKT-19), each with its problem.
+
+        Args:
+            result (JsonTypes.Value): The parsed result of an agent.
+
+        Returns:
+            List[str]: One text per blocking file, with its problem.
+        """
         if not isinstance(result, dict):
             return []
         blocked = result.get("blocked_by")

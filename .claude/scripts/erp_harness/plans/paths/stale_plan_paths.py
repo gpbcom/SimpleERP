@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Set, Tuple
+from typing import ClassVar, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
 from erp_harness.plans.models.path_reference import PathReference
 from erp_harness.plans.paths.plan_path_references import PlanPathReferences
@@ -18,17 +19,6 @@ from erp_harness.tickets.tree.state.ticket_states import TicketStates
 
 class StalePlanPaths:
     """The check, at the run gate, that an approved plan names no path its prerequisites did not build (TKT-3, TKT-11).
-
-    A plan is approved before its prerequisite tickets merge. When ``/ticket-run`` starts it, every prerequisite is
-    merged, and a path the plan reads as existing must be in the tree. Four readings of a plan are refused:
-
-    1. A path cited in a task's ``brief``, ``interface`` or ``done_when`` that is not in the tree and that no task of
-       the plan creates (none of its ``files`` is it, holds it, or builds under it).
-    2. A path the text attributes to another ticket (``T1.06's <path>``) that is not in the tree, even when a task of
-       the plan owns it: the prerequisite built something else.
-    3. A ``--folder <dir>`` of a ``done_when`` whose folder is not in the tree and in which no task builds anything.
-    4. A ``README.md`` or a ``.graphify/`` graph a task owns for a folder that is not in the tree and in which no task
-       builds anything: the description of code nobody writes.
 
     Attributes:
         DESCRIBING_FILE (str): The file that describes its folder.
@@ -44,6 +34,17 @@ class StalePlanPaths:
         logger (Logger): Logger instance.
 
     Notes:
+        A plan is approved before its prerequisite tickets merge. When ``/ticket-run`` starts it, every prerequisite is
+        merged, and a path the plan reads as existing must be in the tree. Four readings of a plan are refused:
+
+        1. A path cited in a task's ``brief``, ``interface`` or ``done_when`` that is not in the tree and that no task
+           of the plan creates (none of its ``files`` is it, holds it, or builds under it).
+        2. A path the text attributes to another ticket (``T1.06's <path>``) that is not in the tree, even when a task
+           of the plan owns it: the prerequisite built something else.
+        3. A ``--folder <dir>`` of a ``done_when`` whose folder is not in the tree and in which no task builds anything.
+        4. A ``README.md`` or a ``.graphify/`` graph a task owns for a folder that is not in the tree and in which no
+           task builds anything: the description of code nobody writes.
+
         - **It runs at the gate only, never when the plan is approved**: at approval the prerequisites' paths
           legitimately do not exist yet.
         - The tasks already integrated (TKT-11) are not read again: their work is in the tree, and a path they
@@ -89,11 +90,11 @@ class StalePlanPaths:
     # Internal Helpers Methods #
     ############################
 
-    def _entries(self, task: Dict[str, object]) -> List[str]:
+    def _entries(self, task: JsonTypes.Object) -> List[str]:
         """Return the paths a task owns, without their trailing slash.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
 
         Returns:
             List[str]: The paths.
@@ -247,12 +248,12 @@ class StalePlanPaths:
     ############################
 
     def check_tasks(
-        self, tasks: List[Dict[str, object]], ticket: str, paths: RepositoryPaths, skipped: Set[str]
+        self, tasks: List[JsonTypes.Object], ticket: str, paths: RepositoryPaths, skipped: Set[str]
     ) -> List[str]:
         """Return the stale paths of a task graph, one problem per task and path.
 
         Args:
-            tasks (List[Dict[str, object]]): The tasks of the plan.
+            tasks (List[JsonTypes.Object]): The tasks of the plan.
             ticket (str): The plan's ticket.
             paths (RepositoryPaths): The tree the plan is read against.
             skipped (Set[str]): The tasks not to read, already integrated.

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.spec_checks.spec_ids.spec_ids_client import SpecIdsClient
 
 
@@ -68,48 +69,48 @@ class AiFindings:
     # Publicly Exposed Methods #
     ############################
 
-    def items(self, data: Dict[str, object], key: str) -> List[Dict[str, object]]:
+    def items(self, data: JsonTypes.Object, key: str) -> List[JsonTypes.Object]:
         """Read a list of objects out of a JSON object.
 
         Args:
-            data (Dict[str, object]): The JSON object.
+            data (JsonTypes.Object): The JSON object.
             key (str): The key of the list.
 
         Returns:
-            List[Dict[str, object]]: The objects of the list, empty when the key is missing.
+            List[JsonTypes.Object]: The objects of the list, empty when the key is missing.
         """
         value = data.get(key)
         return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
-    def location(self, item: Dict[str, object]) -> Tuple[object, object]:
+    def location(self, item: JsonTypes.Object) -> Tuple[JsonTypes.Value, JsonTypes.Value]:
         """Return the page and the line of a finding.
 
         Args:
-            item (Dict[str, object]): The finding.
+            item (JsonTypes.Object): The finding.
 
         Returns:
-            Tuple[object, object]: Its page and its line.
+            Tuple[JsonTypes.Value, JsonTypes.Value]: Its page and its line.
         """
         return item.get("page"), item.get("line")
 
     def unsourced(
         self,
-        findings: Dict[str, object],
-        new: Dict[Tuple[object, object], Dict[str, object]],
-        seen: List[Tuple[object, object]],
-    ) -> Tuple[List[Dict[str, object]], List[Dict[str, object]]]:
+        findings: JsonTypes.Object,
+        new: Dict[Tuple[JsonTypes.Value, JsonTypes.Value], JsonTypes.Object],
+        seen: List[Tuple[JsonTypes.Value, JsonTypes.Value]],
+    ) -> Tuple[List[JsonTypes.Object], List[JsonTypes.Object]]:
         """Keep the unsourced items of the AI checker that the specifications back.
 
         Args:
-            findings (Dict[str, object]): The AI checker's findings.
-            new (Dict[Tuple[object, object], Dict[str, object]]): The new statements, by page and line.
-            seen (List[Tuple[object, object]]): The locations already listed, which this call extends.
+            findings (JsonTypes.Object): The AI checker's findings.
+            new (Dict[Tuple[JsonTypes.Value, JsonTypes.Value], JsonTypes.Object]): The new statements, by page and line.
+            seen (List[Tuple[JsonTypes.Value, JsonTypes.Value]]): The locations already listed, which this call extends.
 
         Returns:
-            Tuple[List[Dict[str, object]], List[Dict[str, object]]]: The items kept, and the ones ignored with why.
+            Tuple[List[JsonTypes.Object], List[JsonTypes.Object]]: The items kept, and the ones ignored with why.
         """
-        kept: List[Dict[str, object]] = []
-        ignored: List[Dict[str, object]] = []
+        kept: List[JsonTypes.Object] = []
+        ignored: List[JsonTypes.Object] = []
         for item in self.items(findings, "unsourced"):
             statement = new.get(self.location(item))
             if statement is None:
@@ -123,16 +124,16 @@ class AiFindings:
         return kept, ignored
 
     def contradictions(
-        self, findings: Dict[str, object], new: Dict[Tuple[object, object], Dict[str, object]]
-    ) -> Tuple[List[Dict[str, object]], List[Dict[str, object]]]:
+        self, findings: JsonTypes.Object, new: Dict[Tuple[JsonTypes.Value, JsonTypes.Value], JsonTypes.Object]
+    ) -> Tuple[List[JsonTypes.Object], List[JsonTypes.Object]]:
         """Keep the contradictions of the AI checker whose decision is decided.
 
         Args:
-            findings (Dict[str, object]): The AI checker's findings.
-            new (Dict[Tuple[object, object], Dict[str, object]]): The new statements, by page and line.
+            findings (JsonTypes.Object): The AI checker's findings.
+            new (Dict[Tuple[JsonTypes.Value, JsonTypes.Value], JsonTypes.Object]): The new statements, by page and line.
 
         Returns:
-            Tuple[List[Dict[str, object]], List[Dict[str, object]]]: The items kept with their ``decision_page``, and
+            Tuple[List[JsonTypes.Object], List[JsonTypes.Object]]: The items kept with their ``decision_page``, and
             the ones ignored with why.
 
         Raises:
@@ -141,8 +142,8 @@ class AiFindings:
         items = self.items(findings, "contradictions")
         decisions = sorted({str(item["decision"]) for item in items if isinstance(item.get("decision"), str)})
         pages = self.spec_ids.resolve_ids(decisions)
-        kept: List[Dict[str, object]] = []
-        ignored: List[Dict[str, object]] = []
+        kept: List[JsonTypes.Object] = []
+        ignored: List[JsonTypes.Object] = []
         for item in items:
             decision = item.get("decision")
             page = self._decided_page(pages.get(decision) if isinstance(decision, str) else None)

@@ -17,9 +17,6 @@ from erp_ci.agent_fix.fix_test_first.models.fix_record import FixRecord
 class FixTestFirst:
     """The red and green checks of a tests-first fix (BR-F25-08), made outside the agent's prompt.
 
-    The red check proves that the agent's tests-only commit reproduces the bug before any fix exists. The green
-    check proves that the fix makes those same tests pass without changing them.
-
     Attributes:
         LOG_LINES (int): How many of the last lines of the runner's output a record keeps.
         TESTS_FOLDER (str): The name of a folder that holds tests.
@@ -30,6 +27,8 @@ class FixTestFirst:
         logger (Logger): Logger instance.
 
     Notes:
+        - The red check proves that the agent's tests-only commit reproduces the bug before any fix exists.
+          The green check proves that the fix makes those same tests pass without changing them.
         - **A refusal is a verdict, not an error**: the record says why nothing ran, and the command still exits 0.
         - The runner is never started through a shell.
     """

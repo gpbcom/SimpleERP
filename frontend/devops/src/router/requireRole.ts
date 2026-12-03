@@ -1,6 +1,6 @@
 import type { NavigationGuard } from 'vue-router'
 
-import { useCurrentRolesStore } from '@/stores/currentRoles'
+import { useCurrentRolesStore } from '@/stores/currentRoles/currentRoles'
 
 /** Let a route with `meta.roles` open only for a user who holds one of them, else go to `home` with `?notAllowed=1`, which the shell reports. */
 export const requireRole: NavigationGuard = async (to) => {

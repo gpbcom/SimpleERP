@@ -6,6 +6,7 @@ from typing import Dict, List, Optional
 
 # First-party imports
 from erp_harness.contracts.contract_builder import ContractBuilder
+from erp_harness.models.json_types import JsonTypes
 
 COMMIT = "9b37ab42b0c1d2e3f4a5b6c7d8e9f00112233445"
 ROLES: Dict[str, str] = {
@@ -26,7 +27,7 @@ def a_task(
     files: List[str],
     depends_on: Optional[List[str]] = None,
     done_when: Optional[str] = None,
-) -> Dict[str, object]:
+) -> JsonTypes.Object:
     return {
         "id": task_id,
         "title": f"Task {task_id}",
@@ -37,7 +38,7 @@ def a_task(
     }
 
 
-def sample_graph() -> List[Dict[str, object]]:
+def sample_graph() -> List[JsonTypes.Object]:
     return [
         a_task("K01", "test-writer", ["tests/b_test.py", "tests/a_test.py"], done_when="pytest tests"),
         a_task("K02", "implementer", ["src/b.py", "src/a.py"], ["K01"], "pytest src"),
@@ -46,7 +47,7 @@ def sample_graph() -> List[Dict[str, object]]:
     ]
 
 
-def sample_ticket(kind: str = "feature", labels: Optional[List[str]] = None) -> Dict[str, object]:
+def sample_ticket(kind: str = "feature", labels: Optional[List[str]] = None) -> JsonTypes.Object:
     return {
         "id": "T1.07",
         "kind": kind,
@@ -64,15 +65,15 @@ def sample_study_note() -> Dict[str, List[str]]:
 
 
 def build(
-    graph: Optional[List[Dict[str, object]]] = None,
-    ticket: Optional[Dict[str, object]] = None,
+    graph: Optional[List[JsonTypes.Object]] = None,
+    ticket: Optional[JsonTypes.Object] = None,
     study_note: Optional[Dict[str, List[str]]] = None,
     roles: Optional[Dict[str, str]] = None,
     starting_commit: str = COMMIT,
     owner: str = "alice",
     base_branch: Optional[str] = None,
-) -> Dict[str, object]:
-    arguments: Dict[str, object] = {
+) -> JsonTypes.Object:
+    arguments: JsonTypes.Object = {
         "graph": deepcopy(graph if graph is not None else sample_graph()),
         "ticket": deepcopy(ticket if ticket is not None else sample_ticket()),
         "study_note": deepcopy(study_note if study_note is not None else sample_study_note()),
@@ -85,9 +86,9 @@ def build(
     return ContractBuilder().build(**arguments)
 
 
-def tasks_of(contract: Dict[str, object]) -> List[Dict[str, object]]:
+def tasks_of(contract: JsonTypes.Object) -> List[JsonTypes.Object]:
     return list(contract["tasks"])  # type: ignore[call-overload]
 
 
-def by_id(contract: Dict[str, object], task_id: str) -> Dict[str, object]:
+def by_id(contract: JsonTypes.Object, task_id: str) -> JsonTypes.Object:
     return next(task for task in tasks_of(contract) if task["id"] == task_id)

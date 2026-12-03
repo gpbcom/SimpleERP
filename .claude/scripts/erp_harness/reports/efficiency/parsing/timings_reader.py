@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Pattern, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.parsing.progress_text import ProgressText
 
 
@@ -34,22 +35,22 @@ class TimingsReader:
     # Publicly Exposed Methods #
     ############################
 
-    def timings(self, text: str) -> Dict[str, object]:
+    def timings(self, text: str) -> JsonTypes.Object:
         """Return the timings block of a ``PROGRESS.md``, as written by ``progress.py timings`` (TKT-10).
 
         Args:
             text (str): The text.
 
         Returns:
-            Dict[str, object]: Timings block of a ``PROGRESS.md``, as written by ``progress.py timings`` (TKT-10).
+            JsonTypes.Object: Timings block of a ``PROGRESS.md``, as written by ``progress.py timings`` (TKT-10).
         """
         block = (
             text.split("<!-- timings -->", 1)[1].split("<!-- /timings -->", 1)[0] if "<!-- timings -->" in text else ""
         )
         measures: Dict[str, str] = {}
         by_model: Dict[str, Dict[str, int]] = {}
-        runs: List[Dict[str, object]] = []
-        current: Optional[Dict[str, object]] = None
+        runs: List[JsonTypes.Object] = []
+        current: Optional[JsonTypes.Object] = None
         for line in block.splitlines():
             heading = self.RUN_HEADING.match(line)
             if heading:
@@ -75,10 +76,10 @@ class TimingsReader:
             elif current is not None and len(row) == 5 and row[0] != "Phase":
                 current["phases"].append(  # type: ignore
                     {"phase": row[0], "elapsed_s": self.progress.seconds(row[3]), "steps": int(row[4] or 0)}
-                )  # type: ignore[attr-defined]
+                )  # type: ignore
             elif current is not None and len(row) == 10 and row[0] != "Step":
                 icon, _, label = row[0].partition(" ")
-                current["steps"].append(  # type: ignore[attr-defined]
+                current["steps"].append(  # type: ignore
                     {
                         "icon": icon,
                         "label": label,
@@ -103,9 +104,9 @@ class TimingsReader:
             "between_s": self.progress.seconds(self.progress.measure(measures, "Time between runs")),
             "runs": int(self.progress.measure(measures, "Workflow runs") or 0),
             "tokens_total": self.progress.tokens(self.progress.measure(measures, "Tokens consumed")),
-            "context_first_call": self.context_sizes(self.progress.measure(measures, "Context of a step's first call")),
-            "by_model": by_model,
-            "run_list": runs,
+            "context_first_call": self.context_sizes(self.progress.measure(measures, "Context of a step's first call")),  # type: ignore
+            "by_model": by_model,  # type: ignore
+            "run_list": runs,  # type: ignore
         }
 
     def context_sizes(self, text: str) -> Optional[Dict[str, int]]:

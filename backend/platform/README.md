@@ -48,11 +48,11 @@ line ([D406](../../docs/specs/06-decisions/technical/d406-back-end.md)). It foll
 which would shadow the standard-library module.
 
 Its `service/` layer holds three services, one per entity, on [`BaseService`](../shared/entities/README.md):
-[`ContractService`](src/erp_platform/service/contract/contract_service.py), which checks the OpenAPI contract,
-[`HealthService`](src/erp_platform/service/health/health_service.py), which answers the health check, and
-[`ProblemService`](src/erp_platform/service/problem/problem_service.py), which builds the problem bodies. Its `storage/`
-layer holds two repositories on `BaseRepository`: [`ContractRepository`](src/erp_platform/storage/contract/contract_repository.py)
-reads the committed OpenAPI document, and [`ProblemRepository`](src/erp_platform/storage/problem/problem_repository.py)
+[`ContractService`](src/erp_platform/service/contract/contract.py), which checks the OpenAPI contract,
+[`HealthService`](src/erp_platform/service/health/health.py), which answers the health check, and
+[`ProblemService`](src/erp_platform/service/problem/problem.py), which builds the problem bodies. Its `storage/`
+layer holds two repositories on `BaseRepository`: [`ContractRepository`](src/erp_platform/storage/contract/contract.py)
+reads the committed OpenAPI document, and [`ProblemRepository`](src/erp_platform/storage/problem/problem.py)
 reads the error-code catalogue. Each of them answers only the operations it supports, and any other is refused as an
 unsupported operation.
 
@@ -132,7 +132,7 @@ and `storage` all import. `api` never imports `storage`.
 
 1. **Start.** uvicorn calls [`AppFactory.create`](src/erp_platform/api/app_factory.py), which sets up the logs, reads
    `conf/app.yaml` with the environment overrides, validates it into a
-   [`PlatformConfig`](../models/src/erp_models/configuration/platform_config.py) of `erp_models` and hands it to `build`.
+   [`PlatformConfig`](../models/src/erp_models/configuration/platform_configs/platform_config.py) of `erp_models` and hands it to `build`.
    An invalid configuration raises its own exception before the application exists, so uvicorn exits without serving.
 2. **Build.** [`AppFactory.build`](src/erp_platform/api/app_factory.py) creates the `FastAPI` application, builds the
    three services and stores them on `app.state`, includes the router of [`api/v1/`](src/erp_platform/api/v1/),
@@ -143,20 +143,20 @@ and `storage` all import. `api` never imports `storage`.
    `get_contract_service` and `get_logger`. Only the endpoint of `api/v1/health.py` uses them, `get_health_service` and `get_logger` through `Depends`. No handler uses a provider, and nothing calls `get_problem_service` or `get_contract_service` yet.
 4. **Health.** The router of [`api/v1/health.py`](src/erp_platform/api/v1/health.py), with its own `/v1/health`
    prefix and its `Health` tag, serves `GET /v1/health`. Its endpoint calls `get(None)` on the
-   [`HealthService`](src/erp_platform/service/health/health_service.py), which answers a
-   [`HealthStatus`](../models/src/erp_models/schema/responses/health/health_status.py) of `{"status": "ok"}`.
+   [`HealthService`](src/erp_platform/service/health/health.py), which answers a
+   [`HealthStatus`](../models/src/erp_models/schema/health_status/health_status.py) of `{"status": "ok"}`.
 5. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem_handler.py), registered once by the
    factory, turns an unknown path, a wrong method, an invalid request or any other failure into a
-   [`ProblemDetails`](../models/src/erp_models/schema/responses/problems/problem_details.py), built by `problem` on the
-   [`ProblemService`](src/erp_platform/service/problem/problem_service.py) from a code. The code is looked up in the
-   catalogue read by the [`ProblemRepository`](src/erp_platform/storage/problem/problem_repository.py), and an unknown
+   [`ProblemDetails`](../models/src/erp_models/schema/problems/problem_details.py), built by `problem` on the
+   [`ProblemService`](src/erp_platform/service/problem/problem.py) from a code. The code is looked up in the
+   catalogue read by the [`ProblemRepository`](src/erp_platform/storage/problem/problem.py), and an unknown
    code raises `SEProblemUnknownCodeError`.
 6. **Unsupported operations.** When an entity is asked for an operation it does not support, `SEOperationNotSupportedError`
    is raised, and the factory has registered the `OperationNotSupportedHandler` of `erp_context` for it. That handler
    answers 405 in problem+json with the `OPERATION-NOT-SUPPORTED-01` entry of
    [`error_codes.yaml`](conf/catalogs/error_codes.yaml).
-7. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract_service.py) reads the committed
-   document through the [`ContractRepository`](src/erp_platform/storage/contract/contract_repository.py), says it is
+7. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract.py) reads the committed
+   document through the [`ContractRepository`](src/erp_platform/storage/contract/contract.py), says it is
    stale when it differs from the live one by JSON equality, and, given a baseline, compares the two with its private
    comparison methods (operations, parameters, schemas and properties) to find the breaking changes. It returns a
    [`ContractReport`](../models/src/erp_models/outputs/contracts/contract_report.py) of

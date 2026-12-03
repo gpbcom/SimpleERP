@@ -25,7 +25,7 @@ GRAPH = {
     "tickets": {
         MERGED: {"deps": [], "area": AREA},
         TICKET: {"deps": [MERGED, NOT_MERGED], "area": AREA},
-        OPEN: {"deps": [], "area": "backend/services/sales"},
+        OPEN: {"deps": [], "area": "backend/sales"},
         NOT_MERGED: {"deps": [], "area": "frontend/packages/ui"},
     }
 }
@@ -83,7 +83,7 @@ class TestPlannerFacts:
         state.mkdir(parents=True)
         paths: List[str] = [f"docs/tickets/{OPEN}/", "uv.lock", "docs/technical/architecture.md"]
         (state / "state.json").write_text(json.dumps({"ticket": OPEN, "paths": paths}), encoding="utf-8")
-        tasks = [{"id": "K01", "files": ["backend/services/sales/src/erp_sales/api/app.py"]}]
+        tasks = [{"id": "K01", "files": ["backend/sales/src/erp_sales/api/app.py"]}]
         self.write(main, f"docs/tickets/{OPEN}/PLAN.md", f"# Plan\n\n```json\n{json.dumps(tasks)}\n```\n")
         (tmp_path / "graph.json").write_text(json.dumps(GRAPH), encoding="utf-8")
         return main
@@ -105,7 +105,7 @@ class TestPlannerFacts:
 
     def test_the_open_tickets_and_the_files_they_hold_are_listed(self, page: str) -> None:
         assert f"**{OPEN}** (open)" in page
-        assert "`backend/services/sales/src/erp_sales/api/app.py`" in page
+        assert "`backend/sales/src/erp_sales/api/app.py`" in page
 
     def test_a_shared_file_names_the_ticket_that_holds_it(self, page: str) -> None:
         assert f"| `uv.lock` | {OPEN} |" in page

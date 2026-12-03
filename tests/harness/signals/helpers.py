@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Dict, List
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.checks.signal_finder import SignalFinder
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -59,7 +60,7 @@ def a_commit(top: Path, files: Dict[str, str]) -> str:
     return git(top, "rev-parse", "HEAD")
 
 
-def a_check(name: str, command: str, status: str = "passed") -> Dict[str, object]:
+def a_check(name: str, command: str, status: str = "passed") -> JsonTypes.Object:
     return {"name": name, "command": command, "status": status}
 
 
@@ -67,5 +68,5 @@ def a_criterion(identifier: str, check: str) -> Dict[str, str]:
     return {"id": identifier, "check": check}
 
 
-def kinds(found: List[Dict[str, object]]) -> List[str]:
+def kinds(found: List[JsonTypes.Object]) -> List[str]:
     return sorted(str(signal["kind"]) for signal in found)

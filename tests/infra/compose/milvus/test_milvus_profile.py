@@ -5,11 +5,12 @@ from typing import Dict, List, Optional
 import yaml
 from yaml.nodes import MappingNode, Node, ScalarNode, SequenceNode
 
+from erp_harness.models.json_types import JsonTypes
 from tests.infra.compose.helpers import COMPOSE_DIR, profile_settings
 
 
 class TestMilvusProfile:
-    def plain(self, node: Node) -> object:
+    def plain(self, node: Node) -> JsonTypes.Value:
         """Turn a YAML node into plain data, ignoring Compose tags such as ``!override``."""
         if isinstance(node, MappingNode):
             return {str(self.plain(key)): self.plain(value) for key, value in node.value}
@@ -18,8 +19,8 @@ class TestMilvusProfile:
         assert isinstance(node, ScalarNode)
         return node.value
 
-    def compose_services(self) -> Dict[str, Dict[str, Dict[str, object]]]:
-        found: Dict[str, Dict[str, Dict[str, object]]] = {}
+    def compose_services(self) -> Dict[str, Dict[str, JsonTypes.Object]]:
+        found: Dict[str, Dict[str, JsonTypes.Object]] = {}
         for path in sorted(list(COMPOSE_DIR.rglob("*.yaml")) + list(COMPOSE_DIR.rglob("*.yml"))):
             with path.open(encoding="utf-8") as handle:
                 node: Optional[Node] = yaml.compose(handle, Loader=yaml.SafeLoader)

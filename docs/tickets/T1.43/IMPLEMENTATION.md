@@ -70,7 +70,7 @@
 
 ## <a id="d4"></a>D4: The catalogue test after the new entry
 
-**Chosen:** A subset check (`CODES <= catalog.codes`), renamed `..._at_least` · **Where:** [`test_problem_repository.py:27`](../../../backend/platform/tests/storage/problem/problem_repository/test_problem_repository.py#L27) · **Source:** FIX-K15+K04
+**Chosen:** A subset check (`CODES <= catalog.codes`), renamed `..._at_least` · **Where:** [`test_problem_repository.py:27`](../../../backend/platform/tests/storage/problem/problem/test_problem.py#L27) · **Source:** FIX-K15+K04
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -83,7 +83,7 @@
 
 ## <a id="d5"></a>D5: Order of tests after the sync-before-async rule
 
-**Chosen:** Move sync tests above async tests in the four test classes · **Where:** [`test_health_service.py:12`](../../../backend/platform/tests/service/health/health_service/test_health_service.py#L12) · **Source:** FIX-K15+K04
+**Chosen:** Move sync tests above async tests in the four test classes · **Where:** [`test_health_service.py:12`](../../../backend/platform/tests/service/health/health/test_health.py#L12) · **Source:** FIX-K15+K04
 
 | Option | For | Against |
 | --- | --- | --- |

@@ -13,7 +13,7 @@ function expectedLanguage(): 'fr' | 'en' {
 }
 
 function loadCatalogue(language: 'fr' | 'en'): Catalogue {
-  const path = resolve(process.cwd(), 'src', 'locales', `${language}.json`)
+  const path = resolve(process.cwd(), 'src', 'locales', 'shared', `${language}.json`)
   return JSON.parse(readFileSync(path, 'utf-8')) as Catalogue
 }
 

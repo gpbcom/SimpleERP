@@ -4,6 +4,9 @@ from __future__ import annotations
 from logging import Logger, getLogger
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class RepairOwnership:
     """Which role owns the file of a finding, from the file ownership of the work contract (BR-F25-23).
@@ -24,22 +27,22 @@ class RepairOwnership:
     # Publicly Exposed Methods #
     ############################
 
-    def string_list(self, value: object) -> List[str]:
+    def string_list(self, value: JsonTypes.Value) -> List[str]:
         """Return the strings of a list field.
 
         Args:
-            value (object): The field.
+            value (JsonTypes.Value): The field.
 
         Returns:
             List[str]: The strings, empty when the field is no list.
         """
         return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
-    def ownership_of(self, state: Dict[str, object]) -> Dict[str, List[str]]:
+    def ownership_of(self, state: JsonTypes.Object) -> Dict[str, List[str]]:
         """Return the file ownership of the contract the state was opened with.
 
         Args:
-            state (Dict[str, object]): The repair state.
+            state (JsonTypes.Object): The repair state.
 
         Returns:
             Dict[str, List[str]]: The files of each role.
@@ -74,11 +77,11 @@ class RepairOwnership:
                         found.append(role)
         return found
 
-    def files_of(self, finding: Dict[str, object]) -> List[str]:
+    def files_of(self, finding: JsonTypes.Object) -> List[str]:
         """Return the files a finding is about: the ones given to ``assign``, else its own file.
 
         Args:
-            finding (Dict[str, object]): The finding.
+            finding (JsonTypes.Object): The finding.
 
         Returns:
             List[str]: The files.
@@ -89,11 +92,11 @@ class RepairOwnership:
         own = finding.get("file")
         return [own] if isinstance(own, str) and own.strip() else []
 
-    def assign_roles(self, finding: Dict[str, object], ownership: Dict[str, List[str]]) -> None:
+    def assign_roles(self, finding: JsonTypes.Object, ownership: Dict[str, List[str]]) -> None:
         """Set the roles and the unowned files of a finding from the contract ownership.
 
         Args:
-            finding (Dict[str, object]): The finding.
+            finding (JsonTypes.Object): The finding.
             ownership (Dict[str, List[str]]): The files of each role.
         """
         roles: List[str] = []

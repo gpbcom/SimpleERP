@@ -7,14 +7,12 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class SignalFinder:
     """The false-confidence signals of a candidate commit (UC-F25-34, step 4 and alternative flow 4a).
-
-    A green suite can still say little. This class lists three signals, with the files that raise them: a front end
-    changed with no passed Playwright check (``no_full_flow``), a front end whose Playwright specs only stub the
-    network (``mocks_only``), and an acceptance criterion whose check never ran (``criteria_not_covered``). It reads
-    git only.
 
     Attributes:
         APP_PATTERN (re.Pattern[str]): A front-end path: its app folder, then the path inside it.
@@ -22,6 +20,12 @@ class SignalFinder:
         SPEC_SUFFIXES (Tuple[str, ...]): The suffixes of a Playwright spec.
         NOT_RUN (Tuple[str, ...]): The statuses of a check that did not run.
         logger (Logger): Logger instance.
+
+    Notes:
+        - A green suite can still say little. This class lists three signals, with the files that raise them: a front
+          end changed with no passed Playwright check (``no_full_flow``), a front end whose Playwright specs only stub
+          the network (``mocks_only``), and an acceptance criterion whose check never ran (``criteria_not_covered``).
+          It reads git only.
     """
 
     APP_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"^(frontend/(?:portals/[^/]+|[^/]+))/(.+)$")
@@ -98,11 +102,11 @@ class SignalFinder:
         """
         return any(marker in content for marker in self.STUB_MARKERS)
 
-    def _has_full_flow(self, checks: List[Dict[str, object]]) -> bool:
+    def _has_full_flow(self, checks: List[JsonTypes.Object]) -> bool:
         """Tell whether a Playwright check passed.
 
         Args:
-            checks (List[Dict[str, object]]): The checks run.
+            checks (List[JsonTypes.Object]): The checks run.
 
         Returns:
             bool: Whether one named a Playwright command and passed.
@@ -120,20 +124,20 @@ class SignalFinder:
         top: Path,
         base: str,
         commit: str,
-        checks: List[Dict[str, object]],
+        checks: List[JsonTypes.Object],
         criteria: List[Dict[str, str]],
-    ) -> List[Dict[str, object]]:
+    ) -> List[JsonTypes.Object]:
         """List the false-confidence signals of a candidate commit.
 
         Args:
             top (Path): The repository root.
             base (str): The base commit.
             commit (str): The candidate commit.
-            checks (List[Dict[str, object]]): The checks run, each with ``name``, ``command`` and ``status``.
+            checks (List[JsonTypes.Object]): The checks run, each with ``name``, ``command`` and ``status``.
             criteria (List[Dict[str, str]]): The acceptance criteria, each with ``id`` and ``check``.
 
         Returns:
-            List[Dict[str, object]]: Signals as ``{kind, detail, files}``.
+            List[JsonTypes.Object]: Signals as ``{kind, detail, files}``.
         """
         changed = self._git_lines(top, "diff", "--name-only", base, commit)
         screens: Dict[str, List[str]] = {}
@@ -141,7 +145,7 @@ class SignalFinder:
             parts = self._split_app(path)
             if parts and not parts[1].startswith("e2e/"):
                 screens.setdefault(parts[0], []).append(path)
-        signals: List[Dict[str, object]] = []
+        signals: List[JsonTypes.Object] = []
         if screens and not self._has_full_flow(checks):
             files = sorted(path for paths in screens.values() for path in paths)
             signals.append(

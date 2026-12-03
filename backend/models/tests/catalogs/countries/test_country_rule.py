@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Dict, List
 
 import pytest
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
 from erp_models.catalogs.countries.country_rule import CountryRule
 from erp_models.catalogs.countries.exceptions import (
@@ -50,7 +50,7 @@ class TestCountryRule:
         [("rule", SECountryRuleInvalidRule), ("versions", SECountryRuleInvalidVersions)],
     )
     def test_none_is_refused_with_its_own_exception(self, name: str, error: type[Exception]) -> None:
-        values: Dict[str, object] = {
+        values: Dict[str, JsonValue] = {
             "rule": "standard-rate",
             "versions": [{"valid_from": "2024-01-01", "value": "20"}],
         }
@@ -76,8 +76,8 @@ class TestCountryRule:
             ("versions", [{"valid_from": "2024-01-01", "value": "20"}, 5], SECountryRuleInvalidVersions),
         ],
     )
-    def test_rejects_bad_values(self, name: str, value: object, error: type[Exception]) -> None:
-        values: Dict[str, object] = {
+    def test_rejects_bad_values(self, name: str, value: JsonValue, error: type[Exception]) -> None:
+        values: Dict[str, JsonValue] = {
             "rule": "standard-rate",
             "versions": [{"valid_from": "2024-01-01", "value": "20"}],
         }
@@ -112,7 +112,7 @@ class TestCountryRule:
         ],
         ids=["same day", "contained", "not ascending", "open-ended then open-ended", "open-ended then later"],
     )
-    def test_versions_that_overlap_are_refused(self, versions: List[Dict[str, object]]) -> None:
+    def test_versions_that_overlap_are_refused(self, versions: List[Dict[str, JsonValue]]) -> None:
         with pytest.raises(SECountryRuleOverlappingVersions):
             CountryRule.model_validate({"rule": "standard-rate", "versions": versions})
 
@@ -130,7 +130,7 @@ class TestCountryRule:
         ],
         ids=["adjacent", "gap"],
     )
-    def test_adjacent_versions_and_gaps_are_accepted(self, versions: List[Dict[str, object]]) -> None:
+    def test_adjacent_versions_and_gaps_are_accepted(self, versions: List[Dict[str, JsonValue]]) -> None:
         rule = CountryRule.model_validate({"rule": "standard-rate", "versions": versions})
 
         assert len(rule.versions) == 2

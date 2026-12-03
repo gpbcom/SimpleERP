@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Moon, Sun } from 'lucide-vue-next'
 import { useI18n } from '@simpleerp/i18n'
 
-import { useThemeStore } from '../stores/theme'
+import { useThemeStore } from '../stores/theme/theme'
 
 const { t } = useI18n()
 const theme = useThemeStore()

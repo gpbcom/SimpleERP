@@ -157,15 +157,15 @@ flowchart LR
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/tests/models/calls/test_paid_call.py`
+- `backend/models/tests/schema/paid_calls/test_paid_call.py`
 
-**Done when:** `uv run ruff check backend/shared/metering/tests/models/calls/test_paid_call.py` and `uv run ruff format --check backend/shared/metering/tests/models/calls/test_paid_call.py` pass, and `uv run pytest tests/conventions -n 2` passes.
+**Done when:** `uv run ruff check backend/models/tests/schema/paid_calls/test_paid_call.py` and `uv run ruff format --check backend/models/tests/schema/paid_calls/test_paid_call.py` pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
 Write the model tests of `PaidCall`, the request every paid call carries through the metering client of `backend/shared/metering` (package `erp_metering`). Specifications: BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md: budgets per company, module, feature, connector and user), TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), Architecture, Metering (docs/technical/architecture/architecture.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Rules: AGENT.md 'Tests', 'Pydantic models' and 'File shape'.
 
-The model, pinned for the implementer (K10): `from erp_metering.models.calls.paid_call import PaidCall`, frozen, `extra="forbid"`. Fields: `company_id` is the opaque company id type of `erp_models` (read backend/models/src/erp_models/ for its name, from T0.03), required. `module: str`, required. `feature: str`, required. `connector: Optional[str] = None`. `user_id: Optional[str] = None`. `estimated_cost` is the Money type of `erp_models` (exact decimal and currency), required. `legal_duty: bool = False`. Strings are stripped and an empty string is refused. `legal_duty` refuses anything but a bool. `estimated_cost` refuses anything that is not a Money or a valid Money mapping, and refuses a negative amount. Exceptions, imported from `erp_metering.models.calls.exceptions`: `SEInvalidPaidCallException` is the base, and `SEPaidCallInvalidCompanyId`, `SEPaidCallInvalidModule`, `SEPaidCallInvalidFeature`, `SEPaidCallInvalidConnector`, `SEPaidCallInvalidUserId`, `SEPaidCallInvalidEstimatedCost` and `SEPaidCallInvalidLegalDuty` are its field exceptions.
+The model, pinned for the implementer (K10): `from erp_models.schema.paid_calls.paid_call import PaidCall`, frozen, `extra="forbid"`. Fields: `company_id` is the opaque company id type of `erp_models` (read backend/models/src/erp_models/ for its name, from T0.03), required. `module: str`, required. `feature: str`, required. `connector: Optional[str] = None`. `user_id: Optional[str] = None`. `estimated_cost` is the Money type of `erp_models` (exact decimal and currency), required. `legal_duty: bool = False`. Strings are stripped and an empty string is refused. `legal_duty` refuses anything but a bool. `estimated_cost` refuses anything that is not a Money or a valid Money mapping, and refuses a negative amount. Exceptions, imported from `erp_models.schema.requests.metering.exceptions`: `SEInvalidPaidCallException` is the base, and `SEPaidCallInvalidCompanyId`, `SEPaidCallInvalidModule`, `SEPaidCallInvalidFeature`, `SEPaidCallInvalidConnector`, `SEPaidCallInvalidUserId`, `SEPaidCallInvalidEstimatedCost` and `SEPaidCallInvalidLegalDuty` are its field exceptions.
 
 Write one class `TestPaidCall` with the six model tests of AGENT.md: `test_defaults` (connector and user None, legal_duty False), `test_full_valid_construction`, `test_none_becomes_the_default` (parametrised over connector, user_id and legal_duty), `test_rejects_bad_values` (parametrised: empty or blank strings, a bool for a string, a string for legal_duty, a negative cost, a float cost; each with its own exception), `test_rejects_unknown_keys`, and `test_round_trip` (JSON dump then validate gives an equal model). Use synthetic data only, such as module `sales` and cost 10.00 EUR. Use no mocks and no `__init__.py`. The code does not exist yet, so the tests fail on import until K10 lands.
 
@@ -177,9 +177,9 @@ Write one class `TestPaidCall` with the six model tests of AGENT.md: `test_defau
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/tests/models/calls/test_budget_check.py`
-- `backend/shared/metering/tests/models/calls/test_reservation.py`
-- `backend/shared/metering/tests/models/calls/test_settlement.py`
+- `backend/models/tests/schema/budget_checks/test_budget_check.py`
+- `backend/models/tests/schema/reservations/test_reservation.py`
+- `backend/models/tests/schema/settlements/test_settlement.py`
 
 **Done when:** `uv run ruff check backend/shared/metering/tests/models/calls` and `uv run ruff format --check` on the three files pass, and `uv run pytest tests/conventions -n 2` passes.
 
@@ -187,7 +187,7 @@ Write one class `TestPaidCall` with the six model tests of AGENT.md: `test_defau
 
 Write the model tests of the three answers the metering server gives the metering client of `backend/shared/metering` (package `erp_metering`): the budget check, the reservation and the settlement of the sequence in Architecture, Metering (TC-21) (docs/technical/architecture/architecture.md: 'budget check, reservation, call, settlement, usage event'). Specifications: TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md: 'Budget counters reserved before a call and settled after it'), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Rules: AGENT.md 'Tests' and 'Pydantic models'.
 
-The models, pinned for K10. All are frozen with `extra="forbid"`, and the exceptions are imported from `erp_metering.models.calls.exceptions`.
+The models, pinned for K10. All are frozen with `extra="forbid"`, and the exceptions are imported from `erp_models.schema.requests.metering.exceptions`.
 - `erp_metering.models.calls.budget_check.BudgetCheck`: `within_budget: bool = False`. A missing answer counts as not within the budget, the conservative default, and it is the valid empty value of TEST-2. Exceptions: `SEInvalidBudgetCheckException`, `SEBudgetCheckInvalidWithinBudget` (anything but a bool).
 - `erp_metering.models.calls.reservation.Reservation`: `reservation_id: str`, required, stripped, non-empty. Exceptions: `SEInvalidReservationException`, `SEReservationInvalidReservationId`.
 - `erp_metering.models.calls.settlement.Settlement`: `reservation_id: str`, required, stripped, non-empty. `actual_cost` is the Money of `erp_models` (T0.03), required, never negative. Exceptions: `SEInvalidSettlementException`, `SESettlementInvalidReservationId`, `SESettlementInvalidActualCost`.
@@ -202,22 +202,22 @@ Write one file and one `Test<Model>` class per model, each with the six model te
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/tests/models/events/test_usage_event.py`
+- `backend/models/tests/events/usage_events/test_usage_event.py`
 
-**Done when:** `uv run ruff check backend/shared/metering/tests/models/events/test_usage_event.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.
+**Done when:** `uv run ruff check backend/models/tests/events/usage_events/test_usage_event.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
 Write the model tests of `UsageEvent`. It is the payload of the usage event that the metering client writes through the outbox (T0.10) for each settled call. Specifications: TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md: 'Usage events into the reporting store'), Architecture, Metering and Messaging (docs/technical/architecture/architecture.md), D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md: the outbox), BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md: legal-duty calls 'go on and are reported', so the overrun is carried), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). Rules: AGENT.md 'Tests' and 'Pydantic models'.
 
 The model, pinned for K13: `erp_metering.models.events.usage_event.UsageEvent`, frozen, `extra="forbid"`, with a ClassVar `EVENT_TYPE = "metering.usage"`. Fields:
-- `call: PaidCall`, required. This is the request, from `erp_metering.models.calls.paid_call` (K10: company_id, module, feature, connector, user_id, estimated_cost as the Money of erp_models, legal_duty).
+- `call: PaidCall`, required. This is the request, from `erp_models.schema.paid_calls.paid_call` (K10: company_id, module, feature, connector, user_id, estimated_cost as the Money of erp_models, legal_duty).
 - `reservation_id: Optional[str] = None`. None means the metering server could not be reached for a legal-duty call. When set, it is stripped and non-empty.
 - `actual_cost`: the Money of erp_models, required, never negative.
 - `over_budget: bool = False`. True when a legal-duty call passed an exhausted budget.
 - `settled_at`: the UTC time type of erp_models (T0.03), required. A naive datetime is refused.
 
-Exceptions, imported from `erp_metering.models.events.exceptions`: `SEInvalidUsageEventException`, `SEUsageEventInvalidCall`, `SEUsageEventInvalidReservationId`, `SEUsageEventInvalidActualCost`, `SEUsageEventInvalidOverBudget`, `SEUsageEventInvalidSettledAt`.
+Exceptions, imported from `erp_models.events.metering.exceptions`: `SEInvalidUsageEventException`, `SEUsageEventInvalidCall`, `SEUsageEventInvalidReservationId`, `SEUsageEventInvalidActualCost`, `SEUsageEventInvalidOverBudget`, `SEUsageEventInvalidSettledAt`.
 
 Write one class `TestUsageEvent` with the six model tests of AGENT.md, plus a test that `UsageEvent.EVENT_TYPE == "metering.usage"`. Use synthetic data only, no mocks and no `__init__.py`.
 
@@ -277,9 +277,9 @@ Take the import style of shared-library tests from backend/shared/outbox/tests (
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/tests/storage/servers/test_metering_server_repository.py`
+- `backend/shared/metering/tests/storage/metering_servers/test_metering_server.py`
 
-**Done when:** `uv run ruff check backend/shared/metering/tests/storage/servers/test_metering_server_repository.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.
+**Done when:** `uv run ruff check backend/shared/metering/tests/storage/metering_servers/test_metering_server.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
@@ -316,15 +316,15 @@ Use no `__init__.py`.
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/tests/storage/events/test_usage_event_writer.py`
+- `backend/shared/metering/tests/storage/usage_events/test_usage_event_writer.py`
 
-**Done when:** `uv run ruff check backend/shared/metering/tests/storage/events/test_usage_event_writer.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.
+**Done when:** `uv run ruff check backend/shared/metering/tests/storage/usage_events/test_usage_event_writer.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
 Write the tests of `UsageEventWriter`, the storage-layer class that writes one usage event through the outbox of T0.10 for each settled call (TICKET.md: 'A usage event written through the outbox of T0.10 for each settled call'). Specifications: D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md: an event bus fed through an outbox so that no event is lost), Architecture, Metering and Messaging (docs/technical/architecture/architecture.md), TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). Rules: AGENT.md 'Tests'.
 
-The class, pinned for K15: `erp_metering.storage.events.usage_event_writer.UsageEventWriter(outbox: <the T0.10 outbox writer>, logger: Optional[Logger] = None)`. Its method is `async write(event: UsageEvent) -> None`. It wraps the `UsageEvent` (K13: `erp_metering.models.events.usage_event`, with fields call, reservation_id, actual_cost, over_budget, settled_at and ClassVar `EVENT_TYPE = "metering.usage"`) in the event envelope of erp_models from T0.10, with `UsageEvent.EVENT_TYPE` as its type and the event's JSON as its payload, and writes it through the outbox. A failure of the outbox raises `SEMeteringUsageEventNotWrittenError` (from `erp_metering.models.metering.exceptions`, K11), with the cause kept.
+The class, pinned for K15: `erp_metering.storage.events.usage_event_writer.UsageEventWriter(outbox: <the T0.10 outbox writer>, logger: Optional[Logger] = None)`. Its method is `async write(event: UsageEvent) -> None`. It wraps the `UsageEvent` (K13: `erp_models.events.metering.usage_event`, with fields call, reservation_id, actual_cost, over_budget, settled_at and ClassVar `EVENT_TYPE = "metering.usage"`) in the event envelope of erp_models from T0.10, with `UsageEvent.EVENT_TYPE` as its type and the event's JSON as its payload, and writes it through the outbox. A failure of the outbox raises `SEMeteringUsageEventNotWrittenError` (from `erp_metering.models.metering.exceptions`, K11), with the cause kept.
 
 Use the fixtures of K04: `outbox_writer` (the T0.10 writer on its test storage), `outbox_events()` (the envelopes written so far) and `paid_call_factory(amount=..., legal_duty=...)`. Read backend/shared/outbox/ (T0.10) for the envelope's field names.
 
@@ -343,8 +343,8 @@ If T0.10's test storage can be made to fail without a mock (for example a closed
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/tests/service/metering/metering_client/test_stop_at_budget.py`
-- `backend/shared/metering/tests/service/metering/metering_client/test_settled_call.py`
+- `backend/shared/metering/tests/service/metering/metering_client/test_metering_client_stop_at_budget.py`
+- `backend/shared/metering/tests/service/metering/metering_client/test_metering_client_settled_call.py`
 
 **Done when:** `uv run ruff check backend/shared/metering/tests/service/metering/metering_client` and `uv run ruff format --check` on both files pass, and `uv run pytest tests/conventions -n 2` passes.
 
@@ -378,8 +378,8 @@ Use the work coroutines as instance methods of the test classes or of a helper c
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/tests/service/metering/metering_client/test_failed_call.py`
-- `backend/shared/metering/tests/service/metering/metering_client/test_unavailable_server.py`
+- `backend/shared/metering/tests/service/metering/metering_client/test_metering_client_failed_call.py`
+- `backend/shared/metering/tests/service/metering/metering_client/test_metering_client_unavailable_server.py`
 
 **Done when:** `uv run ruff check backend/shared/metering/tests/service/metering/metering_client` and `uv run ruff format --check` on both files pass, and `uv run pytest tests/conventions -n 2` passes.
 
@@ -411,10 +411,10 @@ No nested functions, no mocks and no `__init__.py`.
 - `uv.lock`
 - `backend/shared/metering/src/erp_metering/__init__.py`
 - `backend/shared/metering/src/erp_metering/py.typed`
-- `backend/shared/metering/src/erp_metering/models/__init__.py`
-- `backend/shared/metering/src/erp_metering/models/calls/__init__.py`
-- `backend/shared/metering/src/erp_metering/models/events/__init__.py`
-- `backend/shared/metering/src/erp_metering/models/metering/__init__.py`
+- `backend/models/src/erp_models/schema/health_status/__init__.py`
+- `backend/models/src/erp_models/schema/responses/metering/__init__.py`
+- `backend/models/src/erp_models/schema/problems/__init__.py`
+- `backend/models/src/erp_models/testing/__init__.py`
 - `backend/shared/metering/src/erp_metering/storage/__init__.py`
 - `backend/shared/metering/src/erp_metering/storage/servers/__init__.py`
 - `backend/shared/metering/src/erp_metering/storage/events/__init__.py`
@@ -441,17 +441,17 @@ Run `uv lock` to update `uv.lock` with the new member, and change nothing else i
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/src/erp_metering/models/calls/paid_call.py`
-- `backend/shared/metering/src/erp_metering/models/calls/budget_check.py`
-- `backend/shared/metering/src/erp_metering/models/calls/reservation.py`
-- `backend/shared/metering/src/erp_metering/models/calls/settlement.py`
+- `backend/models/src/erp_models/schema/paid_calls/paid_call.py`
+- `backend/models/src/erp_models/schema/budget_checks/budget_check.py`
+- `backend/models/src/erp_models/schema/reservations/reservation.py`
+- `backend/models/src/erp_models/schema/settlements/settlement.py`
 - `backend/shared/metering/src/erp_metering/models/calls/exceptions/`
 
 **Done when:** `uv run --package erp-metering pytest backend/shared/metering/tests/models/calls -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
-Implement the four call models of the metering client so that the tests of K01 (`backend/shared/metering/tests/models/calls/test_paid_call.py`) and K02 (`test_budget_check.py`, `test_reservation.py`, `test_settlement.py` in the same folder) pass. Read those tests first: they pin the names, fields, defaults and exceptions. Specifications:
+Implement the four call models of the metering client so that the tests of K01 (`backend/models/tests/schema/paid_calls/test_paid_call.py`) and K02 (`test_budget_check.py`, `test_reservation.py`, `test_settlement.py` in the same folder) pass. Read those tests first: they pin the names, fields, defaults and exceptions. Specifications:
 - BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md): the `legal_duty` flag.
 - D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md): the budget scope of company, module, feature, connector and user.
 - TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md): reservation and settlement.
@@ -537,14 +537,14 @@ Take the facts from the tests of K07 and K08 (`backend/shared/metering/tests/ser
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/src/erp_metering/models/events/usage_event.py`
+- `backend/models/src/erp_models/events/usage_events/usage_event.py`
 - `backend/shared/metering/src/erp_metering/models/events/exceptions/`
 
 **Done when:** `uv run --package erp-metering pytest backend/shared/metering/tests/models -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
-Implement `UsageEvent` so that the tests of K03 (`backend/shared/metering/tests/models/events/test_usage_event.py`) pass. Read them first. It is the payload of the usage event written through the outbox for each settled call. Specifications:
+Implement `UsageEvent` so that the tests of K03 (`backend/models/tests/events/usage_events/test_usage_event.py`) pass. Read them first. It is the payload of the usage event written through the outbox for each settled call. Specifications:
 - TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).
 - Architecture, Metering and Messaging (docs/technical/architecture/architecture.md).
 - D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md).
@@ -563,13 +563,13 @@ Rules: AGENT.md 'Pydantic models', 'Exceptions', 'File shape' and 'Docstrings'.
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/src/erp_metering/storage/servers/metering_server_repository.py`
+- `backend/shared/metering/src/erp_metering/storage/metering_servers/metering_server.py`
 
 **Done when:** `uv run --package erp-metering pytest backend/shared/metering/tests/storage/servers -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
-Implement `MeteringServerRepository` so that the tests of K05 (`backend/shared/metering/tests/storage/servers/test_metering_server_repository.py`) pass against the stand-in server of K04 (`tests/stand_in/`, `tests/conftest.py`). Read them first. Specifications:
+Implement `MeteringServerRepository` so that the tests of K05 (`backend/shared/metering/tests/storage/metering_servers/test_metering_server.py`) pass against the stand-in server of K04 (`tests/stand_in/`, `tests/conftest.py`). Read them first. Specifications:
 - TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md): budget counters reserved before a call and settled after it.
 - Architecture, Metering (docs/technical/architecture/architecture.md).
 - BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md).
@@ -593,13 +593,13 @@ Bodies are the models' JSON, and answers are validated with the models. `httpx.H
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/metering/src/erp_metering/storage/events/usage_event_writer.py`
+- `backend/shared/metering/src/erp_metering/storage/usage_events/usage_event_writer.py`
 
 **Done when:** `uv run --package erp-metering pytest backend/shared/metering/tests/storage/events -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
-Implement `UsageEventWriter` so that the tests of K06 (`backend/shared/metering/tests/storage/events/test_usage_event_writer.py`) pass with the `outbox_writer` and `outbox_events` fixtures of K04 (`backend/shared/metering/tests/conftest.py`). Read them first, and read the outbox library of T0.10 (`backend/shared/outbox/src/`) and its envelope in erp_models. Specifications:
+Implement `UsageEventWriter` so that the tests of K06 (`backend/shared/metering/tests/storage/usage_events/test_usage_event_writer.py`) pass with the `outbox_writer` and `outbox_events` fixtures of K04 (`backend/shared/metering/tests/conftest.py`). Read them first, and read the outbox library of T0.10 (`backend/shared/outbox/src/`) and its envelope in erp_models. Specifications:
 - D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md): events go through an outbox so that none is lost.
 - Architecture, Metering and Messaging (docs/technical/architecture/architecture.md).
 - TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).
@@ -658,10 +658,10 @@ The client is not a runnable, so it needs no factory.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/metering/tests/models/calls/test_paid_call.py"
+      "backend/models/tests/schema/paid_calls/test_paid_call.py"
     ],
-    "brief": "Write the model tests of `PaidCall`, the request every paid call carries through the metering client of `backend/shared/metering` (package `erp_metering`). Specifications: BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md: budgets per company, module, feature, connector and user), TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), Architecture, Metering (docs/technical/architecture/architecture.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Rules: AGENT.md 'Tests', 'Pydantic models' and 'File shape'.\n\nThe model, pinned for the implementer (K10): `from erp_metering.models.calls.paid_call import PaidCall`, frozen, `extra=\"forbid\"`. Fields: `company_id` is the opaque company id type of `erp_models` (read backend/models/src/erp_models/ for its name, from T0.03), required. `module: str`, required. `feature: str`, required. `connector: Optional[str] = None`. `user_id: Optional[str] = None`. `estimated_cost` is the Money type of `erp_models` (exact decimal and currency), required. `legal_duty: bool = False`. Strings are stripped and an empty string is refused. `legal_duty` refuses anything but a bool. `estimated_cost` refuses anything that is not a Money or a valid Money mapping, and refuses a negative amount. Exceptions, imported from `erp_metering.models.calls.exceptions`: `SEInvalidPaidCallException` is the base, and `SEPaidCallInvalidCompanyId`, `SEPaidCallInvalidModule`, `SEPaidCallInvalidFeature`, `SEPaidCallInvalidConnector`, `SEPaidCallInvalidUserId`, `SEPaidCallInvalidEstimatedCost` and `SEPaidCallInvalidLegalDuty` are its field exceptions.\n\nWrite one class `TestPaidCall` with the six model tests of AGENT.md: `test_defaults` (connector and user None, legal_duty False), `test_full_valid_construction`, `test_none_becomes_the_default` (parametrised over connector, user_id and legal_duty), `test_rejects_bad_values` (parametrised: empty or blank strings, a bool for a string, a string for legal_duty, a negative cost, a float cost; each with its own exception), `test_rejects_unknown_keys`, and `test_round_trip` (JSON dump then validate gives an equal model). Use synthetic data only, such as module `sales` and cost 10.00 EUR. Use no mocks and no `__init__.py`. The code does not exist yet, so the tests fail on import until K10 lands.",
-    "done_when": "`uv run ruff check backend/shared/metering/tests/models/calls/test_paid_call.py` and `uv run ruff format --check backend/shared/metering/tests/models/calls/test_paid_call.py` pass, and `uv run pytest tests/conventions -n 2` passes.",
+    "brief": "Write the model tests of `PaidCall`, the request every paid call carries through the metering client of `backend/shared/metering` (package `erp_metering`). Specifications: BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md: budgets per company, module, feature, connector and user), TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), Architecture, Metering (docs/technical/architecture/architecture.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Rules: AGENT.md 'Tests', 'Pydantic models' and 'File shape'.\n\nThe model, pinned for the implementer (K10): `from erp_models.schema.paid_calls.paid_call import PaidCall`, frozen, `extra=\"forbid\"`. Fields: `company_id` is the opaque company id type of `erp_models` (read backend/models/src/erp_models/ for its name, from T0.03), required. `module: str`, required. `feature: str`, required. `connector: Optional[str] = None`. `user_id: Optional[str] = None`. `estimated_cost` is the Money type of `erp_models` (exact decimal and currency), required. `legal_duty: bool = False`. Strings are stripped and an empty string is refused. `legal_duty` refuses anything but a bool. `estimated_cost` refuses anything that is not a Money or a valid Money mapping, and refuses a negative amount. Exceptions, imported from `erp_models.schema.requests.metering.exceptions`: `SEInvalidPaidCallException` is the base, and `SEPaidCallInvalidCompanyId`, `SEPaidCallInvalidModule`, `SEPaidCallInvalidFeature`, `SEPaidCallInvalidConnector`, `SEPaidCallInvalidUserId`, `SEPaidCallInvalidEstimatedCost` and `SEPaidCallInvalidLegalDuty` are its field exceptions.\n\nWrite one class `TestPaidCall` with the six model tests of AGENT.md: `test_defaults` (connector and user None, legal_duty False), `test_full_valid_construction`, `test_none_becomes_the_default` (parametrised over connector, user_id and legal_duty), `test_rejects_bad_values` (parametrised: empty or blank strings, a bool for a string, a string for legal_duty, a negative cost, a float cost; each with its own exception), `test_rejects_unknown_keys`, and `test_round_trip` (JSON dump then validate gives an equal model). Use synthetic data only, such as module `sales` and cost 10.00 EUR. Use no mocks and no `__init__.py`. The code does not exist yet, so the tests fail on import until K10 lands.",
+    "done_when": "`uv run ruff check backend/models/tests/schema/paid_calls/test_paid_call.py` and `uv run ruff format --check backend/models/tests/schema/paid_calls/test_paid_call.py` pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
   {
@@ -670,11 +670,11 @@ The client is not a runnable, so it needs no factory.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/metering/tests/models/calls/test_budget_check.py",
-      "backend/shared/metering/tests/models/calls/test_reservation.py",
-      "backend/shared/metering/tests/models/calls/test_settlement.py"
+      "backend/models/tests/schema/budget_checks/test_budget_check.py",
+      "backend/models/tests/schema/reservations/test_reservation.py",
+      "backend/models/tests/schema/settlements/test_settlement.py"
     ],
-    "brief": "Write the model tests of the three answers the metering server gives the metering client of `backend/shared/metering` (package `erp_metering`): the budget check, the reservation and the settlement of the sequence in Architecture, Metering (TC-21) (docs/technical/architecture/architecture.md: 'budget check, reservation, call, settlement, usage event'). Specifications: TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md: 'Budget counters reserved before a call and settled after it'), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Rules: AGENT.md 'Tests' and 'Pydantic models'.\n\nThe models, pinned for K10. All are frozen with `extra=\"forbid\"`, and the exceptions are imported from `erp_metering.models.calls.exceptions`.\n- `erp_metering.models.calls.budget_check.BudgetCheck`: `within_budget: bool = False`. A missing answer counts as not within the budget, the conservative default, and it is the valid empty value of TEST-2. Exceptions: `SEInvalidBudgetCheckException`, `SEBudgetCheckInvalidWithinBudget` (anything but a bool).\n- `erp_metering.models.calls.reservation.Reservation`: `reservation_id: str`, required, stripped, non-empty. Exceptions: `SEInvalidReservationException`, `SEReservationInvalidReservationId`.\n- `erp_metering.models.calls.settlement.Settlement`: `reservation_id: str`, required, stripped, non-empty. `actual_cost` is the Money of `erp_models` (T0.03), required, never negative. Exceptions: `SEInvalidSettlementException`, `SESettlementInvalidReservationId`, `SESettlementInvalidActualCost`.\n\nWrite one file and one `Test<Model>` class per model, each with the six model tests of AGENT.md: defaults, full valid construction, None becomes the default (where a field has a default), bad values parametrised with their exact exception, unknown keys refused, and a JSON round trip. Use synthetic data only, no mocks and no `__init__.py`.",
+    "brief": "Write the model tests of the three answers the metering server gives the metering client of `backend/shared/metering` (package `erp_metering`): the budget check, the reservation and the settlement of the sequence in Architecture, Metering (TC-21) (docs/technical/architecture/architecture.md: 'budget check, reservation, call, settlement, usage event'). Specifications: TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md: 'Budget counters reserved before a call and settled after it'), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Rules: AGENT.md 'Tests' and 'Pydantic models'.\n\nThe models, pinned for K10. All are frozen with `extra=\"forbid\"`, and the exceptions are imported from `erp_models.schema.requests.metering.exceptions`.\n- `erp_metering.models.calls.budget_check.BudgetCheck`: `within_budget: bool = False`. A missing answer counts as not within the budget, the conservative default, and it is the valid empty value of TEST-2. Exceptions: `SEInvalidBudgetCheckException`, `SEBudgetCheckInvalidWithinBudget` (anything but a bool).\n- `erp_metering.models.calls.reservation.Reservation`: `reservation_id: str`, required, stripped, non-empty. Exceptions: `SEInvalidReservationException`, `SEReservationInvalidReservationId`.\n- `erp_metering.models.calls.settlement.Settlement`: `reservation_id: str`, required, stripped, non-empty. `actual_cost` is the Money of `erp_models` (T0.03), required, never negative. Exceptions: `SEInvalidSettlementException`, `SESettlementInvalidReservationId`, `SESettlementInvalidActualCost`.\n\nWrite one file and one `Test<Model>` class per model, each with the six model tests of AGENT.md: defaults, full valid construction, None becomes the default (where a field has a default), bad values parametrised with their exact exception, unknown keys refused, and a JSON round trip. Use synthetic data only, no mocks and no `__init__.py`.",
     "done_when": "`uv run ruff check backend/shared/metering/tests/models/calls` and `uv run ruff format --check` on the three files pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
@@ -684,10 +684,10 @@ The client is not a runnable, so it needs no factory.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/metering/tests/models/events/test_usage_event.py"
+      "backend/models/tests/events/usage_events/test_usage_event.py"
     ],
-    "brief": "Write the model tests of `UsageEvent`. It is the payload of the usage event that the metering client writes through the outbox (T0.10) for each settled call. Specifications: TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md: 'Usage events into the reporting store'), Architecture, Metering and Messaging (docs/technical/architecture/architecture.md), D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md: the outbox), BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md: legal-duty calls 'go on and are reported', so the overrun is carried), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). Rules: AGENT.md 'Tests' and 'Pydantic models'.\n\nThe model, pinned for K13: `erp_metering.models.events.usage_event.UsageEvent`, frozen, `extra=\"forbid\"`, with a ClassVar `EVENT_TYPE = \"metering.usage\"`. Fields:\n- `call: PaidCall`, required. This is the request, from `erp_metering.models.calls.paid_call` (K10: company_id, module, feature, connector, user_id, estimated_cost as the Money of erp_models, legal_duty).\n- `reservation_id: Optional[str] = None`. None means the metering server could not be reached for a legal-duty call. When set, it is stripped and non-empty.\n- `actual_cost`: the Money of erp_models, required, never negative.\n- `over_budget: bool = False`. True when a legal-duty call passed an exhausted budget.\n- `settled_at`: the UTC time type of erp_models (T0.03), required. A naive datetime is refused.\n\nExceptions, imported from `erp_metering.models.events.exceptions`: `SEInvalidUsageEventException`, `SEUsageEventInvalidCall`, `SEUsageEventInvalidReservationId`, `SEUsageEventInvalidActualCost`, `SEUsageEventInvalidOverBudget`, `SEUsageEventInvalidSettledAt`.\n\nWrite one class `TestUsageEvent` with the six model tests of AGENT.md, plus a test that `UsageEvent.EVENT_TYPE == \"metering.usage\"`. Use synthetic data only, no mocks and no `__init__.py`.",
-    "done_when": "`uv run ruff check backend/shared/metering/tests/models/events/test_usage_event.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.",
+    "brief": "Write the model tests of `UsageEvent`. It is the payload of the usage event that the metering client writes through the outbox (T0.10) for each settled call. Specifications: TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md: 'Usage events into the reporting store'), Architecture, Metering and Messaging (docs/technical/architecture/architecture.md), D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md: the outbox), BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md: legal-duty calls 'go on and are reported', so the overrun is carried), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). Rules: AGENT.md 'Tests' and 'Pydantic models'.\n\nThe model, pinned for K13: `erp_metering.models.events.usage_event.UsageEvent`, frozen, `extra=\"forbid\"`, with a ClassVar `EVENT_TYPE = \"metering.usage\"`. Fields:\n- `call: PaidCall`, required. This is the request, from `erp_models.schema.paid_calls.paid_call` (K10: company_id, module, feature, connector, user_id, estimated_cost as the Money of erp_models, legal_duty).\n- `reservation_id: Optional[str] = None`. None means the metering server could not be reached for a legal-duty call. When set, it is stripped and non-empty.\n- `actual_cost`: the Money of erp_models, required, never negative.\n- `over_budget: bool = False`. True when a legal-duty call passed an exhausted budget.\n- `settled_at`: the UTC time type of erp_models (T0.03), required. A naive datetime is refused.\n\nExceptions, imported from `erp_models.events.metering.exceptions`: `SEInvalidUsageEventException`, `SEUsageEventInvalidCall`, `SEUsageEventInvalidReservationId`, `SEUsageEventInvalidActualCost`, `SEUsageEventInvalidOverBudget`, `SEUsageEventInvalidSettledAt`.\n\nWrite one class `TestUsageEvent` with the six model tests of AGENT.md, plus a test that `UsageEvent.EVENT_TYPE == \"metering.usage\"`. Use synthetic data only, no mocks and no `__init__.py`.",
+    "done_when": "`uv run ruff check backend/models/tests/events/usage_events/test_usage_event.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
   {
@@ -710,10 +710,10 @@ The client is not a runnable, so it needs no factory.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/metering/tests/storage/servers/test_metering_server_repository.py"
+      "backend/shared/metering/tests/storage/metering_servers/test_metering_server.py"
     ],
     "brief": "Write the tests of `MeteringServerRepository`. It is the storage-layer class of `backend/shared/metering` that talks HTTP to the metering server for the budget check, the reservation, the settlement and the release of TC-21. Specifications: TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), Architecture, Metering (docs/technical/architecture/architecture.md), BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). Rules: AGENT.md 'Tests' (real things, no mocks; parametrise cases of one behaviour; assert the exact exception).\n\nThe class, pinned for K14: `erp_metering.storage.servers.metering_server_repository.MeteringServerRepository(http: httpx.AsyncClient, logger: Optional[Logger] = None)`, with these async methods:\n- `check_budget(paid_call) -> BudgetCheck` (POST /v1/budget-checks);\n- `reserve(paid_call) -> Reservation` (POST /v1/reservations; a 409 raises `SEMeteringReservationRefusedError`);\n- `settle(settlement) -> Settlement` (POST /v1/reservations/{id}/settlement);\n- `release(reservation_id: str) -> None` (DELETE /v1/reservations/{id}).\n\nA transport error, a timeout, a 5xx, any other unexpected status (404 included) or an answer that does not validate raises `SEMeteringServerUnavailableError`. The errors come from `erp_metering.models.metering.exceptions` (K11).\n\nUse the fixtures of K04 (`tests/conftest.py`), pinned as follows. `metering_server` is a served `StandInMeteringServer` with the attributes `remaining: Decimal`, `available: bool`, `requests`, `reservations`, `settlements` and `released`. `metering_http` is an `httpx.AsyncClient` bound to it. `paid_call_factory(amount=..., legal_duty=...)` builds a `PaidCall`.\n\nWrite one class `TestMeteringServerRepository` covering these cases:\n- the budget check is within budget when remaining >= amount, and not within it when the budget is spent;\n- reserve returns an id that the stand-in records;\n- reserve over budget without legal duty raises `SEMeteringReservationRefusedError`, and with legal duty it succeeds;\n- settle records the settlement;\n- settle and release of an unknown id raise `SEMeteringServerUnavailableError`;\n- release appends the id to `released`;\n- `available = False` makes every method raise `SEMeteringServerUnavailableError` (parametrised);\n- a closed server (connection refused) does the same;\n- the WARNING or ERROR record of a failure is logged (caplog).\n\nUse no `__init__.py`.",
-    "done_when": "`uv run ruff check backend/shared/metering/tests/storage/servers/test_metering_server_repository.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.",
+    "done_when": "`uv run ruff check backend/shared/metering/tests/storage/metering_servers/test_metering_server.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
   {
@@ -722,10 +722,10 @@ The client is not a runnable, so it needs no factory.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/metering/tests/storage/events/test_usage_event_writer.py"
+      "backend/shared/metering/tests/storage/usage_events/test_usage_event_writer.py"
     ],
-    "brief": "Write the tests of `UsageEventWriter`, the storage-layer class that writes one usage event through the outbox of T0.10 for each settled call (TICKET.md: 'A usage event written through the outbox of T0.10 for each settled call'). Specifications: D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md: an event bus fed through an outbox so that no event is lost), Architecture, Metering and Messaging (docs/technical/architecture/architecture.md), TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). Rules: AGENT.md 'Tests'.\n\nThe class, pinned for K15: `erp_metering.storage.events.usage_event_writer.UsageEventWriter(outbox: <the T0.10 outbox writer>, logger: Optional[Logger] = None)`. Its method is `async write(event: UsageEvent) -> None`. It wraps the `UsageEvent` (K13: `erp_metering.models.events.usage_event`, with fields call, reservation_id, actual_cost, over_budget, settled_at and ClassVar `EVENT_TYPE = \"metering.usage\"`) in the event envelope of erp_models from T0.10, with `UsageEvent.EVENT_TYPE` as its type and the event's JSON as its payload, and writes it through the outbox. A failure of the outbox raises `SEMeteringUsageEventNotWrittenError` (from `erp_metering.models.metering.exceptions`, K11), with the cause kept.\n\nUse the fixtures of K04: `outbox_writer` (the T0.10 writer on its test storage), `outbox_events()` (the envelopes written so far) and `paid_call_factory(amount=..., legal_duty=...)`. Read backend/shared/outbox/ (T0.10) for the envelope's field names.\n\nWrite one class `TestUsageEventWriter` covering these cases:\n- one write gives exactly one envelope, with the type `metering.usage`;\n- its payload validates back into an equal `UsageEvent`;\n- two writes give two envelopes.\n\nIf T0.10's test storage can be made to fail without a mock (for example a closed storage), add a test that the failure raises `SEMeteringUsageEventNotWrittenError`. If it cannot, record that as an assumption in your result. Use no `__init__.py`.",
-    "done_when": "`uv run ruff check backend/shared/metering/tests/storage/events/test_usage_event_writer.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.",
+    "brief": "Write the tests of `UsageEventWriter`, the storage-layer class that writes one usage event through the outbox of T0.10 for each settled call (TICKET.md: 'A usage event written through the outbox of T0.10 for each settled call'). Specifications: D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md: an event bus fed through an outbox so that no event is lost), Architecture, Metering and Messaging (docs/technical/architecture/architecture.md), TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md), D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). Rules: AGENT.md 'Tests'.\n\nThe class, pinned for K15: `erp_metering.storage.events.usage_event_writer.UsageEventWriter(outbox: <the T0.10 outbox writer>, logger: Optional[Logger] = None)`. Its method is `async write(event: UsageEvent) -> None`. It wraps the `UsageEvent` (K13: `erp_models.events.metering.usage_event`, with fields call, reservation_id, actual_cost, over_budget, settled_at and ClassVar `EVENT_TYPE = \"metering.usage\"`) in the event envelope of erp_models from T0.10, with `UsageEvent.EVENT_TYPE` as its type and the event's JSON as its payload, and writes it through the outbox. A failure of the outbox raises `SEMeteringUsageEventNotWrittenError` (from `erp_metering.models.metering.exceptions`, K11), with the cause kept.\n\nUse the fixtures of K04: `outbox_writer` (the T0.10 writer on its test storage), `outbox_events()` (the envelopes written so far) and `paid_call_factory(amount=..., legal_duty=...)`. Read backend/shared/outbox/ (T0.10) for the envelope's field names.\n\nWrite one class `TestUsageEventWriter` covering these cases:\n- one write gives exactly one envelope, with the type `metering.usage`;\n- its payload validates back into an equal `UsageEvent`;\n- two writes give two envelopes.\n\nIf T0.10's test storage can be made to fail without a mock (for example a closed storage), add a test that the failure raises `SEMeteringUsageEventNotWrittenError`. If it cannot, record that as an assumption in your result. Use no `__init__.py`.",
+    "done_when": "`uv run ruff check backend/shared/metering/tests/storage/usage_events/test_usage_event_writer.py` and `uv run ruff format --check` on it pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
   {
@@ -734,8 +734,8 @@ The client is not a runnable, so it needs no factory.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/metering/tests/service/metering/metering_client/test_stop_at_budget.py",
-      "backend/shared/metering/tests/service/metering/metering_client/test_settled_call.py"
+      "backend/shared/metering/tests/service/metering/metering_client/test_metering_client_stop_at_budget.py",
+      "backend/shared/metering/tests/service/metering/metering_client/test_metering_client_settled_call.py"
     ],
     "brief": "Write the tests of the three acceptance criteria of T0.11 (docs/tickets/T0.11/TICKET.md) against the stand-in metering server. Specifications:\n- BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md): at 100 % new paid calls stop, except the calls a legal duty needs, which go on and are reported.\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md).\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).\n- Architecture, Metering (docs/technical/architecture/architecture.md): budget check, reservation, call, settlement, usage event, and a legal-duty flag that bypasses the stop.\n- D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md).\n\nRules: AGENT.md 'Tests'. The source file has several test classes, so its tests live in the folder `metering_client/`.\n\nThe client, pinned for K16: `erp_metering.service.metering.metering_client.MeteringClient(server: MeteringServerRepository, events: UsageEventWriter, logger: Optional[Logger] = None)`. Its method is `async call[T](self, paid_call: PaidCall, work: Callable[[], Awaitable[Tuple[T, Money]]]) -> T`, where `work` returns the call's result and its actual cost. The collaborators are built in the tests from the K04 fixtures: `MeteringServerRepository(metering_http)` and `UsageEventWriter(outbox_writer)`. The fixtures are `metering_server` (StandInMeteringServer with `remaining: Decimal`, `available`, `requests: List[Tuple[str, str]]`, `reservations`, `settlements` and `released`), `metering_http`, `outbox_writer`, `outbox_events()` and `paid_call_factory(amount=..., legal_duty=...)`.\n\n`test_stop_at_budget.py` holds the class `TestStopAtBudget`:\n- **AC1:** remaining 0 and a call of 10.00 without legal duty raise `SEMeteringBudgetExhaustedError` (from `erp_metering.models.metering.exceptions`). The work is never awaited (it appends to a list you check). The stand-in received the budget check only: no reservation and no settlement. No usage event is written.\n- **AC3:** remaining 0 and the same call with `legal_duty=True` award the work, return its result and write exactly one usage event with `over_budget` True. A WARNING says that the budget was exhausted and the legal duty kept (caplog).\n\n`test_settled_call.py` holds the class `TestSettledCall`:\n- **AC2:** remaining 100 and a call of 10.00 return the work's result. The stand-in received, in order, POST /v1/budget-checks, POST /v1/reservations and POST /v1/reservations/<id>/settlement. The settlement carries the actual cost the work returned. `outbox_events()` holds exactly one envelope, of type `metering.usage`, whose payload carries that reservation id, the actual cost and `over_budget` False.\n\nUse the work coroutines as instance methods of the test classes or of a helper class in its own file. No nested functions, no mocks and no `__init__.py`.",
     "done_when": "`uv run ruff check backend/shared/metering/tests/service/metering/metering_client` and `uv run ruff format --check` on both files pass, and `uv run pytest tests/conventions -n 2` passes.",
@@ -747,8 +747,8 @@ The client is not a runnable, so it needs no factory.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/metering/tests/service/metering/metering_client/test_failed_call.py",
-      "backend/shared/metering/tests/service/metering/metering_client/test_unavailable_server.py"
+      "backend/shared/metering/tests/service/metering/metering_client/test_metering_client_failed_call.py",
+      "backend/shared/metering/tests/service/metering/metering_client/test_metering_client_unavailable_server.py"
     ],
     "brief": "Write the tests of what the metering client does when the paid call or the metering server fails. TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md) says 'A stop must never cut an e-invoice or a payroll declaration'. BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md) says legal-duty calls go on and are reported. D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md) says a run is stopped cleanly, never half-written. The sequence is that of Architecture, Metering (docs/technical/architecture/architecture.md). Rules: AGENT.md 'Tests'.\n\nThe client, pinned for K16: `erp_metering.service.metering.metering_client.MeteringClient(server: MeteringServerRepository, events: UsageEventWriter, logger: Optional[Logger] = None)`, with the method `async call[T](paid_call: PaidCall, work: Callable[[], Awaitable[Tuple[T, Money]]]) -> T`. Build it from the K04 fixtures: `MeteringServerRepository(metering_http)` and `UsageEventWriter(outbox_writer)`. The fixtures are `metering_server` (StandInMeteringServer with `remaining: Decimal`, `available: bool`, `requests`, `reservations`, `settlements` and `released`), `metering_http`, `outbox_writer`, `outbox_events()` and `paid_call_factory(amount=..., legal_duty=...)`. The errors come from `erp_metering.models.metering.exceptions`.\n\n`test_failed_call.py` holds the class `TestFailedCall`:\n- When the work raises an exception of its own, the same exception is re-raised unchanged, the reservation is released (its id is in `metering_server.released`), there is no settlement and no usage event, and a WARNING is logged.\n- When the settlement fails (the work sets `metering_server.available = False` before it returns), the result is still returned, a WARNING is logged, and exactly one usage event is written with the reservation id.\n\n`test_unavailable_server.py` holds the class `TestUnavailableServer`, with `available = False` from the start:\n- A call without legal duty raises `SEMeteringServerUnavailableError` and its work is never awaited.\n- A call with `legal_duty=True` awaits the work, returns its result and writes exactly one usage event with `reservation_id` None, and a WARNING is logged.\n\nNo nested functions, no mocks and no `__init__.py`.",
     "done_when": "`uv run ruff check backend/shared/metering/tests/service/metering/metering_client` and `uv run ruff format --check` on both files pass, and `uv run pytest tests/conventions -n 2` passes.",
@@ -766,10 +766,10 @@ The client is not a runnable, so it needs no factory.
       "uv.lock",
       "backend/shared/metering/src/erp_metering/__init__.py",
       "backend/shared/metering/src/erp_metering/py.typed",
-      "backend/shared/metering/src/erp_metering/models/__init__.py",
-      "backend/shared/metering/src/erp_metering/models/calls/__init__.py",
-      "backend/shared/metering/src/erp_metering/models/events/__init__.py",
-      "backend/shared/metering/src/erp_metering/models/metering/__init__.py",
+      "backend/models/src/erp_models/schema/health_status/__init__.py",
+      "backend/models/src/erp_models/schema/responses/metering/__init__.py",
+      "backend/models/src/erp_models/schema/problems/__init__.py",
+      "backend/models/src/erp_models/testing/__init__.py",
       "backend/shared/metering/src/erp_metering/storage/__init__.py",
       "backend/shared/metering/src/erp_metering/storage/servers/__init__.py",
       "backend/shared/metering/src/erp_metering/storage/events/__init__.py",
@@ -789,13 +789,13 @@ The client is not a runnable, so it needs no factory.
       "K02"
     ],
     "files": [
-      "backend/shared/metering/src/erp_metering/models/calls/paid_call.py",
-      "backend/shared/metering/src/erp_metering/models/calls/budget_check.py",
-      "backend/shared/metering/src/erp_metering/models/calls/reservation.py",
-      "backend/shared/metering/src/erp_metering/models/calls/settlement.py",
+      "backend/models/src/erp_models/schema/paid_calls/paid_call.py",
+      "backend/models/src/erp_models/schema/budget_checks/budget_check.py",
+      "backend/models/src/erp_models/schema/reservations/reservation.py",
+      "backend/models/src/erp_models/schema/settlements/settlement.py",
       "backend/shared/metering/src/erp_metering/models/calls/exceptions/"
     ],
-    "brief": "Implement the four call models of the metering client so that the tests of K01 (`backend/shared/metering/tests/models/calls/test_paid_call.py`) and K02 (`test_budget_check.py`, `test_reservation.py`, `test_settlement.py` in the same folder) pass. Read those tests first: they pin the names, fields, defaults and exceptions. Specifications:\n- BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md): the `legal_duty` flag.\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md): the budget scope of company, module, feature, connector and user.\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md): reservation and settlement.\n- Architecture, Metering (docs/technical/architecture/architecture.md).\n- D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nRules: AGENT.md 'Pydantic models', 'Exceptions', 'File shape', 'Naming', 'Docstrings' and 'Messages' (use the `exception-and-log-messages` skill).\n\nThe models:\n- `PaidCall`: frozen; company_id, module, feature, connector=None, user_id=None, estimated_cost, legal_duty=False.\n- `BudgetCheck`: within_budget=False.\n- `Reservation`: reservation_id.\n- `Settlement`: reservation_id, actual_cost.\n\nAll use `extra=\"forbid\"`. Use the base model, the company id type, the Money type and the `SEInvalid<Model>Exception` base of `erp_models` (read backend/models/src/erp_models/, from T0.03 and T0.04). Every field has `Field(description=...)` and a `validate_<field>` `mode=\"before\"` validator raising its own exception. `None` becomes the default, a bool is refused where it is not expected, strings are stripped and an empty one is refused, and a negative cost is refused.\n\nThe exceptions are one file each in `models/calls/exceptions/`. The `__init__.py` re-exports every exception through a sorted `__all__`. Dispatch the files into sub-folders by model so that no folder holds more than five Python files. Models never log.",
+    "brief": "Implement the four call models of the metering client so that the tests of K01 (`backend/models/tests/schema/paid_calls/test_paid_call.py`) and K02 (`test_budget_check.py`, `test_reservation.py`, `test_settlement.py` in the same folder) pass. Read those tests first: they pin the names, fields, defaults and exceptions. Specifications:\n- BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md): the `legal_duty` flag.\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md): the budget scope of company, module, feature, connector and user.\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md): reservation and settlement.\n- Architecture, Metering (docs/technical/architecture/architecture.md).\n- D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nRules: AGENT.md 'Pydantic models', 'Exceptions', 'File shape', 'Naming', 'Docstrings' and 'Messages' (use the `exception-and-log-messages` skill).\n\nThe models:\n- `PaidCall`: frozen; company_id, module, feature, connector=None, user_id=None, estimated_cost, legal_duty=False.\n- `BudgetCheck`: within_budget=False.\n- `Reservation`: reservation_id.\n- `Settlement`: reservation_id, actual_cost.\n\nAll use `extra=\"forbid\"`. Use the base model, the company id type, the Money type and the `SEInvalid<Model>Exception` base of `erp_models` (read backend/models/src/erp_models/, from T0.03 and T0.04). Every field has `Field(description=...)` and a `validate_<field>` `mode=\"before\"` validator raising its own exception. `None` becomes the default, a bool is refused where it is not expected, strings are stripped and an empty one is refused, and a negative cost is refused.\n\nThe exceptions are one file each in `models/calls/exceptions/`. The `__init__.py` re-exports every exception through a sorted `__all__`. Dispatch the files into sub-folders by model so that no folder holds more than five Python files. Models never log.",
     "done_when": "`uv run --package erp-metering pytest backend/shared/metering/tests/models/calls -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 2
   },
@@ -845,10 +845,10 @@ The client is not a runnable, so it needs no factory.
       "K10"
     ],
     "files": [
-      "backend/shared/metering/src/erp_metering/models/events/usage_event.py",
+      "backend/models/src/erp_models/events/usage_events/usage_event.py",
       "backend/shared/metering/src/erp_metering/models/events/exceptions/"
     ],
-    "brief": "Implement `UsageEvent` so that the tests of K03 (`backend/shared/metering/tests/models/events/test_usage_event.py`) pass. Read them first. It is the payload of the usage event written through the outbox for each settled call. Specifications:\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).\n- Architecture, Metering and Messaging (docs/technical/architecture/architecture.md).\n- D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md).\n- BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md): the overrun of a legal-duty call is reported.\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md).\n\nRules: AGENT.md 'Pydantic models', 'Exceptions', 'File shape' and 'Docstrings'.\n\n`erp_metering.models.events.usage_event.UsageEvent` is frozen with `extra=\"forbid\"` and has the ClassVar `EVENT_TYPE = \"metering.usage\"`. Its fields are `call: PaidCall` (from K10), `reservation_id: Optional[str] = None`, `actual_cost` (the Money of erp_models, never negative), `over_budget: bool = False` and `settled_at` (the UTC time of erp_models; a naive datetime is refused). Each field has its description, its `validate_<field>` `mode=\"before\"` validator and its exception: `SEInvalidUsageEventException` as the base (on erp_models' model base), plus `SEUsageEventInvalidCall`, `SEUsageEventInvalidReservationId`, `SEUsageEventInvalidActualCost`, `SEUsageEventInvalidOverBudget` and `SEUsageEventInvalidSettledAt`. Put them one per file in `models/events/exceptions/`, re-exported by its `__init__.py` with a sorted `__all__`, and in sub-folders if a folder would pass five Python files. Models never log.",
+    "brief": "Implement `UsageEvent` so that the tests of K03 (`backend/models/tests/events/usage_events/test_usage_event.py`) pass. Read them first. It is the payload of the usage event written through the outbox for each settled call. Specifications:\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).\n- Architecture, Metering and Messaging (docs/technical/architecture/architecture.md).\n- D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md).\n- BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md): the overrun of a legal-duty call is reported.\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md).\n\nRules: AGENT.md 'Pydantic models', 'Exceptions', 'File shape' and 'Docstrings'.\n\n`erp_metering.models.events.usage_event.UsageEvent` is frozen with `extra=\"forbid\"` and has the ClassVar `EVENT_TYPE = \"metering.usage\"`. Its fields are `call: PaidCall` (from K10), `reservation_id: Optional[str] = None`, `actual_cost` (the Money of erp_models, never negative), `over_budget: bool = False` and `settled_at` (the UTC time of erp_models; a naive datetime is refused). Each field has its description, its `validate_<field>` `mode=\"before\"` validator and its exception: `SEInvalidUsageEventException` as the base (on erp_models' model base), plus `SEUsageEventInvalidCall`, `SEUsageEventInvalidReservationId`, `SEUsageEventInvalidActualCost`, `SEUsageEventInvalidOverBudget` and `SEUsageEventInvalidSettledAt`. Put them one per file in `models/events/exceptions/`, re-exported by its `__init__.py` with a sorted `__all__`, and in sub-folders if a folder would pass five Python files. Models never log.",
     "done_when": "`uv run --package erp-metering pytest backend/shared/metering/tests/models -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 3
   },
@@ -864,9 +864,9 @@ The client is not a runnable, so it needs no factory.
       "K11"
     ],
     "files": [
-      "backend/shared/metering/src/erp_metering/storage/servers/metering_server_repository.py"
+      "backend/shared/metering/src/erp_metering/storage/metering_servers/metering_server.py"
     ],
-    "brief": "Implement `MeteringServerRepository` so that the tests of K05 (`backend/shared/metering/tests/storage/servers/test_metering_server_repository.py`) pass against the stand-in server of K04 (`tests/stand_in/`, `tests/conftest.py`). Read them first. Specifications:\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md): budget counters reserved before a call and settled after it.\n- Architecture, Metering (docs/technical/architecture/architecture.md).\n- BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md).\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md).\n\nRules: AGENT.md 'Layout' (storage reads and writes data and nothing else, and imports only `models` and erp_models), 'Logging' (logger as the last constructor argument, lazy arguments, every method logs, ERROR just before raising), 'Exceptions' (keep the cause with `from error`), 'Messages' (the `exception-and-log-messages` skill), 'Docstrings' and 'File shape'.\n\nThe class: `MeteringServerRepository(http: httpx.AsyncClient, logger: Optional[Logger] = None)`, with these async methods:\n- `check_budget(paid_call: PaidCall) -> BudgetCheck`: POST /v1/budget-checks;\n- `reserve(paid_call: PaidCall) -> Reservation`: POST /v1/reservations; a 409 raises `SEMeteringReservationRefusedError`;\n- `settle(settlement: Settlement) -> Settlement`: POST /v1/reservations/{id}/settlement;\n- `release(reservation_id: str) -> None`: DELETE /v1/reservations/{id}.\n\nBodies are the models' JSON, and answers are validated with the models. `httpx.HTTPError`, an unexpected status or an answer that fails validation raises `SEMeteringServerUnavailableError` (errors from `erp_metering.models.metering.exceptions`). The caller owns the `AsyncClient` and closes it. Never log a cost-bearing body in full, only ids and outcomes.",
+    "brief": "Implement `MeteringServerRepository` so that the tests of K05 (`backend/shared/metering/tests/storage/metering_servers/test_metering_server.py`) pass against the stand-in server of K04 (`tests/stand_in/`, `tests/conftest.py`). Read them first. Specifications:\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md): budget counters reserved before a call and settled after it.\n- Architecture, Metering (docs/technical/architecture/architecture.md).\n- BR-F22-06 (docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md).\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md).\n\nRules: AGENT.md 'Layout' (storage reads and writes data and nothing else, and imports only `models` and erp_models), 'Logging' (logger as the last constructor argument, lazy arguments, every method logs, ERROR just before raising), 'Exceptions' (keep the cause with `from error`), 'Messages' (the `exception-and-log-messages` skill), 'Docstrings' and 'File shape'.\n\nThe class: `MeteringServerRepository(http: httpx.AsyncClient, logger: Optional[Logger] = None)`, with these async methods:\n- `check_budget(paid_call: PaidCall) -> BudgetCheck`: POST /v1/budget-checks;\n- `reserve(paid_call: PaidCall) -> Reservation`: POST /v1/reservations; a 409 raises `SEMeteringReservationRefusedError`;\n- `settle(settlement: Settlement) -> Settlement`: POST /v1/reservations/{id}/settlement;\n- `release(reservation_id: str) -> None`: DELETE /v1/reservations/{id}.\n\nBodies are the models' JSON, and answers are validated with the models. `httpx.HTTPError`, an unexpected status or an answer that fails validation raises `SEMeteringServerUnavailableError` (errors from `erp_metering.models.metering.exceptions`). The caller owns the `AsyncClient` and closes it. Never log a cost-bearing body in full, only ids and outcomes.",
     "done_when": "`uv run --package erp-metering pytest backend/shared/metering/tests/storage/servers -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 3
   },
@@ -882,9 +882,9 @@ The client is not a runnable, so it needs no factory.
       "K13"
     ],
     "files": [
-      "backend/shared/metering/src/erp_metering/storage/events/usage_event_writer.py"
+      "backend/shared/metering/src/erp_metering/storage/usage_events/usage_event_writer.py"
     ],
-    "brief": "Implement `UsageEventWriter` so that the tests of K06 (`backend/shared/metering/tests/storage/events/test_usage_event_writer.py`) pass with the `outbox_writer` and `outbox_events` fixtures of K04 (`backend/shared/metering/tests/conftest.py`). Read them first, and read the outbox library of T0.10 (`backend/shared/outbox/src/`) and its envelope in erp_models. Specifications:\n- D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md): events go through an outbox so that none is lost.\n- Architecture, Metering and Messaging (docs/technical/architecture/architecture.md).\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md).\n\nRules: AGENT.md 'Layout' (storage), 'Logging', 'Exceptions', 'Messages', 'Docstrings' and 'File shape'.\n\nThe class: `UsageEventWriter(outbox: <the T0.10 outbox writer type>, logger: Optional[Logger] = None)`, with the method `async write(event: UsageEvent) -> None`. It builds the T0.10 envelope with type `UsageEvent.EVENT_TYPE` and the event's JSON payload, and writes it through the outbox. It logs INFO once written. On the outbox's own failure exceptions (catch the specific types T0.10 raises, not `Exception`), it logs ERROR and raises `SEMeteringUsageEventNotWrittenError` from the error. If T0.10's writer needs a transaction, open it through the outbox's own API and record that as an assumption.",
+    "brief": "Implement `UsageEventWriter` so that the tests of K06 (`backend/shared/metering/tests/storage/usage_events/test_usage_event_writer.py`) pass with the `outbox_writer` and `outbox_events` fixtures of K04 (`backend/shared/metering/tests/conftest.py`). Read them first, and read the outbox library of T0.10 (`backend/shared/outbox/src/`) and its envelope in erp_models. Specifications:\n- D405 (docs/specs/06-decisions/technical/d405-architecture-and-scalability.md): events go through an outbox so that none is lost.\n- Architecture, Metering and Messaging (docs/technical/architecture/architecture.md).\n- TC-21 (docs/specs/03-technical/challenges/tc-21-metering-every-paid-call.md).\n- D398 (docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md).\n\nRules: AGENT.md 'Layout' (storage), 'Logging', 'Exceptions', 'Messages', 'Docstrings' and 'File shape'.\n\nThe class: `UsageEventWriter(outbox: <the T0.10 outbox writer type>, logger: Optional[Logger] = None)`, with the method `async write(event: UsageEvent) -> None`. It builds the T0.10 envelope with type `UsageEvent.EVENT_TYPE` and the event's JSON payload, and writes it through the outbox. It logs INFO once written. On the outbox's own failure exceptions (catch the specific types T0.10 raises, not `Exception`), it logs ERROR and raises `SEMeteringUsageEventNotWrittenError` from the error. If T0.10's writer needs a transaction, open it through the outbox's own API and record that as an assumption.",
     "done_when": "`uv run --package erp-metering pytest backend/shared/metering/tests/storage/events -n 2` passes, `uv run mypy backend/shared/metering/src` and `uv run ruff check backend/shared/metering` pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 4
   },

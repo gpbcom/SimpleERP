@@ -9,6 +9,11 @@
   public methods then the async ones (`AGENT.md`, "File shape"). `tests/conventions/` fails on a sync method declared
   after an async one of the same section.
 
+## Layout
+
+The repository layout is decided in D576 and written in `AGENT.md`, "Layout" and "Mono-repo". The transition is over,
+and no code reads the old layout: the back-end services are in `backend/<service>/`, once in `backend/services/<service>`.
+
 ## The harness
 
 SimpleERP is an open-source, self-hosted, AI-native ERP (see `README.md`). Its Claude Code harness is versioned with

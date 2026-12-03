@@ -4,7 +4,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 import { i18nKey } from '@/i18n/createDevopsI18n'
 import { navigationItems } from '@/navigation/items'
-import { useCurrentRolesStore } from '@/stores/currentRoles'
+import { useCurrentRolesStore } from '@/stores/currentRoles/currentRoles'
 
 const i18n = inject(i18nKey)
 const t = (key: string): string => (i18n ? i18n.t(key) : key)

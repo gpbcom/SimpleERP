@@ -225,10 +225,10 @@ flowchart LR
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/tests/models/context/test_user_context.py`
-- `backend/shared/context/tests/models/context/test_request_context.py`
-- `backend/shared/context/tests/models/context/test_record_ref.py`
-- `backend/shared/context/tests/models/context/test_context_config.py`
+- `backend/models/tests/context/user_contexts/test_user_context.py`
+- `backend/models/tests/context/request_contexts/test_request_context.py`
+- `backend/models/tests/context/record_refs/test_record_ref.py`
+- `backend/models/tests/configuration/context_configs/test_context_config.py`
 
 **Done when:** `uv run ruff check backend/shared/context/tests/models/context` and `uv run ruff format --check backend/shared/context/tests/models/context` exit 0. The four files exist, with the six model tests per model. They fail with an import error until K09 lands.
 
@@ -241,7 +241,7 @@ Contract (import paths are exact):
 - `erp_context.models.context.request_context.RequestContext`, frozen. Fields: `user: UserContext` and `request_id: str`, stripped, empty refused.
 - `erp_context.models.context.record_ref.RecordRef`, frozen. Fields: `record_type: str`, stripped, non-empty. `company_id`: the same company id type, required. `record_id: Optional[str] = None`, stripped, and an empty string is refused.
 - `erp_context.models.context.context_config.ContextConfig`, a configuration section with `validate_default=True`. Fields and defaults: `company_header="X-Company-Id"`, `user_header="X-User-Id"`, `request_header="X-Request-Id"` and `public_paths: List[str] = []`. Each path must start with `/`.
-- Each field raises its own exception, imported from `erp_context.models.context.exceptions` (naming of AGENT.md, "Exceptions": `SE<Model>Invalid<Field>`, for example `SEUserContextInvalidUserId`). A `bool` or a non-string is refused.
+- Each field raises its own exception, imported from `erp_models.context.exceptions` (naming of AGENT.md, "Exceptions": `SE<Model>Invalid<Field>`, for example `SEUserContextInvalidUserId`). A `bool` or a non-string is refused.
 
 Write the six model tests of AGENT.md ("Tests") for each model, one `Test<Model>` class per file: `test_defaults`, `test_full_valid_construction`, `test_none_becomes_the_default` (parametrised over the fields that have a default), `test_rejects_bad_values` (parametrised, asserting the specific exception), `test_rejects_unknown_keys` and `test_round_trip`. For a model with no default, `test_defaults` checks that the required fields are required.
 
@@ -255,11 +255,11 @@ Apply AGENT.md "Tests": no `__init__.py`, test names written as sentences, no mo
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/tests/models/refusals/test_refusal_code.py`
-- `backend/shared/context/tests/models/refusals/test_refusal_catalog.py`
-- `backend/shared/context/tests/models/refusals/test_problem.py`
-- `backend/shared/context/tests/models/refusals/exceptions/test_access_errors.py`
-- `backend/shared/context/tests/models/refusals/enums/test_refusal_reason.py`
+- `backend/models/tests/catalogs/refusals/test_refusal_code.py`
+- `backend/models/tests/catalogs/refusals/test_refusal_catalog.py`
+- `backend/models/tests/schema/problems/test_problem.py`
+- `backend/models/tests/exceptions/errors/test_access_errors.py`
+- `backend/shared/context/tests/models/refusals/test_enums.py`
 
 **Done when:** `uv run ruff check backend/shared/context/tests/models/refusals` and `uv run ruff format --check backend/shared/context/tests/models/refusals` exit 0. The five files exist.
 
@@ -302,8 +302,8 @@ Apply AGENT.md "Tests". Write no source code.
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/tests/models/rights/test_rights_decision.py`
-- `backend/shared/context/tests/models/rights/enums/test_policy_effect.py`
+- `backend/models/tests/context/rights_decisions/test_rights_decision.py`
+- `backend/shared/context/tests/models/rights/test_enums.py`
 
 **Done when:** `uv run ruff check backend/shared/context/tests/models/rights` and `uv run ruff format --check backend/shared/context/tests/models/rights` exit 0.
 
@@ -313,7 +313,7 @@ Write the tests of the rights models of `backend/shared/context` (package `erp_c
 
 Contract:
 - `erp_context.models.rights.enums.PolicyEffect`: a `StrEnum` with `@unique`. Members: `ALLOW="allow"`, `DENY="deny"`, `ABSTAIN="abstain"`.
-- `erp_context.models.rights.rights_decision.RightsDecision`, frozen. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` imported from `erp_context.models.refusals.enums`.
+- `erp_context.models.rights.rights_decision.RightsDecision`, frozen. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` imported from `erp_models.context.enums`.
   - A model validator refuses `allowed=True` with a reason, and `allowed=False` without one.
   - Its exceptions come from `erp_context.models.rights.exceptions`: `SERightsDecisionInvalidAllowed`, `SERightsDecisionInvalidReason`, and `SERightsDecisionInconsistent` for the cross-field rule.
 
@@ -331,9 +331,9 @@ Apply AGENT.md "Tests". Write no source code.
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/tests/storage/context/test_request_context_store.py`
-- `backend/shared/context/tests/service/context/test_company_context_service.py`
-- `backend/shared/context/tests/service/context/conftest.py`
+- `backend/shared/context/tests/storage/request_contexts/test_request_context.py`
+- `backend/shared/context/tests/service/company_contexts/test_company_context.py`
+- `backend/shared/context/tests/service/company_contexts/conftest.py`
 
 **Done when:** `uv run ruff check backend/shared/context/tests/storage backend/shared/context/tests/service/context` and `uv run ruff format --check` on the same folders exit 0.
 
@@ -348,7 +348,7 @@ Contract:
   - `release(token) -> None`.
   - `peek() -> Optional[RequestContext]`.
   - `current() -> RequestContext`. When no context is bound, it raises `SEAccessNoCompanyError` (from `erp_context.models.refusals.exceptions`), whose `reason` is `RefusalReason.NO_COMPANY`.
-- Models: `RequestContext(user=UserContext(user_id, company_id), request_id)`, from `erp_context.models.context.*`. The company id type comes from `erp_models` (T0.03).
+- Models: `RequestContext(user=UserContext(user_id, company_id), request_id)`, from `erp_models.outputs.*`. The company id type comes from `erp_models` (T0.03).
 
 Tests:
 - A bound context is read back through `RequestContextStore.get()` and through `CompanyContextService.peek()` and `current()`.
@@ -367,10 +367,10 @@ Put shared fixtures in `conftest.py`. Apply AGENT.md "Tests", with no mocks. Wri
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/tests/service/rights/test_rights_service.py`
-- `backend/shared/context/tests/service/rights/test_policy.py`
-- `backend/shared/context/tests/service/rights/allow_action_policy.py`
-- `backend/shared/context/tests/service/rights/deny_action_policy.py`
+- `backend/shared/context/tests/service/rights/test_rights.py`
+- `backend/shared/context/tests/service/policies/test_policy.py`
+- `backend/shared/context/tests/service/allow_action_policies/allow_action_policy.py`
+- `backend/shared/context/tests/service/deny_action_policies/deny_action_policy.py`
 - `backend/shared/context/tests/service/rights/conftest.py`
 
 **Done when:** `uv run ruff check backend/shared/context/tests/service/rights` and `uv run ruff format --check backend/shared/context/tests/service/rights` exit 0.
@@ -395,7 +395,7 @@ Contract:
   - the reason;
   - the user id and the company id;
   - the action, the record type and the record id.
-- Models come from `erp_context.models.context.*`, `erp_context.models.rights.*` and `erp_context.models.refusals.*`. The catalogue is `RefusalCatalog.load(<backend/shared/context/conf/catalogs/refusal_codes.yaml>)`, with the path found from `Path(__file__)`.
+- Models come from `erp_models.outputs.*`, `erp_context.models.rights.*` and `erp_context.models.refusals.*`. The catalogue is `RefusalCatalog.load(<backend/shared/context/conf/catalogs/refusal_codes.yaml>)`, with the path found from `Path(__file__)`.
 
 Helper classes, one per file as AGENT.md asks: `AllowActionPolicy(action)` allows one action and abstains otherwise. `DenyActionPolicy(action)` denies one action and abstains otherwise.
 
@@ -420,11 +420,11 @@ Apply AGENT.md "Tests", with no mocks. Write no source code.
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/tests/api/middleware/test_company_context_middleware.py`
-- `backend/shared/context/tests/api/middleware/helpers.py`
-- `backend/shared/context/tests/api/middleware/conftest.py`
+- `backend/shared/context/tests/api/company_contexts/test_company_context_middleware.py`
+- `backend/shared/context/tests/api/company_contexts/helpers.py`
+- `backend/shared/context/tests/api/company_contexts/conftest.py`
 - `backend/shared/context/tests/api/problems/test_problem_builder.py`
-- `backend/shared/context/tests/api/problems/test_problem_response.py`
+- `backend/shared/context/tests/api/problems/test_problem.py`
 
 **Done when:** `uv run ruff check backend/shared/context/tests/api/middleware backend/shared/context/tests/api/problems` and `uv run ruff format --check` on the same folders exit 0.
 
@@ -474,13 +474,13 @@ Apply AGENT.md "Tests". Write no source code.
 **Files** (only this task may change them in its wave):
 
 - `backend/shared/context/tests/api/rights/test_rights_guard.py`
-- `backend/shared/context/tests/api/rights/test_decision_parity.py`
-- `backend/shared/context/tests/api/rights/allow_action_policy.py`
+- `backend/shared/context/tests/api/rights/test_right_decision_parity.py`
+- `backend/shared/context/tests/api/allow_action_policies/allow_action_policy.py`
 - `backend/shared/context/tests/api/rights/helpers.py`
 - `backend/shared/context/tests/api/rights/conftest.py`
-- `backend/shared/context/tests/api/problems/test_refusal_handler.py`
+- `backend/shared/context/tests/api/refusal_handlers/test_refusal_handler.py`
 
-**Done when:** `uv run ruff check backend/shared/context/tests/api/rights backend/shared/context/tests/api/problems/test_refusal_handler.py` and `uv run ruff format --check` on the same paths exit 0.
+**Done when:** `uv run ruff check backend/shared/context/tests/api/rights backend/shared/context/tests/api/refusal_handlers/test_refusal_handler.py` and `uv run ruff format --check` on the same paths exit 0.
 
 **Brief:**
 
@@ -519,10 +519,10 @@ Apply AGENT.md "Tests". Write no source code.
 - `backend/shared/context/src/erp_context/api/__init__.py`
 - `backend/shared/context/src/erp_context/models/refusals/__init__.py`
 - `backend/shared/context/src/erp_context/models/refusals/enums/__init__.py`
-- `backend/shared/context/src/erp_context/models/refusals/enums/refusal_reason.py`
+- `backend/models/src/erp_models/context/enums.py`
 - `backend/shared/context/src/erp_context/models/rights/__init__.py`
 - `backend/shared/context/src/erp_context/models/rights/enums/__init__.py`
-- `backend/shared/context/src/erp_context/models/rights/enums/policy_effect.py`
+- `backend/shared/context/src/erp_context/models/rights/enums.py`
 - `uv.lock`
 
 **Done when:** `uv lock` and `uv sync` succeed. `uv run --package erp-context python -c "import erp_context, fastapi, httpx"` exits 0. `uv run --package erp-context pytest backend/shared/context/tests/models/refusals/enums backend/shared/context/tests/models/rights/enums -n 2` passes. `uv run ruff check backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
@@ -554,11 +554,11 @@ Follow AGENT.md: `from __future__ import annotations`, docstrings and British En
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/src/erp_context/models/context/__init__.py`
-- `backend/shared/context/src/erp_context/models/context/user_context.py`
-- `backend/shared/context/src/erp_context/models/context/request_context.py`
-- `backend/shared/context/src/erp_context/models/context/record_ref.py`
-- `backend/shared/context/src/erp_context/models/context/context_config.py`
+- `backend/models/src/erp_models/outputs/__init__.py`
+- `backend/models/src/erp_models/context/user_contexts/user_context.py`
+- `backend/models/src/erp_models/context/request_contexts/request_context.py`
+- `backend/models/src/erp_models/context/record_refs/record_ref.py`
+- `backend/models/src/erp_models/configuration/context_configs/context_config.py`
 - `backend/shared/context/src/erp_context/models/context/exceptions/`
 
 **Done when:** `uv run --package erp-context pytest backend/shared/context/tests/models/context -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/models/context`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
@@ -592,9 +592,9 @@ The `exceptions/` entry in files means every file under that folder.
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/src/erp_context/models/refusals/refusal_code.py`
-- `backend/shared/context/src/erp_context/models/refusals/refusal_catalog.py`
-- `backend/shared/context/src/erp_context/models/refusals/problem.py`
+- `backend/models/src/erp_models/catalogs/refusals/refusal_code.py`
+- `backend/models/src/erp_models/catalogs/refusals/refusal_catalog.py`
+- `backend/models/src/erp_models/schema/problems/problem.py`
 - `backend/shared/context/src/erp_context/models/refusals/exceptions/`
 - `backend/shared/context/conf/catalogs/refusal_codes.yaml`
 
@@ -636,16 +636,16 @@ Follow AGENT.md "Pydantic models", "Exceptions" and "Data and enums". Models nev
 
 **Files** (only this task may change them in its wave):
 
-- `backend/shared/context/src/erp_context/models/rights/rights_decision.py`
+- `backend/models/src/erp_models/context/rights_decisions/rights_decision.py`
 - `backend/shared/context/src/erp_context/models/rights/exceptions/`
 
 **Done when:** `uv run --package erp-context pytest backend/shared/context/tests/models/rights -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/models/rights`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
 
 **Brief:**
 
-Implement `RightsDecision`, which K03's tests describe (`backend/shared/context/tests/models/rights/test_rights_decision.py`). It is the answer of `allowed(user, action, record)` ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)).
+Implement `RightsDecision`, which K03's tests describe (`backend/models/tests/context/rights_decisions/test_rights_decision.py`). It is the answer of `allowed(user, action, record)` ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)).
 
-It lives in `erp_context/models/rights/rights_decision.py` and is frozen with `extra="forbid"`. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` from `erp_context.models.refusals.enums`. A `model_validator(mode="after")` raises `SERightsDecisionInconsistent` when `allowed` is true with a reason, or false without one.
+It lives in `erp_context/models/rights/rights_decision.py` and is frozen with `extra="forbid"`. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` from `erp_models.context.enums`. A `model_validator(mode="after")` raises `SERightsDecisionInconsistent` when `allowed` is true with a reason, or false without one.
 
 The field exceptions `SERightsDecisionInvalidAllowed`, `SERightsDecisionInvalidReason` and `SERightsDecisionInconsistent`, and the model base `SEInvalidRightsDecisionException` (subclassing T0.04's model base), each have their own file under `models/rights/exceptions/`. They are re-exported through a sorted `__all__`.
 
@@ -660,13 +660,13 @@ Follow AGENT.md "Pydantic models" and "Exceptions". The `exceptions/` entry in f
 **Files** (only this task may change them in its wave):
 
 - `backend/shared/context/src/erp_context/storage/context/__init__.py`
-- `backend/shared/context/src/erp_context/storage/context/request_context_store.py`
+- `backend/shared/context/src/erp_context/storage/request_contexts/request_context.py`
 
 **Done when:** `uv run --package erp-context pytest backend/shared/context/tests/storage -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/storage`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
 
 **Brief:**
 
-Implement `RequestContextStore` in `erp_context/storage/context/request_context_store.py`, as K04's tests describe (`backend/shared/context/tests/storage/context/test_request_context_store.py`). It is where the storage layer of every service reads the company of the current request, so that the company context reaches storage ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)). It sits in the `storage` layer of [D438](docs/specs/06-decisions/technical/d438-repository-layout.md) and imports only `models`.
+Implement `RequestContextStore` in `erp_context/storage/context/request_context_store.py`, as K04's tests describe (`backend/shared/context/tests/storage/request_contexts/test_request_context.py`). It is where the storage layer of every service reads the company of the current request, so that the company context reaches storage ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)). It sits in the `storage` layer of [D438](docs/specs/06-decisions/technical/d438-repository-layout.md) and imports only `models`.
 
 The ContextVar is a `ClassVar` named `CURRENT`, of type `ContextVar[Optional[RequestContext]]` with default `None`, declared above the constructor. Nothing sits at module level. The methods are instance methods, never `@staticmethod`: `set(context) -> Token`, `get() -> Optional[RequestContext]` and `reset(token) -> None`.
 
@@ -682,9 +682,9 @@ It is a one-line holder, so it stays silent: the service layer logs. Give it Goo
 
 - `backend/shared/context/src/erp_context/api/problems/__init__.py`
 - `backend/shared/context/src/erp_context/api/problems/problem_builder.py`
-- `backend/shared/context/src/erp_context/api/problems/problem_response.py`
+- `backend/shared/context/src/erp_context/api/problems/problem.py`
 
-**Done when:** `uv run --package erp-context pytest backend/shared/context/tests/api/problems/test_problem_builder.py backend/shared/context/tests/api/problems/test_problem_response.py -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/api/problems`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
+**Done when:** `uv run --package erp-context pytest backend/shared/context/tests/api/problems/test_problem_builder.py backend/shared/context/tests/api/problems/test_problem.py -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/api/problems`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
 
 **Brief:**
 
@@ -705,8 +705,8 @@ The `api` layer imports `models` only here. Follow AGENT.md: Google docstrings, 
 **Files** (only this task may change them in its wave):
 
 - `backend/shared/context/src/erp_context/service/rights/__init__.py`
-- `backend/shared/context/src/erp_context/service/rights/policy.py`
-- `backend/shared/context/src/erp_context/service/rights/rights_service.py`
+- `backend/shared/context/src/erp_context/service/policies/policy.py`
+- `backend/shared/context/src/erp_context/service/rights/rights.py`
 
 **Done when:** `uv run --package erp-context pytest backend/shared/context/tests/service/rights -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/service`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
 
@@ -773,13 +773,13 @@ The class names and signatures are those of the plan's contract. Check them agai
 **Files** (only this task may change them in its wave):
 
 - `backend/shared/context/src/erp_context/service/context/__init__.py`
-- `backend/shared/context/src/erp_context/service/context/company_context_service.py`
+- `backend/shared/context/src/erp_context/service/company_contexts/company_context.py`
 
 **Done when:** `uv run --package erp-context pytest backend/shared/context/tests/service/context -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/service`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
 
 **Brief:**
 
-Implement `CompanyContextService` in `erp_context/service/context/company_context_service.py`, as K04's tests describe (`backend/shared/context/tests/service/context/test_company_context_service.py`). It is how the api layer binds the company and the user of a request, and how the service layer reads them, so that the context is checked in each service ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)).
+Implement `CompanyContextService` in `erp_context/service/context/company_context_service.py`, as K04's tests describe (`backend/shared/context/tests/service/company_contexts/test_company_context.py`). It is how the api layer binds the company and the user of a request, and how the service layer reads them, so that the context is checked in each service ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)).
 
 `CompanyContextService(store: RequestContextStore, logger: Optional[Logger] = None)` has these methods:
 - `bind(context: RequestContext) -> Token`: logs at DEBUG the company id and the request id, never the user's token.
@@ -798,7 +798,7 @@ The `service` layer imports `storage` and `models` only ([D438](docs/specs/06-de
 **Files** (only this task may change them in its wave):
 
 - `backend/shared/context/src/erp_context/api/middleware/__init__.py`
-- `backend/shared/context/src/erp_context/api/middleware/company_context_middleware.py`
+- `backend/shared/context/src/erp_context/api/company_contexts/company_context_middleware.py`
 
 **Done when:** `uv run --package erp-context pytest backend/shared/context/tests/api/middleware -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/api`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
 
@@ -827,13 +827,13 @@ The `api` layer imports `service` and `models` only, never `storage` ([D438](doc
 
 - `backend/shared/context/src/erp_context/api/rights/__init__.py`
 - `backend/shared/context/src/erp_context/api/rights/rights_guard.py`
-- `backend/shared/context/src/erp_context/api/problems/refusal_handler.py`
+- `backend/shared/context/src/erp_context/api/refusal_handlers/refusal_handler.py`
 
 **Done when:** `uv run --package erp-context pytest backend/shared/context/tests/api -n 2` passes, which includes the parity test. `uv run --package erp-context pytest backend/shared/context/tests -n 2`, `uv run ruff check backend/shared/context`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.
 
 **Brief:**
 
-Implement the HTTP path of the rights decision, as K07's tests describe (`backend/shared/context/tests/api/rights/` and `backend/shared/context/tests/api/problems/test_refusal_handler.py`). The same user, action and record must give the same decision from HTTP and from a direct call (TICKET.md criterion 2, [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md) criterion 1, [I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md)). A refusal is answered as problem+json ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md), [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md)).
+Implement the HTTP path of the rights decision, as K07's tests describe (`backend/shared/context/tests/api/rights/` and `backend/shared/context/tests/api/refusal_handlers/test_refusal_handler.py`). The same user, action and record must give the same decision from HTTP and from a direct call (TICKET.md criterion 2, [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md) criterion 1, [I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md)). A refusal is answered as problem+json ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md), [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md)).
 
 The classes:
 - `RightsGuard(rights: RightsService, context: CompanyContextService, logger: Optional[Logger] = None)`, in `api/rights/rights_guard.py`. `check(action: str, record: RecordRef) -> None` gets the user from `context.current().user` and delegates to `rights.enforce(user, action, record)`. It holds no rule of its own, so both paths share one decision. It logs at DEBUG.
@@ -872,12 +872,12 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/context/tests/models/context/test_user_context.py",
-      "backend/shared/context/tests/models/context/test_request_context.py",
-      "backend/shared/context/tests/models/context/test_record_ref.py",
-      "backend/shared/context/tests/models/context/test_context_config.py"
+      "backend/models/tests/context/user_contexts/test_user_context.py",
+      "backend/models/tests/context/request_contexts/test_request_context.py",
+      "backend/models/tests/context/record_refs/test_record_ref.py",
+      "backend/models/tests/configuration/context_configs/test_context_config.py"
     ],
-    "brief": "Write the tests of the four context models of the new library `backend/shared/context` (distribution `erp-context`, package `erp_context`), written before the code exists (TKT-4). They describe the company and the user that each request carries to the service and storage layers ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)). The library layout follows [D438](docs/specs/06-decisions/technical/d438-repository-layout.md) and [Back end](docs/technical/architecture/backend.md).\n\nContract (import paths are exact):\n- `erp_context.models.context.user_context.UserContext`, frozen, extra forbidden. Fields: `user_id: str`, an opaque id, stripped, empty refused. `company_id`: the opaque company id type of `erp_models` delivered by T0.03 (read `backend/models/src/erp_models/` for its name). It is required.\n- `erp_context.models.context.request_context.RequestContext`, frozen. Fields: `user: UserContext` and `request_id: str`, stripped, empty refused.\n- `erp_context.models.context.record_ref.RecordRef`, frozen. Fields: `record_type: str`, stripped, non-empty. `company_id`: the same company id type, required. `record_id: Optional[str] = None`, stripped, and an empty string is refused.\n- `erp_context.models.context.context_config.ContextConfig`, a configuration section with `validate_default=True`. Fields and defaults: `company_header=\"X-Company-Id\"`, `user_header=\"X-User-Id\"`, `request_header=\"X-Request-Id\"` and `public_paths: List[str] = []`. Each path must start with `/`.\n- Each field raises its own exception, imported from `erp_context.models.context.exceptions` (naming of AGENT.md, \"Exceptions\": `SE<Model>Invalid<Field>`, for example `SEUserContextInvalidUserId`). A `bool` or a non-string is refused.\n\nWrite the six model tests of AGENT.md (\"Tests\") for each model, one `Test<Model>` class per file: `test_defaults`, `test_full_valid_construction`, `test_none_becomes_the_default` (parametrised over the fields that have a default), `test_rejects_bad_values` (parametrised, asserting the specific exception), `test_rejects_unknown_keys` and `test_round_trip`. For a model with no default, `test_defaults` checks that the required fields are required.\n\nApply AGENT.md \"Tests\": no `__init__.py`, test names written as sentences, no mocks. Do not write the source code.",
+    "brief": "Write the tests of the four context models of the new library `backend/shared/context` (distribution `erp-context`, package `erp_context`), written before the code exists (TKT-4). They describe the company and the user that each request carries to the service and storage layers ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)). The library layout follows [D438](docs/specs/06-decisions/technical/d438-repository-layout.md) and [Back end](docs/technical/architecture/backend.md).\n\nContract (import paths are exact):\n- `erp_context.models.context.user_context.UserContext`, frozen, extra forbidden. Fields: `user_id: str`, an opaque id, stripped, empty refused. `company_id`: the opaque company id type of `erp_models` delivered by T0.03 (read `backend/models/src/erp_models/` for its name). It is required.\n- `erp_context.models.context.request_context.RequestContext`, frozen. Fields: `user: UserContext` and `request_id: str`, stripped, empty refused.\n- `erp_context.models.context.record_ref.RecordRef`, frozen. Fields: `record_type: str`, stripped, non-empty. `company_id`: the same company id type, required. `record_id: Optional[str] = None`, stripped, and an empty string is refused.\n- `erp_context.models.context.context_config.ContextConfig`, a configuration section with `validate_default=True`. Fields and defaults: `company_header=\"X-Company-Id\"`, `user_header=\"X-User-Id\"`, `request_header=\"X-Request-Id\"` and `public_paths: List[str] = []`. Each path must start with `/`.\n- Each field raises its own exception, imported from `erp_models.context.exceptions` (naming of AGENT.md, \"Exceptions\": `SE<Model>Invalid<Field>`, for example `SEUserContextInvalidUserId`). A `bool` or a non-string is refused.\n\nWrite the six model tests of AGENT.md (\"Tests\") for each model, one `Test<Model>` class per file: `test_defaults`, `test_full_valid_construction`, `test_none_becomes_the_default` (parametrised over the fields that have a default), `test_rejects_bad_values` (parametrised, asserting the specific exception), `test_rejects_unknown_keys` and `test_round_trip`. For a model with no default, `test_defaults` checks that the required fields are required.\n\nApply AGENT.md \"Tests\": no `__init__.py`, test names written as sentences, no mocks. Do not write the source code.",
     "done_when": "`uv run ruff check backend/shared/context/tests/models/context` and `uv run ruff format --check backend/shared/context/tests/models/context` exit 0. The four files exist, with the six model tests per model. They fail with an import error until K09 lands.",
     "wave": 1
   },
@@ -887,11 +887,11 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/context/tests/models/refusals/test_refusal_code.py",
-      "backend/shared/context/tests/models/refusals/test_refusal_catalog.py",
-      "backend/shared/context/tests/models/refusals/test_problem.py",
-      "backend/shared/context/tests/models/refusals/exceptions/test_access_errors.py",
-      "backend/shared/context/tests/models/refusals/enums/test_refusal_reason.py"
+      "backend/models/tests/catalogs/refusals/test_refusal_code.py",
+      "backend/models/tests/catalogs/refusals/test_refusal_catalog.py",
+      "backend/models/tests/schema/problems/test_problem.py",
+      "backend/models/tests/exceptions/errors/test_access_errors.py",
+      "backend/shared/context/tests/models/refusals/test_enums.py"
     ],
     "brief": "Write the tests of the refusal models of `backend/shared/context` (package `erp_context`) before the code exists (TKT-4). They cover the problem+json refusals with their code ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) criteria 1 and 2, [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md)) and the codes of the error pattern ([D122](docs/specs/06-decisions/ux/d122-error-message-standard.md), docs/specs/04-ux/design-system/patterns/error-messages.md). The library sits in the [D438](docs/specs/06-decisions/technical/d438-repository-layout.md) layout.\n\nContract:\n- `erp_context.models.refusals.enums.RefusalReason`: a `StrEnum` with `@unique`. Members: `NO_COMPANY=\"no-company\"`, `NO_USER=\"no-user\"`, `NO_POLICY=\"no-policy\"`, `POLICY_DENIED=\"policy-denied\"`, `OTHER_COMPANY=\"other-company\"`.\n- `erp_context.models.refusals.refusal_code.RefusalCode`, frozen. Fields:\n  - `reason: RefusalReason`.\n  - `code: str`, a D122 support code matching `^[A-Z]+(-[A-Z]+)*-[0-9]{2}$`, such as `SITE-CLOSE-01`.\n  - `status: int`, in [400, 599], with `bool` refused.\n  - `title_key`, `why_key`, `action_key`: message keys matching `^[a-z0-9_.]+$`.\n  - `reference: str`, the support reference, which follows the same pattern as `code`.\n- `erp_context.models.refusals.refusal_catalog.RefusalCatalog`: subclasses `YamlCatalog` of `erp_models` (T0.03), with `entries: List[RefusalCode]`.\n  - A model validator refuses a catalogue that misses a reason, holds a reason twice or repeats a code.\n  - `code_for(reason) -> RefusalCode`.\n  - `load(path)` raises the catalogue's UNREADABLE exception on a missing or broken file.\n- `erp_context.models.refusals.problem.Problem`, frozen: the RFC 9457 problem+json body.\n  - `type: str = \"about:blank\"`.\n  - `title` (the title key), `status`, `detail` (the why key), `code`, `action` (the action key) and `reference`.\n  - `instance: Optional[str] = None`, the request id.\n- `erp_context.models.refusals.exceptions`: `SEAccessError`, the layer base, built with `(reason: RefusalReason, message: str)`, which keeps `reason` as an attribute. Its subclasses are `SEAccessNoCompanyError`, `SEAccessNoUserError` and `SEAccessDeniedError`. They also re-export each field exception (`SERefusalCodeInvalidCode`, `SEProblemInvalidStatus`, ...).\n\nTests:\n- The six model tests of AGENT.md for `RefusalCode`, `RefusalCatalog` and `Problem`.\n- `RefusalReason` members are unique, and each value round-trips.\n- The shipped catalogue `backend/shared/context/conf/catalogs/refusal_codes.yaml` loads. Find it from `Path(__file__)`. Every `RefusalReason` resolves through `code_for` to exactly one code. `NO_COMPANY` and `NO_USER` have a 4xx status. `NO_POLICY`, `POLICY_DENIED` and `OTHER_COMPANY` have status 403.\n- No message key or code of the catalogue holds a secret. Each is a key or a code by its pattern, never free text ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) criterion 2).\n- The access errors subclass `SEAccessError` and keep their reason.\n\nApply AGENT.md \"Tests\". Write no source code.",
     "done_when": "`uv run ruff check backend/shared/context/tests/models/refusals` and `uv run ruff format --check backend/shared/context/tests/models/refusals` exit 0. The five files exist.",
@@ -903,10 +903,10 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/context/tests/models/rights/test_rights_decision.py",
-      "backend/shared/context/tests/models/rights/enums/test_policy_effect.py"
+      "backend/models/tests/context/rights_decisions/test_rights_decision.py",
+      "backend/shared/context/tests/models/rights/test_enums.py"
     ],
-    "brief": "Write the tests of the rights models of `backend/shared/context` (package `erp_context`) before the code exists (TKT-4). These models carry the decision of `allowed(user, action, record)` ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)).\n\nContract:\n- `erp_context.models.rights.enums.PolicyEffect`: a `StrEnum` with `@unique`. Members: `ALLOW=\"allow\"`, `DENY=\"deny\"`, `ABSTAIN=\"abstain\"`.\n- `erp_context.models.rights.rights_decision.RightsDecision`, frozen. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` imported from `erp_context.models.refusals.enums`.\n  - A model validator refuses `allowed=True` with a reason, and `allowed=False` without one.\n  - Its exceptions come from `erp_context.models.rights.exceptions`: `SERightsDecisionInvalidAllowed`, `SERightsDecisionInvalidReason`, and `SERightsDecisionInconsistent` for the cross-field rule.\n\nTests:\n- The six model tests of AGENT.md for `RightsDecision`, plus the two inconsistent cases.\n- `PolicyEffect` members are unique and round-trip from their values.\n\nApply AGENT.md \"Tests\". Write no source code.",
+    "brief": "Write the tests of the rights models of `backend/shared/context` (package `erp_context`) before the code exists (TKT-4). These models carry the decision of `allowed(user, action, record)` ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)).\n\nContract:\n- `erp_context.models.rights.enums.PolicyEffect`: a `StrEnum` with `@unique`. Members: `ALLOW=\"allow\"`, `DENY=\"deny\"`, `ABSTAIN=\"abstain\"`.\n- `erp_context.models.rights.rights_decision.RightsDecision`, frozen. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` imported from `erp_models.context.enums`.\n  - A model validator refuses `allowed=True` with a reason, and `allowed=False` without one.\n  - Its exceptions come from `erp_context.models.rights.exceptions`: `SERightsDecisionInvalidAllowed`, `SERightsDecisionInvalidReason`, and `SERightsDecisionInconsistent` for the cross-field rule.\n\nTests:\n- The six model tests of AGENT.md for `RightsDecision`, plus the two inconsistent cases.\n- `PolicyEffect` members are unique and round-trip from their values.\n\nApply AGENT.md \"Tests\". Write no source code.",
     "done_when": "`uv run ruff check backend/shared/context/tests/models/rights` and `uv run ruff format --check backend/shared/context/tests/models/rights` exit 0.",
     "wave": 1
   },
@@ -916,11 +916,11 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/context/tests/storage/context/test_request_context_store.py",
-      "backend/shared/context/tests/service/context/test_company_context_service.py",
-      "backend/shared/context/tests/service/context/conftest.py"
+      "backend/shared/context/tests/storage/request_contexts/test_request_context.py",
+      "backend/shared/context/tests/service/company_contexts/test_company_context.py",
+      "backend/shared/context/tests/service/company_contexts/conftest.py"
     ],
-    "brief": "Write the tests that prove the company and the user of a request are carried to the service and storage layers, before the code exists ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md) criterion 1, [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)). The library is `backend/shared/context` (package `erp_context`, [D438](docs/specs/06-decisions/technical/d438-repository-layout.md)).\n\nContract:\n- `erp_context.storage.context.request_context_store.RequestContextStore()`. It holds a `ClassVar` `ContextVar[Optional[RequestContext]]` named `CURRENT`. Methods: `set(context: RequestContext) -> contextvars.Token`, `get() -> Optional[RequestContext]` and `reset(token) -> None`.\n- `erp_context.service.context.company_context_service.CompanyContextService(store: RequestContextStore, logger: Optional[Logger] = None)`. Methods:\n  - `bind(context) -> Token`.\n  - `release(token) -> None`.\n  - `peek() -> Optional[RequestContext]`.\n  - `current() -> RequestContext`. When no context is bound, it raises `SEAccessNoCompanyError` (from `erp_context.models.refusals.exceptions`), whose `reason` is `RefusalReason.NO_COMPANY`.\n- Models: `RequestContext(user=UserContext(user_id, company_id), request_id)`, from `erp_context.models.context.*`. The company id type comes from `erp_models` (T0.03).\n\nTests:\n- A bound context is read back through `RequestContextStore.get()` and through `CompanyContextService.peek()` and `current()`.\n- After `release`, nothing is bound.\n- `current()` without a context raises `SEAccessNoCompanyError` and logs a WARNING or an ERROR line (use pytest's `caplog`).\n- Two asyncio tasks that bind different companies each see their own company (`asyncio.gather`).\n- A context bound in a task does not leak to the caller after it ends.\n\nPut shared fixtures in `conftest.py`. Apply AGENT.md \"Tests\", with no mocks. Write no source code.",
+    "brief": "Write the tests that prove the company and the user of a request are carried to the service and storage layers, before the code exists ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md) criterion 1, [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)). The library is `backend/shared/context` (package `erp_context`, [D438](docs/specs/06-decisions/technical/d438-repository-layout.md)).\n\nContract:\n- `erp_context.storage.context.request_context_store.RequestContextStore()`. It holds a `ClassVar` `ContextVar[Optional[RequestContext]]` named `CURRENT`. Methods: `set(context: RequestContext) -> contextvars.Token`, `get() -> Optional[RequestContext]` and `reset(token) -> None`.\n- `erp_context.service.context.company_context_service.CompanyContextService(store: RequestContextStore, logger: Optional[Logger] = None)`. Methods:\n  - `bind(context) -> Token`.\n  - `release(token) -> None`.\n  - `peek() -> Optional[RequestContext]`.\n  - `current() -> RequestContext`. When no context is bound, it raises `SEAccessNoCompanyError` (from `erp_context.models.refusals.exceptions`), whose `reason` is `RefusalReason.NO_COMPANY`.\n- Models: `RequestContext(user=UserContext(user_id, company_id), request_id)`, from `erp_models.outputs.*`. The company id type comes from `erp_models` (T0.03).\n\nTests:\n- A bound context is read back through `RequestContextStore.get()` and through `CompanyContextService.peek()` and `current()`.\n- After `release`, nothing is bound.\n- `current()` without a context raises `SEAccessNoCompanyError` and logs a WARNING or an ERROR line (use pytest's `caplog`).\n- Two asyncio tasks that bind different companies each see their own company (`asyncio.gather`).\n- A context bound in a task does not leak to the caller after it ends.\n\nPut shared fixtures in `conftest.py`. Apply AGENT.md \"Tests\", with no mocks. Write no source code.",
     "done_when": "`uv run ruff check backend/shared/context/tests/storage backend/shared/context/tests/service/context` and `uv run ruff format --check` on the same folders exit 0.",
     "wave": 1
   },
@@ -930,13 +930,13 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/context/tests/service/rights/test_rights_service.py",
-      "backend/shared/context/tests/service/rights/test_policy.py",
-      "backend/shared/context/tests/service/rights/allow_action_policy.py",
-      "backend/shared/context/tests/service/rights/deny_action_policy.py",
+      "backend/shared/context/tests/service/rights/test_rights.py",
+      "backend/shared/context/tests/service/policies/test_policy.py",
+      "backend/shared/context/tests/service/allow_action_policies/allow_action_policy.py",
+      "backend/shared/context/tests/service/deny_action_policies/deny_action_policy.py",
       "backend/shared/context/tests/service/rights/conftest.py"
     ],
-    "brief": "Write the tests of the policy decision library before the code exists. They cover `allowed(user, action, record)` evaluated by one library ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)), deny by default (TICKET.md criterion 3), and every refusal logged with its code, who, what and why ([REQ-T02-06](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md) criterion 1). The library is `backend/shared/context` (package `erp_context`).\n\nContract:\n- `erp_context.service.rights.policy.Policy`: an abstract base class with `vote(user: UserContext, action: str, record: RecordRef) -> PolicyEffect`.\n- `erp_context.service.rights.rights_service.RightsService(policies: List[Policy], catalog: RefusalCatalog, logger: Optional[Logger] = None)`. Methods:\n  - `decide(user, action, record) -> RightsDecision`.\n  - `allowed(user, action, record) -> bool`.\n  - `enforce(user, action, record) -> None`, which raises `SEAccessDeniedError` carrying the decision's reason.\n- The rules, in order:\n  1. A record whose `company_id` differs from the user's is refused with `OTHER_COMPANY`.\n  2. Any `DENY` vote refuses with `POLICY_DENIED`.\n  3. Any `ALLOW` vote allows.\n  4. Otherwise the call is refused with `NO_POLICY`. This is the deny-by-default rule, including with no policy at all.\n- Every refusal logs a WARNING line holding:\n  - the catalogue code of its reason (`catalog.code_for(reason).code`);\n  - the reason;\n  - the user id and the company id;\n  - the action, the record type and the record id.\n- Models come from `erp_context.models.context.*`, `erp_context.models.rights.*` and `erp_context.models.refusals.*`. The catalogue is `RefusalCatalog.load(<backend/shared/context/conf/catalogs/refusal_codes.yaml>)`, with the path found from `Path(__file__)`.\n\nHelper classes, one per file as AGENT.md asks: `AllowActionPolicy(action)` allows one action and abstains otherwise. `DenyActionPolicy(action)` denies one action and abstains otherwise.\n\nTests:\n- With no policy, every action is denied (parametrised).\n- An allowing policy allows only its action.\n- A deny beats an allow.\n- A record of another company is refused even when allowed.\n- `allowed` equals `decide(...).allowed`.\n- `enforce` raises `SEAccessDeniedError` with the right reason, and returns `None` when allowed.\n- Each refusal is in `caplog` at WARNING, with the code, the user id, the action, the record type and the reason.\n- No log line holds a record's content: pass a record id and check that only ids appear.\n- `test_policy.py` checks that `Policy` cannot be instantiated without `vote`.\n\nApply AGENT.md \"Tests\", with no mocks. Write no source code.",
+    "brief": "Write the tests of the policy decision library before the code exists. They cover `allowed(user, action, record)` evaluated by one library ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)), deny by default (TICKET.md criterion 3), and every refusal logged with its code, who, what and why ([REQ-T02-06](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md) criterion 1). The library is `backend/shared/context` (package `erp_context`).\n\nContract:\n- `erp_context.service.rights.policy.Policy`: an abstract base class with `vote(user: UserContext, action: str, record: RecordRef) -> PolicyEffect`.\n- `erp_context.service.rights.rights_service.RightsService(policies: List[Policy], catalog: RefusalCatalog, logger: Optional[Logger] = None)`. Methods:\n  - `decide(user, action, record) -> RightsDecision`.\n  - `allowed(user, action, record) -> bool`.\n  - `enforce(user, action, record) -> None`, which raises `SEAccessDeniedError` carrying the decision's reason.\n- The rules, in order:\n  1. A record whose `company_id` differs from the user's is refused with `OTHER_COMPANY`.\n  2. Any `DENY` vote refuses with `POLICY_DENIED`.\n  3. Any `ALLOW` vote allows.\n  4. Otherwise the call is refused with `NO_POLICY`. This is the deny-by-default rule, including with no policy at all.\n- Every refusal logs a WARNING line holding:\n  - the catalogue code of its reason (`catalog.code_for(reason).code`);\n  - the reason;\n  - the user id and the company id;\n  - the action, the record type and the record id.\n- Models come from `erp_models.outputs.*`, `erp_context.models.rights.*` and `erp_context.models.refusals.*`. The catalogue is `RefusalCatalog.load(<backend/shared/context/conf/catalogs/refusal_codes.yaml>)`, with the path found from `Path(__file__)`.\n\nHelper classes, one per file as AGENT.md asks: `AllowActionPolicy(action)` allows one action and abstains otherwise. `DenyActionPolicy(action)` denies one action and abstains otherwise.\n\nTests:\n- With no policy, every action is denied (parametrised).\n- An allowing policy allows only its action.\n- A deny beats an allow.\n- A record of another company is refused even when allowed.\n- `allowed` equals `decide(...).allowed`.\n- `enforce` raises `SEAccessDeniedError` with the right reason, and returns `None` when allowed.\n- Each refusal is in `caplog` at WARNING, with the code, the user id, the action, the record type and the reason.\n- No log line holds a record's content: pass a record id and check that only ids appear.\n- `test_policy.py` checks that `Policy` cannot be instantiated without `vote`.\n\nApply AGENT.md \"Tests\", with no mocks. Write no source code.",
     "done_when": "`uv run ruff check backend/shared/context/tests/service/rights` and `uv run ruff format --check backend/shared/context/tests/service/rights` exit 0.",
     "wave": 1
   },
@@ -946,11 +946,11 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "backend/shared/context/tests/api/middleware/test_company_context_middleware.py",
-      "backend/shared/context/tests/api/middleware/helpers.py",
-      "backend/shared/context/tests/api/middleware/conftest.py",
+      "backend/shared/context/tests/api/company_contexts/test_company_context_middleware.py",
+      "backend/shared/context/tests/api/company_contexts/helpers.py",
+      "backend/shared/context/tests/api/company_contexts/conftest.py",
       "backend/shared/context/tests/api/problems/test_problem_builder.py",
-      "backend/shared/context/tests/api/problems/test_problem_response.py"
+      "backend/shared/context/tests/api/problems/test_problem.py"
     ],
     "brief": "Write the HTTP tests of the middleware and of the problem+json refusals before the code exists. They cover:\n- a request without a company is refused (TICKET.md criterion 1, [REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md) criterion 1);\n- the refusal is a problem+json body with its code and no secret ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) criteria 1 and 2, [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md), [D122](docs/specs/06-decisions/ux/d122-error-message-standard.md));\n- it is logged with its code, who, what and why ([REQ-T02-06](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md) criterion 1).\n\nThe app framework is FastAPI ([D406](docs/specs/06-decisions/technical/d406-back-end.md)). Use a real FastAPI app with `fastapi.testclient.TestClient`, and no mocks.\n\nContract:\n- `erp_context.api.problems.problem_builder.ProblemBuilder(catalog: RefusalCatalog, logger=None)`. `build(error: SEAccessError, request_id: Optional[str]) -> Problem` fills `title`, `detail`, `code`, `action`, `reference` and `status` from `catalog.code_for(error.reason)`, and `instance` from the request id.\n- `erp_context.api.problems.problem_response.ProblemResponse`: a Starlette `JSONResponse` with `media_type = \"application/problem+json\"`. `ProblemResponse.of(problem) -> ProblemResponse` uses `problem.status` as its status and `problem.model_dump(exclude_none=True)` as its body.\n- `erp_context.api.middleware.company_context_middleware.CompanyContextMiddleware`: a pure ASGI middleware, registered with `app.add_middleware(CompanyContextMiddleware, config=ContextConfig(...), context=CompanyContextService(RequestContextStore()), builder=ProblemBuilder(catalog), logger=...)`.\n  - It reads `config.company_header`, `config.user_header` and `config.request_header`.\n  - A missing or invalid company refuses with `NO_COMPANY`, and a missing user with `NO_USER`. The answer is a `ProblemResponse` with the catalogue status, and the app is never called.\n  - A missing request id is replaced by a generated one.\n  - A path in `config.public_paths` passes without a context.\n  - Otherwise it binds the `RequestContext` for the call and releases it after.\n  - `lifespan` passes through unchanged.\n  - Each refusal is logged at WARNING with the code, the reason, the method and the path, and the user id when known.\n\nIn `helpers.py`, add functions that build the app. It needs a route that returns the bound context read through `CompanyContextService.peek()` and through `RequestContextStore().get()`, to prove the storage layer sees it, and a public route. Load the catalogue from `backend/shared/context/conf/catalogs/refusal_codes.yaml`, with the path found from `Path(__file__)`.\n\nTests:\n- No company header gives the `NO_COMPANY` status, the `application/problem+json` content type and the catalogue code in the body.\n- An invalid company gives the same.\n- No user gives `NO_USER`.\n- Both headers give 200, and the route sees the same company and user in the service and the storage layers.\n- After the response, nothing is bound.\n- `instance` equals the request id header.\n- A public path passes.\n- The body and the logs never contain an `Authorization` header value or the raw invalid company value.\n- The refusal log line holds the code, the method and the path.\n- The `ProblemBuilder` and `ProblemResponse` unit tests check each field and the media type.\n\nApply AGENT.md \"Tests\". Write no source code.",
     "done_when": "`uv run ruff check backend/shared/context/tests/api/middleware backend/shared/context/tests/api/problems` and `uv run ruff format --check` on the same folders exit 0.",
@@ -963,14 +963,14 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "depends_on": [],
     "files": [
       "backend/shared/context/tests/api/rights/test_rights_guard.py",
-      "backend/shared/context/tests/api/rights/test_decision_parity.py",
-      "backend/shared/context/tests/api/rights/allow_action_policy.py",
+      "backend/shared/context/tests/api/rights/test_right_decision_parity.py",
+      "backend/shared/context/tests/api/allow_action_policies/allow_action_policy.py",
       "backend/shared/context/tests/api/rights/helpers.py",
       "backend/shared/context/tests/api/rights/conftest.py",
-      "backend/shared/context/tests/api/problems/test_refusal_handler.py"
+      "backend/shared/context/tests/api/refusal_handlers/test_refusal_handler.py"
     ],
     "brief": "Write the tests that prove the same user, action and record get the same decision from HTTP and from a direct call (TICKET.md criterion 2, [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md) criterion 1, [I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md)). An HTTP refusal is problem+json with its code ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md)) and is logged for the audit ([REQ-T02-06](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md)). Use a real FastAPI app ([D406](docs/specs/06-decisions/technical/d406-back-end.md)) with `TestClient`, and no mocks.\n\nContract:\n- `erp_context.api.rights.rights_guard.RightsGuard(rights: RightsService, context: CompanyContextService, logger=None)`. `check(action: str, record: RecordRef) -> None` reads `context.current().user` and calls `rights.enforce(user, action, record)`, so it raises `SEAccessDeniedError` on a refusal.\n- `erp_context.api.problems.refusal_handler.RefusalHandler(builder: ProblemBuilder, context: CompanyContextService, logger=None)`. `async __call__(request, error: SEAccessError) -> ProblemResponse` is registered with `app.add_exception_handler(SEAccessError, handler)`. It uses the bound request id as `instance`.\n- Also used: `CompanyContextMiddleware`, `ProblemBuilder`, `ProblemResponse`, `RightsService(policies, catalog)`, `Policy.vote`, `RequestContextStore`, and the models `UserContext`, `RecordRef` and `RefusalCatalog`. The signatures are those of the K04, K05 and K06 briefs. The headers are those of `ContextConfig` defaults: `X-Company-Id`, `X-User-Id`, `X-Request-Id`.\n\nIn `helpers.py`, build an app with the middleware, the handler, and a route `GET /records/{record_type}/{record_id}` with query parameters `action` and `company` (the record's company). The route calls `RightsGuard.check` and returns 200.\n\n`AllowActionPolicy` is a helper class in its own file. It allows one action.\n\nTests:\n- `test_decision_parity.py` is parametrised over four cases: allowed by the policy; no policy (deny by default); a record of another company; an unknown action. For each case it asserts that the HTTP answer (200, or 403 problem+json) equals `RightsService.allowed(...)` called directly with the same user, action and record on the same service instance. When refused, the body's `code` equals `catalog.code_for(decision.reason).code`.\n- `test_rights_guard.py` checks that `check` passes when allowed, raises `SEAccessDeniedError` when refused, and raises `SEAccessNoCompanyError` with no bound context.\n- `test_refusal_handler.py` checks that the handler answers with the catalogue status, the `application/problem+json` type, the code and the request id as `instance`, and that the body holds no header value of the request.\n\nApply AGENT.md \"Tests\". Write no source code.",
-    "done_when": "`uv run ruff check backend/shared/context/tests/api/rights backend/shared/context/tests/api/problems/test_refusal_handler.py` and `uv run ruff format --check` on the same paths exit 0.",
+    "done_when": "`uv run ruff check backend/shared/context/tests/api/rights backend/shared/context/tests/api/refusal_handlers/test_refusal_handler.py` and `uv run ruff format --check` on the same paths exit 0.",
     "wave": 1
   },
   {
@@ -991,10 +991,10 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
       "backend/shared/context/src/erp_context/api/__init__.py",
       "backend/shared/context/src/erp_context/models/refusals/__init__.py",
       "backend/shared/context/src/erp_context/models/refusals/enums/__init__.py",
-      "backend/shared/context/src/erp_context/models/refusals/enums/refusal_reason.py",
+      "backend/models/src/erp_models/context/enums.py",
       "backend/shared/context/src/erp_context/models/rights/__init__.py",
       "backend/shared/context/src/erp_context/models/rights/enums/__init__.py",
-      "backend/shared/context/src/erp_context/models/rights/enums/policy_effect.py",
+      "backend/shared/context/src/erp_context/models/rights/enums.py",
       "uv.lock"
     ],
     "brief": "Create the uv package of the library `backend/shared/context`. It is a library of the service kit with no business rules ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md), [D406](docs/specs/06-decisions/technical/d406-back-end.md), [Back end](docs/technical/architecture/backend.md)).\n\n`pyproject.toml`:\n- Distribution `erp-context`, Python `>=3.13,<3.14`, with a build backend that ships `src/erp_context`. Follow the shape that T0.05 and T0.06 used for `backend/shared/lifecycle` and `backend/shared/logging`, if they exist.\n- Dependencies: `erp-models` as a workspace source, `fastapi` and `pydantic`. Add `httpx` to the package's `dev` dependency group, for `fastapi.testclient`.\n- A `[tool.pytest.ini_options]` copied from the root `pyproject.toml` (`pythonpath = [\".\"]`, `asyncio_mode = \"auto\"`, `asyncio_default_fixture_loop_scope = \"function\"`, `addopts = \"--strict-markers --timeout=300\"`). The rootdir is then the library, so test imports of `tests.` resolve to `backend/shared/context/tests/`. If T0.05 or T0.06 solved this another way, follow them and say so.\n\nThe root `pyproject.toml` already globs `backend/shared/*`: do not change it. Run `uv lock` to update `uv.lock`.\n\nCreate the empty layer packages `erp_context/{models,storage,service,api}/__init__.py`, plus `models/refusals/__init__.py`, `models/rights/__init__.py` and `py.typed`. These are AGENT.md's layers inside the package; never add a top-level `models` package.\n\nCreate the two enums every model uses, each a `StrEnum` with `@unique`, its members listed under `Attributes:`, re-exported by its `enums/__init__.py` through a sorted `__all__`:\n- `RefusalReason` in `models/refusals/enums/refusal_reason.py`: `NO_COMPANY=\"no-company\"`, `NO_USER=\"no-user\"`, `NO_POLICY=\"no-policy\"`, `POLICY_DENIED=\"policy-denied\"`, `OTHER_COMPANY=\"other-company\"`. These are the \"why\" of a refusal ([REQ-T02-06](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md)).\n- `PolicyEffect` in `models/rights/enums/policy_effect.py`: `ALLOW`, `DENY`, `ABSTAIN` ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md)).\n\nFollow AGENT.md: `from __future__ import annotations`, docstrings and British English.",
@@ -1010,11 +1010,11 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
       "K08"
     ],
     "files": [
-      "backend/shared/context/src/erp_context/models/context/__init__.py",
-      "backend/shared/context/src/erp_context/models/context/user_context.py",
-      "backend/shared/context/src/erp_context/models/context/request_context.py",
-      "backend/shared/context/src/erp_context/models/context/record_ref.py",
-      "backend/shared/context/src/erp_context/models/context/context_config.py",
+      "backend/models/src/erp_models/outputs/__init__.py",
+      "backend/models/src/erp_models/context/user_contexts/user_context.py",
+      "backend/models/src/erp_models/context/request_contexts/request_context.py",
+      "backend/models/src/erp_models/context/record_refs/record_ref.py",
+      "backend/models/src/erp_models/configuration/context_configs/context_config.py",
       "backend/shared/context/src/erp_context/models/context/exceptions/"
     ],
     "brief": "Implement the four context models that the tests of K01 describe (`backend/shared/context/tests/models/context/`). They are the company and the user each request carries to the service and storage layers ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)), in the `models` layer of `erp_context` ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)).\n\nThe models:\n- `UserContext(user_id: str, company_id)`, frozen. `company_id` uses the opaque company id type of `erp_models` (T0.03).\n- `RequestContext(user: UserContext, request_id: str)`, frozen.\n- `RecordRef(record_type: str, company_id, record_id: Optional[str] = None)`, frozen.\n- `ContextConfig`, a configuration section with `validate_default=True`. Defaults: `company_header=\"X-Company-Id\"`, `user_header=\"X-User-Id\"`, `request_header=\"X-Request-Id\"`, `public_paths: List[str] = []`. Each path starts with `/`.\n\nBuild them on the base model of `erp_models` where T0.03 provides one, and follow AGENT.md \"Pydantic models\":\n- every field has `Field(description=...)` and a `validate_<field>` validator with `mode=\"before\"`;\n- `None` becomes the default;\n- `bool` is refused;\n- strings are stripped, and empty ones refused;\n- `extra=\"forbid\"`.\n\nEach field exception has its own file under `models/context/exceptions/`. Dispatch them into sub-folders per model, so that no folder holds more than five files. Name them `SE<Model>Invalid<Field>`, subclass the model exception base of `erp_models` (T0.04) through one `SEInvalid<Model>Exception` per model, and re-export them all from `models/context/exceptions/__init__.py` through a sorted `__all__`. Messages follow AGENT.md \"Messages\": `Invalid <field>: {value!r}.` then `Must be ...`. Models never log.\n\nThe `exceptions/` entry in files means every file under that folder.",
@@ -1030,9 +1030,9 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
       "K08"
     ],
     "files": [
-      "backend/shared/context/src/erp_context/models/refusals/refusal_code.py",
-      "backend/shared/context/src/erp_context/models/refusals/refusal_catalog.py",
-      "backend/shared/context/src/erp_context/models/refusals/problem.py",
+      "backend/models/src/erp_models/catalogs/refusals/refusal_code.py",
+      "backend/models/src/erp_models/catalogs/refusals/refusal_catalog.py",
+      "backend/models/src/erp_models/schema/problems/problem.py",
       "backend/shared/context/src/erp_context/models/refusals/exceptions/",
       "backend/shared/context/conf/catalogs/refusal_codes.yaml"
     ],
@@ -1049,10 +1049,10 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
       "K08"
     ],
     "files": [
-      "backend/shared/context/src/erp_context/models/rights/rights_decision.py",
+      "backend/models/src/erp_models/context/rights_decisions/rights_decision.py",
       "backend/shared/context/src/erp_context/models/rights/exceptions/"
     ],
-    "brief": "Implement `RightsDecision`, which K03's tests describe (`backend/shared/context/tests/models/rights/test_rights_decision.py`). It is the answer of `allowed(user, action, record)` ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)).\n\nIt lives in `erp_context/models/rights/rights_decision.py` and is frozen with `extra=\"forbid\"`. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` from `erp_context.models.refusals.enums`. A `model_validator(mode=\"after\")` raises `SERightsDecisionInconsistent` when `allowed` is true with a reason, or false without one.\n\nThe field exceptions `SERightsDecisionInvalidAllowed`, `SERightsDecisionInvalidReason` and `SERightsDecisionInconsistent`, and the model base `SEInvalidRightsDecisionException` (subclassing T0.04's model base), each have their own file under `models/rights/exceptions/`. They are re-exported through a sorted `__all__`.\n\nFollow AGENT.md \"Pydantic models\" and \"Exceptions\". The `exceptions/` entry in files means every file under that folder.",
+    "brief": "Implement `RightsDecision`, which K03's tests describe (`backend/models/tests/context/rights_decisions/test_rights_decision.py`). It is the answer of `allowed(user, action, record)` ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)).\n\nIt lives in `erp_context/models/rights/rights_decision.py` and is frozen with `extra=\"forbid\"`. Fields: `allowed: bool`, which refuses a non-bool, and `reason: Optional[RefusalReason] = None`, with `RefusalReason` from `erp_models.context.enums`. A `model_validator(mode=\"after\")` raises `SERightsDecisionInconsistent` when `allowed` is true with a reason, or false without one.\n\nThe field exceptions `SERightsDecisionInvalidAllowed`, `SERightsDecisionInvalidReason` and `SERightsDecisionInconsistent`, and the model base `SEInvalidRightsDecisionException` (subclassing T0.04's model base), each have their own file under `models/rights/exceptions/`. They are re-exported through a sorted `__all__`.\n\nFollow AGENT.md \"Pydantic models\" and \"Exceptions\". The `exceptions/` entry in files means every file under that folder.",
     "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/models/rights -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/models/rights`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
     "wave": 3
   },
@@ -1066,9 +1066,9 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     ],
     "files": [
       "backend/shared/context/src/erp_context/storage/context/__init__.py",
-      "backend/shared/context/src/erp_context/storage/context/request_context_store.py"
+      "backend/shared/context/src/erp_context/storage/request_contexts/request_context.py"
     ],
-    "brief": "Implement `RequestContextStore` in `erp_context/storage/context/request_context_store.py`, as K04's tests describe (`backend/shared/context/tests/storage/context/test_request_context_store.py`). It is where the storage layer of every service reads the company of the current request, so that the company context reaches storage ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)). It sits in the `storage` layer of [D438](docs/specs/06-decisions/technical/d438-repository-layout.md) and imports only `models`.\n\nThe ContextVar is a `ClassVar` named `CURRENT`, of type `ContextVar[Optional[RequestContext]]` with default `None`, declared above the constructor. Nothing sits at module level. The methods are instance methods, never `@staticmethod`: `set(context) -> Token`, `get() -> Optional[RequestContext]` and `reset(token) -> None`.\n\nIt is a one-line holder, so it stays silent: the service layer logs. Give it Google docstrings and the AGENT.md banners, and explain in `Notes:` why a ContextVar keeps concurrent requests apart.",
+    "brief": "Implement `RequestContextStore` in `erp_context/storage/context/request_context_store.py`, as K04's tests describe (`backend/shared/context/tests/storage/request_contexts/test_request_context.py`). It is where the storage layer of every service reads the company of the current request, so that the company context reaches storage ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)). It sits in the `storage` layer of [D438](docs/specs/06-decisions/technical/d438-repository-layout.md) and imports only `models`.\n\nThe ContextVar is a `ClassVar` named `CURRENT`, of type `ContextVar[Optional[RequestContext]]` with default `None`, declared above the constructor. Nothing sits at module level. The methods are instance methods, never `@staticmethod`: `set(context) -> Token`, `get() -> Optional[RequestContext]` and `reset(token) -> None`.\n\nIt is a one-line holder, so it stays silent: the service layer logs. Give it Google docstrings and the AGENT.md banners, and explain in `Notes:` why a ContextVar keeps concurrent requests apart.",
     "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/storage -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/storage`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
     "wave": 4
   },
@@ -1083,10 +1083,10 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "files": [
       "backend/shared/context/src/erp_context/api/problems/__init__.py",
       "backend/shared/context/src/erp_context/api/problems/problem_builder.py",
-      "backend/shared/context/src/erp_context/api/problems/problem_response.py"
+      "backend/shared/context/src/erp_context/api/problems/problem.py"
     ],
     "brief": "Implement the building of problem+json refusals in `erp_context/api/problems/`, as K06's tests describe (`backend/shared/context/tests/api/problems/test_problem_builder.py` and `test_problem_response.py`). A refused call gets a problem+json body with its code and no secret ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) criteria 1 and 2, [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md), [D122](docs/specs/06-decisions/ux/d122-error-message-standard.md)).\n\nThe classes:\n- `ProblemBuilder(catalog: RefusalCatalog, logger: Optional[Logger] = None)`. `build(error: SEAccessError, request_id: Optional[str]) -> Problem` takes every field from `catalog.code_for(error.reason)`, and `instance=request_id`. It never copies the error's message or any request value into the body. It logs the code at DEBUG.\n- `ProblemResponse(JSONResponse)`: `media_type = \"application/problem+json\"`. `@classmethod of(problem) -> ProblemResponse` uses `status_code=problem.status` and `content=problem.model_dump(exclude_none=True)`. It is a data holder and stays silent.\n\nThe `api` layer imports `models` only here. Follow AGENT.md: Google docstrings, the banners, the logger as the last constructor argument, and lazy log arguments.",
-    "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/api/problems/test_problem_builder.py backend/shared/context/tests/api/problems/test_problem_response.py -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/api/problems`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
+    "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/api/problems/test_problem_builder.py backend/shared/context/tests/api/problems/test_problem.py -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/api/problems`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
     "wave": 4
   },
   {
@@ -1101,8 +1101,8 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     ],
     "files": [
       "backend/shared/context/src/erp_context/service/rights/__init__.py",
-      "backend/shared/context/src/erp_context/service/rights/policy.py",
-      "backend/shared/context/src/erp_context/service/rights/rights_service.py"
+      "backend/shared/context/src/erp_context/service/policies/policy.py",
+      "backend/shared/context/src/erp_context/service/rights/rights.py"
     ],
     "brief": "Implement the policy decision library in `erp_context/service/rights/`, as K05's tests describe (`backend/shared/context/tests/service/rights/`). It provides `allowed(user, action, record)`, evaluated by one library in every service ([I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md), [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md), [D414](docs/specs/06-decisions/technical/d414-security-design.md)). It denies by default, and every refusal is logged with who, what and why ([REQ-T02-06](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md) criterion 1). The library holds no business rules ([D406](docs/specs/06-decisions/technical/d406-back-end.md)): it evaluates the policies that services give it, and ships none.\n\n`Policy` is an ABC with the abstract method `vote(user: UserContext, action: str, record: RecordRef) -> PolicyEffect`.\n\n`RightsService(policies: List[Policy], catalog: RefusalCatalog, logger: Optional[Logger] = None)` has these methods:\n- `decide(user, action, record) -> RightsDecision`, with these rules in order:\n  1. A record whose company differs from the user's gets `OTHER_COMPANY`.\n  2. Any `DENY` vote gets `POLICY_DENIED`.\n  3. Any `ALLOW` vote allows.\n  4. Otherwise `NO_POLICY`.\n  Use `match` on `PolicyEffect`.\n- `allowed(...) -> bool`, which returns `decide(...).allowed`.\n- `enforce(...) -> None`, which logs at ERROR and raises `SEAccessDeniedError(reason, message)` when refused.\n\n`decide` logs every refusal at WARNING, one line with lazy arguments: the code (`catalog.code_for(reason).code`), the reason, the user id, the company id, the action, the record type and the record id. It logs allowed decisions at DEBUG. It never logs record content or anything typed by a user beyond those ids. Explain in `Notes:` why deny wins and why the default is a refusal.\n\nFollow AGENT.md: the logger last, Google docstrings, banners, and one class per file.",
     "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/service/rights -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/service`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
@@ -1139,9 +1139,9 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     ],
     "files": [
       "backend/shared/context/src/erp_context/service/context/__init__.py",
-      "backend/shared/context/src/erp_context/service/context/company_context_service.py"
+      "backend/shared/context/src/erp_context/service/company_contexts/company_context.py"
     ],
-    "brief": "Implement `CompanyContextService` in `erp_context/service/context/company_context_service.py`, as K04's tests describe (`backend/shared/context/tests/service/context/test_company_context_service.py`). It is how the api layer binds the company and the user of a request, and how the service layer reads them, so that the context is checked in each service ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)).\n\n`CompanyContextService(store: RequestContextStore, logger: Optional[Logger] = None)` has these methods:\n- `bind(context: RequestContext) -> Token`: logs at DEBUG the company id and the request id, never the user's token.\n- `release(token) -> None`: DEBUG.\n- `peek() -> Optional[RequestContext]`: silent.\n- `current() -> RequestContext`: raises `SEAccessNoCompanyError(RefusalReason.NO_COMPANY, message)` after an ERROR log when nothing is bound.\n\nThe `service` layer imports `storage` and `models` only ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)). Follow AGENT.md: Google docstrings, the banners, the logger last, and messages written with the exception-and-log-messages skill.",
+    "brief": "Implement `CompanyContextService` in `erp_context/service/context/company_context_service.py`, as K04's tests describe (`backend/shared/context/tests/service/company_contexts/test_company_context.py`). It is how the api layer binds the company and the user of a request, and how the service layer reads them, so that the context is checked in each service ([REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md), [D405](docs/specs/06-decisions/technical/d405-architecture-and-scalability.md)).\n\n`CompanyContextService(store: RequestContextStore, logger: Optional[Logger] = None)` has these methods:\n- `bind(context: RequestContext) -> Token`: logs at DEBUG the company id and the request id, never the user's token.\n- `release(token) -> None`: DEBUG.\n- `peek() -> Optional[RequestContext]`: silent.\n- `current() -> RequestContext`: raises `SEAccessNoCompanyError(RefusalReason.NO_COMPANY, message)` after an ERROR log when nothing is bound.\n\nThe `service` layer imports `storage` and `models` only ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)). Follow AGENT.md: Google docstrings, the banners, the logger last, and messages written with the exception-and-log-messages skill.",
     "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/service/context -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/service`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
     "wave": 5
   },
@@ -1156,7 +1156,7 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     ],
     "files": [
       "backend/shared/context/src/erp_context/api/middleware/__init__.py",
-      "backend/shared/context/src/erp_context/api/middleware/company_context_middleware.py"
+      "backend/shared/context/src/erp_context/api/company_contexts/company_context_middleware.py"
     ],
     "brief": "Implement `CompanyContextMiddleware` in `erp_context/api/middleware/company_context_middleware.py`, as K06's tests describe (`backend/shared/context/tests/api/middleware/`). It reads the company and the user of each request, and refuses a request without a company (TICKET.md criterion 1, [REQ-T01-02](docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md) criterion 1). The refusal is problem+json with its code and no secret ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md), [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md)), and it is logged for the audit ([REQ-T02-06](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-06-refusals-audited.md)). The framework is FastAPI and Starlette ([D406](docs/specs/06-decisions/technical/d406-back-end.md)).\n\nIt is a pure ASGI class, `CompanyContextMiddleware(app, config: ContextConfig, context: CompanyContextService, builder: ProblemBuilder, logger: Optional[Logger] = None)`, with `async __call__(scope, receive, send)`. Use a pure ASGI class, not `BaseHTTPMiddleware`, so that the ContextVar is the one the route runs in.\n- `lifespan` passes through unchanged.\n- Any scope other than `http` and `lifespan` is refused. A `websocket` is closed with code 1008, and logged.\n- An `http` request on a path of `config.public_paths` passes through.\n- Otherwise the middleware reads `config.company_header` and `config.user_header`, and `config.request_header`, or generates a `uuid4` hex request id when it is missing.\n- A missing company, or one the company id type refuses, raises internally and answers `ProblemResponse.of(builder.build(SEAccessNoCompanyError(...), request_id))`. A missing user does the same with `SEAccessNoUserError`. The app is never called.\n- Each refusal is logged at WARNING with the code, the reason, the method, the path and the user id when known. It never logs a header value other than these ids, and never the raw invalid company value: log only that it was invalid.\n- When accepted, it binds the `RequestContext` through `context.bind`, calls the app, and releases it in `finally`.\n\nThe `api` layer imports `service` and `models` only, never `storage` ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)), and holds no business rules. Follow AGENT.md: catch only the specific `SE` exceptions, Google docstrings, the banners, and the logger last.",
     "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/api/middleware -n 2` passes. `uv run ruff check backend/shared/context/src/erp_context/api`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
@@ -1175,9 +1175,9 @@ Regenerate uv.lock so that it is the lock of the shared branch's commit (HEAD of
     "files": [
       "backend/shared/context/src/erp_context/api/rights/__init__.py",
       "backend/shared/context/src/erp_context/api/rights/rights_guard.py",
-      "backend/shared/context/src/erp_context/api/problems/refusal_handler.py"
+      "backend/shared/context/src/erp_context/api/refusal_handlers/refusal_handler.py"
     ],
-    "brief": "Implement the HTTP path of the rights decision, as K07's tests describe (`backend/shared/context/tests/api/rights/` and `backend/shared/context/tests/api/problems/test_refusal_handler.py`). The same user, action and record must give the same decision from HTTP and from a direct call (TICKET.md criterion 2, [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md) criterion 1, [I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md)). A refusal is answered as problem+json ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md), [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md)).\n\nThe classes:\n- `RightsGuard(rights: RightsService, context: CompanyContextService, logger: Optional[Logger] = None)`, in `api/rights/rights_guard.py`. `check(action: str, record: RecordRef) -> None` gets the user from `context.current().user` and delegates to `rights.enforce(user, action, record)`. It holds no rule of its own, so both paths share one decision. It logs at DEBUG.\n- `RefusalHandler(builder: ProblemBuilder, context: CompanyContextService, logger: Optional[Logger] = None)`, in `api/problems/refusal_handler.py`. `async __call__(request, error: SEAccessError) -> ProblemResponse` is registered with `app.add_exception_handler(SEAccessError, handler)`. It builds the problem with the request id of `context.peek()` and logs the code at INFO. The refusal itself was already logged by `RightsService`.\n\nThe `api` layer imports `service` and `models` only ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)). Follow AGENT.md: docstrings, banners, the logger last, and async methods after the sync ones.",
+    "brief": "Implement the HTTP path of the rights decision, as K07's tests describe (`backend/shared/context/tests/api/rights/` and `backend/shared/context/tests/api/refusal_handlers/test_refusal_handler.py`). The same user, action and record must give the same decision from HTTP and from a direct call (TICKET.md criterion 2, [REQ-T02-02](docs/specs/03-technical/t02-identity-and-access/requirements/req-t02-02-policies-one-library.md) criterion 1, [I-T02-02](docs/specs/03-technical/t02-identity-and-access/interfaces/i-t02-02-policy-decision-library.md)). A refusal is answered as problem+json ([REQ-T05-03](docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md), [D410](docs/specs/06-decisions/technical/d410-api-style-and-auth.md)).\n\nThe classes:\n- `RightsGuard(rights: RightsService, context: CompanyContextService, logger: Optional[Logger] = None)`, in `api/rights/rights_guard.py`. `check(action: str, record: RecordRef) -> None` gets the user from `context.current().user` and delegates to `rights.enforce(user, action, record)`. It holds no rule of its own, so both paths share one decision. It logs at DEBUG.\n- `RefusalHandler(builder: ProblemBuilder, context: CompanyContextService, logger: Optional[Logger] = None)`, in `api/problems/refusal_handler.py`. `async __call__(request, error: SEAccessError) -> ProblemResponse` is registered with `app.add_exception_handler(SEAccessError, handler)`. It builds the problem with the request id of `context.peek()` and logs the code at INFO. The refusal itself was already logged by `RightsService`.\n\nThe `api` layer imports `service` and `models` only ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)). Follow AGENT.md: docstrings, banners, the logger last, and async methods after the sync ones.",
     "done_when": "`uv run --package erp-context pytest backend/shared/context/tests/api -n 2` passes, which includes the parity test. `uv run --package erp-context pytest backend/shared/context/tests -n 2`, `uv run ruff check backend/shared/context`, `uv run mypy backend/shared/context/src` and `uv run pytest tests/conventions -n 2` pass.",
     "wave": 6
   },

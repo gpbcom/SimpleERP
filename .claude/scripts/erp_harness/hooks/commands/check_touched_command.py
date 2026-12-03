@@ -5,7 +5,7 @@ import json
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
@@ -16,31 +16,11 @@ from erp_harness.hooks.touched.selection.check_selectors import CheckSelectors
 from erp_harness.hooks.touched.touched_checks_runner import TouchedChecksRunner
 from erp_harness.hooks.touched.touched_scripts import TouchedScripts
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
+from erp_harness.models.json_types import JsonTypes
 
 
 class CheckTouchedCommand(HarnessCommand):
     """The SubagentStop hook ``check_touched.py [--dry-run]``: check a worker's own changes before it hands back.
-
-    Run, when a worker agent stops, the checks its own changes call for, and send what fails back to it (TKT-13).
-
-    The checks come from ``.claude/hooks/layer-checks.json``. A rule picks the files it checks with a ``match`` regex, a
-    ``select`` selector (``python-tests``, ``frontends``, ``pnpm-workspace``, ``test-roots``), or both. A rule with
-    ``builtin`` is checked by the hook itself: ``ownership`` (a file another open ticket owns, TKT-16) and ``structure``
-    (a folder over the limit of AGENT.md once the open tickets are merged), for a ticket's worker only.
-
-    The checks run in the worker's own worktree, never in a clean tree: ruff on the changed files, mypy on the changed
-    packages, the tests of the changed parts only (each package's own ``tests/``, the changed repository test folders,
-    ``tests/conventions`` for package or harness code, never the whole ``tests/``), the front ends' checks, and
-    ``pnpm install`` only where ``node_modules`` is missing. The verifier's ``checks.py`` stays the full gate (TKT-6).
-    A change made only of documentation (Markdown, ``docs/``, a ``README``, ``.graphify/``) runs nothing at all. The
-    commands hold one of the machine's heavy-work slots (``ERP_HEAVY_SLOTS``, shared with ``checks.py``), each in a
-    process group of its own (TKT-27). A change made only of tests (Markdown aside) runs no test: it loads them, and an
-    import of code not written yet is expected (TKT-4, TKT-19). A missing tool is a note, never a failure.
-
-    Usage: Claude Code runs it when a sub-agent stops, with the payload on stdin: ``python3
-    .claude/hooks/check_touched.py [--dry-run]``. Outside a linked worktree it does nothing. It exits 0 when nothing
-    blocks the worker, and 2, with the failures on stderr, to send it back, at most ``max_blocks`` times; ``--dry-run``
-    prints the checks it would run.
 
     Attributes:
         DRY_RUN_OPTION (str): The option that prints the checks instead of running them.
@@ -56,6 +36,29 @@ class CheckTouchedCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Run, when a worker agent stops, the checks its own changes call for, and send what fails back to it (TKT-13).
+
+        The checks come from ``.claude/hooks/layer-checks.json``. A rule picks the files it checks with a ``match``
+        regex, a ``select`` selector (``python-tests``, ``frontends``, ``pnpm-workspace``, ``test-roots``), or both. A
+        rule with ``builtin`` is checked by the hook itself: ``ownership`` (a file another open ticket owns, TKT-16) and
+        ``structure`` (a folder over the limit of AGENT.md once the open tickets are merged), for a ticket's worker
+        only.
+
+        The checks run in the worker's own worktree, never in a clean tree: ruff on the changed files, mypy on the
+        changed packages, the tests of the changed parts only (each package's own ``tests/``, the changed repository
+        test folders, ``tests/conventions`` for package or harness code, never the whole ``tests/``), the front ends'
+        checks, and ``pnpm install`` only where ``node_modules`` is missing. The verifier's ``checks.py`` stays the full
+        gate (TKT-6). A change made only of documentation (Markdown, ``docs/``, a ``README``, ``.graphify/``) runs
+        nothing at all. The commands hold one of the machine's heavy-work slots (``ERP_HEAVY_SLOTS``, shared with
+        ``checks.py``), each in a process group of its own (TKT-27). A change made only of tests (Markdown aside) runs
+        no test: it loads them, and an import of code not written yet is expected (TKT-4, TKT-19). A missing tool is a
+        note, never a failure.
+
+        Usage: Claude Code runs it when a sub-agent stops, with the payload on stdin: ``python3
+        .claude/hooks/check_touched.py [--dry-run]``. Outside a linked worktree it does nothing. It exits 0 when nothing
+        blocks the worker, and 2, with the failures on stderr, to send it back, at most ``max_blocks`` times;
+        ``--dry-run`` prints the checks it would run.
+
         - It runs in a worker's linked worktree only: elsewhere it does nothing and exits 0 (TKT-13).
         - **A failure goes back to the worker at most ``max_blocks`` times** (2 by default), then the verifier
           decides. A missing tool is a note, never a failure.
@@ -103,13 +106,13 @@ class CheckTouchedCommand(HarnessCommand):
             return 0
 
     def _verdict(
-        self, git_dir: Path, catalogue: Dict[str, object], failures: List[Tuple[str, str]]
+        self, git_dir: Path, catalogue: JsonTypes.Object, failures: List[Tuple[str, str]]
     ) -> Tuple[int, List[str]]:
         """Return the exit code of the hook and what it prints last on stderr, and count the worker's blocks.
 
         Args:
             git_dir (Path): The worker's git directory.
-            catalogue (Dict[str, object]): The catalogue.
+            catalogue (JsonTypes.Object): The catalogue.
             failures (List[Tuple[str, str]]): The blocking failures.
 
         Returns:

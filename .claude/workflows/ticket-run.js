@@ -584,19 +584,21 @@ phase('Gate')
 // .../api/http/app_builder.py", which T1.06 never built, and K26 owned the README of backend/services/, which T1.37
 // had removed. A stale path stops the run here, before prepare and any wave, for the person to fix the plan. With
 // --force (a prerequisite may not be merged) its problems are noted and the run goes on.
+// TKT-7: the outline is not a gate step. A haiku runner does not relay a 28.6 KB line word for word: T1.44's 83 tasks
+// stopped its run three times at the gate, the runner summing the outline up in place of copying it. It is read after the
+// gate's verdicts in OUTLINE_PARTS slices (plan.py outline --part I/N), each in its own runner call, joined by task id.
 // TKT-7: status and prepare run --brief. The gate reads their integrated tasks, home and tree, never the ticket's own
 // files, which a ticket of about 90 files printed twice, some 40 KB that overflowed the runner (gap 5 of T1.17).
 const PLAN_FILE = `docs/tickets/${ID}/PLAN.md`
 const REVIEW_STATE = `docs/tickets/${ID}/tests-evidences/review-findings.json`
 const GATE_STEPS = [
   { name: 'status', command: `grep -m1 '^\\*\\*Plan:\\*\\*' ${PLAN_FILE}; grep -m1 '^\\*\\*Push:\\*\\*' ${PLAN_FILE}; grep -qx '\\*\\*Plan:\\*\\* 🟢 Approved[[:space:]]*' ${PLAN_FILE}` },
-  { name: 'outline', command: `python3 .claude/scripts/tickets/plan.py outline --ticket ${ID}` },
   { name: 'integrated', command: `python3 .claude/scripts/tickets/ticket_tree.py status --ticket ${ID} --brief` },
   { name: 'review', command: `cat ${REVIEW_STATE}` },
   { name: 'plan', command: `python3 .claude/skills/ticket/scripts/check_plan.py ${ID}` },
   { name: 'start', command: `python3 .claude/scripts/tickets/tickets.py check --ticket ${ID}${FORCE ? ' --force' : ''}` },
   { name: 'paths', command: `python3 .claude/skills/ticket/scripts/check_plan_paths.py ${ID}`, when: ['plan'] },
-  { name: 'prepare', command: `python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID} --brief`, when: ['status', 'outline', 'integrated', 'plan', 'start', ...(FORCE ? [] : ['paths'])] },
+  { name: 'prepare', command: `python3 .claude/scripts/tickets/ticket_tree.py prepare --ticket ${ID} --brief`, when: ['status', 'integrated', 'plan', 'start', ...(FORCE ? [] : ['paths'])] },
   { name: 'board', command: `python3 .claude/scripts/github/board.py move --ticket ${ID} --status running`, when: ['prepare'] },
 ]
 const gate = await runSteps('', GATE_STEPS, { label: `gate ${ID}` })
@@ -628,10 +630,18 @@ if (!pathsCheck.passed && !FORCE) {
       `then run /ticket-run ${ID} again (TKT-11).` }
 }
 if (!pathsCheck.passed) note(`Started with --force despite stale plan paths: ${pathsCheck.problems.join(' / ') || 'check_plan_paths.py did not report'}`, '👤 person', '⚠️')
-const outline = gate.outline.exit_code === 0 ? jsonOf(gate.outline.output) : null
+const OUTLINE_PARTS = 3
+const outlineParts = await Promise.all(Array.from({ length: OUTLINE_PARTS }, (_, i) => runSteps('', [
+  { name: 'outline', command: `python3 .claude/scripts/tickets/plan.py outline --ticket ${ID} --part ${i + 1}/${OUTLINE_PARTS}` },
+], { label: `outline ${i + 1}/${OUTLINE_PARTS} ${ID}` })))
+const outlineRead = outlineParts.map(p => (p && p.outline.exit_code === 0 ? jsonOf(p.outline.output) : null))
+const outlineById = new Map()
+outlineRead.forEach(p => (Array.isArray(p) ? p : []).forEach(t => { if (t && t.id && !outlineById.has(t.id)) outlineById.set(t.id, t) }))
+const outline = outlineRead.every(Array.isArray) ? [...outlineById.values()] : null
 const integratedState = gate.integrated.exit_code === 0 ? jsonOf(gate.integrated.output) : null
 if (!Array.isArray(outline) || !outline.length || !integratedState) {
-  return { ticket: ID, stopped: 'The plan outline or the integrated tasks could not be read', problems: [...gate.outline.output, ...gate.integrated.output] }
+  const outlineLines = outlineParts.flatMap((p, i) => (p ? p.outline.output : [`outline part ${i + 1}/${OUTLINE_PARTS}: its runner reported nothing twice`]))
+  return { ticket: ID, stopped: 'The plan outline or the integrated tasks could not be read', problems: [...outlineLines, ...gate.integrated.output] }
 }
 // TKT-7: plan.py outline groups each task's files by folder ({ "dir/": ["name"] }) to stay under the runner's limit.
 const tasks = outline.map(t => ({ ...t, files: Array.isArray(t.files) ? t.files : Object.entries(t.files || {}).flatMap(([dir, names]) => names.map(n => dir + n)) }))

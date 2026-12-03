@@ -4,12 +4,12 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Dict
 
 # Third-party imports
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.work_contract.cli.helpers import (
     APPROVAL_LABEL,
     LATER,
@@ -24,7 +24,7 @@ from tests.harness.work_contract.cli.helpers import (
 
 
 class TestWorkContractJson:
-    def answer(self, tmp_path: Path, command: str, *args: str, now: bool = False) -> Dict[str, object]:
+    def answer(self, tmp_path: Path, command: str, *args: str, now: bool = False) -> JsonTypes.Object:
         result = run(tmp_path, command, *args, now=LATER if now else None)
         assert result.returncode == 0, result.stderr
         lines = result.stdout.splitlines()

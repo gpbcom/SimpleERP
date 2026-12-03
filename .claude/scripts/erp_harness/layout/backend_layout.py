@@ -8,38 +8,32 @@ from typing import ClassVar, Dict, FrozenSet, List, Optional, Tuple
 
 
 class BackendLayout:
-    """Where the back end's services and Python packages are, in the layout D438 and in the layout D576 alike.
+    """Where the back end's services and Python packages are, in the layout D576.
 
     Attributes:
         BACKEND (str): The folder of the back end.
-        SERVICES (str): The folder of the services in the layout D438, ``backend/services/<service>/``.
-        LIBRARY_FOLDERS (FrozenSet[str]): The folders of ``backend/`` that are no service in either layout.
-        SERVICE_MARKER (str): The file that makes a folder of ``backend/`` a service in the layout D576.
+        LIBRARY_FOLDERS (FrozenSet[str]): The folders of ``backend/`` that are no service.
+        SERVICE_MARKER (str): The file that makes a folder of ``backend/`` a service.
         MANIFEST (str): The manifest of a Python package.
         PACKAGE_GLOBS (Tuple[str, ...]): The Python package folders that are no service: the shared models, the shared
             libraries, the plugins and the plugin SDK.
-        SERVICE_AREA (str): The regular expression of a service folder in a text, in either layout.
+        SERVICE_AREA (str): The regular expression of a service folder in a text.
         root (Path): The tree read.
         logger (Logger): Logger instance.
 
     Notes:
-        - **A service is ``backend/services/<name>/`` or ``backend/<name>/`` holding a ``Dockerfile``**, ``models``,
-          ``shared`` and ``services`` left out (D576): both layouts hold while the services move (T1.37 to T1.44), so
-          that no harness change is needed when they do.
+        - **A service is ``backend/<name>/`` holding a ``Dockerfile``**, ``models`` and ``shared`` left out (D576).
         - The text methods (``is_service_folder``, ``service_of``) read a path alone, for the areas a ticket or a plan
           names before the folder exists; the disk methods read the tree.
         - The class is silent, because it runs for every path a command reads.
     """
 
     BACKEND: ClassVar[str] = "backend"
-    SERVICES: ClassVar[str] = "backend/services"
-    LIBRARY_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"models", "shared", "services"})
+    LIBRARY_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"models", "shared"})
     SERVICE_MARKER: ClassVar[str] = "Dockerfile"
     MANIFEST: ClassVar[str] = "pyproject.toml"
     PACKAGE_GLOBS: ClassVar[Tuple[str, ...]] = ("backend/models", "backend/shared/*", "plugins/*", "sdk")
-    SERVICE_AREA: ClassVar[str] = (
-        r"backend/services/[\w-]+|backend/(?!(?:models|shared|services)(?![\w-]))[\w-]+(?!\.\w)"
-    )
+    SERVICE_AREA: ClassVar[str] = r"backend/(?!(?:models|shared)(?![\w-]))[\w-]+(?!\.\w)"
 
     def __init__(self, root: Path, logger: Optional[Logger] = None) -> None:
         """Create the reading of one tree.
@@ -56,7 +50,14 @@ class BackendLayout:
     ############################
 
     def _visible(self, name: str) -> bool:
-        """Tell whether a folder name is neither hidden nor a ``_`` template."""
+        """Tell whether a folder name is neither hidden nor a ``_`` template.
+
+        Args:
+            name (str): The name of a folder.
+
+        Returns:
+            bool: ``True`` when the folder is neither hidden nor a template.
+        """
         return bool(name) and not name.startswith((".", "_"))
 
     ############################
@@ -64,17 +65,15 @@ class BackendLayout:
     ############################
 
     def is_service_folder(self, folder: str) -> bool:
-        """Tell whether a folder, read as text, is a service folder of either layout.
+        """Tell whether a folder, read as text, is a service folder.
 
         Args:
             folder (str): The folder, relative to the root.
 
         Returns:
-            bool: True for ``backend/services/<name>`` and for ``backend/<name>`` that is no library folder.
+            bool: True for ``backend/<name>`` that is no library folder.
         """
         parts = folder.strip("/").split("/")
-        if len(parts) == 3 and "/".join(parts[:2]) == self.SERVICES:
-            return self._visible(parts[2]) and "." not in parts[2]
         return (
             len(parts) == 2
             and parts[0] == self.BACKEND
@@ -84,45 +83,35 @@ class BackendLayout:
         )
 
     def service_of(self, path: str) -> Optional[str]:
-        """Return the service folder a path, read as text, sits in, in either layout.
+        """Return the service folder a path, read as text, sits in.
 
         Args:
             path (str): A file or a folder, relative to the root.
 
         Returns:
-            Optional[str]: ``backend/services/<name>`` or ``backend/<name>``, or None outside every service.
+            Optional[str]: ``backend/<name>``, or None outside every service.
         """
         parts = path.strip("/").split("/")
-        for depth in (3, 2):
-            folder = "/".join(parts[:depth])
-            if len(parts) >= depth and self.is_service_folder(folder):
-                return folder
-        return None
+        folder = "/".join(parts[:2])
+        return folder if len(parts) >= 2 and self.is_service_folder(folder) else None
 
     def service_folders(self) -> List[str]:
-        """Return the service folders of the tree, in either layout.
+        """Return the service folders of the tree.
 
         Returns:
             List[str]: The folders relative to the root, sorted.
 
         Notes:
-            Every visible folder of ``backend/services/`` counts, as the glob ``backend/services/*`` did; a folder of
-            ``backend/`` counts only when it holds a ``Dockerfile``.
+            A folder of ``backend/`` counts only when it holds a ``Dockerfile``.
         """
-        found: List[str] = []
-        services = self.root / self.SERVICES
-        if services.is_dir():
-            found += [f"{self.SERVICES}/{p.name}" for p in services.iterdir() if p.is_dir() and self._visible(p.name)]
         backend = self.root / self.BACKEND
-        if backend.is_dir():
-            found += [
-                f"{self.BACKEND}/{p.name}"
-                for p in backend.iterdir()
-                if p.is_dir()
-                and self.is_service_folder(f"{self.BACKEND}/{p.name}")
-                and (p / self.SERVICE_MARKER).is_file()
-            ]
-        return sorted(found)
+        if not backend.is_dir():
+            return []
+        return sorted(
+            f"{self.BACKEND}/{p.name}"
+            for p in backend.iterdir()
+            if p.is_dir() and self.is_service_folder(f"{self.BACKEND}/{p.name}") and (p / self.SERVICE_MARKER).is_file()
+        )
 
     def package_folders(self) -> List[str]:
         """Return every Python package folder of the tree: the shared models, the libraries, the services, the plugins.
@@ -134,7 +123,7 @@ class BackendLayout:
         return sorted({folder for folder in found if (self.root / folder).is_dir()} | set(self.service_folders()))
 
     def package_of(self, path: str) -> Optional[str]:
-        """Return the Python package folder a path, read as text, belongs to, in either layout.
+        """Return the Python package folder a path, read as text, belongs to.
 
         Args:
             path (str): A file, relative to the root.

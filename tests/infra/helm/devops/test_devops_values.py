@@ -7,12 +7,14 @@ from typing import ClassVar, Dict, List, Tuple
 import pytest
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 
 class TestDevopsValues:
     ROOT: ClassVar[Path] = Path(__file__).resolve().parents[4]
     HELM: ClassVar[Path] = ROOT / "infra" / "helm"
     CHART: ClassVar[Path] = HELM / "charts" / "devops"
-    DEFAULTS: ClassVar[Dict[str, object]] = {
+    DEFAULTS: ClassVar[JsonTypes.Object] = {
         "enabled": True,
         "replicaCount": 1,
         "env": {},
@@ -28,7 +30,7 @@ class TestDevopsValues:
         "tag": "",
         "pullPolicy": "IfNotPresent",
     }
-    EXPECTED: ClassVar[Dict[str, object]] = {
+    EXPECTED: ClassVar[JsonTypes.Object] = {
         "image.name": "devops",
         "containerPort": 8000,
         "service.port": 8000,
@@ -45,12 +47,12 @@ class TestDevopsValues:
         r"password|passwd|secret|token|credential|private_?key|api_?key", re.IGNORECASE
     )
 
-    def load(self, path: Path) -> Dict[str, object]:
+    def load(self, path: Path) -> JsonTypes.Object:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert isinstance(data, dict)
         return data
 
-    def lookup(self, data: object, dotted: str) -> Tuple[bool, object]:
+    def lookup(self, data: JsonTypes.Value, dotted: str) -> Tuple[bool, JsonTypes.Value]:
         current = data
         for part in dotted.split("."):
             if not isinstance(current, dict) or part not in current:
@@ -58,7 +60,7 @@ class TestDevopsValues:
             current = current[part]
         return True, current
 
-    def walk(self, data: object, prefix: str = "") -> List[str]:
+    def walk(self, data: JsonTypes.Value, prefix: str = "") -> List[str]:
         found: List[str] = []
         if isinstance(data, dict):
             for key, value in data.items():

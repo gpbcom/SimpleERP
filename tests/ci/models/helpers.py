@@ -4,15 +4,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict
 
-# A small workspace in both layouts: the models library, two libraries and two services, one of each layout.
+# A small workspace: the models library, two libraries and two services (layout D576).
 # ``erp-outbox`` imports ``events/envelope.py``, which imports ``events/stamps.py`` (relative import); ``sales``
-# imports ``erp_models.money`` (re-exported by ``money/__init__.py``) and depends on ``erp-outbox``; ``billing``, a
-# service of the layout D576, imports the submodule ``paging.cursor_page``; nothing imports ``ids/company_id.py``.
+# imports ``erp_models.money`` (re-exported by ``money/__init__.py``) and depends on ``erp-outbox``; ``billing``
+# imports the submodule ``paging.cursor_page``; nothing imports ``ids/company_id.py``.
 MODELS = "backend/models"
 SOURCE = "backend/models/src/erp_models"
 OUTBOX = "backend/shared/outbox"
 LOGGING = "backend/shared/logging"
-SALES = "backend/services/sales"
+SALES = "backend/sales"
 BILLING = "backend/billing"
 WORKSPACE: Dict[str, str] = {
     f"{MODELS}/pyproject.toml": "[project]\nname = 'erp-models'\n",

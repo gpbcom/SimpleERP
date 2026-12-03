@@ -1,0 +1,187 @@
+moves:
+  - from: frontend/devops/src/api/duplicatesClient.ts
+    to: frontend/devops/src/api/duplicates/duplicatesClient.ts
+  - from: frontend/devops/src/api/intakeClient.ts
+    to: frontend/devops/src/api/intake/intakeClient.ts
+  - from: frontend/devops/src/api/intakeError.ts
+    to: frontend/devops/src/api/intake/intakeError.ts
+  - from: frontend/devops/src/api/intakeTypes.ts
+    to: frontend/devops/src/api/intake/intakeTypes.ts
+  - from: frontend/devops/src/api/triagesClient.ts
+    to: frontend/devops/src/api/triages/triagesClient.ts
+  - from: frontend/devops/src/api/types/duplicates.ts
+    to: frontend/devops/src/api/duplicates/duplicatesTypes.ts
+  - from: frontend/devops/src/api/types/triages.ts
+    to: frontend/devops/src/api/triages/triagesTypes.ts
+  - from: frontend/devops/src/components/CountChart.vue
+    to: frontend/devops/src/components/shared/CountChart.vue
+  - from: frontend/devops/src/components/DataTable.vue
+    to: frontend/devops/src/components/shared/DataTable.vue
+  - from: frontend/devops/src/components/EmptyState.vue
+    to: frontend/devops/src/components/shared/EmptyState.vue
+  - from: frontend/devops/src/components/ErrorMessage.vue
+    to: frontend/devops/src/components/shared/ErrorMessage.vue
+  - from: frontend/devops/src/components/FacetPanel.vue
+    to: frontend/devops/src/components/shared/FacetPanel.vue
+  - from: frontend/devops/src/components/FormField.vue
+    to: frontend/devops/src/components/shared/FormField.vue
+  - from: frontend/devops/src/components/KpiStrip.vue
+    to: frontend/devops/src/components/shared/KpiStrip.vue
+  - from: frontend/devops/src/components/LoadProgress.vue
+    to: frontend/devops/src/components/shared/LoadProgress.vue
+  - from: frontend/devops/src/components/OfflineBanner.vue
+    to: frontend/devops/src/components/shared/OfflineBanner.vue
+  - from: frontend/devops/src/components/PlaceholderRows.vue
+    to: frontend/devops/src/components/shared/PlaceholderRows.vue
+  - from: frontend/devops/src/components/StateBadge.vue
+    to: frontend/devops/src/components/shared/StateBadge.vue
+  - from: frontend/devops/src/components/states/LoadProgress.vue
+    to: frontend/devops/src/components/shared/LoadProgress.vue
+  - from: frontend/devops/src/components/states/OfflineBanner.vue
+    to: frontend/devops/src/components/shared/OfflineBanner.vue
+  - from: frontend/devops/src/components/states/PlaceholderRows.vue
+    to: frontend/devops/src/components/shared/PlaceholderRows.vue
+  - from: frontend/devops/src/components/triage-list/TriageBulkBar.vue
+    to: frontend/devops/src/components/triageList/TriageBulkBar.vue
+  - from: frontend/devops/src/components/triage-list/TriageFacets.vue
+    to: frontend/devops/src/components/triageList/TriageFacets.vue
+  - from: frontend/devops/src/components/triage-list/TriageKpiStrip.vue
+    to: frontend/devops/src/components/triageList/TriageKpiStrip.vue
+  - from: frontend/devops/src/components/triage-list/TriageListTable.vue
+    to: frontend/devops/src/components/triageList/TriageListTable.vue
+  - from: frontend/devops/src/composables/useConnection.ts
+    to: frontend/devops/src/composables/connection/useConnection.ts
+  - from: frontend/devops/src/locales/en/common.json
+    to: frontend/devops/src/locales/shared/common.en.json
+  - from: frontend/devops/src/locales/en/duplicates.json
+    to: frontend/devops/src/locales/duplicates/duplicates.en.json
+  - from: frontend/devops/src/locales/en/intake.json
+    to: frontend/devops/src/locales/intake/intake.en.json
+  - from: frontend/devops/src/locales/en/lists.json
+    to: frontend/devops/src/locales/lists/lists.en.json
+  - from: frontend/devops/src/locales/en/triageBoard.json
+    to: frontend/devops/src/locales/triageBoard/triageBoard.en.json
+  - from: frontend/devops/src/locales/en/triages.json
+    to: frontend/devops/src/locales/triages/triages.en.json
+  - from: frontend/devops/src/locales/en/userTicket.json
+    to: frontend/devops/src/locales/userTicket/userTicket.en.json
+  - from: frontend/devops/src/locales/en/work.json
+    to: frontend/devops/src/locales/work/work.en.json
+  - from: frontend/devops/src/locales/fr/common.json
+    to: frontend/devops/src/locales/shared/common.fr.json
+  - from: frontend/devops/src/locales/fr/duplicates.json
+    to: frontend/devops/src/locales/duplicates/duplicates.fr.json
+  - from: frontend/devops/src/locales/fr/intake.json
+    to: frontend/devops/src/locales/intake/intake.fr.json
+  - from: frontend/devops/src/locales/fr/lists.json
+    to: frontend/devops/src/locales/lists/lists.fr.json
+  - from: frontend/devops/src/locales/fr/triageBoard.json
+    to: frontend/devops/src/locales/triageBoard/triageBoard.fr.json
+  - from: frontend/devops/src/locales/fr/triages.json
+    to: frontend/devops/src/locales/triages/triages.fr.json
+  - from: frontend/devops/src/locales/fr/userTicket.json
+    to: frontend/devops/src/locales/userTicket/userTicket.fr.json
+  - from: frontend/devops/src/locales/fr/work.json
+    to: frontend/devops/src/locales/work/work.fr.json
+  - from: frontend/devops/src/stores/currentRoles.ts
+    to: frontend/devops/src/stores/currentRoles/currentRoles.ts
+  - from: frontend/devops/src/stores/duplicates.ts
+    to: frontend/devops/src/stores/duplicates/duplicates.ts
+  - from: frontend/devops/src/stores/triageBoard.ts
+    to: frontend/devops/src/stores/triageBoard/triageBoard.ts
+  - from: frontend/devops/src/stores/triageList.ts
+    to: frontend/devops/src/stores/triageList/triageList.ts
+  - from: frontend/devops/src/views/agentTeam/AgentRolesListView.vue
+    to: frontend/devops/src/views/agentTeam/agentRoles/AgentRolesListView.vue
+  - from: frontend/devops/src/views/agentTeam/AgentWorkersView.vue
+    to: frontend/devops/src/views/agentTeam/agentWorkers/AgentWorkersView.vue
+  - from: frontend/devops/src/views/agentTeam/CandidateVerificationView.vue
+    to: frontend/devops/src/views/agentTeam/candidateVerification/CandidateVerificationView.vue
+  - from: frontend/devops/src/views/agentTeam/ContractApprovalView.vue
+    to: frontend/devops/src/views/agentTeam/contractApproval/ContractApprovalView.vue
+  - from: frontend/devops/src/views/agentTeam/DraftPullRequestView.vue
+    to: frontend/devops/src/views/agentTeam/draftPullRequest/DraftPullRequestView.vue
+  - from: frontend/devops/src/views/agentTeam/IntegrationView.vue
+    to: frontend/devops/src/views/agentTeam/integration/IntegrationView.vue
+  - from: frontend/devops/src/views/agentTeam/RepairCyclesView.vue
+    to: frontend/devops/src/views/agentTeam/repairCycles/RepairCyclesView.vue
+  - from: frontend/devops/src/views/agentTeam/RunCheckpointsListView.vue
+    to: frontend/devops/src/views/agentTeam/runCheckpoints/RunCheckpointsListView.vue
+  - from: frontend/devops/src/views/agentTeam/RunResumeView.vue
+    to: frontend/devops/src/views/agentTeam/runResume/RunResumeView.vue
+  - from: frontend/devops/src/views/agentTeam/VerificationsListView.vue
+    to: frontend/devops/src/views/agentTeam/verifications/VerificationsListView.vue
+  - from: frontend/devops/src/views/agentTeam/WorkContractView.vue
+    to: frontend/devops/src/views/agentTeam/workContract/WorkContractView.vue
+  - from: frontend/devops/src/views/agentTeam/WorkContractsListView.vue
+    to: frontend/devops/src/views/agentTeam/workContracts/WorkContractsListView.vue
+  - from: frontend/devops/src/views/agentTeam/WorkerHandoffView.vue
+    to: frontend/devops/src/views/agentTeam/workerHandoff/WorkerHandoffView.vue
+  - from: frontend/devops/src/views/agentTeam/WorkerHandoffsListView.vue
+    to: frontend/devops/src/views/agentTeam/workerHandoffs/WorkerHandoffsListView.vue
+  - from: frontend/devops/src/views/agentTeam/shared/StateBadge.vue
+    to: frontend/devops/src/components/shared/StateBadge.vue
+  - from: frontend/devops/src/views/intake/DuplicatesView.vue
+    to: frontend/devops/src/views/duplicates/DuplicatesView.vue
+  - from: frontend/devops/src/views/intake/ReportBugView.vue
+    to: frontend/devops/src/views/reportBug/ReportBugView.vue
+  - from: frontend/devops/src/views/intake/RequestFeatureView.vue
+    to: frontend/devops/src/views/requestFeature/RequestFeatureView.vue
+  - from: frontend/devops/src/views/intake/ScreenshotMasker.vue
+    to: frontend/devops/src/views/reportBug/ScreenshotMasker.vue
+  - from: frontend/devops/src/views/intake/TriageBoardView.vue
+    to: frontend/devops/src/views/triageBoard/TriageBoardView.vue
+  - from: frontend/devops/src/views/intake/UserTicketView.vue
+    to: frontend/devops/src/views/userTicket/UserTicketView.vue
+  - from: frontend/devops/src/views/intake/userTicketRoutes.ts
+    to: frontend/devops/src/views/userTicket/userTicketRoutes.ts
+  - from: frontend/devops/src/views/lists/AggregatedList.vue
+    to: frontend/devops/src/views/shared/AggregatedList.vue
+  - from: frontend/devops/src/views/lists/BugOrFeatureRequestsView.vue
+    to: frontend/devops/src/views/bugOrFeatureRequests/BugOrFeatureRequestsView.vue
+  - from: frontend/devops/src/views/lists/TriagesListView.vue
+    to: frontend/devops/src/views/triages/TriagesListView.vue
+  - from: frontend/devops/src/views/lists/UserFeaturesView.vue
+    to: frontend/devops/src/views/userFeatures/UserFeaturesView.vue
+  - from: frontend/devops/src/views/lists/UserTicketsView.vue
+    to: frontend/devops/src/views/userTickets/UserTicketsView.vue
+  - from: frontend/devops/src/views/work/feature-requests/SpecChecksView.vue
+    to: frontend/devops/src/views/work/featureRequests/SpecChecksView.vue
+  - from: frontend/devops/src/views/work/feature-requests/SpecPullRequestView.vue
+    to: frontend/devops/src/views/work/featureRequests/SpecPullRequestView.vue
+  - from: frontend/devops/src/views/work/feature-requests/SpecsFeatureView.vue
+    to: frontend/devops/src/views/work/featureRequests/SpecsFeatureView.vue
+  - from: frontend/devops/src/views/work/feature-requests/StudyView.vue
+    to: frontend/devops/src/views/work/featureRequests/StudyView.vue
+  - from: frontend/devops/src/work/StateBadge.vue
+    to: frontend/devops/src/components/shared/StateBadge.vue
+  - from: frontend/devops/src/work/useOnline.ts
+    to: frontend/devops/src/network/useOnline.ts
+  - from: frontend/devops/tests/api/duplicatesClient.test.ts
+    to: frontend/devops/tests/api/duplicates/duplicatesClient.test.ts
+  - from: frontend/devops/tests/api/intakeClient.test.ts
+    to: frontend/devops/tests/api/intake/intakeClient.test.ts
+  - from: frontend/devops/tests/api/standInDevops.ts
+    to: frontend/devops/tests/api/shared/standInDevops.ts
+  - from: frontend/devops/tests/api/standInIntake.ts
+    to: frontend/devops/tests/api/shared/standInIntake.ts
+  - from: frontend/devops/tests/api/triagesClient.test.ts
+    to: frontend/devops/tests/api/triages/triagesClient.test.ts
+  - from: frontend/devops/tests/components/states/LoadProgress.spec.ts
+    to: frontend/devops/tests/components/shared/LoadProgress.spec.ts
+  - from: frontend/devops/tests/components/states/OfflineBanner.spec.ts
+    to: frontend/devops/tests/components/shared/OfflineBanner.spec.ts
+  - from: frontend/devops/tests/components/states/PlaceholderRows.spec.ts
+    to: frontend/devops/tests/components/shared/PlaceholderRows.spec.ts
+  - from: frontend/devops/tests/composables/useConnection.test.ts
+    to: frontend/devops/tests/composables/connection/useConnection.test.ts
+  - from: frontend/devops/tests/stores/currentRoles.spec.ts
+    to: frontend/devops/tests/stores/currentRoles/currentRoles.spec.ts
+  - from: frontend/devops/tests/stores/duplicates.test.ts
+    to: frontend/devops/tests/stores/duplicates/duplicates.test.ts
+  - from: frontend/devops/tests/stores/triageBoard.test.ts
+    to: frontend/devops/tests/stores/triageBoard/triageBoard.test.ts
+  - from: frontend/devops/tests/stores/triageList.test.ts
+    to: frontend/devops/tests/stores/triageList/triageList.test.ts
+  - from: frontend/devops/tests/work/StateBadge.spec.ts
+    to: frontend/devops/tests/components/shared/StateBadge.spec.ts

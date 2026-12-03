@@ -6,10 +6,10 @@ from typing import ClassVar, Dict, Tuple
 # First-party imports
 from erp_devops.api.exception_handlers.problem_handler import ProblemHandler
 from erp_devops.api.exception_handlers.read_problem_handler import ReadProblemHandler
-from erp_devops.models.budgets.exceptions import SEInvalidRequestBudgetException
-from erp_devops.models.exceptions import SEOperationNotSupportedError
-from erp_devops.service.budgets.exceptions import SEBudgetRequestUnknownError
-from erp_devops.service.costs.exceptions import SECostRequestUnknownError
+from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
+from erp_devops.models.request_budgets.exceptions.request_budget_exceptions import SEInvalidRequestBudgetException
+from erp_devops.service.budget.exceptions.budget_errors import SEBudgetRequestUnknownError
+from erp_devops.service.cost.exceptions.cost_errors import SECostRequestUnknownError
 from erp_devops.service.quality.exceptions import SEQualityInvalidPeriodError
 
 

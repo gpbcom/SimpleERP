@@ -6,10 +6,11 @@ import json
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple, Union
+from typing import ClassVar, List, Optional, Tuple, Union
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.integration.team_integrator import TeamIntegrator
 from erp_harness.team.models.exceptions import SETeamError
 from erp_harness.tickets.tree.documents.changes_table import ChangesTable
@@ -31,13 +32,6 @@ from erp_harness.tickets.tree.work.worker_tree import WorkerTree
 class TicketTreeCommand(HarnessCommand):
     """The command ``ticket_tree.py <command> --ticket <ID>``: the uncommitted work of a ticket, committed once (TKT-5).
 
-    Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5,
-    TKT-16). Its usage, which ``--help`` prints, is ``USAGE``: ``prepare``, ``home``, ``status``, ``start``,
-    ``handoff``, ``integrate``, ``integrate-team``, ``track``, ``diff``, ``changes``, ``docs``, ``finish`` and
-    ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or table asked for) on stdout, and a
-    failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2. The work is done by the classes of
-    ``erp_harness.tickets.tree``.
-
     Attributes:
         USAGE (str): The description ``--help`` prints.
         COMMANDS (Tuple[str, ...]): The sub-commands, in the order of the usage.
@@ -58,6 +52,14 @@ class TicketTreeCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5,
+        TKT-16). Its usage, which ``--help`` prints, is ``USAGE``: ``prepare``, ``home``, ``status``, ``start``,
+        ``handoff``, ``integrate``, ``integrate-team``, ``track``, ``diff``, ``changes``, ``docs``, ``finish`` and
+        ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or table asked for) on stdout,
+        and a
+        failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2. The work is done by the classes of
+        ``erp_harness.tickets.tree``.
+
         - The notes the classes report (a worktree that could not be removed, a pull request step that failed after
           the push, a lock not rebuilt) are printed on stderr once the work stops, in the order they arose, before
           the command's own message.
@@ -235,15 +237,15 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
                 mode.add_argument("--check", action="store_true")
         return root
 
-    def _shown(self, output: Dict[str, object], brief: bool) -> Dict[str, object]:
+    def _shown(self, output: JsonTypes.Object, brief: bool) -> JsonTypes.Object:
         """Return the output of ``status`` or ``prepare``, with the number of the ticket's own files when brief.
 
         Args:
-            output (Dict[str, object]): The output, with its list ``paths``.
+            output (JsonTypes.Object): The output, with its list ``paths``.
             brief (bool): Whether to print ``path_count`` instead of the list.
 
         Returns:
-            Dict[str, object]: The output to print.
+            JsonTypes.Object: The output to print.
         """
         if not brief:
             return output
@@ -255,7 +257,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
 
     def _integrate_team(
         self, top: Path, ticket: str, contract: Path, handoffs: List[Path]
-    ) -> Tuple[Dict[str, object], int]:
+    ) -> Tuple[JsonTypes.Object, int]:
         """Integrate the accepted handoffs of a team ticket, through the team integration (T1.13, UC-F25-33).
 
         Args:
@@ -265,7 +267,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
             handoffs (List[Path]): The handoff files, one per role with tasks.
 
         Returns:
-            Tuple[Dict[str, object], int]: The integration record, and 0 for a candidate, 1 otherwise.
+            Tuple[JsonTypes.Object, int]: The integration record, and 0 for a candidate, 1 otherwise.
 
         Raises:
             SETicketTreeError: When the team integration refuses the integration.
@@ -277,14 +279,14 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
             raise SETicketTreeError(str(error)) from error
         return record, code
 
-    def _dispatch(self, args: argparse.Namespace) -> Tuple[Union[str, Dict[str, object]], int]:
+    def _dispatch(self, args: argparse.Namespace) -> Tuple[Union[str, JsonTypes.Object], int]:
         """Run the sub-command the arguments name.
 
         Args:
             args (argparse.Namespace): The parsed arguments.
 
         Returns:
-            Tuple[Union[str, Dict[str, object]], int]: The output to print and the exit code.
+            Tuple[Union[str, JsonTypes.Object], int]: The output to print and the exit code.
 
         Raises:
             SETicketTreeError: When the sub-command cannot do what it was asked.

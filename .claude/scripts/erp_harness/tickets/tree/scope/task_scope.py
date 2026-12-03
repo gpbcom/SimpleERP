@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
-from typing import ClassVar, Dict, List, Optional, Set
+from typing import ClassVar, List, Optional, Set
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
 from erp_harness.plans.rendering.plan_reader import PlanReader
 from erp_harness.tickets.start.ticket_plans import TicketPlans
@@ -73,11 +74,11 @@ class TaskScope:
     # Internal Helpers Methods #
     ############################
 
-    def _files(self, task: Dict[str, object]) -> List[str]:
+    def _files(self, task: JsonTypes.Object) -> List[str]:
         """Return the files a task of the plan lists, each as the repository names it.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
 
         Returns:
             List[str]: The files and folders, without ``./``.
@@ -102,11 +103,11 @@ class TaskScope:
         folder = entry.rstrip("/")
         return bool(folder) and (name == folder or name.startswith(folder + "/"))
 
-    def _folders(self, task: Dict[str, object]) -> Set[str]:
+    def _folders(self, task: JsonTypes.Object) -> Set[str]:
         """Return the folders a task owns: the folder of each of its files, and each folder it lists.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
 
         Returns:
             Set[str]: The folders, without a trailing slash, the repository root left out.
@@ -173,7 +174,7 @@ class TaskScope:
     # Publicly Exposed Methods #
     ############################
 
-    def plan_tasks(self, top: Path, ticket: str) -> List[Dict[str, object]]:
+    def plan_tasks(self, top: Path, ticket: str) -> List[JsonTypes.Object]:
         """Return the tasks of the ticket's ``PLAN.md``.
 
         Args:
@@ -181,7 +182,7 @@ class TaskScope:
             ticket (str): The ticket ID.
 
         Returns:
-            List[Dict[str, object]]: The tasks, none when the plan is missing or cannot be read.
+            List[JsonTypes.Object]: The tasks, none when the plan is missing or cannot be read.
         """
         path = top / self.states.ticket_folder(ticket) / "PLAN.md"
         if not path.is_file():
@@ -192,15 +193,15 @@ class TaskScope:
             self.logger.debug("The plan of %s cannot be read (%s): no task is judged.", ticket, error)
             return []
 
-    def tasks_of(self, task: str, graph: List[Dict[str, object]]) -> List[Dict[str, object]]:
+    def tasks_of(self, task: str, graph: List[JsonTypes.Object]) -> List[JsonTypes.Object]:
         """Return the tasks of the plan a hand-off is for: the task itself, or each task a fix task is made of.
 
         Args:
             task (str): The task ID of the hand-off, such as ``K01`` or ``FIX-K01+K02``.
-            graph (List[Dict[str, object]]): The tasks of the plan.
+            graph (List[JsonTypes.Object]): The tasks of the plan.
 
         Returns:
-            List[Dict[str, object]]: The tasks, in the order of the ID, none when one of them is not in the plan.
+            List[JsonTypes.Object]: The tasks, in the order of the ID, none when one of them is not in the plan.
         """
         by_id = {str(item.get("id")): item for item in graph}
         if task in by_id:

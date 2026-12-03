@@ -6,7 +6,7 @@ from random import Random
 from typing import ClassVar, Optional
 
 # First-party imports
-from erp_models.ids.company_id import CompanyId
+from erp_models.ids.company_ids.company_id import CompanyId
 from erp_models.testing.synthetic.exceptions import SESyntheticSectorUnknownError
 from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
 from erp_models.testing.synthetic.synthetic_company import SyntheticCompany

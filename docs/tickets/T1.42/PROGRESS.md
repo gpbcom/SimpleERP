@@ -259,16 +259,16 @@ Tokens of this run: 0k · 35k · 702k · 1.88M · **2.62M** (input · output · 
 | ✅ gate T1.42 | 🟢 haiku | 15:04:35 | 15:05:01 | 0m26s | 0k | 4k | 33k | 26k | **65k** |
 | ✅ verifier round 1 | 🟢 haiku | 15:05:01 | 15:14:44 | 9m43s | 0k | 1k | 60k | 32k | **95k** |
 | ✅ FIX-AGENT.md doc-writer (fix) | 🟢 haiku | 15:14:46 | 15:15:33 | 0m47s | 0k | 5k | 40k | 246k | **292k** |
-| ❌ FIX-backend/shared/context/src/erp_context/models/context/__init__.py implementer (fix) | 🔵 sonnet | 15:14:47 | 15:15:08 | 0m21s | 0k | 1k | 33k | 60k | **95k** |
+| ❌ FIX-backend/models/src/erp_models/outputs/__init__.py implementer (fix) | 🔵 sonnet | 15:14:47 | 15:15:08 | 0m21s | 0k | 1k | 33k | 60k | **95k** |
 | ✅ K01 test-writer (fix) | 🔵 sonnet | 15:14:48 | 15:15:10 | 0m21s | 0k | 1k | 37k | 99k | **137k** |
-| ❌ FIX-backend/shared/context/src/erp_context/models/context/user_context.py implementer (fix) | 🔵 sonnet | 15:14:50 | 15:15:13 | 0m23s | 0k | 1k | 28k | 66k | **96k** |
+| ❌ FIX-backend/models/src/erp_models/context/user_contexts/user_context.py implementer (fix) | 🔵 sonnet | 15:14:50 | 15:15:13 | 0m23s | 0k | 1k | 28k | 66k | **96k** |
 | ❌ K05 implementer (fix) | 🔵 sonnet | 15:14:51 | 15:15:14 | 0m23s | 0k | 1k | 27k | 98k | **127k** |
 | ❌ K02 test-writer (fix) | 🔵 sonnet | 15:14:53 | 15:15:20 | 0m27s | 0k | 1k | 31k | 177k | **210k** |
 | ✅ integrate Verify | 🟢 haiku | 15:15:33 | 15:15:43 | 0m09s | 0k | 0k | 28k | 26k | **55k** |
 | ✅ K04 implementer (fix) | 🔵 sonnet | 15:15:45 | 15:16:11 | 0m26s | 0k | 1k | 31k | 107k | **140k** |
 | ❌ K01 test-writer (fix) | 🔵 sonnet | 15:15:47 | 15:16:21 | 0m33s | 0k | 2k | 32k | 181k | **216k** |
 | ✅ integrate Verify | 🟢 haiku | 15:16:23 | 15:16:33 | 0m09s | 0k | 0k | 25k | 28k | **55k** |
-| ❌ FIX-backend/shared/context/src/erp_context/models/context/__init__.py implementer (fix) | 🔵 sonnet | 15:16:35 | 15:17:01 | 0m25s | 0k | 1k | 29k | 133k | **164k** |
+| ❌ FIX-backend/models/src/erp_models/outputs/__init__.py implementer (fix) | 🔵 sonnet | 15:16:35 | 15:17:01 | 0m25s | 0k | 1k | 29k | 133k | **164k** |
 | ❌ K02 test-writer (fix) | 🔵 sonnet | 15:16:37 | 15:17:05 | 0m28s | 0k | 1k | 31k | 139k | **172k** |
 | ✅ verifier round 2 | 🟢 haiku | 15:17:06 | 15:27:13 | 10m06s | 0k | 1k | 52k | 37k | **91k** |
 | ❌ K02 test-writer (fix) | 🔵 sonnet | 15:27:15 | 15:27:36 | 0m21s | 0k | 1k | 36k | 99k | **137k** |

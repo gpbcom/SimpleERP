@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from datetime import datetime
+from typing import Union
 
 # Third-party imports
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
@@ -100,19 +101,19 @@ class CopySummary(BaseModel):
         return value
 
     @field_validator("refreshed_at", mode="before")
-    def validate_refreshed_at(cls, value: JsonValue) -> object:
+    def validate_refreshed_at(cls, value: JsonValue) -> datetime:
         """Validate ``refreshed_at``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The moment, as a ``datetime`` with its time zone.
+            datetime: The moment, as a ``datetime`` with its time zone.
 
         Raises:
             SECopySummaryInvalidRefreshedAt: When it is not a moment in ISO 8601 with a time zone.
         """
-        moment: object = value
+        moment: Union[JsonValue, datetime] = value
         if isinstance(value, str):
             try:
                 moment = datetime.fromisoformat(value.strip())

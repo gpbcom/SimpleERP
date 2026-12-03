@@ -13,16 +13,16 @@ from erp_ci.specs.pull_request.spec_pull_request import SpecPullRequest
 class SpecPullRequestCommand(CiCommand):
     """The command ``spec_pull_request.py``: open the pull request of the agents' spec branch to ``develop``.
 
-    Usage:
-        python3 .github/scripts/specs/spec_pull_request.py --repo <owner/name> --issue <number> --branch <branch>
-
-    Prints ``pull_request=<n>`` (and appends it to ``$GITHUB_OUTPUT`` when it is set) once the pull request is open
-    (UC-F25-06, BR-F25-05, E-F25-05, D435).
-
     Attributes:
         USAGE (str): The usage text printed by ``--help``.
 
     Notes:
+        Usage:
+            python3 .github/scripts/specs/spec_pull_request.py --repo <owner/name> --issue <number> --branch <branch>
+
+        Prints ``pull_request=<n>`` (and appends it to ``$GITHUB_OUTPUT`` when it is set) once the pull request is open
+        (UC-F25-06, BR-F25-05, E-F25-05, D435).
+
         **A refused branch or a failed call ends the command with exit code 1 and its reason on stderr.**
     """
 

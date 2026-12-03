@@ -8,6 +8,8 @@ from typing import ClassVar, Dict, List
 import pytest
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="helm is not on the PATH")
 class TestBackofficePlatformUrl:
@@ -16,7 +18,7 @@ class TestBackofficePlatformUrl:
     NAMESPACE: ClassVar[str] = "erp"
     VARIABLE: ClassVar[str] = "ERP_PLATFORM_URL"
 
-    def render(self, *options: str) -> List[Dict[str, object]]:
+    def render(self, *options: str) -> List[JsonTypes.Object]:
         result = subprocess.run(
             ["helm", "template", self.RELEASE, str(self.HELM), "--namespace", self.NAMESPACE, *options],
             capture_output=True,
@@ -26,7 +28,7 @@ class TestBackofficePlatformUrl:
         assert result.returncode == 0, result.stderr
         return [document for document in yaml.safe_load_all(result.stdout) if document]
 
-    def named(self, documents: List[Dict[str, object]], kind: str, name: str) -> Dict[str, object]:
+    def named(self, documents: List[JsonTypes.Object], kind: str, name: str) -> JsonTypes.Object:
         found = [
             document
             for document in documents
@@ -35,7 +37,7 @@ class TestBackofficePlatformUrl:
         assert len(found) == 1, f"No single {kind} named {name}."
         return found[0]
 
-    def backoffice_env(self, documents: List[Dict[str, object]]) -> Dict[str, str]:
+    def backoffice_env(self, documents: List[JsonTypes.Object]) -> Dict[str, str]:
         deployment = self.named(documents, "Deployment", f"{self.RELEASE}-backoffice")
         container = deployment["spec"]["template"]["spec"]["containers"][0]  # type: ignore[index]
         names = [str(entry["name"]) for entry in container.get("env", [])]

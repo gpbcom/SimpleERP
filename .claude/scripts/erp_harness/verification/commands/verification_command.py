@@ -5,10 +5,11 @@ import argparse
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.models.exceptions import SEVerificationError
 from erp_harness.verification.verification_actions import VerificationActions
 
@@ -16,19 +17,19 @@ from erp_harness.verification.verification_actions import VerificationActions
 class VerificationCommand(HarnessCommand):
     """The command ``verification.py <open|sync|run|blocked|guard|verdict|show>``: verify one candidate commit.
 
-    The verification of one candidate commit of an agent team's run (E-F25-22, UC-F25-34, BR-F25-27, D567).
-
-    One record per candidate commit lives in ``<git common dir>/erp/<ticket>/verifications/<n>.json``, with the evidence
-    of its checks in ``.../erp/<ticket>/evidence/<n>/``. Nothing is ever a tracked file. The commands are ``open`` and
-    ``sync`` (the release engineer), ``run``, ``blocked`` and ``guard`` (the test engineer), ``verdict`` (the code
-    reviewer) and ``show``. The last line of standard output is a JSON object. The exit code is 0 when done, 1 when
-    refused (the object then has a ``refused`` key) and 2 on a usage error.
-
     Attributes:
         PROGRAM (str): The name of the command in its usage.
         TIMEOUT_S (int): The longest each check runs by default, in seconds.
         actions (VerificationActions): What each command does.
         logger (Logger): Logger instance.
+
+    Notes:
+        - The verification of one candidate commit of an agent team's run (E-F25-22, UC-F25-34, BR-F25-27, D567).
+        - One record per candidate commit lives in ``<git common dir>/erp/<ticket>/verifications/<n>.json``, with the
+          evidence of its checks in ``.../erp/<ticket>/evidence/<n>/``. Nothing is ever a tracked file. The commands
+          are ``open`` and ``sync`` (the release engineer), ``run``, ``blocked`` and ``guard`` (the test engineer),
+          ``verdict`` (the code reviewer) and ``show``. The last line of standard output is a JSON object. The exit
+          code is 0 when done, 1 when refused (the object then has a ``refused`` key) and 2 on a usage error.
     """
 
     PROGRAM: ClassVar[str] = "verification.py"
@@ -83,7 +84,7 @@ class VerificationCommand(HarnessCommand):
                 sub.add_argument("--contract")
         return parser
 
-    def _dispatch(self, top: Path, args: argparse.Namespace) -> Dict[str, object]:
+    def _dispatch(self, top: Path, args: argparse.Namespace) -> JsonTypes.Object:
         """Run the command the arguments name.
 
         Args:
@@ -91,7 +92,7 @@ class VerificationCommand(HarnessCommand):
             args (argparse.Namespace): The arguments.
 
         Returns:
-            Dict[str, object]: The result.
+            JsonTypes.Object: The result.
         """
         actions = self.actions
         match args.command:

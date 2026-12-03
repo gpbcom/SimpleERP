@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List
 
 import pytest
+from pydantic import JsonValue
 
 from erp_logging.context.log_context import LogContext
 from erp_logging.setup.logging_setup import LoggingSetup
@@ -39,7 +40,7 @@ class TestLoggingSetup:
     def configure(self, tmp_path: Path, service: str = "platform") -> None:
         LoggingSetup(self.REFERENCE, service, tmp_path).configure()
 
-    def json_records(self, tmp_path: Path) -> List[Dict[str, object]]:
+    def json_records(self, tmp_path: Path) -> List[Dict[str, JsonValue]]:
         lines = (tmp_path / "simpleerp.jsonl").read_text(encoding="utf-8").splitlines()
         return [json.loads(line) for line in lines if line.strip()]
 

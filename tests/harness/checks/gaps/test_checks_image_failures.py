@@ -8,16 +8,17 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 # Third-party imports
 import pytest
 
 # First-party imports
 from erp_harness.checks.ticket_checks import TicketChecks
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.checks.recording_commands import RecordingCommands
 
-PACKAGE = "backend/services/sales"
+PACKAGE = "backend/sales"
 DOCKERFILE = f"{PACKAGE}/Dockerfile"
 IMAGE_TEST = f"{PACKAGE}/tests/image/test_image.py"
 SERVICE_TEST = f"{PACKAGE}/tests/service/test_orders.py"
@@ -31,7 +32,7 @@ def a_package(tmp_path: Path, dockerfile: bool = True) -> Path:
     return root
 
 
-def failures(root: Path, changed: List[str], out: str) -> List[Dict[str, object]]:
+def failures(root: Path, changed: List[str], out: str) -> List[JsonTypes.Object]:
     """Run a pytest check of the package that fails with ``out``, and return the failures it records."""
     checks = TicketChecks("T9.06", root, changed, RecordingCommands(1, out), repository=root)
     checks.check(f"pytest {PACKAGE}", ["uv", "run", "pytest", f"{PACKAGE}/tests"], f"{PACKAGE}/tests")

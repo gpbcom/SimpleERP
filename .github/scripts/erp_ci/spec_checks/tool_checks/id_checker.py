@@ -2,9 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.spec_checks.spec_ids.models.spec_id_citation import SpecIdCitation
 
 
@@ -31,7 +32,7 @@ class IdChecker:
     # Publicly Exposed Methods #
     ############################
 
-    def check(self, page: str, citations: List[SpecIdCitation]) -> List[Dict[str, object]]:
+    def check(self, page: str, citations: List[SpecIdCitation]) -> List[JsonTypes.Object]:
         """List the citations of a page that resolve to no page.
 
         Args:
@@ -39,9 +40,9 @@ class IdChecker:
             citations (List[SpecIdCitation]): The IDs the page cites.
 
         Returns:
-            List[Dict[str, object]]: One finding per unknown ID, with its line and the ID as written.
+            List[JsonTypes.Object]: One finding per unknown ID, with its line and the ID as written.
         """
-        findings: List[Dict[str, object]] = []
+        findings: List[JsonTypes.Object] = []
         for citation in citations:
             if citation.page is None:
                 message = f"The ID {citation.text} resolves to no page."

@@ -63,7 +63,14 @@ class WorktreesSection:
     ############################
 
     def _worktrees(self, main: Path) -> List[Tuple[str, str, bool]]:
-        """Return every checkout of the repository: its folder, its branch and whether it is locked (in use)."""
+        """Return every checkout of the repository: its folder, its branch and whether it is locked (in use).
+
+        Args:
+            main (Path): The main checkout.
+
+        Returns:
+            List[Tuple[str, str, bool]]: The folder, the branch and the locked flag of each checkout.
+        """
         out = self.commands.output(["git", "-C", str(main), "worktree", "list", "--porcelain"])
         found: List[Tuple[str, str, bool]] = []
         for block in out.strip().split("\n\n"):
@@ -74,13 +81,27 @@ class WorktreesSection:
         return found
 
     def _status(self, tree: Path) -> List[Tuple[str, str]]:
-        """Return each uncommitted file of a checkout with its git status code, the files of caches left out."""
+        """Return each uncommitted file of a checkout with its git status code, the files of caches left out.
+
+        Args:
+            tree (Path): The checkout to read.
+
+        Returns:
+            List[Tuple[str, str]]: Each uncommitted file with its git status code.
+        """
         out = self.commands.output(["git", "-C", str(tree), "status", "--porcelain", "--untracked-files=all"])
         changed = [(line[:2].strip(), line[3:].split(" -> ")[-1].strip('"')) for line in out.splitlines() if line]
         return [(code, name) for code, name in changed if not self.CACHES & set(Path(name).parts)]
 
     def _ahead(self, tree: Path) -> str:
-        """Return how many commits a checkout has that ``develop`` has not, ``?`` without a ``develop``."""
+        """Return how many commits a checkout has that ``develop`` has not, ``?`` without a ``develop``.
+
+        Args:
+            tree (Path): The checkout to read.
+
+        Returns:
+            str: The number of commits ahead of ``develop``, or ``?``.
+        """
         for base in ("origin/develop", "develop"):
             try:
                 return self.commands.output(["git", "-C", str(tree), "rev-list", "--count", f"{base}..HEAD"]).strip()
@@ -89,11 +110,26 @@ class WorktreesSection:
         return "?"
 
     def _icon(self, code: str) -> str:
-        """Return the icon of a file's git status."""
+        """Return the icon of a file's git status.
+
+        Args:
+            code (str): The git status code of a file.
+
+        Returns:
+            str: The icon of the status.
+        """
         return next((icon for key, icon in self.STATUS_ICONS.items() if key in code), "✏️")
 
     def _tree_lines(self, path: str, branch: str) -> List[str]:
-        """Return the lines of one background worktree: its counts, its files, its last edit and its commits."""
+        """Return the lines of one background worktree: its counts, its files, its last edit and its commits.
+
+        Args:
+            path (str): The folder of the worktree.
+            branch (str): The branch the worktree has checked out.
+
+        Returns:
+            List[str]: The lines of the worktree.
+        """
         tree = Path(path)
         changed = self._status(tree)
         edit = self.last_edit(tree, [name for code, name in changed if "D" not in code])
@@ -112,7 +148,14 @@ class WorktreesSection:
         return lines
 
     def _pull_request_lines(self, main: Path) -> List[str]:
-        """Return every open pull request with its labels and its checks by state."""
+        """Return every open pull request with its labels and its checks by state.
+
+        Args:
+            main (Path): The main checkout.
+
+        Returns:
+            List[str]: The lines of the open pull requests.
+        """
         try:
             out = self.commands.output(["gh", "pr", "list", "--state", "open", "--json", self.PR_FIELDS], cwd=main)
             pulls = json.loads(out or "[]")

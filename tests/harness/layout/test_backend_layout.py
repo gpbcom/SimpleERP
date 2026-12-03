@@ -1,4 +1,4 @@
-"""The harness finds the services in the layout D438 and in the layout D576 at once (D576, T1.37 to T1.44)."""
+"""The harness finds the services of ``backend/<service>`` and reads no old layout (D576, T1.44)."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ TREE: Dict[str, str] = {
     "backend/models/Dockerfile": "FROM scratch\n",
     "backend/shared/context/pyproject.toml": "[project]\nname = 'erp_context'\n",
     "backend/services/devops/pyproject.toml": "[project]\nname = 'devops'\n",
+    "backend/services/devops/Dockerfile": "FROM scratch\n",
     "backend/platform/pyproject.toml": "[project]\nname = 'platform'\n",
     "backend/platform/Dockerfile": "FROM scratch\n",
     "backend/notes/README.md": "# Not a service: no Dockerfile\n",
@@ -37,14 +38,24 @@ def a_tree(root: Path) -> Path:
 
 
 class TestBackendLayout:
-    def test_the_services_of_both_layouts_are_found_and_nothing_else(self, tmp_path: Path) -> None:
-        assert BackendLayout(a_tree(tmp_path)).service_folders() == ["backend/platform", "backend/services/devops"]
+    def test_the_services_of_the_layout_are_found_and_nothing_else(self, tmp_path: Path) -> None:
+        assert BackendLayout(a_tree(tmp_path)).service_folders() == ["backend/platform"]
 
-    def test_every_python_package_of_both_layouts_is_found(self, tmp_path: Path) -> None:
+    def test_a_folder_under_the_old_services_folder_is_no_service(self, tmp_path: Path) -> None:
+        assert "backend/services/devops" not in BackendLayout(a_tree(tmp_path)).service_folders()
+
+    @pytest.mark.parametrize("folder", ["backend/services/devops", "backend/services/devops/"])
+    def test_a_three_part_old_path_is_no_service_folder(self, folder: str) -> None:
+        assert BackendLayout(Path()).is_service_folder(folder) is False
+
+    def test_a_file_under_the_old_services_folder_is_in_no_old_service(self) -> None:
+        service = BackendLayout(Path()).service_of("backend/services/devops/src/erp_devops/a.py")
+        assert service != "backend/services/devops"
+
+    def test_every_python_package_of_the_layout_is_found(self, tmp_path: Path) -> None:
         assert BackendLayout(a_tree(tmp_path)).package_folders() == [
             "backend/models",
             "backend/platform",
-            "backend/services/devops",
             "backend/shared/context",
             "sdk",
         ]
@@ -53,7 +64,6 @@ class TestBackendLayout:
         assert BackendLayout(a_tree(tmp_path)).distributions() == {
             "erp-models": "backend/models",
             "erp-context": "backend/shared/context",
-            "devops": "backend/services/devops",
             "platform": "backend/platform",
             "erp-sdk": "sdk",
         }
@@ -61,12 +71,11 @@ class TestBackendLayout:
     @pytest.mark.parametrize(
         ("path", "service"),
         [
-            ("backend/services/devops/src/erp_devops/a.py", "backend/services/devops"),
+            ("backend/devops/src/erp_devops/a.py", "backend/devops"),
             ("backend/platform/src/erp_platform/a.py", "backend/platform"),
             ("backend/platform", "backend/platform"),
             ("backend/models/src/erp_models/a.py", None),
             ("backend/shared/context/src/a.py", None),
-            ("backend/services/README.md", None),
             ("backend/README.md", None),
             ("backend/.graphify/graph.svg", None),
             ("frontend/backoffice/src/main.ts", None),
@@ -79,7 +88,7 @@ class TestBackendLayout:
         ("path", "package"),
         [
             ("backend/platform/src/erp_platform/a.py", "backend/platform"),
-            ("backend/services/devops/tests/test_a.py", "backend/services/devops"),
+            ("backend/devops/tests/test_a.py", "backend/devops"),
             ("backend/shared/context/src/a.py", "backend/shared/context"),
             ("backend/models/tests/test_a.py", "backend/models"),
             ("backend/README.md", None),
@@ -96,17 +105,14 @@ class TestBackendLayout:
         assert PythonPackages().source_folders(root) == [
             "backend/models/src",
             "backend/platform/src",
-            "backend/services/devops/src",
         ]
 
     @pytest.mark.parametrize(
         ("text", "expected"),
         [
             ("backend/platform/src", {"backend/platform"}),
-            ("backend/services/devops", {"backend/services/devops"}),
             ("`backend/devops`, `frontend/devops`", {"backend/devops", "frontend/devops"}),
             ("backend/README.md", {"*"}),
-            ("backend/services", {"*"}),
         ],
     )
     def test_an_area_names_a_service_of_either_layout(self, text: str, expected: Set[str]) -> None:
@@ -120,7 +126,6 @@ class TestBackendLayout:
     @pytest.mark.parametrize(
         ("area", "kind"),
         [
-            ("backend/services/svc1", "🐳 service image"),
             ("backend/svc1", "🐳 service image"),
             ("backend/models", "📐 shared models"),
             ("backend/shared/lib1", "🧩 shared library"),

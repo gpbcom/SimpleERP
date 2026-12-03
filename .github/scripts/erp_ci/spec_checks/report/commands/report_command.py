@@ -6,10 +6,11 @@ import json
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # First-party imports
 from erp_ci.commands.ci_command import CiCommand
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.spec_checks.report.report import SpecCheckReport
 from erp_ci.spec_checks.spec_ids.models.exceptions import SESpecIdsFailed
 
@@ -17,16 +18,18 @@ from erp_ci.spec_checks.spec_ids.models.exceptions import SESpecIdsFailed
 class ReportCommand(CiCommand):
     """The command ``report.py``: build the spec check report of an agent's spec pull request (E-F25-13, UC-F25-23).
 
-    Usage:
-        python3 .github/scripts/spec_checks/report.py --root <repo> --pull-request <owner/name#n> --tools <tools.json>
-        --statements <statements.json> [--findings <findings.json>] --out <report.json> --comment <comment.md>
-
-    Exit codes: 0 when the report passed, 1 when it goes back to the agent, 2 on a usage error, an unreadable tools or
-    statements file, or a resolver that failed. A missing or unreadable findings file means the AI checker did not
-    run, so the report never passes.
-
     Attributes:
         logger (Logger): Logger instance.
+
+    Notes:
+        Usage:
+            python3 .github/scripts/spec_checks/report.py --root <repo> --pull-request <owner/name#n>
+            --tools <tools.json> --statements <statements.json>
+            [--findings <findings.json>] --out <report.json> --comment <comment.md>
+
+        Exit codes: 0 when the report passed, 1 when it goes back to the agent, 2 on a usage error, an unreadable
+        tools or statements file, or a resolver that failed. A missing or unreadable findings file means the AI
+        checker did not run, so the report never passes.
     """
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
@@ -42,14 +45,14 @@ class ReportCommand(CiCommand):
     # Internal Helpers Methods #
     ############################
 
-    def _read(self, path: Path) -> Dict[str, object]:
+    def _read(self, path: Path) -> JsonTypes.Object:
         """Read a JSON object from a file.
 
         Args:
             path (Path): The file.
 
         Returns:
-            Dict[str, object]: The object.
+            JsonTypes.Object: The object.
 
         Raises:
             ValueError: When the file holds no JSON object.
@@ -89,6 +92,9 @@ class ReportCommand(CiCommand):
 
         Returns:
             int: 0 when passed, 1 when back to the agent, 2 on a usage error or an unreadable input.
+
+        Raises:
+            ValueError: The root is not a folder. It is caught in the method, which returns 2.
         """
         args = self._parser().parse_args(argv)
         try:
@@ -100,7 +106,7 @@ class ReportCommand(CiCommand):
             self.logger.error("Unreadable input: %s.", type(error).__name__)
             print(f"Unreadable input: {error}", file=sys.stderr)
             return 2
-        findings: Optional[Dict[str, object]] = None
+        findings: Optional[JsonTypes.Object] = None
         if args.findings is not None:
             try:
                 findings = self._read(args.findings)

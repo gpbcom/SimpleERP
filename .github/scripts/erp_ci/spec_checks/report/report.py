@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.spec_checks.report.ai_findings import AiFindings
 from erp_ci.spec_checks.report.report_comment import ReportComment
 from erp_ci.spec_checks.spec_ids.spec_ids_client import SpecIdsClient
@@ -53,33 +54,33 @@ class SpecCheckReport:
     def build(
         self,
         pull_request: str,
-        tools: Dict[str, object],
-        statements: Dict[str, object],
-        findings: Optional[Dict[str, object]],
-    ) -> Dict[str, object]:
+        tools: JsonTypes.Object,
+        statements: JsonTypes.Object,
+        findings: Optional[JsonTypes.Object],
+    ) -> JsonTypes.Object:
         """Merge the tools' and the AI checker's findings into the report.
 
         Args:
             pull_request (str): The pull request, ``owner/name#number``.
-            tools (Dict[str, object]): The tool checks, under ``tool_checks``.
-            statements (Dict[str, object]): The new ``statements`` and the ``unsourced`` ones the tools found.
-            findings (Optional[Dict[str, object]]): The AI checker's findings, or ``None`` when it did not run.
+            tools (JsonTypes.Object): The tool checks, under ``tool_checks``.
+            statements (JsonTypes.Object): The new ``statements`` and the ``unsourced`` ones the tools found.
+            findings (Optional[JsonTypes.Object]): The AI checker's findings, or ``None`` when it did not run.
 
         Returns:
-            Dict[str, object]: The report, with its ``result``.
+            JsonTypes.Object: The report, with its ``result``.
 
         Raises:
             SESpecIdsFailed: When the resolver of IDs fails.
         """
         new = {self.guard.location(item): item for item in self.guard.items(statements, "statements")}
-        unsourced: List[Dict[str, object]] = []
-        seen: List[Tuple[object, object]] = []
+        unsourced: List[JsonTypes.Object] = []
+        seen: List[Tuple[JsonTypes.Value, JsonTypes.Value]] = []
         for item in self.guard.items(statements, "unsourced"):
             if self.guard.location(item) not in seen:
                 seen.append(self.guard.location(item))
                 unsourced.append({**item, "found_by": "tools"})
-        contradictions: List[Dict[str, object]] = []
-        ignored: List[Dict[str, object]] = []
+        contradictions: List[JsonTypes.Object] = []
+        ignored: List[JsonTypes.Object] = []
         if findings is not None:
             kept, dropped = self.guard.unsourced(findings, new, seen)
             unsourced += kept
@@ -95,17 +96,17 @@ class SpecCheckReport:
         return {
             "pull_request": pull_request,
             "result": result,
-            "unsourced": unsourced,
-            "contradictions": contradictions,
-            "tool_checks": checks,
-            "ai_checker": {"ran": ran, "ignored": ignored},
+            "unsourced": list(unsourced),
+            "contradictions": list(contradictions),
+            "tool_checks": list(checks),
+            "ai_checker": {"ran": ran, "ignored": list(ignored)},
         }
 
-    def comment(self, report: Dict[str, object]) -> str:
+    def comment(self, report: JsonTypes.Object) -> str:
         """Write the Markdown comment of a report.
 
         Args:
-            report (Dict[str, object]): The report.
+            report (JsonTypes.Object): The report.
 
         Returns:
             str: The comment, whose first line is the marker.

@@ -68,15 +68,29 @@ class EventsLog:
     ############################
 
     def _same_row(self, line: str) -> str:
-        """Return a row of the table with its spacing normalised, to tell whether a row is already there."""
+        """Return a row of the table with its spacing normalised, to tell whether a row is already there.
+
+        Args:
+            line (str): A row of the events table.
+
+        Returns:
+            str: The row with its spacing normalised.
+        """
         return " | ".join(part.strip() for part in line.strip().strip("|").split(" | "))
 
     def _events_table(self, lines: List[str]) -> Tuple[int, int]:
         """Return where the table of ``lines`` starts and ends, made when missing, as indices into ``lines``.
 
-        ``lines`` is changed in place when the section or its table is missing: the section goes before the follow-ups
-        and the timings, or at the end.
-        """
+        Args:
+            lines (List[str]): The lines of the document, changed in place when the table is missing.
+
+        Returns:
+            Tuple[int, int]: The index where the table starts and the index where it ends.
+
+        Notes:
+            ``lines`` is changed in place when the section or its table is missing: the section goes before the follow-ups
+            and the timings, or at the end.
+        """  # noqa: E501
         if self.HEADING not in lines:
             where = next((i for i, line in enumerate(lines) if line.strip().startswith(self.AFTER_EVENTS)), len(lines))
             lines[where:where] = [self.HEADING, "", *self.HEAD, ""]

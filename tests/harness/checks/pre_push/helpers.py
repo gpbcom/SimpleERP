@@ -9,10 +9,13 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPTS = ROOT / ".claude" / "scripts"
 CHECKS = SCRIPTS / "tickets" / "checks.py"
-PACKAGE_PARTS = ("__init__.py", "commands", "checks", "layout", "docs")
+PACKAGE_PARTS = ("__init__.py", "commands", "checks", "layout", "docs", "models")
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "T",
     "GIT_AUTHOR_EMAIL": "t@example.com",
@@ -41,7 +44,7 @@ def stand_in(folder: Path, name: str, log: Path, fail_on: str = "", output: str 
     script.chmod(0o755)
 
 
-def read_log(log: Path) -> List[Dict[str, object]]:
+def read_log(log: Path) -> List[JsonTypes.Object]:
     lines = log.read_text(encoding="utf-8").splitlines() if log.is_file() else []
     return [json.loads(line) for line in lines]
 

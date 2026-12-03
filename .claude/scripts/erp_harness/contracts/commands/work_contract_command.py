@@ -17,44 +17,11 @@ from erp_harness.contracts.contract_files import ContractFiles
 from erp_harness.contracts.contract_lifecycle import ContractLifecycle
 from erp_harness.contracts.contract_renderer import ContractRenderer
 from erp_harness.contracts.models.exceptions import SEContractRefusedError, SEContractTransitionRefusedError
+from erp_harness.models.json_types import JsonTypes
 
 
 class WorkContractCommand(HarnessCommand):
     """The command ``work_contract.py <build|check|propose|decide|change|gate|render|...>``: a ticket's work contract.
-
-    Command line over the work contract of a ticket (UC-F25-29, UC-F25-30, BR-F25-22, BR-F25-23).
-
-    Usage:
-        work_contract.py build --graph <PLAN.md or .json> --ticket <json> --study-note <json> [--roles <json>]
-            --starting-commit <sha> --owner <login> --out <file> [--now <ISO time>]
-        work_contract.py check --contract <file> [--now <ISO time>]
-        work_contract.py propose --contract <file> [--now <ISO time>]
-        work_contract.py decide --contract <file> --decision <json> [--now <ISO time>]
-        work_contract.py change --contract <file> --revised <file> --actor-role <role> [--now <ISO time>]
-        work_contract.py gate --contract <file> --ticket <json with labels and status> [--now <ISO time>]
-        work_contract.py render --contract <file> [--now <ISO time>]
-        work_contract.py terms
-        work_contract.py digest --contract <file>
-        work_contract.py read --body <file>
-        work_contract.py outcome --contract <file> --decision <json> [--now <ISO time>]
-        work_contract.py verdict --contract <file> --ticket <json with labels and status>
-
-    Exit codes: 0 done, 1 refused or flagged, 2 usage error, 3 refused and the run must stop.
-
-    ``terms``, ``digest``, ``read``, ``outcome`` and ``verdict`` print one JSON object on stdout and exit 0 once they
-    printed it, whatever the contract's answer, for a caller that cannot import ``erp_harness`` (``erp_ci``'s
-    ``work_contract_github.py``, which runs this command as a child process):
-
-    - ``terms``: ``marker`` (the line that opens a contract in a comment), ``approval_label``, ``ready`` (the status
-      a ticket starts in) and ``approved`` (the state of an approved contract).
-    - ``digest``: ``digest``, the SHA-256 of the contract's content.
-    - ``read``: ``contract``, the contract a comment's text holds, or ``null``.
-    - ``outcome``: the outcome of a decision (``contract``, ``result``, ``stop_run``, ``reasons``), writing nothing.
-    - ``verdict``: the gate's answer (``may_start``, ``reasons``).
-
-    Without ``--roles``, the role of each agent comes from ``.claude/roles.json`` (the roles of T1.05), where each
-    active role lists its agents. A ``--roles`` file is a flat json object of agent to role and replaces that mapping.
-    The work is ``WorkContractCommand`` of ``erp_harness.contracts``.
 
     Attributes:
         COMMANDS (Dict[str, List[str]]): The required options of each sub-command.
@@ -66,6 +33,40 @@ class WorkContractCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Command line over the work contract of a ticket (UC-F25-29, UC-F25-30, BR-F25-22, BR-F25-23).
+
+        Usage:
+            work_contract.py build --graph <PLAN.md or .json> --ticket <json> --study-note <json> [--roles <json>]
+                --starting-commit <sha> --owner <login> --out <file> [--now <ISO time>]
+            work_contract.py check --contract <file> [--now <ISO time>]
+            work_contract.py propose --contract <file> [--now <ISO time>]
+            work_contract.py decide --contract <file> --decision <json> [--now <ISO time>]
+            work_contract.py change --contract <file> --revised <file> --actor-role <role> [--now <ISO time>]
+            work_contract.py gate --contract <file> --ticket <json with labels and status> [--now <ISO time>]
+            work_contract.py render --contract <file> [--now <ISO time>]
+            work_contract.py terms
+            work_contract.py digest --contract <file>
+            work_contract.py read --body <file>
+            work_contract.py outcome --contract <file> --decision <json> [--now <ISO time>]
+            work_contract.py verdict --contract <file> --ticket <json with labels and status>
+
+        Exit codes: 0 done, 1 refused or flagged, 2 usage error, 3 refused and the run must stop.
+
+        ``terms``, ``digest``, ``read``, ``outcome`` and ``verdict`` print one JSON object on stdout and exit 0 once
+        they printed it, whatever the contract's answer, for a caller that cannot import ``erp_harness`` (``erp_ci``'s
+        ``work_contract_github.py``, which runs this command as a child process):
+
+        - ``terms``: ``marker`` (the line that opens a contract in a comment), ``approval_label``, ``ready`` (the status
+          a ticket starts in) and ``approved`` (the state of an approved contract).
+        - ``digest``: ``digest``, the SHA-256 of the contract's content.
+        - ``read``: ``contract``, the contract a comment's text holds, or ``null``.
+        - ``outcome``: the outcome of a decision (``contract``, ``result``, ``stop_run``, ``reasons``), writing nothing.
+        - ``verdict``: the gate's answer (``may_start``, ``reasons``).
+
+        Without ``--roles``, the role of each agent comes from ``.claude/roles.json`` (the roles of T1.05), where each
+        active role lists its agents. A ``--roles`` file is a flat json object of agent to role and replaces that
+        mapping. The work is ``WorkContractCommand`` of ``erp_harness.contracts``.
+
         - UC-F25-29, UC-F25-30, BR-F25-22, BR-F25-23.
         - Exit codes: 0 done, 1 refused or flagged, 2 usage error, 3 refused and the run must stop.
         - **The JSON sub-commands and ``render`` are the only way ``erp_ci`` reaches the contract's rules**: ``erp_ci``
@@ -115,11 +116,11 @@ class WorkContractCommand(HarnessCommand):
         """
         sys.stderr.write(message.rstrip("\n") + "\n")
 
-    def _print_json(self, value: Dict[str, object]) -> None:
+    def _print_json(self, value: JsonTypes.Object) -> None:
         """Print one JSON object on one line of stdout, non-ASCII kept.
 
         Args:
-            value (Dict[str, object]): The object.
+            value (JsonTypes.Object): The object.
         """
         sys.stdout.write(json.dumps(value, ensure_ascii=False) + "\n")
 

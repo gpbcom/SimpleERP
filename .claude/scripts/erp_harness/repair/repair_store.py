@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.repair.models.exceptions import SERepairError
 from erp_harness.verification.records.verification_records import VerificationRecords
 from erp_harness.verification.storage.verification_store import VerificationStore
@@ -58,34 +59,34 @@ class RepairStore:
         """
         return self.store.store_dir(top, ticket).parent
 
-    def load_json(self, path: Path, default: Dict[str, object]) -> Dict[str, object]:
+    def load_json(self, path: Path, default: JsonTypes.Object) -> JsonTypes.Object:
         """Read a JSON object, or return a default when the file does not exist.
 
         Args:
             path (Path): The file.
-            default (Dict[str, object]): What to return when there is no file.
+            default (JsonTypes.Object): What to return when there is no file.
 
         Returns:
-            Dict[str, object]: The object.
+            JsonTypes.Object: The object.
         """
         if not path.is_file():
             return default
-        loaded: Dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+        loaded: JsonTypes.Object = json.loads(path.read_text(encoding="utf-8"))
         return loaded
 
-    def save_json(self, path: Path, data: object) -> None:
+    def save_json(self, path: Path, data: JsonTypes.Value) -> None:
         """Write JSON to a path, replacing the file as a whole.
 
         Args:
             path (Path): The file.
-            data (object): The JSON value.
+            data (JsonTypes.Value): The JSON value.
         """
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         temporary.replace(path)
 
-    def load_state(self, top: Path, ticket: str) -> Dict[str, object]:
+    def load_state(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the repair state of a ticket, empty when no cycle was opened.
 
         Args:
@@ -93,9 +94,9 @@ class RepairStore:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The state.
+            JsonTypes.Object: The state.
         """
-        empty: Dict[str, object] = {
+        empty: JsonTypes.Object = {
             "ticket": ticket,
             "cycle": 0,
             "contract_version": None,
@@ -105,20 +106,20 @@ class RepairStore:
         }
         return self.load_json(self.ticket_folder(top, ticket) / "repairs.json", empty)
 
-    def save_state(self, top: Path, state: Dict[str, object]) -> None:
+    def save_state(self, top: Path, state: JsonTypes.Object) -> None:
         """Write the repair state of its ticket.
 
         Args:
             top (Path): A checkout of the repository.
-            state (Dict[str, object]): The state.
+            state (JsonTypes.Object): The state.
         """
         self.save_json(self.ticket_folder(top, str(state["ticket"])) / "repairs.json", state)
 
-    def add_event(self, state: Dict[str, object], role: str, event: str, detail: str) -> None:
+    def add_event(self, state: JsonTypes.Object, role: str, event: str, detail: str) -> None:
         """Add one audit event to the state (UC-F25-35).
 
         Args:
-            state (Dict[str, object]): The state.
+            state (JsonTypes.Object): The state.
             role (str): The role that acted.
             event (str): The event.
             detail (str): What happened.
@@ -128,14 +129,14 @@ class RepairStore:
             {"event": event, "role": str(role), "at": self.records.now(), "detail": detail},
         ]
 
-    def current_cycle(self, state: Dict[str, object]) -> Dict[str, object]:
+    def current_cycle(self, state: JsonTypes.Object) -> JsonTypes.Object:
         """Return the latest cycle of the state, or refuse when none was opened.
 
         Args:
-            state (Dict[str, object]): The state.
+            state (JsonTypes.Object): The state.
 
         Returns:
-            Dict[str, object]: The cycle.
+            JsonTypes.Object: The cycle.
 
         Raises:
             SERepairError: When no cycle is open.

@@ -5,7 +5,7 @@ import json
 import os
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.hooks.models.pre_tool_use_decision import PreToolUseDecision
@@ -13,6 +13,7 @@ from erp_harness.hooks.pre_tool_use_guard import PreToolUseGuard
 from erp_harness.hooks.role_guard.refused_command_judge import RefusedCommandJudge
 from erp_harness.hooks.role_guard.role_command_words import RoleCommandWords
 from erp_harness.hooks.shell.bash_command_reader import BashCommandReader
+from erp_harness.models.json_types import JsonTypes
 
 
 class RoleGuard(PreToolUseGuard):
@@ -111,12 +112,12 @@ class RoleGuard(PreToolUseGuard):
         """
         return any(words[: len(prefix.split())] == prefix.split() for prefix in prefixes)
 
-    def _decide_bash(self, command: str, role: Dict[str, object]) -> str:
+    def _decide_bash(self, command: str, role: JsonTypes.Object) -> str:
         """Return the reason BR-F25-05 refuses a Bash command, for every role.
 
         Args:
             command (str): The command line.
-            role (Dict[str, object]): The role's record.
+            role (JsonTypes.Object): The role's record.
 
         Returns:
             str: The reason, or an empty string when no simple command of it is refused.
@@ -131,16 +132,16 @@ class RoleGuard(PreToolUseGuard):
                 return f"Role {name} cannot {found}. {self.BR_SUFFIX}"
         return ""
 
-    def _find_role(self, payload: Dict[str, object]) -> Optional[Dict[str, object]]:
+    def _find_role(self, payload: JsonTypes.Object) -> Optional[JsonTypes.Object]:
         """Return the role of the payload's agent type, else the one named by ``ERP_AGENT_ROLE``.
 
         Args:
-            payload (Dict[str, object]): The PreToolUse payload.
+            payload (JsonTypes.Object): The PreToolUse payload.
 
         Returns:
-            Optional[Dict[str, object]]: The role's record, or ``None`` when no role is known.
+            Optional[JsonTypes.Object]: The role's record, or ``None`` when no role is known.
         """
-        roles: List[Dict[str, object]] = json.loads(self.roles_path.read_text(encoding="utf-8"))["roles"]
+        roles: List[JsonTypes.Object] = json.loads(self.roles_path.read_text(encoding="utf-8"))["roles"]
         agent_type = payload.get("agent_type")
         wanted = os.environ.get(self.ROLE_VARIABLE)
         for role in roles:
@@ -152,13 +153,13 @@ class RoleGuard(PreToolUseGuard):
                 return role
         return None
 
-    def _bash_prefix_reason(self, name: str, command: str, prefixes: List[object]) -> str:
+    def _bash_prefix_reason(self, name: str, command: str, prefixes: List[JsonTypes.Value]) -> str:
         """Return the reason a role with a ``bash`` list may not run a command.
 
         Args:
             name (str): The name of the role.
             command (str): The command line.
-            prefixes (List[object]): The prefixes the role's record lists.
+            prefixes (List[JsonTypes.Value]): The prefixes the role's record lists.
 
         Returns:
             str: The reason, or an empty string when every simple command starts with a listed prefix.
@@ -179,11 +180,11 @@ class RoleGuard(PreToolUseGuard):
                 )
         return ""
 
-    def _reason(self, payload: Dict[str, object]) -> str:
+    def _reason(self, payload: JsonTypes.Object) -> str:
         """Return the reason a tool call is refused.
 
         Args:
-            payload (Dict[str, object]): The PreToolUse payload.
+            payload (JsonTypes.Object): The PreToolUse payload.
 
         Returns:
             str: The reason, or an empty string to let the call run.
@@ -217,11 +218,11 @@ class RoleGuard(PreToolUseGuard):
     # Publicly Exposed Methods #
     ############################
 
-    def decide(self, payload: Dict[str, object]) -> Optional[PreToolUseDecision]:
+    def decide(self, payload: JsonTypes.Object) -> Optional[PreToolUseDecision]:
         """Judge one tool call of an agent in the CI mode.
 
         Args:
-            payload (Dict[str, object]): The PreToolUse payload: ``tool_name``, ``tool_input`` and ``agent_type``.
+            payload (JsonTypes.Object): The PreToolUse payload: ``tool_name``, ``tool_input`` and ``agent_type``.
 
         Returns:
             Optional[PreToolUseDecision]: A ``deny`` decision, or ``None`` when the role allows the call.

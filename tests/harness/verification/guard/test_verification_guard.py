@@ -9,6 +9,7 @@ from typing import List
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.verification.guard.helpers import (
     SOURCE_FILE,
     TEST_BODY,
@@ -21,7 +22,7 @@ from tests.harness.verification.guard.helpers import (
 
 
 class TestVerificationGuard:
-    def refused_names(self, refused: object) -> str:
+    def refused_names(self, refused: JsonTypes.Value) -> str:
         return json.dumps(refused)
 
     def test_a_clean_checkout_passes(self, tmp_path: Path) -> None:
@@ -101,7 +102,7 @@ class TestVerificationGuard:
         run_script(repo, "guard", "--ticket", TICKET)
         events = read_record(repo)["events"]
         assert isinstance(events, list)
-        roles: List[object] = [event["role"] for event in events if isinstance(event, dict)]
+        roles: List[JsonTypes.Value] = [event["role"] for event in events if isinstance(event, dict)]
         assert "test engineer" in roles
 
     def test_a_check_command_that_writes_a_tracked_file_makes_run_refuse(self, tmp_path: Path) -> None:

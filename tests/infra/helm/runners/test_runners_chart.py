@@ -4,10 +4,12 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 import pytest
 import yaml
+
+from erp_harness.models.json_types import JsonTypes
 
 
 class TestRunnersChart:
@@ -21,10 +23,10 @@ class TestRunnersChart:
     CREDENTIAL_WORDS: ClassVar[List[str]] = ["password", "token", "secret", "key"]
     EXPOSED_SERVICE_TYPES: ClassVar[List[str]] = ["LoadBalancer", "NodePort"]
 
-    def chart_yaml(self) -> Dict[str, object]:
+    def chart_yaml(self) -> JsonTypes.Object:
         return yaml.safe_load((self.CHART / "Chart.yaml").read_text(encoding="utf-8"))
 
-    def key_names(self, node: object) -> List[str]:
+    def key_names(self, node: JsonTypes.Value) -> List[str]:
         names: List[str] = []
         if isinstance(node, dict):
             for key, value in node.items():
@@ -45,7 +47,7 @@ class TestRunnersChart:
         assert result.returncode == 0, result.stderr
         return result.stdout
 
-    def documents(self, rendered: str) -> List[Dict[str, object]]:
+    def documents(self, rendered: str) -> List[JsonTypes.Object]:
         return [document for document in yaml.safe_load_all(rendered) if document]
 
     def test_the_chart_is_an_application_chart_named_runners(self) -> None:
@@ -63,7 +65,7 @@ class TestRunnersChart:
         assert "dependencies" not in self.chart_yaml()
 
     def test_the_chart_records_the_arc_chart_version(self) -> None:
-        annotations: Optional[Dict[str, object]] = self.chart_yaml().get("annotations")  # type: ignore[assignment]
+        annotations: Optional[JsonTypes.Object] = self.chart_yaml().get("annotations")  # type: ignore[assignment]
         assert annotations is not None
         assert re.fullmatch(r"\d+\.\d+\.\d+", str(annotations[self.ARC_ANNOTATION]))
 

@@ -112,7 +112,7 @@ class TestFormatEdited:
     @pytest.mark.parametrize(
         ("path", "expected"),
         [
-            ("backend/services/sales/src/erp_sales/service/quotes/quote_service.py", RUFF),
+            ("backend/sales/src/erp_sales/service/quotes/quote_service.py", RUFF),
             ("backend/models/src/erp_models/sales/quote.py", RUFF),
             ("backend/shared/lifecycle/src/erp_lifecycle/runnable.py", RUFF),
             ("plugins/shopify/src/erp_shopify/sync.py", RUFF),

@@ -2,10 +2,11 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # First-party imports
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.specs.feature.feature_board import FeatureBoard
 from erp_ci.specs.feature.feature_draft_reader import FeatureDraftReader
 from erp_ci.specs.feature.feature_issue_writer import FeatureIssueWriter
@@ -54,6 +55,9 @@ class SpecsFeatureCreator:
 
         Returns:
             str: The summary line of the run.
+
+        Raises:
+            SECiError: The project token is empty.
         """
         if not self.board.project_token:
             self.logger.error("PROJECT_TOKEN is empty.")
@@ -67,12 +71,12 @@ class SpecsFeatureCreator:
         markers = [self.writer.TICKET_MARKER.format(pr=pr, index=i) for i in range(1, len(drafts) + 1)]
         if feature_marker not in existing or any(marker not in existing for marker in markers):
             self.writer.ensure_labels()
-        created: List[Dict[str, object]] = []
+        created: List[JsonTypes.Object] = []
         feature = existing.get(feature_marker)
         if feature is None:
             feature = self.writer.create(title, self.writer.feature_body(pr, user_feature, summary))
             created.append(feature)
-        tickets: List[Dict[str, object]] = []
+        tickets: List[JsonTypes.Object] = []
         for index, (draft, marker) in enumerate(zip(drafts, markers, strict=True), start=1):
             ticket = existing.get(marker)
             if ticket is None:

@@ -46,7 +46,16 @@ class ReleaseReports:
     ############################
 
     def _junit_suite(self, path: Path, name: str, report: str) -> Suite:
-        """Read one JUnit XML report (pytest's): totals of its test suites."""
+        """Read one JUnit XML report (pytest's): totals of its test suites.
+
+        Args:
+            path (Path): The JUnit XML file.
+            name (str): The name of the suite.
+            report (str): The report name shown in the table.
+
+        Returns:
+            Suite: The suite with its counts and its duration.
+        """
         passed = failed = skipped = 0
         seconds = 0.0
         root = ElementTree.parse(path).getroot()
@@ -61,7 +70,16 @@ class ReleaseReports:
         return Suite(name, report, passed, failed, skipped, seconds, ())
 
     def _log_suite(self, path: Path, name: str, report: str) -> Suite:
-        """Read a test log: Vitest or Node's test runner (TAP)."""
+        """Read a test log: Vitest or Node's test runner (TAP).
+
+        Args:
+            path (Path): The test log file.
+            name (str): The name of the suite.
+            report (str): The report name shown in the table.
+
+        Returns:
+            Suite: The suite with its counts, and a note when no test ran.
+        """
         counts: Dict[str, int] = {"passed": 0, "failed": 0, "skipped": 0}
         text = path.read_text(encoding="utf-8", errors="replace")
         for broken, passed, ignored in self.VITEST_RESULT.findall(text):

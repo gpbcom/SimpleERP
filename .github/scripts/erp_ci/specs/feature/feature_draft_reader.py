@@ -9,6 +9,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 # First-party imports
 from erp_ci.commands.models.exceptions import SECiError
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 
 
 class FeatureDraftReader:
@@ -51,20 +52,20 @@ class FeatureDraftReader:
     # Internal Helpers Methods #
     ############################
 
-    def _decode(self, text: str) -> object:
+    def _decode(self, text: str) -> JsonTypes.Value:
         """Decode the output of ``gh api``, which holds several JSON arrays when it is paginated.
 
         Args:
             text (str): The standard output of ``gh``.
 
         Returns:
-            object: The value, or the arrays joined into one list.
+            JsonTypes.Value: The value, or the arrays joined into one list.
 
         Raises:
             SECiError: The output is not JSON.
         """
         decoder = json.JSONDecoder()
-        values: List[object] = []
+        values: List[JsonTypes.Value] = []
         index = 0
         try:
             while index < len(text):
@@ -80,11 +81,11 @@ class FeatureDraftReader:
             return [item for value in values if isinstance(value, list) for item in value]
         return values[0] if values else None
 
-    def _login(self, entry: Dict[str, object]) -> str:
+    def _login(self, entry: JsonTypes.Object) -> str:
         """Return the login of the author of a review or a comment.
 
         Args:
-            entry (Dict[str, object]): The review or the comment.
+            entry (JsonTypes.Object): The review or the comment.
 
         Returns:
             str: The login, empty when there is none.
@@ -92,11 +93,11 @@ class FeatureDraftReader:
         login = self.mapping(entry.get("user")).get("login")
         return login if isinstance(login, str) else ""
 
-    def _text(self, value: object, name: str) -> str:
+    def _text(self, value: JsonTypes.Value, name: str) -> str:
         """Return a non-blank string of the draft.
 
         Args:
-            value (object): The value.
+            value (JsonTypes.Value): The value.
             name (str): Its name, for the message.
 
         Returns:
@@ -125,41 +126,41 @@ class FeatureDraftReader:
         self.logger.info("Refused: %s", message)
         return SECiError(message)
 
-    def mapping(self, value: object) -> Dict[str, object]:
+    def mapping(self, value: JsonTypes.Value) -> JsonTypes.Object:
         """Return ``value`` when it is a JSON object, else an empty one.
 
         Args:
-            value (object): A decoded JSON value.
+            value (JsonTypes.Value): A decoded JSON value.
 
         Returns:
-            Dict[str, object]: The object.
+            JsonTypes.Object: The object.
         """
         return {str(key): item for key, item in value.items()} if isinstance(value, dict) else {}
 
-    def items(self, value: object) -> List[Dict[str, object]]:
+    def items(self, value: JsonTypes.Value) -> List[JsonTypes.Object]:
         """Return the JSON objects of a list.
 
         Args:
-            value (object): A decoded JSON value.
+            value (JsonTypes.Value): A decoded JSON value.
 
         Returns:
-            List[Dict[str, object]]: The objects, none when ``value`` is no list.
+            List[JsonTypes.Object]: The objects, none when ``value`` is no list.
         """
         return [self.mapping(item) for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
-    def get(self, path: str) -> object:
+    def get(self, path: str) -> JsonTypes.Value:
         """Read one resource of the repository.
 
         Args:
             path (str): The path under ``repos/<repo>/``.
 
         Returns:
-            object: The decoded answer.
+            JsonTypes.Value: The decoded answer.
         """
         self.logger.debug("Reading %s.", path)
         return self._decode(self.gh.output(["api", f"repos/{self.repo}/{path}", "--paginate"], words=2))
 
-    def post(self, path: str, fields: List[str]) -> Dict[str, object]:
+    def post(self, path: str, fields: List[str]) -> JsonTypes.Object:
         """Create one resource of the repository.
 
         Args:
@@ -167,13 +168,13 @@ class FeatureDraftReader:
             fields (List[str]): The ``-f`` and ``-F`` arguments, each one a flag and its ``key=value``.
 
         Returns:
-            Dict[str, object]: The created resource.
+            JsonTypes.Object: The created resource.
         """
         self.logger.debug("Creating %s.", path)
         text = self.gh.output(["api", "-X", "POST", f"repos/{self.repo}/{path}", *fields], words=2)
         return self.mapping(self._decode(text))
 
-    def graphql(self, query: str, fields: Dict[str, str], token: str) -> Dict[str, object]:
+    def graphql(self, query: str, fields: Dict[str, str], token: str) -> JsonTypes.Object:
         """Run one GraphQL mutation on the project board.
 
         Args:
@@ -182,7 +183,7 @@ class FeatureDraftReader:
             token (str): The project token, which replaces ``GH_TOKEN`` for this call only.
 
         Returns:
-            Dict[str, object]: The ``data`` of the answer.
+            JsonTypes.Object: The ``data`` of the answer.
         """
         self.logger.debug("Running a GraphQL mutation.")
         args = ["api", "graphql", "-f", f"query={query}"]
@@ -190,14 +191,14 @@ class FeatureDraftReader:
             args.extend(["-f", f"{key}={value}"])
         return self.mapping(self.mapping(self._decode(self.gh.output(args, token, words=2))).get("data"))
 
-    def comments(self, number: int) -> List[Dict[str, object]]:
+    def comments(self, number: int) -> List[JsonTypes.Object]:
         """Read the comments of an issue.
 
         Args:
             number (int): The issue number.
 
         Returns:
-            List[Dict[str, object]]: The comments.
+            List[JsonTypes.Object]: The comments.
         """
         return self.items(self.get(f"issues/{number}/comments"))
 
@@ -290,16 +291,16 @@ class FeatureDraftReader:
             tickets.append({key: self._text(item[key], f"ticket {position} {key}") for key in self.TICKET_KEYS})
         return self._text(draft["title"], "title"), self._text(draft["summary"], "summary"), tickets
 
-    def existing(self, pr: int) -> Dict[str, Dict[str, object]]:
+    def existing(self, pr: int) -> Dict[str, JsonTypes.Object]:
         """Find the SPECS issues a first run created for ``pr``, by marker.
 
         Args:
             pr (int): The pull request number.
 
         Returns:
-            Dict[str, Dict[str, object]]: The issues, by their marker.
+            Dict[str, JsonTypes.Object]: The issues, by their marker.
         """
-        found: Dict[str, Dict[str, object]] = {}
+        found: Dict[str, JsonTypes.Object] = {}
         pattern = rf"<!-- erp:specs-(?:feature|ticket) pr={pr}(?: index=\d+)? -->"
         for issue in self.items(self.get("issues?labels=SPECS&state=all&per_page=100")):
             for marker in re.findall(pattern, str(issue.get("body"))):

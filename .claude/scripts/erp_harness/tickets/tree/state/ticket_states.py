@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 
 
@@ -81,7 +82,7 @@ class TicketStates:
         """
         return self.git.common_dir(top) / self.STATE_FOLDER / ticket
 
-    def load_state(self, top: Path, ticket: str) -> Dict[str, object]:
+    def load_state(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the ticket's state.
 
         Args:
@@ -89,21 +90,21 @@ class TicketStates:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The state, or an empty one when the ticket has none.
+            JsonTypes.Object: The state, or an empty one when the ticket has none.
         """
         path = self.state_dir(top, ticket) / self.STATE_FILE
         if path.is_file():
-            loaded: Dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+            loaded: JsonTypes.Object = json.loads(path.read_text(encoding="utf-8"))
             return loaded
         return {"ticket": ticket, "integrated": [], "tree": ""}
 
-    def save_state(self, top: Path, ticket: str, state: Dict[str, object]) -> None:
+    def save_state(self, top: Path, ticket: str, state: JsonTypes.Object) -> None:
         """Write the ticket's state.
 
         Args:
             top (Path): A checkout of the repository.
             ticket (str): The ticket ID.
-            state (Dict[str, object]): The state.
+            state (JsonTypes.Object): The state.
         """
         folder = self.state_dir(top, ticket)
         folder.mkdir(parents=True, exist_ok=True)
@@ -128,11 +129,11 @@ class TicketStates:
             if self.TICKET_PATTERN.match(path.name) and (path / self.STATE_FILE).is_file()
         )
 
-    def ticket_paths(self, state: Dict[str, object], ticket: str) -> List[str]:
+    def ticket_paths(self, state: JsonTypes.Object, ticket: str) -> List[str]:
         """Return the ticket's own files: its folder and every file its tasks changed.
 
         Args:
-            state (Dict[str, object]): The ticket's state.
+            state (JsonTypes.Object): The ticket's state.
             ticket (str): The ticket ID.
 
         Returns:
@@ -179,11 +180,11 @@ class TicketStates:
                 return ticket
         return None
 
-    def integrated_ids(self, state: Dict[str, object]) -> List[str]:
+    def integrated_ids(self, state: JsonTypes.Object) -> List[str]:
         """Return the integrated task IDs.
 
         Args:
-            state (Dict[str, object]): The ticket's state.
+            state (JsonTypes.Object): The ticket's state.
 
         Returns:
             List[str]: The task IDs, once each, in order.

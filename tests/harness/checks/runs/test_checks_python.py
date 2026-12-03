@@ -13,7 +13,7 @@ from erp_harness.checks.kinds.python_packages import PythonPackages
 from erp_harness.checks.ticket_checks import TicketChecks
 from tests.harness.checks.recording_commands import RecordingCommands
 
-SERVICE_FILE = "backend/services/sales/src/erp_sales/service/quotes/quote_service.py"
+SERVICE_FILE = "backend/sales/src/erp_sales/service/quotes/quote.py"
 
 
 def python_run(root: Path, changed: List[str]) -> Tuple[List[List[str]], List[str]]:
@@ -28,6 +28,8 @@ def tree(root: Path, *folders: str) -> Path:
     (root / "tests" / "a" / "test_a.py").write_text("", encoding="utf-8")
     for folder in folders:
         (root / folder).mkdir(parents=True, exist_ok=True)
+        if folder.startswith("backend/") and not folder.startswith(("backend/models", "backend/shared")):
+            (root / folder).parent.joinpath("Dockerfile").write_text("", encoding="utf-8")
     (root / SERVICE_FILE).parent.mkdir(parents=True, exist_ok=True)
     (root / SERVICE_FILE).write_text("", encoding="utf-8")
     return root
@@ -64,7 +66,7 @@ class TestChecksPython:
         folders = (
             "backend/models/src",
             "backend/shared/lifecycle/src",
-            "backend/services/sales/src",
+            "backend/sales/src",
             "plugins/shopify/src",
             "sdk/src",
         )
@@ -74,22 +76,22 @@ class TestChecksPython:
         assert skipped == []
 
     def test_a_service_change_runs_the_service_s_own_tests_one_folder_at_a_time(self, tmp_path: Path) -> None:
-        root = tree(tmp_path, "backend/services/sales/tests", "backend/services/stock/tests")
+        root = tree(tmp_path, "backend/sales/tests", "backend/stock/tests")
         commands, _ = python_run(root, [SERVICE_FILE])
-        assert pytest_folders(commands) == ["tests", "backend/services/sales/tests"]
+        assert pytest_folders(commands) == ["tests", "backend/sales/tests"]
 
     @pytest.mark.parametrize(
         "shared", ["backend/models/src/erp_models/sales/quote.py", "backend/shared/lifecycle/src/erp_lifecycle/x.py"]
     )
     def test_a_shared_change_runs_the_tests_of_every_package(self, tmp_path: Path, shared: str) -> None:
-        root = tree(tmp_path, "backend/models/tests", "backend/services/sales/tests", "plugins/shopify/tests")
+        root = tree(tmp_path, "backend/models/tests", "backend/sales/tests", "plugins/shopify/tests")
         (root / shared).parent.mkdir(parents=True, exist_ok=True)
         (root / shared).write_text("", encoding="utf-8")
         commands, _ = python_run(root, [shared])
         assert pytest_folders(commands) == [
             "tests",
             "backend/models/tests",
-            "backend/services/sales/tests",
+            "backend/sales/tests",
             "plugins/shopify/tests",
         ]
 

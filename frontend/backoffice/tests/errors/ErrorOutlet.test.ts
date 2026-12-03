@@ -10,7 +10,7 @@ import type { Catalog, I18n } from '@simpleerp/i18n'
 
 import ErrorOutlet from '../../src/errors/ErrorOutlet.vue'
 import type { Refusal } from '../../src/errors/Refusal'
-import { useErrorStore } from '../../src/stores/errors'
+import { useErrorStore } from '../../src/stores/errors/errors'
 
 const en: Catalog = {
   errors: {

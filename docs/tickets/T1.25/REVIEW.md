@@ -23,8 +23,8 @@ Checks: `tests-evidences/pytest-backend-devops.txt` (4006 passed, the 2 new test
 
 ## Look at first
 
-- `backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py`, `_key` and `add`: the key now includes `amount_eur`. Comparing `Decimal` values ignores trailing zeros, so 200.00 and 200 match.
-- `backend/devops/src/erp_devops/service/budgets/budget_service.py`, `evaluate` and `_notify` (unchanged): they pass the budget in force as `amount_eur`, so each budget version gets its own notices.
+- `backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py`, `_key` and `add`: the key now includes `amount_eur`. Comparing `Decimal` values ignores trailing zeros, so 200.00 and 200 match.
+- `backend/devops/src/erp_devops/service/budget/budget.py`, `evaluate` and `_notify` (unchanged): they pass the budget in force as `amount_eur`, so each budget version gets its own notices.
 - The points from round 1 still stand: the role header is trusted as given (`api/role_guard.py`), and the run-record route checks the budget after storing the run. This service holds no company data.
 
 ## Assumptions accepted

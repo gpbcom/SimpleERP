@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.parsing.progress_text import ProgressText
 
 
@@ -35,21 +36,22 @@ class CoordinatorReader:
     # Publicly Exposed Methods #
     ############################
 
-    def coordinator(self, text: str) -> Dict[str, object]:
+    def coordinator(self, text: str) -> JsonTypes.Object:
         """Return the coordinator's work of a phase, written by ``progress.py coordinator`` (TKT-10, TKT-30).
-
-        The figures are between the ``<!-- coordinator -->`` markers: the measures, then one row per kind of work (harness
-        and fix branches, the tickets' branch, the rest) with its active time and tokens.
 
         Args:
             text (str): The text.
 
         Returns:
-            Dict[str, object]: Coordinator's work of a phase, written by ``progress.py coordinator`` (TKT-10, TKT-30).
+            JsonTypes.Object: Coordinator's work of a phase, written by ``progress.py coordinator`` (TKT-10, TKT-30).
+
+        Notes:
+            The figures are between the ``<!-- coordinator -->`` markers: the measures, then one row per kind of work (harness
+            and fix branches, the tickets' branch, the rest) with its active time and tokens.
         """  # noqa: E501
         block = text.split("<!-- coordinator -->", 1)[1].split("<!-- /coordinator -->", 1)[0] if text else ""
         measures: Dict[str, str] = {}
-        work: Dict[str, Dict[str, object]] = {}
+        work: Dict[str, JsonTypes.Object] = {}
         for line in block.splitlines():
             if not line.startswith("|") or re.match(r"^\|\s*-{3}", line):
                 continue
@@ -75,5 +77,5 @@ class CoordinatorReader:
             "agents": int(self.progress.measure(measures, "Helper agents") or 0),
             "active_s": self.progress.seconds(self.progress.measure(measures, "Active time")),
             "tokens_total": self.progress.tokens(self.progress.measure(measures, "Tokens")),
-            "work": work,
+            "work": work,  # type: ignore
         }

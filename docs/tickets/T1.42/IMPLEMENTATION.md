@@ -22,7 +22,7 @@
 
 ## <a id="d1"></a>D1: How the modules are moved
 
-**Chosen:** a harness command with a plan file · **Where:** [`move_modules_command.py:51`](../../../.claude/scripts/erp_harness/layout/commands/move_modules_command.py#L51), [`module_mover.py:286`](../../../.claude/scripts/erp_harness/layout/moves/module_mover.py#L286) · **Source:** read from the diff, and the ticket ("with every import rewritten by a codemod of the harness")
+**Chosen:** a harness command with a plan file · **Where:** `move_modules_command.py:51` (removed by T1.44), `module_mover.py:286` (removed by T1.44) · **Source:** read from the diff, and the ticket ("with every import rewritten by a codemod of the harness")
 
 | Option | For | Against |
 | --- | --- | --- |

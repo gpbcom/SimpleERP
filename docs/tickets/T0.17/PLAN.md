@@ -249,7 +249,7 @@ Import source modules through relative paths from the test file (e.g. '../../src
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/backoffice/tests/stores/theme.spec.ts`
+- `frontend/backoffice/tests/stores/theme/theme.spec.ts`
 
 **Done when:** The file exists and covers every case listed, importing only '../../src/stores/theme' and '../helpers/media'. `pnpm --filter ./frontend/backoffice exec vitest run tests/stores/theme.spec.ts` passes once K11 is integrated.
 
@@ -257,7 +257,7 @@ Import source modules through relative paths from the test file (e.g. '../../src
 
 Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 2 and 7. D43 (docs/specs/06-decisions/ux/d43-light-and-dark.md): 'Light and dark themes, following the device's setting, with a manual switch per user.' Framework: D407 (docs/specs/06-decisions/technical/d407-front-end.md), app in frontend/backoffice (D438, docs/specs/06-decisions/technical/d438-repository-layout.md).
 
-Write frontend/backoffice/tests/stores/theme.spec.ts, `describe('useThemeStore')`, for the Pinia store of 'src/stores/theme.ts' (built by K11). Contract:
+Write frontend/backoffice/tests/stores/theme/theme.spec.ts, `describe('useThemeStore')`, for the Pinia store of 'src/stores/theme.ts' (built by K11). Contract:
 - `export const useThemeStore` is a Pinia store with id 'theme'.
 - `preference`: 'system' | 'light' | 'dark'.
 - `resolved`: 'light' | 'dark'.
@@ -286,7 +286,7 @@ Use `setActivePinia(createPinia())` per test, and the stand-in of tests/helpers/
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/backoffice/tests/stores/layout.spec.ts`
+- `frontend/backoffice/tests/stores/layout/layout.spec.ts`
 
 **Done when:** The file exists and covers every case listed, importing only '../../src/stores/layout' and '../helpers/media'. `pnpm --filter ./frontend/backoffice exec vitest run tests/stores/layout.spec.ts` passes once K12 is integrated.
 
@@ -294,7 +294,7 @@ Use `setActivePinia(createPinia())` per test, and the stand-in of tests/helpers/
 
 Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 3 and 4. D47 (docs/specs/06-decisions/ux/d47-app-shell.md): a collapsible left sidebar, a bottom tab bar on phones. C-08 Navigation (docs/specs/04-ux/design-system/components/c-08-navigation.md): 'Desktop: sidebar expanded or collapsed to icons. Phone: bottom tab bar.' Responsive (docs/specs/04-ux/design-system/responsive.md): on tablet 'The sidebar collapses to icons'. Breakpoints are those of docs/specs/04-ux/design-system/layout-grid.md: phone up to 767 px, tablet 768 to 1,199 px, desktop from 1,200 px. App frontend/backoffice, D407 (docs/specs/06-decisions/technical/d407-front-end.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).
 
-Write frontend/backoffice/tests/stores/layout.spec.ts, `describe('useLayoutStore')`, for 'src/stores/layout.ts' (built by K12). Contract:
+Write frontend/backoffice/tests/stores/layout/layout.spec.ts, `describe('useLayoutStore')`, for 'src/stores/layout.ts' (built by K12). Contract:
 - `export const useLayoutStore` is a Pinia store with id 'layout'.
 - `viewport`: 'phone' | 'tablet' | 'desktop', from window.matchMedia('(max-width: 767px)') and '(min-width: 1200px)', following their change events.
 - `sidebarCollapsed`: boolean. It is the user's choice once toggled in the session, else true on tablet and false on desktop.
@@ -485,7 +485,7 @@ Real Pinia, router and i18n, no vi.mock. Tests are written first and fail until 
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/backoffice/tests/locales/catalogues.spec.ts`
+- `frontend/backoffice/tests/locales/shared/catalogues.spec.ts`
 - `frontend/backoffice/tests/i18n/resolveInitialLocale.spec.ts`
 - `frontend/backoffice/tests/app/createBackofficePlugins.spec.ts`
 
@@ -557,7 +557,7 @@ Use createMemoryHistory. Real plugins, no vi.mock. Tests are written first and f
 - `frontend/backoffice/src/env.d.ts`
 - `frontend/backoffice/src/router/routes.ts`
 - `frontend/backoffice/src/router/createBackofficeRouter.ts`
-- `frontend/backoffice/src/views/PlaceholderView.vue`
+- `frontend/backoffice/src/views/placeholder/PlaceholderView.vue`
 - `frontend/backoffice/src/navigation/items.ts`
 - `pnpm-lock.yaml`
 
@@ -611,8 +611,8 @@ The test files of tests/ belong to K01 to K08. Do not change them. The app-wide 
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/backoffice/src/locales/en.json`
-- `frontend/backoffice/src/locales/fr.json`
+- `frontend/backoffice/src/locales/shared/en.json`
+- `frontend/backoffice/src/locales/shared/fr.json`
 - `frontend/backoffice/src/i18n/resolveInitialLocale.ts`
 - `frontend/backoffice/src/i18n/createBackofficeI18n.ts`
 - `frontend/backoffice/src/app/createBackofficePlugins.ts`
@@ -650,7 +650,7 @@ No inline hard-coded user-facing text. The app-wide checks of the stop hook fail
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/backoffice/src/stores/theme.ts`
+- `frontend/backoffice/src/stores/theme/theme.ts`
 
 **Done when:** `pnpm --filter ./frontend/backoffice exec vitest run tests/stores/theme.spec.ts` passes, and `pnpm --filter ./frontend/backoffice exec vue-tsc --noEmit -p tsconfig.app.json` passes.
 
@@ -677,7 +677,7 @@ Tests: tests/stores/theme.spec.ts (K02). Do not change it. The app-wide checks o
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/backoffice/src/stores/layout.ts`
+- `frontend/backoffice/src/stores/layout/layout.ts`
 
 **Done when:** `pnpm --filter ./frontend/backoffice exec vitest run tests/stores/layout.spec.ts` passes, and `pnpm --filter ./frontend/backoffice exec vue-tsc --noEmit -p tsconfig.app.json` passes.
 
@@ -951,9 +951,9 @@ Read the delivered files under frontend/backoffice/ to describe them accurately.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "frontend/backoffice/tests/stores/theme.spec.ts"
+      "frontend/backoffice/tests/stores/theme/theme.spec.ts"
     ],
-    "brief": "Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 2 and 7. D43 (docs/specs/06-decisions/ux/d43-light-and-dark.md): 'Light and dark themes, following the device's setting, with a manual switch per user.' Framework: D407 (docs/specs/06-decisions/technical/d407-front-end.md), app in frontend/backoffice (D438, docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nWrite frontend/backoffice/tests/stores/theme.spec.ts, `describe('useThemeStore')`, for the Pinia store of 'src/stores/theme.ts' (built by K11). Contract:\n- `export const useThemeStore` is a Pinia store with id 'theme'.\n- `preference`: 'system' | 'light' | 'dark'.\n- `resolved`: 'light' | 'dark'.\n- `setPreference(p)`.\n- `toggle()`: sets the explicit preference opposite to `resolved`.\n- The device setting is read through window.matchMedia('(prefers-color-scheme: dark)'), and its change events are followed while the preference is 'system'.\n- The manual choice is stored in localStorage under 'simpleerp.theme' as 'light' or 'dark'. 'system' removes the key, and an invalid stored value counts as 'system'.\n- The resolved theme is applied to document.documentElement as attribute `data-theme` ('light' | 'dark') and as style.colorScheme.\n\nCases, named as sentences:\n- With no stored choice, it follows a light device and a dark device.\n- A device change while on 'system' switches the theme live.\n- toggle() on a light device gives 'dark', stores 'dark' and sets data-theme 'dark'.\n- A stored 'dark' wins over a light device at creation.\n- A device change does not override a manual choice.\n- setPreference('system') removes the key and follows the device again.\n- An invalid stored value is treated as 'system'.\n\nUse `setActivePinia(createPinia())` per test, and the stand-in of tests/helpers/media.ts written by K01: `installMatchMedia({ widthPx, dark }): MediaController` with `setDark(dark)`, `setWidth(px)`, `uninstall()`. tests/setup.ts (K01) clears localStorage and the root attributes after each test. Real Pinia, no vi.mock. Use it.each for cases of one behaviour. Tests are written first and fail until K11 lands.",
+    "brief": "Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 2 and 7. D43 (docs/specs/06-decisions/ux/d43-light-and-dark.md): 'Light and dark themes, following the device's setting, with a manual switch per user.' Framework: D407 (docs/specs/06-decisions/technical/d407-front-end.md), app in frontend/backoffice (D438, docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nWrite frontend/backoffice/tests/stores/theme/theme.spec.ts, `describe('useThemeStore')`, for the Pinia store of 'src/stores/theme.ts' (built by K11). Contract:\n- `export const useThemeStore` is a Pinia store with id 'theme'.\n- `preference`: 'system' | 'light' | 'dark'.\n- `resolved`: 'light' | 'dark'.\n- `setPreference(p)`.\n- `toggle()`: sets the explicit preference opposite to `resolved`.\n- The device setting is read through window.matchMedia('(prefers-color-scheme: dark)'), and its change events are followed while the preference is 'system'.\n- The manual choice is stored in localStorage under 'simpleerp.theme' as 'light' or 'dark'. 'system' removes the key, and an invalid stored value counts as 'system'.\n- The resolved theme is applied to document.documentElement as attribute `data-theme` ('light' | 'dark') and as style.colorScheme.\n\nCases, named as sentences:\n- With no stored choice, it follows a light device and a dark device.\n- A device change while on 'system' switches the theme live.\n- toggle() on a light device gives 'dark', stores 'dark' and sets data-theme 'dark'.\n- A stored 'dark' wins over a light device at creation.\n- A device change does not override a manual choice.\n- setPreference('system') removes the key and follows the device again.\n- An invalid stored value is treated as 'system'.\n\nUse `setActivePinia(createPinia())` per test, and the stand-in of tests/helpers/media.ts written by K01: `installMatchMedia({ widthPx, dark }): MediaController` with `setDark(dark)`, `setWidth(px)`, `uninstall()`. tests/setup.ts (K01) clears localStorage and the root attributes after each test. Real Pinia, no vi.mock. Use it.each for cases of one behaviour. Tests are written first and fail until K11 lands.",
     "done_when": "The file exists and covers every case listed, importing only '../../src/stores/theme' and '../helpers/media'. `pnpm --filter ./frontend/backoffice exec vitest run tests/stores/theme.spec.ts` passes once K11 is integrated.",
     "wave": 1
   },
@@ -963,9 +963,9 @@ Read the delivered files under frontend/backoffice/ to describe them accurately.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "frontend/backoffice/tests/stores/layout.spec.ts"
+      "frontend/backoffice/tests/stores/layout/layout.spec.ts"
     ],
-    "brief": "Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 3 and 4. D47 (docs/specs/06-decisions/ux/d47-app-shell.md): a collapsible left sidebar, a bottom tab bar on phones. C-08 Navigation (docs/specs/04-ux/design-system/components/c-08-navigation.md): 'Desktop: sidebar expanded or collapsed to icons. Phone: bottom tab bar.' Responsive (docs/specs/04-ux/design-system/responsive.md): on tablet 'The sidebar collapses to icons'. Breakpoints are those of docs/specs/04-ux/design-system/layout-grid.md: phone up to 767 px, tablet 768 to 1,199 px, desktop from 1,200 px. App frontend/backoffice, D407 (docs/specs/06-decisions/technical/d407-front-end.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nWrite frontend/backoffice/tests/stores/layout.spec.ts, `describe('useLayoutStore')`, for 'src/stores/layout.ts' (built by K12). Contract:\n- `export const useLayoutStore` is a Pinia store with id 'layout'.\n- `viewport`: 'phone' | 'tablet' | 'desktop', from window.matchMedia('(max-width: 767px)') and '(min-width: 1200px)', following their change events.\n- `sidebarCollapsed`: boolean. It is the user's choice once toggled in the session, else true on tablet and false on desktop.\n- `toggleSidebar()`.\n- Nothing is persisted.\n\nCases:\n- 375, 767, 768, 1199, 1200 and 1600 px give phone, phone, tablet, tablet, desktop, desktop (it.each).\n- A width change updates `viewport` live.\n- On desktop the sidebar starts expanded, and on tablet collapsed.\n- toggleSidebar() collapses then expands it.\n- A toggled choice survives a change between tablet and desktop.\n- localStorage stays empty.\n\nUse `setActivePinia(createPinia())` and the stand-in of tests/helpers/media.ts by K01: `installMatchMedia({ widthPx, dark }): MediaController` with `setWidth(px)`, `setDark(dark)`, `uninstall()`. Real Pinia, no vi.mock. Tests are written first and fail until K12 lands.",
+    "brief": "Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 3 and 4. D47 (docs/specs/06-decisions/ux/d47-app-shell.md): a collapsible left sidebar, a bottom tab bar on phones. C-08 Navigation (docs/specs/04-ux/design-system/components/c-08-navigation.md): 'Desktop: sidebar expanded or collapsed to icons. Phone: bottom tab bar.' Responsive (docs/specs/04-ux/design-system/responsive.md): on tablet 'The sidebar collapses to icons'. Breakpoints are those of docs/specs/04-ux/design-system/layout-grid.md: phone up to 767 px, tablet 768 to 1,199 px, desktop from 1,200 px. App frontend/backoffice, D407 (docs/specs/06-decisions/technical/d407-front-end.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nWrite frontend/backoffice/tests/stores/layout/layout.spec.ts, `describe('useLayoutStore')`, for 'src/stores/layout.ts' (built by K12). Contract:\n- `export const useLayoutStore` is a Pinia store with id 'layout'.\n- `viewport`: 'phone' | 'tablet' | 'desktop', from window.matchMedia('(max-width: 767px)') and '(min-width: 1200px)', following their change events.\n- `sidebarCollapsed`: boolean. It is the user's choice once toggled in the session, else true on tablet and false on desktop.\n- `toggleSidebar()`.\n- Nothing is persisted.\n\nCases:\n- 375, 767, 768, 1199, 1200 and 1600 px give phone, phone, tablet, tablet, desktop, desktop (it.each).\n- A width change updates `viewport` live.\n- On desktop the sidebar starts expanded, and on tablet collapsed.\n- toggleSidebar() collapses then expands it.\n- A toggled choice survives a change between tablet and desktop.\n- localStorage stays empty.\n\nUse `setActivePinia(createPinia())` and the stand-in of tests/helpers/media.ts by K01: `installMatchMedia({ widthPx, dark }): MediaController` with `setWidth(px)`, `setDark(dark)`, `uninstall()`. Real Pinia, no vi.mock. Tests are written first and fail until K12 lands.",
     "done_when": "The file exists and covers every case listed, importing only '../../src/stores/layout' and '../helpers/media'. `pnpm --filter ./frontend/backoffice exec vitest run tests/stores/layout.spec.ts` passes once K12 is integrated.",
     "wave": 1
   },
@@ -1024,7 +1024,7 @@ Read the delivered files under frontend/backoffice/ to describe them accurately.
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "frontend/backoffice/tests/locales/catalogues.spec.ts",
+      "frontend/backoffice/tests/locales/shared/catalogues.spec.ts",
       "frontend/backoffice/tests/i18n/resolveInitialLocale.spec.ts",
       "frontend/backoffice/tests/app/createBackofficePlugins.spec.ts"
     ],
@@ -1051,7 +1051,7 @@ Read the delivered files under frontend/backoffice/ to describe them accurately.
       "frontend/backoffice/src/env.d.ts",
       "frontend/backoffice/src/router/routes.ts",
       "frontend/backoffice/src/router/createBackofficeRouter.ts",
-      "frontend/backoffice/src/views/PlaceholderView.vue",
+      "frontend/backoffice/src/views/placeholder/PlaceholderView.vue",
       "frontend/backoffice/src/navigation/items.ts",
       "pnpm-lock.yaml"
     ],
@@ -1069,8 +1069,8 @@ Read the delivered files under frontend/backoffice/ to describe them accurately.
       "K01"
     ],
     "files": [
-      "frontend/backoffice/src/locales/en.json",
-      "frontend/backoffice/src/locales/fr.json",
+      "frontend/backoffice/src/locales/shared/en.json",
+      "frontend/backoffice/src/locales/shared/fr.json",
       "frontend/backoffice/src/i18n/resolveInitialLocale.ts",
       "frontend/backoffice/src/i18n/createBackofficeI18n.ts",
       "frontend/backoffice/src/app/createBackofficePlugins.ts"
@@ -1088,7 +1088,7 @@ Read the delivered files under frontend/backoffice/ to describe them accurately.
       "K09"
     ],
     "files": [
-      "frontend/backoffice/src/stores/theme.ts"
+      "frontend/backoffice/src/stores/theme/theme.ts"
     ],
     "brief": "Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 2 and 7. D43 (docs/specs/06-decisions/ux/d43-light-and-dark.md): 'Light and dark themes, following the device's setting, with a manual switch per user.' Also D407 (docs/specs/06-decisions/technical/d407-front-end.md) and D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nWrite src/stores/theme.ts: `export const useThemeStore`, a Pinia setup store with id 'theme'.\n- `preference`: ref of 'system' | 'light' | 'dark', read at creation from localStorage 'simpleerp.theme'. A value other than 'light' or 'dark' means 'system'.\n- `resolved`: computed 'light' | 'dark'. It is the explicit preference, else the device: window.matchMedia('(prefers-color-scheme: dark)'), whose 'change' events update it live.\n- `setPreference(p)`: 'system' removes the key, the others store it.\n- `toggle()`: sets the preference opposite to `resolved`.\n- A watcher (immediate) applies `resolved` to document.documentElement as attribute data-theme and as style.colorScheme.\n- Read frontend/packages/tokens (T0.07) to see how its CSS selects the dark values. If it uses another selector than [data-theme=\"dark\"] (a class, another attribute), also apply that one, so that the tokens switch.\n- Guard against environments without matchMedia: treat them as light.\n\nTests: tests/stores/theme.spec.ts (K02). Do not change it. The app-wide checks of the stop hook fail on test files of tasks not built yet: expected, do not report blocked for them.",
     "done_when": "`pnpm --filter ./frontend/backoffice exec vitest run tests/stores/theme.spec.ts` passes, and `pnpm --filter ./frontend/backoffice exec vue-tsc --noEmit -p tsconfig.app.json` passes.",
@@ -1103,7 +1103,7 @@ Read the delivered files under frontend/backoffice/ to describe them accurately.
       "K09"
     ],
     "files": [
-      "frontend/backoffice/src/stores/layout.ts"
+      "frontend/backoffice/src/stores/layout/layout.ts"
     ],
     "brief": "Ticket T0.17 (docs/tickets/T0.17/TICKET.md), acceptance criteria 3 and 4. Sources:\n- D47 (docs/specs/06-decisions/ux/d47-app-shell.md).\n- C-08 Navigation (docs/specs/04-ux/design-system/components/c-08-navigation.md): sidebar expanded or collapsed to icons, and bottom tabs on phones.\n- Responsive (docs/specs/04-ux/design-system/responsive.md): the tablet collapses the sidebar to icons.\n- Breakpoints of docs/specs/04-ux/design-system/layout-grid.md: phone up to 767 px, tablet 768 to 1,199 px, desktop from 1,200 px.\n- D407 (docs/specs/06-decisions/technical/d407-front-end.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nWrite src/stores/layout.ts: `export const useLayoutStore`, a Pinia setup store with id 'layout'.\n- `viewport`: ref of 'phone' | 'tablet' | 'desktop', from matchMedia('(max-width: 767px)') and matchMedia('(min-width: 1200px)'), updated on their 'change' events.\n- `sidebarCollapsed`: computed. It is the user's choice once toggled in the session, else viewport === 'tablet'.\n- `toggleSidebar()`: flips the current value into the user's choice.\n- Nothing is persisted.\n- Without matchMedia, the viewport is 'desktop'.\n\nTests: tests/stores/layout.spec.ts (K03). Do not change it. The app-wide checks of the stop hook fail on test files of tasks not built yet: expected, do not report blocked for them.",
     "done_when": "`pnpm --filter ./frontend/backoffice exec vitest run tests/stores/layout.spec.ts` passes, and `pnpm --filter ./frontend/backoffice exec vue-tsc --noEmit -p tsconfig.app.json` passes.",

@@ -60,7 +60,7 @@
 
 ## <a id="d3"></a>D3: Staleness is parsed JSON equality
 
-**Chosen:** `committed != generated` after both are parsed · **Where:** [`contract_service.py:72`](../../../backend/services/platform/src/erp_platform/service/contracts/contract_service.py#L72) · **Source:** K12
+**Chosen:** `committed != generated` after both are parsed · **Where:** [`contract_service.py:72`](../../../backend/platform/src/erp_platform/service/contracts/contract_service.py#L72) · **Source:** K12
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -72,7 +72,7 @@
 
 ## <a id="d4"></a>D4: The baseline is compared with the committed document
 
-**Chosen:** `comparator.compare(baseline, committed)` · **Where:** [`contract_service.py:78`](../../../backend/services/platform/src/erp_platform/service/contracts/contract_service.py#L78) · **Source:** K12
+**Chosen:** `comparator.compare(baseline, committed)` · **Where:** [`contract_service.py:78`](../../../backend/platform/src/erp_platform/service/contracts/contract_service.py#L78) · **Source:** K12
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -83,7 +83,7 @@
 
 ## <a id="d5"></a>D5: A recursive walk of the two documents
 
-**Chosen:** `_compare_node` and its helpers · **Where:** [`contract_comparator.py:171`](../../../backend/services/platform/src/erp_platform/service/contracts/contract_comparator.py#L171) · **Source:** K11
+**Chosen:** `_compare_node` and its helpers · **Where:** [`contract_comparator.py:171`](../../../backend/platform/src/erp_platform/service/contract/contract.py#L171) · **Source:** K11
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -95,7 +95,7 @@
 
 ## <a id="d6"></a>D6: Parameters are keyed by `<in>/<name>`
 
-**Chosen:** an escaped key · **Where:** [`contract_comparator.py:93`](../../../backend/services/platform/src/erp_platform/service/contracts/contract_comparator.py#L93) · **Source:** K11
+**Chosen:** an escaped key · **Where:** [`contract_comparator.py:93`](../../../backend/platform/src/erp_platform/service/contract/contract.py#L93) · **Source:** K11
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -107,7 +107,7 @@
 
 ## <a id="d7"></a>D7: `passed` is derived
 
-**Chosen:** a property over `stale` and `breaking_changes` · **Where:** [`contract_report.py:79`](../../../backend/services/platform/src/erp_platform/models/contracts/contract_report.py#L79) · **Source:** K08
+**Chosen:** a property over `stale` and `breaking_changes` · **Where:** [`contract_report.py:79`](../../../backend/models/src/erp_models/outputs/contracts/contract_report.py#L79) · **Source:** K08
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -118,7 +118,7 @@
 
 ## <a id="d8"></a>D8: One error path to read a document
 
-**Chosen:** one `try` over `(OSError, ValueError)`, then an `isinstance(dict)` check; only the path and `type(error).__name__` in messages · **Where:** [`open_api_document_repository.py:55-63`](../../../backend/services/platform/src/erp_platform/storage/contracts/open_api_document_repository.py#L55-L63) · **Source:** K10, K04
+**Chosen:** one `try` over `(OSError, ValueError)`, then an `isinstance(dict)` check; only the path and `type(error).__name__` in messages · **Where:** [`open_api_document_repository.py:55-63`](../../../backend/platform/src/erp_platform/storage/contracts/open_api_document_repository.py#L55-L63) · **Source:** K10, K04
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -131,7 +131,7 @@
 
 ## <a id="d9"></a>D9: Exceptions in sub-folders
 
-**Chosen:** `contract_change/`, `contract_report/` and `document/`, re-exported by the package `__init__` · **Where:** [`models/contracts/exceptions/__init__.py`](../../../backend/services/platform/src/erp_platform/models/contracts/exceptions/__init__.py) · **Source:** K08
+**Chosen:** `contract_change/`, `contract_report/` and `document/`, re-exported by the package `__init__` · **Where:** [`models/contracts/exceptions/__init__.py`](../../../backend/models/src/erp_models/outputs/contracts/exceptions/__init__.py) · **Source:** K08
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -166,7 +166,7 @@ The script also checks the base with `git cat-file -e <base>^{commit}` ([line 20
 
 ## <a id="d12"></a>D12: The tests send the company headers
 
-**Chosen:** a `client` fixture with the headers · **Where:** [`backend/services/platform/tests/contracts/conftest.py:42-45`](../../../backend/services/platform/tests/contracts/conftest.py#L42-L45) · **Source:** K06, K14
+**Chosen:** a `client` fixture with the headers · **Where:** [`backend/platform/tests/contracts/conftest.py:42-45`](../../../backend/platform/tests/contracts/conftest.py#L42-L45) · **Source:** K06, K14
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ The script also checks the base with `git cat-file -e <base>^{commit}` ([line 20
 
 ## <a id="d13"></a>D13: Test helpers without mocks or module-level code
 
-**Chosen:** plain dict fixtures, the real application built by `AppFactory.create()`, real temporary git repositories, a bash stand-in `uv`, helper classes in `conftest.py` · **Where:** [`tests/ci/check_contract/conftest.py:62`](../../../tests/ci/check_contract/conftest.py#L62), [`tests/ci/check_contract/conftest.py:74`](../../../tests/ci/check_contract/conftest.py#L74), [`backend/services/platform/tests/contracts/conftest.py:17-39`](../../../backend/services/platform/tests/contracts/conftest.py#L17-L39) · **Source:** K02, K03, K05, K06, K07
+**Chosen:** plain dict fixtures, the real application built by `AppFactory.create()`, real temporary git repositories, a bash stand-in `uv`, helper classes in `conftest.py` · **Where:** [`tests/ci/check_contract/conftest.py:62`](../../../tests/ci/check_contract/conftest.py#L62), [`tests/ci/check_contract/conftest.py:74`](../../../tests/ci/check_contract/conftest.py#L74), [`backend/platform/tests/contracts/conftest.py:17-39`](../../../backend/platform/tests/contracts/conftest.py#L17-L39) · **Source:** K02, K03, K05, K06, K07
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ The script also checks the base with `git cat-file -e <base>^{commit}` ([line 20
 | `unittest.mock` or a Python stand-in | No bash | Mocks are not used here |
 | Nested functions or module constants | Concise | Banned by `tests/conventions/` |
 
-Other test choices: asserting `(kind, location)` pairs so tests do not depend on added `ContractChange` fields ([`test_contract_comparator.py:36`](../../../backend/services/platform/tests/service/contracts/contract_comparator/test_contract_comparator.py#L36)); the baseline skip sits in the body ([`test_contract_baseline.py:20-21`](../../../backend/services/platform/tests/contracts/test_contract_baseline.py#L20-L21)) so import errors still fail; the real-document tests pick the first schema with properties at run time. **Revisit when:** the stand-in grows beyond what bash can hold.
+Other test choices: asserting `(kind, location)` pairs so tests do not depend on added `ContractChange` fields ([`test_contract_comparator.py:36`](../../../backend/platform/tests/service/contract/contract/test_contract_comparison.py#L36)); the baseline skip sits in the body ([`test_contract_baseline.py:20-21`](../../../backend/platform/tests/contracts/test_contract_baseline.py#L20-L21)) so import errors still fail; the real-document tests pick the first schema with properties at run time. **Revisit when:** the stand-in grows beyond what bash can hold.
 
 ## <a id="d14"></a>D14: Where the documentation goes
 
@@ -203,7 +203,7 @@ Other test choices: asserting `(kind, location)` pairs so tests do not depend on
 
 ## <a id="d15"></a>D15: How the runtime image is hardened against the Trivy findings
 
-**Chosen:** upgrade apt packages and uninstall system pip in the single runtime-stage `RUN` that creates the user, guarded by a text test · **Where:** [`backend/services/platform/Dockerfile:20-24`](../../../backend/services/platform/Dockerfile#L20-L24), [`backend/services/platform/tests/image/test_dockerfile.py:9-35`](../../../backend/services/platform/tests/image/test_dockerfile.py#L9-L35) · **Source:** K17 (image) and K16 (test), a plan change approved after the plan
+**Chosen:** upgrade apt packages and uninstall system pip in the single runtime-stage `RUN` that creates the user, guarded by a text test · **Where:** [`backend/platform/Dockerfile:20-24`](../../../backend/platform/Dockerfile#L20-L24), [`backend/platform/tests/image/test_dockerfile.py:9-35`](../../../backend/platform/tests/image/test_dockerfile.py#L9-L35) · **Source:** K17 (image) and K16 (test), a plan change approved after the plan
 
 | Option | For | Against |
 | --- | --- | --- |

@@ -10,6 +10,7 @@ from typing import Dict, List, Optional, Set, cast
 
 # First-party imports
 from erp_harness.github.board.board_config import BoardConfig
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 
 
@@ -18,7 +19,7 @@ class BoardStatuses:
 
     Attributes:
         config (BoardConfig): Where the board lives.
-        graph (Dict[str, object]): The ticket graph.
+        graph (JsonTypes.Object): The ticket graph.
         phases (List[Dict[str, str]]): The phases of the roadmap.
         epics (List[Dict[str, str]]): The epics of the roadmap.
         tickets (List[Dict[str, str]]): The tickets of the roadmap.
@@ -38,7 +39,7 @@ class BoardStatuses:
     def __init__(
         self,
         config: BoardConfig,
-        graph: Dict[str, object],
+        graph: JsonTypes.Object,
         phases: List[Dict[str, str]],
         epics: List[Dict[str, str]],
         tickets: List[Dict[str, str]],
@@ -52,7 +53,7 @@ class BoardStatuses:
 
         Args:
             config (BoardConfig): Where the board lives.
-            graph (Dict[str, object]): The ticket graph.
+            graph (JsonTypes.Object): The ticket graph.
             phases (List[Dict[str, str]]): The phases of the roadmap.
             epics (List[Dict[str, str]]): The epics of the roadmap.
             tickets (List[Dict[str, str]]): The tickets of the roadmap.
@@ -123,7 +124,7 @@ class BoardStatuses:
             return "planned"
         if plan.is_file() and "🟢 Approved" in plan.read_text(encoding="utf-8"):
             return "planned"
-        graph_tickets = cast(Dict[str, Dict[str, object]], self.graph["tickets"])
+        graph_tickets = cast(Dict[str, JsonTypes.Object], self.graph["tickets"])
         deps = cast(List[str], graph_tickets[ticket]["deps"])
         return "ready" if all(d in self.done for d in deps) and "field" not in graph_tickets[ticket] else "backlog"
 

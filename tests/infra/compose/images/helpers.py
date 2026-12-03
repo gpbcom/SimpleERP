@@ -9,6 +9,9 @@ from typing import Dict, List, Optional, cast
 import yaml
 from pydantic import JsonValue
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[4]
 E2E = ROOT / "compose.e2e.yaml"
 ONE_SERVER = ROOT / "infra" / "compose" / "compose.yaml"
@@ -26,7 +29,7 @@ class ComposeLoader(yaml.SafeLoader):
     """A safe YAML loader that reads the Compose ``!override`` and ``!reset`` tags as plain values."""
 
 
-def construct_tagged(loader: yaml.SafeLoader, node: yaml.Node) -> object:
+def construct_tagged(loader: yaml.SafeLoader, node: yaml.Node) -> JsonTypes.Value:
     """Return the value under a Compose merge tag, as if the tag were absent."""
     if isinstance(node, yaml.MappingNode):
         return loader.construct_mapping(node, deep=True)

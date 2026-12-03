@@ -8,6 +8,9 @@ from typing import ClassVar, Dict, List
 # Third-party imports
 import pytest
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class TestUvWorkspace:
     ROOT: ClassVar[Path] = Path(__file__).resolve().parents[2]
@@ -22,7 +25,7 @@ class TestUvWorkspace:
     # ``backend/*`` takes the services of D576; ``backend/shared`` holds libraries, and is no member itself.
     EXPECTED_EXCLUDES: ClassVar[List[str]] = ["backend/shared"]
 
-    def read_toml(self, path: Path) -> Dict[str, Dict[str, object]]:
+    def read_toml(self, path: Path) -> Dict[str, JsonTypes.Object]:
         with path.open("rb") as handle:
             return tomllib.load(handle)
 

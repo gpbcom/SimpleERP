@@ -24,7 +24,7 @@
 
 ## <a id="d1"></a>D1: Transaction ownership
 
-**Chosen:** `add` writes on the caller's connection and never commits · **Where:** [`sqlite_outbox_store.py:95-110`](../../../backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox_store.py#L95-L110) · **Source:** read from the diff, [REVIEW.md](REVIEW.md)
+**Chosen:** `add` writes on the caller's connection and never commits · **Where:** [`sqlite_outbox_store.py:95-110`](../../../backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox.py#L95-L110) · **Source:** read from the diff, [REVIEW.md](REVIEW.md)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -37,7 +37,7 @@
 
 ## <a id="d2"></a>D2: Test storage
 
-**Chosen:** generic [`OutboxStore`](../../../backend/shared/outbox/src/erp_outbox/storage/outbox_store.py#L12) with a [SQLite store](../../../backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox_store.py#L18) · **Source:** PLAN.md, accepted assumption
+**Chosen:** generic [`OutboxStore`](../../../backend/shared/outbox/src/erp_outbox/storage/outbox.py#L12) with a [SQLite store](../../../backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox.py#L18) · **Source:** PLAN.md, accepted assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -50,7 +50,7 @@
 
 ## <a id="d3"></a>D3: Publish, then mark
 
-**Chosen:** publish, then mark · **Where:** [`outbox_relay.py:82-95`](../../../backend/shared/outbox/src/erp_outbox/service/relay/outbox_relay.py#L82-L95) · **Source:** read from the diff, D405
+**Chosen:** publish, then mark · **Where:** [`outbox_relay.py:82-95`](../../../backend/shared/outbox/src/erp_outbox/service/outbox_relays/outbox_relay.py#L82-L95) · **Source:** read from the diff, D405
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -63,7 +63,7 @@
 
 ## <a id="d4"></a>D4: Refused publish stops the pass
 
-**Chosen:** return at the first refusal · **Where:** [`outbox_relay.py:85-93`](../../../backend/shared/outbox/src/erp_outbox/service/relay/outbox_relay.py#L85-L93) · **Source:** read from the diff, reviewer
+**Chosen:** return at the first refusal · **Where:** [`outbox_relay.py:85-93`](../../../backend/shared/outbox/src/erp_outbox/service/outbox_relays/outbox_relay.py#L85-L93) · **Source:** read from the diff, reviewer
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -76,7 +76,7 @@
 
 ## <a id="d5"></a>D5: A synchronous one-pass relay
 
-**Chosen:** sync `Runnable`, one pass · **Where:** [`outbox_relay.py:16`](../../../backend/shared/outbox/src/erp_outbox/service/relay/outbox_relay.py#L16) · **Source:** PLAN.md, accepted assumption
+**Chosen:** sync `Runnable`, one pass · **Where:** [`outbox_relay.py:16`](../../../backend/shared/outbox/src/erp_outbox/service/outbox_relays/outbox_relay.py#L16) · **Source:** PLAN.md, accepted assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -87,7 +87,7 @@
 
 ## <a id="d6"></a>D6: The envelope
 
-**Chosen:** [five fields](../../../backend/models/src/erp_models/events/event_envelope.py#L26), `company_id` required, frozen · **Source:** PLAN.md, accepted assumption
+**Chosen:** [five fields](../../../backend/models/src/erp_models/events/event_envelopes/event_envelope.py#L26), `company_id` required, frozen · **Source:** PLAN.md, accepted assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -98,7 +98,7 @@
 
 ## <a id="d7"></a>D7: Publisher placement
 
-**Chosen:** [`Publisher`](../../../backend/shared/outbox/src/erp_outbox/storage/publishers/publisher.py#L10) and [`RecordingPublisher`](../../../backend/shared/outbox/src/erp_outbox/storage/publishers/recording_publisher.py#L13) in the storage layer, recorder in `src/` · **Source:** accepted assumption
+**Chosen:** [`Publisher`](../../../backend/shared/outbox/src/erp_outbox/storage/publishers/publisher.py#L10) and [`RecordingPublisher`](../../../backend/shared/outbox/src/erp_outbox/storage/recording_publishers/recording_publisher.py#L13) in the storage layer, recorder in `src/` · **Source:** accepted assumption
 
 | Option | For | Against |
 | --- | --- | --- |

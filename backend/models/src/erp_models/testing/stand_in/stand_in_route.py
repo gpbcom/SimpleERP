@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import Type
+from typing import Type, Union
 
 # Third-party imports
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
@@ -76,14 +76,14 @@ class StandInRoute(BaseModel):
         return value.strip()
 
     @field_validator("model", mode="before")
-    def validate_model(cls, value: object) -> object:
+    def validate_model(cls, value: Union[JsonValue, Type[BaseModel]]) -> Union[JsonValue, Type[BaseModel]]:
         """Validate ``model``.
 
         Args:
-            value (object): The raw input.
+            value (Union[JsonValue, Type[BaseModel]]): The raw input.
 
         Returns:
-            object: The model class, as it is.
+            Union[JsonValue, Type[BaseModel]]: The model class, as it is.
 
         Raises:
             SEStandInRouteInvalidModel: When it is not a Pydantic model class.

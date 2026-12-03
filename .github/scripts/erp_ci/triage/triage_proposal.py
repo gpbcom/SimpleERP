@@ -8,7 +8,10 @@ import urllib.error
 import urllib.request
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
+
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
 
 
 class TriageProposal:
@@ -102,7 +105,7 @@ class TriageProposal:
         if missing:
             self.message = f"Missing variable: {', '.join(missing)}."
             return 2
-        payload: Dict[str, object] = {
+        payload: JsonTypes.Object = {
             "ticket": data["issue"],
             "severity": triage["severity"],
             "priority": triage["priority"],

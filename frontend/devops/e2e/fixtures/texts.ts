@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from '@playwright/test'
 
-// Reads the catalogue of src/locales/<language>/*.json, merged, the language being the Playwright project's locale.
+// Reads the catalogues of src/locales/<entity>/<name>.<language>.json, merged, the language being the Playwright project's locale.
 
 type Tree = { [key: string]: string | Tree }
 
@@ -23,9 +23,16 @@ function load(language: string): Tree {
   const cached = catalogues.get(language)
   if (cached) return cached
   const tree: Tree = {}
-  const folder = join(LOCALES, language)
-  for (const name of readdirSync(folder).filter((file) => file.endsWith('.json')).sort()) {
-    merge(tree, JSON.parse(readFileSync(join(folder, name), 'utf-8')) as Tree)
+  const files = readdirSync(LOCALES, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'agentTeam')
+    .flatMap((entry) =>
+      readdirSync(join(LOCALES, entry.name))
+        .filter((file) => file.endsWith(`.${language}.json`))
+        .map((file) => join(LOCALES, entry.name, file)),
+    )
+    .sort()
+  for (const path of files) {
+    merge(tree, JSON.parse(readFileSync(path, 'utf-8')) as Tree)
   }
   catalogues.set(language, tree)
   return tree

@@ -5,6 +5,9 @@ import re
 from logging import Logger, getLogger
 from typing import Dict, List, Optional, cast
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 
 class DraftBody:
     """Render the body of a draft pull request from its template, the summary and the verification.
@@ -44,12 +47,12 @@ class DraftBody:
         fence = "`" * (longest + 1)
         return "\n".join([fence, *lines, fence])
 
-    def _values(self, summary: Dict[str, object], verification: Dict[str, object], sha: str) -> Dict[str, str]:
+    def _values(self, summary: JsonTypes.Object, verification: JsonTypes.Object, sha: str) -> Dict[str, str]:
         """Compute what each placeholder is replaced with.
 
         Args:
-            summary (Dict[str, object]): The validated summary.
-            verification (Dict[str, object]): The validated verification.
+            summary (JsonTypes.Object): The validated summary.
+            verification (JsonTypes.Object): The validated verification.
             sha (str): The verified commit.
 
         Returns:
@@ -59,7 +62,7 @@ class DraftBody:
         entries = cast(List[Dict[str, str]], summary["acceptance"])
         acceptance = "\n".join(f"- {entry['criterion']}: {entry['result']}" for entry in entries)
         limits = cast(List[str], summary["known_limits"])
-        checks = cast(List[Dict[str, object]], verification["checks"])
+        checks = cast(List[JsonTypes.Object], verification["checks"])
         commands = self._fence(
             [f"exit {check['exit_code']} | {check['command']} | evidence: {check['evidence']}" for check in checks]
         )
@@ -86,13 +89,13 @@ class DraftBody:
     # Publicly Exposed Methods #
     ############################
 
-    def render(self, template: str, summary: Dict[str, object], verification: Dict[str, object], sha: str) -> str:
+    def render(self, template: str, summary: JsonTypes.Object, verification: JsonTypes.Object, sha: str) -> str:
         """Replace each placeholder in one pass, so that a value holding braces is never replaced again.
 
         Args:
             template (str): The template text.
-            summary (Dict[str, object]): The validated summary.
-            verification (Dict[str, object]): The validated verification.
+            summary (JsonTypes.Object): The validated summary.
+            verification (JsonTypes.Object): The validated verification.
             sha (str): The verified commit.
 
         Returns:

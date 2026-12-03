@@ -6,10 +6,11 @@ import re
 import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.hooks.models.format_outcome import FormatOutcome
+from erp_harness.models.json_types import JsonTypes
 
 
 class EditedFileFormatter:
@@ -71,14 +72,14 @@ class EditedFileFormatter:
         out = result.stdout.strip()
         return Path(out).resolve() if result.returncode == 0 and out else None
 
-    def _load_formatters(self, top: Path) -> List[Dict[str, object]]:
+    def _load_formatters(self, top: Path) -> List[JsonTypes.Object]:
         """Load the catalogue of the work tree, else the one beside the hook.
 
         Args:
             top (Path): The top of the work tree.
 
         Returns:
-            List[Dict[str, object]]: The formatters, empty when the catalogue cannot be read.
+            List[JsonTypes.Object]: The formatters, empty when the catalogue cannot be read.
         """
         candidate = top / self.CATALOGUE
         path = candidate if candidate.is_file() else self.fallback_catalogue
@@ -90,11 +91,11 @@ class EditedFileFormatter:
         formatters = data.get("formatters") if isinstance(data, dict) else None
         return formatters if isinstance(formatters, list) else []
 
-    def _command_for(self, formatter: Dict[str, object], relative: str) -> List[str]:
+    def _command_for(self, formatter: JsonTypes.Object, relative: str) -> List[str]:
         """Return the formatter's command with ``{file}`` replaced by the relative path.
 
         Args:
-            formatter (Dict[str, object]): The formatter.
+            formatter (JsonTypes.Object): The formatter.
             relative (str): The file, relative to its work tree.
 
         Returns:
@@ -105,11 +106,11 @@ class EditedFileFormatter:
             return []
         return [str(part).replace("{file}", relative) for part in parts]
 
-    def _ready(self, formatter: Dict[str, object], top: Path) -> bool:
+    def _ready(self, formatter: JsonTypes.Object, top: Path) -> bool:
         """Tell whether every path the formatter ``needs`` exists in the work tree.
 
         Args:
-            formatter (Dict[str, object]): The formatter.
+            formatter (JsonTypes.Object): The formatter.
             top (Path): The top of the work tree.
 
         Returns:
@@ -123,11 +124,11 @@ class EditedFileFormatter:
         names = [needs] if isinstance(needs, str) else needs if isinstance(needs, list) else []
         return all((top / str(name)).exists() for name in names)
 
-    def _run_formatter(self, formatter: Dict[str, object], top: Path, relative: str) -> FormatOutcome:
+    def _run_formatter(self, formatter: JsonTypes.Object, top: Path, relative: str) -> FormatOutcome:
         """Run one formatter on one file.
 
         Args:
-            formatter (Dict[str, object]): The formatter.
+            formatter (JsonTypes.Object): The formatter.
             top (Path): The top of the work tree, where it runs.
             relative (str): The file, relative to the work tree.
 
@@ -159,11 +160,11 @@ class EditedFileFormatter:
         self.logger.info("%s failed on %s with exit code %d.", name, relative, result.returncode)
         return FormatOutcome(self.FAILED_CODE, f"{name} failed on {relative}\n" + "\n".join(tail))
 
-    def _edited_file(self, payload: object) -> Optional[Path]:
+    def _edited_file(self, payload: JsonTypes.Value) -> Optional[Path]:
         """Return the file an edit tool call changed.
 
         Args:
-            payload (object): The PostToolUse payload, as read from stdin.
+            payload (JsonTypes.Value): The PostToolUse payload, as read from stdin.
 
         Returns:
             Optional[Path]: The resolved file, or ``None`` when the call is no edit or the file does not exist.
@@ -184,11 +185,12 @@ class EditedFileFormatter:
     # Publicly Exposed Methods #
     ############################
 
-    def format_edited(self, payload: object) -> FormatOutcome:
+    def format_edited(self, payload: JsonTypes.Value) -> FormatOutcome:
         """Format the file of one PostToolUse payload.
 
         Args:
-            payload (object): The payload, as read from stdin: ``tool_name``, ``tool_input.file_path`` and ``cwd``.
+            payload (JsonTypes.Value): The payload, as read from stdin: ``tool_name``, ``tool_input.file_path`` and
+            ``cwd``.
 
         Returns:
             FormatOutcome: The exit code of the hook and what it reports.

@@ -7,11 +7,11 @@
 - **Ticket:** [T1.11](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-11) in [🛣️ P1: DevOps agents](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)
 - **Phase:** [🛣️ P1: DevOps agents](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)
 - **Sprint:** [S05](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#s05), 15 to 26 Feb 2027: the agents run in the isolated cluster, nothing passes without a maintainer, and a request becomes a USER feature
-- **Epic:** [E1.3 Intake and triage](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#epics): intake of a customer's request, its deduplication and its triage (FL-F25-01), in `backend/services/devops`, `frontend/devops` and `.github`
+- **Epic:** [E1.3 Intake and triage](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#epics): intake of a customer's request, its deduplication and its triage (FL-F25-01), in `backend/devops`, `frontend/devops` and `.github`
 
 ## What it delivers
 
-- The triage of a USER ticket in the `devops` service (`backend/services/devops`, the closed service's repository): a severity (critical, high, normal, low) from its effect and a priority from its reach (companies, users, votes), as [E-F25-11 Triage](../../specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md).
+- The triage of a USER ticket in the `devops` service (`backend/devops`, the closed service's repository): a severity (critical, high, normal, low) from its effect and a priority from its reach (companies, users, votes), as [E-F25-11 Triage](../../specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md).
 - An acknowledgement target and a resolution target per severity, read from configuration, and the time left computed from them.
 - The state of a triage (on time, late): a ticket past its target is Late and flagged to the maintainers, as [BR-F25-14](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md).
 
@@ -31,7 +31,7 @@
 
 ## Screens touched
 
-- ➖ No screen: this ticket builds the triage in `backend/services/devops` only. The triage board [S-F25-21](../../specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md) is built by T1.24.
+- ➖ No screen: this ticket builds the triage in `backend/devops` only. The triage board [S-F25-21](../../specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md) is built by T1.24.
 
 ## Budgets touched
 

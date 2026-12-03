@@ -8,6 +8,7 @@ from typing import ClassVar, Dict, Optional, Set
 
 # First-party imports
 from erp_harness.layout.backend_layout import BackendLayout
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.roadmap.roadmap_paths import RoadmapPaths
 
 
@@ -50,11 +51,11 @@ class AreaResolver:
     # Publicly Exposed Methods #
     ############################
 
-    def known_folders(self, tickets: Optional[Dict[str, Dict[str, object]]] = None) -> Dict[str, str]:
+    def known_folders(self, tickets: Optional[Dict[str, JsonTypes.Object]] = None) -> Dict[str, str]:
         """Return the bare names that stand for a service or a front end, each with its folder.
 
         Args:
-            tickets (Optional[Dict[str, Dict[str, object]]]): The graph's tickets. Without them, the graph of the
+            tickets (Optional[Dict[str, JsonTypes.Object]]): The graph's tickets. Without them, the graph of the
                 roadmap is read, when it exists.
 
         Returns:

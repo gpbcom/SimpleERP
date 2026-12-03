@@ -6,8 +6,6 @@ from datetime import datetime
 from logging import Logger, getLogger
 from typing import Dict, List, Optional
 
-# First-party imports
-
 
 class ProgressText:
     """The small readings of a ``PROGRESS.md``: durations, token figures, table rows and dates.

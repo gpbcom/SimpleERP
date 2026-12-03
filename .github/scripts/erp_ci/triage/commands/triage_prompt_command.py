@@ -14,16 +14,17 @@ from erp_ci.triage.triage_prompt import TriagePrompt
 class TriagePromptCommand(CiCommand):
     """The command ``prompt.py``: build the fenced triage prompt of one request.
 
-    Usage:
-        python3 .github/scripts/triage/prompt.py --repo <owner/name> --event <file> --template <file>
-            --prompt-out <file> --candidates-out <file>
-
-    Writes the prompt and the candidate numbers through ``TriagePrompt``. The exit code is 0 when both files are
-    written, and non-zero with a message when ``gh`` fails.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
+
+    Notes:
+        Usage:
+            python3 .github/scripts/triage/prompt.py --repo <owner/name> --event <file> --template <file>
+                --prompt-out <file> --candidates-out <file>
+
+        Writes the prompt and the candidate numbers through ``TriagePrompt``. The exit code is 0 when both files are
+        written, and non-zero with a message when ``gh`` fails.
     """
 
     DESCRIPTION: ClassVar[str] = "Build the fenced triage prompt of one request."

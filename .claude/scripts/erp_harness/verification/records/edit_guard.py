@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.checks.weakening_finder import WeakeningFinder
 from erp_harness.verification.models.exceptions import SEVerificationError
 from erp_harness.verification.models.verification_role import VerificationRole
@@ -56,15 +57,15 @@ class EditGuard:
     # Publicly Exposed Methods #
     ############################
 
-    def guard_record(self, top: Path, record: Dict[str, object]) -> Optional[Dict[str, object]]:
+    def guard_record(self, top: Path, record: JsonTypes.Object) -> Optional[JsonTypes.Object]:
         """Refuse any edit of the checkout since the candidate commit, record it and void the checks.
 
         Args:
             top (Path): The checkout.
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
 
         Returns:
-            Optional[Dict[str, object]]: The refused edit as stored (``files``, ``weakenings``, ``at``), or ``None``
+            Optional[JsonTypes.Object]: The refused edit as stored (``files``, ``weakenings``, ``at``), or ``None``
                 when the checkout is clean.
         """
         commit = str(record["candidate_commit"])
@@ -74,7 +75,7 @@ class EditGuard:
         )
         if not files:
             return None
-        edit: Dict[str, object] = {
+        edit: JsonTypes.Object = {
             "files": files,
             "weakenings": self.weakening.find(top, commit, None),
             "at": self.records.now(),
@@ -101,13 +102,13 @@ class EditGuard:
         self.logger.info("Refused %d edited files.", len(files))
         return edit
 
-    def refuse_edit(self, top: Path, record: Dict[str, object], edit: Dict[str, object]) -> SEVerificationError:
+    def refuse_edit(self, top: Path, record: JsonTypes.Object, edit: JsonTypes.Object) -> SEVerificationError:
         """Save a record whose checkout was edited and return the refusal to raise.
 
         Args:
             top (Path): The checkout.
-            record (Dict[str, object]): The record.
-            edit (Dict[str, object]): The refused edit.
+            record (JsonTypes.Object): The record.
+            edit (JsonTypes.Object): The refused edit.
 
         Returns:
             SEVerificationError: The refusal.

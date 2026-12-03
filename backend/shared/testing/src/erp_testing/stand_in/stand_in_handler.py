@@ -27,7 +27,7 @@ class StandInHandler(BaseHTTPRequestHandler):
     # Internal Helpers Methods #
     ############################
 
-    def stand_in_server(self) -> StandInHttpServer:
+    def _stand_in_server(self) -> StandInHttpServer:
         """Return the HTTP server that owns this handler.
 
         Returns:
@@ -40,7 +40,7 @@ class StandInHandler(BaseHTTPRequestHandler):
             raise TypeError("StandInHandler must be served by a StandInHttpServer.")
         return self.server
 
-    def read_body(self) -> str:
+    def _read_body(self) -> str:
         """Read the request body.
 
         Returns:
@@ -49,7 +49,7 @@ class StandInHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(length).decode("utf-8") if length > 0 else ""
 
-    def send_answer(self, status: int, headers: Dict[str, str], body: Optional[str]) -> None:
+    def _send_answer(self, status: int, headers: Dict[str, str], body: Optional[str]) -> None:
         """Write one response.
 
         Args:
@@ -68,7 +68,7 @@ class StandInHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
-    def empty_body(self, route: StandInRoute) -> str:
+    def _empty_body(self, route: StandInRoute) -> str:
         """Build the valid empty value of a route's real model.
 
         Args:
@@ -81,30 +81,30 @@ class StandInHandler(BaseHTTPRequestHandler):
             return "[]"
         return dumps(route.model().model_dump(mode="json"))
 
-    def handle_method(self, method: HttpMethod) -> None:
+    def _handle_method(self, method: HttpMethod) -> None:
         """Record the request, then answer it.
 
         Args:
             method (HttpMethod): The HTTP method of the request.
         """
-        server = self.stand_in_server()
+        server = self._stand_in_server()
         stand_in = server.stand_in
         request = StandInRequest(
-            method=method, path=self.path, headers=dict(self.headers.items()), body=self.read_body()
+            method=method, path=self.path, headers=dict(self.headers.items()), body=self._read_body()
         )
         stand_in.requests.append(request)
         route = stand_in.routes.get((method, self.path.split("?", 1)[0]))
         if route is None:
             server.logger.warning("No route for %s %s.", method.value, self.path)
-            self.send_answer(404, {}, dumps({"detail": "Not found"}))
+            self._send_answer(404, {}, dumps({"detail": "Not found"}))
             return
         answer: Optional[StandInAnswer] = stand_in.answers.get((method, route.path))
         if answer is None:
             server.logger.debug("Answering %s %s with the empty value.", method.value, self.path)
-            self.send_answer(200, {}, self.empty_body(route))
+            self._send_answer(200, {}, self._empty_body(route))
             return
         server.logger.debug("Answering %s %s with %d.", method.value, self.path, answer.status)
-        self.send_answer(answer.status, answer.headers, None if answer.body is None else dumps(answer.body))
+        self._send_answer(answer.status, answer.headers, None if answer.body is None else dumps(answer.body))
 
     ############################
     # Publicly Exposed Methods #
@@ -112,23 +112,23 @@ class StandInHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         """Answer a GET request."""
-        self.handle_method(HttpMethod.GET)
+        self._handle_method(HttpMethod.GET)
 
     def do_POST(self) -> None:  # noqa: N802
         """Answer a POST request."""
-        self.handle_method(HttpMethod.POST)
+        self._handle_method(HttpMethod.POST)
 
     def do_PUT(self) -> None:  # noqa: N802
         """Answer a PUT request."""
-        self.handle_method(HttpMethod.PUT)
+        self._handle_method(HttpMethod.PUT)
 
     def do_PATCH(self) -> None:  # noqa: N802
         """Answer a PATCH request."""
-        self.handle_method(HttpMethod.PATCH)
+        self._handle_method(HttpMethod.PATCH)
 
     def do_DELETE(self) -> None:  # noqa: N802
         """Answer a DELETE request."""
-        self.handle_method(HttpMethod.DELETE)
+        self._handle_method(HttpMethod.DELETE)
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         """Send the access log to the server's logger.
@@ -137,4 +137,4 @@ class StandInHandler(BaseHTTPRequestHandler):
             format (str): The ``%`` format of the message.
             *args (object): The values of the format.
         """
-        self.stand_in_server().logger.debug(format, *args)
+        self._stand_in_server().logger.debug(format, *args)

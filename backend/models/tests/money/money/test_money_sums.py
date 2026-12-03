@@ -5,8 +5,8 @@ from typing import List
 
 import pytest
 
-from erp_models.money.exceptions import SEMoneyCurrencyMismatch, SEMoneyInvalidCurrency
-from erp_models.money.money import Money
+from erp_models.money.money.exceptions import SEMoneyCurrencyMismatch, SEMoneyInvalidCurrency
+from erp_models.money.money.money import Money
 
 
 class TestMoneySums:

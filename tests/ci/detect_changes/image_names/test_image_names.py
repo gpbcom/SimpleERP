@@ -37,7 +37,7 @@ class TestImageNames:
         assert {folder: names.get(folder) for folder in compose} == compose
 
     def test_a_folder_taking_the_name_of_another_is_refused(self, tmp_path: Path) -> None:
-        for folder in ("backend/services/devops", "backend/services/platform", "frontend/platform"):
+        for folder in ("backend/devops", "backend/platform", "frontend/platform"):
             (tmp_path / folder).mkdir(parents=True)
             (tmp_path / folder / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
         (tmp_path / "frontend/platform/package.json").write_text("{}\n", encoding="utf-8")

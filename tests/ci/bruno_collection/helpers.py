@@ -8,9 +8,12 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 OPENAPI = "openapi.json"
 SERVICE_NAME = "demo"
-SERVICE = f"backend/services/{SERVICE_NAME}"
+SERVICE = f"backend/{SERVICE_NAME}"
 COLLECTION = f"bruno/{SERVICE_NAME}"
 PASSWORD = "S3cret-Passw0rd"
 TOKEN = "eyJhbGciOiJIUzI1NiJ9.fake-token"
@@ -25,7 +28,7 @@ OWNED_FILES = [
     GET_FILE,
     CREATE_FILE,
 ]
-SPEC: Dict[str, object] = {
+SPEC: JsonTypes.Object = {
     "openapi": "3.1.0",
     "info": {"title": "Demo", "version": "1.0.0"},
     "paths": {
@@ -85,17 +88,17 @@ def script_path() -> Path:
     return Path(__file__).resolve().parents[3] / ".github" / "scripts" / "api" / "bruno_collection.py"
 
 
-def spec() -> Dict[str, object]:
+def spec() -> JsonTypes.Object:
     return copy.deepcopy(SPEC)
 
 
-def paths_of(document: Dict[str, object]) -> Dict[str, Dict[str, object]]:
+def paths_of(document: JsonTypes.Object) -> Dict[str, JsonTypes.Object]:
     paths = document["paths"]
     assert isinstance(paths, dict)
     return paths
 
 
-def write_service(root: Path, document: Optional[Dict[str, object]] = None) -> None:
+def write_service(root: Path, document: Optional[JsonTypes.Object] = None) -> None:
     folder = root / SERVICE
     folder.mkdir(parents=True, exist_ok=True)
     (folder / OPENAPI).write_text(json.dumps(document if document is not None else spec(), indent=2), encoding="utf-8")

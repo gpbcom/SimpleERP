@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import DataTable from '@/components/DataTable.vue'
+import DataTable from '@/components/shared/DataTable.vue'
 
-import StateBadge from '../shared/StateBadge.vue'
+import StateBadge from '../../../components/shared/StateBadge.vue'
 import type { RunRow, RunState } from './runResumeTypes'
 import { useRunResumeText } from './useRunResumeText'
 

@@ -6,7 +6,7 @@ import { createI18n, errorCatalogs, useI18n } from '@simpleerp/i18n'
 import type { TranslateParams } from '@simpleerp/i18n'
 import { ErrorBanner, ErrorDialog } from '@simpleerp/ui'
 
-import { useErrorStore } from '../stores/errors'
+import { useErrorStore } from '../stores/errors/errors'
 
 const app = useI18n()
 const own = createI18n({ locale: app.locale.value, catalogs: errorCatalogs })

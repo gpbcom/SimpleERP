@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.config.intake.intake_config import IntakeConfig
-from erp_devops.service.ticket_draft.ticket_draft_service import TicketDraftService
-from erp_devops.storage.request.request_repository import RequestRepository
+from erp_devops.models.intake_configs.intake_config import IntakeConfig
+from erp_devops.service.ticket_draft.ticket_draft import TicketDraftService
+from erp_devops.storage.request.request import RequestRepository
 
 
 @pytest.fixture

@@ -139,7 +139,7 @@ class TestSharedNameScanner:
         scanner = self.write(tmp_path, {f"{layer}/a.py": self.klass("Alpha"), f"{layer}/b.py": self.klass("Beta")})
         assert scanner.unrelated_shared_names() == [f"{layer}: Alpha and Beta share refresh but no base class"]
 
-    def test_a_package_pending_the_layout_is_skipped(self, tmp_path: Path) -> None:
+    def test_the_devops_package_is_judged_like_any_other(self, tmp_path: Path) -> None:
         folder = "backend/devops"
         layer = f"{folder}/src/erp_devops/service"
         scanner = self.write(
@@ -151,7 +151,7 @@ class TestSharedNameScanner:
                 f"{layer}/b.py": self.klass("Beta"),
             },
         )
-        assert scanner.unrelated_shared_names() == []
+        assert scanner.unrelated_shared_names() == [f"{layer}: Alpha and Beta share refresh but no base class"]
 
     def test_test_files_are_not_read(self, tmp_path: Path) -> None:
         tests = f"{self.SERVICE}/tests/service"

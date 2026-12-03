@@ -26,7 +26,7 @@ class TestTicketsFileLockLockFiles:
         ("theirs", "mine", "lock"),
         [
             (["backend/shared/outbox/pyproject.toml"], [UV_LOCK], UV_LOCK),
-            (["backend/shared/outbox/pyproject.toml"], ["backend/services/sales/pyproject.toml"], UV_LOCK),
+            (["backend/shared/outbox/pyproject.toml"], ["backend/sales/pyproject.toml"], UV_LOCK),
             (["backend/shared/outbox/"], ["pyproject.toml"], UV_LOCK),
             (["frontend/packages/ui/package.json"], [PNPM_LOCK], PNPM_LOCK),
             (["frontend/portals/customer/"], ["frontend/backoffice/package.json"], PNPM_LOCK),
@@ -47,7 +47,7 @@ class TestTicketsFileLockLockFiles:
         main = make_file_lock_repo(tmp_path)
         write_plan_with_files(main, HELM, APPROVED, ["infra/helm/Chart.yaml"])
         open_ticket(main, HELM, [f"docs/tickets/{HELM}/", "backend/shared/outbox/pyproject.toml"])
-        write_plan_with_files(main, PACKS, APPROVED, ["backend/services/sales/pyproject.toml"])
+        write_plan_with_files(main, PACKS, APPROVED, ["backend/sales/pyproject.toml"])
         result = run(main, "check", "--ticket", PACKS)
         assert result.returncode == 1
         assert UV_LOCK in result.stdout

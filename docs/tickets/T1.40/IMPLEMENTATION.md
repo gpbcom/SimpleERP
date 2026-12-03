@@ -25,7 +25,7 @@
 
 ## <a id="d1"></a>D1: Where the shared operations live
 
-**Chosen:** one abstract generic parent `EntityOperations[ResultT, KeyT, CreateT, ChangeT, QueryT, PageT]` · **Where:** [`entity_operations.py:12`](../../../backend/devops/src/erp_devops/entities/entity_operations.py#L12), [`base_service.py:13`](../../../backend/devops/src/erp_devops/entities/base_service.py#L13), [`base_repository.py:12`](../../../backend/devops/src/erp_devops/entities/base_repository.py#L12) · **Source:** K09, K01 and K20, after the review of round 2
+**Chosen:** one abstract generic parent `EntityOperations[ResultT, KeyT, CreateT, ChangeT, QueryT, PageT]` · **Where:** [`entity_operations.py:12`](../../../backend/devops/src/erp_devops/entities/entity_operations.py#L12), [`base_service.py:13`](../../../backend/devops/src/erp_devops/entities/services/base.py#L13), [`base_repository.py:12`](../../../backend/devops/src/erp_devops/entities/repositories/base.py#L12) · **Source:** K09, K01 and K20, after the review of round 2
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -38,7 +38,7 @@
 
 ## <a id="d2"></a>D2: How the 16 services merge into 8
 
-**Chosen:** merge by entity, each helper a private method of the class that uses it · **Where:** [`request_service.py:141-466`](../../../backend/devops/src/erp_devops/service/request/request_service.py#L141-L466) · **Source:** PLAN.md
+**Chosen:** merge by entity, each helper a private method of the class that uses it · **Where:** [`request_service.py:141-466`](../../../backend/devops/src/erp_devops/service/request/request.py#L141-L466) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -71,7 +71,7 @@
 
 ## <a id="d5"></a>D5: Blocking file work
 
-**Chosen:** `asyncio.to_thread` · **Where:** [`request_repository.py:193`](../../../backend/devops/src/erp_devops/storage/request/request_repository.py#L193), [`configuration_repository.py:108`](../../../backend/devops/src/erp_devops/storage/configuration/configuration_repository.py#L108) · **Source:** PLAN.md
+**Chosen:** `asyncio.to_thread` · **Where:** [`request_repository.py:193`](../../../backend/devops/src/erp_devops/storage/request/request.py#L193), [`configuration_repository.py:108`](../../../backend/devops/src/erp_devops/storage/configuration/configuration.py#L108) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -82,7 +82,7 @@
 
 ## <a id="d6"></a>D6: Operations beyond the five
 
-**Chosen:** the label search is `list(GithubIssueQuery)`, the sub-issue link is `update(number, GithubSubIssueLink)`, the recent order is `list(IntakeRecordQuery)` · **Where:** [`user_ticket_repository.py:444-476`](../../../backend/devops/src/erp_devops/storage/user_ticket/user_ticket_repository.py#L444-L476) · **Source:** PLAN.md
+**Chosen:** the label search is `list(GithubIssueQuery)`, the sub-issue link is `update(number, GithubSubIssueLink)`, the recent order is `list(IntakeRecordQuery)` · **Where:** [`user_ticket_repository.py:444-476`](../../../backend/devops/src/erp_devops/storage/user_ticket/user_ticket.py#L444-L476) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |

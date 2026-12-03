@@ -29,7 +29,7 @@
 
 ## <a id="d1"></a>D1: Where the `/v1` contract comes from
 
-**Chosen:** the contract fixed in [PLAN.md](PLAN.md) assumption 8, typed in [`frontend/devops/src/api/types/triages.ts`](../../../frontend/devops/src/api/types/triages.ts) and stood in by `page.route` · **Where:** [`frontend/devops/src/api/triagesClient.ts:55`](../../../frontend/devops/src/api/triagesClient.ts#L55) · **Source:** plan, accepted by the person
+**Chosen:** the contract fixed in [PLAN.md](PLAN.md) assumption 8, typed in [`frontend/devops/src/api/triages/triagesTypes.ts`](../../../frontend/devops/src/api/triages/triagesTypes.ts) and stood in by `page.route` · **Where:** [`frontend/devops/src/api/triages/triagesClient.ts:55`](../../../frontend/devops/src/api/triages/triagesClient.ts#L55) · **Source:** plan, accepted by the person
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -55,7 +55,7 @@
 
 ## <a id="d3"></a>D3: How the console reads API errors
 
-**Chosen:** `toApiError` of `@simpleerp/api-client` · **Where:** [`frontend/devops/package.json:19`](../../../frontend/devops/package.json#L19), [`frontend/devops/src/api/triagesClient.ts:87`](../../../frontend/devops/src/api/triagesClient.ts#L87) · **Source:** plan change approved by the person
+**Chosen:** `toApiError` of `@simpleerp/api-client` · **Where:** [`frontend/devops/package.json:19`](../../../frontend/devops/package.json#L19), [`frontend/devops/src/api/triages/triagesClient.ts:87`](../../../frontend/devops/src/api/triages/triagesClient.ts#L87) · **Source:** plan change approved by the person
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -68,7 +68,7 @@
 
 ## <a id="d4"></a>D4: Retry on a failed call
 
-**Chosen:** one retry, on a network failure or a 5xx, never on a 4xx · **Where:** [`frontend/devops/src/api/triagesClient.ts:75-88`](../../../frontend/devops/src/api/triagesClient.ts#L75-L88), [`duplicatesClient.ts:36`](../../../frontend/devops/src/api/duplicatesClient.ts#L36) · **Source:** plan (UC-F25-04 and UC-F25-21 retry first, then D122)
+**Chosen:** one retry, on a network failure or a 5xx, never on a 4xx · **Where:** [`frontend/devops/src/api/triages/triagesClient.ts:75-88`](../../../frontend/devops/src/api/triages/triagesClient.ts#L75-L88), [`duplicatesClient.ts:36`](../../../frontend/devops/src/api/duplicates/duplicatesClient.ts#L36) · **Source:** plan (UC-F25-04 and UC-F25-21 retry first, then D122)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -81,20 +81,20 @@
 
 ## <a id="d5"></a>D5: Offline and read-only actions
 
-**Chosen:** the store refuses the action before any call · **Where:** [`frontend/devops/src/stores/triageBoard.ts:70`](../../../frontend/devops/src/stores/triageBoard.ts#L70), [`duplicates.ts:51`](../../../frontend/devops/src/stores/duplicates.ts#L51) · **Source:** plan, the Offline state of the screen pages
+**Chosen:** the store refuses the action before any call · **Where:** [`frontend/devops/src/stores/triageBoard/triageBoard.ts:70`](../../../frontend/devops/src/stores/triageBoard/triageBoard.ts#L70), [`duplicates.ts:51`](../../../frontend/devops/src/stores/duplicates/duplicates.ts#L51) · **Source:** plan, the Offline state of the screen pages
 
 | Option | For | Against |
 | --- | --- | --- |
 | ✅ Refuse, queue nothing | The screen pages say "every action is disabled and nothing is queued". The test checks no request is sent | A person offline loses the action |
 | Queue and replay | Nothing lost | Not specified, and a replay after the state changed could act on stale data |
 
-**Trade-off:** the bulk Change state does not refuse offline yet ([`triageList.ts:187`](../../../frontend/devops/src/stores/triageList.ts#L187)), a recorded follow-up.
+**Trade-off:** the bulk Change state does not refuse offline yet ([`triageList.ts:187`](../../../frontend/devops/src/stores/triageList/triageList.ts#L187)), a recorded follow-up.
 
 **Revisit when:** an offline-first mobile app needs a queue.
 
 ## <a id="d6"></a>D6: Loading, offline and connection pieces
 
-**Chosen:** own pieces in `components/states/` and `useConnection` · **Where:** [`frontend/devops/src/composables/useConnection.ts:8`](../../../frontend/devops/src/composables/useConnection.ts#L8) · **Source:** plan ([PLAN.md](PLAN.md) assumption 17)
+**Chosen:** own pieces in `components/states/` and `useConnection` · **Where:** [`frontend/devops/src/composables/connection/useConnection.ts:8`](../../../frontend/devops/src/composables/connection/useConnection.ts#L8) · **Source:** plan ([PLAN.md](PLAN.md) assumption 17)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -134,7 +134,7 @@
 
 ## <a id="d9"></a>D9: The S-F25-L11 scope
 
-**Chosen:** the columns, facets, chips, KPIs, saved views, sorting, paging, inline edit, bulk Change state and Open > · **Where:** [`frontend/devops/src/views/lists/TriagesListView.vue`](../../../frontend/devops/src/views/lists/TriagesListView.vue) · **Source:** plan ([PLAN.md](PLAN.md) assumptions 15 and 16)
+**Chosen:** the columns, facets, chips, KPIs, saved views, sorting, paging, inline edit, bulk Change state and Open > · **Where:** [`frontend/devops/src/views/triages/TriagesListView.vue`](../../../frontend/devops/src/views/triages/TriagesListView.vue) · **Source:** plan ([PLAN.md](PLAN.md) assumptions 15 and 16)
 
 | Option | For | Against |
 | --- | --- | --- |

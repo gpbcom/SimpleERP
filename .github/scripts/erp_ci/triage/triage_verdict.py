@@ -5,7 +5,10 @@ import json
 import math
 import re
 from logging import Logger, getLogger
-from typing import Dict, List, Optional
+from typing import List, Optional
+
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
 
 
 class TriageVerdict:
@@ -51,14 +54,14 @@ class TriageVerdict:
     # Internal Helpers Methods #
     ############################
 
-    def _parse(self, text: str) -> Optional[Dict[str, object]]:
+    def _parse(self, text: str) -> Optional[JsonTypes.Object]:
         """Parse the answer text as one JSON object, alone or in a single fence.
 
         Args:
             text (str): The agent's final text.
 
         Returns:
-            Optional[Dict[str, object]]: The object, or ``None`` when the text is anything else.
+            Optional[JsonTypes.Object]: The object, or ``None`` when the text is anything else.
         """
         body = text.strip()
         fenced = self.FENCE.match(body)
@@ -72,11 +75,11 @@ class TriageVerdict:
             return None
         return value
 
-    def _is_valid(self, answer: Dict[str, object]) -> bool:
+    def _is_valid(self, answer: JsonTypes.Object) -> bool:
         """Check the keys, types and values of an answer.
 
         Args:
-            answer (Dict[str, object]): The parsed answer.
+            answer (JsonTypes.Object): The parsed answer.
 
         Returns:
             bool: ``True`` when every key is valid.
@@ -104,16 +107,18 @@ class TriageVerdict:
             return False
         return verdict != "new" and target in self.candidates and target != self.issue
 
-    def _decision(self, decision: str, duplicate_of: object, triage: Optional[Dict[str, object]]) -> Dict[str, object]:
+    def _decision(
+        self, decision: str, duplicate_of: JsonTypes.Value, triage: Optional[JsonTypes.Object]
+    ) -> JsonTypes.Object:
         """Build the decision object.
 
         Args:
             decision (str): ``duplicate``, ``filed`` or ``unsure``.
-            duplicate_of (object): The linked issue number, or ``None``.
-            triage (Optional[Dict[str, object]]): The proposal, or ``None``.
+            duplicate_of (JsonTypes.Value): The linked issue number, or ``None``.
+            triage (Optional[JsonTypes.Object]): The proposal, or ``None``.
 
         Returns:
-            Dict[str, object]: The decision.
+            JsonTypes.Object: The decision.
         """
         self.logger.debug("Issue %d is %s.", self.issue, decision)
         return {"issue": self.issue, "decision": decision, "duplicate_of": duplicate_of, "triage": triage}
@@ -122,20 +127,20 @@ class TriageVerdict:
     # Publicly Exposed Methods #
     ############################
 
-    def decide(self, text: str) -> Dict[str, object]:
+    def decide(self, text: str) -> JsonTypes.Object:
         """Decide what to do with the request from the agent's final text.
 
         Args:
             text (str): The agent's final text.
 
         Returns:
-            Dict[str, object]: The decision, ``unsure`` and without a proposal for an invalid answer.
+            JsonTypes.Object: The decision, ``unsure`` and without a proposal for an invalid answer.
         """
         answer = self._parse(text)
         if answer is None or not self._is_valid(answer):
             self.logger.warning("The answer for issue %d is invalid, so it is unsure.", self.issue)
             return self._decision("unsure", None, None)
-        triage: Dict[str, object] = {"severity": answer["severity"], "priority": answer["priority"]}
+        triage: JsonTypes.Object = {"severity": answer["severity"], "priority": answer["priority"]}
         target = answer["duplicate_of"]
         similarity = answer["similarity"]
         clear = isinstance(similarity, (int, float)) and similarity >= self.threshold

@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import Dict, List, Optional, Tuple, cast
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.models.exceptions import SERoadmapMissingError
 from erp_harness.reports.gantt.models.field_wait import FieldWait
 from erp_harness.reports.gantt.models.graph_hours import GraphHours
@@ -66,35 +67,35 @@ class RoadmapGraph:
                 f"{self.paths.ROADMAP_PATH}/gantt/ticket-graph.json is missing: write the ticket graph first."
             )
 
-    def load(self) -> Dict[str, object]:
+    def load(self) -> JsonTypes.Object:
         """Return the ticket graph as the JSON file holds it.
 
         Returns:
-            Dict[str, object]: The graph.
+            JsonTypes.Object: The graph.
 
         Raises:
             SERoadmapMissingError: When the roadmap has no phase page or no ticket graph yet.
         """
         self.require()
-        graph: Dict[str, object] = json.loads(self.paths.graph.read_text(encoding="utf-8"))
+        graph: JsonTypes.Object = json.loads(self.paths.graph.read_text(encoding="utf-8"))
         return graph
 
-    def raw_tickets(self, graph: Dict[str, object]) -> Dict[str, Dict[str, object]]:
+    def raw_tickets(self, graph: JsonTypes.Object) -> Dict[str, JsonTypes.Object]:
         """Return the tickets of a graph as the JSON holds them.
 
         Args:
-            graph (Dict[str, object]): The graph, as ``load`` returns it.
+            graph (JsonTypes.Object): The graph, as ``load`` returns it.
 
         Returns:
-            Dict[str, Dict[str, object]]: Each ticket's JSON object, by ID.
+            Dict[str, JsonTypes.Object]: Each ticket's JSON object, by ID.
         """
-        return cast(Dict[str, Dict[str, object]], graph["tickets"])
+        return cast(Dict[str, JsonTypes.Object], graph["tickets"])
 
-    def nodes(self, graph: Dict[str, object]) -> Dict[str, TicketNode]:
+    def nodes(self, graph: JsonTypes.Object) -> Dict[str, TicketNode]:
         """Return the tickets of a graph as typed nodes.
 
         Args:
-            graph (Dict[str, object]): The graph, as ``load`` returns it.
+            graph (JsonTypes.Object): The graph, as ``load`` returns it.
 
         Returns:
             Dict[str, TicketNode]: Each ticket's node, by ID, in the graph's order.
@@ -111,38 +112,38 @@ class RoadmapGraph:
             )
         return found
 
-    def hours(self, graph: Dict[str, object]) -> GraphHours:
+    def hours(self, graph: JsonTypes.Object) -> GraphHours:
         """Return the hours per size of a graph.
 
         Args:
-            graph (Dict[str, object]): The graph, as ``load`` returns it.
+            graph (JsonTypes.Object): The graph, as ``load`` returns it.
 
         Returns:
             GraphHours: The agent hours, the review hours and the hours of a working day.
         """
-        raw = cast(Dict[str, object], graph["hours"])
+        raw = cast(JsonTypes.Object, graph["hours"])
         return GraphHours(
             agent=cast(Dict[str, float], raw["agent"]),
             human=cast(Dict[str, float], raw["human"]),
             per_day=cast(float, raw["per_day"]),
         )
 
-    def lanes(self, graph: Dict[str, object]) -> List[Tuple[str, int, float]]:
+    def lanes(self, graph: JsonTypes.Object) -> List[Tuple[str, int, float]]:
         """Return the scenarios of a graph: their name, their lanes and their review factor.
 
         Args:
-            graph (Dict[str, object]): The graph, as ``load`` returns it.
+            graph (JsonTypes.Object): The graph, as ``load`` returns it.
 
         Returns:
             List[Tuple[str, int, float]]: One triple per scenario.
         """
         return [(cast(str, n), cast(int, k), cast(float, f)) for n, k, f in cast(List[List[object]], graph["lanes"])]
 
-    def external_items(self, graph: Dict[str, object]) -> Dict[str, List[List[str]]]:
+    def external_items(self, graph: JsonTypes.Object) -> Dict[str, List[List[str]]]:
         """Return the external items of a graph, by group.
 
         Args:
-            graph (Dict[str, object]): The graph, as ``load`` returns it.
+            graph (JsonTypes.Object): The graph, as ``load`` returns it.
 
         Returns:
             Dict[str, List[List[str]]]: Each group's items, each ``[id, date, name, link, end?]``.

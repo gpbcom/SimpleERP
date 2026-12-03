@@ -9,7 +9,7 @@ from typing import AsyncIterator, Optional
 from fastapi import FastAPI
 
 # First-party imports
-from erp_devops.api.mcp.copy_mcp_server import CopyMcpServer
+from erp_devops.api.copy_mcp_servers.copy_mcp_server import CopyMcpServer
 
 
 class AppLifespan:
@@ -25,12 +25,12 @@ class AppLifespan:
           application fails while it serves.
     """
 
-    def __init__(self, logger: Optional[Logger] = None, mcp_server: Optional[CopyMcpServer] = None) -> None:
+    def __init__(self, mcp_server: Optional[CopyMcpServer] = None, logger: Optional[Logger] = None) -> None:
         """Initialise the lifespan.
 
         Args:
-            logger (Optional[Logger]): Logger instance.
             mcp_server (Optional[CopyMcpServer]): The MCP server of the copies.
+            logger (Optional[Logger]): Logger instance.
         """
         self.mcp_server = mcp_server
         self.logger = logger if logger else getLogger(__name__)

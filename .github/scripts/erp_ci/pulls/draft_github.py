@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 import re
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, cast
+from typing import ClassVar, List, Optional, cast
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.pulls.models.draft_options import DraftOptions
 from erp_ci.pulls.process_runner import ProcessRunner
 
@@ -56,14 +57,14 @@ class DraftGithub:
     # Internal Helpers Methods #
     ############################
 
-    def _gh_json(self, command: List[str]) -> Optional[Dict[str, object]]:
+    def _gh_json(self, command: List[str]) -> Optional[JsonTypes.Object]:
         """Run a ``gh`` call and return its JSON, or ``None`` after recording why it failed.
 
         Args:
             command (List[str]): The ``gh`` arguments.
 
         Returns:
-            Optional[Dict[str, object]]: The object, or a ``{"items": [...]}`` wrapper of a list, or ``None``.
+            Optional[JsonTypes.Object]: The object, or a ``{"items": [...]}`` wrapper of a list, or ``None``.
         """
         code, out, err = self.runner.call(["gh", *command])
         name = " ".join(command[:2])
@@ -75,13 +76,13 @@ class DraftGithub:
         except json.JSONDecodeError:
             self.reasons.append(f"The call gh {name} did not answer with JSON.")
             return None
-        return cast(Dict[str, object], loaded) if isinstance(loaded, dict) else {"items": loaded}
+        return cast(JsonTypes.Object, loaded) if isinstance(loaded, dict) else {"items": loaded}
 
-    def _label_names(self, labels: object) -> List[str]:
+    def _label_names(self, labels: JsonTypes.Value) -> List[str]:
         """Return the names of the labels of a pull request.
 
         Args:
-            labels (object): The ``labels`` of a ``gh`` answer.
+            labels (JsonTypes.Value): The ``labels`` of a ``gh`` answer.
 
         Returns:
             List[str]: The names.
@@ -110,11 +111,11 @@ class DraftGithub:
         elif head != sha:
             self.reasons.append(f"The remote head {head} of {options.branch} differs from the verified commit {sha}.")
 
-    def find_target(self, checkpoint: Optional[Dict[str, object]]) -> Optional[int]:
+    def find_target(self, checkpoint: Optional[JsonTypes.Object]) -> Optional[int]:
         """Find the pull request to update, or ``None`` when a draft must be created.
 
         Args:
-            checkpoint (Optional[Dict[str, object]]): The run checkpoint, when one is given.
+            checkpoint (Optional[JsonTypes.Object]): The run checkpoint, when one is given.
 
         Returns:
             Optional[int]: The pull request number to update, or ``None``.
@@ -149,7 +150,7 @@ class DraftGithub:
             return None
         items = listed.get("items")
         if isinstance(items, list) and items and isinstance(items[0], dict):
-            first = cast(Dict[str, object], items[0])
+            first = cast(JsonTypes.Object, items[0])
             found = first.get("number")
             if isinstance(found, int):
                 self.labels = self._label_names(first.get("labels"))

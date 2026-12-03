@@ -16,9 +16,9 @@ except the closed `devops` service.
 
 ## Storage
 
-None yet. Each service stores an entity's data through one `<Entity>Repository`, in
-`storage/<entity>/<entity>_repository.py`, on the abstract base `BaseRepository` of `erp-entities`; a repository only
-reads and writes data (D576).
+None yet. Each service stores an entity's data through one `<Entity>Repository`, in `storage/<entity>/<entity>.py`, named
+after its entity (D579), on the abstract base `BaseRepository` of `erp-entities`, with no `__init__`; a repository only
+reads and writes data, and refuses an unsupported operation through `_unsupported` (D576, D578).
 
 ## Target design (specified in GH-2, not built yet)
 
@@ -41,4 +41,4 @@ series in the reporting store, events in the bus; each is rebuilt from the compa
 
 Decided in [D409](../../specs/06-decisions/technical/d409-storage-choices.md).
 
-Last reviewed: 2026-11-29 (T1.42, GH-2)
+Last reviewed: 2026-12-02 (T1.44, T1.42, GH-2, D576, D578, D579)

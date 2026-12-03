@@ -6,6 +6,9 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 
 class LinkChecker:
     """The ``links`` tool check: every relative link of a page opens a file, a heading or an anchor (BR-F25-16).
@@ -81,7 +84,7 @@ class LinkChecker:
     # Publicly Exposed Methods #
     ############################
 
-    def check(self, page: str, lines: List[str]) -> List[Dict[str, object]]:
+    def check(self, page: str, lines: List[str]) -> List[JsonTypes.Object]:
         """List the relative links of a page that open no file, heading or anchor.
 
         Args:
@@ -89,9 +92,9 @@ class LinkChecker:
             lines (List[str]): Its lines.
 
         Returns:
-            List[Dict[str, object]]: One finding per broken link, with its line and its target.
+            List[JsonTypes.Object]: One finding per broken link, with its line and its target.
         """
-        findings: List[Dict[str, object]] = []
+        findings: List[JsonTypes.Object] = []
         here = (self.root / page).parent
         for number, text in enumerate(lines, start=1):
             for _, target in self.LINK.findall(text):

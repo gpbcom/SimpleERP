@@ -39,7 +39,7 @@
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `BaseService` connect `BaseService` to `base_service.py`, `.list`, `ResourceT`, `.create`, `.delete`, `._unsupported`, `.update`?**
+- **Why does `BaseService` connect `BaseService` to `service/base.py`, `.list`, `ResourceT`, `.create`, `.delete`, `._unsupported`, `.update`?**
   _High betweenness centrality (0.526) - this node is a cross-community bridge._
-- **Why does `BaseRepository` connect `BaseRepository` to `base_service.py`, `RecordT`, `.create`, `.delete`, `.list`, `._unsupported`, `.update`?**
+- **Why does `BaseRepository` connect `BaseRepository` to `service/base.py`, `RecordT`, `.create`, `.delete`, `.list`, `._unsupported`, `.update`?**
   _High betweenness centrality (0.510) - this node is a cross-community bridge._

@@ -17,14 +17,15 @@ from erp_ci.triage.triage_verdict import TriageVerdict
 class TriageVerdictCommand(CiCommand):
     """The command ``verdict.py``: turn the triage agent's final text into a decision.
 
-    Usage:
-        python3 .github/scripts/triage/verdict.py --issue N --answer FILE --candidates FILE --threshold T --output FILE
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        Usage:
+            python3 .github/scripts/triage/verdict.py --issue N --answer FILE --candidates FILE --threshold T
+                --output FILE
+
         The exit code is 0 once the decision is written, and 2 for a threshold outside (0, 1].
     """
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CommitId from '../shared/CommitId.vue'
-import StateBadge from '../shared/StateBadge.vue'
+import StateBadge from '../../../components/shared/StateBadge.vue'
 import { BADGE_TEXT_KEYS, BADGE_TONES, badgeKey, MAX_CYCLES, type VerificationRecord } from './candidateVerificationTypes'
 import { useCandidateVerificationText } from './useCandidateVerificationText'
 

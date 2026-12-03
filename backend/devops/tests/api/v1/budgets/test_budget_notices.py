@@ -5,6 +5,7 @@ from typing import Dict
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import JsonValue
 
 from tests.api.v1.costs.helpers import a_cost_run, as_role, is_problem
 
@@ -74,6 +75,6 @@ class TestBudgetNotices:
         assert perf_counter() - started < 1.0
 
     @pytest.mark.parametrize("params", [{"page": 0}, {"page": "x"}, {"size": 0}, {"size": 100001}, {"size": "many"}])
-    def test_bad_paging_is_refused_with_a_problem(self, client: TestClient, params: Dict[str, object]) -> None:
+    def test_bad_paging_is_refused_with_a_problem(self, client: TestClient, params: Dict[str, JsonValue]) -> None:
         response = client.get("/v1/budget-notices", params=params, headers=as_role("maintainer"))
         assert is_problem(response.status_code, response.headers["content-type"], response.json(), 422)

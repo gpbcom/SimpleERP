@@ -7,10 +7,11 @@ import subprocess
 import tempfile
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_ci.bugs.bug_comment.models.exceptions import SEBugCommentPostFailed, SEBugCommentRecordInvalid
+from erp_ci.models.json_types import JsonTypes
 
 
 class BugComment:
@@ -48,11 +49,11 @@ class BugComment:
     # Internal Helpers Methods #
     ############################
 
-    def _read(self) -> Dict[str, object]:
+    def _read(self) -> JsonTypes.Object:
         """Read and check the record.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
 
         Raises:
             SEBugCommentRecordInvalid: When the file is unreadable, not a JSON object, or has an unknown outcome.
@@ -77,22 +78,22 @@ class BugComment:
             raise SEBugCommentRecordInvalid("The record names no request number.")
         return record
 
-    def _strings(self, value: object) -> List[str]:
+    def _strings(self, value: JsonTypes.Value) -> List[str]:
         """Return the strings of a list, and nothing else.
 
         Args:
-            value (object): A value of the record.
+            value (JsonTypes.Value): A value of the record.
 
         Returns:
             List[str]: Its string items, empty when it is no list.
         """
         return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
-    def _evidence(self, record: Dict[str, object]) -> List[str]:
+    def _evidence(self, record: JsonTypes.Object) -> List[str]:
         """Render the steps and the evidence of a record.
 
         Args:
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
 
         Returns:
             List[str]: The Markdown lines.
@@ -103,12 +104,12 @@ class BugComment:
         lines += [f"- `{item}`" for item in self._strings(record.get("evidence"))]
         return lines
 
-    def _causes(self, record: Dict[str, object], cause: Dict[str, object]) -> List[str]:
+    def _causes(self, record: JsonTypes.Object, cause: JsonTypes.Object) -> List[str]:
         """Render the located causes, linked at the record's commit.
 
         Args:
-            record (Dict[str, object]): The record.
-            cause (Dict[str, object]): Its located cause.
+            record (JsonTypes.Object): The record.
+            cause (JsonTypes.Object): Its located cause.
 
         Returns:
             List[str]: The Markdown lines.
@@ -127,24 +128,24 @@ class BugComment:
             lines += ["", "Specification pages: " + ", ".join(specs) + "."]
         return lines
 
-    def _located(self, cause: object) -> Optional[Dict[str, object]]:
+    def _located(self, cause: JsonTypes.Value) -> Optional[JsonTypes.Object]:
         """Return the cause when it is found.
 
         Args:
-            cause (object): The ``cause`` field of the record.
+            cause (JsonTypes.Value): The ``cause`` field of the record.
 
         Returns:
-            Optional[Dict[str, object]]: The cause, or ``None`` when it is absent or unknown.
+            Optional[JsonTypes.Object]: The cause, or ``None`` when it is absent or unknown.
         """
         if isinstance(cause, dict) and cause.get("status") == "found" and cause.get("causes"):
             return cause
         return None
 
-    def _render(self, record: Dict[str, object]) -> str:
+    def _render(self, record: JsonTypes.Object) -> str:
         """Render the body of the comment for the outcome of the record.
 
         Args:
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
 
         Returns:
             str: The Markdown body.

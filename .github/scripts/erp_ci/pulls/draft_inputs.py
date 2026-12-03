@@ -6,9 +6,10 @@ import posixpath
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Pattern, cast
+from typing import ClassVar, List, Optional, Pattern, cast
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.pulls.models.draft_options import DraftOptions
 from erp_ci.pulls.models.draft_records import DraftRecords
 from erp_ci.pulls.process_runner import ProcessRunner
@@ -78,11 +79,11 @@ class DraftInputs:
     # Internal Helpers Methods #
     ############################
 
-    def _text(self, value: object) -> bool:
+    def _text(self, value: JsonTypes.Value) -> bool:
         """Tell whether a value is a non-empty string.
 
         Args:
-            value (object): The value.
+            value (JsonTypes.Value): The value.
 
         Returns:
             bool: ``True`` for a string with a visible character.
@@ -102,11 +103,11 @@ class DraftInputs:
             return None
         return str(Path(out.strip()).resolve())
 
-    def _check_summary(self, summary: Dict[str, object]) -> None:
+    def _check_summary(self, summary: JsonTypes.Object) -> None:
         """Record every part of the summary that is missing or empty.
 
         Args:
-            summary (Dict[str, object]): The summary.
+            summary (JsonTypes.Object): The summary.
         """
         for field in self.SUMMARY_FIELDS:
             value = summary.get(field)
@@ -127,22 +128,22 @@ class DraftInputs:
             elif not self._text(value):
                 self.reasons.append(f"The summary part {field} must not be empty.")
 
-    def _acceptance_ok(self, item: object) -> bool:
+    def _acceptance_ok(self, item: JsonTypes.Value) -> bool:
         """Tell whether an acceptance entry has a criterion and a result.
 
         Args:
-            item (object): The entry.
+            item (JsonTypes.Value): The entry.
 
         Returns:
             bool: ``True`` when both are non-empty strings.
         """
         return isinstance(item, dict) and self._text(item.get("criterion")) and self._text(item.get("result"))
 
-    def _check_verification(self, verification: Dict[str, object]) -> None:
+    def _check_verification(self, verification: JsonTypes.Object) -> None:
         """Record why a verification does not allow a pull request.
 
         Args:
-            verification (Dict[str, object]): The verification record.
+            verification (JsonTypes.Object): The verification record.
         """
         state = verification.get("state")
         verdict = verification.get("verdict")
@@ -190,13 +191,13 @@ class DraftInputs:
         return str(self.options.repository / self.TEMPLATE_PATH)
 
     def _check_inputs(
-        self, verification: Optional[Dict[str, object]], summary: Optional[Dict[str, object]], top: Optional[str]
+        self, verification: Optional[JsonTypes.Object], summary: Optional[JsonTypes.Object], top: Optional[str]
     ) -> str:
         """Check everything that needs no GitHub call, and return the template text.
 
         Args:
-            verification (Optional[Dict[str, object]]): The verification, if it was read.
-            summary (Optional[Dict[str, object]]): The summary, if it was read.
+            verification (Optional[JsonTypes.Object]): The verification, if it was read.
+            summary (Optional[JsonTypes.Object]): The summary, if it was read.
             top (Optional[str]): The checkout root, if there is one.
 
         Returns:
@@ -222,7 +223,7 @@ class DraftInputs:
     # Publicly Exposed Methods #
     ############################
 
-    def read_json(self, path: str, what: str) -> Optional[Dict[str, object]]:
+    def read_json(self, path: str, what: str) -> Optional[JsonTypes.Object]:
         """Read a JSON object, recording why it cannot be read.
 
         Args:
@@ -230,7 +231,7 @@ class DraftInputs:
             what (str): Its name in the reasons.
 
         Returns:
-            Optional[Dict[str, object]]: The object, or ``None``.
+            Optional[JsonTypes.Object]: The object, or ``None``.
         """
         try:
             loaded = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -240,7 +241,7 @@ class DraftInputs:
         if not isinstance(loaded, dict):
             self.reasons.append(f"The {what} file {path} must hold a JSON object.")
             return None
-        return cast(Dict[str, object], loaded)
+        return cast(JsonTypes.Object, loaded)
 
     def check(self) -> Optional[DraftRecords]:
         """Read the verification and the summary, and check them with the template and the body file.

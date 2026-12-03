@@ -15,7 +15,7 @@
 - Every file that names the old folders, in the same pull request: the uv workspace (`pyproject.toml`'s members and its per-file ignores of `api/v1/**`, `uv.lock`); both Dockerfiles; `compose.e2e.yaml`; `.github/workflows/python.yml` and `.github/dependabot.yml`; `bruno/platform/collection.bru`, regenerated with `--service backend/platform`; `frontend/packages/api-client/package.json` (`--input`), `frontend/packages/i18n/tests/errors/errorCatalog.test.ts` and the comments of `frontend/devops/e2e/fixtures/`.
 - The tests that name the folders: `tests/layout/test_folder_readmes.py`, `tests/layout/test_uv_workspace.py`, `tests/infra/compose/e2e/helpers.py`, the services' `tests/image/` and `tests/contracts/`, and the AGPL boundary test.
 - `AGENT.md`'s Commands, Layout, Mono-repo and Services; every page of `docs/specs/` (the roadmap and its ticket graph included) and of `docs/technical/`, and the open tickets' documents, as [Repository layout](../../technical/architecture/repository-layout.md) describes.
-- The new test `tests/layout/test_repository_paths.py`: it scans `docs/specs/`, `docs/technical/`, every `README.md`, `AGENT.md`, `CLAUDE.md`, `infra/`, `compose.e2e.yaml`, the Dockerfiles, `.github/workflows/`, `.github/dependabot.yml`, `bruno/`, `pyproject.toml` and the `package.json` files, and fails on a relative link to a missing file, on a build or configuration path that does not exist (a Dockerfile `COPY` source, a Compose `context` or `dockerfile`, a Dependabot directory, a `package.json` `--input`) and on a retired path of its list (`backend/services/`); it reuses the link check of `ticket_tree.py docs`.
+- The new test `tests/layout/test_repository_paths.py`: it scans `docs/specs/`, `docs/technical/`, every `README.md`, `AGENT.md`, `CLAUDE.md`, `infra/`, `compose.e2e.yaml`, the Dockerfiles, `.github/workflows/`, `.github/dependabot.yml`, `bruno/`, `pyproject.toml` and the `package.json` files, and fails on a relative link to a missing file, on a build or configuration path that does not exist (a Dockerfile `COPY` source, a Compose `context` or `dockerfile`, a Dependabot directory, a `package.json` `--input`) and on a retired path of its list (`backend/`); it reuses the link check of `ticket_tree.py docs`.
 - The profiles of `infra/compose/`, the Helm charts and the Terraform modules name images, not source folders, and stay as they are.
 
 ## Features, use cases and business rules
@@ -26,7 +26,7 @@
 
 ## Technical pages it builds on
 
-- [🏗️ Repository layout](../../technical/architecture/repository-layout.md): the layout today and the target design; the page that names `backend/services/<service>/` and says T1.37 to T1.44 move the code into the new tree.
+- [🏗️ Repository layout](../../technical/architecture/repository-layout.md): the layout today and the target design; the page that names `backend/<service>/` and says T1.37 to T1.44 move the code into the new tree.
 
 ## Screens touched
 
@@ -42,7 +42,7 @@
 2. **Given** the moved services, **when** `docker compose -f compose.e2e.yaml build` runs, **then** every image builds, and the Playwright tests of `compose.e2e.yaml` pass on them. ([📜 D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md))
 3. **Given** the infrastructure, **when** `helm lint infra/helm` and `terraform validate` of each root of `infra/terraform/` run, **then** they pass, unchanged. ([📜 D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md))
 4. **Given** the pull request, **when** the CI runs, **then** every job passes. ([📜 D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md))
-5. **Given** the repository after the move, **when** `backend/services/` is looked for, **then** no folder is left in it, and `grep -r backend/services` finds it only in the documents of done tickets. ([📜 D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md))
+5. **Given** the repository after the move, **when** `backend/` is looked for, **then** no folder is left in it, and `grep -r backend` finds it only in the documents of done tickets. ([📜 D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md))
 6. **Given** a fixture of each kind of dead path (a link to a missing file, a missing Dockerfile `COPY` source, a Compose `context` or `dockerfile`, a Dependabot directory, a `package.json` `--input`, a retired path), **when** `tests/layout/test_repository_paths.py` runs on it, **then** it fails on each, and it passes on the repository. ([📜 D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md))
 7. **Given** the moved `devops` service, **when** the AGPL boundary test runs, **then** it passes. ([📜 D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md))
 8. **Given** the docs, specifications, READMEs and infrastructure files the move touches, **when** the pull request is made, **then** they are updated in it, the READMEs with their graphs (TKT-29), and `readmes.py check` prints nothing. ([📜 D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md))

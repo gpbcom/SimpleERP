@@ -338,12 +338,12 @@ harness file); assumptions accepted in `REVIEW.md`; evidence files.
 | T0.11 | #899 | 2 | 11m00s | skipped=2 success=72 | none | no |
 | T0.12 | #893 | 1 | 4m00s | skipped=2 success=31 | none | no |
 | T0.13 | #895 | 1 | 4m00s | skipped=1 success=35 | none | no |
-| T0.14 | #894 | 3 | 34m00s | cancelled=4 failure=3 skipped=3 success=95 | images / e2e, images / image, images / image (backend/services/platform, platform), images / publish, images / scan-dependencies, result | yes (needs-person) |
+| T0.14 | #894 | 3 | 34m00s | cancelled=4 failure=3 skipped=3 success=95 | images / e2e, images / image, images / image (backend/platform, platform), images / publish, images / scan-dependencies, result | yes (needs-person) |
 | T0.15 | #884 | 1 | 2m00s | skipped=2 success=22 | none | no |
 | T0.16 | #883 | 1 | 2m00s | skipped=2 success=21 | none | no |
 | T0.17 | #888 | 2 | 36m00s | cancelled=1 failure=5 skipped=10 success=99 | images / scan-dependencies, python / repository, result | no |
-| T0.18 | #894 | 3 | 34m00s | cancelled=4 failure=3 skipped=3 success=95 | images / e2e, images / image, images / image (backend/services/platform, platform), images / publish, images / scan-dependencies, result | yes (needs-person) |
-| T0.19 | #894 | 3 | 34m00s | cancelled=4 failure=3 skipped=3 success=95 | images / e2e, images / image, images / image (backend/services/platform, platform), images / publish, images / scan-dependencies, result | yes (needs-person) |
+| T0.18 | #894 | 3 | 34m00s | cancelled=4 failure=3 skipped=3 success=95 | images / e2e, images / image, images / image (backend/platform, platform), images / publish, images / scan-dependencies, result | yes (needs-person) |
+| T0.19 | #894 | 3 | 34m00s | cancelled=4 failure=3 skipped=3 success=95 | images / e2e, images / image, images / image (backend/platform, platform), images / publish, images / scan-dependencies, result | yes (needs-person) |
 | T0.20 | #901 | 1 | 6m00s | skipped=1 success=37 | none | no |
 | T0.21 | #899 | 2 | 11m00s | skipped=2 success=72 | none | no |
 | T0.22 | #900 | 2 | 4m00s | cancelled=3 failure=1 skipped=1 success=70 | images / e2e, images / image (frontend/backoffice, backoffice), images / publish, result | no |

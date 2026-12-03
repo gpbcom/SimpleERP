@@ -8,6 +8,7 @@ from typing import Dict, Optional
 
 # Third-party imports
 import yaml
+from pydantic import JsonValue
 
 # First-party imports
 from erp_models.exceptions.errors import SELoggingConfigInvalidError, SELoggingConfigUnreadableError
@@ -53,11 +54,11 @@ class LoggingSetup:
     # Internal Helpers Methods #
     ############################
 
-    def _read(self) -> Dict[str, object]:
+    def _read(self) -> Dict[str, JsonValue]:
         """Read the configuration file.
 
         Returns:
-            Dict[str, object]: The parsed mapping.
+            Dict[str, JsonValue]: The parsed mapping.
 
         Raises:
             SELoggingConfigUnreadableError: If the file cannot be read or is not a YAML mapping.
@@ -80,11 +81,11 @@ class LoggingSetup:
             )
         return {str(key): value for key, value in content.items()}
 
-    def _set_service(self, config: Dict[str, object]) -> None:
+    def _set_service(self, config: Dict[str, JsonValue]) -> None:
         """Set the service of the ``context`` filter.
 
         Args:
-            config (Dict[str, object]): The configuration, changed in place.
+            config (Dict[str, JsonValue]): The configuration, changed in place.
 
         Raises:
             SELoggingConfigInvalidError: If the ``context`` filter is missing.
@@ -101,25 +102,25 @@ class LoggingSetup:
         config.setdefault("disable_existing_loggers", False)
         self.logger.debug("Set the service of the context filter to %s.", self.service)
 
-    def _move_files(self, config: Dict[str, object]) -> None:
+    def _move_files(self, config: Dict[str, JsonValue]) -> None:
         """Move every handler file into the logs folder, and create it.
 
         Args:
-            config (Dict[str, object]): The configuration, changed in place.
+            config (Dict[str, JsonValue]): The configuration, changed in place.
         """
         handlers = config.get("handlers")
         if isinstance(handlers, dict):
             for handler in handlers.values():
                 if isinstance(handler, dict) and isinstance(handler.get("filename"), str):
-                    handler["filename"] = str(self.logs_dir / Path(handler["filename"]).name)
+                    handler["filename"] = str(self.logs_dir / Path(str(handler["filename"])).name)
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         self.logger.debug("Log files go to %s.", self.logs_dir)
 
-    def _apply(self, config: Dict[str, object]) -> None:
+    def _apply(self, config: Dict[str, JsonValue]) -> None:
         """Apply the configuration to the logging module.
 
         Args:
-            config (Dict[str, object]): The configuration to apply.
+            config (Dict[str, JsonValue]): The configuration to apply.
 
         Raises:
             SELoggingConfigInvalidError: If ``dictConfig`` refuses the configuration.

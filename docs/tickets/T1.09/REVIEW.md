@@ -17,7 +17,7 @@ The earlier review had two blocking findings. Both are resolved: the read API no
   - The model refuses a private request that holds a text, an issue or an example.
   - The model refuses a `case_state` that does not match the request's kind: private requests must say `reported`, public ones must have none.
   - The reader also blanks the text, the issue and the examples of a security report.
-- **The console has its own image name.** `frontend/devops` builds the image `devops-console` and `backend/services/devops` keeps `devops`. In CI, the SBOM artifacts and the image pushes no longer collide, and `compose.e2e.yaml` runs the console's own image.
+- **The console has its own image name.** `frontend/devops` builds the image `devops-console` and `backend/devops` keeps `devops`. In CI, the SBOM artifacts and the image pushes no longer collide, and `compose.e2e.yaml` runs the console's own image.
 
 ## Acceptance criteria
 
@@ -36,8 +36,8 @@ The other checks are green: pytest devops (1269 passed), the repository's tests 
 ## Look at first
 
 - **Privacy of a security report (BR-F25-12):**
-  - `backend/services/devops/src/erp_devops/models/reads/items/request_item.py`, `validate_private_holds_no_details`
-  - `backend/services/devops/src/erp_devops/service/reads/request_reader.py`, `_item`
+  - `backend/devops/src/erp_devops/models/request_items/request_item.py`, `validate_private_holds_no_details`
+  - `backend/devops/src/erp_devops/service/reads/request_reader.py`, `_item`
 - **Image names:** `.github/scripts/erp_ci/changes/change_discovery.py` (`IMAGE_NAMES`, `image_name`) and `compose.e2e.yaml` (`devops-console`).
 - **Still open from round 1, not blocking:**
   - Requests are still read with no identity and no scoping to the caller's company. That waits for T02 (P2) and must be read before any deployment.

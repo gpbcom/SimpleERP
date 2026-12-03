@@ -2,7 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
+
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
 
 
 class HandoffFields:
@@ -37,11 +40,11 @@ class HandoffFields:
     # Publicly Exposed Methods #
     ############################
 
-    def string_list(self, value: object) -> Optional[List[str]]:
+    def string_list(self, value: JsonTypes.Value) -> Optional[List[str]]:
         """Return a value when it is a list of strings.
 
         Args:
-            value (object): The value.
+            value (JsonTypes.Value): The value.
 
         Returns:
             Optional[List[str]]: The strings, or ``None``.
@@ -50,27 +53,27 @@ class HandoffFields:
             return [str(item) for item in value]
         return None
 
-    def listed_checks(self, handoff: Dict[str, object]) -> List[Dict[str, object]]:
+    def listed_checks(self, handoff: JsonTypes.Object) -> List[JsonTypes.Object]:
         """Return the checks of the handoff that are objects.
 
         Args:
-            handoff (Dict[str, object]): The handoff.
+            handoff (JsonTypes.Object): The handoff.
 
         Returns:
-            List[Dict[str, object]]: The checks.
+            List[JsonTypes.Object]: The checks.
         """
         checks = handoff["checks"]
         return [item for item in checks if isinstance(item, dict)] if isinstance(checks, list) else []
 
-    def role_entry(self, record: Dict[str, object], role: str) -> Optional[Dict[str, object]]:
+    def role_entry(self, record: JsonTypes.Object, role: str) -> Optional[JsonTypes.Object]:
         """Return the entry of a role in the team record.
 
         Args:
-            record (Dict[str, object]): The team record.
+            record (JsonTypes.Object): The team record.
             role (str): The role.
 
         Returns:
-            Optional[Dict[str, object]]: The entry, or ``None``.
+            Optional[JsonTypes.Object]: The entry, or ``None``.
         """
         roles = record.get("roles")
         entry = roles.get(role) if isinstance(roles, dict) else None

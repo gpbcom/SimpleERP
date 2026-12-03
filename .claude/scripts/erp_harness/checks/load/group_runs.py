@@ -206,26 +206,26 @@ class GroupRuns:
         self.logger.warning("Stopped by signal %d: the running checks' processes are killed.", number)
         raise SystemExit(128 + number)
 
-    def _trap(self) -> Dict[int, Union[Callable[[int, Optional[FrameType]], object], int, None]]:
+    def _trap(self) -> Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]]:
         """Trap ``SIGTERM`` and ``SIGHUP`` while a command runs, from the main thread only.
 
         Returns:
-            Dict[int, Union[Callable[[int, Optional[FrameType]], object], int, None]]: The handlers replaced, to put
+            Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]]: The handlers replaced, to put
             back.
         """
         if threading.current_thread() is not threading.main_thread():
             return {}
-        previous: Dict[int, Union[Callable[[int, Optional[FrameType]], object], int, None]] = {}
+        previous: Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]] = {}
         for number in self.TRAPPED:
             previous[number] = signal.getsignal(number)
             signal.signal(number, self._interrupted)
         return previous
 
-    def _untrap(self, previous: Dict[int, Union[Callable[[int, Optional[FrameType]], object], int, None]]) -> None:
+    def _untrap(self, previous: Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]]) -> None:
         """Put back the handlers ``_trap`` replaced.
 
         Args:
-            previous (Dict[int, Union[Callable[[int, Optional[FrameType]], object], int, None]]): The handlers.
+            previous (Dict[int, Union[Callable[[int, Optional[FrameType]], None], int, None]]): The handlers.
         """
         for number, handler in previous.items():
             signal.signal(number, handler if handler is not None else signal.SIG_DFL)

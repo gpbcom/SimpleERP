@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Dict, List
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.checks.check_runner import CheckRunner
 
 RESULT_KEYS = ["name", "command", "exit_code", "evidence", "status", "reason"]
@@ -20,6 +21,6 @@ def a_check(name: str, command: str) -> Dict[str, str]:
     return {"name": name, "command": command}
 
 
-def run(checks: List[Dict[str, str]], tmp_path: Path, timeout_s: int = 30) -> List[Dict[str, object]]:
+def run(checks: List[Dict[str, str]], tmp_path: Path, timeout_s: int = 30) -> List[JsonTypes.Object]:
     """Run the checks in ``tmp_path`` and return their results."""
     return load_check_runs().run_checks(tmp_path, checks, tmp_path / "evidence", timeout_s)

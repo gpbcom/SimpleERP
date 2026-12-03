@@ -18,12 +18,13 @@ from erp_harness.checks.kinds.layout.structure_checks import StructureChecks
 from erp_harness.checks.ticket_checks import TicketChecks
 from erp_harness.checks.ticket_verifier import TicketVerifier
 from erp_harness.checks.trees.clean_trees import CleanTrees
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.checks.helpers import ROOT
 from tests.harness.checks.test_checks import git
 
 MINE = "T9.01"
 THEIRS = "T9.02"
-FOLDER = "backend/services/sales/tests/service"
+FOLDER = "backend/sales/tests/service"
 NAME = "structure with open tickets"
 
 
@@ -57,7 +58,7 @@ def a_repo_with_open_tickets(tmp_path: Path, committed: List[str], tickets: Dict
     return repo
 
 
-def structure(tmp_path: Path, repo: Path) -> Dict[str, object]:
+def structure(tmp_path: Path, repo: Path) -> JsonTypes.Object:
     """Run the check for ``MINE`` in its clean tree, as ``main`` does, and return its verdict."""
     changed = CheckRepository().changed_files("develop", MINE, repo)
     trees = CleanTrees()

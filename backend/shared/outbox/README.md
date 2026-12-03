@@ -39,7 +39,7 @@
 ([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It knows how to store an event, read the events
 still to publish, publish them through an interface and mark them published. What an event means is decided by the
 service that writes it. It imports [`erp_lifecycle`](../lifecycle/README.md) and the shared
-[`erp_models`](../../models/src/erp_models/events/event_envelope.py) envelope, and no service.
+[`erp_models`](../../models/src/erp_models/events/event_envelopes/event_envelope.py) envelope, and no service.
 
 | Delivers | Specification |
 | --- | --- |
@@ -78,10 +78,10 @@ flowchart LR
 **Writing.**
 
 1. **Open.** The caller opens a connection with
-   [`SqliteOutboxStore.connect()`](src/erp_outbox/storage/sqlite/sqlite_outbox_store.py), which uses
+   [`SqliteOutboxStore.connect()`](src/erp_outbox/storage/sqlite/sqlite_outbox.py), which uses
    `autocommit=False`, so the caller owns the transaction.
 2. **Change and add.** It makes its change, then calls `add(connection, envelope)` in the same transaction. The
-   envelope is the [`EventEnvelope`](../../models/src/erp_models/events/event_envelope.py) of `erp_models`: an
+   envelope is the [`EventEnvelope`](../../models/src/erp_models/events/event_envelopes/event_envelope.py) of `erp_models`: an
    `event_id`, an `event_type`, a `company_id`, an `occurred_at` in UTC and a JSON `payload` whose schema belongs to the
    event type.
 3. **Commit or roll back both.** `add` never commits or rolls back. A failed write, or an `event_id` already in the
@@ -90,9 +90,10 @@ flowchart LR
 The table keeps the write order in `sequence`, the unique `event_id`, the envelope as JSON, and `published_at`, empty
 until the event is published.
 
-**Relaying.** [`OutboxRelay`](src/erp_outbox/service/relay/outbox_relay.py) is a `Runnable` of
+**Relaying.** [`OutboxRelay`](src/erp_outbox/service/outbox_relays/outbox_relay.py) is a `Runnable` of
 [`erp_lifecycle`](../lifecycle/README.md), built by a
-[`SqliteRelayFactory`](src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py).
+[`SqliteRelayFactory`](src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py), a `RelayFactory` of
+`erp_outbox.service.factories`.
 
 1. **Initialise.** `initialize()` opens the connection and creates the table when it is missing.
 2. **Read.** `run()` reads the pending events in write order.
@@ -127,13 +128,14 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/outbox
 backend/shared/outbox/
 ├── pyproject.toml                          # The uv package erp-outbox (erp-lifecycle, erp-models)
 ├── src/erp_outbox/
-│   ├── storage/
-│   │   ├── outbox_store.py                 # OutboxStore, the abstract store
-│   │   ├── sqlite/                         # SqliteOutboxStore, the table in SQLite
-│   │   └── publishers/                     # Publisher, and RecordingPublisher for tests
 │   ├── service/
-│   │   ├── relay/                          # OutboxRelay, one publishing pass
-│   │   └── factories/                      # RelayFactory, and sqlite/SqliteRelayFactory
+│   │   ├── factories/                      # RelayFactory, and sqlite/SqliteRelayFactory
+│   │   └── outbox_relays/                  # OutboxRelay, one publishing pass
+│   └── storage/
+│       ├── outbox.py                       # OutboxStore, the abstract store
+│       ├── sqlite/                         # SqliteOutboxStore, the table in SQLite
+│       ├── publishers/                     # Publisher, the interface the relay publishes through
+│       └── recording_publishers/           # RecordingPublisher, for tests
 └── tests/                                  # Mirrors src/erp_outbox/, with refusing and unmarkable stand-ins
 ```
 

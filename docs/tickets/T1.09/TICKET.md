@@ -7,14 +7,14 @@
 - **Ticket:** [T1.09](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-09) in [🛣️ P1: DevOps agents](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)
 - **Phase:** [🛣️ P1: DevOps agents](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)
 - **Sprint:** [S05](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#s05), 15 to 26 Feb 2027: the agents run in the isolated cluster, nothing passes without a maintainer, and a request becomes a USER feature
-- **Epic:** [E1.3 Intake and triage](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#epics): intake and triage of customers' requests, from the screens to the triage targets (`backend/services/devops`, `frontend/devops`, `.github`)
+- **Epic:** [E1.3 Intake and triage](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#epics): intake and triage of customers' requests, from the screens to the triage targets (`backend/devops`, `frontend/devops`, `.github`)
 
 ## What it delivers
 
 - The screens S-F25-01 Report a bug, S-F25-02 Request a feature and S-F25-03 USER ticket, and the lists S-F25-L01 Bug or feature requests, S-F25-L02 USER features and S-F25-L03 USER tickets, in `frontend/devops`, in every state the screens list (normal, empty, loading, error, read-only, offline), as the [roadmap row T1.09](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-09) says.
 - The masking of the screenshot before it is sent, as [UC-F25-01](../../specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-01-report-a-bug-from-simpleerp.md) says ("Add a masked screenshot if needed").
 - Playwright tests for each screen and state, against the specification images ([D120](../../specs/06-decisions/ux/d120-png-mockups.md)).
-- The read API of the intake service in `backend/services/devops` that the lists and the USER ticket screen call: the lists of [E-F25-01](../../specs/02-functional/f25-devops-agents/data/e-f25-01-bug-or-feature-request.md), [E-F25-02](../../specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md) and [E-F25-03](../../specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md) paged by cursor, one request, the next draft and one USER ticket, with a security report kept private ([BR-F25-12](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md)). Added on 2026-11-28 by the person's decision, because T1.08 built only the intake's `POST`; its contract is in `PLAN.md` (tasks K18 to K20).
+- The read API of the intake service in `backend/devops` that the lists and the USER ticket screen call: the lists of [E-F25-01](../../specs/02-functional/f25-devops-agents/data/e-f25-01-bug-or-feature-request.md), [E-F25-02](../../specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md) and [E-F25-03](../../specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md) paged by cursor, one request, the next draft and one USER ticket, with a security report kept private ([BR-F25-12](../../specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md)). Added on 2026-11-28 by the person's decision, because T1.08 built only the intake's `POST`; its contract is in `PLAN.md` (tasks K18 to K20).
 
 ## Features, use cases and business rules
 

@@ -1,0 +1,200 @@
+from __future__ import annotations
+
+# Standard library imports
+from datetime import datetime
+from logging import Logger, getLogger
+from typing import Dict, List, Optional
+
+# First-party imports
+from erp_devops.entities.services.base import BaseService
+from erp_devops.models.devops_agent_runs.devops_agent_run import DevopsAgentRun
+from erp_devops.models.evaluation_cases.evaluation_case import EvaluationCase
+from erp_devops.models.kind_qualities.kind_quality import KindQuality
+from erp_devops.models.list_pages.list_page import ListPage
+from erp_devops.models.no_payloads.no_payload import NoPayload
+from erp_devops.models.quality.quality_report import QualityReport
+from erp_devops.models.quality_configs.quality_config import QualityConfig
+from erp_devops.service.evaluation_set_builder.evaluation_set_builder import EvaluationSetBuilder
+from erp_devops.service.kpi_calculator.kpi_calculator import KpiCalculator
+from erp_devops.service.quality.exceptions import SEQualityInvalidPeriodError
+from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
+
+
+class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPayload]):
+    """Report the quality of the agents' work, overall and per kind of work (UC-F25-19).
+
+    Attributes:
+        runs (DevopsAgentRunRepository): Where the runs are read.
+        config (QualityConfig): The quality configuration.
+        builder (EvaluationSetBuilder): Turns runs into evaluation cases.
+        calculator (KpiCalculator): Computes the figures.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - ``report`` is the one command, so ``create``, ``get``, ``update``, ``delete`` and ``list`` raise
+          ``SEOperationNotSupportedError``.
+        - A run belongs to the period when it started from ``period_from`` included to ``period_to`` excluded.
+        - **The minimum of ``QualityConfig.min_runs`` counts runs, not requests**, overall and for each kind.
+        - A kind below the minimum does not hold back the others: only its own message is set.
+        - The runs are read once and grouped in memory, so 10,000 records are reported in well under 5 seconds.
+    """
+
+    def __init__(self, runs: DevopsAgentRunRepository, config: QualityConfig, logger: Optional[Logger] = None) -> None:
+        """Initialise the service.
+
+        Args:
+            runs (DevopsAgentRunRepository): Where the runs are read.
+            config (QualityConfig): The quality configuration.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.runs = runs
+        self.config = config
+        self.logger = logger if logger else getLogger(__name__)
+        self.builder = EvaluationSetBuilder(self.logger)
+        self.calculator = KpiCalculator(config, self.logger)
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _kind_of(self, run: DevopsAgentRun) -> str:
+        """Give the kind of work of a run.
+
+        Args:
+            run (DevopsAgentRun): The run.
+
+        Returns:
+            str: Its work kind, or its workflow when it states none.
+        """
+        return run.work_kind.value if run.work_kind is not None else run.workflow
+
+    def _kind_quality(self, kind: str, runs: List[DevopsAgentRun], cases: List[EvaluationCase]) -> KindQuality:
+        """Build the figures of one kind of work.
+
+        Args:
+            kind (str): The kind of work.
+            runs (List[DevopsAgentRun]): Its runs of the period.
+            cases (List[EvaluationCase]): Its evaluation cases.
+
+        Returns:
+            KindQuality: Its figures, with the message when its runs are below the minimum.
+        """
+        enough = len(runs) >= self.config.min_runs
+        return KindQuality(
+            kind=kind,
+            run_count=len(runs),
+            figures=self.calculator.figures(cases),
+            message=None if enough else QualityReport.NOT_ENOUGH_MESSAGE,
+        )
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    async def report(self, period_from: datetime, period_to: datetime) -> QualityReport:
+        """Build the quality report of a period.
+
+        Args:
+            period_from (datetime): The start of the period, included.
+            period_to (datetime): The end of the period, excluded.
+
+        Returns:
+            QualityReport: The figures overall and per kind, and ``enough`` with its message.
+
+        Raises:
+            SEQualityInvalidPeriodError: If the period ends before it starts.
+        """
+        if period_to < period_from:
+            self.logger.error("The period %s to %s ends before it starts.", period_from, period_to)
+            raise SEQualityInvalidPeriodError(
+                f"The period from {period_from.isoformat()} to {period_to.isoformat()} ends before it starts."
+            )
+        every_run = await self.runs.list(None)
+        runs = [run for run in every_run if period_from <= run.started_at < period_to]
+        by_kind: Dict[str, List[DevopsAgentRun]] = {}
+        for run in runs:
+            by_kind.setdefault(self._kind_of(run), []).append(run)
+        cases = self.builder.build(runs)
+        cases_by_kind: Dict[str, List[EvaluationCase]] = {}
+        for case in cases:
+            cases_by_kind.setdefault(case.kind, []).append(case)
+        per_kind = [self._kind_quality(kind, by_kind[kind], cases_by_kind.get(kind, [])) for kind in sorted(by_kind)]
+        enough = len(runs) >= self.config.min_runs
+        report = QualityReport(
+            period_from=period_from,
+            period_to=period_to,
+            overall=self.calculator.figures(cases),
+            per_kind=per_kind,
+            enough=enough,
+            message=None if enough else QualityReport.NOT_ENOUGH_MESSAGE,
+        )
+        self.logger.info("Reported the quality of %d runs in %d cases.", len(runs), len(cases))
+        return report
+
+    async def create(self, payload: NoPayload) -> QualityReport:
+        """Refuse the operation ``create``.
+
+        Args:
+            payload (NoPayload): Nothing.
+
+        Returns:
+            QualityReport: Never returned, the operation always raises.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("create")
+
+    async def get(self, key: None) -> Optional[QualityReport]:
+        """Refuse the operation ``get``: a report is built by ``report`` for a period.
+
+        Args:
+            key (None): Unused.
+
+        Returns:
+            Optional[QualityReport]: Never returned, the operation always raises.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("get")
+
+    async def update(self, key: None, change: NoPayload) -> QualityReport:
+        """Refuse the operation ``update``.
+
+        Args:
+            key (None): Unused.
+            change (NoPayload): Nothing.
+
+        Returns:
+            QualityReport: Never returned, the operation always raises.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("update")
+
+    async def delete(self, key: None) -> None:
+        """Refuse the operation ``delete``.
+
+        Args:
+            key (None): Unused.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("delete")
+
+    async def list(self, query: NoPayload) -> ListPage:
+        """Refuse the operation ``list``.
+
+        Args:
+            query (NoPayload): Nothing.
+
+        Returns:
+            ListPage: Never returned, the operation always raises.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("list")

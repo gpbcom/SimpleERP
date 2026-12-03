@@ -22,11 +22,11 @@
 
 ## <a id="d1"></a>D1: What identifies a budget notice
 
-**Chosen:** the key (request, kind, threshold, amount) · **Where:** [`backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py:63-72`](../../../backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py#L63-L72) · **Source:** reviewer, fix of round 1
+**Chosen:** the key (request, kind, threshold, amount) · **Where:** [`backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py:63-72`](../../../backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py#L63-L72) · **Source:** reviewer, fix of round 1
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ Include the budget amount | A raised budget is warned at 80 % of the new amount and told again when reached (D398, BR-F22-05); covered by [`backend/devops/tests/service/budgets/budget_service/test_budget_warnings.py:131`](../../../backend/devops/tests/service/budgets/budget_service/test_budget_warnings.py#L131) | A budget set back to an old amount (100, 200, 100) reuses the old notices |
+| ✅ Include the budget amount | A raised budget is warned at 80 % of the new amount and told again when reached (D398, BR-F22-05); covered by [`backend/devops/tests/service/budget/budget/test_budget_warnings.py:131`](../../../backend/devops/tests/service/budget/budget/test_budget_warnings.py#L131) | A budget set back to an old amount (100, 200, 100) reuses the old notices |
 | Request, kind and threshold only | The first version of the plan, simple | After a raise the new budget would never warn |
 
 **Trade-off:** a raise is the common case and is covered; the return to an old amount is left as a follow-up.
@@ -35,7 +35,7 @@
 
 ## <a id="d2"></a>D2: When the budget is evaluated
 
-**Chosen:** after the record is stored · **Where:** [`backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py:74-77`](../../../backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py#L74-L77) · **Source:** read from the diff, noted by the reviewer
+**Chosen:** after the record is stored · **Where:** [`backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py:74-77`](../../../backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py#L74-L77) · **Source:** read from the diff, noted by the reviewer
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -48,7 +48,7 @@
 
 ## <a id="d3"></a>D3: How the maintainers are told
 
-**Chosen:** a stored notice, logged at `WARNING` and listed at `/v1/budget-notices` · **Where:** [`backend/devops/src/erp_devops/service/budgets/budget_service.py:104`](../../../backend/devops/src/erp_devops/service/budgets/budget_service.py#L104) · **Source:** PLAN assumption
+**Chosen:** a stored notice, logged at `WARNING` and listed at `/v1/budget-notices` · **Where:** [`backend/devops/src/erp_devops/service/budget/budget.py:104`](../../../backend/devops/src/erp_devops/service/budget/budget.py#L104) · **Source:** PLAN assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -61,7 +61,7 @@
 
 ## <a id="d4"></a>D4: The minimum sample for "few runs"
 
-**Chosen:** `min_runs` of 10, configurable · **Where:** [`backend/devops/src/erp_devops/models/config/budgets/quality_config.py:26`](../../../backend/devops/src/erp_devops/models/config/budgets/quality_config.py#L26) · **Source:** PLAN, approved by the person
+**Chosen:** `min_runs` of 10, configurable · **Where:** [`backend/devops/src/erp_devops/models/quality_configs/quality_config.py:26`](../../../backend/devops/src/erp_devops/models/quality_configs/quality_config.py#L26) · **Source:** PLAN, approved by the person
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -74,7 +74,7 @@
 
 ## <a id="d5"></a>D5: Where the KPI facts come from
 
-**Chosen:** optional fields on the run record · **Where:** [`backend/devops/src/erp_devops/models/runs/agent_run.py:126-140`](../../../backend/devops/src/erp_devops/models/runs/agent_run.py#L126-L140) · **Source:** PLAN task K19, a plan change asked by the person
+**Chosen:** optional fields on the run record · **Where:** [`backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py:126-140`](../../../backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py#L126-L140) · **Source:** PLAN task K19, a plan change asked by the person
 
 | Option | For | Against |
 | --- | --- | --- |

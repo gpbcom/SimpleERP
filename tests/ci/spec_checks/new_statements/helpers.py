@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 PAGE = "docs/specs/02-functional/f25/new-page.md"
 DECISION = "docs/specs/06-decisions/f25/d454-a-decision.md"
 OTHER = "docs/specs/02-functional/f25/other-page.md"
@@ -66,7 +69,7 @@ def run_script(repo: Path, base: str = "base") -> Tuple[subprocess.CompletedProc
 
 def report_of(
     tmp_path: Path, page_text: str, extra: Optional[Dict[str, str]] = None
-) -> Dict[str, List[Dict[str, object]]]:
+) -> Dict[str, List[JsonTypes.Object]]:
     """Commit ``page_text`` as the head of ``PAGE`` (and ``extra`` files), run the script and return its report."""
     repo = make_repo(tmp_path)
     commit_head(repo, {PAGE: page_text, **(extra or {})})
@@ -75,6 +78,6 @@ def report_of(
     return json.loads(out.read_text(encoding="utf-8"))
 
 
-def texts(report: Dict[str, List[Dict[str, object]]]) -> List[object]:
+def texts(report: Dict[str, List[JsonTypes.Object]]) -> List[JsonTypes.Value]:
     """Return the text of every statement of ``report``."""
     return [statement["text"] for statement in report["statements"]]

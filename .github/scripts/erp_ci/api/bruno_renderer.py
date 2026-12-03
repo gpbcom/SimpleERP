@@ -6,6 +6,9 @@ import re
 from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 
 class BrunoRenderer:
     """Render the Bruno collection of a service from its OpenAPI document, in memory (D406, TEST-1).
@@ -50,16 +53,37 @@ class BrunoRenderer:
     ############################
 
     def _slug(self, text: str) -> str:
-        """Turn ``text`` into a lower-case file name made of letters, digits and underscores."""
+        """Turn ``text`` into a lower-case file name made of letters, digits and underscores.
+
+        Args:
+            text (str): The text to turn into a file name.
+
+        Returns:
+            str: The file name.
+        """
         return self.NOT_WORD.sub("_", text.lower()).strip("_")
 
     def _bruno_json(self, name: str) -> str:
-        """Write ``bruno.json``, which names the collection."""
+        """Write ``bruno.json``, which names the collection.
+
+        Args:
+            name (str): The name.
+
+        Returns:
+            str: The text of the file.
+        """
         document = {"version": "1", "name": name, "type": "collection", "ignore": ["node_modules", ".git"]}
         return json.dumps(document, indent=2) + "\n"
 
     def _collection_bru(self, service: str) -> str:
-        """Write ``collection.bru``, whose docs say the collection is generated and how to regenerate it."""
+        """Write ``collection.bru``, whose docs say the collection is generated and how to regenerate it.
+
+        Args:
+            service (str): The service folder, such as ``backend/<service>``.
+
+        Returns:
+            str: The text of the file.
+        """
         return (
             "docs {\n"
             "  This collection is generated from the OpenAPI document of the service. Do not edit the requests.\n"
@@ -67,29 +91,62 @@ class BrunoRenderer:
             "}\n"
         )
 
-    def _request_name(self, operation: Dict[str, object], method: str, path: str) -> str:
-        """Name a request after its summary, else its operation ID, else its method and path."""
+    def _request_name(self, operation: JsonTypes.Object, method: str, path: str) -> str:
+        """Name a request after its summary, else its operation ID, else its method and path.
+
+        Args:
+            operation (JsonTypes.Object): The OpenAPI operation object.
+            method (str): The HTTP method of the operation.
+            path (str): The path of the operation.
+
+        Returns:
+            str: The name of the request.
+        """
         for key in ("summary", "operationId"):
             value = operation.get(key)
             if isinstance(value, str) and value.strip():
                 return self.SPACES.sub(" ", value).strip()
         return f"{method.upper()} {path}"
 
-    def _request_file(self, operation: Dict[str, object], method: str, path: str) -> str:
-        """Name a request file after its operation ID, else its method and path."""
+    def _request_file(self, operation: JsonTypes.Object, method: str, path: str) -> str:
+        """Name a request file after its operation ID, else its method and path.
+
+        Args:
+            operation (JsonTypes.Object): The OpenAPI operation object.
+            method (str): The HTTP method of the operation.
+            path (str): The path of the operation.
+
+        Returns:
+            str: The file name of the request.
+        """
         value = operation.get("operationId")
         base = self._slug(value) if isinstance(value, str) else ""
         return f"{base or self._slug(f'{method} {path}')}.bru"
 
-    def _request_folder(self, operation: Dict[str, object]) -> str:
-        """Pick the folder of a request: its first tag, else ``default``."""
+    def _request_folder(self, operation: JsonTypes.Object) -> str:
+        """Pick the folder of a request: its first tag, else ``default``.
+
+        Args:
+            operation (JsonTypes.Object): The OpenAPI operation object.
+
+        Returns:
+            str: The name of the folder.
+        """
         tags = operation.get("tags")
         if isinstance(tags, list) and tags and isinstance(tags[0], str):
             return self._slug(tags[0]) or self.DEFAULT_FOLDER
         return self.DEFAULT_FOLDER
 
-    def _parameters_of(self, operation: Dict[str, object], location: str) -> List[str]:
-        """List the sorted names of the parameters of ``operation`` that sit in ``location``."""
+    def _parameters_of(self, operation: JsonTypes.Object, location: str) -> List[str]:
+        """List the sorted names of the parameters of ``operation`` that sit in ``location``.
+
+        Args:
+            operation (JsonTypes.Object): The OpenAPI operation object.
+            location (str): Where the parameters sit: ``path`` or ``query``.
+
+        Returns:
+            List[str]: The parameter names.
+        """
         names: Set[str] = set()
         parameters = operation.get("parameters")
         if isinstance(parameters, list):
@@ -100,8 +157,15 @@ class BrunoRenderer:
                         names.add(name)
         return sorted(names)
 
-    def _has_json_body(self, operation: Dict[str, object]) -> bool:
-        """Tell whether ``operation`` takes a JSON request body."""
+    def _has_json_body(self, operation: JsonTypes.Object) -> bool:
+        """Tell whether ``operation`` takes a JSON request body.
+
+        Args:
+            operation (JsonTypes.Object): The OpenAPI operation object.
+
+        Returns:
+            bool: Whether it takes a JSON body.
+        """
         body = operation.get("requestBody")
         if not isinstance(body, dict):
             return False
@@ -110,8 +174,18 @@ class BrunoRenderer:
             isinstance(kind, str) and (kind == "application/json" or kind.endswith("+json")) for kind in content
         )
 
-    def _request_bru(self, operation: Dict[str, object], method: str, path: str, seq: int) -> str:
-        """Write one request file, with no example, default value or security scheme of the operation."""
+    def _request_bru(self, operation: JsonTypes.Object, method: str, path: str, seq: int) -> str:
+        """Write one request file, with no example, default value or security scheme of the operation.
+
+        Args:
+            operation (JsonTypes.Object): The OpenAPI operation object.
+            method (str): The HTTP method of the operation.
+            path (str): The path of the operation.
+            seq (int): The position of the request in its folder.
+
+        Returns:
+            str: The text of the request file.
+        """
         url = "{{baseUrl}}" + self.PATH_PARAMETER.sub(r"{{\1}}", path)
         json_body = self._has_json_body(operation)
         lines = [
@@ -136,9 +210,16 @@ class BrunoRenderer:
             lines += ["", "body:json {", "  {}", "}"]
         return "\n".join(lines) + "\n"
 
-    def _operations_of(self, document: Dict[str, object]) -> List[Tuple[str, str, Dict[str, object]]]:
-        """List the operations of the document as (path, method, operation), sorted by path then method."""
-        found: List[Tuple[str, str, Dict[str, object]]] = []
+    def _operations_of(self, document: JsonTypes.Object) -> List[Tuple[str, str, JsonTypes.Object]]:
+        """List the operations of the document as (path, method, operation), sorted by path then method.
+
+        Args:
+            document (JsonTypes.Object): The OpenAPI document.
+
+        Returns:
+            List[Tuple[str, str, JsonTypes.Object]]: The operations, sorted.
+        """
+        found: List[Tuple[str, str, JsonTypes.Object]] = []
         paths = document.get("paths")
         if not isinstance(paths, dict):
             return found
@@ -155,13 +236,13 @@ class BrunoRenderer:
     # Publicly Exposed Methods #
     ############################
 
-    def render(self, name: str, service: str, document: Dict[str, object]) -> Dict[str, str]:
+    def render(self, name: str, service: str, document: JsonTypes.Object) -> Dict[str, str]:
         """Build every generated file of the collection, as a relative path to its content.
 
         Args:
             name (str): The name of the collection, that of the service folder.
-            service (str): The service folder, ``backend/services/<name>`` or ``backend/<name>``.
-            document (Dict[str, object]): The OpenAPI document of the service.
+            service (str): The service folder, ``backend/<name>``.
+            document (JsonTypes.Object): The OpenAPI document of the service.
 
         Returns:
             Dict[str, str]: The content of each generated file, by its path relative to the collection.

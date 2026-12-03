@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, Optional, Pattern, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.parsing.progress_text import ProgressText
 
 
@@ -60,14 +61,14 @@ class DocumentReader:
     # Publicly Exposed Methods #
     ############################
 
-    def review(self, text: str) -> Dict[str, object]:
+    def review(self, text: str) -> JsonTypes.Object:
         """Return the verdict of a ``REVIEW.md`` and its counts of assumptions accepted and follow-ups.
 
         Args:
             text (str): The text.
 
         Returns:
-            Dict[str, object]: Verdict of a ``REVIEW.md`` and its counts of assumptions accepted and follow-ups.
+            JsonTypes.Object: Verdict of a ``REVIEW.md`` and its counts of assumptions accepted and follow-ups.
         """
         verdict = re.search(r"^\*\*Verdict:\*\*\s*(.+?)(?: · |$)", text, re.MULTILINE)
 
@@ -78,14 +79,14 @@ class DocumentReader:
             "follow_ups": self._bullets(text, "Follow-ups"),
         }
 
-    def plan(self, text: str) -> Dict[str, object]:
+    def plan(self, text: str) -> JsonTypes.Object:
         """Return the tasks, waves and agents of the json block of a ``PLAN.md``.
 
         Args:
             text (str): The text.
 
         Returns:
-            Dict[str, object]: Tasks, waves and agents of the json block of a ``PLAN.md``.
+            JsonTypes.Object: Tasks, waves and agents of the json block of a ``PLAN.md``.
         """
         blocks = re.findall(r"^```json[ \t]*\n(.*?)\n```[ \t]*$", text, re.DOTALL | re.MULTILINE)
         try:
@@ -97,7 +98,7 @@ class DocumentReader:
         for task in tasks:
             agents[str(task.get("agent", "?"))] = agents.get(str(task.get("agent", "?")), 0) + 1
         waves = {int(task["wave"]) for task in tasks if str(task.get("wave", "")).isdigit()}
-        return {"tasks": len(tasks), "waves": max(waves) if waves else 0, "agents": agents}
+        return {"tasks": len(tasks), "waves": max(waves) if waves else 0, "agents": agents}  # type: ignore
 
     def step_kind(self, label: str) -> Tuple[str, bool]:
         """Return the kind of agent of a timings step (``K04 test-writer (fix)`` is a test-writer fix) and if it is a fix.

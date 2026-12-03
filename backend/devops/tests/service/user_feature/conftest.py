@@ -5,11 +5,11 @@ from typing import Iterator
 
 import pytest
 
-from erp_devops.models.config.intake.github_app_config import GithubAppConfig
-from erp_devops.models.config.intake.intake_config import IntakeConfig
-from erp_devops.service.user_feature.user_feature_service import UserFeatureService
-from erp_devops.storage.request.request_repository import RequestRepository
-from tests.service.user_ticket.user_ticket_service.helpers import (
+from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
+from erp_devops.models.intake_configs.intake_config import IntakeConfig
+from erp_devops.service.user_feature.user_feature import UserFeatureService
+from erp_devops.storage.request.request import RequestRepository
+from tests.service.user_ticket.user_ticket.helpers import (
     TOKEN_PATH,
     a_github_config,
     an_intake_config,

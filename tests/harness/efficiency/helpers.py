@@ -8,6 +8,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 GIT_ENV: Dict[str, str] = {
     "GIT_AUTHOR_NAME": "Test",
     "GIT_AUTHOR_EMAIL": "test@example.com",
@@ -18,12 +21,12 @@ FIRST = "T8.01"
 SECOND = "T8.02"
 LATER = "T9.01"
 GRAPH_PATH = "docs/specs/00-vision/roadmap/phases/gantt/ticket-graph.json"
-GRAPH: Dict[str, object] = {
+GRAPH: JsonTypes.Object = {
     "hours": {"agent": {"S": 0.4, "M": 0.8, "L": 1.6}},
     "tickets": {
-        FIRST: {"deps": [], "external": [], "area": "backend/services/sales", "size": "S"},
-        SECOND: {"deps": [FIRST], "external": [], "area": "backend/services/stock", "size": "M"},
-        LATER: {"deps": [SECOND], "external": [], "area": "backend/services/billing", "size": "M"},
+        FIRST: {"deps": [], "external": [], "area": "backend/sales", "size": "S"},
+        SECOND: {"deps": [FIRST], "external": [], "area": "backend/stock", "size": "M"},
+        LATER: {"deps": [SECOND], "external": [], "area": "backend/billing", "size": "M"},
     },
 }
 REPORT = "docs/tickets/HARNESS-EFFICIENCY-P8.md"

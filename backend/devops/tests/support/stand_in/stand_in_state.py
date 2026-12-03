@@ -3,8 +3,8 @@ from __future__ import annotations
 from threading import Lock
 from typing import Dict, List, Optional, Tuple
 
+from tests.support.stand_in.stand_in import StandInRequest
 from tests.support.stand_in.stand_in_answer import StandInAnswer
-from tests.support.stand_in.stand_in_request import StandInRequest
 
 
 class StandInState:

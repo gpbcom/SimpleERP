@@ -6,11 +6,12 @@ import re
 import subprocess
 import time
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Pattern
+from typing import ClassVar, List, Optional, Pattern
 
 # First-party imports
 from erp_harness.github.board.board_config import BoardConfig
 from erp_harness.github.board.board_printer import BoardPrinter
+from erp_harness.models.json_types import JsonTypes
 
 
 class GithubClient:
@@ -56,16 +57,16 @@ class GithubClient:
     # Publicly Exposed Methods #
     ############################
 
-    def gh(self, args: List[str], payload: object = None, tolerate_existing: bool = False) -> object:
+    def gh(self, args: List[str], payload: JsonTypes.Value = None, tolerate_existing: bool = False) -> JsonTypes.Value:
         """Run ``gh`` and return its JSON output, waiting and retrying when GitHub throttles.
 
         Args:
             args (List[str]): The arguments of ``gh``.
-            payload (object): The JSON sent on stdin, or None for none.
+            payload (JsonTypes.Value): The JSON sent on stdin, or None for none.
             tolerate_existing (bool): Whether an answer saying the link already exists counts as done.
 
         Returns:
-            object: The decoded answer, or None when it is empty or tolerated.
+            JsonTypes.Value: The decoded answer, or None when it is empty or tolerated.
 
         Raises:
             SystemExit: When ``gh`` fails for another reason, or GitHub keeps throttling.
@@ -95,16 +96,16 @@ class GithubClient:
         self.logger.info("GitHub kept throttling.")
         raise SystemExit("GitHub kept throttling: run the same command again later, it resumes.")
 
-    def gql(self, query: str, tolerate_existing: bool = False, **variables: object) -> Dict[str, object]:
+    def gql(self, query: str, tolerate_existing: bool = False, **variables: JsonTypes.Value) -> JsonTypes.Object:
         """Run one GraphQL query or mutation through ``gh`` and return its ``data``.
 
         Args:
             query (str): The GraphQL document.
             tolerate_existing (bool): Whether an answer saying the link already exists counts as done.
-            **variables (object): The variables of the document.
+            **variables (JsonTypes.Value): The variables of the document.
 
         Returns:
-            Dict[str, object]: The ``data`` of the answer, empty when an existing link was tolerated.
+            JsonTypes.Object: The ``data`` of the answer, empty when an existing link was tolerated.
 
         Raises:
             SystemExit: When GitHub answers with GraphQL errors.
@@ -116,20 +117,22 @@ class GithubClient:
         if data.get("errors"):
             self.logger.info("GitHub answered with GraphQL errors.")
             raise SystemExit(f"GraphQL error: {data['errors']}")
-        answer: Dict[str, object] = data["data"]
+        answer: JsonTypes.Object = data["data"]
         return answer
 
-    def rest(self, method: str, path: str, payload: object = None, tolerate_existing: bool = False) -> object:
+    def rest(
+        self, method: str, path: str, payload: JsonTypes.Value = None, tolerate_existing: bool = False
+    ) -> JsonTypes.Value:
         """Call one REST endpoint of GitHub through ``gh`` and return its answer.
 
         Args:
             method (str): The HTTP method.
             path (str): The endpoint, relative to the API root.
-            payload (object): The JSON body, sent on stdin, or None for no body.
+            payload (JsonTypes.Value): The JSON body, sent on stdin, or None for no body.
             tolerate_existing (bool): Whether an answer saying the item already exists counts as done.
 
         Returns:
-            object: The decoded answer, or None when it is empty or tolerated.
+            JsonTypes.Value: The decoded answer, or None when it is empty or tolerated.
         """
         args = ["api", "-X", method, path, "--input", "-"] if payload is not None else ["api", "-X", method, path]
         return self.gh(args, payload, tolerate_existing)

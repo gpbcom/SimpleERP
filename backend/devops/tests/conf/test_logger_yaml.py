@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Dict
 
 import yaml
+from pydantic import JsonValue
 
 
 class TestLoggerYaml:
@@ -12,18 +13,18 @@ class TestLoggerYaml:
     def read_text(self) -> str:
         return self.LOGGER_FILE.read_text(encoding="utf-8")
 
-    def read_mapping(self) -> Dict[str, Dict[str, Dict[str, object]]]:
+    def read_mapping(self) -> Dict[str, Dict[str, Dict[str, JsonValue]]]:
         content = yaml.safe_load(self.read_text())
         assert isinstance(content, dict)
         return content
 
-    def handler_of(self, class_path: str) -> Dict[str, object]:
+    def handler_of(self, class_path: str) -> Dict[str, JsonValue]:
         handlers = self.read_mapping()["handlers"]
         matching = [handler for handler in handlers.values() if handler.get("class") == class_path]
         assert len(matching) == 1
         return matching[0]
 
-    def formatter_of(self, handler: Dict[str, object]) -> Dict[str, object]:
+    def formatter_of(self, handler: Dict[str, JsonValue]) -> Dict[str, JsonValue]:
         return self.read_mapping()["formatters"][str(handler["formatter"])]
 
     def test_the_file_is_a_logging_configuration_of_version_one(self) -> None:

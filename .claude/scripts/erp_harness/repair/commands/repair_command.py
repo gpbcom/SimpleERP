@@ -5,10 +5,11 @@ import argparse
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.repair.models.exceptions import SERepairError, SERepairEscalation
 from erp_harness.repair.repair_actions import RepairActions
 from erp_harness.verification.models.exceptions import SEVerificationError
@@ -18,23 +19,24 @@ from erp_harness.verification.storage.verification_git import VerificationGit
 class RepairCommand(HarnessCommand):
     """The command ``repair.py <open|assign|escalate|start|handoff|status>``: repair a rejected candidate commit.
 
-    The repair of a rejected candidate commit of an agent team's run (UC-F25-35, BR-F25-28, BR-F25-23, D567).
-
-    A rejected verification opens at most two repair cycles. Each finding goes to the role that owns its file in the
-    work contract, and a finding that no role owns asks for a new contract version. A Blocked verification, a third
-    rejection and a finding that contradicts the contract go to the maintainer, never to a worker.
-
-    The state of a ticket lives in ``<git common dir>/erp/<ticket>/repairs.json`` and its escalations in
-    ``blockers.json`` beside it. Verification records are only read: the repaired commit is verified by
-    ``verification.py open --cycle <n>``. The commands are ``open``, ``assign``, ``escalate``, ``start``, ``handoff``
-    and ``status``. The last line of standard output is a JSON object. The exit code is 0 when done, 1 when refused
-    (the object then has a ``refused`` key) and 2 on a usage error.
-
     Attributes:
         PROGRAM (str): The name of the command in its usage.
         actions (RepairActions): What each command does.
         git (VerificationGit): Finds the checkout.
         logger (Logger): Logger instance.
+
+    Notes:
+        The repair of a rejected candidate commit of an agent team's run (UC-F25-35, BR-F25-28, BR-F25-23, D567).
+
+        A rejected verification opens at most two repair cycles. Each finding goes to the role that owns its file in the
+        work contract, and a finding that no role owns asks for a new contract version. A Blocked verification, a third
+        rejection and a finding that contradicts the contract go to the maintainer, never to a worker.
+
+        The state of a ticket lives in ``<git common dir>/erp/<ticket>/repairs.json`` and its escalations in
+        ``blockers.json`` beside it. Verification records are only read: the repaired commit is verified by
+        ``verification.py open --cycle <n>``. The commands are ``open``, ``assign``, ``escalate``, ``start``,
+        ``handoff`` and ``status``. The last line of standard output is a JSON object. The exit code is 0 when done, 1
+        when refused (the object then has a ``refused`` key) and 2 on a usage error.
     """
 
     PROGRAM: ClassVar[str] = "repair.py"
@@ -87,7 +89,7 @@ class RepairCommand(HarnessCommand):
                 sub.add_argument("--head", required=True)
         return parser
 
-    def _dispatch(self, top: Path, args: argparse.Namespace) -> Dict[str, object]:
+    def _dispatch(self, top: Path, args: argparse.Namespace) -> JsonTypes.Object:
         """Run the command the arguments name.
 
         Args:
@@ -95,7 +97,7 @@ class RepairCommand(HarnessCommand):
             args (argparse.Namespace): The arguments.
 
         Returns:
-            Dict[str, object]: The result.
+            JsonTypes.Object: The result.
         """
         actions = self.actions
         match args.command:

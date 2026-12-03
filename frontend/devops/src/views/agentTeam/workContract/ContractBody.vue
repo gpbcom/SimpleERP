@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import DataTable, { type DataTableColumn } from '@/components/DataTable.vue'
+import DataTable, { type DataTableColumn } from '@/components/shared/DataTable.vue'
 import CommitId from '@/views/agentTeam/shared/CommitId.vue'
-import StateBadge from '@/views/agentTeam/shared/StateBadge.vue'
+import StateBadge from '@/components/shared/StateBadge.vue'
 
 import { STATE_TONES, type ContractRecord } from './contractTypes'
 import { useWorkContractText } from './useWorkContractText'

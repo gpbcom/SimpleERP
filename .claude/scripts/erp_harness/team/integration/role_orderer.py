@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.integration.integration_json import IntegrationJson
 from erp_harness.team.integration.models.exceptions import SETeamIntegrationError
 
@@ -50,11 +51,11 @@ class RoleOrderer:
     # Publicly Exposed Methods #
     ############################
 
-    def task_roles(self, contract: Dict[str, object]) -> Dict[str, str]:
+    def task_roles(self, contract: JsonTypes.Object) -> Dict[str, str]:
         """Return the role of each task ID of the contract.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
 
         Returns:
             Dict[str, str]: The role of each task.
@@ -65,11 +66,11 @@ class RoleOrderer:
                 roles[self.values.text_of(task.get("id"))] = self.values.text_of(task.get("role"))
         return roles
 
-    def order(self, contract: Dict[str, object]) -> List[str]:
+    def order(self, contract: JsonTypes.Object) -> List[str]:
         """Return the roles with tasks in dependency order, ties broken by the smallest task number.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
 
         Returns:
             List[str]: The roles, first to integrate first.

@@ -24,11 +24,11 @@
 
 ## <a id="d1"></a>D1: Kind of middleware
 
-**Chosen:** a pure ASGI class · **Where:** [`company_context_middleware.py:24`](../../../backend/shared/context/src/erp_context/api/middleware/company_context_middleware.py#L24) · **Source:** read from the diff, with the reason in its docstring
+**Chosen:** a pure ASGI class · **Where:** [`company_context_middleware.py:24`](../../../backend/shared/context/src/erp_context/api/company_contexts/company_context_middleware.py#L24) · **Source:** read from the diff, with the reason in its docstring
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ Pure ASGI | The `ContextVar` is bound in the task that serves the request and released in a `finally` ([line 190](../../../backend/shared/context/src/erp_context/api/middleware/company_context_middleware.py#L190)); websockets and lifespan are handled explicitly. | Scope, headers and the problem answer are written by hand. |
+| ✅ Pure ASGI | The `ContextVar` is bound in the task that serves the request and released in a `finally` ([line 190](../../../backend/shared/context/src/erp_context/api/company_contexts/company_context_middleware.py#L190)); websockets and lifespan are handled explicitly. | Scope, headers and the problem answer are written by hand. |
 | `BaseHTTPMiddleware` | Less code. | The class docstring says the context must be bound in the task that serves the request. Whether this alternative breaks that was not measured here: open point. |
 
 **Trade-off:** more hand-written code for a context that is bound where it is read.
@@ -37,11 +37,11 @@
 
 ## <a id="d2"></a>D2: One decision path for rights
 
-**Chosen:** `decide` is the only place that decides; `allowed` and `enforce` wrap it · **Where:** [`rights_service.py:80`](../../../backend/shared/context/src/erp_context/service/rights/rights_service.py#L80) · **Source:** PLAN.md, acceptance criterion 2
+**Chosen:** `decide` is the only place that decides; `allowed` and `enforce` wrap it · **Where:** [`rights_service.py:80`](../../../backend/shared/context/src/erp_context/service/rights/rights.py#L80) · **Source:** PLAN.md, acceptance criterion 2
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ One `decide` | Parity between HTTP and a direct call holds by construction, and is tested in [`test_decision_parity.py`](../../../backend/shared/context/tests/api/rights/test_decision_parity.py). | Callers needing the reason must call `decide`, not `allowed`. |
+| ✅ One `decide` | Parity between HTTP and a direct call holds by construction, and is tested in [`test_decision_parity.py`](../../../backend/shared/context/tests/api/rights/test_right_decision_parity.py). | Callers needing the reason must call `decide`, not `allowed`. |
 | Separate logic per entrance | Each can fit its caller. | Criterion 2 could drift. |
 
 **Trade-off:** `allowed` loses the reason, which `decide` keeps.
@@ -50,7 +50,7 @@
 
 ## <a id="d3"></a>D3: Policy language
 
-**Chosen:** a pluggable [`Policy.vote`](../../../backend/shared/context/src/erp_context/service/rights/policy.py#L25), with none shipped, so everything is denied · **Source:** PLAN.md assumption
+**Chosen:** a pluggable [`Policy.vote`](../../../backend/shared/context/src/erp_context/service/policies/policy.py#L25), with none shipped, so everything is denied · **Source:** PLAN.md assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -89,7 +89,7 @@
 
 ## <a id="d6"></a>D6: "Logged for the audit"
 
-**Chosen:** a WARNING log line with code, reason, user, company, action and record ([`rights_service.py:63`](../../../backend/shared/context/src/erp_context/service/rights/rights_service.py#L63)) · **Source:** PLAN.md, accepted by the review
+**Chosen:** a WARNING log line with code, reason, user, company, action and record ([`rights_service.py:63`](../../../backend/shared/context/src/erp_context/service/rights/rights.py#L63)) · **Source:** PLAN.md, accepted by the review
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -102,7 +102,7 @@
 
 ## <a id="d7"></a>D7: Missing or invalid input is refused
 
-**Chosen:** a missing or invalid company gives 400 `CONTEXT-COMPANY-01`, a missing user 401 `CONTEXT-USER-01` · **Where:** [`company_context_middleware.py:97-116`](../../../backend/shared/context/src/erp_context/api/middleware/company_context_middleware.py#L97-L116) · **Source:** PLAN.md
+**Chosen:** a missing or invalid company gives 400 `CONTEXT-COMPANY-01`, a missing user 401 `CONTEXT-USER-01` · **Where:** [`company_context_middleware.py:97-116`](../../../backend/shared/context/src/erp_context/api/company_contexts/company_context_middleware.py#L97-L116) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |

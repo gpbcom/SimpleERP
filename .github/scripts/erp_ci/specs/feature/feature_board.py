@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, Optional
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.specs.feature.feature_draft_reader import FeatureDraftReader
 
 
@@ -80,11 +81,11 @@ class FeatureBoard:
         self.logger.debug("Read the board file %s.", path)
         return {key: str(value) for key, value in found.items()}
 
-    def to_backlog(self, issue: Dict[str, object], board: Dict[str, str]) -> None:
+    def to_backlog(self, issue: JsonTypes.Object, board: Dict[str, str]) -> None:
         """Add the card of an issue created by this run to the project and set it to Backlog.
 
         Args:
-            issue (Dict[str, object]): The created issue.
+            issue (JsonTypes.Object): The created issue.
             board (Dict[str, str]): The project identifiers.
         """
         added = self.reader.graphql(

@@ -59,6 +59,11 @@ class GraphDrawer:
     def _graphify(self, arguments: List[str], cwd: Path, env: Dict[str, str]) -> None:
         """Run graphify with its pinned tools.
 
+        Args:
+            arguments (List[str]): The graphify command line arguments.
+            cwd (Path): The folder graphify runs in.
+            env (Dict[str, str]): The environment variables graphify runs with.
+
         Raises:
             SEReadmeGraphifyFailed: When graphify exits with an error.
         """
@@ -84,7 +89,14 @@ class GraphDrawer:
             )
 
     def _write_svg(self, folder: str, files: List[str], out: Path, target: Path) -> None:
-        """Write the graph of a folder, stamped with the digest of its sources and its node count."""
+        """Write the graph of a folder, stamped with the digest of its sources and its node count.
+
+        Args:
+            folder (str): The folder whose graph is drawn.
+            files (List[str]): The source files of the folder, without their tests.
+            out (Path): The folder graphify wrote its output to.
+            target (Path): The path of the SVG to write.
+        """
         svg = (out / "graph.svg").read_text(encoding="utf-8")
         svg = re.sub(r"\s*<dc:date>[^<]*</dc:date>", "", svg)
         nodes = len(json.loads((out / "graph.json").read_text(encoding="utf-8")).get("nodes", []))
@@ -95,7 +107,13 @@ class GraphDrawer:
         (target / "graph.svg").write_text(svg, encoding="utf-8")
 
     def _write_report(self, out: Path, target: Path, temp: str) -> None:
-        """Write graphify's report of a folder, without its date or its temporary path."""
+        """Write graphify's report of a folder, without its date or its temporary path.
+
+        Args:
+            out (Path): The folder graphify wrote its output to.
+            target (Path): The path of the report to write.
+            temp (str): The temporary path to remove from the report.
+        """
         report = (out / "GRAPH_REPORT.md").read_text(encoding="utf-8")
         report = re.sub(r"^(# Graph Report - [^\n(]*?)\s*\(\d{4}-\d{2}-\d{2}\)", r"\1", report, count=1, flags=re.M)
         (target / "GRAPH_REPORT.md").write_text(report.replace(temp, "."), encoding="utf-8")

@@ -16,23 +16,24 @@ from erp_ci.runs.run_checkpoint import RunCheckpoint
 class RunCheckpointCommand(CiCommand):
     """The command ``run_checkpoint.py <save|mark|load>``: the run checkpoint of the agent team.
 
-    Save, mark and load the run checkpoint of the agent team (E-F25-23, UC-F25-37, BR-F25-30).
-
-    Usage:
-        python3 .github/scripts/run_checkpoint.py save --repo R --issue N --file F
-        python3 .github/scripts/run_checkpoint.py mark --repo R --issue N --run ID --stage S [--state S]
-            [--stop-cause C] [--verified-commit SHA] [--candidate-commit SHA] [--integration-branch B]
-            [--pull-request N]
-        python3 .github/scripts/run_checkpoint.py load --repo R --issue N --run ID --out F
-
-    The checkpoint is one comment per run on the ticket's issue, never a file of the checkout nor a commit. An empty
-    option of ``mark`` means not given. ``--file`` and ``--out`` stay outside the checkout.
-
-    Exit codes: 0 done, 1 refused with nothing written, 2 usage, 3 unreadable, 4 no checkpoint for the run.
-
     Attributes:
         USAGE (str): The help text of the command line.
         logger (Logger): Logger instance.
+
+    Notes:
+        Save, mark and load the run checkpoint of the agent team (E-F25-23, UC-F25-37, BR-F25-30).
+
+        Usage:
+            python3 .github/scripts/run_checkpoint.py save --repo R --issue N --file F
+            python3 .github/scripts/run_checkpoint.py mark --repo R --issue N --run ID --stage S [--state S]
+                [--stop-cause C] [--verified-commit SHA] [--candidate-commit SHA] [--integration-branch B]
+                [--pull-request N]
+            python3 .github/scripts/run_checkpoint.py load --repo R --issue N --run ID --out F
+
+        The checkpoint is one comment per run on the ticket's issue, never a file of the checkout nor a commit. An empty
+        option of ``mark`` means not given. ``--file`` and ``--out`` stay outside the checkout.
+
+        Exit codes: 0 done, 1 refused with nothing written, 2 usage, 3 unreadable, 4 no checkpoint for the run.
     """
 
     USAGE: ClassVar[str] = """Save, mark and load the run checkpoint of the agent team (E-F25-23, UC-F25-37, BR-F25-30).

@@ -26,8 +26,8 @@ This round changed no code. The round-1 results stand, and the evidence is the f
 
 ## Look at first
 
-- **The intake API has no caller check.** The README now says so plainly. Before any hosted deployment, make sure the network keeps the endpoint reachable from SimpleERP only. Files: backend/services/devops/src/erp_devops/api/http/intake_router.py and backend/services/devops/README.md (lines 17 and 25).
-- **The error codes are wired as the README says.** AppBuilder passes conf/catalogs/error_codes.yaml to ProblemHandler. Files: backend/services/devops/src/erp_devops/api/http/app_builder.py (lines 38 and 93) and backend/services/devops/src/erp_devops/api/http/problem_handler.py.
+- **The intake API has no caller check.** The README now says so plainly. Before any hosted deployment, make sure the network keeps the endpoint reachable from SimpleERP only. Files: backend/devops/src/erp_devops/api/http/intake_router.py and backend/devops/README.md (lines 17 and 25).
+- **The error codes are wired as the README says.** AppBuilder passes conf/catalogs/error_codes.yaml to ProblemHandler. Files: backend/devops/src/erp_devops/api/http/app_builder.py (lines 38 and 93) and backend/devops/src/erp_devops/api/http/problem_handler.py.
 
 ## Assumptions accepted
 

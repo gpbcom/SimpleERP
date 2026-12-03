@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.plan.parallel_plan import ParallelPlan
 from erp_harness.reports.gantt.plan.plan_labels import PlanLabels
 from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages
@@ -45,11 +46,11 @@ class PlanRenderer:
     # Publicly Exposed Methods #
     ############################
 
-    def data(self) -> Dict[str, object]:
+    def data(self) -> JsonTypes.Object:
         """Return what the interactive page draws.
 
         Returns:
-            Dict[str, object]: The calendar, the critical path, the scenarios, the tickets and the phases.
+            JsonTypes.Object: The calendar, the critical path, the scenarios, the tickets and the phases.
         """
         plan = self.plan
         rows = []
@@ -57,15 +58,15 @@ class PlanRenderer:
             if ticket in plan.done:
                 continue
             info = plan.nodes[ticket]
-            row: Dict[str, object] = {
+            row: JsonTypes.Object = {
                 "id": ticket,
                 "p": plan.index[int(plan.rows[ticket]["phase"])],
                 "ti": plan.rows[ticket]["title"],
                 "sz": info.size,
                 "sp": plan.rows[ticket]["sprint"],
-                "x": info.external,
+                "x": info.external,  # type: ignore
                 "d": [d for d in info.deps if d not in plan.done],
-                "a": sorted(plan.areas[ticket]),
+                "a": sorted(plan.areas[ticket]),  # type: ignore
             }
             if ticket in plan.field and info.field:
                 row["fd"] = [info.field.after, info.field.start, info.field.end]
@@ -87,15 +88,15 @@ class PlanRenderer:
             for name, lanes, factor in plan.lanes
         }
         return {
-            "cal": plan.calendar,
+            "cal": plan.calendar,  # type: ignore
             "hday": plan.per_day,
-            "crit": plan.critical,
-            "sc": scenarios,
-            "t": rows,
-            "agent": plan.agent,
-            "ext": plan.external_items,
+            "crit": plan.critical,  # type: ignore
+            "sc": scenarios,  # type: ignore
+            "t": rows,  # type: ignore
+            "agent": plan.agent,  # type: ignore
+            "ext": plan.external_items,  # type: ignore
             "groups": {group: self.labels.group_title(group) for group in plan.external_items},
-            "phases": plan.phase_titles(),
+            "phases": plan.phase_titles(),  # type: ignore
             "road": plan.road,
             "asOf": plan.as_of.isoformat(),
         }

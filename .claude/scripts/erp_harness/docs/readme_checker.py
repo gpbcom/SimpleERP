@@ -51,7 +51,14 @@ class ReadmeChecker:
     ############################
 
     def _head(self, svg: Path) -> str:
-        """Return the start of a graph, where its stamp is."""
+        """Return the start of a graph, where its stamp is.
+
+        Args:
+            svg (Path): The path of the graph.
+
+        Returns:
+            str: The first characters of the graph.
+        """
         return svg.read_text(encoding="utf-8", errors="replace")[: self.STAMP_WINDOW]
 
     ############################

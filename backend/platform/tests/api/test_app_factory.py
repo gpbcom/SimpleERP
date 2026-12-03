@@ -12,15 +12,17 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from erp_context.api.problems.operation_not_supported_handler import OperationNotSupportedHandler
+from erp_context.api.operation_not_supported_handlers.operation_not_supported_handler import (
+    OperationNotSupportedHandler,
+)
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
-from erp_models.configuration.platform_config import PlatformConfig
+from erp_models.configuration.platform_configs.platform_config import PlatformConfig
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.api.app_factory import AppFactory
-from erp_platform.service.contract.contract_service import ContractService
-from erp_platform.service.health.health_service import HealthService
-from erp_platform.service.problem.problem_service import ProblemService
+from erp_platform.service.contract.contract import ContractService
+from erp_platform.service.health.health import HealthService
+from erp_platform.service.problem.problem import ProblemService
 
 
 class TestAppFactory:

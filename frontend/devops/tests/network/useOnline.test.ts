@@ -1,11 +1,24 @@
 // @vitest-environment jsdom
-import { effectScope, nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
+import { defineComponent, effectScope, h, nextTick, type Ref } from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { useOnline } from '../../src/network/useOnline'
 
 function setNavigatorOnline(value: boolean): void {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, value })
+}
+
+function mountProbe() {
+  const holder: { online?: Readonly<Ref<boolean>> } = {}
+  const Probe = defineComponent({
+    setup() {
+      holder.online = useOnline().online
+      return () => h('span', String(holder.online?.value))
+    },
+  })
+  const wrapper = mount(Probe)
+  return { wrapper, online: () => holder.online as Readonly<Ref<boolean>> }
 }
 
 describe('useOnline', () => {
@@ -61,5 +74,26 @@ describe('useOnline', () => {
     window.dispatchEvent(new Event('offline'))
     await nextTick()
     expect(online.value).toBe(true)
+  })
+
+  it('follows the offline and online events alone, as the work screens need', async () => {
+    setNavigatorOnline(true)
+    const { wrapper, online } = mountProbe()
+    window.dispatchEvent(new Event('offline'))
+    await nextTick()
+    expect(online().value).toBe(false)
+    window.dispatchEvent(new Event('online'))
+    await nextTick()
+    expect(online().value).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('removes its listeners when the component unmounts', async () => {
+    setNavigatorOnline(true)
+    const { wrapper, online } = mountProbe()
+    wrapper.unmount()
+    window.dispatchEvent(new Event('offline'))
+    await nextTick()
+    expect(online().value).toBe(true)
   })
 })

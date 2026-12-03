@@ -35,12 +35,12 @@ and the [error messages pattern](../../specs/04-ux/design-system/patterns/error-
 2. **The typed client throws.** [`frontend/packages/api-client/src/problem/api-problem-error.ts`](../../../frontend/packages/api-client/src/problem/api-problem-error.ts)
    defines `ApiProblemError`, which carries that code.
 3. **The app turns it into a refusal.** `platformClient.ts` (the client of the back office, whose test is
-   [`platformClient.test.ts`](../../../frontend/backoffice/tests/api/platformClient.test.ts))
+   [`platformClient.test.ts`](../../../frontend/backoffice/tests/api/platform/platformClient.test.ts))
    maps the error to a `Refusal` ([`Refusal.ts`](../../../frontend/backoffice/src/errors/Refusal.ts),
    built by [`toRefusal.ts`](../../../frontend/backoffice/src/errors/toRefusal.ts)). The keys and the reference of the
    refusal come from `errorCatalog` ([`errorCatalog.ts`](../../../frontend/packages/i18n/src/errors/errorCatalog.ts)),
    which a test keeps in step with the catalogue of T0.04. The refusal goes into the Pinia error store
-   ([`errors.ts`](../../../frontend/backoffice/src/stores/errors.ts)).
+   ([`errors.ts`](../../../frontend/backoffice/src/stores/errors/errors.ts)).
 4. **The shell shows it.** The `ErrorOutlet` of the shell (its test is
    [`ErrorOutlet.test.ts`](../../../frontend/backoffice/tests/errors/ErrorOutlet.test.ts))
    renders the refusal with the ui components [`ErrorDialog.vue`](../../../frontend/packages/ui/src/errors/ErrorDialog.vue)

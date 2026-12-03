@@ -19,14 +19,14 @@ from erp_devops.models.budgets.exceptions.budget_status_exceptions import (
     SEBudgetStatusInvalidThresholdsReached,
     SEInvalidBudgetStatusException,
 )
-from erp_devops.models.budgets.exceptions.request_budget_exceptions import (
+from erp_devops.models.request_budgets.exceptions.request_budget_exceptions import (
     SEInvalidRequestBudgetException,
     SERequestBudgetInvalidAmountEur,
     SERequestBudgetInvalidRequest,
     SERequestBudgetInvalidSetAt,
     SERequestBudgetInvalidSetBy,
 )
-from erp_devops.models.budgets.exceptions.run_admission_exceptions import (
+from erp_devops.models.run_admissions.exceptions.run_admission_exceptions import (
     SEInvalidRunAdmissionException,
     SERunAdmissionInvalidDecision,
     SERunAdmissionInvalidRequest,

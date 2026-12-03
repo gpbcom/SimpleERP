@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 
-import type { DuplicateCandidate } from '@/api/types/duplicates'
-import StateBadge from '@/components/StateBadge.vue'
+import type { DuplicateCandidate } from '@/api/duplicates/duplicatesTypes'
+import StateBadge from '@/components/shared/StateBadge.vue'
 import { i18nKey } from '@/i18n/createDevopsI18n'
 
 const props = defineProps<{ candidate: DuplicateCandidate; enabled: boolean }>()

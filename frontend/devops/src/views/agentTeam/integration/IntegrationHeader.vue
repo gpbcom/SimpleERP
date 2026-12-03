@@ -2,7 +2,7 @@
 import type { IntegrationResource } from '@/api/agentTeam/agentTeamTypes'
 
 import CommitId from '../shared/CommitId.vue'
-import StateBadge from '../shared/StateBadge.vue'
+import StateBadge from '../../../components/shared/StateBadge.vue'
 import { useIntegrationText } from './useIntegrationText'
 
 defineProps<{ item: IntegrationResource }>()

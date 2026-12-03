@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
-from erp_models.context.record_ref import RecordRef
-from erp_models.context.user_context import UserContext
-from erp_models.ids.company_id import CompanyId
+from erp_models.context.record_refs.record_ref import RecordRef
+from erp_models.context.user_contexts.user_context import UserContext
+from erp_models.ids.company_ids.company_id import CompanyId
 
 
 @pytest.fixture

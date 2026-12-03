@@ -5,9 +5,10 @@ import json
 import tempfile
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, Optional
+from typing import ClassVar, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.git.worker_lfs import WorkerLfs
@@ -70,7 +71,7 @@ class WorkerTree:
     # Publicly Exposed Methods #
     ############################
 
-    def start_worker(self, top: Path, ticket: str) -> Dict[str, object]:
+    def start_worker(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Copy the home's uncommitted work into this worker worktree and record the tree it starts from.
 
         Args:
@@ -78,7 +79,7 @@ class WorkerTree:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: Whether it started, the tree it starts from, the home, the state of the LFS filter, the
+            JsonTypes.Object: Whether it started, the tree it starts from, the home, the state of the LFS filter, the
             number of files copied, and the commit it moved from, if it moved.
 
         Raises:
@@ -121,14 +122,14 @@ class WorkerTree:
             raise SETicketTreeError("The copy of the ticket's work differs from it: check .gitignore and file modes.")
         marker.write_text(base_tree + "\n", encoding="utf-8")
         (folder / self.TICKET_FILE).write_text(ticket + "\n", encoding="utf-8")
-        result: Dict[str, object] = {"started": True, "base_tree": base_tree, "home": str(home), "lfs": lfs}
+        result: JsonTypes.Object = {"started": True, "base_tree": base_tree, "home": str(home), "lfs": lfs}
         result["files"] = len(self.trees.changed_names(top, "HEAD", base_tree))
         if moved_from:
             result["moved_from"] = moved_from
         self.logger.info("Started the worker %s for %s.", top, ticket)
         return result
 
-    def hand_off(self, top: Path, ticket: str, task: str) -> Dict[str, object]:
+    def hand_off(self, top: Path, ticket: str, task: str) -> JsonTypes.Object:
         """Save this worker's own changes as a patch for the integrator.
 
         Args:
@@ -137,7 +138,7 @@ class WorkerTree:
             task (str): The task ID.
 
         Returns:
-            Dict[str, object]: The record of the hand-off: the task, the worktree, its branch, the trees and the files.
+            JsonTypes.Object: The record of the hand-off: the task, the worktree, its branch, the trees and the files.
 
         Raises:
             SETicketTreeError: When it runs outside a worker worktree that started.
@@ -151,7 +152,7 @@ class WorkerTree:
         pending = self.states.state_dir(top, ticket) / self.states.PENDING
         self.trees.write_patch(top, base_tree, tree, pending / f"{self.states.slug(task)}.patch")
         files = self.git.command(top, "diff", "--name-status", base_tree, tree)[1].splitlines()
-        meta: Dict[str, object] = {
+        meta: JsonTypes.Object = {
             "task": task,
             "worktree": str(top),
             "branch": self.git.current_branch(top),

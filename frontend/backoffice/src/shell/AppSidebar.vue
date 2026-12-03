@@ -5,7 +5,7 @@ import { useI18n } from '@simpleerp/i18n'
 
 import symbolUrl from '../assets/symbol.svg?no-inline'
 import { navItems } from '../navigation/items'
-import { useLayoutStore } from '../stores/layout'
+import { useLayoutStore } from '../stores/layout/layout'
 
 const LIST_ID = 'app-sidebar-list'
 const symbol = symbolUrl.replace(/\?no-inline$/, '')

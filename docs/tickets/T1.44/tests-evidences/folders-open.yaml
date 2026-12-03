@@ -1,0 +1,93 @@
+moves:
+  - from: backend/shared/country-rules/tests/service/rules/country_rules/conftest.py
+    to: backend/shared/country-rules/tests/service/country_rules/country_rules/conftest.py
+  - from: backend/shared/country-rules/tests/service/rules/country_rules/helpers.py
+    to: backend/shared/country-rules/tests/service/country_rules/country_rules/helpers.py
+  - from: backend/platform/src/erp_platform/storage/problem/exceptions
+    to: backend/platform/src/erp_platform/storage/error_codes/exceptions
+  - from: backend/platform/tests/service/contract/contract/test_comparison.py
+    to: backend/platform/tests/service/contract/contract/test_contract_comparison.py
+  - from: backend/shared/context/src/erp_context/api/middleware/company_context_middleware.py
+    to: backend/shared/context/src/erp_context/api/company_contexts/company_context_middleware.py
+  - from: backend/shared/context/src/erp_context/api/problems/operation_not_supported_handler.py
+    to: backend/shared/context/src/erp_context/api/operation_not_supported_handlers/operation_not_supported_handler.py
+  - from: backend/shared/context/src/erp_context/api/problems/refusal_handler.py
+    to: backend/shared/context/src/erp_context/api/refusal_handlers/refusal_handler.py
+  - from: backend/shared/context/src/erp_context/service/context/company_context.py
+    to: backend/shared/context/src/erp_context/service/company_contexts/company_context.py
+  - from: backend/shared/context/src/erp_context/service/rights/policy.py
+    to: backend/shared/context/src/erp_context/service/policies/policy.py
+  - from: backend/shared/context/src/erp_context/storage/context/request_context.py
+    to: backend/shared/context/src/erp_context/storage/request_contexts/request_context.py
+  - from: backend/shared/context/tests/api/middleware/conftest.py
+    to: backend/shared/context/tests/api/company_contexts/conftest.py
+  - from: backend/shared/context/tests/api/middleware/helpers.py
+    to: backend/shared/context/tests/api/company_contexts/helpers.py
+  - from: backend/shared/context/tests/api/middleware/test_company_context_middleware.py
+    to: backend/shared/context/tests/api/company_contexts/test_company_context_middleware.py
+  - from: backend/shared/context/tests/api/problems/test_operation_not_supported_handler.py
+    to: backend/shared/context/tests/api/operation_not_supported_handlers/test_operation_not_supported_handler.py
+  - from: backend/shared/context/tests/api/problems/test_refusal_handler.py
+    to: backend/shared/context/tests/api/refusal_handlers/test_refusal_handler.py
+  - from: backend/shared/context/tests/api/rights/allow_action_policy.py
+    to: backend/shared/context/tests/api/allow_action_policies/allow_action_policy.py
+  - from: backend/shared/context/tests/api/rights/test_decision_parity.py
+    to: backend/shared/context/tests/api/rights/test_right_decision_parity.py
+  - from: backend/shared/context/tests/service/context/conftest.py
+    to: backend/shared/context/tests/service/company_contexts/conftest.py
+  - from: backend/shared/context/tests/service/context/test_company_context.py
+    to: backend/shared/context/tests/service/company_contexts/test_company_context.py
+  - from: backend/shared/context/tests/service/rights/allow_action_policy.py
+    to: backend/shared/context/tests/service/allow_action_policies/allow_action_policy.py
+  - from: backend/shared/context/tests/service/rights/deny_action_policy.py
+    to: backend/shared/context/tests/service/deny_action_policies/deny_action_policy.py
+  - from: backend/shared/context/tests/service/rights/test_policy.py
+    to: backend/shared/context/tests/service/policies/test_policy.py
+  - from: backend/shared/context/tests/storage/context/test_request_context.py
+    to: backend/shared/context/tests/storage/request_contexts/test_request_context.py
+  - from: backend/shared/country-rules/src/erp_country_rules/service/rules/country_rules.py
+    to: backend/shared/country-rules/src/erp_country_rules/service/country_rules/country_rules.py
+  - from: backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack.py
+    to: backend/shared/country-rules/src/erp_country_rules/storage/country_packs/country_pack.py
+  - from: backend/shared/country-rules/tests/service/rules/country_rules/test_money_values.py
+    to: backend/shared/country-rules/tests/service/country_rules/country_rules/test_country_rules_money_values.py
+  - from: backend/shared/country-rules/tests/service/rules/country_rules/test_refusals.py
+    to: backend/shared/country-rules/tests/service/country_rules/country_rules/test_country_rules_refusals.py
+  - from: backend/shared/country-rules/tests/service/rules/country_rules/test_values_by_date.py
+    to: backend/shared/country-rules/tests/service/country_rules/country_rules/test_country_rules_values_by_date.py
+  - from: backend/shared/country-rules/tests/storage/packs/test_country_pack.py
+    to: backend/shared/country-rules/tests/storage/country_packs/test_country_pack.py
+  - from: backend/shared/metering/src/erp_metering/storage/events/usage_event_writer.py
+    to: backend/shared/metering/src/erp_metering/storage/usage_events/usage_event_writer.py
+  - from: backend/shared/metering/src/erp_metering/storage/servers/metering_server.py
+    to: backend/shared/metering/src/erp_metering/storage/metering_servers/metering_server.py
+  - from: backend/shared/metering/tests/service/metering/metering_client/test_failed_call.py
+    to: backend/shared/metering/tests/service/metering/metering_client/test_metering_client_failed_call.py
+  - from: backend/shared/metering/tests/service/metering/metering_client/test_settled_call.py
+    to: backend/shared/metering/tests/service/metering/metering_client/test_metering_client_settled_call.py
+  - from: backend/shared/metering/tests/service/metering/metering_client/test_stop_at_budget.py
+    to: backend/shared/metering/tests/service/metering/metering_client/test_metering_client_stop_at_budget.py
+  - from: backend/shared/metering/tests/service/metering/metering_client/test_unavailable_server.py
+    to: backend/shared/metering/tests/service/metering/metering_client/test_metering_client_unavailable_server.py
+  - from: backend/shared/metering/tests/storage/events/test_usage_event_writer.py
+    to: backend/shared/metering/tests/storage/usage_events/test_usage_event_writer.py
+  - from: backend/shared/metering/tests/storage/servers/test_metering_server.py
+    to: backend/shared/metering/tests/storage/metering_servers/test_metering_server.py
+  - from: backend/shared/outbox/src/erp_outbox/service/relay/outbox_relay.py
+    to: backend/shared/outbox/src/erp_outbox/service/outbox_relays/outbox_relay.py
+  - from: backend/shared/outbox/src/erp_outbox/storage/publishers/recording_publisher.py
+    to: backend/shared/outbox/src/erp_outbox/storage/recording_publishers/recording_publisher.py
+  - from: backend/shared/outbox/tests/service/relay/conftest.py
+    to: backend/shared/outbox/tests/service/outbox_relays/conftest.py
+  - from: backend/shared/outbox/tests/service/relay/helpers.py
+    to: backend/shared/outbox/tests/service/outbox_relays/helpers.py
+  - from: backend/shared/outbox/tests/service/relay/test_outbox_relay.py
+    to: backend/shared/outbox/tests/service/outbox_relays/test_outbox_relay.py
+  - from: backend/shared/outbox/tests/service/relay/refusing_publisher.py
+    to: backend/shared/outbox/tests/service/refusing_publishers/refusing_publisher.py
+  - from: backend/shared/outbox/tests/service/relay/unmarkable.py
+    to: backend/shared/outbox/tests/service/unmarkables/unmarkable.py
+  - from: backend/shared/outbox/tests/service/relay/write_then_stop.py
+    to: backend/shared/outbox/tests/service/outbox_relays/outbox_relay_write_then_stop.py
+  - from: backend/shared/outbox/tests/storage/publishers/test_recording_publisher.py
+    to: backend/shared/outbox/tests/storage/recording_publishers/test_recording_publisher.py

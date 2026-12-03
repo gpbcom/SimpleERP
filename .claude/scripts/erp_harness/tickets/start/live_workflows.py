@@ -7,7 +7,10 @@ import re
 import time
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, FrozenSet, List, Optional, Set
+from typing import ClassVar, FrozenSet, List, Optional, Set
+
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
 
 
 class LiveWorkflows:
@@ -32,7 +35,7 @@ class LiveWorkflows:
         - A run records its ticket only at ``ticket_tree.py prepare``, after its gate, plan check and start rule.
           Until then the ticket looked approved and free: ``watch`` printed ``CAN START`` for it, and for every
           ticket sharing its area, so ``/issue-run`` could start a ticket twice or start two tickets on the same
-          files (2026-11-28, T1.08 then T1.20 and T1.29 in ``backend/services/devops``, TKT-16).
+          files (2026-11-28, T1.08 then T1.20 and T1.29 in ``backend/devops``, TKT-16).
     """
 
     PLAN_WORKFLOW: ClassVar[str] = "ticket-plan"
@@ -91,7 +94,7 @@ class LiveWorkflows:
             quiet_s = now - journal.stat().st_mtime
         except (OSError, ValueError):
             return None
-        events: List[Dict[str, object]] = []
+        events: List[JsonTypes.Object] = []
         for line in lines:
             try:
                 events.append(json.loads(line))

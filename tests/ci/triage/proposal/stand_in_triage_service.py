@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from http.server import ThreadingHTTPServer
 from threading import Thread
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
+from erp_ci.models.json_types import JsonTypes
 from tests.ci.triage.proposal.stand_in_triage_handler import StandInTriageHandler
 
 
@@ -18,7 +19,7 @@ class StandInTriageService:
 
     def __init__(self, statuses: Optional[List[int]] = None) -> None:
         self.statuses: List[int] = list(statuses) if statuses else [201]
-        self.requests: List[Dict[str, object]] = []
+        self.requests: List[JsonTypes.Object] = []
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), StandInTriageHandler)
         self.server.stand_in = self  # type: ignore[attr-defined]
         self.thread = Thread(target=self.server.serve_forever, daemon=True)

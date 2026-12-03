@@ -5,4 +5,7 @@ from erp_devops.storage.audit.exceptions.audit_storage_errors import (
     SEAuditStorageError,
 )
 
-__all__ = ["SEAuditRecordUnreadableError", "SEAuditStorageError"]
+__all__ = [
+    "SEAuditRecordUnreadableError",
+    "SEAuditStorageError",
+]

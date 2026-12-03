@@ -7,17 +7,18 @@ from typing import Dict
 # Third-party imports
 import pytest
 import yaml
+from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.models.config.devops_config import DevopsConfig
-from erp_devops.models.config.intake.github_app_config import GithubAppConfig
-from erp_devops.models.config.intake.intake_config import IntakeConfig
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
+from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
+from erp_devops.models.intake_configs.intake_config import IntakeConfig
 
 
 class TestIntakeSections:
     CONF_FILE = Path(__file__).resolve().parents[2] / "conf" / "app.yaml"
 
-    def read_mapping(self) -> Dict[str, Dict[str, object]]:
+    def read_mapping(self) -> Dict[str, Dict[str, JsonValue]]:
         content = yaml.safe_load(self.CONF_FILE.read_text(encoding="utf-8"))
         return content or {}
 

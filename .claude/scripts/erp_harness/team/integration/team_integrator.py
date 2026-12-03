@@ -5,9 +5,10 @@ import os
 import shutil
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.integration.integration_checker import IntegrationChecker
 from erp_harness.team.integration.integration_json import IntegrationJson
 from erp_harness.team.integration.pick_runner import PickRunner
@@ -17,11 +18,6 @@ from erp_harness.team.team_git import TeamGit
 
 class TeamIntegrator:
     """The integration of the workers' commits of a team ticket, in dependency order (UC-F25-33, FL-F25-08).
-
-    The release engineer's integration is deterministic: it reads the approved work contract and the accepted
-    handoffs, orders the roles by their task dependencies, cherry-picks each role's commits onto
-    ``feature/team-<ID>-integration`` from the contract's starting commit, and runs the contract's required checks on
-    the result.
 
     Attributes:
         APPROVED (str): The state of an approved contract.
@@ -44,6 +40,11 @@ class TeamIntegrator:
         logger (Logger): Logger instance.
 
     Notes:
+        The release engineer's integration is deterministic: it reads the approved work contract and the accepted
+        handoffs, orders the roles by their task dependencies, cherry-picks each role's commits onto
+        ``feature/team-<ID>-integration`` from the contract's starting commit, and runs the contract's required checks
+        on the result.
+
         - **It never merges, never pushes, never moves another branch and never resolves a conflict**: a conflict
           aborts the pick and sends the contract back to Draft for the architect (BR-F25-05, BR-F25-26).
         - ``ticket_tree.py integrate-team`` calls it. It does not import the ticket tree's helpers, which are the
@@ -131,7 +132,7 @@ class TeamIntegrator:
     # Publicly Exposed Methods #
     ############################
 
-    def integrate(self, top: Path, ticket: str, contract: Path, handoffs: List[Path]) -> Tuple[Dict[str, object], int]:
+    def integrate(self, top: Path, ticket: str, contract: Path, handoffs: List[Path]) -> Tuple[JsonTypes.Object, int]:
         """Integrate the accepted handoffs of a team ticket.
 
         Args:
@@ -141,7 +142,7 @@ class TeamIntegrator:
             handoffs (List[Path]): The handoff files, one per role with tasks.
 
         Returns:
-            Tuple[Dict[str, object], int]: The integration record, and 0 for a candidate, 1 otherwise.
+            Tuple[JsonTypes.Object, int]: The integration record, and 0 for a candidate, 1 otherwise.
 
         Raises:
             SETeamIntegrationError: When the integration is refused, before anything is created.
@@ -156,15 +157,15 @@ class TeamIntegrator:
         branch = self.BRANCH_FORMAT.format(ticket=ticket)
         record_path = self._team_dir(common, ticket) / self.RECORD_FILE
         exists = self.git.branch_exists(top, branch)
-        order: List[Dict[str, object]] = []
-        events: List[Dict[str, object]] = []
+        order: List[JsonTypes.Object] = []
+        events: List[JsonTypes.Object] = []
         if exists:
             previous = self.values.read(record_path, "integration record") if record_path.is_file() else None
             order = [dict(entry) for entry in self.picks.kept_picks(top, branch, picks, previous)]
         folder = main.parent / self.WORKTREE_FOLDER_FORMAT.format(repository=main.name)
         work = folder / f"{ticket}-{os.getpid()}"
-        conflict: Optional[Dict[str, object]] = None
-        checks: List[Dict[str, object]] = []
+        conflict: Optional[JsonTypes.Object] = None
+        checks: List[JsonTypes.Object] = []
         try:
             folder.mkdir(parents=True, exist_ok=True)
             if exists:
@@ -188,7 +189,7 @@ class TeamIntegrator:
                 folder.rmdir()
             except OSError:
                 self.logger.debug("The folder %s is not empty: it is kept.", folder)
-        record: Dict[str, object] = {
+        record: JsonTypes.Object = {
             "result": self.RESULT_CONFLICT,
             "ticket": ticket,
             "contract_version": contract_data.get("version"),

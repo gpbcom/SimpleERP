@@ -6,7 +6,7 @@ from typing import Optional
 import pytest
 from pydantic import JsonValue, ValidationError
 
-from erp_models.catalogs.yaml_catalog import YamlCatalog
+from erp_models.catalogs.yaml_catalogs.yaml_catalog import YamlCatalog
 from erp_models.testing.synthetic.exceptions import (
     SEInvalidSyntheticCatalogException,
     SESyntheticCatalogInvalidCompanyWords,

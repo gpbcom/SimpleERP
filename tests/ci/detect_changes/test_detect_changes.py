@@ -3,6 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import json
 from pathlib import Path
+from typing import ClassVar
 
 # Third-party imports
 import pytest
@@ -32,6 +33,8 @@ from tests.ci.detect_changes.helpers import (
 
 
 class TestDetectChanges:
+    STOCK_IMAGE: ClassVar[str] = compact([{"folder": STOCK, "name": "stock"}])
+
     def test_the_output_is_six_lines_in_the_contract_order(self, tmp_path: Path) -> None:
         write_repo(tmp_path)
         result = run_detector(tmp_path, [f"{SALES}/x.py"])
@@ -61,18 +64,19 @@ class TestDetectChanges:
         changed = [f"{STOCK}/a.py", f"{SALES}/a.py", f"{STOCK}/b.py"]
         assert detect(tmp_path, changed)[SERVICES_KEY] == compact([SALES, STOCK])
 
-    def test_a_service_without_a_dockerfile_builds_no_image(self, tmp_path: Path) -> None:
+    def test_a_service_selects_its_image_with_it(self, tmp_path: Path) -> None:
         values = detect(tmp_path, [f"{STOCK}/tests/test_x.py"])
         assert values[SERVICES_KEY] == compact([STOCK])
-        assert values[IMAGES_KEY] == "[]"
+        assert values[IMAGES_KEY] == compact([{"folder": STOCK, "name": "stock"}])
 
     @pytest.mark.parametrize(
         "path",
         [
-            "backend/services/gone/x.py",
-            "backend/services/_template/x.py",
-            "backend/services/.hidden/x.py",
-            "backend/services/README.md",
+            "backend/gone/x.py",
+            "backend/drafts/x.py",
+            "backend/_template/x.py",
+            "backend/.hidden/x.py",
+            "backend/README.md",
             "frontend/mobile/src/main.ts",
         ],
     )
@@ -100,11 +104,11 @@ class TestDetectChanges:
 
     def test_two_folders_never_share_an_image_name(self, tmp_path: Path) -> None:
         write_repo(tmp_path)
-        for folder in ("backend/services/devops", "frontend/devops"):
+        for folder in ("backend/devops", "frontend/devops"):
             (tmp_path / folder).mkdir(parents=True, exist_ok=True)
             (tmp_path / folder / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
         (tmp_path / "frontend/devops/package.json").write_text("{}\n", encoding="utf-8")
-        result = run_detector(tmp_path, ["backend/services/devops/x.py", "frontend/devops/src/main.ts"])
+        result = run_detector(tmp_path, ["backend/devops/x.py", "frontend/devops/src/main.ts"])
         assert result.returncode == 0, result.stderr
         images = json.loads(outputs(result)[IMAGES_KEY])
         names = [image["name"] for image in images]
@@ -142,7 +146,7 @@ class TestDetectChanges:
 
     def test_blank_lines_and_surrounding_spaces_are_ignored(self, tmp_path: Path) -> None:
         values = detect(tmp_path, ["", f"  {STOCK}/x.py  ", "   ", ""])
-        assert values == {**nothing(), SERVICES_KEY: compact([STOCK])}
+        assert values == {**nothing(), SERVICES_KEY: compact([STOCK]), IMAGES_KEY: self.STOCK_IMAGE}
 
     def test_an_unknown_argument_exits_with_two_and_a_usage_line(self, tmp_path: Path) -> None:
         write_repo(tmp_path)
@@ -193,4 +197,5 @@ class TestDetectChanges:
         assert outputs(result) == {
             **nothing(),
             SERVICES_KEY: compact([STOCK]),
+            IMAGES_KEY: self.STOCK_IMAGE,
         }

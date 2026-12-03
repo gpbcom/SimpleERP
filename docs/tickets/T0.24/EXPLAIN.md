@@ -13,7 +13,7 @@
 
 1. **Generate:** [`main`](../../../.github/scripts/bruno_collection.py#L250) reads the service's `openapi.json`, then [`render`](../../../.github/scripts/bruno_collection.py#L155) builds `bruno.json`, `collection.bru` and one `.bru` request per operation, in memory. [`generate`](../../../.github/scripts/bruno_collection.py#L199) writes them and removes request files no longer generated. The result is [`bruno/platform/requests/default/get_health_v1_health_get.bru`](../../../bruno/platform/requests/default/get_health_v1_health_get.bru), [`bruno/platform/bruno.json`](../../../bruno/platform/bruno.json) and [`bruno/platform/collection.bru`](../../../bruno/platform/collection.bru).
 2. **Freshness in CI:** the `services` job of `python.yml` runs `check` in the step at [`.github/workflows/python.yml:61-62`](../../../.github/workflows/python.yml#L61-L62). [`check`](../../../.github/scripts/bruno_collection.py#L214) compares bytes in memory and lists missing, changed and unexpected files. It leaves `tests/`, `environments/` and the collection's own ignore file alone, and a service with no collection passes. Bad arguments exit 2 through [`parse_args`](../../../.github/scripts/bruno_collection.py#L235).
-3. **Change detection:** a path under `bruno/<name>/` sets `repository` and selects `backend/services/<name>` when that service exists, with no image, in [`.github/scripts/detect_changes.py:212-216`](../../../.github/scripts/detect_changes.py#L212-L216).
+3. **Change detection:** a path under `bruno/<name>/` sets `repository` and selects `backend/<name>` when that service exists, with no image, in [`.github/scripts/detect_changes.py:212-216`](../../../.github/scripts/detect_changes.py#L212-L216).
 4. **Hand-written tests:** [`bruno/platform/tests/health.bru`](../../../bruno/platform/tests/health.bru) asserts 200 and `{status: "ok"}`. [`bruno/platform/tests/refused-call.bru`](../../../bruno/platform/tests/refused-call.bru) calls `GET /v1/anything` with no company header and asserts 400, problem+json, a title and code, and no secret word or `Traceback` ([lines 29-33](../../../bruno/platform/tests/refused-call.bru#L29-L33)).
 5. **Environment:** [`bruno/platform/environments/stage.bru:2`](../../../bruno/platform/environments/stage.bru#L2) sets `baseUrl` to `http://localhost:8000`, and [`bruno/platform/.gitignore:1`](../../../bruno/platform/.gitignore#L1) ignores `.env`.
 6. **Run on dev:** `stage.yml` sets up Node 22 ([`.github/workflows/stage.yml:123-126`](../../../.github/workflows/stage.yml#L123-L126)), then loops over `bruno/*/` and runs the pinned CLI with `--env stage`, a JSON and a JUnit report, and headers and bodies skipped ([`.github/workflows/stage.yml:127-137`](../../../.github/workflows/stage.yml#L127-L137)). Any failing collection fails the step.
@@ -66,7 +66,7 @@
 ```bash
 uv run pytest tests/ci/bruno_collection tests/ci/bruno_credentials tests/ci/detect_changes/bruno -n 2
 uv run pytest tests/ci/workflows/checks/test_python_workflow.py tests/ci/workflows/test_stage_workflow.py -n 2
-python3 .github/scripts/bruno_collection.py check --service backend/services/platform
+python3 .github/scripts/bruno_collection.py check --service backend/platform
 docker compose -f compose.e2e.yaml up -d --wait
 cd bruno/platform && npx --yes @usebruno/cli@4.2.1 run --env stage
 ```

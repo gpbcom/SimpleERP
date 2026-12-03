@@ -7,7 +7,7 @@
 - **Ticket:** [T0.24](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#s04) in [🛣️ P0: Foundations](../../specs/00-vision/roadmap/phases/01-p0-foundations.md)
 - **Phase:** [🛣️ P0: Foundations](../../specs/00-vision/roadmap/phases/01-p0-foundations.md)
 - **Sprint:** [S04](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#s04), 1 to 12 February 2027: Foundations ready
-- **Epic:** [E0.4 First service and contracts](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#epics): `backend/services/platform`, its image, its OpenAPI, the contract check, the typed client and the Bruno collection
+- **Epic:** [E0.4 First service and contracts](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#epics): `backend/platform`, its image, its OpenAPI, the contract check, the typed client and the Bruno collection
 
 ## What it delivers
 

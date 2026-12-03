@@ -8,7 +8,6 @@ from typing import ClassVar, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
-from erp_devops.models.config.triage_targets.triage_target import TriageTarget
 from erp_devops.models.triage.enums import Severity, TriageStage, TriageState
 from erp_devops.models.triage.exceptions import (
     SETriageAcknowledgeAfterResolve,
@@ -25,6 +24,7 @@ from erp_devops.models.triage.exceptions import (
     SETriageInvalidTimeLeft,
 )
 from erp_devops.models.triage.triage_time_left import TriageTimeLeft
+from erp_devops.models.triage_targets.triage_target import TriageTarget
 
 
 class Triage(BaseModel):

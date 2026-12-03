@@ -5,6 +5,7 @@ from typing import Dict
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import JsonValue
 
 from tests.api.v1.costs.helpers import BUG_WORKFLOW, FEATURE_WORKFLOW, a_cost_run, as_role, is_problem, money
 
@@ -76,7 +77,9 @@ class TestCostsRouter:
     @pytest.mark.parametrize(
         "params", [{"page": 0}, {"page": -1}, {"page": "x"}, {"size": 0}, {"size": 100001}, {"size": "many"}]
     )
-    def test_bad_paging_is_refused_with_a_problem(self, client_with_214: TestClient, params: Dict[str, object]) -> None:
+    def test_bad_paging_is_refused_with_a_problem(
+        self, client_with_214: TestClient, params: Dict[str, JsonValue]
+    ) -> None:
         response = client_with_214.get("/v1/costs/requests", params=params, headers=as_role("maintainer"))
         assert is_problem(response.status_code, response.headers["content-type"], response.json(), 422)
 

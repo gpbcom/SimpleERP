@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.checks.check_runner import CheckRunner
 from erp_harness.verification.checks.signal_finder import SignalFinder
 from erp_harness.verification.models.exceptions import SEVerificationError
@@ -22,9 +23,6 @@ from erp_harness.verification.storage.verification_store import VerificationStor
 class VerificationActions:
     """What each command does to the verification of one candidate commit of an agent team's run.
 
-    The verification of one candidate commit (E-F25-22, UC-F25-34, BR-F25-27, D567). The release engineer opens and
-    syncs, the test engineer runs, blocks and guards, and the code reviewer gives the verdict.
-
     Attributes:
         CYCLE_MIN (int): The lowest repair cycle.
         CYCLE_MAX (int): The highest repair cycle.
@@ -39,6 +37,8 @@ class VerificationActions:
         logger (Logger): Logger instance.
 
     Notes:
+        - The verification of one candidate commit (E-F25-22, UC-F25-34, BR-F25-27, D567). The release engineer opens
+          and syncs, the test engineer runs, blocks and guards, and the code reviewer gives the verdict.
         - Every change of state goes through ``VerificationRecords.move``.
         - The one rule on top of the table is BR-F25-27: any change to the code voids the verification, so ``sync``
           supersedes a record in any state but Superseded.
@@ -124,7 +124,7 @@ class VerificationActions:
 
     def open_candidate(
         self, top: Path, ticket: str, commit_text: str, contract_path: str, cycle_text: str
-    ) -> Dict[str, object]:
+    ) -> JsonTypes.Object:
         """Open the verification of a candidate commit, or reopen the Blocked one of the same commit.
 
         Args:
@@ -135,7 +135,7 @@ class VerificationActions:
             cycle_text (str): The repair cycle.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
         """
         commit = self.git.full_commit(top, commit_text, "candidate commit")
         cycle = max(self._parse_cycle(cycle_text), self.store.repair_cycle(top, ticket))
@@ -157,7 +157,7 @@ class VerificationActions:
         self.logger.info("Opened the verification %d of %s.", number, ticket)
         return record
 
-    def check_candidate(self, top: Path, ticket: str, contract_path: str, timeout_s: int) -> Dict[str, object]:
+    def check_candidate(self, top: Path, ticket: str, contract_path: str, timeout_s: int) -> JsonTypes.Object:
         """Run the required checks on the candidate commit, between two guards.
 
         Args:
@@ -167,7 +167,7 @@ class VerificationActions:
             timeout_s (int): The longest each check may run, in seconds.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
 
         Raises:
             SEVerificationError: When the verification is not Running, the checkout is not on the candidate commit
@@ -226,7 +226,7 @@ class VerificationActions:
         self.store.save(top, record)
         return record
 
-    def block(self, top: Path, ticket: str, check: str, reason: str) -> Dict[str, object]:
+    def block(self, top: Path, ticket: str, check: str, reason: str) -> JsonTypes.Object:
         """Record that a required check cannot run.
 
         Args:
@@ -236,7 +236,7 @@ class VerificationActions:
             reason (str): Why it cannot run.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
         """
         record = self.store.require_latest(top, ticket)
         self.records.move(
@@ -249,7 +249,7 @@ class VerificationActions:
         self.store.save(top, record)
         return record
 
-    def guard_checkout(self, top: Path, ticket: str) -> Dict[str, object]:
+    def guard_checkout(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Refuse any edit made since the candidate commit, and say so when the checkout is clean.
 
         Args:
@@ -257,7 +257,7 @@ class VerificationActions:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: ``{"clean": True}``.
+            JsonTypes.Object: ``{"clean": True}``.
 
         Raises:
             SEVerificationError: When the checkout was edited.
@@ -276,7 +276,7 @@ class VerificationActions:
         verdict: str,
         findings_path: Optional[str],
         findings_json: Optional[str],
-    ) -> Dict[str, object]:
+    ) -> JsonTypes.Object:
         """Give the code reviewer's verdict on the Checked record of the commit it names.
 
         Args:
@@ -288,7 +288,7 @@ class VerificationActions:
             findings_json (Optional[str]): The findings as JSON text.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
 
         Raises:
             SEVerificationError: When the verdict is refused.
@@ -346,7 +346,7 @@ class VerificationActions:
 
     def sync(
         self, top: Path, ticket: str, head_text: Optional[str], branch: Optional[str], contract_path: Optional[str]
-    ) -> Dict[str, object]:
+    ) -> JsonTypes.Object:
         """Supersede every record of an older commit, and open the next one when a contract is given (BR-F25-27).
 
         Args:
@@ -357,7 +357,7 @@ class VerificationActions:
             contract_path (Optional[str]): The work contract file, to open the next record.
 
         Returns:
-            Dict[str, object]: The ``head``, the ``superseded`` numbers and the number ``opened``.
+            JsonTypes.Object: The ``head``, the ``superseded`` numbers and the number ``opened``.
 
         Raises:
             SEVerificationError: When the head or the branch is unknown.
@@ -401,7 +401,7 @@ class VerificationActions:
         self.logger.info("Synced %s to %s: %d superseded.", ticket, head, len(superseded))
         return {"head": head, "superseded": superseded, "opened": opened}
 
-    def show(self, top: Path, ticket: str) -> Dict[str, object]:
+    def show(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the latest record of the ticket.
 
         Args:
@@ -409,6 +409,6 @@ class VerificationActions:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
         """
         return self.store.require_latest(top, ticket)

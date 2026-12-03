@@ -10,6 +10,9 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 GIT_ENV: Dict[str, str] = {
     "GIT_AUTHOR_NAME": "Test",
     "GIT_AUTHOR_EMAIL": "test@example.com",
@@ -25,14 +28,14 @@ NEXT = "T9.01"
 SAME_AREA = "T9.02"
 OTHER_AREA = "T9.03"
 FIELD = "T9.04"
-GRAPH: Dict[str, Dict[str, Dict[str, object]]] = {
+GRAPH: Dict[str, Dict[str, JsonTypes.Object]] = {
     "tickets": {
-        DONE: {"deps": [], "external": [], "area": "backend/services/sales", "size": "S"},
-        NEXT: {"deps": [DONE], "external": [], "area": "backend/services/sales", "size": "M"},
+        DONE: {"deps": [], "external": [], "area": "backend/sales", "size": "S"},
+        NEXT: {"deps": [DONE], "external": [], "area": "backend/sales", "size": "M"},
         SAME_AREA: {
             "deps": [],
             "external": [],
-            "area": "backend/services/sales, frontend/backoffice",
+            "area": "backend/sales, frontend/backoffice",
             "size": "M",
         },
         OTHER_AREA: {"deps": [NEXT], "external": [], "area": "infra/terraform", "size": "L"},
@@ -48,7 +51,7 @@ GRAPH: Dict[str, Dict[str, Dict[str, object]]] = {
 PHASE = "P9"
 EPIC = "E9.1"
 ISSUES: Dict[str, int] = {PHASE: 1, EPIC: 2, DONE: 3, NEXT: 4, SAME_AREA: 5, OTHER_AREA: 6, FIELD: 7}
-GITHUB_STATE: Dict[str, object] = {
+GITHUB_STATE: JsonTypes.Object = {
     "issues": {ident: {"number": number} for ident, number in ISSUES.items()},
     "subissues": [[PHASE, EPIC], [EPIC, DONE], [EPIC, NEXT], [EPIC, OTHER_AREA], [PHASE, SAME_AREA]],
 }
@@ -170,7 +173,7 @@ def plan_run(
     )
     run = session / "subagents" / "workflows" / run_id
     run.mkdir(parents=True, exist_ok=True)
-    events: List[Dict[str, object]] = [
+    events: List[JsonTypes.Object] = [
         {"type": "launched"},
         {"type": "started", "key": "k1", "label": f"planner {ticket}"},
     ]

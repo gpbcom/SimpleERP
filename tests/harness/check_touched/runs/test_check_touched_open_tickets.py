@@ -26,7 +26,7 @@ from tests.harness.check_touched.helpers import (
 )
 
 THEIRS = "T9.98"
-FOLDER = "backend/services/sales/tests/service"
+FOLDER = "backend/sales/tests/service"
 CONVENTIONS = "tests/conventions/helpers.py"
 BUILTINS: List[Dict[str, JsonValue]] = [
     {"name": "files of other open tickets", "match": "(?!)", "run": [], "builtin": "ownership"},

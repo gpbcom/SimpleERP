@@ -22,10 +22,6 @@ from erp_harness.tickets.tree.git.ticket_git import TicketGit
 class EfficiencyCommand(HarnessCommand):
     """The command ``efficiency.py collect|check``: the facts of a finished phase and the check of its reports (TKT-30).
 
-    ``collect`` prints the facts a harness-efficiency report is written from, as Markdown tables or JSON. ``check``
-    prints one line per problem of each report present and, for every done phase, a missing report, and exits 1 when
-    it prints anything. The text of ``--help`` is ``USAGE``.
-
     Attributes:
         USAGE (str): The usage of the command, which ``--help`` prints.
         PHASE_ID (Pattern[str]): A phase as the command line writes it, ``P0``.
@@ -39,6 +35,9 @@ class EfficiencyCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        ``collect`` prints the facts a harness-efficiency report is written from, as Markdown tables or JSON. ``check``
+        prints one line per problem of each report present and, for every done phase, a missing report, and exits 1 when
+        it prints anything. The text of ``--help`` is ``USAGE``.
         - A phase is **done** when all its tickets are (``DoneTickets``, TKT-23): a done phase needs its report, and
           the start rule holds the next phase until ``check`` passes.
         - ``collect`` never invents a fact (TKT-8): what the repository and GitHub do not hold is ``not known``.

@@ -7,6 +7,7 @@ from typing import Dict, List, Optional, Tuple, cast
 # First-party imports
 from erp_harness.github.board.board_config import BoardConfig
 from erp_harness.github.board.roadmap.board_roadmap import BoardRoadmap
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.roadmap.ticket_text import TicketText
 
 
@@ -16,7 +17,7 @@ class IssueBodies:
     Attributes:
         config (BoardConfig): Where the board lives.
         roadmap (BoardRoadmap): The roadmap, which makes the links of a cell absolute.
-        graph (Dict[str, object]): The ticket graph.
+        graph (JsonTypes.Object): The ticket graph.
         phases (List[Dict[str, str]]): The phases of the roadmap.
         epics (List[Dict[str, str]]): The epics of the roadmap.
         tickets (List[Dict[str, str]]): The tickets of the roadmap.
@@ -34,7 +35,7 @@ class IssueBodies:
         self,
         config: BoardConfig,
         roadmap: BoardRoadmap,
-        graph: Dict[str, object],
+        graph: JsonTypes.Object,
         phases: List[Dict[str, str]],
         epics: List[Dict[str, str]],
         tickets: List[Dict[str, str]],
@@ -47,7 +48,7 @@ class IssueBodies:
         Args:
             config (BoardConfig): Where the board lives.
             roadmap (BoardRoadmap): The roadmap, which makes the links of a cell absolute.
-            graph (Dict[str, object]): The ticket graph.
+            graph (JsonTypes.Object): The ticket graph.
             phases (List[Dict[str, str]]): The phases of the roadmap.
             epics (List[Dict[str, str]]): The epics of the roadmap.
             tickets (List[Dict[str, str]]): The tickets of the roadmap.
@@ -85,7 +86,7 @@ class IssueBodies:
             str: The Markdown body, ending with the ``erp:id`` marker of the ticket.
         """
         blob = self.config.blob
-        info = cast(Dict[str, Dict[str, object]], self.graph["tickets"])[ticket["id"]]
+        info = cast(Dict[str, JsonTypes.Object], self.graph["tickets"])[ticket["id"]]
         phase = next(p for p in self.phases if p["id"] == ticket["phase"])
         lines = [
             "> [!NOTE]",
@@ -211,7 +212,7 @@ class IssueBodies:
         Returns:
             Dict[str, Tuple[str, str, List[str]]]: The title, body and labels of each issue, by ID.
         """
-        graph_tickets = cast(Dict[str, Dict[str, object]], self.graph["tickets"])
+        graph_tickets = cast(Dict[str, JsonTypes.Object], self.graph["tickets"])
         expected: Dict[str, Tuple[str, str, List[str]]] = {}
         for phase in self.phases:
             labels = ["type:phase", f"phase:{phase['id']}"]

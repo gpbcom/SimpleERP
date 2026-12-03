@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 
-import type { Severity, Triage } from '@/api/types/triages'
+import type { Severity, Triage } from '@/api/triages/triagesTypes'
 import SeveritySelect from '@/components/triage/SeveritySelect.vue'
 import TriageBadges from '@/components/triage/TriageBadges.vue'
 import { formatTarget } from '@/format/formatTarget'

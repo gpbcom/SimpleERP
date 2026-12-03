@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
-import ErrorMessage from '@/components/ErrorMessage.vue'
+import ErrorMessage from '@/components/shared/ErrorMessage.vue'
 
 import type { VerificationRecord } from './candidateVerificationTypes'
 import { useCandidateVerificationText } from './useCandidateVerificationText'

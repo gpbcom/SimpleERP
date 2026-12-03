@@ -7,6 +7,8 @@ from typing import ClassVar, Dict, List, Tuple
 import pytest
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 
 class TestValues:
     ROOT: ClassVar[Path] = Path(__file__).resolve().parents[3]
@@ -16,7 +18,7 @@ class TestValues:
         "tag": "",
         "pullPolicy": "IfNotPresent",
     }
-    CHART_DEFAULTS: ClassVar[Dict[str, object]] = {
+    CHART_DEFAULTS: ClassVar[JsonTypes.Object] = {
         "enabled": True,
         "replicaCount": 1,
         "env": {},
@@ -42,15 +44,15 @@ class TestValues:
             return self.HELM / "values.yaml"
         return self.HELM / "charts" / name / "values.yaml"
 
-    def load(self, name: str) -> Dict[str, object]:
+    def load(self, name: str) -> JsonTypes.Object:
         data = yaml.safe_load(self.values_path(name).read_text(encoding="utf-8"))
         assert isinstance(data, dict)
         return data
 
-    def is_port(self, value: object) -> bool:
+    def is_port(self, value: JsonTypes.Value) -> bool:
         return isinstance(value, int) and not isinstance(value, bool) and 0 < value < 65536
 
-    def lookup(self, data: object, dotted: str) -> Tuple[bool, object]:
+    def lookup(self, data: JsonTypes.Value, dotted: str) -> Tuple[bool, JsonTypes.Value]:
         current = data
         for part in dotted.split("."):
             if not isinstance(current, dict) or part not in current:
@@ -58,8 +60,8 @@ class TestValues:
             current = current[part]
         return True, current
 
-    def walk(self, data: object, prefix: str = "") -> List[Tuple[str, object]]:
-        found: List[Tuple[str, object]] = []
+    def walk(self, data: JsonTypes.Value, prefix: str = "") -> List[Tuple[str, JsonTypes.Value]]:
+        found: List[Tuple[str, JsonTypes.Value]] = []
         if isinstance(data, dict):
             for key, value in data.items():
                 path = f"{prefix}.{key}" if prefix else str(key)

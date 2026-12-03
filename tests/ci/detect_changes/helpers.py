@@ -24,8 +24,8 @@ KEYS = [
     TERRAFORM_KEY,
     HELM_KEY,
 ]
-SALES = "backend/services/sales"
-STOCK = "backend/services/stock"
+SALES = "backend/sales"
+STOCK = "backend/stock"
 BACKOFFICE = "frontend/backoffice"
 CUSTOMER_PORTAL = "frontend/portals/customer"
 UI = "frontend/packages/ui"
@@ -41,6 +41,7 @@ ALL_TERRAFORM = [
 ]
 ALL_IMAGES: List[Dict[str, str]] = [
     {"folder": SALES, "name": "sales"},
+    {"folder": STOCK, "name": "stock"},
     {"folder": BACKOFFICE, "name": "backoffice"},
     {"folder": CUSTOMER_PORTAL, "name": "portal-customer"},
 ]
@@ -48,9 +49,13 @@ REPO_FILES: Dict[str, str] = {
     f"{SALES}/pyproject.toml": "[project]\nname = 'sales'\n",
     f"{SALES}/Dockerfile": "FROM scratch\n",
     f"{STOCK}/pyproject.toml": "[project]\nname = 'stock'\n",
-    "backend/services/_template/pyproject.toml": "[project]\nname = 'template'\n",
-    "backend/services/.hidden/pyproject.toml": "[project]\nname = 'hidden'\n",
-    "backend/services/README.md": "Services.\n",
+    f"{STOCK}/Dockerfile": "FROM scratch\n",
+    "backend/drafts/pyproject.toml": "[project]\nname = 'drafts'\n",
+    "backend/_template/pyproject.toml": "[project]\nname = 'template'\n",
+    "backend/_template/Dockerfile": "FROM scratch\n",
+    "backend/.hidden/pyproject.toml": "[project]\nname = 'hidden'\n",
+    "backend/.hidden/Dockerfile": "FROM scratch\n",
+    "backend/README.md": "Back end.\n",
     "backend/models/pyproject.toml": "[project]\nname = 'erp-models'\n",
     "backend/shared/logging/pyproject.toml": "[project]\nname = 'erp-logging'\n",
     "plugins/hello/pyproject.toml": "[project]\nname = 'hello'\n",

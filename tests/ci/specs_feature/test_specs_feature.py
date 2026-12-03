@@ -82,7 +82,7 @@ class TestSpecsFeature:
             assert f"#{feature}" in body.split("### ")[0]
             assert body.index("### 📦 Delivers") < body.index("### 🗂️ Where") < body.index("### ✅ Done when")
             assert f"What ticket {index} delivers." in body
-            assert f"backend/services/invoices/part_{index}/" in body
+            assert f"backend/invoices/part_{index}/" in body
             assert f"Check {index} passes." in body
             assert f"<!-- erp:specs-ticket pr={PR} index={index} -->" in body
 

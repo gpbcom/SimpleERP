@@ -7,11 +7,12 @@ from typing import Dict, Set
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.areas.area_resolver import AreaResolver
 from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages
 
-KNOWN: Dict[str, Dict[str, object]] = {
-    "T1.01": {"area": "backend/services/customers"},
+KNOWN: Dict[str, JsonTypes.Object] = {
+    "T1.01": {"area": "backend/customers"},
     "T1.02": {"area": "frontend/backoffice"},
     "T1.03": {"area": "frontend/portals/supplier"},
 }
@@ -23,7 +24,6 @@ class TestRoadmapGanttAreas:
         [
             ("backend/models", {"backend/models"}),
             ("backend/shared/erp-logging", {"backend/shared/erp-logging"}),
-            ("backend/services/customers/src", {"backend/services/customers"}),
             ("backend/customers/src", {"backend/customers"}),
             ("frontend/backoffice/e2e", {"frontend/backoffice"}),
             ("frontend/portals/customer", {"frontend/portals/customer"}),
@@ -48,11 +48,14 @@ class TestRoadmapGanttAreas:
     def test_a_folder_outside_the_layout_locks_every_area(self, old: str) -> None:
         assert AreaResolver().areas(old, {}) == {"*"}
 
+    def test_an_area_under_the_old_services_folder_is_no_service(self) -> None:
+        assert "backend/services/x" not in AreaResolver().areas("backend/services/x", {})
+
     @pytest.mark.parametrize(
         ("text", "expected"),
         [
-            ("customers", {"backend/services/customers"}),
-            ("the Backoffice and the customers service", {"frontend/backoffice", "backend/services/customers"}),
+            ("customers", {"backend/customers"}),
+            ("the Backoffice and the customers service", {"frontend/backoffice", "backend/customers"}),
             ("supplier portal", {"frontend/portals/supplier"}),
             ("any service or app", {"*"}),
         ],

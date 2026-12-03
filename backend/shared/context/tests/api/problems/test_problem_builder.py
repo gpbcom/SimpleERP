@@ -6,7 +6,7 @@ from erp_context.api.problems.problem_builder import ProblemBuilder
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions.errors import SEAccessError
-from tests.api.middleware.helpers import load_catalog
+from tests.api.company_contexts.helpers import load_catalog
 
 
 class TestProblemBuilder:

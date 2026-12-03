@@ -1,0 +1,31 @@
+moves:
+  - from: frontend/backoffice/src/api/checkPlatform.ts
+    to: frontend/backoffice/src/api/platform/checkPlatform.ts
+  - from: frontend/backoffice/src/api/platformClient.ts
+    to: frontend/backoffice/src/api/platform/platformClient.ts
+  - from: frontend/backoffice/src/stores/errors.ts
+    to: frontend/backoffice/src/stores/errors/errors.ts
+  - from: frontend/backoffice/src/stores/layout.ts
+    to: frontend/backoffice/src/stores/layout/layout.ts
+  - from: frontend/backoffice/src/stores/theme.ts
+    to: frontend/backoffice/src/stores/theme/theme.ts
+  - from: frontend/backoffice/src/views/PlaceholderView.vue
+    to: frontend/backoffice/src/views/placeholder/PlaceholderView.vue
+  - from: frontend/backoffice/src/locales/en.json
+    to: frontend/backoffice/src/locales/shared/en.json
+  - from: frontend/backoffice/src/locales/fr.json
+    to: frontend/backoffice/src/locales/shared/fr.json
+  - from: frontend/backoffice/tests/api/checkPlatform.test.ts
+    to: frontend/backoffice/tests/api/platform/checkPlatform.test.ts
+  - from: frontend/backoffice/tests/api/platformClient.test.ts
+    to: frontend/backoffice/tests/api/platform/platformClient.test.ts
+  - from: frontend/backoffice/tests/api/standInPlatform.ts
+    to: frontend/backoffice/tests/api/platform/standInPlatform.ts
+  - from: frontend/backoffice/tests/stores/errors.test.ts
+    to: frontend/backoffice/tests/stores/errors/errors.test.ts
+  - from: frontend/backoffice/tests/stores/layout.spec.ts
+    to: frontend/backoffice/tests/stores/layout/layout.spec.ts
+  - from: frontend/backoffice/tests/stores/theme.spec.ts
+    to: frontend/backoffice/tests/stores/theme/theme.spec.ts
+  - from: frontend/backoffice/tests/locales/catalogues.spec.ts
+    to: frontend/backoffice/tests/locales/shared/catalogues.spec.ts

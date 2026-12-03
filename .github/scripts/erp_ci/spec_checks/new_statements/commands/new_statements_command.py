@@ -17,14 +17,15 @@ from erp_ci.spec_checks.new_statements.new_statements import NewStatements
 class NewStatementsCommand(CiCommand):
     """The command ``new_statements.py``: list the statements a pull request adds to ``docs/specs`` (BR-F25-16).
 
-    Usage:
-        python3 .github/scripts/spec_checks/new_statements.py --root <repo> --base <ref> --head <ref> --out <file>
-
-    It writes the JSON report of ``NewStatements`` to ``--out`` and exits 0. It exits 2 on a usage error, a git
-    failure or a failure of ``spec_ids.py``, with the reason on stderr and no file written.
-
     Attributes:
         logger (Logger): Logger instance.
+
+    Notes:
+        Usage:
+            python3 .github/scripts/spec_checks/new_statements.py --root <repo> --base <ref> --head <ref> --out <file>
+
+        It writes the JSON report of ``NewStatements`` to ``--out`` and exits 0. It exits 2 on a usage error, a git
+        failure or a failure of ``spec_ids.py``, with the reason on stderr and no file written.
     """
 
     def __init__(self, logger: Optional[Logger] = None) -> None:

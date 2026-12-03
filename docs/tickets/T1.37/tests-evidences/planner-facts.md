@@ -15,7 +15,7 @@ Files no area lock covers, that several tickets tend to change. Give each to one
 | File | Held by |
 | --- | --- |
 | `backend/README.md` | free |
-| `backend/services/README.md` | free |
+| `backend/README.md` | free |
 | `backend/shared/README.md` | free |
 | `docs/technical/delivery/ci-cd-and-stages.md` | T1.19 |
 | `frontend/README.md` | free |
@@ -32,47 +32,47 @@ The other 32 page(s) of `docs/technical/` are free.
 
 ## 📁 Folders at or near the folder limit (AGENT.md, File shape)
 
-The limit is 5 Python files a folder, `__init__.py` and `conftest.py` left out, counted in the folders of the ticket's areas (backend/services/devops, backend/services/platform, docs, frontend/packages, infra/compose, tests/ci, tests/infra, tests/layout). A task that adds a file to a folder at the limit plans a sub-folder and moves the files by entity type.
+The limit is 5 Python files a folder, `__init__.py` and `conftest.py` left out, counted in the folders of the ticket's areas (backend/devops, backend/platform, docs, frontend/packages, infra/compose, tests/ci, tests/infra, tests/layout). A task that adds a file to a folder at the limit plans a sub-folder and moves the files by entity type.
 
 | Folder | Python files | Open tickets adding files |
 | --- | --- | --- |
-| `backend/services/devops/src/erp_devops/models/config/intake/exceptions/github_app_config/identity` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/config/intake/exceptions/intake_config/paths` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_targets_config` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/github/exceptions/github_issue` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/github/exceptions/github_issue_draft` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/github/exceptions/user_feature` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/github/exceptions/user_ticket` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/intake/exceptions/intake_record` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/intake/exceptions/intake_submission` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/intake/exceptions/mask_region` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reach/exceptions` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/enums` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/list_page` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/page_filter` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/read_issue` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/request_filter` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/request_item/details` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/request_item/identity` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/ticket_draft` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/triage_summary` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/user_feature_item` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/user_ticket_detail/scalars` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/reads/exceptions/user_ticket_item` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/requests/exceptions/bug_or_feature_request` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/requests/exceptions/request_status` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/sanitising/exceptions` | 4 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/triage/exceptions/triage/fields` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/models/vulnerabilities/exceptions/fields` | 5 of 5 | none |
-| `backend/services/devops/src/erp_devops/service/reads` | 4 of 5 | none |
-| `backend/services/devops/tests/api/v1/intake/requests` | 4 of 5 | none |
-| `backend/services/devops/tests/boundary` | 4 of 5 | none |
-| `backend/services/devops/tests/conf` | 4 of 5 | none |
-| `backend/services/devops/tests/service/intake/intake_service` | 5 of 5 | none |
-| `backend/services/devops/tests/service/triage/triage_service` | 5 of 5 | none |
-| `backend/services/devops/tests/storage/github/github_app_client` | 5 of 5 | none |
-| `backend/services/devops/tests/support/stand_in` | 5 of 5 | none |
-| `backend/services/platform/src/erp_platform/models/problems/exceptions` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/config/intake/exceptions/github_app_config/identity` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/config/intake/exceptions/intake_config/paths` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_targets_config` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/github/exceptions/github_issue` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/github/exceptions/github_issue_draft` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/github/exceptions/user_feature` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/github/exceptions/user_ticket` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/intake/exceptions/intake_record` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/intake/exceptions/intake_submission` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/intake/exceptions/mask_region` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/reach/exceptions` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/enums` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/list_page` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/page_filter` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/read_issue` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/request_filter` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/request_item/details` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/request_item/identity` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/ticket_draft` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/triage_summary` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/user_feature_item` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/user_ticket_detail/scalars` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/reads/exceptions/user_ticket_item` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/requests/exceptions/bug_or_feature_request` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/requests/exceptions/request_status` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/sanitising/exceptions` | 4 of 5 | none |
+| `backend/devops/src/erp_devops/models/triage/exceptions/triage/fields` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/models/vulnerabilities/exceptions/fields` | 5 of 5 | none |
+| `backend/devops/src/erp_devops/service/reads` | 4 of 5 | none |
+| `backend/devops/tests/api/v1/intake/requests` | 4 of 5 | none |
+| `backend/devops/tests/boundary` | 4 of 5 | none |
+| `backend/devops/tests/conf` | 4 of 5 | none |
+| `backend/devops/tests/service/intake/intake_service` | 5 of 5 | none |
+| `backend/devops/tests/service/triage/triage_service` | 5 of 5 | none |
+| `backend/devops/tests/storage/github/github_app_client` | 5 of 5 | none |
+| `backend/devops/tests/support/stand_in` | 5 of 5 | none |
+| `backend/platform/src/erp_platform/models/problems/exceptions` | 5 of 5 | none |
 | `tests/ci/approval_guard` | 5 of 5 | none |
 | `tests/ci/detect_changes` | 5 of 5 | none |
 | `tests/ci/draft_pull_request` | 5 of 5 | none |
@@ -99,13 +99,13 @@ What each prerequisite delivered, read on `origin/develop`, or on `feature/ticke
 
 Commits on `origin/develop`: `a58ee0de4` T1.11: Triage targets.
 
-- `erp_devops.models.config.devops_config`: class `DevopsConfig(BaseModel)`
+- `erp_devops.models.devops_configs.devops_config`: class `DevopsConfig(BaseModel)`
   - `intake: IntakeConfig`
   - `github: GithubAppConfig`
   - `triage_targets: TriageTargetsConfig`
 - `erp_devops.models.config.exceptions`: re-exports `SEDevopsConfigInvalidTriageTargets`, `SEInvalidDevopsConfigException`
 - `erp_devops.models.config.exceptions.se_devops_config_invalid_triage_targets`: class `SEDevopsConfigInvalidTriageTargets(SEInvalidDevopsConfigException)`
-- `erp_devops.models.config.exceptions.se_invalid_devops_config_exception`: class `SEInvalidDevopsConfigException(Exception)`
+- `erp_devops.models.devops_configs.exceptions.devops_config_exceptions`: class `SEInvalidDevopsConfigException(Exception)`
 - `erp_devops.models.config.triage_targets.exceptions`: re-exports `SEInvalidTriageTargetException`, `SEInvalidTriageTargetsConfigException`, `SETriageTargetAcknowledgeAfterResolve`, `SETriageTargetAmbiguousResolution`, `SETriageTargetInvalidAcknowledgeWithinH`, `SETriageTargetInvalidResolveAtNextRelease`, `SETriageTargetInvalidResolveWithinH`, `SETriageTargetsConfigInvalidCritical`, `SETriageTargetsConfigInvalidHigh`, `SETriageTargetsConfigInvalidLow`, `SETriageTargetsConfigInvalidNormal`
 - `erp_devops.models.config.triage_targets.exceptions.triage_target`: re-exports `SEInvalidTriageTargetException`, `SETriageTargetAcknowledgeAfterResolve`, `SETriageTargetAmbiguousResolution`, `SETriageTargetInvalidAcknowledgeWithinH`, `SETriageTargetInvalidResolveAtNextRelease`, `SETriageTargetInvalidResolveWithinH`
 - `erp_devops.models.config.triage_targets.exceptions.triage_target.fields`: re-exports `SETriageTargetInvalidAcknowledgeWithinH`, `SETriageTargetInvalidResolveAtNextRelease`, `SETriageTargetInvalidResolveWithinH`
@@ -121,13 +121,13 @@ Commits on `origin/develop`: `a58ee0de4` T1.11: Triage targets.
 - `erp_devops.models.config.triage_targets.exceptions.triage_targets_config.se_triage_targets_config_invalid_high`: class `SETriageTargetsConfigInvalidHigh(SEInvalidTriageTargetsConfigException)`
 - `erp_devops.models.config.triage_targets.exceptions.triage_targets_config.se_triage_targets_config_invalid_low`: class `SETriageTargetsConfigInvalidLow(SEInvalidTriageTargetsConfigException)`
 - `erp_devops.models.config.triage_targets.exceptions.triage_targets_config.se_triage_targets_config_invalid_normal`: class `SETriageTargetsConfigInvalidNormal(SEInvalidTriageTargetsConfigException)`
-- `erp_devops.models.config.triage_targets.triage_target`: class `TriageTarget(BaseModel)`
+- `erp_devops.models.triage_targets.triage_target`: class `TriageTarget(BaseModel)`
   - `ACKNOWLEDGE_WITHIN_H_MIN: ClassVar[int]`
   - `RESOLVE_WITHIN_H_MIN: ClassVar[int]`
   - `acknowledge_within_h: Optional[int]`
   - `resolve_within_h: Optional[int]`
   - `resolve_at_next_release: bool`
-- `erp_devops.models.config.triage_targets.triage_targets_config`: class `TriageTargetsConfig(BaseModel)`
+- `erp_devops.models.triage_targets_configs.triage_targets_config`: class `TriageTargetsConfig(BaseModel)`
   - `critical: TriageTarget`
   - `high: TriageTarget`
   - `normal: TriageTarget`
@@ -192,8 +192,8 @@ Commits on `origin/develop`: `a58ee0de4` T1.11: Triage targets.
   - `def rank(self, reaches: Dict[int, Reach]) -> Dict[int, int]`
 - `erp_devops.service.triage.exceptions`: re-exports `SETriageError`, `SETriageTransitionError`
 - `erp_devops.service.triage.exceptions.se_triage_error`: class `SETriageError(Exception)`
-- `erp_devops.service.triage.exceptions.se_triage_transition_error`: class `SETriageTransitionError(SETriageError)`
-- `erp_devops.service.triage.triage_service`: class `TriageService`
+- `erp_devops.service.triage.exceptions.triage_errors`: class `SETriageTransitionError(SETriageError)`
+- `erp_devops.service.triage.triage`: class `TriageService`
   - `def __init__(self, targets: TriageTargetsConfig, clock: Clock, logger: Optional[Logger]=None) -> None`
   - `def target_for(self, severity: Severity) -> TriageTarget`
   - `def triage(self, ticket: int, severity: Severity, priority: int) -> Triage`

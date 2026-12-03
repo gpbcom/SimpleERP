@@ -3,7 +3,7 @@ import { computed, ref, type ComputedRef, type Ref } from 'vue'
 
 import { abandonRun, moveRun, rerunRun, type Updated } from '@/api/agentTeam/agentTeamActions'
 import { fetchCheckpoint, fetchRuns, type ValuedProblemError } from '@/api/agentTeam/agentTeamClient'
-import { useCurrentRolesStore } from '@/stores/currentRoles'
+import { useCurrentRolesStore } from '@/stores/currentRoles/currentRoles'
 
 import { useAgentTeamRefusals, useScreenState, type ScreenState } from '../shared/useScreenState'
 import type { RunFailure, RunRow } from './runResumeTypes'

@@ -112,7 +112,7 @@ T1.12 builds the E-F25-10 agent run record, its audit and the agents' rights in 
 | 8 | [K23](#k23) API: AgentRightsRouter (POST/GET /v1/agent-rights) | 🐍 implementer | [K08](#k08), [K21](#k21) | [K25](#k25) |
 | 8 | [K24](#k24) API: AuditRouter (GET /v1/audit, filtered and paged) | 🐍 implementer | [K08](#k08), [K21](#k21) | [K25](#k25) |
 | 9 | [K25](#k25) API: wire the three routers into T1.06's AppBuilder under /v1 | 🐍 implementer | [K08](#k08), [K12](#k12), [K22](#k22), [K23](#k23), [K24](#k24) | [K26](#k26) |
-| 10 | [K26](#k26) READMEs: devops service, backend/services and backend, with their graphify graphs | 📝 doc-writer | [K25](#k25) | none |
+| 10 | [K26](#k26) READMEs: devops service, backend and backend, with their graphify graphs | 📝 doc-writer | [K25](#k25) | none |
 | 11 | [K27](#k27) Runs, rights and audit on BaseService and BaseRepository (review round 1, blocking) | 🐍 implementer | [K05](#k05), [K06](#k06), [K07](#k07) | [K28](#k28), [K29](#k29) |
 | 12 | [K28](#k28) Devops and backend READMEs after the BaseService conversion | 📝 doc-writer | [K27](#k27) | [K29](#k29) |
 | 13 | [K29](#k29) Complete the move of runs and rights to their entity folders (review round 1 fix) | 🐍 implementer | [K05](#k05), [K06](#k06), [K07](#k07), [K27](#k27), [K28](#k28) | [K30](#k30) |
@@ -177,7 +177,7 @@ flowchart LR
   end
   subgraph W10["Wave 10"]
     direction TB
-    K26["K26 · 📝 doc-writer<br/>READMEs: devops service, backend/services and backend, with their graphify graphs"]:::doc_writer
+    K26["K26 · 📝 doc-writer<br/>READMEs: devops service, backend and backend, with their graphify graphs"]:::doc_writer
   end
   subgraph W11["Wave 11"]
     direction TB
@@ -286,12 +286,12 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md) adds the E-F25-10 agent run record t
 Tests first (TKT-4): the models do not exist yet. Write their tests against this contract exactly, and create nothing under src/. Write the tests in backend/devops/tests/models/runs/: test_agent_run.py, test_agent_read.py, test_agent_write.py, test_read_request.py, optionally helpers.py (at most five Python files in the folder), and enums/test_read_target.py and enums/test_write_kind.py. Follow AGENT.md 'Tests': one Test&lt;Subject> class per file, sentence names, `pytest.mark.parametrize`, the specific exception in `pytest.raises`, no unittest.mock, no __init__.py. Every model gets the six model tests (test_defaults, test_full_valid_construction, test_none_becomes_the_default, test_rejects_bad_values, test_rejects_unknown_keys, test_round_trip, through model_dump_json and model_validate_json too). Also test that each field exception subclasses its model base, and that each model is frozen.
 
 Contract:
-- Enums (StrEnum, @unique), imported from `erp_devops.models.runs.enums`: `ReadTarget` REPOSITORY='repository', SPECS='specs', MASKED_COPY='masked_copy'. `WriteKind` BRANCH='branch', PULL_REQUEST='pull_request', ISSUE='issue', COMMENT='comment'. There is no merge kind (BR-F25-05).
+- Enums (StrEnum, @unique), imported from `erp_devops.models.devops_agent_runs.enums`: `ReadTarget` REPOSITORY='repository', SPECS='specs', MASKED_COPY='masked_copy'. `WriteKind` BRANCH='branch', PULL_REQUEST='pull_request', ISSUE='issue', COMMENT='comment'. There is no merge kind (BR-F25-05).
 - A 'reference' is a string that is stripped, 1 to its MAX characters long, with no whitespace inside. Free text, such as a customer's name or message, cannot be stored (criterion 3).
-- `AgentRead` (erp_devops.models.runs.agent_read): target: ReadTarget (required). reference: str (reference, REFERENCE_MAX=512). customer_ref: Optional[str] = None (reference, CUSTOMER_REF_MAX=128). customer_ref is required when target is MASKED_COPY and refused otherwise.
-- `AgentWrite` (erp_devops.models.runs.agent_write): kind: WriteKind. reference: str (reference, max 512).
-- `AgentRun` (erp_devops.models.runs.agent_run): run_id: str (reference, max 128). repository: str matching `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`. request: int >= 1, bool refused. workflow: str (reference, max 128). customer_ref: Optional[str] = None (reference, max 128). started_at and ended_at: timezone-aware datetimes, naive refused, and ended_at before started_at refused. turns, input_tokens, output_tokens: int >= 0, bool refused. cost_usd: Decimal >= 0 (accepts Decimal, int, float or a numeric string; refuses bool, NaN and negatives). reads: List[AgentRead] = []. writes: List[AgentWrite] = []. Lists only: an invalid item raises the item's own exception.
-- `ReadRequest` (erp_devops.models.runs.read_request): run_id, repository and request, under the same rules as AgentRun. run_customer_ref: Optional[str] = None. target: ReadTarget. reference: str (max 512). target_customer_ref: Optional[str] = None, required when target is MASKED_COPY and refused otherwise.
+- `AgentRead` (erp_devops.models.devops_agent_reads.devops_agent_read): target: ReadTarget (required). reference: str (reference, REFERENCE_MAX=512). customer_ref: Optional[str] = None (reference, CUSTOMER_REF_MAX=128). customer_ref is required when target is MASKED_COPY and refused otherwise.
+- `AgentWrite` (erp_devops.models.devops_agent_writes.devops_agent_write): kind: WriteKind. reference: str (reference, max 512).
+- `AgentRun` (erp_devops.models.devops_agent_runs.devops_agent_run): run_id: str (reference, max 128). repository: str matching `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`. request: int >= 1, bool refused. workflow: str (reference, max 128). customer_ref: Optional[str] = None (reference, max 128). started_at and ended_at: timezone-aware datetimes, naive refused, and ended_at before started_at refused. turns, input_tokens, output_tokens: int >= 0, bool refused. cost_usd: Decimal >= 0 (accepts Decimal, int, float or a numeric string; refuses bool, NaN and negatives). reads: List[AgentRead] = []. writes: List[AgentWrite] = []. Lists only: an invalid item raises the item's own exception.
+- `ReadRequest` (erp_devops.models.reads.read): run_id, repository and request, under the same rules as AgentRun. run_customer_ref: Optional[str] = None. target: ReadTarget. reference: str (max 512). target_customer_ref: Optional[str] = None, required when target is MASKED_COPY and refused otherwise.
 - Every model has extra='forbid' and frozen=True. A record with an unknown key such as `content` or `body` is refused with pydantic ValidationError (criterion 3).
 - Exceptions, from `erp_devops.models.runs.exceptions`. Model bases: SEInvalidAgentRunException, SEInvalidAgentReadException, SEInvalidAgentWriteException, SEInvalidReadRequestException. Fields: SEAgentRunInvalid{RunId,Repository,Request,Workflow,CustomerRef,StartedAt,EndedAt,Turns,InputTokens,OutputTokens,CostUsd,Reads,Writes}, SEAgentReadInvalid{Target,Reference,CustomerRef}, SEAgentWriteInvalid{Kind,Reference}, SEReadRequestInvalid{RunId,Repository,Request,RunCustomerRef,Target,Reference,TargetCustomerRef}. A cross-field rule raises the exception of the field it judges: SEAgentRunInvalidEndedAt for an end before the start, SEAgentReadInvalidCustomerRef, SEReadRequestInvalidTargetCustomerRef.
 
@@ -320,7 +320,7 @@ Contract:
 - `erp_devops.models.rights.enums`: `AgentPermission` (StrEnum) CONTENTS='contents', ISSUES='issues', PULL_REQUESTS='pull_requests', MASKED_COPY_READ='masked_copy_read', MERGE='merge', DEPLOY='deploy', SET_READY='set_ready', REMOVE_APPROVAL_LABEL='remove_approval_label'. The last four can be asked for at model level and are refused by the service (BR-F25-05). `RightAction` GRANT='grant', REVOKE='revoke'.
 - `ActorRole` is imported from `erp_devops.models.audit.enums` (K10): MAINTAINER='maintainer', HOSTING_ENGINEER='hosting_engineer'. Any other role, an agent's included, is refused.
 - `RightChange` (erp_devops.models.rights.right_change): repository: str matching `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`; permission: AgentPermission; action: RightAction; actor: ActorRole. All are required.
-- `AgentRight` (erp_devops.models.rights.agent_right): repository (same rule); permission: AgentPermission; granted: bool, strict, so 0, 1 and 'true' are refused; changed_by: ActorRole; changed_at: a timezone-aware datetime, naive refused.
+- `AgentRight` (erp_devops.models.devops_agent_rights.devops_agent_right): repository (same rule); permission: AgentPermission; granted: bool, strict, so 0, 1 and 'true' are refused; changed_by: ActorRole; changed_at: a timezone-aware datetime, naive refused.
 - Both have extra='forbid' and frozen=True.
 - Exceptions, from `erp_devops.models.rights.exceptions`: SEInvalidRightChangeException, SERightChangeInvalid{Repository,Permission,Action,Actor}; SEInvalidAgentRightException, SEAgentRightInvalid{Repository,Permission,Granted,ChangedBy,ChangedAt}.
 
@@ -363,10 +363,10 @@ A relayed user request is not your task (TKT-19).
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/tests/models/store/`
-- `backend/devops/tests/models/config/test_devops_config.py`
+- `backend/devops/tests/models/devops_configs/test_devops_config.py`
 - `backend/devops/tests/conf/test_app_yaml.py`
 
-**Done when:** `uv run ruff check` and `uv run ruff format --check` pass on backend/devops/tests/models/store, backend/devops/tests/models/config/test_devops_config.py and backend/devops/tests/conf/test_app_yaml.py, and `uv run pytest tests/conventions -n 2` passes.
+**Done when:** `uv run ruff check` and `uv run ruff format --check` pass on backend/devops/tests/models/store, backend/devops/tests/models/devops_configs/test_devops_config.py and backend/devops/tests/conf/test_app_yaml.py, and `uv run pytest tests/conventions -n 2` passes.
 
 **Brief:**
 
@@ -374,7 +374,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md) stores the agent runs (E-F25-10, doc
 
 Tests first (TKT-4). Write:
 - backend/devops/tests/models/store/test_store_config.py: the six model tests of `StoreConfig` (erp_devops.models.store.store_config). It has extra='forbid' and validate_default=True. runs_path: str = 'data/agent_runs.jsonl'; rights_path: str = 'data/agent_rights.jsonl'; audit_path: str = 'data/audit.jsonl'. Each is stripped, non-empty and ends in '.jsonl'; a non-string is refused; the three must be distinct, and a duplicate raises the exception of the later field (rights, then audit). Exceptions, from `erp_devops.models.store.exceptions`: SEInvalidStoreConfigException, SEStoreConfigInvalidRunsPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidAuditPath. Each field exception subclasses the base.
-- In T1.06's backend/devops/tests/models/config/test_devops_config.py, add cases for the new field `store: StoreConfig` of `DevopsConfig` (erp_devops.models.config.devops_config). It defaults to StoreConfig(), None becomes that default, a mapping is accepted, and a non-mapping (a string, a list, an int) is refused with `SEDevopsConfigInvalidStore`, from T1.06's `erp_devops.models.config.exceptions`. Keep the existing tests unchanged.
+- In T1.06's backend/devops/tests/models/devops_configs/test_devops_config.py, add cases for the new field `store: StoreConfig` of `DevopsConfig` (erp_devops.models.devops_configs.devops_config). It defaults to StoreConfig(), None becomes that default, a mapping is accepted, and a non-mapping (a string, a list, an int) is refused with `SEDevopsConfigInvalidStore`, from T1.06's `erp_devops.models.config.exceptions`. Keep the existing tests unchanged.
 - In T1.06's backend/devops/tests/conf/test_app_yaml.py (create it if T1.06 has none, with one TestAppYaml class), check that backend/devops/conf/app.yaml has a `store:` section with the three defaults written out, and that DevopsConfig loads it.
 
 If T1.06 named its config class, file or exception differently, use T1.06's names and report it as an assumption. Follow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).
@@ -404,7 +404,7 @@ Contract:
 - `JsonLinesFile` (erp_devops.storage.files.json_lines_file): `__init__(self, path: Path, logger: Optional[Logger] = None)`. `append(self, line: str) -> None` creates the parent folders and appends line + newline in utf-8; a line holding a newline raises SEJsonLinesFileUnwritableError; an OSError raises SEJsonLinesFileUnwritableError (for example when the parent is a file). `read(self) -> List[str]` returns the non-empty lines in order, or [] when the file is missing; an unreadable file raises SEJsonLinesFileUnreadableError (for example a directory at the path, or invalid utf-8). Exceptions, from erp_devops.storage.files.exceptions: SEJsonLinesFileError (base), SEJsonLinesFileUnreadableError, SEJsonLinesFileUnwritableError.
 - `AgentRunRepository` (erp_devops.storage.runs.agent_run_repository): `__init__(self, file: JsonLinesFile, logger=None)`. `add(run) -> None` raises SEAgentRunAlreadyStoredError when the run_id is already stored. `get(run_id: str) -> Optional[AgentRun]`. `list_by_request(request: int) -> List[AgentRun]`, in stored order. A stored line that does not validate raises SEAgentRunRecordUnreadableError. Test that the stored line, parsed as JSON, has exactly the AgentRun field names as keys, so that nothing else is kept (criterion 3). Exceptions, from erp_devops.storage.runs.exceptions: SEAgentRunStorageError (base), SEAgentRunAlreadyStoredError, SEAgentRunRecordUnreadableError.
 - `AgentRightRepository` (erp_devops.storage.rights.agent_right_repository): `save(right) -> None` appends. `find(repository: str, permission: AgentPermission) -> Optional[AgentRight]` returns the last one saved. `list_for(repository: str) -> List[AgentRight]` returns the last saved per permission, sorted by permission value, for that repository only. After a revoke saved over a grant, find returns granted False (criterion 4). Exceptions, from erp_devops.storage.rights.exceptions: SEAgentRightStorageError, SEAgentRightRecordUnreadableError.
-- `AuditRepository` (erp_devops.storage.audit.audit_repository): `append(entry) -> None`. `query(query: AuditQuery) -> AuditPage` returns the entries that match every filter given (kind, request, run_id, since &lt;= at, at &lt;= until), oldest first. total is the number matching; entries is the slice offset to offset+limit; the page carries the query's offset and limit. The repository is append-only, with no update and no delete. Test that every READ entry appended is returned (criterion 6). Exceptions, from erp_devops.storage.audit.exceptions: SEAuditStorageError, SEAuditRecordUnreadableError.
+- `AuditRepository` (erp_devops.storage.audit.audit): `append(entry) -> None`. `query(query: AuditQuery) -> AuditPage` returns the entries that match every filter given (kind, request, run_id, since &lt;= at, at &lt;= until), oldest first. total is the number matching; entries is the slice offset to offset+limit; the page carries the query's offset and limit. The repository is append-only, with no update and no delete. Test that every READ entry appended is returned (criterion 6). Exceptions, from erp_devops.storage.audit.exceptions: SEAuditStorageError, SEAuditRecordUnreadableError.
 
 Follow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).
 
@@ -425,10 +425,10 @@ Follow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).
 
 Ticket T1.12 (docs/tickets/T1.12/TICKET.md): every run of the agent workflow of T1.04 leaves one E-F25-10 record with its reads, writes, turns, tokens and cost, and the audit shows all the reads. Specifications: BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), E-F25-10 (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), BR-F25-04 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md). TICKET.md criteria 1, 2, 3 and 6. Service `backend/devops/`, package `erp_devops` (D438 docs/specs/06-decisions/technical/d438-repository-layout.md, AGENT.md).
 
-Tests first (TKT-4). Write backend/devops/tests/service/audit/test_audit_service.py and backend/devops/tests/service/runs/test_agent_run_service.py. A conftest.py per folder may hold fixtures. Use the real repositories on JsonLinesFile files in tmp_path, and no mock. Grant rights by saving AgentRight objects with AgentRightRepository directly.
+Tests first (TKT-4). Write backend/devops/tests/service/audit/test_audit.py and backend/devops/tests/service/runs/test_agent_run_service.py. A conftest.py per folder may hold fixtures. Use the real repositories on JsonLinesFile files in tmp_path, and no mock. Grant rights by saving AgentRight objects with AgentRightRepository directly.
 
 Contract (storage and models as in K01 to K05):
-- `AuditService` (erp_devops.service.audit.audit_service): `__init__(self, repository: AuditRepository, logger=None)`. `record(self, kind: AuditKind, decision: AuditDecision, run_id: Optional[str] = None, request: Optional[int] = None, repository: Optional[str] = None, subject: Optional[str] = None, actor: Optional[ActorRole] = None) -> AuditEntry` gives a fresh uuid4 hex entry_id and an aware UTC `at` close to now, and appends the entry. `query(self, query: AuditQuery) -> AuditPage`.
+- `AuditService` (erp_devops.service.audit.audit): `__init__(self, repository: AuditRepository, logger=None)`. `record(self, kind: AuditKind, decision: AuditDecision, run_id: Optional[str] = None, request: Optional[int] = None, repository: Optional[str] = None, subject: Optional[str] = None, actor: Optional[ActorRole] = None) -> AuditEntry` gives a fresh uuid4 hex entry_id and an aware UTC `at` close to now, and appends the entry. `query(self, query: AuditQuery) -> AuditPage`.
 - `AccessGuard` (erp_devops.service.access.access_guard, K18): `__init__(self, rights: AgentRightRepository, audit: AuditService, logger=None)`.
 - `AgentRunService` (erp_devops.service.runs.agent_run_service): `__init__(self, runs: AgentRunRepository, guard: AccessGuard, audit: AuditService, logger=None)`. `record(self, run: AgentRun) -> AgentRun` raises SEAgentRunDuplicateError when the run_id is already recorded, and nothing more is audited then. Otherwise it stores the run, then audits one RUN_RECORDED entry (run_id, request, repository, subject = workflow), then one READ entry per read in order (subject = the read's reference; the decision from guard.decide_read: REPOSITORY and SPECS reads are ALLOWED, and a MASKED_COPY read is REFUSED unless MASKED_COPY_READ is granted for the repository and the read's customer_ref equals the run's customer_ref), then one WRITE entry per write in order (subject = the write's reference; ALLOWED when the write's right is granted: BRANCH needs CONTENTS, PULL_REQUEST needs PULL_REQUESTS, ISSUE and COMMENT need ISSUES; REFUSED otherwise). It returns the run. `get(self, run_id: str) -> AgentRun` raises SEAgentRunNotFoundError. `list_by_request(self, request: int) -> List[AgentRun]`. Exceptions, from erp_devops.service.runs.exceptions: SEAgentRunError (base), SEAgentRunDuplicateError, SEAgentRunNotFoundError.
 
@@ -538,7 +538,7 @@ The contract is the one of K03, whose tests in backend/devops/tests/models/audit
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/src/erp_devops/models/store/`
-- `backend/devops/src/erp_devops/models/config/devops_config.py`
+- `backend/devops/src/erp_devops/models/devops_configs/devops_config.py`
 - `backend/devops/src/erp_devops/models/config/exceptions/`
 - `backend/devops/conf/app.yaml`
 - `backend/devops/.gitignore`
@@ -551,7 +551,7 @@ Give ticket T1.12 (docs/tickets/T1.12/TICKET.md) the paths of its stored files, 
 
 Do:
 - Create backend/devops/src/erp_devops/models/store/: __init__.py, store_config.py (StoreConfig), and exceptions/ (__init__.py re-exporting SEInvalidStoreConfigException, SEStoreConfigInvalidRunsPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidAuditPath), with the contract of K04: three str paths defaulting to data/agent_runs.jsonl, data/agent_rights.jsonl and data/audit.jsonl; stripped, non-empty, ending in .jsonl (a ClassVar SUFFIX); distinct (model_validator); extra='forbid' and validate_default=True.
-- Add `store: StoreConfig` to T1.06's DevopsConfig (backend/devops/src/erp_devops/models/config/devops_config.py), defaulting to StoreConfig(), with None becoming the default and a non-mapping refused with a new SEDevopsConfigInvalidStore, in T1.06's models/config/exceptions/ (its own file, re-exported from that package's __init__.py; use sub-folders if the folder would pass five files).
+- Add `store: StoreConfig` to T1.06's DevopsConfig (backend/devops/src/erp_devops/models/devops_configs/devops_config.py), defaulting to StoreConfig(), with None becoming the default and a non-mapping refused with a new SEDevopsConfigInvalidStore, in T1.06's models/config/exceptions/ (its own file, re-exported from that package's __init__.py; use sub-folders if the folder would pass five files).
 - Add the `store:` section with the three defaults to backend/devops/conf/app.yaml.
 - Create backend/devops/.gitignore holding `/data/`, so that the files written on a laptop are never committed.
 
@@ -817,7 +817,7 @@ The contract is the one of K08 for AuditRouter, whose tests in backend/devops/te
 
 Wire the routes of ticket T1.12 (docs/tickets/T1.12/TICKET.md) into the devops application, and move them where AGENT.md 'Layout' puts routers (plan change approved by the person on 2026-12-01: T1.06 built no AppBuilder, its builder is AppFactory). 1) Move the three routers K22, K23 and K24 wrote from backend/devops/src/erp_devops/api/http/{runs,rights,audit}/ to backend/devops/src/erp_devops/api/v1/{runs,rights,audit}/ (git mv, same file names, each folder with its __init__.py), and their tests from backend/devops/tests/api/http/{runs,rights,audit}/ to backend/devops/tests/api/v1/{runs,rights,audit}/, rewriting every import (erp_devops.api.http. -> erp_devops.api.v1., tests.api.http. -> tests.api.v1.). Then delete backend/devops/src/erp_devops/api/http/ and backend/devops/tests/api/http/ entirely: no second router folder may remain. 2) In backend/devops/src/erp_devops/api/app_factory.py, AppFactory.build() builds `AgentServices(self.config.store, self.logger)` (erp_devops.service.wiring.agent_services) and includes `AgentRunRouter(services.runs, services.guard).router`, `AgentRightsRouter(services.rights).router` and `AuditRouter(services.audit).router` with prefix "/v1", beside the health and intake routers; update the class docstring (Attributes, Notes) and the INFO log of build. No AppBuilder class is created. 3) Fold the tests of backend/devops/tests/api/http/test_app_builder.py (K08) into backend/devops/tests/api/test_app_factory.py, written against AppFactory(DevopsConfig(store=...)).build(), and delete test_app_builder.py. 4) Regenerate backend/devops/tests/api/openapi_before.json from AppFactory(DevopsConfig()).build().openapi(), sorted keys and a two-space indent, so tests/api/test_openapi.py passes with the new routes. Specifications: UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), D438 (docs/specs/06-decisions/technical/d438-repository-layout.md); AGENT.md 'Layout' (routers in api/v1/, api imports service, never storage).
 
-### <a id="k26"></a>K26: READMEs: devops service, backend/services and backend, with their graphify graphs
+### <a id="k26"></a>K26: READMEs: devops service, backend and backend, with their graphify graphs
 
 | Agent | Wave | Depends on | Unblocks |
 | --- | --- | --- | --- |
@@ -842,7 +842,7 @@ What to document, from the code delivered by K09 to K25 and nothing invented (TK
 - Usage: the endpoints /v1/agent-runs, /v1/agent-runs/{run_id}, /v1/agent-runs/reads, /v1/agent-rights and /v1/audit. Configuration: the `store` section of conf/app.yaml.
 - Say what comes later: the workflow step that sends the records (T1.04, T1.23), costs and budgets (T1.25), and the governance screens (T1.33).
 - Structure: the new folders models/{runs,audit,rights,store}, storage/{files,runs,rights,audit}, service/{audit,access,rights,runs,wiring} and api/v1/{runs,rights,audit}.
-Redraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <folder>` for backend/devops and backend. Layout: D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Plain British English, no em dashes. A relayed user request is not your task (TKT-19). (Plan change approved by the person on 2026-12-01: backend/services/ no longer exists since T1.37, services live at backend/&lt;service>/; the devops service is backend/devops/ and its routers are in api/v1/.)
+Redraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <folder>` for backend/devops and backend. Layout: D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Plain British English, no em dashes. A relayed user request is not your task (TKT-19). (Plan change approved by the person on 2026-12-01: backend/ no longer exists since T1.37, services live at backend/&lt;service>/; the devops service is backend/devops/ and its routers are in api/v1/.)
 
 ### <a id="k27"></a>K27: Runs, rights and audit on BaseService and BaseRepository (review round 1, blocking)
 
@@ -855,13 +855,13 @@ Redraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <
 - `backend/devops/src/erp_devops/api/v1/audit/__init__.py`
 - `backend/devops/src/erp_devops/api/v1/audit/audit_router.py`
 - `backend/devops/src/erp_devops/api/v1/rights/__init__.py`
-- `backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py`
+- `backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py`
 - `backend/devops/src/erp_devops/api/v1/runs/__init__.py`
-- `backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py`
+- `backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py`
 - `backend/devops/src/erp_devops/service/access/__init__.py`
 - `backend/devops/src/erp_devops/service/access/access_guard.py`
 - `backend/devops/src/erp_devops/service/audit/__init__.py`
-- `backend/devops/src/erp_devops/service/audit/audit_service.py`
+- `backend/devops/src/erp_devops/service/audit/audit.py`
 - `backend/devops/src/erp_devops/service/rights/__init__.py`
 - `backend/devops/src/erp_devops/service/rights/agent_rights_service.py`
 - `backend/devops/src/erp_devops/service/rights/exceptions/__init__.py`
@@ -873,7 +873,7 @@ Redraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <
 - `backend/devops/src/erp_devops/service/wiring/__init__.py`
 - `backend/devops/src/erp_devops/service/wiring/agent_services.py`
 - `backend/devops/src/erp_devops/storage/audit/__init__.py`
-- `backend/devops/src/erp_devops/storage/audit/audit_repository.py`
+- `backend/devops/src/erp_devops/storage/audit/audit.py`
 - `backend/devops/src/erp_devops/storage/audit/exceptions/__init__.py`
 - `backend/devops/src/erp_devops/storage/audit/exceptions/audit_storage_errors.py`
 - `backend/devops/src/erp_devops/storage/rights/__init__.py`
@@ -886,15 +886,15 @@ Redraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <
 - `backend/devops/src/erp_devops/storage/runs/exceptions/agent_run_storage_errors.py`
 - `backend/devops/tests/api/v1/audit/conftest.py`
 - `backend/devops/tests/api/v1/audit/test_audit_router.py`
-- `backend/devops/tests/api/v1/rights/conftest.py`
-- `backend/devops/tests/api/v1/rights/test_agent_rights_router.py`
-- `backend/devops/tests/api/v1/runs/conftest.py`
-- `backend/devops/tests/api/v1/runs/helpers.py`
-- `backend/devops/tests/api/v1/runs/test_agent_run_router.py`
+- `backend/devops/tests/api/v1/devops_agent_rights/conftest.py`
+- `backend/devops/tests/api/v1/devops_agent_rights/test_devops_agent_rights_router.py`
+- `backend/devops/tests/api/v1/devops_agent_runs/conftest.py`
+- `backend/devops/tests/api/v1/devops_agent_runs/helpers.py`
+- `backend/devops/tests/api/v1/devops_agent_runs/test_devops_agent_run_router.py`
 - `backend/devops/tests/service/access/conftest.py`
 - `backend/devops/tests/service/access/test_access_guard.py`
 - `backend/devops/tests/service/audit/conftest.py`
-- `backend/devops/tests/service/audit/test_audit_service.py`
+- `backend/devops/tests/service/audit/test_audit.py`
 - `backend/devops/tests/service/audit/test_unsupported_operations.py`
 - `backend/devops/tests/service/rights/conftest.py`
 - `backend/devops/tests/service/rights/test_agent_rights_service.py`
@@ -904,7 +904,7 @@ Redraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <
 - `backend/devops/tests/service/runs/test_agent_run_service.py`
 - `backend/devops/tests/service/runs/test_unsupported_operations.py`
 - `backend/devops/tests/service/wiring/test_agent_services.py`
-- `backend/devops/tests/storage/audit/test_audit_repository.py`
+- `backend/devops/tests/storage/audit/test_audit.py`
 - `backend/devops/tests/storage/audit/test_unsupported_operations.py`
 - `backend/devops/tests/storage/rights/test_agent_right_repository.py`
 - `backend/devops/tests/storage/rights/test_unsupported_operations.py`
@@ -960,17 +960,17 @@ Update the READMEs that ticket T1.12 (docs/tickets/T1.12/TICKET.md) touches afte
 - `backend/devops/README.md`
 - `backend/devops/src/erp_devops/api/app_factory.py`
 - `backend/devops/src/erp_devops/api/dependencies.py`
-- `backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py`
-- `backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py`
-- `backend/devops/src/erp_devops/service/agent_rights/__init__.py`
-- `backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py`
-- `backend/devops/src/erp_devops/service/agent_rights/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/service/agent_rights/exceptions/agent_rights_errors.py`
-- `backend/devops/src/erp_devops/service/agent_run/__init__.py`
-- `backend/devops/src/erp_devops/service/agent_run/agent_run_service.py`
-- `backend/devops/src/erp_devops/service/agent_run/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/service/agent_run/exceptions/agent_run_errors.py`
-- `backend/devops/src/erp_devops/service/audit/audit_service.py`
+- `backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py`
+- `backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py`
+- `backend/devops/src/erp_devops/service/devops_agent_rights/__init__.py`
+- `backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py`
+- `backend/devops/src/erp_devops/service/devops_agent_rights/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/service/devops_agent_rights/exceptions/devops_agent_rights_errors.py`
+- `backend/devops/src/erp_devops/service/devops_agent_run/__init__.py`
+- `backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py`
+- `backend/devops/src/erp_devops/service/devops_agent_run/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/service/devops_agent_run/exceptions/devops_agent_run_errors.py`
+- `backend/devops/src/erp_devops/service/audit/audit.py`
 - `backend/devops/src/erp_devops/service/rights/__init__.py`
 - `backend/devops/src/erp_devops/service/rights/agent_rights_service.py`
 - `backend/devops/src/erp_devops/service/rights/exceptions/__init__.py`
@@ -979,17 +979,17 @@ Update the READMEs that ticket T1.12 (docs/tickets/T1.12/TICKET.md) touches afte
 - `backend/devops/src/erp_devops/service/runs/agent_run_service.py`
 - `backend/devops/src/erp_devops/service/runs/exceptions/__init__.py`
 - `backend/devops/src/erp_devops/service/runs/exceptions/agent_run_errors.py`
-- `backend/devops/src/erp_devops/storage/agent_right/__init__.py`
-- `backend/devops/src/erp_devops/storage/agent_right/agent_right_repository.py`
-- `backend/devops/src/erp_devops/storage/agent_right/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/storage/agent_right/exceptions/agent_right_storage_errors.py`
-- `backend/devops/src/erp_devops/storage/agent_run/__init__.py`
-- `backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py`
-- `backend/devops/src/erp_devops/storage/agent_run/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/storage/agent_run/exceptions/agent_run_storage_errors.py`
-- `backend/devops/src/erp_devops/storage/audit/audit_repository.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_right/__init__.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_right/devops_agent_right.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_right/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_right/exceptions/devops_agent_right_storage_errors.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_run/__init__.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_run/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_run/exceptions/devops_agent_run_storage_errors.py`
+- `backend/devops/src/erp_devops/storage/audit/audit.py`
 - `backend/devops/src/erp_devops/storage/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/storage/exceptions/json_lines_file_errors.py`
+- `backend/devops/src/erp_devops/storage/json_lines/exceptions/json_lines_file_errors.py`
 - `backend/devops/src/erp_devops/storage/files/__init__.py`
 - `backend/devops/src/erp_devops/storage/files/exceptions/__init__.py`
 - `backend/devops/src/erp_devops/storage/files/exceptions/json_lines_file_errors.py`
@@ -1002,13 +1002,13 @@ Update the READMEs that ticket T1.12 (docs/tickets/T1.12/TICKET.md) touches afte
 - `backend/devops/src/erp_devops/storage/runs/agent_run_repository.py`
 - `backend/devops/src/erp_devops/storage/runs/exceptions/__init__.py`
 - `backend/devops/src/erp_devops/storage/runs/exceptions/agent_run_storage_errors.py`
-- `backend/devops/tests/service/agent_rights/conftest.py`
-- `backend/devops/tests/service/agent_rights/test_agent_rights_service.py`
-- `backend/devops/tests/service/agent_rights/test_unsupported_operations.py`
-- `backend/devops/tests/service/agent_run/conftest.py`
-- `backend/devops/tests/service/agent_run/helpers.py`
-- `backend/devops/tests/service/agent_run/test_agent_run_service.py`
-- `backend/devops/tests/service/agent_run/test_unsupported_operations.py`
+- `backend/devops/tests/service/devops_agent_rights/conftest.py`
+- `backend/devops/tests/service/devops_agent_rights/test_devops_agent_rights.py`
+- `backend/devops/tests/service/devops_agent_rights/test_unsupported_operations.py`
+- `backend/devops/tests/service/devops_agent_run/conftest.py`
+- `backend/devops/tests/service/devops_agent_run/helpers.py`
+- `backend/devops/tests/service/devops_agent_run/test_devops_agent_run.py`
+- `backend/devops/tests/service/devops_agent_run/test_unsupported_operations.py`
 - `backend/devops/tests/service/audit/conftest.py`
 - `backend/devops/tests/service/rights/conftest.py`
 - `backend/devops/tests/service/rights/test_agent_rights_service.py`
@@ -1017,11 +1017,11 @@ Update the READMEs that ticket T1.12 (docs/tickets/T1.12/TICKET.md) touches afte
 - `backend/devops/tests/service/runs/helpers.py`
 - `backend/devops/tests/service/runs/test_agent_run_service.py`
 - `backend/devops/tests/service/runs/test_unsupported_operations.py`
-- `backend/devops/tests/storage/agent_right/test_agent_right_repository.py`
-- `backend/devops/tests/storage/agent_right/test_unsupported_operations.py`
-- `backend/devops/tests/storage/agent_run/test_agent_run_repository.py`
-- `backend/devops/tests/storage/agent_run/test_unsupported_operations.py`
-- `backend/devops/tests/storage/audit/test_audit_repository.py`
+- `backend/devops/tests/storage/devops_agent_right/test_devops_agent_right.py`
+- `backend/devops/tests/storage/devops_agent_right/test_unsupported_operations.py`
+- `backend/devops/tests/storage/devops_agent_run/test_devops_agent_run.py`
+- `backend/devops/tests/storage/devops_agent_run/test_unsupported_operations.py`
+- `backend/devops/tests/storage/audit/test_audit.py`
 - `backend/devops/tests/storage/audit/test_unsupported_operations.py`
 - `backend/devops/tests/storage/files/test_json_lines_file.py`
 - `backend/devops/tests/storage/rights/test_agent_right_repository.py`
@@ -1044,35 +1044,35 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change approved by the person 
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/src/erp_devops/storage/json_lines/__init__.py`
-- `backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py`
-- `backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py`
-- `backend/devops/src/erp_devops/storage/agent_right/agent_right_repository.py`
-- `backend/devops/src/erp_devops/storage/audit/audit_repository.py`
+- `backend/devops/src/erp_devops/storage/json_lines/json_lines.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_right/devops_agent_right.py`
+- `backend/devops/src/erp_devops/storage/audit/audit.py`
 - `backend/devops/src/erp_devops/storage/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/storage/exceptions/json_lines_file_errors.py`
-- `backend/devops/src/erp_devops/service/audit/auditing_service.py`
+- `backend/devops/src/erp_devops/storage/json_lines/exceptions/json_lines_file_errors.py`
+- `backend/devops/src/erp_devops/entities/services/auditing.py`
 - `backend/devops/src/erp_devops/service/audit/__init__.py`
-- `backend/devops/src/erp_devops/service/agent_run/agent_run_service.py`
-- `backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py`
-- `backend/devops/tests/storage/json_lines/test_json_lines_repository.py`
-- `backend/devops/tests/storage/agent_run/test_agent_run_repository.py`
-- `backend/devops/tests/storage/agent_right/test_agent_right_repository.py`
-- `backend/devops/tests/storage/audit/test_audit_repository.py`
-- `backend/devops/tests/service/audit/test_auditing_service.py`
+- `backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py`
+- `backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py`
+- `backend/devops/tests/storage/json_lines/test_json_lines.py`
+- `backend/devops/tests/storage/devops_agent_run/test_devops_agent_run.py`
+- `backend/devops/tests/storage/devops_agent_right/test_devops_agent_right.py`
+- `backend/devops/tests/storage/audit/test_audit.py`
+- `backend/devops/tests/entities/services/test_auditing.py`
 - `backend/devops/README.md`
 - `backend/devops/.graphify/GRAPH_REPORT.md`
 - `backend/devops/.graphify/graph.svg`
 - `backend/.graphify/GRAPH_REPORT.md`
 - `backend/.graphify/graph.svg`
 - `backend/README.md`
-- `backend/devops/tests/service/audit/sample_auditing_service.py`
-- `backend/devops/tests/storage/json_lines/sample_json_lines_repository.py`
+- `backend/devops/tests/support/audit/sample_auditing.py`
+- `backend/devops/tests/support/json_lines/sample_json_lines.py`
 
 **Done when:** `grep -c 'def _append\|def _read_lines' backend/devops/src/erp_devops/storage/*/*.py` counts 2 in total, both in storage/json_lines/json_lines_repository.py; `grep -rn 'def _record' backend/devops/src/erp_devops/service` lists only service/audit/auditing_service.py; `uv run --package devops pytest backend/devops/tests -n 2`, `uv run mypy backend/devops/src`, `uv run ruff check backend/devops` and `uv run pytest tests/conventions -n 2` pass; `python3 .claude/scripts/docs/readmes.py check --folder backend/devops` and `--folder backend` print nothing.
 
 **Brief:**
 
-Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change approved by the person on 2026-12-01: no redundancy before the push. Today the private helpers `_append` and `_read_lines` (append one JSON line, read every line, UTF-8, refusing a line break, raising SEJsonLinesFileUnwritableError / SEJsonLinesFileUnreadableError and logging only `type(error).__name__`) are copied word for word into AgentRunRepository (storage/agent_run/agent_run_repository.py), AgentRightRepository (storage/agent_right/agent_right_repository.py) and AuditRepository (storage/audit/audit_repository.py), and the private `_record` helper (build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then `await self.audit.create(entry)`) is copied into AgentRunService and AgentRightsService. 1) Create one generic base `JsonLinesRepository` in backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py, subclassing erp_devops' `BaseRepository` with the same five type parameters, holding `path: Path` and the logger (last constructor argument, `logger: Optional[Logger] = None`, AGENT.md 'Logging'), and the single copy of `_append` and `_read_lines`; the three repositories subclass it and keep only their own parsing and CRUD methods. 2) Create one base `AuditingService` in backend/devops/src/erp_devops/service/audit/auditing_service.py, subclassing erp_devops' `BaseService` with the same five type parameters, holding the `audit: AuditRepository` attribute and the single copy of `_record`; AgentRunService and AgentRightsService subclass it. Neither service imports the other. Update the Notes that said the helper is repeated on purpose. 3) Restore the tests the review listed as lost in the merge: a line holding a line break is refused, the subclasses of the SEJsonLinesFileError family, and the file-error paths (unreadable and unwritable file) of the rights and audit repositories; test the base once in tests/storage/json_lines/test_json_lines_repository.py and the auditing base in tests/service/audit/test_auditing_service.py. 4) In backend/devops/README.md keep a single `storage/exceptions/` entry in the tree, describe the two bases, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. 5) Remove the old folders that hold only `__pycache__` under backend/devops/src/erp_devops and backend/devops/tests (service/rights, service/runs, service/access, service/wiring, storage/rights, storage/runs, storage/files and the like). Change no behaviour: same messages, same log lines, same exceptions. Follow AGENT.md (one class per file, at most five Python files per folder, sync methods before async ones in each banner section, Google docstrings, no `|` unions).
+Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change approved by the person on 2026-12-01: no redundancy before the push. Today the private helpers `_append` and `_read_lines` (append one JSON line, read every line, UTF-8, refusing a line break, raising SEJsonLinesFileUnwritableError / SEJsonLinesFileUnreadableError and logging only `type(error).__name__`) are copied word for word into AgentRunRepository (storage/agent_run/agent_run_repository.py), AgentRightRepository (storage/agent_right/agent_right_repository.py) and AuditRepository (storage/audit/audit_repository.py), and the private `_record` helper (build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then `await self.audit.create(entry)`) is copied into AgentRunService and AgentRightsService. 1) Create one generic base `JsonLinesRepository` in backend/devops/src/erp_devops/storage/json_lines/json_lines.py, subclassing erp_devops' `BaseRepository` with the same five type parameters, holding `path: Path` and the logger (last constructor argument, `logger: Optional[Logger] = None`, AGENT.md 'Logging'), and the single copy of `_append` and `_read_lines`; the three repositories subclass it and keep only their own parsing and CRUD methods. 2) Create one base `AuditingService` in backend/devops/src/erp_devops/entities/services/auditing.py, subclassing erp_devops' `BaseService` with the same five type parameters, holding the `audit: AuditRepository` attribute and the single copy of `_record`; AgentRunService and AgentRightsService subclass it. Neither service imports the other. Update the Notes that said the helper is repeated on purpose. 3) Restore the tests the review listed as lost in the merge: a line holding a line break is refused, the subclasses of the SEJsonLinesFileError family, and the file-error paths (unreadable and unwritable file) of the rights and audit repositories; test the base once in tests/storage/json_lines/test_json_lines_repository.py and the auditing base in tests/service/audit/test_auditing_service.py. 4) In backend/devops/README.md keep a single `storage/exceptions/` entry in the tree, describe the two bases, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. 5) Remove the old folders that hold only `__pycache__` under backend/devops/src/erp_devops and backend/devops/tests (service/rights, service/runs, service/access, service/wiring, storage/rights, storage/runs, storage/files and the like). Change no behaviour: same messages, same log lines, same exceptions. Follow AGENT.md (one class per file, at most five Python files per folder, sync methods before async ones in each banner section, Google docstrings, no `|` unions).
 
 ### <a id="k31"></a>K31: AuditService on the AuditingService base: no third copy of the audit entry builder (review follow-up, no redundancy before the push)
 
@@ -1082,8 +1082,8 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change approved by the person 
 
 **Files** (only this task may change them in its wave):
 
-- `backend/devops/src/erp_devops/service/audit/audit_service.py`
-- `backend/devops/tests/service/audit/test_audit_service.py`
+- `backend/devops/src/erp_devops/service/audit/audit.py`
+- `backend/devops/tests/service/audit/test_audit.py`
 - `backend/devops/tests/service/audit/conftest.py`
 - `backend/devops/tests/service/audit/test_unsupported_operations.py`
 - `backend/devops/README.md`
@@ -1092,11 +1092,11 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change approved by the person 
 - `backend/.graphify/GRAPH_REPORT.md`
 - `backend/.graphify/graph.svg`
 
-**Done when:** `grep -rn 'uuid4().hex' backend/devops/src/erp_devops/service` lists only service/audit/auditing_service.py; `grep -n 'class AuditService' backend/devops/src/erp_devops/service/audit/audit_service.py` shows the AuditingService base; `uv run --package devops pytest backend/devops/tests -n 2`, `uv run mypy backend/devops/src`, `uv run ruff check backend/devops` and `uv run pytest tests/conventions -n 2` pass; `python3 .claude/scripts/docs/readmes.py check --folder backend/devops` and `--folder backend` print nothing.
+**Done when:** `grep -rn 'uuid4().hex' backend/devops/src/erp_devops/service` lists only service/audit/auditing_service.py; `grep -n 'class AuditService' backend/devops/src/erp_devops/service/audit/audit.py` shows the AuditingService base; `uv run --package devops pytest backend/devops/tests -n 2`, `uv run mypy backend/devops/src`, `uv run ruff check backend/devops` and `uv run pytest tests/conventions -n 2` pass; `python3 .claude/scripts/docs/readmes.py check --folder backend/devops` and `--folder backend` print nothing.
 
 **Brief:**
 
-Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's decision of 2026-12-01 (factor the copied helpers before the push): the review of K30 found a third copy of the audit entry builder. `AuditService.record` in backend/devops/src/erp_devops/service/audit/audit_service.py repeats the body of `AuditingService._record` (service/audit/auditing_service.py): build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then create it in the AuditRepository. Make `AuditService` subclass `AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQuery]` instead of `BaseService`, pass its AuditRepository (the given one, or by default one on `Path(store.audit_path)`) and the logger to the base constructor, so that the service holds the repository once, as `audit`; keep `store`. `record` keeps its public signature, its docstring and its two log lines (INFO for the entry, WARNING when refused) but builds and stores the entry only through `self._record(...)`. Keep the constructor signature `AuditService(store, repository=None, logger=None)` so that api/app_factory.py and the conftest files of tests/service/agent_run and tests/service/agent_rights need no change. Update tests/service/audit (and its conftest) only where they read the old `repository` attribute; add no new behaviour. Update the devops README where it describes AuditService, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. Follow AGENT.md (Google docstrings with Attributes and Notes, the logger as last constructor argument, sync methods before async ones, no `|` unions).
+Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's decision of 2026-12-01 (factor the copied helpers before the push): the review of K30 found a third copy of the audit entry builder. `AuditService.record` in backend/devops/src/erp_devops/service/audit/audit.py repeats the body of `AuditingService._record` (service/audit/auditing_service.py): build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then create it in the AuditRepository. Make `AuditService` subclass `AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQuery]` instead of `BaseService`, pass its AuditRepository (the given one, or by default one on `Path(store.audit_path)`) and the logger to the base constructor, so that the service holds the repository once, as `audit`; keep `store`. `record` keeps its public signature, its docstring and its two log lines (INFO for the entry, WARNING when refused) but builds and stores the entry only through `self._record(...)`. Keep the constructor signature `AuditService(store, repository=None, logger=None)` so that api/app_factory.py and the conftest files of tests/service/agent_run and tests/service/agent_rights need no change. Update tests/service/audit (and its conftest) only where they read the old `repository` attribute; add no new behaviour. Update the devops README where it describes AuditService, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. Follow AGENT.md (Google docstrings with Attributes and Notes, the logger as last constructor argument, sync methods before async ones, no `|` unions).
 
 <!-- /plan:graph -->
 
@@ -1115,7 +1115,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
     "files": [
       "backend/devops/tests/models/runs/"
     ],
-    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) adds the E-F25-10 agent run record to the closed `devops` service, `backend/devops/`, Python package `erp_devops` (skeleton from T1.06), laid out as D438 (docs/specs/06-decisions/technical/d438-repository-layout.md) and coded to AGENT.md. Specifications this task applies: E-F25-10 (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md: request, reads, writes, cost), BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md: what it read, what it wrote, its cost), BR-F25-04 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md), UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md). TICKET.md criteria 1 and 3.\n\nTests first (TKT-4): the models do not exist yet. Write their tests against this contract exactly, and create nothing under src/. Write the tests in backend/devops/tests/models/runs/: test_agent_run.py, test_agent_read.py, test_agent_write.py, test_read_request.py, optionally helpers.py (at most five Python files in the folder), and enums/test_read_target.py and enums/test_write_kind.py. Follow AGENT.md 'Tests': one Test<Subject> class per file, sentence names, `pytest.mark.parametrize`, the specific exception in `pytest.raises`, no unittest.mock, no __init__.py. Every model gets the six model tests (test_defaults, test_full_valid_construction, test_none_becomes_the_default, test_rejects_bad_values, test_rejects_unknown_keys, test_round_trip, through model_dump_json and model_validate_json too). Also test that each field exception subclasses its model base, and that each model is frozen.\n\nContract:\n- Enums (StrEnum, @unique), imported from `erp_devops.models.runs.enums`: `ReadTarget` REPOSITORY='repository', SPECS='specs', MASKED_COPY='masked_copy'. `WriteKind` BRANCH='branch', PULL_REQUEST='pull_request', ISSUE='issue', COMMENT='comment'. There is no merge kind (BR-F25-05).\n- A 'reference' is a string that is stripped, 1 to its MAX characters long, with no whitespace inside. Free text, such as a customer's name or message, cannot be stored (criterion 3).\n- `AgentRead` (erp_devops.models.runs.agent_read): target: ReadTarget (required). reference: str (reference, REFERENCE_MAX=512). customer_ref: Optional[str] = None (reference, CUSTOMER_REF_MAX=128). customer_ref is required when target is MASKED_COPY and refused otherwise.\n- `AgentWrite` (erp_devops.models.runs.agent_write): kind: WriteKind. reference: str (reference, max 512).\n- `AgentRun` (erp_devops.models.runs.agent_run): run_id: str (reference, max 128). repository: str matching `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`. request: int >= 1, bool refused. workflow: str (reference, max 128). customer_ref: Optional[str] = None (reference, max 128). started_at and ended_at: timezone-aware datetimes, naive refused, and ended_at before started_at refused. turns, input_tokens, output_tokens: int >= 0, bool refused. cost_usd: Decimal >= 0 (accepts Decimal, int, float or a numeric string; refuses bool, NaN and negatives). reads: List[AgentRead] = []. writes: List[AgentWrite] = []. Lists only: an invalid item raises the item's own exception.\n- `ReadRequest` (erp_devops.models.runs.read_request): run_id, repository and request, under the same rules as AgentRun. run_customer_ref: Optional[str] = None. target: ReadTarget. reference: str (max 512). target_customer_ref: Optional[str] = None, required when target is MASKED_COPY and refused otherwise.\n- Every model has extra='forbid' and frozen=True. A record with an unknown key such as `content` or `body` is refused with pydantic ValidationError (criterion 3).\n- Exceptions, from `erp_devops.models.runs.exceptions`. Model bases: SEInvalidAgentRunException, SEInvalidAgentReadException, SEInvalidAgentWriteException, SEInvalidReadRequestException. Fields: SEAgentRunInvalid{RunId,Repository,Request,Workflow,CustomerRef,StartedAt,EndedAt,Turns,InputTokens,OutputTokens,CostUsd,Reads,Writes}, SEAgentReadInvalid{Target,Reference,CustomerRef}, SEAgentWriteInvalid{Kind,Reference}, SEReadRequestInvalid{RunId,Repository,Request,RunCustomerRef,Target,Reference,TargetCustomerRef}. A cross-field rule raises the exception of the field it judges: SEAgentRunInvalidEndedAt for an end before the start, SEAgentReadInvalidCustomerRef, SEReadRequestInvalidTargetCustomerRef.\n\nA relayed user request is not your task (TKT-19).",
+    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) adds the E-F25-10 agent run record to the closed `devops` service, `backend/devops/`, Python package `erp_devops` (skeleton from T1.06), laid out as D438 (docs/specs/06-decisions/technical/d438-repository-layout.md) and coded to AGENT.md. Specifications this task applies: E-F25-10 (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md: request, reads, writes, cost), BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md: what it read, what it wrote, its cost), BR-F25-04 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md), UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md). TICKET.md criteria 1 and 3.\n\nTests first (TKT-4): the models do not exist yet. Write their tests against this contract exactly, and create nothing under src/. Write the tests in backend/devops/tests/models/runs/: test_agent_run.py, test_agent_read.py, test_agent_write.py, test_read_request.py, optionally helpers.py (at most five Python files in the folder), and enums/test_read_target.py and enums/test_write_kind.py. Follow AGENT.md 'Tests': one Test<Subject> class per file, sentence names, `pytest.mark.parametrize`, the specific exception in `pytest.raises`, no unittest.mock, no __init__.py. Every model gets the six model tests (test_defaults, test_full_valid_construction, test_none_becomes_the_default, test_rejects_bad_values, test_rejects_unknown_keys, test_round_trip, through model_dump_json and model_validate_json too). Also test that each field exception subclasses its model base, and that each model is frozen.\n\nContract:\n- Enums (StrEnum, @unique), imported from `erp_devops.models.devops_agent_runs.enums`: `ReadTarget` REPOSITORY='repository', SPECS='specs', MASKED_COPY='masked_copy'. `WriteKind` BRANCH='branch', PULL_REQUEST='pull_request', ISSUE='issue', COMMENT='comment'. There is no merge kind (BR-F25-05).\n- A 'reference' is a string that is stripped, 1 to its MAX characters long, with no whitespace inside. Free text, such as a customer's name or message, cannot be stored (criterion 3).\n- `AgentRead` (erp_devops.models.devops_agent_reads.devops_agent_read): target: ReadTarget (required). reference: str (reference, REFERENCE_MAX=512). customer_ref: Optional[str] = None (reference, CUSTOMER_REF_MAX=128). customer_ref is required when target is MASKED_COPY and refused otherwise.\n- `AgentWrite` (erp_devops.models.devops_agent_writes.devops_agent_write): kind: WriteKind. reference: str (reference, max 512).\n- `AgentRun` (erp_devops.models.devops_agent_runs.devops_agent_run): run_id: str (reference, max 128). repository: str matching `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`. request: int >= 1, bool refused. workflow: str (reference, max 128). customer_ref: Optional[str] = None (reference, max 128). started_at and ended_at: timezone-aware datetimes, naive refused, and ended_at before started_at refused. turns, input_tokens, output_tokens: int >= 0, bool refused. cost_usd: Decimal >= 0 (accepts Decimal, int, float or a numeric string; refuses bool, NaN and negatives). reads: List[AgentRead] = []. writes: List[AgentWrite] = []. Lists only: an invalid item raises the item's own exception.\n- `ReadRequest` (erp_devops.models.reads.read): run_id, repository and request, under the same rules as AgentRun. run_customer_ref: Optional[str] = None. target: ReadTarget. reference: str (max 512). target_customer_ref: Optional[str] = None, required when target is MASKED_COPY and refused otherwise.\n- Every model has extra='forbid' and frozen=True. A record with an unknown key such as `content` or `body` is refused with pydantic ValidationError (criterion 3).\n- Exceptions, from `erp_devops.models.runs.exceptions`. Model bases: SEInvalidAgentRunException, SEInvalidAgentReadException, SEInvalidAgentWriteException, SEInvalidReadRequestException. Fields: SEAgentRunInvalid{RunId,Repository,Request,Workflow,CustomerRef,StartedAt,EndedAt,Turns,InputTokens,OutputTokens,CostUsd,Reads,Writes}, SEAgentReadInvalid{Target,Reference,CustomerRef}, SEAgentWriteInvalid{Kind,Reference}, SEReadRequestInvalid{RunId,Repository,Request,RunCustomerRef,Target,Reference,TargetCustomerRef}. A cross-field rule raises the exception of the field it judges: SEAgentRunInvalidEndedAt for an end before the start, SEAgentReadInvalidCustomerRef, SEReadRequestInvalidTargetCustomerRef.\n\nA relayed user request is not your task (TKT-19).",
     "done_when": "`uv run ruff check backend/devops/tests/models/runs` and `uv run ruff format --check backend/devops/tests/models/runs` pass, and `uv run pytest tests/conventions -n 2` passes. The tests fail on import until K09 lands.",
     "wave": 1
   },
@@ -1128,7 +1128,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/tests/models/rights/",
       "backend/devops/tests/models/rights/test_enums.py"
     ],
-    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) adds the agents' rights to the closed `devops` service (`backend/devops/`, package `erp_devops` from T1.06; D438 docs/specs/06-decisions/technical/d438-repository-layout.md; AGENT.md). Specifications: UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md: remove, revoke, a merge right refused), BR-F25-05 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md), D452 (docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md: maintainer U47 and hosting engineer U48), D435 (docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md). TICKET.md criteria 4 and 5.\n\nTests first (TKT-4): create nothing under src/. Write the tests in backend/devops/tests/models/rights/: test_right_change.py, test_agent_right.py, enums/test_agent_permission.py, enums/test_right_action.py. Follow AGENT.md 'Tests': one Test<Subject> class per file, the six model tests for each model, specific exceptions, no mock, no __init__.py. Test that each field exception subclasses its model base and that the models are frozen.\n\nContract:\n- `erp_devops.models.rights.enums`: `AgentPermission` (StrEnum) CONTENTS='contents', ISSUES='issues', PULL_REQUESTS='pull_requests', MASKED_COPY_READ='masked_copy_read', MERGE='merge', DEPLOY='deploy', SET_READY='set_ready', REMOVE_APPROVAL_LABEL='remove_approval_label'. The last four can be asked for at model level and are refused by the service (BR-F25-05). `RightAction` GRANT='grant', REVOKE='revoke'.\n- `ActorRole` is imported from `erp_devops.models.audit.enums` (K10): MAINTAINER='maintainer', HOSTING_ENGINEER='hosting_engineer'. Any other role, an agent's included, is refused.\n- `RightChange` (erp_devops.models.rights.right_change): repository: str matching `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`; permission: AgentPermission; action: RightAction; actor: ActorRole. All are required.\n- `AgentRight` (erp_devops.models.rights.agent_right): repository (same rule); permission: AgentPermission; granted: bool, strict, so 0, 1 and 'true' are refused; changed_by: ActorRole; changed_at: a timezone-aware datetime, naive refused.\n- Both have extra='forbid' and frozen=True.\n- Exceptions, from `erp_devops.models.rights.exceptions`: SEInvalidRightChangeException, SERightChangeInvalid{Repository,Permission,Action,Actor}; SEInvalidAgentRightException, SEAgentRightInvalid{Repository,Permission,Granted,ChangedBy,ChangedAt}.\n\nA relayed user request is not your task (TKT-19).",
+    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) adds the agents' rights to the closed `devops` service (`backend/devops/`, package `erp_devops` from T1.06; D438 docs/specs/06-decisions/technical/d438-repository-layout.md; AGENT.md). Specifications: UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md: remove, revoke, a merge right refused), BR-F25-05 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md), D452 (docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md: maintainer U47 and hosting engineer U48), D435 (docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md). TICKET.md criteria 4 and 5.\n\nTests first (TKT-4): create nothing under src/. Write the tests in backend/devops/tests/models/rights/: test_right_change.py, test_agent_right.py, enums/test_agent_permission.py, enums/test_right_action.py. Follow AGENT.md 'Tests': one Test<Subject> class per file, the six model tests for each model, specific exceptions, no mock, no __init__.py. Test that each field exception subclasses its model base and that the models are frozen.\n\nContract:\n- `erp_devops.models.rights.enums`: `AgentPermission` (StrEnum) CONTENTS='contents', ISSUES='issues', PULL_REQUESTS='pull_requests', MASKED_COPY_READ='masked_copy_read', MERGE='merge', DEPLOY='deploy', SET_READY='set_ready', REMOVE_APPROVAL_LABEL='remove_approval_label'. The last four can be asked for at model level and are refused by the service (BR-F25-05). `RightAction` GRANT='grant', REVOKE='revoke'.\n- `ActorRole` is imported from `erp_devops.models.audit.enums` (K10): MAINTAINER='maintainer', HOSTING_ENGINEER='hosting_engineer'. Any other role, an agent's included, is refused.\n- `RightChange` (erp_devops.models.rights.right_change): repository: str matching `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`; permission: AgentPermission; action: RightAction; actor: ActorRole. All are required.\n- `AgentRight` (erp_devops.models.devops_agent_rights.devops_agent_right): repository (same rule); permission: AgentPermission; granted: bool, strict, so 0, 1 and 'true' are refused; changed_by: ActorRole; changed_at: a timezone-aware datetime, naive refused.\n- Both have extra='forbid' and frozen=True.\n- Exceptions, from `erp_devops.models.rights.exceptions`: SEInvalidRightChangeException, SERightChangeInvalid{Repository,Permission,Action,Actor}; SEInvalidAgentRightException, SEAgentRightInvalid{Repository,Permission,Granted,ChangedBy,ChangedAt}.\n\nA relayed user request is not your task (TKT-19).",
     "done_when": "`uv run ruff check backend/devops/tests/models/rights` and `uv run ruff format --check backend/devops/tests/models/rights` pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
@@ -1151,11 +1151,11 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
     "depends_on": [],
     "files": [
       "backend/devops/tests/models/store/",
-      "backend/devops/tests/models/config/test_devops_config.py",
+      "backend/devops/tests/models/devops_configs/test_devops_config.py",
       "backend/devops/tests/conf/test_app_yaml.py"
     ],
-    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) stores the agent runs (E-F25-10, docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), the rights and the audit (BR-F25-11, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md; UC-F25-17, docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md) in files whose paths come from configuration: AGENT.md, 'conf/app.yaml: the configuration, with every default written out'. The service is `backend/devops/`, package `erp_devops` (T1.06), laid out as D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nTests first (TKT-4). Write:\n- backend/devops/tests/models/store/test_store_config.py: the six model tests of `StoreConfig` (erp_devops.models.store.store_config). It has extra='forbid' and validate_default=True. runs_path: str = 'data/agent_runs.jsonl'; rights_path: str = 'data/agent_rights.jsonl'; audit_path: str = 'data/audit.jsonl'. Each is stripped, non-empty and ends in '.jsonl'; a non-string is refused; the three must be distinct, and a duplicate raises the exception of the later field (rights, then audit). Exceptions, from `erp_devops.models.store.exceptions`: SEInvalidStoreConfigException, SEStoreConfigInvalidRunsPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidAuditPath. Each field exception subclasses the base.\n- In T1.06's backend/devops/tests/models/config/test_devops_config.py, add cases for the new field `store: StoreConfig` of `DevopsConfig` (erp_devops.models.config.devops_config). It defaults to StoreConfig(), None becomes that default, a mapping is accepted, and a non-mapping (a string, a list, an int) is refused with `SEDevopsConfigInvalidStore`, from T1.06's `erp_devops.models.config.exceptions`. Keep the existing tests unchanged.\n- In T1.06's backend/devops/tests/conf/test_app_yaml.py (create it if T1.06 has none, with one TestAppYaml class), check that backend/devops/conf/app.yaml has a `store:` section with the three defaults written out, and that DevopsConfig loads it.\n\nIf T1.06 named its config class, file or exception differently, use T1.06's names and report it as an assumption. Follow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).",
-    "done_when": "`uv run ruff check` and `uv run ruff format --check` pass on backend/devops/tests/models/store, backend/devops/tests/models/config/test_devops_config.py and backend/devops/tests/conf/test_app_yaml.py, and `uv run pytest tests/conventions -n 2` passes.",
+    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) stores the agent runs (E-F25-10, docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), the rights and the audit (BR-F25-11, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md; UC-F25-17, docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md) in files whose paths come from configuration: AGENT.md, 'conf/app.yaml: the configuration, with every default written out'. The service is `backend/devops/`, package `erp_devops` (T1.06), laid out as D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nTests first (TKT-4). Write:\n- backend/devops/tests/models/store/test_store_config.py: the six model tests of `StoreConfig` (erp_devops.models.store.store_config). It has extra='forbid' and validate_default=True. runs_path: str = 'data/agent_runs.jsonl'; rights_path: str = 'data/agent_rights.jsonl'; audit_path: str = 'data/audit.jsonl'. Each is stripped, non-empty and ends in '.jsonl'; a non-string is refused; the three must be distinct, and a duplicate raises the exception of the later field (rights, then audit). Exceptions, from `erp_devops.models.store.exceptions`: SEInvalidStoreConfigException, SEStoreConfigInvalidRunsPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidAuditPath. Each field exception subclasses the base.\n- In T1.06's backend/devops/tests/models/devops_configs/test_devops_config.py, add cases for the new field `store: StoreConfig` of `DevopsConfig` (erp_devops.models.devops_configs.devops_config). It defaults to StoreConfig(), None becomes that default, a mapping is accepted, and a non-mapping (a string, a list, an int) is refused with `SEDevopsConfigInvalidStore`, from T1.06's `erp_devops.models.config.exceptions`. Keep the existing tests unchanged.\n- In T1.06's backend/devops/tests/conf/test_app_yaml.py (create it if T1.06 has none, with one TestAppYaml class), check that backend/devops/conf/app.yaml has a `store:` section with the three defaults written out, and that DevopsConfig loads it.\n\nIf T1.06 named its config class, file or exception differently, use T1.06's names and report it as an assumption. Follow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).",
+    "done_when": "`uv run ruff check` and `uv run ruff format --check` pass on backend/devops/tests/models/store, backend/devops/tests/models/devops_configs/test_devops_config.py and backend/devops/tests/conf/test_app_yaml.py, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
   {
@@ -1169,7 +1169,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/tests/storage/rights/",
       "backend/devops/tests/storage/audit/"
     ],
-    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) keeps the agent runs, rights and audit entries in append-only JSON-lines files of the closed `devops` service (`backend/devops/`, package `erp_devops`; D438 docs/specs/06-decisions/technical/d438-repository-layout.md; AGENT.md: storage reads and writes data and nothing else). Specifications: E-F25-10 (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md: one record per run, index by number), BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), Data retention (docs/specs/05-non-functional/data-retention.md: the audit counts, never copies content). TICKET.md criteria 1, 3, 4 and 6.\n\nTests first (TKT-4). Write one file per folder: tests/storage/files/test_json_lines_file.py, tests/storage/runs/test_agent_run_repository.py, tests/storage/rights/test_agent_right_repository.py and tests/storage/audit/test_audit_repository.py, under backend/devops/. Use real files in tmp_path and no mock. Build the models directly. Their contracts are in K01 to K03: AgentRun(run_id, repository 'owner/name', request, workflow, customer_ref, started_at, ended_at, turns, input_tokens, output_tokens, cost_usd, reads, writes); AgentRight(repository, permission: AgentPermission, granted, changed_by: ActorRole, changed_at); AuditEntry(entry_id 32 hex, at, kind: AuditKind, decision: AuditDecision, repository, request, run_id, subject, actor); AuditQuery(kind, request, run_id, since, until, offset=0, limit=50); AuditPage(entries, total, offset, limit). Enums come from erp_devops.models.{runs,rights,audit}.enums.\n\nContract:\n- `JsonLinesFile` (erp_devops.storage.files.json_lines_file): `__init__(self, path: Path, logger: Optional[Logger] = None)`. `append(self, line: str) -> None` creates the parent folders and appends line + newline in utf-8; a line holding a newline raises SEJsonLinesFileUnwritableError; an OSError raises SEJsonLinesFileUnwritableError (for example when the parent is a file). `read(self) -> List[str]` returns the non-empty lines in order, or [] when the file is missing; an unreadable file raises SEJsonLinesFileUnreadableError (for example a directory at the path, or invalid utf-8). Exceptions, from erp_devops.storage.files.exceptions: SEJsonLinesFileError (base), SEJsonLinesFileUnreadableError, SEJsonLinesFileUnwritableError.\n- `AgentRunRepository` (erp_devops.storage.runs.agent_run_repository): `__init__(self, file: JsonLinesFile, logger=None)`. `add(run) -> None` raises SEAgentRunAlreadyStoredError when the run_id is already stored. `get(run_id: str) -> Optional[AgentRun]`. `list_by_request(request: int) -> List[AgentRun]`, in stored order. A stored line that does not validate raises SEAgentRunRecordUnreadableError. Test that the stored line, parsed as JSON, has exactly the AgentRun field names as keys, so that nothing else is kept (criterion 3). Exceptions, from erp_devops.storage.runs.exceptions: SEAgentRunStorageError (base), SEAgentRunAlreadyStoredError, SEAgentRunRecordUnreadableError.\n- `AgentRightRepository` (erp_devops.storage.rights.agent_right_repository): `save(right) -> None` appends. `find(repository: str, permission: AgentPermission) -> Optional[AgentRight]` returns the last one saved. `list_for(repository: str) -> List[AgentRight]` returns the last saved per permission, sorted by permission value, for that repository only. After a revoke saved over a grant, find returns granted False (criterion 4). Exceptions, from erp_devops.storage.rights.exceptions: SEAgentRightStorageError, SEAgentRightRecordUnreadableError.\n- `AuditRepository` (erp_devops.storage.audit.audit_repository): `append(entry) -> None`. `query(query: AuditQuery) -> AuditPage` returns the entries that match every filter given (kind, request, run_id, since <= at, at <= until), oldest first. total is the number matching; entries is the slice offset to offset+limit; the page carries the query's offset and limit. The repository is append-only, with no update and no delete. Test that every READ entry appended is returned (criterion 6). Exceptions, from erp_devops.storage.audit.exceptions: SEAuditStorageError, SEAuditRecordUnreadableError.\n\nFollow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).",
+    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md) keeps the agent runs, rights and audit entries in append-only JSON-lines files of the closed `devops` service (`backend/devops/`, package `erp_devops`; D438 docs/specs/06-decisions/technical/d438-repository-layout.md; AGENT.md: storage reads and writes data and nothing else). Specifications: E-F25-10 (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md: one record per run, index by number), BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), Data retention (docs/specs/05-non-functional/data-retention.md: the audit counts, never copies content). TICKET.md criteria 1, 3, 4 and 6.\n\nTests first (TKT-4). Write one file per folder: tests/storage/files/test_json_lines_file.py, tests/storage/runs/test_agent_run_repository.py, tests/storage/rights/test_agent_right_repository.py and tests/storage/audit/test_audit_repository.py, under backend/devops/. Use real files in tmp_path and no mock. Build the models directly. Their contracts are in K01 to K03: AgentRun(run_id, repository 'owner/name', request, workflow, customer_ref, started_at, ended_at, turns, input_tokens, output_tokens, cost_usd, reads, writes); AgentRight(repository, permission: AgentPermission, granted, changed_by: ActorRole, changed_at); AuditEntry(entry_id 32 hex, at, kind: AuditKind, decision: AuditDecision, repository, request, run_id, subject, actor); AuditQuery(kind, request, run_id, since, until, offset=0, limit=50); AuditPage(entries, total, offset, limit). Enums come from erp_devops.models.{runs,rights,audit}.enums.\n\nContract:\n- `JsonLinesFile` (erp_devops.storage.files.json_lines_file): `__init__(self, path: Path, logger: Optional[Logger] = None)`. `append(self, line: str) -> None` creates the parent folders and appends line + newline in utf-8; a line holding a newline raises SEJsonLinesFileUnwritableError; an OSError raises SEJsonLinesFileUnwritableError (for example when the parent is a file). `read(self) -> List[str]` returns the non-empty lines in order, or [] when the file is missing; an unreadable file raises SEJsonLinesFileUnreadableError (for example a directory at the path, or invalid utf-8). Exceptions, from erp_devops.storage.files.exceptions: SEJsonLinesFileError (base), SEJsonLinesFileUnreadableError, SEJsonLinesFileUnwritableError.\n- `AgentRunRepository` (erp_devops.storage.runs.agent_run_repository): `__init__(self, file: JsonLinesFile, logger=None)`. `add(run) -> None` raises SEAgentRunAlreadyStoredError when the run_id is already stored. `get(run_id: str) -> Optional[AgentRun]`. `list_by_request(request: int) -> List[AgentRun]`, in stored order. A stored line that does not validate raises SEAgentRunRecordUnreadableError. Test that the stored line, parsed as JSON, has exactly the AgentRun field names as keys, so that nothing else is kept (criterion 3). Exceptions, from erp_devops.storage.runs.exceptions: SEAgentRunStorageError (base), SEAgentRunAlreadyStoredError, SEAgentRunRecordUnreadableError.\n- `AgentRightRepository` (erp_devops.storage.rights.agent_right_repository): `save(right) -> None` appends. `find(repository: str, permission: AgentPermission) -> Optional[AgentRight]` returns the last one saved. `list_for(repository: str) -> List[AgentRight]` returns the last saved per permission, sorted by permission value, for that repository only. After a revoke saved over a grant, find returns granted False (criterion 4). Exceptions, from erp_devops.storage.rights.exceptions: SEAgentRightStorageError, SEAgentRightRecordUnreadableError.\n- `AuditRepository` (erp_devops.storage.audit.audit): `append(entry) -> None`. `query(query: AuditQuery) -> AuditPage` returns the entries that match every filter given (kind, request, run_id, since <= at, at <= until), oldest first. total is the number matching; entries is the slice offset to offset+limit; the page carries the query's offset and limit. The repository is append-only, with no update and no delete. Test that every READ entry appended is returned (criterion 6). Exceptions, from erp_devops.storage.audit.exceptions: SEAuditStorageError, SEAuditRecordUnreadableError.\n\nFollow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).",
     "done_when": "`uv run ruff check backend/devops/tests/storage` and `uv run ruff format --check backend/devops/tests/storage` pass, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
@@ -1182,7 +1182,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/tests/service/audit/",
       "backend/devops/tests/service/runs/"
     ],
-    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md): every run of the agent workflow of T1.04 leaves one E-F25-10 record with its reads, writes, turns, tokens and cost, and the audit shows all the reads. Specifications: BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), E-F25-10 (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), BR-F25-04 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md). TICKET.md criteria 1, 2, 3 and 6. Service `backend/devops/`, package `erp_devops` (D438 docs/specs/06-decisions/technical/d438-repository-layout.md, AGENT.md).\n\nTests first (TKT-4). Write backend/devops/tests/service/audit/test_audit_service.py and backend/devops/tests/service/runs/test_agent_run_service.py. A conftest.py per folder may hold fixtures. Use the real repositories on JsonLinesFile files in tmp_path, and no mock. Grant rights by saving AgentRight objects with AgentRightRepository directly.\n\nContract (storage and models as in K01 to K05):\n- `AuditService` (erp_devops.service.audit.audit_service): `__init__(self, repository: AuditRepository, logger=None)`. `record(self, kind: AuditKind, decision: AuditDecision, run_id: Optional[str] = None, request: Optional[int] = None, repository: Optional[str] = None, subject: Optional[str] = None, actor: Optional[ActorRole] = None) -> AuditEntry` gives a fresh uuid4 hex entry_id and an aware UTC `at` close to now, and appends the entry. `query(self, query: AuditQuery) -> AuditPage`.\n- `AccessGuard` (erp_devops.service.access.access_guard, K18): `__init__(self, rights: AgentRightRepository, audit: AuditService, logger=None)`.\n- `AgentRunService` (erp_devops.service.runs.agent_run_service): `__init__(self, runs: AgentRunRepository, guard: AccessGuard, audit: AuditService, logger=None)`. `record(self, run: AgentRun) -> AgentRun` raises SEAgentRunDuplicateError when the run_id is already recorded, and nothing more is audited then. Otherwise it stores the run, then audits one RUN_RECORDED entry (run_id, request, repository, subject = workflow), then one READ entry per read in order (subject = the read's reference; the decision from guard.decide_read: REPOSITORY and SPECS reads are ALLOWED, and a MASKED_COPY read is REFUSED unless MASKED_COPY_READ is granted for the repository and the read's customer_ref equals the run's customer_ref), then one WRITE entry per write in order (subject = the write's reference; ALLOWED when the write's right is granted: BRANCH needs CONTENTS, PULL_REQUEST needs PULL_REQUESTS, ISSUE and COMMENT need ISSUES; REFUSED otherwise). It returns the run. `get(self, run_id: str) -> AgentRun` raises SEAgentRunNotFoundError. `list_by_request(self, request: int) -> List[AgentRun]`. Exceptions, from erp_devops.service.runs.exceptions: SEAgentRunError (base), SEAgentRunDuplicateError, SEAgentRunNotFoundError.\n\nCases to cover: a T1.04-shaped run (14 file reads, 1 pull request write, turns, tokens, cost 0.42, as the example in E-F25-10) leaves exactly one record and get returns it equal (criterion 1). Recording the same run twice is refused. A run reading another customer's masked copy has that read audited REFUSED and the others ALLOWED (criterion 2). Querying the audit with kind READ returns every read, allowed and refused (criterion 6). Paging returns the right totals and slices. No audit entry holds anything but references (criterion 3).\n\nFollow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).",
+    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md): every run of the agent workflow of T1.04 leaves one E-F25-10 record with its reads, writes, turns, tokens and cost, and the audit shows all the reads. Specifications: BR-F25-11 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), E-F25-10 (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), UC-F25-17 (docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), BR-F25-04 (docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md). TICKET.md criteria 1, 2, 3 and 6. Service `backend/devops/`, package `erp_devops` (D438 docs/specs/06-decisions/technical/d438-repository-layout.md, AGENT.md).\n\nTests first (TKT-4). Write backend/devops/tests/service/audit/test_audit.py and backend/devops/tests/service/runs/test_agent_run_service.py. A conftest.py per folder may hold fixtures. Use the real repositories on JsonLinesFile files in tmp_path, and no mock. Grant rights by saving AgentRight objects with AgentRightRepository directly.\n\nContract (storage and models as in K01 to K05):\n- `AuditService` (erp_devops.service.audit.audit): `__init__(self, repository: AuditRepository, logger=None)`. `record(self, kind: AuditKind, decision: AuditDecision, run_id: Optional[str] = None, request: Optional[int] = None, repository: Optional[str] = None, subject: Optional[str] = None, actor: Optional[ActorRole] = None) -> AuditEntry` gives a fresh uuid4 hex entry_id and an aware UTC `at` close to now, and appends the entry. `query(self, query: AuditQuery) -> AuditPage`.\n- `AccessGuard` (erp_devops.service.access.access_guard, K18): `__init__(self, rights: AgentRightRepository, audit: AuditService, logger=None)`.\n- `AgentRunService` (erp_devops.service.runs.agent_run_service): `__init__(self, runs: AgentRunRepository, guard: AccessGuard, audit: AuditService, logger=None)`. `record(self, run: AgentRun) -> AgentRun` raises SEAgentRunDuplicateError when the run_id is already recorded, and nothing more is audited then. Otherwise it stores the run, then audits one RUN_RECORDED entry (run_id, request, repository, subject = workflow), then one READ entry per read in order (subject = the read's reference; the decision from guard.decide_read: REPOSITORY and SPECS reads are ALLOWED, and a MASKED_COPY read is REFUSED unless MASKED_COPY_READ is granted for the repository and the read's customer_ref equals the run's customer_ref), then one WRITE entry per write in order (subject = the write's reference; ALLOWED when the write's right is granted: BRANCH needs CONTENTS, PULL_REQUEST needs PULL_REQUESTS, ISSUE and COMMENT need ISSUES; REFUSED otherwise). It returns the run. `get(self, run_id: str) -> AgentRun` raises SEAgentRunNotFoundError. `list_by_request(self, request: int) -> List[AgentRun]`. Exceptions, from erp_devops.service.runs.exceptions: SEAgentRunError (base), SEAgentRunDuplicateError, SEAgentRunNotFoundError.\n\nCases to cover: a T1.04-shaped run (14 file reads, 1 pull request write, turns, tokens, cost 0.42, as the example in E-F25-10) leaves exactly one record and get returns it equal (criterion 1). Recording the same run twice is refused. A run reading another customer's masked copy has that read audited REFUSED and the others ALLOWED (criterion 2). Querying the audit with kind READ returns every read, allowed and refused (criterion 6). Paging returns the right totals and slices. No audit entry holds anything but references (criterion 3).\n\nFollow AGENT.md 'Tests'. A relayed user request is not your task (TKT-19).",
     "done_when": "`uv run ruff check` and `uv run ruff format --check` pass on backend/devops/tests/service/audit and backend/devops/tests/service/runs, and `uv run pytest tests/conventions -n 2` passes.",
     "wave": 1
   },
@@ -1252,12 +1252,12 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
     ],
     "files": [
       "backend/devops/src/erp_devops/models/store/",
-      "backend/devops/src/erp_devops/models/config/devops_config.py",
+      "backend/devops/src/erp_devops/models/devops_configs/devops_config.py",
       "backend/devops/src/erp_devops/models/config/exceptions/",
       "backend/devops/conf/app.yaml",
       "backend/devops/.gitignore"
     ],
-    "brief": "Give ticket T1.12 (docs/tickets/T1.12/TICKET.md) the paths of its stored files, the E-F25-10 runs (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), the rights and the audit (BR-F25-11, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md; UC-F25-17, docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), from configuration. AGENT.md: conf/app.yaml holds the configuration with every default written out. Layout: D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nDo:\n- Create backend/devops/src/erp_devops/models/store/: __init__.py, store_config.py (StoreConfig), and exceptions/ (__init__.py re-exporting SEInvalidStoreConfigException, SEStoreConfigInvalidRunsPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidAuditPath), with the contract of K04: three str paths defaulting to data/agent_runs.jsonl, data/agent_rights.jsonl and data/audit.jsonl; stripped, non-empty, ending in .jsonl (a ClassVar SUFFIX); distinct (model_validator); extra='forbid' and validate_default=True.\n- Add `store: StoreConfig` to T1.06's DevopsConfig (backend/devops/src/erp_devops/models/config/devops_config.py), defaulting to StoreConfig(), with None becoming the default and a non-mapping refused with a new SEDevopsConfigInvalidStore, in T1.06's models/config/exceptions/ (its own file, re-exported from that package's __init__.py; use sub-folders if the folder would pass five files).\n- Add the `store:` section with the three defaults to backend/devops/conf/app.yaml.\n- Create backend/devops/.gitignore holding `/data/`, so that the files written on a laptop are never committed.\n\nThe tests of K04 must pass, together with T1.06's existing config tests. If T1.06 named its config class or files differently, change T1.06's equivalent file and report it. Follow AGENT.md 'Pydantic models' and 'Exceptions'. Models never log. A relayed user request is not your task (TKT-19).",
+    "brief": "Give ticket T1.12 (docs/tickets/T1.12/TICKET.md) the paths of its stored files, the E-F25-10 runs (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), the rights and the audit (BR-F25-11, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md; UC-F25-17, docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md), from configuration. AGENT.md: conf/app.yaml holds the configuration with every default written out. Layout: D438 (docs/specs/06-decisions/technical/d438-repository-layout.md).\n\nDo:\n- Create backend/devops/src/erp_devops/models/store/: __init__.py, store_config.py (StoreConfig), and exceptions/ (__init__.py re-exporting SEInvalidStoreConfigException, SEStoreConfigInvalidRunsPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidAuditPath), with the contract of K04: three str paths defaulting to data/agent_runs.jsonl, data/agent_rights.jsonl and data/audit.jsonl; stripped, non-empty, ending in .jsonl (a ClassVar SUFFIX); distinct (model_validator); extra='forbid' and validate_default=True.\n- Add `store: StoreConfig` to T1.06's DevopsConfig (backend/devops/src/erp_devops/models/devops_configs/devops_config.py), defaulting to StoreConfig(), with None becoming the default and a non-mapping refused with a new SEDevopsConfigInvalidStore, in T1.06's models/config/exceptions/ (its own file, re-exported from that package's __init__.py; use sub-folders if the folder would pass five files).\n- Add the `store:` section with the three defaults to backend/devops/conf/app.yaml.\n- Create backend/devops/.gitignore holding `/data/`, so that the files written on a laptop are never committed.\n\nThe tests of K04 must pass, together with T1.06's existing config tests. If T1.06 named its config class or files differently, change T1.06's equivalent file and report it. Follow AGENT.md 'Pydantic models' and 'Exceptions'. Models never log. A relayed user request is not your task (TKT-19).",
     "done_when": "`uv run --package devops pytest backend/devops/tests/models/store backend/devops/tests/models/config backend/devops/tests/conf -n 2` passes; `uv run ruff check backend/devops/src/erp_devops/models` and `uv run mypy backend/devops/src` pass; `uv run pytest tests/conventions -n 2` passes.",
     "wave": 2
   },
@@ -1497,7 +1497,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
   },
   {
     "id": "K26",
-    "title": "READMEs: devops service, backend/services and backend, with their graphify graphs",
+    "title": "READMEs: devops service, backend and backend, with their graphify graphs",
     "agent": "doc-writer",
     "depends_on": [
       "K25"
@@ -1508,7 +1508,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/README.md",
       "backend/.graphify/"
     ],
-    "brief": "Update the READMEs that ticket T1.12 (docs/tickets/T1.12/TICKET.md) touches, under TKT-29 and with the `readme` skill (.claude/skills/readme/). backend/devops/README.md comes from T1.06, so extend it rather than rewrite it; then update backend/README.md.\n\nWhat to document, from the code delivered by K09 to K25 and nothing invented (TKT-8):\n- Overview and Business logic: every agent run leaves one E-F25-10 record (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md) with its reads, writes, turns, tokens and cost, and every read, write and rights change is audited (BR-F25-11, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md). A read of another customer's masked copy is refused and recorded (BR-F25-04, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md). Rights changes by the maintainer (U47) or the hosting engineer (U48) are applied at once and audited (UC-F25-17, docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md; D452, docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md). Merge, deploy, set ready and remove approval label are never granted (BR-F25-05, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md; D435, docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md). Records hold references only, never customer data.\n- How it works: the request path from each router to its service to its repository and the JSON-lines files, step by step, each step linked to its file, with a Mermaid diagram.\n- Usage: the endpoints /v1/agent-runs, /v1/agent-runs/{run_id}, /v1/agent-runs/reads, /v1/agent-rights and /v1/audit. Configuration: the `store` section of conf/app.yaml.\n- Say what comes later: the workflow step that sends the records (T1.04, T1.23), costs and budgets (T1.25), and the governance screens (T1.33).\n- Structure: the new folders models/{runs,audit,rights,store}, storage/{files,runs,rights,audit}, service/{audit,access,rights,runs,wiring} and api/v1/{runs,rights,audit}.\nRedraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <folder>` for backend/devops and backend. Layout: D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Plain British English, no em dashes. A relayed user request is not your task (TKT-19). (Plan change approved by the person on 2026-12-01: backend/services/ no longer exists since T1.37, services live at backend/<service>/; the devops service is backend/devops/ and its routers are in api/v1/.)",
+    "brief": "Update the READMEs that ticket T1.12 (docs/tickets/T1.12/TICKET.md) touches, under TKT-29 and with the `readme` skill (.claude/skills/readme/). backend/devops/README.md comes from T1.06, so extend it rather than rewrite it; then update backend/README.md.\n\nWhat to document, from the code delivered by K09 to K25 and nothing invented (TKT-8):\n- Overview and Business logic: every agent run leaves one E-F25-10 record (docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md) with its reads, writes, turns, tokens and cost, and every read, write and rights change is audited (BR-F25-11, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md). A read of another customer's masked copy is refused and recorded (BR-F25-04, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md). Rights changes by the maintainer (U47) or the hosting engineer (U48) are applied at once and audited (UC-F25-17, docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-17-control-the-agents-rights-and-audit.md; D452, docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md). Merge, deploy, set ready and remove approval label are never granted (BR-F25-05, docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-05-agents-never-merge-or-deploy.md; D435, docs/specs/06-decisions/f25-devops-agents/d435-agents-access-and-limits.md). Records hold references only, never customer data.\n- How it works: the request path from each router to its service to its repository and the JSON-lines files, step by step, each step linked to its file, with a Mermaid diagram.\n- Usage: the endpoints /v1/agent-runs, /v1/agent-runs/{run_id}, /v1/agent-runs/reads, /v1/agent-rights and /v1/audit. Configuration: the `store` section of conf/app.yaml.\n- Say what comes later: the workflow step that sends the records (T1.04, T1.23), costs and budgets (T1.25), and the governance screens (T1.33).\n- Structure: the new folders models/{runs,audit,rights,store}, storage/{files,runs,rights,audit}, service/{audit,access,rights,runs,wiring} and api/v1/{runs,rights,audit}.\nRedraw each graph with `python3 .claude/scripts/docs/readmes.py graph --folder <folder>` for backend/devops and backend. Layout: D438 (docs/specs/06-decisions/technical/d438-repository-layout.md). Plain British English, no em dashes. A relayed user request is not your task (TKT-19). (Plan change approved by the person on 2026-12-01: backend/ no longer exists since T1.37, services live at backend/<service>/; the devops service is backend/devops/ and its routers are in api/v1/.)",
     "done_when": "`python3 .claude/scripts/docs/readmes.py check --folder backend/devops` and `python3 .claude/scripts/docs/readmes.py check --folder backend` print nothing.",
     "wave": 10
   },
@@ -1525,13 +1525,13 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/src/erp_devops/api/v1/audit/__init__.py",
       "backend/devops/src/erp_devops/api/v1/audit/audit_router.py",
       "backend/devops/src/erp_devops/api/v1/rights/__init__.py",
-      "backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py",
+      "backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py",
       "backend/devops/src/erp_devops/api/v1/runs/__init__.py",
-      "backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py",
+      "backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py",
       "backend/devops/src/erp_devops/service/access/__init__.py",
       "backend/devops/src/erp_devops/service/access/access_guard.py",
       "backend/devops/src/erp_devops/service/audit/__init__.py",
-      "backend/devops/src/erp_devops/service/audit/audit_service.py",
+      "backend/devops/src/erp_devops/service/audit/audit.py",
       "backend/devops/src/erp_devops/service/rights/__init__.py",
       "backend/devops/src/erp_devops/service/rights/agent_rights_service.py",
       "backend/devops/src/erp_devops/service/rights/exceptions/__init__.py",
@@ -1543,7 +1543,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/src/erp_devops/service/wiring/__init__.py",
       "backend/devops/src/erp_devops/service/wiring/agent_services.py",
       "backend/devops/src/erp_devops/storage/audit/__init__.py",
-      "backend/devops/src/erp_devops/storage/audit/audit_repository.py",
+      "backend/devops/src/erp_devops/storage/audit/audit.py",
       "backend/devops/src/erp_devops/storage/audit/exceptions/__init__.py",
       "backend/devops/src/erp_devops/storage/audit/exceptions/audit_storage_errors.py",
       "backend/devops/src/erp_devops/storage/rights/__init__.py",
@@ -1556,15 +1556,15 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/src/erp_devops/storage/runs/exceptions/agent_run_storage_errors.py",
       "backend/devops/tests/api/v1/audit/conftest.py",
       "backend/devops/tests/api/v1/audit/test_audit_router.py",
-      "backend/devops/tests/api/v1/rights/conftest.py",
-      "backend/devops/tests/api/v1/rights/test_agent_rights_router.py",
-      "backend/devops/tests/api/v1/runs/conftest.py",
-      "backend/devops/tests/api/v1/runs/helpers.py",
-      "backend/devops/tests/api/v1/runs/test_agent_run_router.py",
+      "backend/devops/tests/api/v1/devops_agent_rights/conftest.py",
+      "backend/devops/tests/api/v1/devops_agent_rights/test_devops_agent_rights_router.py",
+      "backend/devops/tests/api/v1/devops_agent_runs/conftest.py",
+      "backend/devops/tests/api/v1/devops_agent_runs/helpers.py",
+      "backend/devops/tests/api/v1/devops_agent_runs/test_devops_agent_run_router.py",
       "backend/devops/tests/service/access/conftest.py",
       "backend/devops/tests/service/access/test_access_guard.py",
       "backend/devops/tests/service/audit/conftest.py",
-      "backend/devops/tests/service/audit/test_audit_service.py",
+      "backend/devops/tests/service/audit/test_audit.py",
       "backend/devops/tests/service/audit/test_unsupported_operations.py",
       "backend/devops/tests/service/rights/conftest.py",
       "backend/devops/tests/service/rights/test_agent_rights_service.py",
@@ -1574,7 +1574,7 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/tests/service/runs/test_agent_run_service.py",
       "backend/devops/tests/service/runs/test_unsupported_operations.py",
       "backend/devops/tests/service/wiring/test_agent_services.py",
-      "backend/devops/tests/storage/audit/test_audit_repository.py",
+      "backend/devops/tests/storage/audit/test_audit.py",
       "backend/devops/tests/storage/audit/test_unsupported_operations.py",
       "backend/devops/tests/storage/rights/test_agent_right_repository.py",
       "backend/devops/tests/storage/rights/test_unsupported_operations.py",
@@ -1631,17 +1631,17 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/README.md",
       "backend/devops/src/erp_devops/api/app_factory.py",
       "backend/devops/src/erp_devops/api/dependencies.py",
-      "backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py",
-      "backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py",
-      "backend/devops/src/erp_devops/service/agent_rights/__init__.py",
-      "backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py",
-      "backend/devops/src/erp_devops/service/agent_rights/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/service/agent_rights/exceptions/agent_rights_errors.py",
-      "backend/devops/src/erp_devops/service/agent_run/__init__.py",
-      "backend/devops/src/erp_devops/service/agent_run/agent_run_service.py",
-      "backend/devops/src/erp_devops/service/agent_run/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/service/agent_run/exceptions/agent_run_errors.py",
-      "backend/devops/src/erp_devops/service/audit/audit_service.py",
+      "backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py",
+      "backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py",
+      "backend/devops/src/erp_devops/service/devops_agent_rights/__init__.py",
+      "backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py",
+      "backend/devops/src/erp_devops/service/devops_agent_rights/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/service/devops_agent_rights/exceptions/devops_agent_rights_errors.py",
+      "backend/devops/src/erp_devops/service/devops_agent_run/__init__.py",
+      "backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py",
+      "backend/devops/src/erp_devops/service/devops_agent_run/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/service/devops_agent_run/exceptions/devops_agent_run_errors.py",
+      "backend/devops/src/erp_devops/service/audit/audit.py",
       "backend/devops/src/erp_devops/service/rights/__init__.py",
       "backend/devops/src/erp_devops/service/rights/agent_rights_service.py",
       "backend/devops/src/erp_devops/service/rights/exceptions/__init__.py",
@@ -1650,17 +1650,17 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/src/erp_devops/service/runs/agent_run_service.py",
       "backend/devops/src/erp_devops/service/runs/exceptions/__init__.py",
       "backend/devops/src/erp_devops/service/runs/exceptions/agent_run_errors.py",
-      "backend/devops/src/erp_devops/storage/agent_right/__init__.py",
-      "backend/devops/src/erp_devops/storage/agent_right/agent_right_repository.py",
-      "backend/devops/src/erp_devops/storage/agent_right/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/storage/agent_right/exceptions/agent_right_storage_errors.py",
-      "backend/devops/src/erp_devops/storage/agent_run/__init__.py",
-      "backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py",
-      "backend/devops/src/erp_devops/storage/agent_run/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/storage/agent_run/exceptions/agent_run_storage_errors.py",
-      "backend/devops/src/erp_devops/storage/audit/audit_repository.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_right/__init__.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_right/devops_agent_right.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_right/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_right/exceptions/devops_agent_right_storage_errors.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_run/__init__.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_run/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_run/exceptions/devops_agent_run_storage_errors.py",
+      "backend/devops/src/erp_devops/storage/audit/audit.py",
       "backend/devops/src/erp_devops/storage/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/storage/exceptions/json_lines_file_errors.py",
+      "backend/devops/src/erp_devops/storage/json_lines/exceptions/json_lines_file_errors.py",
       "backend/devops/src/erp_devops/storage/files/__init__.py",
       "backend/devops/src/erp_devops/storage/files/exceptions/__init__.py",
       "backend/devops/src/erp_devops/storage/files/exceptions/json_lines_file_errors.py",
@@ -1673,13 +1673,13 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/src/erp_devops/storage/runs/agent_run_repository.py",
       "backend/devops/src/erp_devops/storage/runs/exceptions/__init__.py",
       "backend/devops/src/erp_devops/storage/runs/exceptions/agent_run_storage_errors.py",
-      "backend/devops/tests/service/agent_rights/conftest.py",
-      "backend/devops/tests/service/agent_rights/test_agent_rights_service.py",
-      "backend/devops/tests/service/agent_rights/test_unsupported_operations.py",
-      "backend/devops/tests/service/agent_run/conftest.py",
-      "backend/devops/tests/service/agent_run/helpers.py",
-      "backend/devops/tests/service/agent_run/test_agent_run_service.py",
-      "backend/devops/tests/service/agent_run/test_unsupported_operations.py",
+      "backend/devops/tests/service/devops_agent_rights/conftest.py",
+      "backend/devops/tests/service/devops_agent_rights/test_devops_agent_rights.py",
+      "backend/devops/tests/service/devops_agent_rights/test_unsupported_operations.py",
+      "backend/devops/tests/service/devops_agent_run/conftest.py",
+      "backend/devops/tests/service/devops_agent_run/helpers.py",
+      "backend/devops/tests/service/devops_agent_run/test_devops_agent_run.py",
+      "backend/devops/tests/service/devops_agent_run/test_unsupported_operations.py",
       "backend/devops/tests/service/audit/conftest.py",
       "backend/devops/tests/service/rights/conftest.py",
       "backend/devops/tests/service/rights/test_agent_rights_service.py",
@@ -1688,11 +1688,11 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/devops/tests/service/runs/helpers.py",
       "backend/devops/tests/service/runs/test_agent_run_service.py",
       "backend/devops/tests/service/runs/test_unsupported_operations.py",
-      "backend/devops/tests/storage/agent_right/test_agent_right_repository.py",
-      "backend/devops/tests/storage/agent_right/test_unsupported_operations.py",
-      "backend/devops/tests/storage/agent_run/test_agent_run_repository.py",
-      "backend/devops/tests/storage/agent_run/test_unsupported_operations.py",
-      "backend/devops/tests/storage/audit/test_audit_repository.py",
+      "backend/devops/tests/storage/devops_agent_right/test_devops_agent_right.py",
+      "backend/devops/tests/storage/devops_agent_right/test_unsupported_operations.py",
+      "backend/devops/tests/storage/devops_agent_run/test_devops_agent_run.py",
+      "backend/devops/tests/storage/devops_agent_run/test_unsupported_operations.py",
+      "backend/devops/tests/storage/audit/test_audit.py",
       "backend/devops/tests/storage/audit/test_unsupported_operations.py",
       "backend/devops/tests/storage/files/test_json_lines_file.py",
       "backend/devops/tests/storage/rights/test_agent_right_repository.py",
@@ -1716,31 +1716,31 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
     "wave": 14,
     "files": [
       "backend/devops/src/erp_devops/storage/json_lines/__init__.py",
-      "backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py",
-      "backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py",
-      "backend/devops/src/erp_devops/storage/agent_right/agent_right_repository.py",
-      "backend/devops/src/erp_devops/storage/audit/audit_repository.py",
+      "backend/devops/src/erp_devops/storage/json_lines/json_lines.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py",
+      "backend/devops/src/erp_devops/storage/devops_agent_right/devops_agent_right.py",
+      "backend/devops/src/erp_devops/storage/audit/audit.py",
       "backend/devops/src/erp_devops/storage/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/storage/exceptions/json_lines_file_errors.py",
-      "backend/devops/src/erp_devops/service/audit/auditing_service.py",
+      "backend/devops/src/erp_devops/storage/json_lines/exceptions/json_lines_file_errors.py",
+      "backend/devops/src/erp_devops/entities/services/auditing.py",
       "backend/devops/src/erp_devops/service/audit/__init__.py",
-      "backend/devops/src/erp_devops/service/agent_run/agent_run_service.py",
-      "backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py",
-      "backend/devops/tests/storage/json_lines/test_json_lines_repository.py",
-      "backend/devops/tests/storage/agent_run/test_agent_run_repository.py",
-      "backend/devops/tests/storage/agent_right/test_agent_right_repository.py",
-      "backend/devops/tests/storage/audit/test_audit_repository.py",
-      "backend/devops/tests/service/audit/test_auditing_service.py",
+      "backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py",
+      "backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py",
+      "backend/devops/tests/storage/json_lines/test_json_lines.py",
+      "backend/devops/tests/storage/devops_agent_run/test_devops_agent_run.py",
+      "backend/devops/tests/storage/devops_agent_right/test_devops_agent_right.py",
+      "backend/devops/tests/storage/audit/test_audit.py",
+      "backend/devops/tests/entities/services/test_auditing.py",
       "backend/devops/README.md",
       "backend/devops/.graphify/GRAPH_REPORT.md",
       "backend/devops/.graphify/graph.svg",
       "backend/.graphify/GRAPH_REPORT.md",
       "backend/.graphify/graph.svg",
       "backend/README.md",
-      "backend/devops/tests/service/audit/sample_auditing_service.py",
-      "backend/devops/tests/storage/json_lines/sample_json_lines_repository.py"
+      "backend/devops/tests/support/audit/sample_auditing.py",
+      "backend/devops/tests/support/json_lines/sample_json_lines.py"
     ],
-    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change approved by the person on 2026-12-01: no redundancy before the push. Today the private helpers `_append` and `_read_lines` (append one JSON line, read every line, UTF-8, refusing a line break, raising SEJsonLinesFileUnwritableError / SEJsonLinesFileUnreadableError and logging only `type(error).__name__`) are copied word for word into AgentRunRepository (storage/agent_run/agent_run_repository.py), AgentRightRepository (storage/agent_right/agent_right_repository.py) and AuditRepository (storage/audit/audit_repository.py), and the private `_record` helper (build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then `await self.audit.create(entry)`) is copied into AgentRunService and AgentRightsService. 1) Create one generic base `JsonLinesRepository` in backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py, subclassing erp_devops' `BaseRepository` with the same five type parameters, holding `path: Path` and the logger (last constructor argument, `logger: Optional[Logger] = None`, AGENT.md 'Logging'), and the single copy of `_append` and `_read_lines`; the three repositories subclass it and keep only their own parsing and CRUD methods. 2) Create one base `AuditingService` in backend/devops/src/erp_devops/service/audit/auditing_service.py, subclassing erp_devops' `BaseService` with the same five type parameters, holding the `audit: AuditRepository` attribute and the single copy of `_record`; AgentRunService and AgentRightsService subclass it. Neither service imports the other. Update the Notes that said the helper is repeated on purpose. 3) Restore the tests the review listed as lost in the merge: a line holding a line break is refused, the subclasses of the SEJsonLinesFileError family, and the file-error paths (unreadable and unwritable file) of the rights and audit repositories; test the base once in tests/storage/json_lines/test_json_lines_repository.py and the auditing base in tests/service/audit/test_auditing_service.py. 4) In backend/devops/README.md keep a single `storage/exceptions/` entry in the tree, describe the two bases, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. 5) Remove the old folders that hold only `__pycache__` under backend/devops/src/erp_devops and backend/devops/tests (service/rights, service/runs, service/access, service/wiring, storage/rights, storage/runs, storage/files and the like). Change no behaviour: same messages, same log lines, same exceptions. Follow AGENT.md (one class per file, at most five Python files per folder, sync methods before async ones in each banner section, Google docstrings, no `|` unions).",
+    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change approved by the person on 2026-12-01: no redundancy before the push. Today the private helpers `_append` and `_read_lines` (append one JSON line, read every line, UTF-8, refusing a line break, raising SEJsonLinesFileUnwritableError / SEJsonLinesFileUnreadableError and logging only `type(error).__name__`) are copied word for word into AgentRunRepository (storage/agent_run/agent_run_repository.py), AgentRightRepository (storage/agent_right/agent_right_repository.py) and AuditRepository (storage/audit/audit_repository.py), and the private `_record` helper (build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then `await self.audit.create(entry)`) is copied into AgentRunService and AgentRightsService. 1) Create one generic base `JsonLinesRepository` in backend/devops/src/erp_devops/storage/json_lines/json_lines.py, subclassing erp_devops' `BaseRepository` with the same five type parameters, holding `path: Path` and the logger (last constructor argument, `logger: Optional[Logger] = None`, AGENT.md 'Logging'), and the single copy of `_append` and `_read_lines`; the three repositories subclass it and keep only their own parsing and CRUD methods. 2) Create one base `AuditingService` in backend/devops/src/erp_devops/entities/services/auditing.py, subclassing erp_devops' `BaseService` with the same five type parameters, holding the `audit: AuditRepository` attribute and the single copy of `_record`; AgentRunService and AgentRightsService subclass it. Neither service imports the other. Update the Notes that said the helper is repeated on purpose. 3) Restore the tests the review listed as lost in the merge: a line holding a line break is refused, the subclasses of the SEJsonLinesFileError family, and the file-error paths (unreadable and unwritable file) of the rights and audit repositories; test the base once in tests/storage/json_lines/test_json_lines_repository.py and the auditing base in tests/service/audit/test_auditing_service.py. 4) In backend/devops/README.md keep a single `storage/exceptions/` entry in the tree, describe the two bases, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. 5) Remove the old folders that hold only `__pycache__` under backend/devops/src/erp_devops and backend/devops/tests (service/rights, service/runs, service/access, service/wiring, storage/rights, storage/runs, storage/files and the like). Change no behaviour: same messages, same log lines, same exceptions. Follow AGENT.md (one class per file, at most five Python files per folder, sync methods before async ones in each banner section, Google docstrings, no `|` unions).",
     "done_when": "`grep -c 'def _append\\|def _read_lines' backend/devops/src/erp_devops/storage/*/*.py` counts 2 in total, both in storage/json_lines/json_lines_repository.py; `grep -rn 'def _record' backend/devops/src/erp_devops/service` lists only service/audit/auditing_service.py; `uv run --package devops pytest backend/devops/tests -n 2`, `uv run mypy backend/devops/src`, `uv run ruff check backend/devops` and `uv run pytest tests/conventions -n 2` pass; `python3 .claude/scripts/docs/readmes.py check --folder backend/devops` and `--folder backend` print nothing."
   },
   {
@@ -1753,8 +1753,8 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
     ],
     "wave": 15,
     "files": [
-      "backend/devops/src/erp_devops/service/audit/audit_service.py",
-      "backend/devops/tests/service/audit/test_audit_service.py",
+      "backend/devops/src/erp_devops/service/audit/audit.py",
+      "backend/devops/tests/service/audit/test_audit.py",
       "backend/devops/tests/service/audit/conftest.py",
       "backend/devops/tests/service/audit/test_unsupported_operations.py",
       "backend/devops/README.md",
@@ -1763,8 +1763,8 @@ Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's deci
       "backend/.graphify/GRAPH_REPORT.md",
       "backend/.graphify/graph.svg"
     ],
-    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's decision of 2026-12-01 (factor the copied helpers before the push): the review of K30 found a third copy of the audit entry builder. `AuditService.record` in backend/devops/src/erp_devops/service/audit/audit_service.py repeats the body of `AuditingService._record` (service/audit/auditing_service.py): build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then create it in the AuditRepository. Make `AuditService` subclass `AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQuery]` instead of `BaseService`, pass its AuditRepository (the given one, or by default one on `Path(store.audit_path)`) and the logger to the base constructor, so that the service holds the repository once, as `audit`; keep `store`. `record` keeps its public signature, its docstring and its two log lines (INFO for the entry, WARNING when refused) but builds and stores the entry only through `self._record(...)`. Keep the constructor signature `AuditService(store, repository=None, logger=None)` so that api/app_factory.py and the conftest files of tests/service/agent_run and tests/service/agent_rights need no change. Update tests/service/audit (and its conftest) only where they read the old `repository` attribute; add no new behaviour. Update the devops README where it describes AuditService, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. Follow AGENT.md (Google docstrings with Attributes and Notes, the logger as last constructor argument, sync methods before async ones, no `|` unions).",
-    "done_when": "`grep -rn 'uuid4().hex' backend/devops/src/erp_devops/service` lists only service/audit/auditing_service.py; `grep -n 'class AuditService' backend/devops/src/erp_devops/service/audit/audit_service.py` shows the AuditingService base; `uv run --package devops pytest backend/devops/tests -n 2`, `uv run mypy backend/devops/src`, `uv run ruff check backend/devops` and `uv run pytest tests/conventions -n 2` pass; `python3 .claude/scripts/docs/readmes.py check --folder backend/devops` and `--folder backend` print nothing."
+    "brief": "Ticket T1.12 (docs/tickets/T1.12/TICKET.md), plan change under the person's decision of 2026-12-01 (factor the copied helpers before the push): the review of K30 found a third copy of the audit entry builder. `AuditService.record` in backend/devops/src/erp_devops/service/audit/audit.py repeats the body of `AuditingService._record` (service/audit/auditing_service.py): build one AuditEntry with `uuid4().hex` and `datetime.now(UTC)`, then create it in the AuditRepository. Make `AuditService` subclass `AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQuery]` instead of `BaseService`, pass its AuditRepository (the given one, or by default one on `Path(store.audit_path)`) and the logger to the base constructor, so that the service holds the repository once, as `audit`; keep `store`. `record` keeps its public signature, its docstring and its two log lines (INFO for the entry, WARNING when refused) but builds and stores the entry only through `self._record(...)`. Keep the constructor signature `AuditService(store, repository=None, logger=None)` so that api/app_factory.py and the conftest files of tests/service/agent_run and tests/service/agent_rights need no change. Update tests/service/audit (and its conftest) only where they read the old `repository` attribute; add no new behaviour. Update the devops README where it describes AuditService, and redraw the graphs with `python3 .claude/scripts/docs/readmes.py graph --folder backend/devops` and `--folder backend`. Follow AGENT.md (Google docstrings with Attributes and Notes, the logger as last constructor argument, sync methods before async ones, no `|` unions).",
+    "done_when": "`grep -rn 'uuid4().hex' backend/devops/src/erp_devops/service` lists only service/audit/auditing_service.py; `grep -n 'class AuditService' backend/devops/src/erp_devops/service/audit/audit.py` shows the AuditingService base; `uv run --package devops pytest backend/devops/tests -n 2`, `uv run mypy backend/devops/src`, `uv run ruff check backend/devops` and `uv run pytest tests/conventions -n 2` pass; `python3 .claude/scripts/docs/readmes.py check --folder backend/devops` and `--folder backend` print nothing."
   }
 ]
 ```

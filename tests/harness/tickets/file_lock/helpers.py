@@ -13,7 +13,7 @@ PACKS = "T9.06"
 DOCS = "T9.07"
 LOCK = "uv.lock"
 TICKETS = {
-    DONE: {"deps": [], "external": [], "area": "backend/services/sales", "size": "S"},
+    DONE: {"deps": [], "external": [], "area": "backend/sales", "size": "S"},
     HELM: {"deps": [DONE], "external": [], "area": "infra/helm", "size": "S"},
     PACKS: {"deps": [], "external": [], "area": "packs/countries", "size": "S"},
     DOCS: {"deps": [], "external": [], "area": "infra/terraform", "size": "S"},

@@ -66,7 +66,15 @@ class ReleaseGit:
     ############################
 
     def _kind_of(self, subject: str, merge_kind: str) -> str:
-        """Return the group of a commit, from its subject or the prefix of its merge."""
+        """Return the group of a commit, from its subject or the prefix of its merge.
+
+        Args:
+            subject (str): The subject of the commit.
+            merge_kind (str): The prefix of the merge that brought the commit, possibly empty.
+
+        Returns:
+            str: The group of the commit: ``ticket``, one of the known prefixes, or ``other``.
+        """
         if self.TICKET.match(subject) or self.TICKET.match(merge_kind + " "):
             return "ticket"
         for word in (subject.split(":", 1)[0], merge_kind):
@@ -98,7 +106,11 @@ class ReleaseGit:
         return result.stdout.strip()
 
     def tags(self) -> List[str]:
-        """Return the release tags, newest version first."""
+        """Return the release tags, newest version first.
+
+        Returns:
+            List[str]: The release tags, newest version first.
+        """
         listed = self.git("tag", "--list", "v*", "--sort=-v:refname").splitlines()
         return [tag for tag in listed if self.VERSION.match(tag)]
 
@@ -129,7 +141,11 @@ class ReleaseGit:
         return f"{major}.{minor + 1}.0"
 
     def previous_release(self) -> Optional[str]:
-        """Return the commit the release starts after: the last tag, else ``origin/master``, else none."""
+        """Return the commit the release starts after: the last tag, else ``origin/master``, else none.
+
+        Returns:
+            Optional[str]: The last tag, else the commit of ``origin/master``, else None.
+        """
         existing = self.tags()
         if existing:
             return existing[0]

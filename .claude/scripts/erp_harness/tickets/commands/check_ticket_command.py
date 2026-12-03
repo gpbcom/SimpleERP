@@ -15,16 +15,6 @@ from erp_harness.tickets.ticket_checker import TicketChecker
 class CheckTicketCommand(HarnessCommand):
     """The command ``check_ticket.py <ID> [--root <repo root>]``: check one ``TICKET.md`` (TKT-2, TKT-21).
 
-    Check one ``TICKET.md`` against its template and the specifications (TKT-2, TKT-21).
-
-    The title and status, the sections of the template in order, the Roadmap lines and their phase page, every
-    specification ID (each the ID of a page of ``docs/specs/``), every relative link and anchor, the technical, screen
-    and budget links, the Given, when, then of each acceptance criterion, and no placeholder or em dash left.
-
-    Usage, from the repository root: ``python3 .claude/skills/ticket/scripts/check_ticket.py <ID> [--root <repo root>]``
-    prints nothing and exits 0 for a valid ticket, prints each problem and exits 1 otherwise, and exits 2 on wrong
-    arguments.
-
     Attributes:
         ID_PATTERN (re.Pattern[str]): A ticket ID, such as ``T1.07``.
         ROOT_OPTION (str): The option that names another repository root.
@@ -33,6 +23,18 @@ class CheckTicketCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Check one ``TICKET.md`` against its template and the specifications (TKT-2, TKT-21).
+
+        The title and status, the sections of the template in order, the Roadmap lines and their phase page, every
+        specification ID (each the ID of a page of ``docs/specs/``), every relative link and anchor, the technical,
+        screen
+        and budget links, the Given, when, then of each acceptance criterion, and no placeholder or em dash left.
+
+        Usage, from the repository root:
+        ``python3 .claude/skills/ticket/scripts/check_ticket.py <ID> [--root <repo root>]``
+        prints nothing and exits 0 for a valid ticket, prints each problem and exits 1 otherwise, and exits 2 on wrong
+        arguments.
+
         The command prints nothing and exits 0 for a valid ticket, prints one problem per line and exits 1
         otherwise, and prints its usage to stderr and exits 2 when its arguments are wrong.
     """

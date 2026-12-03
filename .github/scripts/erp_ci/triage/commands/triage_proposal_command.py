@@ -15,14 +15,14 @@ from erp_ci.triage.triage_proposal import TriageProposal
 class TriageProposalCommand(CiCommand):
     """The command ``proposal.py``: send the proposed triage to the triage record.
 
-    Usage:
-        python3 .github/scripts/triage/proposal.py --decision <file> [--backoff-s <seconds>]
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        Usage:
+            python3 .github/scripts/triage/proposal.py --decision <file> [--backoff-s <seconds>]
+
         The exit code is 0 on success or when nothing is proposed, 2 when a variable is missing and 1 on a failure.
     """
 

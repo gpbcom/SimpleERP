@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 import re
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Set, Tuple
+from typing import ClassVar, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.path_reference import PathReference
 
 
@@ -78,11 +79,11 @@ class PlanPathReferences:
     # Internal Helpers Methods #
     ############################
 
-    def _texts(self, value: object) -> List[str]:
+    def _texts(self, value: JsonTypes.Value) -> List[str]:
         """Return every text a field holds: the field itself, or each string of a list or a mapping.
 
         Args:
-            value (object): The value of the field, as the json block holds it.
+            value (JsonTypes.Value): The value of the field, as the json block holds it.
 
         Returns:
             List[str]: The texts, in order.
@@ -154,11 +155,11 @@ class PlanPathReferences:
     # Publicly Exposed Methods #
     ############################
 
-    def references(self, task: Dict[str, object], ticket: str, roots: Set[str]) -> List[PathReference]:
+    def references(self, task: JsonTypes.Object, ticket: str, roots: Set[str]) -> List[PathReference]:
         """Return the paths of the repository a task cites as existing, each reading of a path once.
 
         Args:
-            task (Dict[str, object]): The task, as the json block holds it.
+            task (JsonTypes.Object): The task, as the json block holds it.
             ticket (str): The plan's own ticket, which a path is never attributed to.
             roots (Set[str]): The first folders (or files) of the repository root a path may start with.
 

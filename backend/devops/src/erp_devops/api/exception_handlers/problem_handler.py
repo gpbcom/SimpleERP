@@ -3,27 +3,27 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, Optional, Tuple
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # Third-party imports
 import yaml
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from pydantic import JsonValue
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 # First-party imports
+from erp_devops.models.bug_or_feature_requests.exceptions.bug_or_feature_request_exceptions import (
+    SEInvalidBugOrFeatureRequestException,
+)
 from erp_devops.models.intake.exceptions import SEInvalidIntakeSubmissionException
-from erp_devops.models.intake.screenshots.exceptions import (
+from erp_devops.models.mask_regions.exceptions.mask_region_exceptions import SEInvalidMaskRegionException
+from erp_devops.models.masked_screenshots.exceptions.masked_screenshot_exceptions import (
     SEInvalidMaskedScreenshotException,
-    SEInvalidMaskRegionException,
 )
-from erp_devops.models.requests.exceptions import SEInvalidBugOrFeatureRequestException
-from erp_devops.service.request.exceptions import (
-    SEIntakeRefusedError,
-    SEIntakeSendFailedError,
-    SEScreenshotUnreadableError,
-)
+from erp_devops.service.intake.exceptions.intake_errors import SEIntakeRefusedError, SEIntakeSendFailedError
+from erp_devops.service.screenshot.exceptions.screenshot_errors import SEScreenshotUnreadableError
 
 
 class ProblemHandler:
@@ -33,6 +33,7 @@ class ProblemHandler:
         MEDIA_TYPE (ClassVar[str]): The media type of every answer.
         REQUEST_CODE (ClassVar[str]): The code of an invalid request.
         ANSWERS (ClassVar[Dict[type, Tuple[str, int]]]): The code and the status of each error of the service.
+        FIELDS (ClassVar[Dict[type, List[str]]]): The fields at fault that the answer of an error of the service names.
         INVALID_REQUESTS (ClassVar[Tuple[type, ...]]): The errors of an invalid request body.
         codes (Dict[str, Dict[str, str]]): The catalogue entries, by code.
         logger (Logger): Logger instance.
@@ -51,6 +52,7 @@ class ProblemHandler:
         SEIntakeRefusedError: ("DEVOPS-INTAKE-02", 502),
         SEScreenshotUnreadableError: ("DEVOPS-INTAKE-03", 422),
     }
+    FIELDS: ClassVar[Dict[type, List[str]]] = {}
     INVALID_REQUESTS: ClassVar[Tuple[type, ...]] = (
         RequestValidationError,
         SEInvalidIntakeSubmissionException,
@@ -75,18 +77,31 @@ class ProblemHandler:
     # Internal Helpers Methods #
     ############################
 
-    def _respond(self, code: str, status: int) -> JSONResponse:
+    def _fields_of(self, error: Exception) -> List[str]:
+        """Name the fields an invalid request is about.
+
+        Args:
+            error (Exception): The validation error, never quoted.
+
+        Returns:
+            List[str]: The names of the fields at fault, none here: a subclass names them for its own models.
+        """
+        self.logger.debug("Named no field for %s.", type(error).__name__)
+        return []
+
+    def _respond(self, code: str, status: int, fields: Optional[List[str]] = None) -> JSONResponse:
         """Build the problem+json answer of one code.
 
         Args:
             code (str): The code of the error.
             status (int): The HTTP status of the answer.
+            fields (Optional[List[str]]): The fields at fault, added to the body only when there are some.
 
         Returns:
-            JSONResponse: The answer, filled from the catalogue only.
+            JSONResponse: The answer, filled from the catalogue, and the fields at fault when there are some.
         """
         entry = self.codes[code]
-        body = {
+        body: Dict[str, JsonValue] = {
             "type": "about:blank",
             "title": entry["title"],
             "status": status,
@@ -95,6 +110,8 @@ class ProblemHandler:
             "action": entry["action"],
             "reference": entry["reference"],
         }
+        if fields:
+            body["fields"] = list(fields)
         return JSONResponse(status_code=status, content=body, media_type=self.MEDIA_TYPE)
 
     ############################
@@ -125,7 +142,7 @@ class ProblemHandler:
         """
         code, status = self.ANSWERS[type(error)]
         self.logger.warning("Answered %s with the code %s.", type(error).__name__, code)
-        return self._respond(code, status)
+        return self._respond(code, status, self.FIELDS.get(type(error)))
 
     async def handle_invalid(self, request: Request, error: Exception) -> JSONResponse:
         """Answer an invalid request.
@@ -138,4 +155,4 @@ class ProblemHandler:
             JSONResponse: The 422 problem.
         """
         self.logger.info("Answered an invalid request (%s) with the code %s.", type(error).__name__, self.REQUEST_CODE)
-        return self._respond(self.REQUEST_CODE, 422)
+        return self._respond(self.REQUEST_CODE, 422, self._fields_of(error))

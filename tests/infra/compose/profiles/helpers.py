@@ -9,6 +9,8 @@ from typing import Dict, List
 
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[4]
 COMPOSE_DIR = ROOT / "infra" / "compose"
 ONE_SERVER = COMPOSE_DIR / "compose.yaml"
@@ -21,7 +23,7 @@ class ComposeLoader(yaml.SafeLoader):
     """A safe YAML loader that reads the Compose ``!override`` and ``!reset`` tags as plain values."""
 
 
-def construct_tagged(loader: yaml.SafeLoader, node: yaml.Node) -> object:
+def construct_tagged(loader: yaml.SafeLoader, node: yaml.Node) -> JsonTypes.Value:
     """Return the value under a Compose merge tag, as if the tag were absent."""
     if isinstance(node, yaml.MappingNode):
         return loader.construct_mapping(node, deep=True)
@@ -35,14 +37,14 @@ ComposeLoader.add_constructor("!override", construct_tagged)
 ComposeLoader.add_constructor("!reset", construct_tagged)
 
 
-def load(path: Path) -> Dict[str, object]:
+def load(path: Path) -> JsonTypes.Object:
     """Load one Compose file as a mapping."""
     loaded = yaml.load(path.read_text(encoding="utf-8"), Loader=ComposeLoader)  # noqa: S506
     assert isinstance(loaded, dict)
     return loaded
 
 
-def services_of(path: Path) -> Dict[str, Dict[str, object]]:
+def services_of(path: Path) -> Dict[str, JsonTypes.Object]:
     """Return the ``services`` mapping of one Compose file."""
     services = load(path).get("services") or {}
     assert isinstance(services, dict)

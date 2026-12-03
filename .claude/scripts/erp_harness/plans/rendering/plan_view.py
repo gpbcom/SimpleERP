@@ -5,6 +5,9 @@ import re
 from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, cast
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class PlanView:
     """The readable view of a task graph, for the person: its waves, its Mermaid graph and one section per task (TKT-3).
@@ -65,28 +68,28 @@ class PlanView:
     # Internal Helpers Methods #
     ############################
 
-    def _wave(self, task: Dict[str, object]) -> int:
+    def _wave(self, task: JsonTypes.Object) -> int:
         """Return the wave of a task.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
 
         Returns:
             int: Its wave, as ``int`` reads it.
         """
         return int(cast(int, task["wave"]))
 
-    def _items(self, task: Dict[str, object], key: str) -> List[object]:
+    def _items(self, task: JsonTypes.Object, key: str) -> List[JsonTypes.Value]:
         """Return the items of a list field of a task, as it is iterated.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
             key (str): ``depends_on`` or ``files``.
 
         Returns:
-            List[object]: The items.
+            List[JsonTypes.Value]: The items.
         """
-        return list(cast(List[object], task[key]))
+        return list(cast(List[JsonTypes.Value], task[key]))
 
     def _anchor(self, task_id: str) -> str:
         """Return the anchor of a task's section.
@@ -181,11 +184,11 @@ class PlanView:
         parts.append(text[last:].replace("<", "&lt;"))
         return "".join(parts)
 
-    def _mermaid_label(self, task: Dict[str, object]) -> str:
+    def _mermaid_label(self, task: JsonTypes.Object) -> str:
         """Return the label of a task's node in the Mermaid dependency graph.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
 
         Returns:
             str: The quoted label, its ID, agent and title, with the characters Mermaid reads written as entities.
@@ -193,11 +196,11 @@ class PlanView:
         title = str(task["title"]).replace("`", "").replace('"', "#quot;").replace("<", "#lt;").replace(">", "#gt;")
         return f'"{task["id"]} \u00b7 {self._agent_label(str(task["agent"]))}<br/>{title}"'
 
-    def _task_section(self, task: Dict[str, object], unblocks: Dict[str, List[str]]) -> List[str]:
+    def _task_section(self, task: JsonTypes.Object, unblocks: Dict[str, List[str]]) -> List[str]:
         """Return the lines of one task's section.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
             unblocks (Dict[str, List[str]]): The tasks each task unblocks.
 
         Returns:
@@ -232,11 +235,11 @@ class PlanView:
     # Publicly Exposed Methods #
     ############################
 
-    def render_view(self, graph: List[Dict[str, object]]) -> str:
+    def render_view(self, graph: List[JsonTypes.Object]) -> str:
         """Return the readable view of a task graph: the waves, the Mermaid graph and one section per task.
 
         Args:
-            graph (List[Dict[str, object]]): The tasks.
+            graph (List[JsonTypes.Object]): The tasks.
 
         Returns:
             str: The view, between its ``START`` and ``END`` markers.

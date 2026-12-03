@@ -9,7 +9,7 @@ from pydantic import Field, model_validator
 # First-party imports
 from erp_models.catalogs.refusals.exceptions import SERefusalCatalogInvalidEntries, SERefusalCatalogUnreadable
 from erp_models.catalogs.refusals.refusal_code import RefusalCode
-from erp_models.catalogs.yaml_catalog import YamlCatalog
+from erp_models.catalogs.yaml_catalogs.yaml_catalog import YamlCatalog
 from erp_models.context.enums import RefusalReason
 
 

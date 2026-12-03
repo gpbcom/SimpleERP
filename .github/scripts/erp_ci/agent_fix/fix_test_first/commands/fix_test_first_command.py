@@ -19,22 +19,21 @@ from erp_ci.commands.ci_command import CiCommand
 class FixTestFirstCommand(CiCommand):
     """The command ``fix_test_first.py``: the red and green checks of a tests-first fix (BR-F25-08).
 
-    Usage:
-        python3 .github/scripts/agent_fix/fix_test_first.py red --base <ref> --head <ref> --runner <command>
-            --record <file>
-        python3 .github/scripts/agent_fix/fix_test_first.py green --red-record <file> --head <ref> --runner <command>
-            --record <file>
-
-    The ``red`` check runs the test files of the agent's tests-only commit on the checkout and records ``red`` when
-    they fail, ``not-reproduced`` when they pass and ``refused`` when the commit is not a tests-only change. The
-    ``green`` check runs the same files on the fix and records ``green`` when they pass, ``still-red`` when they do not
-    and ``refused`` when the red record is not red or the fix changes a test file.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        - Usage, one command per line:
+          python3 .github/scripts/agent_fix/fix_test_first.py red --base <ref> --head <ref> --runner <command>
+            --record <file>
+          python3 .github/scripts/agent_fix/fix_test_first.py green --red-record <file> --head <ref> --runner <command>
+            --record <file>
+        - The ``red`` check runs the test files of the agent's tests-only commit on the checkout and
+          records ``red`` when they fail, ``not-reproduced`` when they pass and ``refused`` when the
+          commit is not a tests-only change. The ``green`` check runs the same files on the fix and
+          records ``green`` when they pass, ``still-red`` when they do not and ``refused`` when the red
+          record is not red or the fix changes a test file.
         - It prints ``verdict: <verdict>``, writes the record, and appends ``verdict`` and ``commit`` to
           ``GITHUB_OUTPUT`` and a summary to ``GITHUB_STEP_SUMMARY``.
         - **The exit code is 0 whenever a verdict is written**, a refusal included, and 2 on a usage or git error.

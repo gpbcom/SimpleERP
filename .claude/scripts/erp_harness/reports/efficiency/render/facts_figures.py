@@ -5,6 +5,7 @@ from logging import Logger, getLogger
 from typing import Dict, List, Optional, Union
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.progress.progress_format import ProgressFormat
 
 
@@ -76,11 +77,11 @@ class FactsFigures:
         """
         return "not known" if value is None else self.progress_format.span(value * 60)
 
-    def total(self, rows: List[Dict[str, object]], *path: str) -> int:
+    def total(self, rows: List[JsonTypes.Object], *path: str) -> int:
         """Return the sum over the tickets of the number at ``path`` of each one (a list counts its items).
 
         Args:
-            rows (List[Dict[str, object]]): The rows.
+            rows (List[JsonTypes.Object]): The rows.
             path (str): The path.
 
         Returns:
@@ -88,7 +89,7 @@ class FactsFigures:
         """
         found = 0
         for r in rows:
-            value: object = r
+            value: JsonTypes.Value = r
             for name in path:
                 value = value.get(name, 0) if isinstance(value, dict) else 0
             found += value if isinstance(value, int) else len(value) if isinstance(value, list) else 0

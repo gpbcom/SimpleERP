@@ -15,24 +15,25 @@ from erp_harness.github.gitflow.models.gitflow_refusal import GitflowRefusal
 class GitflowCommand(HarnessCommand):
     """The command ``gitflow.py pre-commit|commit-msg|pre-push``: the GitFlow rules of the git hooks (TKT-15).
 
-    The GitFlow rules of SimpleERP, run by the git hooks of ``.githooks/`` (TKT-15).
-
-    Usage (by git, through ``.githooks/``; turned on per clone by ``python3 .claude/scripts/tickets/tickets.py setup``):
-        gitflow.py pre-commit
-        gitflow.py commit-msg <message file>
-        gitflow.py pre-push <remote> <url>          (the refs pushed come on stdin)
-
-    ``develop`` and ``master`` change only through pull requests, branches follow GitFlow, and a commit on a ticket's
-    branch starts with its ticket ID. Each refusal prints its reason and the way out on stderr and exits 1;
-    ``ERP_GITFLOW_BYPASS=1`` is the person's own way out, never an agent's. Run without arguments, it prints the full
-    rules.
-
     Attributes:
         USAGE (str): What the command prints to stderr when it is run with no hook name.
         rules (GitflowRules): The rules the hooks apply.
         logger (Logger): Logger instance.
 
     Notes:
+        The GitFlow rules of SimpleERP, run by the git hooks of ``.githooks/`` (TKT-15).
+
+        Usage (by git, through ``.githooks/``; turned on per clone by ``python3 .claude/scripts/tickets/tickets.py
+        setup``):
+            gitflow.py pre-commit
+            gitflow.py commit-msg <message file>
+            gitflow.py pre-push <remote> <url>          (the refs pushed come on stdin)
+
+        ``develop`` and ``master`` change only through pull requests, branches follow GitFlow, and a commit on a
+        ticket's branch starts with its ticket ID. Each refusal prints its reason and the way out on stderr and exits 1;
+        ``ERP_GITFLOW_BYPASS=1`` is the person's own way out, never an agent's. Run without arguments, it prints the
+        full rules.
+
         - **A refusal prints its reason and the way out on stderr and exits 1**: that is the hook's message to the
           person, so it is the command's own output and is also logged at ``INFO``.
         - ``ERP_GITFLOW_BYPASS=1`` is the person's own way out, never an agent's.
@@ -77,7 +78,14 @@ Each refusal prints its reason and the way out on stderr, and exits 1.
     ############################
 
     def _verdict(self, refusal: Optional[GitflowRefusal]) -> int:
-        """Print a refusal on stderr and return the exit code of the hook."""
+        """Print a refusal on stderr and return the exit code of the hook.
+
+        Args:
+            refusal (Optional[GitflowRefusal]): The refusal of the check, or ``None`` when the action is allowed.
+
+        Returns:
+            int: The hook's exit code: 0 when allowed, 2 when refused.
+        """
         if refusal is None:
             return 0
         self.logger.info("Refused by GitFlow: %s", refusal.reason)
@@ -89,7 +97,14 @@ Each refusal prints its reason and the way out on stderr, and exits 1.
         return 1
 
     def _commit_message(self, path: str) -> int:
-        """Judge the message of the commit at ``path``."""
+        """Judge the message of the commit at ``path``.
+
+        Args:
+            path (str): The path of the file that holds the commit message.
+
+        Returns:
+            int: The hook's exit code.
+        """
         if self.rules.bypassed():
             self.logger.debug("The commit message is not judged: %s is set.", self.rules.BYPASS_ENV)
             return 0

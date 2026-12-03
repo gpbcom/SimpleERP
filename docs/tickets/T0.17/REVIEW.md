@@ -27,7 +27,7 @@
 
 - **The documentation is wrong about the image:** `frontend/backoffice/README.md` ("The image" section) and `docs/technical/architecture/frontend.md` ("Today") both say the image is not built yet. K18 ran beside K17 and never saw the Dockerfile. This is worth fixing before you approve the push (follow-up 1).
 - **Image and runtime:** `frontend/backoffice/Dockerfile` and `frontend/backoffice/nginx.conf`. Check the non-root user (101), the mainline base tag that is not pinned, and the missing security headers. No secret or credential is involved.
-- **Theme and layout state:** `frontend/backoffice/src/stores/theme.ts` and `frontend/backoffice/src/stores/layout.ts`. Nothing but the theme choice reaches localStorage. There is no identity, permission or company data in this ticket, so data isolation does not apply.
+- **Theme and layout state:** `frontend/backoffice/src/stores/theme/theme.ts` and `frontend/backoffice/src/stores/layout/layout.ts`. Nothing but the theme choice reaches localStorage. There is no identity, permission or company data in this ticket, so data isolation does not apply.
 - **Shell composition:** `frontend/backoffice/src/shell/AppShell.vue` (grid and `v-if` swap) and `frontend/backoffice/src/shell/BottomTabBar.vue` (a leftover `position: fixed` that only selector specificity overrides).
 - **Symbol import:** `frontend/backoffice/src/shell/AppSidebar.vue` lines 6 and 11. A `?no-inline` query is stripped by a regex so that a test matches.
 

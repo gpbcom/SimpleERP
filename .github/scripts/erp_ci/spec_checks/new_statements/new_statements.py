@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.spec_checks.new_statements.statement_reader import StatementReader
 from erp_ci.spec_checks.new_statements.unsourced_values import UnsourcedValues
 from erp_ci.spec_checks.spec_ids.spec_ids_client import SpecIdsClient
@@ -54,11 +55,11 @@ class NewStatements:
     # Publicly Exposed Methods #
     ############################
 
-    def run(self) -> Dict[str, List[Dict[str, object]]]:
+    def run(self) -> Dict[str, List[JsonTypes.Object]]:
         """Read the added statements of the pull request and list the unsourced values.
 
         Returns:
-            Dict[str, List[Dict[str, object]]]: The ``statements`` and the ``unsourced`` ones (page, line,
+            Dict[str, List[JsonTypes.Object]]: The ``statements`` and the ``unsourced`` ones (page, line,
             statement).
 
         Raises:
@@ -66,7 +67,7 @@ class NewStatements:
         """
         found = self.reader.read()
         files = self.spec_ids.citations(list(found))
-        statements: List[Dict[str, object]] = []
+        statements: List[JsonTypes.Object] = []
         for page, spans in found.items():
             citations = files[page].citations if page in files else []
             statements.extend(self.values.evaluate(page, self.reader.lines[page], spans, citations))

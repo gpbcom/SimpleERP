@@ -1,4 +1,4 @@
-"""The convention rules pass on an empty tree and catch each violation in the layout of decision D438."""
+"""The convention rules pass on an empty tree and catch each violation in the layout of decision D576."""
 
 from __future__ import annotations
 
@@ -9,8 +9,10 @@ import pytest
 
 from tests.conventions.convention_scanner import ConventionScanner
 
-SERVICE = "backend/services/sales/src/erp_sales"
+SERVICE = "backend/sales/src/erp_sales"
 CLEAN_SERVICE: Dict[str, str] = {
+    "backend/sales/Dockerfile": "FROM scratch\n",
+    "backend/stock/Dockerfile": "FROM scratch\n",
     f"{SERVICE}/api/__init__.py": "",
     f"{SERVICE}/service/__init__.py": "",
     f"{SERVICE}/storage/__init__.py": "",
@@ -75,7 +77,7 @@ class TestConventionScanner:
             ("nested_functions", "tests/test_a.py", "def a() -> None:\n    def b() -> None: ...\n"),
             ("nested_functions", f"{SERVICE}/service/a.py", "def a() -> None:\n    def b() -> None: ...\n"),
             ("staticmethods", "plugins/shop/src/erp_shop/a.py", "class A:\n    @staticmethod\n    def b(): ...\n"),
-            ("files_with_several_classes", "backend/services/sales/tests/test_a.py", "class A: ...\nclass B: ...\n"),
+            ("files_with_several_classes", "backend/sales/tests/test_a.py", "class A: ...\nclass B: ...\n"),
             ("any_imports", "sdk/src/erp_sdk/a.py", "from typing import Any\n"),
             (
                 "underscore_instance_attributes",
@@ -88,12 +90,12 @@ class TestConventionScanner:
             ("layer_imports", f"{SERVICE}/api/a.py", "from erp_sales.storage import x\n"),
             (
                 "foreign_service_imports",
-                "backend/services/stock/src/erp_stock/service/a.py",
+                "backend/stock/src/erp_stock/service/a.py",
                 "import erp_sales.models\n",
             ),
             ("foreign_service_imports", "backend/models/src/erp_models/a.py", "from erp_sales.api import x\n"),
-            ("top_level_layer_packages", "backend/services/sales/src/service/a.py", ""),
-            ("services_missing_layers", "backend/services/stock/src/erp_stock/api/a.py", ""),
+            ("top_level_layer_packages", "backend/sales/src/service/a.py", ""),
+            ("services_missing_layers", "backend/stock/src/erp_stock/api/a.py", ""),
             ("lifecycle_offenders", f"{SERVICE}/service/a.py", "class A:\n    def run(self) -> None: ...\n"),
             ("lifecycle_offenders", "backend/shared/x/src/erp_x/a.py", "class A:\n    def start(self) -> None: ...\n"),
             ("lifecycle_offenders", f"{SERVICE}/service/a.py", "class A:\n    async def run(self) -> None: ...\n"),
@@ -170,9 +172,9 @@ class TestConventionScanner:
         assert write(tmp_path, files).npm_scope_offenders() == ["frontend/packages/ui/package.json @simple-erp/ui"]
 
     def test_a_sixth_file_in_a_folder_is_caught(self, tmp_path: Path) -> None:
-        files = {f"backend/services/sales/tests/service/test_{n}.py": "" for n in range(6)}
-        files["backend/services/sales/tests/service/conftest.py"] = ""
-        assert write(tmp_path, files).crowded_folders() == ["backend/services/sales/tests/service holds 6"]
+        files = {f"backend/sales/tests/service/test_{n}.py": "" for n in range(6)}
+        files["backend/sales/tests/service/conftest.py"] = ""
+        assert write(tmp_path, files).crowded_folders() == ["backend/sales/tests/service holds 6"]
 
     @pytest.mark.parametrize(
         ("name", "text"),

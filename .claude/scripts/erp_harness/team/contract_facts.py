@@ -9,6 +9,7 @@ from typing import Dict, List, Optional
 
 # First-party imports
 from erp_harness.contracts.contract_lifecycle import ContractLifecycle
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.models.exceptions import SETeamContractFactsError
 from erp_harness.team.models.work_contract_facts import WorkContractFacts
 
@@ -39,14 +40,14 @@ class ContractFacts:
     # Internal Helpers Methods #
     ############################
 
-    def _read_contract(self, path: str) -> Dict[str, object]:
+    def _read_contract(self, path: str) -> JsonTypes.Object:
         """Read the contract file.
 
         Args:
             path (str): The contract file.
 
         Returns:
-            Dict[str, object]: The contract.
+            JsonTypes.Object: The contract.
 
         Raises:
             SETeamContractFactsError: When the file cannot be read or is not a JSON object.
@@ -59,14 +60,14 @@ class ContractFacts:
         if not isinstance(contract, dict):
             self.logger.info("The work contract %s is not a JSON object.", path)
             raise SETeamContractFactsError(f"The work contract {path} is not a json object.")
-        loaded: Dict[str, object] = contract
+        loaded: JsonTypes.Object = contract
         return loaded
 
-    def _refuse_unapproved(self, contract: Dict[str, object]) -> None:
+    def _refuse_unapproved(self, contract: JsonTypes.Object) -> None:
         """Refuse a contract that is not Approved and unedited since its approval.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
 
         Raises:
             SETeamContractFactsError: When the lifecycle gate refuses the contract.
@@ -104,11 +105,11 @@ class ContractFacts:
             raise SETeamContractFactsError(f"The starting commit {value} does not resolve in {top}.")
         return done.stdout.strip()
 
-    def _role_checks(self, checks: object, role: str) -> List[str]:
+    def _role_checks(self, checks: JsonTypes.Value, role: str) -> List[str]:
         """Return the checks of one role: its own list, or the contract-wide list.
 
         Args:
-            checks (object): The ``required_checks`` of the contract.
+            checks (JsonTypes.Value): The ``required_checks`` of the contract.
             role (str): The role.
 
         Returns:

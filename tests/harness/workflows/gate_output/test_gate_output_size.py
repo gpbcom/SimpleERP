@@ -16,7 +16,7 @@ from tests.harness.workflows.helpers import RUN, repo_root
 FILE_COUNT = 90
 GATE_BUDGET_BYTES = 2_000
 FILES: Dict[str, str] = {
-    f"backend/services/inventory/src/inventory/service/stock/movements/stock_movement_rule_{n:02d}.py": "x = 1\n"
+    f"backend/inventory/src/inventory/service/stock/movements/stock_movement_rule_{n:02d}.py": "x = 1\n"
     for n in range(FILE_COUNT)
 }
 SCRIPT = "python3 .claude/scripts/tickets/ticket_tree.py"

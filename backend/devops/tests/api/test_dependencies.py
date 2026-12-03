@@ -4,6 +4,7 @@ from typing import Callable
 
 import pytest
 from fastapi import FastAPI, Request
+from pydantic import JsonValue
 
 from erp_devops.api.app_factory import AppFactory
 from erp_devops.api.dependencies import (
@@ -17,7 +18,7 @@ from erp_devops.api.dependencies import (
     get_user_feature_service,
     get_user_ticket_service,
 )
-from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
 
 
 class TestDependencies:
@@ -39,7 +40,7 @@ class TestDependencies:
         ],
     )
     def test_each_provider_hands_out_what_the_factory_stored(
-        self, provider: Callable[[Request], object], name: str
+        self, provider: Callable[[Request], JsonValue], name: str
     ) -> None:
         application = AppFactory(DevopsConfig()).build()
         assert provider(self.a_request(application)) is getattr(application.state, name)

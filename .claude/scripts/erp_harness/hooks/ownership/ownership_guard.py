@@ -11,6 +11,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 from erp_harness.hooks.models.pre_tool_use_decision import PreToolUseDecision
 from erp_harness.hooks.models.write_target import WriteTarget
 from erp_harness.hooks.pre_tool_use_guard import PreToolUseGuard
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.models.exceptions import SETeamRecordError
 from erp_harness.team.team_record import TeamRecord
 
@@ -65,11 +66,11 @@ class OwnershipGuard(PreToolUseGuard):
             return None
         return Path(result.stdout.strip()).resolve()
 
-    def _target_of(self, payload: Dict[str, object]) -> Optional[WriteTarget]:
+    def _target_of(self, payload: JsonTypes.Object) -> Optional[WriteTarget]:
         """Return the file a tool call writes.
 
         Args:
-            payload (Dict[str, object]): The PreToolUse payload.
+            payload (JsonTypes.Object): The PreToolUse payload.
 
         Returns:
             Optional[WriteTarget]: The tool, the written path and the working folder, or ``None`` when it is no write.
@@ -86,13 +87,13 @@ class OwnershipGuard(PreToolUseGuard):
         path = Path(raw)
         return WriteTarget(str(tool), (path if path.is_absolute() else cwd / path), cwd)
 
-    def _record_blocker(self, top: Path, marker: Dict[str, str], entry: Dict[str, object]) -> None:
+    def _record_blocker(self, top: Path, marker: Dict[str, str], entry: JsonTypes.Object) -> None:
         """Append a refused write to the role's ``blockers.json``, and go on whatever happens.
 
         Args:
             top (Path): The top of the worker's worktree.
             marker (Dict[str, str]): The worker marker: its ticket and its role.
-            entry (Dict[str, object]): The blocker.
+            entry (JsonTypes.Object): The blocker.
         """
         ticket = str(marker.get("ticket", ""))
         role = str(marker.get("role", ""))
@@ -141,7 +142,7 @@ class OwnershipGuard(PreToolUseGuard):
                 reason = f"{relative} belongs to {owner}, not to {role} (BR-F25-22). Record it as a blocker."
             else:
                 reason = f"No role owns {relative}, so {role} does not write it (BR-F25-22). Record it as a blocker."
-        entry: Dict[str, object] = {
+        entry: JsonTypes.Object = {
             "file": shown,
             "tool": target.tool,
             "owner": owner,
@@ -154,11 +155,11 @@ class OwnershipGuard(PreToolUseGuard):
     # Publicly Exposed Methods #
     ############################
 
-    def decide(self, payload: Dict[str, object]) -> Optional[PreToolUseDecision]:
+    def decide(self, payload: JsonTypes.Object) -> Optional[PreToolUseDecision]:
         """Judge one write of a tool call.
 
         Args:
-            payload (Dict[str, object]): The PreToolUse payload: ``tool_name``, ``tool_input`` and ``cwd``.
+            payload (JsonTypes.Object): The PreToolUse payload: ``tool_name``, ``tool_input`` and ``cwd``.
 
         Returns:
             Optional[PreToolUseDecision]: A ``deny`` decision, or ``None`` to let the write through.

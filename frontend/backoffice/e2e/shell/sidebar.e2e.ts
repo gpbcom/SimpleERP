@@ -1,5 +1,5 @@
-import en from '../../src/locales/en.json' with { type: 'json' }
-import fr from '../../src/locales/fr.json' with { type: 'json' }
+import en from '../../src/locales/shared/en.json' with { type: 'json' }
+import fr from '../../src/locales/shared/fr.json' with { type: 'json' }
 import { expect, test } from '../fixtures/test'
 
 function labels(): typeof en {

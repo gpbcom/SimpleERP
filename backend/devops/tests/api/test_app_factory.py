@@ -17,10 +17,10 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from erp_devops.api.app_factory import AppFactory
-from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
 from erp_devops.models.store.store_config import StoreConfig
-from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
-from tests.api.v1.runs.helpers import a_run
+from erp_devops.service.devops_config.exceptions.devops_config_errors import SEDevopsConfigInvalidError
+from tests.api.v1.devops_agent_runs.helpers import a_run
 
 
 class TestAppFactory:

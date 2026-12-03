@@ -13,7 +13,7 @@ POINTER = "version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n"
 
 def repository_with_an_lfs_image(tmp_path: Path) -> Path:
     """Return two tickets at work in a repository whose PNG files go through an LFS filter that always fails."""
-    repo = two_tickets_at_work(tmp_path, ["backend/services/mine/", f"docs/tickets/{TICKET}/"])
+    repo = two_tickets_at_work(tmp_path, ["backend/mine/", f"docs/tickets/{TICKET}/"])
     # The pointer is committed before the LFS attribute exists, so that no git-lfs installed on the machine (CI has
     # one) rewrites it on ``git add``: the blob is the pointer text, as an LFS file's blob is.
     (repo / "docs" / "image.png").parent.mkdir(parents=True, exist_ok=True)

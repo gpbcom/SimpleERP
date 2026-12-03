@@ -5,6 +5,9 @@ import re
 from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class PlanGraph:
     """The check of the task graph of one ``PLAN.md``: its tasks, their fields, dependencies and waves (TKT-3, TKT-4).
@@ -42,22 +45,22 @@ class PlanGraph:
     # Internal Helpers Methods #
     ############################
 
-    def _is_wave(self, value: object) -> bool:
+    def _is_wave(self, value: JsonTypes.Value) -> bool:
         """Tell whether a value is a wave number: an integer of 1 or more, booleans refused.
 
         Args:
-            value (object): The value of a task's ``wave``.
+            value (JsonTypes.Value): The value of a task's ``wave``.
 
         Returns:
             bool: ``True`` for a valid wave.
         """
         return isinstance(value, int) and not isinstance(value, bool) and value >= 1
 
-    def _check_fields(self, task: Dict[str, object], label: str, known: Set[str]) -> List[str]:
+    def _check_fields(self, task: JsonTypes.Object, label: str, known: Set[str]) -> List[str]:
         """Check the fields of one task.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
             label (str): How the problems name the task.
             known (Set[str]): The IDs of every task of the plan.
 
@@ -132,11 +135,11 @@ class PlanGraph:
                 todo.extend(graph.get(current, []))
         return seen
 
-    def _check_ids(self, tasks: List[Dict[str, object]]) -> Tuple[List[str], List[str]]:
+    def _check_ids(self, tasks: List[JsonTypes.Object]) -> Tuple[List[str], List[str]]:
         """Check the ID of every task.
 
         Args:
-            tasks (List[Dict[str, object]]): The tasks of the plan.
+            tasks (List[JsonTypes.Object]): The tasks of the plan.
 
         Returns:
             Tuple[List[str], List[str]]: The valid IDs once each, in order, and the problems found.
@@ -153,11 +156,11 @@ class PlanGraph:
                 ids.append(task_id)
         return ids, problems
 
-    def _check_shared_files(self, valid: List[Dict[str, object]], waves: Dict[str, int]) -> List[str]:
+    def _check_shared_files(self, valid: List[JsonTypes.Object], waves: Dict[str, int]) -> List[str]:
         """Check that no two tasks of one wave change the same file.
 
         Args:
-            valid (List[Dict[str, object]]): The tasks with a valid ID.
+            valid (List[JsonTypes.Object]): The tasks with a valid ID.
             waves (Dict[str, int]): The wave of each task that has a valid one.
 
         Returns:
@@ -205,11 +208,11 @@ class PlanGraph:
     # Publicly Exposed Methods #
     ############################
 
-    def check_graph(self, tasks: List[Dict[str, object]], min_parallel: int) -> List[str]:
+    def check_graph(self, tasks: List[JsonTypes.Object], min_parallel: int) -> List[str]:
         """Check the plan as a whole.
 
         Args:
-            tasks (List[Dict[str, object]]): The tasks of the json block of ``PLAN.md``.
+            tasks (List[JsonTypes.Object]): The tasks of the json block of ``PLAN.md``.
             min_parallel (int): The number of tasks the widest wave must hold.
 
         Returns:
@@ -223,7 +226,7 @@ class PlanGraph:
             problems.extend(self._check_fields(task, label, known))
         valid = [t for t in tasks if isinstance(t.get("id"), str) and t["id"] in known]
         graph: Dict[str, List[str]] = {}
-        agents: Dict[str, object] = {}
+        agents: JsonTypes.Object = {}
         waves: Dict[str, int] = {}
         for task in valid:
             task_id = str(task["id"])
@@ -235,8 +238,8 @@ class PlanGraph:
                 waves[task_id] = wave
         for task_id in self._find_cycle(graph):
             problems.append(f"task {task_id}: depends_on forms a cycle.")
-        for task_id, deps in graph.items():
-            for dep in deps:
+        for task_id, dependencies in graph.items():
+            for dep in dependencies:
                 if task_id in waves and dep in waves and waves[task_id] <= waves[dep]:
                     problems.append(f"task {task_id}: wave {waves[task_id]} is not after {dep} in wave {waves[dep]}.")
         problems.extend(self._check_shared_files(valid, waves))

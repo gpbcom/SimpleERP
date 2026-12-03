@@ -14,6 +14,7 @@ from erp_harness.hooks.touched.builtin_checks import BuiltinChecks
 from erp_harness.hooks.touched.failure_classifier import FailureClassifier
 from erp_harness.hooks.touched.selection.check_planner import CheckPlanner
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
+from erp_harness.models.json_types import JsonTypes
 
 
 class TouchedChecksRunner:
@@ -112,13 +113,13 @@ class TouchedChecksRunner:
         return code, output
 
     def _run_planned(
-        self, top: Path, rules: List[Dict[str, object]], own: List[str], checks: Optional[CheckTools], others: List[str]
+        self, top: Path, rules: List[JsonTypes.Object], own: List[str], checks: Optional[CheckTools], others: List[str]
     ) -> List[Tuple[str, str]]:
         """Run the planned checks in the worktree and return the blocking failures.
 
         Args:
             top (Path): The worker's worktree.
-            rules (List[Dict[str, object]]): The rules of the catalogue.
+            rules (List[JsonTypes.Object]): The rules of the catalogue.
             own (List[str]): The worker's own files.
             checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
             others (List[str]): The test files of the ticket's other tasks.
@@ -143,11 +144,11 @@ class TouchedChecksRunner:
             failures.append((name, "\n".join(output.splitlines()[-self.TAIL_LINES :])))
         return failures
 
-    def _builtin_names(self, rules: List[Dict[str, object]]) -> Dict[str, str]:
+    def _builtin_names(self, rules: List[JsonTypes.Object]) -> Dict[str, str]:
         """Return the built-in rules the catalogue lists, by kind, with their names.
 
         Args:
-            rules (List[Dict[str, object]]): The rules of the catalogue.
+            rules (List[JsonTypes.Object]): The rules of the catalogue.
 
         Returns:
             Dict[str, str]: For each built-in kind, the name of its rule.
@@ -162,7 +163,7 @@ class TouchedChecksRunner:
         self,
         top: Path,
         git_dir: Path,
-        rules: List[Dict[str, object]],
+        rules: List[JsonTypes.Object],
         own: List[str],
         checks: Optional[CheckTools],
     ) -> List[Tuple[str, str]]:
@@ -171,7 +172,7 @@ class TouchedChecksRunner:
         Args:
             top (Path): The worker's worktree.
             git_dir (Path): Its git directory.
-            rules (List[Dict[str, object]]): The rules of the catalogue.
+            rules (List[JsonTypes.Object]): The rules of the catalogue.
             own (List[str]): The worker's own files.
             checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 

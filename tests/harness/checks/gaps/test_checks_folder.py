@@ -8,15 +8,15 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
-from typing import Dict
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.checks.helpers import call
 from tests.harness.checks.test_checks import TICKET, git
 from tests.harness.checks.test_checks_cleanup import a_left_tree, a_repo, gone_pid
 
 
-def made_tree(repo: Path, temp: Path, where: Path) -> Dict[str, object]:
+def made_tree(repo: Path, temp: Path, where: Path) -> JsonTypes.Object:
     """Make the clean tree of ``where`` with no folder given, as ``main`` does, and say where it and pytest's went."""
     setup = (
         f"repo, where, temp = Path({str(repo)!r}), Path({str(where)!r}), Path({str(temp)!r})\n"

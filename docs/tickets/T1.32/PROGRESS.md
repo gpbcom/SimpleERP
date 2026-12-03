@@ -58,13 +58,13 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-12-02 13:13 | Wave 3: 9 of 9 tasks done | workers | ✅ |
 | 2026-12-02 13:13 | Integrate (Waves) | runner | ✅ 6 integrated, 0 blocked, not committed |
 | 2026-12-02 13:13 | Wave 4: 6 of 6 tasks done | workers | ✅ |
-| 2026-12-02 13:13 | Integrate (Waves): hand-off of K28 refused as a whole, out of its scope: frontend/devops/src/locales/en/work.json, frontend/devops/src/locales/fr/work.json | ticket_tree.py | ⛔ |
+| 2026-12-02 13:13 | Integrate (Waves): hand-off of K28 refused as a whole, out of its scope: frontend/devops/src/locales/work/work.en.json, frontend/devops/src/locales/work/work.fr.json | ticket_tree.py | ⛔ |
 | 2026-12-02 13:13 | Integrate (Waves) | runner | ✅ 1 integrated, 2 blocked, not committed |
-| 2026-12-02 13:13 | Wave 5: frontend/devops/src/locales/en/work.json blocks K28 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 13:13 | Wave 5: frontend/devops/src/locales/fr/work.json blocks K28 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 13:13 | Wave 5: frontend/devops/src/locales/work/work.en.json blocks K28 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 13:13 | Wave 5: frontend/devops/src/locales/work/work.fr.json blocks K28 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-12-02 13:13 | Wave 5: 1 of 2 tasks done | workers | ❌ |
 | 2026-12-02 13:13 | Stopped in wave 5: K28 not done | workflow | ❌ |
-| 2026-12-02 13:18 | Plan change: K28 owns frontend/devops/src/locales/en/work.json and fr/work.json (the console loads locales/<language>/*.json) instead of the stale en.json and fr.json | 👤 person | 🟢 |
+| 2026-12-02 13:18 | Plan change: K28 owns frontend/devops/src/locales/work/work.en.json and fr/work.json (the console loads locales/<language>/*.json) instead of the stale en.json and fr.json | 👤 person | 🟢 |
 | 2026-12-02 15:22 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 15:22 | Wave 5: 1 of 1 tasks done | workers | ✅ |
 | 2026-12-02 15:22 | Wave 6: 1 of 1 tasks done | workers | ✅ |
@@ -80,7 +80,7 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-12-02 15:22 | Work left uncommitted in /home/guillaume/Documents/Projects/Others/simple-erp on feature/tickets; /ticket-run T1.32 continues it | workflow | ⚠️ |
 | 2026-12-02 16:15 | Verify 1 | verifier | ❌ 9 failures |
 | 2026-12-02 16:15 | Integrate (Verify) | runner | ✅ 4 integrated, 0 blocked, not committed |
-| 2026-12-02 16:15 | Verify: 3 blocking file(s) sent to their owners: frontend/devops/src/locales/en/work.json, frontend/devops/src/locales/fr/work.json, frontend/devops/src/locales/en/work.json | workers | 🔁 |
+| 2026-12-02 16:15 | Verify: 3 blocking file(s) sent to their owners: frontend/devops/src/locales/work/work.en.json, frontend/devops/src/locales/work/work.fr.json, frontend/devops/src/locales/work/work.en.json | workers | 🔁 |
 | 2026-12-02 16:15 | Integrate (Verify) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 16:15 | Verify 2 | verifier | ❌ 4 failures |
 | 2026-12-02 16:15 | Verify 3 | verifier | ❌ 3 failures |
@@ -333,7 +333,7 @@ Tokens of this run: 0k · 8k · 188k · 114k · **311k** (input · output · cac
 | File | What to change |
 | --- | --- |
 | `frontend/devops/src/views/work/bugs/ReproduceView.vue` `frontend/devops/src/views/work/bugs/RootCauseView.vue` `frontend/devops/e2e/work/bugs/reproduce.e2e.ts` `frontend/devops/e2e/work/bugs/root-cause.e2e.ts` | Nothing in the console links to S-F25-09 (/reproductions/:id/root-cause) or S-F25-10 (/agent-pull-requests/:id/fix). They open only by typed URL, and the e2e tests reach them with page.goto. Add a link from Reproduce to its root cause, and from Root cause (or the reproduction) to its fix pull request, each with a test. The screen pages give only 'DevOps agents in the menu' as the entry, so this is a follow-up. |
-| `frontend/devops/src/views/work/bugs/RootCauseView.vue` `frontend/devops/src/views/work/bugs/ProductTicketView.vue` `frontend/devops/src/views/work/bugs/FixPullRequestView.vue` `frontend/devops/src/views/work/feature-requests/SpecPullRequestView.vue` `frontend/devops/src/views/work/feature-requests/SpecsFeatureView.vue` | URLs read from the API (record.url, location.url, link.url) are bound straight into :href. Vue does not filter javascript: URLs, and these records are written by agents, some from customer input. Allow only http(s) URLs, through one shared helper, with a unit test. |
-| `frontend/devops/src/views/work/feature-requests/SpecsFeatureView.vue` | The GitHub repository URL is hard-coded as a constant (REPOSITORY_URL). Read it from the record or the configuration. Internal links use a plain <a href> (`/agent-pull-requests/...`), which reloads the whole page. Use RouterLink. |
-| `frontend/devops/src/api/work/workClient.ts` `frontend/devops/src/views/work/bugs/FixPullRequestView.vue` `frontend/devops/src/views/work/feature-requests/SpecsFeatureView.vue` `frontend/devops/src/views/work/feature-requests/SpecPullRequestView.vue` | Some views use the shared `workClient` and others call `createWorkClient()` in each component. Use the shared instance everywhere. |
+| `frontend/devops/src/views/work/bugs/RootCauseView.vue` `frontend/devops/src/views/work/bugs/ProductTicketView.vue` `frontend/devops/src/views/work/bugs/FixPullRequestView.vue` `frontend/devops/src/views/work/featureRequests/SpecPullRequestView.vue` `frontend/devops/src/views/work/featureRequests/SpecsFeatureView.vue` | URLs read from the API (record.url, location.url, link.url) are bound straight into :href. Vue does not filter javascript: URLs, and these records are written by agents, some from customer input. Allow only http(s) URLs, through one shared helper, with a unit test. |
+| `frontend/devops/src/views/work/featureRequests/SpecsFeatureView.vue` | The GitHub repository URL is hard-coded as a constant (REPOSITORY_URL). Read it from the record or the configuration. Internal links use a plain <a href> (`/agent-pull-requests/...`), which reloads the whole page. Use RouterLink. |
+| `frontend/devops/src/api/work/workClient.ts` `frontend/devops/src/views/work/bugs/FixPullRequestView.vue` `frontend/devops/src/views/work/featureRequests/SpecsFeatureView.vue` `frontend/devops/src/views/work/featureRequests/SpecPullRequestView.vue` | Some views use the shared `workClient` and others call `createWorkClient()` in each component. Use the shared instance everywhere. |
 | `frontend/devops/README.md` | The rewritten lines (the status callout at line 34, the BR-F25-07 bullet at lines 129-130, the screen-frame step at lines 321-323) run past the 120-column wrap the rest of the README keeps. Rewrap them. Wording only. |

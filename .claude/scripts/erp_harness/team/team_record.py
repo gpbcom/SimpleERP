@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.models.exceptions import SETeamRecordError
 from erp_harness.team.team_git import TeamGit
 
@@ -156,13 +157,13 @@ class TeamRecord:
         """
         return self.role_dir(top, ticket, role) / self.HANDOFFS_FOLDER
 
-    def save_team(self, top: Path, ticket: str, record: Dict[str, object]) -> Path:
+    def save_team(self, top: Path, ticket: str, record: JsonTypes.Object) -> Path:
         """Write the team record as ``team.json``.
 
         Args:
             top (Path): The top of a checkout.
             ticket (str): The ticket ID.
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
 
         Returns:
             Path: The file written.
@@ -174,7 +175,7 @@ class TeamRecord:
         self.logger.info("Wrote the team record of %s.", ticket)
         return path
 
-    def load_team(self, top: Path, ticket: str) -> Dict[str, object]:
+    def load_team(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the team record of a ticket.
 
         Args:
@@ -182,7 +183,7 @@ class TeamRecord:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
 
         Raises:
             SETeamRecordError: When the file is missing or invalid.
@@ -199,7 +200,7 @@ class TeamRecord:
         if not isinstance(loaded, dict):
             self.logger.info("The team record of %s is not a JSON object.", ticket)
             raise SETeamRecordError(f"The team record of {ticket} at {path} is not a JSON object.")
-        record: Dict[str, object] = loaded
+        record: JsonTypes.Object = loaded
         return record
 
     def owner_of(self, path: str, ownership: Dict[str, List[str]]) -> Optional[str]:
@@ -259,29 +260,29 @@ class TeamRecord:
         marker: Dict[str, str] = loaded
         return marker
 
-    def read_entries(self, path: Path) -> List[Dict[str, object]]:
+    def read_entries(self, path: Path) -> List[JsonTypes.Object]:
         """Return the entries of a JSON list file.
 
         Args:
             path (Path): The file.
 
         Returns:
-            List[Dict[str, object]]: The entries, empty when the file does not exist.
+            List[JsonTypes.Object]: The entries, empty when the file does not exist.
         """
         if not path.is_file():
             return []
         text = path.read_text(encoding="utf-8").strip()
         if not text:
             return []
-        entries: List[Dict[str, object]] = json.loads(text)
+        entries: List[JsonTypes.Object] = json.loads(text)
         return entries
 
-    def append_entry(self, path: Path, entry: Dict[str, object]) -> None:
+    def append_entry(self, path: Path, entry: JsonTypes.Object) -> None:
         """Append an entry to a JSON list file, under an exclusive ``fcntl`` lock.
 
         Args:
             path (Path): The file.
-            entry (Dict[str, object]): The entry.
+            entry (JsonTypes.Object): The entry.
         """
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path.with_name(path.name + ".lock"), "w", encoding="utf-8") as lock:

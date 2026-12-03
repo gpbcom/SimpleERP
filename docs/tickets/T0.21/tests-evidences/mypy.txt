@@ -1,4 +1,4 @@
-$ uv run --all-packages mypy backend/models/src backend/services/platform/src backend/shared/config/src backend/shared/context/src backend/shared/country-rules/src backend/shared/lifecycle/src backend/shared/logging/src backend/shared/outbox/src backend/shared/testing/src
+$ uv run --all-packages mypy backend/models/src backend/platform/src backend/shared/config/src backend/shared/context/src backend/shared/country-rules/src backend/shared/lifecycle/src backend/shared/logging/src backend/shared/outbox/src backend/shared/testing/src
 (cwd ., on the ticket's own files only)
 
 Success: no issues found in 432 source files
@@ -7,11 +7,11 @@ Success: no issues found in 432 source files
    Building erp-models @ file:///tmp/erp-checks-3353566-106ca3i3/backend/models
    Building erp-outbox @ file:///tmp/erp-checks-3353566-106ca3i3/backend/shared/outbox
    Building erp-testing @ file:///tmp/erp-checks-3353566-106ca3i3/backend/shared/testing
-   Building platform @ file:///tmp/erp-checks-3353566-106ca3i3/backend/services/platform
+   Building platform @ file:///tmp/erp-checks-3353566-106ca3i3/backend/platform
       Built erp-context @ file:///tmp/erp-checks-3353566-106ca3i3/backend/shared/context
       Built erp-country-rules @ file:///tmp/erp-checks-3353566-106ca3i3/backend/shared/country-rules
       Built erp-testing @ file:///tmp/erp-checks-3353566-106ca3i3/backend/shared/testing
-      Built platform @ file:///tmp/erp-checks-3353566-106ca3i3/backend/services/platform
+      Built platform @ file:///tmp/erp-checks-3353566-106ca3i3/backend/platform
       Built erp-outbox @ file:///tmp/erp-checks-3353566-106ca3i3/backend/shared/outbox
       Built erp-models @ file:///tmp/erp-checks-3353566-106ca3i3/backend/models
 warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.

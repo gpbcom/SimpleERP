@@ -6,7 +6,10 @@ import subprocess
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
+
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
 
 
 class CiSelection:
@@ -51,7 +54,7 @@ class CiSelection:
     # Publicly Exposed Methods #
     ############################
 
-    def select(self, root: Path, files: List[str]) -> Dict[str, object]:
+    def select(self, root: Path, files: List[str]) -> JsonTypes.Object:
         """Return what CI selects for these files, each key with its JSON value.
 
         Args:
@@ -59,7 +62,7 @@ class CiSelection:
             files (List[str]): The changed files, relative to the root of the tree.
 
         Returns:
-            Dict[str, object]: Each key CI's selection prints, with its JSON value; nothing when no file changed, the
+            JsonTypes.Object: Each key CI's selection prints, with its JSON value; nothing when no file changed, the
             script is missing or it failed.
         """
         self.failure = None
@@ -84,7 +87,7 @@ class CiSelection:
         if result.returncode != 0:
             self.logger.warning("%s failed with exit code %d.", self.DETECT_CHANGES, result.returncode)
             return {}
-        selected: Dict[str, object] = {}
+        selected: JsonTypes.Object = {}
         for line in result.stdout.splitlines():
             key, _, value = line.partition("=")
             try:

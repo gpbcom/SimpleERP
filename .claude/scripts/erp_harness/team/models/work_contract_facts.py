@@ -4,6 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, List
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 @dataclass(frozen=True)
 class WorkContractFacts:
@@ -11,7 +14,7 @@ class WorkContractFacts:
 
     Attributes:
         path (str): The contract file.
-        version (object): The version of the contract.
+        version (JsonTypes.Value): The version of the contract.
         starting_commit (str): The full sha of the starting commit.
         ownership (Dict[str, List[str]]): The files of each role.
         tasks (Dict[str, List[str]]): The task IDs of each role with tasks.
@@ -19,7 +22,7 @@ class WorkContractFacts:
     """
 
     path: str
-    version: object
+    version: JsonTypes.Value
     starting_commit: str
     ownership: Dict[str, List[str]]
     tasks: Dict[str, List[str]]

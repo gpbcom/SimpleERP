@@ -4,12 +4,13 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 # Third-party imports
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.verification.verdicts.helpers import (
     BRANCH,
     TICKET,
@@ -30,7 +31,7 @@ class TestVerificationSupersede:
         code, _ = verification(repo, "sync", "--ticket", TICKET, "--branch", BRANCH, "--contract", str(contract))
 
         assert code == 0
-        stored: List[Dict[str, object]] = records(repo)
+        stored: List[JsonTypes.Object] = records(repo)
         assert [record["state"] for record in stored] == ["Superseded", "Running"]
         assert stored[0]["candidate_commit"] == candidate
         assert stored[1]["candidate_commit"] == new_head

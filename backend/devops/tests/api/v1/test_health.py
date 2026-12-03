@@ -6,7 +6,7 @@ from fastapi import FastAPI
 
 from erp_devops.api.dependencies import get_health_service
 from erp_devops.api.v1.health import router
-from erp_devops.service.health.health_service import HealthService
+from erp_devops.service.health.health import HealthService
 
 
 class TestHealth:

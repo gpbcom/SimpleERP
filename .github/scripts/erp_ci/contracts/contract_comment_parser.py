@@ -2,7 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
+
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
 
 
 class ContractCommentParser:
@@ -32,7 +35,7 @@ class ContractCommentParser:
     # Internal Helpers Methods #
     ############################
 
-    def _decision(self, action: str, tail: str) -> Dict[str, object]:
+    def _decision(self, action: str, tail: str) -> JsonTypes.Object:
         """Return the decision of one action and the words that follow it.
 
         Args:
@@ -40,7 +43,7 @@ class ContractCommentParser:
             tail (str): The words after the action.
 
         Returns:
-            Dict[str, object]: ``action`` and ``comment``, with ``version`` for an approval and ``subject`` for an
+            JsonTypes.Object: ``action`` and ``comment``, with ``version`` for an approval and ``subject`` for an
             accepted gap.
         """
         match action:
@@ -59,14 +62,14 @@ class ContractCommentParser:
     # Publicly Exposed Methods #
     ############################
 
-    def parse(self, text: str) -> Optional[Dict[str, object]]:
+    def parse(self, text: str) -> Optional[JsonTypes.Object]:
         """Read the first ``/contract`` line of a comment into a decision, without its actor and ticket data.
 
         Args:
             text (str): The comment's text.
 
         Returns:
-            Optional[Dict[str, object]]: The decision, or None when the comment holds no ``/contract`` line.
+            Optional[JsonTypes.Object]: The decision, or None when the comment holds no ``/contract`` line.
         """
         for line in text.splitlines():
             parts: List[str] = line.strip().split(None, 2)

@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import { createWorkClient } from '@/api/work/workClient'
 import type { AgentPullRequest } from '@/api/work/workTypes'
 import { i18nKey } from '@/i18n/createDevopsI18n'
-import StateBadge from '@/work/StateBadge.vue'
+import StateBadge from '@/components/shared/StateBadge.vue'
 import WorkScreenFrame from '@/work/WorkScreenFrame.vue'
 
 const route = useRoute()

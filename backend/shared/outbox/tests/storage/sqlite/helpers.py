@@ -5,8 +5,8 @@ import sqlite3
 from typing import List
 
 # First-party imports
-from erp_models.events.event_envelope import EventEnvelope
-from erp_models.ids.company_id import CompanyId
+from erp_models.events.event_envelopes.event_envelope import EventEnvelope
+from erp_models.ids.company_ids.company_id import CompanyId
 
 COMPANY = "C-TEST-1"
 

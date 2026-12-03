@@ -5,6 +5,7 @@ from logging import Logger, getLogger
 from typing import Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.repair.models.exceptions import SERepairError
 from erp_harness.repair.models.finding_status import FindingStatus
 from erp_harness.repair.repair_ownership import RepairOwnership
@@ -41,14 +42,14 @@ class RepairCycles:
     # Publicly Exposed Methods #
     ############################
 
-    def live(self, cycle: Dict[str, object]) -> List[Dict[str, object]]:
+    def live(self, cycle: JsonTypes.Object) -> List[JsonTypes.Object]:
         """Return the findings of a cycle that are not escalated.
 
         Args:
-            cycle (Dict[str, object]): The cycle.
+            cycle (JsonTypes.Object): The cycle.
 
         Returns:
-            List[Dict[str, object]]: The findings.
+            List[JsonTypes.Object]: The findings.
         """
         return [
             finding
@@ -56,11 +57,11 @@ class RepairCycles:
             if finding["status"] != FindingStatus.ESCALATED
         ]
 
-    def assignments_of(self, cycle: Dict[str, object]) -> Dict[str, List[str]]:
+    def assignments_of(self, cycle: JsonTypes.Object) -> Dict[str, List[str]]:
         """Return, for each role, the findings of the cycle it still has to repair.
 
         Args:
-            cycle (Dict[str, object]): The cycle.
+            cycle (JsonTypes.Object): The cycle.
 
         Returns:
             Dict[str, List[str]]: The finding IDs of each role.
@@ -73,11 +74,11 @@ class RepairCycles:
                     assignments.setdefault(role, []).append(str(finding["id"]))
         return assignments
 
-    def unowned_of(self, cycle: Dict[str, object]) -> List[str]:
+    def unowned_of(self, cycle: JsonTypes.Object) -> List[str]:
         """Return the files of the cycle's findings that no role owns.
 
         Args:
-            cycle (Dict[str, object]): The cycle.
+            cycle (JsonTypes.Object): The cycle.
 
         Returns:
             List[str]: The files.
@@ -87,25 +88,25 @@ class RepairCycles:
             found.extend(file for file in self.ownership.string_list(finding.get("unowned")) if file not in found)
         return found
 
-    def waiting_of(self, cycle: Dict[str, object]) -> List[str]:
+    def waiting_of(self, cycle: JsonTypes.Object) -> List[str]:
         """Return the findings that have no file and wait for ``assign``.
 
         Args:
-            cycle (Dict[str, object]): The cycle.
+            cycle (JsonTypes.Object): The cycle.
 
         Returns:
             List[str]: The finding IDs.
         """
         return [str(finding["id"]) for finding in self.live(cycle) if not self.ownership.files_of(finding)]
 
-    def summary(self, cycle: Dict[str, object]) -> Dict[str, object]:
+    def summary(self, cycle: JsonTypes.Object) -> JsonTypes.Object:
         """Return what the roles must do in a cycle.
 
         Args:
-            cycle (Dict[str, object]): The cycle.
+            cycle (JsonTypes.Object): The cycle.
 
         Returns:
-            Dict[str, object]: The ``cycle``, ``assignments``, ``unowned``, ``waiting`` and
+            JsonTypes.Object: The ``cycle``, ``assignments``, ``unowned``, ``waiting`` and
                 ``contract_change_requested``.
         """
         unowned = self.unowned_of(cycle)
@@ -117,15 +118,15 @@ class RepairCycles:
             "contract_change_requested": bool(unowned),
         }
 
-    def find_finding(self, cycle: Dict[str, object], identifier: str) -> Dict[str, object]:
+    def find_finding(self, cycle: JsonTypes.Object, identifier: str) -> JsonTypes.Object:
         """Return a finding of the cycle by its identifier, or refuse it.
 
         Args:
-            cycle (Dict[str, object]): The cycle.
+            cycle (JsonTypes.Object): The cycle.
             identifier (str): The finding ID.
 
         Returns:
-            Dict[str, object]: The finding.
+            JsonTypes.Object: The finding.
 
         Raises:
             SERepairError: When the cycle has no such finding.
@@ -137,20 +138,20 @@ class RepairCycles:
         self.logger.info(message)
         raise SERepairError(message)
 
-    def new_cycle(self, number: int, record: Dict[str, object], ownership: Dict[str, List[str]]) -> Dict[str, object]:
+    def new_cycle(self, number: int, record: JsonTypes.Object, ownership: Dict[str, List[str]]) -> JsonTypes.Object:
         """Return a cycle for a rejected record, each finding assigned to the roles that own its file.
 
         Args:
             number (int): The number of the cycle.
-            record (Dict[str, object]): The rejected verification record.
+            record (JsonTypes.Object): The rejected verification record.
             ownership (Dict[str, List[str]]): The files of each role.
 
         Returns:
-            Dict[str, object]: The cycle.
+            JsonTypes.Object: The cycle.
         """
-        findings: List[Dict[str, object]] = []
+        findings: List[JsonTypes.Object] = []
         for item in self.records.items_of(record, "findings"):
-            finding: Dict[str, object] = {
+            finding: JsonTypes.Object = {
                 "id": item["id"],
                 "file": item.get("file"),
                 "line": item.get("line"),

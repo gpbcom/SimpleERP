@@ -109,7 +109,7 @@ The script is a plain ES module with manual argument parsing (exit 2 and a usage
 
 **Trade-off:** documented in [`docs/technical/delivery/ci-cd-and-stages.md`](../../../docs/technical/delivery/ci-cd-and-stages.md) and tested in [`tests/ci/detect_changes/test_detect_changes.py`](../../../tests/ci/detect_changes/test_detect_changes.py). The no-front-end case builds its repository by removing `frontend/` from `write_repo` ([`tests/ci/detect_changes/helpers.py:87-89`](../../../tests/ci/detect_changes/helpers.py#L87-L89)), so it cannot drift from the fixture, at the cost of writing then deleting files (K05).
 
-**Revisit when:** the document is published elsewhere than `backend/services/<service>/openapi.json`.
+**Revisit when:** the document is published elsewhere than `backend/<service>/openapi.json`.
 
 ## <a id="d7"></a>D7: Formatting of the generated file
 
@@ -177,7 +177,7 @@ The checks run with `it.each` per secret, so a failure names the leaking secret.
 
 ## 📝 Assumptions behind the choices
 
-- The committed document lives at `backend/services/<service>/openapi.json`: supports [D4](#d4) and [D6](#d6).
+- The committed document lives at `backend/<service>/openapi.json`: supports [D4](#d4) and [D6](#d6).
 - The code member is `code`: supports [D3](#d3).
 - `typescript.yml` runs the package's Vitest suite, so no separate CI step is needed: supports [D4](#d4).
 - [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml) already covers `frontend/packages/*`, and the dependency versions match the lock: supports [D1](#d1) and [D7](#d7).

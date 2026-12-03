@@ -16,25 +16,23 @@ from erp_ci.revisions.maintainer_comment.maintainer_comment import MaintainerCom
 class MaintainerCommentCommand(CiCommand):
     """The command ``maintainer_comment.py``: decide what a maintainer's comment asks of the agents' work (D434).
 
-    Decide what a maintainer's comment asks of the agents' work (UC-F25-12, UC-F25-13, D434).
-
-    Usage:
-        python3 .github/scripts/revisions/maintainer_comment.py --repo <owner/name> --event <path> --output <file>
-            [--agents-login <login>]
-
-    The event is an ``issue_comment`` payload. The first non-empty line of the comment is a command, ``/approve
-    [reason]``, ``/refuse <reason>`` or ``/revise <request>``, case-insensitive, and the rest of the body joins the
-    reason or the request. The commenter must be an admin or a maintainer of the repository, and the issue or pull
-    request must be the agents' work. The decision is ``approve``, ``refuse``, ``revise``, ``stuck`` or ``none``,
-    and is appended to ``--output`` in the ``$GITHUB_OUTPUT`` format with ``number``, ``kind``, ``maintainer``,
-    ``decided_at``, ``reason``, ``request``, ``branch``, ``pull_request``, ``head_sha``, ``comment_url`` and
-    ``problem``. A value of several lines uses the heredoc form with a random delimiter.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        - Usage, one command per line:
+          python3 .github/scripts/revisions/maintainer_comment.py --repo <owner/name> --event <path> --output <file>
+            [--agents-login <login>]
+        - The event is an ``issue_comment`` payload. The first non-empty line of the comment is a
+          command, ``/approve [reason]``, ``/refuse <reason>`` or ``/revise <request>``, case-
+          insensitive, and the rest of the body joins the reason or the request. The commenter must be
+          an admin or a maintainer of the repository, and the issue or pull request must be the agents'
+          work. The decision is ``approve``, ``refuse``, ``revise``, ``stuck`` or ``none``, and is
+          appended to ``--output`` in the ``$GITHUB_OUTPUT`` format with ``number``, ``kind``,
+          ``maintainer``, ``decided_at``, ``reason``, ``request``, ``branch``, ``pull_request``,
+          ``head_sha``, ``comment_url`` and ``problem``. A value of several lines uses the heredoc form
+          with a random delimiter.
         It exits 0 on every decision. The comment is never passed to a shell.
     """
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.parsing.progress_text import ProgressText
 
 
@@ -67,7 +68,7 @@ class GithubReader:
             return None
         return result.stdout if result.returncode == 0 else None
 
-    def pull_request(self, root: Path, repo: str, number: int, with_checks: bool) -> Optional[Dict[str, object]]:
+    def pull_request(self, root: Path, repo: str, number: int, with_checks: bool) -> Optional[JsonTypes.Object]:
         """Return a pull request's open-to-merge minutes and, when asked, the check runs of each of its commits.
 
         Args:
@@ -77,7 +78,7 @@ class GithubReader:
             with_checks (bool): The with checks.
 
         Returns:
-            Optional[Dict[str, object]]: Pull request's open-to-merge minutes and, when asked, the check runs of each of its commits.
+            Optional[JsonTypes.Object]: Pull request's open-to-merge minutes and, when asked, the check runs of each of its commits.
         """  # noqa: E501
         shown = self.gh(root, "pr", "view", str(number), "-R", repo, "--json", "createdAt,mergedAt,commits,labels")
         if shown is None:
@@ -87,7 +88,7 @@ class GithubReader:
             self.progress.local(str(data.get("createdAt") or "")),
             self.progress.local(str(data.get("mergedAt") or "")),
         )
-        facts: Dict[str, object] = {
+        facts: JsonTypes.Object = {
             "open_to_merge_min": self.progress.minutes_between(opened, merged_at),
             "commits": len(data.get("commits") or []),
             "needs_person": any(label.get("name") == self.NEEDS_PERSON for label in data.get("labels") or []),
@@ -111,6 +112,6 @@ class GithubReader:
                 tally[conclusion] = tally.get(conclusion, 0) + 1
                 if conclusion in ("failure", "timed_out", "cancelled"):
                     failing.append(name)
-        facts["checks"] = tally
-        facts["failing"] = sorted(set(failing))
+        facts["checks"] = tally  # type: ignore
+        facts["failing"] = sorted(set(failing))  # type: ignore
         return facts

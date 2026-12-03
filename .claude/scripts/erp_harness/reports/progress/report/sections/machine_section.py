@@ -50,12 +50,20 @@ class MachineSection:
     ############################
 
     def _cpu_times(self) -> Tuple[int, int]:
-        """Return the total and idle CPU time since boot, from ``/proc/stat``."""
+        """Return the total and idle CPU time since boot, from ``/proc/stat``.
+
+        Returns:
+            Tuple[int, int]: The total and idle CPU time since boot.
+        """
         fields = [int(value) for value in Path("/proc/stat").read_text(encoding="utf-8").split("\n", 1)[0].split()[1:]]
         return sum(fields), fields[3] + (fields[4] if len(fields) > 4 else 0)
 
     def _cpu_line(self) -> str:
-        """Return the CPU used over a short sample, the cores and the load."""
+        """Return the CPU used over a short sample, the cores and the load.
+
+        Returns:
+            str: The line of the CPU used, the cores and the load.
+        """
         total, idle = self._cpu_times()
         time.sleep(self.CPU_SAMPLE_S)
         total_2, idle_2 = self._cpu_times()
@@ -64,7 +72,11 @@ class MachineSection:
         return f"🧮 CPU {used:.1f}% used of {os.cpu_count()} cores · 📈 load {load}"
 
     def _memory_lines(self) -> List[str]:
-        """Return the memory used and available, and the swap, from ``/proc/meminfo``."""
+        """Return the memory used and available, and the swap, from ``/proc/meminfo``.
+
+        Returns:
+            List[str]: The lines of the memory and the swap.
+        """
         info: Dict[str, int] = {}
         for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
             name, _, value = line.partition(":")
@@ -77,7 +89,11 @@ class MachineSection:
         ]
 
     def _claude_processes(self) -> int:
-        """Return how many Claude Code processes run, read from each process's command line."""
+        """Return how many Claude Code processes run, read from each process's command line.
+
+        Returns:
+            int: The number of Claude Code processes.
+        """
         count = 0
         for folder in Path("/proc").iterdir():
             if not folder.name.isdigit():
@@ -90,7 +106,14 @@ class MachineSection:
         return count
 
     def _gib(self, size: int) -> str:
-        """Return a size in gibibytes with one decimal."""
+        """Return a size in gibibytes with one decimal.
+
+        Args:
+            size (int): The size in bytes.
+
+        Returns:
+            str: The size in gibibytes, with one decimal.
+        """
         return f"{size / self.GIB:.1f} GiB"
 
     ############################

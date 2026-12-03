@@ -106,7 +106,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/lifecycle
 backend/shared/lifecycle/
 ├── pyproject.toml                    # The uv package erp-lifecycle, with no dependency
 ├── src/erp_lifecycle/
-│   ├── runnables/                    # Runnable (sync) and AsyncRunnable
+│   ├── runnables/                    # BaseRunnable, Runnable (sync) and AsyncRunnable
 │   └── factories/                    # RunnableFactory, the abstract factory
 └── tests/                            # Mirrors src/erp_lifecycle/, with recording stand-in runnables
 ```

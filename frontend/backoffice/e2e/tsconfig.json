@@ -5,5 +5,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["./**/*.ts", "../src/locales/*.json"]
+  "include": ["./**/*.ts", "../src/locales/**/*.json"]
 }

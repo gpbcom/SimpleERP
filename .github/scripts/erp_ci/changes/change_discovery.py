@@ -12,13 +12,12 @@ from erp_ci.changes.models.workspace_package import WorkspacePackage
 
 
 class ChangeDiscovery:
-    """The folders of a repository that CI can check, found from the files it holds (layouts D438 and D576).
+    """The folders of a repository that CI can check, found from the files it holds (layout D576).
 
     Attributes:
-        SERVICES (str): The folder of the back-end services of the layout D438.
-        BACKEND (str): The folder of the back end, whose services sit directly in it in the layout D576.
-        BACKEND_LIBRARIES (FrozenSet[str]): The folders of ``backend/`` that are no service in either layout.
-        SERVICE_MARKER (str): The file that makes a folder of ``backend/`` a service in the layout D576.
+        BACKEND (str): The folder of the back end, whose services sit directly in it.
+        BACKEND_LIBRARIES (FrozenSet[str]): The folders of ``backend/`` that are no service.
+        SERVICE_MARKER (str): The file that makes a folder of ``backend/`` a service.
         MANIFEST (str): The manifest of a Python package.
         REQUIREMENT_NAME (re.Pattern[str]): The distribution name at the start of a requirement.
         FRONTEND (str): The folder of the front ends.
@@ -39,15 +38,12 @@ class ChangeDiscovery:
     Notes:
         - A folder that does not exist yet is never listed, so every list is empty on a repository with no service and
           no front end.
-        - **Both layouts are read at once** while the services move (T1.37 to T1.44): a service is a
-          ``backend/services/<name>/`` folder holding a ``pyproject.toml`` (D438), or a ``backend/<name>/`` folder
-          holding a ``Dockerfile`` and a ``pyproject.toml`` (D576), ``backend/models``, ``backend/shared`` and
-          ``backend/services`` left out.
+        - **Only the layout D576 is read**: a service is a ``backend/<name>/`` folder holding a ``Dockerfile`` and a
+          ``pyproject.toml``, ``backend/models`` and ``backend/shared`` left out.
     """
 
-    SERVICES: ClassVar[str] = "backend/services"
     BACKEND: ClassVar[str] = "backend"
-    BACKEND_LIBRARIES: ClassVar[FrozenSet[str]] = frozenset({"models", "shared", "services"})
+    BACKEND_LIBRARIES: ClassVar[FrozenSet[str]] = frozenset({"models", "shared"})
     SERVICE_MARKER: ClassVar[str] = "Dockerfile"
     MANIFEST: ClassVar[str] = "pyproject.toml"
     REQUIREMENT_NAME: ClassVar[re.Pattern[str]] = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
@@ -79,7 +75,15 @@ class ChangeDiscovery:
     ############################
 
     def _children(self, parent: str, marker: str) -> List[str]:
-        """List the folders directly under ``parent`` that hold ``marker``, skipping hidden and ``_`` folders."""
+        """List the folders directly under ``parent`` that hold ``marker``, skipping hidden and ``_`` folders.
+
+        Args:
+            parent (str): The folder, relative to the root of the repository.
+            marker (str): The file name each child folder must hold.
+
+        Returns:
+            List[str]: The folders, sorted, relative to the root.
+        """
         folder = self.root / parent
         if not folder.is_dir():
             return []
@@ -90,7 +94,14 @@ class ChangeDiscovery:
         )
 
     def _backend_services(self, marker: str) -> List[str]:
-        """List the ``backend/<service>`` folders of the layout D576 holding a ``Dockerfile`` and ``marker``."""
+        """List the ``backend/<service>`` folders holding a ``Dockerfile`` and ``marker``.
+
+        Args:
+            marker (str): The file name each service folder must hold besides its ``Dockerfile``.
+
+        Returns:
+            List[str]: The service folders.
+        """
         return [
             folder
             for folder in self._children(self.BACKEND, self.SERVICE_MARKER)
@@ -98,11 +109,25 @@ class ChangeDiscovery:
         ]
 
     def _normalised(self, name: str) -> str:
-        """Return a distribution name lower case, with ``-`` for ``_`` and ``.``."""
+        """Return a distribution name lower case, with ``-`` for ``_`` and ``.``.
+
+        Args:
+            name (str): A distribution name.
+
+        Returns:
+            str: The normalised name.
+        """
         return re.sub(r"[-_.]+", "-", name).lower()
 
     def _package(self, folder: str) -> Optional[WorkspacePackage]:
-        """Read one package's name and dependencies from its ``pyproject.toml``, None when it names no project."""
+        """Read one package's name and dependencies from its ``pyproject.toml``, None when it names no project.
+
+        Args:
+            folder (str): The package folder, relative to the root of the repository.
+
+        Returns:
+            Optional[WorkspacePackage]: The package, or None.
+        """
         try:
             with (self.root / folder / self.MANIFEST).open("rb") as handle:
                 project = tomllib.load(handle).get("project", {})
@@ -129,29 +154,33 @@ class ChangeDiscovery:
     ############################
 
     def services(self) -> List[str]:
-        """List the service folders holding a ``pyproject.toml``, in both layouts (D438 and D576)."""
-        return sorted(self._children(self.SERVICES, self.MANIFEST) + self._backend_services(self.MANIFEST))
+        """List the service folders holding a ``Dockerfile`` and a ``pyproject.toml``.
+
+        Returns:
+            List[str]: The service folders, sorted.
+        """
+        return sorted(self._backend_services(self.MANIFEST))
 
     def service_named(self, name: str) -> Optional[str]:
-        """Return the folder of the service called ``name``, in whichever layout it sits, if it exists.
+        """Return the folder of the service called ``name``, if it exists.
 
         Args:
             name (str): The name of the service folder.
 
         Returns:
-            Optional[str]: ``backend/services/<name>`` or ``backend/<name>``, or None when no service has that name.
+            Optional[str]: ``backend/<name>``, or None when no service has that name.
         """
         return next((folder for folder in self.services() if folder.rsplit("/", 1)[-1] == name), None)
 
     def is_service_path(self, path: str, name: str) -> bool:
-        """Tell whether ``path`` is the file ``name`` at the top of a service folder, in either layout.
+        """Tell whether ``path`` is the file ``name`` at the top of a service folder.
 
         Args:
             path (str): A path relative to the root of the repository.
             name (str): A file name, such as ``openapi.json``.
 
         Returns:
-            bool: True for ``backend/services/<service>/<name>`` and ``backend/<service>/<name>``.
+            bool: True for ``backend/<service>/<name>``.
 
         Notes:
             The path is judged by its shape alone, so that a document of a service removed by the change still counts.
@@ -159,8 +188,6 @@ class ChangeDiscovery:
         parts = path.split("/")
         if parts[-1] != name or parts[0] != self.BACKEND:
             return False
-        if len(parts) == 4:
-            return parts[1] == self.SERVICES.split("/")[1] and not parts[2].startswith((".", "_"))
         return len(parts) == 3 and parts[1] not in self.BACKEND_LIBRARIES and not parts[1].startswith((".", "_"))
 
     def workspace_packages(self) -> List[WorkspacePackage]:
@@ -173,14 +200,25 @@ class ChangeDiscovery:
         return [package for package in found if package is not None]
 
     def packages(self) -> List[str]:
-        """List the shared Python package folders holding a ``pyproject.toml``."""
+        """List the shared Python package folders holding a ``pyproject.toml``.
+
+        Returns:
+            List[str]: The package folders, sorted.
+        """
         found = [folder for folder in self.PACKAGE_FOLDERS if (self.root / folder / "pyproject.toml").is_file()]
         for group in self.PACKAGE_GROUPS:
             found += self._children(group, "pyproject.toml")
         return sorted(found)
 
     def frontends(self, marker: str) -> List[str]:
-        """List the front-end project folders (apps, portals and packages) holding ``marker``."""
+        """List the front-end project folders (apps, portals and packages) holding ``marker``.
+
+        Args:
+            marker (str): The file name each project folder must hold.
+
+        Returns:
+            List[str]: The folders, sorted.
+        """
         apps = [
             folder
             for folder in self._children(self.FRONTEND, marker)
@@ -189,7 +227,11 @@ class ChangeDiscovery:
         return sorted(apps + self._children(self.PORTALS, marker) + self._children(self.FRONTEND_PACKAGES, marker))
 
     def terraform(self) -> List[str]:
-        """List the ``infra/terraform`` folders, at any depth, holding a ``*.tf`` file directly."""
+        """List the ``infra/terraform`` folders, at any depth, holding a ``*.tf`` file directly.
+
+        Returns:
+            List[str]: The folders, sorted.
+        """
         base = self.root / self.TERRAFORM
         if not base.is_dir():
             return []
@@ -202,17 +244,30 @@ class ChangeDiscovery:
         return sorted(found)
 
     def images(self) -> List[str]:
-        """List the service (both layouts) and front-end folders holding a ``Dockerfile`` (packages build no image)."""
+        """List the service and front-end folders holding a ``Dockerfile`` (packages build no image).
+
+        Returns:
+            List[str]: The folders, sorted.
+        """
         frontends = [folder for folder in self.frontends("Dockerfile") if not folder.startswith(self.FRONTEND_PACKAGES)]
-        services = self._children(self.SERVICES, self.SERVICE_MARKER) + self._backend_services(self.SERVICE_MARKER)
-        return sorted(services + frontends)
+        return sorted(self._backend_services(self.SERVICE_MARKER) + frontends)
 
     def helm_exists(self) -> bool:
-        """Tell whether the umbrella chart ``infra/helm/Chart.yaml`` exists."""
+        """Tell whether the umbrella chart ``infra/helm/Chart.yaml`` exists.
+
+        Returns:
+            bool: Whether the chart exists.
+        """
         return (self.root / self.HELM / "Chart.yaml").is_file()
 
     def image_name(self, folder: str) -> str:
         """Return the image name of a folder: its own name, ``portal-<name>`` for a portal.
+
+        Args:
+            folder (str): A service or front-end folder, relative to the root of the repository.
+
+        Returns:
+            str: The image name.
 
         Notes:
             **Two folders never share an image name**: ``IMAGE_NAMES`` renames the console of the hosted edition,

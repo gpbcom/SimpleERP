@@ -1,6 +1,6 @@
 import { useI18n } from '@simpleerp/i18n'
 
-import { useErrorStore } from '../stores/errors'
+import { useErrorStore } from '../stores/errors/errors'
 
 export interface FieldErrors {
   errorFor(field: string): string | undefined

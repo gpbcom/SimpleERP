@@ -6,7 +6,7 @@ import os
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, FrozenSet, List, Optional, Tuple
+from typing import ClassVar, FrozenSet, List, Optional, Tuple
 from urllib.parse import unquote
 
 # Third-party imports
@@ -14,6 +14,7 @@ import yaml
 
 # First-party imports
 from erp_harness.layout.paths.retired_lines import RetiredLines
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.documents.document_links import DocumentLinks
 
 
@@ -24,9 +25,11 @@ class RepositoryPaths:
         SCANNED_FOLDERS (Tuple[str, ...]): The folders whose every file is scanned.
         SCANNED_FILES (Tuple[str, ...]): The files scanned by their path.
         SCANNED_NAMES (Tuple[str, ...]): The file names scanned anywhere outside a hidden folder.
-        LEFT_OUT (Tuple[str, ...]): The path prefixes never scanned.
+        LEFT_OUT (Tuple[str, ...]): The path prefixes left out of the link and build checks.
+        TICKETS_FOLDER (str): The folder of the tickets' documents, scanned for retired paths only.
         SKIPPED_PARTS (FrozenSet[str]): The folder names never entered.
-        RETIRED_KEPT (Tuple[str, ...]): The files that may name a retired path, since they record the move.
+        RETIRED_KEPT (Tuple[str, ...]): The files, or the folders when ending in ``/``, that may name a retired path,
+            since they record the move: the D576 page, and the documents of T1.44, the ticket that makes the move.
         MARKDOWN_LINK_PATTERN (re.Pattern[str]): A Markdown link and its target.
         HTML_LINK_PATTERN (re.Pattern[str]): An ``href`` or ``src`` attribute and its target.
         COPY_PATTERN (re.Pattern[str]): A ``COPY`` or ``ADD`` instruction.
@@ -60,11 +63,13 @@ class RepositoryPaths:
     )
     SCANNED_NAMES: ClassVar[Tuple[str, ...]] = ("README.md", "Dockerfile", "package.json")
     LEFT_OUT: ClassVar[Tuple[str, ...]] = ("docs/tickets/",)
+    TICKETS_FOLDER: ClassVar[str] = "docs/tickets"
     SKIPPED_PARTS: ClassVar[FrozenSet[str]] = frozenset(
-        {"node_modules", ".git", ".venv", "__pycache__", "dist", ".graphify"}
+        {"node_modules", ".git", ".venv", "__pycache__", "dist", ".graphify", ".terraform"}
     )
     RETIRED_KEPT: ClassVar[Tuple[str, ...]] = (
         "docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md",
+        "docs/tickets/T1.44/",
     )
     MARKDOWN_LINK_PATTERN: ClassVar[re.Pattern[str]] = re.compile(
         r"\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)"
@@ -100,12 +105,13 @@ class RepositoryPaths:
     # Internal Helpers Methods #
     ############################
 
-    def _walk(self, folder: Path, skip_hidden: bool) -> List[Path]:
+    def _walk(self, folder: Path, skip_hidden: bool, left_out: Tuple[str, ...]) -> List[Path]:
         """List the files under a folder, without the folders never entered.
 
         Args:
             folder (Path): The folder.
             skip_hidden (bool): Whether a folder whose name starts with ``.`` is left out.
+            left_out (Tuple[str, ...]): The path prefixes never entered.
 
         Returns:
             List[Path]: The files.
@@ -118,7 +124,7 @@ class RepositoryPaths:
                 for name in names
                 if name not in self.SKIPPED_PARTS
                 and not (skip_hidden and name.startswith("."))
-                and not any(f"{relative}{name}/".startswith(left) for left in self.LEFT_OUT)
+                and not any(f"{relative}{name}/".startswith(left) for left in left_out)
             ]
             found.extend(Path(current) / name for name in files)
         return found
@@ -261,12 +267,12 @@ class RepositoryPaths:
                     problems.append(f"{relative}:{number}: the source {source} matches nothing in the build context.")
         return problems
 
-    def _compose_problems(self, relative: str, document: Dict[str, object]) -> List[str]:
+    def _compose_problems(self, relative: str, document: JsonTypes.Object) -> List[str]:
         """Check the build contexts and Dockerfiles of a Compose file.
 
         Args:
             relative (str): The Compose file's path.
-            document (Dict[str, object]): Its content.
+            document (JsonTypes.Object): Its content.
 
         Returns:
             List[str]: One problem per context that is no folder and per Dockerfile that is no file.
@@ -297,12 +303,12 @@ class RepositoryPaths:
                 problems.append(f"{relative}: the dockerfile {dockerfile} of {name} is not a file.")
         return problems
 
-    def _dependabot_problems(self, relative: str, document: Dict[str, object]) -> List[str]:
+    def _dependabot_problems(self, relative: str, document: JsonTypes.Object) -> List[str]:
         """Check the directories of a Dependabot configuration.
 
         Args:
             relative (str): The configuration's path.
-            document (Dict[str, object]): Its content.
+            document (JsonTypes.Object): Its content.
 
         Returns:
             List[str]: One problem per directory that is no folder.
@@ -377,22 +383,27 @@ class RepositoryPaths:
     # Publicly Exposed Methods #
     ############################
 
-    def scanned_files(self) -> List[str]:
+    def scanned_files(self, with_tickets: bool = False) -> List[str]:
         """List the files the check reads.
+
+        Args:
+            with_tickets (bool): Whether the documents of ``docs/tickets/`` are listed too.
 
         Returns:
             List[str]: Their POSIX paths relative to the root, sorted.
         """
+        left_out = () if with_tickets else self.LEFT_OUT
         found: List[Path] = []
-        for folder in self.SCANNED_FOLDERS:
+        folders = self.SCANNED_FOLDERS + ((self.TICKETS_FOLDER,) if with_tickets else ())
+        for folder in folders:
             if (self.root / folder).is_dir():
-                found.extend(self._walk(self.root / folder, skip_hidden=False))
+                found.extend(self._walk(self.root / folder, False, left_out))
         found.extend(self.root / name for name in self.SCANNED_FILES if (self.root / name).is_file())
-        found.extend(path for path in self._walk(self.root, skip_hidden=True) if path.name in self.SCANNED_NAMES)
+        found.extend(path for path in self._walk(self.root, True, left_out) if path.name in self.SCANNED_NAMES)
         names = set()
         for path in found:
             relative = path.relative_to(self.root).as_posix()
-            if relative.startswith(self.LEFT_OUT) or self.SKIPPED_PARTS.intersection(relative.split("/")):
+            if relative.startswith(left_out) or self.SKIPPED_PARTS.intersection(relative.split("/")):
                 continue
             if self._read(relative) is not None:
                 names.add(relative)
@@ -448,15 +459,17 @@ class RepositoryPaths:
         return problems
 
     def retired_path_problems(self) -> List[str]:
-        """List the lines that name a retired path.
+        """List the lines that name a retired path, in the documents of the tickets too.
 
         Returns:
             List[str]: One problem per such line, except in the files that record the move.
         """
         problems: List[str] = []
-        for relative in self.scanned_files():
+        for relative in self.scanned_files(with_tickets=True):
             text = self._read(relative)
-            if relative in self.RETIRED_KEPT or text is None:
+            if text is None or any(
+                relative == kept or (kept.endswith("/") and relative.startswith(kept)) for kept in self.RETIRED_KEPT
+            ):
                 continue
             for number, line in enumerate(text.splitlines(), start=1):
                 if self.retired.names_retired(line) and not self.retired.records_move(line):

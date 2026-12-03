@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.contract_facts import ContractFacts
 from erp_harness.team.models.created_worktree import CreatedWorktree
 from erp_harness.team.models.exceptions import SETeamGitError, SETeamRecordError, SETeamWorktreeError
@@ -185,7 +186,7 @@ class TeamWorktrees:
         commit: str,
         plan: List[WorkerPlace],
         ownership: Dict[str, List[str]],
-    ) -> Dict[str, object]:
+    ) -> JsonTypes.Object:
         """Return the team record: the contract, the starting commit, every role's ownership and each worker.
 
         Args:
@@ -196,9 +197,9 @@ class TeamWorktrees:
             ownership (Dict[str, List[str]]): The files of each role.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
         """
-        roles: Dict[str, object] = {}
+        roles: JsonTypes.Object = {}
         for place in plan:
             roles[place.role] = {
                 "slug": self.record.role_slug(place.role),
@@ -216,15 +217,15 @@ class TeamWorktrees:
             "created_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
 
-    def _answer_of(self, started: bool, record: Dict[str, object]) -> Dict[str, object]:
+    def _answer_of(self, started: bool, record: JsonTypes.Object) -> JsonTypes.Object:
         """Return the JSON answer of ``create`` from a team record.
 
         Args:
             started (bool): Whether this run made the worktrees.
-            record (Dict[str, object]): The team record.
+            record (JsonTypes.Object): The team record.
 
         Returns:
-            Dict[str, object]: The answer.
+            JsonTypes.Object: The answer.
 
         Raises:
             SETeamWorktreeError: When the record has no roles or no ownership.
@@ -233,7 +234,7 @@ class TeamWorktrees:
         ownership = record["ownership"]
         if not isinstance(roles, dict) or not isinstance(ownership, dict):
             raise self._fail("The team record has no roles or no ownership.")
-        workers: List[object] = []
+        workers: List[JsonTypes.Value] = []
         for role, entry in roles.items():
             if not isinstance(entry, dict):
                 raise self._fail(f"The team record entry of {role} is not an object.")
@@ -245,15 +246,15 @@ class TeamWorktrees:
             "skipped": [role for role in ownership if role not in roles],
         }
 
-    def _keep_existing(self, main: Path, record: Dict[str, object]) -> Dict[str, object]:
+    def _keep_existing(self, main: Path, record: JsonTypes.Object) -> JsonTypes.Object:
         """Check that the recorded worktrees still exist, and answer without creating anything.
 
         Args:
             main (Path): The main checkout.
-            record (Dict[str, object]): The team record.
+            record (JsonTypes.Object): The team record.
 
         Returns:
-            Dict[str, object]: The answer.
+            JsonTypes.Object: The answer.
 
         Raises:
             SETeamWorktreeError: When the record has no roles or a recorded worktree is missing.
@@ -272,7 +273,7 @@ class TeamWorktrees:
     # Publicly Exposed Methods #
     ############################
 
-    def create(self, cwd: Path, ticket: str, contract: str) -> Dict[str, object]:
+    def create(self, cwd: Path, ticket: str, contract: str) -> JsonTypes.Object:
         """Create the team's worktrees from the contract's starting commit, or keep them when they already exist.
 
         Args:
@@ -281,7 +282,7 @@ class TeamWorktrees:
             contract (str): The work contract file.
 
         Returns:
-            Dict[str, object]: The answer: ``started``, ``starting_commit``, ``workers`` and ``skipped``.
+            JsonTypes.Object: The answer: ``started``, ``starting_commit``, ``workers`` and ``skipped``.
 
         Raises:
             SETeamWorktreeError: When the record or the worktrees conflict with the contract.
@@ -290,7 +291,7 @@ class TeamWorktrees:
         facts = self.facts.load_contract(contract, str(main))
         commit = facts.starting_commit
         ownership = facts.ownership
-        existing: Optional[Dict[str, object]]
+        existing: Optional[JsonTypes.Object]
         try:
             existing = self.record.load_team(main, ticket)
         except SETeamRecordError:
@@ -314,7 +315,7 @@ class TeamWorktrees:
         self.logger.info("Created %d worktrees for %s.", len(created), ticket)
         return self._answer_of(True, team)
 
-    def status(self, cwd: Path, ticket: str) -> Dict[str, object]:
+    def status(self, cwd: Path, ticket: str) -> JsonTypes.Object:
         """Return the team record of the ticket.
 
         Args:
@@ -322,6 +323,6 @@ class TeamWorktrees:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
         """
         return self.record.load_team(self.git.main_checkout(self.git.top_of(cwd)), ticket)

@@ -7,8 +7,8 @@ from socketserver import BaseServer
 from typing import Tuple, Union
 from urllib.parse import urlsplit
 
+from tests.support.stand_in.stand_in import StandInRequest
 from tests.support.stand_in.stand_in_answer import StandInAnswer
-from tests.support.stand_in.stand_in_request import StandInRequest
 from tests.support.stand_in.stand_in_state import StandInState
 
 
@@ -33,7 +33,7 @@ class StandInHandler(BaseHTTPRequestHandler):
     # Internal Helpers Methods #
     ############################
 
-    def respond(self) -> None:
+    def _respond(self) -> None:
         """Record the request, then send the answer set for it, or a 404."""
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length).decode("utf-8") if length else ""
@@ -57,23 +57,23 @@ class StandInHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         """Answer a GET request."""
-        self.respond()
+        self._respond()
 
     def do_POST(self) -> None:
         """Answer a POST request."""
-        self.respond()
+        self._respond()
 
     def do_PUT(self) -> None:
         """Answer a PUT request."""
-        self.respond()
+        self._respond()
 
     def do_PATCH(self) -> None:
         """Answer a PATCH request."""
-        self.respond()
+        self._respond()
 
     def do_DELETE(self) -> None:
         """Answer a DELETE request."""
-        self.respond()
+        self._respond()
 
     def log_message(self, format: str, *args: object) -> None:
         """Keep the test output quiet."""

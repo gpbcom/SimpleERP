@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, m
 
 # First-party imports
 from erp_devops.models.audit.audit_entry import AuditEntry
+from erp_devops.models.kind_qualities.kind_quality import KindQuality
+from erp_devops.models.kpi_figures.kpi_figure import KpiFigure
 from erp_devops.models.quality.exceptions import (
     SEQualityReportInvalidEnough,
     SEQualityReportInvalidMessage,
@@ -17,8 +19,6 @@ from erp_devops.models.quality.exceptions import (
     SEQualityReportInvalidPeriodTo,
     SEQualityReportInvalidPerKind,
 )
-from erp_devops.models.quality.kind_quality import KindQuality
-from erp_devops.models.quality.kpi_figure import KpiFigure
 
 
 class QualityReport(BaseModel):

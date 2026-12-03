@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_harness.checks.check_commands import CheckCommands
@@ -23,6 +23,7 @@ from erp_harness.checks.kinds.typescript_checks import TypeScriptChecks
 from erp_harness.checks.models.check_base import CheckBase
 from erp_harness.checks.ticket_checks import TicketChecks
 from erp_harness.checks.trees.clean_trees import CleanTrees
+from erp_harness.models.json_types import JsonTypes
 
 
 class TicketVerifier:
@@ -144,7 +145,7 @@ class TicketVerifier:
         )
         checks.record(self.ONTO_DEVELOP, f"The code checks ran on {where}.", [])
 
-    def conflict_checks(self, ticket: str, onto: CheckBase, files: List[str]) -> Dict[str, object]:
+    def conflict_checks(self, ticket: str, onto: CheckBase, files: List[str]) -> JsonTypes.Object:
         """Return the verdict of a ticket whose changes do not merge onto ``origin/develop``, its documents checked.
 
         Args:
@@ -153,7 +154,7 @@ class TicketVerifier:
             files (List[str]): The files that conflict.
 
         Returns:
-            Dict[str, object]: The verdict, failed on each file that conflicts.
+            JsonTypes.Object: The verdict, failed on each file that conflicts.
 
         Notes:
             The code checks do not run on the old base instead: CI builds the merge with ``develop``, and refuses it.
@@ -170,14 +171,14 @@ class TicketVerifier:
         self.logger.info("%s: %d files conflict with origin/develop.", ticket, len(files))
         return self.verdict_of(checks)
 
-    def verdict_of(self, checks: TicketChecks) -> Dict[str, object]:
+    def verdict_of(self, checks: TicketChecks) -> JsonTypes.Object:
         """Return the verdict of the checks run.
 
         Args:
             checks (TicketChecks): The checks of the ticket.
 
         Returns:
-            Dict[str, object]: Whether every check passed, the failures, the checks not applicable and the checks
+            JsonTypes.Object: Whether every check passed, the failures, the checks not applicable and the checks
             passed.
         """
         return {
@@ -189,7 +190,7 @@ class TicketVerifier:
 
     def run_checks(
         self, ticket: str, base: str, changed: List[str], root: Path, onto: Optional[CheckBase] = None
-    ) -> Dict[str, object]:
+    ) -> JsonTypes.Object:
         """Run every applicable check of the ticket in ``root`` and return the verdict.
 
         Args:
@@ -200,7 +201,7 @@ class TicketVerifier:
             onto (Optional[CheckBase]): The commits the tree was made from, recorded as ``onto develop``.
 
         Returns:
-            Dict[str, object]: The verdict.
+            JsonTypes.Object: The verdict.
         """
         checks = self.new_checks(ticket, root, changed)
         self.base_check(checks, onto)
@@ -209,16 +210,16 @@ class TicketVerifier:
         self.logger.info("%s: %d checks passed, %d failures.", ticket, len(checks.passed), len(checks.failures))
         return self.verdict_of(checks)
 
-    def reused_checks(self, ticket: str, recorded: Dict[str, object], root: Optional[Path] = None) -> Dict[str, object]:
+    def reused_checks(self, ticket: str, recorded: JsonTypes.Object, root: Optional[Path] = None) -> JsonTypes.Object:
         """Return the verdict of a run whose code is unchanged since it passed, its documents checked again (TKT-18).
 
         Args:
             ticket (str): The ticket ID.
-            recorded (Dict[str, object]): The recorded verdict.
+            recorded (JsonTypes.Object): The recorded verdict.
             root (Optional[Path]): The tree the documents are checked in, the repository by default.
 
         Returns:
-            Dict[str, object]: The verdict, with ``reused``.
+            JsonTypes.Object: The verdict, with ``reused``.
 
         Notes:
             The documents change between runs, so they are always checked again, in the checkout.

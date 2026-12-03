@@ -1,0 +1,70 @@
+$ docker build -f frontend/backoffice/Dockerfile -t erp-checks-1101152-frontend-backoffice:scan .
+(cwd ., on the ticket's own files only)
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.65kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.2s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/node:22-alpine
+#4 DONE 0.6s
+
+#5 [internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#5 DONE 0.6s
+
+#6 [build 1/7] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#6 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.0s done
+#6 DONE 0.0s
+
+#7 [runtime 1/4] FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+#7 resolve docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 2.24MB 0.0s done
+#8 DONE 0.0s
+
+#9 [build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/backoffice..." --filter "./frontend/packages/*"     && pnpm --filter ./frontend/packages/tokens run build     && pnpm --filter ./frontend/packages/ui run build     && pnpm --filter ./frontend/backoffice run build
+#9 CACHED
+
+#10 [build 6/7] COPY frontend/backoffice/ frontend/backoffice/
+#10 CACHED
+
+#11 [build 3/7] WORKDIR /repo
+#11 CACHED
+
+#12 [build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#12 CACHED
+
+#13 [runtime 2/4] RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})."     && apk upgrade --no-cache
+#13 CACHED
+
+#14 [runtime 3/4] COPY frontend/backoffice/nginx.conf /etc/nginx/templates/default.conf.template
+#14 CACHED
+
+#15 [build 2/7] RUN npm install --global corepack@latest && corepack enable
+#15 CACHED
+
+#16 [build 5/7] COPY frontend/packages/ frontend/packages/
+#16 CACHED
+
+#17 [runtime 4/4] COPY --from=build /repo/frontend/backoffice/dist /usr/share/nginx/html
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:847d25f750fdb8ae987c9c2fa5335cf6aaf88dcfa5ffe4f692c87438738dc852 done
+#18 exporting config sha256:d84c279643f6de1993bee8ebd55ba2fdb386eaad0ac83df617077b3b564d89ff done
+#18 exporting attestation manifest sha256:6b9d07f1811301fa245c37218fe0a4ecc78337002470a3407795e77fedb5153d 0.0s done
+#18 exporting manifest list sha256:83b65ada88c95fa461a2bc3507e2ea9872acb7426326d7c9e262e30db18b387e 0.0s done
+#18 naming to docker.io/library/erp-checks-1101152-frontend-backoffice:scan done
+#18 unpacking to docker.io/library/erp-checks-1101152-frontend-backoffice:scan 0.0s done
+#18 DONE 0.1s

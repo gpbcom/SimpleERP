@@ -1,0 +1,159 @@
+moves:
+  - from: backend/models/src/erp_models/catalogs/countries/rule_version.py
+    to: backend/models/src/erp_models/catalogs/rule_versions/rule_version.py
+  - from: backend/models/src/erp_models/catalogs/countries/exceptions/rule_version_exceptions.py
+    to: backend/models/src/erp_models/catalogs/rule_versions/exceptions/rule_version_exceptions.py
+  - from: backend/models/src/erp_models/catalogs/yaml_catalog.py
+    to: backend/models/src/erp_models/catalogs/yaml_catalogs/yaml_catalog.py
+  - from: backend/models/src/erp_models/catalogs/exceptions
+    to: backend/models/src/erp_models/catalogs/yaml_catalogs/exceptions
+  - from: backend/models/src/erp_models/configuration/config_section.py
+    to: backend/models/src/erp_models/configuration/config_sections/config_section.py
+  - from: backend/models/src/erp_models/configuration/exceptions/config_section_exceptions.py
+    to: backend/models/src/erp_models/configuration/config_sections/exceptions/config_section_exceptions.py
+  - from: backend/models/src/erp_models/configuration/context_config.py
+    to: backend/models/src/erp_models/configuration/context_configs/context_config.py
+  - from: backend/models/src/erp_models/configuration/exceptions/context_config_exceptions.py
+    to: backend/models/src/erp_models/configuration/context_configs/exceptions/context_config_exceptions.py
+  - from: backend/models/src/erp_models/configuration/country_rules_config.py
+    to: backend/models/src/erp_models/configuration/country_rules_configs/country_rules_config.py
+  - from: backend/models/src/erp_models/configuration/exceptions/country_rules_config_exceptions.py
+    to: backend/models/src/erp_models/configuration/country_rules_configs/exceptions/country_rules_config_exceptions.py
+  - from: backend/models/src/erp_models/configuration/platform_config.py
+    to: backend/models/src/erp_models/configuration/platform_configs/platform_config.py
+  - from: backend/models/src/erp_models/configuration/exceptions/platform_config_exceptions.py
+    to: backend/models/src/erp_models/configuration/platform_configs/exceptions/platform_config_exceptions.py
+  - from: backend/models/src/erp_models/context/record_ref.py
+    to: backend/models/src/erp_models/context/record_refs/record_ref.py
+  - from: backend/models/src/erp_models/context/exceptions/record_ref_exceptions.py
+    to: backend/models/src/erp_models/context/record_refs/exceptions/record_ref_exceptions.py
+  - from: backend/models/src/erp_models/context/request_context.py
+    to: backend/models/src/erp_models/context/request_contexts/request_context.py
+  - from: backend/models/src/erp_models/context/exceptions/request_context_exceptions.py
+    to: backend/models/src/erp_models/context/request_contexts/exceptions/request_context_exceptions.py
+  - from: backend/models/src/erp_models/context/rights_decision.py
+    to: backend/models/src/erp_models/context/rights_decisions/rights_decision.py
+  - from: backend/models/src/erp_models/context/exceptions/rights_decision_exceptions.py
+    to: backend/models/src/erp_models/context/rights_decisions/exceptions/rights_decision_exceptions.py
+  - from: backend/models/src/erp_models/context/user_context.py
+    to: backend/models/src/erp_models/context/user_contexts/user_context.py
+  - from: backend/models/src/erp_models/context/exceptions/user_context_exceptions.py
+    to: backend/models/src/erp_models/context/user_contexts/exceptions/user_context_exceptions.py
+  - from: backend/models/src/erp_models/errors/catalogs
+    to: backend/models/src/erp_models/errors/error_catalogs
+  - from: backend/models/src/erp_models/errors/entries
+    to: backend/models/src/erp_models/errors/error_code_entries
+  - from: backend/models/src/erp_models/events/event_envelope.py
+    to: backend/models/src/erp_models/events/event_envelopes/event_envelope.py
+  - from: backend/models/src/erp_models/events/exceptions
+    to: backend/models/src/erp_models/events/event_envelopes/exceptions
+  - from: backend/models/src/erp_models/events/metering
+    to: backend/models/src/erp_models/events/usage_events
+  - from: backend/models/src/erp_models/idempotency/idempotency_key.py
+    to: backend/models/src/erp_models/idempotency/idempotency_keys/idempotency_key.py
+  - from: backend/models/src/erp_models/idempotency/exceptions
+    to: backend/models/src/erp_models/idempotency/idempotency_keys/exceptions
+  - from: backend/models/src/erp_models/ids/company_id.py
+    to: backend/models/src/erp_models/ids/company_ids/company_id.py
+  - from: backend/models/src/erp_models/ids/exceptions/company_id_exceptions.py
+    to: backend/models/src/erp_models/ids/company_ids/exceptions/company_id_exceptions.py
+  - from: backend/models/src/erp_models/ids/record_id.py
+    to: backend/models/src/erp_models/ids/record_ids/record_id.py
+  - from: backend/models/src/erp_models/ids/exceptions/record_id_exceptions.py
+    to: backend/models/src/erp_models/ids/record_ids/exceptions/record_id_exceptions.py
+  - from: backend/models/src/erp_models/money/money.py
+    to: backend/models/src/erp_models/money/money/money.py
+  - from: backend/models/src/erp_models/money/exceptions
+    to: backend/models/src/erp_models/money/money/exceptions
+  - from: backend/models/src/erp_models/paging/cursor_page.py
+    to: backend/models/src/erp_models/paging/cursor_pages/cursor_page.py
+  - from: backend/models/src/erp_models/paging/exceptions
+    to: backend/models/src/erp_models/paging/cursor_pages/exceptions
+  - from: backend/models/src/erp_models/times/utc_timestamp.py
+    to: backend/models/src/erp_models/times/utc_timestamps/utc_timestamp.py
+  - from: backend/models/src/erp_models/times/exceptions
+    to: backend/models/src/erp_models/times/utc_timestamps/exceptions
+  - from: backend/models/src/erp_models/schema/requests/metering/paid_call.py
+    to: backend/models/src/erp_models/schema/paid_calls/paid_call.py
+  - from: backend/models/src/erp_models/schema/requests/metering/exceptions/paid_call_exceptions.py
+    to: backend/models/src/erp_models/schema/paid_calls/exceptions/paid_call_exceptions.py
+  - from: backend/models/src/erp_models/schema/requests/metering/settlement.py
+    to: backend/models/src/erp_models/schema/settlements/settlement.py
+  - from: backend/models/src/erp_models/schema/requests/metering/exceptions/settlement_exceptions.py
+    to: backend/models/src/erp_models/schema/settlements/exceptions/settlement_exceptions.py
+  - from: backend/models/src/erp_models/schema/responses/health
+    to: backend/models/src/erp_models/schema/health_status
+  - from: backend/models/src/erp_models/schema/responses/metering/budget_check.py
+    to: backend/models/src/erp_models/schema/budget_checks/budget_check.py
+  - from: backend/models/src/erp_models/schema/responses/metering/exceptions/budget_check_exceptions.py
+    to: backend/models/src/erp_models/schema/budget_checks/exceptions/budget_check_exceptions.py
+  - from: backend/models/src/erp_models/schema/responses/metering/reservation.py
+    to: backend/models/src/erp_models/schema/reservations/reservation.py
+  - from: backend/models/src/erp_models/schema/responses/metering/exceptions/reservation_exceptions.py
+    to: backend/models/src/erp_models/schema/reservations/exceptions/reservation_exceptions.py
+  - from: backend/models/src/erp_models/schema/responses/problems
+    to: backend/models/src/erp_models/schema/problems
+  - from: backend/models/tests/catalogs/countries/test_rule_version.py
+    to: backend/models/tests/catalogs/rule_versions/test_rule_version.py
+  - from: backend/models/tests/catalogs/yaml_catalog/test_yaml_catalog.py
+    to: backend/models/tests/catalogs/yaml_catalogs/test_yaml_catalog.py
+  - from: backend/models/tests/catalogs/yaml_catalog/sample_catalog.py
+    to: backend/models/tests/catalogs/sample_catalogs/sample_catalog.py
+  - from: backend/models/tests/catalogs/yaml_catalog/exceptions
+    to: backend/models/tests/catalogs/sample_catalogs/exceptions
+  - from: backend/models/tests/configuration/config_section/test_config_section.py
+    to: backend/models/tests/configuration/config_sections/test_config_section.py
+  - from: backend/models/tests/configuration/config_section/sample_mail_section.py
+    to: backend/models/tests/configuration/sample_mail_sections/sample_mail_section.py
+  - from: backend/models/tests/configuration/test_context_config.py
+    to: backend/models/tests/configuration/context_configs/test_context_config.py
+  - from: backend/models/tests/configuration/test_country_rules_config.py
+    to: backend/models/tests/configuration/country_rules_configs/test_country_rules_config.py
+  - from: backend/models/tests/configuration/test_platform_config.py
+    to: backend/models/tests/configuration/platform_configs/test_platform_config.py
+  - from: backend/models/tests/context/test_record_ref.py
+    to: backend/models/tests/context/record_refs/test_record_ref.py
+  - from: backend/models/tests/context/test_request_context.py
+    to: backend/models/tests/context/request_contexts/test_request_context.py
+  - from: backend/models/tests/context/test_rights_decision.py
+    to: backend/models/tests/context/rights_decisions/test_rights_decision.py
+  - from: backend/models/tests/context/test_user_context.py
+    to: backend/models/tests/context/user_contexts/test_user_context.py
+  - from: backend/models/tests/errors/catalogs/test_error_catalog.py
+    to: backend/models/tests/errors/error_catalogs/test_error_catalog.py
+  - from: backend/models/tests/errors/catalogs/test_error_codes_data.py
+    to: backend/models/tests/errors/error_codes_data/test_error_codes_data.py
+  - from: backend/models/tests/errors/entries
+    to: backend/models/tests/errors/error_code_entries
+  - from: backend/models/tests/events/metering
+    to: backend/models/tests/events/usage_events
+  - from: backend/models/tests/events/test_event_envelope.py
+    to: backend/models/tests/events/event_envelopes/test_event_envelope.py
+  - from: backend/models/tests/exceptions/base_exceptions/test_se_error.py
+    to: backend/models/tests/exceptions/se_errors/test_se_error.py
+  - from: backend/models/tests/exceptions/base_exceptions/test_se_exception.py
+    to: backend/models/tests/exceptions/se_exceptions/test_se_exception.py
+  - from: backend/models/tests/exceptions/base_exceptions/test_se_invalid_model_exception.py
+    to: backend/models/tests/exceptions/se_invalid_model_exceptions/test_se_invalid_model_exception.py
+  - from: backend/models/tests/idempotency/test_idempotency_key.py
+    to: backend/models/tests/idempotency/idempotency_keys/test_idempotency_key.py
+  - from: backend/models/tests/ids/test_company_id.py
+    to: backend/models/tests/ids/company_ids/test_company_id.py
+  - from: backend/models/tests/ids/test_record_id.py
+    to: backend/models/tests/ids/record_ids/test_record_id.py
+  - from: backend/models/tests/paging/test_cursor_page.py
+    to: backend/models/tests/paging/cursor_pages/test_cursor_page.py
+  - from: backend/models/tests/times/test_utc_timestamp.py
+    to: backend/models/tests/times/utc_timestamps/test_utc_timestamp.py
+  - from: backend/models/tests/schema/requests/metering/test_paid_call.py
+    to: backend/models/tests/schema/paid_calls/test_paid_call.py
+  - from: backend/models/tests/schema/requests/metering/test_settlement.py
+    to: backend/models/tests/schema/settlements/test_settlement.py
+  - from: backend/models/tests/schema/responses/health
+    to: backend/models/tests/schema/health_status
+  - from: backend/models/tests/schema/responses/metering/test_budget_check.py
+    to: backend/models/tests/schema/budget_checks/test_budget_check.py
+  - from: backend/models/tests/schema/responses/metering/test_reservation.py
+    to: backend/models/tests/schema/reservations/test_reservation.py
+  - from: backend/models/tests/schema/responses/problems
+    to: backend/models/tests/schema/problems

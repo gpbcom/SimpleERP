@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.handoffs.handoff_fields import HandoffFields
 from erp_harness.team.team_git import TeamGit
 from erp_harness.team.team_record import TeamRecord
@@ -74,12 +75,12 @@ class HandoffProblems:
         """
         return [line for line in self.git.git(top, *args, check=False)[1].splitlines() if line]
 
-    def _commit_problems(self, top: Path, handoff: Dict[str, object], start: str, branch: str) -> List[str]:
+    def _commit_problems(self, top: Path, handoff: JsonTypes.Object, start: str, branch: str) -> List[str]:
         """Return the problems of the starting commit and of the listed commits.
 
         Args:
             top (Path): The top of a checkout.
-            handoff (Dict[str, object]): The handoff.
+            handoff (JsonTypes.Object): The handoff.
             start (str): The starting commit of the record.
             branch (str): The branch of the role.
 
@@ -110,7 +111,7 @@ class HandoffProblems:
     def _file_problems(
         self,
         top: Path,
-        handoff: Dict[str, object],
+        handoff: JsonTypes.Object,
         role: str,
         ownership: Dict[str, List[str]],
         start: str,
@@ -120,7 +121,7 @@ class HandoffProblems:
 
         Args:
             top (Path): The top of a checkout.
-            handoff (Dict[str, object]): The handoff.
+            handoff (JsonTypes.Object): The handoff.
             role (str): The role.
             ownership (Dict[str, List[str]]): The files of each role.
             start (str): The starting commit of the record.
@@ -150,28 +151,28 @@ class HandoffProblems:
                 problems.append(f"The file {name} is owned by {owner}, not by {role}.")
         return problems
 
-    def _latest_run(self, runs: List[Dict[str, object]], command: str) -> Optional[Dict[str, object]]:
+    def _latest_run(self, runs: List[JsonTypes.Object], command: str) -> Optional[JsonTypes.Object]:
         """Return the latest recorded run of a command.
 
         Args:
-            runs (List[Dict[str, object]]): The recorded runs.
+            runs (List[JsonTypes.Object]): The recorded runs.
             command (str): The command.
 
         Returns:
-            Optional[Dict[str, object]]: The run, or ``None``.
+            Optional[JsonTypes.Object]: The run, or ``None``.
         """
         found = [run for run in runs if run.get("command") == command]
         return found[-1] if found else None
 
     def _check_problems(
-        self, top: Path, ticket: str, handoff: Dict[str, object], role: str, required: List[str], tip: str
+        self, top: Path, ticket: str, handoff: JsonTypes.Object, role: str, required: List[str], tip: str
     ) -> List[str]:
         """Return the problems of the required checks against the handoff and the recorded runs.
 
         Args:
             top (Path): The top of a checkout.
             ticket (str): The ticket ID.
-            handoff (Dict[str, object]): The handoff.
+            handoff (JsonTypes.Object): The handoff.
             role (str): The role.
             required (List[str]): The required checks of the role.
             tip (str): The tip of the role's branch.
@@ -207,14 +208,14 @@ class HandoffProblems:
                 problems.append(f"The required check {command} failed with exit code {code} and no blocker is named.")
         return problems
 
-    def _refused_write_problems(self, top: Path, ticket: str, role: str, handoff: Dict[str, object]) -> List[str]:
+    def _refused_write_problems(self, top: Path, ticket: str, role: str, handoff: JsonTypes.Object) -> List[str]:
         """Return one problem for each refused write that no blocker of the handoff names.
 
         Args:
             top (Path): The top of a checkout.
             ticket (str): The ticket ID.
             role (str): The role.
-            handoff (Dict[str, object]): The handoff.
+            handoff (JsonTypes.Object): The handoff.
 
         Returns:
             List[str]: The problems.
@@ -231,14 +232,14 @@ class HandoffProblems:
     # Publicly Exposed Methods #
     ############################
 
-    def find(self, top: Path, ticket: str, role: str, handoff: Dict[str, object]) -> List[str]:
+    def find(self, top: Path, ticket: str, role: str, handoff: JsonTypes.Object) -> List[str]:
         """Return every problem of a handoff against the team record, the branch and the recorded runs.
 
         Args:
             top (Path): The top of a checkout.
             ticket (str): The ticket ID.
             role (str): The role.
-            handoff (Dict[str, object]): The handoff.
+            handoff (JsonTypes.Object): The handoff.
 
         Returns:
             List[str]: The problems, empty when the handoff is sound.

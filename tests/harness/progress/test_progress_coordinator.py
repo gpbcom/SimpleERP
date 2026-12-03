@@ -16,6 +16,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 REPOSITORY = Path(__file__).resolve().parents[3]
 SCRIPT = REPOSITORY / ".claude" / "scripts" / "reports" / "progress.py"
 WORK = "docs/tickets/HARNESS-WORK-P9.md"
@@ -28,8 +31,8 @@ def main_checkout() -> Path:
     return Path(out.splitlines()[0].split(" ", 1)[1])
 
 
-def row(stamp: str, branch: str = "", ident: str = "", usage: Optional[Dict[str, int]] = None) -> Dict[str, object]:
-    found: Dict[str, object] = {"timestamp": f"2026-11-28T{stamp}"}
+def row(stamp: str, branch: str = "", ident: str = "", usage: Optional[Dict[str, int]] = None) -> JsonTypes.Object:
+    found: JsonTypes.Object = {"timestamp": f"2026-11-28T{stamp}"}
     if branch:
         found["gitBranch"] = branch
     if usage is not None:
@@ -37,7 +40,7 @@ def row(stamp: str, branch: str = "", ident: str = "", usage: Optional[Dict[str,
     return found
 
 
-def write(path: Path, rows: List[Dict[str, object]]) -> None:
+def write(path: Path, rows: List[JsonTypes.Object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(item) + "\n" for item in rows), encoding="utf-8")
 

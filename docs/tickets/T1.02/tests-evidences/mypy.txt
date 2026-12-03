@@ -1,4 +1,4 @@
-$ uv run --all-packages mypy backend/models/src backend/services/platform/src backend/shared/config/src backend/shared/context/src backend/shared/country-rules/src backend/shared/lifecycle/src backend/shared/logging/src backend/shared/metering/src backend/shared/outbox/src backend/shared/testing/src
+$ uv run --all-packages mypy backend/models/src backend/platform/src backend/shared/config/src backend/shared/context/src backend/shared/country-rules/src backend/shared/lifecycle/src backend/shared/logging/src backend/shared/metering/src backend/shared/outbox/src backend/shared/testing/src
 (cwd ., on the ticket's own files only)
 
 Success: no issues found in 486 source files
@@ -9,11 +9,11 @@ warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv
    Building erp-models @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/models
    Building erp-outbox @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/shared/outbox
    Building erp-testing @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/shared/testing
-   Building platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/services/platform
+   Building platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/platform
       Built erp-metering @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/shared/metering
       Built erp-context @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/shared/context
       Built erp-country-rules @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/shared/country-rules
-      Built platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/services/platform
+      Built platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/platform
       Built erp-testing @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/shared/testing
       Built erp-models @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/models
       Built erp-outbox @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1037083-pezv8l_s/backend/shared/outbox

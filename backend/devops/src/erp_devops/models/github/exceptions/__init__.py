@@ -13,13 +13,13 @@ from erp_devops.models.github.exceptions.github_sub_issue_link_exceptions import
     SEGithubSubIssueLinkInvalidSubIssueId,
     SEInvalidGithubSubIssueLinkException,
 )
-from erp_devops.models.github.exceptions.user_feature_exceptions import (
+from erp_devops.models.user_features.exceptions.user_feature_exceptions import (
     SEInvalidUserFeatureException,
     SEUserFeatureInvalidIssue,
     SEUserFeatureInvalidLabel,
     SEUserFeatureInvalidTicket,
 )
-from erp_devops.models.github.exceptions.user_ticket_exceptions import (
+from erp_devops.models.user_tickets.exceptions.user_ticket_exceptions import (
     SEInvalidUserTicketException,
     SEUserTicketInvalidComponentLabel,
     SEUserTicketInvalidIssue,

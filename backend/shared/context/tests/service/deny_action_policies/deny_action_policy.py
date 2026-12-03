@@ -1,0 +1,16 @@
+from __future__ import annotations
+
+from erp_context.service.policies.policy import Policy
+from erp_models.context.enums import PolicyEffect
+from erp_models.context.record_refs.record_ref import RecordRef
+from erp_models.context.user_contexts.user_context import UserContext
+
+
+class DenyActionPolicy(Policy):
+    """A policy that denies one action and abstains on every other."""
+
+    def __init__(self, action: str) -> None:
+        self.action = action
+
+    def vote(self, user: UserContext, action: str, record: RecordRef) -> PolicyEffect:
+        return PolicyEffect.DENY if action == self.action else PolicyEffect.ABSTAIN

@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.models.exceptions import SEVerificationError
 from erp_harness.verification.storage.verification_git import VerificationGit
 
@@ -56,7 +57,7 @@ class VerificationStore:
             raise SEVerificationError("The git common directory cannot be found.")
         return Path(done.stdout.strip()) / "erp" / ticket / "verifications"
 
-    def load_all(self, top: Path, ticket: str) -> List[Dict[str, object]]:
+    def load_all(self, top: Path, ticket: str) -> List[JsonTypes.Object]:
         """Return every record of a ticket in opening order.
 
         Args:
@@ -64,7 +65,7 @@ class VerificationStore:
             ticket (str): The ticket ID.
 
         Returns:
-            List[Dict[str, object]]: The records.
+            List[JsonTypes.Object]: The records.
         """
         folder = self.store_dir(top, ticket)
         if not folder.is_dir():
@@ -72,7 +73,7 @@ class VerificationStore:
         files = sorted((path for path in folder.glob("*.json") if path.stem.isdigit()), key=lambda path: int(path.stem))
         return [json.loads(path.read_text(encoding="utf-8")) for path in files]
 
-    def latest(self, top: Path, ticket: str) -> Optional[Dict[str, object]]:
+    def latest(self, top: Path, ticket: str) -> Optional[JsonTypes.Object]:
         """Return the latest record of a ticket.
 
         Args:
@@ -80,12 +81,12 @@ class VerificationStore:
             ticket (str): The ticket ID.
 
         Returns:
-            Optional[Dict[str, object]]: The record, or ``None`` when the ticket has none.
+            Optional[JsonTypes.Object]: The record, or ``None`` when the ticket has none.
         """
         records = self.load_all(top, ticket)
         return records[-1] if records else None
 
-    def require_latest(self, top: Path, ticket: str) -> Dict[str, object]:
+    def require_latest(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the latest record of a ticket, or refuse when it has none.
 
         Args:
@@ -93,7 +94,7 @@ class VerificationStore:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
 
         Raises:
             SEVerificationError: When the ticket has no verification.
@@ -104,12 +105,12 @@ class VerificationStore:
             raise SEVerificationError(f"The ticket {ticket} has no verification.")
         return record
 
-    def save(self, top: Path, record: Dict[str, object]) -> None:
+    def save(self, top: Path, record: JsonTypes.Object) -> None:
         """Write a record to the store of its ticket, replacing the file as a whole.
 
         Args:
             top (Path): A checkout of the repository.
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
         """
         folder = self.store_dir(top, str(record["ticket"]))
         folder.mkdir(parents=True, exist_ok=True)

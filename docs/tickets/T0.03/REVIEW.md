@@ -21,9 +21,9 @@
 
 ## Look at first
 
-- **Company data isolation: the opaque company id.** Read `backend/models/src/erp_models/base/opaque_id.py` and `backend/models/src/erp_models/ids/company_id.py` line by line. The text is only stripped and is kept case-sensitive as given. Equality is by model type and value, so a `CompanyId` cannot be swapped for a `RecordId`. The id is wrapped as `{"value": ...}` and is not a bare string. That choice will show in every API contract, so decide it before the first resource uses it (follow-up).
+- **Company data isolation: the opaque company id.** Read `backend/models/src/erp_models/base/opaque_id.py` and `backend/models/src/erp_models/ids/company_ids/company_id.py` line by line. The text is only stripped and is kept case-sensitive as given. Equality is by model type and value, so a `CompanyId` cannot be swapped for a `RecordId`. The id is wrapped as `{"value": ...}` and is not a bare string. That choice will show in every API contract, so decide it before the first resource uses it (follow-up).
 - **Exceptions outside `ValueError`.** Every model exception subclasses `Exception`, so Pydantic raises it as it is and does not collect it into a `ValidationError`. A missing required field still raises `ValidationError`. T0.04 adds the shared SE bases and error codes on top: `backend/models/src/erp_models/*/exceptions/`.
-- **Money semantics:** `backend/models/src/erp_models/money/money.py`. The scale is kept (`1.0` and `1.00` are equal). JSON round-trips the amount as a string. `total` starts from `zero(currency)` and adds lines one by one.
+- **Money semantics:** `backend/models/src/erp_models/money/money/money.py`. The scale is kept (`1.0` and `1.00` are equal). JSON round-trips the amount as a string. `total` starts from `zero(currency)` and adds lines one by one.
 - **The lock:** the `uv.lock` hunk of the ticket touches only the `erp-models` entry. `backend/models/pyproject.toml` also adds a pytest section, so that `tests.catalogs...` imports resolve from `backend/models`.
 
 ## Assumptions accepted

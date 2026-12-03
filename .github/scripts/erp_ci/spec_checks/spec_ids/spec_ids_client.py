@@ -5,10 +5,11 @@ import json
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, Dict, List, Optional, Union, cast
 
 # First-party imports
 from erp_ci.commands.ci_command import CiCommand
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.pulls.process_runner import ProcessRunner
 from erp_ci.spec_checks.spec_ids.models.exceptions import SESpecIdsFailed
 from erp_ci.spec_checks.spec_ids.models.spec_id_citation import SpecIdCitation
@@ -58,7 +59,7 @@ class SpecIdsClient:
     # Internal Helpers Methods #
     ############################
 
-    def _ask(self, options: List[str], arguments: List[str]) -> Dict[str, object]:
+    def _ask(self, options: List[str], arguments: List[str]) -> JsonTypes.Object:
         """Run ``spec_ids.py`` and return the JSON object it printed.
 
         Args:
@@ -66,7 +67,7 @@ class SpecIdsClient:
             arguments (List[str]): The IDs or the paths.
 
         Returns:
-            Dict[str, object]: The object.
+            JsonTypes.Object: The object.
 
         Raises:
             SESpecIdsFailed: When the command exits with an error or prints anything but a JSON object.
@@ -77,7 +78,7 @@ class SpecIdsClient:
             self.logger.error("spec_ids.py ended with exit code %d.", code)
             raise SESpecIdsFailed(f"spec_ids.py failed with exit code {code}.")
         try:
-            value: object = json.loads(out)
+            value: JsonTypes.Value = json.loads(out)
         except json.JSONDecodeError as error:
             self.logger.error("spec_ids.py printed no JSON.")
             raise SESpecIdsFailed("spec_ids.py printed no JSON.") from error
@@ -87,22 +88,22 @@ class SpecIdsClient:
         self.logger.debug("spec_ids.py answered in %d characters.", len(out))
         return {str(key): item for key, item in value.items()}
 
-    def _optional(self, value: object) -> Optional[str]:
+    def _optional(self, value: JsonTypes.Value) -> Optional[str]:
         """Return a text or None.
 
         Args:
-            value (object): A JSON string or null.
+            value (JsonTypes.Value): A JSON string or null.
 
         Returns:
             Optional[str]: The text, or None.
         """
         return None if value is None else str(value)
 
-    def _citation(self, item: object) -> SpecIdCitation:
+    def _citation(self, item: JsonTypes.Value) -> SpecIdCitation:
         """Return one citation of the scan as a data holder.
 
         Args:
-            item (object): The citation object.
+            item (JsonTypes.Value): The citation object.
 
         Returns:
             SpecIdCitation: The citation.
@@ -115,18 +116,18 @@ class SpecIdsClient:
         if not isinstance(item, dict):
             raise TypeError("citation")
         return SpecIdCitation(
-            int(item["line"]),
-            int(item["column"]),
+            int(cast(Union[int, str], item["line"])),
+            int(cast(Union[int, str], item["column"])),
             str(item["text"]),
             str(item["id"]),
             self._optional(item["page"]),
         )
 
-    def _file(self, entry: object) -> SpecIdFile:
+    def _file(self, entry: JsonTypes.Value) -> SpecIdFile:
         """Return one entry of the scan as a data holder.
 
         Args:
-            entry (object): The entry of ``files``.
+            entry (JsonTypes.Value): The entry of ``files``.
 
         Returns:
             SpecIdFile: The file and its citations.
@@ -137,7 +138,7 @@ class SpecIdsClient:
         try:
             if not isinstance(entry, dict):
                 raise TypeError("entry")
-            citations = [self._citation(item) for item in entry["citations"]]
+            citations = [self._citation(item) for item in cast(List[JsonTypes.Value], entry["citations"])]
             return SpecIdFile(str(entry["path"]), self._optional(entry["id"]), citations)
         except (KeyError, TypeError, ValueError) as error:
             self.logger.error("spec_ids.py printed a file entry of an unexpected shape.")

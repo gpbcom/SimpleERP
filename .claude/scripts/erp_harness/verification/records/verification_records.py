@@ -6,6 +6,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.models.exceptions import SEVerificationError
 from erp_harness.verification.models.verification_role import VerificationRole
 from erp_harness.verification.models.verification_state import VerificationState
@@ -62,24 +63,24 @@ class VerificationRecords:
         """
         return datetime.now(UTC).isoformat(timespec="seconds")
 
-    def items_of(self, record: Dict[str, object], key: str) -> List[Dict[str, object]]:
+    def items_of(self, record: JsonTypes.Object, key: str) -> List[JsonTypes.Object]:
         """Return the dictionaries held by a list field of a record.
 
         Args:
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
             key (str): The field.
 
         Returns:
-            List[Dict[str, object]]: The dictionaries.
+            List[JsonTypes.Object]: The dictionaries.
         """
         value = record.get(key)
         return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
-    def add_event(self, record: Dict[str, object], role: str, event: str, detail: str) -> None:
+    def add_event(self, record: JsonTypes.Object, role: str, event: str, detail: str) -> None:
         """Add one audit event to a record (BR-F25-11).
 
         Args:
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
             role (str): The role that acted.
             event (str): The event.
             detail (str): What happened.
@@ -91,7 +92,7 @@ class VerificationRecords:
 
     def move(
         self,
-        record: Dict[str, object],
+        record: JsonTypes.Object,
         new_state: VerificationState,
         role: str,
         event: str,
@@ -101,7 +102,7 @@ class VerificationRecords:
         """Move a record to a new state when the lifecycle allows it, and record the event.
 
         Args:
-            record (Dict[str, object]): The record.
+            record (JsonTypes.Object): The record.
             new_state (VerificationState): The state to move to.
             role (str): The role that acts.
             event (str): The event.
@@ -121,7 +122,7 @@ class VerificationRecords:
         record["state"] = new_state.value
         self.add_event(record, role, event, detail)
 
-    def new_record(self, ticket: str, number: int, commit: str, cycle: int) -> Dict[str, object]:
+    def new_record(self, ticket: str, number: int, commit: str, cycle: int) -> JsonTypes.Object:
         """Return a Running record for a candidate commit, with its opening event.
 
         Args:
@@ -131,9 +132,9 @@ class VerificationRecords:
             cycle (int): The repair cycle.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
         """
-        record: Dict[str, object] = {
+        record: JsonTypes.Object = {
             "number": number,
             "ticket": ticket,
             "candidate_commit": commit,

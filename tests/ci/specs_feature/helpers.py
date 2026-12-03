@@ -158,7 +158,7 @@ def draft_payload(tickets: int = 2) -> Dict[str, JsonValue]:
         {
             "title": f"Ticket {i}",
             "delivers": f"What ticket {i} delivers.",
-            "where": f"backend/services/invoices/part_{i}/",
+            "where": f"backend/invoices/part_{i}/",
             "done_when": f"Check {i} passes.",
         }
         for i in range(1, tickets + 1)
