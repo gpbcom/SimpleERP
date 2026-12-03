@@ -33,11 +33,14 @@ tasks:
   app per task. Prefer more small tasks over fewer big ones.
 - **Tests first:** a `test-writer` task per behaviour in the first wave; each implementation task depends on its
   tests.
+- **Task ids:** number the tasks `K01`, `K02`, `K03`... in plan order, and use those ids in `depends_on`. The plan
+  schema accepts no other id (TKT-3).
 - **Pin the interface (LV-P0-03, TKT-3):** the tests are written before the code, so they and the code meet only on an
   interface you fix now. In `interface`, give each `test-writer` task and the `implementer` or `frontend-implementer`
   task its tests are for **the same text**: the module paths, the classes and their bases, the method signatures with
   their types, the fields, and the exceptions each raises, built on the prerequisites' interfaces of the facts.
-  The workflow copies it into both briefs. Leave `interface` empty only for a task that creates no Python or
+  Write it in full in every task that pins it, never `same text as K03`: a worker reads only its own brief, and
+  `check_plan.py` refuses a pointer to another task's interface. The workflow copies it into both briefs. Leave `interface` empty only for a task that creates no Python or
   TypeScript module (documents, configuration, charts). `check_plan.py` refuses a plan where an implementer creates a
   module and it, or a test-writer of its tests, pins none.
 - **Agents:** `test-writer` (tests, including Playwright tests in `frontend/<app>/e2e/`), `implementer` (Python:

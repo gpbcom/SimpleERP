@@ -6,7 +6,7 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 **Rule:** `PLAN.md` starts with `**Plan:** 🟡 Awaiting approval`. Its ` ```json ` block, folded at the end of the
 page, is the only source of the task graph and the one the workflow reads. `python3 .claude/scripts/tickets/plan.py render
 --ticket <ID>` writes from it, for the person, the waves table, a Mermaid dependency graph and one section per task
-with every field; that view is never edited by hand, and `plan.py check` prints nothing when it is up to date. Each task has: `id` (`K01`...), `title`, `agent` (an agent of
+with every field; that view is never edited by hand, and `plan.py check` prints nothing when it is up to date. Each task has: `id` (`K01`, `K02`... in plan order, the only ids the planner's schema accepts), `title`, `agent` (an agent of
 `.claude/agents/`), `depends_on`, `files` (the files it alone may change), `brief`, `done_when`, and `interface`. The waves are computed
 from `depends_on`. **The person approves by changing the line to `**Plan:** 🟢 Approved`**; `/ticket-run` refuses any
 other status.
@@ -21,7 +21,9 @@ other status.
 - **The tests and the code meet on a pinned interface.** Each `test-writer` task, and each `implementer` or
   `frontend-implementer` task that creates a Python or TypeScript module, holds in `interface` the module paths,
   classes, signatures and exceptions the tests are written against, the same text for both, and `/ticket-plan` copies
-  it into their briefs, which the workers read. A plan written before `interface` existed (no task carries it) keeps
+  it into their briefs, which the workers read. **Each task writes its interface in full**: a worker reads only its
+  own brief, so `check_plan.py` refuses an interface that points to another task's text (`Same text as K03`). A plan
+  written before `interface` existed (no task carries it) keeps
   the check it was approved under, so that a ticket already running continues (TKT-11).
 - **The approved plan still holds when the run starts:** at the gate of `/ticket-run`, once the prerequisites are
   merged (never at approval, when their paths do not exist yet), `check_plan_paths.py` refuses before any wave a path
@@ -36,12 +38,15 @@ again what a script reads in a second, 21 plans were changed later, mostly for a
 rounds sent 49 test files back because the tests and the code had each guessed the interface. On 2026-12-01 T1.12 stopped
 twice mid-run on paths its plan, approved before T1.06 and T1.37 merged, read as there (K25's "T1.06's
 `.../api/http/app_builder.py`", K26's README of the removed `backend/services/`), and eight more approved plans were as
-stale.
+stale. On 2026-12-03 the planners of T1.33 and T1.46 numbered their tasks `T01`... and wrote `Same text as K03` in
+24 interfaces, whose workers would never have read the pinned text: both plans were fixed by hand.
 
 **Check:** `/ticket-run` reads the status first and stops when it is not approved. `python3 .claude/skills/ticket/scripts/check_plan.py <ID>`
 prints nothing (graph, waves, file ownership, tests first, and the pinned interfaces): `/ticket-plan` runs it after
 writing `PLAN.md`, and `/ticket-run` runs it at the gate. The tests of `tests/harness/check_plan/test_check_plan_interfaces.py`
-(a test-writer or an implementer that pins no interface is refused, a plan from before is not),
+(a test-writer or an implementer that pins no interface is refused, so is an interface that points to another
+task's text, a plan from before is not), `tests/harness/wiring/test_ticket_workflows.py` (the plan schema accepts
+only `K<nn>` ids and the prompt asks for interfaces written in full),
 `tests/harness/planner_facts/test_planner_facts.py` (each fact is read from a fixture repository) and
 `tests/harness/workflows/test_plan_facts_and_interfaces.py` (the planner is given the facts and the interface reaches
 both briefs) pass. `/ticket-run` runs `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` at the gate and

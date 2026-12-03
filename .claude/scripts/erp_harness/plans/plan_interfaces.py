@@ -17,17 +17,26 @@ class PlanInterfaces:
         INTERFACE_KEY (str): The field of a task that pins its interface.
         MODULE_SUFFIXES (Tuple[str, ...]): The ends of a source module's file name.
         TEST_FILE (re.Pattern[str]): A test file, which creates no module.
+        DEFERRAL (re.Pattern[str]): An interface that points to another task's text instead of writing it, such as
+            ``Same text as K03``.
         logger (Logger): Logger instance.
 
     Notes:
         - The tests are written first (TKT-4) against an interface the code does not have yet: unless the plan pins
           it, in both briefs, the tests and the code each guess it, and P0 sent 49 blocking files back for it.
         - **A plan written before the ``interface`` field (no task carries it) is left as it was approved** (TKT-11).
+        - **An interface is written in full in every task that pins it.** A worker reads only its own brief
+          (``plan.py task``): T1.33's and T1.46's planners wrote ``Same text as K03`` in 24 tasks, whose workers
+          would never have seen the 13,800 characters of K03's interface. Naming another task's module beside the
+          text stays allowed.
     """
 
     INTERFACE_KEY: ClassVar[str] = "interface"
     MODULE_SUFFIXES: ClassVar[Tuple[str, ...]] = (".py", ".ts", ".tsx", ".vue")
     TEST_FILE: ClassVar[re.Pattern[str]] = re.compile(r"(^|/)(tests?|e2e)/|(^|/)conftest\.py$|\.(spec|test)\.tsx?$")
+    DEFERRAL: ClassVar[re.Pattern[str]] = re.compile(
+        r"\b(?:same (?:interface |text )*as|see the interface of) (?:task )?[KT]\d{2}\b", re.IGNORECASE
+    )
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
         """Create the check of the interfaces.
@@ -53,6 +62,18 @@ class PlanInterfaces:
         files = task.get("files")
         names = [f for f in files if isinstance(f, str)] if isinstance(files, list) else []
         return [f for f in names if f.endswith(self.MODULE_SUFFIXES) and not self.TEST_FILE.search(f)]
+
+    def _defers(self, task: JsonTypes.Object) -> bool:
+        """Tell whether a task's interface points to another task's text instead of writing it.
+
+        Args:
+            task (JsonTypes.Object): The task.
+
+        Returns:
+            bool: ``True`` when the interface holds a deferral such as ``Same text as K03``.
+        """
+        interface = task.get(self.INTERFACE_KEY)
+        return isinstance(interface, str) and bool(self.DEFERRAL.search(interface))
 
     def _pinned(self, task: JsonTypes.Object) -> bool:
         """Tell whether a task pins its interface, and its brief carries it to the worker.
@@ -84,6 +105,9 @@ class PlanInterfaces:
 
         Returns:
             List[str]: The problems found.
+
+        Notes:
+            Every task's interface is also written in full, never as a pointer to another task's text.
         """
         if not any(self.INTERFACE_KEY in task for task in tasks):
             self.logger.debug("No task carries an interface: the plan predates the field.")
@@ -92,6 +116,13 @@ class PlanInterfaces:
         problems: List[str] = []
         told: Set[str] = set()
         for task in tasks:
+            if self._defers(task):
+                self.logger.debug("Task %s defers its interface to another task.", task.get("id"))
+                problems.append(
+                    f"task {task.get('id')}: its interface points to another task's instead of writing it: copy "
+                    f"that text in full into {self.INTERFACE_KEY!r} and the brief, since a worker reads only its own "
+                    "brief (LV-P0-03, TKT-3)."
+                )
             modules = self._creates_modules(task)
             if task.get("agent") not in PlanGraph.IMPLEMENTERS or not modules:
                 continue

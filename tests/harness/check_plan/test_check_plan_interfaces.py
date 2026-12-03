@@ -77,3 +77,20 @@ class TestCheckPlanInterfaces:
         for task in tasks:
             del task["interface"]
         assert self.check(tmp_path, tasks, APPROVED) == []
+
+    @pytest.mark.parametrize(
+        "deferral",
+        [
+            "Same text as K01, MODELS / API. This step delivers API.",
+            "Same interface text as T01 (sections A to E), copied verbatim by the workflow.",
+            "Same interface as task K01.",
+            "See the interface of K01.",
+        ],
+    )
+    def test_an_interface_that_points_to_another_task_s_text_is_refused(self, tmp_path: Path, deferral: str) -> None:
+        problems = self.check(tmp_path, self.tasks(coder=deferral))
+        assert len(problems) == 1
+        assert "task K02: its interface points to another task's" in problems[0]
+
+    def test_an_interface_that_names_another_task_s_module_beside_its_own_text_passes(self, tmp_path: Path) -> None:
+        assert self.check(tmp_path, self.tasks(coder=f"{INTERFACE} Uses the models created by K01.")) == []
