@@ -14,6 +14,7 @@ from tests.ci.detect_changes.helpers import (
     SALES,
     UI,
     detect,
+    nothing,
     outputs,
     run_detector,
     write_repo_without_front_ends,
@@ -50,6 +51,23 @@ class TestE2eChanges:
         self, tmp_path: Path, path: str
     ) -> None:
         assert detect(tmp_path, [path])[E2E_KEY] == "false"
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            f"{BACKOFFICE}/.graphify/graph.svg",
+            f"{UI}/.graphify/graph.svg",
+            f"{SALES}/.graphify/graph.svg",
+            "frontend/.graphify/graph.svg",
+            ".graphify/graph.svg",
+        ],
+    )
+    def test_a_redrawn_graph_selects_nothing_since_the_graphs_job_checks_it(self, tmp_path: Path, path: str) -> None:
+        assert detect(tmp_path, [path]) == nothing()
+
+    def test_a_redrawn_graph_beside_a_screen_change_still_runs_playwright(self, tmp_path: Path) -> None:
+        changed = [f"{BACKOFFICE}/.graphify/graph.svg", f"{BACKOFFICE}/src/main.ts"]
+        assert detect(tmp_path, changed)[E2E_KEY] == "true"
 
     @pytest.mark.parametrize("path", ["compose.e2e.yaml", ".github/scripts/playwright.sh", "pnpm-lock.yaml"])
     def test_a_shared_path_selects_everything_and_runs_playwright(self, tmp_path: Path, path: str) -> None:

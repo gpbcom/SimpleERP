@@ -57,6 +57,7 @@ happened, so that each problem is closed once and never met twice
 | [L-55](#l-55) | 2026-12-03 | A GitHub runner drew the backend graph otherwise than a laptop, so the graph check failed | 🟢 Closed |
 | [L-56](#l-56) | 2026-12-03 | The harness cited lessons that no page of this repository held | 🟢 Closed |
 | [L-57](#l-57) | 2026-12-03 | A ticket's finish drew graphs with an older drawer than develop's, so CI's full graph check failed | 🟡 Worked around |
+| [L-58](#l-58) | 2026-12-03 | A redrawn code graph ran Playwright | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -524,3 +525,18 @@ happened, so that each problem is closed once and never met twice
   bytes of every large graph drawn before it, while their stamp stays fresh.
 - **Fix:** The two graphs were redrawn with the pinned drawer in #1037. A change to the drawer should redraw every graph
   in the same change; nothing enforces that yet.
+
+### <a id="l-58"></a>L-58: A redrawn code graph ran Playwright
+
+- **Status:** 🟢 Closed
+- **Seen:** #1037, 2026-12-03: its commit redrawing frontend/.graphify and frontend/devops/.graphify started two images
+  / e2e jobs of over 30 minutes each.
+- **What happened:** CI's change detection read a .graphify/ file under frontend/devops as a change to that front end:
+  it selected its TypeScript checks, built and scanned the console's image and ran Playwright, for a picture no image
+  holds and no test reads.
+- **Cause:** ChangeSelector selected a folder for any path under it, and knew nothing of the code graphs, which the
+  graphs job of ci.yml redraws and compares on every run anyway.
+- **Fix:** ChangeSelector leaves every path under a .graphify/ folder to the graphs job: a graph-only change selects
+  nothing, and a graph changed beside code selects what the code does.
+- **Test:** `tests/ci/detect_changes/e2e/test_e2e_changes.py`
+- **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)

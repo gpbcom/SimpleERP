@@ -385,7 +385,7 @@
       {
         "kind": "test",
         "path": "tests/ci/detect_changes/e2e/test_e2e_changes.py",
-        "what": "which changes run Playwright and which do not"
+        "what": "which changes run Playwright and which do not, and that a redrawn code graph selects nothing (L-58)"
       },
       {
         "kind": "test",
