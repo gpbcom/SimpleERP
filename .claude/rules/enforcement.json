@@ -54,12 +54,12 @@
       {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-plan.js",
-        "what": "writes the facts before the planner, points the planner at them, and copies each task's pinned interface into its brief"
+        "what": "writes the facts before the planner, points the planner at them, and copies each task's pinned interface into its brief; its plan schema accepts only the task ids K01, K02..., and its prompt has every interface written in full"
       },
       {
         "kind": "test",
         "path": "tests/harness/check_plan/test_check_plan_interfaces.py",
-        "what": "a test-writer or an implementer creating a module without a pinned interface is refused; a plan from before the field is not (LV-P0-03)"
+        "what": "a test-writer or an implementer creating a module without a pinned interface is refused; a plan from before the field is not (LV-P0-03); an interface that points to another task's text (\"same text as K03\") is refused"
       },
       {
         "kind": "test",
@@ -74,7 +74,12 @@
       {
         "kind": "agent",
         "path": ".claude/agents/planner.md",
-        "what": "starts from the facts and pins one interface for the tests and the code"
+        "what": "starts from the facts and pins one interface for the tests and the code, numbers the tasks K01, K02... and writes every interface in full"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_ticket_workflows.py",
+        "what": "the plan schema pins the task ids to K<nn> and the planner's prompt asks for K01, K02... and interfaces written in full"
       },
       {
         "kind": "script",

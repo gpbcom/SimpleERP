@@ -125,6 +125,9 @@ const WRITE_SCHEMA = {
   required: ['written', 'problems'],
 }
 
+// check_plan.py refuses any other task id (TKT-3): the schema makes the planner return K01, K02... and never T01.
+const TASK_ID_PATTERN = '^K\\d{2}$'
+
 const PLAN_SCHEMA = {
   type: 'object',
   properties: {
@@ -134,10 +137,10 @@ const PLAN_SCHEMA = {
       items: {
         type: 'object',
         properties: {
-          id: { type: 'string' },
+          id: { type: 'string', pattern: TASK_ID_PATTERN },
           title: { type: 'string' },
           agent: { type: 'string', enum: WORKERS },
-          depends_on: { type: 'array', items: { type: 'string' } },
+          depends_on: { type: 'array', items: { type: 'string', pattern: TASK_ID_PATTERN } },
           files: { type: 'array', items: { type: 'string' } },
           brief: { type: 'string' },
           done_when: { type: 'string' },
@@ -259,9 +262,11 @@ const plan = await agent(
     ? `Read ${FACTS} first: the open tickets' files, the shared files, the folders near the folder limit and the interfaces of the prerequisites, ` +
       `gathered by a script just now. Use them as they are and do not search for them again (LV-P0-06). `
     : '') +
+  `Number the tasks K01, K02, K03... in plan order, and use those ids in depends_on (TKT-3). ` +
   `Every brief links the specification pages of TICKET.md that its task applies (TKT-2). ` +
   `In interface, pin for each test-writer task and for the implementer task its tests are for the same interface: module paths, classes, ` +
-  `method signatures and exceptions, so that the tests and the code meet (LV-P0-03); leave it empty for a task that creates no module.`,
+  `method signatures and exceptions, so that the tests and the code meet (LV-P0-03); leave it empty for a task that creates no module. ` +
+  `A worker reads only its own brief, so write every interface in full: never "same text as K03" or another pointer to a task's interface.`,
   { agentType: 'planner', schema: PLAN_SCHEMA, label: `planner ${ID}` },
 )
 if (!plan || !plan.tasks.length) throw new Error(`planner returned no task for ${ID}`)
