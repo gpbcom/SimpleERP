@@ -94,7 +94,7 @@
       {
         "kind": "test",
         "path": "tests/harness/plan_paths/test_stale_plan_paths.py",
-        "what": "the T1.12 K25 and K26 plans are refused and the fixed one passes; a cited path no task creates, a wrong command path, an attributed path owned by a task are refused; an integrated task is not read; a path on origin/develop counts"
+        "what": "the T1.12 K25 and K26 plans are refused and the fixed one passes; a cited path no task creates, a wrong command path, an attributed path owned by a task are refused; an integrated task is not read; a path on origin/develop counts; a path a task creates under a glob it owns passes, and the glob owns only its folder"
       },
       {
         "kind": "test",
