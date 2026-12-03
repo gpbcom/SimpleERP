@@ -1088,6 +1088,31 @@
         "kind": "test",
         "path": "tests/harness/rules/test_rules_index.py",
         "what": "the files every session loads stay under their byte budget, and every index entry links its own page, which holds the rule's heading, Rule, Why and Check, in a statement of at most three lines (LV-P0-08)"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/reports/lessons.py",
+        "what": "records, changes and checks the lessons; closes a lesson only with its fix, a test that exists and a rule that lists it"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/lessons/test_lessons_checker.py",
+        "what": "the repository's LESSONS.md passes; a page out of its shape, a closed lesson without its proof, or a cited lesson the page does not hold fails"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/lessons/test_lessons_command.py",
+        "what": "add numbers a lesson once, update closes it only with its proof, list --open shows what is left"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/lessons/test_lessons_page.py",
+        "what": "the page reads back as the lessons it was written from, and refuses a repeated ID or a lesson out of its shape"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/lessons/test_lessons_wiring.py",
+        "what": "issue-run, the ticket skill, the efficiency skill and its analyst, and the index tell whoever meets or ranks a gap to use lessons.py"
       }
     ],
     "TKT-23": [

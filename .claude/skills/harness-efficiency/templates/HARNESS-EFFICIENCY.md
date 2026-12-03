@@ -53,7 +53,8 @@ steps, review rounds and blocking findings (TKT-12), review stops, plan changes,
 ## 🧱 Harness gaps met during the phase
 
 {{Every harness, CI and fix merge of the phase's window and after it, with what it cost (files, lines, first commit to
-merge, tickets that waited for it) and the rule it closed.}}
+merge, tickets that waited for it) and the rule it closed, and every lesson of `docs/tickets/LESSONS.md` dated in the
+window (`lessons.py list`), with its ID and status.}}
 
 ## 👤 The person's load
 
