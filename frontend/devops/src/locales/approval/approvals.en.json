@@ -1,0 +1,34 @@
+{
+  "approval": {
+    "approvals": {
+      "title": "Approvals",
+      "empty": "Nothing to approve",
+      "readOnly": "Hosting engineers read the approvals.",
+      "approvalActive": "Active",
+      "specChecks": "Spec checks",
+      "checks": {
+        "run": "Running",
+        "passed": "Passed",
+        "failed": "Failed",
+        "none": "Not run"
+      },
+      "boardStatus": "Board status",
+      "approve": "Approve",
+      "refuse": "Refuse",
+      "checksWaiting": "Waiting for the spec checks",
+      "publicVote": "Public vote",
+      "actionErrorTitle": "The answer was not saved",
+      "actionErrorWhy": "The ticket stays waiting. Try again."
+    },
+    "approvalsList": {
+      "title": "Approvals",
+      "columns": {
+        "ticket": "Ticket",
+        "state": "State"
+      },
+      "kpis": {
+        "total": "Approvals"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "agentRun": {
+    "agentRights": {
+      "title": "Agent rights",
+      "empty": "Default rights",
+      "readOnly": "Maintainers read the rights.",
+      "repository": "Repository",
+      "rights": "Rights",
+      "save": "Save rights",
+      "refused": "Refused: agents never merge, deploy, set Ready or remove the approval label.",
+      "permission": {
+        "contents": "Contents",
+        "deploy": "Deploy",
+        "issues": "Issues",
+        "masked_copy_read": "Masked copy read",
+        "merge": "Merge",
+        "pull_requests": "Pull requests",
+        "remove_approval_label": "Remove the approval label",
+        "set_ready": "Set Ready"
+      },
+      "audit": {
+        "title": "Audit trail",
+        "kind": "Kind",
+        "all": "All",
+        "next": "Next page",
+        "none": "No audit entry",
+        "kinds": {
+          "run_recorded": "Run recorded",
+          "read": "Read",
+          "write": "Write",
+          "right_changed": "Right changed",
+          "right_refused": "Right refused"
+        },
+        "decision": {
+          "allowed": "Allowed",
+          "refused": "Refused"
+        }
+      },
+      "run": {
+        "label": "Agent run"
+      }
+    }
+  }
+}

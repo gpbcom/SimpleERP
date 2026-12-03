@@ -201,4 +201,46 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/work/bugs/RootCauseView.vue'),
     meta: { titleKey: 'work.rootCause.title' },
   },
+  {
+    path: '/approvals',
+    name: 'approvals-list',
+    component: () => import('@/views/approval/ApprovalsListView.vue'),
+    meta: { titleKey: 'approval.approvalsList.title', roles: ['maintainer'] },
+  },
+  {
+    path: '/approvals/review',
+    name: 'approvals',
+    component: () => import('@/views/approval/ApprovalsView.vue'),
+    meta: { titleKey: 'approval.approvals.title', roles: ['maintainer', 'hosting_engineer'] },
+  },
+  {
+    path: '/revisions',
+    name: 'revisions',
+    component: () => import('@/views/agentPullRequest/RevisionsView.vue'),
+    meta: { titleKey: 'agentPullRequest.revisions.title', roles: ['maintainer', 'owner'] },
+  },
+  {
+    path: '/agent-rights',
+    name: 'agent-rights',
+    component: () => import('@/views/agentRun/AgentRightsView.vue'),
+    meta: { titleKey: 'agentRun.agentRights.title', roles: ['hosting_engineer', 'maintainer'] },
+  },
+  {
+    path: '/agent-costs',
+    name: 'agent-costs',
+    component: () => import('@/views/agentRun/AgentCostsView.vue'),
+    meta: { titleKey: 'agentRun.agentCosts.title', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+  },
+  {
+    path: '/agent-quality',
+    name: 'agent-quality',
+    component: () => import('@/views/approval/AgentQualityView.vue'),
+    meta: { titleKey: 'approval.agentQuality.title', roles: ['maintainer'] },
+  },
+  {
+    path: '/agent-runs',
+    name: 'agent-runs-list',
+    component: () => import('@/views/agentRun/AgentRunsListView.vue'),
+    meta: { titleKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting_engineer'] },
+  },
 ]

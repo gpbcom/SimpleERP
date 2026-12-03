@@ -82,6 +82,21 @@ export interface RootCause {
   location: { path: string; line: number; url: string } | null
 }
 
+/** An approval waiting on a ticket (E-F25-06). */
+export interface ApprovalRecord extends WorkRecordBase {
+  state: 'active'
+  ticket: string
+  title: string
+}
+
+/** A recorded run of an agent, with its cost in euros. */
+export interface AgentRunRecord extends WorkRecordBase {
+  state: 'recorded'
+  request: number
+  cost: number
+  workKind: string | null
+}
+
 /** The work resources of the devops API, as their path segment under `/v1/`. */
 export type WorkResource =
   | 'study-notes'
@@ -90,6 +105,8 @@ export type WorkResource =
   | 'specs-features'
   | 'agent-tickets'
   | 'reproductions'
+  | 'approvals'
+  | 'agent-runs'
 
 /** The record type each work resource returns. */
 export interface WorkRecordMap {
@@ -99,6 +116,8 @@ export interface WorkRecordMap {
   'specs-features': SpecsFeature
   'agent-tickets': AgentTicket
   reproductions: Reproduction
+  approvals: ApprovalRecord
+  'agent-runs': AgentRunRecord
 }
 
 /** The query of a list: its page, its optional view and sort, and its filters, each sent as a repeated parameter. */
@@ -115,4 +134,5 @@ export interface WorkList<T> {
   items: T[]
   total: number
   facets: Record<string, Record<string, number>>
+  totals?: Record<string, number>
 }

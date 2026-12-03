@@ -1,0 +1,21 @@
+$ trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 erp-checks-2375737-frontend-devops:scan
+(cwd ., on the ticket's own files only)
+
+Report Summary
+
+┌─────────────────────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                         Target                          │  Type  │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ erp-checks-2375737-frontend-devops:scan (alpine 3.24.2) │ alpine │        0        │    -    │
+└─────────────────────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+2026-12-03T14:46:31+01:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-03T14:46:31+01:00	INFO	[secret] Secret scanning is enabled
+2026-12-03T14:46:31+01:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-03T14:46:31+01:00	INFO	[secret] Please see https://trivy.dev/docs/v0.75/guide/scanner/secret#recommendation for faster secret detection
+2026-12-03T14:46:31+01:00	INFO	Detected OS	family="alpine" version="3.24.2"
+2026-12-03T14:46:31+01:00	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=71
+2026-12-03T14:46:31+01:00	INFO	Number of language-specific files	num=0

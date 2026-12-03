@@ -1,0 +1,44 @@
+{
+  "agentRun": {
+    "agentRights": {
+      "title": "Droits des agents",
+      "empty": "Droits par défaut",
+      "readOnly": "Les mainteneurs consultent les droits.",
+      "repository": "Dépôt",
+      "rights": "Droits",
+      "save": "Enregistrer les droits",
+      "refused": "Refusé : les agents ne fusionnent, ne déploient, ne passent à Prêt ni ne retirent jamais l'étiquette d'approbation.",
+      "permission": {
+        "contents": "Contenu",
+        "deploy": "Déploiement",
+        "issues": "Tickets",
+        "masked_copy_read": "Lecture de la copie masquée",
+        "merge": "Fusion",
+        "pull_requests": "Pull requests",
+        "remove_approval_label": "Retrait de l'étiquette d'approbation",
+        "set_ready": "Passage à Prêt"
+      },
+      "audit": {
+        "title": "Journal d'audit",
+        "kind": "Type",
+        "all": "Tous",
+        "next": "Page suivante",
+        "none": "Aucune entrée d'audit",
+        "kinds": {
+          "run_recorded": "Exécution enregistrée",
+          "read": "Lecture",
+          "write": "Écriture",
+          "right_changed": "Droit modifié",
+          "right_refused": "Droit refusé"
+        },
+        "decision": {
+          "allowed": "Autorisé",
+          "refused": "Refusé"
+        }
+      },
+      "run": {
+        "label": "Exécution de l'agent"
+      }
+    }
+  }
+}

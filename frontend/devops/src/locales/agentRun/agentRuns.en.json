@@ -1,0 +1,16 @@
+{
+  "agentRun": {
+    "agentRuns": {
+      "title": "Agent runs",
+      "columns": {
+        "request": "Request",
+        "state": "State",
+        "cost": "Cost"
+      },
+      "kpis": {
+        "total": "Runs",
+        "cost": "Cost"
+      }
+    }
+  }
+}

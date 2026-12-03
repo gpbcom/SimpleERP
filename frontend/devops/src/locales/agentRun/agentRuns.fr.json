@@ -1,0 +1,16 @@
+{
+  "agentRun": {
+    "agentRuns": {
+      "title": "Exécutions des agents",
+      "columns": {
+        "request": "Demande",
+        "state": "État",
+        "cost": "Coût"
+      },
+      "kpis": {
+        "total": "Exécutions",
+        "cost": "Coût"
+      }
+    }
+  }
+}

@@ -114,7 +114,9 @@ const chartBars = computed(() => {
 const kpiCards = computed(() =>
   (props.kpis ?? []).map((kpi) => {
     let value: string | number = '…'
-    if (page.value !== null) {
+    if (page.value !== null && kpi.sum !== undefined) {
+      value = `${(page.value.totals?.[kpi.sum] ?? 0).toFixed(2)} EUR`
+    } else if (page.value !== null) {
       value = kpi.facet ? (page.value.facets[kpi.facet.field]?.[kpi.facet.value] ?? 0) : page.value.total
     }
     return { label: t(kpi.labelKey), value }
@@ -188,6 +190,11 @@ function toggleRow(id: string, on: boolean): void {
 function cell(row: WorkListRow, key: string): string {
   const value = row[key]
   return value === undefined || value === null ? '' : String(value)
+}
+
+function amount(row: WorkListRow, key: string): string {
+  const value = Number(row[key])
+  return `${(Number.isFinite(value) ? value : 0).toFixed(2)} EUR`
 }
 
 function boardOf(row: WorkListRow): 'Backlog' | 'Ready' {
@@ -527,6 +534,7 @@ onBeforeUnmount(() => {
                 <td
                   v-for="column in props.columns"
                   :key="column.key"
+                  :class="{ 'work-list__cell--right': column.format === 'amount' }"
                 >
                   <RouterLink
                     v-if="column.format === 'link'"
@@ -550,6 +558,11 @@ onBeforeUnmount(() => {
                     data-testid="board-status"
                     :data-status="boardOf(row)"
                   >{{ boardOf(row) }}</span>
+                  <span
+                    v-else-if="column.format === 'amount'"
+                    class="work-list__amount work-list__amount--right"
+                    data-testid="amount-cell"
+                  >{{ amount(row, column.key) }}</span>
                   <span v-else>{{ cell(row, column.key) }}</span>
                 </td>
               </tr>
@@ -599,6 +612,9 @@ onBeforeUnmount(() => {
 .work-list table { width: 100%; min-width: 40rem; border-collapse: collapse; }
 .work-list th, .work-list td { padding: var(--cell-padding); text-align: left; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
 .work-list td a { display: inline-flex; align-items: center; min-height: 24px; min-width: 24px; }
+.work-list .work-list__cell--right { text-align: right; }
+.work-list__amount--right { display: block; text-align: right; }
+.work-list__amount { font-variant-numeric: tabular-nums; }
 .work-list th { cursor: pointer; }
 .work-list th button { border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
 .work-list__footnote { margin: 0; font-size: 0.8125rem; color: var(--color-text-muted); }
