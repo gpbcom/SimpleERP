@@ -56,6 +56,7 @@ happened, so that each problem is closed once and never met twice
 | [L-54](#l-54) | 2026-12-03 | A merge by automerge starts no CI on develop, so no Playwright or image publish follows it | 🔴 Open |
 | [L-55](#l-55) | 2026-12-03 | A GitHub runner drew the backend graph otherwise than a laptop, so the graph check failed | 🟢 Closed |
 | [L-56](#l-56) | 2026-12-03 | The harness cited lessons that no page of this repository held | 🟢 Closed |
+| [L-57](#l-57) | 2026-12-03 | A ticket's finish drew graphs with an older drawer than develop's, so CI's full graph check failed | 🟡 Worked around |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -511,3 +512,15 @@ happened, so that each problem is closed once and never met twice
   their commits.
 - **Test:** `tests/harness/lessons/test_lessons_checker.py`
 - **Rule:** [TKT-22](../../.claude/rules/tickets.md#tkt-22)
+
+### <a id="l-57"></a>L-57: A ticket's finish drew graphs with an older drawer than develop's, so CI's full graph check failed
+
+- **Status:** 🟡 Worked around
+- **Seen:** The push run of PR #1037, whose new branch has no base, so the `graphs` job redrew every graph.
+- **What happened:** `frontend` and `frontend/devops` were not the graphs the pinned drawer draws: T1.33's finish
+  (#1036) had redrawn them on `feature/tickets` a few hours before #1033 brought the NumPy and OpenBLAS pins to
+  `develop`. The pull request run, which only redraws what a change reaches, passed.
+- **Cause:** `feature/tickets` ran an older harness than `develop` (as in L-49), and a change to the drawer changes the
+  bytes of every large graph drawn before it, while their stamp stays fresh.
+- **Fix:** The two graphs were redrawn with the pinned drawer in #1037. A change to the drawer should redraw every graph
+  in the same change; nothing enforces that yet.
