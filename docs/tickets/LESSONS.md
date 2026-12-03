@@ -60,6 +60,7 @@ happened, so that each problem is closed once and never met twice
 | [L-58](#l-58) | 2026-12-03 | A redrawn code graph ran Playwright | 🟢 Closed |
 | [L-59](#l-59) | 2026-12-03 | The stale-plan-path gate refused what a task creates under its glob | 🟢 Closed |
 | [L-60](#l-60) | 2026-12-03 | Integrate refused what a task creates under its glob | 🟢 Closed |
+| [L-61](#l-61) | 2026-12-04 | The workflow found no owner for a file under a task's glob | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -567,4 +568,18 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** One reading of the files entries, PlanFileGlobs, shared by the gate (StalePlanPaths) and integrate
   (TaskScope): a glob covers every path it matches.
 - **Test:** `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-61"></a>L-61: The workflow found no owner for a file under a task's glob
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, run wf_e95e5fe4-7d7, 2026-12-04
+- **What happened:** Wave 4 stopped for a plan change: K16 was blocked by schema enums that K17 creates in wave 5, and
+  the stop said no task owns them, although K17 owns backend/models/src/erp_models/schema/requests/**.
+- **Cause:** ownersOf in ticket-run.js compared each files entry as a literal path or prefix, so a glob owned nothing;
+  L-59 and L-60 had fixed the same reading in the Python checks only.
+- **Fix:** globCovers reads a files glob as PlanFileGlobs does (** any number of folders, * any part of one name), so a
+  file under a later wave's glob counts the blocked task as done (L-37) and one under an earlier wave's glob goes to its
+  owner.
+- **Test:** `tests/harness/workflows/blockers/test_glob_owners.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)

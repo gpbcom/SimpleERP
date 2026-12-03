@@ -439,6 +439,18 @@ function namesAFile(f) {
 function pythonFileOf(f, x) {
   return !namesAFile(f) && (x === f + '.py' || x.endsWith('/' + f + '.py'))
 }
+// L-61: a task's files may hold a glob (records/**, backend/shared/*/src/**), which owns every path it matches, as
+// PlanFileGlobs reads it for the gate and integrate: ** matches any number of folders, * any part of one name. Read as
+// a literal prefix, it owned nothing, and T1.46 stopped in wave 4 on files K17 owns through schema/requests/**.
+function globCovers(glob, f) {
+  if (!glob.includes('*')) return false
+  const parts = glob.replace(/\/+$/, '').split('/')
+  const last = parts.length - 1
+  const pattern = parts.map((part, i) => part === '**'
+    ? (i === last ? '[^/]+(?:/[^/]+)*' : '(?:[^/]+/)*')
+    : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + (i === last ? '' : '/')).join('')
+  return new RegExp('^' + pattern + '$').test(f)
+}
 function ownersOf(item) {
   const doc = docOwnerOf(item)
   if (doc) return [doc]
@@ -448,7 +460,7 @@ function ownersOf(item) {
   const files = pathsOf(item)
   for (const f of files) {
     const dir = f.replace(/\/$/, '') + '/'
-    tasks.filter(t => t.files.some(x => x === f || x.endsWith('/' + f) || f.endsWith('/' + x) || x.startsWith(dir) || pythonFileOf(f, x))).forEach(add)
+    tasks.filter(t => t.files.some(x => x === f || x.endsWith('/' + f) || f.endsWith('/' + x) || x.startsWith(dir) || pythonFileOf(f, x) || globCovers(x, f))).forEach(add)
   }
   byId(String(item.check || '').match(/\bK\d{2}\b/g) || []).forEach(add)
   if (!owners.length) byId(String(item.detail || '').match(/\bK\d{2}\b/g) || []).forEach(add)
