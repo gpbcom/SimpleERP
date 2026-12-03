@@ -51,5 +51,6 @@ only `K<nn>` ids and the prompt asks for interfaces written in full),
 `tests/harness/workflows/test_plan_facts_and_interfaces.py` (the planner is given the facts and the interface reaches
 both briefs) pass. `/ticket-run` runs `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` at the gate and
 stops before `prepare` when it prints anything: `tests/harness/plan_paths/` fails when the T1.12 K25 or K26 plan
-passes or a plan whose paths are all real is refused, and `tests/harness/workflows/stale_paths/` when a stale path
+passes, a plan whose paths are all real is refused, or a path a task creates under a glob it owns (T1.46's
+`records/**`) is refused, and `tests/harness/workflows/stale_paths/` when a stale path
 does not stop the run before any wave with the plan change to make.

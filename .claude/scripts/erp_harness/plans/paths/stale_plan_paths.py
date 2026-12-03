@@ -28,6 +28,7 @@ class StalePlanPaths:
         HARNESS_AREAS (Tuple[str, ...]): The folders of the harness and of its tests.
         PACKAGE_FOLDERS (Tuple[str, ...]): The folders every package holds, which a path relative to its package
             starts with.
+        GLOB_MARK (str): The character that makes a part of a ``files`` entry a glob.
         reader (PlanReader): Reads the task graph.
         references (PlanPathReferences): Reads the paths a task cites.
         states (TicketStates): Reads the tasks already integrated.
@@ -50,6 +51,8 @@ class StalePlanPaths:
         - The tasks already integrated (TKT-11) are not read again: their work is in the tree, and a path they
           deleted on purpose is no stale path.
         - The paths of ``docs/tickets/<ID>/`` are the workflow's own documents, written later in the run.
+        - **A glob of ``files`` owns its folder** (``records/**``, ``erp_devops/*``, ``tests/test_*.py``): every path
+          under that folder is one the task may create.
         - A path relative to its package (``tests/api/test_openapi.py`` of a service) counts when a path of the tree
           or of the plan ends with it, and a path git ignores (a build output, a log, a secret) is never refused.
           A path that starts with a folder of ``PACKAGE_FOLDERS`` is read from the root only when its first two
@@ -65,6 +68,7 @@ class StalePlanPaths:
     STATE_INTEGRATED: ClassVar[str] = "integrated"
     HARNESS_AREAS: ClassVar[Tuple[str, ...]] = (".claude", ".github", "tests/harness", "tests/ci", "tests/conventions")
     PACKAGE_FOLDERS: ClassVar[Tuple[str, ...]] = ("conf", "src", "tests", "e2e")
+    GLOB_MARK: ClassVar[str] = "*"
 
     def __init__(
         self,
@@ -103,9 +107,30 @@ class StalePlanPaths:
         if not isinstance(files, list):
             self.logger.debug("Task %s lists no files.", task.get("id", "?"))
             return []
-        entries = [name.strip().rstrip("/") for name in files if isinstance(name, str) and name.strip().rstrip("/")]
+        entries = [entry for entry in (self._without_glob(name) for name in files if isinstance(name, str)) if entry]
         self.logger.debug("Task %s owns %d paths.", task.get("id", "?"), len(entries))
         return entries
+
+    def _without_glob(self, name: str) -> str:
+        """Return the folder a ``files`` entry owns, its trailing glob parts removed (``dir/**`` owns ``dir``).
+
+        Args:
+            name (str): The entry, a path or a glob.
+
+        Returns:
+            str: The path, without its trailing slash and the trailing parts that hold a ``*``.
+
+        Notes:
+            - A task that owns ``records/**`` creates what it moves there: kept with its ``/**``, the entry matched no
+              path under it, and T1.46's gate refused the 10 paths K16 and K19 move files to.
+        """
+        parts = [part for part in name.strip().split("/") if part]
+        while parts and self.GLOB_MARK in parts[-1]:
+            parts.pop()
+        entry = "/".join(parts)
+        if entry != name.strip().rstrip("/"):
+            self.logger.debug("%s owns the folder %s.", name, entry)
+        return entry
 
     def _described_folder(self, entry: str) -> Optional[str]:
         """Return the folder a ``README.md`` or a ``.graphify`` graph describes, or ``None`` for another path.

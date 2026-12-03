@@ -58,6 +58,7 @@ happened, so that each problem is closed once and never met twice
 | [L-56](#l-56) | 2026-12-03 | The harness cited lessons that no page of this repository held | 🟢 Closed |
 | [L-57](#l-57) | 2026-12-03 | A ticket's finish drew graphs with an older drawer than develop's, so CI's full graph check failed | 🟡 Worked around |
 | [L-58](#l-58) | 2026-12-03 | A redrawn code graph ran Playwright | 🟢 Closed |
+| [L-59](#l-59) | 2026-12-03 | The stale-plan-path gate refused what a task creates under its glob | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -540,3 +541,16 @@ happened, so that each problem is closed once and never met twice
   nothing, and a graph changed beside code selects what the code does.
 - **Test:** `tests/ci/detect_changes/e2e/test_e2e_changes.py`
 - **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)
+
+### <a id="l-59"></a>L-59: The stale-plan-path gate refused what a task creates under its glob
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, run wf_40c581ba-8ad, 2026-12-03
+- **What happened:** The gate stopped T1.46 on 10 paths that K16 and K19 create by moving files, although both tasks own
+  those folders through files globs such as backend/models/src/erp_models/records/**.
+- **Cause:** StalePlanPaths compared each files entry with its trailing /** still on, so no path under a glob ever
+  counted as created.
+- **Fix:** A files entry owns the folder left once its trailing parts that hold a * are removed: records/** owns
+  records, and a path under it is one the task may create.
+- **Test:** `tests/harness/plan_paths/test_stale_plan_paths.py`
+- **Rule:** [TKT-3](../../.claude/rules/tickets.md#tkt-3)

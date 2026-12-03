@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from tests.harness.plan_paths.helpers import (
     APP_BUILDER,
     K01,
@@ -99,3 +101,31 @@ class TestStalePlanPaths:
         write_plan(tmp_path, [a_task("K02", "Extend backend/devops/src/erp_devops/api/audit_router.py.")])
         result = run_check(tmp_path)
         assert (result.returncode, result.stdout) == (0, "")
+
+    @pytest.mark.parametrize(
+        ("owned", "cited"),
+        [
+            (
+                "backend/models/src/erp_models/records/**",
+                "backend/models/src/erp_models/records/bug_or_feature_request/bug_or_feature_request.py",
+            ),
+            ("backend/devops/src/erp_devops/**", "backend/devops/src/erp_devops/service/bases"),
+            ("backend/devops/src/erp_devops/*", "backend/devops/src/erp_devops/service/runnables"),
+            ("backend/devops/tests/service/test_*.py", "backend/devops/tests/service/bases"),
+        ],
+        ids=["T1.46 K16, a file under a ** folder", "T1.46 K19, a folder under a ** folder", "a * folder", "a * name"],
+    )
+    def test_t1_46_a_path_a_task_creates_under_the_glob_it_owns_passes(
+        self, tmp_path: Path, owned: str, cited: str
+    ) -> None:
+        brief = f"Move the model to {cited}."
+        write_plan(make_tree(tmp_path), [a_task("K16", brief, files=[owned])])
+        result = run_check(tmp_path)
+        assert (result.returncode, result.stdout) == (0, "")
+
+    def test_a_glob_owns_only_its_own_folder(self, tmp_path: Path) -> None:
+        brief = "Follow backend/platform/src/erp_platform/models/config/platform_config.py for the shape."
+        write_plan(make_tree(tmp_path), [a_task("K02", brief, files=["backend/devops/src/erp_devops/**"])])
+        assert "K02: its brief cites backend/platform/src/erp_platform/models/config/platform_config.py" in (
+            run_check(tmp_path).stdout
+        )
