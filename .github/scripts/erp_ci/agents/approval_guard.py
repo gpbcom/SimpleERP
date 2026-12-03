@@ -9,6 +9,7 @@ from typing import Callable, ClassVar, Dict, List, Optional, Tuple
 # First-party imports
 from erp_ci.agents.models.exceptions import SEApprovalBoardOptionMissing
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 
 
 class ApprovalGuard:
@@ -115,36 +116,80 @@ class ApprovalGuard:
     # Internal Helpers Methods #
     ############################
 
-    def _dict(self, value: object) -> Dict[str, object]:
-        """Return ``value`` when it is an object, else an empty one."""
+    def _dict(self, value: JsonTypes.Value) -> JsonTypes.Object:
+        """Return ``value`` when it is an object, else an empty one.
+
+        Args:
+            value (JsonTypes.Value): A parsed JSON value.
+
+        Returns:
+            JsonTypes.Object: The object, or an empty one.
+        """
         return value if isinstance(value, dict) else {}
 
-    def _list(self, value: object) -> List[object]:
-        """Return ``value`` when it is an array, else an empty one."""
+    def _list(self, value: JsonTypes.Value) -> List[JsonTypes.Value]:
+        """Return ``value`` when it is an array, else an empty one.
+
+        Args:
+            value (JsonTypes.Value): A parsed JSON value.
+
+        Returns:
+            List[JsonTypes.Value]: The array, or an empty one.
+        """
         return value if isinstance(value, list) else []
 
-    def _graphql(self, query: str, strings: Dict[str, str], token: Optional[str] = None) -> Dict[str, object]:
-        """Run a GraphQL query or mutation and return its ``data``."""
+    def _graphql(self, query: str, strings: Dict[str, str], token: Optional[str] = None) -> JsonTypes.Object:
+        """Run a GraphQL query or mutation and return its ``data``.
+
+        Args:
+            query (str): The GraphQL query or mutation.
+            strings (Dict[str, str]): The string variables of the query, by name.
+            token (Optional[str]): The token to call with, else the caller's own.
+
+        Returns:
+            JsonTypes.Object: The ``data`` object, or an empty one.
+        """
         args = ["api", "graphql", "-f", f"query={query}"]
         for key, value in strings.items():
             args += ["-f", f"{key}={value}"]
         return self._dict(self._dict(json.loads(self.gh.output(args, token))).get("data"))
 
-    def _issue_query(self, number: int) -> Dict[str, object]:
-        """Read an issue's labels and cards with the board's token."""
+    def _issue_query(self, number: int) -> JsonTypes.Object:
+        """Read an issue's labels and cards with the board's token.
+
+        Args:
+            number (int): The number of the issue to read.
+
+        Returns:
+            JsonTypes.Object: The issue object, or an empty one.
+        """
         owner, name = self.repo.split("/", 1)
         args = ["api", "graphql", "-f", f"query={self.ISSUE}", "-f", f"owner={owner}", "-f", f"name={name}"]
         args += ["-F", f"number={number}"]
         data = self._dict(self._dict(json.loads(self.gh.output(args, self.project_token))).get("data"))
         return self._dict(self._dict(data.get("repository")).get("issue"))
 
-    def _labels(self, issue: Dict[str, object]) -> List[str]:
-        """Return the names of an issue's labels."""
+    def _labels(self, issue: JsonTypes.Object) -> List[str]:
+        """Return the names of an issue's labels.
+
+        Args:
+            issue (JsonTypes.Object): The issue, as read from GraphQL.
+
+        Returns:
+            List[str]: The label names.
+        """
         nodes = self._list(self._dict(issue.get("labels")).get("nodes"))
         return [str(self._dict(node).get("name")) for node in nodes]
 
-    def _off_backlog(self, card: Dict[str, object]) -> Optional[str]:
-        """Return the status of a card of the board that is outside Backlog, else ``None``."""
+    def _off_backlog(self, card: JsonTypes.Object) -> Optional[str]:
+        """Return the status of a card of the board that is outside Backlog, else ``None``.
+
+        Args:
+            card (JsonTypes.Object): The card, as read from GraphQL.
+
+        Returns:
+            Optional[str]: The status, or None when the card is not on the board or is in Backlog.
+        """
         if self._dict(card.get("project")).get("title") != self.project_title:
             return None
         name = self._dict(card.get("fieldValueByName")).get("name")
@@ -152,8 +197,15 @@ class ApprovalGuard:
             return None
         return str(name) if name else "no status"
 
-    def _cards_outside(self, issue: Dict[str, object]) -> List[Tuple[str, str]]:
-        """Return the id and status of each card of the issue on the board outside Backlog."""
+    def _cards_outside(self, issue: JsonTypes.Object) -> List[Tuple[str, str]]:
+        """Return the id and status of each card of the issue on the board outside Backlog.
+
+        Args:
+            issue (JsonTypes.Object): The issue, as read from GraphQL.
+
+        Returns:
+            List[Tuple[str, str]]: The id and status of each such card.
+        """
         found: List[Tuple[str, str]] = []
         for node in self._list(self._dict(issue.get("projectItems")).get("nodes")):
             card = self._dict(node)
@@ -162,8 +214,15 @@ class ApprovalGuard:
                 found.append((str(card.get("id")), status))
         return found
 
-    def _is_maintainer(self, sender: Dict[str, object]) -> bool:
-        """Return whether the sender is a User with the role admin or maintain: a Bot never is."""
+    def _is_maintainer(self, sender: JsonTypes.Object) -> bool:
+        """Return whether the sender is a User with the role admin or maintain: a Bot never is.
+
+        Args:
+            sender (JsonTypes.Object): The ``sender`` of the event.
+
+        Returns:
+            bool: Whether the sender is a maintainer.
+        """
         login = sender.get("login")
         if sender.get("type") != "User" or not isinstance(login, str):
             return False
@@ -173,13 +232,22 @@ class ApprovalGuard:
         return self._dict(json.loads(result.stdout)).get("role_name") in self.ROLES
 
     def _put_label(self, number: int) -> None:
-        """Put the approval label back on an issue."""
+        """Put the approval label back on an issue.
+
+        Args:
+            number (int): The number of the issue.
+        """
         path = f"repos/{self.repo}/issues/{number}/labels"
         self.gh.output(["api", "-X", "POST", path, "-f", f"labels[]={self.LABEL}", "--silent"])
         self.logger.info("Put the approval label back on #%d.", number)
 
     def _report(self, number: int, text: str) -> None:
-        """Comment a report on the issue, emit it and append it to the step summary."""
+        """Comment a report on the issue, emit it and append it to the step summary.
+
+        Args:
+            number (int): The number of the issue to comment on.
+            text (str): The text of the report.
+        """
         self.gh.output(
             ["api", "-X", "POST", f"repos/{self.repo}/issues/{number}/comments", "-f", f"body={text}", "--silent"]
         )
@@ -190,7 +258,14 @@ class ApprovalGuard:
                 handle.write(text + "\n\n")
 
     def _board(self) -> Dict[str, str]:
-        """Read the board's id, status field id and Backlog option id, once."""
+        """Read the board's id, status field id and Backlog option id, once.
+
+        Returns:
+            Dict[str, str]: The ids of the project, its status field and its Backlog option.
+
+        Raises:
+            SEApprovalBoardOptionMissing: The board has no Backlog option.
+        """
         if self.board is not None:
             return self.board
         query = self.BOARD.replace("OWNER", self.owner_type)
@@ -210,7 +285,11 @@ class ApprovalGuard:
         raise SEApprovalBoardOptionMissing(f"The board {self.project_title!r} has no {self.BACKLOG!r} option.")
 
     def _move_back(self, card: str) -> None:
-        """Move one card to Backlog."""
+        """Move one card to Backlog.
+
+        Args:
+            card (str): The id of the card.
+        """
         board = self._board()
         strings = {"project": board["project"], "item": card, "field": board["field"], "option": board["option"]}
         self._graphql(self.MOVE, strings, self.project_token)
@@ -218,7 +297,14 @@ class ApprovalGuard:
         self.emit(f"Moved card {card} back to {self.BACKLOG}.")
 
     def _revert(self, number: int, cause: str, restore_label: bool, cards: List[Tuple[str, str]]) -> None:
-        """Put the label back and the cards in Backlog, and report it once."""
+        """Put the label back and the cards in Backlog, and report it once.
+
+        Args:
+            number (int): The number of the issue.
+            cause (str): The sentence that says what was undone.
+            restore_label (bool): Whether the approval label must be put back.
+            cards (List[Tuple[str, str]]): The id and status of each card to move back.
+        """
         done: List[str] = []
         if restore_label:
             self._put_label(number)
@@ -230,13 +316,24 @@ class ApprovalGuard:
             self._move_back(card)
 
     def _missing_token(self) -> int:
-        """Print the error of an empty PROJECT_TOKEN and return the failing exit code."""
+        """Print the error of an empty PROJECT_TOKEN and return the failing exit code.
+
+        Returns:
+            int: The exit code, 1.
+        """
         self.logger.info("PROJECT_TOKEN is empty.")
         self.emit("::error::PROJECT_TOKEN is empty, so the board was not read or changed.")
         return 1
 
-    def _on_label(self, event: Dict[str, object]) -> int:
-        """Answer an ``issues`` event."""
+    def _on_label(self, event: JsonTypes.Object) -> int:
+        """Answer an ``issues`` event.
+
+        Args:
+            event (JsonTypes.Object): The ``issues`` event payload.
+
+        Returns:
+            int: The exit code.
+        """
         action = event.get("action")
         label = self._dict(event.get("label")).get("name")
         number = self._dict(event.get("issue")).get("number")
@@ -262,8 +359,15 @@ class ApprovalGuard:
             self._revert(number, cause, False, cards)
         return 0
 
-    def _on_status(self, event: Dict[str, object]) -> int:
-        """Answer a ``projects_v2_item`` event relayed by ``repository_dispatch``."""
+    def _on_status(self, event: JsonTypes.Object) -> int:
+        """Answer a ``projects_v2_item`` event relayed by ``repository_dispatch``.
+
+        Args:
+            event (JsonTypes.Object): The ``repository_dispatch`` event payload.
+
+        Returns:
+            int: The exit code.
+        """
         payload = self._dict(event.get("client_payload"))
         item = self._dict(payload.get("projects_v2_item"))
         if item.get("content_type") != "Issue" or payload.get("action") == "deleted":
@@ -286,7 +390,11 @@ class ApprovalGuard:
         return 0
 
     def _labelled_issues(self) -> List[int]:
-        """Return every open issue that holds the label, page by page."""
+        """Return every open issue that holds the label, page by page.
+
+        Returns:
+            List[int]: The issue numbers.
+        """
         owner, name = self.repo.split("/", 1)
         numbers: List[int] = []
         cursor: Optional[str] = None
@@ -306,7 +414,11 @@ class ApprovalGuard:
             cursor = str(page["endCursor"])
 
     def _sweep(self) -> int:
-        """Check every open labelled issue."""
+        """Check every open labelled issue.
+
+        Returns:
+            int: The exit code.
+        """
         if not self.project_token:
             return self._missing_token()
         for number in self._labelled_issues():
@@ -323,12 +435,12 @@ class ApprovalGuard:
     # Publicly Exposed Methods #
     ############################
 
-    def guard(self, event_name: str, event: Dict[str, object]) -> int:
+    def guard(self, event_name: str, event: JsonTypes.Object) -> int:
         """Answer one event.
 
         Args:
             event_name (str): ``issues``, ``repository_dispatch``, ``schedule`` or ``workflow_dispatch``.
-            event (Dict[str, object]): The event payload.
+            event (JsonTypes.Object): The event payload.
 
         Returns:
             int: The exit code: 1 when PROJECT_TOKEN is empty and the board had to be read, else 0.

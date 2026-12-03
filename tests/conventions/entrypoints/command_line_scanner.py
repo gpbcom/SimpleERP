@@ -3,8 +3,9 @@ from __future__ import annotations
 import ast
 import tomllib
 from pathlib import Path
-from typing import ClassVar, Dict, FrozenSet, List, Tuple
+from typing import ClassVar, FrozenSet, List, Tuple
 
+from erp_harness.models.json_types import JsonTypes
 from tests.conventions.helpers import package_folders
 
 
@@ -72,7 +73,7 @@ class CommandLineScanner:
             return ["sys.argv"]
         return []
 
-    def _declared_scripts(self, project: Dict[str, object]) -> List[str]:
+    def _declared_scripts(self, project: JsonTypes.Object) -> List[str]:
         """Return each script a ``[project]`` table declares, as ``<table> <name>``."""
         found = [
             f"[project.{table}] {name}"

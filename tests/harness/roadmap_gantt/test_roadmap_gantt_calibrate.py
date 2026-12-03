@@ -9,9 +9,9 @@ from __future__ import annotations
 # Standard library imports
 import json
 from pathlib import Path
-from typing import Dict
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.roadmap_gantt.helpers import ROADMAP, git, make_roadmap_repo, run_script
 
 SCRIPT = "reports/roadmap_gantt.py"
@@ -36,8 +36,8 @@ def a_measured_phase(tmp_path: Path) -> Path:
     return repo
 
 
-def hours(repo: Path) -> Dict[str, object]:
-    found: Dict[str, object] = json.loads((repo / GRAPH).read_text(encoding="utf-8"))["hours"]
+def hours(repo: Path) -> JsonTypes.Object:
+    found: JsonTypes.Object = json.loads((repo / GRAPH).read_text(encoding="utf-8"))["hours"]
     return found
 
 

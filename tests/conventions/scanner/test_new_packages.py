@@ -9,8 +9,9 @@ import pytest
 
 from tests.conventions.convention_scanner import ConventionScanner
 
-SERVICE = "backend/services/sales/src/erp_sales"
+SERVICE = "backend/sales/src/erp_sales"
 CLEAN: Dict[str, str] = {
+    "backend/sales/Dockerfile": "FROM scratch\n",
     f"{SERVICE}/api/__init__.py": "",
     f"{SERVICE}/service/__init__.py": "",
     f"{SERVICE}/storage/__init__.py": "",

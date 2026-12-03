@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Dict
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.efficiency.helpers import FIRST, SECOND, environment, make_repo, repo_root
 
 REVIEW_ROWS = (
@@ -70,7 +71,7 @@ def with_measures(main: Path) -> None:
     (main / "docs" / "tickets" / "HARNESS-WORK-P8.md").write_text(WORK, encoding="utf-8")
 
 
-def collect(main: Path, *args: str, env: Dict[str, str]) -> Dict[str, object]:
+def collect(main: Path, *args: str, env: Dict[str, str]) -> JsonTypes.Object:
     script = repo_root() / ".claude" / "scripts" / "reports" / "efficiency.py"
     result = subprocess.run(
         [sys.executable, str(script), "collect", "--phase", "P8", "--json", *args],
@@ -82,7 +83,7 @@ def collect(main: Path, *args: str, env: Dict[str, str]) -> Dict[str, object]:
         timeout=120,
     )
     assert result.returncode == 0, result.stderr
-    facts: Dict[str, object] = json.loads(result.stdout)
+    facts: JsonTypes.Object = json.loads(result.stdout)
     return facts
 
 

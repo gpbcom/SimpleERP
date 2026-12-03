@@ -73,13 +73,29 @@ class RunsSection:
     ############################
 
     def _shown(self, run: LiveRun, now: float) -> bool:
-        """Return whether a run read from its journal is listed: live, or ended normally a moment ago."""
+        """Return whether a run read from its journal is listed: live, or ended normally a moment ago.
+
+        Args:
+            run (LiveRun): The run read from its journal.
+            now (float): The current time, in seconds since the epoch.
+
+        Returns:
+            bool: ``True`` when the run is listed.
+        """
         if not run.ended:
             return now - run.last_change <= self.workflows.RUN_STALLED_S
         return not run.failed and now - run.last_change <= self.RECENT_END_S
 
     def _run_lines(self, main: Path, run: LiveRun) -> List[str]:
-        """Return the part of one run: its heading, its bars, its agents and its tokens by model."""
+        """Return the part of one run: its heading, its bars, its agents and its tokens by model.
+
+        Args:
+            main (Path): The main checkout.
+            run (LiveRun): The run to describe.
+
+        Returns:
+            List[str]: The lines of the run's part.
+        """
         fmt = self.formatter
         head = ("❌" if run.failed else "🏁") if run.ended else "⏳"
         name = " ".join(run.tickets) or run.workflow

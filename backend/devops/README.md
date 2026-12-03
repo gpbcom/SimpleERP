@@ -238,15 +238,15 @@ Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/),
 
 | Entity | Service | Repository | Operations answered |
 | --- | --- | --- | --- |
-| Request | [`RequestService`](src/erp_devops/service/request/request_service.py) | [`RequestRepository`](src/erp_devops/storage/request/request_repository.py) | `create`, `get`, `list` |
-| USER ticket | [`UserTicketService`](src/erp_devops/service/user_ticket/user_ticket_service.py) | [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket_repository.py) | `create`, `get`, `list` |
-| USER feature | [`UserFeatureService`](src/erp_devops/service/user_feature/user_feature_service.py) | the USER ticket and request repositories | `get`, `list` |
-| Ticket draft | [`TicketDraftService`](src/erp_devops/service/ticket_draft/ticket_draft_service.py) | the request repository | `get` |
-| Triage | [`TriageService`](src/erp_devops/service/triage/triage_service.py) | none yet | `create` |
-| Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability_repository.py) | `create`, `read`, `list` |
-| Health | [`HealthService`](src/erp_devops/service/health/health_service.py) | none | `get` |
-| Configuration | [`ConfigurationService`](src/erp_devops/service/configuration/configuration_service.py) | [`ConfigurationRepository`](src/erp_devops/storage/configuration/configuration_repository.py) | `get` |
-| Log | [`LogService`](src/erp_devops/service/log/log_service.py) | none | `configure` at start, then `get` |
+| Request | [`RequestService`](src/erp_devops/service/request/request.py) | [`RequestRepository`](src/erp_devops/storage/request/request.py) | `create`, `get`, `list` |
+| USER ticket | [`UserTicketService`](src/erp_devops/service/user_ticket/user_ticket.py) | [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket.py) | `create`, `get`, `list` |
+| USER feature | [`UserFeatureService`](src/erp_devops/service/user_feature/user_feature.py) | the USER ticket and request repositories | `get`, `list` |
+| Ticket draft | [`TicketDraftService`](src/erp_devops/service/ticket_draft/ticket_draft.py) | the request repository | `get` |
+| Triage | [`TriageService`](src/erp_devops/service/triage/triage.py) | none yet | `create` |
+| Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability.py) | `create`, `read`, `list` |
+| Health | [`HealthService`](src/erp_devops/service/health/health.py) | none | `get` |
+| Configuration | [`ConfigurationService`](src/erp_devops/service/configuration/configuration.py) | [`ConfigurationRepository`](src/erp_devops/storage/configuration/configuration.py) | `get` |
+| Log | [`LogService`](src/erp_devops/service/log/log.py) | none | `configure` at start, then `get` |
 
 The five operations of the bases are `create`, `get`, `update`, `delete` and `list` on a service, and `create`, `read`,
 `update`, `delete` and `list` on a repository. An entity that has no meaning for an operation does not implement it: the
@@ -260,10 +260,10 @@ The bases are devops's own, and are not the `erp_entities` library of [`backend/
 - [`EntityOperations`](src/erp_devops/entities/entity_operations.py) is their abstract parent: it declares `create`,
   `update`, `delete` and `list` and the single `_unsupported()` helper that every unsupported operation raises, so
   that the classes of the layer that share a public name share a base class (D576);
-- [`BaseService`](src/erp_devops/entities/base_service.py) and [`BaseRepository`](src/erp_devops/entities/base_repository.py)
+- [`BaseService`](src/erp_devops/entities/services/base.py) and [`BaseRepository`](src/erp_devops/entities/repositories/base.py)
   subclass it and add the fifth operation, `get` and `read`;
-- [`NoPayload`](src/erp_devops/models/base/no_payload.py) is the empty payload of an operation that takes none;
-- [`SEOperationNotSupportedError`](src/erp_devops/models/exceptions/operation_errors.py) is the error of the 405, and
+- [`NoPayload`](src/erp_devops/models/no_payloads/no_payload.py) is the empty payload of an operation that takes none;
+- [`SEOperationNotSupportedError`](src/erp_devops/models/operations/exceptions/operation_errors.py) is the error of the 405, and
   [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem_handler.py) its handler.
 
 They are copied, not linked, because the closed service may not link or copy AGPL code (D388). The boundary test checks
@@ -286,10 +286,10 @@ flowchart TD
 
 1. **Start.** uvicorn calls [`AppFactory.create()`](src/erp_devops/api/app_factory.py), a class method that takes no
    argument. The factory is the only place that reads the working folder's `conf/` files: it configures the logs from
-   [`conf/logger.yaml`](conf/logger.yaml) with [`LogService`](src/erp_devops/service/log/log_service.py), creates the
+   [`conf/logger.yaml`](conf/logger.yaml) with [`LogService`](src/erp_devops/service/log/log.py), creates the
    log folders, and loads [`conf/app.yaml`](conf/app.yaml) into a
-   [`DevopsConfig`](src/erp_devops/models/config/devops_config.py) through the
-   [`ConfigurationService`](src/erp_devops/service/configuration/configuration_service.py). An invalid file raises before
+   [`DevopsConfig`](src/erp_devops/models/devops_configs/devops_config.py) through the
+   [`ConfigurationService`](src/erp_devops/service/configuration/configuration.py). An invalid file raises before
    any application exists, so uvicorn exits and never listens.
 2. **Application.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) creates the FastAPI application, titled
    `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/app_lifespan.py) as its lifespan. It builds the services
@@ -298,20 +298,20 @@ flowchart TD
    the problem handlers of [`api/exception_handlers/`](src/erp_devops/api/exception_handlers/) and includes the routers of
    [`api/v1/`](src/erp_devops/api/v1/), one module per resource, each with its own `/v1` prefix and tag.
 3. **Async routers.** Every endpoint is an `async def` that makes one `await` on its service and holds no rule. The
-   routers are [`health.py`](src/erp_devops/api/v1/health.py) and, in [`intake/`](src/erp_devops/api/v1/intake/),
-   [`requests.py`](src/erp_devops/api/v1/intake/requests.py), [`user_features.py`](src/erp_devops/api/v1/intake/user_features.py)
-   and [`user_tickets.py`](src/erp_devops/api/v1/intake/user_tickets.py). An `SE` error propagates out of the endpoint:
+   routers are [`health.py`](src/erp_devops/api/v1/health.py) and,
+   [`requests.py`](src/erp_devops/api/v1/requests/requests.py), [`user_features.py`](src/erp_devops/api/v1/user_features/user_features.py)
+   and [`user_tickets.py`](src/erp_devops/api/v1/user_tickets/user_tickets.py). An `SE` error propagates out of the endpoint:
    the [`ProblemHandler`](src/erp_devops/api/exception_handlers/problem_handler.py) and the
    [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read_problem_handler.py), extended by the
    `OperationProblemHandler`, turn each one into its problem answer.
-4. **Health.** `GET /v1/health` calls [`HealthService.get(None)`](src/erp_devops/service/health/health_service.py) and
-   answers a [`ServiceHealth`](src/erp_devops/models/health/service_health.py) model.
-5. **Request to receipt.** `POST /v1/intake/requests` ([`requests.py`](src/erp_devops/api/v1/intake/requests.py)) takes
+4. **Health.** `GET /v1/health` calls [`HealthService.get(None)`](src/erp_devops/service/health/health.py) and
+   answers a [`ServiceHealth`](src/erp_devops/models/service_health/service_health.py) model.
+5. **Request to receipt.** `POST /v1/intake/requests` ([`requests.py`](src/erp_devops/api/v1/requests/requests.py)) takes
    an [`IntakeSubmission`](src/erp_devops/models/intake/intake_submission.py) and calls
-   [`RequestService.create()`](src/erp_devops/service/request/request_service.py), which answers the `RequestItem` of the
+   [`RequestService.create()`](src/erp_devops/service/request/request.py), which answers the `RequestItem` of the
    submission. The endpoint keeps only its `reference` and its `status`, and answers them as an
    [`IntakeReceipt`](src/erp_devops/models/intake/intake_receipt.py) with `201 Created`. `RequestService.create()`:
-   1. loads the record of the submission from the [`RequestRepository`](src/erp_devops/storage/request/request_repository.py)
+   1. loads the record of the submission from the [`RequestRepository`](src/erp_devops/storage/request/request.py)
       and returns its item at once when it is already filed;
    2. otherwise, in `_open()`, masks the screenshot with `_mask()`, chooses the route with the security
       terms of the [`security_terms.yaml`](conf/catalogs/security_terms.yaml) catalogue (health first, then a security
@@ -319,7 +319,7 @@ flowchart TD
    3. for `person`, marks the record filed and leaves it to a person;
    4. for `private_advisory`, `_file_advisory()` files a
       [`GithubAdvisoryDraft`](src/erp_devops/models/github/advisories/github_advisory_draft.py) through the
-      [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability_repository.py);
+      [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability.py);
    5. for `public_issue`, `_file_issues()` runs `_file_feature()`, `_file_ticket()` and `_file_link()`: the USER feature,
       then its one USER ticket, labelled with a [`UserLabel`](src/erp_devops/models/github/enums.py), with a
       [`GithubIssueDraft`](src/erp_devops/models/github/issues/github_issue_draft.py) whose summary `_sanitise()` has
@@ -328,23 +328,23 @@ flowchart TD
    6. every call to GitHub goes through `_call()`, which `_retry()` wraps: a call that does not answer is retried with a
       growing wait, and a refusal is never retried.
 6. **Credentials.** The GitHub App key is read from the secret store by the
-   [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket_repository.py) and the
-   [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability_repository.py), and never from the
+   [`UserTicketRepository`](src/erp_devops/storage/user_ticket/user_ticket.py) and the
+   [`VulnerabilityRepository`](src/erp_devops/storage/vulnerability/vulnerability.py), and never from the
    configuration or the logs.
 7. **Read API.** Four routers under `/v1/intake/` answer the lists and reads that the screens of the customer and the
    maintainers show:
 
    | Route | Answers | Service |
    | --- | --- | --- |
-   | `GET /v1/intake/requests` | A [`ListPage`](src/erp_devops/models/reads/list_page.py) of [`RequestItem`](src/erp_devops/models/reads/items/request_item.py) rows, filtered by company, kind and state | `RequestService.list()` |
+   | `GET /v1/intake/requests` | A [`ListPage`](src/erp_devops/models/list_pages/list_page.py) of [`RequestItem`](src/erp_devops/models/request_items/request_item.py) rows, filtered by company, kind and state | `RequestService.list()` |
    | `GET /v1/intake/requests/{reference}` | One `RequestItem`, or a not-found problem | `RequestService.get()` |
-   | `GET /v1/intake/user-features` | A `ListPage` of [`UserFeatureItem`](src/erp_devops/models/reads/items/user_feature_item.py) rows | `UserFeatureService.list()` |
-   | `GET /v1/intake/user-tickets` | A `ListPage` of [`UserTicketItem`](src/erp_devops/models/reads/items/user_ticket_item.py) rows, filtered by state | `UserTicketService.list()` |
-   | `GET /v1/intake/user-tickets/draft` | The next [`TicketDraft`](src/erp_devops/models/reads/tickets/ticket_draft.py) to file | `TicketDraftService.get(None)` |
-   | `GET /v1/intake/user-tickets/{issue}` | One [`UserTicketDetail`](src/erp_devops/models/reads/tickets/user_ticket_detail.py), with its triage | `UserTicketService.get()` |
+   | `GET /v1/intake/user-features` | A `ListPage` of [`UserFeatureItem`](src/erp_devops/models/user_feature_items/user_feature_item.py) rows | `UserFeatureService.list()` |
+   | `GET /v1/intake/user-tickets` | A `ListPage` of [`UserTicketItem`](src/erp_devops/models/user_ticket_items/user_ticket_item.py) rows, filtered by state | `UserTicketService.list()` |
+   | `GET /v1/intake/user-tickets/draft` | The next [`TicketDraft`](src/erp_devops/models/ticket_drafts/ticket_draft.py) to file | `TicketDraftService.get(None)` |
+   | `GET /v1/intake/user-tickets/{issue}` | One [`UserTicketDetail`](src/erp_devops/models/user_ticket_details/user_ticket_detail.py), with its triage | `UserTicketService.get()` |
 
    - **Paging.** The list routes take `cursor`, `limit` (1 to 50, the default 50) and `view`, bound with their filters as
-     one query model of [`models/reads/filters/`](src/erp_devops/models/reads/filters/) (`Annotated[RequestFilter, Query()]`),
+     one query model of [`models/request_filters/`](src/erp_devops/models/request_filters/) (`Annotated[RequestFilter, Query()]`),
      which ignores an unknown parameter and keeps each text as it is sent. The view is one of `all`, `needs-attention` or
      `recently-changed`, the first named by the list being the default. Each list service cuts its own rows with its
      cursor helpers, and the `next_cursor` it returns is an opaque base64 offset that only this service decodes. A page
@@ -384,14 +384,14 @@ flowchart LR
     CHK --> FLAG["flag_late(): the late triages, to the maintainers"]
 ```
 
-1. **Priority.** [`TriageService.rank()`](src/erp_devops/service/triage/triage_service.py) takes the
+1. **Priority.** [`TriageService.rank()`](src/erp_devops/service/triage/triage.py) takes the
    [`Reach`](src/erp_devops/models/reach/reach.py) of each ticket, the companies, users and votes it affects, and sorts
    them in that order, widest first. The ticket number breaks a full tie, and the result is a priority from 1 upwards.
 2. **Severity and target.** The maintainer confirms the [`Severity`](src/erp_devops/models/triage/enums.py) in a
    [`TriageCreation`](src/erp_devops/models/triage/triage_creation.py). `_target_for()` returns the
-   [`TriageTarget`](src/erp_devops/models/config/triage_targets/triage_target.py) of that severity, read from the
+   [`TriageTarget`](src/erp_devops/models/triage_targets/triage_target.py) of that severity, read from the
    `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) through
-   [`TriageTargetsConfig`](src/erp_devops/models/config/triage_targets/triage_targets_config.py).
+   [`TriageTargetsConfig`](src/erp_devops/models/triage_targets_configs/triage_targets_config.py).
 3. **Create.** `TriageService.create()` counts the target times in whole hours from the current time, and builds a
    [`Triage`](src/erp_devops/models/triage/triage.py) at the stage `triaged` and the state `on_time`. The time is read
    from UTC, and a test substitutes its own time.
@@ -418,8 +418,8 @@ never log.
 
 The agent layer keeps three append-only files, one JSON line per record: the runs, the rights and the audit trail. Its
 three services are an `AgentRunService`, an `AgentRightsService` and an `AuditService`, each on the `BaseService` of
-[`entities/`](src/erp_devops/entities/base_service.py) (the `AuditService` through the
-[`AuditingService`](src/erp_devops/service/audit/auditing_service.py) base, which holds the one audit entry builder), and their repositories are on `BaseRepository`. The application
+[`entities/`](src/erp_devops/entities/services/base.py) (the `AuditService` through the
+[`AuditingService`](src/erp_devops/entities/services/auditing.py) base, which holds the one audit entry builder), and their repositories are on `BaseRepository`. The application
 factory stores them on `app.state`, and its routers are mounted under `/v1` beside the intake routers. Nothing here
 calls GitHub: the sending of the runs comes later.
 
@@ -443,25 +443,25 @@ flowchart LR
 ```
 
 1. **Building.** [`AppFactory.build()`](src/erp_devops/api/app_factory.py) builds the
-   [`AuditService`](src/erp_devops/service/audit/audit_service.py), the
-   [`AgentRightsService`](src/erp_devops/service/agent_rights/agent_rights_service.py) and the
-   [`AgentRunService`](src/erp_devops/service/agent_run/agent_run_service.py), each with the `store` section of the
+   [`AuditService`](src/erp_devops/service/audit/audit.py), the
+   [`AgentRightsService`](src/erp_devops/service/devops_agent_rights/devops_agent_rights.py) and the
+   [`AgentRunService`](src/erp_devops/service/devops_agent_run/devops_agent_run.py), each with the `store` section of the
    configuration, like the intake services take theirs. Each service builds, by default, the repositories it needs on the
    store's paths, and takes them as optional parameters named after the entity, so that `api` never imports `storage`. The
-   run and rights services subclass [`AuditingService`](src/erp_devops/service/audit/auditing_service.py), which holds their
+   run and rights services subclass [`AuditingService`](src/erp_devops/entities/services/auditing.py), which holds their
    `audit` repository and the single `_record()` helper that writes an audit entry with its identifier and its time.
-2. **Files.** Each repository ([`AgentRunRepository`](src/erp_devops/storage/agent_run/agent_run_repository.py),
-   [`AgentRightRepository`](src/erp_devops/storage/agent_right/agent_right_repository.py) and
-   [`AuditRepository`](src/erp_devops/storage/audit/audit_repository.py)) owns one file and subclasses
-   [`JsonLinesRepository`](src/erp_devops/storage/json_lines/json_lines_repository.py), which holds the path and the single
+2. **Files.** Each repository ([`AgentRunRepository`](src/erp_devops/storage/devops_agent_run/devops_agent_run.py),
+   [`AgentRightRepository`](src/erp_devops/storage/devops_agent_right/devops_agent_right.py) and
+   [`AuditRepository`](src/erp_devops/storage/audit/audit.py)) owns one file and subclasses
+   [`JsonLinesRepository`](src/erp_devops/storage/json_lines/json_lines.py), which holds the path and the single
    copy of the private sync helpers `_append()` and `_read_lines()`: they add one line at the end of the file, creating its folders, and read every non-empty
    line back in the order written, in UTF-8, refusing a line that holds a line break, through `asyncio.to_thread`. Nothing is rewritten or deleted. Their errors
-   are the family of [`json_lines_file_errors.py`](src/erp_devops/storage/exceptions/json_lines_file_errors.py).
-3. **Record a run.** `POST /v1/agent-runs` ([`agent_run_router.py`](src/erp_devops/api/v1/runs/agent_run_router.py))
-   takes an [`AgentRun`](src/erp_devops/models/runs/agent_run.py) and answers `201 Created`. `AgentRunService.create()`
+   are the family of [`json_lines_file_errors.py`](src/erp_devops/storage/json_lines/exceptions/json_lines_file_errors.py).
+3. **Record a run.** `POST /v1/agent-runs` ([`agent_run_router.py`](src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py))
+   takes an [`AgentRun`](src/erp_devops/models/devops_agent_runs/devops_agent_run.py) and answers `201 Created`. `AgentRunService.create()`
    refuses a second record of the same run identifier, stores the run, then `_audit_run()` writes one audit entry for the
    run, then one per read and per write, in that order, and counts the refused ones.
-4. **Ask for a read.** `POST /v1/agent-runs/reads` takes a [`ReadRequest`](src/erp_devops/models/runs/read_request.py) and
+4. **Ask for a read.** `POST /v1/agent-runs/reads` takes a [`ReadRequest`](src/erp_devops/models/reads/read.py) and
    calls `AgentRunService.authorise()`, which decides it and records it whatever the decision. `decide_read()` allows the
    repository and the specifications, and for a masked copy it refuses a customer other than the run's own, and any
    read while the masked-copy right is not in force. The answer is the
@@ -470,8 +470,8 @@ flowchart LR
    `GET /v1/agent-runs/{run_id}` gives one run, or a not-found problem.
 6. **Change a right.** `POST /v1/agent-rights` takes a [`RightChange`](src/erp_devops/models/rights/right_change.py) and
    `AgentRightsService.create()` refuses MERGE, DEPLOY, SET_READY and REMOVE_APPROVAL_LABEL. It saves the change as an
-   [`AgentRight`](src/erp_devops/models/rights/agent_right.py) in the
-   [`AgentRightRepository`](src/erp_devops/storage/agent_right/agent_right_repository.py) and audits it.
+   [`AgentRight`](src/erp_devops/models/devops_agent_rights/devops_agent_right.py) in the
+   [`AgentRightRepository`](src/erp_devops/storage/devops_agent_right/devops_agent_right.py) and audits it.
    `GET /v1/agent-rights?repository=` lists the last saved right of each permission of one repository, which is the one
    in force.
 7. **Query the audit.** `GET /v1/audit` answers one [`AuditPage`](src/erp_devops/models/audit/audit_page.py) of the
@@ -479,16 +479,17 @@ flowchart LR
    [`AuditQuery`](src/erp_devops/models/audit/audit_query.py), through `AuditService.list()`.
 
 The enums are in their folders' `enums.py`: [`AgentPermission`](src/erp_devops/models/rights/enums.py) and
-[`RightAction`](src/erp_devops/models/rights/enums.py), [`ReadTarget`](src/erp_devops/models/runs/enums.py) and
-[`WriteKind`](src/erp_devops/models/runs/enums.py), and the audit's enums.
+[`RightAction`](src/erp_devops/models/rights/enums.py), [`ReadTarget`](src/erp_devops/models/devops_agent_runs/enums.py) and
+[`WriteKind`](src/erp_devops/models/devops_agent_runs/enums.py), and the audit's enums.
 
 ### Masked copies
 
 A run gets its copy in five steps, then reads it through five tools. The copy is built from the company's source file,
 never written to, and the agent reaches it only through the MCP server of this service. The code of the copies is in
-[`service/copies/`](src/erp_devops/service/copies/), [`service/masking/`](src/erp_devops/service/masking/),
-[`service/eligibility/`](src/erp_devops/service/eligibility/), [`api/v1/copies/`](src/erp_devops/api/v1/copies/) and
-[`api/mcp/`](src/erp_devops/api/mcp/).
+[`service/assemblies/`](src/erp_devops/service/assemblies/), [`service/jobs/`](src/erp_devops/service/jobs/),
+[`service/masker/`](src/erp_devops/service/masker/),
+[`service/health_data_guard/`](src/erp_devops/service/health_data_guard/), [`api/v1/copies/`](src/erp_devops/api/v1/copies/) and
+[`api/mcp/`](src/erp_devops/api/copy_mcp_servers/).
 
 ```mermaid
 flowchart LR
@@ -507,41 +508,41 @@ flowchart LR
     Read --> Remask["Masker.mask_value"]
 ```
 
-1. **The refresh request.** `POST /v1/copies` carries the run and the company. [`CopiesRouter.refresh`](src/erp_devops/api/v1/copies/copies_router.py)
-   validates it with [`RefreshRequest`](src/erp_devops/models/copies/api/refresh_request.py) inside the endpoint, so an
-   invalid body is a `422` and never a `500`. [`CopyServices.refresh_factory`](src/erp_devops/service/copies/copy_services.py)
-   then builds a [`CopyRefreshJobFactory`](src/erp_devops/service/factories/copies/copy_refresh_job_factory.py) for it.
+1. **The refresh request.** `POST /v1/copies` carries the run and the company. [`CopiesRouter.refresh`](src/erp_devops/api/v1/copies/copy_router.py)
+   validates it with [`RefreshRequest`](src/erp_devops/models/refresh/refresh.py) inside the endpoint, so an
+   invalid body is a `422` and never a `500`. [`CopyServices.refresh_factory`](src/erp_devops/service/assemblies/copy_services.py)
+   then builds a [`CopyRefreshJobFactory`](src/erp_devops/service/factories/copy_refresh_job_factory.py) for it.
 2. **The profile and the health-data check.** The job reads the company's profile with
-   [`CopyRepository.profile`](src/erp_devops/storage/copy/copy_repository.py), which reads one JSON
-   file per company from `source_dir`. [`HealthDataGuard.allows`](src/erp_devops/service/eligibility/health_data_guard.py)
+   [`CopyRepository.profile`](src/erp_devops/storage/copy/copy.py), which reads one JSON
+   file per company from `source_dir`. [`HealthDataGuard.allows`](src/erp_devops/service/health_data_guard/health_data_guard.py)
    refuses a company whose sectors are unknown, and a company with a health sector while the path is not certified
    (`hds_certified_path`). A refused company gets a `held_for_person` record, and its snapshot is never read
-   ([`CopyRefreshJob`](src/erp_devops/service/copies/copy_refresh_job.py)). Before any of this, the job reads the
+   ([`CopyRefreshJob`](src/erp_devops/service/jobs/copy_refresh_job.py)). Before any of this, the job reads the
    run's existing copy: **a run stays bound to the company of its first copy** (BR-F25-04, D442), so a refresh that
    names another company saves nothing, keeps the old copy and answers `409` with the field `company_id`. A refresh of
    the same run for the same company replaces the copy.
 3. **The source snapshot.** For an allowed company, `CopyRepository.snapshot` reads its records, logs and events.
    Nothing is written back to the source.
-4. **The masking.** [`Masker.mask`](src/erp_devops/service/masking/masker.py) applies the rules of the company's country
+4. **The masking.** [`Masker.mask`](src/erp_devops/service/masker/masker.py) applies the rules of the company's country
    from [`MaskingCatalog`](src/erp_devops/models/masking/masking_catalog.py): the personal-data and secret fields, matched
    by lower-case name, and the text patterns (e-mail addresses, international phone numbers, IBANs and bearer tokens),
    each replaced by `[masked]` ([`conf/catalogs/masking.yaml`](conf/catalogs/masking.yaml)). A country without its own
    entry uses `default`, until the country packs bring theirs (BR-F25-01). The result is a `ready` copy, saved by
-   [`CopyRepository.create`](src/erp_devops/storage/copy/copy_repository.py) under the run.
+   [`CopyRepository.create`](src/erp_devops/storage/copy/copy.py) under the run.
 5. **The mcp-config.** `GET /v1/copies/{run_id}/mcp-config` answers `409` until the copy is `ready`. Then it gives the
    file that `claude --mcp-config` reads: one HTTP MCP server named `simpleerp-copy`, at the base address of the request
    followed by `mcp/`, with the header `X-SimpleERP-Run` set to the run
-   ([`McpConfig`](src/erp_devops/models/copies/api/mcp_config.py), [`McpServerEntry`](src/erp_devops/models/copies/api/mcp_server_entry.py)).
-6. **The five MCP tools.** [`CopyMcpServer`](src/erp_devops/api/mcp/copy_mcp_server.py) is mounted at `/mcp` by the
+   ([`McpConfig`](src/erp_devops/models/mcp_configs/mcp_config.py), [`McpServerEntry`](src/erp_devops/models/mcp_server_entries/mcp_server_entry.py)).
+6. **The five MCP tools.** [`CopyMcpServer`](src/erp_devops/api/copy_mcp_servers/copy_mcp_server.py) is mounted at `/mcp` by the
    [application factory](src/erp_devops/api/app_factory.py). Its tools are `copy_status`, `copy_logs`, `copy_events`,
    `copy_metrics` and `copy_browse`, each marked read-only. The run comes from the header, never from the arguments, and
    a tool that is not one of them is sent to the read service to be refused.
-7. **The read audit.** [`CopyReadService.read`](src/erp_devops/service/copies/copy_read_service.py) refuses a read when
+7. **The read audit.** [`CopyReadService.read`](src/erp_devops/service/copy_read/copy_read.py) refuses a read when
    the run has no copy, the copy is not `ready`, the company is not the one of the run, or the page is unknown. Every
-   read, served or refused, is appended by [`CopyRepository.append_read`](src/erp_devops/storage/copy/copy_repository.py)
+   read, served or refused, is appended by [`CopyRepository.append_read`](src/erp_devops/storage/copy/copy.py)
    with no value read. A served answer is masked again with the country's rules before it leaves.
 
-The refresh is a job of the closed service's own lifecycle: [`CopyRefreshJob`](src/erp_devops/service/copies/copy_refresh_job.py)
+The refresh is a job of the closed service's own lifecycle: [`CopyRefreshJob`](src/erp_devops/service/jobs/copy_refresh_job.py)
 is an `AsyncRunnable`, created by a `RunnableFactory`, and the application's lifespan runs the MCP session manager
 ([`AppLifespan`](src/erp_devops/api/app_lifespan.py)). See [Lifecycle](#lifecycle).
 
@@ -565,41 +566,41 @@ flowchart LR
     RUNS --> QS["QualityService.report(): evaluation cases, figures"]
 ```
 
-1. **Building.** [`BudgetServices`](src/erp_devops/service/budgets/budget_services.py) builds, from the `store` and the
+1. **Building.** [`BudgetServices`](src/erp_devops/service/assemblies/budget_services.py) builds, from the `store` and the
    `budgets` and `quality` sections, the repositories on the runs file's folder, then the
-   [`CostService`](src/erp_devops/service/costs/cost_service.py), the
-   [`BudgetService`](src/erp_devops/service/budgets/budget_service.py), the
-   [`AdmissionService`](src/erp_devops/service/budgets/admission_service.py) and the
-   [`QualityService`](src/erp_devops/service/quality/quality_service.py). The application factory stores them on
+   [`CostService`](src/erp_devops/service/cost/cost.py), the
+   [`BudgetService`](src/erp_devops/service/budget/budget.py), the
+   [`AdmissionService`](src/erp_devops/service/run_admission/run_admission.py) and the
+   [`QualityService`](src/erp_devops/service/quality/quality.py). The application factory stores them on
    `app.state`, so the `api` layer never imports storage.
-2. **Cost of a run.** `CostService._to_run_cost()` makes a [`RunCost`](src/erp_devops/models/costs/run_cost.py) of each
+2. **Cost of a run.** `CostService._to_run_cost()` makes a [`RunCost`](src/erp_devops/models/run_costs/run_cost.py) of each
    run: its cost in US dollars, multiplied by `EUR_PER_USD` (one), and rounded to two decimals with `ROUND_HALF_UP`.
    `run_cost()` answers one run by its identifier.
-3. **Cost of a request.** `request_costs()` and `_build()` make a [`RequestCosts`](src/erp_devops/models/costs/request_costs.py):
-   the total of its rounded runs, one [`KindCost`](src/erp_devops/models/costs/kind_cost.py) per kind of work with its
+3. **Cost of a request.** `request_costs()` and `_build()` make a [`RequestCosts`](src/erp_devops/models/request_costs/request_costs.py):
+   the total of its rounded runs, one [`KindCost`](src/erp_devops/models/kind_costs/kind_cost.py) per kind of work with its
    number of runs and its amount, and each run. `GET /v1/costs/requests/{request_id}` answers it, and a request without a
    run has a total of zero. `page()` cuts the requests of [`GET /v1/costs/requests`](src/erp_devops/api/v1/costs/costs_router.py),
    the most recently run first, so that only the requests of the page are built in full.
 4. **Budget.** `PUT /v1/requests/{request_id}/budget` takes the amount in euros, and `BudgetService.set_budget()` appends a
-   [`RequestBudget`](src/erp_devops/models/budgets/request_budget.py) version with the role and the time of the change. The
+   [`RequestBudget`](src/erp_devops/models/request_budgets/request_budget.py) version with the role and the time of the change. The
    latest version is the one in force. `GET /v1/requests/{request_id}/budget` answers `status()`.
 5. **Where a request stands.** `_status_of()` divides the spend by the budget, as a share of 100 to two decimals. The state is
    `reached` at 100 per cent or more, `warned` when a threshold of `warning_thresholds_pct` is reached, and `within`
    otherwise, as a [`BudgetStatus`](src/erp_devops/models/budgets/budget_status.py). A request with no budget is `within`.
 6. **Notices.** `POST /v1/agent-runs` calls `evaluate()` once the run is stored. `evaluate()` raises a
    [`BudgetNotice`](src/erp_devops/models/budgets/budget_notice.py) for each threshold crossed and one for the budget reached.
-   `_notify()` stores it through the [`BudgetNoticeRepository`](src/erp_devops/storage/budgets/budget_notice_repository.py),
+   `_notify()` stores it through the [`BudgetNoticeRepository`](src/erp_devops/storage/budget_notice/budget_notice.py),
    which keeps a notice for a request, kind and threshold only once, and logs each new one at `WARNING`. A failure of the
    evaluation is logged and never undoes the recorded run. `GET /v1/budget-notices` pages the notices, newest first.
 7. **Run admission.** `GET /v1/requests/{request_id}/run-admission?kind=` calls `AdmissionService.admit()`, which answers
-   `stopped` when the state is `reached` and `allowed` otherwise, in a [`RunAdmission`](src/erp_devops/models/budgets/run_admission.py).
+   `stopped` when the state is `reached` and `allowed` otherwise, in a [`RunAdmission`](src/erp_devops/models/run_admissions/run_admission.py).
    The turn limit of the kind is its own entry of `turn_limits`, else `default_turn_limit`, else none.
 8. **Quality.** `GET /v1/quality?from=&to=` ([`quality_router.py`](src/erp_devops/api/v1/quality/quality_router.py)) calls
    `QualityService.report()`. It keeps the runs that started from `from`, included, to `to`, excluded. The
-   [`EvaluationSetBuilder`](src/erp_devops/service/quality/evaluation_set_builder.py) groups them by repository and request,
-   in order of start, and gives each request one [`EvaluationCase`](src/erp_devops/models/quality/evaluation_case.py): the first
-   run that states each date or flag gives it. The [`KpiCalculator`](src/erp_devops/service/quality/kpi_calculator.py) then
-   computes one [`KpiFigure`](src/erp_devops/models/quality/kpi_figure.py) per [`KpiName`](src/erp_devops/models/quality/enums.py),
+   [`EvaluationSetBuilder`](src/erp_devops/service/evaluation_set_builder/evaluation_set_builder.py) groups them by repository and request,
+   in order of start, and gives each request one [`EvaluationCase`](src/erp_devops/models/evaluation_cases/evaluation_case.py): the first
+   run that states each date or flag gives it. The [`KpiCalculator`](src/erp_devops/service/kpi_calculator/kpi_calculator.py) then
+   computes one [`KpiFigure`](src/erp_devops/models/kpi_figures/kpi_figure.py) per [`KpiName`](src/erp_devops/models/quality/enums.py),
    overall and per kind of work, in a [`QualityReport`](src/erp_devops/models/quality/quality_report.py).
 
 ### Lifecycle
@@ -649,26 +650,38 @@ devops/
 │   │       ├── budgets/        # budgets_router.py: the budgets, run admission and the notices
 │   │       ├── copies/         # copies_router.py: POST /v1/copies, GET /v1/copies/{run_id} and its mcp-config
 │   │       ├── costs/          # costs_router.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
-│   │       ├── intake/         # requests.py, user_features.py and user_tickets.py
+│   │       ├── devops_agent_rights/ # devops_agent_rights_router.py: the rights of the agents
+│   │       ├── devops_agent_runs/ # devops_agent_run_router.py: the runs and the reads of the agents
 │   │       ├── quality/        # quality_router.py: GET /v1/quality
-│   │       ├── rights/         # agent_rights_router.py: the rights of the agents
-│   │       └── runs/           # agent_run_router.py: the runs and the reads of the agents
+│   │       ├── requests/       # requests.py: the bug or feature requests
+│   │       ├── user_features/  # user_features.py: the USER features
+│   │       └── user_tickets/   # user_tickets.py: the USER tickets
 │   ├── entities/               # The bases of the services and repositories, shared by every entity
 │   │   ├── entity_operations.py # EntityOperations: create, update, delete, list and _unsupported()
-│   │   ├── base_service.py     # BaseService: EntityOperations plus get
-│   │   └── base_repository.py  # BaseRepository: EntityOperations plus read
+│   │   ├── repositories/base.py # BaseRepository: EntityOperations plus read
+│   │   └── services/           # base.py (BaseService: EntityOperations plus get) and auditing.py (AuditingService)
 │   ├── lifecycle/              # The closed service's own Runnable, AsyncRunnable and RunnableFactory, apart from erp_lifecycle (D388)
 │   │   ├── factories/          # runnable_factory.py: RunnableFactory, the abstract factory of a runnable
 │   │   └── runnables/          # runnable.py (Runnable) and async_runnable.py (AsyncRunnable)
 │   ├── models/                 # The Pydantic models, their enums.py and their SE exceptions, grouped per folder
+│   │   ├── assemblies/         # BudgetServices and CopyServices: build the services over their repositories, so that api never imports storage
 │   │   ├── audit/              # AuditEntry, AuditQuery, AuditPage: enums.py (kinds, decisions), exceptions/
-│   │   ├── base/               # NoPayload, the empty payload of an operation
+│   │   ├── no_payloads/        # NoPayload, the empty payload of an operation
 │   │   ├── budgets/            # BudgetStatus, RequestBudget, BudgetNotice, RunAdmission: enums.py (states, decisions), exceptions/
-│   │   ├── costs/              # RunCost, KindCost, RequestCosts and RequestCostsPage, with exceptions/
+│   │   ├── run_costs/          # RunCost, with exceptions/
+│   │   ├── kind_costs/         # KindCost, with exceptions/
+│   │   ├── request_costs/      # RequestCosts, with exceptions/
+│   │   ├── request_costs_pages/ # RequestCostsPage, with exceptions/
 │   │   ├── quality/            # EvaluationCase, KindQuality, KpiFigure and QualityReport: enums.py (KpiName), exceptions/
-│   │   ├── exceptions/         # SEOperationNotSupportedError, the error of a 405
 │   │   ├── reads/              # ListPage, the query filters, the read items and details
-│   │   ├── config/             # DevopsConfig, IntakeConfig, GithubAppConfig, the triage targets, budgets/ (BudgetsConfig, QualityConfig)
+│   │   ├── budgets_configs/    # BudgetsConfig, with exceptions/
+│   │   ├── copies_configs/     # CopiesConfig, with exceptions/
+│   │   ├── devops_configs/     # DevopsConfig, with exceptions/
+│   │   ├── github_app_configs/ # GithubAppConfig, with exceptions/
+│   │   ├── intake_configs/     # IntakeConfig, with exceptions/
+│   │   ├── quality_configs/    # QualityConfig, with exceptions/
+│   │   ├── triage_targets/     # TriageTarget: the triage targets, with exceptions/
+│   │   └── triage_targets_configs/ # TriageTargetsConfig, with exceptions/
 │   │   ├── github/             # UserFeature, UserTicket, issues and advisories: enums.py (labels), exceptions/
 │   │   ├── health/             # ServiceHealth and its state: enums.py, exceptions/
 │   │   ├── intake/             # IntakeSubmission, IntakeRecord, IntakeReceipt, IntakeRoute: enums.py, exceptions/
@@ -683,36 +696,43 @@ devops/
 │   │   ├── triage/             # Triage, TriageCreation, TriageTimeLeft: enums.py (severity, stage, state), exceptions/
 │   │   └── vulnerabilities/    # VulnerabilityCase: enums.py (its severity), exceptions/
 │   ├── service/                # The business rules, one folder per entity, each with its SE errors in exceptions/
-│   │   ├── agent_rights/       # AgentRightsService: grants and revokes the rights, refuses the four forbidden ones
-│   │   ├── agent_run/          # AgentRunService: records a run, decides its reads and writes, and audits them
 │   │   ├── audit/              # AuditService: records and queries the audit trail, AuditingService: the base that audits
-│   │   ├── budgets/            # BudgetService, AdmissionService and BudgetServices, with exceptions/
+│   │   ├── budget/             # BudgetService: the budget of a company and its thresholds
 │   │   ├── configuration/      # ConfigurationService, devops_config_errors.py
-│   │   ├── copies/             # CopyServices, CopyReadService, CopyRefreshJob and their SE errors in exceptions/
-│   │   ├── costs/              # CostService: the cost of a run, of a request and of its pages, with exceptions/
-│   │   ├── eligibility/        # HealthDataGuard: refuses a company that may not be copied (BR-F25-13)
-│   │   ├── factories/copies/   # CopyRefreshJobFactory, the job of one refresh
-│   │   ├── masking/            # Masker: masks a snapshot, and any value read, by the country's rules
+│   │   ├── copy/               # The SE errors of the copies, exceptions/
+│   │   ├── copy_read/          # CopyReadService: refuses a read of a masked copy that the rules forbid
+│   │   ├── cost/               # CostService: the cost of a run, of a request and of its pages
+│   │   ├── devops_agent_rights/ # DevopsAgentRightsService: grants and revokes the rights, refuses the four forbidden ones
+│   │   ├── devops_agent_run/   # DevopsAgentRunService: records a run, decides its reads and writes, and audits them
+│   │   ├── evaluation_set_builder/ # EvaluationSetBuilder: groups the runs of a period into evaluation cases
+│   │   ├── factories/          # CopyRefreshJobFactory: the concrete factory of the refresh job
 │   │   ├── health/             # HealthService
+│   │   ├── health_data_guard/  # HealthDataGuard: refuses the copy of a health-data company that is not certified
+│   │   ├── jobs/               # CopyRefreshJob: the company-bound refresh of a copy
+│   │   ├── kpi_calculator/     # KpiCalculator: computes the KPI figures of the evaluation cases
 │   │   ├── log/                # LogService, logging_errors.py
-│   │   ├── quality/            # QualityService, EvaluationSetBuilder and KpiCalculator, with exceptions/
+│   │   ├── masker/             # Masker: masks a company's snapshot before an agent reads it
+│   │   ├── quality/            # QualityService: the quality figures of the runs
 │   │   ├── request/            # RequestService, the flow of a submission, intake_errors.py and screenshot_errors.py
+│   │   ├── run_admission/      # RunAdmission: the decision of one run against its budget
 │   │   ├── ticket_draft/       # TicketDraftService, the next ticket to file
 │   │   ├── triage/             # TriageService, the severity, the time left, lateness and transitions, triage_errors.py
 │   │   ├── user_feature/       # UserFeatureService, the features and their reads
 │   │   └── user_ticket/        # UserTicketService, the tickets, their labels and their reads
 │   └── storage/                # Reading and writing data, one folder per entity, each with its SE errors in exceptions/
-│       ├── agent_right/        # AgentRightRepository, the history of the rights, with exceptions/
-│       ├── agent_run/          # AgentRunRepository, one record per run, with exceptions/
 │       ├── audit/              # AuditRepository, the append-only trail, with exceptions/
-│       ├── budgets/            # BudgetNoticeRepository and RequestBudgetRepository, with exceptions/
+│       ├── budget_notice/      # BudgetNoticeRepository, with exceptions/
+│       ├── budgets/            # RequestBudgetRepository, with exceptions/
 │       ├── configuration/      # ConfigurationRepository, config_storage_errors.py
 │       ├── copy/               # CopyRepository: the masked copies, the live data and the record of reads, with exceptions/
-│       ├── request/            # RequestRepository, intake_record_errors.py
-│       ├── user_ticket/        # UserTicketRepository, the calls to GitHub for the tickets and their features
-│       ├── vulnerability/      # VulnerabilityRepository, the private advisories of GitHub
+│       ├── devops_agent_right/ # DevopsAgentRightRepository, the history of the rights, with exceptions/
+│       ├── devops_agent_run/   # DevopsAgentRunRepository, one record per run, with exceptions/
 │       ├── exceptions/         # The error families several entities share: GitHub, secrets and JSON-lines files
-│       └── json_lines/         # JsonLinesRepository: the one base of the repositories that keep a JSON-lines file
+│       ├── json_lines/         # JsonLinesRepository: the one base of the repositories that keep a JSON-lines file
+│       ├── request/            # RequestRepository, intake_record_errors.py
+│       ├── request_budget/     # RequestBudgetRepository, with exceptions/
+│       ├── user_ticket/        # UserTicketRepository, the calls to GitHub for the tickets and their features
+│       └── vulnerability/      # VulnerabilityRepository, the private advisories of GitHub
 └── tests/                      # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
 
@@ -779,8 +799,8 @@ docker build -f backend/devops/Dockerfile -t simpleerp-devops .
 [`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake), the `github` section (the
 GitHub App's connection) and the `triage_targets` section (the target times of each severity), with every default written
 out. The host and the port are uvicorn's options, never the service's. The settings of the intake are modelled:
-[`IntakeConfig`](src/erp_devops/models/config/intake/intake_config.py) holds the health sectors and the HDS certification
-of the model path, and [`GithubAppConfig`](src/erp_devops/models/config/intake/github_app_config.py) the GitHub App's
+[`IntakeConfig`](src/erp_devops/models/intake_configs/intake_config.py) holds the health sectors and the HDS certification
+of the model path, and [`GithubAppConfig`](src/erp_devops/models/github_app_configs/github_app_config.py) the GitHub App's
 connection. Logging is set in [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in
 `logs/`. Secrets, such as the GitHub App key, come from a secret store and never from this file.
 
@@ -807,8 +827,8 @@ The `budgets` section of [`conf/app.yaml`](conf/app.yaml) sets how the budgets w
 
 The `quality` section of [`conf/app.yaml`](conf/app.yaml) sets `min_runs` (`10` by default), the number of runs below which
 a quality figure is not reliable. It is a whole number of at least 1
-([`QualityConfig`](src/erp_devops/models/config/budgets/quality_config.py),
-[`BudgetsConfig`](src/erp_devops/models/config/budgets/budgets_config.py)).
+([`QualityConfig`](src/erp_devops/models/quality_configs/quality_config.py),
+[`BudgetsConfig`](src/erp_devops/models/budgets_configs/budgets_config.py)).
 
 The `store` section of [`conf/app.yaml`](conf/app.yaml) gives the three files of the agent layer: `runs_path` (the agent
 runs, `data/agent_runs.jsonl`), `rights_path` (the rights of the agents, `data/agent_rights.jsonl`) and `audit_path` (the

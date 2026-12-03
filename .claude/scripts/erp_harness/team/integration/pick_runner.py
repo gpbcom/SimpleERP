@@ -4,9 +4,10 @@ from __future__ import annotations
 import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.integration.integration_checker import IntegrationChecker
 from erp_harness.team.integration.integration_json import IntegrationJson
 from erp_harness.team.integration.models.exceptions import SETeamIntegrationError
@@ -72,18 +73,18 @@ class PickRunner:
         return [name for name in output.splitlines() if name]
 
     def _build_conflict(
-        self, top: Path, files: List[str], failed: Dict[str, object], order: List[Dict[str, object]]
-    ) -> Dict[str, object]:
+        self, top: Path, files: List[str], failed: JsonTypes.Object, order: List[JsonTypes.Object]
+    ) -> JsonTypes.Object:
         """Return the conflict: its files, and the roles and commits that changed them.
 
         Args:
             top (Path): A checkout of the repository.
             files (List[str]): The files in conflict.
-            failed (Dict[str, object]): The pick that conflicted.
-            order (List[Dict[str, object]]): The picks of the run.
+            failed (JsonTypes.Object): The pick that conflicted.
+            order (List[JsonTypes.Object]): The picks of the run.
 
         Returns:
-            Dict[str, object]: The conflict.
+            JsonTypes.Object: The conflict.
         """
         text_of = self.values.text_of
         roles: List[str] = [text_of(failed["role"])]
@@ -105,19 +106,19 @@ class PickRunner:
         self,
         top: Path,
         branch: str,
-        picks: List[Dict[str, object]],
-        previous: Optional[Dict[str, object]],
-    ) -> List[Dict[str, object]]:
+        picks: List[JsonTypes.Object],
+        previous: Optional[JsonTypes.Object],
+    ) -> List[JsonTypes.Object]:
         """Return the entries of an earlier run that this run keeps, refusing a branch that cannot be continued.
 
         Args:
             top (Path): A checkout of the repository.
             branch (str): The integration branch.
-            picks (List[Dict[str, object]]): The picks of this run.
-            previous (Optional[Dict[str, object]]): The record of the earlier run, or ``None``.
+            picks (List[JsonTypes.Object]): The picks of this run.
+            previous (Optional[JsonTypes.Object]): The record of the earlier run, or ``None``.
 
         Returns:
-            List[Dict[str, object]]: The entries kept.
+            List[JsonTypes.Object]: The entries kept.
 
         Raises:
             SETeamIntegrationError: When the branch cannot be continued.
@@ -147,20 +148,20 @@ class PickRunner:
     def pick(
         self,
         work: Path,
-        picks: List[Dict[str, object]],
-        order: List[Dict[str, object]],
-        events: List[Dict[str, object]],
-    ) -> Optional[Dict[str, object]]:
+        picks: List[JsonTypes.Object],
+        order: List[JsonTypes.Object],
+        events: List[JsonTypes.Object],
+    ) -> Optional[JsonTypes.Object]:
         """Cherry-pick the remaining commits in a worktree, filling ``order`` and ``events``.
 
         Args:
             work (Path): The integration worktree.
-            picks (List[Dict[str, object]]): The picks of this run.
-            order (List[Dict[str, object]]): The picks kept from an earlier run, completed by this one.
-            events (List[Dict[str, object]]): The events of the run.
+            picks (List[JsonTypes.Object]): The picks of this run.
+            order (List[JsonTypes.Object]): The picks kept from an earlier run, completed by this one.
+            events (List[JsonTypes.Object]): The events of the run.
 
         Returns:
-            Optional[Dict[str, object]]: The conflict, or ``None`` when every pick was applied.
+            Optional[JsonTypes.Object]: The conflict, or ``None`` when every pick was applied.
         """
         for place in range(len(order) + 1, len(picks) + 1):
             order.append({"place": place, **picks[place - 1], "commit": None, "result": self.WAITING})
@@ -183,7 +184,7 @@ class PickRunner:
             return conflict
         return None
 
-    def run_checks(self, work: Path, commands: List[str]) -> List[Dict[str, object]]:
+    def run_checks(self, work: Path, commands: List[str]) -> List[JsonTypes.Object]:
         """Run each required check once through the shell in a worktree.
 
         Args:
@@ -191,9 +192,9 @@ class PickRunner:
             commands (List[str]): The required checks.
 
         Returns:
-            List[Dict[str, object]]: The ``command`` and ``exit_code`` of each check.
+            List[JsonTypes.Object]: The ``command`` and ``exit_code`` of each check.
         """
-        results: List[Dict[str, object]] = []
+        results: List[JsonTypes.Object] = []
         for command in commands:
             done = subprocess.run(
                 command, shell=True, cwd=work, capture_output=True, text=True, encoding="utf-8", check=False

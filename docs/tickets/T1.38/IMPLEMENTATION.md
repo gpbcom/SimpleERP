@@ -36,7 +36,7 @@
 
 ## <a id="d1"></a>D1: How the imports are rewritten
 
-**Chosen:** splice the exact range of each `ast.ImportFrom` from the last to the first · **Where:** [`import_rewriter.py:137`](../../../.claude/scripts/erp_harness/layout/shapes/import_rewriter.py#L137) · **Source:** K09
+**Chosen:** splice the exact range of each `ast.ImportFrom` from the last to the first · **Where:** `import_rewriter.py:137` (removed by T1.44) · **Source:** K09
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -50,7 +50,7 @@
 
 ## <a id="d2"></a>D2: When the writing starts
 
-**Chosen:** one method per grouper (`_collect`, `_build`) returns the moves with the text, and `plan()` and `apply()` both call it · **Where:** [`enum_grouper.py:241`](../../../.claude/scripts/erp_harness/layout/shapes/enum_grouper.py#L241), [`exception_grouper.py:349`](../../../.claude/scripts/erp_harness/layout/shapes/exception_grouper.py#L349) · **Source:** K06
+**Chosen:** one method per grouper (`_collect`, `_build`) returns the moves with the text, and `plan()` and `apply()` both call it · **Where:** `enum_grouper.py:241` (removed by T1.44), `exception_grouper.py:349` (removed by T1.44) · **Source:** K06
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -64,7 +64,7 @@
 
 ## <a id="d3"></a>D3: How a class is copied
 
-**Chosen:** `ast.get_source_segment`, prefixed by the lines from the first decorator to the `class` line · **Where:** [`enum_grouper.py:126`](../../../.claude/scripts/erp_harness/layout/shapes/enum_grouper.py#L126), [`exception_grouper.py:134`](../../../.claude/scripts/erp_harness/layout/shapes/exception_grouper.py#L134) · **Source:** K06
+**Chosen:** `ast.get_source_segment`, prefixed by the lines from the first decorator to the `class` line · **Where:** `enum_grouper.py:126` (removed by T1.44), `exception_grouper.py:134` (removed by T1.44) · **Source:** K06
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -132,7 +132,7 @@
 
 ## <a id="d8"></a>D8: Shared helpers between the two groupers
 
-**Chosen:** duplicate `_refusal`, `_dotted`, `_parse`, `_class_text`, `_from_line` in both classes · **Where:** [`enum_grouper.py`](../../../.claude/scripts/erp_harness/layout/shapes/enum_grouper.py), [`exception_grouper.py`](../../../.claude/scripts/erp_harness/layout/shapes/exception_grouper.py) · **Source:** K06
+**Chosen:** duplicate `_refusal`, `_dotted`, `_parse`, `_class_text`, `_from_line` in both classes · **Where:** `enum_grouper.py` (removed by T1.44), `exception_grouper.py` (removed by T1.44) · **Source:** K06
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -145,7 +145,7 @@
 
 ## <a id="d9"></a>D9: The root of an exception
 
-**Chosen:** the first base, by last name segment, among the input classes of the same top folder, with a seen-set against cycles · **Where:** [`exception_grouper.py:161`](../../../.claude/scripts/erp_harness/layout/shapes/exception_grouper.py#L161) · **Source:** K06
+**Chosen:** the first base, by last name segment, among the input classes of the same top folder, with a seen-set against cycles · **Where:** `exception_grouper.py:161` (removed by T1.44) · **Source:** K06
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -159,7 +159,7 @@
 
 ## <a id="d10"></a>D10: Which imports are retargeted
 
-**Chosen:** an import whose module is the old module or a package above it, with the names merged by module in a set · **Where:** [`exception_grouper.py:268`](../../../.claude/scripts/erp_harness/layout/shapes/exception_grouper.py#L268), [`import_rewriter.py:100`](../../../.claude/scripts/erp_harness/layout/shapes/import_rewriter.py#L100) · **Source:** K06, K09
+**Chosen:** an import whose module is the old module or a package above it, with the names merged by module in a set · **Where:** `exception_grouper.py:268` (removed by T1.44), `import_rewriter.py:100` (removed by T1.44) · **Source:** K06, K09
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -167,7 +167,7 @@
 | Exact old module only | Smaller diff | Misses imports through a package |
 | Keep each statement | Original layout | Same |
 
-**Trade-off:** the original layout is not kept. An untouched statement is left alone ([`import_rewriter.py:117`](../../../.claude/scripts/erp_harness/layout/shapes/import_rewriter.py#L117)), so a second call changes nothing.
+**Trade-off:** the original layout is not kept. An untouched statement is left alone (`import_rewriter.py:117` (removed by T1.44)), so a second call changes nothing.
 
 **Revisit when:** a diff of unrelated import reformatting shows up.
 
@@ -215,7 +215,7 @@ K02 wrote the seven files with a throwaway generator kept in the scratchpad and 
 
 ## <a id="d14"></a>D14: Refusal of the command
 
-**Chosen:** `handle` prints a refusal to stderr and returns 2 · **Where:** [`shape_codemod_command.py:70-74`](../../../.claude/scripts/erp_harness/layout/shapes/commands/shape_codemod_command.py#L70-L74) · **Source:** K09
+**Chosen:** `handle` prints a refusal to stderr and returns 2 · **Where:** `shape_codemod_command.py:70-74` (removed by T1.44) · **Source:** K09
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -228,7 +228,7 @@ K02 wrote the seven files with a throwaway generator kept in the scratchpad and 
 
 ## <a id="d15"></a>D15: Second run and half-converted trees
 
-**Chosen:** `apply` returns `[]` when `plan()` has no move · **Where:** [`shape_codemod.py:90-91`](../../../.claude/scripts/erp_harness/layout/shapes/shape_codemod.py#L90-L91) · **Source:** K09
+**Chosen:** `apply` returns `[]` when `plan()` has no move · **Where:** `shape_codemod.py:90-91` (removed by T1.44) · **Source:** K09
 
 | Option | For | Against |
 | --- | --- | --- |

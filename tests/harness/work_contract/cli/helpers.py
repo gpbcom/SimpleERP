@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPT = ROOT / ".claude" / "scripts" / "contracts" / "work_contract.py"
 NOW = "2027-02-16T09:00:00Z"
@@ -22,18 +25,18 @@ def run(cwd: Path, command: str, *args: str, now: Optional[str] = NOW) -> subpro
     return subprocess.run(arguments, cwd=cwd, capture_output=True, text=True, check=False, timeout=60)
 
 
-def write_json(path: Path, value: object) -> Path:
+def write_json(path: Path, value: JsonTypes.Value) -> Path:
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
     return path
 
 
-def read_json(path: Path) -> Dict[str, object]:
+def read_json(path: Path) -> JsonTypes.Object:
     loaded = json.loads(path.read_text(encoding="utf-8"))
     assert isinstance(loaded, dict)
     return loaded
 
 
-def a_task(task_id: str, agent: str, files: List[str], depends_on: Optional[List[str]] = None) -> Dict[str, object]:
+def a_task(task_id: str, agent: str, files: List[str], depends_on: Optional[List[str]] = None) -> JsonTypes.Object:
     return {
         "id": task_id,
         "title": f"Task {task_id}",
@@ -44,14 +47,14 @@ def a_task(task_id: str, agent: str, files: List[str], depends_on: Optional[List
     }
 
 
-def a_graph() -> List[Dict[str, object]]:
+def a_graph() -> List[JsonTypes.Object]:
     return [
         a_task("K01", "test-writer", ["tests/test_report.py"]),
         a_task("K02", "implementer", ["src/report.py"], ["K01"]),
     ]
 
 
-def a_ticket(labels: Optional[List[str]] = None) -> Dict[str, object]:
+def a_ticket(labels: Optional[List[str]] = None) -> JsonTypes.Object:
     return {
         "id": "T9.01",
         "kind": "feature",
@@ -72,12 +75,12 @@ def a_study_note() -> Dict[str, List[str]]:
     return {"pages": ["docs/specs/f1.md"], "files": ["src/report.py"]}
 
 
-def ticket_state(labels: Optional[List[str]] = None, status: str = "Ready") -> Dict[str, object]:
+def ticket_state(labels: Optional[List[str]] = None, status: str = "Ready") -> JsonTypes.Object:
     return {"labels": labels or [], "status": status}
 
 
-def a_decision(version: int = 1, **overrides: object) -> Dict[str, object]:
-    decision: Dict[str, object] = {
+def a_decision(version: int = 1, **overrides: JsonTypes.Value) -> JsonTypes.Object:
+    decision: JsonTypes.Object = {
         "action": "approve",
         "actor": "maintainer-jo",
         "actor_is_maintainer": True,

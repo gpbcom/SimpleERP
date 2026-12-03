@@ -118,7 +118,7 @@ It reports only missing files from `DocumentLinks`, not other link problems. The
 
 **Revisit when:** T1.44 runs. The agent prompts are different: they say where code goes, so they are a follow-up to fix before T1.38 or T1.40 (see [EXPLAIN.md](EXPLAIN.md)).
 
-## <a id="d8"></a>D8: `backend/services/README.md`
+## <a id="d8"></a>D8: `backend/README.md`
 
 **Chosen:** merge its content into [`backend/README.md`](../../../backend/README.md) · **Source:** reviewer's accepted assumption
 

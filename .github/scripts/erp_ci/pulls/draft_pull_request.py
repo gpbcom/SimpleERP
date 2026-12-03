@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.pulls.draft_body import DraftBody
 from erp_ci.pulls.draft_github import DraftGithub
 from erp_ci.pulls.draft_inputs import DraftInputs
@@ -64,7 +65,7 @@ class DraftPullRequest:
             Optional[int]: The pull request number to update, or ``None`` when a draft must be created or when the
                 checkpoint cannot be read.
         """
-        checkpoint: Optional[Dict[str, object]] = None
+        checkpoint: Optional[JsonTypes.Object] = None
         if self.options.checkpoint_file is not None:
             checkpoint = self.inputs.read_json(self.options.checkpoint_file, "checkpoint")
             if checkpoint is None:

@@ -3,10 +3,12 @@ from __future__ import annotations
 import shutil
 import subprocess
 from pathlib import Path
-from typing import ClassVar, Dict, List
+from typing import ClassVar, List
 
 import pytest
 import yaml
+
+from erp_harness.models.json_types import JsonTypes
 
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="helm is not on the PATH")
@@ -17,7 +19,7 @@ class TestRendering:
     TAG: ClassVar[str] = "abc1234"
     APP_VERSION: ClassVar[str] = "0.1.0"
 
-    def render(self, path: Path, *options: str) -> List[Dict[str, object]]:
+    def render(self, path: Path, *options: str) -> List[JsonTypes.Object]:
         result = subprocess.run(
             ["helm", "template", "simpleerp", str(path), *options],
             capture_output=True,
@@ -27,16 +29,16 @@ class TestRendering:
         assert result.returncode == 0, result.stderr
         return [document for document in yaml.safe_load_all(result.stdout) if document]
 
-    def umbrella(self, *options: str) -> List[Dict[str, object]]:
+    def umbrella(self, *options: str) -> List[JsonTypes.Object]:
         return self.render(self.HELM, *options)
 
-    def of_kind(self, documents: List[Dict[str, object]], kind: str) -> List[Dict[str, object]]:
+    def of_kind(self, documents: List[JsonTypes.Object], kind: str) -> List[JsonTypes.Object]:
         return [document for document in documents if document["kind"] == kind]
 
-    def names(self, documents: List[Dict[str, object]], kind: str) -> List[str]:
+    def names(self, documents: List[JsonTypes.Object], kind: str) -> List[str]:
         return sorted(str(document["metadata"]["name"]) for document in self.of_kind(documents, kind))  # type: ignore[index]
 
-    def images(self, documents: List[Dict[str, object]]) -> List[str]:
+    def images(self, documents: List[JsonTypes.Object]) -> List[str]:
         return sorted(
             str(container["image"])
             for deployment in self.of_kind(documents, "Deployment")

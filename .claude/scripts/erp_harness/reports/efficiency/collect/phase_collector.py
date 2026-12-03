@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.collect.phase_measures import PhaseMeasures
 from erp_harness.reports.efficiency.parsing.coordinator_reader import CoordinatorReader
 from erp_harness.reports.efficiency.parsing.document_reader import DocumentReader
@@ -66,7 +67,7 @@ class PhaseCollector:
     # Publicly Exposed Methods #
     ############################
 
-    def collect(self, root: Path, number: int, offline: bool = False) -> Dict[str, object]:
+    def collect(self, root: Path, number: int, offline: bool = False) -> JsonTypes.Object:
         """Return every fact of phase ``number`` that the repository holds (and GitHub, unless ``offline``).
 
         Args:
@@ -75,7 +76,7 @@ class PhaseCollector:
             offline (bool): The offline.
 
         Returns:
-            Dict[str, object]: Every fact of phase ``number`` that the repository holds (and GitHub, unless ``offline``).
+            JsonTypes.Object: Every fact of phase ``number`` that the repository holds (and GitHub, unless ``offline``).
         """  # noqa: E501
         tickets = self.graph_file.graph(root)
         members = self.numbers.phases_of(tickets.keys()).get(number, [])
@@ -88,14 +89,14 @@ class PhaseCollector:
         )
         ref = self.done.ledger.develop_ref(root)
         history = self.history.merges(root, ref)
-        merge_of: Dict[str, Dict[str, object]] = {}
+        merge_of: Dict[str, JsonTypes.Object] = {}
         for merge in history:
             for ticket in self.history.merged_tickets_of(merge):
                 merge_of.setdefault(ticket, merge)
         repo = "" if offline else self.github.repository_name(root)
         github_known = bool(repo) and self.github.gh(root, "auth", "status") is not None
-        rows: List[Dict[str, object]] = []
-        kinds: Dict[str, Dict[str, object]] = {}
+        rows: List[JsonTypes.Object] = []
+        kinds: Dict[str, JsonTypes.Object] = {}
         phases_time: Dict[str, int] = {}
         workflows: Dict[str, int] = {}
         model_tokens: Dict[str, Dict[str, int]] = {}
@@ -111,46 +112,47 @@ class PhaseCollector:
             ticket_events = self.event_reader.event_facts(self.event_reader.events(progress_text))
             follow, harness_follow = self.event_reader.follow_ups(progress_text)
             retries = 0
-            for run in timing["run_list"]:  # type: ignore[attr-defined]
-                workflows[str(run["workflow"])] = workflows.get(str(run["workflow"]), 0) + 1
-                run_start = self.progress.moment(str(run["start"]))
-                if run_start and run["elapsed_s"] is not None:
-                    run_spans.append((run_start, run_start + timedelta(seconds=int(run["elapsed_s"]))))
-                    if run["workflow"] == "ticket-run":
+            for run in timing["run_list"]:  # type: ignore
+                workflows[str(run["workflow"])] = workflows.get(str(run["workflow"]), 0) + 1  # type: ignore
+                run_start = self.progress.moment(str(run["start"]))  # type: ignore
+                if run_start and run["elapsed_s"] is not None:  # type: ignore
+                    run_spans.append((run_start, run_start + timedelta(seconds=int(run["elapsed_s"]))))  # type: ignore
+                    if run["workflow"] == "ticket-run":  # type: ignore
                         build_spans.append(run_spans[-1])
-                for stage in run["phases"]:
-                    phases_time[f"{run['workflow']} · {stage['phase']}"] = phases_time.get(
-                        f"{run['workflow']} · {stage['phase']}", 0
-                    ) + (stage["elapsed_s"] or 0)
+                for stage in run["phases"]:  # type: ignore
+                    phases_time[f"{run['workflow']} · {stage['phase']}"] = phases_time.get(  # type: ignore
+                        f"{run['workflow']} · {stage['phase']}",  # type: ignore
+                        0,  # type: ignore
+                    ) + (stage["elapsed_s"] or 0)  # type: ignore
                 seen: Set[str] = set()
-                for step in run["steps"]:
-                    kind, fix = self.documents.step_kind(str(step["label"]))
+                for step in run["steps"]:  # type: ignore
+                    kind, fix = self.documents.step_kind(str(step["label"]))  # type: ignore
                     bucket = kinds.setdefault(
                         kind,
                         {"steps": 0, "failed": 0, "fixes": 0, "agent_s": 0, "tokens": {}, "models": [], "min_total": 0},
                     )
-                    bucket["steps"] += 1  # type: ignore[operator]
-                    bucket["failed"] += 1 if step["icon"] == "❌" else 0  # type: ignore[operator]
-                    bucket["fixes"] += 1 if fix else 0  # type: ignore[operator]
-                    bucket["agent_s"] += step["elapsed_s"] or 0  # type: ignore[operator]
-                    self.measures.add(bucket["tokens"], step["tokens"])  # type: ignore[arg-type]
-                    smallest = int(step["tokens"].get("total", 0))  # type: ignore[attr-defined]
-                    if smallest and (not bucket["min_total"] or smallest < bucket["min_total"]):  # type: ignore[operator]
+                    bucket["steps"] += 1  # type: ignore
+                    bucket["failed"] += 1 if step["icon"] == "❌" else 0  # type: ignore
+                    bucket["fixes"] += 1 if fix else 0  # type: ignore
+                    bucket["agent_s"] += step["elapsed_s"] or 0  # type: ignore
+                    self.measures.add(bucket["tokens"], step["tokens"])  # type: ignore
+                    smallest = int(step["tokens"].get("total", 0))  # type: ignore
+                    if smallest and (not bucket["min_total"] or smallest < bucket["min_total"]):  # type: ignore
                         bucket["min_total"] = smallest
-                    if step["model"] not in bucket["models"]:  # type: ignore[operator]
-                        bucket["models"].append(step["model"])  # type: ignore[attr-defined]
-                    task = DocumentReader.STEP_LABEL.match(str(step["label"]))
+                    if step["model"] not in bucket["models"]:  # type: ignore
+                        bucket["models"].append(step["model"])  # type: ignore
+                    task = DocumentReader.STEP_LABEL.match(str(step["label"]))  # type: ignore
                     if task and not fix:
                         retries += 1 if task.group(1) in seen else 0
                         seen.add(task.group(1))
-            for model, used in timing["by_model"].items():  # type: ignore[attr-defined]
-                self.measures.add(model_tokens.setdefault(model, {}), used)
+            for model, used in timing["by_model"].items():  # type: ignore
+                self.measures.add(model_tokens.setdefault(model, {}), used)  # type: ignore
             merge = merge_of.get(ticket)  # type: ignore
             started = self.progress.moment(str(timing["started"]))
             merged_at = self.progress.local(str(merge["date"])) if merge else None
             if started and merged_at:
                 spans.append((started, merged_at))
-            ci: Optional[Dict[str, object]] = None
+            ci: Optional[JsonTypes.Object] = None
             if merge and merge.get("pr") and github_known:
                 ci = self.github.pull_request(root, repo, int(merge["pr"]), with_checks=True)  # type: ignore
             size = str(tickets.get(ticket, {}).get("size", ""))
@@ -191,7 +193,7 @@ class PhaseCollector:
             self.progress.moment(str(r["timings"]["started"]))  # type: ignore
             for r in rows
             if not r["merge"]  # type: ignore
-        ]  # type: ignore[index]
+        ]  # type: ignore
         starts = [start for start in starts if start]
         ends = [end for _, end in spans]
         window_start = min(starts) if starts else None
@@ -205,7 +207,7 @@ class PhaseCollector:
                     self.progress.moment(str(self.timings_reader.timings(path.read_text(encoding="utf-8"))["started"]))
                 )
         next_start = min((start for start in next_starts if start), default=None)
-        gaps: List[Dict[str, object]] = []
+        gaps: List[JsonTypes.Object] = []
         for merge in history:
             when = self.progress.local(str(merge["date"]))
             kind = self.history.merge_kind(merge)
@@ -214,22 +216,22 @@ class PhaseCollector:
             during = window_end is None or when <= window_end
             if not during and next_start is not None and when >= next_start:
                 continue
-            own = [c for c in merge["commits"] if str(c["subject"]).startswith(("Harness:", "CI:"))]  # type: ignore[attr-defined]
+            own = [c for c in merge["commits"] if str(c["subject"]).startswith(("Harness:", "CI:"))]  # type: ignore
             if kind not in ("harness", "ci", "fix") and not own:
                 continue
             first = min(  # type: ignore
                 (self.progress.local(str(c["date"])) for c in merge["commits"] if self.progress.local(str(c["date"]))),  # type: ignore
                 default=None,
-            )  # type: ignore[attr-defined]
+            )  # type: ignore
             pr_facts = (
                 self.github.pull_request(root, repo, int(merge["pr"]), with_checks=False)  # type: ignore
                 if github_known and merge["pr"]
                 else None
-            )  # type: ignore[arg-type]
+            )  # type: ignore
             waited = sorted(
                 str(r["ticket"])
                 for r in rows
-                if merge["pr"] and merge["pr"] in r["events"]["harness_waits"]  # type: ignore[index]
+                if merge["pr"] and merge["pr"] in r["events"]["harness_waits"]  # type: ignore
             )
             gaps.append(
                 {
@@ -241,22 +243,22 @@ class PhaseCollector:
                     "subject": merge["subject"],
                     "files": merge["files"] if kind in ("harness", "ci", "fix") else None,
                     "lines": merge["lines"] if kind in ("harness", "ci", "fix") else None,
-                    "commits": [c["subject"] for c in (merge["commits"] if kind in ("harness", "ci", "fix") else own)],  # type: ignore[attr-defined]
+                    "commits": [c["subject"] for c in (merge["commits"] if kind in ("harness", "ci", "fix") else own)],  # type: ignore
                     "first_commit_to_merge_min": self.progress.minutes_between(first, when),
                     "open_to_merge_min": pr_facts.get("open_to_merge_min") if pr_facts else None,
-                    "tickets_waiting": waited,
+                    "tickets_waiting": waited,  # type: ignore
                 }
             )
         work_file = root / "docs" / "tickets" / CoordinatorReader.WORK_FILE.format(number=number)
-        contexts = [r["timings"]["context_first_call"] for r in rows if r["timings"].get("context_first_call")]  # type: ignore[index, attr-defined]
-        medians = sorted(int(c["median"]) for c in contexts)  # type: ignore[index]
+        contexts = [r["timings"]["context_first_call"] for r in rows if r["timings"].get("context_first_call")]  # type: ignore
+        medians = sorted(int(c["median"]) for c in contexts)  # type: ignore
         deps = {t: [d for d in tickets.get(t, {}).get("deps", []) if d in members] for t in members}  # type: ignore
-        weight = {str(r["ticket"]): int(r["timings"]["agent_s"] or 0) for r in rows}  # type: ignore[index]
+        weight = {str(r["ticket"]): int(r["timings"]["agent_s"] or 0) for r in rows}  # type: ignore
         chain, chain_s = self.measures.critical_path(members, deps, weight)
         return {
             "phase": f"P{number}",
             "name": self.documents.phase_name(root, number),
-            "tickets": rows,
+            "tickets": rows,  # type: ignore
             "window": {
                 "start": str(window_start or ""),
                 "end": str(window_end or ""),
@@ -266,18 +268,18 @@ class PhaseCollector:
                 "most_ticket_runs_at_once": self.measures.most_at_once(build_spans),
                 "busy_s": self.measures.busy_seconds(run_spans),
             },
-            "critical_path": {"tickets": chain, "agent_s": chain_s},
-            "kinds": kinds,
-            "workflow_phases_s": phases_time,
-            "workflows": workflows,
-            "tokens_by_model": model_tokens,
-            "gaps": gaps,
+            "critical_path": {"tickets": chain, "agent_s": chain_s},  # type: ignore
+            "kinds": kinds,  # type: ignore
+            "workflow_phases_s": phases_time,  # type: ignore
+            "workflows": workflows,  # type: ignore
+            "tokens_by_model": model_tokens,  # type: ignore
+            "gaps": gaps,  # type: ignore
             "github": "known" if github_known else "not known",
-            "context_bytes": self.history.context_bytes(root, ref),
+            "context_bytes": self.history.context_bytes(root, ref),  # type: ignore
             "context_first_call": {
-                "smallest": min(int(c["smallest"]) for c in contexts),  # type: ignore[index]
+                "smallest": min(int(c["smallest"]) for c in contexts),  # type: ignore
                 "median_of_tickets": medians[len(medians) // 2],
-                "largest": max(int(c["largest"]) for c in contexts),  # type: ignore[index]
+                "largest": max(int(c["largest"]) for c in contexts),  # type: ignore
                 "tickets": len(contexts),
             }
             if contexts

@@ -4,10 +4,10 @@ from typing import Iterator
 
 import pytest
 
-from erp_context.service.context.company_context_service import CompanyContextService
-from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_context.service.company_contexts.company_context import CompanyContextService
+from erp_context.storage.request_contexts.request_context import RequestContextStore
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
-from erp_models.context.request_context import RequestContext
+from erp_models.context.request_contexts.request_context import RequestContext
 from tests.api.rights.helpers import REQUEST_ID, a_user, load_catalog
 
 

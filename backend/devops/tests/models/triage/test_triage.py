@@ -2,14 +2,13 @@ from __future__ import annotations
 
 # Standard library imports
 from datetime import UTC, datetime, timedelta
-from typing import Dict, Type
+from typing import Dict, Type, Union
 
 # Third-party imports
 import pytest
 from pydantic import JsonValue, ValidationError
 
 # First-party imports
-from erp_devops.models.config.triage_targets.triage_target import TriageTarget
 from erp_devops.models.triage.enums import Severity, TriageStage, TriageState
 from erp_devops.models.triage.exceptions import (
     SEInvalidTriageException,
@@ -28,14 +27,15 @@ from erp_devops.models.triage.exceptions import (
 )
 from erp_devops.models.triage.triage import Triage
 from erp_devops.models.triage.triage_time_left import TriageTimeLeft
+from erp_devops.models.triage_targets.triage_target import TriageTarget
 
 
 class TestTriage:
     ACKNOWLEDGE_BY = datetime(2026, 11, 12, 13, 0, tzinfo=UTC)
     RESOLVE_BY = datetime(2026, 11, 14, 9, 0, tzinfo=UTC)
 
-    def a_triage(self, **overrides: JsonValue) -> Triage:
-        values: Dict[str, JsonValue] = {"ticket": 313, "priority": 1}
+    def a_triage(self, **overrides: Union[JsonValue, datetime]) -> Triage:
+        values: Dict[str, Union[JsonValue, datetime]] = {"ticket": 313, "priority": 1}
         values.update(overrides)
         return Triage(**values)
 

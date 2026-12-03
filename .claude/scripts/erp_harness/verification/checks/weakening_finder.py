@@ -8,15 +8,12 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.models.diff_hunk import DiffHunk
 
 
 class WeakeningFinder:
     """The tests a change weakens: removed or changed assertions and added skip markers.
-
-    UC-F25-34 and UC-F25-35 (error flow 3e) reject a candidate whose tests were made weaker to pass. This class reads
-    the unified diff (zero context lines) between a base commit and a head commit, or the working tree, and lists each
-    weakened line of a test file.
 
     Attributes:
         HUNK (re.Pattern[str]): The header of a hunk.
@@ -27,6 +24,9 @@ class WeakeningFinder:
         logger (Logger): Logger instance.
 
     Notes:
+        - UC-F25-34 and UC-F25-35 (error flow 3e) reject a candidate whose tests were made weaker to pass. This class
+          reads the unified diff (zero context lines) between a base commit and a head commit, or the working tree,
+          and lists each weakened line of a test file.
         - Pairing: within one file, a removed assertion whose normalised text is added again (anywhere in that file)
           is kept and is no weakening. Otherwise, inside one hunk, the removed and the added assertions are paired in
           order: a pair is a ``changed_assertion``, a removed assertion left without a partner is a
@@ -125,7 +125,7 @@ class WeakeningFinder:
                 files[current][-1].added.append(line[1:])
         return files
 
-    def _item(self, file: str, line: int, kind: str, text: str) -> Dict[str, object]:
+    def _item(self, file: str, line: int, kind: str, text: str) -> JsonTypes.Object:
         """Build one finding.
 
         Args:
@@ -135,11 +135,11 @@ class WeakeningFinder:
             text (str): The line of code.
 
         Returns:
-            Dict[str, object]: The finding.
+            JsonTypes.Object: The finding.
         """
         return {"file": file, "line": line, "kind": kind, "text": text.strip()}
 
-    def _file_findings(self, name: str, hunks: List[DiffHunk]) -> List[Dict[str, object]]:
+    def _file_findings(self, name: str, hunks: List[DiffHunk]) -> List[JsonTypes.Object]:
         """List the weakenings of one test file from its hunks.
 
         Args:
@@ -147,7 +147,7 @@ class WeakeningFinder:
             hunks (List[DiffHunk]): Its hunks.
 
         Returns:
-            List[Dict[str, object]]: The findings.
+            List[JsonTypes.Object]: The findings.
         """
         kept: Dict[str, int] = {}
         old_skips: Dict[str, int] = {}
@@ -158,7 +158,7 @@ class WeakeningFinder:
             for text in hunk.removed:
                 if self.SKIP.search(text):
                     old_skips[self._normal(text)] = old_skips.get(self._normal(text), 0) + 1
-        found: List[Dict[str, object]] = []
+        found: List[JsonTypes.Object] = []
         for hunk in hunks:
             leftover: List[Tuple[int, str]] = []
             for offset, text in enumerate(hunk.removed):
@@ -201,7 +201,7 @@ class WeakeningFinder:
             return True
         return self.TEST_NAME.search(parts[-1]) is not None
 
-    def find(self, top: Path, base: str, head: Optional[str]) -> List[Dict[str, object]]:
+    def find(self, top: Path, base: str, head: Optional[str]) -> List[JsonTypes.Object]:
         """Find the weakened tests between a base commit and a head commit.
 
         Args:
@@ -211,7 +211,7 @@ class WeakeningFinder:
                 included.
 
         Returns:
-            List[Dict[str, object]]: Items ``{file, line, kind, text}``, the kind being ``removed_assertion``,
+            List[JsonTypes.Object]: Items ``{file, line, kind, text}``, the kind being ``removed_assertion``,
                 ``skipped_test`` or ``changed_assertion``.
         """
         args = ["diff", "--unified=0", "--no-renames", "--no-color", base]
@@ -222,7 +222,7 @@ class WeakeningFinder:
             for name in self._git(top, "ls-files", "--others", "--exclude-standard").splitlines():
                 text = (top / name).read_text(encoding="utf-8", errors="replace")
                 files[name] = [DiffHunk(0, 1, [], text.splitlines())]
-        found: List[Dict[str, object]] = []
+        found: List[JsonTypes.Object] = []
         for name in sorted(files):
             if self.is_test_file(name):
                 found.extend(self._file_findings(name, files[name]))

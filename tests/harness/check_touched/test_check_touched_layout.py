@@ -32,16 +32,22 @@ class TestCheckTouchedLayout:
         return run_hook(worker, "--dry-run").stdout.splitlines()
 
     def test_a_service_change_lists_ruff_mypy_and_the_tests_of_its_package(self, tmp_path: Path) -> None:
-        source = "backend/services/sales/src/erp_sales/service/quotes/quote_service.py"
+        source = "backend/sales/src/erp_sales/service/quotes/quote.py"
         before = self.dry_run(tmp_path / "a", [source], [])
         assert any(line.endswith(f"uv run ruff check {source}") for line in before)
         assert any(line.endswith(f"uv run ruff format --check {source}") for line in before)
         assert not any("pytest" in line for line in before)
-        after = self.dry_run(tmp_path / "b", [source], ["backend/services/sales/tests/service/quotes"])
+        after = self.dry_run(tmp_path / "b", [source], ["backend/sales/tests/service/quotes"])
         assert any(
-            line.endswith("uv run --all-packages pytest backend/services/sales/tests -q -n 2 -o verbosity_assertions=2")
+            line.endswith("uv run --all-packages pytest backend/sales/tests -q -n 2 -o verbosity_assertions=2")
             for line in after
         )
+
+    def test_a_file_under_the_old_services_folder_selects_no_service_check(self, tmp_path: Path) -> None:
+        source = "backend/services/x/src/erp_x/service/quotes/quote.py"
+        lines = self.dry_run(tmp_path, [source], ["backend/services/x/tests"])
+        assert not any("backend/x" in line for line in lines)
+        assert not any("pytest backend/services" in line or "mypy backend/services" in line for line in lines)
 
     def test_mypy_runs_on_the_source_folder_as_its_own_module_root(self, tmp_path: Path) -> None:
         lines = self.dry_run(tmp_path, ["backend/shared/lifecycle/src/erp_lifecycle/runnables/runnable.py"], [])
@@ -77,7 +83,7 @@ class TestCheckTouchedLayout:
     @pytest.mark.parametrize(
         ("test_file", "root"),
         [
-            ("backend/services/sales/tests/service/quotes/test_quote_service.py", "backend/services/sales/tests"),
+            ("backend/sales/tests/service/quotes/test_quote.py", "backend/sales/tests"),
             ("tests/conventions/test_layers.py", "tests"),
         ],
     )

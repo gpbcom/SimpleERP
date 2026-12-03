@@ -5,6 +5,7 @@ from typing import List
 
 import pytest
 
+from erp_harness.models.json_types import JsonTypes
 from tests.infra.compose.profiles.helpers import (
     GITIGNORE,
     ONE_SERVER,
@@ -54,7 +55,7 @@ class TestOneServerProfile:
     def test_postgres_keeps_its_data_on_a_named_volume(self) -> None:
         declared = load(ONE_SERVER).get("volumes") or {}
         assert isinstance(declared, dict)
-        volumes: List[object] = list(services_of(ONE_SERVER)["postgres"].get("volumes") or [])
+        volumes: List[JsonTypes.Value] = list(services_of(ONE_SERVER)["postgres"].get("volumes") or [])
         sources = [
             str(volume.get("source")) if isinstance(volume, dict) else str(volume).split(":")[0] for volume in volumes
         ]

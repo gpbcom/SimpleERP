@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import DataTable, { type DataTableColumn } from '@/components/DataTable.vue'
+import DataTable, { type DataTableColumn } from '@/components/shared/DataTable.vue'
 
 import type { VerificationCheckRecord } from './candidateVerificationTypes'
 import { useCandidateVerificationText } from './useCandidateVerificationText'

@@ -3,10 +3,12 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import ClassVar, Dict, List
+from typing import ClassVar, List
 
 import pytest
 import yaml
+
+from erp_harness.models.json_types import JsonTypes
 
 
 class TestPnpmWorkspace:
@@ -21,12 +23,12 @@ class TestPnpmWorkspace:
     PACKAGE_MANAGER_PATTERN: ClassVar[str] = r"^pnpm@\d+\.\d+\.\d+$"
     NODE_MAJOR_PATTERN: ClassVar[str] = r"\d+"
 
-    def read_json(self, relative: str) -> Dict[str, object]:
+    def read_json(self, relative: str) -> JsonTypes.Object:
         data = json.loads((self.ROOT / relative).read_text(encoding="utf-8"))
         assert isinstance(data, dict)
         return data
 
-    def read_yaml(self, relative: str) -> Dict[str, object]:
+    def read_yaml(self, relative: str) -> JsonTypes.Object:
         data = yaml.safe_load((self.ROOT / relative).read_text(encoding="utf-8"))
         assert isinstance(data, dict)
         return data

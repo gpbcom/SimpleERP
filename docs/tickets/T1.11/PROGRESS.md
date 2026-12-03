@@ -26,7 +26,7 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-11-28 19:16 | Plan approved by the person (group approval) | 👤 person | 🟢 Approved |
 | 2026-11-29 06:19 | Wave 1: 8 of 8 tasks done | workers | ✅ |
 | 2026-11-29 06:19 | Integrate (Waves) | runner | ✅ 8 integrated, 0 blocked, not committed |
-| 2026-11-29 06:19 | Wave 2: 1 blocking file(s) sent to their owners: backend/services/devops/tests/service/clock/test_clock.py | workers | 🔁 |
+| 2026-11-29 06:19 | Wave 2: 1 blocking file(s) sent to their owners: backend/devops/tests/service/clock/test_clock.py | workers | 🔁 |
 | 2026-11-29 06:19 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-11-29 06:19 | Wave 2: 4 of 4 tasks done | workers | ✅ |
 | 2026-11-29 06:19 | Integrate (Waves) | runner | ✅ 4 integrated, 0 blocked, not committed |
@@ -34,11 +34,11 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-11-29 06:19 | Integrate (Waves) | runner | ✅ 2 integrated, 0 blocked, not committed |
 | 2026-11-29 06:19 | Stopped in wave 3: K14 not done | workflow | ❌ |
 | 2026-11-29 06:31 | Plan change approved after the stop in wave 3 (TKT-11, TKT-19): K14 also owns `models/config/exceptions/se_invalid_devops_config_exception.py` (the missing `SEInvalidDevopsConfigException`, the base of its new exception) and the two existing tests that pin DevopsConfig to `{intake, github}`, `tests/models/config/test_devops_config.py` and `tests/conf/test_app_yaml.py` | 👤 person | 🟢 Approved |
-| 2026-11-29 06:43 | Wave 3: 1 blocking file(s) sent to their owners: backend/services/devops/src/erp_devops/models/config/triage_targets/triage_target.py | workers | 🔁 |
+| 2026-11-29 06:43 | Wave 3: 1 blocking file(s) sent to their owners: backend/devops/src/erp_devops/models/triage_targets/triage_target.py | workers | 🔁 |
 | 2026-11-29 06:43 | Wave 3: 0 of 1 tasks done | workers | ❌ |
 | 2026-11-29 06:43 | Stopped in wave 3: K14 not done | workflow | ❌ |
 | 2026-11-29 06:43 | Plan change approved after the second stop in wave 3 (TKT-11, TKT-19): the default of `resolve_at_next_release` is derived (False when `resolve_within_h` is given, True otherwise); K10 implements it in `triage_target.py`, and K02 makes its nested ambiguity test name both resolutions explicitly and covers the derived default | 👤 person | 🟢 Approved |
-| 2026-11-29 06:55 | Wave 3: 1 blocking file(s) sent to their owners: backend/services/devops/src/erp_devops/models/config/triage_targets/triage_target.py | workers | 🔁 |
+| 2026-11-29 06:55 | Wave 3: 1 blocking file(s) sent to their owners: backend/devops/src/erp_devops/models/triage_targets/triage_target.py | workers | 🔁 |
 | 2026-11-29 06:55 | Wave 3: 0 of 1 tasks done | workers | ❌ |
 | 2026-11-29 06:55 | Stopped in wave 3: K14 not done | workflow | ❌ |
 | 2026-11-29 06:57 | The coordinator applied the approved derived default (TKT-19), since K02 and K10 were already integrated and the fix round could not reach K02: a `mode="before"` model validator in `triage_target.py`, the nested ambiguity test naming both resolutions, and two tests of the derived default; `tests/models/config/triage_targets` 68 passed, ruff and mypy clean | 🤖 coordinator, under the person's approval | 🟢 Done |
@@ -49,7 +49,7 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-11-29 07:33 | Verify 1 | verifier | ❌ 1 failures |
 | 2026-11-29 07:33 | Verify 2 (3 not applicable) | verifier | ❌ 1 failures |
 | 2026-11-29 07:33 | Verify 3 | verifier | ❌ 1 failures |
-| 2026-11-29 07:33 | Stopped: checks failing. Open: pytest backend/services/devops backend/services/devops/src/erp_devops/models/config/triage_targets/triage_target.py: backend/services/devops/tests/boundary/test_agpl_boundary.py::TestAgplBoundary::test_the_closed_service_copies_and_links_no_agpl_source fails: AgplBoundaryScanner reports 4 offenders, | workflow | ❌ |
+| 2026-11-29 07:33 | Stopped: checks failing. Open: pytest backend/devops backend/devops/src/erp_devops/models/triage_targets/triage_target.py: backend/devops/tests/boundary/test_agpl_boundary.py::TestAgplBoundary::test_the_closed_service_copies_and_links_no_agpl_source fails: AgplBoundaryScanner reports 4 offenders, | workflow | ❌ |
 | 2026-11-29 07:33 | Work left uncommitted in /home/guillaume/Documents/Projects/Others/simple-erp on feature/tickets; /ticket-run T1.11 continues it | workflow | ⚠️ |
 | 2026-11-29 07:35 | The coordinator applied the approved D388 fix (TKT-19, after verifier round 3): `TriageTarget` and `TriageTargetsConfig` are plain Pydantic models with `ConfigDict(extra="forbid", validate_default=True, frozen=True)` like `DevopsConfig`, no longer `erp_config.ConfigSection` (AGPL, which the closed devops service must not link), and their two `test_it_is_a_configuration_section` tests check that config instead; devops 1643 passed, the AGPL boundary test included | 🤖 coordinator, under the person's approval | 🟢 Done |
 | 2026-11-29 07:51 | Verify 1 (4 not applicable) | verifier | ❌ 4 failures |

@@ -13,6 +13,7 @@ from erp_ci.contracts.models.contract_outcome import ContractOutcome
 from erp_ci.contracts.models.contract_terms import ContractTerms
 from erp_ci.contracts.models.contract_verdict import ContractVerdict
 from erp_ci.contracts.models.exceptions import SEContractHarnessFailed
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.pulls.process_runner import ProcessRunner
 
 
@@ -85,7 +86,7 @@ class ContractHarness:
         self.logger.debug("work_contract.py %s answered in %d characters.", command, len(out))
         return out
 
-    def _ask(self, command: str, inputs: Dict[str, str], options: Optional[List[str]] = None) -> Dict[str, object]:
+    def _ask(self, command: str, inputs: Dict[str, str], options: Optional[List[str]] = None) -> JsonTypes.Object:
         """Run one JSON sub-command of ``work_contract.py`` and return the object it printed.
 
         Args:
@@ -94,14 +95,14 @@ class ContractHarness:
             options (Optional[List[str]]): The other options, as they are given on the command line.
 
         Returns:
-            Dict[str, object]: The object.
+            JsonTypes.Object: The object.
 
         Raises:
             SEContractHarnessFailed: When the sub-command fails or prints no JSON object.
         """
         out = self._call(command, inputs, options)
         try:
-            value: object = json.loads(out)
+            value: JsonTypes.Value = json.loads(out)
         except json.JSONDecodeError as error:
             self.logger.info("work_contract.py %s printed no JSON.", command)
             raise SEContractHarnessFailed(f"work_contract.py {command} printed no JSON: {error}.") from error
@@ -110,22 +111,22 @@ class ContractHarness:
             raise SEContractHarnessFailed(f"work_contract.py {command} printed JSON that is not an object.")
         return {str(key): item for key, item in value.items()}
 
-    def _text(self, value: Dict[str, object]) -> str:
+    def _text(self, value: JsonTypes.Object) -> str:
         """Return a contract or a decision as the JSON text of an input file.
 
         Args:
-            value (Dict[str, object]): The contract or the decision.
+            value (JsonTypes.Object): The contract or the decision.
 
         Returns:
             str: Its JSON.
         """
         return json.dumps(value, ensure_ascii=False)
 
-    def _reasons(self, answer: Dict[str, object]) -> List[str]:
+    def _reasons(self, answer: JsonTypes.Object) -> List[str]:
         """Return the ``reasons`` of an answer, as texts.
 
         Args:
-            answer (Dict[str, object]): The answer of ``outcome`` or ``verdict``.
+            answer (JsonTypes.Object): The answer of ``outcome`` or ``verdict``.
 
         Returns:
             List[str]: The reasons, empty when it has none.
@@ -153,25 +154,25 @@ class ContractHarness:
         self.logger.debug("The approval label is %s and the start status is %s.", terms.approval_label, terms.ready)
         return terms
 
-    def digest(self, contract: Dict[str, object]) -> str:
+    def digest(self, contract: JsonTypes.Object) -> str:
         """Return the digest of a contract's content.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
 
         Returns:
             str: The SHA-256 hex digest, as ``work_contract.py digest`` gives it.
         """
         return str(self._ask("digest", {"contract": self._text(contract)}).get("digest"))
 
-    def read_comment(self, body: str) -> Optional[Dict[str, object]]:
+    def read_comment(self, body: str) -> Optional[JsonTypes.Object]:
         """Return the contract that a comment holds.
 
         Args:
             body (str): The text of the comment.
 
         Returns:
-            Optional[Dict[str, object]]: The contract, or None when the comment holds no readable one.
+            Optional[JsonTypes.Object]: The contract, or None when the comment holds no readable one.
         """
         contract = self._ask("read", {"body": body}).get("contract")
         if not isinstance(contract, dict):
@@ -179,23 +180,23 @@ class ContractHarness:
             return None
         return {str(key): value for key, value in contract.items()}
 
-    def render_comment(self, contract: Dict[str, object]) -> str:
+    def render_comment(self, contract: JsonTypes.Object) -> str:
         """Return a contract as the Markdown comment of its ticket, with its marker.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
 
         Returns:
             str: The comment, as ``work_contract.py render`` prints it.
         """
         return self._call("render", {"contract": self._text(contract)})
 
-    def decision_outcome(self, contract: Dict[str, object], decision: Dict[str, object], now: str) -> ContractOutcome:
+    def decision_outcome(self, contract: JsonTypes.Object, decision: JsonTypes.Object, now: str) -> ContractOutcome:
         """Return the outcome of a decision on a contract, without writing anything.
 
         Args:
-            contract (Dict[str, object]): The contract.
-            decision (Dict[str, object]): The decision, with its actor and the ticket's labels and status.
+            contract (JsonTypes.Object): The contract.
+            decision (JsonTypes.Object): The decision, with its actor and the ticket's labels and status.
             now (str): The time of the decision.
 
         Returns:
@@ -219,11 +220,11 @@ class ContractHarness:
         self.logger.debug("The decision is %s.", "applied" if outcome.applied else "refused")
         return outcome
 
-    def gate_verdict(self, contract: Dict[str, object], labels: List[str], status: str) -> ContractVerdict:
+    def gate_verdict(self, contract: JsonTypes.Object, labels: List[str], status: str) -> ContractVerdict:
         """Return whether the workers may start on a contract, and why not.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
             labels (List[str]): The labels of the ticket.
             status (str): The status of the ticket.
 

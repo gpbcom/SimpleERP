@@ -22,7 +22,7 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | --- | --- | --- | --- |
 | 2026-11-29 09:44 | Plan written: 15 tasks, 5 waves | ticket-plan | ⏳ Awaiting approval |
 | 2026-11-29 09:44 | Plan check failed: 36 problems | ticket-plan | ⚠️ |
-| 2026-11-29 10:06 | Plan aligned with T1.39 before approval: the bases are imported from `erp_entities.service.base_service` and `erp_entities.storage.base_repository`, and the change type parameter is `ChangeT`, as T1.39 pins them | 🤖 coordinator | 📝 Awaiting approval |
+| 2026-11-29 10:06 | Plan aligned with T1.39 before approval: the bases are imported from `erp_entities.service.base` and `erp_entities.storage.base`, and the change type parameter is `ChangeT`, as T1.39 pins them | 🤖 coordinator | 📝 Awaiting approval |
 | 2026-11-29 10:06 | Plan repaired for check_plan before approval: task IDs K<nn>, interfaces pinned, every implementer after its test-writer (TKT-3, TKT-4) | 🤖 coordinator | 📝 Awaiting approval |
 | 2026-11-29 10:09 | Plan approved by the person (group approval) | 👤 person | 🟢 Approved |
 | 2026-12-01 13:24 | Plan written: 13 tasks, 6 waves | ticket-plan | ⏳ Awaiting approval |
@@ -55,7 +55,7 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-12-01 20:13 | Wave 5: 1 of 1 tasks done | workers | ✅ |
 | 2026-12-01 20:13 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-01 20:13 | Wave 6: 1 of 1 tasks done | workers | ✅ |
-| 2026-12-01 20:13 | Wave 7: 2 blocking file(s) sent to their owners: backend/platform/tests/storage/problem/problem_repository/test_problem_repository.py, backend/platform/tests/service/health/health_service/test_health_service.py | workers | 🔁 |
+| 2026-12-01 20:13 | Wave 7: 2 blocking file(s) sent to their owners: backend/platform/tests/storage/problem/problem/test_problem.py, backend/platform/tests/service/health/health/test_health.py | workers | 🔁 |
 | 2026-12-01 20:13 | Wave 7: 1 of 1 tasks done | workers | ✅ |
 | 2026-12-01 20:13 | Wave 8: 1 of 1 tasks done | workers | ✅ |
 | 2026-12-01 20:13 | Verify 1 | verifier | ❌ 3 failures |
@@ -290,7 +290,7 @@ Tokens of this run: 0k · 9k · 166k · 118k · **293k** (input · output · cac
 | File | What to change |
 | --- | --- |
 | `uv.lock` | The ticket's lock moves `revision = 5` (HEAD and origin/develop) back to `revision = 3`, because a local uv older than the one that last wrote the lock rewrote it. Keep the two `erp-entities` lines and restore `revision = 5`: re-lock with the uv that CI and dependabot use. CI runs `uv sync --locked`, so a lock written by an older uv is churn at best and a lock mismatch at worst. |
-| `backend/platform/src/erp_platform/service/problem/problem_service.py`, `backend/platform/src/erp_platform/service/contract/contract_service.py` | `ProblemService.problem` has a branch for `self.catalog is None` after `read(None)`. That branch can never run, because read never returns None, and it would raise a misleading SEProblemUnknownCodeError ('Unknown error code'). `ContractService.check` tests `committed is None` again inside the baseline branch, where it can never be true. Drop both dead conditions, or make the first raise the storage error it really is. |
-| `backend/platform/src/erp_platform/api/app_factory.py`, `backend/platform/src/erp_platform/service/problem/problem_service.py` | The error catalogue is now read twice: eagerly by `AppFactory.build` for the 405 handler, and lazily by `ProblemRepository` on the first error answered. A broken catalogue now stops startup with SEInvalidErrorCatalogException instead of SEErrorCodeCatalogUnreadableError. Consider loading it once through `ProblemService`/`ProblemRepository` at build and handing the same `ErrorCatalog` to `OperationNotSupportedHandler`. |
+| `backend/platform/src/erp_platform/service/problem/problem.py`, `backend/platform/src/erp_platform/service/contract/contract.py` | `ProblemService.problem` has a branch for `self.catalog is None` after `read(None)`. That branch can never run, because read never returns None, and it would raise a misleading SEProblemUnknownCodeError ('Unknown error code'). `ContractService.check` tests `committed is None` again inside the baseline branch, where it can never be true. Drop both dead conditions, or make the first raise the storage error it really is. |
+| `backend/platform/src/erp_platform/api/app_factory.py`, `backend/platform/src/erp_platform/service/problem/problem.py` | The error catalogue is now read twice: eagerly by `AppFactory.build` for the 405 handler, and lazily by `ProblemRepository` on the first error answered. A broken catalogue now stops startup with SEInvalidErrorCatalogException instead of SEErrorCodeCatalogUnreadableError. Consider loading it once through `ProblemService`/`ProblemRepository` at build and handing the same `ErrorCatalog` to `OperationNotSupportedHandler`. |
 | `backend/platform/src/erp_platform/api/app_factory.py` | The 405 answer body is erp_context's `Problem` (with action, reference and instance), while every other platform error is the `ProblemDetails` of `ProblemHandler`. Both are valid problem+json, but one service now answers two body shapes. Record this for T1.44 or the API design page. |
 | `backend/platform/README.md` | The new sentence at line 143 runs past 120 characters on one line, while the rest of the README's prose wraps at 120. Wrap it to match. This is prose only, so the graph needs no redraw. |

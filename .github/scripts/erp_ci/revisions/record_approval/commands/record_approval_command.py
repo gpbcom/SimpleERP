@@ -13,18 +13,19 @@ from erp_ci.revisions.record_approval.record_approval import RecordApproval
 class RecordApprovalCommand(CiCommand):
     """The command ``record_approval.py``: record a maintainer's approval or refusal (E-F25-08, D434).
 
-    Usage:
-        python3 .github/scripts/revisions/record_approval.py --repo <owner/name> --number <n>
-            --kind issue|pull_request --decision approve|refuse --maintainer <login> --decided-at <time>
-            --comment-url <url> [--reason <text>]
-
-    It posts one comment, a sentence for people and a hidden ``simpleerp-approval`` line, unless a record already
-    names the same comment URL. An approval only records. A refusal with a reason records, then closes an issue as not
-    planned or a pull request unmerged. A refusal without a reason records nothing and asks the maintainer for it.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
+
+    Notes:
+        - Usage, one command per line:
+          python3 .github/scripts/revisions/record_approval.py --repo <owner/name> --number <n>
+            --kind issue|pull_request --decision approve|refuse --maintainer <login> --decided-at <time>
+            --comment-url <url> [--reason <text>]
+        - It posts one comment, a sentence for people and a hidden ``simpleerp-approval`` line, unless a
+          record already names the same comment URL. An approval only records. A refusal with a reason
+          records, then closes an issue as not planned or a pull request unmerged. A refusal without a
+          reason records nothing and asks the maintainer for it.
     """
 
     DESCRIPTION: ClassVar[str] = "Record a maintainer's approval or refusal of an issue or a pull request (E-F25-08)."

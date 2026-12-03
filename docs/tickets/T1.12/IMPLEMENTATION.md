@@ -30,7 +30,7 @@
 
 ## <a id="d1"></a>D1: Where runs, rights and audit are stored
 
-**Chosen:** append-only JSON-lines files, paths in `store` · **Where:** [`backend/devops/src/erp_devops/models/store/store_config.py:17`](../../../backend/devops/src/erp_devops/models/store/store_config.py#L17), [`backend/devops/src/erp_devops/storage/audit/audit_repository.py:52`](../../../backend/devops/src/erp_devops/storage/audit/audit_repository.py#L52) · **Source:** PLAN.md assumptions
+**Chosen:** append-only JSON-lines files, paths in `store` · **Where:** [`backend/devops/src/erp_devops/models/store/store_config.py:17`](../../../backend/devops/src/erp_devops/models/store/store_config.py#L17), [`backend/devops/src/erp_devops/storage/audit/audit.py:52`](../../../backend/devops/src/erp_devops/storage/audit/audit.py#L52) · **Source:** PLAN.md assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -57,22 +57,22 @@
 
 ## <a id="d3"></a>D3: One base class for the JSON-lines repositories
 
-**Chosen:** an abstract generic `JsonLinesRepository` (PEP 695, five type parameters) that holds the path, the logger and the single `_append` and `_read_lines`; the three repositories lose their `__init__` and inherit it · **Where:** [`backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py:14`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py#L14), [`backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py:45`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py#L45), [`backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py:70`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py#L70) · **Source:** K30 and the review round 1 follow-up
+**Chosen:** an abstract generic `JsonLinesRepository` (PEP 695, five type parameters) that holds the path, the logger and the single `_append` and `_read_lines`; the three repositories lose their `__init__` and inherit it · **Where:** [`backend/devops/src/erp_devops/storage/json_lines/json_lines.py:14`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines.py#L14), [`backend/devops/src/erp_devops/storage/json_lines/json_lines.py:45`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines.py#L45), [`backend/devops/src/erp_devops/storage/json_lines/json_lines.py:70`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines.py#L70) · **Source:** K30 and the review round 1 follow-up
 
 | Option | For | Against |
 | --- | --- | --- |
 | ✅ An abstract generic base | One copy of the file work, tested once. The call sites and the messages of the repositories stay unchanged. It is the shape the brief asked for. | One more base class in the hierarchy, on top of `BaseRepository` |
 | A mixin without a generic base | No extra level of the hierarchy | Named by K30 as an alternative, with no reason recorded for rejecting it beyond the brief (open point) |
 | Composition with a `JsonLinesFile` helper the repositories hold | A repository owns a collaborator | The review round 1 removed that class because a repository did not own it, and the three repositories then each kept private helpers (the copies K30 removed) |
-| Private helpers copied in each repository | Same shape as the older [`backend/devops/src/erp_devops/storage/request/request_repository.py:193`](../../../backend/devops/src/erp_devops/storage/request/request_repository.py#L193) | The same two helpers three times, which the owner wants gone (no redundancy before the push) |
+| Private helpers copied in each repository | Same shape as the older [`backend/devops/src/erp_devops/storage/request/request.py:193`](../../../backend/devops/src/erp_devops/storage/request/request.py#L193) | The same two helpers three times, which the owner wants gone (no redundancy before the push) |
 
-**Trade-off:** one extra base class for a single copy of the file work. `_append` refuses a line break and logs only the error type name, never a line's content ([`backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py:54`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py#L54)).
+**Trade-off:** one extra base class for a single copy of the file work. `_append` refuses a line break and logs only the error type name, never a line's content ([`backend/devops/src/erp_devops/storage/json_lines/json_lines.py:54`](../../../backend/devops/src/erp_devops/storage/json_lines/json_lines.py#L54)).
 
 **Revisit when:** a second kind of file store appears (not JSON lines), or a mixin is wanted for the audit as well.
 
 ## <a id="d4"></a>D4: One base class for the services that audit
 
-**Chosen:** an abstract generic `AuditingService` holding the audit repository and the one `_record` that gives an entry its identifier and time; `AgentRunService`, `AgentRightsService` and, since K31, `AuditService` subclass it · **Where:** [`backend/devops/src/erp_devops/service/audit/auditing_service.py:17`](../../../backend/devops/src/erp_devops/service/audit/auditing_service.py#L17), [`backend/devops/src/erp_devops/service/audit/auditing_service.py:45`](../../../backend/devops/src/erp_devops/service/audit/auditing_service.py#L45), [`backend/devops/src/erp_devops/service/agent_run/agent_run_service.py:25`](../../../backend/devops/src/erp_devops/service/agent_run/agent_run_service.py#L25), [`backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py:22`](../../../backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py#L22) · **Source:** review round 1 and K30
+**Chosen:** an abstract generic `AuditingService` holding the audit repository and the one `_record` that gives an entry its identifier and time; `AgentRunService`, `AgentRightsService` and, since K31, `AuditService` subclass it · **Where:** [`backend/devops/src/erp_devops/entities/services/auditing.py:17`](../../../backend/devops/src/erp_devops/entities/services/auditing.py#L17), [`backend/devops/src/erp_devops/entities/services/auditing.py:45`](../../../backend/devops/src/erp_devops/entities/services/auditing.py#L45), [`backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py:25`](../../../backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py#L25), [`backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py:22`](../../../backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py#L22) · **Source:** review round 1 and K30
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -86,7 +86,7 @@
 
 ## <a id="d5"></a>D5: `agent_rights` in the plural
 
-**Chosen:** [`backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py:24`](../../../backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py#L24) · **Source:** review
+**Chosen:** [`backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py:24`](../../../backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py#L24) · **Source:** review
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -99,7 +99,7 @@
 
 ## <a id="d6"></a>D6: Services built from the store, like `RequestService`
 
-**Chosen:** [`backend/devops/src/erp_devops/service/agent_run/agent_run_service.py:49`](../../../backend/devops/src/erp_devops/service/agent_run/agent_run_service.py#L49) and [`backend/devops/src/erp_devops/api/app_factory.py:164-167`](../../../backend/devops/src/erp_devops/api/app_factory.py#L164-L167) · **Source:** review
+**Chosen:** [`backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py:49`](../../../backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py#L49) and [`backend/devops/src/erp_devops/api/app_factory.py:164-167`](../../../backend/devops/src/erp_devops/api/app_factory.py#L164-L167) · **Source:** review
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -112,7 +112,7 @@
 
 ## <a id="d7"></a>D7: Validating the body inside the endpoint
 
-**Chosen:** [`backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py:30`](../../../backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py#L30) · **Source:** PLAN.md assumptions
+**Chosen:** [`backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py:30`](../../../backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py#L30) · **Source:** PLAN.md assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -125,7 +125,7 @@
 
 ## <a id="d8"></a>D8: Keeping customer data out of a run
 
-**Chosen:** [`backend/devops/src/erp_devops/models/runs/agent_run.py:68`](../../../backend/devops/src/erp_devops/models/runs/agent_run.py#L68) and [`backend/devops/src/erp_devops/models/runs/agent_write.py:36`](../../../backend/devops/src/erp_devops/models/runs/agent_write.py#L36) · **Source:** PLAN.md assumptions
+**Chosen:** [`backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py:68`](../../../backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py#L68) and [`backend/devops/src/erp_devops/models/devops_agent_writes/devops_agent_write.py:36`](../../../backend/devops/src/erp_devops/models/devops_agent_writes/devops_agent_write.py#L36) · **Source:** PLAN.md assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -138,7 +138,7 @@
 
 ## <a id="d9"></a>D9: Forbidden rights live in code
 
-**Chosen:** [`backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py:69`](../../../backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py#L69) · **Source:** PLAN.md assumptions
+**Chosen:** [`backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py:69`](../../../backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py#L69) · **Source:** PLAN.md assumptions
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -151,7 +151,7 @@
 
 ## <a id="d10"></a>D10: Who builds the default audit repository
 
-**Chosen:** `AuditingService.__init__` takes the audit repository and the logger, and each subclass builds its default `AuditRepository` from `StoreConfig` and calls `super().__init__(audit, logger)` · **Where:** [`backend/devops/src/erp_devops/service/audit/auditing_service.py:31`](../../../backend/devops/src/erp_devops/service/audit/auditing_service.py#L31), [`backend/devops/src/erp_devops/service/agent_run/agent_run_service.py:70`](../../../backend/devops/src/erp_devops/service/agent_run/agent_run_service.py#L70), [`backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py:60`](../../../backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py#L60) · **Source:** K30
+**Chosen:** `AuditingService.__init__` takes the audit repository and the logger, and each subclass builds its default `AuditRepository` from `StoreConfig` and calls `super().__init__(audit, logger)` · **Where:** [`backend/devops/src/erp_devops/entities/services/auditing.py:31`](../../../backend/devops/src/erp_devops/entities/services/auditing.py#L31), [`backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py:70`](../../../backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py#L70), [`backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py:60`](../../../backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py#L60) · **Source:** K30
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -165,7 +165,7 @@
 
 ## <a id="d11"></a>D11: Testing the two bases
 
-**Chosen:** `SampleJsonLinesRepository` and `SampleAuditingService`, minimal concrete subclasses in their own files, calling the private helpers through public wrapper methods · **Where:** [`backend/devops/tests/storage/json_lines/sample_json_lines_repository.py:1`](../../../backend/devops/tests/storage/json_lines/sample_json_lines_repository.py#L1), [`backend/devops/tests/service/audit/sample_auditing_service.py:1`](../../../backend/devops/tests/service/audit/sample_auditing_service.py#L1) · **Source:** K30
+**Chosen:** `SampleJsonLinesRepository` and `SampleAuditingService`, minimal concrete subclasses in their own files, calling the private helpers through public wrapper methods · **Where:** [`backend/devops/tests/support/json_lines/sample_json_lines.py:1`](../../../backend/devops/tests/support/json_lines/sample_json_lines.py#L1), [`backend/devops/tests/support/audit/sample_auditing.py:1`](../../../backend/devops/tests/support/audit/sample_auditing.py#L1) · **Source:** K30
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -192,11 +192,11 @@
 
 ## <a id="d13"></a>D13: AuditService on the AuditingService base
 
-**Chosen:** `AuditService` subclasses `AuditingService`, and `record` calls `self._record`, keeping its own INFO and WARNING lines · **Where:** [`backend/devops/src/erp_devops/service/audit/audit_service.py:19`](../../../backend/devops/src/erp_devops/service/audit/audit_service.py#L19), [`backend/devops/src/erp_devops/service/audit/audit_service.py:84`](../../../backend/devops/src/erp_devops/service/audit/audit_service.py#L84) · **Source:** K31
+**Chosen:** `AuditService` subclasses `AuditingService`, and `record` calls `self._record`, keeping its own INFO and WARNING lines · **Where:** [`backend/devops/src/erp_devops/service/audit/audit.py:19`](../../../backend/devops/src/erp_devops/service/audit/audit.py#L19), [`backend/devops/src/erp_devops/service/audit/audit.py:84`](../../../backend/devops/src/erp_devops/service/audit/audit.py#L84) · **Source:** K31
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ Subclass the base, `record` wraps `_record` | One entry builder: `uuid4().hex` appears only in [`backend/devops/src/erp_devops/service/audit/auditing_service.py`](../../../backend/devops/src/erp_devops/service/audit/auditing_service.py). The public `record` and its logs are kept | The base's DEBUG line is logged too, beside `record`'s INFO line (it logs no subject) |
+| ✅ Subclass the base, `record` wraps `_record` | One entry builder: `uuid4().hex` appears only in [`backend/devops/src/erp_devops/entities/services/auditing.py`](../../../backend/devops/src/erp_devops/entities/services/auditing.py). The public `record` and its logs are kept | The base's DEBUG line is logged too, beside `record`'s INFO line (it logs no subject) |
 | Keep a copy of the entry builder in `record` | No change to `AuditService` | A third copy of the builder, which the owner wants gone (no redundancy before the push, review follow-up of D4) |
 
 **Trade-off:** one extra DEBUG line for a single builder.
@@ -205,7 +205,7 @@
 
 ## <a id="d14"></a>D14: One attribute for the audit repository
 
-**Chosen:** the repository is held once, as `audit`, passed to the base constructor, and `self.repository` is dropped · **Where:** [`backend/devops/src/erp_devops/service/audit/audit_service.py:50`](../../../backend/devops/src/erp_devops/service/audit/audit_service.py#L50) · **Source:** K31
+**Chosen:** the repository is held once, as `audit`, passed to the base constructor, and `self.repository` is dropped · **Where:** [`backend/devops/src/erp_devops/service/audit/audit.py:50`](../../../backend/devops/src/erp_devops/service/audit/audit.py#L50) · **Source:** K31
 
 | Option | For | Against |
 | --- | --- | --- |

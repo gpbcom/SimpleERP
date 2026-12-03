@@ -56,5 +56,18 @@ class TestTicketsAreaLock:
         open_ticket(main, NEXT)
         result = run(main, "check", "--ticket", later)
         assert result.returncode == 1
-        assert "backend/services/sales" in result.stdout
+        assert "backend/sales" in result.stdout
         assert NEXT in result.stdout
+
+    def test_an_area_under_the_old_services_folder_is_no_service_area(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        later = "T10.03"
+        tickets = {
+            **GRAPH["tickets"],
+            later: {"deps": [], "external": [], "area": "backend/services/sales", "size": "S"},
+        }
+        (tmp_path / "graph.json").write_text(json.dumps({"tickets": tickets}), encoding="utf-8")
+        open_ticket(main, NEXT)
+        result = run(main, "check", "--ticket", later)
+        assert "backend/services/sales" not in result.stdout
+        assert "area lock" not in result.stdout

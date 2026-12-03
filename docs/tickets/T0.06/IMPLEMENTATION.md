@@ -61,7 +61,7 @@
 
 ## <a id="d3"></a>D3: When the `_key` check runs
 
-**Chosen:** a `model_validator(mode="before")` on the raw input · **Where:** [`config_section.py:38`](../../../backend/shared/config/src/erp_config/models/config_section.py#L38) · **Source:** K14
+**Chosen:** a `model_validator(mode="before")` on the raw input · **Where:** [`config_section.py:38`](../../../backend/models/src/erp_models/configuration/config_sections/config_section.py#L38) · **Source:** K14
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -74,7 +74,7 @@
 
 ## <a id="d4"></a>D4: How `_key` values are hidden
 
-**Chosen:** wrap `__repr_args__` and replace each `_key` value with `***` · **Where:** [`config_section.py:73`](../../../backend/shared/config/src/erp_config/models/config_section.py#L73) · **Source:** K14
+**Chosen:** wrap `__repr_args__` and replace each `_key` value with `***` · **Where:** [`config_section.py:73`](../../../backend/models/src/erp_models/configuration/config_sections/config_section.py#L73) · **Source:** K14
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -171,7 +171,7 @@
 
 ## <a id="d11"></a>D11: Exception layout and base
 
-**Chosen:** `sections/` and `loading/` sub-packages re-exported by a sorted `__all__`, deriving from `Exception` · **Where:** [`backend/shared/config/src/erp_config/models/exceptions/__init__.py`](../../../backend/shared/config/src/erp_config/models/exceptions/__init__.py) and [`se_app_config_error.py:5`](../../../backend/shared/config/src/erp_config/models/exceptions/loading/se_app_config_error.py#L5) · **Source:** K10
+**Chosen:** `sections/` and `loading/` sub-packages re-exported by a sorted `__all__`, deriving from `Exception` · **Where:** [`backend/models/src/erp_models/exceptions/errors/configuration/__init__.py`](../../../backend/models/src/erp_models/exceptions/errors/configuration/__init__.py) and [`se_app_config_error.py:5`](../../../backend/shared/config/src/erp_config/models/exceptions/loading/se_app_config_error.py#L5) · **Source:** K10
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -208,7 +208,7 @@
 | A separate `helpers.py` | Allowed by AGENT.md | One more file per folder. Not chosen by the workers |
 | Fixture files on disk | Readable YAML | The cases would sit away from their assertions |
 
-Other test choices: [`test_json_lines_formatter.py:12`](../../../backend/shared/logging/tests/formatters/test_json_lines_formatter.py#L12) builds real `LogRecord` objects, which tests the formatter alone, where a logger with a handler would also cover wiring. [`test_logging_setup.py:51`](../../../backend/shared/logging/tests/setup/test_logging_setup.py#L51) checks the tags in the JSON values, so it does not depend on the key names. [`test_config_section.py:47`](../../../backend/shared/config/tests/models/config_section/test_config_section.py#L47) expects pydantic's `ValidationError` on assigning to a frozen model.
+Other test choices: [`test_json_lines_formatter.py:12`](../../../backend/shared/logging/tests/formatters/test_json_lines_formatter.py#L12) builds real `LogRecord` objects, which tests the formatter alone, where a logger with a handler would also cover wiring. [`test_logging_setup.py:51`](../../../backend/shared/logging/tests/setup/test_logging_setup.py#L51) checks the tags in the JSON values, so it does not depend on the key names. [`test_config_section.py:47`](../../../backend/models/tests/configuration/config_sections/test_config_section.py#L47) expects pydantic's `ValidationError` on assigning to a frozen model.
 
 **Trade-off:** readability against strict conventions.
 

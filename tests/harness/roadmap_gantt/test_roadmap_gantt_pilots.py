@@ -23,7 +23,7 @@ class TestRoadmapGanttPilots:
         result = run_script(SCRIPT, repo, "pilots", "--phase", "P1", "--json")
         assert result.returncode == 0, result.stderr
         assert json.loads(result.stdout) == [
-            {"kind": "🐳 service image", "pilot": "T1.01", "areas": ["backend/services/svc1"], "others": []},
+            {"kind": "🐳 service image", "pilot": "T1.01", "areas": ["backend/svc1"], "others": []},
             {"kind": "🧩 shared library", "pilot": "T1.03", "areas": ["backend/shared/lib1"], "others": []},
         ]
 
@@ -33,10 +33,7 @@ class TestRoadmapGanttPilots:
         assert result.returncode == 0, result.stderr
         assert "T1.02" not in result.stdout
         assert "🖥️ front end" not in result.stdout
-        assert (
-            result.stdout.splitlines()[1]
-            == "T1.01 · 🐳 service image · backend/services/svc1 · then 0 other(s) of that kind"
-        )
+        assert result.stdout.splitlines()[1] == "T1.01 · 🐳 service image · backend/svc1 · then 0 other(s) of that kind"
 
     def test_a_kind_is_rehearsed_once_one_of_its_tickets_is_merged(self, tmp_path: Path) -> None:
         repo = make_roadmap_repo(tmp_path)

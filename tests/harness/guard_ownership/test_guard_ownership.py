@@ -27,7 +27,7 @@ class TestGuardOwnership:
 
     def test_a_write_under_an_owned_folder_is_allowed(self, tmp_path: Path) -> None:
         team = make_team(tmp_path)
-        target = team["tree"] / "backend" / "services" / "orders" / "src" / "deep" / "order.py"
+        target = team["tree"] / "backend" / "orders" / "src" / "deep" / "order.py"
         assert guard("Write", target, team["tree"]) == {}
         assert read_blockers(team["main"]) == []
 
@@ -72,7 +72,7 @@ class TestGuardOwnership:
 
     def test_a_path_outside_the_worktree_is_denied_and_recorded(self, tmp_path: Path) -> None:
         team = make_team(tmp_path)
-        target = team["main"] / "backend" / "services" / "orders" / "order.py"
+        target = team["main"] / "backend" / "orders" / "order.py"
         decision = guard("Write", target, team["tree"])
         assert str(target) in reason(decision)
         entries = read_blockers(team["main"])
@@ -89,7 +89,7 @@ class TestGuardOwnership:
     @pytest.mark.parametrize("tool", TOOLS)
     def test_every_write_tool_is_allowed_on_an_owned_file(self, tmp_path: Path, tool: str) -> None:
         team = make_team(tmp_path)
-        assert guard(tool, team["tree"] / "backend" / "services" / "orders" / "x.py", team["tree"]) == {}
+        assert guard(tool, team["tree"] / "backend" / "orders" / "x.py", team["tree"]) == {}
 
     def test_a_plain_checkout_allows_anything_and_writes_nothing(self, tmp_path: Path) -> None:
         main = make_main(tmp_path)
@@ -105,13 +105,13 @@ class TestGuardOwnership:
     def test_a_marker_without_a_team_record_denies_the_write(self, tmp_path: Path) -> None:
         team = make_team(tmp_path)
         team["record"].unlink()
-        decision = guard("Write", team["tree"] / "backend" / "services" / "orders" / "x.py", team["tree"])
+        decision = guard("Write", team["tree"] / "backend" / "orders" / "x.py", team["tree"])
         assert reason(decision)
 
     def test_an_unreadable_team_record_denies_the_write(self, tmp_path: Path) -> None:
         team = make_team(tmp_path)
         team["record"].write_text("{not json", encoding="utf-8")
-        decision = guard("Write", team["tree"] / "backend" / "services" / "orders" / "x.py", team["tree"])
+        decision = guard("Write", team["tree"] / "backend" / "orders" / "x.py", team["tree"])
         assert reason(decision)
 
     def test_a_record_with_no_entry_for_the_role_denies_the_write(self, tmp_path: Path) -> None:
@@ -119,7 +119,7 @@ class TestGuardOwnership:
         data = json.loads(team["record"].read_text(encoding="utf-8"))
         del data["ownership"]["Backend Engineer"]
         team["record"].write_text(json.dumps(data), encoding="utf-8")
-        decision = guard("Write", team["tree"] / "backend" / "services" / "orders" / "x.py", team["tree"])
+        decision = guard("Write", team["tree"] / "backend" / "orders" / "x.py", team["tree"])
         assert reason(decision)
 
     @pytest.mark.parametrize("payload", ["", "   ", "not json", "[]", "{}", '{"tool_name": "Write"}'])

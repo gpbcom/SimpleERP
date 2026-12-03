@@ -15,24 +15,23 @@ from erp_ci.commands.ci_command import CiCommand
 class ExportOpenapiCommand(CiCommand):
     """The command ``export_openapi.py``: write the committed OpenAPI document of a service (REQ-T05-01, D406).
 
-    Write the committed OpenAPI document of a service (REQ-T05-01, D406, D419).
-
-    Usage:
-        uv run --package <service> python .github/scripts/api/export_openapi.py <service folder>
-
-    A service has no command line: its FastAPI application serves its OpenAPI, and this script writes the committed
-    copy. It finds the one package of ``<service folder>/src/``, changes the working folder to the service folder,
-    imports ``<package>.api.app_factory``, calls ``AppFactory.create()`` and writes ``app.openapi()`` to ``<service
-    folder>/openapi.json``, indented, unescaped, in UTF-8 and ending with a newline.
-
-    It prints ``Wrote <service folder>/openapi.json.`` and exits 0. It exits 2 with one line on stderr for a missing
-    argument, a folder without exactly one package, or a failed import or factory. It never prints the document.
-
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
         logger (Logger): Logger instance.
 
     Notes:
+        Usage:
+            uv run --package <service> python .github/scripts/api/export_openapi.py <service folder>
+
+        A service has no command line: its FastAPI application serves its OpenAPI, and this script writes the committed
+        copy. It finds the one package of ``<service folder>/src/``, changes the working folder to the service folder,
+        imports ``<package>.api.app_factory``, calls ``AppFactory.create()`` and writes ``app.openapi()`` to ``<service
+        folder>/openapi.json``, indented, unescaped, in UTF-8 and ending with a newline.
+
+        It prints ``Wrote <service folder>/openapi.json.`` and exits 0. It exits 2 with one line on stderr for a missing
+        argument, a folder without exactly one package, or a failed import or factory. It never prints the document.
+
+
         It prints ``Wrote <service folder>/openapi.json.`` and exits 0. It exits 2 with one line on stderr for a
         missing argument, a folder without exactly one package, or a failed import or factory. It never prints the
         document.

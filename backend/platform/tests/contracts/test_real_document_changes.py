@@ -8,7 +8,7 @@ from typing import Dict, List, Tuple
 from pydantic import JsonValue
 
 from erp_models.outputs.contracts.enums import ContractChangeKind
-from erp_platform.service.contract.contract_service import ContractService
+from erp_platform.service.contract.contract import ContractService
 
 
 class TestRealDocumentChanges:

@@ -9,7 +9,7 @@ from typing import Optional
 from pydantic import Field
 
 # First-party imports
-from erp_models.configuration.config_section import ConfigSection
+from erp_models.configuration.config_sections.config_section import ConfigSection
 
 
 class SampleMailSection(ConfigSection):

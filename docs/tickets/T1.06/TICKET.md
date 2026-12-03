@@ -12,7 +12,7 @@
 ## What it delivers
 
 - The private repository of the closed service, laid out as [📜 D438 Repository layout](../../specs/06-decisions/technical/d438-repository-layout.md) and coded to `AGENT.md`, as [Repository layout](../../technical/architecture/repository-layout.md): the closed hosted services live outside this repository.
-- The `devops` service (`backend/services/devops` of that private repository), with its lifecycle and its configuration.
+- The `devops` service (`backend/devops` of that private repository), with its lifecycle and its configuration.
 - The models of [🗃️ E-F25-01 Bug or feature request](../../specs/02-functional/f25-devops-agents/data/e-f25-01-bug-or-feature-request.md), [🗃️ E-F25-02 USER feature](../../specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md), [🗃️ E-F25-03 USER ticket](../../specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md), [🗃️ E-F25-09 Request status](../../specs/02-functional/f25-devops-agents/data/e-f25-09-request-status.md) and [🗃️ E-F25-12 Vulnerability case](../../specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md).
 - A CI check that no AGPL source of SimpleERP is copied into the closed service, as [Supply chain and licences](../../technical/security/supply-chain-and-licences.md#target-design-specified-in-gh-2-not-built-yet): "CI checks that no AGPL source is copied into them".
 
@@ -34,7 +34,7 @@
 
 ## Screens touched
 
-- ➖ No screen: a Python service skeleton and its models in `backend/services/devops`, with no front end (the intake screens belong to ticket T1.09).
+- ➖ No screen: a Python service skeleton and its models in `backend/devops`, with no front end (the intake screens belong to ticket T1.09).
 
 ## Budgets touched
 
@@ -56,7 +56,7 @@
 
 ## Assumptions
 
-- The phase page says the closed code lives in a separate private repository and the ticket graph names its folder `backend/services/devops`; the work is built in that repository's layout, and its tooling and CI hosting are not settled by the specifications.
+- The phase page says the closed code lives in a separate private repository and the ticket graph names its folder `backend/devops`; the work is built in that repository's layout, and its tooling and CI hosting are not settled by the specifications.
 - The entity pages give few fields (E-F25-01: company, reporter, kind, text), so each model carries only the fields its page lists; none is invented.
 - The boundary check's method (for example comparing files against SimpleERP sources) is not specified; the planner picks the most conservative one, and it must fail on a copied SimpleERP file.
 - The roadmap row carries anchors by ticket (`#t1-06`) and sprint (`#s05`); the epic link uses the table anchor `#epics`.

@@ -36,11 +36,11 @@ The limit is 5 Python files a folder, `__init__.py` and `conftest.py` left out, 
 
 | Folder | Python files | Open tickets adding files |
 | --- | --- | --- |
-| `backend/models/src/erp_models/errors/catalogs/exceptions` | 4 of 5 | none |
-| `backend/models/src/erp_models/errors/entries/exceptions` | 5 of 5 | none |
-| `backend/models/src/erp_models/events/exceptions/fields` | 5 of 5 | none |
+| `backend/models/src/erp_models/errors/error_catalogs/exceptions` | 4 of 5 | none |
+| `backend/models/src/erp_models/errors/error_code_entries/exceptions` | 5 of 5 | none |
+| `backend/models/src/erp_models/events/event_envelopes/exceptions/fields` | 5 of 5 | none |
 | `backend/models/src/erp_models/ids/exceptions` | 4 of 5 | none |
-| `backend/models/src/erp_models/money/exceptions` | 4 of 5 | none |
+| `backend/models/src/erp_models/money/money/exceptions` | 4 of 5 | none |
 | `backend/models/tests/catalogs/yaml_catalog` | 4 of 5 | none |
 | `backend/platform/src/erp_platform/models/problems/exceptions` | 5 of 5 | none |
 | `backend/shared/config/src/erp_config/models/exceptions/loading` | 5 of 5 | none |

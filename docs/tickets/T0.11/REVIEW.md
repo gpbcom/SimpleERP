@@ -23,9 +23,9 @@ The repository-wide checks also pass: ruff check, ruff format (68 files), mypy, 
 ## Look at first
 
 - **How a call is admitted** (`_admit`, `_stop_or_flag`): a spent budget, a refused reservation and an unreachable server each decide between stopping and flagging, depending on `legal_duty`. Read this line by line. It is where the BR-F22-06 bypass lives: `backend/shared/metering/src/erp_metering/service/metering/metering_client.py`.
-- **Company data isolation:** the outbox envelope takes its `company_id` from `PaidCall.company_id`, which the caller supplies, not from the company context library: `backend/shared/metering/src/erp_metering/storage/events/usage_event_writer.py`, `backend/shared/metering/src/erp_metering/models/calls/paid_call.py`.
-- **The event write:** each event is committed in its own sqlite transaction, apart from the caller's transaction. If that write fails after the work succeeded, `call()` raises and the work's result is lost: `backend/shared/metering/src/erp_metering/storage/events/usage_event_writer.py`, `backend/shared/metering/src/erp_metering/service/metering/metering_client.py`.
-- **Failure mapping and logs:** check that no cost or body reaches the logs: `backend/shared/metering/src/erp_metering/storage/servers/metering_server_repository.py`.
+- **Company data isolation:** the outbox envelope takes its `company_id` from `PaidCall.company_id`, which the caller supplies, not from the company context library: `backend/shared/metering/src/erp_metering/storage/usage_events/usage_event_writer.py`, `backend/models/src/erp_models/schema/paid_calls/paid_call.py`.
+- **The event write:** each event is committed in its own sqlite transaction, apart from the caller's transaction. If that write fails after the work succeeded, `call()` raises and the work's result is lost: `backend/shared/metering/src/erp_metering/storage/usage_events/usage_event_writer.py`, `backend/shared/metering/src/erp_metering/service/metering/metering_client.py`.
+- **Failure mapping and logs:** check that no cost or body reaches the logs: `backend/shared/metering/src/erp_metering/storage/metering_servers/metering_server.py`.
 
 ## Assumptions accepted
 

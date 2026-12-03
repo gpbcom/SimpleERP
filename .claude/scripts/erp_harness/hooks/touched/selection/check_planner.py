@@ -12,6 +12,7 @@ from erp_harness.checks.check_tools import CheckTools
 from erp_harness.hooks.touched.models.planned_check import PlannedCheck
 from erp_harness.hooks.touched.selection.check_selectors import CheckSelectors
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
+from erp_harness.models.json_types import JsonTypes
 
 
 class CheckPlanner:
@@ -21,7 +22,7 @@ class CheckPlanner:
         CATALOGUE (str): The catalogue, relative to the worktree.
         DOCUMENTATION (re.Pattern[str]): A file of documentation: Markdown, ``docs/``, a ``README``, a ``.graphify/``
             graph.
-        EMPTY_CATALOGUE (Dict[str, object]): The catalogue when none can be found.
+        EMPTY_CATALOGUE (JsonTypes.Object): The catalogue when none can be found.
         fallback_catalogue (Path): The catalogue beside the hook, read when the worktree has none.
         selectors (CheckSelectors): The selectors of the rules.
         logger (Logger): Logger instance.
@@ -42,7 +43,7 @@ class CheckPlanner:
 
     CATALOGUE: ClassVar[str] = ".claude/hooks/layer-checks.json"
     DOCUMENTATION: ClassVar[re.Pattern[str]] = re.compile(r"\.md$|^docs/|(^|/)README[^/]*$|(^|/)\.graphify/")
-    EMPTY_CATALOGUE: ClassVar[Dict[str, object]] = {"max_blocks": 2, "rules": []}
+    EMPTY_CATALOGUE: ClassVar[JsonTypes.Object] = {"max_blocks": 2, "rules": []}
 
     def __init__(self, fallback_catalogue: Path, selectors: CheckSelectors, logger: Optional[Logger] = None) -> None:
         """Create the planner.
@@ -103,19 +104,19 @@ class CheckPlanner:
     # Publicly Exposed Methods #
     ############################
 
-    def catalogue(self, top: Path) -> Dict[str, object]:
+    def catalogue(self, top: Path) -> JsonTypes.Object:
         """Load the catalogue of the worktree, else the one beside the hook.
 
         Args:
             top (Path): The worktree.
 
         Returns:
-            Dict[str, object]: The catalogue: ``max_blocks`` and ``rules``.
+            JsonTypes.Object: The catalogue: ``max_blocks`` and ``rules``.
         """
         for path in (top / self.CATALOGUE, self.fallback_catalogue):
             if path.is_file():
                 self.logger.debug("Read the catalogue %s.", path)
-                loaded: Dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+                loaded: JsonTypes.Object = json.loads(path.read_text(encoding="utf-8"))
                 return loaded
         return dict(self.EMPTY_CATALOGUE)
 
@@ -144,13 +145,13 @@ class CheckPlanner:
         return bool(tests) and all(pattern.search(name) or name.endswith(".md") for name in files)
 
     def plan_commands(
-        self, root: Path, rules: List[Dict[str, object]], files: List[str], checks: Optional[CheckTools] = None
+        self, root: Path, rules: List[JsonTypes.Object], files: List[str], checks: Optional[CheckTools] = None
     ) -> List[PlannedCheck]:
         """Return the commands to run, in rule order, without duplicates.
 
         Args:
             root (Path): The tree checked.
-            rules (List[Dict[str, object]]): The rules of the catalogue.
+            rules (List[JsonTypes.Object]): The rules of the catalogue.
             files (List[str]): The worker's files.
             checks (Optional[CheckTools]): The parts of the verifier's checks, when given.
 

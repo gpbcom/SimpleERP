@@ -27,24 +27,6 @@ from erp_harness.reports.progress.transcripts.transcript_reader import Transcrip
 class ProgressCommand(HarnessCommand):
     """The command ``progress.py``: report the progress of the running workflow, the timings of a ticket and its events.
 
-    Report the progress of the running Claude Code workflow (ticket harness), exhaustively, with colour icons.
-
-    Usage, from the repository root:
-        python3 .claude/scripts/reports/progress.py watch [--every 120] [--run <run id>]
-        python3 .claude/scripts/reports/progress.py once [--run <run id>]
-        python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write] [--file <PROGRESS.md>]
-        python3 .claude/scripts/reports/progress.py event --ticket <ID> --step <event> --result <result> [--by <who>]
-            [--at <time>]
-        python3 .claude/scripts/reports/progress.py event --ticket <ID> --row "| <event> | <by> | <result> |"
-            [--row ...]
-        python3 .claude/scripts/reports/progress.py review --ticket <ID> --start | --end
-        python3 .claude/scripts/reports/progress.py coordinator --phase P1 [--since <time>] [--until <time>] [--write]
-
-    ``watch`` and ``once`` report the progress of a workflow (TKT-9), ``timings`` measures a ticket from the transcripts
-    of its runs (TKT-10), ``event`` and ``review`` add timed rows to the 📝 Events table of ``PROGRESS.md`` (TKT-10,
-    TKT-18), and ``coordinator`` measures the work of the main session outside the ticket workflows (TKT-30). Running
-    without arguments prints the full usage.
-
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
         STALL_S (int): The seconds without change after which ``watch`` reports a stall and stops.
@@ -56,12 +38,29 @@ class ProgressCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Report the progress of the running Claude Code workflow (ticket harness), exhaustively, with colour icons.
+
+        Usage, from the repository root:
+            python3 .claude/scripts/reports/progress.py watch [--every 120] [--run <run id>]
+            python3 .claude/scripts/reports/progress.py once [--run <run id>]
+            python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write] [--file <PROGRESS.md>]
+            python3 .claude/scripts/reports/progress.py event --ticket <ID> --step <event> --result <result> [--by <who>]
+                [--at <time>]
+            python3 .claude/scripts/reports/progress.py event --ticket <ID> --row "| <event> | <by> | <result> |"
+                [--row ...]
+            python3 .claude/scripts/reports/progress.py review --ticket <ID> --start | --end
+            python3 .claude/scripts/reports/progress.py coordinator --phase P1 [--since <time>] [--until <time>] [--write]
+
+        ``watch`` and ``once`` report the progress of a workflow (TKT-9), ``timings`` measures a ticket from the transcripts
+        of its runs (TKT-10), ``event`` and ``review`` add timed rows to the 📝 Events table of ``PROGRESS.md`` (TKT-10,
+        TKT-18), and ``coordinator`` measures the work of the main session outside the ticket workflows (TKT-30). Running
+        without arguments prints the full usage.
         - ``watch`` and ``once`` print the report relayed to the person every two minutes during a ticket run (TKT-9):
           ``ProgressReport``, the one template ``tickets.py watch`` prints too, for the milestone of the run's ticket.
         - ``timings``, ``event``, ``review`` and ``coordinator`` write the figures and the rows of TKT-10, TKT-18 and
           TKT-30.
         - It exits 2 on wrong arguments, 1 when no workflow is found or a run stalls, and 0 otherwise.
-    """
+    """  # noqa: E501
 
     USAGE: ClassVar[
         str
@@ -143,17 +142,39 @@ bars 🟦 in progress 🟩 complete ▫️ left.
     ############################
 
     def _option(self, args: List[str], name: str) -> str:
-        """Return the value that follows an option, empty when the option is missing or last."""
+        """Return the value that follows an option, empty when the option is missing or last.
+
+        Args:
+            args (List[str]): The command line arguments.
+            name (str): The option to look for.
+
+        Returns:
+            str: The value that follows the option, or an empty string.
+        """
         return args[args.index(name) + 1] if name in args and args.index(name) + 1 < len(args) else ""
 
     def _refuse(self, usage: str) -> int:
-        """Print a usage to stderr and return the exit code of wrong arguments."""
+        """Print a usage to stderr and return the exit code of wrong arguments.
+
+        Args:
+            usage (str): The usage text to print.
+
+        Returns:
+            int: The exit code of wrong arguments, 2.
+        """
         self.logger.info("Refused the arguments of progress.py.")
         print(usage, file=sys.stderr)
         return 2
 
     def _timings(self, args: List[str]) -> int:
-        """Print or write the timings of a ticket."""
+        """Print or write the timings of a ticket.
+
+        Args:
+            args (List[str]): The arguments after the sub-command.
+
+        Returns:
+            int: The exit code of the command.
+        """
         ticket = args[args.index("--ticket") + 1] if "--ticket" in args else ""
         if not self.TICKET_PATTERN.fullmatch(ticket):
             return self._refuse(self.TIMINGS_USAGE)
@@ -166,7 +187,14 @@ bars 🟦 in progress 🟩 complete ▫️ left.
         return 0
 
     def _coordinator(self, args: List[str]) -> int:
-        """Print or write the coordinator's work of a phase."""
+        """Print or write the coordinator's work of a phase.
+
+        Args:
+            args (List[str]): The arguments after the sub-command.
+
+        Returns:
+            int: The exit code of the command.
+        """
         phase = self._option(args, "--phase")
         if not self.PHASE_PATTERN.fullmatch(phase):
             return self._refuse(self.COORDINATOR_USAGE)
@@ -195,7 +223,14 @@ bars 🟦 in progress 🟩 complete ▫️ left.
         return 0
 
     def _record(self, args: List[str]) -> int:
-        """Run ``event``, ``review`` or ``coordinator``: what the progress script records besides the timings."""
+        """Run ``event``, ``review`` or ``coordinator``: what the progress script records besides the timings.
+
+        Args:
+            args (List[str]): The command line arguments, sub-command first.
+
+        Returns:
+            int: The exit code of the command.
+        """
         command = args[0]
         if command == "coordinator":
             return self._coordinator(args)

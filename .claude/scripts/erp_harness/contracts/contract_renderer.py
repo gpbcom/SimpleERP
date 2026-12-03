@@ -5,6 +5,9 @@ import json
 from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class ContractRenderer:
     r"""Render a work contract as the Markdown comment of its ticket, and read it back.
@@ -40,36 +43,36 @@ class ContractRenderer:
     # Internal Helpers Methods #
     ############################
 
-    def _cell(self, value: object) -> str:
+    def _cell(self, value: JsonTypes.Value) -> str:
         """Make a value safe for a Markdown table cell.
 
         Args:
-            value (object): The value to show.
+            value (JsonTypes.Value): The value to show.
 
         Returns:
             str: The text, with the pipe escaped and line breaks folded.
         """
         return str(value).replace("|", "\\|").replace("\n", " ")
 
-    def _names(self, value: object) -> List[str]:
+    def _names(self, value: JsonTypes.Value) -> List[str]:
         """Read a list of strings from a contract field.
 
         Args:
-            value (object): A list, or anything else.
+            value (JsonTypes.Value): A list, or anything else.
 
         Returns:
             List[str]: The items as text, empty when the value is no list.
         """
         return [str(item) for item in value] if isinstance(value, list) else []
 
-    def _records(self, value: object) -> List[Dict[str, object]]:
+    def _records(self, value: JsonTypes.Value) -> List[JsonTypes.Object]:
         """Read a list of records from a contract field.
 
         Args:
-            value (object): A list of dictionaries, or anything else.
+            value (JsonTypes.Value): A list of dictionaries, or anything else.
 
         Returns:
-            List[Dict[str, object]]: The dictionaries, empty when the value is no list.
+            List[JsonTypes.Object]: The dictionaries, empty when the value is no list.
         """
         return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
@@ -84,11 +87,11 @@ class ContractRenderer:
         """
         return [f"- {item}" for item in items] if items else ["- None."]
 
-    def _file_rows(self, contract: Dict[str, object]) -> List[str]:
+    def _file_rows(self, contract: JsonTypes.Object) -> List[str]:
         """Write one table row per file of the study note and of the ownership map.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
 
         Returns:
             List[str]: The rows, files sorted, each with its owner, its gap or its overlap.
@@ -115,11 +118,11 @@ class ContractRenderer:
             rows.append(f"| {self._cell(path)} | {self._cell(status)} |")
         return rows
 
-    def _flag_line(self, flag: Dict[str, object]) -> str:
+    def _flag_line(self, flag: JsonTypes.Object) -> str:
         """Write one flag as a bullet.
 
         Args:
-            flag (Dict[str, object]): The flag.
+            flag (JsonTypes.Object): The flag.
 
         Returns:
             str: The bullet, with the acceptance and its reason when the flag is accepted.
@@ -134,11 +137,11 @@ class ContractRenderer:
     # Publicly Exposed Methods #
     ############################
 
-    def render_markdown(self, contract: Dict[str, object]) -> str:
+    def render_markdown(self, contract: JsonTypes.Object) -> str:
         """Render a contract as the Markdown comment of its ticket.
 
         Args:
-            contract (Dict[str, object]): The contract.
+            contract (JsonTypes.Object): The contract.
 
         Returns:
             str: The comment, ending with the work-contract marker that holds the contract as JSON.
@@ -193,14 +196,14 @@ class ContractRenderer:
         self.logger.debug("Rendered the contract of ticket %s in %d lines.", contract.get("ticket"), len(lines))
         return "\n".join(lines)
 
-    def read_markdown(self, text: str) -> Optional[Dict[str, object]]:
+    def read_markdown(self, text: str) -> Optional[JsonTypes.Object]:
         """Read the contract back from the comment that holds it.
 
         Args:
             text (str): The text of a comment.
 
         Returns:
-            Optional[Dict[str, object]]: The contract, or None when the text has no marker or its JSON is unreadable.
+            Optional[JsonTypes.Object]: The contract, or None when the text has no marker or its JSON is unreadable.
         """
         start = text.rfind(self.MARKER + "\n")
         if start < 0:

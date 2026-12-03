@@ -7,6 +7,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Pattern, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.parsing.progress_text import ProgressText
 
 
@@ -88,14 +89,14 @@ class EventReader:
             )
         return found
 
-    def event_facts(self, rows: List[Dict[str, str]]) -> Dict[str, object]:
+    def event_facts(self, rows: List[Dict[str, str]]) -> JsonTypes.Object:
         """Count each kind of event, the blocking findings and blocked files, and the person's waiting times.
 
         Args:
             rows (List[Dict[str, str]]): The rows.
 
         Returns:
-            Dict[str, object]: Count each kind of event, the blocking findings and blocked files, and the person's waiting times.
+            JsonTypes.Object: Count each kind of event, the blocking findings and blocked files, and the person's waiting times.
         """  # noqa: E501
         counts: Dict[str, int] = {name: 0 for name, _ in self.EVENT_KINDS}
         blocking = 0
@@ -146,15 +147,15 @@ class EventReader:
                 text = row["event"] if len(row["event"]) <= 220 else row["event"][:220].rsplit(" ", 1)[0] + " …"
                 person.append(f"{row['time']} {text}")
         return {
-            "counts": counts,
+            "counts": counts,  # type: ignore
             "blocking_findings": blocking,
             "blocked_files": blocked_files,
             "verify_failed": verify_failed,
-            "person_actions": person,
-            "harness_waits": harness_waits,
+            "person_actions": person,  # type: ignore
+            "harness_waits": harness_waits,  # type: ignore
             "plan_wait_min": plan_wait,
-            "code_review_wait_min": review_waits,
-            "code_review_min": review_times,
+            "code_review_wait_min": review_waits,  # type: ignore
+            "code_review_min": review_times,  # type: ignore
         }
 
     def follow_ups(self, text: str) -> Tuple[int, int]:

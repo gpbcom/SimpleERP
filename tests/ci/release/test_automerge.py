@@ -29,7 +29,7 @@ class TestAutomerge:
     SCAN: ClassVar[str] = "images / scan-dependencies"
 
     def ticket_with_runs(self, runs: List[Dict[str, JsonValue]]) -> Dict[str, JsonValue]:
-        case = scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN)
+        case = scenario("feature/tickets", "develop", ["backend/sales/x.py"], self.GREEN)
         case["check_runs"] = [check_run(1, "result", "success"), *runs]
         return case
 
@@ -78,9 +78,7 @@ class TestAutomerge:
         assert not calls_to(calls, "pr", "merge")
 
     def test_a_ticket_is_merged_into_develop_and_its_branch_deleted(self, tmp_path: Path) -> None:
-        calls = run_automerge(
-            tmp_path, scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN)
-        )
+        calls = run_automerge(tmp_path, scenario("feature/tickets", "develop", ["backend/sales/x.py"], self.GREEN))
         [merge] = calls_to(calls, "pr", "merge")
         assert merge["token"] == GITHUB_TOKEN
         assert "T0.10: merge feature/tickets into develop (#12)" in argv(merge)
@@ -89,7 +87,7 @@ class TestAutomerge:
         assert calls.index(merge) < calls.index(delete)
 
     def test_a_ticket_merged_by_the_workflow_closes_its_issues_itself(self, tmp_path: Path) -> None:
-        case = scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN)
+        case = scenario("feature/tickets", "develop", ["backend/sales/x.py"], self.GREEN)
         case["closing"] = [214, 217]
         calls = run_automerge(tmp_path, case)
         [merge] = calls_to(calls, "pr", "merge")
@@ -107,7 +105,7 @@ class TestAutomerge:
         assert not [call for call in calls if "state=closed" in argv(call)]
 
     def test_a_branch_that_moved_after_the_merge_is_kept(self, tmp_path: Path) -> None:
-        case = scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN, ref_sha="c" * 40)
+        case = scenario("feature/tickets", "develop", ["backend/sales/x.py"], self.GREEN, ref_sha="c" * 40)
         calls = run_automerge(tmp_path, case)
         assert calls_to(calls, "pr", "merge")
         assert not [call for call in calls if "DELETE" in argv(call)]
@@ -123,7 +121,7 @@ class TestAutomerge:
         assert [call for call in calls if "DELETE" in argv(call)]
 
     def test_a_draft_pull_request_is_never_merged(self, tmp_path: Path) -> None:
-        case = scenario("feature/tickets", "develop", ["backend/services/sales/x.py"], self.GREEN, is_draft=True)
+        case = scenario("feature/tickets", "develop", ["backend/sales/x.py"], self.GREEN, is_draft=True)
         calls = run_automerge(tmp_path, case)
         assert not calls_to(calls, "pr", "merge")
         assert not calls_to(calls, "pr", "edit")

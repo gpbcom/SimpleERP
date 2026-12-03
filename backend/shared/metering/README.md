@@ -85,7 +85,7 @@ sequenceDiagram
 
 One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_client.py), in this order:
 
-1. **Check.** The client asks the server whether the budget of the [`PaidCall`](../../models/src/erp_models/schema/requests/metering/paid_call.py)
+1. **Check.** The client asks the server whether the budget of the [`PaidCall`](../../models/src/erp_models/schema/paid_calls/paid_call.py)
    has room (`POST /v1/budget-checks`). A spent budget raises
    [`SEMeteringBudgetExhaustedError`](../../models/src/erp_models/exceptions/errors/metering_errors.py)
    unless the call has a legal duty, which is flagged `over_budget` and goes on.
@@ -97,11 +97,11 @@ One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_c
    reservation is released (`DELETE /v1/reservations/{id}`), a warning is logged and the error is raised unchanged.
 5. **Settle.** The real cost is sent (`POST /v1/reservations/{id}/settlement`). If the settlement fails, a warning is
    logged, and the call still returns its result and still writes its event.
-6. **Emit.** [`UsageEventWriter`](src/erp_metering/storage/events/usage_event_writer.py) wraps the
-   [`UsageEvent`](../../models/src/erp_models/events/metering/usage_event.py) in an `EventEnvelope` of type `metering.usage` and adds
+6. **Emit.** [`UsageEventWriter`](src/erp_metering/storage/usage_events/usage_event_writer.py) wraps the
+   [`UsageEvent`](../../models/src/erp_models/events/usage_events/usage_event.py) in an `EventEnvelope` of type `metering.usage` and adds
    it to the [outbox](../outbox/README.md) in its own transaction. Only identifiers are logged, never the cost.
 
-The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/servers/metering_server_repository.py), an
+The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/metering_servers/metering_server.py), an
 `httpx` client for the four routes.
 
 | Method and path | Use |
@@ -132,10 +132,11 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/metering
 backend/shared/metering/
 ├── pyproject.toml                        # The uv package erp-metering (erp-models, erp-outbox, httpx)
 ├── src/erp_metering/
-│   ├── storage/
-│   │   ├── servers/                      # MeteringServerRepository, the HTTP client of the server
-│   │   └── events/                       # UsageEventWriter, writes through the outbox
-│   └── service/metering/                 # MeteringClient, the flow
+│   ├── service/
+│   │   └── metering/                     # MeteringClient, the flow of one paid call
+│   └── storage/
+│       ├── metering_servers/             # MeteringServerRepository, the HTTP client of the server
+│       └── usage_events/                 # UsageEventWriter, writes through the outbox
 └── tests/                                # Mirrors src/erp_metering/, with a stand-in metering server in stand_in/
 ```
 

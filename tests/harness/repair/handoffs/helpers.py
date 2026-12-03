@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[4]
 REPAIR = ROOT / ".claude" / "scripts" / "repair" / "repair.py"
 VERIFICATION = ROOT / ".claude" / "scripts" / "verification" / "verification.py"
@@ -51,7 +54,7 @@ def commit_files(repo: Path, files: Dict[str, str], message: str) -> str:
     return git(repo, "rev-parse", "HEAD")
 
 
-def run_script(script: Path, repo: Path, *args: str) -> Tuple[int, Dict[str, object]]:
+def run_script(script: Path, repo: Path, *args: str) -> Tuple[int, JsonTypes.Object]:
     """Run a harness script in ``repo`` and return its exit code and its last JSON line."""
     done = subprocess.run(
         [sys.executable, str(script), *args],
@@ -94,7 +97,7 @@ def a_started_cycle(tmp_path: Path) -> Tuple[Path, str]:
         ),
         encoding="utf-8",
     )
-    findings: List[Dict[str, object]] = [
+    findings: List[JsonTypes.Object] = [
         {
             "file": SOURCE_FILE,
             "line": 2,
@@ -130,12 +133,12 @@ def a_started_cycle(tmp_path: Path) -> Tuple[Path, str]:
     return repo, candidate
 
 
-def hand_off(repo: Path, role: str, base: str) -> Tuple[int, Dict[str, object]]:
+def hand_off(repo: Path, role: str, base: str) -> Tuple[int, JsonTypes.Object]:
     """Hand off the role's repair commits, from ``base`` to the current head."""
     head = git(repo, "rev-parse", "HEAD")
     return run_script(REPAIR, repo, "handoff", "--ticket", TICKET, "--role", role, "--base", base, "--head", head)
 
 
-def show_status(repo: Path) -> Tuple[int, Dict[str, object]]:
+def show_status(repo: Path) -> Tuple[int, JsonTypes.Object]:
     """Return the output of ``repair.py status`` for the ticket."""
     return run_script(REPAIR, repo, "status", "--ticket", TICKET)

@@ -2,8 +2,8 @@ import { computed, ref, type ComputedRef } from 'vue'
 
 import { fetchVerifications } from '@/api/agentTeam/agentTeamClient'
 import type { Verification } from '@/api/agentTeam/agentTeamTypes'
-import type { CountChartItem } from '@/components/CountChart.vue'
-import type { KpiItem } from '@/components/KpiStrip.vue'
+import type { CountChartItem } from '@/components/shared/CountChart.vue'
+import type { KpiItem } from '@/components/shared/KpiStrip.vue'
 import type { AgentTeamFacet } from '@/views/agentTeam/shared/list/AgentTeamList.vue'
 import type { AgentTeamPage, AgentTeamQuery } from '@/views/agentTeam/shared/list/useAgentTeamList'
 

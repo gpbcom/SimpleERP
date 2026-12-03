@@ -5,24 +5,20 @@ from pathlib import Path
 from typing import Dict, FrozenSet, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
-# The two layouts of the services, both read while the moves of D576 are under way (T1.37 to T1.44): the D438 one,
-# every folder of ``backend/services/``, and the D576 one, a folder of ``backend/`` that holds a ``Dockerfile``.
-SERVICES_FOLDER = "backend/services"
 BACKEND_FOLDER = "backend"
-# The folders of ``backend/`` that are never a service: the shared models, the shared libraries and the D438 services.
-BACKEND_NON_SERVICE_FOLDERS: FrozenSet[str] = frozenset({"models", "shared", "services"})
+# The folders of ``backend/`` that are never a service: the shared models and the shared libraries.
+BACKEND_NON_SERVICE_FOLDERS: FrozenSet[str] = frozenset({"models", "shared"})
 SERVICE_MARKER = "Dockerfile"
 # The folder of every Python package but the services, as globs: the shared models, the shared libraries, the plugins
 # and the plugin SDK. Each holds one package, ``src/<package>/``, beside its ``tests/``.
 PACKAGE_GLOBS: Tuple[str, ...] = ("backend/models", "backend/shared/*", "plugins/*", "sdk")
 # The paths the folder limit covers, as globs a path is matched against without reading the disk (the harness's
-# ``folder_counts.py`` loads them): the source and the test folders of every package, the services of both layouts
-# included. ``backend/*/src`` also matches ``backend/models/src``, which is covered anyway. The rules that read the
-# disk find the packages with ``package_folders`` instead.
+# ``folder_counts.py`` loads them): the source and the test folders of every package. ``backend/*/src`` also matches
+# ``backend/models/src``, which is covered anyway. The rules that read the disk find the packages with
+# ``package_folders`` instead.
 SOURCE_GLOBS: Tuple[str, ...] = (
     "backend/models/src",
     "backend/shared/*/src",
-    "backend/services/*/src",
     "backend/*/src",
     "plugins/*/src",
     "sdk/src",
@@ -31,7 +27,6 @@ TEST_GLOBS: Tuple[str, ...] = (
     "tests",
     "backend/models/tests",
     "backend/shared/*/tests",
-    "backend/services/*/tests",
     "backend/*/tests",
     "plugins/*/tests",
     "sdk/tests",
@@ -44,29 +39,56 @@ SHARED_LIBRARY_SOURCE_GLOB = "backend/shared/*/src"
 PLUGIN_AND_SDK_SOURCE_GLOBS: Tuple[str, ...] = ("plugins/*/src", "sdk/src")
 # The name of the shared models package, which every package may import.
 SHARED_MODELS_PACKAGE = "erp_models"
-# The workspace packages, by distribution name, not converted to the layout of D576 yet (``enums.py``, exceptions
-# grouped per model, every model in ``erp_models``, one ``<Entity>Service`` and ``<Entity>Repository`` per entity): the
-# rules T1.38 to T1.43 add skip them. Each ticket that converts a package removes its name, and T1.44 removes the list.
-LAYOUT_PENDING: FrozenSet[str] = frozenset(
+# The functions whose signature Python or a third-party base forces to name ``object`` or ``Any`` (D577), by name: the
+# rule of ``Any`` and ``object`` annotations lets these signatures be. Only what cannot be written otherwise is listed.
+FORCED_ANNOTATIONS: FrozenSet[str] = frozenset(
     {
-        "erp-config",
-        "erp-context",
-        "erp-country-rules",
-        "erp-lifecycle",
-        "erp-logging",
-        "erp-metering",
-        "erp-models",
-        "erp-outbox",
-        "erp-testing",
+        "__eq__",  # Python's data model: ``object.__eq__(self, other: object)``.
+        "__ne__",  # Python's data model: ``object.__ne__(self, other: object)``.
+        "__repr_args__",  # Pydantic's ``BaseModel.__repr_args__`` yields ``(Optional[str], object)`` pairs.
+        "log_message",  # ``http.server.BaseHTTPRequestHandler.log_message(self, format, *args: Any)``.
     }
 )
-# The workspace packages, by distribution name, that the rules of T1.38 (``enums.py`` and exceptions grouped per model)
-# still skip. It is empty since T1.41: every open package is converted. T1.44 removes the list.
-SHAPES_PENDING: FrozenSet[str] = frozenset()
-# The packages the entity-layer and shared-name rules of T1.39 skip: every package of ``LAYOUT_PENDING``, and
-# ``devops``, whose ``enums.py`` and grouped exceptions are done (T1.38) but whose services and repositories are
-# converted by T1.40, which removes its name. T1.44 removes the list.
-ENTITY_LAYERS_PENDING: FrozenSet[str] = LAYOUT_PENDING | frozenset({"devops"})
+# The files named after an entity whose own name ends in ``_service``, ``_repository``, ``_store``, ``_response`` or
+# ``_request`` (D579): each path, relative to the root in posix form, with the entity's class name. The rules that name
+# an entity file after its layer leave them alone.
+ENTITY_NAMED_FILES: Dict[str, str] = {
+    "backend/devops/src/erp_devops/models/bug_or_feature_requests/bug_or_feature_request.py": "BugOrFeatureRequest",
+    "backend/devops/tests/models/bug_or_feature_requests/test_bug_or_feature_request.py": "BugOrFeatureRequest",
+    "backend/models/src/erp_models/testing/stand_in/stand_in_request.py": "StandInRequest",
+    "backend/models/tests/testing/stand_in/test_stand_in_request.py": "StandInRequest",
+}
+# The folders below a layer that are about no entity, each with the reason (D580): the entity-folder rule leaves their
+# files alone, and fails on a path here that names no folder. Each path is relative to the root, in posix form. The
+# ``tests/`` folders mirror their ``src/`` ones. Only what D580 names is listed; a kind folder of ``erp_models`` is
+# listed only when the owner says so.
+NO_ENTITY_FOLDERS: Dict[str, str] = {
+    "backend/models/src/erp_models/base": "The base classes of the models are about no entity.",
+    "backend/models/tests/base": "The tests of the base classes of the models are about no entity.",
+    "backend/models/src/erp_models/exceptions/errors": "The error families span entities, each by its domain.",
+    "backend/models/tests/exceptions/errors": "The tests of the error families are about no entity.",
+    "backend/shared/lifecycle/src/erp_lifecycle/runnables": "The runnable base classes are about no entity.",
+    "backend/shared/lifecycle/tests/runnables": "The tests of the runnable base classes are about no entity.",
+    "backend/devops/src/erp_devops/lifecycle/runnables": "The runnables of the service are about no entity.",
+    "backend/devops/tests/lifecycle/runnables": "The tests of the runnables of the service are about no entity.",
+    "backend/devops/src/erp_devops/service/assemblies": "The assemblies build the services of several entities.",
+    "backend/devops/src/erp_devops/service/evaluation_set_builder": "The evaluation sets group runs of every kind.",
+    "backend/devops/src/erp_devops/service/health_data_guard": "The health-data check applies to every company.",
+    "backend/devops/src/erp_devops/service/jobs": "The jobs of the service are about no entity.",
+    "backend/devops/src/erp_devops/service/kpi_calculator": "The KPI figures cover every kind of work.",
+    "backend/devops/src/erp_devops/service/masker": "The masking applies to every company's snapshot.",
+    "backend/devops/src/erp_devops/service/factories": "The concrete factories are about no entity.",
+    "backend/devops/tests/service/assemblies": "The tests of the assemblies are about no entity.",
+    "backend/devops/tests/service/jobs": "The tests of the jobs are about no entity.",
+    "backend/devops/tests/service/factories": "The tests of the concrete factories are about no entity.",
+    "backend/shared/outbox/src/erp_outbox/service/factories": "The concrete factories are about no entity.",
+    "backend/shared/outbox/tests/service/factories": "The tests of the concrete factories are about no entity.",
+    "backend/devops/src/erp_devops/api/exception_handlers": "The exception handlers answer for every entity.",
+    "backend/devops/tests/api/exception_handlers": "The tests of the exception handlers are about no entity.",
+    "backend/platform/src/erp_platform/api/exception_handlers": "The exception handlers answer for every entity.",
+    "backend/platform/tests/api/exception_handlers": "The tests of the exception handlers are about no entity.",
+    "backend/shared/testing/src/erp_testing": "The test support is about no entity.",
+}
 # Each layer, and the layers it may import. A layer may always import itself.
 ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {
     "api": frozenset({"api", "service", "models"}),
@@ -115,27 +137,28 @@ SKIPPED_FOLDERS: FrozenSet[str] = frozenset(
 
 
 def service_folders(root: Path) -> List[Path]:
-    """Return the folder of every service of a tree, in either layout, sorted.
+    """Return the folder of every service of a tree, sorted.
 
-    A service is any folder of ``backend/services/`` (D438), or a folder of ``backend/`` that holds a ``Dockerfile``
-    (D576), but ``models``, ``shared`` and ``services``, hidden folders and ``_`` folders.
+    A service is a folder of ``backend/`` that holds a ``Dockerfile`` (D576).
+
+    Notes:
+        - ``models``, ``shared``, hidden folders and ``_`` folders are never a service.
     """
-    found = [folder for folder in root.glob(f"{SERVICES_FOLDER}/*") if folder.is_dir()]
     backend = root / BACKEND_FOLDER
-    if backend.is_dir():
-        found += [
-            folder
-            for folder in backend.iterdir()
-            if folder.is_dir()
-            and not folder.name.startswith((".", "_"))
-            and folder.name not in BACKEND_NON_SERVICE_FOLDERS
-            and (folder / SERVICE_MARKER).is_file()
-        ]
-    return sorted(found)
+    if not backend.is_dir():
+        return []
+    return sorted(
+        folder
+        for folder in backend.iterdir()
+        if folder.is_dir()
+        and not folder.name.startswith((".", "_"))
+        and folder.name not in BACKEND_NON_SERVICE_FOLDERS
+        and (folder / SERVICE_MARKER).is_file()
+    )
 
 
 def service_source_folders(root: Path) -> List[Path]:
-    """Return the ``src/`` folder of every service of a tree that has one, in either layout."""
+    """Return the ``src/`` folder of every service of a tree that has one."""
     return [source for folder in service_folders(root) if (source := folder / "src").is_dir()]
 
 
@@ -165,22 +188,6 @@ def distribution_name(package_folder: Path) -> Optional[str]:
         project = tomllib.load(handle).get("project", {})
     name = project.get("name") if isinstance(project, dict) else None
     return str(name) if name else None
-
-
-def layout_pending(package_folder: Path) -> bool:
-    """Tell whether a package folder is not converted to the layout of D576 yet: its name is in ``LAYOUT_PENDING``."""
-    return distribution_name(package_folder) in LAYOUT_PENDING
-
-
-def shapes_pending(package_folder: Path) -> bool:
-    """Tell whether a package folder still escapes the rules of T1.38: its name is in ``SHAPES_PENDING``."""
-    return distribution_name(package_folder) in SHAPES_PENDING
-
-
-def layout_converted(package_folder: Path) -> bool:
-    """Tell whether the rules of T1.38 judge a package folder: it has a name not in ``SHAPES_PENDING``."""
-    name = distribution_name(package_folder)
-    return name is not None and name not in SHAPES_PENDING
 
 
 def closed_service(package_folder: Path) -> bool:

@@ -7,7 +7,7 @@
 - **Ticket:** [T0.18](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#s03) in [🛣️ P0: Foundations](../../specs/00-vision/roadmap/phases/01-p0-foundations.md)
 - **Phase:** [🛣️ P0: Foundations](../../specs/00-vision/roadmap/phases/01-p0-foundations.md)
 - **Sprint:** [S03](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#s03), 18 to 29 Jan 2027: The contracts and the shell
-- **Epic:** [E0.4 First service and contracts](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#epics): `backend/services/platform`, its image, its OpenAPI, the contract check, the typed client and the Bruno collection
+- **Epic:** [E0.4 First service and contracts](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#epics): `backend/platform`, its image, its OpenAPI, the contract check, the typed client and the Bruno collection
 
 ## What it delivers
 
@@ -16,7 +16,7 @@
 
 Done when: a removed field fails CI and an added one passes ([REQ-T05-05](../../specs/03-technical/t05-api-and-webhooks/requirements/req-t05-05-contract-tests.md) criteria 1 and 2); a stale document fails CI.
 
-Where: `backend/services/platform`, `.github`.
+Where: `backend/platform`, `.github`.
 
 ## Features, use cases and business rules
 
@@ -35,7 +35,7 @@ Where: `backend/services/platform`, `.github`.
 
 ## Screens touched
 
-- ➖ No screen: the ticket changes `backend/services/platform` and `.github` only, no front end.
+- ➖ No screen: the ticket changes `backend/platform` and `.github` only, no front end.
 
 ## Budgets touched
 
@@ -59,6 +59,6 @@ Where: `backend/services/platform`, `.github`.
 ## Assumptions
 
 - The roadmap gives no anchor per ticket, so the ticket links point to the sprint anchor of its table.
-- Criteria 4 and 5 restate the roadmap's "done when" and the "committed and served" wording; the specifications name no tool or file path for the document or the check, so the plan chooses them within `backend/services/platform` and `.github`.
+- Criteria 4 and 5 restate the roadmap's "done when" and the "committed and served" wording; the specifications name no tool or file path for the document or the check, so the plan chooses them within `backend/platform` and `.github`.
 - REQ-T05-01 criterion 2 (routing behind the gateway) is taken as closed in P2, as the P0 scope table says.
 - T0.14 (the `platform` skeleton) is taken as a prerequisite, since the ticket generates the document from its code.

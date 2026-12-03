@@ -8,6 +8,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 GIT_ENV: Dict[str, str] = {
     "GIT_AUTHOR_NAME": "Test",
     "GIT_AUTHOR_EMAIL": "test@example.com",
@@ -57,7 +60,7 @@ def phase_page(number: int, name: str) -> str:
     """Return a phase page in the roadmap's format: title, note, epics, sprints and ticket rows."""
     sprint = f"S{number + 1:02d}"
     rows = [
-        f"| T{number}.01 Service for {name.lower()} | The `{slug(name)}` service | `backend/services/svc{number}` | "
+        f"| T{number}.01 Service for {name.lower()} | The `{slug(name)}` service | `backend/svc{number}` | "
         "Its tests pass |",
         f"| T{number}.02 Screens for {name.lower()} | The screens | `frontend/backoffice` | Playwright passes |",
     ]
@@ -75,7 +78,7 @@ def phase_page(number: int, name: str) -> str:
             "",
             "| Epic | Name | Delivers | Where | Tickets | Parallel tasks |",
             "| --- | --- | --- | --- | --- | --- |",
-            f"| E{number}.1 | {name} | What P{number} gives | `backend/services/svc{number}` | "
+            f"| E{number}.1 | {name} | What P{number} gives | `backend/svc{number}` | "
             f"3: T{number}.01 to T{number}.03 | Tests, code, documents |",
             "",
             '## <a id="sprints"></a>🗓️ Sprint plan',
@@ -96,11 +99,11 @@ def phase_page(number: int, name: str) -> str:
     )
 
 
-def graph() -> Dict[str, object]:
-    tickets: Dict[str, Dict[str, object]] = {}
+def graph() -> JsonTypes.Object:
+    tickets: Dict[str, JsonTypes.Object] = {}
     for number in range(len(PHASES)):
         first = [f"T{number - 1}.03"] if number else []
-        tickets[f"T{number}.01"] = {"deps": first, "external": [], "area": f"backend/services/svc{number}", "size": "M"}
+        tickets[f"T{number}.01"] = {"deps": first, "external": [], "area": f"backend/svc{number}", "size": "M"}
         tickets[f"T{number}.02"] = {
             "deps": [f"T{number}.01"],
             "external": [],

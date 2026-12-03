@@ -7,12 +7,15 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 TICKET = "T9.01"
 ROLE = "Backend Engineer"
 SLUG = "backend-engineer"
 BRANCH = f"team/{TICKET}/{SLUG}"
 OWNERSHIP: Dict[str, List[str]] = {
-    "Backend Engineer": ["backend/services/orders/", "docs/notes.md"],
+    "Backend Engineer": ["backend/orders/", "docs/notes.md"],
     "Frontend Engineer": ["frontend/backoffice/"],
 }
 GIT_ENV: Dict[str, str] = {
@@ -122,7 +125,7 @@ def run_hook(payload: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     return result
 
 
-def guard(tool: str, path: Path, cwd: Path) -> Dict[str, object]:
+def guard(tool: str, path: Path, cwd: Path) -> JsonTypes.Object:
     """Run the hook on one write and return its decision (empty when it lets the write through)."""
     key = "notebook_path" if tool == "NotebookEdit" else "file_path"
     payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {key: str(path)}, "cwd": str(cwd)}
@@ -130,7 +133,7 @@ def guard(tool: str, path: Path, cwd: Path) -> Dict[str, object]:
     return json.loads(result.stdout) if result.stdout.strip() else {}
 
 
-def reason(decision: Dict[str, object]) -> str:
+def reason(decision: JsonTypes.Object) -> str:
     output = decision["hookSpecificOutput"]
     assert isinstance(output, dict)
     assert output["permissionDecision"] == "deny"

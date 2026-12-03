@@ -7,6 +7,7 @@ from typing import ClassVar, Optional, Pattern, Tuple
 
 # First-party imports
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.revisions.maintainer_comment.json_reader import JsonReader
 from erp_ci.revisions.maintainer_comment.maintainer_gate import MaintainerGate
 from erp_ci.revisions.maintainer_comment.models.comment_decision import CommentDecision
@@ -75,11 +76,11 @@ class MaintainerComment:
         remainder = f"{found.group(2) or ''}\n{rest}".strip()
         return found.group(1).lower(), remainder
 
-    def _is_agents_work(self, event: object) -> bool:
+    def _is_agents_work(self, event: JsonTypes.Value) -> bool:
         """Tell whether the commented issue or pull request is the agents' work.
 
         Args:
-            event (object): The decoded ``issue_comment`` payload.
+            event (JsonTypes.Value): The decoded ``issue_comment`` payload.
 
         Returns:
             bool: ``True`` when it carries the approval label or its author is the agents.
@@ -117,11 +118,11 @@ class MaintainerComment:
     # Publicly Exposed Methods #
     ############################
 
-    def decide(self, event: object) -> CommentDecision:
+    def decide(self, event: JsonTypes.Value) -> CommentDecision:
         """Decide what an ``issue_comment`` event asks.
 
         Args:
-            event (object): The decoded ``issue_comment`` payload.
+            event (JsonTypes.Value): The decoded ``issue_comment`` payload.
 
         Returns:
             CommentDecision: The decision, ``none`` when the comment is no command of a maintainer on agents' work.

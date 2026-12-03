@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import threading
 from logging import Logger, getLogger
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple, Union
 
 
 class ReportGuard:
@@ -32,8 +32,13 @@ class ReportGuard:
     # Internal Helpers Methods #
     ############################
 
-    def _call(self, box: List[object], source: Callable[[], object]) -> None:
-        """Run a source and put its value, or the exception it raised, in the box."""
+    def _call[T](self, box: List[Union[T, Exception]], source: Callable[[], T]) -> None:
+        """Run a source and put its value, or the exception it raised, in the box.
+
+        Args:
+            box (List[Union[T, Exception]]): The list that receives the value, or the exception the source raised.
+            source (Callable[[], T]): The function to run.
+        """
         try:
             box.append(source())
         except Exception as error:  # noqa: BLE001
@@ -43,18 +48,18 @@ class ReportGuard:
     # Publicly Exposed Methods #
     ############################
 
-    def call(self, title: str, source: Callable[[], object], timeout_s: float) -> Tuple[object, str]:
+    def call[T](self, title: str, source: Callable[[], T], timeout_s: float) -> Tuple[Optional[T], str]:
         """Run one source of the report.
 
         Args:
             title (str): What the source reads, for the ⚠️ line.
-            source (Callable[[], object]): The source, which takes no argument.
+            source (Callable[[], T]): The source, which takes no argument.
             timeout_s (float): The seconds it may take.
 
         Returns:
-            Tuple[object, str]: Its value and an empty line, or ``None`` and the ⚠️ line that replaces it.
+            Tuple[Optional[T], str]: Its value and an empty line, or ``None`` and the ⚠️ line that replaces it.
         """
-        box: List[object] = []
+        box: List[Union[T, Exception]] = []
         worker = threading.Thread(target=self._call, args=(box, source), daemon=True)
         worker.start()
         worker.join(timeout_s)

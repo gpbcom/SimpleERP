@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import CommitId from '../shared/CommitId.vue'
-import StateBadge from '../shared/StateBadge.vue'
+import StateBadge from '../../../components/shared/StateBadge.vue'
 import type { DraftPullRequest } from './draftPullRequestTypes'
 import { useDraftText } from './useDraftText'
 

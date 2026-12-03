@@ -76,7 +76,7 @@
 
 ## <a id="d5"></a>D5: Open on an Agent roles row
 
-**Chosen:** a `/agent-team/workers` route, run `current` · **Where:** [`routes.ts:43-47`](../../../frontend/devops/src/router/routes.ts#L43-L47), [`AgentWorkersView.vue:24`](../../../frontend/devops/src/views/agentTeam/AgentWorkersView.vue#L24), [`AgentRolesListView.vue:70`](../../../frontend/devops/src/views/agentTeam/AgentRolesListView.vue#L70) · **Source:** review round 1 (fix)
+**Chosen:** a `/agent-team/workers` route, run `current` · **Where:** [`routes.ts:43-47`](../../../frontend/devops/src/router/routes.ts#L43-L47), [`AgentWorkersView.vue:24`](../../../frontend/devops/src/views/agentTeam/agentWorkers/AgentWorkersView.vue#L24), [`AgentRolesListView.vue:70`](../../../frontend/devops/src/views/agentTeam/agentRoles/AgentRolesListView.vue#L70) · **Source:** review round 1 (fix)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -103,7 +103,7 @@
 
 ## <a id="d7"></a>D7: Edits to `DataTable.vue` and `KpiStrip.vue`
 
-**Chosen:** the open column gets an `aria-label` and inline items are separated by spaces · **Where:** [`DataTable.vue:115-117`](../../../frontend/devops/src/components/DataTable.vue#L115-L117), [`KpiStrip.vue:22`](../../../frontend/devops/src/components/KpiStrip.vue#L22) · **Source:** read from the diff
+**Chosen:** the open column gets an `aria-label` and inline items are separated by spaces · **Where:** [`DataTable.vue:115-117`](../../../frontend/devops/src/components/shared/DataTable.vue#L115-L117), [`KpiStrip.vue:22`](../../../frontend/devops/src/components/shared/KpiStrip.vue#L22) · **Source:** read from the diff
 
 No worker reported why. This is an open point: the diff shows the visually hidden text of the open column replaced by an `aria-label`, and spaces added between inline elements, which suggests a change to what a test or a reader of the text sees. The alternatives and their costs are not known.
 

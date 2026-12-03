@@ -18,7 +18,7 @@ BODY = "".join(f"line {number} of a file git sees as the same file\n" for number
 
 def repository_with_a_moved_file(tmp_path: Path) -> Path:
     """Return a repository whose committed file ``OLD`` is moved with ``git mv``, uncommitted, to ``NEW``."""
-    repo = two_tickets_at_work(tmp_path, ["backend/", f"docs/tickets/{TICKET}/"])
+    repo = two_tickets_at_work(tmp_path, ["backend/services/", "backend/mine/", f"docs/tickets/{TICKET}/"])
     (repo / OLD).parent.mkdir(parents=True, exist_ok=True)
     (repo / OLD).write_text(BODY, encoding="utf-8")
     git(repo, "add", "-f", OLD)

@@ -11,8 +11,8 @@ import pytest
 
 class TestCheckContract:
     SCRIPT: ClassVar[Path] = Path(__file__).resolve().parents[3] / ".github" / "scripts" / "check_contract.sh"
-    FOLDER: ClassVar[str] = "backend/services/platform"
-    UV_CALL: ClassVar[str] = "run --package platform pytest backend/services/platform/tests/contracts -n 2"
+    FOLDER: ClassVar[str] = "backend/platform"
+    UV_CALL: ClassVar[str] = "run --package platform pytest backend/platform/tests/contracts -n 2"
 
     def run(
         self, repo: Path, environment: Dict[str, str], *arguments: str, uv_exit: int = 0
@@ -29,8 +29,8 @@ class TestCheckContract:
     def test_a_service_without_a_committed_document_is_not_applicable_and_never_calls_uv(
         self, repo: Path, environment: Dict[str, str], bin_folder: Path
     ) -> None:
-        (repo / "backend" / "services" / "other").mkdir()
-        done = self.run(repo, environment, "backend/services/other", "HEAD")
+        (repo / "backend" / "other").mkdir()
+        done = self.run(repo, environment, "backend/other", "HEAD")
         assert done.returncode == 0
         assert "not applicable" in (done.stdout + done.stderr).lower()
         assert not (bin_folder / "args.txt").exists()

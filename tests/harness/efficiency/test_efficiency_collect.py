@@ -3,17 +3,17 @@ from __future__ import annotations
 # Standard library imports
 import json
 from pathlib import Path
-from typing import Dict
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.efficiency.helpers import FIRST, SECOND, efficiency, make_repo
 
 
 class TestEfficiencyCollect:
-    def facts(self, tmp_path: Path) -> Dict[str, object]:
+    def facts(self, tmp_path: Path) -> JsonTypes.Object:
         result = efficiency(make_repo(tmp_path), "collect", "--phase", "P8", "--json", "--offline")
         assert result.returncode == 0, result.stderr
-        facts: Dict[str, object] = json.loads(result.stdout)
+        facts: JsonTypes.Object = json.loads(result.stdout)
         return facts
 
     def test_it_reads_the_timings_of_every_ticket_of_the_phase(self, tmp_path: Path) -> None:

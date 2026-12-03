@@ -7,15 +7,13 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.runs.models.exceptions import SEResumeCheckpointBroken
 from erp_ci.runs.models.resume_decision import ResumeDecision
 
 
 class ResumeRun:
     """The resume decision of one interrupted run.
-
-    The checkpoint (E-F25-23) is a JSON file. The decision checks that every commit it records is still on its remote
-    branch, then names the stage the rerun resumes at.
 
     Attributes:
         EXIT_OK (int): The exit code when the run resumes.
@@ -30,6 +28,9 @@ class ResumeRun:
         logger (Logger): Logger instance.
 
     Notes:
+        The checkpoint (E-F25-23) is a JSON file. The decision checks that every commit it records is still on its
+        remote branch, then names the stage the rerun resumes at.
+
         **Only read-only git commands run**, so the checkout is left unchanged. It must have its remote branches
         fetched.
     """
@@ -70,11 +71,11 @@ class ResumeRun:
     # Internal Helpers Methods #
     ############################
 
-    def _load(self) -> Dict[str, object]:
+    def _load(self) -> JsonTypes.Object:
         """Read and check the checkpoint.
 
         Returns:
-            Dict[str, object]: The checkpoint.
+            JsonTypes.Object: The checkpoint.
 
         Raises:
             SEResumeCheckpointBroken: When the file cannot be read, is not a JSON object, or lacks a field.
@@ -139,11 +140,11 @@ class ResumeRun:
         result = self._git("merge-base", "--is-ancestor", commit, f"refs/remotes/{self.remote}/{branch}")
         return result.returncode == 0
 
-    def _check_workers(self, workers: List[object]) -> None:
+    def _check_workers(self, workers: List[JsonTypes.Value]) -> None:
         """Record each worker commit that is no longer on its branch.
 
         Args:
-            workers (List[object]): The ``worker_branches`` of the checkpoint.
+            workers (List[JsonTypes.Value]): The ``worker_branches`` of the checkpoint.
 
         Raises:
             SEResumeCheckpointBroken: When an entry is not a branch with its commits.
@@ -162,11 +163,11 @@ class ResumeRun:
                         "The branch was rewritten or deleted."
                     )
 
-    def _stage(self, data: Dict[str, object]) -> str:
+    def _stage(self, data: JsonTypes.Object) -> str:
         """Return the stage the rerun resumes at.
 
         Args:
-            data (Dict[str, object]): The checkpoint.
+            data (JsonTypes.Object): The checkpoint.
 
         Returns:
             str: The stage.

@@ -1,7 +1,7 @@
 # Proof of K24 on real containers, run verbatim by the coordinator on 2026-11-28 at 02:36, images built from the main checkout (T0.23's work on feature/tickets)
 # It replaces K24's hand-trimmed copy of the same checks (K24 said so in its result: the shell guard refused its redirections).
 
-$ docker build -f frontend/backoffice/Dockerfile -t simpleerp-p0check-backoffice:t023 . && docker build -f backend/services/platform/Dockerfile -t simpleerp-p0check-platform:t023 .
+$ docker build -f frontend/backoffice/Dockerfile -t simpleerp-p0check-backoffice:t023 . && docker build -f backend/platform/Dockerfile -t simpleerp-p0check-platform:t023 .
 sha256:3a700e3fa8395a76d8f6db3ca7eb6f785d84f6cbafd014803ecbab3c458cd113
 sha256:9100d6c6d52a7d8b6db0278bd7941463da06a33675ae9be019fceda044abceff
 

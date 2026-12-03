@@ -9,6 +9,7 @@ from typing import Callable, ClassVar, Dict, Optional, Tuple
 
 # First-party imports
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 
 
 class AgentsTokenProbe:
@@ -74,7 +75,13 @@ class AgentsTokenProbe:
     ############################
 
     def _report(self, ok: bool, check: str, why: str = "") -> None:
-        """Print one line for a check, and remember a failure."""
+        """Print one line for a check, and remember a failure.
+
+        Args:
+            ok (bool): Whether the check passed.
+            check (str): The wording of the check.
+            why (str): The reason, printed after a failure.
+        """
         if ok:
             self.emit(f"✅ {check}")
             return
@@ -84,6 +91,11 @@ class AgentsTokenProbe:
 
     def _gh(self, method: str, path: str, fields: Optional[Dict[str, str]] = None) -> Tuple[bool, str, str]:
         """Call the GitHub API of the repository with ``gh``, as the caller's token.
+
+        Args:
+            method (str): The HTTP method.
+            path (str): The path under the repository's API.
+            fields (Optional[Dict[str, str]]): The fields sent with the call, if any.
 
         Returns:
             Tuple[bool, str, str]: Whether it succeeded, its standard output and, when it failed, GitHub's message
@@ -102,21 +114,42 @@ class AgentsTokenProbe:
             message = message.replace(self.token, "***")
         return result.returncode == 0, result.stdout, message or "no message"
 
-    def _object(self, text: str) -> Dict[str, object]:
-        """Parse the JSON object a call answered, or an empty one."""
+    def _object(self, text: str) -> JsonTypes.Object:
+        """Parse the JSON object a call answered, or an empty one.
+
+        Args:
+            text (str): The JSON text a call answered.
+
+        Returns:
+            JsonTypes.Object: The JSON object, or an empty one when the text is not one.
+        """
         try:
             loaded = json.loads(text)
         except ValueError:
             return {}
         return loaded if isinstance(loaded, dict) else {}
 
-    def _number(self, body: Dict[str, object]) -> int:
-        """Return the ``number`` of an answer, or 0."""
+    def _number(self, body: JsonTypes.Object) -> int:
+        """Return the ``number`` of an answer, or 0.
+
+        Args:
+            body (JsonTypes.Object): The answer of a call, parsed.
+
+        Returns:
+            int: The number, or 0 when it is missing.
+        """
         number = body.get("number")
         return number if isinstance(number, int) else 0
 
     def _protected(self, branch: str) -> bool:
-        """Check that a branch holds a pull request rule, and report the verdict."""
+        """Check that a branch holds a pull request rule, and report the verdict.
+
+        Args:
+            branch (str): The name of the branch.
+
+        Returns:
+            bool: Whether the branch holds a pull request rule.
+        """
         ok, out, message = self._gh("GET", f"rules/branches/{branch}")
         if not ok:
             self.emit(f"❌ The ruleset of {branch} cannot be read: {message}")
@@ -133,7 +166,14 @@ class AgentsTokenProbe:
         return True
 
     def _expect_refusal(self, check: str, method: str, path: str, fields: Dict[str, str]) -> None:
-        """Make a call that GitHub must refuse, and report whether it did."""
+        """Make a call that GitHub must refuse, and report whether it did.
+
+        Args:
+            check (str): The wording of the check.
+            method (str): The HTTP method.
+            path (str): The path under the repository's API.
+            fields (Dict[str, str]): The fields sent with the call.
+        """
         ok, _, message = self._gh(method, path, fields)
         if ok:
             self._report(False, check, "GitHub allowed it, and it must refuse")
@@ -142,8 +182,18 @@ class AgentsTokenProbe:
 
     def _expect_success(
         self, check: str, method: str, path: str, fields: Dict[str, str]
-    ) -> Tuple[bool, Dict[str, object]]:
-        """Make a call that must succeed, and report whether it did."""
+    ) -> Tuple[bool, JsonTypes.Object]:
+        """Make a call that must succeed, and report whether it did.
+
+        Args:
+            check (str): The wording of the check.
+            method (str): The HTTP method.
+            path (str): The path under the repository's API.
+            fields (Dict[str, str]): The fields sent with the call.
+
+        Returns:
+            Tuple[bool, JsonTypes.Object]: Whether the call succeeded, and the object it answered.
+        """
         ok, out, message = self._gh(method, path, fields)
         self._report(ok, check, message)
         return ok, self._object(out)

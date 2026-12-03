@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.base.no_payload import NoPayload
-from erp_devops.models.exceptions import SEOperationNotSupportedError
-from erp_devops.storage.audit.audit_repository import AuditRepository
+from erp_devops.models.no_payloads.no_payload import NoPayload
+from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
+from erp_devops.storage.audit.audit import AuditRepository
 
 
 class TestUnsupportedOperations:

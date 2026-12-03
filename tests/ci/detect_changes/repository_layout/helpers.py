@@ -19,7 +19,7 @@ from tests.ci.detect_changes.helpers import (
 # The repository the layout tests read: the one this file is in, or the fixture repository it was copied into.
 LAYOUT_ROOT = Path(__file__).resolve().parents[4]
 # The marker files ``.github/scripts/changes/detect_changes.py`` selects a folder on, and the output each one fills,
-# by kind of folder of the layout (D438). A README in a folder selects exactly what the markers present in that folder
+# by kind of folder of the layout (D576). A README in a folder selects exactly what the markers present in that folder
 # fill.
 # Compose files are no marker: the detector never selects ``infra/compose/`` (``compose.e2e.yaml`` at the root is a
 # shared file), so that folder stays a folder without a project.
@@ -34,8 +34,6 @@ NO_MARKERS: Dict[str, str] = {}
 # ``infra/terraform`` every module: each has its own test, so they are skipped here.
 LAYOUT: Dict[str, Dict[str, str]] = {
     "backend/*": SERVICE_MARKERS,
-    "backend/services": NO_MARKERS,
-    "backend/services/*": SERVICE_MARKERS,
     "plugins": NO_MARKERS,
     "plugins/*": PACKAGE_MARKERS,
     "sdk": PACKAGE_MARKERS,
@@ -49,27 +47,24 @@ LAYOUT: Dict[str, Dict[str, str]] = {
 SKIPPED = frozenset({"frontend/packages", "infra/terraform"})
 # A folder of ``backend/`` is a service of the layout D576 when it holds a ``Dockerfile``; these are never one.
 BACKEND = "backend"
-BACKEND_LIBRARIES = frozenset({"models", "shared", "services"})
+BACKEND_LIBRARIES = frozenset({"models", "shared"})
 SERVICE_MARKER = "Dockerfile"
 # A changed path under ``bruno/`` always sets ``repository``, and ``bruno/<name>/`` selects the service of that name.
 BRUNO = "bruno"
-SERVICES = "backend/services"
 PORTALS = "frontend/portals"
 PORTAL_IMAGE_PREFIX = "portal-"
 
 
-def is_new_layout_service(folder: Path) -> bool:
-    """Tell whether a folder of ``backend/`` is a service of the layout D576: it holds a ``Dockerfile``."""
+def is_service(folder: Path) -> bool:
+    """Tell whether a folder of ``backend/`` is a service: it holds a ``Dockerfile``."""
     return folder.name not in BACKEND_LIBRARIES and (folder / SERVICE_MARKER).is_file()
 
 
 def service_folder(root: Path, name: str) -> str:
-    """Return the folder of the service ``name`` with a ``pyproject.toml``, in either layout, or an empty string."""
-    for folder in (f"{SERVICES}/{name}", f"{BACKEND}/{name}"):
-        if folder == f"{BACKEND}/{name}" and not is_new_layout_service(root / folder):
-            continue
-        if (root / folder / "pyproject.toml").is_file():
-            return folder
+    """Return the folder of the service ``name`` with a ``pyproject.toml``, or an empty string."""
+    folder = f"{BACKEND}/{name}"
+    if is_service(root / folder) and (root / folder / "pyproject.toml").is_file():
+        return folder
     return ""
 
 
@@ -79,7 +74,7 @@ def layout_folders(root: Path) -> Dict[str, Dict[str, str]]:
     for pattern, markers in sorted(LAYOUT.items(), key=lambda item: "*" not in item[0]):
         for folder in root.glob(pattern):
             name = folder.relative_to(root).as_posix()
-            if pattern == f"{BACKEND}/*" and not is_new_layout_service(folder):
+            if pattern == f"{BACKEND}/*" and not is_service(folder):
                 continue
             if folder.is_dir() and not folder.name.startswith((".", "_")) and name not in SKIPPED:
                 found[name] = markers

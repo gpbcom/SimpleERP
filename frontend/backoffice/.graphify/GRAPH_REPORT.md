@@ -38,13 +38,13 @@
 - `label` --calls--> `t()`  [INFERRED]
   src/shell/ThemeSwitch.vue → src/errors/ErrorOutlet.vue
 - `title` --calls--> `t()`  [INFERRED]
-  src/views/PlaceholderView.vue → src/errors/ErrorOutlet.vue
+  src/views/placeholder/PlaceholderView.vue → src/errors/ErrorOutlet.vue
 - `checkPlatform()` --calls--> `callPlatform()`  [EXTRACTED]
-  src/api/checkPlatform.ts → src/api/platformClient.ts
+  src/api/platform/checkPlatform.ts → src/api/platform/platformClient.ts
 - `callPlatform()` --calls--> `toRefusal()`  [EXTRACTED]
-  src/api/platformClient.ts → src/errors/toRefusal.ts
+  src/api/platform/platformClient.ts → src/errors/toRefusal.ts
 - `callPlatform()` --calls--> `useErrorStore`  [EXTRACTED]
-  src/api/platformClient.ts → src/stores/errors.ts
+  src/api/platform/platformClient.ts → src/stores/errors/errors.ts
 
 ## Import Cycles
 - None detected.

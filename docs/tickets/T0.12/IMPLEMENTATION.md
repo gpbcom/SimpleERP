@@ -25,7 +25,7 @@
 
 ## <a id="d1"></a>D1: How periods may relate
 
-**Chosen:** `valid_to` inclusive and optional, versions listed by date, never overlapping, gaps allowed but refused at lookup · **Where:** [`backend/shared/country-rules/src/erp_country_rules/models/rules/country_rule.py:86-102`](../../../backend/shared/country-rules/src/erp_country_rules/models/rules/country_rule.py#L86-L102), [`backend/shared/country-rules/src/erp_country_rules/service/rules/country_rules.py:79-85`](../../../backend/shared/country-rules/src/erp_country_rules/service/rules/country_rules.py#L79-L85) · **Source:** PLAN.md assumption, accepted by the reviewer
+**Chosen:** `valid_to` inclusive and optional, versions listed by date, never overlapping, gaps allowed but refused at lookup · **Where:** [`backend/models/src/erp_models/catalogs/countries/country_rule.py:86-102`](../../../backend/models/src/erp_models/catalogs/countries/country_rule.py#L86-L102), [`backend/shared/country-rules/src/erp_country_rules/service/country_rules/country_rules.py:79-85`](../../../backend/shared/country-rules/src/erp_country_rules/service/country_rules/country_rules.py#L79-L85) · **Source:** PLAN.md assumption, accepted by the reviewer
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -39,7 +39,7 @@
 
 ## <a id="d2"></a>D2: Type of a value
 
-**Chosen:** an exact `Decimal` or an `erp_models` `Money`; a YAML float is refused · **Where:** [`backend/shared/country-rules/src/erp_country_rules/models/rules/rule_version.py:117-158`](../../../backend/shared/country-rules/src/erp_country_rules/models/rules/rule_version.py#L117-L158) · **Source:** PLAN.md, REQ-T10-03
+**Chosen:** an exact `Decimal` or an `erp_models` `Money`; a YAML float is refused · **Where:** [`backend/models/src/erp_models/catalogs/rule_versions/rule_version.py:117-158`](../../../backend/models/src/erp_models/catalogs/rule_versions/rule_version.py#L117-L158) · **Source:** PLAN.md, REQ-T10-03
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -53,7 +53,7 @@
 
 ## <a id="d3"></a>D3: Where the overlap check lives
 
-**Chosen:** a `model_validator` of `CountryRule` · **Where:** [`backend/shared/country-rules/src/erp_country_rules/models/rules/country_rule.py:86`](../../../backend/shared/country-rules/src/erp_country_rules/models/rules/country_rule.py#L86) · **Source:** read from the diff
+**Chosen:** a `model_validator` of `CountryRule` · **Where:** [`backend/models/src/erp_models/catalogs/countries/country_rule.py:86`](../../../backend/models/src/erp_models/catalogs/countries/country_rule.py#L86) · **Source:** read from the diff
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -66,7 +66,7 @@
 
 ## <a id="d4"></a>D4: Country guard
 
-**Chosen:** strip, upper-case, require `[A-Z]{2}` before building the path · **Where:** [`backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack_repository.py:61-67`](../../../backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack_repository.py#L61-L67) · **Source:** PLAN.md assumption
+**Chosen:** strip, upper-case, require `[A-Z]{2}` before building the path · **Where:** [`backend/shared/country-rules/src/erp_country_rules/storage/country_packs/country_pack.py:61-67`](../../../backend/shared/country-rules/src/erp_country_rules/storage/country_packs/country_pack.py#L61-L67) · **Source:** PLAN.md assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -79,7 +79,7 @@
 
 ## <a id="d5"></a>D5: Pack loading
 
-**Chosen:** a dictionary per repository instance, a failed load not kept · **Where:** [`backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack_repository.py:68-82`](../../../backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack_repository.py#L68-L82) · **Source:** read from the diff
+**Chosen:** a dictionary per repository instance, a failed load not kept · **Where:** [`backend/shared/country-rules/src/erp_country_rules/storage/country_packs/country_pack.py:68-82`](../../../backend/shared/country-rules/src/erp_country_rules/storage/country_packs/country_pack.py#L68-L82) · **Source:** read from the diff
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ D438 names only the folder. The `erp_` prefix matches `erp_models` and avoids cl
 
 ## <a id="d7"></a>D7: Layers
 
-**Chosen:** `models`, `storage` and `service` only · **Where:** [`backend/shared/country-rules/src/erp_country_rules/service/rules/country_rules.py:20`](../../../backend/shared/country-rules/src/erp_country_rules/service/rules/country_rules.py#L20) · **Source:** PLAN.md
+**Chosen:** `models`, `storage` and `service` only · **Where:** [`backend/shared/country-rules/src/erp_country_rules/service/country_rules/country_rules.py:20`](../../../backend/shared/country-rules/src/erp_country_rules/service/country_rules/country_rules.py#L20) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |

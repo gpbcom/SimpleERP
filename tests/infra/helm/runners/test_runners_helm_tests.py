@@ -8,6 +8,8 @@ from typing import ClassVar, Dict, List
 import pytest
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="helm is not on the PATH")
 class TestRunnersHelmTests:
@@ -21,7 +23,7 @@ class TestRunnersHelmTests:
     ALLOWED_URL: ClassVar[str] = "https://api.github.com"
     IMAGE_REPOSITORY: ClassVar[str] = "curlimages/curl"
 
-    def render(self, *options: str) -> List[Dict[str, object]]:
+    def render(self, *options: str) -> List[JsonTypes.Object]:
         result = subprocess.run(
             ["helm", "template", "runners", str(self.CHART), "--namespace", "arc-runners", *options],
             capture_output=True,
@@ -31,19 +33,19 @@ class TestRunnersHelmTests:
         assert result.returncode == 0, result.stderr
         return [document for document in yaml.safe_load_all(result.stdout) if document]
 
-    def pods(self, *options: str) -> Dict[str, Dict[str, object]]:
+    def pods(self, *options: str) -> Dict[str, JsonTypes.Object]:
         return {
             str(document["metadata"]["name"]): document  # type: ignore[index]
             for document in self.render(*options)
             if document["kind"] == "Pod" and self.HOOK in document["metadata"].get("annotations", {})  # type: ignore[attr-defined]
         }
 
-    def container(self, pod: Dict[str, object]) -> Dict[str, object]:
+    def container(self, pod: JsonTypes.Object) -> JsonTypes.Object:
         containers = pod["spec"]["containers"]  # type: ignore[index]
         assert len(containers) == 1
         return containers[0]
 
-    def command(self, pod: Dict[str, object]) -> str:
+    def command(self, pod: JsonTypes.Object) -> str:
         container = self.container(pod)
         parts = [*container.get("command", []), *container.get("args", [])]  # type: ignore[call-overload]
         return " ".join(str(part) for part in parts)

@@ -3,10 +3,11 @@ from __future__ import annotations
 # Standard library imports
 from abc import ABC, abstractmethod
 from collections.abc import Hashable
-from logging import Logger
+from logging import Logger, getLogger
+from typing import Optional
 
 # First-party imports
-from erp_devops.models.exceptions import SEOperationNotSupportedError
+from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
 
 
 class EntityOperations[ResultT, KeyT: Hashable, CreateT, ChangeT, QueryT, PageT](ABC):
@@ -23,6 +24,14 @@ class EntityOperations[ResultT, KeyT: Hashable, CreateT, ChangeT, QueryT, PageT]
     """
 
     logger: Logger
+
+    def __init__(self, logger: Optional[Logger] = None) -> None:
+        """Initialise the operations.
+
+        Args:
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #

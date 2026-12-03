@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.models.exceptions import SEVerificationError
 
 
@@ -52,17 +53,17 @@ class FindingBuilder:
     # Publicly Exposed Methods #
     ############################
 
-    def check_findings(self, results: List[Dict[str, object]], first: int) -> List[Dict[str, object]]:
+    def check_findings(self, results: List[JsonTypes.Object], first: int) -> List[JsonTypes.Object]:
         """Return one finding for each failed check, numbered from a first number.
 
         Args:
-            results (List[Dict[str, object]]): The results of the checks.
+            results (List[JsonTypes.Object]): The results of the checks.
             first (int): The number of the first finding.
 
         Returns:
-            List[Dict[str, object]]: The findings.
+            List[JsonTypes.Object]: The findings.
         """
-        findings: List[Dict[str, object]] = []
+        findings: List[JsonTypes.Object] = []
         for result in results:
             if result["status"] == "failed":
                 findings.append(
@@ -80,17 +81,17 @@ class FindingBuilder:
                 )
         return findings
 
-    def signal_findings(self, signals: List[Dict[str, object]], first: int) -> List[Dict[str, object]]:
+    def signal_findings(self, signals: List[JsonTypes.Object], first: int) -> List[JsonTypes.Object]:
         """Return one finding for each open false-confidence signal, numbered from a first number.
 
         Args:
-            signals (List[Dict[str, object]]): The open signals.
+            signals (List[JsonTypes.Object]): The open signals.
             first (int): The number of the first finding.
 
         Returns:
-            List[Dict[str, object]]: The findings.
+            List[JsonTypes.Object]: The findings.
         """
-        findings: List[Dict[str, object]] = []
+        findings: List[JsonTypes.Object] = []
         for signal in signals:
             files = signal.get("files")
             named = files[0] if isinstance(files, list) and files else "the contract"
@@ -107,7 +108,7 @@ class FindingBuilder:
             )
         return findings
 
-    def read_findings(self, path: Optional[str], inline: Optional[str] = None) -> List[Dict[str, object]]:
+    def read_findings(self, path: Optional[str], inline: Optional[str] = None) -> List[JsonTypes.Object]:
         """Read the reviewer's findings, from a file or inline, refusing any that is incomplete.
 
         Args:
@@ -115,7 +116,7 @@ class FindingBuilder:
             inline (Optional[str]): The findings as JSON text.
 
         Returns:
-            List[Dict[str, object]]: The findings.
+            List[JsonTypes.Object]: The findings.
 
         Raises:
             SEVerificationError: When the findings are missing, unreadable or incomplete.
@@ -133,7 +134,7 @@ class FindingBuilder:
             raise self._fail(f"The findings cannot be read: {type(error).__name__}.") from error
         if not isinstance(data, list) or not data:
             raise self._fail("CHANGES_REQUESTED needs at least one finding.")
-        found: List[Dict[str, object]] = []
+        found: List[JsonTypes.Object] = []
         for index, item in enumerate(data, start=1):
             if not isinstance(item, dict):
                 raise self._fail(f"The finding {index} is not an object.")

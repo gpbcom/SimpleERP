@@ -1,0 +1,118 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import ClassVar, FrozenSet, List, Optional, Pattern, Set, Tuple
+
+from tests.conventions.helpers import NO_ENTITY_FOLDERS, SKIPPED_FOLDERS, package_folders
+
+
+class EntityFolderScanner:
+    """The one-folder-per-entity rule of D580, read from every package of one repository tree.
+
+    Below each layer folder (below each kind folder of ``erp_models``), a folder is named after one entity and holds
+    only that entity's files. Each rule returns its offenders as texts, sorted, so that a test asserts the list is
+    empty.
+
+    Attributes:
+        LAYERS (FrozenSet[str]): The layer folders of a package.
+        SHARED_MODELS (str): The folder of the shared models package, whose kind folders play the layers.
+        VERSION (Pattern[str]): The version folder of the API layer, which is no entity.
+        EXEMPT_FILES (FrozenSet[str]): The file names that belong to any entity folder.
+        TEST_PREFIX (str): The start of a test file's name, left out before the entity is compared.
+        SCHEMA_FOLDER (str): The kind folder of ``erp_models`` that holds the request and response schemas.
+        SCHEMA_KINDS (FrozenSet[str]): The folders below ``schema`` that are kinds, so the entity is the folder below.
+        root (Path): The repository tree read.
+
+    Notes:
+        - A file belongs to an entity when its name starts with the entity's name.
+        - A folder's entity is its name made singular (``request_budgets`` gives ``request_budget``).
+        - Files directly in a layer folder are about no entity and pass.
+    """
+
+    LAYERS: ClassVar[FrozenSet[str]] = frozenset({"api", "service", "storage", "models"})
+    SHARED_MODELS: ClassVar[str] = "backend/models"
+    VERSION: ClassVar[Pattern[str]] = re.compile(r"v\d+")
+    EXEMPT_FILES: ClassVar[FrozenSet[str]] = frozenset(
+        {"__init__.py", "conftest.py", "helpers.py", "enums.py", "test_enums.py", "test_unsupported_operations.py"}
+    )
+    TEST_PREFIX: ClassVar[str] = "test_"
+    SCHEMA_FOLDER: ClassVar[str] = "schema"
+    SCHEMA_KINDS: ClassVar[FrozenSet[str]] = frozenset({"requests", "responses"})
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _relative(self, path: Path) -> str:
+        """Return a path relative to the root, in posix form."""
+        return path.relative_to(self.root).as_posix()
+
+    def _singular(self, name: str) -> str:
+        """Return the entity a folder is named after: its name made singular."""
+        if name.endswith("ies"):
+            return f"{name[:-3]}y"
+        if name.endswith(("sses", "statuses")):
+            return name[:-2]
+        if name.endswith("s") and not name.endswith("ss"):
+            return name[:-1]
+        return name
+
+    def _bases(self) -> List[Tuple[Path, bool]]:
+        """Return each folder whose children are judged, with whether its kind folders play the layers."""
+        bases: List[Tuple[Path, bool]] = []
+        for package in package_folders(self.root):
+            shared = self._relative(package) == self.SHARED_MODELS
+            sources = sorted(folder for folder in (package / "src").glob("*") if folder.is_dir())
+            bases.extend((source, shared) for source in sources)
+            if (package / "tests").is_dir():
+                bases.append((package / "tests", shared))
+        return bases
+
+    def _skipped(self, path: Path) -> bool:
+        """Tell whether a file is in a folder of no entity, or in a folder that holds installed or generated code."""
+        if SKIPPED_FOLDERS.intersection(path.relative_to(self.root).parts):
+            return True
+        relative = self._relative(path)
+        return any(relative.startswith(f"{folder}/") for folder in NO_ENTITY_FOLDERS)
+
+    def _breach(self, base: Path, shared: bool, path: Path) -> Optional[str]:
+        """Return the report of a file that is not of its folder's entity, or None when it is."""
+        if path.name in self.EXEMPT_FILES:
+            return None
+        parts = path.relative_to(base).parts
+        if not shared and parts[0] not in self.LAYERS:
+            return None
+        rest = parts[1:]
+        if parts[0] == "api" and rest and self.VERSION.fullmatch(rest[0]):
+            rest = rest[1:]
+        if shared and parts[0] == self.SCHEMA_FOLDER and rest and rest[0] in self.SCHEMA_KINDS:
+            rest = rest[1:]
+        if len(rest) < 2:
+            return None
+        entity = self._singular(rest[0])
+        if path.name.removeprefix(self.TEST_PREFIX).startswith(entity):
+            return None
+        return f"{self._relative(path)}: not of {entity}"
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    def mixed_entity_folders(self) -> List[str]:
+        """Return each file that is not of the entity of the folder below its layer, as ``path: not of <entity>``."""
+        found: Set[str] = set()
+        for base, shared in self._bases():
+            for path in base.rglob("*.py"):
+                if path.is_file() and not self._skipped(path):
+                    report = self._breach(base, shared, path)
+                    if report:
+                        found.add(report)
+        return sorted(found)
+
+    def stale_no_entity_folders(self) -> List[str]:
+        """Return each path of ``NO_ENTITY_FOLDERS`` that names no folder."""
+        return sorted(path for path in NO_ENTITY_FOLDERS if not (self.root / path).is_dir())

@@ -15,20 +15,19 @@ from erp_ci.commands.ci_command import CiCommand
 class ProductTicketCommand(CiCommand):
     """The command ``product_ticket.py``: create the PRODUCT ticket of a fix and link it to the USER feature.
 
-    Usage:
-        python3 .github/scripts/agent_fix/product_ticket.py --repo <owner/name> --issue <number>
-            --pull-request <number> --branch <branch>
-
-    It creates the PRODUCT ticket (E-F25-06) with the label ``needs-maintainer-approval`` for a fix whose pull request
-    is open, links it to the USER feature (the parent of the USER ticket) in its body and by one comment, and prints
-    ``product-ticket: <number>``. Under ``GITHUB_OUTPUT`` it also appends ``number=<number>``. Running it again reuses
-    the ticket and adds no second comment.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        - Usage, one command per line:
+          python3 .github/scripts/agent_fix/product_ticket.py --repo <owner/name> --issue <number>
+            --pull-request <number> --branch <branch>
+        - It creates the PRODUCT ticket (E-F25-06) with the label ``needs-maintainer-approval`` for a
+          fix whose pull request is open, links it to the USER feature (the parent of the USER ticket)
+          in its body and by one comment, and prints ``product-ticket: <number>``. Under
+          ``GITHUB_OUTPUT`` it also appends ``number=<number>``. Running it again reuses the ticket and
+          adds no second comment.
         - **The card stays in Backlog**: nothing here removes a label, moves a status or closes an issue (BR-F25-07).
         - Exit code 2, with nothing created, when the USER ticket has no parent feature.
     """

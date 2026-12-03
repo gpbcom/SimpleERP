@@ -46,7 +46,14 @@ class OpenapiExporter:
     ############################
 
     def _find_packages(self, folder: Path) -> List[str]:
-        """List the packages of ``<folder>/src/``."""
+        """List the packages of ``<folder>/src/``.
+
+        Args:
+            folder (Path): The service folder.
+
+        Returns:
+            List[str]: The package names, sorted.
+        """
         source = folder / "src"
         if not source.is_dir():
             return []

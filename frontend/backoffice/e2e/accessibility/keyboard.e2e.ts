@@ -13,7 +13,7 @@ interface Catalogue {
 
 function skipText(testDir: string, locale: string | undefined): string {
   const language = locale?.startsWith('fr') ? 'fr' : 'en'
-  const raw: unknown = JSON.parse(readFileSync(join(testDir, '..', 'src', 'locales', `${language}.json`), 'utf-8'))
+  const raw: unknown = JSON.parse(readFileSync(join(testDir, '..', 'src', 'locales', 'shared', `${language}.json`), 'utf-8'))
   return (raw as Catalogue).shell.skipToContent
 }
 

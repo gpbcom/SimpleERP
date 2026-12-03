@@ -40,12 +40,13 @@ a laptop. There is never a `cli` module, a console script or an argument parser:
 a CI step is a script of `.github/scripts/` (`AGENT.md`, "Layout").
 
 **One service and one repository per entity (D576, 2026-11-29).** An entity is a resource of the API. Each service
-holds one `<Entity>Service` per entity, in `service/<entity>/<entity>_service.py`, and one `<Entity>Repository` per
-entity with stored data, in `storage/<entity>/<entity>_repository.py`; their helpers are their private methods, and a
-service may call another entity's repository. They subclass `BaseService` and `BaseRepository` of the shared library
-`erp-entities`, abstract, generic and `async`, and implement the five operations `create`, `get` (`read` for a
-repository), `update`, `delete` and `list`, so that the api layer calls every entity the same way. An operation the
-entity does not support raises `SEOperationNotSupportedError`, answered 405; `get` answers `None` as 404. The service's
+holds one `<Entity>Service` per entity, in `service/<entity>/<entity>.py`, and one `<Entity>Repository` per entity with
+stored data, in `storage/<entity>/<entity>.py`, named after the entity while the class keeps its suffix (D579); their
+helpers are their private methods, and a service may call another entity's repository. They subclass `BaseService` and
+`BaseRepository` of the shared library `erp-entities`, abstract, generic and `async`, with no `__init__`, and implement
+the five operations `create`, `get` (`read` for a repository), `update`, `delete` and `list`, so that the api layer calls
+every entity the same way. An operation the entity does not support is refused through `_unsupported(operation)`, which
+raises `SEOperationNotSupportedError`, answered 405 by the edition's own handler; `get` answers `None` as 404. The service's
 models are in `erp_models`, by kind; the closed `devops` service keeps its own models and its own copies of the bases
 ([D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md),
 [D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)).
@@ -64,4 +65,4 @@ effects stay at the edges.
 
 Decided in [D406](../../specs/06-decisions/technical/d406-back-end.md).
 
-Last reviewed: 2026-11-29 (T1.42, T0.05, T0.12, GH-2, D576)
+Last reviewed: 2026-12-02 (T1.44, T1.42, T0.05, T0.12, GH-2, D576, D578, D579)

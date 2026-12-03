@@ -11,13 +11,13 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: () => import('../views/PlaceholderView.vue'),
+    component: () => import('../views/placeholder/PlaceholderView.vue'),
     meta: { titleKey: 'nav.home' },
   },
   {
     path: '/tasks',
     name: 'tasks',
-    component: () => import('../views/PlaceholderView.vue'),
+    component: () => import('../views/placeholder/PlaceholderView.vue'),
     meta: { titleKey: 'nav.tasks' },
   },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },

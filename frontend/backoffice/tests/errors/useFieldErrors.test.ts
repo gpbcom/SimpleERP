@@ -11,7 +11,7 @@ import { UiFormField } from '@simpleerp/ui'
 
 import type { Refusal } from '../../src/errors/Refusal'
 import { useFieldErrors } from '../../src/errors/useFieldErrors'
-import { useErrorStore } from '../../src/stores/errors'
+import { useErrorStore } from '../../src/stores/errors/errors'
 
 const WHY_KEY = 'errors.codes.SE_TEST_INVALID.why'
 

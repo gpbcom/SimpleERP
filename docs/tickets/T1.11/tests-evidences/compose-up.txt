@@ -81,7 +81,7 @@ $ docker compose -p erp-checks-2043749-e2e -f compose.e2e.yaml up --build --deta
 #20 [devops-console internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
 #20 DONE 0.6s
 
-#21 [platform build 8/9] COPY backend/services/ backend/services/
+#21 [platform build 8/9] COPY backend/ backend/
 #21 DONE 0.2s
 
 #22 [backoffice internal] load build context
@@ -188,7 +188,7 @@ $ docker compose -p erp-checks-2043749-e2e -f compose.e2e.yaml up --build --deta
 
 #34 [platform build 9/9] RUN uv sync --locked --no-dev --package platform --no-editable
 #34 0.413 Resolved 54 packages in 2ms
-#34 0.417    Building platform @ file:///repo/backend/services/platform
+#34 0.417    Building platform @ file:///repo/backend/platform
 #34 0.417    Building erp-config @ file:///repo/backend/shared/config
 #34 0.418    Building erp-context @ file:///repo/backend/shared/context
 #34 0.418    Building erp-lifecycle @ file:///repo/backend/shared/lifecycle
@@ -196,7 +196,7 @@ $ docker compose -p erp-checks-2043749-e2e -f compose.e2e.yaml up --build --deta
 #34 0.418    Building erp-logging @ file:///repo/backend/shared/logging
 #34 0.418 warning: `build_system.requires = ["uv-build>=0.12.21,<0.13"]` does not contain the current uv version 0.13.10
 #34 0.425       Built erp-lifecycle @ file:///repo/backend/shared/lifecycle
-#34 0.437       Built platform @ file:///repo/backend/services/platform
+#34 0.437       Built platform @ file:///repo/backend/platform
 #34 0.437       Built erp-logging @ file:///repo/backend/shared/logging
 #34 0.438       Built erp-config @ file:///repo/backend/shared/config
 #34 0.472       Built erp-models @ file:///repo/backend/models
@@ -229,7 +229,7 @@ $ docker compose -p erp-checks-2043749-e2e -f compose.e2e.yaml up --build --deta
 #34 0.915  + h11==0.16.0
 #34 0.915  + idna==3.20
 #34 0.915  + opentelemetry-api==1.45.2
-#34 0.915  + platform==0.1.0 (from file:///repo/backend/services/platform)
+#34 0.915  + platform==0.1.0 (from file:///repo/backend/platform)
 #34 0.915  + pydantic==2.14.4
 #34 0.915  + pydantic-core==2.50.5
 #34 0.915  + pyyaml==6.0.4
@@ -248,7 +248,7 @@ $ docker compose -p erp-checks-2043749-e2e -f compose.e2e.yaml up --build --deta
 #47 [platform runtime 4/7] WORKDIR /app
 #47 DONE 0.1s
 
-#48 [platform runtime 5/7] COPY backend/services/platform/conf/ conf/
+#48 [platform runtime 5/7] COPY backend/platform/conf/ conf/
 #48 DONE 0.1s
 
 #49 [platform runtime 6/7] COPY backend/shared/context/conf/catalogs/refusal_codes.yaml conf/catalogs/refusal_codes.yaml

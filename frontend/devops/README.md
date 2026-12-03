@@ -191,7 +191,7 @@ flowchart TD
     INTAKE --> STORES["Pinia stores"]
     LISTS --> STORES
     STORES --> CLIENT["intakeClient, duplicatesClient, triagesClient"]
-    INTAKE --> STATES["states/ and format/"]
+    INTAKE --> STATES["components/shared/ and format/"]
     LISTS --> STATES
     CLIENT -->|"/v1 through nginx"| SERVICE[["DevOps service"]]
 ```
@@ -202,46 +202,49 @@ flowchart TD
    [`navigation/items.ts`](src/navigation/items.ts). The messages are in English and French
    ([`createDevopsI18n.ts`](src/i18n/createDevopsI18n.ts), catalogues under [`src/locales/`](src/locales/)), and the
    fallback is English.
-2. **The intake client and its retries.** [`intakeClient.ts`](src/api/intakeClient.ts) is the one place that calls the
-   service. It sends each report as JSON, with the screenshot in base64. It retries a call that the gateway refuses with
-   a 502, 503 or 504 (`RETRIED_STATUSES`), after a pause of `retryDelayMs`, and turns any other failure into an
-   [`IntakeError`](src/api/intakeError.ts) with the service's problem. The shapes of the calls are in
-   [`intakeTypes.ts`](src/api/intakeTypes.ts).
+2. **The intake client and its retries.** [`intakeClient.ts`](src/api/intake/intakeClient.ts) is the one place that calls
+   the service. It sends each report as JSON, with the screenshot in base64. It retries a call that the gateway refuses
+   with a 502, 503 or 504 (`RETRIED_STATUSES`), after a pause of `retryDelayMs`, and turns any other failure into an
+   [`IntakeError`](src/api/intake/intakeError.ts) with the service's problem. The shapes of the calls are in
+   [`intakeTypes.ts`](src/api/intake/intakeTypes.ts).
 3. **The masking.** [`maskScreenshot.ts`](src/screenshot/maskScreenshot.ts) draws the image on a canvas, hands its pixels
    to [`maskPixels.ts`](src/screenshot/maskPixels.ts), which blacks out the chosen areas, and writes a new PNG. The
    re-encoding drops every metadata block of the original file.
 4. **The composables.** Three composables hold the state that several views share:
    [`usePagedList.ts`](src/lists/usePagedList.ts) pages a list, [`useLoadProgress.ts`](src/network/useLoadProgress.ts)
    tells a view that a call is still running, and [`useOnline.ts`](src/network/useOnline.ts) tells it that the browser has
-   no network, so that [`OfflineBanner.vue`](src/components/OfflineBanner.vue) can show it.
-5. **The stores.** Each screen with its own state has a Pinia store in [`src/stores/`](src/stores/): the
-   [`duplicates.ts`](src/stores/duplicates.ts) store of the Duplicates screen, the
-   [`triageBoard.ts`](src/stores/triageBoard.ts) store of the Triage board and the
-   [`triageList.ts`](src/stores/triageList.ts) store of the Triages list. A store calls its client, keeps the candidates
-   or rows already shown when a call fails, and refuses calls made while offline.
-6. **The clients.** [`duplicatesClient.ts`](src/api/duplicatesClient.ts) and [`triagesClient.ts`](src/api/triagesClient.ts)
-   call `/v1/requests/{id}/duplicates` and `/v1/triages` of the service, typed by
-   [`types/duplicates.ts`](src/api/types/duplicates.ts) and [`types/triages.ts`](src/api/types/triages.ts).
+   no network, so that [`OfflineBanner.vue`](src/components/shared/OfflineBanner.vue) can show it.
+5. **The stores.** Each screen with its own state has a Pinia store in its own folder of [`src/stores/`](src/stores/): the
+   [`duplicates.ts`](src/stores/duplicates/duplicates.ts) store of the Duplicates screen, the
+   [`triageBoard.ts`](src/stores/triageBoard/triageBoard.ts) store of the Triage board and the
+   [`triageList.ts`](src/stores/triageList/triageList.ts) store of the Triages list. A store calls its client, keeps the
+   candidates or rows already shown when a call fails, and refuses calls made while offline.
+6. **The clients.** [`duplicatesClient.ts`](src/api/duplicates/duplicatesClient.ts) and
+   [`triagesClient.ts`](src/api/triages/triagesClient.ts) call `/v1/requests/{id}/duplicates` and `/v1/triages` of the
+   service, typed by [`duplicatesTypes.ts`](src/api/duplicates/duplicatesTypes.ts) and
+   [`triagesTypes.ts`](src/api/triages/triagesTypes.ts).
 7. **The formats.** [`formatTarget.ts`](src/format/formatTarget.ts) writes a target as `HH:mm` on the day of now and as
    its date otherwise, and [`formatTimeLeft.ts`](src/format/formatTimeLeft.ts) writes the time left. Both take the clock
    as an argument, so that they read no global time.
-8. **The states.** [`src/components/states/`](src/components/states/) holds the shared loading, placeholder and offline
-   pieces: [`LoadProgress.vue`](src/components/states/LoadProgress.vue),
-   [`PlaceholderRows.vue`](src/components/states/PlaceholderRows.vue) and
-   [`OfflineBanner.vue`](src/components/states/OfflineBanner.vue). [`useConnection.ts`](src/composables/useConnection.ts)
-   tells them whether the browser is online.
-9. **The views.** The intake views ([`ReportBugView.vue`](src/views/intake/ReportBugView.vue),
-   [`RequestFeatureView.vue`](src/views/intake/RequestFeatureView.vue), [`UserTicketView.vue`](src/views/intake/UserTicketView.vue))
-   use the masker and the form fields of [`FormField.vue`](src/components/FormField.vue). The list views
-   ([`BugOrFeatureRequestsView.vue`](src/views/lists/BugOrFeatureRequestsView.vue),
-   [`UserFeaturesView.vue`](src/views/lists/UserFeaturesView.vue), [`UserTicketsView.vue`](src/views/lists/UserTicketsView.vue))
-   share [`AggregatedList.vue`](src/views/lists/AggregatedList.vue) and [`DataTable.vue`](src/components/DataTable.vue).
-   A failed call shows [`ErrorMessage.vue`](src/components/ErrorMessage.vue), and an empty list shows
-   [`EmptyState.vue`](src/components/EmptyState.vue).
+8. **The states.** [`src/components/shared/`](src/components/shared/) holds the shared loading, placeholder and offline
+   pieces, each named once: [`LoadProgress.vue`](src/components/shared/LoadProgress.vue),
+   [`PlaceholderRows.vue`](src/components/shared/PlaceholderRows.vue) and
+   [`OfflineBanner.vue`](src/components/shared/OfflineBanner.vue). The state badge of the work screens and the agent team
+   is [`StateBadge.vue`](src/components/shared/StateBadge.vue), the same component for both.
+   [`useConnection.ts`](src/composables/connection/useConnection.ts) tells them whether the browser is online.
+9. **The views.** The intake views ([`ReportBugView.vue`](src/views/reportBug/ReportBugView.vue),
+   [`RequestFeatureView.vue`](src/views/requestFeature/RequestFeatureView.vue), [`UserTicketView.vue`](src/views/userTicket/UserTicketView.vue))
+   use the masker of [`ScreenshotMasker.vue`](src/views/reportBug/ScreenshotMasker.vue) and the form fields of
+   [`FormField.vue`](src/components/shared/FormField.vue). The list views
+   ([`BugOrFeatureRequestsView.vue`](src/views/bugOrFeatureRequests/BugOrFeatureRequestsView.vue),
+   [`UserFeaturesView.vue`](src/views/userFeatures/UserFeaturesView.vue), [`UserTicketsView.vue`](src/views/userTickets/UserTicketsView.vue))
+   share [`AggregatedList.vue`](src/views/shared/AggregatedList.vue) and [`DataTable.vue`](src/components/shared/DataTable.vue).
+   A failed call shows [`ErrorMessage.vue`](src/components/shared/ErrorMessage.vue), and an empty list shows
+   [`EmptyState.vue`](src/components/shared/EmptyState.vue).
 10. **The routes.** [`routes.ts`](src/router/routes.ts) joins three route sets: the lists
-   ([`listRoutes.ts`](src/views/lists/listRoutes.ts), at `/requests`, `/user-features` and `/user-tickets`), the intake
-   routes ([`intakeRoutes.ts`](src/views/intake/intakeRoutes.ts)) and the ticket routes
-   ([`userTicketRoutes.ts`](src/views/intake/userTicketRoutes.ts)). The views load lazily. `/` goes to `/requests`.
+    ([`listRoutes.ts`](src/views/lists/listRoutes.ts), at `/requests`, `/user-features` and `/user-tickets`), the intake
+    routes ([`intakeRoutes.ts`](src/views/intake/intakeRoutes.ts)) and the ticket routes
+    ([`userTicketRoutes.ts`](src/views/userTicket/userTicketRoutes.ts)). The views load lazily. `/` goes to `/requests`.
 11. **The image and nginx.** The [`Dockerfile`](Dockerfile) builds the app in a Node stage, with the repository root as
    context, then copies the `dist/` folder into an unprivileged nginx image. [`nginx.conf`](nginx.conf) serves the assets
    with a long cache, `index.html` without one, and proxies `/v1/` to the DevOps service at `ERP_DEVOPS_URL`. Any other
@@ -252,8 +255,8 @@ flowchart TD
 ```mermaid
 flowchart LR
     Route["router/routes.ts"] --> Guard["router/requireRole.ts"]
-    Guard --> Roles["stores/currentRoles.ts"]
-    Guard --> View["views/agentTeam/*View.vue"]
+    Guard --> Roles["stores/currentRoles/currentRoles.ts"]
+    Guard --> View["views/agentTeam/*/*View.vue"]
     View --> Shared["views/agentTeam/shared/"]
     View --> Client["api/agentTeam/"]
     Client --> Service["DevOps service /v1"]
@@ -262,31 +265,31 @@ flowchart LR
 
 The agent team screens follow the path of the intake screens, with one more step: the role guard.
 
-18. **The routes and the role guard.** [`routes.ts`](src/router/routes.ts) declares one route per agent-team screen, with
+12. **The routes and the role guard.** [`routes.ts`](src/router/routes.ts) declares one route per agent-team screen, with
     the roles it is shown to in `meta.roles`. The maintainer sees the detail screens and most lists; the workers and the
     agent roles are also open to the hosting engineer; the run resume to the hosting engineer and the owner; the draft
     pull request to the owner. [`requireRole.ts`](src/router/requireRole.ts) lets a route through only to a user who
     holds one of those roles.
-19. **The roles store.** [`currentRoles.ts`](src/stores/currentRoles.ts) holds the roles of the signed-in user, which
-    [`fetchCurrentRoles.ts`](src/api/session/fetchCurrentRoles.ts) reads from the session, so that the guard and the
-    screens agree.
-20. **The client.** [`src/api/agentTeam/`](src/api/agentTeam/) holds the calls to the DevOps service.
+13. **The roles store.** [`currentRoles.ts`](src/stores/currentRoles/currentRoles.ts) holds the roles of the signed-in
+    user, which [`fetchCurrentRoles.ts`](src/api/session/fetchCurrentRoles.ts) reads from the session, so that the guard
+    and the screens agree.
+14. **The client.** [`src/api/agentTeam/`](src/api/agentTeam/) holds the calls to the DevOps service.
     [`agentTeamClient.ts`](src/api/agentTeam/agentTeamClient.ts) reads the screens,
     [`agentTeamActions.ts`](src/api/agentTeam/agentTeamActions.ts) posts the maintainer's decisions (approve or revise a
     contract, stop, rerun or abandon a run, clear a blocker, send a verification to repair, follow or question a draft),
     and [`agentTeamTypes.ts`](src/api/agentTeam/agentTeamTypes.ts) gives the wire types.
-21. **The screen state and the shared components.** [`src/views/agentTeam/shared/`](src/views/agentTeam/shared/) holds
+15. **The screen state and the shared components.** [`src/views/agentTeam/shared/`](src/views/agentTeam/shared/) holds
     what every screen uses: [`useScreenState.ts`](src/views/agentTeam/shared/useScreenState.ts) for the loading, empty
-    and error states, the shared list of [`list/`](src/views/agentTeam/shared/list/), the commit identifier, the state
-    badge and the offline and desktop-only notices.
-22. **The fourteen views.** Each screen is a `*View.vue` in [`src/views/agentTeam/`](src/views/agentTeam/), with its
-    composables and components in a folder of its own. The detail screens are the work contract, the contract approval,
-    the workers, the worker handoff, the integration, the candidate verification, the repair cycles, the draft pull
-    request and the run resume. The lists are the work contracts, the agent roles, the worker handoffs, the
-    verifications and the run checkpoints.
-23. **The messages.** [`src/locales/agentTeam/`](src/locales/agentTeam/) holds one French and one English catalogue per
+    and error states, the shared list of [`list/`](src/views/agentTeam/shared/list/), the commit identifier and the
+    offline and desktop-only notices.
+16. **The fourteen views.** Each screen is a `*View.vue` in a folder of its own under
+    [`src/views/agentTeam/`](src/views/agentTeam/), with its composables, types and components beside it. The detail
+    screens are the work contract, the contract approval, the workers, the worker handoff, the integration, the candidate
+    verification, the repair cycles, the draft pull request and the run resume. The lists are the work contracts, the agent
+    roles, the worker handoffs, the verifications and the run checkpoints.
+17. **The messages.** [`src/locales/agentTeam/`](src/locales/agentTeam/) holds one French and one English catalogue per
     screen, so that no label is written in a component.
-24. **The Playwright tests.** [`e2e/agent-team/`](e2e/agent-team/) holds one folder per screen, with its data and its
+18. **The Playwright tests.** [`e2e/agent-team/`](e2e/agent-team/) holds one folder per screen, with its data and its
     test, and [`support/`](e2e/agent-team/support/) the shared helpers. They run against the real images of
     [`compose.e2e.yaml`](../../compose.e2e.yaml), as [D120](../../docs/specs/06-decisions/ux/d120-png-mockups.md) requires,
     never a development server.
@@ -307,32 +310,35 @@ flowchart LR
 The work screens read the agents' records and never write them. Each one follows the same path, from the route to the
 service, with one read-only client.
 
-1. **The routes and the menu.** [`routes.ts`](src/router/routes.ts) declares one route per work screen, under
-   `/study-notes`, `/agent-pull-requests`, `/agent-tickets`, `/reproductions`, `/spec-check-reports` and `/specs-features`
-   for the lists, and under `/study-notes/:id`, `/agent-pull-requests/:id` and their fix, and the other detail paths, for
-   the detail screens. The items of the shell's menu are in [`navigation/`](src/navigation/), each with its label key. The
-   work items and routes carry no role in their metadata.
-2. **The read-only client.** [`workClient.ts`](src/api/work/workClient.ts) has three methods: `getRecord` reads one
-   record, `getRootCause` reads the root cause of a reproduction, and `list` reads one page with its facets. It sends only
-   `GET`, retries once on a network failure or a 5xx, answers `null` on a 404 and rejects any other failure with the typed
-   error of `toApiError`. Its wire types are in [`workTypes.ts`](src/api/work/workTypes.ts): the study note, the agent pull
-   request, the spec check report, the agent ticket, the reproduction and the root cause.
-3. **The screen frame.** [`WorkScreenFrame.vue`](src/work/WorkScreenFrame.vue) loads the record through its `load` prop and
-   sets `data-screen-state` to one of six values: offline, error, loading, empty, read-only or normal. It shows the offline
-   banner while the console is offline, and a lock with its read-only message only when the record is read only (`record.readOnly`),
-   so that the maintainer sees at once that nothing can be changed here. [`useOnline.ts`](src/work/useOnline.ts) gives the online state.
-4. **The shared list view.** [`WorkListView.vue`](src/work/WorkListView.vue) is the list of every work list. It takes its
-   columns, its facets and its key figures as props, reads one page through the client, and opens a row with the route
-   its `openRoute` gives. [`boardStatus.ts`](src/work/boardStatus.ts) gives the board status to show, Backlog while the approval label
-   is on (BR-F25-07), and [`MaskedText.vue`](src/work/MaskedText.vue) shows masked text, as the reproduction screen does.
-5. **The views.** [`src/views/work/feature-requests/`](src/views/work/feature-requests/) holds the study, the spec pull
-   request, the spec checks and the specs feature; [`src/views/work/bugs/`](src/views/work/bugs/) holds the reproduction,
-   the root cause, the fix pull request and the product ticket; and [`src/views/work/lists/`](src/views/work/lists/) holds
-   the six lists. Each view is one screen built on these components.
-6. **The messages and the tests.** The labels come from the message catalogues of [`src/locales/`](src/locales/). The unit
-   tests are in [`tests/work/`](tests/work/), and the Playwright tests of each screen are in
-   [`e2e/work/`](e2e/work/), one folder per feature or bug, run against the real image of
-   [`compose.e2e.yaml`](../../compose.e2e.yaml).
+19. **The routes and the menu.** [`routes.ts`](src/router/routes.ts) declares one route per work screen, under
+    `/study-notes`, `/agent-pull-requests`, `/agent-tickets`, `/reproductions`, `/spec-check-reports` and `/specs-features`
+    for the lists, and under `/study-notes/:id`, `/agent-pull-requests/:id` and their fix, and the other detail paths, for
+    the detail screens. The items of the shell's menu are in [`navigation/`](src/navigation/), each with its label key. The
+    work items and routes carry no role in their metadata.
+20. **The read-only client.** [`workClient.ts`](src/api/work/workClient.ts) has three methods: `getRecord` reads one
+    record, `getRootCause` reads the root cause of a reproduction, and `list` reads one page with its facets. It sends only
+    `GET`, retries once on a network failure or a 5xx, answers `null` on a 404 and rejects any other failure with the typed
+    error of `toApiError`. Its wire types are in [`workTypes.ts`](src/api/work/workTypes.ts): the study note, the agent pull
+    request, the spec check report, the agent ticket, the reproduction and the root cause.
+21. **The screen frame.** [`WorkScreenFrame.vue`](src/work/WorkScreenFrame.vue) loads the record through its `load` prop and
+    sets `data-screen-state` to one of six values: offline, error, loading, empty, read-only or normal. It shows the offline
+    banner while the console is offline, and a lock with its read-only message only when the record is read only
+    (`record.readOnly`), so that the maintainer sees at once that nothing can be changed here. The same
+    [`StateBadge.vue`](src/components/shared/StateBadge.vue) shows the state of a record. [`useOnline.ts`](src/network/useOnline.ts)
+    gives the online state.
+22. **The shared list view.** [`WorkListView.vue`](src/work/WorkListView.vue) is the list of every work list. It takes its
+    columns, its facets and its key figures as props, reads one page through the client, and opens a row with the route
+    its `openRoute` gives. [`boardStatus.ts`](src/work/boardStatus.ts) gives the board status to show, Backlog while the
+    approval label is on (BR-F25-07), and [`MaskedText.vue`](src/work/MaskedText.vue) shows masked text, as the
+    reproduction screen does.
+23. **The views.** [`src/views/work/featureRequests/`](src/views/work/featureRequests/) holds the study, the spec pull
+    request, the spec checks and the specs feature; [`src/views/work/bugs/`](src/views/work/bugs/) holds the reproduction,
+    the root cause, the fix pull request and the product ticket; and [`src/views/work/lists/`](src/views/work/lists/) holds
+    the six lists. Each view is one screen built on these components.
+24. **The messages and the tests.** The labels come from the message catalogues of [`src/locales/`](src/locales/). The unit
+    tests are in [`tests/work/`](tests/work/), and the Playwright tests of each screen are in
+    [`e2e/work/`](e2e/work/), one folder per feature or bug, run against the real image of
+    [`compose.e2e.yaml`](../../compose.e2e.yaml).
 
 ## 🕸️ Code graph
 
@@ -355,21 +361,24 @@ devops/
 │   ├── work/               # One folder per work feature, bug and list
 │   └── agent-team/         # One folder per agent-team screen, with its data and test, and support/
 ├── src/
-│   ├── api/                # The intake, duplicates and triages clients, their types and the error
-│   │   ├── work/           # workClient, the read-only client of the agents' records, and its wire types
+│   ├── api/                # The calls to the DevOps service, one folder per kind of call
 │   │   ├── agentTeam/      # The agent-team client, its actions and its wire types
+│   │   ├── duplicates/     # duplicatesClient and the wire types of the duplicates
+│   │   ├── intake/         # intakeClient, its IntakeError and its wire types
 │   │   ├── session/        # fetchCurrentRoles, the roles of the signed-in user
-│   │   └── types/          # The wire types of the duplicates and the triages
+│   │   ├── triages/        # triagesClient and the wire types of the triages
+│   │   └── work/           # workClient, the read-only client of the agents' records, and its wire types
 │   ├── app/                # createDevopsApp, which assembles the app
-│   ├── components/         # The shared components: tables, forms, messages, badges, charts
+│   ├── components/
 │   │   ├── duplicates/     # DuplicateRow, a row of the Duplicates screen
-│   │   ├── states/         # Loading, placeholder and offline states
+│   │   ├── shared/         # The shared components: tables, forms, messages, badges, charts, loading and offline states
 │   │   ├── triage/         # The triage board's row, badges and severity select
-│   │   └── triage-list/    # The triages list's table, facets, KPI strip and bulk bar
-│   ├── composables/        # useConnection, the online state of the console
+│   │   └── triageList/     # The triages list's table, facets, KPI strip and bulk bar
+│   ├── composables/
+│   │   └── connection/     # useConnection, the online state of the console
 │   ├── format/             # formatTarget and formatTimeLeft, the times of the triage
 │   ├── i18n/               # The i18n plugin
-│   ├── locales/            # The English and French messages
+│   ├── locales/            # The English and French messages, one folder per group of screens
 │   │   └── agentTeam/      # The agent-team catalogues, one per screen, in English and French
 │   ├── lists/              # usePagedList, the paging of a list
 │   ├── navigation/         # The items of the shell's navigation
@@ -378,15 +387,25 @@ devops/
 │   ├── screenshot/         # The masking of a screenshot
 │   ├── shell/              # AppShell, the frame of every page
 │   ├── work/               # WorkScreenFrame, WorkListView and the state helpers of the work screens
-│   ├── stores/             # The Pinia stores: duplicates, triage board, triages list and currentRoles
+│   ├── stores/             # The Pinia stores, one folder each: duplicates, triageBoard, triageList and currentRoles
 │   ├── styles/             # The tokens' stylesheet
 │   └── views/
 │       ├── agentTeam/      # The fourteen agent-team views, with their shared screen state
-│       │   ├── shared/     # useScreenState, the shared list, the state badge and the notices
+│       │   ├── shared/     # useScreenState, the shared list, the commit identifier and the notices
 │       │   └── ...         # One folder per screen: its types, composables and components
-│       ├── intake/         # The intake, duplicates and triage board views, with their routes
-│       ├── lists/          # The list views, with their routes
-│       └── work/           # The work views: bugs, feature-requests and lists of the agents' records
+│       ├── bugOrFeatureRequests/ # The aggregated list of bug or feature requests
+│       ├── duplicates/     # The Duplicates screen
+│       ├── intake/         # intakeRoutes, the routes of the intake
+│       ├── lists/          # listRoutes, the routes of the aggregated lists
+│       ├── reportBug/      # ReportBugView and the screenshot masker
+│       ├── requestFeature/ # RequestFeatureView
+│       ├── shared/         # AggregatedList, the table of the aggregated lists
+│       ├── triageBoard/    # The triage board
+│       ├── triages/        # The triages list
+│       ├── userFeatures/   # The user features list
+│       ├── userTicket/     # UserTicketView and its routes
+│       ├── userTickets/    # The user tickets list
+│       └── work/           # The work views: bugs, featureRequests and lists of the agents' records
 ├── tests/                  # Vitest unit tests: stores, clients, formats, states and stand-in servers
 │   └── work/               # The tests of the work frame, the list view, the badges and the masked text
 ├── Dockerfile              # The image: a Node build, then nginx

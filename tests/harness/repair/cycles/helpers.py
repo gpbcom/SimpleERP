@@ -16,7 +16,7 @@ from tests.harness.wiring.helpers import repo_root
 TICKET = "T9.01"
 BACKEND = "backend engineer"
 FRONTEND = "frontend engineer"
-BACKEND_FILE = "backend/services/orders/src/orders.py"
+BACKEND_FILE = "backend/orders/src/orders.py"
 FRONTEND_FILE = "frontend/backoffice/src/App.vue"
 UNOWNED_FILE = "docs/guide/intro.md"
 OWNERSHIP: Dict[str, List[str]] = {BACKEND: ["backend/"], FRONTEND: ["frontend/"]}

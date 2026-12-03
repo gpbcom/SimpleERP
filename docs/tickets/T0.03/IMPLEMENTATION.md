@@ -49,7 +49,7 @@
 
 ## <a id="d3"></a>D3: Money amount input
 
-**Chosen:** refuse floats, booleans, NaN and Infinity, keep the scale, round nothing · **Where:** [`money.py:36-79`](../../../backend/models/src/erp_models/money/money.py#L36-L79) · **Source:** PLAN, REQ-T10-03
+**Chosen:** refuse floats, booleans, NaN and Infinity, keep the scale, round nothing · **Where:** [`money.py:36-79`](../../../backend/models/src/erp_models/money/money/money.py#L36-L79) · **Source:** PLAN, REQ-T10-03
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -62,7 +62,7 @@
 
 ## <a id="d4"></a>D4: Value objects behaviour
 
-**Chosen:** `Money.add`, `Money.total`, `UtcTimestamp.now` on the models · **Where:** [`money.py:124-158`](../../../backend/models/src/erp_models/money/money.py#L124-L158), [`utc_timestamp.py:73`](../../../backend/models/src/erp_models/times/utc_timestamp.py#L73) · **Source:** read from the diff
+**Chosen:** `Money.add`, `Money.total`, `UtcTimestamp.now` on the models · **Where:** [`money.py:124-158`](../../../backend/models/src/erp_models/money/money/money.py#L124-L158), [`utc_timestamp.py:73`](../../../backend/models/src/erp_models/times/utc_timestamps/utc_timestamp.py#L73) · **Source:** read from the diff
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -75,7 +75,7 @@
 
 ## <a id="d5"></a>D5: `has_more` on the page
 
-**Chosen:** plain `@property` · **Where:** [`cursor_page.py:79`](../../../backend/models/src/erp_models/paging/cursor_page.py#L79) · **Source:** read from the diff, review follow-up K13/K16
+**Chosen:** plain `@property` · **Where:** [`cursor_page.py:79`](../../../backend/models/src/erp_models/paging/cursor_pages/cursor_page.py#L79) · **Source:** read from the diff, review follow-up K13/K16
 
 | Option | For | Against |
 | --- | --- | --- |

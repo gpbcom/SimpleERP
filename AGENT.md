@@ -33,7 +33,7 @@ Each back-end service holds these layers, under its own package, in `backend/<se
 
 | Path | Holds |
 | --- | --- |
-| `src/<service_pkg>/api/` | The FastAPI application: its routers, their dependencies, middlewares and exception handlers, and its application factory. They call `service` and hold no business rules |
+| `src/<service_pkg>/api/` | The FastAPI application: its routers, their dependencies, middlewares and exception handlers, and its application factory. They call `service` and hold no business rules. Every endpoint is an `async def` (D576) |
 | `src/<service_pkg>/service/` | The business rules, one `<Entity>Service` per entity |
 | `src/<service_pkg>/storage/` | Reading and writing data, and nothing else: one `<Entity>Repository` per entity |
 | `src/<service_pkg>/models/` | Only in the closed devops service (`backend/devops`): its own Pydantic models, enums and their exceptions. They only load and validate, and never log. An open service has no `models/` package: its models are in `erp_models` |
@@ -52,7 +52,8 @@ Each layer only calls the one below it: `api` imports `service`, and `service` i
 layer may import `erp_models`, which imports no service and no library of `backend/shared/`.
 
 **One service and one repository per entity**, on `BaseService` and `BaseRepository` of `erp_entities`: see
-[the service and repository layers](docs/technical/architecture/service-and-repository-layers.md) (D576).
+[the service and repository layers](docs/technical/architecture/service-and-repository-layers.md) (D576, D578). Every
+service and repository is built the way the `devops` service's are, as that page lists.
 
 **Every service is a regular FastAPI application, and no package has a command line.**
 
@@ -170,6 +171,9 @@ The Python rules in this file apply to `backend/`, `plugins/` and `sdk/`. They d
   `frontend/portals/<portal>/e2e/`, `frontend/mobile/e2e/`.
 - They run against the real images started by `compose.e2e.yaml`, never a development server, so that they test what
   ships.
+- In an app's `api/`, `components/`, `composables/`, `stores/`, `views/` and `locales/`, every file sits in a sub-folder
+  named after one entity, or in `shared/`. No two files of one app's `src/` share a name, but for `index.ts`
+  ([D580](docs/specs/06-decisions/technical/d580-one-folder-per-entity.md)).
 
 **CI/CD**
 
@@ -185,48 +189,15 @@ Each step must pass before the next one starts:
 
 ## Rules a test enforces
 
-`tests/conventions/` fails on any of these, in `src/` and `tests/` unless stated:
-
-- More than one top-level class in a file, whatever the kind of class.
-- More than five Python files in a folder, not counting `__init__.py` and `conftest.py`.
-- A folder named `enums`, an enum outside its folder's `enums.py`, an `enums.py` unsorted or without its
-  `test_enums.py`, an exception outside its grouped file, or a grouped file not opened by its base. See
-  [File shape](#file-shape). The packages of `LAYOUT_PENDING` (`tests/conventions/helpers.py`) wait for their ticket.
-- A nested function.
-- `@staticmethod`. Use an instance method or a `@classmethod`.
-- `Any`. See [Typing](#typing).
-- A command line, in the packages of `backend/`, `plugins/` and `sdk/`: a `cli` module or package, a `__main__.py`, a
-  console script in a `pyproject.toml`, and, in `src/`, an argument parser or a read of `sys.argv`. See
-  [Layout](#layout).
-- An attribute starting with an underscore: `self.process`, never `self._process`. Methods may start with one. The only
-  exception is a name a third-party protocol owns, listed in `tests/conventions/helpers.py`.
-- An import that [Layout](#layout) does not allow.
-- A Pydantic model outside `backend/models/src/`, and a `models/` package in an open service or package. See
-  [Models library](#models-library).
-- A class outside `src/models/` with `start` or `stop`, or with `run` but no lifecycle base class.
-- A node without `__call__`, or with `run`.
-- A sync method declared after an async method of the same banner section of its class. See
-  [File shape](#file-shape).
-- Code at module level in `src/`. See [File shape](#file-shape).
-- A `package.json` under `frontend/` whose package name is not in the `@simpleerp` scope, outside `node_modules`.
-- A type written with `|` (`int | None`, `str | int`) in any Python file of the repository, the harness's included.
-  See [Typing](#typing).
-- An import under the comment of another group, in a file that writes the group comments. See [Imports](#imports).
-- A module docstring in a harness file, or a class, function or method of a harness file without a docstring, the
-  files of the TKT-33 backlog included. See [Harness code](#harness-code).
-- In a harness file outside the backlog, the rules above that are not about layers and lifecycles, and: code at
-  module level, a command file of another shape, an import below the top or outside the standard library and `yaml`,
-  `sys.argv` or `print` outside a command, a definition without a docstring, a data holder outside `models/`, imports
-  without group comments. See [Harness code](#harness-code).
-
-`tests/harness/docs/test_readmes.py` fails on a `README.md` of a folder that lacks the shape of the root one, its
-Mermaid diagram or a fresh graphify graph. See [READMEs](#readmes).
+`tests/conventions/` and the other tests fail on the rules listed in
+[the rules a test enforces](docs/technical/architecture/conventions.md), which holds every one with its links.
 
 ## File shape
 
 **NEVER more than one class in one file, whatever the kind of class**, but for the two groups below. This covers
 Pydantic models, `TypedDict`, helpers and test classes, in `src/` and in `tests/`. Each class has its own file, named
-after the class: `CustomerService` in `customer_service.py`.
+after the entity or action it is about, never after its layer or kind: `CustomerService` in
+`service/customers/customer.py`.
 
 - **Enums:** a folder's `StrEnum`s share its `enums.py`, sorted by name, and no folder is named `enums`:
   `CustomerStatus` and `CustomerKind` are in `customers/enums.py`.
@@ -241,9 +212,15 @@ its files by entity type: `storage/customers/repositories/` for the repositories
 exceptions. This applies to `src/` and `tests/`, including `exceptions/` folders. `__init__.py` and `conftest.py` do not
 count towards the five. A folder's `enums.py` counts as one file.
 
+**One folder per entity** ([D580](docs/specs/06-decisions/technical/d580-one-folder-per-entity.md)): below each layer, a
+folder is named after one entity and holds only that entity's files, every file's name starting with the entity's name.
+A domain that mixes entities is split into sibling folders. The folders about no entity are listed in
+`tests/conventions/helpers.py`. A folder's entity is its name made singular, so `request_budgets/` holds the
+`request_budget` files.
+
 An `exceptions/` package's `__init__.py` re-exports its grouped files, so callers import from the package, and an enum
 from its `enums` module (`from models.customers.enums import CustomerStatus`). Other code is imported by its full path:
-`from service.customers.customer_service import CustomerService`.
+`from service.customers.customer import CustomerService`.
 
 Nothing else sits at module level, so there are no module constants, helper functions, module-level loggers or
 module-level applications. The only exceptions are `__all__` and a service's `api/`: a router module holds its
@@ -254,6 +231,9 @@ Inside a class, the order is: constants and fields, `__init__`, validators, then
 whose section would be empty.
 
 `@property` and `@classmethod` constructors such as `load` are public, so they go under the second banner.
+
+Every method under the "Internal Helpers Methods" banner starts with an underscore, as `_unsupported` does. A method
+whose name is public goes under "Publicly Exposed Methods".
 
 **Async methods MUST always be declared after the sync methods**, within each banner section: the sync helpers, then
 the async helpers under "Internal Helpers Methods"; the sync public methods, then the async public methods under
@@ -320,7 +300,11 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
   `Union[JsonValue, CompanyId]`, `Optional[str]`, `isinstance(value, (int, str))`. This holds in every Python file of
   the repository, `.claude/` and `.github/` included. A `|` between sets, dictionaries or numbers is no type and stays.
 - Use `JsonValue` for raw input in validators.
-- Use `object` only for something truly opaque, or a parameter a third-party signature forces on you.
+- **Never write `Any` or `object` in a type annotation** (D577), in any Python file of the repository, the harness's
+  included. Use `JsonValue`, a precise model, a generic, a `Protocol` or a `Union` instead. In the harness, use
+  `JsonTypes.Value` and `JsonTypes.Object` of `erp_harness.models.json_types` and `erp_ci.models.json_types`.
+- The signatures a Python or third-party base class forces are listed by name in `FORCED_ANNOTATIONS` of
+  `tests/conventions/helpers.py`, and nowhere else.
 
 ## Naming
 
@@ -335,11 +319,16 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 
 Every class and method in `src/` has a Google-style docstring, private ones included. Types go in parentheses.
 
+- A docstring's summary line is followed only by Google sections: `Attributes:`, `Args:`, `Returns:`, `Yields:`,
+  `Raises:` and `Notes:`. Every other detail goes under `Notes:`, after the other sections. Use bullets for several
+  points, and bold the ones that would cause harm if missed.
 - A class summary says what the class is. A method summary starts with a verb: `Create one customer.`
 - List every attribute under `Attributes:`, constants included.
-- Use `Args:`, `Returns:` and `Raises:` wherever they apply.
-- Put the reasoning in `Notes:`, after the other sections. Use bullets for several points, and bold the ones that would
-  cause harm if missed.
+- `Args:` lists every parameter but `self` and `cls`. `Returns:` (or `Yields:`) goes with every function that returns a
+  value, and `Raises:` with every one whose body raises. This holds for `backend/`, `plugins/`, `sdk/` and the harness,
+  and is checked by `tests/conventions/docstrings/completeness/`.
+- An endpoint's docstring is its OpenAPI description, then a line holding only `\f`, then its Google sections. No other
+  docstring holds `\f`.
 - Write ``` ``double_backticks`` ``` around code.
 - Avoid inline comments: `src/` has almost none. A reason belongs in `Notes:`.
 
@@ -441,9 +430,9 @@ rule may share a validator.
 - Each `enums.py` is mirrored by a `test_enums.py` beside the tests of its folder, with one `TestEnums` class.
 - Put each file's tests in one `Test<Subject>` class. A helper class, such as a stand-in server, gets its own file.
 - When a source file needs several test classes, give it a folder of its name:
-  `tests/service/customers/customer_service/`.
+  `tests/service/customers/customer/`.
 - In that folder, `helpers.py` holds the functions and constants several classes share, and `conftest.py` the fixtures.
-  Import them by their full path: `from tests.service.customers.customer_service.helpers import a_customer`.
+  Import them by their full path: `from tests.service.customers.customer.helpers import a_customer`.
 - Scripts that tests run as child processes load their helpers by path, so keep them in place.
 - Name tests as sentences: `test_a_customer_without_a_name_is_refused`.
 - Tests need no docstrings, banners or import comments. Add a docstring only if the purpose is not obvious.
@@ -484,10 +473,11 @@ follows every rule of this file, written like the code of `backend/shared/`, wit
   `.github/scripts/erp_ci/`, one sub-package per concern (`specs`, `tickets`, `plans`, `github`...), with its command
   classes in `commands/`, its data holders in `models/` and its exceptions in `models/exceptions/`.
 - **No module docstring, and a Google docstring on every class, function and method**, in every harness file, as in
-  the code of P0: private and nested ones included, and the files of the backlog too. What a file does and how it is
-  used are written in the docstring of its class (a command's usage in its `<Name>Command` class), or, in a file of
-  the backlog, in the docstring of its `main` or main function; a text a command prints stays in its argparse
-  description or its `USAGE` constant.
+  the code of P0: private and nested ones included, and the files of the backlog too. The same rules as
+  [Docstrings and comments](#docstrings-and-comments) apply: prose after the summary line goes under `Notes:`. What a
+  file does and how it is used are written under the `Notes:` of its class's docstring (a command's usage under its
+  `<Name>Command` class), or, in a file of the backlog, in the docstring of its `main` or main function; a text a command
+  prints stays in its argparse description or its `USAGE` constant.
 - **A command file keeps its path**, since workflows, skills, hooks and agents call it. It holds no docstring, only
   `from __future__ import annotations`, `import sys` and `from pathlib import Path` under their comment (after its
   shebang, when it is executable), and this block, the only code at module level and the only import below the top

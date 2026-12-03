@@ -10,6 +10,7 @@ How the code is laid out and configured: layers, repository, back end, front end
 | [Front end](frontend.md) | The front ends: framework, design system in code, offline and mobile, accessibility, Playwright tests |
 | [Repository layout](repository-layout.md) | The mono-repo: backend/ (models, shared, services), frontend/, plugins/, sdk/, infra/, packs/ |
 | [The service and repository layers](service-and-repository-layers.md) | One `<Entity>Service` and one `<Entity>Repository` per entity on the bases of `erp_entities`, CRUDL, the 405 error, the rules the tests enforce |
+| [Rules a test enforces](conventions.md) | Every rule `tests/conventions/` and the other tests fail on, with its link into `AGENT.md` |
 
 ⬆️ [Technical documentation](../README.md)
 

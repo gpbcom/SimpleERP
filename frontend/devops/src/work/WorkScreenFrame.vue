@@ -2,14 +2,14 @@
 import { Lock } from 'lucide-vue-next'
 import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
-import ErrorMessage from '@/components/ErrorMessage.vue'
-import LoadProgress from '@/components/LoadProgress.vue'
-import OfflineBanner from '@/components/OfflineBanner.vue'
-import PlaceholderRows from '@/components/PlaceholderRows.vue'
+import ErrorMessage from '@/components/shared/ErrorMessage.vue'
+import LoadProgress from '@/components/shared/LoadProgress.vue'
+import OfflineBanner from '@/components/shared/OfflineBanner.vue'
+import PlaceholderRows from '@/components/shared/PlaceholderRows.vue'
 import { i18nKey } from '@/i18n/createDevopsI18n'
 import { useLoadProgress } from '@/network/useLoadProgress'
 
-import { useOnline } from './useOnline'
+import { useOnline } from '@/network/useOnline'
 
 const props = defineProps<{
   screenId: string
@@ -27,7 +27,7 @@ defineSlots<{
 
 const i18n = inject(i18nKey)
 const t = (key: string): string => (i18n ? i18n.t(key) : key)
-const online = useOnline()
+const { online } = useOnline()
 const progress = useLoadProgress(1000)
 const phase = ref<'loading' | 'error' | 'loaded'>('loading')
 const record = shallowRef<R | null>(null)

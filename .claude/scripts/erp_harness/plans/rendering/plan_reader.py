@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 import re
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
 
 
@@ -38,14 +39,14 @@ class PlanReader:
     # Publicly Exposed Methods #
     ############################
 
-    def read_graph(self, text: str) -> Tuple[re.Match[str], List[Dict[str, object]]]:
+    def read_graph(self, text: str) -> Tuple[re.Match[str], List[JsonTypes.Object]]:
         """Return the json block of a ``PLAN.md`` and the task graph it holds, each task with every field.
 
         Args:
             text (str): The page.
 
         Returns:
-            Tuple[re.Match[str], List[Dict[str, object]]]: The match of the block, and its tasks in order.
+            Tuple[re.Match[str], List[JsonTypes.Object]]: The match of the block, and its tasks in order.
 
         Raises:
             SEPlanError: When the page holds no block or several, the block does not parse, or a task lacks a field.

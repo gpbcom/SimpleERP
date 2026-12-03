@@ -4,15 +4,14 @@ from __future__ import annotations
 import json
 import subprocess
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Set, Tuple
+from typing import ClassVar, List, Optional, Set, Tuple
+
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
 
 
 class TriageLinks:
     """Write the triage of one request on GitHub: a duplicate link, a new voice, an unsure note, a proposal.
-
-    Reads the decision file that ``verdict.py`` wrote, ``{"issue": M, "decision": ..., "duplicate_of": N,
-    "triage": {"severity": ..., "priority": ...}}``, and writes comments on M and N through ``gh``.
-    ``TriageLinksCommand`` runs it as ``links.py --repo <owner/name> --decision <file>``.
 
     Attributes:
         DUPLICATE (str): The decision for a request that repeats an open one.
@@ -25,6 +24,10 @@ class TriageLinks:
         logger (Logger): Logger instance.
 
     Notes:
+        Reads the decision file that ``verdict.py`` wrote, ``{"issue": M, "decision": ..., "duplicate_of": N,
+        "triage": {"severity": ..., "priority": ...}}``, and writes comments on M and N through ``gh``.
+        ``TriageLinksCommand`` runs it as ``links.py --repo <owner/name> --decision <file>``.
+
         - **It never touches a label, ``needs-maintainer-approval`` included, and writes to M and N only.**
         - A comment carries a marker as its first line: a run again reads the comments and skips what is there.
         - Only fixed wording, issue numbers and the validated severity and priority reach GitHub, never model text.
@@ -52,15 +55,22 @@ class TriageLinks:
     # Internal Helpers Methods #
     ############################
 
-    def _is_number(self, value: object) -> bool:
-        """Tell whether a value is an issue number: an ``int`` that is not a ``bool`` and is positive."""
+    def _is_number(self, value: JsonTypes.Value) -> bool:
+        """Tell whether a value is an issue number: an ``int`` that is not a ``bool`` and is positive.
+
+        Args:
+            value (JsonTypes.Value): The value to test.
+
+        Returns:
+            bool: True when the value is a positive integer and not a ``bool``.
+        """
         return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
-    def _validate(self, raw: object) -> Tuple[int, str, Optional[int], Optional[Tuple[str, str]]]:
+    def _validate(self, raw: JsonTypes.Value) -> Tuple[int, str, Optional[int], Optional[Tuple[str, str]]]:
         """Check the types of a decision and return its parts.
 
         Args:
-            raw (object): The decoded decision file.
+            raw (JsonTypes.Value): The decoded decision file.
 
         Returns:
             Tuple[int, str, Optional[int], Optional[Tuple[str, str]]]: The request, the decision, the original
@@ -102,11 +112,25 @@ class TriageLinks:
         return number, kind, original, proposal
 
     def _marker(self, kind: str, number: int) -> str:
-        """Return the hidden first line of a comment of ``kind`` about request ``number``."""
+        """Return the hidden first line of a comment of ``kind`` about request ``number``.
+
+        Args:
+            kind (str): The kind of comment.
+            number (int): The number of the request.
+
+        Returns:
+            str: The marker line.
+        """
         return self.MARKER.format(kind=kind, number=number)
 
     def _gh(self, args: List[str]) -> str:
         """Run ``gh`` and return its standard output.
+
+        Args:
+            args (List[str]): The arguments of ``gh``, without the repository.
+
+        Returns:
+            str: The standard output of ``gh``.
 
         Raises:
             RuntimeError: When ``gh`` fails.
@@ -118,13 +142,28 @@ class TriageLinks:
             raise RuntimeError(f"gh {' '.join(args[:2])} failed: {result.stderr.strip()}")
         return result.stdout
 
-    def _view(self, number: int) -> Dict[str, object]:
-        """Read the state and the comments of an issue."""
+    def _view(self, number: int) -> JsonTypes.Object:
+        """Read the state and the comments of an issue.
+
+        Args:
+            number (int): The number of the issue.
+
+        Returns:
+            JsonTypes.Object: The state and the comments of the issue.
+        """
         out = self._gh(["issue", "view", str(number), "--json", "state,comments"])
         return dict(json.loads(out))
 
-    def _has_marker(self, view: Dict[str, object], marker: str) -> bool:
-        """Tell whether a comment of the issue already starts with ``marker``."""
+    def _has_marker(self, view: JsonTypes.Object, marker: str) -> bool:
+        """Tell whether a comment of the issue already starts with ``marker``.
+
+        Args:
+            view (JsonTypes.Object): The state and the comments of the issue.
+            marker (str): The marker line to look for.
+
+        Returns:
+            bool: True when a comment starts with the marker.
+        """
         comments = view.get("comments")
         if not isinstance(comments, list):
             return False
@@ -134,16 +173,29 @@ class TriageLinks:
                 return True
         return False
 
-    def _comment(self, number: int, view: Dict[str, object], marker: str, lines: List[str]) -> None:
-        """Comment on an issue unless its ``marker`` is already there."""
+    def _comment(self, number: int, view: JsonTypes.Object, marker: str, lines: List[str]) -> None:
+        """Comment on an issue unless its ``marker`` is already there.
+
+        Args:
+            number (int): The number of the issue.
+            view (JsonTypes.Object): The state and the comments of the issue.
+            marker (str): The marker line of the comment.
+            lines (List[str]): The lines of the comment, after the marker.
+        """
         if self._has_marker(view, marker):
             self.logger.debug("Issue %d already carries %s.", number, marker)
             return
         self._gh(["issue", "comment", str(number), "--body", "\n".join([marker, *lines])])
         self.logger.info("Commented on issue %d.", number)
 
-    def _duplicate(self, number: int, original: int, view: Dict[str, object]) -> None:
-        """Link a request to its original, add its voice there and close the request."""
+    def _duplicate(self, number: int, original: int, view: JsonTypes.Object) -> None:
+        """Link a request to its original, add its voice there and close the request.
+
+        Args:
+            number (int): The number of the request.
+            original (int): The number of the original issue.
+            view (JsonTypes.Object): The state and the comments of the request.
+        """
         self._comment(
             number,
             view,
@@ -161,8 +213,14 @@ class TriageLinks:
             self._gh(["issue", "close", str(number), "--reason", "not planned"])
             self.logger.info("Closed issue %d as not planned.", number)
 
-    def _unsure(self, number: int, original: Optional[int], view: Dict[str, object]) -> None:
-        """Say that a maintainer decides, and leave the request open."""
+    def _unsure(self, number: int, original: Optional[int], view: JsonTypes.Object) -> None:
+        """Say that a maintainer decides, and leave the request open.
+
+        Args:
+            number (int): The number of the request.
+            original (Optional[int]): The number of the possible original, if any.
+            view (JsonTypes.Object): The state and the comments of the request.
+        """
         line = "The agents are unsure whether this request repeats an open one"
         line += f", possibly #{original}. " if original is not None else ". "
         self._comment(number, view, self._marker("unsure", number), [line + "A maintainer decides."])
@@ -171,11 +229,11 @@ class TriageLinks:
     # Publicly Exposed Methods #
     ############################
 
-    def write(self, raw: object) -> None:
+    def write(self, raw: JsonTypes.Value) -> None:
         """Validate a decision, then write what it asks for.
 
         Args:
-            raw (object): The decoded decision file.
+            raw (JsonTypes.Value): The decoded decision file.
 
         Raises:
             ValueError: When the decision is malformed, before any write.

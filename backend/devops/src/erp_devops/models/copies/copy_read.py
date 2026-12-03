@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Union
 
 # Third-party imports
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
@@ -132,19 +132,19 @@ class CopyRead(BaseModel):
         return value
 
     @field_validator("read_at", mode="before")
-    def validate_read_at(cls, value: JsonValue) -> object:
+    def validate_read_at(cls, value: JsonValue) -> datetime:
         """Validate ``read_at``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The moment, as a ``datetime`` with its time zone.
+            datetime: The moment, as a ``datetime`` with its time zone.
 
         Raises:
             SECopyReadInvalidReadAt: When it is not a moment in ISO 8601 with a time zone.
         """
-        moment: object = value
+        moment: Union[JsonValue, datetime] = value
         if isinstance(value, str):
             try:
                 moment = datetime.fromisoformat(value.strip())

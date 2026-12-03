@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.models.exceptions import SERoadmapMismatchError
 from erp_harness.reports.gantt.roadmap.roadmap_paths import RoadmapPaths
 from erp_harness.reports.gantt.roadmap.ticket_text import TicketText
@@ -168,14 +169,14 @@ class RoadmapPages:
                     }
         return rows
 
-    def roadmap_span(self, found: List[Dict[str, str]]) -> Optional[Dict[str, object]]:
+    def roadmap_span(self, found: List[Dict[str, str]]) -> Optional[JsonTypes.Object]:
         """Return the length in months and the last day of the roadmap's own plan, from the phases' dates.
 
         Args:
             found (List[Dict[str, str]]): The phases, as ``phases`` returns them.
 
         Returns:
-            Optional[Dict[str, object]]: The ``months`` and the ``end``, or ``None`` when no phase has dates.
+            Optional[JsonTypes.Object]: The ``months`` and the ``end``, or ``None`` when no phase has dates.
         """
         starts = [p["start"] for p in found if p["start"]]
         ends = [p["end"] for p in found if p["end"]]

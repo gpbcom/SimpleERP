@@ -371,6 +371,16 @@
       },
       {
         "kind": "test",
+        "path": "tests/harness/plan/test_plan_outline_parts.py",
+        "what": "plan.py outline --part I/N prints one slice of the outline, and the slices join into the whole"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/gate_output/test_outline_parts.py",
+        "what": "the run reads the outline in three runner calls after the gate, never inside it"
+      },
+      {
+        "kind": "test",
         "path": "tests/harness/plan/test_plan_outline.py",
         "what": "a plan of 44 tasks and 300 long paths prints an outline under 30,000 characters whose grouped files expand back in order"
       },
@@ -770,7 +780,7 @@
       {
         "kind": "test",
         "path": "tests/harness/layout/test_backend_layout.py",
-        "what": "the services and Python packages are found in the layout D438 and the layout D576 at once, as folders on disk and as areas of a text (D576)"
+        "what": "the services and Python packages are found in the layout D576, as folders on disk and as areas of a text (D576)"
       },
       {
         "kind": "test",

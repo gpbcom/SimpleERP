@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from typing import Dict
+
 import pytest
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.base.no_payload import NoPayload
@@ -18,7 +20,7 @@ class TestNoPayload:
         assert NoPayload.model_validate({}) == NoPayload()
 
     @pytest.mark.parametrize("data", [{"x": 1}, {"name": "a"}])
-    def test_an_unknown_key_is_refused(self, data: dict[str, object]) -> None:
+    def test_an_unknown_key_is_refused(self, data: Dict[str, JsonValue]) -> None:
         with pytest.raises(ValidationError):
             NoPayload.model_validate(data)
 

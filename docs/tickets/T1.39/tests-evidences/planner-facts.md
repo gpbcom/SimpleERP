@@ -36,11 +36,11 @@ The limit is 5 Python files a folder, `__init__.py` and `conftest.py` left out, 
 
 | Folder | Python files | Open tickets adding files |
 | --- | --- | --- |
-| `backend/models/src/erp_models/errors/catalogs/exceptions` | 4 of 5 | none |
-| `backend/models/src/erp_models/errors/entries/exceptions` | 5 of 5 | none |
-| `backend/models/src/erp_models/events/exceptions/fields` | 5 of 5 | none |
+| `backend/models/src/erp_models/errors/error_catalogs/exceptions` | 4 of 5 | none |
+| `backend/models/src/erp_models/errors/error_code_entries/exceptions` | 5 of 5 | none |
+| `backend/models/src/erp_models/events/event_envelopes/exceptions/fields` | 5 of 5 | none |
 | `backend/models/src/erp_models/ids/exceptions` | 4 of 5 | none |
-| `backend/models/src/erp_models/money/exceptions` | 4 of 5 | none |
+| `backend/models/src/erp_models/money/money/exceptions` | 4 of 5 | none |
 | `backend/models/tests/catalogs/yaml_catalog` | 4 of 5 | none |
 | `backend/shared/context/src/erp_context/models/context` | 4 of 5 | none |
 | `backend/shared/context/src/erp_context/models/context/exceptions/context_config` | 5 of 5 | none |
@@ -64,27 +64,27 @@ What each prerequisite delivered, read on `origin/develop`, or on `feature/ticke
 
 Commits on `origin/develop`: `d22eb2e2e` T0.09: Company context and rights middleware.
 
-- `erp_context.api.middleware.company_context_middleware`: class `CompanyContextMiddleware`
+- `erp_context.api.company_contexts.company_context_middleware`: class `CompanyContextMiddleware`
   - `WEBSOCKET_POLICY_VIOLATION: ClassVar[int]`
   - `def __init__(self, app: ASGIApp, config: ContextConfig, context: CompanyContextService, builder: ProblemBuilder, logger: Optional[Logger]=None) -> None`
   - `async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None`
 - `erp_context.api.problems.problem_builder`: class `ProblemBuilder`
   - `def __init__(self, catalog: RefusalCatalog, logger: Optional[Logger]=None) -> None`
   - `def build(self, error: SEAccessError, request_id: Optional[str]) -> Problem`
-- `erp_context.api.problems.problem_response`: class `ProblemResponse(JSONResponse)`
+- `erp_context.api.problems.problem`: class `ProblemResponse(JSONResponse)`
   - `@classmethod def of(cls, problem: Problem) -> ProblemResponse`
-- `erp_context.api.problems.refusal_handler`: class `RefusalHandler`
+- `erp_context.api.refusal_handlers.refusal_handler`: class `RefusalHandler`
   - `def __init__(self, builder: ProblemBuilder, context: CompanyContextService, logger: Optional[Logger]=None) -> None`
   - `async def __call__(self, request: Request, error: SEAccessError) -> ProblemResponse`
 - `erp_context.api.rights.rights_guard`: class `RightsGuard`
   - `def __init__(self, rights: RightsService, context: CompanyContextService, logger: Optional[Logger]=None) -> None`
   - `def check(self, action: str, record: RecordRef) -> None`
-- `erp_context.models.context.context_config`: class `ContextConfig(ErpModel)`
+- `erp_models.configuration.context_configs.context_config`: class `ContextConfig(ErpModel)`
   - `company_header: str`
   - `user_header: str`
   - `request_header: str`
   - `public_paths: List[str]`
-- `erp_context.models.context.exceptions`: re-exports `SEContextConfigInvalidCompanyHeader`, `SEContextConfigInvalidPublicPaths`, `SEContextConfigInvalidRequestHeader`, `SEContextConfigInvalidUserHeader`, `SEInvalidContextConfigException`, `SEInvalidRecordRefException`, `SEInvalidRequestContextException`, `SEInvalidUserContextException`, `SERecordRefInvalidCompanyId`, `SERecordRefInvalidRecordId`, `SERecordRefInvalidRecordType`, `SERequestContextInvalidRequestId`, `SERequestContextInvalidUser`, `SEUserContextInvalidCompanyId`, `SEUserContextInvalidUserId`
+- `erp_models.context.exceptions`: re-exports `SEContextConfigInvalidCompanyHeader`, `SEContextConfigInvalidPublicPaths`, `SEContextConfigInvalidRequestHeader`, `SEContextConfigInvalidUserHeader`, `SEInvalidContextConfigException`, `SEInvalidRecordRefException`, `SEInvalidRequestContextException`, `SEInvalidUserContextException`, `SERecordRefInvalidCompanyId`, `SERecordRefInvalidRecordId`, `SERecordRefInvalidRecordType`, `SERequestContextInvalidRequestId`, `SERequestContextInvalidUser`, `SEUserContextInvalidCompanyId`, `SEUserContextInvalidUserId`
 - `erp_context.models.context.exceptions.context_config.se_context_config_invalid_company_header`: class `SEContextConfigInvalidCompanyHeader(SEInvalidContextConfigException)`
 - `erp_context.models.context.exceptions.context_config.se_context_config_invalid_public_paths`: class `SEContextConfigInvalidPublicPaths(SEInvalidContextConfigException)`
 - `erp_context.models.context.exceptions.context_config.se_context_config_invalid_request_header`: class `SEContextConfigInvalidRequestHeader(SEInvalidContextConfigException)`
@@ -100,29 +100,29 @@ Commits on `origin/develop`: `d22eb2e2e` T0.09: Company context and rights middl
 - `erp_context.models.context.exceptions.user_context.se_invalid_user_context_exception`: class `SEInvalidUserContextException(SEInvalidModelException)`
 - `erp_context.models.context.exceptions.user_context.se_user_context_invalid_company_id`: class `SEUserContextInvalidCompanyId(SEInvalidUserContextException)`
 - `erp_context.models.context.exceptions.user_context.se_user_context_invalid_user_id`: class `SEUserContextInvalidUserId(SEInvalidUserContextException)`
-- `erp_context.models.context.record_ref`: class `RecordRef(FrozenErpModel)`
+- `erp_models.context.record_refs.record_ref`: class `RecordRef(FrozenErpModel)`
   - `record_type: str`
   - `company_id: CompanyId`
   - `record_id: Optional[str]`
-- `erp_context.models.context.request_context`: class `RequestContext(FrozenErpModel)`
+- `erp_models.context.request_contexts.request_context`: class `RequestContext(FrozenErpModel)`
   - `user: UserContext`
   - `request_id: str`
-- `erp_context.models.context.user_context`: class `UserContext(FrozenErpModel)`
+- `erp_models.context.user_contexts.user_context`: class `UserContext(FrozenErpModel)`
   - `user_id: str`
   - `company_id: CompanyId`
-- `erp_context.models.refusals.enums`: re-exports `RefusalReason`
-- `erp_context.models.refusals.enums.refusal_reason`: class `RefusalReason(StrEnum)`
+- `erp_models.context.enums`: re-exports `RefusalReason`
+- `erp_models.context.enums`: class `RefusalReason(StrEnum)`
 - `erp_context.models.refusals.exceptions`: re-exports `SEAccessDeniedError`, `SEAccessError`, `SEAccessNoCompanyError`, `SEAccessNoUserError`, `SEInvalidProblemException`, `SEInvalidRefusalCatalogException`, `SEInvalidRefusalCodeException`, `SEProblemInvalidAction`, `SEProblemInvalidCode`, `SEProblemInvalidDetail`, `SEProblemInvalidInstance`, `SEProblemInvalidReference`, `SEProblemInvalidStatus`, `SEProblemInvalidTitle`, `SEProblemInvalidType`, `SERefusalCatalogInvalidEntries`, `SERefusalCatalogUnreadable`, `SERefusalCodeInvalidActionKey`, `SERefusalCodeInvalidCode`, `SERefusalCodeInvalidReason`, `SERefusalCodeInvalidReference`, `SERefusalCodeInvalidStatus`, `SERefusalCodeInvalidTitleKey`, `SERefusalCodeInvalidWhyKey`
 - `erp_context.models.refusals.exceptions.access.se_access_denied_error`: class `SEAccessDeniedError(SEAccessError)`
   - `CODE: ClassVar[str]`
-- `erp_context.models.refusals.exceptions.access.se_access_error`: class `SEAccessError(SEError)`
+- `erp_models.exceptions.errors.access_errors`: class `SEAccessError(SEError)`
   - `CODE: ClassVar[str]`
   - `def __init__(self, reason: RefusalReason, message: str) -> None`
 - `erp_context.models.refusals.exceptions.access.se_access_no_company_error`: class `SEAccessNoCompanyError(SEAccessError)`
   - `CODE: ClassVar[str]`
 - `erp_context.models.refusals.exceptions.access.se_access_no_user_error`: class `SEAccessNoUserError(SEAccessError)`
   - `CODE: ClassVar[str]`
-- `erp_context.models.refusals.exceptions.catalogs.se_invalid_refusal_catalog_exception`: class `SEInvalidRefusalCatalogException(SEInvalidModelException)`
+- `erp_models.catalogs.refusals.exceptions.refusal_catalog_exceptions`: class `SEInvalidRefusalCatalogException(SEInvalidModelException)`
 - `erp_context.models.refusals.exceptions.catalogs.se_refusal_catalog_invalid_entries`: class `SERefusalCatalogInvalidEntries(SEInvalidRefusalCatalogException)`
 - `erp_context.models.refusals.exceptions.catalogs.se_refusal_catalog_unreadable`: class `SERefusalCatalogUnreadable(SEInvalidRefusalCatalogException)`
 - `erp_context.models.refusals.exceptions.codes.identity.se_refusal_code_invalid_code`: class `SERefusalCodeInvalidCode(SEInvalidRefusalCodeException)`
@@ -142,7 +142,7 @@ Commits on `origin/develop`: `d22eb2e2e` T0.09: Company context and rights middl
 - `erp_context.models.refusals.exceptions.problems.message.se_problem_invalid_detail`: class `SEProblemInvalidDetail(SEInvalidProblemException)`
 - `erp_context.models.refusals.exceptions.problems.message.se_problem_invalid_title`: class `SEProblemInvalidTitle(SEInvalidProblemException)`
 - `erp_context.models.refusals.exceptions.problems.se_invalid_problem_exception`: class `SEInvalidProblemException(SEInvalidModelException)`
-- `erp_context.models.refusals.problem`: class `Problem(FrozenErpModel)`
+- `erp_models.schema.responses.problems.problem`: class `Problem(FrozenErpModel)`
   - `CODE_PATTERN: ClassVar[str]`
   - `KEY_PATTERN: ClassVar[str]`
   - `STATUS_MIN: ClassVar[int]`
@@ -155,11 +155,11 @@ Commits on `origin/develop`: `d22eb2e2e` T0.09: Company context and rights middl
   - `action: str`
   - `reference: str`
   - `instance: Optional[str]`
-- `erp_context.models.refusals.refusal_catalog`: class `RefusalCatalog(YamlCatalog)`
+- `erp_models.catalogs.refusals.refusal_catalog`: class `RefusalCatalog(YamlCatalog)`
   - `UNREADABLE: ClassVar[Type[Exception]]`
   - `entries: List[RefusalCode]`
   - `def code_for(self, reason: RefusalReason) -> RefusalCode`
-- `erp_context.models.refusals.refusal_code`: class `RefusalCode(FrozenErpModel)`
+- `erp_models.catalogs.refusals.refusal_code`: class `RefusalCode(FrozenErpModel)`
   - `CODE_PATTERN: ClassVar[str]`
   - `KEY_PATTERN: ClassVar[str]`
   - `STATUS_MIN: ClassVar[int]`
@@ -172,29 +172,29 @@ Commits on `origin/develop`: `d22eb2e2e` T0.09: Company context and rights middl
   - `action_key: str`
   - `reference: str`
 - `erp_context.models.rights.enums`: re-exports `PolicyEffect`
-- `erp_context.models.rights.enums.policy_effect`: class `PolicyEffect(StrEnum)`
+- `erp_context.models.rights.enums`: class `PolicyEffect(StrEnum)`
 - `erp_context.models.rights.exceptions`: re-exports `SEInvalidRightsDecisionException`, `SERightsDecisionInconsistent`, `SERightsDecisionInvalidAllowed`, `SERightsDecisionInvalidReason`
 - `erp_context.models.rights.exceptions.se_invalid_rights_decision_exception`: class `SEInvalidRightsDecisionException(SEInvalidModelException)`
 - `erp_context.models.rights.exceptions.se_rights_decision_inconsistent`: class `SERightsDecisionInconsistent(SEInvalidRightsDecisionException)`
 - `erp_context.models.rights.exceptions.se_rights_decision_invalid_allowed`: class `SERightsDecisionInvalidAllowed(SEInvalidRightsDecisionException)`
 - `erp_context.models.rights.exceptions.se_rights_decision_invalid_reason`: class `SERightsDecisionInvalidReason(SEInvalidRightsDecisionException)`
-- `erp_context.models.rights.rights_decision`: class `RightsDecision(FrozenErpModel)`
+- `erp_models.context.rights_decisions.rights_decision`: class `RightsDecision(FrozenErpModel)`
   - `allowed: bool`
   - `reason: Optional[RefusalReason]`
-- `erp_context.service.context.company_context_service`: class `CompanyContextService`
+- `erp_context.service.company_contexts.company_context`: class `CompanyContextService`
   - `def __init__(self, store: RequestContextStore, logger: Optional[Logger]=None) -> None`
   - `def bind(self, context: RequestContext) -> Token[Optional[RequestContext]]`
   - `def release(self, token: Token[Optional[RequestContext]]) -> None`
   - `def peek(self) -> Optional[RequestContext]`
   - `def current(self) -> RequestContext`
-- `erp_context.service.rights.policy`: class `Policy(ABC)`
+- `erp_context.service.policies.policy`: class `Policy(ABC)`
   - `def vote(self, user: UserContext, action: str, record: RecordRef) -> PolicyEffect`
-- `erp_context.service.rights.rights_service`: class `RightsService`
+- `erp_context.service.rights.rights`: class `RightsService`
   - `def __init__(self, policies: List[Policy], catalog: RefusalCatalog, logger: Optional[Logger]=None) -> None`
   - `def decide(self, user: UserContext, action: str, record: RecordRef) -> RightsDecision`
   - `def allowed(self, user: UserContext, action: str, record: RecordRef) -> bool`
   - `def enforce(self, user: UserContext, action: str, record: RecordRef) -> None`
-- `erp_context.storage.context.request_context_store`: class `RequestContextStore`
+- `erp_context.storage.request_contexts.request_context`: class `RequestContextStore`
   - `CURRENT: ClassVar[ContextVar[Optional[RequestContext]]]`
   - `def set(self, context: RequestContext) -> Token[Optional[RequestContext]]`
   - `def get(self) -> Optional[RequestContext]`

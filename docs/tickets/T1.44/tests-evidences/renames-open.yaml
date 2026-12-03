@@ -1,0 +1,85 @@
+moves:
+  - from: backend/platform/src/erp_platform/service/contract/contract_service.py
+    to: backend/platform/src/erp_platform/service/contract/contract.py
+  - from: backend/platform/src/erp_platform/service/health/health_service.py
+    to: backend/platform/src/erp_platform/service/health/health.py
+  - from: backend/platform/src/erp_platform/service/problem/problem_service.py
+    to: backend/platform/src/erp_platform/service/problem/problem.py
+  - from: backend/platform/src/erp_platform/storage/contract/contract_repository.py
+    to: backend/platform/src/erp_platform/storage/contract/contract.py
+  - from: backend/platform/src/erp_platform/storage/problem/problem_repository.py
+    to: backend/platform/src/erp_platform/storage/problem/problem.py
+  - from: backend/platform/tests/api/v1/recording_health_service.py
+    to: backend/platform/tests/api/v1/recording_health.py
+  - from: backend/shared/context/src/erp_context/api/problems/problem_response.py
+    to: backend/shared/context/src/erp_context/api/problems/problem.py
+  - from: backend/shared/context/src/erp_context/service/context/company_context_service.py
+    to: backend/shared/context/src/erp_context/service/context/company_context.py
+  - from: backend/shared/context/src/erp_context/service/rights/rights_service.py
+    to: backend/shared/context/src/erp_context/service/rights/rights.py
+  - from: backend/shared/context/src/erp_context/storage/context/request_context_store.py
+    to: backend/shared/context/src/erp_context/storage/context/request_context.py
+  - from: backend/shared/context/tests/api/problems/test_problem_response.py
+    to: backend/shared/context/tests/api/problems/test_problem.py
+  - from: backend/shared/context/tests/service/context/test_company_context_service.py
+    to: backend/shared/context/tests/service/context/test_company_context.py
+  - from: backend/shared/context/tests/service/rights/test_rights_service.py
+    to: backend/shared/context/tests/service/rights/test_rights.py
+  - from: backend/shared/context/tests/storage/context/test_request_context_store.py
+    to: backend/shared/context/tests/storage/context/test_request_context.py
+  - from: backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack_repository.py
+    to: backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack.py
+  - from: backend/shared/country-rules/tests/storage/packs/test_country_pack_repository.py
+    to: backend/shared/country-rules/tests/storage/packs/test_country_pack.py
+  - from: backend/shared/entities/src/erp_entities/service/base_service.py
+    to: backend/shared/entities/src/erp_entities/service/base.py
+  - from: backend/shared/entities/src/erp_entities/storage/base_repository.py
+    to: backend/shared/entities/src/erp_entities/storage/base.py
+  - from: backend/shared/entities/tests/service/note_service.py
+    to: backend/shared/entities/tests/service/note.py
+  - from: backend/shared/entities/tests/service/settings_service.py
+    to: backend/shared/entities/tests/service/settings.py
+  - from: backend/shared/entities/tests/service/test_base_service.py
+    to: backend/shared/entities/tests/service/test_base.py
+  - from: backend/shared/entities/tests/storage/note_repository.py
+    to: backend/shared/entities/tests/storage/note.py
+  - from: backend/shared/entities/tests/storage/test_base_repository.py
+    to: backend/shared/entities/tests/storage/test_base.py
+  - from: backend/shared/metering/src/erp_metering/storage/servers/metering_server_repository.py
+    to: backend/shared/metering/src/erp_metering/storage/servers/metering_server.py
+  - from: backend/shared/metering/tests/storage/servers/test_metering_server_repository.py
+    to: backend/shared/metering/tests/storage/servers/test_metering_server.py
+  - from: backend/shared/outbox/src/erp_outbox/storage/outbox_store.py
+    to: backend/shared/outbox/src/erp_outbox/storage/outbox.py
+  - from: backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox_store.py
+    to: backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox.py
+  - from: backend/shared/outbox/tests/service/relay/unmarkable_store.py
+    to: backend/shared/outbox/tests/service/relay/unmarkable.py
+  - from: backend/shared/outbox/tests/storage/sqlite/test_sqlite_outbox_store.py
+    to: backend/shared/outbox/tests/storage/sqlite/test_sqlite_outbox.py
+  - from: backend/platform/tests/service/contract/contract_service/conftest.py
+    to: backend/platform/tests/service/contract/contract/conftest.py
+  - from: backend/platform/tests/service/contract/contract_service/helpers.py
+    to: backend/platform/tests/service/contract/contract/helpers.py
+  - from: backend/platform/tests/service/contract/contract_service/test_comparison.py
+    to: backend/platform/tests/service/contract/contract/test_comparison.py
+  - from: backend/platform/tests/service/contract/contract_service/test_contract_service.py
+    to: backend/platform/tests/service/contract/contract/test_contract.py
+  - from: backend/platform/tests/service/contract/contract_service/test_unsupported_operations.py
+    to: backend/platform/tests/service/contract/contract/test_unsupported_operations.py
+  - from: backend/platform/tests/service/health/health_service/test_health_service.py
+    to: backend/platform/tests/service/health/health/test_health.py
+  - from: backend/platform/tests/service/health/health_service/test_unsupported_operations.py
+    to: backend/platform/tests/service/health/health/test_unsupported_operations.py
+  - from: backend/platform/tests/service/problem/problem_service/test_problem_service.py
+    to: backend/platform/tests/service/problem/problem/test_problem.py
+  - from: backend/platform/tests/service/problem/problem_service/test_unsupported_operations.py
+    to: backend/platform/tests/service/problem/problem/test_unsupported_operations.py
+  - from: backend/platform/tests/storage/contract/contract_repository/test_contract_repository.py
+    to: backend/platform/tests/storage/contract/contract/test_contract.py
+  - from: backend/platform/tests/storage/contract/contract_repository/test_unsupported_operations.py
+    to: backend/platform/tests/storage/contract/contract/test_unsupported_operations.py
+  - from: backend/platform/tests/storage/problem/problem_repository/test_problem_repository.py
+    to: backend/platform/tests/storage/problem/problem/test_problem.py
+  - from: backend/platform/tests/storage/problem/problem_repository/test_unsupported_operations.py
+    to: backend/platform/tests/storage/problem/problem/test_unsupported_operations.py

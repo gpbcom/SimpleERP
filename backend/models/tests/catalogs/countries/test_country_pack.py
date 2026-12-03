@@ -15,7 +15,7 @@ from erp_models.catalogs.countries.exceptions import (
     SECountryPackInvalidVersion,
     SECountryPackUnreadable,
 )
-from erp_models.money.money import Money
+from erp_models.money.money.money import Money
 
 
 class TestCountryPack:

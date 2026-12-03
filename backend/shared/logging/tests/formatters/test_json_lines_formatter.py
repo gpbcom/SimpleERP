@@ -4,18 +4,20 @@ import json
 import logging
 import re
 import sys
-from typing import Dict, Optional, Tuple
+from types import TracebackType
+from typing import Dict, Optional, Tuple, Type
 
 import pytest
+from pydantic import JsonValue
 
 from erp_logging.formatters.json_lines_formatter import JsonLinesFormatter
 
 
 def make_record(
     message: str = "hello",
-    args: Optional[Tuple[object, ...]] = None,
+    args: Optional[Tuple[JsonValue, ...]] = None,
     level: int = logging.INFO,
-    exc_info: Optional[Tuple[type, BaseException, object]] = None,
+    exc_info: Optional[Tuple[Type[BaseException], BaseException, Optional[TracebackType]]] = None,
     extras: Optional[Dict[str, str]] = None,
 ) -> logging.LogRecord:
     record = logging.LogRecord("erp.test", level, __file__, 1, message, args, exc_info)

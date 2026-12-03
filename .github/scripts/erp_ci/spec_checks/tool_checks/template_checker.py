@@ -5,6 +5,9 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 
 class TemplateChecker:
     """The ``templates`` tool check: a page keeps the ``## `` sections of its template, in order (BR-F25-16).
@@ -78,7 +81,7 @@ class TemplateChecker:
     # Publicly Exposed Methods #
     ############################
 
-    def check(self, page: str, spec_id: Optional[str], lines: List[str]) -> List[Dict[str, object]]:
+    def check(self, page: str, spec_id: Optional[str], lines: List[str]) -> List[JsonTypes.Object]:
         """List the sections of the page's template that the page lacks or has out of order.
 
         Args:
@@ -87,7 +90,7 @@ class TemplateChecker:
             lines (List[str]): Its lines.
 
         Returns:
-            List[Dict[str, object]]: One finding at most, at line 0 (the page as a whole).
+            List[JsonTypes.Object]: One finding at most, at line 0 (the page as a whole).
         """
         name = self._template_name(spec_id)
         template = self.root / self.TEMPLATES_FOLDER / name if name else None

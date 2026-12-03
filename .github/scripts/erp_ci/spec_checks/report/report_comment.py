@@ -2,7 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
+
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
 
 
 class ReportComment:
@@ -32,15 +35,15 @@ class ReportComment:
     # Internal Helpers Methods #
     ############################
 
-    def _items(self, data: Dict[str, object], key: str) -> List[Dict[str, object]]:
+    def _items(self, data: JsonTypes.Object, key: str) -> List[JsonTypes.Object]:
         """Read a list of objects out of a JSON object.
 
         Args:
-            data (Dict[str, object]): The JSON object.
+            data (JsonTypes.Object): The JSON object.
             key (str): The key of the list.
 
         Returns:
-            List[Dict[str, object]]: The objects of the list, empty when the key is missing.
+            List[JsonTypes.Object]: The objects of the list, empty when the key is missing.
         """
         value = data.get(key)
         return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
@@ -57,11 +60,11 @@ class ReportComment:
         """
         return f"https://github.com/{pull_request.split('#')[0]}/blob/develop/{page}"
 
-    def _table(self, report: Dict[str, object]) -> List[str]:
+    def _table(self, report: JsonTypes.Object) -> List[str]:
         """Write the table of the tool checks.
 
         Args:
-            report (Dict[str, object]): The report.
+            report (JsonTypes.Object): The report.
 
         Returns:
             List[str]: The Markdown lines of the table.
@@ -75,11 +78,11 @@ class ReportComment:
     # Publicly Exposed Methods #
     ############################
 
-    def write(self, report: Dict[str, object]) -> str:
+    def write(self, report: JsonTypes.Object) -> str:
         """Write the Markdown comment of a report.
 
         Args:
-            report (Dict[str, object]): The report.
+            report (JsonTypes.Object): The report.
 
         Returns:
             str: The comment, whose first line is the marker.

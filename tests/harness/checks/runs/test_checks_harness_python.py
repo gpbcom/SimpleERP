@@ -13,14 +13,15 @@ from erp_harness.checks.kinds.python_packages import PythonPackages
 from erp_harness.checks.ticket_checks import TicketChecks
 from tests.harness.checks.recording_commands import RecordingCommands
 
-BACKEND_FILE = "backend/services/sales/src/erp_sales/service/quotes/quote_service.py"
+BACKEND_FILE = "backend/sales/src/erp_sales/service/quotes/quote.py"
 
 
 def python_run(root: Path, changed: List[str]) -> Tuple[List[List[str]], List[str]]:
     for name in changed:
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text("", encoding="utf-8")
-    (root / "backend/services/sales/src").mkdir(parents=True, exist_ok=True)
+    (root / "backend/sales/src").mkdir(parents=True, exist_ok=True)
+    (root / "backend/sales/Dockerfile").write_text("", encoding="utf-8")
     (root / "tests").mkdir(exist_ok=True)
     runner = RecordingCommands()
     checks = TicketChecks("T9.03", root, runner=runner, repository=root)
@@ -70,7 +71,7 @@ class TestChecksHarnessPython:
     def test_a_change_of_both_runs_mypy_on_the_project_sources_only(self, tmp_path: Path) -> None:
         commands, _ = python_run(tmp_path, [BACKEND_FILE, ".claude/scripts/erp_harness/x.py"])
         mypy = next(command for command in commands if "mypy" in command)
-        assert "backend/services/sales/src" in mypy
+        assert "backend/sales/src" in mypy
         assert ["uv", "run", "ruff", "check", BACKEND_FILE, ".claude/scripts/erp_harness/x.py"] in commands
 
     def test_a_change_with_no_python_file_runs_nothing(self, tmp_path: Path) -> None:

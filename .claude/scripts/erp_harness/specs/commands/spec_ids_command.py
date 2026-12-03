@@ -9,30 +9,13 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.specs.spec_id_index import SpecIdIndex
 from erp_harness.specs.spec_id_scanner import SpecIdScanner
 
 
 class SpecIdsCommand(HarnessCommand):
     """The command ``spec_ids.py``: print the specification page of each ID given.
-
-    Resolve the IDs of SimpleERP's specification pages to their files, and back.
-
-    An ID is written as the page titles write it: ``UC-F6-01``, ``S-F6-L01``, ``BR-F6-01``, ``E-F6-01``, ``FL-F6-01``
-    (feature number not padded), ``REQ-T01-01``, ``S-T01-01``, ``UC-SC01-01`` (padded), ``D438``, ``D9``. Its page file
-    name starts with the same parts in lower case, the feature number padded to two digits: ``uc-f06-01-<slug>.md``,
-    ``req-t01-01-<slug>.md``, ``d09-<slug>.md``.
-
-    Usage, from the repository root: ``python3 .claude/skills/ticket/scripts/spec_ids.py <ID>...`` prints the page of
-    each ID, or ``unknown`` and exits 1. The options stand anywhere among the arguments:
-
-    - ``--root <repo>``: the repository whose ``docs/specs/`` is read, the harness's own by default.
-    - ``--json``: print one JSON object, ``{"<ID as given>": "<page>" or null}``, and exit 0 whatever is unknown.
-    - ``--scan <file>...``: print ``{"files": [{"path", "id", "citations": [{"line", "column", "text", "id",
-      "page"}]}]}``, one entry per file, and exit 0. A relative file is read from the root.
-
-    Exit 2, with the reason on stderr and nothing on stdout, when ``--root`` has no value or names no folder, when
-    ``--scan`` has no file, or when a file cannot be read as utf-8.
 
     Attributes:
         ROOT_OPTION (str): The option that names the repository.
@@ -43,6 +26,24 @@ class SpecIdsCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Resolve the IDs of SimpleERP's specification pages to their files, and back.
+
+        An ID is written as the page titles write it: ``UC-F6-01``, ``S-F6-L01``, ``BR-F6-01``, ``E-F6-01``,
+        ``FL-F6-01`` (feature number not padded), ``REQ-T01-01``, ``S-T01-01``, ``UC-SC01-01`` (padded), ``D438``,
+        ``D9``. Its page file name starts with the same parts in lower case, the feature number padded to two digits:
+        ``uc-f06-01-<slug>.md``, ``req-t01-01-<slug>.md``, ``d09-<slug>.md``.
+
+        Usage, from the repository root: ``python3 .claude/skills/ticket/scripts/spec_ids.py <ID>...`` prints the page
+        of each ID, or ``unknown`` and exits 1. The options stand anywhere among the arguments:
+
+        - ``--root <repo>``: the repository whose ``docs/specs/`` is read, the harness's own by default.
+        - ``--json``: print one JSON object, ``{"<ID as given>": "<page>" or null}``, and exit 0 whatever is unknown.
+        - ``--scan <file>...``: print ``{"files": [{"path", "id", "citations": [{"line", "column", "text", "id",
+          "page"}]}]}``, one entry per file, and exit 0. A relative file is read from the root.
+
+        Exit 2, with the reason on stderr and nothing on stdout, when ``--root`` has no value or names no folder, when
+        ``--scan`` has no file, or when a file cannot be read as utf-8.
+
         Without ``--json`` and ``--scan``, each ID prints one line, ``<ID>: <page>`` with the page relative to the root,
         or ``<ID>: unknown``; the command exits 1 when one ID is unknown, and 0 otherwise, with no ID too.
     """
@@ -127,7 +128,7 @@ class SpecIdsCommand(HarnessCommand):
             int: 0, or 2 when a file cannot be read.
         """
         scanner = SpecIdScanner(index)
-        entries: List[Dict[str, object]] = []
+        entries: List[JsonTypes.Object] = []
         for name in files:
             target = Path(name)
             try:

@@ -61,7 +61,12 @@ class CoordinatorWork:
     ############################
 
     def _transcripts(self) -> Tuple[List[Path], List[Path]]:
-        """Return the transcripts of the main sessions and of the agents they started outside the workflows."""
+        """Return the transcripts of the main sessions and of the agents they started outside the workflows.
+
+        Returns:
+            Tuple[List[Path], List[Path]]: The transcripts of the main sessions, then those of the agents
+                outside the workflows.
+        """
         project = self.paths.project_dir()
         return sorted(project.glob("*.jsonl")), sorted(project.glob("*/subagents/agent-*.jsonl"))
 

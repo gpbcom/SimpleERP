@@ -15,21 +15,20 @@ from erp_ci.revisions.report_revision.report_revision import ReportRevision
 class ReportRevisionCommand(CiCommand):
     """The command ``report_revision.py``: leave a revised pull request for review, or send the matter back.
 
-    Usage:
-        python3 .github/scripts/revisions/report_revision.py --repo <owner/name> --number <number>
-            --maintainer <login> --outcome success,failure or stuck [--pull-request <number>]
-            [--head-before <sha>] [--problem <text>]
-
-    After a revision run (UC-F25-13), a ``success`` that moved the head of the pull request is announced on it and
-    the maintainer's review is requested. A ``failure``, a ``stuck`` run, or a ``success`` whose head did not move
-    gets one comment that hands the matter back to the maintainer. It never merges, approves, labels or closes
-    anything (BR-F25-05), and exits non-zero only when ``gh`` fails to post.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        - Usage, one command per line:
+          python3 .github/scripts/revisions/report_revision.py --repo <owner/name> --number <number>
+            --maintainer <login> --outcome success,failure or stuck [--pull-request <number>]
+            [--head-before <sha>] [--problem <text>]
+        - After a revision run (UC-F25-13), a ``success`` that moved the head of the pull request is
+          announced on it and the maintainer's review is requested. A ``failure``, a ``stuck`` run, or a
+          ``success`` whose head did not move gets one comment that hands the matter back to the
+          maintainer. It never merges, approves, labels or closes anything (BR-F25-05), and exits non-
+          zero only when ``gh`` fails to post.
         The run's address is built from ``GITHUB_SERVER_URL``, ``GITHUB_REPOSITORY`` and ``GITHUB_RUN_ID`` when all
         three are set.
     """

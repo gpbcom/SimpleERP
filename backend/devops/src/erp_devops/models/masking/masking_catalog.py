@@ -14,7 +14,7 @@ from erp_devops.models.masking.exceptions import (
     SEMaskingCatalogUnreadable,
 )
 from erp_devops.models.masking.masking_rules import MaskingRules
-from erp_devops.models.sanitising.yaml_catalog import YamlCatalog
+from erp_devops.models.yaml_catalogs.yaml_catalog import YamlCatalog
 
 
 class MaskingCatalog(YamlCatalog):

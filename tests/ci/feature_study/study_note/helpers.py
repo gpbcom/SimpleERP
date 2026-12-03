@@ -17,7 +17,7 @@ ISSUE = 42
 SPEC_PATH = "docs/specs/02-functional/f25-devops-agents/README.md"
 SPEC_ID = "F25"
 CODE_PATH = "plugins/demo/src/demo.py"
-SETTING_PATH = "backend/services/sales/conf/app.yaml"
+SETTING_PATH = "backend/sales/conf/app.yaml"
 ANSWER = "You can already do this: turn on the setting named in the link."
 
 

@@ -14,21 +14,21 @@ from erp_ci.specs.feature.specs_feature_creator import SpecsFeatureCreator
 class SpecsFeatureCommand(CiCommand):
     """The command ``specs_feature.py``: create the SPECS feature and its agent tickets once the spec PR is approved.
 
-    Usage:
-        python3 .github/scripts/specs/specs_feature.py --repo <owner/name> --pr <number> --author <login>
-            [--board <file>]
-
-    Once a maintainer has approved the specification pull request ``feature/specs-<n>`` of a USER feature, this reads
-    the agents' draft comment, creates the SPECS feature and one ticket per draft ticket, makes each ticket a
-    sub-issue of the feature, puts every card it created in Backlog and links the feature from the USER feature
-    (UC-F25-07, BR-F25-07, E-F25-15, E-F25-06, D434).
-
-    The environment holds ``GH_TOKEN`` (the repository calls) and ``PROJECT_TOKEN`` (the board calls).
-
     Attributes:
         USAGE (str): The usage text printed by ``--help``.
 
     Notes:
+        Usage:
+            python3 .github/scripts/specs/specs_feature.py --repo <owner/name> --pr <number> --author <login>
+                [--board <file>]
+
+        Once a maintainer has approved the specification pull request ``feature/specs-<n>`` of a USER feature, this
+        reads the agents' draft comment, creates the SPECS feature and one ticket per draft ticket, makes each ticket
+        a sub-issue of the feature, puts every card it created in Backlog and links the feature from the USER feature
+        (UC-F25-07, BR-F25-07, E-F25-15, E-F25-06, D434).
+
+        The environment holds ``GH_TOKEN`` (the repository calls) and ``PROJECT_TOKEN`` (the board calls).
+
         **Every refusal ends the command with exit code 1 before anything is created.**
     """
 

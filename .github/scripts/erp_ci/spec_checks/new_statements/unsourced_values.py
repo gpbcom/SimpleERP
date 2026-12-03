@@ -4,9 +4,10 @@ from __future__ import annotations
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Set, Tuple
+from typing import ClassVar, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.spec_checks.spec_ids.models.spec_id_citation import SpecIdCitation
 
 
@@ -140,7 +141,7 @@ class UnsourcedValues:
         lines: List[str],
         spans: List[Tuple[int, int, int]],
         citations: List[SpecIdCitation],
-    ) -> List[Dict[str, object]]:
+    ) -> List[JsonTypes.Object]:
         """Build the statements of one page.
 
         Args:
@@ -151,10 +152,10 @@ class UnsourcedValues:
             citations (List[SpecIdCitation]): The IDs the page cites.
 
         Returns:
-            List[Dict[str, object]]: One entry per statement: ``page``, ``line``, ``text``, ``sources``,
+            List[JsonTypes.Object]: One entry per statement: ``page``, ``line``, ``text``, ``sources``,
             ``proposed`` and ``value``.
         """
-        statements: List[Dict[str, object]] = []
+        statements: List[JsonTypes.Object] = []
         for number, first, last in spans:
             paragraph = "\n".join(lines[first - 1 : last])
             sources = self._cited(lines, first, last, citations)
@@ -164,7 +165,7 @@ class UnsourcedValues:
                     "page": page,
                     "line": number,
                     "text": lines[number - 1].strip(),
-                    "sources": sources,
+                    "sources": list(sources),
                     "proposed": self.PROPOSED.search(paragraph) is not None,
                     "value": self._has_value(lines[number - 1], number, citations),
                 }

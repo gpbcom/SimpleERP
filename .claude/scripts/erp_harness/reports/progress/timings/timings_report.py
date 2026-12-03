@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.progress.models.timings.timing_run import TimingRun
 from erp_harness.reports.progress.models.timings.timing_step import TimingStep
 from erp_harness.reports.progress.progress_format import ProgressFormat
@@ -52,8 +53,15 @@ class TimingsReport:
     ############################
 
     def _steps_of(self, folder: Path) -> List[TimingStep]:
-        """Measure each step a run's journal started."""
-        results: Dict[str, object] = {}
+        """Measure each step a run's journal started.
+
+        Args:
+            folder (Path): The folder of the run.
+
+        Returns:
+            List[TimingStep]: The steps measured.
+        """
+        results: JsonTypes.Object = {}
         events = self.reader.read_jsonl(folder / "journal.jsonl")
         for event in events:
             if event.get("type") == "result":
@@ -81,7 +89,14 @@ class TimingsReport:
         return steps
 
     def _timing_runs(self, ticket: str) -> List[TimingRun]:
-        """Measure every run of the ticket that has steps with a moment."""
+        """Measure every run of the ticket that has steps with a moment.
+
+        Args:
+            ticket (str): The ID of the ticket.
+
+        Returns:
+            List[TimingRun]: The runs measured.
+        """
         runs: List[TimingRun] = []
         for run in self.paths.ticket_runs(ticket):
             meta = self.paths.workflow_meta(run)
@@ -93,17 +108,36 @@ class TimingsReport:
         return runs
 
     def _add(self, total: Dict[str, int], used: Dict[str, int]) -> None:
-        """Add tokens by kind into a total."""
+        """Add tokens by kind into a total.
+
+        Args:
+            total (Dict[str, int]): The totals by kind, changed in place.
+            used (Dict[str, int]): The tokens by kind to add.
+        """
         for name, amount in used.items():
             total[name] = total.get(name, 0) + amount
 
     def _cells(self, used: Dict[str, int]) -> str:
-        """Return the tokens by kind as the cells of a table row, with their total in bold."""
+        """Return the tokens by kind as the cells of a table row, with their total in bold.
+
+        Args:
+            used (Dict[str, int]): The tokens by kind.
+
+        Returns:
+            str: The cells of a table row.
+        """
         kinds = " | ".join(self.formatter.figure(used.get(name, 0)) for _, name in self.reader.TOKEN_KINDS)
         return f"{kinds} | **{self.formatter.figure(sum(used.values()))}**"
 
     def _context_cell(self, runs: List[TimingRun]) -> str:
-        """Return the smallest, median and largest context of the steps' first API calls, as ``37k · 52k · 90k``."""
+        """Return the smallest, median and largest context of the steps' first API calls, as ``37k · 52k · 90k``.
+
+        Args:
+            runs (List[TimingRun]): The runs measured.
+
+        Returns:
+            str: The smallest, median and largest context, as one cell.
+        """
         sizes = sorted(step.context for run in runs for step in run.steps if step.context)
         if not sizes:
             return "not known"
@@ -113,7 +147,15 @@ class TimingsReport:
         return " · ".join(f"{value // 1000}k" for value in (sizes[0], middle, sizes[-1]))
 
     def _run_lines(self, number: int, run: TimingRun) -> List[str]:
-        """Return the section of one run: its phases, its tokens and its steps."""
+        """Return the section of one run: its phases, its tokens and its steps.
+
+        Args:
+            number (int): The number of the run.
+            run (TimingRun): The run measured.
+
+        Returns:
+            List[str]: The lines of the run's section.
+        """
         fmt = self.formatter
         lines = [
             "",

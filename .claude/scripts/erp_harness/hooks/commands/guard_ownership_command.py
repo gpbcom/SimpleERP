@@ -15,20 +15,20 @@ from erp_harness.hooks.ownership.ownership_guard import OwnershipGuard
 class GuardOwnershipCommand(HarnessCommand):
     """The PreToolUse hook ``guard_ownership.py`` on file writes: a team worker writes only its role's files.
 
-    The PreToolUse hook of SimpleERP on file writes: a team worker writes only the files its role owns (BR-F25-22).
-
-    In a worktree that holds a worker marker (UC-F25-31, step 4), a write outside the worker's worktree or to a file the
-    role does not own is refused, and recorded as a blocker in the role's ``blockers.json`` (error flow 4e). Without a
-    marker, the hook prints nothing and exits 0, whatever goes wrong: outside team mode it never blocks.
-
-    Usage: Claude Code runs it before every file write, with the payload on stdin: ``python3
-    .claude/hooks/guard_ownership.py``.
-
     Attributes:
         guard (OwnershipGuard): Judges the write.
         logger (Logger): Logger instance.
 
     Notes:
+        The PreToolUse hook of SimpleERP on file writes: a team worker writes only the files its role owns (BR-F25-22).
+
+        In a worktree that holds a worker marker (UC-F25-31, step 4), a write outside the worker's worktree or to a file
+        the role does not own is refused, and recorded as a blocker in the role's ``blockers.json`` (error flow 4e).
+        Without a marker, the hook prints nothing and exits 0, whatever goes wrong: outside team mode it never blocks.
+
+        Usage: Claude Code runs it before every file write, with the payload on stdin: ``python3
+        .claude/hooks/guard_ownership.py``.
+
         - **It never blocks outside team mode, whatever goes wrong**: any failure lets the write through, which is
           why it catches every ``Exception`` (BR-F25-22).
         - It prints the decision without a new line, and always exits 0.

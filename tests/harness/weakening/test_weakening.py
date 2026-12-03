@@ -119,7 +119,7 @@ class TestWeakening:
         ("path", "expected"),
         [
             ("tests/anything.py", True),
-            ("backend/services/x/tests/helpers.py", True),
+            ("backend/x/tests/helpers.py", True),
             ("frontend/backoffice/e2e/login.ts", True),
             ("pkg/test_orders.py", True),
             ("pkg/orders_test.py", True),
@@ -127,7 +127,7 @@ class TestWeakening:
             ("web/a.spec.js", True),
             ("web/a.test.ts", True),
             ("web/a.test.js", True),
-            ("backend/services/x/src/orders.py", False),
+            ("backend/x/src/orders.py", False),
             ("pkg/contest.py", False),
             ("web/a.ts", False),
             ("README.md", False),

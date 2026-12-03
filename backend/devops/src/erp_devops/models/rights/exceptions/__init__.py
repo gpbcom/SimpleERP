@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from erp_devops.models.rights.exceptions.agent_right_exceptions import (
-    SEAgentRightInvalidChangedAt,
-    SEAgentRightInvalidChangedBy,
-    SEAgentRightInvalidGranted,
-    SEAgentRightInvalidPermission,
-    SEAgentRightInvalidRepository,
-    SEInvalidAgentRightException,
+from erp_devops.models.devops_agent_rights.exceptions.devops_agent_right_exceptions import (
+    SEDevopsAgentRightInvalidChangedAt,
+    SEDevopsAgentRightInvalidChangedBy,
+    SEDevopsAgentRightInvalidGranted,
+    SEDevopsAgentRightInvalidPermission,
+    SEDevopsAgentRightInvalidRepository,
+    SEInvalidDevopsAgentRightException,
 )
 from erp_devops.models.rights.exceptions.right_change_exceptions import (
     SEInvalidRightChangeException,
@@ -17,12 +17,12 @@ from erp_devops.models.rights.exceptions.right_change_exceptions import (
 )
 
 __all__ = [
-    "SEAgentRightInvalidChangedAt",
-    "SEAgentRightInvalidChangedBy",
-    "SEAgentRightInvalidGranted",
-    "SEAgentRightInvalidPermission",
-    "SEAgentRightInvalidRepository",
-    "SEInvalidAgentRightException",
+    "SEDevopsAgentRightInvalidChangedAt",
+    "SEDevopsAgentRightInvalidChangedBy",
+    "SEDevopsAgentRightInvalidGranted",
+    "SEDevopsAgentRightInvalidPermission",
+    "SEDevopsAgentRightInvalidRepository",
+    "SEInvalidDevopsAgentRightException",
     "SEInvalidRightChangeException",
     "SERightChangeInvalidAction",
     "SERightChangeInvalidActor",

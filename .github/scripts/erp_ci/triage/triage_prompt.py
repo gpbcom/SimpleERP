@@ -6,7 +6,10 @@ import secrets
 import subprocess
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Set, Tuple, cast
+from typing import ClassVar, List, Optional, Set, Tuple, cast
+
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
 
 
 class TriagePrompt:
@@ -84,14 +87,14 @@ class TriagePrompt:
         nonce = secrets.token_hex(16)
         return f"<<<UNTRUSTED DATA {nonce} BEGIN>>>\n{content}\n<<<UNTRUSTED DATA {nonce} END>>>\n"
 
-    def _list_open(self, label: str) -> List[Dict[str, object]]:
+    def _list_open(self, label: str) -> List[JsonTypes.Object]:
         """List the open issues of one label with ``gh``.
 
         Args:
             label (str): The issue label.
 
         Returns:
-            List[Dict[str, object]]: The issues, with their number, title and body.
+            List[JsonTypes.Object]: The issues, with their number, title and body.
 
         Raises:
             SystemExit: When ``gh`` fails or prints something else than JSON.
@@ -107,21 +110,21 @@ class TriagePrompt:
         if done.returncode != 0:
             raise SystemExit(f"gh failed for label {label}: {done.stderr.strip() or 'no message'}")
         try:
-            return cast(List[Dict[str, object]], json.loads(done.stdout))
+            return cast(List[JsonTypes.Object], json.loads(done.stdout))
         except json.JSONDecodeError as error:
             raise SystemExit(f"gh printed invalid JSON for label {label}.") from error
 
-    def _candidates(self, number: int) -> List[Dict[str, object]]:
+    def _candidates(self, number: int) -> List[JsonTypes.Object]:
         """Collect the open USER tickets of both labels, without the request.
 
         Args:
             number (int): The request's own number.
 
         Returns:
-            List[Dict[str, object]]: The candidates, sorted by number.
+            List[JsonTypes.Object]: The candidates, sorted by number.
         """
         seen: Set[int] = set()
-        found: List[Dict[str, object]] = []
+        found: List[JsonTypes.Object] = []
         for label in self.LABELS:
             for issue in self._list_open(label):
                 issue_number = cast(int, issue["number"])

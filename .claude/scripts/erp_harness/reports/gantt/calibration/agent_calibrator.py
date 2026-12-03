@@ -7,6 +7,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, cast
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.models.exceptions import SERoadmapCalibrationError
 from erp_harness.reports.gantt.roadmap.git_history import GitHistory
 from erp_harness.reports.gantt.roadmap.roadmap_graph import RoadmapGraph
@@ -92,14 +93,14 @@ class AgentCalibrator:
     # Publicly Exposed Methods #
     ############################
 
-    def calibration(self, number: int) -> Dict[str, object]:
+    def calibration(self, number: int) -> JsonTypes.Object:
         """Return the agent hours of each size measured on the merged tickets of phase ``number``, and the new hours.
 
         Args:
             number (int): The phase number.
 
         Returns:
-            Dict[str, object]: The phase, its tickets, the hours measured and estimated, their ratio, the new
+            JsonTypes.Object: The phase, its tickets, the hours measured and estimated, their ratio, the new
             ``agent`` hours and the ``sizes`` table.
 
         Raises:
@@ -128,7 +129,7 @@ class AgentCalibrator:
             )
         ratio = total / estimated
         agent: Dict[str, float] = {}
-        sizes: Dict[str, Dict[str, object]] = {}
+        sizes: Dict[str, JsonTypes.Object] = {}
         for size, old in hours["agent"].items():
             values = measured.get(size, [])
             by_median = len(values) >= self.CALIBRATION_MIN_TICKETS
@@ -146,20 +147,20 @@ class AgentCalibrator:
             "measured_h": round(total, 2),
             "estimated_h": round(estimated, 2),
             "ratio": round(ratio, 2),
-            "agent": agent,
-            "sizes": sizes,
+            "agent": agent,  # type: ignore
+            "sizes": sizes,  # type: ignore
         }
 
-    def table(self, found: Dict[str, object]) -> str:
+    def table(self, found: JsonTypes.Object) -> str:
         """Return the calibration as a table.
 
         Args:
-            found (Dict[str, object]): A calibration, as ``calibration`` returns it.
+            found (JsonTypes.Object): A calibration, as ``calibration`` returns it.
 
         Returns:
             str: A line of totals and one row per size.
         """
-        sizes = cast(Dict[str, Dict[str, object]], found["sizes"])
+        sizes = cast(Dict[str, JsonTypes.Object], found["sizes"])
         agent = cast(Dict[str, float], found["agent"])
         lines = [
             f"📏 Agent hours from {found['phase']}: {found['tickets']} tickets, {found['measured_h']} h measured for "
@@ -175,14 +176,14 @@ class AgentCalibrator:
             )
         return "\n".join(lines)
 
-    def write(self, found: Dict[str, object]) -> None:
+    def write(self, found: JsonTypes.Object) -> None:
         """Write the new agent hours and the calibration they come from into the ticket graph, keeping its layout.
 
         Args:
-            found (Dict[str, object]): A calibration, as ``calibration`` returns it.
+            found (JsonTypes.Object): A calibration, as ``calibration`` returns it.
         """
         graph = self.graphs.load()
-        hours = cast(Dict[str, object], graph["hours"])
+        hours = cast(JsonTypes.Object, graph["hours"])
         hours["agent"] = found["agent"]
         hours["calibration"] = {
             name: found[name] for name in ("phase", "tickets", "measured_h", "estimated_h", "ratio", "sizes")

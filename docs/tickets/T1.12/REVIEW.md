@@ -25,10 +25,10 @@ The checks ran after K31 on 365c15848 (origin/develop): `ruff-check.txt` (all pa
 
 ## Look at first
 
-- **Who may change a right (identity):** `backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py` and `backend/devops/src/erp_devops/models/rights/right_change.py`. The actor role comes from the request body, and no caller is authenticated. Anyone who can reach the service can grant `contents` or `masked_copy_read`. The open question for `docs/specs/07-questions/` has still not been written.
-- **Customer isolation of masked copies:** `backend/devops/src/erp_devops/service/agent_run/agent_run_service.py`, `decide_read` and `authorise`. `run_customer_ref` is supplied by the caller, so the refusal only holds against an honest caller until T1.20.
-- **The forbidden-grant rule:** `backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py`, `_is_forbidden` and `create`. The rule is in code, as 'Configurable: No' requires. The refusal is audited before the exception is raised.
-- **The two bases:** `backend/devops/src/erp_devops/service/audit/auditing_service.py` (`_record`, the only builder, now also used by `AuditService.record`) and `backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py` (`_append` refuses CR and LF, and logs only the error type).
+- **Who may change a right (identity):** `backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py` and `backend/devops/src/erp_devops/models/rights/right_change.py`. The actor role comes from the request body, and no caller is authenticated. Anyone who can reach the service can grant `contents` or `masked_copy_read`. The open question for `docs/specs/07-questions/` has still not been written.
+- **Customer isolation of masked copies:** `backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py`, `decide_read` and `authorise`. `run_customer_ref` is supplied by the caller, so the refusal only holds against an honest caller until T1.20.
+- **The forbidden-grant rule:** `backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py`, `_is_forbidden` and `create`. The rule is in code, as 'Configurable: No' requires. The refusal is audited before the exception is raised.
+- **The two bases:** `backend/devops/src/erp_devops/entities/services/auditing.py` (`_record`, the only builder, now also used by `AuditService.record`) and `backend/devops/src/erp_devops/storage/json_lines/json_lines.py` (`_append` refuses CR and LF, and logs only the error type).
 
 ## Assumptions accepted
 

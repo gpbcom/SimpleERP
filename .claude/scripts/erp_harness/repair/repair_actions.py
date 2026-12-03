@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.repair.models.exceptions import SERepairError
 from erp_harness.repair.models.finding_status import FindingStatus
 from erp_harness.repair.repair_cycles import RepairCycles
@@ -25,10 +26,6 @@ from erp_harness.verification.storage.verification_store import VerificationStor
 class RepairActions:
     """What each command does to the repair of a rejected candidate commit, in at most two cycles (BR-F25-28).
 
-    The repair of a rejected candidate commit of an agent team's run (UC-F25-35, BR-F25-28, BR-F25-23, D567). A
-    rejected verification opens at most ``MAX_REPAIR_CYCLES`` repair cycles. Each finding goes to the role that owns
-    its file in the work contract, and a finding that no role owns asks for a new contract version.
-
     Attributes:
         MAX_REPAIR_CYCLES (int): The most repair cycles of one ticket.
         git (VerificationGit): Asks git.
@@ -43,6 +40,10 @@ class RepairActions:
         logger (Logger): Logger instance.
 
     Notes:
+        The repair of a rejected candidate commit of an agent team's run (UC-F25-35, BR-F25-28, BR-F25-23, D567). A
+        rejected verification opens at most ``MAX_REPAIR_CYCLES`` repair cycles. Each finding goes to the role that owns
+        its file in the work contract, and a finding that no role owns asks for a new contract version.
+
         **A Blocked verification, a third rejection and a finding that contradicts the contract go to the
         maintainer**, by raising ``SERepairEscalation``, never to a worker.
     """
@@ -107,7 +108,7 @@ class RepairActions:
     # Publicly Exposed Methods #
     ############################
 
-    def open_cycle(self, top: Path, ticket: str, contract_path: str) -> Dict[str, object]:
+    def open_cycle(self, top: Path, ticket: str, contract_path: str) -> JsonTypes.Object:
         """Open the next repair cycle of the rejected candidate, or escalate to the maintainer (BR-F25-28).
 
         Args:
@@ -116,7 +117,7 @@ class RepairActions:
             contract_path (str): The work contract file.
 
         Returns:
-            Dict[str, object]: What the roles must do in the cycle.
+            JsonTypes.Object: What the roles must do in the cycle.
 
         Raises:
             SERepairEscalation: When the verification is Blocked or the cycles are used.
@@ -159,7 +160,7 @@ class RepairActions:
         self.logger.info("Opened the repair cycle %d of %s.", number, ticket)
         return self.cycles.summary(cycle)
 
-    def assign(self, top: Path, ticket: str, finding_id: str, files: List[str]) -> Dict[str, object]:
+    def assign(self, top: Path, ticket: str, finding_id: str, files: List[str]) -> JsonTypes.Object:
         """Give a finding the files it is about, so that it goes to the role of each of them.
 
         Args:
@@ -169,7 +170,7 @@ class RepairActions:
             files (List[str]): The files it is about.
 
         Returns:
-            Dict[str, object]: What the roles must do in the cycle.
+            JsonTypes.Object: What the roles must do in the cycle.
 
         Raises:
             SERepairError: When the finding is unknown or escalated.
@@ -188,7 +189,7 @@ class RepairActions:
         self.store.save_state(top, state)
         return self.cycles.summary(cycle)
 
-    def escalate(self, top: Path, ticket: str, finding_id: str, reason: str) -> Dict[str, object]:
+    def escalate(self, top: Path, ticket: str, finding_id: str, reason: str) -> JsonTypes.Object:
         """Send a finding that contradicts the contract to the maintainer, not to a worker.
 
         Args:
@@ -198,7 +199,7 @@ class RepairActions:
             reason (str): Why it goes to the maintainer.
 
         Returns:
-            Dict[str, object]: The ``escalated`` finding, the maintainer it goes ``to`` and the ``reason``.
+            JsonTypes.Object: The ``escalated`` finding, the maintainer it goes ``to`` and the ``reason``.
         """
         state = self.store.load_state(top, ticket)
         cycle = self.store.current_cycle(state)
@@ -222,7 +223,7 @@ class RepairActions:
         )
         return {"escalated": finding_id, "to": blocker["to"], "reason": reason}
 
-    def start_cycle(self, top: Path, ticket: str, contract_path: str) -> Dict[str, object]:
+    def start_cycle(self, top: Path, ticket: str, contract_path: str) -> JsonTypes.Object:
         """Start the open cycle once every finding has a role, asking for a higher contract when a file is unowned.
 
         Args:
@@ -231,7 +232,7 @@ class RepairActions:
             contract_path (str): The work contract file.
 
         Returns:
-            Dict[str, object]: The ``cycle`` and what each role must ``start`` with.
+            JsonTypes.Object: The ``cycle`` and what each role must ``start`` with.
 
         Raises:
             SERepairError: When a finding waits for ``assign`` or a file has no owner.
@@ -267,7 +268,7 @@ class RepairActions:
         self.store.save_state(top, state)
         return {"cycle": cycle["cycle"], "start": self.cycles.assignments_of(cycle)}
 
-    def handoff(self, top: Path, ticket: str, role: str, base_text: str, head_text: str) -> Dict[str, object]:
+    def handoff(self, top: Path, ticket: str, role: str, base_text: str, head_text: str) -> JsonTypes.Object:
         """Accept a role's repair, or refuse it when it weakens a test and keep its findings open.
 
         Args:
@@ -278,7 +279,7 @@ class RepairActions:
             head_text (str): The full commit of the repair.
 
         Returns:
-            Dict[str, object]: The ``role``, its ``findings`` and the ``head``.
+            JsonTypes.Object: The ``role``, its ``findings`` and the ``head``.
 
         Raises:
             SERepairError: When the cycle is not started, the role has no open finding or the hand-off weakens a
@@ -316,7 +317,7 @@ class RepairActions:
         self.store.save_state(top, state)
         return {"role": role, "findings": ids, "head": head}
 
-    def status(self, top: Path, ticket: str) -> Dict[str, object]:
+    def status(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the cycle, its findings and the number of escalations.
 
         Args:
@@ -324,7 +325,7 @@ class RepairActions:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The ``ticket``, ``cycle``, ``max_cycles``, ``findings`` and ``escalations``.
+            JsonTypes.Object: The ``ticket``, ``cycle``, ``max_cycles``, ``findings`` and ``escalations``.
         """
         state = self.store.load_state(top, ticket)
         cycles = self.records.items_of(state, "cycles")

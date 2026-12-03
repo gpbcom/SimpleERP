@@ -50,7 +50,14 @@ class ReleaseRenderer:
     ############################
 
     def _change_line(self, change: Change) -> str:
-        """Write one changelog line, with the pull request that brought the change."""
+        """Write one changelog line, with the pull request that brought the change.
+
+        Args:
+            change (Change): The change to write.
+
+        Returns:
+            str: The Markdown bullet of the change.
+        """
         suffix = (
             f" (#{change.pull_request})"
             if change.pull_request and f"(#{change.pull_request})" not in change.subject
@@ -59,7 +66,14 @@ class ReleaseRenderer:
         return f"- {change.subject}{suffix}"
 
     def _suite_table(self, suites: List[Suite]) -> List[str]:
-        """Write the table of the test suites: one row per report, with its counts and its link."""
+        """Write the table of the test suites: one row per report, with its counts and its link.
+
+        Args:
+            suites (List[Suite]): The test suites to list.
+
+        Returns:
+            List[str]: The lines of the Markdown table.
+        """
         lines = [
             "| Suite | ✅ Passed | ❌ Failed | ⏭️ Skipped | ⏱️ Time | Report |",
             "| --- | --- | --- | --- | --- | --- |",
@@ -74,7 +88,14 @@ class ReleaseRenderer:
         return lines
 
     def _totals(self, suites: List[Suite]) -> Tuple[int, int, int]:
-        """Return the passed, failed and skipped counts of every suite together."""
+        """Return the passed, failed and skipped counts of every suite together.
+
+        Args:
+            suites (List[Suite]): The test suites to add up.
+
+        Returns:
+            Tuple[int, int, int]: The passed, failed and skipped counts.
+        """
         return sum(s.passed for s in suites), sum(s.failed for s in suites), sum(s.skipped for s in suites)
 
     ############################

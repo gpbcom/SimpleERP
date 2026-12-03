@@ -84,9 +84,9 @@ class TestWorkerRecord:
             ("backend/models/src/deep/er/b.py", "models"),
             ("docs/spec.md", "docs"),
             ("docs/other.md", None),
-            ("backend/services/devops/x.py", "devops"),
-            ("backend/services/devops/tests/t.py", "devops"),
-            ("backend/services/other/x.py", None),
+            ("backend/devops/x.py", "devops"),
+            ("backend/devops/tests/t.py", "devops"),
+            ("backend/other/x.py", None),
             ("backend/modelsX/a.py", None),
             ("unowned.txt", None),
         ],
@@ -95,7 +95,7 @@ class TestWorkerRecord:
         ownership: Dict[str, List[str]] = {
             "models": ["backend/models/"],
             "docs": ["docs/spec.md"],
-            "devops": ["backend/services/devops/"],
+            "devops": ["backend/devops/"],
         }
         assert load_module().owner_of(path, ownership) == owner
 

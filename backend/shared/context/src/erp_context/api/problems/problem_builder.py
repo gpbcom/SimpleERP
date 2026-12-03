@@ -7,7 +7,7 @@ from typing import Optional
 # First-party imports
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
 from erp_models.exceptions.errors import SEAccessError
-from erp_models.schema.responses.problems.problem import Problem
+from erp_models.schema.problems.problem import Problem
 
 
 class ProblemBuilder:

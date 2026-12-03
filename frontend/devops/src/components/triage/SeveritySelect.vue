@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { inject } from 'vue'
 
-import type { Severity } from '@/api/types/triages'
+import type { Severity } from '@/api/triages/triagesTypes'
 import { i18nKey } from '@/i18n/createDevopsI18n'
 
 const SEVERITIES: Severity[] = ['critical', 'high', 'normal', 'low']

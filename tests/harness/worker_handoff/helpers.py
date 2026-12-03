@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / ".claude" / "scripts" / "team" / "worker_handoff.py"
 TICKET = "T9.01"
@@ -14,14 +17,14 @@ ROLE = "Backend Engineer"
 SLUG = "backend-engineer"
 BRANCH = f"team/{TICKET}/{SLUG}"
 NOW = "2027-02-16T09:00:00Z"
-REQUIRED_CHECKS = ["uv run pytest backend/services/orders/tests", "uv run ruff check backend/services/orders"]
+REQUIRED_CHECKS = ["uv run pytest backend/orders/tests", "uv run ruff check backend/orders"]
 OWNED_FILES = [
-    "backend/services/orders/src/orders/a.py",
-    "backend/services/orders/src/orders/b.py",
-    "backend/services/orders/src/orders/c.py",
+    "backend/orders/src/orders/a.py",
+    "backend/orders/src/orders/b.py",
+    "backend/orders/src/orders/c.py",
 ]
 OWNERSHIP = {
-    ROLE: ["backend/services/orders/"],
+    ROLE: ["backend/orders/"],
     "Frontend Engineer": ["frontend/backoffice/"],
     "Test Engineer": ["tests/"],
 }
@@ -50,13 +53,13 @@ def commit_file(worktree: Path, relative: str, text: str) -> str:
     return git(worktree, "rev-parse", "HEAD")
 
 
-def write_json(path: Path, value: object) -> Path:
+def write_json(path: Path, value: JsonTypes.Value) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
     return path
 
 
-def read_json(path: Path) -> Dict[str, object]:
+def read_json(path: Path) -> JsonTypes.Object:
     loaded = json.loads(path.read_text(encoding="utf-8"))
     assert isinstance(loaded, dict)
     return loaded
@@ -96,8 +99,8 @@ def branch_commits(repository: Path) -> List[str]:
     return listed.splitlines()
 
 
-def a_team_record(repository: Path, worktree: Path) -> Dict[str, object]:
-    roles: Dict[str, Dict[str, object]] = {}
+def a_team_record(repository: Path, worktree: Path) -> JsonTypes.Object:
+    roles: Dict[str, JsonTypes.Object] = {}
     for index, role in enumerate(OWNERSHIP, start=1):
         slug = role.lower().replace(" ", "-")
         roles[role] = {
@@ -117,7 +120,7 @@ def a_team_record(repository: Path, worktree: Path) -> Dict[str, object]:
     }
 
 
-def write_team_record(repository: Path, record: Dict[str, object]) -> Path:
+def write_team_record(repository: Path, record: JsonTypes.Object) -> Path:
     return write_json(team_folder(repository) / "team.json", record)
 
 
@@ -135,7 +138,7 @@ def a_team(tmp_path: Path) -> Dict[str, Path]:
     return {"repository": repository, "worktree": worktree}
 
 
-def a_handoff(repository: Path, worktree: Path, role: str = ROLE) -> Dict[str, object]:
+def a_handoff(repository: Path, worktree: Path, role: str = ROLE) -> JsonTypes.Object:
     """Build a complete, correct handoff for the Backend Engineer."""
     return {
         "contract": {"path": f"docs/tickets/{TICKET}/CONTRACT.md", "version": 2},
@@ -157,9 +160,7 @@ def run(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def submit(
-    repository: Path, handoff: Dict[str, object], name: str = "handoff.json"
-) -> subprocess.CompletedProcess[str]:
+def submit(repository: Path, handoff: JsonTypes.Object, name: str = "handoff.json") -> subprocess.CompletedProcess[str]:
     file = write_json(repository.parent / name, handoff)
     return run(repository, "submit", "--ticket", TICKET, "--file", str(file))
 
@@ -168,7 +169,7 @@ def check(repository: Path, role: str = ROLE) -> subprocess.CompletedProcess[str
     return run(repository, "check", "--ticket", TICKET, "--role", role)
 
 
-def accepted(repository: Path) -> List[Dict[str, object]]:
+def accepted(repository: Path) -> List[JsonTypes.Object]:
     done = run(repository, "accepted", "--ticket", TICKET)
     assert done.returncode == 0, done.stderr
     listed = json.loads(done.stdout)["accepted"]
@@ -176,7 +177,7 @@ def accepted(repository: Path) -> List[Dict[str, object]]:
     return listed
 
 
-def submit_and_check(repository: Path, handoff: Dict[str, object], role: Optional[str] = None) -> Dict[str, object]:
+def submit_and_check(repository: Path, handoff: JsonTypes.Object, role: Optional[str] = None) -> JsonTypes.Object:
     """Submit a handoff, check it and return the printed result with its ``exit_code``."""
     submitted = submit(repository, handoff)
     assert submitted.returncode == 0, submitted.stderr

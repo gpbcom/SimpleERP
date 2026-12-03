@@ -11,33 +11,13 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 # First-party imports
 from erp_ci.api.bruno_collection_files import BrunoCollectionFiles
 from erp_ci.api.bruno_renderer import BrunoRenderer
+from erp_ci.changes.change_discovery import ChangeDiscovery
 from erp_ci.commands.ci_command import CiCommand
+from erp_ci.models.json_types import JsonTypes
 
 
 class BrunoCollectionCommand(CiCommand):
     """The command ``bruno_collection.py``: generate the Bruno collection of a service, or check it is fresh (D406).
-
-    Generate the Bruno collection of a service from its committed OpenAPI document, and check it is fresh (D406).
-
-    Usage:
-        python3 .github/scripts/api/bruno_collection.py generate --service backend/services/<name> [--root <repo root>]
-        python3 .github/scripts/api/bruno_collection.py check --service backend/services/<name> [--root <repo root>]
-
-    The service folder is ``backend/services/<name>`` (D438) or ``backend/<name>`` (D576), whichever layout it sits in:
-    only its last part names the collection.
-
-    The collection of a service lives in ``bruno/<name>/``. The generator owns only ``bruno.json``, ``collection.bru``
-    and ``requests/``: the hand-written tests, the environments and the ``.gitignore`` are never written, compared or
-    removed. One request file is written per operation of ``<service>/openapi.json``, in the folder of its first tag
-    (``default`` without a tag). A request holds the method, the URL, ``auth: none``, the parameters as disabled empty
-    entries and an empty JSON body: no example, default value or security scheme of the document is ever copied, so that
-    no credential reaches the collection (TEST-1, D426).
-
-    The output is deterministic: operations are sorted by path then method, with no timestamp and LF line endings.
-
-    ``generate`` writes the files and removes the request files that are no longer generated. ``check`` compares in
-    memory and lists the missing, changed and unexpected files, then exits 1; with no collection it says there is
-    nothing to check and exits 0. Exit codes: 0 fresh or generated, 1 stale or an unreadable document, 2 bad arguments.
 
     Attributes:
         OPENAPI (str): The committed OpenAPI document of a service.
@@ -47,6 +27,28 @@ class BrunoCollectionCommand(CiCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        Usage:
+            python3 .github/scripts/api/bruno_collection.py generate --service backend/<name> [--root <repo root>]
+            python3 .github/scripts/api/bruno_collection.py check --service backend/<name> [--root <repo root>]
+
+        The service folder is ``backend/<name>``:
+        only its last part names the collection.
+
+        The collection of a service lives in ``bruno/<name>/``. The generator owns only ``bruno.json``,
+        ``collection.bru`` and ``requests/``: the hand-written tests, the environments and the ``.gitignore`` are
+        never written, compared or removed. One request file is written per operation of ``<service>/openapi.json``,
+        in the folder of its first tag (``default`` without a tag). A request holds the method, the URL, ``auth:
+        none``, the parameters as disabled empty entries and an empty JSON body: no example, default value or security
+        scheme of the document is ever copied, so that no credential reaches the collection (TEST-1, D426).
+
+        The output is deterministic: operations are sorted by path then method, with no timestamp and LF line endings.
+
+        ``generate`` writes the files and removes the request files that are no longer generated. ``check`` compares in
+        memory and lists the missing, changed and unexpected files, then exits 1; with no collection it says there is
+        nothing to check and exits 0. Exit codes: 0 fresh or generated, 1 stale or an unreadable document, 2 bad
+        arguments.
+
+
         Exit codes: 0 fresh or generated, 1 stale or an unreadable document, 2 bad arguments. With no collection,
         ``check`` says there is nothing to check and exits 0.
     """
@@ -54,9 +56,7 @@ class BrunoCollectionCommand(CiCommand):
     OPENAPI: ClassVar[str] = "openapi.json"
     COLLECTIONS: ClassVar[str] = "bruno"
     COMMANDS: ClassVar[Tuple[str, ...]] = ("generate", "check")
-    USAGE: ClassVar[str] = (
-        "usage: bruno_collection.py {generate,check} --service backend/services/<name> [--root <repo root>]"
-    )
+    USAGE: ClassVar[str] = "usage: bruno_collection.py {generate,check} --service backend/<name> [--root <repo root>]"
 
     def __init__(self, logger: Optional[Logger] = None) -> None:
         """Create the command.
@@ -71,7 +71,14 @@ class BrunoCollectionCommand(CiCommand):
     ############################
 
     def _parse_args(self, argv: List[str]) -> Optional[argparse.Namespace]:
-        """Read the command, the service and the root, or None when the arguments are bad."""
+        """Read the command, the service and the root, or None when the arguments are bad.
+
+        Args:
+            argv (List[str]): The command-line arguments, without the program name.
+
+        Returns:
+            Optional[argparse.Namespace]: The parsed arguments, or None when they are bad.
+        """
         parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False, exit_on_error=False)
         parser.add_argument("command")
         parser.add_argument("--service")
@@ -82,10 +89,20 @@ class BrunoCollectionCommand(CiCommand):
             return None
         if unknown or args.command not in self.COMMANDS or not args.service:
             return None
+        parts = args.service.strip("/").split("/")
+        if len(parts) != 2 or parts[0] != ChangeDiscovery.BACKEND or parts[1] in ChangeDiscovery.BACKEND_LIBRARIES:
+            return None
         return args
 
-    def _read_document(self, path: Path) -> Optional[Dict[str, object]]:
-        """Read the OpenAPI document, or None when it is missing or is not a JSON object."""
+    def _read_document(self, path: Path) -> Optional[JsonTypes.Object]:
+        """Read the OpenAPI document, or None when it is missing or is not a JSON object.
+
+        Args:
+            path (Path): The OpenAPI document file.
+
+        Returns:
+            Optional[JsonTypes.Object]: The document, or None.
+        """
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -93,13 +110,30 @@ class BrunoCollectionCommand(CiCommand):
         return document if isinstance(document, dict) else None
 
     def _generate(self, files: BrunoCollectionFiles, rendered: Dict[str, str]) -> int:
-        """Write the generated files and say how many."""
+        """Write the generated files and say how many.
+
+        Args:
+            files (BrunoCollectionFiles): The collection files of the service.
+            rendered (Dict[str, str]): The generated files, by relative path.
+
+        Returns:
+            int: The exit code, 0.
+        """
         files.write(rendered)
         print(f"Generated {len(rendered)} files in {files.collection}.")
         return 0
 
     def _check(self, files: BrunoCollectionFiles, rendered: Dict[str, str], command: str) -> int:
-        """Compare the collection with the generated files in memory, and list what differs."""
+        """Compare the collection with the generated files in memory, and list what differs.
+
+        Args:
+            files (BrunoCollectionFiles): The collection files of the service.
+            rendered (Dict[str, str]): The generated files, by relative path.
+            command (str): The command that regenerates the collection.
+
+        Returns:
+            int: The exit code: 0 when the collection is fresh, else 1.
+        """
         missing, changed, unexpected = files.differences(rendered)
         if not (missing or changed or unexpected):
             print("The Bruno collection is fresh.")

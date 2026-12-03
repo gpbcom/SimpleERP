@@ -6,10 +6,11 @@ import os
 import tempfile
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 
 
 class ProductTicket:
@@ -63,14 +64,14 @@ class ProductTicket:
         """
         return f"<!-- simpleerp-fix: {branch} -->"
 
-    def _issue(self, issue: int) -> Dict[str, object]:
+    def _issue(self, issue: int) -> JsonTypes.Object:
         """Read a USER ticket's title and parent.
 
         Args:
             issue (int): The USER ticket.
 
         Returns:
-            Dict[str, object]: The issue as GitHub answers it.
+            JsonTypes.Object: The issue as GitHub answers it.
         """
         owner, name = self.repo.split("/", 1)
         out = self.gh.output(

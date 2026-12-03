@@ -16,8 +16,8 @@ class TestEntityLayerScanner:
         "repositories_with_other_public_methods",
     ]
     BASE: ClassVar[str] = "backend/sales/src/erp_sales"
-    SERVICE_FILE: ClassVar[str] = "backend/sales/src/erp_sales/service/customer/customer_service.py"
-    REPOSITORY_FILE: ClassVar[str] = "backend/sales/src/erp_sales/storage/customer/customer_repository.py"
+    SERVICE_FILE: ClassVar[str] = "backend/sales/src/erp_sales/service/customer/customer.py"
+    REPOSITORY_FILE: ClassVar[str] = "backend/sales/src/erp_sales/storage/customer/customer.py"
     GOOD_SERVICE: ClassVar[str] = (
         "from erp_entities.service.base_service import BaseService\n\n\n"
         "class CustomerService(BaseService[str]):\n    pass\n"
@@ -45,8 +45,8 @@ class TestEntityLayerScanner:
         files = {f"{base}/{layer}/__init__.py": "" for layer in ["api", "service", "storage"]}
         files[f"{folder}/Dockerfile"] = "FROM scratch\n"
         files[f"{folder}/pyproject.toml"] = f'[project]\nname = "{name}"\n'
-        files[f"{base}/service/customer/customer_service.py"] = self.GOOD_SERVICE
-        files[f"{base}/storage/customer/customer_repository.py"] = self.GOOD_REPOSITORY
+        files[f"{base}/service/customer/customer.py"] = self.GOOD_SERVICE
+        files[f"{base}/storage/customer/customer.py"] = self.GOOD_REPOSITORY
         files[f"{base}/service/exceptions/se_sales_error.py"] = "class SESalesError(Exception): ...\n"
         files[f"{base}/service/factories/imports/import_job_factory.py"] = "class ImportJobFactory: ...\n"
         files[f"{base}/service/jobs/import_job.py"] = "class ImportJob: ...\n"
@@ -67,15 +67,15 @@ class TestEntityLayerScanner:
             ("stray_layer_files", "service/customer/customer_validator.py", "x = 1\n", 1),
             ("stray_layer_files", "service/pricing.py", "x = 1\n", 1),
             ("stray_layer_files", "storage/customer/customer_cache.py", "x = 1\n", 1),
-            ("stray_entity_classes", "service/customer/customer_service.py", "append:\n\nclass Extra:\n    pass\n", 1),
-            ("stray_entity_classes", "service/customer/customer_service.py", "rename:ClientService", None),
-            ("stray_entity_classes", "service/customer/customer_service.py", "", 1),
-            ("classes_off_their_base", "service/customer/customer_service.py", "drop:(BaseService[str])", 1),
-            ("classes_off_their_base", "storage/customer/customer_repository.py", "drop:(BaseRepository[str])", 1),
-            ("classes_off_their_base", "service/customer/customer_service.py", "foreign:", 1),
+            ("stray_entity_classes", "service/customer/customer.py", "append:\n\nclass Extra:\n    pass\n", 1),
+            ("stray_entity_classes", "service/customer/customer.py", "rename:ClientService", None),
+            ("stray_entity_classes", "service/customer/customer.py", "", 1),
+            ("classes_off_their_base", "service/customer/customer.py", "drop:(BaseService[str])", 1),
+            ("classes_off_their_base", "storage/customer/customer.py", "drop:(BaseRepository[str])", 1),
+            ("classes_off_their_base", "service/customer/customer.py", "foreign:", 1),
             (
                 "repositories_with_other_public_methods",
-                "storage/customer/customer_repository.py",
+                "storage/customer/customer.py",
                 "append:    def find_by_name(self) -> None: ...\n",
                 1,
             ),
@@ -134,31 +134,39 @@ class TestEntityLayerScanner:
         root = self.write(tmp_path, {**self.service(), self.REPOSITORY_FILE: text})
         assert self.scan(root, "repositories_with_other_public_methods") == []
 
-    def test_a_service_of_the_old_layout_is_checked_too(self, tmp_path: Path) -> None:
-        files = self.service("backend/services/stock", "erp_stock", "stock")
-        files["backend/services/stock/src/erp_stock/service/pricing.py"] = "x = 1\n"
+    def test_a_second_service_is_checked_too(self, tmp_path: Path) -> None:
+        files = self.service("backend/stock", "erp_stock", "stock")
+        files["backend/stock/src/erp_stock/service/pricing.py"] = "x = 1\n"
         root = self.write(tmp_path, files)
         offenders = self.scan(root, "stray_layer_files")
         assert len(offenders) == 1
-        assert offenders[0].startswith("backend/services/stock/src/erp_stock/service/pricing.py")
+        assert offenders[0].startswith("backend/stock/src/erp_stock/service/pricing.py")
 
-    @pytest.mark.parametrize("rule", RULES)
-    def test_a_broken_service_whose_name_is_layout_pending_is_skipped(self, tmp_path: Path, rule: str) -> None:
+    def test_a_file_named_after_the_layer_is_no_entity_file(self, tmp_path: Path) -> None:
+        files = self.service()
+        files[f"{self.BASE}/service/customer/customer_service.py"] = self.GOOD_SERVICE
+        root = self.write(tmp_path, files)
+        offenders = self.scan(root, "stray_layer_files")
+        assert offenders == [f"{self.BASE}/service/customer/customer_service.py"]
+
+    def test_a_service_class_in_a_file_named_after_the_layer_is_not_read_as_an_entity(self, tmp_path: Path) -> None:
+        files = self.service()
+        files[f"{self.BASE}/service/customer/customer_service.py"] = "class ClientService: ...\n"
+        root = self.write(tmp_path, files)
+        assert self.scan(root, "stray_entity_classes") == []
+
+    def test_a_broken_devops_service_is_checked_like_any_other(self, tmp_path: Path) -> None:
         files = self.service("backend/devops", "erp_devops", "devops")
         files["backend/devops/src/erp_devops/service/pricing.py"] = "x = 1\n"
-        files["backend/devops/src/erp_devops/service/customer/customer_service.py"] = "class ClientService: ...\n"
-        files["backend/devops/src/erp_devops/storage/customer/customer_repository.py"] = (
-            "class CustomerRepository:\n    def find_by_name(self) -> None: ...\n"
-        )
         root = self.write(tmp_path, files)
-        assert self.scan(root, rule) == []
+        assert self.scan(root, "stray_layer_files") == ["backend/devops/src/erp_devops/service/pricing.py"]
 
     @pytest.mark.parametrize("rule", RULES)
     def test_the_shared_libraries_are_not_checked(self, tmp_path: Path, rule: str) -> None:
         files = {
             "backend/shared/logging/Dockerfile": "FROM scratch\n",
             "backend/shared/logging/src/erp_logging/service/pricing.py": "x = 1\n",
-            "backend/shared/logging/src/erp_logging/storage/customer/customer_repository.py": "class A: ...\n",
+            "backend/shared/logging/src/erp_logging/storage/customer/customer.py": "class A: ...\n",
         }
         root = self.write(tmp_path, files)
         assert self.scan(root, rule) == []

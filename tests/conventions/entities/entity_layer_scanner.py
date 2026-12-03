@@ -5,16 +5,16 @@ import re
 from pathlib import Path
 from typing import ClassVar, FrozenSet, List, Optional, Set, Tuple
 
-from tests.conventions.helpers import ENTITY_LAYERS_PENDING, distribution_name, service_folders
+from tests.conventions.helpers import NO_ENTITY_FOLDERS, service_folders
 
 
 class EntityLayerScanner:
     """The entity rules of the ``service/`` and ``storage/`` layers of a micro-service (D576), read from one tree.
 
-    One service and one repository per entity: ``service/<entity>/<entity>_service.py`` holds ``<Entity>Service`` and
-    ``storage/<entity>/<entity>_repository.py`` holds ``<Entity>Repository``, each on its abstract generic base. Each
+    One service and one repository per entity: ``service/<entity>/<entity>.py`` holds ``<Entity>Service`` and
+    ``storage/<entity>/<entity>.py`` holds ``<Entity>Repository``, each on its abstract generic base. Each
     rule returns its offenders as ``path:line reason`` texts, sorted, so that a test asserts the list is empty. Only the
-    services found through ``service_folders`` and whose distribution is not in ``ENTITY_LAYERS_PENDING`` are read, so
+    services found through ``service_folders`` are read, with no pending list, so
     a new service needs no change here.
 
     Attributes:
@@ -23,11 +23,13 @@ class EntityLayerScanner:
         SERVICE_BASE (str): The base every entity service extends.
         REPOSITORY_BASE (str): The base every entity repository extends.
         BASES_PACKAGE (str): The shared package that defines the bases.
-        SERVICE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``service/`` that are not entities.
+        SERVICE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``service/`` that are not entities, with the ones that
+            ``NO_ENTITY_FOLDERS`` lists.
         STORAGE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``storage/`` that are not entities.
         REPOSITORY_METHODS (FrozenSet[str]): The only public methods of a repository.
         IGNORED_FILES (FrozenSet[str]): The files no rule reads.
         EXCEPTIONS_FOLDER (str): The folder of the exceptions, in an entity folder.
+        MAX_DEPTH (int): How many base classes of the service's own package are followed.
         SNAKE_CASE (re.Pattern[str]): What an entity folder name looks like.
         root (Path): The repository tree read.
     """
@@ -42,6 +44,7 @@ class EntityLayerScanner:
     REPOSITORY_METHODS: ClassVar[FrozenSet[str]] = frozenset({"create", "read", "update", "delete", "list"})
     IGNORED_FILES: ClassVar[FrozenSet[str]] = frozenset({"__init__.py", "conftest.py"})
     EXCEPTIONS_FOLDER: ClassVar[str] = "exceptions"
+    MAX_DEPTH: ClassVar[int] = 3
     SNAKE_CASE: ClassVar[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 
     def __init__(self, root: Path) -> None:
@@ -56,7 +59,7 @@ class EntityLayerScanner:
         layers: List[Tuple[Path, str, str]] = []
         for service in service_folders(self.root):
             source = service / "src"
-            if distribution_name(service) in ENTITY_LAYERS_PENDING or not source.is_dir():
+            if not source.is_dir():
                 continue
             for package in sorted(folder for folder in source.iterdir() if folder.is_dir()):
                 for layer in (self.SERVICE_LAYER, self.STORAGE_LAYER):
@@ -81,9 +84,15 @@ class EntityLayerScanner:
         """Return the base name of a layer."""
         return self.SERVICE_BASE if layer == self.SERVICE_LAYER else self.REPOSITORY_BASE
 
-    def _extras(self, layer: str) -> FrozenSet[str]:
-        """Return the folders of a layer that are not entities."""
-        return self.SERVICE_EXTRA_FOLDERS if layer == self.SERVICE_LAYER else self.STORAGE_EXTRA_FOLDERS
+    def _extras(self, layer_folder: Path, layer: str) -> FrozenSet[str]:
+        """Return the folders of a layer that are not entities: its extra folders and the ones of D580."""
+        extras = self.SERVICE_EXTRA_FOLDERS if layer == self.SERVICE_LAYER else self.STORAGE_EXTRA_FOLDERS
+        listed = {
+            child.name
+            for child in layer_folder.iterdir()
+            if child.is_dir() and child.relative_to(self.root).as_posix() in NO_ENTITY_FOLDERS
+        }
+        return extras | frozenset(listed)
 
     def _pascal(self, folder_name: str) -> str:
         """Return the PascalCase of a snake-case name."""
@@ -93,26 +102,30 @@ class EntityLayerScanner:
         """Return the name of the class an entity file must hold."""
         return f"{self._pascal(path.parent.name)}{self._pascal(self._suffix(layer))}"
 
-    def _is_stray(self, relative: Tuple[str, ...], layer: str) -> bool:
+    def _is_stray(self, relative: Tuple[str, ...], extras: FrozenSet[str]) -> bool:
         """Tell whether a file, given by its path parts under its layer, is outside the shape of the layer."""
         if len(relative) == 1:
             return True
-        if relative[0] in self._extras(layer):
+        if relative[0] in extras:
             return False
         if not self.SNAKE_CASE.match(relative[0]):
             return True
         if len(relative) == 2:
-            return relative[1] != f"{relative[0]}_{self._suffix(layer)}.py"
+            return relative[1] != f"{relative[0]}.py"
         return relative[1] != self.EXCEPTIONS_FOLDER
 
     def _entity_files(self, layer_folder: Path, layer: str) -> List[Path]:
-        """Return the entity files of a layer, ``<entity>/<entity>_service.py`` or ``..._repository.py``."""
+        """Return the entity files of a layer, ``<entity>/<entity>.py`` (D579)."""
         found: List[Path] = []
         for path in self._files(layer_folder):
             relative = path.relative_to(layer_folder).parts
-            if len(relative) != 2 or relative[0] in self._extras(layer) or not self.SNAKE_CASE.match(relative[0]):
+            if (
+                len(relative) != 2
+                or relative[0] in self._extras(layer_folder, layer)
+                or not self.SNAKE_CASE.match(relative[0])
+            ):
                 continue
-            if relative[1] == f"{relative[0]}_{self._suffix(layer)}.py":
+            if relative[1] == f"{relative[0]}.py":
                 found.append(path)
         return found
 
@@ -159,6 +172,56 @@ class EntityLayerScanner:
                     return True
         return False
 
+    def _own_base_class(self, node: ast.ClassDef, tree: ast.Module, package: str, source: Path) -> List[ast.ClassDef]:
+        """Return the classes of the service's own package that a class names as a base, read from their files."""
+        modules = {
+            alias.asname or alias.name: item.module
+            for item in ast.walk(tree)
+            if isinstance(item, ast.ImportFrom)
+            and item.level == 0
+            and item.module
+            and (item.module == package or item.module.startswith(f"{package}."))
+            for alias in item.names
+        }
+        found: List[ast.ClassDef] = []
+        for expression in node.bases:
+            if isinstance(expression, ast.Subscript):
+                expression = expression.value
+            if not isinstance(expression, ast.Name) or expression.id not in modules:
+                continue
+            path = source.joinpath(*modules[expression.id].split(".")).with_suffix(".py")
+            if not path.is_file():
+                continue
+            found.extend(
+                item
+                for item in ast.parse(path.read_text(encoding="utf-8")).body
+                if isinstance(item, ast.ClassDef) and item.name == expression.id
+            )
+        return found
+
+    def _extends_base(self, node: ast.ClassDef, tree: ast.Module, context: Tuple[str, str, Path], depth: int) -> bool:
+        """Tell whether a class has the base, directly or through a base class of the service's own package."""
+        base, package, source = context
+        if self._has_base(node, base, self._bound_names(tree, package)):
+            return True
+        if depth <= 0:
+            return False
+        for parent in self._own_base_class(node, tree, package, source):
+            module = next(
+                (
+                    item.module
+                    for item in ast.walk(tree)
+                    if isinstance(item, ast.ImportFrom) and item.module and parent.name in [a.name for a in item.names]
+                ),
+                None,
+            )
+            path = source.joinpath(*(module or "").split(".")).with_suffix(".py")
+            if path.is_file() and self._extends_base(
+                parent, ast.parse(path.read_text(encoding="utf-8")), context, depth - 1
+            ):
+                return True
+        return False
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -167,9 +230,10 @@ class EntityLayerScanner:
         """Return the files of a layer that are neither an entity file, nor in an extra folder, nor an exception."""
         offenders: List[str] = []
         for layer_folder, layer, _ in self._layers():
+            extras = self._extras(layer_folder, layer)
             for path in self._files(layer_folder):
-                if self._is_stray(path.relative_to(layer_folder).parts, layer):
-                    offenders.append(f"{self._where(path)}: a file of the {layer} layer outside its entity folders")
+                if self._is_stray(path.relative_to(layer_folder).parts, extras):
+                    offenders.append(self._where(path))
         return sorted(offenders)
 
     def stray_entity_classes(self) -> List[str]:
@@ -195,7 +259,8 @@ class EntityLayerScanner:
             base = self._base(layer)
             for path in self._entity_files(layer_folder, layer):
                 tree, entity = self._entity_class(path, layer)
-                if entity is not None and not self._has_base(entity, base, self._bound_names(tree, package)):
+                context = (base, package, layer_folder.parent.parent)
+                if entity is not None and not self._extends_base(entity, tree, context, self.MAX_DEPTH):
                     offenders.append(
                         f"{self._where(path, entity.lineno)}: {entity.name} does not extend {base} "
                         f"imported from {self.BASES_PACKAGE} or {package}"

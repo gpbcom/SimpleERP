@@ -8,11 +8,14 @@ import sys
 from pathlib import Path
 from typing import Dict, Optional
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = ROOT / ".claude" / "scripts"
 
 
-def call(expression: str, setup: str = "", env: Optional[Dict[str, str]] = None) -> object:
+def call(expression: str, setup: str = "", env: Optional[Dict[str, str]] = None) -> JsonTypes.Value:
     """Evaluate an expression in a child process, with the parts of the checks as ``tools``, and return its JSON value.
 
     ``env`` is added to the child's environment, such as a ``TMPDIR`` that the checks must leave untouched.

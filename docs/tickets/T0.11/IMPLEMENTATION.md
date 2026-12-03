@@ -76,7 +76,7 @@
 
 ## <a id="d5"></a>D5: Writing the usage event
 
-**Chosen:** own connection and transaction, raising when it fails · **Where:** [`usage_event_writer.py:44-62`](../../../backend/shared/metering/src/erp_metering/storage/events/usage_event_writer.py#L44-L62) · **Source:** PLAN.md and read from the diff
+**Chosen:** own connection and transaction, raising when it fails · **Where:** [`usage_event_writer.py:44-62`](../../../backend/shared/metering/src/erp_metering/storage/usage_events/usage_event_writer.py#L44-L62) · **Source:** PLAN.md and read from the diff
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -89,7 +89,7 @@
 
 ## <a id="d6"></a>D6: Server routes and the stand-in
 
-**Chosen:** the client defines its routes and the tests use a stand-in on the standard library · **Where:** [`metering_server_repository.py:38-40`](../../../backend/shared/metering/src/erp_metering/storage/servers/metering_server_repository.py#L38-L40), [`stand_in_metering_server.py:18`](../../../backend/shared/metering/tests/stand_in/stand_in_metering_server.py#L18) · **Source:** PLAN.md
+**Chosen:** the client defines its routes and the tests use a stand-in on the standard library · **Where:** [`metering_server_repository.py:38-40`](../../../backend/shared/metering/src/erp_metering/storage/metering_servers/metering_server.py#L38-L40), [`stand_in_metering_server.py:18`](../../../backend/shared/metering/tests/stand_in/stand_in_metering_server.py#L18) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |

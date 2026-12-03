@@ -12,11 +12,11 @@ import pytest_asyncio
 
 # First-party imports
 from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer
-from erp_models.events.event_envelope import EventEnvelope
-from erp_models.ids.company_id import CompanyId
-from erp_models.money.money import Money
-from erp_models.schema.requests.metering.paid_call import PaidCall
-from erp_outbox.storage.sqlite.sqlite_outbox_store import SqliteOutboxStore
+from erp_models.events.event_envelopes.event_envelope import EventEnvelope
+from erp_models.ids.company_ids.company_id import CompanyId
+from erp_models.money.money.money import Money
+from erp_models.schema.paid_calls.paid_call import PaidCall
+from erp_outbox.storage.sqlite.sqlite_outbox import SqliteOutboxStore
 
 
 @pytest.fixture

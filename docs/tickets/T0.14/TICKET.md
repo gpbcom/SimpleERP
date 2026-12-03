@@ -7,11 +7,11 @@
 - **Ticket:** [T0.14](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#s02) in [🛣️ P0: Foundations](../../specs/00-vision/roadmap/phases/01-p0-foundations.md)
 - **Phase:** [🛣️ P0: Foundations](../../specs/00-vision/roadmap/phases/01-p0-foundations.md)
 - **Sprint:** [S02](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#s02), 4 to 15 January 2027: the service kit and the first service
-- **Epic:** [E0.4 First service and contracts](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#epics): `backend/services/platform`, its image, its OpenAPI, the contract check, the typed client and the Bruno collection
+- **Epic:** [E0.4 First service and contracts](../../specs/00-vision/roadmap/phases/01-p0-foundations.md#epics): `backend/platform`, its image, its OpenAPI, the contract check, the typed client and the Bruno collection
 
 ## What it delivers
 
-- `backend/services/platform` as an AGENT.md service: `api`, `service`, `storage` and `models` under its own package, factories and `conf/app.yaml`, as [Repository layout](../../technical/architecture/repository-layout.md#target-design-specified-in-gh-2-not-built-yet).
+- `backend/platform` as an AGENT.md service: `api`, `service`, `storage` and `models` under its own package, factories and `conf/app.yaml`, as [Repository layout](../../technical/architecture/repository-layout.md#the-layout).
 - A FastAPI application under `/v1` with a health endpoint, as [Back end](../../technical/architecture/backend.md#target-design-specified-in-gh-2-not-built-yet).
 - The problem+json handler of [REQ-T05-03](../../specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md), with the [D122](../../specs/06-decisions/ux/d122-error-message-standard.md) error codes.
 - The company-context middleware of the shared library (T0.09), mounted on the service.

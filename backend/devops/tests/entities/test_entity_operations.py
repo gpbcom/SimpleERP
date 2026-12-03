@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from erp_devops.entities.base_repository import BaseRepository
-from erp_devops.entities.base_service import BaseService
 from erp_devops.entities.entity_operations import EntityOperations
+from erp_devops.entities.repositories.base import BaseRepository
+from erp_devops.entities.services.base import BaseService
 
 
 class TestEntityOperations:

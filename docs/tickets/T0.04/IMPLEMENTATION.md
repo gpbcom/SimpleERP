@@ -5,7 +5,7 @@
 ## 🎯 Constraints
 
 - One class per file, no module constants, one exception per file with a sorted `__all__`, no `_key` field names and no `Any`: the rules of [`AGENT.md`](../../../AGENT.md).
-- Data is not hard-coded in Python: it goes in `conf/catalogs/*.yaml`, loaded by a `YamlCatalog` ([`AGENT.md`](../../../AGENT.md), [`backend/models/src/erp_models/catalogs/yaml_catalog.py`](../../../backend/models/src/erp_models/catalogs/yaml_catalog.py)).
+- Data is not hard-coded in Python: it goes in `conf/catalogs/*.yaml`, loaded by a `YamlCatalog` ([`AGENT.md`](../../../AGENT.md), [`backend/models/src/erp_models/catalogs/yaml_catalogs/yaml_catalog.py`](../../../backend/models/src/erp_models/catalogs/yaml_catalogs/yaml_catalog.py)).
 - Every message is a translation key and never holds a secret: criteria 2 and 3 of [TICKET.md](TICKET.md) (REQ-T05-03).
 - The shared bases must not make Pydantic wrap them in a `ValidationError`, so they cannot subclass `ValueError`.
 - Models follow the T0.03 pattern ([`backend/models/src/erp_models/base/frozen_erp_model.py`](../../../backend/models/src/erp_models/base/frozen_erp_model.py)).
@@ -32,7 +32,7 @@
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ `ClassVar` on the class | Subclasses inherit or override it ([`test_se_exception.py:22-28`](../../../backend/models/tests/exceptions/test_se_exception.py#L22-L28)), and constants are `ClassVar`s under AGENT.md | The three base codes are an inference: no specification names them |
+| ✅ `ClassVar` on the class | Subclasses inherit or override it ([`test_se_exception.py:22-28`](../../../backend/models/tests/exceptions/se_exceptions/test_se_exception.py#L22-L28)), and constants are `ClassVar`s under AGENT.md | The three base codes are an inference: no specification names them |
 | A code table keyed by class | Keeps the classes free of data | Not named by any worker or specification (open point) |
 
 **Trade-off:** the T0.03 model exceptions still derive from `Exception`, so they carry no code (see the follow-ups of [EXPLAIN.md](EXPLAIN.md)).
@@ -41,7 +41,7 @@
 
 ## <a id="d2"></a>D2: How the entry is validated
 
-**Chosen:** one validator per field, each raising its own exception, with one `fullmatch` test for every case · **Where:** [`backend/models/src/erp_models/errors/entries/error_code_entry.py:45-123`](../../../backend/models/src/erp_models/errors/entries/error_code_entry.py#L45-L123) · **Source:** K07
+**Chosen:** one validator per field, each raising its own exception, with one `fullmatch` test for every case · **Where:** [`backend/models/src/erp_models/errors/error_code_entries/error_code_entry.py:45-123`](../../../backend/models/src/erp_models/errors/error_code_entries/error_code_entry.py#L45-L123) · **Source:** K07
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -55,7 +55,7 @@
 
 ## <a id="d3"></a>D3: Who validates the entries
 
-**Chosen:** `validate_codes` checks the mapping and its keys only · **Where:** [`backend/models/src/erp_models/errors/catalogs/error_catalog.py:40-64`](../../../backend/models/src/erp_models/errors/catalogs/error_catalog.py#L40-L64) · **Source:** K08
+**Chosen:** `validate_codes` checks the mapping and its keys only · **Where:** [`backend/models/src/erp_models/errors/error_catalogs/error_catalog.py:40-64`](../../../backend/models/src/erp_models/errors/error_catalogs/error_catalog.py#L40-L64) · **Source:** K08
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -68,7 +68,7 @@
 
 ## <a id="d4"></a>D4: Entry base class
 
-**Chosen:** `FrozenErpModel`, giving `extra="forbid"` and `frozen=True` · **Where:** [`error_code_entry.py:20`](../../../backend/models/src/erp_models/errors/entries/error_code_entry.py#L20) · **Source:** K07
+**Chosen:** `FrozenErpModel`, giving `extra="forbid"` and `frozen=True` · **Where:** [`error_code_entry.py:20`](../../../backend/models/src/erp_models/errors/error_code_entries/error_code_entry.py#L20) · **Source:** K07
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -81,7 +81,7 @@
 
 ## <a id="d5"></a>D5: Unknown code lookup
 
-**Chosen:** `dict.get` and a raise on a miss · **Where:** [`error_catalog.py:82-87`](../../../backend/models/src/erp_models/errors/catalogs/error_catalog.py#L82-L87) · **Source:** K08
+**Chosen:** `dict.get` and a raise on a miss · **Where:** [`error_catalog.py:82-87`](../../../backend/models/src/erp_models/errors/error_catalogs/error_catalog.py#L82-L87) · **Source:** K08
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -135,7 +135,7 @@
 
 ## <a id="d9"></a>D9: Test data and subclasses
 
-**Chosen:** class attributes for shared data, `type(name, (Base,), {...})` for subclasses, inline builder methods per file · **Where:** [`test_se_exception.py:22-28`](../../../backend/models/tests/exceptions/test_se_exception.py#L22-L28), [`test_error_code_entry.py`](../../../backend/models/tests/errors/entries/test_error_code_entry.py), [`test_error_catalog.py`](../../../backend/models/tests/errors/catalogs/test_error_catalog.py) · **Source:** K01 to K04
+**Chosen:** class attributes for shared data, `type(name, (Base,), {...})` for subclasses, inline builder methods per file · **Where:** [`test_se_exception.py:22-28`](../../../backend/models/tests/exceptions/se_exceptions/test_se_exception.py#L22-L28), [`test_error_code_entry.py`](../../../backend/models/tests/errors/error_code_entries/test_error_code_entry.py), [`test_error_catalog.py`](../../../backend/models/tests/errors/error_catalogs/test_error_catalog.py) · **Source:** K01 to K04
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ The cause test uses a `wrap()` helper raising with `raise from` inside a single-
 
 ## <a id="d10"></a>D10: Data test loop
 
-**Chosen:** a loop over every code inside one test, with the code in the assertion message · **Where:** [`backend/models/tests/errors/catalogs/test_error_codes_data.py:23-30`](../../../backend/models/tests/errors/catalogs/test_error_codes_data.py#L23-L30) · **Source:** K04
+**Chosen:** a loop over every code inside one test, with the code in the assertion message · **Where:** [`backend/models/tests/errors/error_codes_data/test_error_codes_data.py:23-30`](../../../backend/models/tests/errors/error_codes_data/test_error_codes_data.py#L23-L30) · **Source:** K04
 
 | Option | For | Against |
 | --- | --- | --- |

@@ -8,12 +8,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from erp_devops.api.v1.copies.copies_router import CopiesRouter
-from erp_devops.models.config.copies.copies_config import CopiesConfig
-from erp_devops.service.copies.copy_services import CopyServices
+from erp_devops.api.exception_handlers.run_problem_handler import RunProblemHandler
+from erp_devops.api.v1.copies.copy_router import CopiesRouter
+from erp_devops.models.copies_configs.copies_config import CopiesConfig
+from erp_devops.service.assemblies.copy_services import CopyServices
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "companies"
 MASKING_CATALOG = Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "masking.yaml"
+ERROR_CODES = MASKING_CATALOG.parent / "error_codes.yaml"
 SOURCES: Dict[str, str] = {
     "C-laptop-seeded": "seeded_company.json",
     "C-laptop-health": "health_practice.json",
@@ -61,5 +63,6 @@ def services(copies_config: CopiesConfig) -> CopyServices:
 @pytest.fixture
 def client(services: CopyServices) -> TestClient:
     app = FastAPI()
+    RunProblemHandler(ERROR_CODES).register(app)
     app.include_router(CopiesRouter(services).router)
     return TestClient(app)

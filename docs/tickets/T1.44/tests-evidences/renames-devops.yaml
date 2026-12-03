@@ -1,0 +1,279 @@
+moves:
+  - from: backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py
+    to: backend/devops/src/erp_devops/api/v1/rights/devops_agent_rights_router.py
+  - from: backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py
+    to: backend/devops/src/erp_devops/api/v1/runs/devops_agent_run_router.py
+  - from: backend/devops/src/erp_devops/entities/base_repository.py
+    to: backend/devops/src/erp_devops/entities/repositories/base.py
+  - from: backend/devops/src/erp_devops/entities/base_service.py
+    to: backend/devops/src/erp_devops/entities/services/base.py
+  - from: backend/devops/src/erp_devops/models/copies/api/refresh_request.py
+    to: backend/devops/src/erp_devops/models/copies/api/refresh.py
+  - from: backend/devops/src/erp_devops/models/rights/agent_right.py
+    to: backend/devops/src/erp_devops/models/rights/devops_agent_right.py
+  - from: backend/devops/src/erp_devops/models/rights/exceptions/agent_right_exceptions.py
+    to: backend/devops/src/erp_devops/models/rights/exceptions/devops_agent_right_exceptions.py
+  - from: backend/devops/src/erp_devops/models/runs/agent_read.py
+    to: backend/devops/src/erp_devops/models/runs/devops_agent_read.py
+  - from: backend/devops/src/erp_devops/models/runs/agent_run.py
+    to: backend/devops/src/erp_devops/models/runs/devops_agent_run.py
+  - from: backend/devops/src/erp_devops/models/runs/agent_write.py
+    to: backend/devops/src/erp_devops/models/runs/devops_agent_write.py
+  - from: backend/devops/src/erp_devops/models/runs/exceptions/agent_read_exceptions.py
+    to: backend/devops/src/erp_devops/models/runs/exceptions/devops_agent_read_exceptions.py
+  - from: backend/devops/src/erp_devops/models/runs/exceptions/agent_run_exceptions.py
+    to: backend/devops/src/erp_devops/models/runs/exceptions/devops_agent_run_exceptions.py
+  - from: backend/devops/src/erp_devops/models/runs/exceptions/agent_write_exceptions.py
+    to: backend/devops/src/erp_devops/models/runs/exceptions/devops_agent_write_exceptions.py
+  - from: backend/devops/src/erp_devops/models/runs/read_request.py
+    to: backend/devops/src/erp_devops/models/runs/read.py
+  - from: backend/devops/src/erp_devops/service/agent_rights/__init__.py
+    to: backend/devops/src/erp_devops/service/devops_agent_rights/__init__.py
+  - from: backend/devops/src/erp_devops/service/agent_rights/agent_rights_service.py
+    to: backend/devops/src/erp_devops/service/devops_agent_rights/devops_agent_rights.py
+  - from: backend/devops/src/erp_devops/service/agent_rights/exceptions/__init__.py
+    to: backend/devops/src/erp_devops/service/devops_agent_rights/exceptions/__init__.py
+  - from: backend/devops/src/erp_devops/service/agent_rights/exceptions/agent_rights_errors.py
+    to: backend/devops/src/erp_devops/service/devops_agent_rights/exceptions/devops_agent_rights_errors.py
+  - from: backend/devops/src/erp_devops/service/agent_run/__init__.py
+    to: backend/devops/src/erp_devops/service/devops_agent_run/__init__.py
+  - from: backend/devops/src/erp_devops/service/agent_run/agent_run_service.py
+    to: backend/devops/src/erp_devops/service/devops_agent_run/devops_agent_run.py
+  - from: backend/devops/src/erp_devops/service/agent_run/exceptions/__init__.py
+    to: backend/devops/src/erp_devops/service/devops_agent_run/exceptions/__init__.py
+  - from: backend/devops/src/erp_devops/service/agent_run/exceptions/agent_run_errors.py
+    to: backend/devops/src/erp_devops/service/devops_agent_run/exceptions/devops_agent_run_errors.py
+  - from: backend/devops/src/erp_devops/service/audit/audit_service.py
+    to: backend/devops/src/erp_devops/service/audit/audit.py
+  - from: backend/devops/src/erp_devops/service/audit/auditing_service.py
+    to: backend/devops/src/erp_devops/service/audit/auditing.py
+  - from: backend/devops/src/erp_devops/service/budgets/admission_service.py
+    to: backend/devops/src/erp_devops/service/budgets/admission.py
+  - from: backend/devops/src/erp_devops/service/budgets/budget_service.py
+    to: backend/devops/src/erp_devops/service/budgets/budget.py
+  - from: backend/devops/src/erp_devops/service/configuration/configuration_service.py
+    to: backend/devops/src/erp_devops/service/configuration/configuration.py
+  - from: backend/devops/src/erp_devops/service/copies/copy_read_service.py
+    to: backend/devops/src/erp_devops/service/copies/copy_read.py
+  - from: backend/devops/src/erp_devops/service/costs/cost_service.py
+    to: backend/devops/src/erp_devops/service/costs/cost.py
+  - from: backend/devops/src/erp_devops/service/health/health_service.py
+    to: backend/devops/src/erp_devops/service/health/health.py
+  - from: backend/devops/src/erp_devops/service/log/log_service.py
+    to: backend/devops/src/erp_devops/service/log/log.py
+  - from: backend/devops/src/erp_devops/service/quality/quality_service.py
+    to: backend/devops/src/erp_devops/service/quality/quality.py
+  - from: backend/devops/src/erp_devops/service/request/request_service.py
+    to: backend/devops/src/erp_devops/service/request/request.py
+  - from: backend/devops/src/erp_devops/service/ticket_draft/ticket_draft_service.py
+    to: backend/devops/src/erp_devops/service/ticket_draft/ticket_draft.py
+  - from: backend/devops/src/erp_devops/service/triage/triage_service.py
+    to: backend/devops/src/erp_devops/service/triage/triage.py
+  - from: backend/devops/src/erp_devops/service/user_feature/user_feature_service.py
+    to: backend/devops/src/erp_devops/service/user_feature/user_feature.py
+  - from: backend/devops/src/erp_devops/service/user_ticket/user_ticket_service.py
+    to: backend/devops/src/erp_devops/service/user_ticket/user_ticket.py
+  - from: backend/devops/src/erp_devops/storage/agent_right/__init__.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_right/__init__.py
+  - from: backend/devops/src/erp_devops/storage/agent_right/agent_right_repository.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_right/devops_agent_right.py
+  - from: backend/devops/src/erp_devops/storage/agent_right/exceptions/__init__.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_right/exceptions/__init__.py
+  - from: backend/devops/src/erp_devops/storage/agent_right/exceptions/agent_right_storage_errors.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_right/exceptions/devops_agent_right_storage_errors.py
+  - from: backend/devops/src/erp_devops/storage/agent_run/__init__.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_run/__init__.py
+  - from: backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py
+  - from: backend/devops/src/erp_devops/storage/agent_run/exceptions/__init__.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_run/exceptions/__init__.py
+  - from: backend/devops/src/erp_devops/storage/agent_run/exceptions/agent_run_storage_errors.py
+    to: backend/devops/src/erp_devops/storage/devops_agent_run/exceptions/devops_agent_run_storage_errors.py
+  - from: backend/devops/src/erp_devops/storage/audit/audit_repository.py
+    to: backend/devops/src/erp_devops/storage/audit/audit.py
+  - from: backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py
+    to: backend/devops/src/erp_devops/storage/budgets/budget_notice.py
+  - from: backend/devops/src/erp_devops/storage/budgets/request_budget_repository.py
+    to: backend/devops/src/erp_devops/storage/budgets/request_budget.py
+  - from: backend/devops/src/erp_devops/storage/configuration/configuration_repository.py
+    to: backend/devops/src/erp_devops/storage/configuration/configuration.py
+  - from: backend/devops/src/erp_devops/storage/copy/copy_repository.py
+    to: backend/devops/src/erp_devops/storage/copy/copy.py
+  - from: backend/devops/src/erp_devops/storage/json_lines/json_lines_repository.py
+    to: backend/devops/src/erp_devops/storage/json_lines/json_lines.py
+  - from: backend/devops/src/erp_devops/storage/request/request_repository.py
+    to: backend/devops/src/erp_devops/storage/request/request.py
+  - from: backend/devops/src/erp_devops/storage/user_ticket/user_ticket_repository.py
+    to: backend/devops/src/erp_devops/storage/user_ticket/user_ticket.py
+  - from: backend/devops/src/erp_devops/storage/vulnerability/vulnerability_repository.py
+    to: backend/devops/src/erp_devops/storage/vulnerability/vulnerability.py
+  - from: backend/devops/tests/api/v1/rights/test_agent_rights_router.py
+    to: backend/devops/tests/api/v1/rights/test_devops_agent_rights_router.py
+  - from: backend/devops/tests/api/v1/runs/test_agent_run_router.py
+    to: backend/devops/tests/api/v1/runs/test_devops_agent_run_router.py
+  - from: backend/devops/tests/entities/sample_repository.py
+    to: backend/devops/tests/entities/repositories/sample.py
+  - from: backend/devops/tests/entities/sample_service.py
+    to: backend/devops/tests/entities/services/sample.py
+  - from: backend/devops/tests/entities/test_base_repository.py
+    to: backend/devops/tests/entities/repositories/test_base.py
+  - from: backend/devops/tests/entities/test_base_service.py
+    to: backend/devops/tests/entities/services/test_base.py
+  - from: backend/devops/tests/models/copies/api/test_refresh_request.py
+    to: backend/devops/tests/models/copies/api/test_refresh.py
+  - from: backend/devops/tests/models/rights/test_agent_right.py
+    to: backend/devops/tests/models/rights/test_devops_agent_right.py
+  - from: backend/devops/tests/models/runs/test_agent_read.py
+    to: backend/devops/tests/models/runs/test_devops_agent_read.py
+  - from: backend/devops/tests/models/runs/test_agent_run.py
+    to: backend/devops/tests/models/runs/test_devops_agent_run.py
+  - from: backend/devops/tests/models/runs/test_agent_write.py
+    to: backend/devops/tests/models/runs/test_devops_agent_write.py
+  - from: backend/devops/tests/models/runs/test_read_request.py
+    to: backend/devops/tests/models/runs/test_read.py
+  - from: backend/devops/tests/service/agent_rights/conftest.py
+    to: backend/devops/tests/service/devops_agent_rights/conftest.py
+  - from: backend/devops/tests/service/agent_rights/test_agent_rights_service.py
+    to: backend/devops/tests/service/devops_agent_rights/test_devops_agent_rights.py
+  - from: backend/devops/tests/service/agent_rights/test_unsupported_operations.py
+    to: backend/devops/tests/service/devops_agent_rights/test_unsupported_operations.py
+  - from: backend/devops/tests/service/agent_run/conftest.py
+    to: backend/devops/tests/service/devops_agent_run/conftest.py
+  - from: backend/devops/tests/service/agent_run/helpers.py
+    to: backend/devops/tests/service/devops_agent_run/helpers.py
+  - from: backend/devops/tests/service/agent_run/test_agent_run_service.py
+    to: backend/devops/tests/service/devops_agent_run/test_devops_agent_run.py
+  - from: backend/devops/tests/service/agent_run/test_unsupported_operations.py
+    to: backend/devops/tests/service/devops_agent_run/test_unsupported_operations.py
+  - from: backend/devops/tests/service/audit/sample_auditing_service.py
+    to: backend/devops/tests/service/audit/sample_auditing.py
+  - from: backend/devops/tests/service/audit/test_audit_service.py
+    to: backend/devops/tests/service/audit/test_audit.py
+  - from: backend/devops/tests/service/audit/test_auditing_service.py
+    to: backend/devops/tests/service/audit/test_auditing.py
+  - from: backend/devops/tests/service/budgets/budget_service/test_budget_setting.py
+    to: backend/devops/tests/service/budgets/budget/test_budget_setting.py
+  - from: backend/devops/tests/service/budgets/budget_service/test_budget_warnings.py
+    to: backend/devops/tests/service/budgets/budget/test_budget_warnings.py
+  - from: backend/devops/tests/service/budgets/test_admission_service.py
+    to: backend/devops/tests/service/budgets/test_admission.py
+  - from: backend/devops/tests/service/configuration/test_configuration_service.py
+    to: backend/devops/tests/service/configuration/test_configuration.py
+  - from: backend/devops/tests/service/copies/test_copy_read_service.py
+    to: backend/devops/tests/service/copies/test_copy_read.py
+  - from: backend/devops/tests/service/costs/test_cost_service.py
+    to: backend/devops/tests/service/costs/test_cost.py
+  - from: backend/devops/tests/service/health/test_health_service.py
+    to: backend/devops/tests/service/health/test_health.py
+  - from: backend/devops/tests/service/log/test_log_service.py
+    to: backend/devops/tests/service/log/test_log.py
+  - from: backend/devops/tests/service/quality/test_quality_service.py
+    to: backend/devops/tests/service/quality/test_quality.py
+  - from: backend/devops/tests/service/request/request_service/conftest.py
+    to: backend/devops/tests/service/request/request/conftest.py
+  - from: backend/devops/tests/service/request/request_service/creation/conftest.py
+    to: backend/devops/tests/service/request/request/creation/conftest.py
+  - from: backend/devops/tests/service/request/request_service/creation/test_bug_reports.py
+    to: backend/devops/tests/service/request/request/creation/test_bug_reports.py
+  - from: backend/devops/tests/service/request/request_service/creation/test_failed_sends.py
+    to: backend/devops/tests/service/request/request/creation/test_failed_sends.py
+  - from: backend/devops/tests/service/request/request_service/creation/test_feature_requests.py
+    to: backend/devops/tests/service/request/request/creation/test_feature_requests.py
+  - from: backend/devops/tests/service/request/request_service/creation/test_private_routes.py
+    to: backend/devops/tests/service/request/request/creation/test_private_routes.py
+  - from: backend/devops/tests/service/request/request_service/creation/test_sanitising_and_masking.py
+    to: backend/devops/tests/service/request/request/creation/test_sanitising_and_masking.py
+  - from: backend/devops/tests/service/request/request_service/helpers.py
+    to: backend/devops/tests/service/request/request/helpers.py
+  - from: backend/devops/tests/service/request/request_service/test_reads.py
+    to: backend/devops/tests/service/request/request/test_reads.py
+  - from: backend/devops/tests/service/request/request_service/test_unsupported_operations.py
+    to: backend/devops/tests/service/request/request/test_unsupported_operations.py
+  - from: backend/devops/tests/service/ticket_draft/test_ticket_draft_service.py
+    to: backend/devops/tests/service/ticket_draft/test_ticket_draft.py
+  - from: backend/devops/tests/service/triage/triage_service/conftest.py
+    to: backend/devops/tests/service/triage/triage/conftest.py
+  - from: backend/devops/tests/service/triage/triage_service/fixed_clock.py
+    to: backend/devops/tests/service/triage/triage/fixed_clock.py
+  - from: backend/devops/tests/service/triage/triage_service/test_lateness.py
+    to: backend/devops/tests/service/triage/triage/test_lateness.py
+  - from: backend/devops/tests/service/triage/triage_service/test_lifecycle.py
+    to: backend/devops/tests/service/triage/triage/test_lifecycle.py
+  - from: backend/devops/tests/service/triage/triage_service/test_operations.py
+    to: backend/devops/tests/service/triage/triage/test_operations.py
+  - from: backend/devops/tests/service/triage/triage_service/test_ranking.py
+    to: backend/devops/tests/service/triage/triage/test_ranking.py
+  - from: backend/devops/tests/service/user_feature/test_user_feature_service.py
+    to: backend/devops/tests/service/user_feature/test_user_feature.py
+  - from: backend/devops/tests/service/user_ticket/user_ticket_service/conftest.py
+    to: backend/devops/tests/service/user_ticket/user_ticket/conftest.py
+  - from: backend/devops/tests/service/user_ticket/user_ticket_service/helpers.py
+    to: backend/devops/tests/service/user_ticket/user_ticket/helpers.py
+  - from: backend/devops/tests/service/user_ticket/user_ticket_service/test_lists.py
+    to: backend/devops/tests/service/user_ticket/user_ticket/test_lists.py
+  - from: backend/devops/tests/service/user_ticket/user_ticket_service/test_reads.py
+    to: backend/devops/tests/service/user_ticket/user_ticket/test_reads.py
+  - from: backend/devops/tests/service/user_ticket/user_ticket_service/test_unsupported_operations.py
+    to: backend/devops/tests/service/user_ticket/user_ticket/test_unsupported_operations.py
+  - from: backend/devops/tests/storage/agent_right/test_agent_right_repository.py
+    to: backend/devops/tests/storage/devops_agent_right/test_devops_agent_right.py
+  - from: backend/devops/tests/storage/agent_right/test_unsupported_operations.py
+    to: backend/devops/tests/storage/devops_agent_right/test_unsupported_operations.py
+  - from: backend/devops/tests/storage/agent_run/test_agent_run_repository.py
+    to: backend/devops/tests/storage/devops_agent_run/test_devops_agent_run.py
+  - from: backend/devops/tests/storage/agent_run/test_unsupported_operations.py
+    to: backend/devops/tests/storage/devops_agent_run/test_unsupported_operations.py
+  - from: backend/devops/tests/storage/audit/test_audit_repository.py
+    to: backend/devops/tests/storage/audit/test_audit.py
+  - from: backend/devops/tests/storage/budgets/test_budget_notice_repository.py
+    to: backend/devops/tests/storage/budgets/test_budget_notice.py
+  - from: backend/devops/tests/storage/budgets/test_request_budget_repository.py
+    to: backend/devops/tests/storage/budgets/test_request_budget.py
+  - from: backend/devops/tests/storage/configuration/test_configuration_repository.py
+    to: backend/devops/tests/storage/configuration/test_configuration.py
+  - from: backend/devops/tests/storage/copy/copy_repository/helpers.py
+    to: backend/devops/tests/storage/copy/copy/helpers.py
+  - from: backend/devops/tests/storage/copy/copy_repository/test_live_source.py
+    to: backend/devops/tests/storage/copy/copy/test_live_source.py
+  - from: backend/devops/tests/storage/copy/copy_repository/test_masked_copies.py
+    to: backend/devops/tests/storage/copy/copy/test_masked_copies.py
+  - from: backend/devops/tests/storage/copy/copy_repository/test_read_records.py
+    to: backend/devops/tests/storage/copy/copy/test_read_records.py
+  - from: backend/devops/tests/storage/copy/copy_repository/test_unsupported_operations.py
+    to: backend/devops/tests/storage/copy/copy/test_unsupported_operations.py
+  - from: backend/devops/tests/storage/json_lines/sample_json_lines_repository.py
+    to: backend/devops/tests/storage/json_lines/sample_json_lines.py
+  - from: backend/devops/tests/storage/json_lines/test_json_lines_repository.py
+    to: backend/devops/tests/storage/json_lines/test_json_lines.py
+  - from: backend/devops/tests/storage/request/request_repository/helpers.py
+    to: backend/devops/tests/storage/request/request/helpers.py
+  - from: backend/devops/tests/storage/request/request_repository/test_listing.py
+    to: backend/devops/tests/storage/request/request/test_listing.py
+  - from: backend/devops/tests/storage/request/request_repository/test_reads.py
+    to: backend/devops/tests/storage/request/request/test_reads.py
+  - from: backend/devops/tests/storage/request/request_repository/test_unsupported_operations.py
+    to: backend/devops/tests/storage/request/request/test_unsupported_operations.py
+  - from: backend/devops/tests/storage/request/request_repository/test_writes.py
+    to: backend/devops/tests/storage/request/request/test_writes.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket_repository/conftest.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/conftest.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket_repository/helpers.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/helpers.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket_repository/test_failures.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_failures.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket_repository/test_installation_tokens.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_installation_tokens.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket_repository/test_issue_reads.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_issue_reads.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket_repository/test_issue_writes.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_issue_writes.py
+  - from: backend/devops/tests/storage/vulnerability/vulnerability_repository/conftest.py
+    to: backend/devops/tests/storage/vulnerability/vulnerability/conftest.py
+  - from: backend/devops/tests/storage/vulnerability/vulnerability_repository/helpers.py
+    to: backend/devops/tests/storage/vulnerability/vulnerability/helpers.py
+  - from: backend/devops/tests/storage/vulnerability/vulnerability_repository/test_advisories.py
+    to: backend/devops/tests/storage/vulnerability/vulnerability/test_advisories.py
+  - from: backend/devops/tests/storage/vulnerability/vulnerability_repository/test_failures.py
+    to: backend/devops/tests/storage/vulnerability/vulnerability/test_failures.py
+  - from: backend/devops/tests/support/stand_in/stand_in_request.py
+    to: backend/devops/tests/support/stand_in/stand_in.py

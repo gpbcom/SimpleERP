@@ -22,7 +22,7 @@
 
 - **Secrets:** no password appears in any file. The one-server profile reads `POSTGRES_PASSWORD_FILE` from `secrets/postgres_password`, which `.gitignore` excludes. The e2e stack uses `POSTGRES_HOST_AUTH_METHOD: trust`, which is acceptable only because the stack is throwaway and PostgreSQL publishes no port: `compose.e2e.yaml`, `infra/compose/compose.yaml`, `infra/compose/.gitignore`.
 - **Same images:** the dash naming must match `images.yml` lines 74 and 166 and `infra/helm/values.yaml`. The `infra/compose/README.md` still shows the slash form (follow-up).
-- **Health checks** repeat each Dockerfile's HEALTHCHECK (port 8000 `/v1/health`, port 8080 `/`): `backend/services/platform/Dockerfile`, `frontend/backoffice/Dockerfile`.
+- **Health checks** repeat each Dockerfile's HEALTHCHECK (port 8000 `/v1/health`, port 8080 `/`): `backend/platform/Dockerfile`, `frontend/backoffice/Dockerfile`.
 - **Exposure:** on one server, the platform and back-office ports are published on every interface, and on the laptop on the loopback address only.
 - Company data isolation, identity and permissions: this ticket does not touch them (one company per Compose install, D18).
 

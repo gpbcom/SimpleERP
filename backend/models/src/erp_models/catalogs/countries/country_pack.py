@@ -16,7 +16,7 @@ from erp_models.catalogs.countries.exceptions import (
     SECountryPackInvalidVersion,
     SECountryPackUnreadable,
 )
-from erp_models.catalogs.yaml_catalog import YamlCatalog
+from erp_models.catalogs.yaml_catalogs.yaml_catalog import YamlCatalog
 
 
 class CountryPack(YamlCatalog):

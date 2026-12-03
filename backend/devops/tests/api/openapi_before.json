@@ -25,45 +25,6 @@
         "title": "AgentPermission",
         "type": "string"
       },
-      "AgentRight": {
-        "additionalProperties": false,
-        "description": "The current state of one permission of the agents on a repository (UC-F25-17).\n\nAttributes:\n    REPOSITORY_PATTERN (Pattern[str]): The shape of a repository name, ``owner/name``.\n    REQUIRED (Dict[str, Type[SEInvalidAgentRightException]]): The required fields and the exception of each.\n    repository (str): The repository concerned, as ``owner/name``.\n    permission (AgentPermission): The permission concerned.\n    granted (bool): Whether the agents hold it.\n    changed_by (ActorRole): The role of the person who last changed it (D452).\n    changed_at (datetime): When it was last changed, timezone-aware.\n\nNotes:\n    - Every field is required, and ``granted`` must be a real boolean.\n    - A date is accepted as a timezone-aware ``datetime`` or as ISO 8601 text with its offset.",
-        "properties": {
-          "changed_at": {
-            "description": "When it was last changed, timezone-aware.",
-            "format": "date-time",
-            "title": "Changed At",
-            "type": "string"
-          },
-          "changed_by": {
-            "$ref": "#/components/schemas/ActorRole",
-            "description": "The role of the person who last changed it."
-          },
-          "granted": {
-            "description": "Whether the agents hold the permission.",
-            "title": "Granted",
-            "type": "boolean"
-          },
-          "permission": {
-            "$ref": "#/components/schemas/AgentPermission",
-            "description": "The permission concerned."
-          },
-          "repository": {
-            "description": "The repository concerned, as owner/name.",
-            "title": "Repository",
-            "type": "string"
-          }
-        },
-        "required": [
-          "repository",
-          "permission",
-          "granted",
-          "changed_by",
-          "changed_at"
-        ],
-        "title": "AgentRight",
-        "type": "object"
-      },
       "AuditDecision": {
         "description": "Whether the audited action was carried out.\n\nAttributes:\n    ALLOWED (str): The action was carried out.\n    REFUSED (str): The action was refused.",
         "enum": [
@@ -242,6 +203,45 @@
           "text"
         ],
         "title": "BugOrFeatureRequest",
+        "type": "object"
+      },
+      "DevopsAgentRight": {
+        "additionalProperties": false,
+        "description": "The current state of one permission of the agents on a repository (UC-F25-17).\n\nAttributes:\n    REPOSITORY_PATTERN (Pattern[str]): The shape of a repository name, ``owner/name``.\n    REQUIRED (Dict[str, Type[SEInvalidDevopsAgentRightException]]): The required fields and the exception of each.\n    repository (str): The repository concerned, as ``owner/name``.\n    permission (AgentPermission): The permission concerned.\n    granted (bool): Whether the agents hold it.\n    changed_by (ActorRole): The role of the person who last changed it (D452).\n    changed_at (datetime): When it was last changed, timezone-aware.\n\nNotes:\n    - Every field is required, and ``granted`` must be a real boolean.\n    - A date is accepted as a timezone-aware ``datetime`` or as ISO 8601 text with its offset.",
+        "properties": {
+          "changed_at": {
+            "description": "When it was last changed, timezone-aware.",
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "$ref": "#/components/schemas/ActorRole",
+            "description": "The role of the person who last changed it."
+          },
+          "granted": {
+            "description": "Whether the agents hold the permission.",
+            "title": "Granted",
+            "type": "boolean"
+          },
+          "permission": {
+            "$ref": "#/components/schemas/AgentPermission",
+            "description": "The permission concerned."
+          },
+          "repository": {
+            "description": "The repository concerned, as owner/name.",
+            "title": "Repository",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "permission",
+          "granted",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "DevopsAgentRight",
         "type": "object"
       },
       "FeatureState": {
@@ -833,7 +833,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/AgentRight"
+                    "$ref": "#/components/schemas/DevopsAgentRight"
                   },
                   "title": "Response List Rights V1 Agent Rights Get",
                   "type": "array"
@@ -880,7 +880,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AgentRight"
+                  "$ref": "#/components/schemas/DevopsAgentRight"
                 }
               }
             },
@@ -1285,7 +1285,7 @@
     },
     "/v1/copies": {
       "post": {
-        "description": "Answer ``POST /v1/copies``: refresh the copy of a company for a run.\n\nArgs:\n    payload (Dict[str, JsonValue]): The body, validated here with ``RefreshRequest``.\n\nReturns:\n    JSONResponse: The summary with 200, or a problem with 404, 409, 422 or 502.\n\nNotes:\n    The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.",
+        "description": "Answer ``POST /v1/copies``: refresh the copy of a company for a run.\n\nArgs:\n    payload (Dict[str, JsonValue]): The body, validated here with ``RefreshRequest``.\n\nReturns:\n    JSONResponse: The summary with 200.\n\nRaises:\n    SECopyNotFoundError: If the company has no data to copy, answered 404 by the problem handler.\n    SECopyRefreshFailedError: If the copy could not be refreshed, answered 502 by the problem handler.\n\nNotes:\n    The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.",
         "operationId": "refresh_v1_copies_post",
         "requestBody": {
           "content": {
@@ -1330,7 +1330,7 @@
     },
     "/v1/copies/{run_id}": {
       "get": {
-        "description": "Answer ``GET /v1/copies/{run_id}``: give the summary of a copy.\n\nArgs:\n    run_id (str): The run.\n\nReturns:\n    JSONResponse: The summary with 200, or a problem with 404.",
+        "description": "Answer ``GET /v1/copies/{run_id}``: give the summary of a copy.\n\nArgs:\n    run_id (str): The run.\n\nReturns:\n    JSONResponse: The summary with 200.",
         "operationId": "status_v1_copies__run_id__get",
         "parameters": [
           {
@@ -1371,7 +1371,7 @@
     },
     "/v1/copies/{run_id}/mcp-config": {
       "get": {
-        "description": "Answer ``GET /v1/copies/{run_id}/mcp-config``: give the file ``claude --mcp-config`` reads.\n\nArgs:\n    run_id (str): The run.\n    request (Request): The request, whose base address is the one of the MCP server.\n\nReturns:\n    JSONResponse: The configuration with 200, or a problem with 404 or 409 when the copy is not ready.",
+        "description": "Answer ``GET /v1/copies/{run_id}/mcp-config``: give the file ``claude --mcp-config`` reads.\n\nArgs:\n    run_id (str): The run.\n    request (Request): The request, whose base address is the one of the MCP server.\n\nReturns:\n    JSONResponse: The configuration with 200.\n\nRaises:\n    SECopyReadRefusedError: If the copy is not ready, answered 409 by the problem handler.",
         "operationId": "mcp_config_v1_copies__run_id__mcp_config_get",
         "parameters": [
           {

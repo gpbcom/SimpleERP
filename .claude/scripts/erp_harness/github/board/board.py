@@ -14,6 +14,7 @@ from erp_harness.github.board.roadmap.board_roadmap import BoardRoadmap
 from erp_harness.github.board.roadmap.issue_bodies import IssueBodies
 from erp_harness.github.board.state.board_state import BoardState
 from erp_harness.github.board.statuses.board_statuses import BoardStatuses
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.gantt.roadmap.roadmap_graph import RoadmapGraph
 from erp_harness.reports.gantt.roadmap.roadmap_pages import RoadmapPages
 from erp_harness.reports.gantt.roadmap.ticket_text import TicketText
@@ -30,7 +31,7 @@ class Board:
         client (GithubClient): The calls to GitHub.
         printer (BoardPrinter): What the person is told while the board works.
         state (BoardState): What exists on GitHub, and each card's column.
-        graph (Dict[str, object]): The ticket graph.
+        graph (JsonTypes.Object): The ticket graph.
         phases (List[Dict[str, str]]): The phases of the roadmap.
         epics (List[Dict[str, str]]): The epics of the roadmap.
         tickets (List[Dict[str, str]]): The tickets of the roadmap.
@@ -89,7 +90,7 @@ class Board:
         )
         self.open = set(TicketStates().open_states(self.config.main))
         self.by_id = {t["id"]: t for t in self.tickets}
-        graph_tickets = cast(Dict[str, object], self.graph["tickets"])
+        graph_tickets = cast(JsonTypes.Object, self.graph["tickets"])
         differ = sorted(set(self.by_id) ^ set(graph_tickets), key=self.text.key)
         if differ:
             self.logger.info("The ticket graph and the phase pages differ on %d tickets.", len(differ))
@@ -188,7 +189,7 @@ class Board:
             if self.dry_run:
                 self.printer.out(f"🏆 milestone {title}")
                 continue
-            payload: Dict[str, object] = {"title": title, "description": phase["note"][:500]}
+            payload: JsonTypes.Object = {"title": title, "description": phase["note"][:500]}
             if phase["end"]:
                 payload["due_on"] = f"{phase['end']}T23:59:59Z"
             created = cast(Dict[str, int], self.client.rest("POST", f"repos/{self.config.repo}/milestones", payload))
@@ -281,7 +282,7 @@ class Board:
             self.printer.out(f"📝 issue {title}")
             return
         payload = {"title": title, "body": body, "labels": labels, "milestone": self.state.milestones[phase]}
-        created = cast(Dict[str, object], self.client.rest("POST", f"repos/{self.config.repo}/issues", payload))
+        created = cast(JsonTypes.Object, self.client.rest("POST", f"repos/{self.config.repo}/issues", payload))
         self.state.issues[ident] = {"number": created["number"], "node": created["node_id"], "db": created["id"]}
         self._step(f"📝 #{created['number']} {title}")
 
@@ -291,13 +292,13 @@ class Board:
         for ident, (title, body, labels) in self.bodies.expected_issues().items():
             self._create_issue(ident, title, body, labels, phase_of.get(ident, ident))
 
-    def _github_issues(self) -> Dict[int, Dict[str, object]]:
+    def _github_issues(self) -> Dict[int, JsonTypes.Object]:
         """Return every issue of the repository as GitHub holds it, by number (pull requests left out).
 
         Returns:
-            Dict[int, Dict[str, object]]: The issues.
+            Dict[int, JsonTypes.Object]: The issues.
         """
-        found: Dict[int, Dict[str, object]] = {}
+        found: Dict[int, JsonTypes.Object] = {}
         page = 1
         while True:
             batch = self.client.rest("GET", f"repos/{self.config.repo}/issues?state=all&per_page=100&page={page}") or []
@@ -422,9 +423,10 @@ class Board:
     def refresh(self) -> None:
         """Bring GitHub in line with the roadmap after the specifications changed (TKT-17).
 
-        New phases, epics, tickets, sub-issues and prerequisites are created as ``bootstrap`` does; then every issue
-        whose title, body or roadmap labels differ from the pages is updated (labels a person added are kept), and every
-        milestone takes its phase's end date. The columns are recomputed last.
+        Notes:
+            New phases, epics, tickets, sub-issues and prerequisites are created as ``bootstrap`` does; then every issue
+            whose title, body or roadmap labels differ from the pages is updated (labels a person added are kept), and
+            every milestone takes its phase's end date. The columns are recomputed last.
         """
         repo = self.config.repo
         self._labels()
@@ -439,7 +441,7 @@ class Board:
             issue = current.get(int(cast(int, number))) if number else None
             if issue is None:
                 continue
-            names = {str(label["name"]) for label in cast(List[Dict[str, object]], issue.get("labels", []))}
+            names = {str(label["name"]) for label in cast(List[JsonTypes.Object], issue.get("labels", []))}
             roadmap = {n for n in names if n in managed or n.startswith(("phase:", "size:"))}
             same = issue.get("title") == title and str(issue.get("body") or "").strip() == body.strip()
             if same and roadmap == set(labels):
@@ -448,7 +450,7 @@ class Board:
             if self.dry_run:
                 self.printer.out(f"✏️  would update #{number} {ident}")
                 continue
-            payload: Dict[str, object] = {
+            payload: JsonTypes.Object = {
                 "title": title,
                 "body": body,
                 "labels": sorted((names - roadmap) | set(labels)),

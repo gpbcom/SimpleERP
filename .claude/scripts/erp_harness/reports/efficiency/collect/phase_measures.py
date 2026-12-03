@@ -5,8 +5,6 @@ from datetime import datetime
 from logging import Logger, getLogger
 from typing import Dict, List, Optional, Tuple
 
-# First-party imports
-
 
 class PhaseMeasures:
     """The sums and the chains of a phase: token totals, the critical path, the tickets in flight, the busy time.

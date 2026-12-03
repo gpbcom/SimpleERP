@@ -8,6 +8,9 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class StatusLineBuilder:
     """The line Claude Code's status line shows: the branch, the open tickets, the board and the model.
@@ -77,11 +80,11 @@ class StatusLineBuilder:
     # Publicly Exposed Methods #
     ############################
 
-    def line(self, payload: Dict[str, object]) -> str:
+    def line(self, payload: JsonTypes.Object) -> str:
         """Return the status line of one Claude Code payload.
 
         Args:
-            payload (Dict[str, object]): What Claude Code sends: the ``workspace``, the ``cwd`` and the ``model``.
+            payload (JsonTypes.Object): What Claude Code sends: the ``workspace``, the ``cwd`` and the ``model``.
 
         Returns:
             str: The line, its parts joined by ``·``.

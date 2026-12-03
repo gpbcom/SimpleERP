@@ -23,9 +23,9 @@
 
 ## Look at first
 
-- The lifecycle and lateness rules: `check`, `acknowledge`, `resolve` and `_seconds_left` in `backend/services/devops/src/erp_devops/service/triage/triage_service.py`. A late triage that was never acknowledged cannot be acknowledged, and a triaged triage that is on time cannot be resolved.
-- The derived default of the resolution: the `mode="before"` model validator in `backend/services/devops/src/erp_devops/models/config/triage_targets/triage_target.py`.
-- The defaults and their YAML twin: `backend/services/devops/src/erp_devops/models/config/triage_targets/triage_targets_config.py` and `backend/services/devops/conf/app.yaml`.
+- The lifecycle and lateness rules: `check`, `acknowledge`, `resolve` and `_seconds_left` in `backend/devops/src/erp_devops/service/triage/triage.py`. A late triage that was never acknowledged cannot be acknowledged, and a triaged triage that is on time cannot be resolved.
+- The derived default of the resolution: the `mode="before"` model validator in `backend/devops/src/erp_devops/models/triage_targets/triage_target.py`.
+- The defaults and their YAML twin: `backend/devops/src/erp_devops/models/triage_targets_configs/triage_targets_config.py` and `backend/devops/conf/app.yaml`.
 - Identity, permissions and company data isolation: nothing to read. There is no endpoint, no storage, no company data and no secret, and the logs hold only ticket numbers and target times.
 
 ## Assumptions accepted

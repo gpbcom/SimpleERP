@@ -5,6 +5,7 @@ from typing import List
 
 import pytest
 
+from erp_harness.models.json_types import JsonTypes
 from tests.infra.compose.profiles.helpers import (
     LAPTOP,
     ONE_SERVER,
@@ -16,8 +17,8 @@ from tests.infra.compose.profiles.helpers import (
 
 
 class TestLaptopProfile:
-    def published(self) -> List[object]:
-        ports: List[object] = []
+    def published(self) -> List[JsonTypes.Value]:
+        ports: List[JsonTypes.Value] = []
         for service in services_of(LAPTOP).values():
             ports.extend(service.get("ports") or [])
         return ports

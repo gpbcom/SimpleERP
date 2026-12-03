@@ -27,9 +27,9 @@ This round only confirms the fix for the one blocking finding from round 1.
 
 ## Look at first
 
-- **The company check before any save:** `backend/devops/src/erp_devops/service/copies/copy_refresh_job.py`, the top of `run`. It compares the existing copy's `company_id` with the requested one before the profile, snapshot or save.
-- **The 409 mapping:** `backend/devops/src/erp_devops/api/v1/copies/copies_router.py`, in `refresh`. The new `except` comes before the `SECopyRefreshFailedError` branch.
-- **The end-to-end proof:** `backend/devops/tests/api/v1/copies/test_copies_wiring.py::test_a_run_cannot_be_moved_onto_another_company`. The MCP read for the other company is still refused by `copy_read_service.py` (the company check).
+- **The company check before any save:** `backend/devops/src/erp_devops/service/jobs/copy_refresh_job.py`, the top of `run`. It compares the existing copy's `company_id` with the requested one before the profile, snapshot or save.
+- **The 409 mapping:** `backend/devops/src/erp_devops/api/v1/copies/copy_router.py`, in `refresh`. The new `except` comes before the `SECopyRefreshFailedError` branch.
+- **The end-to-end proof:** `backend/devops/tests/api/v1/copies/test_copy_wiring.py::test_a_run_cannot_be_moved_onto_another_company`. The MCP read for the other company is still refused by `copy_read_service.py` (the company check).
 
 ## Assumptions accepted
 

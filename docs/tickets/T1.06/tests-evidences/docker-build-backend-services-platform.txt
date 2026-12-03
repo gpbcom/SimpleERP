@@ -1,4 +1,4 @@
-$ docker build -f backend/services/platform/Dockerfile -t erp-checks-1264659-backend-services-platform:scan .
+$ docker build -f backend/platform/Dockerfile -t erp-checks-1264659-backend-services-platform:scan .
 (cwd ., on the ticket's own files only)
 
 #0 building with "default" instance using docker driver
@@ -57,14 +57,14 @@ $ docker build -f backend/services/platform/Dockerfile -t erp-checks-1264659-bac
 #15 [build 7/9] COPY backend/shared/ backend/shared/
 #15 DONE 0.1s
 
-#16 [build 8/9] COPY backend/services/ backend/services/
+#16 [build 8/9] COPY backend/ backend/
 #16 DONE 0.1s
 
 #17 [build 9/9] RUN uv sync --locked --no-dev --package platform --no-editable
 #17 0.328 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
 #17 0.328 Creating virtual environment at: /opt/venv
 #17 0.333 Resolved 49 packages in 2ms
-#17 0.336    Building platform @ file:///repo/backend/services/platform
+#17 0.336    Building platform @ file:///repo/backend/platform
 #17 0.337    Building erp-config @ file:///repo/backend/shared/config
 #17 0.337    Building erp-context @ file:///repo/backend/shared/context
 #17 0.337    Building erp-logging @ file:///repo/backend/shared/logging
@@ -75,7 +75,7 @@ $ docker build -f backend/services/platform/Dockerfile -t erp-checks-1264659-bac
 #17 0.341       Built erp-logging @ file:///repo/backend/shared/logging
 #17 0.342       Built erp-config @ file:///repo/backend/shared/config
 #17 0.380       Built erp-context @ file:///repo/backend/shared/context
-#17 0.380       Built platform @ file:///repo/backend/services/platform
+#17 0.380       Built platform @ file:///repo/backend/platform
 #17 0.380       Built erp-models @ file:///repo/backend/models
 #17 0.437 Downloading pydantic-core (2.2MiB)
 #17 0.534  Downloaded pydantic-core
@@ -96,7 +96,7 @@ $ docker build -f backend/services/platform/Dockerfile -t erp-checks-1264659-bac
 #17 0.769  + h11==0.16.0
 #17 0.769  + idna==3.20
 #17 0.769  + opentelemetry-api==1.45.2
-#17 0.769  + platform==0.1.0 (from file:///repo/backend/services/platform)
+#17 0.769  + platform==0.1.0 (from file:///repo/backend/platform)
 #17 0.770  + pydantic==2.14.4
 #17 0.770  + pydantic-core==2.50.5
 #17 0.770  + pyyaml==6.0.4
@@ -115,7 +115,7 @@ $ docker build -f backend/services/platform/Dockerfile -t erp-checks-1264659-bac
 #20 [runtime 4/7] WORKDIR /app
 #20 DONE 0.1s
 
-#21 [runtime 5/7] COPY backend/services/platform/conf/ conf/
+#21 [runtime 5/7] COPY backend/platform/conf/ conf/
 #21 DONE 0.1s
 
 #22 [runtime 6/7] COPY backend/shared/context/conf/catalogs/refusal_codes.yaml conf/catalogs/refusal_codes.yaml

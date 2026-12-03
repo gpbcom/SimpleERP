@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from erp_devops.models.config.budgets.budgets_config import BudgetsConfig
+from erp_devops.models.budgets_configs.budgets_config import BudgetsConfig
 from tests.api.v1.costs.helpers import BUG_WORKFLOW, TURN_LIMIT, build_client
 
 

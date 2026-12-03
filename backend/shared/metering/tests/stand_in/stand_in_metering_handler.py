@@ -2,16 +2,18 @@ from __future__ import annotations
 
 # Standard library imports
 import json
+import socket
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler
-from typing import TYPE_CHECKING, Optional, Tuple
+from socketserver import BaseServer
+from typing import TYPE_CHECKING, Optional, Tuple, Union
 from uuid import uuid4
 
 # First-party imports
-from erp_models.schema.requests.metering.paid_call import PaidCall
-from erp_models.schema.requests.metering.settlement import Settlement
-from erp_models.schema.responses.metering.budget_check import BudgetCheck
-from erp_models.schema.responses.metering.reservation import Reservation
+from erp_models.schema.budget_checks.budget_check import BudgetCheck
+from erp_models.schema.paid_calls.paid_call import PaidCall
+from erp_models.schema.reservations.reservation import Reservation
+from erp_models.schema.settlements.settlement import Settlement
 
 if TYPE_CHECKING:
     from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer
@@ -20,9 +22,15 @@ if TYPE_CHECKING:
 class StandInMeteringHandler(BaseHTTPRequestHandler):
     """Answer the four routes of the metering API from the state of a ``StandInMeteringServer``."""
 
-    def __init__(self, owner: StandInMeteringServer, *args: object, **kwargs: object) -> None:
+    def __init__(
+        self,
+        owner: StandInMeteringServer,
+        request: Union[socket.socket, Tuple[bytes, socket.socket]],
+        client_address: Tuple[str, int],
+        server: BaseServer,
+    ) -> None:
         self.owner = owner
-        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+        super().__init__(request, client_address, server)
 
     def log_message(self, format: str, *args: object) -> None:
         return None

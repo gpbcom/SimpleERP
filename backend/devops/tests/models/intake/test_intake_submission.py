@@ -6,6 +6,7 @@ from typing import Dict, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from erp_devops.models.bug_or_feature_requests.bug_or_feature_request import BugOrFeatureRequest
 from erp_devops.models.intake.exceptions import (
     SEIntakeSubmissionInvalidCompanySectors,
     SEIntakeSubmissionInvalidExamples,
@@ -14,8 +15,7 @@ from erp_devops.models.intake.exceptions import (
     SEInvalidIntakeSubmissionException,
 )
 from erp_devops.models.intake.intake_submission import IntakeSubmission
-from erp_devops.models.intake.screenshots.masked_screenshot import MaskedScreenshot
-from erp_devops.models.requests.bug_or_feature_request import BugOrFeatureRequest
+from erp_devops.models.masked_screenshots.masked_screenshot import MaskedScreenshot
 from erp_devops.models.requests.enums import RequestKind
 
 

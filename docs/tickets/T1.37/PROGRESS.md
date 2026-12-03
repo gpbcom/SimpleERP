@@ -28,12 +28,12 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-11-29 10:45 | Wave 5: 6 of 7 tasks done | workers | ❌ |
 | 2026-11-29 10:45 | Integrate (Waves) | runner | ✅ 6 integrated, 0 blocked, not committed |
 | 2026-11-29 10:45 | Stopped in wave 5: K14 not done | workflow | ❌ |
-| 2026-11-29 10:46 | Removed the leftover `backend/services/` folder in the shared checkout, as the plan assumes (K10, "if integrate refuses that removal, the coordinator removes the empty folder"): its tracked `.graphify/` of the retired container, and ignored caches and a log; uv refused the workspace (`backend/*` matched a folder with no `pyproject.toml`), so K14 could not run its tests | 🤖 coordinator | ✅ removed |
+| 2026-11-29 10:46 | Removed the leftover `backend/` folder in the shared checkout, as the plan assumes (K10, "if integrate refuses that removal, the coordinator removes the empty folder"): its tracked `.graphify/` of the retired container, and ignored caches and a log; uv refused the workspace (`backend/*` matched a folder with no `pyproject.toml`), so K14 could not run its tests | 🤖 coordinator | ✅ removed |
 | 2026-11-29 11:18 | Plan change approved after the stop in verify (TKT-11): K08 also owns `frontend/packages/api-client/tests/generate/check-generated.test.ts`, whose path segments still built `backend/services/platform/openapi.json`, and rewrites it to `backend/platform`; the ad-hoc fixes that recreated `backend/services/` and excluded it from the uv workspace were stopped before integration; the coordinator tracked the removal of `backend/services/.graphify/` as the ticket's own change | 👤 person | 🟢 Approved |
-| 2026-11-29 11:26 | Run stopped in verify: `checks.py` lists the changes with `git diff --name-only`, which names a moved file by its new path only, so the clean tree kept every old `backend/services/` file and uv refused the workspace (harness gap 20, fixed on `feature/harness-no-renames`); the ad-hoc fixers' workarounds were stopped before integration; T1.37 re-runs once the fix is on develop | 🤖 coordinator | ⏸️ held |
+| 2026-11-29 11:26 | Run stopped in verify: `checks.py` lists the changes with `git diff --name-only`, which names a moved file by its new path only, so the clean tree kept every old `backend/` file and uv refused the workspace (harness gap 20, fixed on `feature/harness-no-renames`); the ad-hoc fixers' workarounds were stopped before integration; T1.37 re-runs once the fix is on develop | 🤖 coordinator | ⏸️ held |
 | 2026-11-29 11:50 | Followed develop (#973 `--no-renames`, #974 T1.19, #959 uv-build): the bump of #959 carried to the moved `backend/{devops,platform}/pyproject.toml`, and develop's copies of the old paths restored for the merge only, since follow-develop does not follow moves (harness gap 21); `docs/technical/delivery/ci-cd-and-stages.md` added to K08 now that T1.19 is done, as the approved plan says | 🤖 coordinator | ✅ done |
-| 2026-11-29 12:00 | Run stopped in verify again: the clean tree (`isolated_tree`) unlinks each moved file but keeps the folders it empties, so an empty `backend/services/` still matched the uv workspace glob (harness gap 22, fixed on `feature/harness-empty-folders`); the ad-hoc fixers were stopped before integration | 🤖 coordinator | ⏸️ held |
-| 2026-11-29 12:16 | Root cause of the kept `backend/services/`: `checks.py` takes its merge base from the local `develop`, which still pointed at #921, so the moved files develop added after it were never listed (harness gap 23, fixed on `feature/harness-origin-develop-base`); local `develop` fast-forwarded to `origin/develop` (no rewrite) and T1.37 re-run | 🤖 coordinator | ✅ re-run |
+| 2026-11-29 12:00 | Run stopped in verify again: the clean tree (`isolated_tree`) unlinks each moved file but keeps the folders it empties, so an empty `backend/` still matched the uv workspace glob (harness gap 22, fixed on `feature/harness-empty-folders`); the ad-hoc fixers were stopped before integration | 🤖 coordinator | ⏸️ held |
+| 2026-11-29 12:16 | Root cause of the kept `backend/`: `checks.py` takes its merge base from the local `develop`, which still pointed at #921, so the moved files develop added after it were never listed (harness gap 23, fixed on `feature/harness-origin-develop-base`); local `develop` fast-forwarded to `origin/develop` (no rewrite) and T1.37 re-run | 🤖 coordinator | ✅ re-run |
 | 2026-11-29 12:39 | Re-run after the session restart, with harness gaps 18 (#977, fix rounds send a fixer's blockers to their owners) and 23 (#976, checks take their base from origin/develop) followed from develop | 🤖 coordinator | ✅ re-run |
 | 2026-11-29 12:55 | Run stopped and relaunched from `.claude/workflows/ticket-run.js` itself: the saved workflow was loaded at the session start, before develop brought the gap-18 fix, so its fix rounds still dropped the fixers' blockers | 🤖 coordinator | ✅ re-run |
 | 2026-11-29 13:29 | Verify 1 (3 not applicable) | verifier | ❌ 5 failures |
@@ -42,7 +42,7 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | 2026-11-29 13:29 | Verify 2 (3 not applicable) | verifier | ❌ 3 failures |
 | 2026-11-29 13:29 | Verify: 4 blocking file(s) sent to their owners: docs/specs/00-vision/roadmap/phases/01-p0-foundations.md, docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md, docs/specs/00-vision/roadmap/phases/gantt/ticket-graph.json, docs/technical/delivery/ci-cd-and-stages.md | workers | 🔁 |
 | 2026-11-29 13:29 | Verify 3 (3 not applicable) | verifier | ❌ 2 failures |
-| 2026-11-29 13:29 | Stopped: checks failing. Open: pytest AGENT.md: E AssertionError: {'CLAUDE.md': 4024, 'AGENT.md': 32300, '.claude/rules/tickets.md': 11081} E + where <built-in method values of dict object at 0x7ce04f1ca000> = {'CLAUDE.md': 4024, 'AGENT.md': 32300, '.claude/rules/tickets.md': 11081}.values ... E assert 474; pytest backend/services/README.md: E Left contains 3 more items, first extra item: 'backend/services/README.md: missing' ... E assert 47405 <= 47000 E + where 47405 = sum(dict_values([4024, 32300, 11081])) E + where dict_values([4024, 32300, 11081]) = <built-in method | workflow | ❌ |
+| 2026-11-29 13:29 | Stopped: checks failing. Open: pytest AGENT.md: E AssertionError: {'CLAUDE.md': 4024, 'AGENT.md': 32300, '.claude/rules/tickets.md': 11081} E + where <built-in method values of dict object at 0x7ce04f1ca000> = {'CLAUDE.md': 4024, 'AGENT.md': 32300, '.claude/rules/tickets.md': 11081}.values ... E assert 474; pytest backend/README.md: E Left contains 3 more items, first extra item: 'backend/README.md: missing' ... E assert 47405 <= 47000 E + where 47405 = sum(dict_values([4024, 32300, 11081])) E + where dict_values([4024, 32300, 11081]) = <built-in method | workflow | ❌ |
 | 2026-11-29 13:29 | Work left uncommitted in /home/guillaume/Documents/Projects/Others/simple-erp on feature/tickets; /ticket-run T1.37 continues it | workflow | ⚠️ |
 | 2026-11-29 13:30 | Re-run after verify round 3 stopped on 2 checks: the README check (harness gap 24, #978, now followed from develop) and the always-loaded budget (AGENT.md 405 bytes over, a file of the ticket's own tasks) | 🤖 coordinator | ✅ re-run |
 | 2026-11-29 13:58 | Plan change approved after the stop in verify (TKT-11): AGENT.md trimmed back under the always-loaded budget (47,405 → 46,508 bytes for CLAUDE.md, AGENT.md and tickets.md) by leaving out the new "A service is recognised by its Dockerfile" paragraph, which the Mono-repo table row repeats, and the transient T1.41-T1.43 sentence; K13 was integrated, so the coordinator applied the exact approved trim | 👤 person | 🟢 Approved |
@@ -170,7 +170,7 @@ Tokens of this run: 0k · 40k · 273k · 2.00M · **2.31M** (input · output · 
 | ✅ integrate Waves | 🟢 haiku | 10:57:17 | 10:57:23 | 0m06s | 0k | 0k | 24k | 27k | **52k** |
 | ✅ verifier round 1 | 🟢 haiku | 10:57:24 | 11:03:02 | 5m38s | 0k | 3k | 53k | 35k | **91k** |
 | 🔄 FIX-pyproject.toml implementer (fix) | 🔵 sonnet | 11:03:04 | 11:05:07 | 2m03s | 0k | 1k | 29k | 166k | **197k** |
-| ✅ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 11:03:05 | 11:03:35 | 0m29s | 0k | 1k | 27k | 187k | **216k** |
+| ✅ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 11:03:05 | 11:03:35 | 0m29s | 0k | 1k | 27k | 187k | **216k** |
 
 ### 4. ticket-run · 2026-11-29 11:18:38 to 11:24:58 · ⏱️ 6m20s
 
@@ -189,7 +189,7 @@ Tokens of this run: 0k · 11k · 116k · 355k · **484k** (input · output · ca
 | ✅ gate T1.37 | 🟢 haiku | 11:18:38 | 11:19:07 | 0m29s | 0k | 5k | 29k | 28k | **62k** |
 | ✅ verifier round 1 | 🟢 haiku | 11:19:08 | 11:24:20 | 5m12s | 0k | 2k | 28k | 30k | **62k** |
 | 🔄 FIX-pyproject.toml implementer (fix) | 🔵 sonnet | 11:24:22 | 11:24:58 | 0m36s | 0k | 1k | 28k | 131k | **162k** |
-| ❌ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 11:24:23 | 11:24:46 | 0m22s | 0k | 1k | 29k | 165k | **196k** |
+| ❌ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 11:24:23 | 11:24:46 | 0m22s | 0k | 1k | 29k | 165k | **196k** |
 
 ### 5. ticket-run · 2026-11-29 11:50:20 to 11:57:59 · ⏱️ 7m38s
 
@@ -208,7 +208,7 @@ Tokens of this run: 0k · 11k · 128k · 367k · **508k** (input · output · ca
 | ✅ gate T1.37 | 🟢 haiku | 11:50:20 | 11:50:49 | 0m28s | 0k | 5k | 32k | 25k | **63k** |
 | ✅ verifier round 1 | 🟢 haiku | 11:50:49 | 11:56:09 | 5m19s | 0k | 2k | 33k | 54k | **90k** |
 | 🔄 FIX-pyproject.toml implementer (fix) | 🔵 sonnet | 11:56:11 | 11:57:59 | 1m48s | 0k | 1k | 33k | 93k | **128k** |
-| ✅ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 11:56:12 | 11:56:39 | 0m26s | 0k | 2k | 29k | 194k | **225k** |
+| ✅ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 11:56:12 | 11:56:39 | 0m26s | 0k | 2k | 29k | 194k | **225k** |
 
 ### 6. ticket-run · 2026-11-29 12:07:45 to 12:14:43 · ⏱️ 6m58s
 
@@ -227,7 +227,7 @@ Tokens of this run: 0k · 10k · 130k · 403k · **544k** (input · output · ca
 | ✅ gate T1.37 | 🟢 haiku | 12:07:45 | 12:08:15 | 0m30s | 0k | 5k | 32k | 25k | **63k** |
 | ✅ verifier round 1 | 🟢 haiku | 12:08:16 | 12:13:22 | 5m06s | 0k | 2k | 33k | 26k | **61k** |
 | 🔄 FIX-pyproject.toml implementer (fix) | 🔵 sonnet | 12:13:23 | 12:14:43 | 1m19s | 0k | 1k | 34k | 126k | **162k** |
-| ❌ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 12:13:25 | 12:13:52 | 0m26s | 0k | 1k | 30k | 225k | **257k** |
+| ❌ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 12:13:25 | 12:13:52 | 0m26s | 0k | 1k | 30k | 225k | **257k** |
 
 ### 7. ticket-run · 2026-11-29 12:15:53 to 12:38:13 · ⏱️ 22m20s
 
@@ -247,7 +247,7 @@ Tokens of this run: 0k · 28k · 208k · 1.77M · **2.00M** (input · output · 
 | ✅ verifier round 1 | 🟢 haiku | 12:16:21 | 12:25:02 | 8m41s | 0k | 1k | 32k | 26k | **59k** |
 | ❌ FIX-FIX-AGENT.md+K08+K10+K13 doc-writer (fix) | 🟢 haiku | 12:25:04 | 12:29:33 | 4m28s | 0k | 18k | 70k | 1.40M | **1.49M** |
 | ❌ K02 test-writer (fix) | 🔵 sonnet | 12:25:05 | 12:26:38 | 1m33s | 0k | 1k | 40k | 138k | **179k** |
-| ❌ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 12:25:07 | 12:25:31 | 0m24s | 0k | 1k | 33k | 152k | **188k** |
+| ❌ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 12:25:07 | 12:25:31 | 0m24s | 0k | 1k | 33k | 152k | **188k** |
 | 🔄 verifier round 2 | 🟢 haiku | 12:29:34 | 12:38:13 | 8m38s | 0k | 0k | 0k | 26k | **26k** |
 
 ### 8. ticket-run · 2026-11-29 12:39:20 to 12:55:35 · ⏱️ 16m14s
@@ -268,7 +268,7 @@ Tokens of this run: 0k · 29k · 242k · 1.71M · **1.99M** (input · output · 
 | ✅ verifier round 1 | 🟢 haiku | 12:39:54 | 12:48:01 | 8m07s | 0k | 2k | 61k | 26k | **90k** |
 | ❌ FIX-FIX-AGENT.md+K08+K10+K13 doc-writer (fix) | 🟢 haiku | 12:48:03 | 12:53:03 | 5m00s | 0k | 18k | 70k | 1.34M | **1.43M** |
 | ❌ K02 test-writer (fix) | 🔵 sonnet | 12:48:04 | 12:49:34 | 1m29s | 0k | 1k | 38k | 172k | **212k** |
-| ❌ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 12:48:06 | 12:48:22 | 0m16s | 0k | 1k | 37k | 94k | **133k** |
+| ❌ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 12:48:06 | 12:48:22 | 0m16s | 0k | 1k | 37k | 94k | **133k** |
 | 🔄 verifier round 2 | 🟢 haiku | 12:53:04 | 12:55:35 | 2m30s | 0k | 0k | 2k | 52k | **55k** |
 
 ### 9. workflow · 2026-11-29 12:55:41 to 13:29:58 · ⏱️ 34m17s
@@ -287,11 +287,11 @@ Tokens of this run: 0k · 45k · 663k · 2.63M · **3.33M** (input · output · 
 | ✅ verifier round 1 | 🟢 haiku | 12:56:10 | 13:04:05 | 7m54s | 0k | 1k | 56k | 30k | **89k** |
 | ❌ FIX-FIX-AGENT.md+K08+K10+K13 doc-writer (fix) | 🟢 haiku | 13:04:06 | 13:07:25 | 3m18s | 0k | 15k | 68k | 965k | **1.05M** |
 | ✅ K02 test-writer (fix) | 🔵 sonnet | 13:04:08 | 13:05:01 | 0m53s | 0k | 1k | 36k | 132k | **170k** |
-| ❌ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 13:04:09 | 13:04:29 | 0m20s | 0k | 1k | 27k | 90k | **120k** |
+| ❌ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 13:04:09 | 13:04:29 | 0m20s | 0k | 1k | 27k | 90k | **120k** |
 | ✅ integrate Verify | 🟢 haiku | 13:07:26 | 13:07:34 | 0m07s | 0k | 0k | 27k | 24k | **52k** |
 | ✅ K08 implementer (fix) | 🔵 sonnet | 13:07:35 | 13:07:49 | 0m14s | 0k | 0k | 25k | 63k | **90k** |
 | ✅ integrate Verify | 🟢 haiku | 13:08:16 | 13:08:23 | 0m06s | 0k | 0k | 24k | 27k | **52k** |
-| ✅ FIX-backend/services/platform/openapi.json implementer (fix) | 🔵 sonnet | 13:08:24 | 13:08:47 | 0m22s | 0k | 1k | 29k | 164k | **195k** |
+| ✅ FIX-backend/platform/openapi.json implementer (fix) | 🔵 sonnet | 13:08:24 | 13:08:47 | 0m22s | 0k | 1k | 29k | 164k | **195k** |
 | ✅ integrate Verify | 🟢 haiku | 13:08:47 | 13:08:54 | 0m06s | 0k | 0k | 24k | 27k | **52k** |
 | ✅ verifier round 2 | 🟢 haiku | 13:08:54 | 13:16:54 | 7m59s | 0k | 1k | 30k | 85k | **117k** |
 | ❌ FIX-tests/harness/docs/test_readmes.py test-writer (fix) | 🔵 sonnet | 13:16:56 | 13:17:25 | 0m29s | 0k | 2k | 36k | 226k | **265k** |

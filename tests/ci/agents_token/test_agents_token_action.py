@@ -2,13 +2,14 @@ from __future__ import annotations
 
 # Standard library imports
 import re
-from typing import ClassVar, Dict, List
+from typing import ClassVar, List
 
 # Third-party imports
 import pytest
 import yaml
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from tests.ci.workflows.helpers import ROOT
 
 
@@ -22,22 +23,22 @@ class TestAgentsTokenAction:
     def action_text(self) -> str:
         return (ROOT / self.PATH).read_text(encoding="utf-8")
 
-    def action(self) -> Dict[str, object]:
+    def action(self) -> JsonTypes.Object:
         loaded = yaml.safe_load(self.action_text())
         assert isinstance(loaded, dict)
         return loaded
 
-    def steps(self) -> List[Dict[str, object]]:
+    def steps(self) -> List[JsonTypes.Object]:
         runs = self.action()["runs"]
         assert isinstance(runs, dict)
         steps = runs["steps"]
         assert isinstance(steps, list)
         return steps
 
-    def minting_steps(self) -> List[Dict[str, object]]:
+    def minting_steps(self) -> List[JsonTypes.Object]:
         return [step for step in self.steps() if str(step.get("uses", "")).startswith(self.MINTER + "@")]
 
-    def minting_with(self) -> Dict[str, object]:
+    def minting_with(self) -> JsonTypes.Object:
         with_ = self.minting_steps()[0]["with"]
         assert isinstance(with_, dict)
         return with_

@@ -80,6 +80,6 @@ class TestContractReport:
 
     def test_round_trip(self) -> None:
         report = ContractReport(stale=True, breaking_changes=[self.CHANGE])
-        data: Dict[str, object] = report.model_dump()
+        data: Dict[str, JsonValue] = report.model_dump()
         assert ContractReport.model_validate(data) == report
         assert ContractReport.model_validate_json(report.model_dump_json()) == report

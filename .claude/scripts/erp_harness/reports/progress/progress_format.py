@@ -5,6 +5,9 @@ from datetime import datetime
 from logging import Logger, getLogger
 from typing import ClassVar, List, Optional, Tuple
 
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
+
 
 class ProgressFormat:
     """How the progress reports write a model, a duration, a moment, a token count and a table cell.
@@ -111,11 +114,11 @@ class ProgressFormat:
         """
         return " ".join(text.split()).replace("|", "\\|")
 
-    def summarise(self, result: object) -> str:
+    def summarise(self, result: JsonTypes.Value) -> str:
         """Return an agent's result in one short line.
 
         Args:
-            result (object): What the agent returned.
+            result (JsonTypes.Value): What the agent returned.
 
         Returns:
             str: Its first five scalar fields and list sizes, or its text cut to 80 characters.

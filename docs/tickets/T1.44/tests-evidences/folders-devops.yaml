@@ -1,0 +1,503 @@
+moves:
+  - from: backend/devops/src/erp_devops/models/base/no_payload.py
+    to: backend/devops/src/erp_devops/models/no_payloads/no_payload.py
+  - from: backend/devops/tests/models/base/test_no_payload.py
+    to: backend/devops/tests/models/no_payloads/test_no_payload.py
+  - from: backend/devops/src/erp_devops/models/budgets/request_budget.py
+    to: backend/devops/src/erp_devops/models/request_budgets/request_budget.py
+  - from: backend/devops/src/erp_devops/models/budgets/exceptions/request_budget_exceptions.py
+    to: backend/devops/src/erp_devops/models/request_budgets/exceptions/request_budget_exceptions.py
+  - from: backend/devops/tests/models/budgets/test_request_budget.py
+    to: backend/devops/tests/models/request_budgets/test_request_budget.py
+  - from: backend/devops/src/erp_devops/models/budgets/run_admission.py
+    to: backend/devops/src/erp_devops/models/run_admissions/run_admission.py
+  - from: backend/devops/src/erp_devops/models/budgets/exceptions/run_admission_exceptions.py
+    to: backend/devops/src/erp_devops/models/run_admissions/exceptions/run_admission_exceptions.py
+  - from: backend/devops/tests/models/budgets/test_run_admission.py
+    to: backend/devops/tests/models/run_admissions/test_run_admission.py
+  - from: backend/devops/src/erp_devops/models/config/budgets/budgets_config.py
+    to: backend/devops/src/erp_devops/models/budgets_configs/budgets_config.py
+  - from: backend/devops/src/erp_devops/models/config/budgets/exceptions/budgets_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/budgets_configs/exceptions/budgets_config_exceptions.py
+  - from: backend/devops/tests/models/config/budgets/test_budgets_config.py
+    to: backend/devops/tests/models/budgets_configs/test_budgets_config.py
+  - from: backend/devops/src/erp_devops/models/config/budgets/quality_config.py
+    to: backend/devops/src/erp_devops/models/quality_configs/quality_config.py
+  - from: backend/devops/src/erp_devops/models/config/budgets/exceptions/quality_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/quality_configs/exceptions/quality_config_exceptions.py
+  - from: backend/devops/tests/models/config/budgets/test_quality_config.py
+    to: backend/devops/tests/models/quality_configs/test_quality_config.py
+  - from: backend/devops/src/erp_devops/models/config/copies/copies_config.py
+    to: backend/devops/src/erp_devops/models/copies_configs/copies_config.py
+  - from: backend/devops/src/erp_devops/models/config/copies/exceptions/copies_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/copies_configs/exceptions/copies_config_exceptions.py
+  - from: backend/devops/tests/models/config/copies/test_copies_config.py
+    to: backend/devops/tests/models/copies_configs/test_copies_config.py
+  - from: backend/devops/src/erp_devops/models/config/devops_config.py
+    to: backend/devops/src/erp_devops/models/devops_configs/devops_config.py
+  - from: backend/devops/src/erp_devops/models/config/exceptions/devops_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/devops_configs/exceptions/devops_config_exceptions.py
+  - from: backend/devops/tests/models/config/test_devops_config.py
+    to: backend/devops/tests/models/devops_configs/test_devops_config.py
+  - from: backend/devops/tests/models/config/test_devops_config_triage_targets.py
+    to: backend/devops/tests/models/devops_configs/test_devops_config_triage_targets.py
+  - from: backend/devops/src/erp_devops/models/config/intake/github_app_config.py
+    to: backend/devops/src/erp_devops/models/github_app_configs/github_app_config.py
+  - from: backend/devops/src/erp_devops/models/config/intake/exceptions/github_app_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/github_app_configs/exceptions/github_app_config_exceptions.py
+  - from: backend/devops/tests/models/config/intake/test_github_app_config.py
+    to: backend/devops/tests/models/github_app_configs/test_github_app_config.py
+  - from: backend/devops/src/erp_devops/models/config/intake/intake_config.py
+    to: backend/devops/src/erp_devops/models/intake_configs/intake_config.py
+  - from: backend/devops/src/erp_devops/models/config/intake/exceptions/intake_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/intake_configs/exceptions/intake_config_exceptions.py
+  - from: backend/devops/tests/models/config/intake/test_intake_config.py
+    to: backend/devops/tests/models/intake_configs/test_intake_config.py
+  - from: backend/devops/src/erp_devops/models/config/triage_targets/triage_target.py
+    to: backend/devops/src/erp_devops/models/triage_targets/triage_target.py
+  - from: backend/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_target_exceptions.py
+    to: backend/devops/src/erp_devops/models/triage_targets/exceptions/triage_target_exceptions.py
+  - from: backend/devops/tests/models/config/triage_targets/test_triage_target.py
+    to: backend/devops/tests/models/triage_targets/test_triage_target.py
+  - from: backend/devops/src/erp_devops/models/config/triage_targets/triage_targets_config.py
+    to: backend/devops/src/erp_devops/models/triage_targets_configs/triage_targets_config.py
+  - from: backend/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_targets_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/triage_targets_configs/exceptions/triage_targets_config_exceptions.py
+  - from: backend/devops/tests/models/config/triage_targets/test_triage_targets_config.py
+    to: backend/devops/tests/models/triage_targets_configs/test_triage_targets_config.py
+  - from: backend/devops/src/erp_devops/models/copies/api/mcp_config.py
+    to: backend/devops/src/erp_devops/models/mcp_configs/mcp_config.py
+  - from: backend/devops/src/erp_devops/models/copies/api/exceptions/mcp_config_exceptions.py
+    to: backend/devops/src/erp_devops/models/mcp_configs/exceptions/mcp_config_exceptions.py
+  - from: backend/devops/tests/models/copies/api/test_mcp_config.py
+    to: backend/devops/tests/models/mcp_configs/test_mcp_config.py
+  - from: backend/devops/src/erp_devops/models/copies/api/mcp_server_entry.py
+    to: backend/devops/src/erp_devops/models/mcp_server_entries/mcp_server_entry.py
+  - from: backend/devops/src/erp_devops/models/copies/api/exceptions/mcp_server_entry_exceptions.py
+    to: backend/devops/src/erp_devops/models/mcp_server_entries/exceptions/mcp_server_entry_exceptions.py
+  - from: backend/devops/tests/models/copies/api/test_mcp_server_entry.py
+    to: backend/devops/tests/models/mcp_server_entries/test_mcp_server_entry.py
+  - from: backend/devops/src/erp_devops/models/copies/api/refresh.py
+    to: backend/devops/src/erp_devops/models/refresh/refresh.py
+  - from: backend/devops/src/erp_devops/models/copies/api/exceptions/refresh_request_exceptions.py
+    to: backend/devops/src/erp_devops/models/refresh/exceptions/refresh_request_exceptions.py
+  - from: backend/devops/tests/models/copies/api/test_refresh.py
+    to: backend/devops/tests/models/refresh/test_refresh.py
+  - from: backend/devops/src/erp_devops/models/copies/company_profile.py
+    to: backend/devops/src/erp_devops/models/company_profiles/company_profile.py
+  - from: backend/devops/src/erp_devops/models/copies/exceptions/company_profile/company_profile_exceptions.py
+    to: backend/devops/src/erp_devops/models/company_profiles/exceptions/company_profile_exceptions.py
+  - from: backend/devops/tests/models/copies/test_company_profile.py
+    to: backend/devops/tests/models/company_profiles/test_company_profile.py
+  - from: backend/devops/src/erp_devops/models/copies/company_snapshot.py
+    to: backend/devops/src/erp_devops/models/company_snapshots/company_snapshot.py
+  - from: backend/devops/src/erp_devops/models/copies/exceptions/company_snapshot/company_snapshot_exceptions.py
+    to: backend/devops/src/erp_devops/models/company_snapshots/exceptions/company_snapshot_exceptions.py
+  - from: backend/devops/tests/models/copies/test_company_snapshot.py
+    to: backend/devops/tests/models/company_snapshots/test_company_snapshot.py
+  - from: backend/devops/src/erp_devops/models/copies/masked_copy.py
+    to: backend/devops/src/erp_devops/models/masked_copies/masked_copy.py
+  - from: backend/devops/src/erp_devops/models/copies/exceptions/masked_copy/masked_copy_exceptions.py
+    to: backend/devops/src/erp_devops/models/masked_copies/exceptions/masked_copy_exceptions.py
+  - from: backend/devops/tests/models/copies/test_masked_copy.py
+    to: backend/devops/tests/models/masked_copies/test_masked_copy.py
+  - from: backend/devops/src/erp_devops/models/costs/kind_cost.py
+    to: backend/devops/src/erp_devops/models/kind_costs/kind_cost.py
+  - from: backend/devops/src/erp_devops/models/costs/exceptions/kind_cost_exceptions.py
+    to: backend/devops/src/erp_devops/models/kind_costs/exceptions/kind_cost_exceptions.py
+  - from: backend/devops/tests/models/costs/test_kind_cost.py
+    to: backend/devops/tests/models/kind_costs/test_kind_cost.py
+  - from: backend/devops/src/erp_devops/models/costs/request_costs.py
+    to: backend/devops/src/erp_devops/models/request_costs/request_costs.py
+  - from: backend/devops/src/erp_devops/models/costs/exceptions/request_costs_exceptions.py
+    to: backend/devops/src/erp_devops/models/request_costs/exceptions/request_costs_exceptions.py
+  - from: backend/devops/tests/models/costs/test_request_costs.py
+    to: backend/devops/tests/models/request_costs/test_request_costs.py
+  - from: backend/devops/src/erp_devops/models/costs/request_costs_page.py
+    to: backend/devops/src/erp_devops/models/request_costs_pages/request_costs_page.py
+  - from: backend/devops/src/erp_devops/models/costs/exceptions/request_costs_page_exceptions.py
+    to: backend/devops/src/erp_devops/models/request_costs_pages/exceptions/request_costs_page_exceptions.py
+  - from: backend/devops/tests/models/costs/test_request_costs_page.py
+    to: backend/devops/tests/models/request_costs_pages/test_request_costs_page.py
+  - from: backend/devops/src/erp_devops/models/costs/run_cost.py
+    to: backend/devops/src/erp_devops/models/run_costs/run_cost.py
+  - from: backend/devops/src/erp_devops/models/costs/exceptions/run_cost_exceptions.py
+    to: backend/devops/src/erp_devops/models/run_costs/exceptions/run_cost_exceptions.py
+  - from: backend/devops/tests/models/costs/test_run_cost.py
+    to: backend/devops/tests/models/run_costs/test_run_cost.py
+  - from: backend/devops/src/erp_devops/models/exceptions/operation_errors.py
+    to: backend/devops/src/erp_devops/models/operations/exceptions/operation_errors.py
+  - from: backend/devops/tests/models/exceptions/test_operation_errors.py
+    to: backend/devops/tests/models/operations/exceptions/test_operation_errors.py
+  - from: backend/devops/src/erp_devops/models/github/user_feature.py
+    to: backend/devops/src/erp_devops/models/user_features/user_feature.py
+  - from: backend/devops/src/erp_devops/models/github/exceptions/user_feature_exceptions.py
+    to: backend/devops/src/erp_devops/models/user_features/exceptions/user_feature_exceptions.py
+  - from: backend/devops/tests/models/github/test_user_feature.py
+    to: backend/devops/tests/models/user_features/test_user_feature.py
+  - from: backend/devops/src/erp_devops/models/github/user_ticket.py
+    to: backend/devops/src/erp_devops/models/user_tickets/user_ticket.py
+  - from: backend/devops/src/erp_devops/models/github/exceptions/user_ticket_exceptions.py
+    to: backend/devops/src/erp_devops/models/user_tickets/exceptions/user_ticket_exceptions.py
+  - from: backend/devops/tests/models/github/test_user_ticket.py
+    to: backend/devops/tests/models/user_tickets/test_user_ticket.py
+  - from: backend/devops/src/erp_devops/models/health/service_health.py
+    to: backend/devops/src/erp_devops/models/service_health/service_health.py
+  - from: backend/devops/src/erp_devops/models/health/exceptions/service_health_exceptions.py
+    to: backend/devops/src/erp_devops/models/service_health/exceptions/service_health_exceptions.py
+  - from: backend/devops/tests/models/health/test_service_health.py
+    to: backend/devops/tests/models/service_health/test_service_health.py
+  - from: backend/devops/src/erp_devops/models/health/enums.py
+    to: backend/devops/src/erp_devops/models/service_health/enums.py
+  - from: backend/devops/tests/models/health/test_enums.py
+    to: backend/devops/tests/models/service_health/test_enums.py
+  - from: backend/devops/src/erp_devops/models/intake/screenshots/mask_region.py
+    to: backend/devops/src/erp_devops/models/mask_regions/mask_region.py
+  - from: backend/devops/src/erp_devops/models/intake/screenshots/exceptions/mask_region_exceptions.py
+    to: backend/devops/src/erp_devops/models/mask_regions/exceptions/mask_region_exceptions.py
+  - from: backend/devops/tests/models/intake/screenshots/test_mask_region.py
+    to: backend/devops/tests/models/mask_regions/test_mask_region.py
+  - from: backend/devops/src/erp_devops/models/intake/screenshots/masked_screenshot.py
+    to: backend/devops/src/erp_devops/models/masked_screenshots/masked_screenshot.py
+  - from: backend/devops/src/erp_devops/models/intake/screenshots/exceptions/masked_screenshot_exceptions.py
+    to: backend/devops/src/erp_devops/models/masked_screenshots/exceptions/masked_screenshot_exceptions.py
+  - from: backend/devops/tests/models/intake/screenshots/test_masked_screenshot.py
+    to: backend/devops/tests/models/masked_screenshots/test_masked_screenshot.py
+  - from: backend/devops/src/erp_devops/models/quality/evaluation_case.py
+    to: backend/devops/src/erp_devops/models/evaluation_cases/evaluation_case.py
+  - from: backend/devops/src/erp_devops/models/quality/exceptions/evaluation_case_exceptions.py
+    to: backend/devops/src/erp_devops/models/evaluation_cases/exceptions/evaluation_case_exceptions.py
+  - from: backend/devops/tests/models/quality/test_evaluation_case.py
+    to: backend/devops/tests/models/evaluation_cases/test_evaluation_case.py
+  - from: backend/devops/src/erp_devops/models/quality/kind_quality.py
+    to: backend/devops/src/erp_devops/models/kind_qualities/kind_quality.py
+  - from: backend/devops/src/erp_devops/models/quality/exceptions/kind_quality_exceptions.py
+    to: backend/devops/src/erp_devops/models/kind_qualities/exceptions/kind_quality_exceptions.py
+  - from: backend/devops/tests/models/quality/test_kind_quality.py
+    to: backend/devops/tests/models/kind_qualities/test_kind_quality.py
+  - from: backend/devops/src/erp_devops/models/quality/kpi_figure.py
+    to: backend/devops/src/erp_devops/models/kpi_figures/kpi_figure.py
+  - from: backend/devops/src/erp_devops/models/quality/exceptions/kpi_figure_exceptions.py
+    to: backend/devops/src/erp_devops/models/kpi_figures/exceptions/kpi_figure_exceptions.py
+  - from: backend/devops/tests/models/quality/test_kpi_figure.py
+    to: backend/devops/tests/models/kpi_figures/test_kpi_figure.py
+  - from: backend/devops/src/erp_devops/models/reads/list_page.py
+    to: backend/devops/src/erp_devops/models/list_pages/list_page.py
+  - from: backend/devops/src/erp_devops/models/reads/exceptions/list_page_exceptions.py
+    to: backend/devops/src/erp_devops/models/list_pages/exceptions/list_page_exceptions.py
+  - from: backend/devops/tests/models/reads/test_list_page.py
+    to: backend/devops/tests/models/list_pages/test_list_page.py
+  - from: backend/devops/src/erp_devops/models/reads/filters/issue_filter.py
+    to: backend/devops/src/erp_devops/models/issue_filters/issue_filter.py
+  - from: backend/devops/tests/models/reads/filters/test_issue_filter.py
+    to: backend/devops/tests/models/issue_filters/test_issue_filter.py
+  - from: backend/devops/src/erp_devops/models/reads/filters/page_filter.py
+    to: backend/devops/src/erp_devops/models/page_filters/page_filter.py
+  - from: backend/devops/src/erp_devops/models/reads/filters/exceptions/page_filter_exceptions.py
+    to: backend/devops/src/erp_devops/models/page_filters/exceptions/page_filter_exceptions.py
+  - from: backend/devops/tests/models/reads/filters/test_page_filter.py
+    to: backend/devops/tests/models/page_filters/test_page_filter.py
+  - from: backend/devops/src/erp_devops/models/reads/filters/request_filter.py
+    to: backend/devops/src/erp_devops/models/request_filters/request_filter.py
+  - from: backend/devops/tests/models/reads/filters/test_request_filter.py
+    to: backend/devops/tests/models/request_filters/test_request_filter.py
+  - from: backend/devops/src/erp_devops/models/reads/items/request_item.py
+    to: backend/devops/src/erp_devops/models/request_items/request_item.py
+  - from: backend/devops/src/erp_devops/models/reads/items/exceptions/request_item_exceptions.py
+    to: backend/devops/src/erp_devops/models/request_items/exceptions/request_item_exceptions.py
+  - from: backend/devops/tests/models/reads/items/test_request_item.py
+    to: backend/devops/tests/models/request_items/test_request_item.py
+  - from: backend/devops/src/erp_devops/models/reads/items/user_feature_item.py
+    to: backend/devops/src/erp_devops/models/user_feature_items/user_feature_item.py
+  - from: backend/devops/src/erp_devops/models/reads/items/exceptions/user_feature_item_exceptions.py
+    to: backend/devops/src/erp_devops/models/user_feature_items/exceptions/user_feature_item_exceptions.py
+  - from: backend/devops/tests/models/reads/items/test_user_feature_item.py
+    to: backend/devops/tests/models/user_feature_items/test_user_feature_item.py
+  - from: backend/devops/src/erp_devops/models/reads/items/user_ticket_item.py
+    to: backend/devops/src/erp_devops/models/user_ticket_items/user_ticket_item.py
+  - from: backend/devops/src/erp_devops/models/reads/items/exceptions/user_ticket_item_exceptions.py
+    to: backend/devops/src/erp_devops/models/user_ticket_items/exceptions/user_ticket_item_exceptions.py
+  - from: backend/devops/tests/models/reads/items/test_user_ticket_item.py
+    to: backend/devops/tests/models/user_ticket_items/test_user_ticket_item.py
+  - from: backend/devops/src/erp_devops/models/reads/tickets/ticket_draft.py
+    to: backend/devops/src/erp_devops/models/ticket_drafts/ticket_draft.py
+  - from: backend/devops/src/erp_devops/models/reads/tickets/exceptions/ticket_draft_exceptions.py
+    to: backend/devops/src/erp_devops/models/ticket_drafts/exceptions/ticket_draft_exceptions.py
+  - from: backend/devops/tests/models/reads/tickets/test_ticket_draft.py
+    to: backend/devops/tests/models/ticket_drafts/test_ticket_draft.py
+  - from: backend/devops/src/erp_devops/models/reads/tickets/triage_summary.py
+    to: backend/devops/src/erp_devops/models/triage_summaries/triage_summary.py
+  - from: backend/devops/src/erp_devops/models/reads/tickets/exceptions/triage_summary_exceptions.py
+    to: backend/devops/src/erp_devops/models/triage_summaries/exceptions/triage_summary_exceptions.py
+  - from: backend/devops/tests/models/reads/tickets/test_triage_summary.py
+    to: backend/devops/tests/models/triage_summaries/test_triage_summary.py
+  - from: backend/devops/src/erp_devops/models/reads/tickets/user_ticket_detail.py
+    to: backend/devops/src/erp_devops/models/user_ticket_details/user_ticket_detail.py
+  - from: backend/devops/src/erp_devops/models/reads/tickets/exceptions/user_ticket_detail_exceptions.py
+    to: backend/devops/src/erp_devops/models/user_ticket_details/exceptions/user_ticket_detail_exceptions.py
+  - from: backend/devops/tests/models/reads/tickets/test_user_ticket_detail.py
+    to: backend/devops/tests/models/user_ticket_details/test_user_ticket_detail.py
+  - from: backend/devops/src/erp_devops/models/requests/bug_or_feature_request.py
+    to: backend/devops/src/erp_devops/models/bug_or_feature_requests/bug_or_feature_request.py
+  - from: backend/devops/src/erp_devops/models/requests/exceptions/bug_or_feature_request_exceptions.py
+    to: backend/devops/src/erp_devops/models/bug_or_feature_requests/exceptions/bug_or_feature_request_exceptions.py
+  - from: backend/devops/tests/models/requests/test_bug_or_feature_request.py
+    to: backend/devops/tests/models/bug_or_feature_requests/test_bug_or_feature_request.py
+  - from: backend/devops/src/erp_devops/models/rights/devops_agent_right.py
+    to: backend/devops/src/erp_devops/models/devops_agent_rights/devops_agent_right.py
+  - from: backend/devops/src/erp_devops/models/rights/exceptions/devops_agent_right_exceptions.py
+    to: backend/devops/src/erp_devops/models/devops_agent_rights/exceptions/devops_agent_right_exceptions.py
+  - from: backend/devops/tests/models/rights/test_devops_agent_right.py
+    to: backend/devops/tests/models/devops_agent_rights/test_devops_agent_right.py
+  - from: backend/devops/src/erp_devops/models/routing/security_term_catalog.py
+    to: backend/devops/src/erp_devops/models/security_term_catalogs/security_term_catalog.py
+  - from: backend/devops/src/erp_devops/models/routing/exceptions/security_term_catalog_exceptions.py
+    to: backend/devops/src/erp_devops/models/security_term_catalogs/exceptions/security_term_catalog_exceptions.py
+  - from: backend/devops/tests/models/routing/test_security_term_catalog.py
+    to: backend/devops/tests/models/security_term_catalogs/test_security_term_catalog.py
+  - from: backend/devops/src/erp_devops/models/runs/devops_agent_read.py
+    to: backend/devops/src/erp_devops/models/devops_agent_reads/devops_agent_read.py
+  - from: backend/devops/src/erp_devops/models/runs/exceptions/devops_agent_read_exceptions.py
+    to: backend/devops/src/erp_devops/models/devops_agent_reads/exceptions/devops_agent_read_exceptions.py
+  - from: backend/devops/tests/models/runs/test_devops_agent_read.py
+    to: backend/devops/tests/models/devops_agent_reads/test_devops_agent_read.py
+  - from: backend/devops/src/erp_devops/models/runs/devops_agent_run.py
+    to: backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py
+  - from: backend/devops/src/erp_devops/models/runs/exceptions/devops_agent_run_exceptions.py
+    to: backend/devops/src/erp_devops/models/devops_agent_runs/exceptions/devops_agent_run_exceptions.py
+  - from: backend/devops/tests/models/runs/test_devops_agent_run.py
+    to: backend/devops/tests/models/devops_agent_runs/test_devops_agent_run.py
+  - from: backend/devops/src/erp_devops/models/runs/devops_agent_write.py
+    to: backend/devops/src/erp_devops/models/devops_agent_writes/devops_agent_write.py
+  - from: backend/devops/src/erp_devops/models/runs/exceptions/devops_agent_write_exceptions.py
+    to: backend/devops/src/erp_devops/models/devops_agent_writes/exceptions/devops_agent_write_exceptions.py
+  - from: backend/devops/tests/models/runs/test_devops_agent_write.py
+    to: backend/devops/tests/models/devops_agent_writes/test_devops_agent_write.py
+  - from: backend/devops/src/erp_devops/models/runs/enums.py
+    to: backend/devops/src/erp_devops/models/devops_agent_runs/enums.py
+  - from: backend/devops/tests/models/runs/test_enums.py
+    to: backend/devops/tests/models/devops_agent_runs/test_enums.py
+  - from: backend/devops/src/erp_devops/models/runs/read.py
+    to: backend/devops/src/erp_devops/models/reads/read.py
+  - from: backend/devops/src/erp_devops/models/runs/exceptions/read_request_exceptions.py
+    to: backend/devops/src/erp_devops/models/reads/exceptions/read_request_exceptions.py
+  - from: backend/devops/tests/models/runs/test_read.py
+    to: backend/devops/tests/models/reads/test_read.py
+  - from: backend/devops/src/erp_devops/models/sanitising/sanitiser_catalog.py
+    to: backend/devops/src/erp_devops/models/sanitiser_catalogs/sanitiser_catalog.py
+  - from: backend/devops/src/erp_devops/models/sanitising/exceptions/sanitiser_catalog_exceptions.py
+    to: backend/devops/src/erp_devops/models/sanitiser_catalogs/exceptions/sanitiser_catalog_exceptions.py
+  - from: backend/devops/tests/models/sanitising/test_sanitiser_catalog.py
+    to: backend/devops/tests/models/sanitiser_catalogs/test_sanitiser_catalog.py
+  - from: backend/devops/src/erp_devops/models/sanitising/yaml_catalog.py
+    to: backend/devops/src/erp_devops/models/yaml_catalogs/yaml_catalog.py
+  - from: backend/devops/src/erp_devops/service/budgets/budget.py
+    to: backend/devops/src/erp_devops/service/budget/budget.py
+  - from: backend/devops/src/erp_devops/service/budgets/exceptions/budget_errors.py
+    to: backend/devops/src/erp_devops/service/budget/exceptions/budget_errors.py
+  - from: backend/devops/src/erp_devops/service/budgets/admission.py
+    to: backend/devops/src/erp_devops/service/run_admission/run_admission.py
+  - from: backend/devops/src/erp_devops/service/budgets/budget_services.py
+    to: backend/devops/src/erp_devops/service/assemblies/budget_services.py
+  - from: backend/devops/src/erp_devops/service/copies/copy_read.py
+    to: backend/devops/src/erp_devops/service/copy_read/copy_read.py
+  - from: backend/devops/src/erp_devops/service/copies/copy_services.py
+    to: backend/devops/src/erp_devops/service/assemblies/copy_services.py
+  - from: backend/devops/src/erp_devops/service/copies/copy_refresh_job.py
+    to: backend/devops/src/erp_devops/service/jobs/copy_refresh_job.py
+  - from: backend/devops/src/erp_devops/service/factories/copies/copy_refresh_job_factory.py
+    to: backend/devops/src/erp_devops/service/factories/copy_refresh_job_factory.py
+  - from: backend/devops/src/erp_devops/service/copies/exceptions/copy_errors.py
+    to: backend/devops/src/erp_devops/service/copy/exceptions/copy_errors.py
+  - from: backend/devops/src/erp_devops/service/costs/cost.py
+    to: backend/devops/src/erp_devops/service/cost/cost.py
+  - from: backend/devops/src/erp_devops/service/costs/exceptions/cost_errors.py
+    to: backend/devops/src/erp_devops/service/cost/exceptions/cost_errors.py
+  - from: backend/devops/src/erp_devops/service/configuration/exceptions/devops_config_errors.py
+    to: backend/devops/src/erp_devops/service/devops_config/exceptions/devops_config_errors.py
+  - from: backend/devops/src/erp_devops/service/eligibility/health_data_guard.py
+    to: backend/devops/src/erp_devops/service/health_data_guard/health_data_guard.py
+  - from: backend/devops/src/erp_devops/service/exceptions/read_errors.py
+    to: backend/devops/src/erp_devops/service/read/exceptions/read_errors.py
+  - from: backend/devops/src/erp_devops/service/masking/masker.py
+    to: backend/devops/src/erp_devops/service/masker/masker.py
+  - from: backend/devops/src/erp_devops/service/quality/evaluation_set_builder.py
+    to: backend/devops/src/erp_devops/service/evaluation_set_builder/evaluation_set_builder.py
+  - from: backend/devops/src/erp_devops/service/quality/kpi_calculator.py
+    to: backend/devops/src/erp_devops/service/kpi_calculator/kpi_calculator.py
+  - from: backend/devops/src/erp_devops/service/request/exceptions/intake_errors.py
+    to: backend/devops/src/erp_devops/service/intake/exceptions/intake_errors.py
+  - from: backend/devops/src/erp_devops/service/request/exceptions/screenshot_errors.py
+    to: backend/devops/src/erp_devops/service/screenshot/exceptions/screenshot_errors.py
+  - from: backend/devops/src/erp_devops/service/audit/auditing.py
+    to: backend/devops/src/erp_devops/entities/services/auditing.py
+  - from: backend/devops/src/erp_devops/storage/budgets/budget_notice.py
+    to: backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py
+  - from: backend/devops/src/erp_devops/storage/budgets/request_budget.py
+    to: backend/devops/src/erp_devops/storage/request_budget/request_budget.py
+  - from: backend/devops/src/erp_devops/storage/configuration/exceptions/config_storage_errors.py
+    to: backend/devops/src/erp_devops/storage/config/exceptions/config_storage_errors.py
+  - from: backend/devops/src/erp_devops/storage/exceptions/github_errors.py
+    to: backend/devops/src/erp_devops/storage/github/exceptions/github_errors.py
+  - from: backend/devops/src/erp_devops/storage/exceptions/json_lines_file_errors.py
+    to: backend/devops/src/erp_devops/storage/json_lines/exceptions/json_lines_file_errors.py
+  - from: backend/devops/src/erp_devops/storage/exceptions/secret_errors.py
+    to: backend/devops/src/erp_devops/storage/secret/exceptions/secret_errors.py
+  - from: backend/devops/src/erp_devops/storage/request/exceptions/intake_record_errors.py
+    to: backend/devops/src/erp_devops/storage/intake_record/exceptions/intake_record_errors.py
+  - from: backend/devops/src/erp_devops/api/mcp/copy_mcp_server.py
+    to: backend/devops/src/erp_devops/api/copy_mcp_servers/copy_mcp_server.py
+  - from: backend/devops/src/erp_devops/api/v1/copies/copies_router.py
+    to: backend/devops/src/erp_devops/api/v1/copies/copy_router.py
+  - from: backend/devops/src/erp_devops/api/v1/intake/requests.py
+    to: backend/devops/src/erp_devops/api/v1/requests/requests.py
+  - from: backend/devops/src/erp_devops/api/v1/intake/user_features.py
+    to: backend/devops/src/erp_devops/api/v1/user_features/user_features.py
+  - from: backend/devops/src/erp_devops/api/v1/intake/user_tickets.py
+    to: backend/devops/src/erp_devops/api/v1/user_tickets/user_tickets.py
+  - from: backend/devops/src/erp_devops/api/v1/rights/devops_agent_rights_router.py
+    to: backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py
+  - from: backend/devops/src/erp_devops/api/v1/runs/devops_agent_run_router.py
+    to: backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py
+  - from: backend/devops/tests/api/mcp/conftest.py
+    to: backend/devops/tests/api/copy_mcp_servers/conftest.py
+  - from: backend/devops/tests/api/mcp/helpers.py
+    to: backend/devops/tests/api/copy_mcp_servers/helpers.py
+  - from: backend/devops/tests/api/mcp/test_copy_mcp_server.py
+    to: backend/devops/tests/api/copy_mcp_servers/test_copy_mcp_server.py
+  - from: backend/devops/tests/api/v1/copies/test_copies_router.py
+    to: backend/devops/tests/api/v1/copies/test_copy_router.py
+  - from: backend/devops/tests/api/v1/copies/test_copies_wiring.py
+    to: backend/devops/tests/api/v1/copies/test_copy_wiring.py
+  - from: backend/devops/tests/api/v1/budgets/test_run_admission.py
+    to: backend/devops/tests/api/v1/budgets/test_budgets_run_admission.py
+  - from: backend/devops/tests/api/v1/intake/requests/conftest.py
+    to: backend/devops/tests/api/v1/requests/conftest.py
+  - from: backend/devops/tests/api/v1/intake/requests/helpers.py
+    to: backend/devops/tests/api/v1/requests/helpers.py
+  - from: backend/devops/tests/api/v1/intake/requests/test_requests_reads.py
+    to: backend/devops/tests/api/v1/requests/test_requests_reads.py
+  - from: backend/devops/tests/api/v1/intake/requests/test_requests_submit.py
+    to: backend/devops/tests/api/v1/requests/test_requests_submit.py
+  - from: backend/devops/tests/api/v1/intake/requests/test_requests_submit_failures.py
+    to: backend/devops/tests/api/v1/requests/test_requests_submit_failures.py
+  - from: backend/devops/tests/api/v1/intake/test_user_features.py
+    to: backend/devops/tests/api/v1/user_features/test_user_features.py
+  - from: backend/devops/tests/api/v1/intake/user_tickets/test_user_tickets_lists.py
+    to: backend/devops/tests/api/v1/user_tickets/test_user_tickets_lists.py
+  - from: backend/devops/tests/api/v1/intake/user_tickets/test_user_tickets_reads.py
+    to: backend/devops/tests/api/v1/user_tickets/test_user_tickets_reads.py
+  - from: backend/devops/tests/api/v1/intake/conftest.py
+    to: backend/devops/tests/api/v1/conftest.py
+  - from: backend/devops/tests/api/v1/intake/helpers.py
+    to: backend/devops/tests/api/v1/helpers.py
+  - from: backend/devops/tests/api/v1/rights/conftest.py
+    to: backend/devops/tests/api/v1/devops_agent_rights/conftest.py
+  - from: backend/devops/tests/api/v1/rights/test_devops_agent_rights_router.py
+    to: backend/devops/tests/api/v1/devops_agent_rights/test_devops_agent_rights_router.py
+  - from: backend/devops/tests/api/v1/runs/conftest.py
+    to: backend/devops/tests/api/v1/devops_agent_runs/conftest.py
+  - from: backend/devops/tests/api/v1/runs/helpers.py
+    to: backend/devops/tests/api/v1/devops_agent_runs/helpers.py
+  - from: backend/devops/tests/api/v1/runs/test_devops_agent_run_router.py
+    to: backend/devops/tests/api/v1/devops_agent_runs/test_devops_agent_run_router.py
+  - from: backend/devops/tests/service/audit/sample_auditing.py
+    to: backend/devops/tests/support/audit/sample_auditing.py
+  - from: backend/devops/tests/service/audit/test_auditing.py
+    to: backend/devops/tests/entities/services/test_auditing.py
+  - from: backend/devops/tests/service/budgets/budget/test_budget_setting.py
+    to: backend/devops/tests/service/budget/budget/test_budget_setting.py
+  - from: backend/devops/tests/service/budgets/budget/test_budget_warnings.py
+    to: backend/devops/tests/service/budget/budget/test_budget_warnings.py
+  - from: backend/devops/tests/service/budgets/conftest.py
+    to: backend/devops/tests/service/budget/conftest.py
+  - from: backend/devops/tests/service/budgets/helpers.py
+    to: backend/devops/tests/service/budget/helpers.py
+  - from: backend/devops/tests/service/budgets/test_admission.py
+    to: backend/devops/tests/service/run_admission/test_run_admission.py
+  - from: backend/devops/tests/service/budgets/test_budget_services.py
+    to: backend/devops/tests/service/assemblies/test_budget_services.py
+  - from: backend/devops/tests/service/copies/test_copy_read.py
+    to: backend/devops/tests/service/copy_read/test_copy_read.py
+  - from: backend/devops/tests/service/copies/test_copy_refresh_job.py
+    to: backend/devops/tests/service/jobs/test_copy_refresh_job.py
+  - from: backend/devops/tests/service/copies/test_copy_services.py
+    to: backend/devops/tests/service/assemblies/test_copy_services.py
+  - from: backend/devops/tests/service/factories/copies/test_copy_refresh_job_factory.py
+    to: backend/devops/tests/service/factories/test_copy_refresh_job_factory.py
+  - from: backend/devops/tests/service/costs/conftest.py
+    to: backend/devops/tests/service/cost/conftest.py
+  - from: backend/devops/tests/service/costs/helpers.py
+    to: backend/devops/tests/service/cost/helpers.py
+  - from: backend/devops/tests/service/costs/test_cost.py
+    to: backend/devops/tests/service/cost/test_cost.py
+  - from: backend/devops/tests/service/costs/test_cost_service_page.py
+    to: backend/devops/tests/service/cost/test_cost_service_page.py
+  - from: backend/devops/tests/service/costs/test_cost_service_performance.py
+    to: backend/devops/tests/service/cost/test_cost_service_performance.py
+  - from: backend/devops/tests/service/eligibility/test_health_data_guard.py
+    to: backend/devops/tests/service/health_data_guard/test_health_data_guard.py
+  - from: backend/devops/tests/service/exceptions/test_read_errors.py
+    to: backend/devops/tests/service/read/exceptions/test_read_errors.py
+  - from: backend/devops/tests/service/masking/test_masker.py
+    to: backend/devops/tests/service/masker/test_masker.py
+  - from: backend/devops/tests/service/quality/test_evaluation_set_builder.py
+    to: backend/devops/tests/service/evaluation_set_builder/test_evaluation_set_builder.py
+  - from: backend/devops/tests/service/quality/test_kpi_calculator.py
+    to: backend/devops/tests/service/kpi_calculator/test_kpi_calculator.py
+  - from: backend/devops/tests/service/request/request/test_reads.py
+    to: backend/devops/tests/service/request/request/test_request_reads.py
+  - from: backend/devops/tests/service/request/request/creation/test_bug_reports.py
+    to: backend/devops/tests/service/request/request/creation/test_request_bug_reports.py
+  - from: backend/devops/tests/service/request/request/creation/test_failed_sends.py
+    to: backend/devops/tests/service/request/request/creation/test_request_failed_sends.py
+  - from: backend/devops/tests/service/request/request/creation/test_feature_requests.py
+    to: backend/devops/tests/service/request/request/creation/test_request_feature_requests.py
+  - from: backend/devops/tests/service/request/request/creation/test_private_routes.py
+    to: backend/devops/tests/service/request/request/creation/test_request_private_routes.py
+  - from: backend/devops/tests/service/request/request/creation/test_sanitising_and_masking.py
+    to: backend/devops/tests/service/request/request/creation/test_request_sanitising_and_masking.py
+  - from: backend/devops/tests/service/triage/triage/fixed_clock.py
+    to: backend/devops/tests/support/triage/fixed_clock.py
+  - from: backend/devops/tests/service/triage/triage/test_lateness.py
+    to: backend/devops/tests/service/triage/triage/test_triage_lateness.py
+  - from: backend/devops/tests/service/triage/triage/test_lifecycle.py
+    to: backend/devops/tests/service/triage/triage/test_triage_lifecycle.py
+  - from: backend/devops/tests/service/triage/triage/test_operations.py
+    to: backend/devops/tests/service/triage/triage/test_triage_operations.py
+  - from: backend/devops/tests/service/triage/triage/test_ranking.py
+    to: backend/devops/tests/service/triage/triage/test_triage_ranking.py
+  - from: backend/devops/tests/service/user_ticket/user_ticket/test_lists.py
+    to: backend/devops/tests/service/user_ticket/user_ticket/test_user_ticket_lists.py
+  - from: backend/devops/tests/service/user_ticket/user_ticket/test_reads.py
+    to: backend/devops/tests/service/user_ticket/user_ticket/test_user_ticket_reads.py
+  - from: backend/devops/tests/storage/json_lines/sample_json_lines.py
+    to: backend/devops/tests/support/json_lines/sample_json_lines.py
+  - from: backend/devops/tests/storage/budgets/test_budget_notice.py
+    to: backend/devops/tests/storage/budget_notice/test_budget_notice.py
+  - from: backend/devops/tests/storage/budgets/budget_notice/test_unsupported_operations.py
+    to: backend/devops/tests/storage/budget_notice/test_unsupported_operations.py
+  - from: backend/devops/tests/storage/budgets/test_request_budget.py
+    to: backend/devops/tests/storage/request_budget/test_request_budget.py
+  - from: backend/devops/tests/storage/budgets/request_budget/test_unsupported_operations.py
+    to: backend/devops/tests/storage/request_budget/test_unsupported_operations.py
+  - from: backend/devops/tests/storage/budgets/helpers.py
+    to: backend/devops/tests/storage/budget_notice/helpers.py
+  - from: backend/devops/tests/storage/request/request/test_listing.py
+    to: backend/devops/tests/storage/request/request/test_request_listing.py
+  - from: backend/devops/tests/storage/request/request/test_reads.py
+    to: backend/devops/tests/storage/request/request/test_request_reads.py
+  - from: backend/devops/tests/storage/request/request/test_writes.py
+    to: backend/devops/tests/storage/request/request/test_request_writes.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket/test_failures.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_user_ticket_failures.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket/test_installation_tokens.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_user_ticket_installation_tokens.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket/test_issue_reads.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_user_ticket_issue_reads.py
+  - from: backend/devops/tests/storage/user_ticket/user_ticket/test_issue_writes.py
+    to: backend/devops/tests/storage/user_ticket/user_ticket/test_user_ticket_issue_writes.py
+  - from: backend/devops/tests/storage/vulnerability/vulnerability/test_advisories.py
+    to: backend/devops/tests/storage/vulnerability/vulnerability/test_vulnerability_advisories.py
+  - from: backend/devops/tests/storage/vulnerability/vulnerability/test_failures.py
+    to: backend/devops/tests/storage/vulnerability/vulnerability/test_vulnerability_failures.py

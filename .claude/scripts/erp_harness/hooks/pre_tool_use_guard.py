@@ -2,10 +2,11 @@ from __future__ import annotations
 
 # Standard library imports
 from abc import ABC, abstractmethod
-from typing import Dict, Optional
+from typing import Optional
 
 # First-party imports
 from erp_harness.hooks.models.pre_tool_use_decision import PreToolUseDecision
+from erp_harness.models.json_types import JsonTypes
 
 
 class PreToolUseGuard(ABC):
@@ -21,11 +22,11 @@ class PreToolUseGuard(ABC):
     ############################
 
     @abstractmethod
-    def decide(self, payload: Dict[str, object]) -> Optional[PreToolUseDecision]:
+    def decide(self, payload: JsonTypes.Object) -> Optional[PreToolUseDecision]:
         """Judge one tool call.
 
         Args:
-            payload (Dict[str, object]): The PreToolUse payload Claude Code sends on stdin.
+            payload (JsonTypes.Object): The PreToolUse payload Claude Code sends on stdin.
 
         Returns:
             Optional[PreToolUseDecision]: The decision, or ``None`` to let the call run.

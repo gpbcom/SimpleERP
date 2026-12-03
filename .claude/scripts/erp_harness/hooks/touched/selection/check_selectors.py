@@ -10,6 +10,7 @@ from typing import ClassVar, Dict, List, Optional, Set, Tuple
 from erp_harness.checks.check_tools import CheckTools
 from erp_harness.hooks.touched.worker_changes import WorkerChanges
 from erp_harness.layout.ci_selection import CiSelection
+from erp_harness.models.json_types import JsonTypes
 
 
 class CheckSelectors:
@@ -59,7 +60,7 @@ class CheckSelectors:
     # Internal Helpers Methods #
     ############################
 
-    def _detect_changes(self, root: Path, files: List[str]) -> Dict[str, object]:
+    def _detect_changes(self, root: Path, files: List[str]) -> JsonTypes.Object:
         """Return what CI selects for these files, from ``detect_changes.py`` of the tree checked.
 
         Args:
@@ -67,7 +68,7 @@ class CheckSelectors:
             files (List[str]): The worker's files.
 
         Returns:
-            Dict[str, object]: Each key CI's selection prints, with its JSON value, or nothing.
+            JsonTypes.Object: Each key CI's selection prints, with its JSON value, or nothing.
         """
         selected = self.ci.select(root, files)
         if self.ci.failure:

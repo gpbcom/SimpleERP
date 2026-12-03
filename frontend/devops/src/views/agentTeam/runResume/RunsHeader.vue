@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import KpiStrip from '@/components/KpiStrip.vue'
+import KpiStrip from '@/components/shared/KpiStrip.vue'
 
 import { useRunResumeText } from './useRunResumeText'
 

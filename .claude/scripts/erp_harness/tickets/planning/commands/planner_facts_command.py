@@ -19,12 +19,6 @@ from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 class PlannerFactsCommand(HarnessCommand):
     """The command ``planner_facts.py --ticket <ID> [--stdout]``: the facts a plan needs, before the planner runs.
 
-    Gather, before the planner runs, the facts every plan needs, so that the planner reads them instead of searching.
-    ``python3 .claude/scripts/tickets/planning/planner_facts.py --ticket T1.07`` (run from the main checkout) writes
-    ``docs/tickets/<ID>/tests-evidences/planner-facts.md`` and prints its path with a one-line summary (LV-P0-06,
-    TKT-3); ``--stdout`` prints the page instead and writes nothing. Wrong arguments print the usage and exit 2, and a
-    folder outside a repository exits 1. The page is written by ``PlannerFacts`` of ``erp_harness.tickets.planning``.
-
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
         TICKET_ID (re.Pattern[str]): A ticket ID, such as ``T1.07``.
@@ -33,6 +27,16 @@ class PlannerFactsCommand(HarnessCommand):
         TICKET_OPTION (str): The option that names the ticket.
         git (TicketGit): Runs git.
         logger (Logger): Logger instance.
+
+    Notes:
+        Gather, before the planner runs, the facts every plan needs, so that the planner reads them instead of
+        searching.
+        ``python3 .claude/scripts/tickets/planning/planner_facts.py --ticket T1.07`` (run from the main checkout) writes
+        ``docs/tickets/<ID>/tests-evidences/planner-facts.md`` and prints its path with a one-line summary (LV-P0-06,
+        TKT-3); ``--stdout`` prints the page instead and writes nothing. Wrong arguments print the usage and exit 2,
+        and a
+        folder outside a repository exits 1. The page is written by ``PlannerFacts`` of
+        ``erp_harness.tickets.planning``.
     """
 
     USAGE: ClassVar[str] = "usage: planner_facts.py --ticket <ID> [--stdout]"

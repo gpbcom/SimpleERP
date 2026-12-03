@@ -4,9 +4,10 @@ from __future__ import annotations
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
@@ -56,7 +57,7 @@ class TicketReads:
     # Publicly Exposed Methods #
     ############################
 
-    def status(self, top: Path, ticket: str) -> Dict[str, object]:
+    def status(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the integrated task IDs and the last integrated tree.
 
         Args:
@@ -64,7 +65,7 @@ class TicketReads:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The ticket, its integrated tasks, its last tree and its own files.
+            JsonTypes.Object: The ticket, its integrated tasks, its last tree and its own files.
         """
         state = self.states.load_state(top, ticket)
         integrated = self.states.integrated_ids(state)
@@ -78,9 +79,9 @@ class TicketReads:
             self.logger.debug("%d tasks of %s are committed on %s.", len(committed), ticket, branch)
         return {
             "ticket": ticket,
-            "integrated": integrated,
+            "integrated": list(integrated),
             "tree": state.get("tree") or "",
-            "paths": self.states.ticket_paths(state, ticket),
+            "paths": list(self.states.ticket_paths(state, ticket)),
         }
 
     def diff(self, top: Path, ticket: str, from_tree: Optional[str], name_only: bool) -> str:

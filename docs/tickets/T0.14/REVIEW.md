@@ -23,10 +23,10 @@
 
 ## Look at first
 
-- Company isolation: read `backend/services/platform/src/erp_platform/api/http/app_builder.py` (`build`) line by line. The middleware gets `public_paths` from config and matches them exactly, so `/v1/health` is the only open path. The middleware sits outside the exception handlers, so an unknown path without a company is refused (400), not answered 404.
-- The refusal catalogue lookup (`_refusal_codes_path`, lines 65 to 70) and `backend/services/platform/Dockerfile:24`. The fallback path exists only in the source tree, and the image depends on the extra COPY (K20).
-- The secret path: `backend/services/platform/src/erp_platform/api/http/problem_handler.py`. The body is clean. Under real uvicorn, though, Starlette re-raises after the 500 handler, so the traceback with its message reaches uvicorn's log (see follow-ups).
-- The image: `backend/services/platform/Dockerfile` and `backend/services/platform/tests/image/test_image.py`. It runs as non-root uid 10001 and copies only `sdk/pyproject.toml` from the SDK, enough for `--locked`.
+- Company isolation: read `backend/platform/src/erp_platform/api/http/app_builder.py` (`build`) line by line. The middleware gets `public_paths` from config and matches them exactly, so `/v1/health` is the only open path. The middleware sits outside the exception handlers, so an unknown path without a company is refused (400), not answered 404.
+- The refusal catalogue lookup (`_refusal_codes_path`, lines 65 to 70) and `backend/platform/Dockerfile:24`. The fallback path exists only in the source tree, and the image depends on the extra COPY (K20).
+- The secret path: `backend/platform/src/erp_platform/api/http/problem_handler.py`. The body is clean. Under real uvicorn, though, Starlette re-raises after the 500 handler, so the traceback with its message reaches uvicorn's log (see follow-ups).
+- The image: `backend/platform/Dockerfile` and `backend/platform/tests/image/test_image.py`. It runs as non-root uid 10001 and copies only `sdk/pyproject.toml` from the SDK, enough for `--locked`.
 
 ## Assumptions accepted
 

@@ -17,19 +17,20 @@ from erp_ci.commands.ci_command import CiCommand
 class FixPullRequestCommand(CiCommand):
     """The command ``fix_pull_request.py``: the fix branch and its draft pull request (UC-F25-10, BR-F25-05).
 
-    Usage:
-        python3 .github/scripts/agent_fix/fix_pull_request.py branch --repo <owner/name> --issue <n> --base develop
-        python3 .github/scripts/agent_fix/fix_pull_request.py open --repo <owner/name> --issue <n> --branch <name>
-            --base develop --red-record <file> --green-record <file> --run-url <url>
-
-    ``branch`` creates or reuses ``bugfix/GH-<n>-<slug>`` from the base. ``open`` opens the fix as a draft pull
-    request to the base, or updates the one already open. It prints ``branch: <name>`` or ``pull-request: <n>`` and
-    appends ``branch=`` or ``number=`` to ``$GITHUB_OUTPUT``. Records that do not prove the fix end it with exit
-    code 2, before any write. It never merges, never marks ready and never labels.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
+
+    Notes:
+        - Usage, one command per line:
+          python3 .github/scripts/agent_fix/fix_pull_request.py branch --repo <owner/name> --issue <n> --base develop
+          python3 .github/scripts/agent_fix/fix_pull_request.py open --repo <owner/name> --issue <n> --branch <name>
+            --base develop --red-record <file> --green-record <file> --run-url <url>
+        - ``branch`` creates or reuses ``bugfix/GH-<n>-<slug>`` from the base. ``open`` opens the fix as
+          a draft pull request to the base, or updates the one already open. It prints ``branch:
+          <name>`` or ``pull-request: <n>`` and appends ``branch=`` or ``number=`` to
+          ``$GITHUB_OUTPUT``. Records that do not prove the fix end it with exit code 2, before any
+          write. It never merges, never marks ready and never labels.
     """
 
     DESCRIPTION: ClassVar[str] = "Create the fix branch of an issue and open its draft pull request (UC-F25-10)."

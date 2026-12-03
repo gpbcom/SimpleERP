@@ -82,10 +82,12 @@ class TicketGroups:
         state = self.rule.done.github_state(main)
         issues = state.get("issues", {})
         known = issues.items() if isinstance(issues, dict) else []
-        by_number = {int(v["number"]): k for k, v in known if isinstance(v, dict) and "number" in v}
+        by_number = {int(str(v["number"])): k for k, v in known if isinstance(v, dict) and "number" in v}
         children: Dict[str, List[str]] = {}
         links = state.get("subissues", [])
-        for parent, child in links if isinstance(links, list) else []:
+        for parent, child in (
+            [tuple(pair) for pair in links if isinstance(pair, list)] if isinstance(links, list) else []
+        ):
             children.setdefault(str(parent), []).append(str(child))
         idents: List[str] = []
         for ref in refs:

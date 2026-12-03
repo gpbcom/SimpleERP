@@ -225,7 +225,7 @@
 | --- | --- | --- |
 | ✅ Subprocess | Tests the real command line and exit codes, independent of the real OpenAPI, and fails now for the missing script | A little slower |
 | Import the script | Faster | Skips the command line |
-| Run against `backend/services/platform` | Real data | Breaks when the OpenAPI changes |
+| Run against `backend/platform` | Real data | Breaks when the OpenAPI changes |
 
 **Trade-off:** A small speed cost.
 

@@ -5,9 +5,10 @@ import json
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.plan_graph import PlanGraph
 from erp_harness.plans.plan_interfaces import PlanInterfaces
 from erp_harness.tickets.ticket_screens import TicketScreens
@@ -52,12 +53,12 @@ class PlanChecker:
     # Internal Helpers Methods #
     ############################
 
-    def _check_screens(self, path: Path, tasks: List[Dict[str, object]]) -> List[str]:
+    def _check_screens(self, path: Path, tasks: List[JsonTypes.Object]) -> List[str]:
         """Check that a ticket that changes a front end and lists screens has a Playwright test task for them.
 
         Args:
             path (Path): The ``PLAN.md``.
-            tasks (List[Dict[str, object]]): Its tasks.
+            tasks (List[JsonTypes.Object]): Its tasks.
 
         Returns:
             List[str]: The problem found, or nothing.

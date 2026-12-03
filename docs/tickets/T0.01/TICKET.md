@@ -11,7 +11,7 @@
 
 ## What it delivers
 
-- Every folder of the D438 layout, each with a README saying what it holds, as [Repository layout](../../technical/architecture/repository-layout.md): `backend/models`, `backend/shared`, `backend/services`, `frontend/backoffice`, `frontend/mobile`, `frontend/packages`, `plugins`, `sdk`, `infra/compose`, `infra/helm`, `infra/terraform`, `packs/countries`, `packs/sectors`.
+- Every folder of the D438 layout, each with a README saying what it holds, as [Repository layout](../../technical/architecture/repository-layout.md): `backend/models`, `backend/shared`, `backend`, `frontend/backoffice`, `frontend/mobile`, `frontend/packages`, `plugins`, `sdk`, `infra/compose`, `infra/helm`, `infra/terraform`, `packs/countries`, `packs/sectors`.
 - The uv workspace members (Python 3.13), as [D406 Back end](../../specs/06-decisions/technical/d406-back-end.md) and the "Mono-repo" section of AGENT.md.
 - The pnpm workspace (`package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, Node 22), as [D407 Front end](../../specs/06-decisions/technical/d407-front-end.md).
 - [Configuration](../../technical/architecture/configuration.md) and the README updated.

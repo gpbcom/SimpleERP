@@ -34,7 +34,7 @@ class TestChecksReadmes:
                 ["backend", "backend/shared", "backend/shared/outbox"],
             ),
             (["backend/shared/outbox/README.md"], ["backend", "backend/shared", "backend/shared/outbox"]),
-            (["backend/services/sales/src/erp_sales/x.py"], ["backend"]),
+            (["backend/sales/src/erp_sales/x.py"], ["backend"]),
             (["README.md", "docs/technical/page.md", ".claude/skills/readme/SKILL.md"], []),
         ],
         ids=["code", "readme", "folder-without-readme", "left-out"],

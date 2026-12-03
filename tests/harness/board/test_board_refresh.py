@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Dict, List
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.roadmap_gantt.helpers import make_roadmap_repo, run_script
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -19,7 +20,7 @@ EXPECTED = (
 )
 
 
-def expected_issues(repo: Path) -> Dict[str, List[object]]:
+def expected_issues(repo: Path) -> Dict[str, List[JsonTypes.Value]]:
     """Return what the board would write for each phase, epic and ticket of ``repo``."""
     result = subprocess.run(
         [sys.executable, "-c", EXPECTED.format(scripts=str(SCRIPTS))],
@@ -32,7 +33,7 @@ def expected_issues(repo: Path) -> Dict[str, List[object]]:
     return json.loads(result.stdout.strip().splitlines()[-1])
 
 
-def github_as_it_is(repo: Path, tmp_path: Path, changes: Dict[str, Dict[str, object]]) -> Path:
+def github_as_it_is(repo: Path, tmp_path: Path, changes: Dict[str, JsonTypes.Object]) -> Path:
     """Write the state of a bootstrapped board and a ``gh`` stand-in that lists its issues, ``changes`` applied."""
     expected = expected_issues(repo)
     issues, listed = {}, []

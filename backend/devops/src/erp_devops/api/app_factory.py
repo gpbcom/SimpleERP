@@ -12,33 +12,33 @@ from fastapi import FastAPI
 
 # First-party imports
 from erp_devops.api.app_lifespan import AppLifespan
-from erp_devops.api.exception_handlers.operation_problem_handler import OperationProblemHandler
-from erp_devops.api.mcp.copy_mcp_server import CopyMcpServer
+from erp_devops.api.copy_mcp_servers.copy_mcp_server import CopyMcpServer
+from erp_devops.api.exception_handlers.run_problem_handler import RunProblemHandler
 from erp_devops.api.v1.audit.audit_router import router as audit_router
 from erp_devops.api.v1.budgets.budgets_router import BudgetsRouter
-from erp_devops.api.v1.copies.copies_router import CopiesRouter
+from erp_devops.api.v1.copies.copy_router import CopiesRouter
 from erp_devops.api.v1.costs.costs_router import CostsRouter
+from erp_devops.api.v1.devops_agent_rights.devops_agent_rights_router import router as agent_rights_router
+from erp_devops.api.v1.devops_agent_runs.devops_agent_run_router import router as agent_run_router
 from erp_devops.api.v1.health import router as health_router
-from erp_devops.api.v1.intake.requests import router as requests_router
-from erp_devops.api.v1.intake.user_features import router as user_features_router
-from erp_devops.api.v1.intake.user_tickets import router as user_tickets_router
 from erp_devops.api.v1.quality.quality_router import QualityRouter
-from erp_devops.api.v1.rights.agent_rights_router import router as agent_rights_router
-from erp_devops.api.v1.runs.agent_run_router import router as agent_run_router
-from erp_devops.models.config.devops_config import DevopsConfig
-from erp_devops.service.agent_rights.agent_rights_service import AgentRightsService
-from erp_devops.service.agent_run.agent_run_service import AgentRunService
-from erp_devops.service.audit.audit_service import AuditService
-from erp_devops.service.budgets.budget_services import BudgetServices
-from erp_devops.service.configuration.configuration_service import ConfigurationService
-from erp_devops.service.configuration.exceptions import SEDevopsConfigInvalidError
-from erp_devops.service.copies.copy_services import CopyServices
-from erp_devops.service.health.health_service import HealthService
-from erp_devops.service.log.log_service import LogService
-from erp_devops.service.request.request_service import RequestService
-from erp_devops.service.ticket_draft.ticket_draft_service import TicketDraftService
-from erp_devops.service.user_feature.user_feature_service import UserFeatureService
-from erp_devops.service.user_ticket.user_ticket_service import UserTicketService
+from erp_devops.api.v1.requests.requests import router as requests_router
+from erp_devops.api.v1.user_features.user_features import router as user_features_router
+from erp_devops.api.v1.user_tickets.user_tickets import router as user_tickets_router
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
+from erp_devops.service.assemblies.budget_services import BudgetServices
+from erp_devops.service.assemblies.copy_services import CopyServices
+from erp_devops.service.audit.audit import AuditService
+from erp_devops.service.configuration.configuration import ConfigurationService
+from erp_devops.service.devops_agent_rights.devops_agent_rights import DevopsAgentRightsService
+from erp_devops.service.devops_agent_run.devops_agent_run import DevopsAgentRunService
+from erp_devops.service.devops_config.exceptions.devops_config_errors import SEDevopsConfigInvalidError
+from erp_devops.service.health.health import HealthService
+from erp_devops.service.log.log import LogService
+from erp_devops.service.request.request import RequestService
+from erp_devops.service.ticket_draft.ticket_draft import TicketDraftService
+from erp_devops.service.user_feature.user_feature import UserFeatureService
+from erp_devops.service.user_ticket.user_ticket import UserTicketService
 
 
 class AppFactory:
@@ -161,7 +161,7 @@ class AppFactory:
         )
         services = CopyServices(copies, self.logger)
         mcp_server = CopyMcpServer(services.read_service, self.logger)
-        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(self.logger, mcp_server), openapi_tags=self.TAGS)
+        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(mcp_server, self.logger), openapi_tags=self.TAGS)
         sanitiser_path = self._locate(self.config.intake.sanitiser_catalog_path)
         intake = self.config.intake.model_copy(
             update={
@@ -176,11 +176,11 @@ class AppFactory:
         application.state.user_ticket_service = UserTicketService(intake, github, logger=self.logger)
         application.state.user_feature_service = UserFeatureService(intake, github, logger=self.logger)
         application.state.ticket_draft_service = TicketDraftService(intake, logger=self.logger)
-        OperationProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
+        RunProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
         store = self.config.store
         application.state.audit_service = AuditService(store, logger=self.logger)
-        application.state.agent_rights_service = AgentRightsService(store, logger=self.logger)
-        application.state.agent_run_service = AgentRunService(store, logger=self.logger)
+        application.state.agent_rights_service = DevopsAgentRightsService(store, logger=self.logger)
+        application.state.agent_run_service = DevopsAgentRunService(store, logger=self.logger)
         budgets = BudgetServices(store, self.config.budgets, self.config.quality, self.logger)
         application.state.budget_service = budgets.budget_service
         routers = (

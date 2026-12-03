@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 import re
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, Set, Tuple
+from typing import ClassVar, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.plan_graph import PlanGraph
 
 
@@ -40,11 +41,11 @@ class PlanInterfaces:
     # Internal Helpers Methods #
     ############################
 
-    def _creates_modules(self, task: Dict[str, object]) -> List[str]:
+    def _creates_modules(self, task: JsonTypes.Object) -> List[str]:
         """Return the Python or TypeScript source modules a task changes, its tests left out.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
 
         Returns:
             List[str]: The paths of the modules.
@@ -53,11 +54,11 @@ class PlanInterfaces:
         names = [f for f in files if isinstance(f, str)] if isinstance(files, list) else []
         return [f for f in names if f.endswith(self.MODULE_SUFFIXES) and not self.TEST_FILE.search(f)]
 
-    def _pinned(self, task: Dict[str, object]) -> bool:
+    def _pinned(self, task: JsonTypes.Object) -> bool:
         """Tell whether a task pins its interface, and its brief carries it to the worker.
 
         Args:
-            task (Dict[str, object]): The task.
+            task (JsonTypes.Object): The task.
 
         Returns:
             bool: ``True`` when the interface is written and its brief holds it.
@@ -75,11 +76,11 @@ class PlanInterfaces:
     # Publicly Exposed Methods #
     ############################
 
-    def check_interfaces(self, tasks: List[Dict[str, object]]) -> List[str]:
+    def check_interfaces(self, tasks: List[JsonTypes.Object]) -> List[str]:
         """Check that each implementer that creates modules, and each test-writer of its tests, pins its interface.
 
         Args:
-            tasks (List[Dict[str, object]]): The tasks of the plan.
+            tasks (List[JsonTypes.Object]): The tasks of the plan.
 
         Returns:
             List[str]: The problems found.

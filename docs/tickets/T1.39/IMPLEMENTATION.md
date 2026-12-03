@@ -55,7 +55,7 @@ K04 reported "a parametrized test that a broken devops service is skipped". The 
 
 ## <a id="d3"></a>D3: How an unsupported operation is refused
 
-**Chosen:** a private `_not_supported(operation) -> NoReturn` on each base · **Where:** [`base_service.py:42`](../../../backend/shared/entities/src/erp_entities/service/base_service.py#L42), [`base_repository.py:40`](../../../backend/shared/entities/src/erp_entities/storage/base_repository.py#L40) · **Source:** PLAN.md
+**Chosen:** a private `_not_supported(operation) -> NoReturn` on each base · **Where:** [`base_service.py:42`](../../../backend/shared/entities/src/erp_entities/service/base.py#L42), [`base_repository.py:40`](../../../backend/shared/entities/src/erp_entities/storage/base.py#L40) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ K04 reported "a parametrized test that a broken devops service is skipped". The 
 
 ## <a id="d4"></a>D4: Shape of `list` and its paging inputs
 
-**Chosen:** `BaseService.list(query) -> CursorPage[ResourceT]`, the cursor and size inside `QueryT`; `BaseRepository.list(query) -> List[RecordT]` · **Where:** [`base_service.py:116`](../../../backend/shared/entities/src/erp_entities/service/base_service.py#L116), [`base_repository.py:114`](../../../backend/shared/entities/src/erp_entities/storage/base_repository.py#L114) · **Source:** PLAN.md
+**Chosen:** `BaseService.list(query) -> CursorPage[ResourceT]`, the cursor and size inside `QueryT`; `BaseRepository.list(query) -> List[RecordT]` · **Where:** [`base_service.py:116`](../../../backend/shared/entities/src/erp_entities/service/base.py#L116), [`base_repository.py:114`](../../../backend/shared/entities/src/erp_entities/storage/base.py#L114) · **Source:** PLAN.md
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ K04 reported "a parametrized test that a broken devops service is skipped". The 
 
 ## <a id="d5"></a>D5: The 405 body
 
-**Chosen:** built from `ErrorCatalog.resolve` of `erp_models`, never from the error's message · **Where:** [`operation_not_supported_handler.py:64-78`](../../../backend/shared/context/src/erp_context/api/problems/operation_not_supported_handler.py#L64-L78) · **Source:** PLAN.md, K09
+**Chosen:** built from `ErrorCatalog.resolve` of `erp_models`, never from the error's message · **Where:** [`operation_not_supported_handler.py:64-78`](../../../backend/shared/context/src/erp_context/api/operation_not_supported_handlers/operation_not_supported_handler.py#L64-L78) · **Source:** PLAN.md, K09
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ K04 reported "a parametrized test that a broken devops service is skipped". The 
 
 ## <a id="d6"></a>D6: Where the new error lives
 
-**Chosen:** one class in one file, [`se_operation_not_supported_error.py`](../../../backend/models/src/erp_models/exceptions/errors/se_operation_not_supported_error.py) · **Source:** PLAN.md, review follow-up
+**Chosen:** one class in one file, [`se_operation_not_supported_error.py`](../../../backend/models/src/erp_models/exceptions/errors/operations/operation_not_supported_errors.py) · **Source:** PLAN.md, review follow-up
 
 | Option | For | Against |
 | --- | --- | --- |

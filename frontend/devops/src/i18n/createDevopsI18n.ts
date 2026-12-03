@@ -33,7 +33,8 @@ function flatten(value: unknown, prefix: string, into: Record<string, string>): 
 function messagesFor(language: string): Record<string, string> {
   const messages: Record<string, string> = {}
   for (const [path, catalogue] of Object.entries(modules)) {
-    if (path.split('/').at(-2) === language) {
+    const match = /\/([^/]+)\/[^/.]+\.([a-z]+)\.json$/.exec(path)
+    if (match && match[1] !== 'agentTeam' && match[2] === language) {
       flatten(catalogue, '', messages)
     }
   }

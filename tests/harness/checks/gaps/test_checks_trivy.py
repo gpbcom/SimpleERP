@@ -20,14 +20,15 @@ import pytest
 from erp_harness.checks.kinds.infra.trivy_checks import TrivyChecks
 from erp_harness.checks.ticket_checks import TicketChecks
 from erp_harness.checks.ticket_verifier import TicketVerifier
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.checks.helpers import ROOT
 from tests.harness.checks.pre_push.path_commands import PathCommands
 from tests.harness.checks.recording_commands import RecordingCommands
 
-FOLDER = "backend/services/sales"
+FOLDER = "backend/sales"
 DOCKERFILE = f"{FOLDER}/Dockerfile"
 SOURCE = f"{FOLDER}/src/erp_sales/app.py"
-IMAGE = re.compile(r"erp-checks-\d+-backend-services-sales:scan")
+IMAGE = re.compile(r"erp-checks-\d+-backend-sales:scan")
 DAEMON_DOWN = "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?"
 
 
@@ -58,7 +59,7 @@ def scan(
     tools: Tuple[str, ...] = ("docker", "trivy"),
     exits: Optional[Dict[str, int]] = None,
     outputs: Optional[Dict[str, str]] = None,
-) -> Tuple[Dict[str, object], List[List[str]]]:
+) -> Tuple[JsonTypes.Object, List[List[str]]]:
     """Scan ``changed`` with stand-ins for ``tools`` alone on the PATH, and return the verdict and the tools' log."""
     root = an_image_folder(tmp_path)
     tools_folder = tmp_path / "bin"
@@ -68,7 +69,7 @@ def scan(
         stand_in(tools_folder, tool, log, (exits or {}).get(tool, 0), (outputs or {}).get(tool, ""))
     checks = TicketChecks("T9.05", root, changed, PathCommands(tools_folder), repository=root)
     TrivyChecks().apply(checks, changed)
-    verdict: Dict[str, object] = {
+    verdict: JsonTypes.Object = {
         "failures": checks.failures,
         "not_applicable": checks.not_applicable,
         "passed": checks.passed,
@@ -141,7 +142,7 @@ class TestChecksTrivy:
         assert log == []
 
     def test_no_change_in_an_image_folder_scans_nothing(self, tmp_path: Path) -> None:
-        verdict, log = scan(tmp_path, ["docs/README.md", "backend/services/README.md"])
+        verdict, log = scan(tmp_path, ["docs/README.md", "backend/README.md"])
         assert verdict["not_applicable"] == ["trivy: no image folder changed (a folder with a Dockerfile)"]
         assert log == []
 

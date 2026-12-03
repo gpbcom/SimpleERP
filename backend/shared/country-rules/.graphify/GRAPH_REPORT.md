@@ -26,7 +26,7 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `CountryRules` --uses--> `CountryPackRepository`  [INFERRED]
-  src/erp_country_rules/service/rules/country_rules.py → src/erp_country_rules/storage/packs/country_pack_repository.py
+  src/erp_country_rules/service/country_rules/country_rules.py → src/erp_country_rules/storage/country_packs/country_pack.py
 
 ## Import Cycles
 - None detected.
@@ -39,7 +39,7 @@
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CountryPackRepository` connect `CountryRules` to `country_rules.py`, `country_pack_repository.py`, `.__init__`, `.get`?**
+- **Why does `CountryPackRepository` connect `CountryRules` to `country_rules.py`, `country_pack.py`, `.__init__`, `.get`?**
   _High betweenness centrality (0.309) - this node is a cross-community bridge._
 - **Why does `CountryRules` connect `CountryRules` to `country_rules.py`, `._find_rule`, `._find_version`, `.value`?**
   _High betweenness centrality (0.286) - this node is a cross-community bridge._

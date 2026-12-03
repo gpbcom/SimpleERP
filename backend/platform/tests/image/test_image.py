@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 import pytest
+from pydantic import JsonValue
 
 
 @pytest.mark.timeout(900)
@@ -151,7 +152,7 @@ class TestImage:
     def test_a_call_without_a_company_is_refused_as_problem_json(self, container: Tuple[str, int]) -> None:
         self.wait_for_health(container[1])
         status, content_type, body = self.get(container[1], "/v1/anything")
-        problem: Dict[str, object] = json.loads(body)
+        problem: Dict[str, JsonValue] = json.loads(body)
         assert status >= 400
         assert content_type.startswith("application/problem+json")
         assert "code" in problem

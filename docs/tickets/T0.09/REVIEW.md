@@ -23,9 +23,9 @@ The checks pass on the ticket's own tree: tests-evidences/ruff-check.txt, ruff-f
 
 ## Look at first
 
-- **Where company isolation is enforced, read line by line:** `backend/shared/context/src/erp_context/service/rights/rights_service.py` (`decide`: the company check comes first, then deny wins, then the default refusal) and `backend/shared/context/src/erp_context/api/middleware/company_context_middleware.py` (`__call__`: lifespan passes, other non-http scopes are refused, public paths are matched exactly, and the context is released in `finally`).
+- **Where company isolation is enforced, read line by line:** `backend/shared/context/src/erp_context/service/rights/rights.py` (`decide`: the company check comes first, then deny wins, then the default refusal) and `backend/shared/context/src/erp_context/api/company_contexts/company_context_middleware.py` (`__call__`: lifespan passes, other non-http scopes are refused, public paths are matched exactly, and the context is released in `finally`).
 - **Where identity is trusted:** the middleware takes `X-Company-Id` and `X-User-Id` from the client and checks no token and no membership. This is safe only behind the gateway, which is out of scope and comes later. The assumption is not written down anywhere yet (follow-up).
-- **The context crosses tasks:** `backend/shared/context/src/erp_context/storage/context/request_context_store.py` uses a ClassVar `ContextVar`. The exception handler runs inside the middleware, so `RefusalHandler` still sees the request id.
+- **The context crosses tasks:** `backend/shared/context/src/erp_context/storage/request_contexts/request_context.py` uses a ClassVar `ContextVar`. The exception handler runs inside the middleware, so `RefusalHandler` still sees the request id.
 - **No secret leaks:** `backend/shared/context/src/erp_context/api/problems/problem_builder.py` fills the body from the catalogue only, never from the exception message or the headers.
 - **Lock:** check that `uv.lock` adds only `erp-context` and its dependencies (fastapi 0.165, starlette, httpx and their own dependencies).
 

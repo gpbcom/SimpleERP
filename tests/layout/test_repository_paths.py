@@ -94,12 +94,35 @@ class TestRepositoryPaths:
         self.write(tmp_path, {self.D576: "The folder backend/services is gone.\n"})
         assert RepositoryPaths(tmp_path).problems() == []
 
-    @pytest.mark.parametrize(
-        "name",
-        ["docs/tickets/T1.1/TICKET.md", "node_modules/pkg/README.md", "frontend/node_modules/pkg/README.md"],
-    )
-    def test_ticket_documents_and_node_modules_are_not_scanned(self, tmp_path: Path, name: str) -> None:
+    @pytest.mark.parametrize("name", ["node_modules/pkg/README.md", "frontend/node_modules/pkg/README.md"])
+    def test_node_modules_are_not_scanned(self, tmp_path: Path, name: str) -> None:
         self.write(tmp_path, {name: "[x](missing.md) and backend/services/x\n"})
+        assert RepositoryPaths(tmp_path).problems() == []
+
+    def test_downloaded_terraform_providers_are_not_scanned(self, tmp_path: Path) -> None:
+        name = "infra/terraform/aws/.terraform/providers/x/README.md"
+        self.write(tmp_path, {name: "[x](missing.md)\n"})
+        assert RepositoryPaths(tmp_path).problems() == []
+
+    def test_the_record_of_the_move_in_its_own_ticket_is_not_reported(self, tmp_path: Path) -> None:
+        self.write(tmp_path, {"docs/tickets/T1.44/PROGRESS.md": "Work in backend/services/x today.\n"})
+        assert RepositoryPaths(tmp_path).problems() == []
+
+    def test_a_retired_path_in_another_ticket_is_still_reported(self, tmp_path: Path) -> None:
+        self.write(tmp_path, {"docs/tickets/T1.45/PROGRESS.md": "Work in backend/services/x today.\n"})
+        self.only_problem(tmp_path, "docs/tickets/T1.45/PROGRESS.md")
+
+    def test_a_ticket_document_naming_a_retired_path_is_a_problem(self, tmp_path: Path) -> None:
+        self.write(tmp_path, {"docs/tickets/T1.1/TICKET.md": "Work in backend/services/x today.\n"})
+        self.only_problem(tmp_path, "docs/tickets/T1.1/TICKET.md")
+
+    def test_a_ticket_document_stating_the_move_passes(self, tmp_path: Path) -> None:
+        text = "backend/services/devops moved to backend/devops.\n"
+        self.write(tmp_path, {"docs/tickets/T1.1/TICKET.md": text})
+        assert RepositoryPaths(tmp_path).problems() == []
+
+    def test_a_dead_link_in_a_ticket_document_is_not_reported(self, tmp_path: Path) -> None:
+        self.write(tmp_path, {"docs/tickets/T1.1/TICKET.md": "[x](missing.md)\n"})
         assert RepositoryPaths(tmp_path).problems() == []
 
     def test_the_repository_names_no_dead_path(self) -> None:

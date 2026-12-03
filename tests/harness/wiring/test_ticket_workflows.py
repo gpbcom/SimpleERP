@@ -240,8 +240,8 @@ class TestTicketWorkflows:
         [
             ("tests", False),
             ("backend/models/tests", False),
-            ("backend/services/platform/tests/image/test_image.py", True),
-            ("backend/services/platform/Dockerfile", True),
+            ("backend/platform/tests/image/test_image.py", True),
+            ("backend/platform/Dockerfile", True),
             ("frontend/backoffice/Dockerfile", True),
             ("infra/compose/Containerfile.dev", True),
             ("Makefile", True),

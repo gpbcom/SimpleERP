@@ -77,7 +77,7 @@ class TestAuditEntry:
         ("name", "default"),
         [("decision", AuditDecision.ALLOWED), ("repository", None), ("request", None), ("actor", None)],
     )
-    def test_none_becomes_the_default(self, name: str, default: object) -> None:
+    def test_none_becomes_the_default(self, name: str, default: JsonValue) -> None:
         values = self.minimal_fields()
         values[name] = None
         assert getattr(AuditEntry.model_validate(values), name) == default

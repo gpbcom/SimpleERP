@@ -57,7 +57,7 @@ class TestCheckPlanScreens:
         assert result.stdout == "", result.stdout
 
     @pytest.mark.parametrize(
-        "test_file", ["frontend/backoffice/src/views/Pipeline.spec.ts", "backend/services/customers/tests/e2e/x.py"]
+        "test_file", ["frontend/backoffice/src/views/Pipeline.spec.ts", "backend/customers/tests/e2e/x.py"]
     )
     def test_a_front_end_plan_without_playwright_tests_is_refused(self, tmp_path: Path, test_file: str) -> None:
         result = self.plan(self.ticket_root(tmp_path), FRONT_END, self.front_end_work(test_file))

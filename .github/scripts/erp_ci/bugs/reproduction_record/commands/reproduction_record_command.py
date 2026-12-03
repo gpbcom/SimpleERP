@@ -14,21 +14,21 @@ from erp_ci.commands.ci_command import CiCommand
 class ReproductionRecordCommand(CiCommand):
     """The command ``reproduction_record.py``: write the record of a reproduced bug (E-F25-07).
 
-    Usage:
-        python3 .github/scripts/bugs/reproduction_record.py --request <number> --commit <sha> --root <folder>
-            --reproduction <file> --out <file> [--cause <file>]
-
-    It reads the result of the reproduce agent and, for a reproduced bug, the result of the root-cause agent. It checks
-    them, then writes the record JSON to ``--out``. Every cause location (a path relative to ``--root``, a line within
-    the file) and every cited specification page must exist in the checkout, so that a cause is really located in the
-    code. A reproduced bug with no ``--cause`` file records the cause ``unknown``. On a refusal it writes nothing and
-    prints one sentence on stderr, with exit code 1. It never calls the network and writes nothing but ``--out``.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        - Usage, one command per line:
+          python3 .github/scripts/bugs/reproduction_record.py --request <number> --commit <sha> --root <folder>
+            --reproduction <file> --out <file> [--cause <file>]
+        - It reads the result of the reproduce agent and, for a reproduced bug, the result of the root-
+          cause agent. It checks them, then writes the record JSON to ``--out``. Every cause location (a
+          path relative to ``--root``, a line within the file) and every cited specification page must
+          exist in the checkout, so that a cause is really located in the code. A reproduced bug with no
+          ``--cause`` file records the cause ``unknown``. On a refusal it writes nothing and prints one
+          sentence on stderr, with exit code 1. It never calls the network and writes nothing but
+          ``--out``.
         - The record is kept as E-F25-07, UC-F25-08, UC-F25-09, BR-F25-04, BR-F25-06 and BR-F25-13 state it.
         - **A bug excluded for health data records no step and no evidence**, because that data stays out of reach.
     """

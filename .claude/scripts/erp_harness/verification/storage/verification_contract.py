@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.verification.models.exceptions import SEVerificationError
 from erp_harness.verification.storage.verification_git import VerificationGit
 
@@ -52,7 +53,7 @@ class VerificationContract:
     # Publicly Exposed Methods #
     ############################
 
-    def load_contract(self, path: Path) -> Dict[str, object]:
+    def load_contract(self, path: Path) -> JsonTypes.Object:
         """Read a work contract and return it with the keys the verification uses.
 
         Args:
@@ -61,7 +62,7 @@ class VerificationContract:
                 ``acceptance_criteria`` and ``file_ownership``.
 
         Returns:
-            Dict[str, object]: The contract.
+            JsonTypes.Object: The contract.
 
         Raises:
             SEVerificationError: When the contract cannot be read or has a required check with no name or command.
@@ -103,7 +104,7 @@ class VerificationContract:
             "file_ownership": data.get("file_ownership") or {},
         }
 
-    def approved_contract(self, top: Path, path: str) -> Dict[str, object]:
+    def approved_contract(self, top: Path, path: str) -> JsonTypes.Object:
         """Load a contract and refuse it unless it is Approved and its starting commit exists.
 
         Args:
@@ -111,7 +112,7 @@ class VerificationContract:
             path (str): The contract file.
 
         Returns:
-            Dict[str, object]: The contract.
+            JsonTypes.Object: The contract.
 
         Raises:
             SEVerificationError: When the contract is not approved or its starting commit is unknown.
@@ -124,11 +125,11 @@ class VerificationContract:
             raise self._fail("The starting commit of the contract is not a commit of this repository.")
         return contract
 
-    def checks_of(self, contract: Dict[str, object]) -> List[Dict[str, str]]:
+    def checks_of(self, contract: JsonTypes.Object) -> List[Dict[str, str]]:
         """Return the required checks of a loaded contract.
 
         Args:
-            contract (Dict[str, object]): The loaded contract.
+            contract (JsonTypes.Object): The loaded contract.
 
         Returns:
             List[Dict[str, str]]: The checks.
@@ -136,11 +137,11 @@ class VerificationContract:
         value = contract["required_checks"]
         return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
-    def criteria_of(self, contract: Dict[str, object]) -> List[Dict[str, str]]:
+    def criteria_of(self, contract: JsonTypes.Object) -> List[Dict[str, str]]:
         """Return the acceptance criteria of a loaded contract that name one of its required checks.
 
         Args:
-            contract (Dict[str, object]): The loaded contract.
+            contract (JsonTypes.Object): The loaded contract.
 
         Returns:
             List[Dict[str, str]]: The criteria.

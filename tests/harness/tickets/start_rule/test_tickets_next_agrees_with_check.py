@@ -17,6 +17,7 @@ from typing import Callable, Dict, List, Set
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.group.ticket_groups import TicketGroups
 from erp_harness.tickets.start.start_rule import StartRule
 from erp_harness.tickets.start.ticket_graph_file import TicketGraphFile
@@ -75,7 +76,7 @@ def real_graph_repo(base: Path, config: Path) -> List[str]:
     ticket free to start is open, the next one that shares an area with a later free one is at its gate, and every
     other P1 ticket is approved.
     """
-    tickets: Dict[str, Dict[str, object]] = json.loads((repo_root() / TicketGraphFile.GRAPH).read_text("utf-8"))[
+    tickets: Dict[str, JsonTypes.Object] = json.loads((repo_root() / TicketGraphFile.GRAPH).read_text("utf-8"))[
         "tickets"
     ]
     first = sorted((t for t in tickets if t.startswith("T0.")), key=lambda t: int(t.split(".")[1]))

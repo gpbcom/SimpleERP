@@ -4,17 +4,18 @@ from pathlib import Path
 from typing import Dict
 
 import yaml
+from pydantic import JsonValue
 
-from erp_devops.models.config.budgets.budgets_config import BudgetsConfig
-from erp_devops.models.config.budgets.quality_config import QualityConfig
-from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.budgets_configs.budgets_config import BudgetsConfig
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
+from erp_devops.models.quality_configs.quality_config import QualityConfig
 from erp_devops.models.store.store_config import StoreConfig
 
 
 class TestAppYaml:
     CONF_FILE = Path(__file__).resolve().parents[2] / "conf" / "app.yaml"
 
-    def read_mapping(self) -> Dict[str, object]:
+    def read_mapping(self) -> Dict[str, JsonValue]:
         content = yaml.safe_load(self.CONF_FILE.read_text(encoding="utf-8"))
         return content or {}
 

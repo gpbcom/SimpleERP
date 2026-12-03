@@ -12,6 +12,7 @@ from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.team_git import TeamGit
 from erp_harness.team.team_record import TeamRecord
 
@@ -19,20 +20,22 @@ from erp_harness.team.team_record import TeamRecord
 class WorkerChecksCommand(HarnessCommand):
     """The command ``worker_checks.py <run|list>``: the checks a team worker runs, with their exit codes.
 
-    Record each check a team worker runs, with its command, exit code and commit (UC-F25-31, UC-F25-32, BR-F25-25).
-
-    Usage, from a team worktree:
-        python3 .claude/scripts/team/worker_checks.py run  --ticket T1.10 --command "<string>"
-        python3 .claude/scripts/team/worker_checks.py list --ticket T1.10
-
-    ``run`` runs the string through the shell at the worktree root, appends it to the role's ``checks.json`` and exits
-    with the command's own exit code, a failed run recorded too. ``list`` prints the role and its recorded checks.
-
     Attributes:
         PROGRAM (str): The name of the command in its usage.
         record (TeamRecord): The team record.
         git (TeamGit): Runs git.
         logger (Logger): Logger instance.
+
+    Notes:
+        Record each check a team worker runs, with its command, exit code and commit (UC-F25-31, UC-F25-32, BR-F25-25).
+
+        Usage, from a team worktree:
+            python3 .claude/scripts/team/worker_checks.py run  --ticket T1.10 --command "<string>"
+            python3 .claude/scripts/team/worker_checks.py list --ticket T1.10
+
+        ``run`` runs the string through the shell at the worktree root, appends it to the role's ``checks.json`` and
+        exits with the command's own exit code, a failed run recorded too. ``list`` prints the role and its recorded
+        checks.
     """
 
     PROGRAM: ClassVar[str] = "worker_checks.py"
@@ -108,7 +111,7 @@ class WorkerChecksCommand(HarnessCommand):
             return 1
         top = Path(marker["top"])
         completed = subprocess.run(command, shell=True, cwd=top, check=False)
-        entry: Dict[str, object] = {
+        entry: JsonTypes.Object = {
             "command": command,
             "exit_code": completed.returncode,
             "commit": self.git.git(top, "rev-parse", "HEAD")[1].strip(),
@@ -131,7 +134,7 @@ class WorkerChecksCommand(HarnessCommand):
         if marker is None:
             return 1
         top = Path(marker["top"])
-        checks: List[Dict[str, object]] = self.record.read_entries(self.record.checks_path(top, ticket, marker["role"]))
+        checks: List[JsonTypes.Object] = self.record.read_entries(self.record.checks_path(top, ticket, marker["role"]))
         print(json.dumps({"role": marker["role"], "checks": checks}, indent=2))
         return 0
 

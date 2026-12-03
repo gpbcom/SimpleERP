@@ -1,4 +1,4 @@
-$ docker build -f backend/services/devops/Dockerfile -t erp-checks-1264659-backend-services-devops:scan .
+$ docker build -f backend/devops/Dockerfile -t erp-checks-1264659-backend-services-devops:scan .
 (cwd ., on the ticket's own files only)
 
 #0 building with "default" instance using docker driver
@@ -78,19 +78,19 @@ $ docker build -f backend/services/devops/Dockerfile -t erp-checks-1264659-backe
 #22 [build 14/17] COPY backend/shared/testing/pyproject.toml backend/shared/testing/
 #22 CACHED
 
-#23 [build 15/17] COPY backend/services/platform/pyproject.toml backend/services/platform/
+#23 [build 15/17] COPY backend/platform/pyproject.toml backend/platform/
 #23 CACHED
 
-#24 [build 16/17] COPY backend/services/devops/ backend/services/devops/
+#24 [build 16/17] COPY backend/devops/ backend/devops/
 #24 DONE 0.1s
 
 #25 [build 17/17] RUN uv sync --locked --no-dev --package devops --no-editable
 #25 0.311 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
 #25 0.311 Creating virtual environment at: /opt/venv
 #25 0.315 Resolved 49 packages in 2ms
-#25 0.317    Building devops @ file:///repo/backend/services/devops
+#25 0.317    Building devops @ file:///repo/backend/devops
 #25 0.318 warning: `build_system.requires = ["uv-build>=0.12.21,<0.13"]` does not contain the current uv version 0.13.10
-#25 0.333       Built devops @ file:///repo/backend/services/devops
+#25 0.333       Built devops @ file:///repo/backend/devops
 #25 0.423 Downloading pydantic-core (2.2MiB)
 #25 0.516  Downloaded pydantic-core
 #25 0.516 Prepared 17 packages in 201ms
@@ -101,7 +101,7 @@ $ docker build -f backend/services/devops/Dockerfile -t erp-checks-1264659-backe
 #25 0.760  + anyio==4.16.0
 #25 0.760  + click==8.5.1
 #25 0.760  + colorlog==6.12.0
-#25 0.760  + devops==0.1.0 (from file:///repo/backend/services/devops)
+#25 0.760  + devops==0.1.0 (from file:///repo/backend/devops)
 #25 0.760  + fastapi==0.165.0
 #25 0.760  + h11==0.16.0
 #25 0.760  + idna==3.20
@@ -124,7 +124,7 @@ $ docker build -f backend/services/devops/Dockerfile -t erp-checks-1264659-backe
 #28 [runtime 4/6] WORKDIR /app
 #28 DONE 0.1s
 
-#29 [runtime 5/6] COPY backend/services/devops/conf/ conf/
+#29 [runtime 5/6] COPY backend/devops/conf/ conf/
 #29 DONE 0.1s
 
 #30 [runtime 6/6] RUN mkdir -p logs && chown devops /app/logs

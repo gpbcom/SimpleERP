@@ -8,6 +8,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 REPO = "gpbcom/SimpleERP"
 ISSUE = 42
 TITLE = "Add a barcode scanner"
@@ -82,7 +85,7 @@ def push_branch(clone: Path, branch: str, files: Dict[str, str]) -> None:
 
 
 def run_step(
-    tmp_path: Path, clone: Path, branch: str = BRANCH, open_prs: Optional[List[Dict[str, object]]] = None
+    tmp_path: Path, clone: Path, branch: str = BRANCH, open_prs: Optional[List[JsonTypes.Object]] = None
 ) -> Tuple[subprocess.CompletedProcess[str], List[List[str]], str, str]:
     """Run ``spec_pull_request.py`` in ``clone`` with the stand-in gh.
 

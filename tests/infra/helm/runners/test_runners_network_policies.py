@@ -8,6 +8,8 @@ from typing import ClassVar, Dict, List
 import pytest
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="helm is not on the PATH")
 class TestRunnersNetworkPolicies:
@@ -23,12 +25,12 @@ class TestRunnersNetworkPolicies:
         "169.254.0.0/16",
         "100.64.0.0/10",
     ]
-    DNS_PORTS: ClassVar[List[Dict[str, object]]] = [
+    DNS_PORTS: ClassVar[List[JsonTypes.Object]] = [
         {"protocol": "UDP", "port": 53},
         {"protocol": "TCP", "port": 53},
     ]
 
-    def render(self, *options: str) -> List[Dict[str, object]]:
+    def render(self, *options: str) -> List[JsonTypes.Object]:
         result = subprocess.run(
             ["helm", "template", "runners", str(self.CHART), "--namespace", self.NAMESPACE, *options],
             capture_output=True,
@@ -38,7 +40,7 @@ class TestRunnersNetworkPolicies:
         assert result.returncode == 0, result.stderr
         return [document for document in yaml.safe_load_all(result.stdout) if document]
 
-    def policies(self, *options: str) -> Dict[str, Dict[str, object]]:
+    def policies(self, *options: str) -> Dict[str, JsonTypes.Object]:
         documents = self.render(*options)
         return {
             str(document["metadata"]["name"]): document  # type: ignore[index]
@@ -46,25 +48,25 @@ class TestRunnersNetworkPolicies:
             if str(document["kind"]).endswith("NetworkPolicy")
         }
 
-    def spec(self, name: str, *options: str) -> Dict[str, object]:
+    def spec(self, name: str, *options: str) -> JsonTypes.Object:
         return self.policies(*options)[name]["spec"]  # type: ignore[return-value]
 
-    def tcp(self, port: int) -> Dict[str, object]:
+    def tcp(self, port: int) -> JsonTypes.Object:
         return {"protocol": "TCP", "port": port}
 
-    def sorted_ports(self, ports: List[Dict[str, object]]) -> List[Dict[str, object]]:
+    def sorted_ports(self, ports: List[JsonTypes.Object]) -> List[JsonTypes.Object]:
         return sorted(ports, key=lambda entry: (str(entry["protocol"]), str(entry["port"])))
 
-    def dns_peer(self) -> Dict[str, object]:
+    def dns_peer(self) -> JsonTypes.Object:
         return {
             "namespaceSelector": {"matchLabels": {self.NAMESPACE_LABEL: "kube-system"}},
             "podSelector": {"matchLabels": {"k8s-app": "kube-dns"}},
         }
 
-    def ports_of(self, rule: Dict[str, object]) -> List[Dict[str, object]]:
+    def ports_of(self, rule: JsonTypes.Object) -> List[JsonTypes.Object]:
         return self.sorted_ports(rule["ports"])  # type: ignore[arg-type]
 
-    def rule_to(self, rules: List[Dict[str, object]], peer: Dict[str, object]) -> Dict[str, object]:
+    def rule_to(self, rules: List[JsonTypes.Object], peer: JsonTypes.Object) -> JsonTypes.Object:
         matching = [rule for rule in rules if peer in rule.get("to", [])]  # type: ignore[operator]
         assert len(matching) == 1
         return matching[0]
@@ -89,7 +91,7 @@ class TestRunnersNetworkPolicies:
         assert spec["policyTypes"] == ["Egress"]
 
     def test_a_runner_may_reach_dns_and_the_proxy_and_nothing_else(self) -> None:
-        rules: List[Dict[str, object]] = self.spec("runners-runner-egress")["egress"]  # type: ignore[assignment]
+        rules: List[JsonTypes.Object] = self.spec("runners-runner-egress")["egress"]  # type: ignore[assignment]
         assert len(rules) == 2
         dns = self.rule_to(rules, self.dns_peer())
         assert self.ports_of(dns) == self.sorted_ports(self.DNS_PORTS)
@@ -106,7 +108,7 @@ class TestRunnersNetworkPolicies:
         assert sorted(spec["policyTypes"]) == ["Egress", "Ingress"]  # type: ignore[type-var,arg-type]
 
     def test_the_proxy_takes_connections_only_from_runners_and_the_controller_namespace(self) -> None:
-        rules: List[Dict[str, object]] = self.spec("runners-egress-proxy")["ingress"]  # type: ignore[assignment]
+        rules: List[JsonTypes.Object] = self.spec("runners-egress-proxy")["ingress"]  # type: ignore[assignment]
         peers = [peer for rule in rules for peer in rule["from"]]  # type: ignore[attr-defined]
         assert sorted(peers, key=str) == sorted(
             [
@@ -118,12 +120,12 @@ class TestRunnersNetworkPolicies:
         assert all(rule["ports"] == [self.tcp(3128)] for rule in rules)
 
     def test_the_proxy_reaches_dns_and_the_internet_except_private_ranges_on_443(self) -> None:
-        rules: List[Dict[str, object]] = self.spec("runners-egress-proxy")["egress"]  # type: ignore[assignment]
+        rules: List[JsonTypes.Object] = self.spec("runners-egress-proxy")["egress"]  # type: ignore[assignment]
         assert len(rules) == 2
         dns = self.rule_to(rules, self.dns_peer())
         assert self.ports_of(dns) == self.sorted_ports(self.DNS_PORTS)
         internet = next(rule for rule in rules if rule is not dns)
-        peers: List[Dict[str, Dict[str, object]]] = internet["to"]  # type: ignore[assignment]
+        peers: List[Dict[str, JsonTypes.Object]] = internet["to"]  # type: ignore[assignment]
         assert len(peers) == 1
         assert peers[0]["ipBlock"]["cidr"] == "0.0.0.0/0"
         assert sorted(peers[0]["ipBlock"]["except"]) == sorted(self.DENIED)  # type: ignore[type-var,arg-type]
@@ -131,15 +133,15 @@ class TestRunnersNetworkPolicies:
 
     def test_an_ai_gateway_port_is_allowed_on_the_proxy_egress(self) -> None:
         options = ["--set", "aiGateway.host=gateway.example.org", "--set", "aiGateway.port=8443"]
-        rules: List[Dict[str, object]] = self.spec("runners-egress-proxy", *options)["egress"]  # type: ignore[assignment]
+        rules: List[JsonTypes.Object] = self.spec("runners-egress-proxy", *options)["egress"]  # type: ignore[assignment]
         ports = [entry["port"] for rule in rules for entry in rule["ports"] if entry["protocol"] == "TCP"]  # type: ignore[attr-defined]
         assert 8443 in ports
         assert 443 in ports
 
     def test_the_proxy_port_is_the_same_in_both_policies(self) -> None:
         options = ["--set", "egressProxy.port=3129"]
-        runner: List[Dict[str, object]] = self.spec("runners-runner-egress", *options)["egress"]  # type: ignore[assignment]
+        runner: List[JsonTypes.Object] = self.spec("runners-runner-egress", *options)["egress"]  # type: ignore[assignment]
         proxy = self.rule_to(runner, {"podSelector": {"matchLabels": {self.ROLE: "egress-proxy"}}})
         assert proxy["ports"] == [self.tcp(3129)]
-        ingress: List[Dict[str, object]] = self.spec("runners-egress-proxy", *options)["ingress"]  # type: ignore[assignment]
+        ingress: List[JsonTypes.Object] = self.spec("runners-egress-proxy", *options)["ingress"]  # type: ignore[assignment]
         assert all(rule["ports"] == [self.tcp(3129)] for rule in ingress)

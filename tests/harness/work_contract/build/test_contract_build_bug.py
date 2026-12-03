@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import Dict, List
+from typing import List
 
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.work_contract.build.helpers import a_task, build, by_id, sample_ticket, tasks_of
 
 
 class TestContractBuildBug:
-    def graph(self) -> List[Dict[str, object]]:
+    def graph(self) -> List[JsonTypes.Object]:
         return [
             a_task("K01", "implementer", ["src/a.py"], done_when="pytest src"),
             a_task("K02", "frontend-implementer", ["frontend/view.vue"], done_when="pnpm test"),

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import inspect
 from logging import getLogger
-from typing import Dict
+from typing import Awaitable, Callable, Dict
 
 import pytest
 
@@ -28,7 +28,7 @@ class TestAsyncRunnable:
     @pytest.mark.parametrize("missing", ["initialize", "run", "close"])
     def test_a_subclass_missing_a_method_cannot_be_instantiated(self, missing: str) -> None:
         """A subclass must define the three lifecycle methods."""
-        methods: Dict[str, object] = {
+        methods: Dict[str, Callable[..., Awaitable[None]]] = {
             name: getattr(RecordingAsyncRunnable, name) for name in ("initialize", "run", "close") if name != missing
         }
         incomplete = type("Incomplete", (AsyncRunnable,), methods)

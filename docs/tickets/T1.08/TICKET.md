@@ -7,11 +7,11 @@
 - **Ticket:** [T1.08](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-08) in [🛣️ P1: DevOps agents](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)
 - **Phase:** [🛣️ P1: DevOps agents](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md)
 - **Sprint:** [S05](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#s05), 15 to 26 Feb 2027: the agents run in the isolated cluster, nothing passes without a maintainer, and a request becomes a USER feature
-- **Epic:** [E1.3 Intake and triage](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#epics): FL-F25-01 and its use cases UC-F25-01 to UC-F25-04 and UC-F25-21, in `backend/services/devops`, `frontend/devops` and `.github`
+- **Epic:** [E1.3 Intake and triage](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#epics): FL-F25-01 and its use cases UC-F25-01 to UC-F25-04 and UC-F25-21, in `backend/devops`, `frontend/devops` and `.github`
 
 ## What it delivers
 
-- The intake API of the closed `devops` service (folder `backend/services/devops`): it takes a bug report and a feature request from the hosted SimpleERP, with a masked screenshot, as [🏗️ DevOps](../../technical/operations/devops.md) and [🏗️ Repository layout](../../technical/architecture/repository-layout.md) place the closed hosted services.
+- The intake API of the closed `devops` service (folder `backend/devops`): it takes a bug report and a feature request from the hosted SimpleERP, with a masked screenshot, as [🏗️ DevOps](../../technical/operations/devops.md) and [🏗️ Repository layout](../../technical/architecture/repository-layout.md) place the closed hosted services.
 - One USER feature with exactly one ticket, labelled `USER-FEATURE-REQUEST` or `USER-REPORTED-BUG`, filed through the intake GitHub App with a sanitised summary and linked to the reporter ([D433](../../specs/06-decisions/f25-devops-agents/d433-user-family-and-labels.md)).
 - The status "received" given back to the reporting customer, in plain words.
 - A possible vulnerability sent to a private security advisory and never to a public issue.
@@ -45,7 +45,7 @@
 
 ## Screens touched
 
-- ➖ No screen: the ticket builds the intake API of `backend/services/devops` and touches no front end. The screens [S-F25-01](../../specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-01-report-a-bug.md) and [S-F25-02](../../specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-02-request-a-feature.md) are built by ticket T1.09.
+- ➖ No screen: the ticket builds the intake API of `backend/devops` and touches no front end. The screens [S-F25-01](../../specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-01-report-a-bug.md) and [S-F25-02](../../specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-02-request-a-feature.md) are built by ticket T1.09.
 
 ## Budgets touched
 
@@ -74,5 +74,5 @@
 
 - The ticket builds on the models and the service skeleton of T1.06; it adds none of its own beyond what the intake API needs.
 - The roadmap row names no performance measure for the API; the 5-second report target and D408's targets of the use cases are kept as the budget.
-- The service lives in the private repository of the closed service; the ticket graph names its folder `backend/services/devops`.
+- The service lives in the private repository of the closed service; the ticket graph names its folder `backend/devops`.
 - The design pages of `docs/technical/` describe the intake only through the DevOps page and the layout; the specification pages above settle the behaviour.

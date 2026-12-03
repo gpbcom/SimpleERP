@@ -5,9 +5,10 @@ from typing import Dict
 
 import pytest
 import yaml
+from pydantic import JsonValue
 
-from erp_devops.models.config.devops_config import DevopsConfig
-from erp_devops.models.config.triage_targets.triage_targets_config import TriageTargetsConfig
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
+from erp_devops.models.triage_targets_configs.triage_targets_config import TriageTargetsConfig
 
 
 class TestAppYamlTriageTargets:
@@ -15,7 +16,7 @@ class TestAppYamlTriageTargets:
     SEVERITIES = ("critical", "high", "normal", "low")
     TARGET_FIELDS = {"acknowledge_within_h", "resolve_within_h", "resolve_at_next_release"}
 
-    def read_mapping(self, path: Path) -> Dict[str, Dict[str, Dict[str, object]]]:
+    def read_mapping(self, path: Path) -> Dict[str, Dict[str, Dict[str, JsonValue]]]:
         content = yaml.safe_load(path.read_text(encoding="utf-8"))
         return content or {}
 
@@ -47,8 +48,8 @@ class TestAppYamlTriageTargets:
     def test_the_file_writes_the_targets_of_the_business_rule(
         self,
         severity: str,
-        acknowledge_within_h: object,
-        resolve_within_h: object,
+        acknowledge_within_h: JsonValue,
+        resolve_within_h: JsonValue,
         resolve_at_next_release: bool,
     ) -> None:
         written = self.read_mapping(self.CONF_FILE)["triage_targets"][severity]

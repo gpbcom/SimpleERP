@@ -2,11 +2,12 @@ from __future__ import annotations
 
 # Standard library imports
 from abc import ABC, abstractmethod
-from logging import Logger, getLogger
-from typing import Optional
+
+# First-party imports
+from erp_devops.lifecycle.runnables.base_runnable import BaseRunnable
 
 
-class Runnable(ABC):
+class Runnable(BaseRunnable, ABC):
     """A synchronous job of the closed service, in three steps: ``initialize``, ``run`` and ``close``.
 
     Attributes:
@@ -17,14 +18,6 @@ class Runnable(ABC):
         - Inputs go to the constructor, and results are read from attributes once ``execute`` has returned.
         - **``close`` must be safe after a failed or partial ``initialize``**, because ``execute`` always calls it.
     """
-
-    def __init__(self, logger: Optional[Logger] = None) -> None:
-        """Create the runnable.
-
-        Args:
-            logger (Optional[Logger]): Logger to use, or one named after this module when it is ``None``.
-        """
-        self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Publicly Exposed Methods #

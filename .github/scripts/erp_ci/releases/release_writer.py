@@ -65,7 +65,11 @@ class ReleaseWriter:
     ############################
 
     def _write_changelog(self, section: str) -> None:
-        """Put the release's section on top of the released ones, below the header and an ``[Unreleased]`` section."""
+        """Put the release's section on top of the released ones, below the header and an ``[Unreleased]`` section.
+
+        Args:
+            section (str): The Markdown section of the release.
+        """
         path = self.root / self.renderer.CHANGELOG
         old = path.read_text(encoding="utf-8") if path.is_file() else self.CHANGELOG_HEADER
         head, _, rest = old.partition("\n## ")

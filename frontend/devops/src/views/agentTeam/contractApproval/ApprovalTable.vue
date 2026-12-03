@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import DataTable, { type DataTableColumn } from '@/components/DataTable.vue'
+import DataTable, { type DataTableColumn } from '@/components/shared/DataTable.vue'
 import CommitId from '@/views/agentTeam/shared/CommitId.vue'
 
 import type { ApprovalContract } from './contractApprovalTypes'

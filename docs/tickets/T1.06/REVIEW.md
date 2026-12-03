@@ -4,11 +4,11 @@
 
 ### What changed
 
-- A new uv package, `devops` (module `erp_devops`), staged in `backend/services/devops`. It is a regular FastAPI application built by `AppFactory.create()`: it configures its logs, then reads `conf/app.yaml` and refuses an invalid file before uvicorn listens. It serves `GET /v1/health`.
+- A new uv package, `devops` (module `erp_devops`), staged in `backend/devops`. It is a regular FastAPI application built by `AppFactory.create()`: it configures its logs, then reads `conf/app.yaml` and refuses an invalid file before uvicorn listens. It serves `GET /v1/health`.
 - It depends on third-party packages only (D388). Its configuration reading (`ConfigFileRepository`, `ConfigService`) and its logging (`LoggingService`) are its own, not the AGPL `erp_config` and `erp_logging`.
 - Pydantic models, each with its own `SE` exceptions: `BugOrFeatureRequest` (E-F25-01), `UserFeature` (E-F25-02), `UserTicket` (E-F25-03), `RequestStatus` (E-F25-09: a shipped request must name its release) and `VulnerabilityCase` (E-F25-12: deadlines only when exploited, no disclosure before a fix).
 - An open-core boundary check, `tests/boundary/`, that CI runs with the service's tests. It fails on a whole-file copy, on 20 consecutive copied lines, on an import of an AGPL package, or on a dependency on an AGPL project.
-- The service joins the root uv workspace (`uv.lock`), so the platform Dockerfile now copies `backend/services/`. The READMEs of `backend/` and `backend/services/` say the service is staged here.
+- The service joins the root uv workspace (`uv.lock`), so the platform Dockerfile now copies `backend/`. The READMEs of `backend/` and `backend/` say the service is staged here.
 
 ### Acceptance criteria
 
@@ -21,8 +21,8 @@
 
 ### What to look at first
 
-- **Where the closed code lands.** `backend/services/devops` carries `license = "LicenseRef-Proprietary"` (`backend/services/devops/pyproject.toml`), and committing this ticket pushes it into `gpbcom/SimpleERP` and `develop`. You approved this with the plan. Confirm you accept it until the private repository exists.
-- **The boundary scanner**, `backend/services/devops/tests/boundary/agpl_boundary_scanner.py`, `offenders()`:
+- **Where the closed code lands.** `backend/devops` carries `license = "LicenseRef-Proprietary"` (`backend/devops/pyproject.toml`), and committing this ticket pushes it into `gpbcom/SimpleERP` and `develop`. You approved this with the plan. Confirm you accept it until the private repository exists.
+- **The boundary scanner**, `backend/devops/tests/boundary/agpl_boundary_scanner.py`, `offenders()`:
   - it skips the closed folder inside the AGPL tree, plus `docs/`, lock files and generated folders;
   - it finds the AGPL tree through `ERP_AGPL_SOURCES`, or else the parent whose `pyproject.toml` is named `simpleerp` (`tests/boundary/helpers.py`);
   - it fails rather than skips when neither is found.
@@ -42,8 +42,8 @@
 
 ### Follow-ups
 
-- Move `backend/services/devops`, its `uv.lock` entry and the platform Dockerfile's `COPY backend/services/` to the private repository before the repository or a release goes public.
-- Platform Dockerfile: copy only each member's `pyproject.toml` instead of all of `backend/services/`.
+- Move `backend/devops`, its `uv.lock` entry and the platform Dockerfile's `COPY backend/` to the private repository before the repository or a release goes public.
+- Platform Dockerfile: copy only each member's `pyproject.toml` instead of all of `backend/`.
 - Devops Dockerfile: it lists the AGPL members by hand, which breaks when another ticket adds one, and pins the uv image by tag. Pin it by digest.
 - Rename the E-F25-01 and E-F25-09 None tests to `test_none_becomes_the_default`, and assert each field's own exception.
 - `test_user_feature.py` and `test_user_ticket.py`: use `Dict` and `Type` from `typing`.

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 import subprocess
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, Optional
+from typing import ClassVar, Optional
 
 # First-party imports
 from erp_harness.hooks.git_guard.git_folder_resolver import GitFolderResolver
@@ -12,6 +12,7 @@ from erp_harness.hooks.git_guard.protected_branch_judge import ProtectedBranchJu
 from erp_harness.hooks.models.pre_tool_use_decision import PreToolUseDecision
 from erp_harness.hooks.pre_tool_use_guard import PreToolUseGuard
 from erp_harness.hooks.shell.bash_command_reader import BashCommandReader
+from erp_harness.models.json_types import JsonTypes
 
 
 class GitGuard(PreToolUseGuard):
@@ -151,11 +152,11 @@ class GitGuard(PreToolUseGuard):
     # Publicly Exposed Methods #
     ############################
 
-    def decide(self, payload: Dict[str, object]) -> Optional[PreToolUseDecision]:
+    def decide(self, payload: JsonTypes.Object) -> Optional[PreToolUseDecision]:
         """Judge the Bash command of a PreToolUse payload.
 
         Args:
-            payload (Dict[str, object]): The payload: ``tool_input.command`` and ``cwd``.
+            payload (JsonTypes.Object): The payload: ``tool_input.command`` and ``cwd``.
 
         Returns:
             Optional[PreToolUseDecision]: The decision, or ``None`` to let the command run.

@@ -58,8 +58,8 @@ class TestStandInAnswer:
             ("headers", {1: "a"}, SEStandInAnswerInvalidHeaders),
         ],
     )
-    def test_rejects_bad_values(self, field: str, value: object, error: Type[Exception]) -> None:
-        data: Dict[str, object] = {field: value}
+    def test_rejects_bad_values(self, field: str, value: JsonValue, error: Type[Exception]) -> None:
+        data: Dict[str, JsonValue] = {field: value}
         with pytest.raises(error):
             StandInAnswer.model_validate(data)
 

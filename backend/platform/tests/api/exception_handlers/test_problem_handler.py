@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 
 from erp_platform.api.exception_handlers.problem_handler import ProblemHandler
-from erp_platform.service.problem.problem_service import ProblemService
+from erp_platform.service.problem.problem import ProblemService
 
 
 class TestProblemHandler:

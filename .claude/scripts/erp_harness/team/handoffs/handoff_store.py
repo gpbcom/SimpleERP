@@ -5,9 +5,10 @@ import json
 from datetime import UTC, datetime
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.handoffs.handoff_validator import HandoffValidator
 from erp_harness.team.handoffs.models.exceptions import SETeamHandoffError
 from erp_harness.team.team_record import TeamRecord
@@ -68,14 +69,14 @@ class HandoffStore:
         folder = self.record.handoffs_dir(top, ticket, role)
         return sorted(folder.glob("*.json")) if folder.is_dir() else []
 
-    def read(self, path: Path) -> Dict[str, object]:
+    def read(self, path: Path) -> JsonTypes.Object:
         """Return the handoff stored at a path.
 
         Args:
             path (Path): The file.
 
         Returns:
-            Dict[str, object]: The handoff.
+            JsonTypes.Object: The handoff.
 
         Raises:
             SETeamHandoffError: When the file is not a JSON object.
@@ -84,19 +85,19 @@ class HandoffStore:
         if not isinstance(loaded, dict):
             self.logger.info("The stored handoff %s is not a JSON object.", path)
             raise SETeamHandoffError(f"The stored handoff {path} is not a JSON object.")
-        handoff: Dict[str, object] = loaded
+        handoff: JsonTypes.Object = loaded
         return handoff
 
-    def write(self, path: Path, handoff: Dict[str, object]) -> None:
+    def write(self, path: Path, handoff: JsonTypes.Object) -> None:
         """Write a handoff at a path.
 
         Args:
             path (Path): The file.
-            handoff (Dict[str, object]): The handoff.
+            handoff (JsonTypes.Object): The handoff.
         """
         path.write_text(json.dumps(handoff, indent=2) + "\n", encoding="utf-8")
 
-    def submit(self, top: Path, ticket: str, file: str) -> Dict[str, object]:
+    def submit(self, top: Path, ticket: str, file: str) -> JsonTypes.Object:
         """Store the handoff of a file as its role's next ``handoffs/<nn>.json``.
 
         Args:
@@ -105,7 +106,7 @@ class HandoffStore:
             file (str): The handoff file the worker wrote.
 
         Returns:
-            Dict[str, object]: The ``role``, ``number`` and ``state`` printed.
+            JsonTypes.Object: The ``role``, ``number`` and ``state`` printed.
 
         Raises:
             SETeamHandoffError: When the file cannot be read or is not a handoff.

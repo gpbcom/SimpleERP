@@ -7,6 +7,7 @@ from typing import Dict, List, Optional, Set
 
 # First-party imports
 from erp_harness.layout.derived_files import DerivedFiles
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -126,7 +127,7 @@ class SharedBranch:
                 return remote_develop
         return self.git.DEVELOP
 
-    def prepare(self, top: Path, ticket: str) -> Dict[str, object]:
+    def prepare(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Put the main checkout on the shared branch and record where the ticket starts (TKT-16).
 
         Args:
@@ -134,7 +135,7 @@ class SharedBranch:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The branch, the home, the base commit, the tree, the integrated tasks and the ticket's
+            JsonTypes.Object: The branch, the home, the base commit, the tree, the integrated tasks and the ticket's
             own files.
 
         Raises:
@@ -186,18 +187,18 @@ class SharedBranch:
             "home": str(home),
             "base": state["base"],
             "tree": state["tree"],
-            "integrated": self.states.integrated_ids(state),
-            "paths": self.states.ticket_paths(state, ticket),
+            "integrated": list(self.states.integrated_ids(state)),
+            "paths": list(self.states.ticket_paths(state, ticket)),
         }
 
-    def follow_develop(self, top: Path) -> Dict[str, object]:
+    def follow_develop(self, top: Path) -> JsonTypes.Object:
         """Move the shared branch to ``origin/develop``, keeping every running ticket's uncommitted work (TKT-16).
 
         Args:
             top (Path): A checkout of the repository.
 
         Returns:
-            Dict[str, object]: Whether the branch moved, its head, and, once moved, the files written (``updated``),
+            JsonTypes.Object: Whether the branch moved, its head, and, once moved, the files written (``updated``),
             the files ``develop`` deleted or moved away that were removed from the checkout (``removed``), the stale
             bytecode and empty folders removed after them (``cleaned``), the derived files written again
             (``derived``), and the open tickets.
@@ -277,9 +278,9 @@ class SharedBranch:
         return {
             "moved": True,
             "head": target,
-            "updated": written,
-            "removed": sorted(removed),
-            "cleaned": cleaned,
-            "derived": derived,
-            "tickets": self.states.open_states(home),
+            "updated": list(written),
+            "removed": list(sorted(removed)),
+            "cleaned": list(cleaned),
+            "derived": list(derived),
+            "tickets": list(self.states.open_states(home)),
         }

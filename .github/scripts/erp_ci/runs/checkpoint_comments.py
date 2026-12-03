@@ -7,9 +7,10 @@ import re
 import subprocess
 from datetime import UTC, datetime
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Optional, cast
+from typing import ClassVar, List, Optional, cast
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.runs.checkpoint_validator import CheckpointValidator
 from erp_ci.runs.models.exceptions import SECheckpointRefused, SECheckpointUnreadable
 from erp_ci.runs.models.stored_checkpoint import StoredCheckpoint
@@ -53,11 +54,11 @@ class CheckpointComments:
     # Internal Helpers Methods #
     ############################
 
-    def _body(self, checkpoint: Dict[str, object]) -> str:
+    def _body(self, checkpoint: JsonTypes.Object) -> str:
         """Render the comment that stores a checkpoint.
 
         Args:
-            checkpoint (Dict[str, object]): The checkpoint.
+            checkpoint (JsonTypes.Object): The checkpoint.
 
         Returns:
             str: The marker, a sentence and the JSON block.
@@ -65,7 +66,7 @@ class CheckpointComments:
         block = json.dumps(checkpoint, indent=2, sort_keys=True)
         return f"{self.MARKER}{checkpoint['run']} -->\n{self.SENTENCE}\n\n```json\n{block}\n```\n"
 
-    def _decode(self, body: str, run: str) -> Dict[str, object]:
+    def _decode(self, body: str, run: str) -> JsonTypes.Object:
         """Read a checkpoint out of a comment.
 
         Args:
@@ -73,7 +74,7 @@ class CheckpointComments:
             run (str): The run the comment is for.
 
         Returns:
-            Dict[str, object]: The validated checkpoint.
+            JsonTypes.Object: The validated checkpoint.
 
         Raises:
             SECheckpointUnreadable: When the comment holds no readable JSON block or an invalid checkpoint.
@@ -112,11 +113,11 @@ class CheckpointComments:
             raise SECheckpointUnreadable(f"GitHub could not be reached: {type(error).__name__}.") from error
         return done.stdout
 
-    def _comments(self) -> List[Dict[str, object]]:
+    def _comments(self) -> List[JsonTypes.Object]:
         """List the comments of the issue, each with its id, body and author login.
 
         Returns:
-            List[Dict[str, object]]: The comments.
+            List[JsonTypes.Object]: The comments.
 
         Raises:
             SECheckpointUnreadable: When the listing cannot be read.
@@ -124,7 +125,7 @@ class CheckpointComments:
         path = f"repos/{self.repo}/issues/{self.issue}/comments?per_page=100"
         text = self._gh(["api", path, "--paginate", "--jq", ".[] | {id, body, login: .user.login}"])
         decoder = json.JSONDecoder()
-        comments: List[Dict[str, object]] = []
+        comments: List[JsonTypes.Object] = []
         position = 0
         try:
             while True:
@@ -133,7 +134,7 @@ class CheckpointComments:
                 if position >= len(text):
                     return comments
                 item, position = decoder.raw_decode(text, position)
-                comments.append(cast(Dict[str, object], item))
+                comments.append(cast(JsonTypes.Object, item))
         except json.JSONDecodeError as error:
             raise SECheckpointUnreadable("The comments of the issue are unreadable: invalid json.") from error
 
@@ -175,11 +176,11 @@ class CheckpointComments:
             return None
         return StoredCheckpoint(mine[0]["id"], self._decode(str(mine[0]["body"]), run))
 
-    def store(self, checkpoint: Dict[str, object], found: Optional[StoredCheckpoint]) -> None:
+    def store(self, checkpoint: JsonTypes.Object, found: Optional[StoredCheckpoint]) -> None:
         """Write a validated checkpoint, as a new comment or in place.
 
         Args:
-            checkpoint (Dict[str, object]): The checkpoint, with its ``saved_at`` set here.
+            checkpoint (JsonTypes.Object): The checkpoint, with its ``saved_at`` set here.
             found (Optional[StoredCheckpoint]): The stored comment id and checkpoint, if any.
 
         Raises:

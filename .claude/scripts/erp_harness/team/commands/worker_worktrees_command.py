@@ -6,10 +6,11 @@ import json
 import sys
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.models.exceptions import SETeamError
 from erp_harness.team.worktrees.team_worktrees import TeamWorktrees
 
@@ -17,23 +18,24 @@ from erp_harness.team.worktrees.team_worktrees import TeamWorktrees
 class WorkerWorktreesCommand(HarnessCommand):
     """The command ``worker_worktrees.py <start|status>``: the worktrees and branches of a ticket's team.
 
-    Give each working role of a ticket's team its own worktree and branch, from the contract's starting commit.
-
-    Applies BR-F25-24 (one role, one worktree, one starting commit), UC-F25-31 (build in isolated worktrees), FL-F25-08
-    and D567. ``start`` reads the facts of an approved work contract, creates one worktree and one branch per role
-    that has tasks, all at the starting commit and never at the latest head, and writes the team record. A second run
-    with the same contract keeps everything (TKT-23).
-
-    Usage:
-        worker_worktrees.py start --ticket <ID> --contract <path>
-        worker_worktrees.py status --ticket <ID>
-
-    It prints its JSON answer, or its error on standard error with exit code 1.
-
     Attributes:
         PROGRAM (str): The name of the command in its usage.
         worktrees (TeamWorktrees): Makes and reads the team's worktrees.
         logger (Logger): Logger instance.
+
+    Notes:
+        Give each working role of a ticket's team its own worktree and branch, from the contract's starting commit.
+
+        Applies BR-F25-24 (one role, one worktree, one starting commit), UC-F25-31 (build in isolated worktrees),
+        FL-F25-08 and D567. ``start`` reads the facts of an approved work contract, creates one worktree and one branch
+        per role that has tasks, all at the starting commit and never at the latest head, and writes the team record. A
+        second run with the same contract keeps everything (TKT-23).
+
+        Usage:
+            worker_worktrees.py start --ticket <ID> --contract <path>
+            worker_worktrees.py status --ticket <ID>
+
+        It prints its JSON answer, or its error on standard error with exit code 1.
     """
 
     PROGRAM: ClassVar[str] = "worker_worktrees.py"
@@ -81,7 +83,7 @@ class WorkerWorktreesCommand(HarnessCommand):
             int: 0, or 1 when the team cannot be made or read.
         """
         args = self._parser().parse_args(argv)
-        result: Dict[str, object]
+        result: JsonTypes.Object
         try:
             if args.command == "start":
                 result = self.worktrees.create(Path.cwd(), args.ticket, args.contract)

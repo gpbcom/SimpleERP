@@ -294,15 +294,15 @@ Catalogue keys (written by K18): triages.title, triages.kpi.count, triages.kpi.n
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/tests/api/duplicatesClient.test.ts`
-- `frontend/devops/tests/api/triagesClient.test.ts`
-- `frontend/devops/tests/api/standInDevops.ts`
+- `frontend/devops/tests/api/duplicates/duplicatesClient.test.ts`
+- `frontend/devops/tests/api/triages/triagesClient.test.ts`
+- `frontend/devops/tests/api/shared/standInDevops.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec eslint tests/api/duplicatesClient.test.ts tests/api/triagesClient.test.ts tests/api/standInDevops.ts` passes, and `pnpm --filter ./frontend/devops exec vitest run tests/api/duplicatesClient.test.ts tests/api/triagesClient.test.ts` fails only because src/api/duplicatesClient.ts and src/api/triagesClient.ts do not exist yet.
 
 **Brief:**
 
-Write the Vitest tests of the two API clients of the DevOps console, before they exist (TKT-4). Prefer real things to mocks: the tests talk to a local stand-in HTTP server, as frontend/backoffice/tests/api/standInPlatform.ts does for the back office.
+Write the Vitest tests of the two API clients of the DevOps console, before they exist (TKT-4). Prefer real things to mocks: the tests talk to a local stand-in HTTP server, as frontend/backoffice/tests/api/platform/standInPlatform.ts does for the back office.
 
 Specifications applied: UC-F25-04 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md and UC-F25-21 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md (a service that does not answer is retried first, then the D122 message), BR-F25-03 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md, BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, E-F25-02 docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md, E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md, and D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md (lists paged on the server).
 
@@ -321,9 +321,9 @@ Files: tests/api/standInDevops.ts exports `startStandInDevops(handlers: Record<s
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/tests/stores/duplicates.test.ts`
-- `frontend/devops/tests/stores/triageBoard.test.ts`
-- `frontend/devops/tests/stores/triageList.test.ts`
+- `frontend/devops/tests/stores/duplicates/duplicates.test.ts`
+- `frontend/devops/tests/stores/triageBoard/triageBoard.test.ts`
+- `frontend/devops/tests/stores/triageList/triageList.test.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec eslint tests/stores/duplicates.test.ts tests/stores/triageBoard.test.ts tests/stores/triageList.test.ts` passes, and `pnpm --filter ./frontend/devops exec vitest run tests/stores` fails only because the stores (and the clients) do not exist yet.
 
@@ -371,10 +371,10 @@ Test the cases of BR-F25-14 (now 2026-11-12 09:00 with targets +4 h and +2 days)
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/tests/composables/useConnection.test.ts`
-- `frontend/devops/tests/components/states/OfflineBanner.spec.ts`
-- `frontend/devops/tests/components/states/PlaceholderRows.spec.ts`
-- `frontend/devops/tests/components/states/LoadProgress.spec.ts`
+- `frontend/devops/tests/composables/connection/useConnection.test.ts`
+- `frontend/devops/tests/components/shared/OfflineBanner.spec.ts`
+- `frontend/devops/tests/components/shared/PlaceholderRows.spec.ts`
+- `frontend/devops/tests/components/shared/LoadProgress.spec.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec eslint tests/composables/useConnection.test.ts tests/components/states` passes, and `pnpm --filter ./frontend/devops exec vitest run tests/composables tests/components/states` fails only because the units under test do not exist yet.
 
@@ -399,8 +399,8 @@ Mount with a minimal createI18n holding connection.lost. Tests are named as sent
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/api/duplicatesClient.ts`
-- `frontend/devops/src/api/types/duplicates.ts`
+- `frontend/devops/src/api/duplicates/duplicatesClient.ts`
+- `frontend/devops/src/api/duplicates/duplicatesTypes.ts`
 - `frontend/devops/package.json`
 - `pnpm-lock.yaml`
 
@@ -426,8 +426,8 @@ Plan change approved by the person on 2026-11-29 (TKT-11): you also own `fronten
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/api/triagesClient.ts`
-- `frontend/devops/src/api/types/triages.ts`
+- `frontend/devops/src/api/triages/triagesClient.ts`
+- `frontend/devops/src/api/triages/triagesTypes.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec vitest run tests/api/triagesClient.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in these two files.
 
@@ -472,10 +472,10 @@ Both take the clock as an argument and read no global time. TSDoc on each export
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/composables/useConnection.ts`
-- `frontend/devops/src/components/states/OfflineBanner.vue`
-- `frontend/devops/src/components/states/PlaceholderRows.vue`
-- `frontend/devops/src/components/states/LoadProgress.vue`
+- `frontend/devops/src/composables/connection/useConnection.ts`
+- `frontend/devops/src/components/shared/OfflineBanner.vue`
+- `frontend/devops/src/components/shared/PlaceholderRows.vue`
+- `frontend/devops/src/components/shared/LoadProgress.vue`
 - `frontend/devops/vite.config.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec vitest run tests/composables tests/components/states` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in these four files.
@@ -502,7 +502,7 @@ Plan change approved by the person on 2026-11-29 (TKT-11): you also own `fronten
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/stores/duplicates.ts`
+- `frontend/devops/src/stores/duplicates/duplicates.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec vitest run tests/stores/duplicates.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in src/stores/duplicates.ts.
 
@@ -522,7 +522,7 @@ State: status ('idle'|'loading'|'ready'|'error'), request, candidates, readOnly,
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/stores/triageBoard.ts`
+- `frontend/devops/src/stores/triageBoard/triageBoard.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec vitest run tests/stores/triageBoard.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in src/stores/triageBoard.ts.
 
@@ -542,7 +542,7 @@ load() asks view 'open', sort 'priority', order 'asc', limit 50; rows sorted by 
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/stores/triageList.ts`
+- `frontend/devops/src/stores/triageList/triageList.ts`
 
 **Done when:** `pnpm --filter ./frontend/devops exec vitest run tests/stores/triageList.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in src/stores/triageList.ts.
 
@@ -562,7 +562,7 @@ State: view, filters (chips by facet), sort, order, rows, total, facets, kpi { c
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/views/intake/DuplicatesView.vue`
+- `frontend/devops/src/views/duplicates/DuplicatesView.vue`
 - `frontend/devops/src/components/duplicates/DuplicateRow.vue`
 
 **Done when:** `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` pass with the two files, and every role, name and text that e2e/intake/duplicates.e2e.ts looks for is rendered by them (checked by K18's Playwright run).
@@ -585,7 +585,7 @@ Use the catalogue keys duplicates.title, duplicates.empty, duplicates.similarity
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/views/intake/TriageBoardView.vue`
+- `frontend/devops/src/views/triageBoard/TriageBoardView.vue`
 - `frontend/devops/src/components/triage/TriageRow.vue`
 - `frontend/devops/src/components/triage/SeveritySelect.vue`
 - `frontend/devops/src/components/triage/TriageBadges.vue`
@@ -612,11 +612,11 @@ The screen shows the service's targets and Late state; it never computes them. U
 
 **Files** (only this task may change them in its wave):
 
-- `frontend/devops/src/views/lists/TriagesListView.vue`
-- `frontend/devops/src/components/triage-list/TriageFacets.vue`
-- `frontend/devops/src/components/triage-list/TriageKpiStrip.vue`
-- `frontend/devops/src/components/triage-list/TriageBulkBar.vue`
-- `frontend/devops/src/components/triage-list/TriageListTable.vue`
+- `frontend/devops/src/views/triages/TriagesListView.vue`
+- `frontend/devops/src/components/triageList/TriageFacets.vue`
+- `frontend/devops/src/components/triageList/TriageKpiStrip.vue`
+- `frontend/devops/src/components/triageList/TriageBulkBar.vue`
+- `frontend/devops/src/components/triageList/TriageListTable.vue`
 
 **Done when:** `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` pass with the five files, and every role, name and text that e2e/lists/triages.e2e.ts looks for is rendered by them (checked by K18's Playwright run).
 
@@ -643,14 +643,14 @@ This ticket's list does not build New triage, Tag, Delete, Export, Ask about thi
 
 - `frontend/devops/src/router/routes.ts`
 - `frontend/devops/src/navigation/items.ts`
-- `frontend/devops/src/locales/en/duplicates.json`
-- `frontend/devops/src/locales/en/triageBoard.json`
-- `frontend/devops/src/locales/en/triages.json`
-- `frontend/devops/src/locales/en/common.json`
-- `frontend/devops/src/locales/fr/duplicates.json`
-- `frontend/devops/src/locales/fr/triageBoard.json`
-- `frontend/devops/src/locales/fr/triages.json`
-- `frontend/devops/src/locales/fr/common.json`
+- `frontend/devops/src/locales/duplicates/duplicates.en.json`
+- `frontend/devops/src/locales/triageBoard/triageBoard.en.json`
+- `frontend/devops/src/locales/triages/triages.en.json`
+- `frontend/devops/src/locales/shared/common.en.json`
+- `frontend/devops/src/locales/duplicates/duplicates.fr.json`
+- `frontend/devops/src/locales/triageBoard/triageBoard.fr.json`
+- `frontend/devops/src/locales/triages/triages.fr.json`
+- `frontend/devops/src/locales/shared/common.fr.json`
 
 **Done when:** `pnpm --filter ./frontend/devops run lint`, `pnpm --filter ./frontend/devops run typecheck` and `pnpm --filter ./frontend/devops run test` pass, and with the images started by `docker compose -f compose.e2e.yaml up -d --build`, `pnpm --filter ./frontend/devops exec playwright test --config e2e/playwright.config.ts e2e/intake/duplicates.e2e.ts e2e/intake/triage-board.e2e.ts e2e/lists/triages.e2e.ts` passes in every project of the config; the stack is stopped afterwards (TKT-27).
 
@@ -749,11 +749,11 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "frontend/devops/tests/api/duplicatesClient.test.ts",
-      "frontend/devops/tests/api/triagesClient.test.ts",
-      "frontend/devops/tests/api/standInDevops.ts"
+      "frontend/devops/tests/api/duplicates/duplicatesClient.test.ts",
+      "frontend/devops/tests/api/triages/triagesClient.test.ts",
+      "frontend/devops/tests/api/shared/standInDevops.ts"
     ],
-    "brief": "Write the Vitest tests of the two API clients of the DevOps console, before they exist (TKT-4). Prefer real things to mocks: the tests talk to a local stand-in HTTP server, as frontend/backoffice/tests/api/standInPlatform.ts does for the back office.\n\nSpecifications applied: UC-F25-04 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md and UC-F25-21 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md (a service that does not answer is retried first, then the D122 message), BR-F25-03 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md, BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, E-F25-02 docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md, E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md, and D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md (lists paged on the server).\n\nModules under test (written by K08 and K09):\n- src/api/duplicatesClient.ts: createDuplicatesClient({ baseUrl, fetch? }) with fetchDuplicates(requestId), linkDuplicate(requestId, ticket) and fileRequest(requestId), calling GET /v1/requests/{request_id}/duplicates, POST /v1/requests/{request_id}/duplicates/{ticket}/link and POST /v1/requests/{request_id}/file. The answers are mapped to camelCase types (src/api/types/duplicates.ts): { requestId, title, readOnly, candidates: [{ ticket, title, similarity, state, linked, unsure }] } and { ticket }.\n- src/api/triagesClient.ts: createTriagesClient({ baseUrl, fetch? }) with listTriages(query: { view?, severity?, state?, ticket?, sort?, order?, cursor?, limit? }) calling GET /v1/triages (limit 50 by default, only the set parameters sent), confirmTriage(ticket) calling POST /v1/triages/{ticket}/confirm, and updateTriage(ticket, change: { severity? , priority?, state? }) calling PATCH /v1/triages/{ticket}. The answers are mapped to camelCase types (src/api/types/triages.ts): items { ticket, title, severity, priority, acknowledgeBy: string | null, resolveBy: string | null, state, flagged, confirmed } and the page { items, total, lateCount, criticalCount, facets, nextCursor, readOnly }.\n- Both clients retry once on a network failure or a 5xx answer, then reject with the error of @simpleerp/api-client's toApiError (ApiProblemError for application/problem+json, ApiUnexpectedResponseError otherwise). A 4xx is never retried.\n\nFiles: tests/api/standInDevops.ts exports `startStandInDevops(handlers: Record<string, (request: { method: string; path: string; query: URLSearchParams; body: unknown }) => { status: number; body?: unknown; contentType?: string }>): Promise<{ url: string; requests: { method: string; path: string; query: URLSearchParams; body: unknown }[]; close(): Promise<void> }>`, where the keys are 'METHOD /path'. K05 imports it with this exact interface. tests/api/duplicatesClient.test.ts and tests/api/triagesClient.test.ts each hold one describe per client: the paths and methods, the mapping of each field, the default limit 50 and the parameters sent, the single retry on a 5xx and a closed connection, no retry on a 4xx, the problem error kept with its code. Name the tests as sentences.",
+    "brief": "Write the Vitest tests of the two API clients of the DevOps console, before they exist (TKT-4). Prefer real things to mocks: the tests talk to a local stand-in HTTP server, as frontend/backoffice/tests/api/platform/standInPlatform.ts does for the back office.\n\nSpecifications applied: UC-F25-04 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md and UC-F25-21 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md (a service that does not answer is retried first, then the D122 message), BR-F25-03 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md, BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, E-F25-02 docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md, E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md, and D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md (lists paged on the server).\n\nModules under test (written by K08 and K09):\n- src/api/duplicatesClient.ts: createDuplicatesClient({ baseUrl, fetch? }) with fetchDuplicates(requestId), linkDuplicate(requestId, ticket) and fileRequest(requestId), calling GET /v1/requests/{request_id}/duplicates, POST /v1/requests/{request_id}/duplicates/{ticket}/link and POST /v1/requests/{request_id}/file. The answers are mapped to camelCase types (src/api/types/duplicates.ts): { requestId, title, readOnly, candidates: [{ ticket, title, similarity, state, linked, unsure }] } and { ticket }.\n- src/api/triagesClient.ts: createTriagesClient({ baseUrl, fetch? }) with listTriages(query: { view?, severity?, state?, ticket?, sort?, order?, cursor?, limit? }) calling GET /v1/triages (limit 50 by default, only the set parameters sent), confirmTriage(ticket) calling POST /v1/triages/{ticket}/confirm, and updateTriage(ticket, change: { severity? , priority?, state? }) calling PATCH /v1/triages/{ticket}. The answers are mapped to camelCase types (src/api/types/triages.ts): items { ticket, title, severity, priority, acknowledgeBy: string | null, resolveBy: string | null, state, flagged, confirmed } and the page { items, total, lateCount, criticalCount, facets, nextCursor, readOnly }.\n- Both clients retry once on a network failure or a 5xx answer, then reject with the error of @simpleerp/api-client's toApiError (ApiProblemError for application/problem+json, ApiUnexpectedResponseError otherwise). A 4xx is never retried.\n\nFiles: tests/api/standInDevops.ts exports `startStandInDevops(handlers: Record<string, (request: { method: string; path: string; query: URLSearchParams; body: unknown }) => { status: number; body?: unknown; contentType?: string }>): Promise<{ url: string; requests: { method: string; path: string; query: URLSearchParams; body: unknown }[]; close(): Promise<void> }>`, where the keys are 'METHOD /path'. K05 imports it with this exact interface. tests/api/duplicatesClient.test.ts and tests/api/triagesClient.test.ts each hold one describe per client: the paths and methods, the mapping of each field, the default limit 50 and the parameters sent, the single retry on a 5xx and a closed connection, no retry on a 4xx, the problem error kept with its code. Name the tests as sentences.",
     "done_when": "`pnpm --filter ./frontend/devops exec eslint tests/api/duplicatesClient.test.ts tests/api/triagesClient.test.ts tests/api/standInDevops.ts` passes, and `pnpm --filter ./frontend/devops exec vitest run tests/api/duplicatesClient.test.ts tests/api/triagesClient.test.ts` fails only because src/api/duplicatesClient.ts and src/api/triagesClient.ts do not exist yet.",
     "wave": 1
   },
@@ -763,9 +763,9 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "frontend/devops/tests/stores/duplicates.test.ts",
-      "frontend/devops/tests/stores/triageBoard.test.ts",
-      "frontend/devops/tests/stores/triageList.test.ts"
+      "frontend/devops/tests/stores/duplicates/duplicates.test.ts",
+      "frontend/devops/tests/stores/triageBoard/triageBoard.test.ts",
+      "frontend/devops/tests/stores/triageList/triageList.test.ts"
     ],
     "brief": "Write the Vitest tests of the three Pinia stores behind the screens, before they exist (TKT-4). Each store uses the real client against the stand-in server tests/api/standInDevops.ts, written by K04 in this wave with this exact interface: `startStandInDevops(handlers: Record<string, (request: { method; path; query: URLSearchParams; body }) => { status: number; body?: unknown; contentType?: string }>): Promise<{ url: string; requests: {...}[]; close(): Promise<void> }>`, keyed 'METHOD /path'. The clients are those of K08 and K09: createDuplicatesClient({ baseUrl }) and createTriagesClient({ baseUrl }), on the API GET /v1/requests/{request_id}/duplicates, POST .../duplicates/{ticket}/link, POST /v1/requests/{request_id}/file, GET /v1/triages, POST /v1/triages/{ticket}/confirm and PATCH /v1/triages/{ticket}.\n\nSpecifications applied: S-F25-04 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md, S-F25-21 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md, S-F25-L11 docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md, UC-F25-04 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md, UC-F25-21 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md, BR-F25-03 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md, BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md, D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md.\n\nStores under test, each built with defineStore and a client given through an `init(client)` action:\n- src/stores/duplicates.ts, useDuplicatesStore: state status ('idle'|'loading'|'ready'|'error'), request, candidates, readOnly, error; actions load(requestId), link(ticket) (the candidate becomes linked; the request is never filed afterwards), file() (sets filedTicket); getters isEmpty, actionsEnabled(online: boolean) (false when offline, readOnly or the candidate is linked).\n- src/stores/triageBoard.ts, useTriageBoardStore: load() asks view=open, sort=priority, order=asc, limit=50; rows sorted by priority; lateCount and criticalCount from the answer; confirm(ticket) and changeSeverity(ticket, severity) replace the row with the answer (targets set or recomputed) and set lastAnnouncement to the change for the aria-live region; actions refused while offline (nothing is queued and no call is sent).\n- src/stores/triageList.ts, useTriageListStore: view, filters (chips), sort and order, selection; load() sends them with limit 50; loadMore() uses nextCursor; clearFilters(); toggle selection; allowedTransitions(selected) as the lifecycle allows (triaged -> acknowledged; acknowledged -> resolved; late -> resolved; resolved -> none), intersected over the selection; updateCell(ticket, { severity } or { priority }) refused for a resolved row; kpi { count, needsAttention }.\nEach file has one describe per store, with tests named as sentences, covering each action, the error status after the client rejects, and the offline refusal.",
     "done_when": "`pnpm --filter ./frontend/devops exec eslint tests/stores/duplicates.test.ts tests/stores/triageBoard.test.ts tests/stores/triageList.test.ts` passes, and `pnpm --filter ./frontend/devops exec vitest run tests/stores` fails only because the stores (and the clients) do not exist yet.",
@@ -790,10 +790,10 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
     "agent": "test-writer",
     "depends_on": [],
     "files": [
-      "frontend/devops/tests/composables/useConnection.test.ts",
-      "frontend/devops/tests/components/states/OfflineBanner.spec.ts",
-      "frontend/devops/tests/components/states/PlaceholderRows.spec.ts",
-      "frontend/devops/tests/components/states/LoadProgress.spec.ts"
+      "frontend/devops/tests/composables/connection/useConnection.test.ts",
+      "frontend/devops/tests/components/shared/OfflineBanner.spec.ts",
+      "frontend/devops/tests/components/shared/PlaceholderRows.spec.ts",
+      "frontend/devops/tests/components/shared/LoadProgress.spec.ts"
     ],
     "brief": "Write the Vitest tests (jsdom, @vue/test-utils) of the pieces the three screens share for their loading and offline states, before they exist (TKT-4).\n\nSpecifications applied: S-F25-04 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md and S-F25-21 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md (Loading: the frame and titles show at once with placeholder rows; within 1 second the data replaces them, and a longer load shows a progress line saying what loads. Offline: a banner says the connection is lost; what is on screen stays visible, every action is disabled and nothing is queued until the connection is back), S-F25-L11 docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md (Loading: the KPI strip, the facets and the table as placeholders), D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md. Mock-ups: docs/specs/04-ux/mockups/src/f25-devops-agents/states/s-f25-04-duplicates-loading-desktop.html, s-f25-04-duplicates-offline-phone.html, s-f25-21-triage-board-loading-desktop.html, s-f25-21-triage-board-offline-phone.html.\n\nUnits under test (written by K11):\n- src/composables/useConnection.ts: `useConnection(): { online: Readonly<Ref<boolean>> }`, from navigator.onLine, updated by the window's online and offline events, the listeners removed when the component's scope ends.\n- src/components/states/OfflineBanner.vue: renders nothing online; offline, a banner with role 'status' and the text of the i18n key connection.lost.\n- src/components/states/PlaceholderRows.vue: props rows (number, default 5) and columns (number); renders that many placeholder table rows with aria-hidden, inside a tbody marked aria-busy.\n- src/components/states/LoadProgress.vue: props label (string) and delayMs (number, default 1000); renders nothing before delayMs, then a progressbar with the accessible name label (use fake timers).\nMount with a minimal createI18n holding connection.lost. Tests are named as sentences.",
     "done_when": "`pnpm --filter ./frontend/devops exec eslint tests/composables/useConnection.test.ts tests/components/states` passes, and `pnpm --filter ./frontend/devops exec vitest run tests/composables tests/components/states` fails only because the units under test do not exist yet.",
@@ -807,8 +807,8 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K04"
     ],
     "files": [
-      "frontend/devops/src/api/duplicatesClient.ts",
-      "frontend/devops/src/api/types/duplicates.ts",
+      "frontend/devops/src/api/duplicates/duplicatesClient.ts",
+      "frontend/devops/src/api/duplicates/duplicatesTypes.ts",
       "frontend/devops/package.json",
       "pnpm-lock.yaml"
     ],
@@ -824,8 +824,8 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K04"
     ],
     "files": [
-      "frontend/devops/src/api/triagesClient.ts",
-      "frontend/devops/src/api/types/triages.ts"
+      "frontend/devops/src/api/triages/triagesClient.ts",
+      "frontend/devops/src/api/triages/triagesTypes.ts"
     ],
     "brief": "Write the API client of the Triage board and the Triages list in frontend/devops, so that tests/api/triagesClient.test.ts (K04) passes.\n\nSpecifications applied: UC-F25-21 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md (confirm or change, targets set; any step retried first then D122), BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md (ticket, severity critical/high/normal/low, priority, acknowledge by, resolve by, state), E-F25-03 docs/specs/02-functional/f25-devops-agents/data/e-f25-03-user-ticket.md, S-F25-L11 docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md (saved views, facets, sorting), D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md (lists paged on the server, 50 rows a page), D407 docs/specs/06-decisions/technical/d407-front-end.md.\n\n- src/api/types/triages.ts: Severity, TriageState ('triaged'|'acknowledged'|'late'|'resolved'), TriageView ('all'|'open'|'needs-attention'|'recently-changed'), Triage { ticket; title; severity; priority; acknowledgeBy: string | null; resolveBy: string | null; state; flagged; confirmed }, TriagePage { items; total; lateCount; criticalCount; facets: Record<'ticket'|'severity'|'state', Record<string, number>>; nextCursor: string | null; readOnly }, TriageQuery, TriageChange ({ severity } | { priority } | { state }).\n- src/api/triagesClient.ts: createTriagesClient({ baseUrl, fetch? }) returning listTriages(query) on GET /v1/triages (limit 50 by default, only the set parameters sent), confirmTriage(ticket) on POST /v1/triages/{ticket}/confirm and updateTriage(ticket, change) on PATCH /v1/triages/{ticket} (contract assumed for this ticket; snake_case answers mapped to camelCase). It retries once on a network failure or a 5xx, never on a 4xx, then rejects with toApiError of @simpleerp/api-client. The default baseUrl is window.location.origin.\nThe front end never computes a target or the Late state: it shows what the service returns (T1.11 computes them). Each export has a TSDoc comment; British English, no em dash.",
     "done_when": "`pnpm --filter ./frontend/devops exec vitest run tests/api/triagesClient.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in these two files.",
@@ -854,10 +854,10 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K07"
     ],
     "files": [
-      "frontend/devops/src/composables/useConnection.ts",
-      "frontend/devops/src/components/states/OfflineBanner.vue",
-      "frontend/devops/src/components/states/PlaceholderRows.vue",
-      "frontend/devops/src/components/states/LoadProgress.vue",
+      "frontend/devops/src/composables/connection/useConnection.ts",
+      "frontend/devops/src/components/shared/OfflineBanner.vue",
+      "frontend/devops/src/components/shared/PlaceholderRows.vue",
+      "frontend/devops/src/components/shared/LoadProgress.vue",
       "frontend/devops/vite.config.ts"
     ],
     "brief": "Write the pieces the three screens share for their loading and offline states, in frontend/devops, so that the tests of K07 (tests/composables/useConnection.test.ts and tests/components/states/*.spec.ts) pass.\n\nSpecifications applied: S-F25-04 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md and S-F25-21 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md (Loading and Offline states, quoted in K07), S-F25-L11 docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md (Loading: placeholders), D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md, D407 docs/specs/06-decisions/technical/d407-front-end.md (components built on the design tokens of @simpleerp/tokens). Mock-ups: docs/specs/04-ux/mockups/src/f25-devops-agents/states/s-f25-04-duplicates-loading-desktop.html, s-f25-04-duplicates-offline-phone.html, s-f25-21-triage-board-loading-desktop.html, s-f25-21-triage-board-offline-phone.html (the warning banner and the placeholder rows they draw).\n\n- src/composables/useConnection.ts: useConnection() -> { online } from navigator.onLine and the window's online and offline events, the listeners removed with onScopeDispose.\n- src/components/states/OfflineBanner.vue: nothing online; offline, a banner with role 'status', a lucide icon and the text t('connection.lost'), coloured with the warning tokens.\n- src/components/states/PlaceholderRows.vue: props rows (default 5) and columns; placeholder rows, aria-hidden, in a tbody with aria-busy.\n- src/components/states/LoadProgress.vue: props label and delayMs (default 1000); after delayMs, a progressbar named by label.\nUse only tokens, no hard-coded colour. If the app of T1.09 already holds the same pieces, report it as a choice in your result (TKT-14) instead of changing its files. British English, no em dash.\n\nPlan change approved by the person on 2026-11-29 (TKT-11): you also own `frontend/devops/vite.config.ts`. Widen vitest's `test.include` from `tests/**/*.test.ts` to `tests/**/*.{test,spec}.ts`, so that K07's three component specs run. Change nothing else in that file.",
@@ -873,7 +873,7 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K08"
     ],
     "files": [
-      "frontend/devops/src/stores/duplicates.ts"
+      "frontend/devops/src/stores/duplicates/duplicates.ts"
     ],
     "brief": "Write the Pinia store of the Duplicates screen, useDuplicatesStore in src/stores/duplicates.ts of frontend/devops, so that tests/stores/duplicates.test.ts (K05) passes. It uses the client of K08 (src/api/duplicatesClient.ts, src/api/types/duplicates.ts), given through init(client), and a client made with createDuplicatesClient() by default.\n\nSpecifications applied: S-F25-04 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md, UC-F25-04 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md (link as a voice or file; unsure: the maintainer decides; any step retried first, then D122 with what was shown kept), BR-F25-03 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md (linked, not filed twice), E-F25-02 docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md.\n\nState: status ('idle'|'loading'|'ready'|'error'), request, candidates, readOnly, error, filedTicket. Actions: load(requestId); link(ticket), after which the request is never filed; file(). Getters: isEmpty; actionsEnabled(online), false when offline, read-only or linked. An error keeps the candidates already shown. Calls made while offline are refused, never queued. TSDoc on the store; British English, no em dash.",
     "done_when": "`pnpm --filter ./frontend/devops exec vitest run tests/stores/duplicates.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in src/stores/duplicates.ts.",
@@ -888,7 +888,7 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K09"
     ],
     "files": [
-      "frontend/devops/src/stores/triageBoard.ts"
+      "frontend/devops/src/stores/triageBoard/triageBoard.ts"
     ],
     "brief": "Write the Pinia store of the Triage board, useTriageBoardStore in src/stores/triageBoard.ts of frontend/devops, so that tests/stores/triageBoard.test.ts (K05) passes. It uses the client of K09 (src/api/triagesClient.ts, src/api/types/triages.ts), given through init(client), and createTriagesClient() by default.\n\nSpecifications applied: S-F25-21 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md (tickets by priority; Late and Critical counts; Confirm triage -> targets set; Change severity -> targets recomputed; status changes announced), UC-F25-21 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md, BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md, D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md (first page of 50 within 1 second).\n\nload() asks view 'open', sort 'priority', order 'asc', limit 50; rows sorted by priority; lateCount, criticalCount and readOnly from the answer. confirm(ticket) and changeSeverity(ticket, severity) replace the row with the service's answer and set lastAnnouncement for the aria-live region. Actions are refused offline or read-only, never queued. The store never computes a target or Late. TSDoc; British English, no em dash.",
     "done_when": "`pnpm --filter ./frontend/devops exec vitest run tests/stores/triageBoard.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in src/stores/triageBoard.ts.",
@@ -903,7 +903,7 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K09"
     ],
     "files": [
-      "frontend/devops/src/stores/triageList.ts"
+      "frontend/devops/src/stores/triageList/triageList.ts"
     ],
     "brief": "Write the Pinia store of the list S-F25-L11 Triages, useTriageListStore in src/stores/triageList.ts of frontend/devops, so that tests/stores/triageList.test.ts (K05) passes. It uses the client of K09 (src/api/triagesClient.ts), given through init(client), and createTriagesClient() by default.\n\nSpecifications applied: S-F25-L11 docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md (saved views All, Open, Needs attention, Recently changed; facets Ticket, Severity, State; KPI strip count and Needs attention; sortable columns; inline edit of severity and priority unless the state locks it; bulk Change state with allowed transitions only; Clear filters), E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md (lifecycle), BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md and docs/specs/05-non-functional/performance.md (paged on the server, 50 rows).\n\nState: view, filters (chips by facet), sort, order, rows, total, facets, kpi { count, needsAttention }, nextCursor, selection, status, error, readOnly. Actions: load() (sends view, filters, sort, order and limit 50), loadMore() (nextCursor), setView, addFilter, removeFilter, clearFilters, setSort, toggleSelection, changeState(state) for the selection, updateCell(ticket, { severity } or { priority }), refused on a resolved row. Getter allowedTransitions: triaged -> acknowledged, acknowledged -> resolved, late -> resolved, resolved -> none, intersected over the selection. TSDoc; British English, no em dash.",
     "done_when": "`pnpm --filter ./frontend/devops exec vitest run tests/stores/triageList.test.ts` passes, and `pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` report nothing in src/stores/triageList.ts.",
@@ -919,7 +919,7 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K12"
     ],
     "files": [
-      "frontend/devops/src/views/intake/DuplicatesView.vue",
+      "frontend/devops/src/views/duplicates/DuplicatesView.vue",
       "frontend/devops/src/components/duplicates/DuplicateRow.vue"
     ],
     "brief": "Build the screen S-F25-04 Duplicates of frontend/devops, as its screen page and HTML mock-ups show, for the Playwright tests of K01 (e2e/intake/duplicates.e2e.ts and its fixture e2e/fixtures/duplicatesApi.ts).\n\nSpecifications applied: S-F25-04 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md (states Normal, Empty 'No duplicate', Loading, Error D122, Read-only: linked ones read-only, Offline; components C-03 Data table, C-02 Form field, C-10 Empty state; labelled controls, states as text; desktop, also on the phone); mock-ups docs/specs/04-ux/mockups/src/f25-devops-agents/01-intake/u47-simpleerp-maintainer/4-duplicates-desktop.html, 4-duplicates-phone.html, docs/specs/04-ux/mockups/src/f25-devops-agents/states/s-f25-04-duplicates-{empty,loading,read-only}-desktop.html, s-f25-04-duplicates-offline-phone.html, states/u47-simpleerp-maintainer/s-f25-04-duplicates-e-f25-02-user-feature-active-desktop.html; UC-F25-04 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md; BR-F25-03 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md; E-F25-02 docs/specs/02-functional/f25-devops-agents/data/e-f25-02-user-feature.md; D120 docs/specs/06-decisions/ux/d120-png-mockups.md; D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md; D407 docs/specs/06-decisions/technical/d407-front-end.md; AGENT.md 'Front ends'.\n\n- src/views/intake/DuplicatesView.vue: reads requestId from the route /requests/:requestId/duplicates (added by K18), uses useDuplicatesStore (K12) and useConnection, OfflineBanner, PlaceholderRows and LoadProgress (K11, label t('duplicates.loading')); the D122 error with the app's error pattern (ErrorBanner of @simpleerp/ui or the app's error outlet, as T1.09 does); an empty state with 'No duplicate' and File as new; the similarity as a percentage text; an unsure candidate with the duplicates.unsure notice and both actions.\n- src/components/duplicates/DuplicateRow.vue: one candidate row: ticket, title, similarity, the badge Active, the Link as a voice action or the Linked state, every action disabled offline or read-only.\nUse the catalogue keys duplicates.title, duplicates.empty, duplicates.similarity, duplicates.link, duplicates.file, duplicates.linked, duplicates.unsure, duplicates.loading, userFeature.state.active, connection.lost; K18 writes them in en.json and fr.json and adds the route, so the Playwright tests pass only after K18. Tokens only, no hard-coded colour. British English, no em dash.",
@@ -937,7 +937,7 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K13"
     ],
     "files": [
-      "frontend/devops/src/views/intake/TriageBoardView.vue",
+      "frontend/devops/src/views/triageBoard/TriageBoardView.vue",
       "frontend/devops/src/components/triage/TriageRow.vue",
       "frontend/devops/src/components/triage/SeveritySelect.vue",
       "frontend/devops/src/components/triage/TriageBadges.vue"
@@ -956,11 +956,11 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
       "K14"
     ],
     "files": [
-      "frontend/devops/src/views/lists/TriagesListView.vue",
-      "frontend/devops/src/components/triage-list/TriageFacets.vue",
-      "frontend/devops/src/components/triage-list/TriageKpiStrip.vue",
-      "frontend/devops/src/components/triage-list/TriageBulkBar.vue",
-      "frontend/devops/src/components/triage-list/TriageListTable.vue"
+      "frontend/devops/src/views/triages/TriagesListView.vue",
+      "frontend/devops/src/components/triageList/TriageFacets.vue",
+      "frontend/devops/src/components/triageList/TriageKpiStrip.vue",
+      "frontend/devops/src/components/triageList/TriageBulkBar.vue",
+      "frontend/devops/src/components/triageList/TriageListTable.vue"
     ],
     "brief": "Build the aggregated list S-F25-L11 Triages of frontend/devops, as its page and mock-ups show, for the Playwright tests of K03 (e2e/lists/triages.e2e.ts, e2e/fixtures/triageListApi.ts).\n\nSpecifications applied: S-F25-L11 docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md (columns, facets, KPI strip, saved views, inline edit, Open > to S-F25-21, states Loading, Listed, Filtered, No result, Empty, Selected, Error; phone: table scrolls sideways, facet panel as a drawer; named landmarks, result count announced, chip remove buttons, the drawer returns the focus to its button; components C-03 Data table, C-15 Facet panel, C-16 KPI strip); mock-ups docs/specs/04-ux/mockups/src/f25-devops-agents/lists/s-f25-l11-triages-u47-simpleerp-maintainer-{desktop,phone}.html, -u13-owner-*, -u07-administrator-*; E-F25-11 docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md; BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md; D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md and docs/specs/05-non-functional/performance.md (paged on the server, first page within 1 second); D120 docs/specs/06-decisions/ux/d120-png-mockups.md; D407 docs/specs/06-decisions/technical/d407-front-end.md.\n\n- src/views/lists/TriagesListView.vue: route /triages (added by K18); useTriageListStore (K14); saved-view picker; chips; the result count in an aria-live region; Load more on nextCursor; the D122 error with Retry; No result with Clear filters; Empty; OfflineBanner and placeholders (K11).\n- src/components/triage-list/TriageFacets.vue: the facet panel (Ticket, Severity, State with counts), a drawer on a phone that gives the focus back to its button.\n- src/components/triage-list/TriageKpiStrip.vue: count and Needs attention.\n- src/components/triage-list/TriageBulkBar.vue: the selection count and Change state with the allowed transitions only.\n- src/components/triage-list/TriageListTable.vue: sortable columns, row selection, inline severity and priority edit (locked on a resolved row), and Open > to the triage board.\nThis ticket's list does not build New triage, Tag, Delete, Export, Ask about this list or the default chart: they need capabilities that do not exist yet (record pages, audit T3, the assistant D489, charts C-09). They are a follow-up for the reviewer, not hidden. Use the catalogue keys triages.*, triage.severity.*, triage.state.* listed in K03's brief; K18 writes them and the route. Tokens only. British English, no em dash.",
     "done_when": "`pnpm --filter ./frontend/devops run lint` and `pnpm --filter ./frontend/devops run typecheck` pass with the five files, and every role, name and text that e2e/lists/triages.e2e.ts looks for is rendered by them (checked by K18's Playwright run).",
@@ -978,14 +978,14 @@ Redraw both graphs with `python3 .claude/scripts/docs/readmes.py graph --folder 
     "files": [
       "frontend/devops/src/router/routes.ts",
       "frontend/devops/src/navigation/items.ts",
-      "frontend/devops/src/locales/en/duplicates.json",
-      "frontend/devops/src/locales/en/triageBoard.json",
-      "frontend/devops/src/locales/en/triages.json",
-      "frontend/devops/src/locales/en/common.json",
-      "frontend/devops/src/locales/fr/duplicates.json",
-      "frontend/devops/src/locales/fr/triageBoard.json",
-      "frontend/devops/src/locales/fr/triages.json",
-      "frontend/devops/src/locales/fr/common.json"
+      "frontend/devops/src/locales/duplicates/duplicates.en.json",
+      "frontend/devops/src/locales/triageBoard/triageBoard.en.json",
+      "frontend/devops/src/locales/triages/triages.en.json",
+      "frontend/devops/src/locales/shared/common.en.json",
+      "frontend/devops/src/locales/duplicates/duplicates.fr.json",
+      "frontend/devops/src/locales/triageBoard/triageBoard.fr.json",
+      "frontend/devops/src/locales/triages/triages.fr.json",
+      "frontend/devops/src/locales/shared/common.fr.json"
     ],
     "brief": "Wire the three screens into the app of frontend/devops delivered by T1.09, and give them their texts, so that every test of the ticket passes.\n\nSpecifications applied: S-F25-04 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-04-duplicates.md (entry: DevOps agents in the menu), S-F25-21 docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md (entry: Maintainer space, Triage), S-F25-L11 docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md (menu DevOps agents (hosted edition) > Triages; Open > to S-F25-21), FL-F25-01 docs/specs/02-functional/f25-devops-agents/flows/fl-f25-01-intake.md, UC-F25-04 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-04-deduplicate-against-open-issues.md, UC-F25-21 docs/specs/02-functional/f25-devops-agents/use-cases/01-intake/uc-f25-21-triage-requests-by-severity-and-priority.md, BR-F25-03 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-03-duplicates-merged.md, BR-F25-14 docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-14-triage-with-severity-priority-and-target-times.md, D120 docs/specs/06-decisions/ux/d120-png-mockups.md, D408 docs/specs/06-decisions/technical/d408-performance-and-profiles.md.\n\n- src/router/routes.ts: lazy routes /requests/:requestId/duplicates (DuplicatesView, K15), /triage (TriageBoardView, K16) and /triages (TriagesListView, K17), each with its titleKey, before the catch-all.\n- src/navigation/items.ts: the menu entries Triage board and Triages, beside T1.09's.\n- src/locales/en.json and fr.json: every key the views and the e2e tests use (grep t('...') in src/views/intake, src/views/lists, src/components/duplicates, src/components/triage, src/components/triage-list, src/components/states, and textOf('...') in e2e/), with the same keys in both files: duplicates.*, triageBoard.*, triages.*, triage.severity.*, triage.state.*, triage.flagged, userFeature.state.active, connection.lost, and the nav and title keys. English texts quoted by the specifications are kept word for word ('No duplicate', 'No ticket to triage', 'Nothing matches these filters', 'Clear filters', 'Late', 'Flagged', 'Active', 'Triaged', 'Acknowledged', 'Resolved', 'next release', 'Confirm triage', 'Change severity', 'Late: {count}', 'Critical: {count}'); French texts are their translation. Keep the keys T1.09 wrote.\nThese are the only files of the app's shared wiring this ticket changes. If they are not where T1.09 put them, report blocked with the real paths (TKT-19) rather than create a second router.\n\nPlan change approved by the person on 2026-11-29 (TKT-11): the catalogues are folders, `frontend/devops/src/locales/en/*.json` and `fr/*.json`, loaded by the glob `../locales/*/*.json` of `src/i18n/createDevopsI18n.ts`; there is no `en.json` or `fr.json`. Write the keys of the three screens into new namespace files `src/locales/{en,fr}/duplicates.json`, `triageBoard.json` and `triages.json`, and add `connection.lost` (en: \"The connection is lost\", with its French translation) to the existing `src/locales/{en,fr}/common.json`. Keep the key paths the screens already use, and change nothing else in `common.json`.",
     "done_when": "`pnpm --filter ./frontend/devops run lint`, `pnpm --filter ./frontend/devops run typecheck` and `pnpm --filter ./frontend/devops run test` pass, and with the images started by `docker compose -f compose.e2e.yaml up -d --build`, `pnpm --filter ./frontend/devops exec playwright test --config e2e/playwright.config.ts e2e/intake/duplicates.e2e.ts e2e/intake/triage-board.e2e.ts e2e/lists/triages.e2e.ts` passes in every project of the config; the stack is stopped afterwards (TKT-27).",

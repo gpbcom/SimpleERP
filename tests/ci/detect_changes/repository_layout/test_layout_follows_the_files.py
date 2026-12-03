@@ -32,9 +32,9 @@ class TestLayoutFollowsTheFiles:
     PACKAGE = ".github/scripts/erp_ci"
     LAYOUT: Dict[str, str] = {
         "backend/models/pyproject.toml": "[project]\nname = 'erp-models'\n",
-        "backend/services/README.md": "Services.\n",
-        "backend/services/platform/pyproject.toml": "[project]\nname = 'platform'\n",
-        "backend/services/platform/Dockerfile": "FROM scratch\n",
+        "backend/README.md": "Back end.\n",
+        "backend/platform/pyproject.toml": "[project]\nname = 'platform'\n",
+        "backend/platform/Dockerfile": "FROM scratch\n",
         "sdk/pyproject.toml": "[project]\nname = 'erp-sdk'\n",
         "plugins/README.md": "Plugins.\n",
         "frontend/backoffice/package.json": "{}\n",
@@ -87,7 +87,6 @@ class TestLayoutFollowsTheFiles:
                 "frontend/portals/customer/package.json": "{}\n",
                 "frontend/portals/customer/Dockerfile": "FROM scratch\n",
             },
-            {"backend/services/stock/pyproject.toml": "[project]\nname = 'stock'\n"},
             {
                 "backend/stock/pyproject.toml": "[project]\nname = 'stock'\n",
                 "backend/stock/Dockerfile": "FROM scratch\n",
@@ -101,7 +100,6 @@ class TestLayoutFollowsTheFiles:
             "a-plugin",
             "a-portal",
             "a-service",
-            "a-service-of-the-new-layout",
         ],
     )
     def test_the_layout_test_passes_when_a_folder_gains_a_marker(self, tmp_path: Path, gained: Dict[str, str]) -> None:

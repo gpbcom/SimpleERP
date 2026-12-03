@@ -11,16 +11,17 @@ from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.role_guard import RoleGuard
+from erp_devops.api.v1.resource_router import ResourceRouter
 from erp_devops.models.audit.enums import ActorRole
 from erp_devops.models.budgets.budget_notice import BudgetNotice
 from erp_devops.models.budgets.budget_status import BudgetStatus
-from erp_devops.models.budgets.exceptions import SERequestBudgetInvalidAmountEur
-from erp_devops.models.budgets.request_budget import RequestBudget
-from erp_devops.service.budgets.admission_service import AdmissionService
-from erp_devops.service.budgets.budget_service import BudgetService
+from erp_devops.models.request_budgets.exceptions.request_budget_exceptions import SERequestBudgetInvalidAmountEur
+from erp_devops.models.request_budgets.request_budget import RequestBudget
+from erp_devops.service.budget.budget import BudgetService
+from erp_devops.service.run_admission.run_admission import RunAdmissionService
 
 
-class BudgetsRouter:
+class BudgetsRouter(ResourceRouter):
     """Serve the budgets of the requests, the admission of their next run and the notices (D398, UC-F25-18).
 
     Attributes:
@@ -34,7 +35,7 @@ class BudgetsRouter:
             owners.
         SETTERS (ClassVar[Tuple[str, ...]]): The roles that set a budget: the maintainer and the hosting engineer.
         budgets (BudgetService): Sets and reads the budgets, and lists the notices.
-        admission (AdmissionService): Decides whether the next run of a request may start.
+        admission (RunAdmissionService): Decides whether the next run of a request may start.
         logger (Logger): Logger instance.
 
     Notes:
@@ -53,12 +54,12 @@ class BudgetsRouter:
     READERS: ClassVar[Tuple[str, ...]] = (RoleGuard.MAINTAINER, RoleGuard.HOSTING_ENGINEER, RoleGuard.OWNER)
     SETTERS: ClassVar[Tuple[str, ...]] = (RoleGuard.MAINTAINER, RoleGuard.HOSTING_ENGINEER)
 
-    def __init__(self, budgets: BudgetService, admission: AdmissionService, logger: Optional[Logger] = None) -> None:
+    def __init__(self, budgets: BudgetService, admission: RunAdmissionService, logger: Optional[Logger] = None) -> None:
         """Store the services.
 
         Args:
             budgets (BudgetService): Sets and reads the budgets, and lists the notices.
-            admission (AdmissionService): Decides whether the next run of a request may start.
+            admission (RunAdmissionService): Decides whether the next run of a request may start.
             logger (Optional[Logger]): Logger instance.
         """
         self.budgets = budgets
@@ -69,7 +70,7 @@ class BudgetsRouter:
     # Internal Helpers Methods #
     ############################
 
-    def status_of(self, status: BudgetStatus) -> Dict[str, JsonValue]:
+    def _status_of(self, status: BudgetStatus) -> Dict[str, JsonValue]:
         """Build the answer of one status.
 
         Args:
@@ -82,7 +83,7 @@ class BudgetsRouter:
         body["request_id"] = body.pop("request")
         return body
 
-    def notice_of(self, notice: BudgetNotice) -> Dict[str, JsonValue]:
+    def _notice_of(self, notice: BudgetNotice) -> Dict[str, JsonValue]:
         """Build the answer of one notice.
 
         Args:
@@ -96,7 +97,7 @@ class BudgetsRouter:
         body["kind"] = body.pop("notice_kind")
         return body
 
-    def amount_of(self, payload: Dict[str, JsonValue]) -> Decimal:
+    def _amount_of(self, payload: Dict[str, JsonValue]) -> Decimal:
         """Read the amount of the body that sets a budget.
 
         Args:
@@ -188,7 +189,7 @@ class BudgetsRouter:
             SERequestBudgetInvalidAmountEur: If the amount is not a valid budget.
         """
         role = ActorRole(request.headers[RoleGuard.HEADER])
-        saved = await self.budgets.set_budget(request_id, self.amount_of(payload), role)
+        saved = await self.budgets.set_budget(request_id, self._amount_of(payload), role)
         body = saved.model_dump(mode="json")
         body["request_id"] = body.pop("request")
         return body
@@ -204,7 +205,7 @@ class BudgetsRouter:
         Returns:
             Dict[str, JsonValue]: The budget, the spend, the share and the state.
         """
-        return self.status_of(await self.budgets.status(request_id))
+        return self._status_of(await self.budgets.status(request_id))
 
     async def run_admission(
         self,
@@ -228,7 +229,7 @@ class BudgetsRouter:
             "kind": admission.work_kind,
             "decision": admission.decision.value,
             "turn_limit": admission.turn_limit,
-            "status": self.status_of(admission.status),
+            "status": self._status_of(admission.status),
         }
 
     async def notices(
@@ -248,8 +249,8 @@ class BudgetsRouter:
         Returns:
             Dict[str, JsonValue]: The items, the page, the size and the total.
         """
-        every = await self.budgets.notices_repository.newest(0, BudgetService.NOTICES_LIMIT)
+        every = await self.budgets.notices_repository.list((0, BudgetService.NOTICES_LIMIT))
         start = (page - self.PAGE_MIN) * size
-        items: List[JsonValue] = [self.notice_of(notice) for notice in every[start : start + size]]
+        items: List[JsonValue] = [self._notice_of(notice) for notice in every[start : start + size]]
         self.logger.debug("Answered a page of %d notices.", len(items))
         return {"items": items, "page": page, "size": size, "total": len(every)}

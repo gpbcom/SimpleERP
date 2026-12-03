@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import DataTable, { type DataTableColumn } from '@/components/DataTable.vue'
-import StateBadge from '@/components/StateBadge.vue'
+import DataTable, { type DataTableColumn } from '@/components/shared/DataTable.vue'
+import StateBadge from '@/components/shared/StateBadge.vue'
 
 import { useWorkersText, type RoleState, type Worker, type WorkerState } from './types'
 

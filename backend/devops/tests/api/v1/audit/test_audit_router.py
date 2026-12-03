@@ -4,8 +4,9 @@ from typing import Dict
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import JsonValue
 
-from tests.api.v1.runs.helpers import OTHER_CUSTOMER, OWN_CUSTOMER, a_read_request, a_right_change, a_run
+from tests.api.v1.devops_agent_runs.helpers import OTHER_CUSTOMER, OWN_CUSTOMER, a_read_request, a_right_change, a_run
 
 
 class TestAuditRouter:
@@ -80,7 +81,7 @@ class TestAuditRouter:
             {"since": "not a date"},
         ],
     )
-    def test_an_invalid_query_is_refused_with_422(self, client: TestClient, params: Dict[str, object]) -> None:
+    def test_an_invalid_query_is_refused_with_422(self, client: TestClient, params: Dict[str, JsonValue]) -> None:
         assert client.get("/v1/audit", params=params).status_code == 422
 
     @pytest.mark.parametrize("limit", [1, 200])

@@ -8,17 +8,20 @@ from typing import ClassVar, Dict, List, cast
 # Third-party imports
 import pytest
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 
 class TestProtectedBranches:
     RULESET: ClassVar[Path] = Path(__file__).resolve().parents[3] / ".github" / "rulesets" / "protected-branches.json"
     KEYS: ClassVar[List[str]] = ["bypass_actors", "conditions", "enforcement", "name", "rules", "target"]
     RULE_TYPES: ClassVar[List[str]] = ["deletion", "non_fast_forward", "pull_request"]
 
-    def ruleset(self) -> Dict[str, object]:
+    def ruleset(self) -> JsonTypes.Object:
         """Read the ruleset body that is sent to the GitHub REST endpoint."""
         return cast(Dict[str, object], json.loads(self.RULESET.read_text(encoding="utf-8")))
 
-    def review_parameters(self) -> Dict[str, object]:
+    def review_parameters(self) -> JsonTypes.Object:
         """Return the parameters of the pull request rule."""
         rules = cast(List[Dict[str, object]], self.ruleset()["rules"])
         rule = next(item for item in rules if item["type"] == "pull_request")

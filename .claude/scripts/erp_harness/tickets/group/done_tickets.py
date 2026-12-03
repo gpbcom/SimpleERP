@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, Optional, Set
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.start.ticket_ledger import TicketLedger
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 
@@ -46,27 +47,27 @@ class DoneTickets:
     # Publicly Exposed Methods #
     ############################
 
-    def github_state(self, main: Path) -> Dict[str, object]:
+    def github_state(self, main: Path) -> JsonTypes.Object:
         """Return the issues and links recorded in ``.claude/github.json``, or none when the file does not exist.
 
         Args:
             main (Path): The main checkout.
 
         Returns:
-            Dict[str, object]: The recorded state.
+            JsonTypes.Object: The recorded state.
         """
         path = main / self.GITHUB_STATE
         if not path.is_file():
             return {"issues": {}, "subissues": []}
-        state: Dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+        state: JsonTypes.Object = json.loads(path.read_text(encoding="utf-8"))
         return state
 
-    def closed_issues(self, main: Path, state: Dict[str, object]) -> Set[int]:
+    def closed_issues(self, main: Path, state: JsonTypes.Object) -> Set[int]:
         """Return the numbers of the closed issues of the repository: a ticket closed on GitHub is done (TKT-20).
 
         Args:
             main (Path): The main checkout.
-            state (Dict[str, object]): The state of ``.claude/github.json``.
+            state (JsonTypes.Object): The state of ``.claude/github.json``.
 
         Returns:
             Set[int]: The issue numbers.

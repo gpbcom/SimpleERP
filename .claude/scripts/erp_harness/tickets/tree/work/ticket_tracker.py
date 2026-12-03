@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 from typing import Dict, List, Optional, Set
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.start.start_rule import StartRule
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -119,7 +120,7 @@ class TicketTracker:
     # Publicly Exposed Methods #
     ############################
 
-    def track(self, top: Path, ticket: str, paths: List[str]) -> Dict[str, object]:
+    def track(self, top: Path, ticket: str, paths: List[str]) -> JsonTypes.Object:
         """Add files the coordinator changed to the ticket's own files, all of them or none.
 
         Args:
@@ -128,7 +129,7 @@ class TicketTracker:
             paths (List[str]): The files and folders, relative to the repository root.
 
         Returns:
-            Dict[str, object]: The ticket, the files added and those it already owned.
+            JsonTypes.Object: The ticket, the files added and those it already owned.
 
         Raises:
             SETicketTreeError: When it runs in a worker worktree, when the ticket is not prepared, when a path names
@@ -143,7 +144,7 @@ class TicketTracker:
         recorded = state.get(self.states.PATHS_KEY)
         if not isinstance(recorded, list):
             self.logger.debug("%s owns the whole checkout: nothing to add.", ticket)
-            return {"ticket": ticket, "added": [], "already": names}
+            return {"ticket": ticket, "added": [], "already": list(names)}
         owned = self.states.ticket_paths(state, ticket)
         already = [name for name in names if self.states.owner_of(name, {path: ticket for path in owned})]
         added = [name for name in names if name not in already]
@@ -157,7 +158,7 @@ class TicketTracker:
                 "Make the change in that ticket, or wait until it is finished (TKT-16)."
             )
         if added:
-            state[self.states.PATHS_KEY] = sorted({*(str(path) for path in recorded), *added})
+            state[self.states.PATHS_KEY] = list(sorted({*(str(path) for path in recorded), *added}))
             self.states.save_state(home, ticket, state)
         self.logger.info("Tracked %d new files for %s, %d already its own.", len(added), ticket, len(already))
-        return {"ticket": ticket, "added": added, "already": already}
+        return {"ticket": ticket, "added": list(added), "already": list(already)}

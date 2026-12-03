@@ -80,7 +80,7 @@
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ Link the file that exists, [`logging_setup_errors.py`](../../../backend/shared/logging/src/erp_logging/models/exceptions/logging_setup_errors.py) | Links resolve (TKT-14, TKT-29). | The brief named `logging_errors.py`. |
+| ✅ Link the file that exists, [`logging_setup_errors.py`](../../../backend/models/src/erp_models/exceptions/errors/configuration/logging_setup_errors.py) | Links resolve (TKT-14, TKT-29). | The brief named `logging_errors.py`. |
 | Create `logging_errors.py` | Matches the brief. | Out of scope, and it changes code. |
 
 **Trade-off:** the brief's name is out of date with the code.
@@ -102,7 +102,7 @@
 
 ## <a id="d7"></a>D7: Test helper exceptions of `erp_models`
 
-**Chosen:** group in [`sample_catalog_exceptions.py`](../../../backend/models/tests/catalogs/yaml_catalog/exceptions/sample_catalog_exceptions.py) · **Source:** PLAN assumption
+**Chosen:** group in [`sample_catalog_exceptions.py`](../../../backend/models/tests/catalogs/sample_catalogs/exceptions/sample_catalog_exceptions.py) · **Source:** PLAN assumption
 
 | Option | For | Against |
 | --- | --- | --- |

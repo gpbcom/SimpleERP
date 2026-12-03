@@ -4,32 +4,34 @@ from __future__ import annotations
 import json
 import sys
 from logging import Logger, getLogger
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
 from erp_harness.hooks.git_guard.git_guard import GitGuard
+from erp_harness.models.json_types import JsonTypes
 
 
 class GuardGitCommand(HarnessCommand):
     """The PreToolUse hook ``guard_git.py`` on Bash commands: git as GitFlow and the ticket harness allow it.
-
-    The PreToolUse hook of SimpleERP on Bash commands: git as GitFlow and the ticket harness allow it (TKT-5, TKT-15).
-
-    It refuses ``--no-verify`` everywhere, a rebase, reset, forced push or deletion of ``develop`` or ``master``
-    (TKT-25), and the git writes of an agent on a ticket's branch or a worker's; it asks the person before a group
-    approval (TKT-20), a release (TKT-26) or a push to ``develop`` or ``master`` (TKT-15). The person's own bypass of
-    the git hooks, ``ERP_GITFLOW_BYPASS=1`` (the first push of ``develop`` and ``master``, a release tag), is theirs to
-    type in their terminal: an agent never sets it.
-
-    Usage: Claude Code runs it before every Bash command, with the payload on stdin: ``python3
-    .claude/hooks/guard_git.py``. It prints a ``deny`` or ``ask`` decision, or nothing, and exits 0.
 
     Attributes:
         guard (GitGuard): Judges the command.
         logger (Logger): Logger instance.
 
     Notes:
+        The PreToolUse hook of SimpleERP on Bash commands: git as GitFlow and the ticket harness allow it (TKT-5,
+        TKT-15).
+
+        It refuses ``--no-verify`` everywhere, a rebase, reset, forced push or deletion of ``develop`` or ``master``
+        (TKT-25), and the git writes of an agent on a ticket's branch or a worker's; it asks the person before a group
+        approval (TKT-20), a release (TKT-26) or a push to ``develop`` or ``master`` (TKT-15). The person's own bypass
+        of the git hooks, ``ERP_GITFLOW_BYPASS=1`` (the first push of ``develop`` and ``master``, a release tag), is
+        theirs to type in their terminal: an agent never sets it.
+
+        Usage: Claude Code runs it before every Bash command, with the payload on stdin: ``python3
+        .claude/hooks/guard_git.py``. It prints a ``deny`` or ``ask`` decision, or nothing, and exits 0.
+
         It reads the payload on stdin, prints a ``deny`` or ``ask`` decision on stdout when it does not let the
         command run, and always exits 0 (TKT-5, TKT-15, TKT-25).
     """
@@ -57,7 +59,7 @@ class GuardGitCommand(HarnessCommand):
         Returns:
             int: 0, whatever the decision.
         """
-        payload: Dict[str, object] = json.loads(sys.stdin.read() or "{}")
+        payload: JsonTypes.Object = json.loads(sys.stdin.read() or "{}")
         found = self.guard.decide(payload)
         if found:
             print(json.dumps(found.output()))

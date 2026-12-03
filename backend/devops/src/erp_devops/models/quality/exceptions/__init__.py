@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from erp_devops.models.quality.exceptions.evaluation_case_exceptions import (
+from erp_devops.models.evaluation_cases.exceptions.evaluation_case_exceptions import (
     SEEvaluationCaseInvalidApprovedFirstTime,
     SEEvaluationCaseInvalidCandidateCommitsRejected,
     SEEvaluationCaseInvalidFirstCandidatePassed,
@@ -14,14 +14,14 @@ from erp_devops.models.quality.exceptions.evaluation_case_exceptions import (
     SEEvaluationCaseInvalidUserTicketAt,
     SEInvalidEvaluationCaseException,
 )
-from erp_devops.models.quality.exceptions.kind_quality_exceptions import (
+from erp_devops.models.kind_qualities.exceptions.kind_quality_exceptions import (
     SEInvalidKindQualityException,
     SEKindQualityInvalidFigures,
     SEKindQualityInvalidKind,
     SEKindQualityInvalidMessage,
     SEKindQualityInvalidRunCount,
 )
-from erp_devops.models.quality.exceptions.kpi_figure_exceptions import (
+from erp_devops.models.kpi_figures.exceptions.kpi_figure_exceptions import (
     SEInvalidKpiFigureException,
     SEKpiFigureInvalidEnough,
     SEKpiFigureInvalidName,

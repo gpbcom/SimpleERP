@@ -18,6 +18,7 @@ import pytest
 # First-party imports
 from erp_harness.checks.kinds.infra.e2e_checks import E2eChecks
 from erp_harness.checks.ticket_checks import TicketChecks
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.checks.pre_push.helpers import read_log, stand_in
 from tests.harness.checks.pre_push.path_commands import PathCommands
 
@@ -32,7 +33,7 @@ COMPOSE = """services:
       - "${ERP_BACKOFFICE_PORT:-8080}:8080"
 """
 APP = "frontend/backoffice"
-SERVICE_SOURCE = "backend/services/platform/src/erp_platform/app.py"
+SERVICE_SOURCE = "backend/platform/src/erp_platform/app.py"
 SCREEN = f"{APP}/src/App.vue"
 SPEC = f"{APP}/e2e/shell/shell.e2e.ts"
 IMAGES = "{prefix}-platform:e2e\n{prefix}-backoffice:e2e\npostgres:18-alpine"
@@ -42,7 +43,7 @@ PREFIX = re.compile(r"erp-checks-\d+")
 def a_repository(tmp_path: Path, compose: bool = True) -> Path:
     root = tmp_path / "root"
     files = [
-        "backend/services/platform/Dockerfile",
+        "backend/platform/Dockerfile",
         SERVICE_SOURCE,
         f"{APP}/Dockerfile",
         SCREEN,
@@ -64,7 +65,7 @@ def e2e(
     fail_on: Optional[Dict[str, str]] = None,
     outputs: Optional[Dict[str, str]] = None,
     compose: bool = True,
-) -> Tuple[Dict[str, object], List[Dict[str, object]]]:
+) -> Tuple[JsonTypes.Object, List[JsonTypes.Object]]:
     """Run the end-to-end checks on ``changed`` with stand-ins for ``tools``, and return the verdict and their log."""
     root = a_repository(tmp_path, compose)
     folder = tmp_path / "bin"
@@ -74,7 +75,7 @@ def e2e(
         stand_in(folder, tool, log, (fail_on or {}).get(tool, ""), (outputs or {"docker": IMAGES}).get(tool, ""))
     checks = TicketChecks("T9.06", root, changed, PathCommands(folder), repository=root)
     E2eChecks().apply(checks, changed)
-    verdict: Dict[str, object] = {
+    verdict: JsonTypes.Object = {
         "failures": checks.failures,
         "not_applicable": checks.not_applicable,
         "passed": checks.passed,
@@ -82,7 +83,7 @@ def e2e(
     return verdict, read_log(log)
 
 
-def commands(log: List[Dict[str, object]]) -> List[List[str]]:
+def commands(log: List[JsonTypes.Object]) -> List[List[str]]:
     return [[str(part) for part in entry["argv"]] for entry in log]  # type: ignore[union-attr]
 
 

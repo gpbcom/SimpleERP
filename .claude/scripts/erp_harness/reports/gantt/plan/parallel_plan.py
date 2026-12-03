@@ -22,7 +22,7 @@ class ParallelPlan:
     Attributes:
         paths (RoadmapPaths): Where the roadmap is.
         text (TicketText): The reading of ticket IDs.
-        graph (Dict[str, object]): The ticket graph, as its JSON holds it.
+        graph (JsonTypes.Object): The ticket graph, as its JSON holds it.
         phases (List[Dict[str, str]]): The phases of the roadmap.
         index (Dict[int, int]): The position of each phase number in ``phases``.
         rows (Dict[str, Dict[str, str]]): Each ticket's phase, sprint and title.
@@ -47,7 +47,7 @@ class ParallelPlan:
         calendar (List[str]): The working days from ``as_of``.
         runs (Dict[str, Dict[str, Dict[str, float]]]): The start and merge hour of every ticket, by scenario.
         unlocked (Dict[str, Dict[str, float]]): The same on 6 lanes with no area lock.
-        road (Optional[Dict[str, object]]): The roadmap's own span, from the phases' dates.
+        road (Optional[JsonTypes.Object]): The roadmap's own span, from the phases' dates.
         logger (Logger): Logger instance.
 
     Notes:

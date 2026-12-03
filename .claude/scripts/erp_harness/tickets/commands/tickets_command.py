@@ -26,62 +26,6 @@ from erp_harness.tickets.start.ticket_plans import TicketPlans
 class TicketsCommand(HarnessCommand):
     """The command ``tickets.py``: several roadmap tickets at once in the main checkout, alone or as a group (TKT-16).
 
-    Run several roadmap tickets at once in the main checkout, alone or as a group of issues (TKT-16, TKT-20).
-
-    Usage, from the main checkout:
-        python3 .claude/scripts/tickets/tickets.py check --ticket T0.10 [--force]     (prints nothing when it may start)
-        python3 .claude/scripts/tickets/tickets.py list
-        python3 .claude/scripts/tickets/tickets.py resolve [--json] <refs>
-        python3 .claude/scripts/tickets/tickets.py approve <refs>                      (the person's approval of plans)
-        python3 .claude/scripts/tickets/tickets.py next [--json] <refs>
-        python3 .claude/scripts/tickets/tickets.py watch <refs> [--every 120] [--once]
-        python3 .claude/scripts/tickets/tickets.py branches
-        python3 .claude/scripts/tickets/tickets.py prune [--dry-run]
-        python3 .claude/scripts/tickets/tickets.py setup
-
-    Every running ticket shares the main checkout and the branch ``feature/tickets``; its files live in
-    ``docs/tickets/<ID>/`` and its state in ``.git/erp/<ID>/``. A ticket started before TKT-16 shared the checkout
-    keeps its own worktree on ``feature/<ID>`` until ``prune`` removes it once merged.
-
-    - ``check`` applies the start rule (TKT-16) and prints one problem per line: a prerequisite of
-      ``docs/specs/00-vision/roadmap/phases/gantt/ticket-graph.json`` that is not done (merged on ``origin/develop``,
-      or committed on ``feature/tickets`` with its pull request open), an open ticket that changes one of the same
-      areas (a service, a front end, a shared package, an infrastructure folder: see ``AreaResolver``), a ticket open
-      or committed and not merged yet whose plan changes one of the files of this ticket's plan (file lock: the
-      ``files`` of the tasks of the json block of ``PLAN.md``, such as ``uv.lock``, which areas do not cover, and the
-      lock file that a ``pyproject.toml``, a ``package.json`` or a package folder of the plan changes with it), or a
-      ticket that follows an external item (its ``field`` entry: a partner, a real company, a certification) before
-      that item has happened. It exits 1 when it prints anything, unless ``--force``. A ticket already done or
-      finished prints why and exits 1. ``done --ticket <ID>`` prints why a ticket needs no more work and exits 0, or
-      exits 1 when it still has work.
-    - ``list`` prints the open tickets, the files each owns and its areas.
-    - **Groups** (TKT-20). ``<refs>`` are issue numbers (``#12``: a ticket, or an epic or a phase with every ticket
-      under it, through the sub-issues of ``.claude/github.json``), ticket IDs (``T0.10``), epic IDs (``E0.4``) or
-      phase IDs (``P1``), separated by spaces. Merged tickets are left out; the rest are ordered by their
-      prerequisites. An unknown reference prints why on stderr and exits 1.
-
-      - ``resolve`` prints each ticket with its state, the prerequisites it waits for and whether it may start now.
-      - ``approve`` approves, for the person, every plan of the group that awaits approval and passes
-        ``check_plan.py``: ``**Plan:** 🟢 Approved``, an event in ``PROGRESS.md``, the card moved. The PreToolUse hook
-        asks the person before Claude runs it.
-      - ``next`` prints the approved tickets of the group that may start now, never two that change the same area or
-        the same file of their plans.
-      - ``watch`` prints the progress report of the group every ``--every`` seconds (TKT-9, ``ProgressReport``: the
-        milestone, the waiting tickets, the live runs, the worktrees and pull requests, the machine, the time each
-        running ticket has run), with a ``▶️ CAN START <ID>`` line for each ticket that may start, and ends when the
-        group is merged or waits for the person. A ticket whose
-        ``ticket-plan`` workflow still runs is 🛠️ plan being written, read from the workflows' journals, and keeps the
-        watch going while ``/issue-plan`` plans the group.
-    - ``branches`` gives every branch, local and on GitHub, its verdict against ``origin/develop`` (TKT-25): 🔒
-      protected (``master`` changes only through a release pull request), 🔄 open, 🧹 merged, integrated or superseded
-      (delete, never rebase), 🌱 live (the only ones to rebase). See ``erp_harness.github.branches``.
-    - ``prune`` removes the merged legacy worktrees and their empty folder, brings ``develop`` up to date, puts the
-      main checkout back on ``develop`` once no ticket is open and ``feature/tickets`` is merged, then deletes every 🧹
-      branch (locally and on GitHub), its worktree and the leftover ticket folders, after writing them all,
-      uncommitted work included, to a bundle in ``.git/erp/backups/`` (TKT-25). ``--dry-run`` only says what it would
-      delete.
-    - ``setup`` turns on the GitFlow git hooks of ``.githooks/`` for this clone (TKT-15).
-
     Attributes:
         DESCRIPTION (str): The description of the command line, as ``--help`` prints it.
         HOOKS_PATH (str): The folder of the GitFlow git hooks.
@@ -96,6 +40,73 @@ class TicketsCommand(HarnessCommand):
         pruner (TicketPruner): The cleanup of the worktrees and of ``develop``.
         branches (BranchVerdicts): The verdicts of the branches (TKT-25).
         logger (Logger): Logger instance.
+
+    Notes:
+        Run several roadmap tickets at once in the main checkout, alone or as a group of issues (TKT-16, TKT-20).
+
+        Usage, from the main checkout:
+            python3 .claude/scripts/tickets/tickets.py check --ticket T0.10 [--force]     (prints nothing when it may
+            start)
+            python3 .claude/scripts/tickets/tickets.py list
+            python3 .claude/scripts/tickets/tickets.py resolve [--json] <refs>
+            python3 .claude/scripts/tickets/tickets.py approve <refs>                      (the person's approval of
+            plans)
+            python3 .claude/scripts/tickets/tickets.py next [--json] <refs>
+            python3 .claude/scripts/tickets/tickets.py watch <refs> [--every 120] [--once]
+            python3 .claude/scripts/tickets/tickets.py branches
+            python3 .claude/scripts/tickets/tickets.py prune [--dry-run]
+            python3 .claude/scripts/tickets/tickets.py setup
+
+        Every running ticket shares the main checkout and the branch ``feature/tickets``; its files live in
+        ``docs/tickets/<ID>/`` and its state in ``.git/erp/<ID>/``. A ticket started before TKT-16 shared the checkout
+        keeps its own worktree on ``feature/<ID>`` until ``prune`` removes it once merged.
+
+        - ``check`` applies the start rule (TKT-16) and prints one problem per line: a prerequisite of
+          ``docs/specs/00-vision/roadmap/phases/gantt/ticket-graph.json`` that is not done (merged on
+          ``origin/develop``,
+          or committed on ``feature/tickets`` with its pull request open), an open ticket that changes one of the same
+          areas (a service, a front end, a shared package, an infrastructure folder: see ``AreaResolver``), a ticket
+          open
+          or committed and not merged yet whose plan changes one of the files of this ticket's plan (file lock: the
+          ``files`` of the tasks of the json block of ``PLAN.md``, such as ``uv.lock``, which areas do not cover, and
+          the
+          lock file that a ``pyproject.toml``, a ``package.json`` or a package folder of the plan changes with it), or a
+          ticket that follows an external item (its ``field`` entry: a partner, a real company, a certification) before
+          that item has happened. It exits 1 when it prints anything, unless ``--force``. A ticket already done or
+          finished prints why and exits 1. ``done --ticket <ID>`` prints why a ticket needs no more work and exits 0, or
+          exits 1 when it still has work.
+        - ``list`` prints the open tickets, the files each owns and its areas.
+        - **Groups** (TKT-20). ``<refs>`` are issue numbers (``#12``: a ticket, or an epic or a phase with every ticket
+          under it, through the sub-issues of ``.claude/github.json``), ticket IDs (``T0.10``), epic IDs (``E0.4``) or
+          phase IDs (``P1``), separated by spaces. Merged tickets are left out; the rest are ordered by their
+          prerequisites. An unknown reference prints why on stderr and exits 1.
+
+          - ``resolve`` prints each ticket with its state, the prerequisites it waits for and whether it may start now.
+          - ``approve`` approves, for the person, every plan of the group that awaits approval and passes
+            ``check_plan.py``: ``**Plan:** 🟢 Approved``, an event in ``PROGRESS.md``, the card moved. The PreToolUse
+            hook
+            asks the person before Claude runs it.
+          - ``next`` prints the approved tickets of the group that may start now, never two that change the same area or
+            the same file of their plans.
+          - ``watch`` prints the progress report of the group every ``--every`` seconds (TKT-9, ``ProgressReport``: the
+            milestone, the waiting tickets, the live runs, the worktrees and pull requests, the machine, the time each
+            running ticket has run), with a ``▶️ CAN START <ID>`` line for each ticket that may start, and ends when the
+            group is merged or waits for the person. A ticket whose
+            ``ticket-plan`` workflow still runs is 🛠️ plan being written, read from the workflows' journals, and
+            keeps the
+            watch going while ``/issue-plan`` plans the group.
+        - ``branches`` gives every branch, local and on GitHub, its verdict against ``origin/develop`` (TKT-25): 🔒
+          protected (``master`` changes only through a release pull request), 🔄 open, 🧹 merged, integrated or
+          superseded
+          (delete, never rebase), 🌱 live (the only ones to rebase). See ``erp_harness.github.branches``.
+        - ``prune`` removes the merged legacy worktrees and their empty folder, brings ``develop`` up to date, puts the
+          main checkout back on ``develop`` once no ticket is open and ``feature/tickets`` is merged, then deletes
+          every 🧹
+          branch (locally and on GitHub), its worktree and the leftover ticket folders, after writing them all,
+          uncommitted work included, to a bundle in ``.git/erp/backups/`` (TKT-25). ``--dry-run`` only says what it
+          would
+          delete.
+        - ``setup`` turns on the GitFlow git hooks of ``.githooks/`` for this clone (TKT-15).
     """
 
     DESCRIPTION: ClassVar[str] = (

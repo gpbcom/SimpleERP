@@ -9,6 +9,8 @@ from typing import ClassVar, Dict, List
 import pytest
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[3]
 HELM = ROOT / "infra" / "helm"
 CHARTS = HELM / "charts"
@@ -25,7 +27,7 @@ class TestCharts:
         "templates/service.yaml",
     ]
 
-    def load(self, path: Path) -> Dict[str, object]:
+    def load(self, path: Path) -> JsonTypes.Object:
         return yaml.safe_load(path.read_text(encoding="utf-8"))
 
     def chart_folders(self) -> List[str]:

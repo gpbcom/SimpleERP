@@ -4,10 +4,11 @@ from __future__ import annotations
 import json
 import re
 from logging import Logger, getLogger
-from typing import Callable, ClassVar, Dict, List, Optional, Set
+from typing import Callable, ClassVar, List, Optional, Set
 
 # First-party imports
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 
 
 class DoneCloser:
@@ -66,7 +67,7 @@ class DoneCloser:
     # Internal Helpers Methods #
     ############################
 
-    def _graphql(self, query: str, number: int) -> Dict[str, object]:
+    def _graphql(self, query: str, number: int) -> JsonTypes.Object:
         """Run one GraphQL query about an issue or a pull request of the repository.
 
         Args:
@@ -74,7 +75,7 @@ class DoneCloser:
             number (int): The issue or the pull request.
 
         Returns:
-            Dict[str, object]: The ``repository`` of the answer.
+            JsonTypes.Object: The ``repository`` of the answer.
         """
         owner, name = self.repo.split("/", 1)
         out = self.gh.output(
@@ -95,14 +96,14 @@ class DoneCloser:
         assert isinstance(data, dict)
         return data
 
-    def _issue(self, number: int) -> Dict[str, object]:
+    def _issue(self, number: int) -> JsonTypes.Object:
         """Read an issue's state, milestone and parent.
 
         Args:
             number (int): The issue.
 
         Returns:
-            Dict[str, object]: The issue as GitHub answers it.
+            JsonTypes.Object: The issue as GitHub answers it.
         """
         issue = self._graphql(self.ISSUE, number)["issue"]
         assert isinstance(issue, dict)
@@ -131,11 +132,11 @@ class DoneCloser:
         self.logger.info("Closed issue #%d.", number)
         self.emit(f"🏁 Closed #{number}.")
 
-    def _milestone_of(self, issue: Dict[str, object]) -> Optional[int]:
+    def _milestone_of(self, issue: JsonTypes.Object) -> Optional[int]:
         """Return the number of an issue's milestone.
 
         Args:
-            issue (Dict[str, object]): The issue as GitHub answers it.
+            issue (JsonTypes.Object): The issue as GitHub answers it.
 
         Returns:
             Optional[int]: The milestone, or ``None`` when the issue has none.
@@ -219,8 +220,9 @@ class DoneCloser:
             return []
         numbers: Set[int] = set()
         references = data.get("closingIssuesReferences")
-        if isinstance(references, dict) and isinstance(references.get("nodes"), list):
-            for node in references["nodes"]:
+        nodes = references.get("nodes") if isinstance(references, dict) else None
+        if isinstance(nodes, list):
+            for node in nodes:
                 if isinstance(node, dict) and isinstance(node.get("number"), int):
                     number = node["number"]
                     assert isinstance(number, int)

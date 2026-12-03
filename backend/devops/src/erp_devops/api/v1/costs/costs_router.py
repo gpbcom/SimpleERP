@@ -10,12 +10,13 @@ from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.role_guard import RoleGuard
-from erp_devops.models.costs.request_costs import RequestCosts
-from erp_devops.models.costs.request_costs_page import RequestCostsPage
-from erp_devops.service.costs.cost_service import CostService
+from erp_devops.api.v1.resource_router import ResourceRouter
+from erp_devops.models.request_costs.request_costs import RequestCosts
+from erp_devops.models.request_costs_pages.request_costs_page import RequestCostsPage
+from erp_devops.service.cost.cost import CostService
 
 
-class CostsRouter:
+class CostsRouter(ResourceRouter):
     """Serve the costs of the requests: one request and a page of them (UC-F25-18, BR-F25-11).
 
     Attributes:
@@ -47,7 +48,7 @@ class CostsRouter:
     # Internal Helpers Methods #
     ############################
 
-    def costs_of(self, costs: RequestCosts) -> Dict[str, JsonValue]:
+    def _costs_of(self, costs: RequestCosts) -> Dict[str, JsonValue]:
         """Build the answer of one request.
 
         Args:
@@ -114,10 +115,10 @@ class CostsRouter:
         Returns:
             Dict[str, JsonValue]: The items, the page, the size and the total.
         """
-        result = await self.costs.page(page, size)
+        result = await self.costs.list((page, size))
         self.logger.debug("Answered a page of %d costs.", len(result.items))
         return {
-            "items": [self.costs_of(item) for item in result.items],
+            "items": [self._costs_of(item) for item in result.items],
             "page": result.page,
             "size": result.size,
             "total": result.total,
@@ -134,4 +135,4 @@ class CostsRouter:
         Returns:
             Dict[str, JsonValue]: The total, the cost per kind and the cost of each run.
         """
-        return self.costs_of(await self.costs.request_costs(request_id))
+        return self._costs_of(await self.costs.request_costs(request_id))

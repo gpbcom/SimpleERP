@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Dict, Type
 
 import pytest
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
 from erp_models.testing.stand_in.enums import HttpMethod
 from erp_models.testing.stand_in.exceptions import (
@@ -61,8 +61,8 @@ class TestStandInRoute:
             ("many", 1, SEStandInRouteInvalidMany),
         ],
     )
-    def test_rejects_bad_values(self, field: str, value: object, error: Type[Exception]) -> None:
-        data: Dict[str, object] = {"method": "GET", "path": "/a", "model": StandInAnswer}
+    def test_rejects_bad_values(self, field: str, value: JsonValue, error: Type[Exception]) -> None:
+        data: Dict[str, JsonValue] = {"method": "GET", "path": "/a", "model": StandInAnswer}
         data[field] = value
         with pytest.raises(error):
             StandInRoute.model_validate(data)

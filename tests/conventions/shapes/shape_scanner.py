@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from tests.conventions.exceptions.exception_scanner import ExceptionScanner
-from tests.conventions.helpers import layout_converted, package_folders
+from tests.conventions.helpers import distribution_name, package_folders
 
 
 class ShapeScanner:
-    """The shape rules of D576 (enums and exceptions), read from the converted packages of one repository tree.
+    """The shape rules of D576 (enums and exceptions), read from every package of one repository tree.
 
-    A package that still is on ``LAYOUT_PENDING``, and a tree with no manifest, are skipped. Each rule returns its
+    A tree with no manifest is skipped. Each rule returns its
     offenders as ``path:line`` texts, or as paths, relative to the root and in posix form, so that a test asserts the
     list is empty.
 
@@ -132,7 +132,7 @@ class ShapeScanner:
 
     def converted_folders(self) -> List[Path]:
         """Return the folder of every converted package of the tree, sorted."""
-        return sorted(folder for folder in package_folders(self.root) if layout_converted(folder))
+        return sorted(folder for folder in package_folders(self.root) if distribution_name(folder) is not None)
 
     def enum_folders(self) -> List[str]:
         """Return every folder named ``enums`` in the ``src/`` or ``tests/`` of a converted package, sorted."""

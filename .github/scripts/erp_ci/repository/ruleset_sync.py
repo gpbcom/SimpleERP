@@ -8,6 +8,7 @@ from typing import Callable, Dict, List, Optional
 
 # First-party imports
 from erp_ci.github.gh_client import GhClient
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.repository.models.exceptions import SERulesetFileUnnamed, SERulesetWriteFailed
 
 
@@ -57,14 +58,28 @@ class RulesetSync:
     # Internal Helpers Methods #
     ############################
 
-    def _read(self, args: List[str]) -> object:
-        """Run a read-only ``gh`` call and return its JSON answer, or stop with GitHub's message."""
-        parsed: object = json.loads(self.gh.output(args, words=2))
+    def _read(self, args: List[str]) -> JsonTypes.Value:
+        """Run a read-only ``gh`` call and return its JSON answer, or stop with GitHub's message.
+
+        Args:
+            args (List[str]): The arguments of ``gh``.
+
+        Returns:
+            JsonTypes.Value: The decoded JSON answer.
+        """
+        parsed: JsonTypes.Value = json.loads(self.gh.output(args, words=2))
         return parsed
 
-    def _wanted(self) -> Dict[Path, Dict[str, object]]:
-        """Return the content of each ruleset file of the folder, in the order of their names."""
-        wanted: Dict[Path, Dict[str, object]] = {}
+    def _wanted(self) -> Dict[Path, JsonTypes.Object]:
+        """Return the content of each ruleset file of the folder, in the order of their names.
+
+        Returns:
+            Dict[Path, JsonTypes.Object]: The content of each ruleset file, by path.
+
+        Raises:
+            SERulesetFileUnnamed: A ruleset file is not an object with a name.
+        """
+        wanted: Dict[Path, JsonTypes.Object] = {}
         for path in sorted(self.folder.glob("*.json")):
             content = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(content, dict) or not isinstance(content.get("name"), str):
@@ -73,10 +88,14 @@ class RulesetSync:
             wanted[path] = content
         return wanted
 
-    def _live(self) -> Dict[str, Dict[str, object]]:
-        """Return the live rulesets of the repository by name, each read by its id."""
+    def _live(self) -> Dict[str, JsonTypes.Object]:
+        """Return the live rulesets of the repository by name, each read by its id.
+
+        Returns:
+            Dict[str, JsonTypes.Object]: The live rulesets by name.
+        """
         listing = self._read(["api", f"repos/{self.repo}/rulesets"])
-        live: Dict[str, Dict[str, object]] = {}
+        live: Dict[str, JsonTypes.Object] = {}
         if not isinstance(listing, list):
             return live
         for item in listing:
@@ -87,8 +106,15 @@ class RulesetSync:
                 live[str(item["name"])] = full
         return live
 
-    def _normal(self, value: object) -> object:
-        """Return ``value`` with every list of rules sorted, so that order never counts."""
+    def _normal(self, value: JsonTypes.Value) -> JsonTypes.Value:
+        """Return ``value`` with every list of rules sorted, so that order never counts.
+
+        Args:
+            value (JsonTypes.Value): The JSON value to normalise.
+
+        Returns:
+            JsonTypes.Value: The same value with every list of rules sorted.
+        """
         if isinstance(value, dict):
             return {
                 key: self._sorted_rules(item) if key == "rules" else self._normal(item) for key, item in value.items()
@@ -97,25 +123,57 @@ class RulesetSync:
             return [self._normal(item) for item in value]
         return value
 
-    def _sorted_rules(self, value: object) -> object:
-        """Return a list of rules sorted by its JSON text."""
+    def _sorted_rules(self, value: JsonTypes.Value) -> JsonTypes.Value:
+        """Return a list of rules sorted by its JSON text.
+
+        Args:
+            value (JsonTypes.Value): The list of rules, or any other value.
+
+        Returns:
+            JsonTypes.Value: The normalised rules sorted by their JSON text.
+        """
         if not isinstance(value, list):
             return self._normal(value)
         return sorted([self._normal(item) for item in value], key=self._rule_key)
 
-    def _rule_key(self, rule: object) -> str:
-        """Return the sort key of one rule: its JSON text with sorted keys."""
+    def _rule_key(self, rule: JsonTypes.Value) -> str:
+        """Return the sort key of one rule: its JSON text with sorted keys.
+
+        Args:
+            rule (JsonTypes.Value): The rule to key.
+
+        Returns:
+            str: The JSON text of the rule, with sorted keys.
+        """
         return json.dumps(rule, sort_keys=True)
 
-    def _equal(self, wanted: Dict[str, object], live: Dict[str, object]) -> bool:
-        """Return whether the live ruleset holds every key of the file with the same value."""
+    def _equal(self, wanted: JsonTypes.Object, live: JsonTypes.Object) -> bool:
+        """Return whether the live ruleset holds every key of the file with the same value.
+
+        Args:
+            wanted (JsonTypes.Object): The ruleset as its file states it.
+            live (JsonTypes.Object): The ruleset as GitHub holds it.
+
+        Returns:
+            bool: True when the live ruleset holds every key of the file with the same value.
+        """
         for key, value in wanted.items():
             if self._rule_key(self._normal({key: value})) != self._rule_key(self._normal({key: live.get(key)})):
                 return False
         return True
 
     def _write(self, method: str, path: str, file: Path, name: str) -> None:
-        """Send one ruleset file to GitHub, or stop with the ruleset's name and GitHub's message."""
+        """Send one ruleset file to GitHub, or stop with the ruleset's name and GitHub's message.
+
+        Args:
+            method (str): The HTTP method, ``POST`` or ``PUT``.
+            path (str): The API path of the rulesets.
+            file (Path): The ruleset file to send.
+            name (str): The name of the ruleset.
+
+        Raises:
+            SERulesetWriteFailed: GitHub refuses the ruleset.
+        """
         result = self.gh.run(["api", "-X", method, path, "--input", str(file)])
         if result.returncode != 0:
             self.logger.info("The ruleset %s could not be written.", name)

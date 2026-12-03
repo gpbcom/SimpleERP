@@ -12,7 +12,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 # First-party imports
-from erp_platform.service.problem.problem_service import ProblemService
+from erp_platform.service.problem.problem import ProblemService
 
 
 class ProblemHandler:

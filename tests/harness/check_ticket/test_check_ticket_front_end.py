@@ -37,7 +37,7 @@ class TestCheckTicketFrontEnd:
             check=False,
         )
 
-    @pytest.mark.parametrize("area", ["frontend/backoffice", "backend/services/customers, frontend/portals/customer"])
+    @pytest.mark.parametrize("area", ["frontend/backoffice", "backend/customers, frontend/portals/customer"])
     def test_a_front_end_ticket_that_lists_no_screen_is_refused(self, tmp_path: Path, area: str) -> None:
         result = self.run_script(self.root_with_area(tmp_path, area, NO_SCREEN_LINE))
         assert result.returncode == 1
@@ -59,7 +59,7 @@ class TestCheckTicketFrontEnd:
         assert result.returncode == 1
         assert "S-F6-L01" in result.stdout
 
-    @pytest.mark.parametrize("area", ["backend/services/customers", "infra/helm", "docs/frontend/notes"])
+    @pytest.mark.parametrize("area", ["backend/customers", "infra/helm", "docs/frontend/notes"])
     def test_a_ticket_that_changes_no_front_end_needs_no_screen(self, tmp_path: Path, area: str) -> None:
         result = self.run_script(self.root_with_area(tmp_path, area, NO_SCREEN_LINE))
         assert result.stdout == "", result.stdout

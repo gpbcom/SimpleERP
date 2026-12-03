@@ -49,7 +49,11 @@ class BrunoCollectionFiles:
     ############################
 
     def existing_requests(self) -> List[str]:
-        """List the files under ``requests/`` of the collection, as relative paths."""
+        """List the files under ``requests/`` of the collection, as relative paths.
+
+        Returns:
+            List[str]: The relative paths, sorted.
+        """
         folder = self.collection / BrunoRenderer.REQUESTS
         if not folder.is_dir():
             return []

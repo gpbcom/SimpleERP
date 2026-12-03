@@ -1,21 +1,21 @@
 from __future__ import annotations
 
-# Standard library imports
-from typing import Dict
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
 
 
 class SERepairEscalation(Exception):
     """Raised when a command sends the work to the maintainer, with the blocker already written.
 
     Attributes:
-        blocker (Dict[str, object]): The blocker written for the maintainer.
+        blocker (JsonTypes.Object): The blocker written for the maintainer.
     """
 
-    def __init__(self, blocker: Dict[str, object]) -> None:
+    def __init__(self, blocker: JsonTypes.Object) -> None:
         """Keep the blocker that was written for the maintainer.
 
         Args:
-            blocker (Dict[str, object]): The blocker.
+            blocker (JsonTypes.Object): The blocker.
         """
         super().__init__(str(blocker["reason"]))
         self.blocker = blocker

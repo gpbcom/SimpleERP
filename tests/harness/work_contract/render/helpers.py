@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import Dict, List
+from typing import List
 
 # First-party imports
 from erp_harness.contracts.contract_renderer import ContractRenderer
+from erp_harness.models.json_types import JsonTypes
 
 
 def load_render() -> ContractRenderer:
     return ContractRenderer()
 
 
-def a_contract() -> Dict[str, object]:
+def a_contract() -> JsonTypes.Object:
     """A Proposed contract with owned, unowned and shared files, and one accepted gap."""
     return {
         "ticket": "T9.01",

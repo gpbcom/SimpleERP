@@ -177,15 +177,15 @@ flowchart LR
 
 - `backend/devops/tests/models/costs/`
 - `backend/devops/tests/models/budgets/`
-- `backend/devops/tests/models/costs/test_kind_cost.py`
-- `backend/devops/tests/models/costs/test_request_costs.py`
-- `backend/devops/tests/models/costs/test_request_costs_page.py`
-- `backend/devops/tests/models/costs/test_run_cost.py`
+- `backend/devops/tests/models/kind_costs/test_kind_cost.py`
+- `backend/devops/tests/models/request_costs/test_request_costs.py`
+- `backend/devops/tests/models/request_costs_pages/test_request_costs_page.py`
+- `backend/devops/tests/models/run_costs/test_run_cost.py`
 - `backend/devops/tests/models/budgets/test_budget_notice.py`
 - `backend/devops/tests/models/budgets/test_budget_status.py`
 - `backend/devops/tests/models/budgets/test_enums.py`
-- `backend/devops/tests/models/budgets/test_request_budget.py`
-- `backend/devops/tests/models/budgets/test_run_admission.py`
+- `backend/devops/tests/models/request_budgets/test_request_budget.py`
+- `backend/devops/tests/models/run_admissions/test_run_admission.py`
 
 **Done when:** The test files exist under backend/devops/tests/models/costs/ and backend/devops/tests/models/budgets/. `uv run ruff check backend/devops/tests/models/costs backend/devops/tests/models/budgets` passes. `uv run --package devops pytest backend/devops/tests/models/costs -n 2` fails only because the erp_devops.models.costs and erp_devops.models.budgets modules of K09 and K10 are missing.
 
@@ -218,9 +218,9 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 
 - `backend/devops/tests/models/quality/`
 - `backend/devops/tests/models/quality/test_enums.py`
-- `backend/devops/tests/models/quality/test_evaluation_case.py`
-- `backend/devops/tests/models/quality/test_kind_quality.py`
-- `backend/devops/tests/models/quality/test_kpi_figure.py`
+- `backend/devops/tests/models/evaluation_cases/test_evaluation_case.py`
+- `backend/devops/tests/models/kind_qualities/test_kind_quality.py`
+- `backend/devops/tests/models/kpi_figures/test_kpi_figure.py`
 - `backend/devops/tests/models/quality/test_quality_report.py`
 
 **Done when:** The test files exist under backend/devops/tests/models/quality/. `uv run ruff check backend/devops/tests/models/quality` passes. `uv run --package devops pytest backend/devops/tests/models/quality -n 2` fails only because erp_devops.models.quality (K11) is missing.
@@ -250,8 +250,8 @@ Specifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases
 
 - `backend/devops/tests/models/config/budgets/`
 - `backend/devops/tests/conf/test_app_yaml.py`
-- `backend/devops/tests/models/config/budgets/test_budgets_config.py`
-- `backend/devops/tests/models/config/budgets/test_quality_config.py`
+- `backend/devops/tests/models/budgets_configs/test_budgets_config.py`
+- `backend/devops/tests/models/quality_configs/test_quality_config.py`
 
 **Done when:** The tests exist. `uv run ruff check backend/devops/tests/models/config/budgets backend/devops/tests/conf/test_app_yaml.py` passes. `uv run --package devops pytest backend/devops/tests/models/config/budgets -n 2` fails only because K12's modules are missing.
 
@@ -276,11 +276,11 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/tests/service/costs/`
-- `backend/devops/tests/service/costs/test_cost_service.py`
-- `backend/devops/tests/service/costs/test_cost_service_page.py`
-- `backend/devops/tests/service/costs/helpers.py`
-- `backend/devops/tests/service/costs/conftest.py`
-- `backend/devops/tests/service/costs/test_cost_service_performance.py`
+- `backend/devops/tests/service/cost/test_cost.py`
+- `backend/devops/tests/service/cost/test_cost_service_page.py`
+- `backend/devops/tests/service/cost/helpers.py`
+- `backend/devops/tests/service/cost/conftest.py`
+- `backend/devops/tests/service/cost/test_cost_service_performance.py`
 
 **Done when:** `uv run ruff check backend/devops/tests/service/costs` passes. `uv run --package devops pytest backend/devops/tests/service/costs -n 2` fails only because K09's and K14's code is missing.
 
@@ -311,12 +311,12 @@ Specifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/tests/service/budgets/`
-- `backend/devops/tests/service/budgets/budget_service/test_budget_setting.py`
-- `backend/devops/tests/service/budgets/budget_service/test_budget_warnings.py`
-- `backend/devops/tests/service/budgets/conftest.py`
-- `backend/devops/tests/service/budgets/helpers.py`
-- `backend/devops/tests/service/budgets/test_admission_service.py`
-- `backend/devops/tests/service/budgets/test_budget_services.py`
+- `backend/devops/tests/service/budget/budget/test_budget_setting.py`
+- `backend/devops/tests/service/budget/budget/test_budget_warnings.py`
+- `backend/devops/tests/service/budget/conftest.py`
+- `backend/devops/tests/service/budget/helpers.py`
+- `backend/devops/tests/service/run_admission/test_run_admission.py`
+- `backend/devops/tests/service/assemblies/test_budget_services.py`
 
 **Done when:** `uv run ruff check backend/devops/tests/service/budgets` passes. `uv run --package devops pytest backend/devops/tests/service/budgets -n 2` fails only because the code of K10, K12, K13, K14 and K16 is missing.
 
@@ -348,13 +348,13 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/tests/service/quality/`
-- `backend/devops/tests/models/runs/test_agent_run.py`
-- `backend/devops/tests/models/runs/test_enums.py`
+- `backend/devops/tests/models/devops_agent_runs/test_devops_agent_run.py`
+- `backend/devops/tests/models/devops_agent_runs/test_enums.py`
 - `backend/devops/tests/service/quality/conftest.py`
 - `backend/devops/tests/service/quality/helpers.py`
-- `backend/devops/tests/service/quality/test_evaluation_set_builder.py`
-- `backend/devops/tests/service/quality/test_kpi_calculator.py`
-- `backend/devops/tests/service/quality/test_quality_service.py`
+- `backend/devops/tests/service/evaluation_set_builder/test_evaluation_set_builder.py`
+- `backend/devops/tests/service/kpi_calculator/test_kpi_calculator.py`
+- `backend/devops/tests/service/quality/test_quality.py`
 - `backend/devops/tests/service/quality/test_quality_service_performance.py`
 
 **Done when:** `uv run ruff check backend/devops/tests/service/quality` passes. `uv run --package devops pytest backend/devops/tests/service/quality -n 2` fails only because the code of K11, K12 and K15 is missing.
@@ -397,9 +397,9 @@ Specifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/tests/storage/budgets/`
-- `backend/devops/tests/storage/budgets/helpers.py`
-- `backend/devops/tests/storage/budgets/test_budget_notice_repository.py`
-- `backend/devops/tests/storage/budgets/test_request_budget_repository.py`
+- `backend/devops/tests/storage/budget_notice/helpers.py`
+- `backend/devops/tests/storage/budget_notice/test_budget_notice.py`
+- `backend/devops/tests/storage/request_budget/test_request_budget.py`
 
 **Done when:** `uv run ruff check backend/devops/tests/storage/budgets` passes. `uv run --package devops pytest backend/devops/tests/storage/budgets -n 2` fails only because the code of K10 and K13 is missing.
 
@@ -430,7 +430,7 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 - `backend/devops/tests/api/v1/budgets/conftest.py`
 - `backend/devops/tests/api/v1/budgets/test_budget_notices.py`
 - `backend/devops/tests/api/v1/budgets/test_budgets_router.py`
-- `backend/devops/tests/api/v1/budgets/test_run_admission.py`
+- `backend/devops/tests/api/v1/budgets/test_budgets_run_admission.py`
 - `backend/devops/tests/api/v1/quality/conftest.py`
 - `backend/devops/tests/api/v1/quality/test_quality_router.py`
 
@@ -468,16 +468,16 @@ Specifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/src/erp_devops/models/costs/`
-- `backend/devops/src/erp_devops/models/costs/__init__.py`
-- `backend/devops/src/erp_devops/models/costs/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/models/costs/exceptions/kind_cost_exceptions.py`
-- `backend/devops/src/erp_devops/models/costs/exceptions/request_costs_exceptions.py`
-- `backend/devops/src/erp_devops/models/costs/exceptions/request_costs_page_exceptions.py`
-- `backend/devops/src/erp_devops/models/costs/exceptions/run_cost_exceptions.py`
-- `backend/devops/src/erp_devops/models/costs/kind_cost.py`
-- `backend/devops/src/erp_devops/models/costs/request_costs.py`
-- `backend/devops/src/erp_devops/models/costs/request_costs_page.py`
-- `backend/devops/src/erp_devops/models/costs/run_cost.py`
+- `backend/devops/src/erp_devops/models/kind_costs/__init__.py`
+- `backend/devops/src/erp_devops/models/kind_costs/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/models/kind_costs/exceptions/kind_cost_exceptions.py`
+- `backend/devops/src/erp_devops/models/request_costs/exceptions/request_costs_exceptions.py`
+- `backend/devops/src/erp_devops/models/request_costs_pages/exceptions/request_costs_page_exceptions.py`
+- `backend/devops/src/erp_devops/models/run_costs/exceptions/run_cost_exceptions.py`
+- `backend/devops/src/erp_devops/models/kind_costs/kind_cost.py`
+- `backend/devops/src/erp_devops/models/request_costs/request_costs.py`
+- `backend/devops/src/erp_devops/models/request_costs_pages/request_costs_page.py`
+- `backend/devops/src/erp_devops/models/run_costs/run_cost.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/models/costs -n 2` passes, and `uv run ruff check backend/devops/src/erp_devops/models/costs` and `uv run mypy backend/devops/src` pass.
 
@@ -512,10 +512,10 @@ Specifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases
 - `backend/devops/src/erp_devops/models/budgets/exceptions/__init__.py`
 - `backend/devops/src/erp_devops/models/budgets/exceptions/budget_notice_exceptions.py`
 - `backend/devops/src/erp_devops/models/budgets/exceptions/budget_status_exceptions.py`
-- `backend/devops/src/erp_devops/models/budgets/exceptions/request_budget_exceptions.py`
-- `backend/devops/src/erp_devops/models/budgets/exceptions/run_admission_exceptions.py`
-- `backend/devops/src/erp_devops/models/budgets/request_budget.py`
-- `backend/devops/src/erp_devops/models/budgets/run_admission.py`
+- `backend/devops/src/erp_devops/models/request_budgets/exceptions/request_budget_exceptions.py`
+- `backend/devops/src/erp_devops/models/run_admissions/exceptions/run_admission_exceptions.py`
+- `backend/devops/src/erp_devops/models/request_budgets/request_budget.py`
+- `backend/devops/src/erp_devops/models/run_admissions/run_admission.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/models/budgets -n 2` passes, and ruff check and mypy pass on backend/devops/src.
 
@@ -538,14 +538,14 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 - `backend/devops/src/erp_devops/models/quality/`
 - `backend/devops/src/erp_devops/models/quality/__init__.py`
 - `backend/devops/src/erp_devops/models/quality/enums.py`
-- `backend/devops/src/erp_devops/models/quality/evaluation_case.py`
+- `backend/devops/src/erp_devops/models/evaluation_cases/evaluation_case.py`
 - `backend/devops/src/erp_devops/models/quality/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/models/quality/exceptions/evaluation_case_exceptions.py`
-- `backend/devops/src/erp_devops/models/quality/exceptions/kind_quality_exceptions.py`
-- `backend/devops/src/erp_devops/models/quality/exceptions/kpi_figure_exceptions.py`
+- `backend/devops/src/erp_devops/models/evaluation_cases/exceptions/evaluation_case_exceptions.py`
+- `backend/devops/src/erp_devops/models/kind_qualities/exceptions/kind_quality_exceptions.py`
+- `backend/devops/src/erp_devops/models/kpi_figures/exceptions/kpi_figure_exceptions.py`
 - `backend/devops/src/erp_devops/models/quality/exceptions/quality_report_exceptions.py`
-- `backend/devops/src/erp_devops/models/quality/kind_quality.py`
-- `backend/devops/src/erp_devops/models/quality/kpi_figure.py`
+- `backend/devops/src/erp_devops/models/kind_qualities/kind_quality.py`
+- `backend/devops/src/erp_devops/models/kpi_figures/kpi_figure.py`
 - `backend/devops/src/erp_devops/models/quality/quality_report.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/models/quality -n 2` passes, and ruff check and mypy pass on backend/devops/src.
@@ -568,33 +568,33 @@ Specifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases
 
 - `backend/devops/src/erp_devops/models/config/`
 - `backend/devops/conf/app.yaml`
-- `backend/devops/tests/models/config/test_devops_config.py`
+- `backend/devops/tests/models/devops_configs/test_devops_config.py`
 - `backend/devops/src/erp_devops/models/config/__init__.py`
-- `backend/devops/src/erp_devops/models/config/budgets/__init__.py`
-- `backend/devops/src/erp_devops/models/config/budgets/budgets_config.py`
-- `backend/devops/src/erp_devops/models/config/budgets/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/models/config/budgets/exceptions/budgets_config_exceptions.py`
-- `backend/devops/src/erp_devops/models/config/budgets/exceptions/quality_config_exceptions.py`
-- `backend/devops/src/erp_devops/models/config/budgets/quality_config.py`
-- `backend/devops/src/erp_devops/models/config/copies/__init__.py`
-- `backend/devops/src/erp_devops/models/config/copies/copies_config.py`
-- `backend/devops/src/erp_devops/models/config/copies/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/models/config/copies/exceptions/copies_config_exceptions.py`
-- `backend/devops/src/erp_devops/models/config/devops_config.py`
+- `backend/devops/src/erp_devops/models/budgets_configs/__init__.py`
+- `backend/devops/src/erp_devops/models/budgets_configs/budgets_config.py`
+- `backend/devops/src/erp_devops/models/budgets_configs/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/models/budgets_configs/exceptions/budgets_config_exceptions.py`
+- `backend/devops/src/erp_devops/models/quality_configs/exceptions/quality_config_exceptions.py`
+- `backend/devops/src/erp_devops/models/quality_configs/quality_config.py`
+- `backend/devops/src/erp_devops/models/copies_configs/__init__.py`
+- `backend/devops/src/erp_devops/models/copies_configs/copies_config.py`
+- `backend/devops/src/erp_devops/models/copies_configs/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/models/copies_configs/exceptions/copies_config_exceptions.py`
+- `backend/devops/src/erp_devops/models/devops_configs/devops_config.py`
 - `backend/devops/src/erp_devops/models/config/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/models/config/exceptions/devops_config_exceptions.py`
+- `backend/devops/src/erp_devops/models/devops_configs/exceptions/devops_config_exceptions.py`
 - `backend/devops/src/erp_devops/models/config/intake/__init__.py`
 - `backend/devops/src/erp_devops/models/config/intake/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/models/config/intake/exceptions/github_app_config_exceptions.py`
-- `backend/devops/src/erp_devops/models/config/intake/exceptions/intake_config_exceptions.py`
-- `backend/devops/src/erp_devops/models/config/intake/github_app_config.py`
-- `backend/devops/src/erp_devops/models/config/intake/intake_config.py`
+- `backend/devops/src/erp_devops/models/github_app_configs/exceptions/github_app_config_exceptions.py`
+- `backend/devops/src/erp_devops/models/intake_configs/exceptions/intake_config_exceptions.py`
+- `backend/devops/src/erp_devops/models/github_app_configs/github_app_config.py`
+- `backend/devops/src/erp_devops/models/intake_configs/intake_config.py`
 - `backend/devops/src/erp_devops/models/config/triage_targets/__init__.py`
 - `backend/devops/src/erp_devops/models/config/triage_targets/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_target_exceptions.py`
-- `backend/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_targets_config_exceptions.py`
-- `backend/devops/src/erp_devops/models/config/triage_targets/triage_target.py`
-- `backend/devops/src/erp_devops/models/config/triage_targets/triage_targets_config.py`
+- `backend/devops/src/erp_devops/models/triage_targets/exceptions/triage_target_exceptions.py`
+- `backend/devops/src/erp_devops/models/triage_targets_configs/exceptions/triage_targets_config_exceptions.py`
+- `backend/devops/src/erp_devops/models/triage_targets/triage_target.py`
+- `backend/devops/src/erp_devops/models/triage_targets_configs/triage_targets_config.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/models/config backend/devops/tests/conf -n 2` passes, and ruff check and mypy pass on backend/devops/src.
 
@@ -619,11 +619,11 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/src/erp_devops/storage/budgets/`
-- `backend/devops/src/erp_devops/storage/budgets/__init__.py`
-- `backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py`
-- `backend/devops/src/erp_devops/storage/budgets/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/storage/budgets/exceptions/budget_storage_errors.py`
-- `backend/devops/src/erp_devops/storage/budgets/request_budget_repository.py`
+- `backend/devops/src/erp_devops/storage/request_budget/__init__.py`
+- `backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py`
+- `backend/devops/src/erp_devops/storage/request_budget/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/storage/request_budget/exceptions/request_budget_storage_errors.py`
+- `backend/devops/src/erp_devops/storage/request_budget/request_budget.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/storage/budgets -n 2` passes, and ruff check and mypy pass on backend/devops/src.
 
@@ -649,18 +649,18 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/src/erp_devops/service/costs/`
-- `backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py`
-- `backend/devops/tests/storage/agent_run/test_agent_run_repository.py`
-- `backend/devops/src/erp_devops/service/costs/__init__.py`
-- `backend/devops/src/erp_devops/service/costs/cost_service.py`
-- `backend/devops/src/erp_devops/service/costs/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/service/costs/exceptions/cost_errors.py`
+- `backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py`
+- `backend/devops/tests/storage/devops_agent_run/test_devops_agent_run.py`
+- `backend/devops/src/erp_devops/service/cost/__init__.py`
+- `backend/devops/src/erp_devops/service/cost/cost.py`
+- `backend/devops/src/erp_devops/service/cost/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/service/cost/exceptions/cost_errors.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/service/costs -n 2` passes, and ruff check and mypy pass on backend/devops/src.
 
 **Brief:**
 
-Implement `CostService` (`backend/devops/src/erp_devops/service/costs/cost_service.py`) with its `exceptions/` package, as K04's tests in `backend/devops/tests/service/costs/` describe. It reads T1.12's agent run records through T1.12's run repository and gives:
+Implement `CostService` (`backend/devops/src/erp_devops/service/cost/cost.py`) with its `exceptions/` package, as K04's tests in `backend/devops/tests/service/costs/` describe. It reads T1.12's agent run records through T1.12's run repository and gives:
 - the costs of one run;
 - the costs of one request, its total and its lines per kind of work (acceptance criterion 1, 214.00 EUR);
 - a page of requests with their costs, paged on the server, with the first page within 1 second ([performance](docs/specs/05-non-functional/performance.md)).
@@ -679,11 +679,11 @@ Specifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases
 
 - `backend/devops/src/erp_devops/service/quality/`
 - `backend/devops/src/erp_devops/service/quality/__init__.py`
-- `backend/devops/src/erp_devops/service/quality/evaluation_set_builder.py`
+- `backend/devops/src/erp_devops/service/evaluation_set_builder/evaluation_set_builder.py`
 - `backend/devops/src/erp_devops/service/quality/exceptions/__init__.py`
 - `backend/devops/src/erp_devops/service/quality/exceptions/quality_errors.py`
-- `backend/devops/src/erp_devops/service/quality/kpi_calculator.py`
-- `backend/devops/src/erp_devops/service/quality/quality_service.py`
+- `backend/devops/src/erp_devops/service/kpi_calculator/kpi_calculator.py`
+- `backend/devops/src/erp_devops/service/quality/quality.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/service/quality -n 2` passes, and ruff check and mypy pass on backend/devops/src.
 
@@ -707,13 +707,13 @@ Specifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases
 **Files** (only this task may change them in its wave):
 
 - `backend/devops/src/erp_devops/service/budgets/`
-- `backend/devops/src/erp_devops/service/budgets/budget_services.py`
-- `backend/devops/tests/service/budgets/test_budget_services.py`
-- `backend/devops/src/erp_devops/service/budgets/__init__.py`
-- `backend/devops/src/erp_devops/service/budgets/admission_service.py`
-- `backend/devops/src/erp_devops/service/budgets/budget_service.py`
-- `backend/devops/src/erp_devops/service/budgets/exceptions/__init__.py`
-- `backend/devops/src/erp_devops/service/budgets/exceptions/budget_errors.py`
+- `backend/devops/src/erp_devops/service/assemblies/budget_services.py`
+- `backend/devops/tests/service/assemblies/test_budget_services.py`
+- `backend/devops/src/erp_devops/service/budget/__init__.py`
+- `backend/devops/src/erp_devops/service/run_admission/run_admission.py`
+- `backend/devops/src/erp_devops/service/budget/budget.py`
+- `backend/devops/src/erp_devops/service/budget/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/service/budget/exceptions/budget_errors.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests/service/budgets -n 2` passes, and ruff check and mypy pass on backend/devops/src.
 
@@ -748,22 +748,22 @@ Specifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-
 - `backend/devops/src/erp_devops/api/exception_handlers/operation_problem_handler.py`
 - `backend/devops/src/erp_devops/api/exception_handlers/problem_handler.py`
 - `backend/devops/src/erp_devops/api/exception_handlers/read_problem_handler.py`
-- `backend/devops/src/erp_devops/api/mcp/__init__.py`
-- `backend/devops/src/erp_devops/api/mcp/copy_mcp_server.py`
+- `backend/devops/src/erp_devops/api/copy_mcp_servers/__init__.py`
+- `backend/devops/src/erp_devops/api/copy_mcp_servers/copy_mcp_server.py`
 - `backend/devops/src/erp_devops/api/v1/__init__.py`
 - `backend/devops/src/erp_devops/api/v1/audit/__init__.py`
 - `backend/devops/src/erp_devops/api/v1/audit/audit_router.py`
 - `backend/devops/src/erp_devops/api/v1/copies/__init__.py`
-- `backend/devops/src/erp_devops/api/v1/copies/copies_router.py`
+- `backend/devops/src/erp_devops/api/v1/copies/copy_router.py`
 - `backend/devops/src/erp_devops/api/v1/health.py`
 - `backend/devops/src/erp_devops/api/v1/intake/__init__.py`
-- `backend/devops/src/erp_devops/api/v1/intake/requests.py`
-- `backend/devops/src/erp_devops/api/v1/intake/user_features.py`
-- `backend/devops/src/erp_devops/api/v1/intake/user_tickets.py`
+- `backend/devops/src/erp_devops/api/v1/requests/requests.py`
+- `backend/devops/src/erp_devops/api/v1/user_features/user_features.py`
+- `backend/devops/src/erp_devops/api/v1/user_tickets/user_tickets.py`
 - `backend/devops/src/erp_devops/api/v1/rights/__init__.py`
-- `backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py`
+- `backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py`
 - `backend/devops/src/erp_devops/api/v1/runs/__init__.py`
-- `backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py`
+- `backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py`
 - `backend/devops/src/erp_devops/api/v1/runs/run_problem_builder.py`
 
 **Done when:** `uv run --package devops pytest backend/devops/tests -n 2` passes in full, with `uv run ruff check backend/devops` and `uv run mypy backend/devops/src`.
@@ -822,10 +822,10 @@ It covers business logic with the IDs ([UC-F25-18](docs/specs/02-functional/f25-
 
 **Files** (only this task may change them in its wave):
 
-- `backend/devops/src/erp_devops/models/runs/agent_run.py`
-- `backend/devops/src/erp_devops/models/runs/enums.py`
-- `backend/devops/src/erp_devops/models/runs/exceptions/agent_run_exceptions.py`
-- `backend/devops/src/erp_devops/models/runs/exceptions/__init__.py`
+- `backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py`
+- `backend/devops/src/erp_devops/models/devops_agent_runs/enums.py`
+- `backend/devops/src/erp_devops/models/devops_agent_runs/exceptions/devops_agent_run_exceptions.py`
+- `backend/devops/src/erp_devops/models/evaluation_cases/exceptions/__init__.py`
 
 **Done when:** uv run --package devops pytest backend/devops/tests/models/runs -n 2 passes; an AgentRun stored before this change (no new keys) still loads; ruff and mypy pass on the changed files.
 
@@ -850,15 +850,15 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "files": [
       "backend/devops/tests/models/costs/",
       "backend/devops/tests/models/budgets/",
-      "backend/devops/tests/models/costs/test_kind_cost.py",
-      "backend/devops/tests/models/costs/test_request_costs.py",
-      "backend/devops/tests/models/costs/test_request_costs_page.py",
-      "backend/devops/tests/models/costs/test_run_cost.py",
+      "backend/devops/tests/models/kind_costs/test_kind_cost.py",
+      "backend/devops/tests/models/request_costs/test_request_costs.py",
+      "backend/devops/tests/models/request_costs_pages/test_request_costs_page.py",
+      "backend/devops/tests/models/run_costs/test_run_cost.py",
       "backend/devops/tests/models/budgets/test_budget_notice.py",
       "backend/devops/tests/models/budgets/test_budget_status.py",
       "backend/devops/tests/models/budgets/test_enums.py",
-      "backend/devops/tests/models/budgets/test_request_budget.py",
-      "backend/devops/tests/models/budgets/test_run_admission.py"
+      "backend/devops/tests/models/request_budgets/test_request_budget.py",
+      "backend/devops/tests/models/run_admissions/test_run_admission.py"
     ],
     "brief": "Write the model tests (tests first, TKT-4) of the cost and budget models of the devops service. The service is `backend/devops` (uv package `devops`, Python package `erp_devops`), built by T1.06 and holding T1.12's agent run record. Read that code first, and follow `AGENT.md` (one class per file, at most five Python files per folder, the six model tests of 'Tests', no mocks).\n\nModels to test. Each test file mirrors the source path given; the code comes in K09 and K10.\n- `erp_devops.models.costs.run_cost.RunCost`: run id, request id, kind of work (the job kind of T1.12's record), cost in EUR as a `Decimal` with 2 decimals and at least 0, and turns as an int of at least 0.\n- `erp_devops.models.costs.kind_cost.KindCost`: kind of work, run count and cost in EUR.\n- `erp_devops.models.costs.request_costs.RequestCosts`: request id, total in EUR, its `KindCost` lines and its `RunCost` runs. The total equals the sum of the runs, checked in a model validator.\n- `erp_devops.models.costs.request_costs_page.RequestCostsPage`: a page of `RequestCosts`, with page, size (bounds `SIZE_MIN`/`SIZE_MAX` as ClassVars) and total count.\n- `erp_devops.models.budgets.request_budget.RequestBudget`: request id, amount in EUR (greater than 0), who set it and when.\n- `erp_devops.models.budgets.budget_status.BudgetStatus`: request id, optional amount, spent, share in percent, state, and the warning thresholds reached.\n- `erp_devops.models.budgets.run_admission.RunAdmission`: request id, kind of work, decision, optional turn limit, and its `BudgetStatus`.\n- `erp_devops.models.budgets.budget_notice.BudgetNotice`: request id, notice kind, threshold in percent, spent, amount, raised at, and recipients 'maintainers'.\n- The enums `erp_devops.models.budgets.enums`: `BudgetState` (within, warned, reached), `AdmissionDecision` (allowed, stopped) and `BudgetNoticeKind` (warning, reached).\n\nEach model gets the six tests, and bad values assert the model's own `SE...` exception from its `exceptions` package. Also test the following: a bool is rejected for an amount; a negative cost is refused; the example of [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md) holds, a request of 214.00 EUR split per kind; the enums' members. Put several test classes of one source in a folder of its name, keeping five files or fewer per folder.\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [notifications](docs/specs/02-functional/f25-devops-agents/notifications.md), [D438](docs/specs/06-decisions/technical/d438-repository-layout.md).",
     "done_when": "The test files exist under backend/devops/tests/models/costs/ and backend/devops/tests/models/budgets/. `uv run ruff check backend/devops/tests/models/costs backend/devops/tests/models/budgets` passes. `uv run --package devops pytest backend/devops/tests/models/costs -n 2` fails only because the erp_devops.models.costs and erp_devops.models.budgets modules of K09 and K10 are missing.",
@@ -872,9 +872,9 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "files": [
       "backend/devops/tests/models/quality/",
       "backend/devops/tests/models/quality/test_enums.py",
-      "backend/devops/tests/models/quality/test_evaluation_case.py",
-      "backend/devops/tests/models/quality/test_kind_quality.py",
-      "backend/devops/tests/models/quality/test_kpi_figure.py",
+      "backend/devops/tests/models/evaluation_cases/test_evaluation_case.py",
+      "backend/devops/tests/models/kind_qualities/test_kind_quality.py",
+      "backend/devops/tests/models/kpi_figures/test_kpi_figure.py",
       "backend/devops/tests/models/quality/test_quality_report.py"
     ],
     "brief": "Write the model tests of the quality models of the devops service (`backend/devops`, package `erp_devops`, uv package `devops`; built by T1.06, run records by T1.12). The code comes in K11. Follow `AGENT.md`: the six model tests, one class per file, at most five files per folder.\n\nModels:\n- `erp_devops.models.quality.evaluation_case.EvaluationCase` is one past request of the evaluation set. It holds: request id; kind of work; requested at; USER ticket at (optional); released at (optional); approved first time (optional bool); candidate commits rejected (int of at least 0, optional); first candidate passed (optional bool); spec checks run and passed (ints of at least 0, passed at most run); and revision runs (int of at least 0). Each field comes from a KPI of [reports](docs/specs/02-functional/f25-devops-agents/reports.md) or from [BR-F25-16](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md). Test the following: a USER ticket time before the request time is refused; a release before the request is refused; passed greater than run is refused.\n- `erp_devops.models.quality.kpi_figure.KpiFigure`: KPI name, value (optional: none when nothing can be computed), unit (share in percent, hours, or cycles per ticket), sample size, and enough (bool).\n- `erp_devops.models.quality.kind_quality.KindQuality`: kind of work, its run count and its `KpiFigure` list.\n- `erp_devops.models.quality.quality_report.QualityReport`: period from and to, the overall figures, the per-kind figures, enough, and an optional message. The message must be the text 'Not enough runs' (as on [S-F25-19](docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-19-agent-quality.md)) when enough is false.\n- The enum `erp_devops.models.quality.enums.KpiName`: approval rate, time to triage, time to ship, repair cycles, first-pass verification, spec check pass rate, rework.\n\nAlso test the example of [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md): 71 % of tickets approved first time is held as a share of 71.\n\nSpecifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [BR-F25-16](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [FL-F25-04](docs/specs/02-functional/f25-devops-agents/flows/fl-f25-04-approve-and-govern.md).",
@@ -889,8 +889,8 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "files": [
       "backend/devops/tests/models/config/budgets/",
       "backend/devops/tests/conf/test_app_yaml.py",
-      "backend/devops/tests/models/config/budgets/test_budgets_config.py",
-      "backend/devops/tests/models/config/budgets/test_quality_config.py"
+      "backend/devops/tests/models/budgets_configs/test_budgets_config.py",
+      "backend/devops/tests/models/quality_configs/test_quality_config.py"
     ],
     "brief": "Write the tests of the configuration sections this ticket adds to the devops service (`backend/devops`, package `erp_devops`). Read T1.06's root configuration model in `erp_devops/models/config/` and its test `tests/conf/test_app_yaml.py` first. The code comes in K12.\n\nModels:\n- `erp_devops.models.config.budgets.budgets_config.BudgetsConfig`. `warning_thresholds_pct` is a list of ints in (0, 100), sorted and unique, default `[80]`, from [BR-F22-05](docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-05-warn-at-thresholds.md), the consequence of [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md). `turn_limits` maps a kind of work to an int of 1 or more, default empty. `default_turn_limit` is an optional int of 1 or more, default none, because no specification gives a value ([BR-F25-30](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md) says the maintainers configure it).\n- `erp_devops.models.config.budgets.quality_config.QualityConfig`. `min_runs` is an int of 1 or more, default 10. The default is a planning assumption the person confirms, and the 'few runs' case of [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md) depends on it.\n\nGive each the six model tests, plus these: a threshold of 0 or 100 or more is refused; unsorted thresholds are refused; a bool is rejected. Extend `tests/conf/test_app_yaml.py` so that `conf/app.yaml` loads with the new `budgets` and `quality` sections, every default written out (`AGENT.md`, Layout).\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md) ('Configurable: Budgets'), [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), [D438](docs/specs/06-decisions/technical/d438-repository-layout.md).",
     "done_when": "The tests exist. `uv run ruff check backend/devops/tests/models/config/budgets backend/devops/tests/conf/test_app_yaml.py` passes. `uv run --package devops pytest backend/devops/tests/models/config/budgets -n 2` fails only because K12's modules are missing.",
@@ -903,11 +903,11 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "depends_on": [],
     "files": [
       "backend/devops/tests/service/costs/",
-      "backend/devops/tests/service/costs/test_cost_service.py",
-      "backend/devops/tests/service/costs/test_cost_service_page.py",
-      "backend/devops/tests/service/costs/helpers.py",
-      "backend/devops/tests/service/costs/conftest.py",
-      "backend/devops/tests/service/costs/test_cost_service_performance.py"
+      "backend/devops/tests/service/cost/test_cost.py",
+      "backend/devops/tests/service/cost/test_cost_service_page.py",
+      "backend/devops/tests/service/cost/helpers.py",
+      "backend/devops/tests/service/cost/conftest.py",
+      "backend/devops/tests/service/cost/test_cost_service_performance.py"
     ],
     "brief": "Write the tests of `erp_devops.service.costs.cost_service.CostService` (code in K14) in the devops service (`backend/devops`). The service reads T1.12's agent run records through T1.12's run repository in `erp_devops/storage/` (read it first, and use the real repository on a temporary store, never a mock). It computes:\n- the costs of one run (`RunCost`);\n- the costs of one request, its total and its lines per kind of work (`RequestCosts`);\n- a page of requests with their costs (`RequestCostsPage`), paged on the server, newest first.\n\nCases:\n- Acceptance criterion 1 of TICKET.md: a request whose runs cost 214.00 EUR in total gives 214.00 split per kind of work, with no rounding loss (`Decimal`).\n- A request with no run gives a total of 0.00 and no lines.\n- An unknown request raises the service's own `SE...` error.\n- A page beyond the last is empty.\n- Building the first page over 10,000 records of a temporary store takes under 1 second ([performance](docs/specs/05-non-functional/performance.md), D408).\n\nThe models are those of K09 (`erp_devops.models.costs`). Follow `AGENT.md` 'Tests'.\n\nSpecifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [performance](docs/specs/05-non-functional/performance.md), [DevOps design](docs/technical/operations/devops.md). The cost models of K09 are authoritative: read RunCost.request and .work_kind, KindCost.work_kind and .runs, RequestCosts.request and RequestCostsPage.items (never request_id, kind, run_count or requests).",
     "done_when": "`uv run ruff check backend/devops/tests/service/costs` passes. `uv run --package devops pytest backend/devops/tests/service/costs -n 2` fails only because K09's and K14's code is missing.",
@@ -920,12 +920,12 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "depends_on": [],
     "files": [
       "backend/devops/tests/service/budgets/",
-      "backend/devops/tests/service/budgets/budget_service/test_budget_setting.py",
-      "backend/devops/tests/service/budgets/budget_service/test_budget_warnings.py",
-      "backend/devops/tests/service/budgets/conftest.py",
-      "backend/devops/tests/service/budgets/helpers.py",
-      "backend/devops/tests/service/budgets/test_admission_service.py",
-      "backend/devops/tests/service/budgets/test_budget_services.py"
+      "backend/devops/tests/service/budget/budget/test_budget_setting.py",
+      "backend/devops/tests/service/budget/budget/test_budget_warnings.py",
+      "backend/devops/tests/service/budget/conftest.py",
+      "backend/devops/tests/service/budget/helpers.py",
+      "backend/devops/tests/service/run_admission/test_run_admission.py",
+      "backend/devops/tests/service/assemblies/test_budget_services.py"
     ],
     "brief": "Write the tests of the budget service of the devops service (`backend/devops`, package `erp_devops`). The code comes in K16: `erp_devops.service.budgets.budget_service.BudgetService` and `erp_devops.service.budgets.admission_service.AdmissionService`. Use real objects: the budget storage of K13 (`erp_devops.storage.budgets`) on a temporary store, T1.12's run repository on a temporary store, the `CostService` of K14 and the `BudgetsConfig` of K12.\n\nBehaviour, from [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [BR-F22-05](docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-05-warn-at-thresholds.md) and [BR-F22-06](docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-06-stop-at-budget-legal-duties-kept.md):\n1. A budget is set on a request by a maintainer or a hosting engineer and saved with who set it and when. Every change is kept, because budgets are audited ([UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md)).\n2. `evaluate(request_id)` follows this behaviour:\n   - Spending that reaches a warning threshold (default 80 %) sets the state to warned and records one `BudgetNotice` of kind warning for the maintainers ([notifications](docs/specs/02-functional/f25-devops-agents/notifications.md): 'Agent budget reached | maintainers | at once'). This is acceptance criterion 2.\n   - Evaluating again does not record a second notice for the same threshold.\n   - At 100 % or more, the state becomes reached and one notice of kind reached is recorded.\n   - A request without a budget stays within and records nothing.\n3. `AdmissionService.admit(request_id, kind)` decides whether the next run may start:\n   - A request whose spending is at or over its budget gets a stopped decision, and the run never starts (acceptance criterion 3). A run in progress is not touched, as D398 says: stopped cleanly, never half-written.\n   - Raising the budget makes the next admission allowed again ([BR-F25-30](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md): 'resumes only once the budget is raised').\n   - The admission carries the turn limit of the kind from `BudgetsConfig.turn_limits`, else `default_turn_limit`, else none.\n4. An invalid budget amount raises the model's exception, and an unknown request raises the service's `SE...` error.\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [notifications](docs/specs/02-functional/f25-devops-agents/notifications.md), [FL-F25-04](docs/specs/02-functional/f25-devops-agents/flows/fl-f25-04-approve-and-govern.md).",
     "done_when": "`uv run ruff check backend/devops/tests/service/budgets` passes. `uv run --package devops pytest backend/devops/tests/service/budgets -n 2` fails only because the code of K10, K12, K13, K14 and K16 is missing.",
@@ -938,13 +938,13 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "depends_on": [],
     "files": [
       "backend/devops/tests/service/quality/",
-      "backend/devops/tests/models/runs/test_agent_run.py",
-      "backend/devops/tests/models/runs/test_enums.py",
+      "backend/devops/tests/models/devops_agent_runs/test_devops_agent_run.py",
+      "backend/devops/tests/models/devops_agent_runs/test_enums.py",
       "backend/devops/tests/service/quality/conftest.py",
       "backend/devops/tests/service/quality/helpers.py",
-      "backend/devops/tests/service/quality/test_evaluation_set_builder.py",
-      "backend/devops/tests/service/quality/test_kpi_calculator.py",
-      "backend/devops/tests/service/quality/test_quality_service.py",
+      "backend/devops/tests/service/evaluation_set_builder/test_evaluation_set_builder.py",
+      "backend/devops/tests/service/kpi_calculator/test_kpi_calculator.py",
+      "backend/devops/tests/service/quality/test_quality.py",
       "backend/devops/tests/service/quality/test_quality_service_performance.py"
     ],
     "brief": "Write the tests of the quality service of the devops service (`backend/devops`, package `erp_devops`). The code comes in K15. The classes:\n- `erp_devops.service.quality.evaluation_set_builder.EvaluationSetBuilder` builds the evaluation set: one `EvaluationCase` per past request of a period, from T1.12's run records grouped by request.\n- `erp_devops.service.quality.kpi_calculator.KpiCalculator` computes the KPIs of [reports](docs/specs/02-functional/f25-devops-agents/reports.md) from a list of cases.\n- `erp_devops.service.quality.quality_service.QualityService` reads the records of a period, builds the set and returns a `QualityReport`, overall and per kind of work.\n\nRead T1.12's run record model and repository first, and build records with them on a temporary store. If T1.12's record does not carry a fact a KPI needs, do not invent a field: report the task as blocked and name the missing fact (TKT-8, TKT-19).\n\nKPI definitions ([reports](docs/specs/02-functional/f25-devops-agents/reports.md)):\n- Approval rate: the share of agent tickets approved first time.\n- Time to triage: from the request to the USER ticket, in hours, median.\n- Time to ship: from the request to the release, in hours, median.\n- Repair cycles: the candidate commits rejected per ticket before the draft pull request, as a mean.\n- First-pass verification: the share of tickets whose first candidate commit passes.\n- Spec check pass rate: the spec checks passed over the spec checks run ([BR-F25-16](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md)).\n- Rework: the revision runs per request.\n\nCases:\n- Acceptance criterion 4: 71 of 100 tickets approved first time give 71 %.\n- Acceptance criterion 5: spec checks counted give their pass rate.\n- Acceptance criterion 6: fewer runs than `QualityConfig.min_runs` give enough false and the message 'Not enough runs', overall and per kind.\n- Acceptance criterion 7: every KPI above is computed from T1.12's run records.\n- A case lacking a fact, such as a request not yet shipped, is left out of that KPI's sample only.\n- Figures are given per kind of work (UC-F25-19, 2a).\n- A report over 10,000 records takes under 5 seconds ([performance](docs/specs/05-non-functional/performance.md)).\n\nSpecifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [BR-F25-16](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [reports](docs/specs/02-functional/f25-devops-agents/reports.md), [DevOps design](docs/technical/operations/devops.md). Plan change approved by the person on 2026-12-02: the KPI facts become OPTIONAL fields of AgentRun (E-F25-10), implemented by K19 after you. Write their tests first in tests/models/runs/test_agent_run.py and test_enums.py (keep every existing test): requested_at, user_ticket_at, released_at (timezone-aware, optional), approved_first_time, first_candidate_passed, revision (optional bool), candidates_rejected, spec_checks_run, spec_checks_passed (int >= 0, default 0, passed <= run), work_kind (optional WorkKind StrEnum with the kinds of work the F25 specifications name); a record without these keys still loads; user_ticket_at and released_at before requested_at are refused. Then write the KPI tests against these names.",
@@ -958,9 +958,9 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "depends_on": [],
     "files": [
       "backend/devops/tests/storage/budgets/",
-      "backend/devops/tests/storage/budgets/helpers.py",
-      "backend/devops/tests/storage/budgets/test_budget_notice_repository.py",
-      "backend/devops/tests/storage/budgets/test_request_budget_repository.py"
+      "backend/devops/tests/storage/budget_notice/helpers.py",
+      "backend/devops/tests/storage/budget_notice/test_budget_notice.py",
+      "backend/devops/tests/storage/request_budget/test_request_budget.py"
     ],
     "brief": "Write the tests of the budgets storage of the devops service (`backend/devops`, package `erp_devops`). The code comes in K13. Use the same storage technology T1.12's run repository uses (read it first), on a temporary store, with no mocks. Classes:\n- `erp_devops.storage.budgets.request_budget_repository.RequestBudgetRepository`. It saves a `RequestBudget` as a new version and never overwrites one, because budgets are audited ([UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md)). It reads the latest budget of a request (none when unset) and the history of a request, oldest first.\n- `erp_devops.storage.budgets.budget_notice_repository.BudgetNoticeRepository`. It adds a `BudgetNotice` only once per request, kind and threshold, and says whether it was added. It lists the notices newest first, paged on the server ([performance](docs/specs/05-non-functional/performance.md)).\n\nAlso test that an unreadable store raises the storage layer's own `SE...Error`, with the cause kept. The models are those of K10 (`erp_devops.models.budgets`).\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [notifications](docs/specs/02-functional/f25-devops-agents/notifications.md), [D438](docs/specs/06-decisions/technical/d438-repository-layout.md). Build BudgetNotice with its field notice_kind (the helper parameter may stay kind).",
     "done_when": "`uv run ruff check backend/devops/tests/storage/budgets` passes. `uv run --package devops pytest backend/devops/tests/storage/budgets -n 2` fails only because the code of K10 and K13 is missing.",
@@ -981,7 +981,7 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
       "backend/devops/tests/api/v1/budgets/conftest.py",
       "backend/devops/tests/api/v1/budgets/test_budget_notices.py",
       "backend/devops/tests/api/v1/budgets/test_budgets_router.py",
-      "backend/devops/tests/api/v1/budgets/test_run_admission.py",
+      "backend/devops/tests/api/v1/budgets/test_budgets_run_admission.py",
       "backend/devops/tests/api/v1/quality/conftest.py",
       "backend/devops/tests/api/v1/quality/test_quality_router.py"
     ],
@@ -998,16 +998,16 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     ],
     "files": [
       "backend/devops/src/erp_devops/models/costs/",
-      "backend/devops/src/erp_devops/models/costs/__init__.py",
-      "backend/devops/src/erp_devops/models/costs/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/models/costs/exceptions/kind_cost_exceptions.py",
-      "backend/devops/src/erp_devops/models/costs/exceptions/request_costs_exceptions.py",
-      "backend/devops/src/erp_devops/models/costs/exceptions/request_costs_page_exceptions.py",
-      "backend/devops/src/erp_devops/models/costs/exceptions/run_cost_exceptions.py",
-      "backend/devops/src/erp_devops/models/costs/kind_cost.py",
-      "backend/devops/src/erp_devops/models/costs/request_costs.py",
-      "backend/devops/src/erp_devops/models/costs/request_costs_page.py",
-      "backend/devops/src/erp_devops/models/costs/run_cost.py"
+      "backend/devops/src/erp_devops/models/kind_costs/__init__.py",
+      "backend/devops/src/erp_devops/models/kind_costs/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/models/kind_costs/exceptions/kind_cost_exceptions.py",
+      "backend/devops/src/erp_devops/models/request_costs/exceptions/request_costs_exceptions.py",
+      "backend/devops/src/erp_devops/models/request_costs_pages/exceptions/request_costs_page_exceptions.py",
+      "backend/devops/src/erp_devops/models/run_costs/exceptions/run_cost_exceptions.py",
+      "backend/devops/src/erp_devops/models/kind_costs/kind_cost.py",
+      "backend/devops/src/erp_devops/models/request_costs/request_costs.py",
+      "backend/devops/src/erp_devops/models/request_costs_pages/request_costs_page.py",
+      "backend/devops/src/erp_devops/models/run_costs/run_cost.py"
     ],
     "brief": "Implement the cost models that K01's tests in `backend/devops/tests/models/costs/` describe, under `backend/devops/src/erp_devops/models/costs/`: `RunCost` (run_cost.py), `KindCost` (kind_cost.py), `RequestCosts` (request_costs.py) and `RequestCostsPage` (request_costs_page.py), with their `exceptions/` package, one file per exception, re-exported by a sorted `__all__`.\n\nFollow `AGENT.md` 'Pydantic models':\n- `Field(description=...)` on every field, and `validate_<field>` validators with `mode=\"before\"` that raise their own exception.\n- `extra=\"forbid\"`, and `frozen=True` because figures do not change.\n- Amounts as `Decimal` in EUR, 2 decimals; bool rejected.\n- The total of a request checked against its runs in a model validator.\n- No logging in models, at most five files per folder.\n\nRead T1.12's run record model so that the kind of work and the run id use the same types.\n\nSpecifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [D438](docs/specs/06-decisions/technical/d438-repository-layout.md).",
     "done_when": "`uv run --package devops pytest backend/devops/tests/models/costs -n 2` passes, and `uv run ruff check backend/devops/src/erp_devops/models/costs` and `uv run mypy backend/devops/src` pass.",
@@ -1029,10 +1029,10 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
       "backend/devops/src/erp_devops/models/budgets/exceptions/__init__.py",
       "backend/devops/src/erp_devops/models/budgets/exceptions/budget_notice_exceptions.py",
       "backend/devops/src/erp_devops/models/budgets/exceptions/budget_status_exceptions.py",
-      "backend/devops/src/erp_devops/models/budgets/exceptions/request_budget_exceptions.py",
-      "backend/devops/src/erp_devops/models/budgets/exceptions/run_admission_exceptions.py",
-      "backend/devops/src/erp_devops/models/budgets/request_budget.py",
-      "backend/devops/src/erp_devops/models/budgets/run_admission.py"
+      "backend/devops/src/erp_devops/models/request_budgets/exceptions/request_budget_exceptions.py",
+      "backend/devops/src/erp_devops/models/run_admissions/exceptions/run_admission_exceptions.py",
+      "backend/devops/src/erp_devops/models/request_budgets/request_budget.py",
+      "backend/devops/src/erp_devops/models/run_admissions/run_admission.py"
     ],
     "brief": "Implement the budget models that K01's tests in `backend/devops/tests/models/budgets/` describe, under `backend/devops/src/erp_devops/models/budgets/`: `RequestBudget` (request_budget.py), `BudgetStatus` (budget_status.py), `RunAdmission` (run_admission.py) and `BudgetNotice` (budget_notice.py). The enums go in `enums/` (`BudgetState`, `AdmissionDecision`, `BudgetNoticeKind`; `StrEnum` with `@unique`, members listed under `Attributes:`), and the exceptions in `exceptions/`. Each enums or exceptions package's `__init__.py` re-exports everything under it with a sorted `__all__`.\n\nRules of `AGENT.md` 'Pydantic models' and 'Data and enums' apply. Amounts are `Decimal` EUR, the share in percent, and the threshold an int in (0, 100]; amount and threshold bounds are ClassVars `<FIELD>_MIN`/`<FIELD>_MAX`. Models do not log.\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [notifications](docs/specs/02-functional/f25-devops-agents/notifications.md).",
     "done_when": "`uv run --package devops pytest backend/devops/tests/models/budgets -n 2` passes, and ruff check and mypy pass on backend/devops/src.",
@@ -1049,14 +1049,14 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
       "backend/devops/src/erp_devops/models/quality/",
       "backend/devops/src/erp_devops/models/quality/__init__.py",
       "backend/devops/src/erp_devops/models/quality/enums.py",
-      "backend/devops/src/erp_devops/models/quality/evaluation_case.py",
+      "backend/devops/src/erp_devops/models/evaluation_cases/evaluation_case.py",
       "backend/devops/src/erp_devops/models/quality/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/models/quality/exceptions/evaluation_case_exceptions.py",
-      "backend/devops/src/erp_devops/models/quality/exceptions/kind_quality_exceptions.py",
-      "backend/devops/src/erp_devops/models/quality/exceptions/kpi_figure_exceptions.py",
+      "backend/devops/src/erp_devops/models/evaluation_cases/exceptions/evaluation_case_exceptions.py",
+      "backend/devops/src/erp_devops/models/kind_qualities/exceptions/kind_quality_exceptions.py",
+      "backend/devops/src/erp_devops/models/kpi_figures/exceptions/kpi_figure_exceptions.py",
       "backend/devops/src/erp_devops/models/quality/exceptions/quality_report_exceptions.py",
-      "backend/devops/src/erp_devops/models/quality/kind_quality.py",
-      "backend/devops/src/erp_devops/models/quality/kpi_figure.py",
+      "backend/devops/src/erp_devops/models/kind_qualities/kind_quality.py",
+      "backend/devops/src/erp_devops/models/kpi_figures/kpi_figure.py",
       "backend/devops/src/erp_devops/models/quality/quality_report.py"
     ],
     "brief": "Implement the quality models that K02's tests in `backend/devops/tests/models/quality/` describe, under `backend/devops/src/erp_devops/models/quality/`: `EvaluationCase` (evaluation_case.py), `KpiFigure` (kpi_figure.py), `KindQuality` (kind_quality.py) and `QualityReport` (quality_report.py), with `enums/kpi_name.py` (`KpiName`, a `StrEnum` with `@unique`) and `exceptions/`.\n\nThe cross-field rules go in `@model_validator(mode=\"after\")`: USER ticket and release not before the request; spec checks passed at most run; message 'Not enough runs' when enough is false. Follow `AGENT.md`: frozen, `extra=\"forbid\"`, one class per file, at most five files per folder, no logging.\n\nSpecifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), [BR-F25-16](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md), [reports](docs/specs/02-functional/f25-devops-agents/reports.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md).",
@@ -1073,33 +1073,33 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "files": [
       "backend/devops/src/erp_devops/models/config/",
       "backend/devops/conf/app.yaml",
-      "backend/devops/tests/models/config/test_devops_config.py",
+      "backend/devops/tests/models/devops_configs/test_devops_config.py",
       "backend/devops/src/erp_devops/models/config/__init__.py",
-      "backend/devops/src/erp_devops/models/config/budgets/__init__.py",
-      "backend/devops/src/erp_devops/models/config/budgets/budgets_config.py",
-      "backend/devops/src/erp_devops/models/config/budgets/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/models/config/budgets/exceptions/budgets_config_exceptions.py",
-      "backend/devops/src/erp_devops/models/config/budgets/exceptions/quality_config_exceptions.py",
-      "backend/devops/src/erp_devops/models/config/budgets/quality_config.py",
-      "backend/devops/src/erp_devops/models/config/copies/__init__.py",
-      "backend/devops/src/erp_devops/models/config/copies/copies_config.py",
-      "backend/devops/src/erp_devops/models/config/copies/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/models/config/copies/exceptions/copies_config_exceptions.py",
-      "backend/devops/src/erp_devops/models/config/devops_config.py",
+      "backend/devops/src/erp_devops/models/budgets_configs/__init__.py",
+      "backend/devops/src/erp_devops/models/budgets_configs/budgets_config.py",
+      "backend/devops/src/erp_devops/models/budgets_configs/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/models/budgets_configs/exceptions/budgets_config_exceptions.py",
+      "backend/devops/src/erp_devops/models/quality_configs/exceptions/quality_config_exceptions.py",
+      "backend/devops/src/erp_devops/models/quality_configs/quality_config.py",
+      "backend/devops/src/erp_devops/models/copies_configs/__init__.py",
+      "backend/devops/src/erp_devops/models/copies_configs/copies_config.py",
+      "backend/devops/src/erp_devops/models/copies_configs/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/models/copies_configs/exceptions/copies_config_exceptions.py",
+      "backend/devops/src/erp_devops/models/devops_configs/devops_config.py",
       "backend/devops/src/erp_devops/models/config/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/models/config/exceptions/devops_config_exceptions.py",
+      "backend/devops/src/erp_devops/models/devops_configs/exceptions/devops_config_exceptions.py",
       "backend/devops/src/erp_devops/models/config/intake/__init__.py",
       "backend/devops/src/erp_devops/models/config/intake/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/models/config/intake/exceptions/github_app_config_exceptions.py",
-      "backend/devops/src/erp_devops/models/config/intake/exceptions/intake_config_exceptions.py",
-      "backend/devops/src/erp_devops/models/config/intake/github_app_config.py",
-      "backend/devops/src/erp_devops/models/config/intake/intake_config.py",
+      "backend/devops/src/erp_devops/models/github_app_configs/exceptions/github_app_config_exceptions.py",
+      "backend/devops/src/erp_devops/models/intake_configs/exceptions/intake_config_exceptions.py",
+      "backend/devops/src/erp_devops/models/github_app_configs/github_app_config.py",
+      "backend/devops/src/erp_devops/models/intake_configs/intake_config.py",
       "backend/devops/src/erp_devops/models/config/triage_targets/__init__.py",
       "backend/devops/src/erp_devops/models/config/triage_targets/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_target_exceptions.py",
-      "backend/devops/src/erp_devops/models/config/triage_targets/exceptions/triage_targets_config_exceptions.py",
-      "backend/devops/src/erp_devops/models/config/triage_targets/triage_target.py",
-      "backend/devops/src/erp_devops/models/config/triage_targets/triage_targets_config.py"
+      "backend/devops/src/erp_devops/models/triage_targets/exceptions/triage_target_exceptions.py",
+      "backend/devops/src/erp_devops/models/triage_targets_configs/exceptions/triage_targets_config_exceptions.py",
+      "backend/devops/src/erp_devops/models/triage_targets/triage_target.py",
+      "backend/devops/src/erp_devops/models/triage_targets_configs/triage_targets_config.py"
     ],
     "brief": "Implement `BudgetsConfig` (`erp_devops/models/config/budgets/budgets_config.py`) and `QualityConfig` (`erp_devops/models/config/budgets/quality_config.py`) with their exceptions, as K03's tests describe. Then add them as the `budgets` and `quality` sections of T1.06's root configuration model in `erp_devops/models/config/`. Write every default out in `backend/devops/conf/app.yaml`:\n- `budgets.warning_thresholds_pct: [80]`, from [BR-F22-05](docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-05-warn-at-thresholds.md) under [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md);\n- `budgets.turn_limits: {}`;\n- `budgets.default_turn_limit: null`;\n- `quality.min_runs: 10`.\n\nConfiguration sections use `extra=\"forbid\", validate_default=True` (`AGENT.md`). Keep T1.06's existing sections and tests passing.\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [BR-F25-30](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md), [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md). Update test_devops_config.py so the expected DevopsConfig sections include budgets and quality.",
     "done_when": "`uv run --package devops pytest backend/devops/tests/models/config backend/devops/tests/conf -n 2` passes, and ruff check and mypy pass on backend/devops/src.",
@@ -1115,11 +1115,11 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     ],
     "files": [
       "backend/devops/src/erp_devops/storage/budgets/",
-      "backend/devops/src/erp_devops/storage/budgets/__init__.py",
-      "backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py",
-      "backend/devops/src/erp_devops/storage/budgets/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/storage/budgets/exceptions/budget_storage_errors.py",
-      "backend/devops/src/erp_devops/storage/budgets/request_budget_repository.py"
+      "backend/devops/src/erp_devops/storage/request_budget/__init__.py",
+      "backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py",
+      "backend/devops/src/erp_devops/storage/request_budget/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/storage/request_budget/exceptions/request_budget_storage_errors.py",
+      "backend/devops/src/erp_devops/storage/request_budget/request_budget.py"
     ],
     "brief": "Implement `RequestBudgetRepository` (request_budget_repository.py) and `BudgetNoticeRepository` (budget_notice_repository.py) under `backend/devops/src/erp_devops/storage/budgets/`, with `exceptions/` (a layer base `SEBudgetStorageError` and its specific errors), as K07's tests in `backend/devops/tests/storage/budgets/` describe.\n\nUse the storage technology T1.12's run repository uses. Rules:\n- Budget versions are appended, never overwritten: budgets are audited ([UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md)).\n- A notice is stored once per request, kind and threshold.\n- Lists are paged on the server ([performance](docs/specs/05-non-functional/performance.md)).\n\nStorage only reads and writes, with no business rule. Follow `AGENT.md`: the logger as the last constructor argument, log at ERROR before raising, keep the cause, lazy log arguments, docstrings.\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [notifications](docs/specs/02-functional/f25-devops-agents/notifications.md), [D438](docs/specs/06-decisions/technical/d438-repository-layout.md).",
     "done_when": "`uv run --package devops pytest backend/devops/tests/storage/budgets -n 2` passes, and ruff check and mypy pass on backend/devops/src.",
@@ -1135,14 +1135,14 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     ],
     "files": [
       "backend/devops/src/erp_devops/service/costs/",
-      "backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py",
-      "backend/devops/tests/storage/agent_run/test_agent_run_repository.py",
-      "backend/devops/src/erp_devops/service/costs/__init__.py",
-      "backend/devops/src/erp_devops/service/costs/cost_service.py",
-      "backend/devops/src/erp_devops/service/costs/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/service/costs/exceptions/cost_errors.py"
+      "backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py",
+      "backend/devops/tests/storage/devops_agent_run/test_devops_agent_run.py",
+      "backend/devops/src/erp_devops/service/cost/__init__.py",
+      "backend/devops/src/erp_devops/service/cost/cost.py",
+      "backend/devops/src/erp_devops/service/cost/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/service/cost/exceptions/cost_errors.py"
     ],
-    "brief": "Implement `CostService` (`backend/devops/src/erp_devops/service/costs/cost_service.py`) with its `exceptions/` package, as K04's tests in `backend/devops/tests/service/costs/` describe. It reads T1.12's agent run records through T1.12's run repository and gives:\n- the costs of one run;\n- the costs of one request, its total and its lines per kind of work (acceptance criterion 1, 214.00 EUR);\n- a page of requests with their costs, paged on the server, with the first page within 1 second ([performance](docs/specs/05-non-functional/performance.md)).\n\nSum with `Decimal` and no float. Log what was done at INFO and decisions at DEBUG; log an unknown request at ERROR before raising the service's own `SE...` error. `service` imports `storage` and `models` only (`AGENT.md`).\n\nSpecifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [DevOps design](docs/technical/operations/devops.md). Add the public `async def list_all(self) -> List[AgentRun]` to AgentRunRepository (it returns every run, through _all()) with its test in test_agent_run_repository.py; CostService reads every run through it. The K09 cost models are authoritative and never change in this task: when a K04 service test reads a name the models do not have, report that test file (backend/devops/tests/service/costs/...) in blocked_by, never a model file.",
+    "brief": "Implement `CostService` (`backend/devops/src/erp_devops/service/cost/cost.py`) with its `exceptions/` package, as K04's tests in `backend/devops/tests/service/costs/` describe. It reads T1.12's agent run records through T1.12's run repository and gives:\n- the costs of one run;\n- the costs of one request, its total and its lines per kind of work (acceptance criterion 1, 214.00 EUR);\n- a page of requests with their costs, paged on the server, with the first page within 1 second ([performance](docs/specs/05-non-functional/performance.md)).\n\nSum with `Decimal` and no float. Log what was done at INFO and decisions at DEBUG; log an unknown request at ERROR before raising the service's own `SE...` error. `service` imports `storage` and `models` only (`AGENT.md`).\n\nSpecifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [DevOps design](docs/technical/operations/devops.md). Add the public `async def list_all(self) -> List[AgentRun]` to AgentRunRepository (it returns every run, through _all()) with its test in test_agent_run_repository.py; CostService reads every run through it. The K09 cost models are authoritative and never change in this task: when a K04 service test reads a name the models do not have, report that test file (backend/devops/tests/service/costs/...) in blocked_by, never a model file.",
     "done_when": "`uv run --package devops pytest backend/devops/tests/service/costs -n 2` passes, and ruff check and mypy pass on backend/devops/src.",
     "wave": 3
   },
@@ -1160,11 +1160,11 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     "files": [
       "backend/devops/src/erp_devops/service/quality/",
       "backend/devops/src/erp_devops/service/quality/__init__.py",
-      "backend/devops/src/erp_devops/service/quality/evaluation_set_builder.py",
+      "backend/devops/src/erp_devops/service/evaluation_set_builder/evaluation_set_builder.py",
       "backend/devops/src/erp_devops/service/quality/exceptions/__init__.py",
       "backend/devops/src/erp_devops/service/quality/exceptions/quality_errors.py",
-      "backend/devops/src/erp_devops/service/quality/kpi_calculator.py",
-      "backend/devops/src/erp_devops/service/quality/quality_service.py"
+      "backend/devops/src/erp_devops/service/kpi_calculator/kpi_calculator.py",
+      "backend/devops/src/erp_devops/service/quality/quality.py"
     ],
     "brief": "Implement `EvaluationSetBuilder` (evaluation_set_builder.py), `KpiCalculator` (kpi_calculator.py) and `QualityService` (quality_service.py) under `backend/devops/src/erp_devops/service/quality/`, with `exceptions/`, as K06's tests in `backend/devops/tests/service/quality/` describe.\n- The builder turns T1.12's run records of a period into one `EvaluationCase` per past request.\n- The calculator computes approval rate, time to triage, time to ship, repair cycles, first-pass verification, spec check pass rate and rework, as [reports](docs/specs/02-functional/f25-devops-agents/reports.md) and [BR-F25-16](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md) define them. Each KPI is computed on the cases that carry its fact.\n- The service returns the `QualityReport`, overall and per kind of work. It sets enough false and the message 'Not enough runs' below `QualityConfig.min_runs` (acceptance criterion 6), and answers within 5 seconds on 10,000 records ([performance](docs/specs/05-non-functional/performance.md)).\n\nIf T1.12's record lacks a fact a KPI needs, report blocked and never add a field to T1.12's files (TKT-8, TKT-19). Follow `AGENT.md` for logging, docstrings and the layers.\n\nSpecifications: [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [BR-F25-16](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-16-agents-spec-pull-requests-checked-first.md), [E-F25-10](docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md), [reports](docs/specs/02-functional/f25-devops-agents/reports.md). Read every run through AgentRunRepository.list_all() (added by K14), never the protected _all().",
     "done_when": "`uv run --package devops pytest backend/devops/tests/service/quality -n 2` passes, and ruff check and mypy pass on backend/devops/src.",
@@ -1183,13 +1183,13 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
     ],
     "files": [
       "backend/devops/src/erp_devops/service/budgets/",
-      "backend/devops/src/erp_devops/service/budgets/budget_services.py",
-      "backend/devops/tests/service/budgets/test_budget_services.py",
-      "backend/devops/src/erp_devops/service/budgets/__init__.py",
-      "backend/devops/src/erp_devops/service/budgets/admission_service.py",
-      "backend/devops/src/erp_devops/service/budgets/budget_service.py",
-      "backend/devops/src/erp_devops/service/budgets/exceptions/__init__.py",
-      "backend/devops/src/erp_devops/service/budgets/exceptions/budget_errors.py"
+      "backend/devops/src/erp_devops/service/assemblies/budget_services.py",
+      "backend/devops/tests/service/assemblies/test_budget_services.py",
+      "backend/devops/src/erp_devops/service/budget/__init__.py",
+      "backend/devops/src/erp_devops/service/run_admission/run_admission.py",
+      "backend/devops/src/erp_devops/service/budget/budget.py",
+      "backend/devops/src/erp_devops/service/budget/exceptions/__init__.py",
+      "backend/devops/src/erp_devops/service/budget/exceptions/budget_errors.py"
     ],
     "brief": "Implement `BudgetService` (budget_service.py) and `AdmissionService` (admission_service.py) under `backend/devops/src/erp_devops/service/budgets/`, with `exceptions/`, as K05's tests in `backend/devops/tests/service/budgets/` describe.\n- `BudgetService` sets a request's budget (a new audited version) and gives its `BudgetStatus` from `CostService`'s total.\n- `BudgetService.evaluate(request_id)` raises one warning notice for the maintainers per threshold reached (default 80 %, [BR-F22-05](docs/specs/02-functional/f22-unified-cost-management/business-rules/br-f22-05-warn-at-thresholds.md)), and one reached notice at 100 % ([notifications](docs/specs/02-functional/f25-devops-agents/notifications.md): 'Agent budget reached | maintainers | at once'). Log each notice at WARNING.\n- `AdmissionService.admit(request_id, kind)` stops the next run of a request at or over its budget and allows it again once the budget is raised ([D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [BR-F25-30](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-30-one-active-run-per-repository-resumed-from-its-checkpoint.md)). It never touches a run in progress, and it carries the kind's turn limit from `BudgetsConfig`.\n\nThe acceptance criteria are 2 and 3. Follow `AGENT.md`: the logger as the last constructor argument, every method logging at its levels, and `match`/`case` on the enums.\n\nSpecifications: [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [FL-F25-04](docs/specs/02-functional/f25-devops-agents/flows/fl-f25-04-approve-and-govern.md). Also write service/budgets/budget_services.py: class BudgetServices(store: StoreConfig, budgets: BudgetsConfig, quality: QualityConfig, logger: Optional[Logger] = None), the assembler the api layer uses (as CopyServices does for the copies), which builds one AgentRunRepository(Path(store.runs_path)), RequestBudgetRepository(folder / \"budgets.jsonl\") and BudgetNoticeRepository(folder / \"budget_notices.jsonl\") with folder = Path(store.runs_path).parent, and exposes cost_service, budget_service, admission_service and quality_service; with its test in tests/service/budgets/test_budget_services.py.",
     "done_when": "`uv run --package devops pytest backend/devops/tests/service/budgets -n 2` passes, and ruff check and mypy pass on backend/devops/src.",
@@ -1218,22 +1218,22 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
       "backend/devops/src/erp_devops/api/exception_handlers/operation_problem_handler.py",
       "backend/devops/src/erp_devops/api/exception_handlers/problem_handler.py",
       "backend/devops/src/erp_devops/api/exception_handlers/read_problem_handler.py",
-      "backend/devops/src/erp_devops/api/mcp/__init__.py",
-      "backend/devops/src/erp_devops/api/mcp/copy_mcp_server.py",
+      "backend/devops/src/erp_devops/api/copy_mcp_servers/__init__.py",
+      "backend/devops/src/erp_devops/api/copy_mcp_servers/copy_mcp_server.py",
       "backend/devops/src/erp_devops/api/v1/__init__.py",
       "backend/devops/src/erp_devops/api/v1/audit/__init__.py",
       "backend/devops/src/erp_devops/api/v1/audit/audit_router.py",
       "backend/devops/src/erp_devops/api/v1/copies/__init__.py",
-      "backend/devops/src/erp_devops/api/v1/copies/copies_router.py",
+      "backend/devops/src/erp_devops/api/v1/copies/copy_router.py",
       "backend/devops/src/erp_devops/api/v1/health.py",
       "backend/devops/src/erp_devops/api/v1/intake/__init__.py",
-      "backend/devops/src/erp_devops/api/v1/intake/requests.py",
-      "backend/devops/src/erp_devops/api/v1/intake/user_features.py",
-      "backend/devops/src/erp_devops/api/v1/intake/user_tickets.py",
+      "backend/devops/src/erp_devops/api/v1/requests/requests.py",
+      "backend/devops/src/erp_devops/api/v1/user_features/user_features.py",
+      "backend/devops/src/erp_devops/api/v1/user_tickets/user_tickets.py",
       "backend/devops/src/erp_devops/api/v1/rights/__init__.py",
-      "backend/devops/src/erp_devops/api/v1/rights/agent_rights_router.py",
+      "backend/devops/src/erp_devops/api/v1/devops_agent_rights/devops_agent_rights_router.py",
       "backend/devops/src/erp_devops/api/v1/runs/__init__.py",
-      "backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py",
+      "backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py",
       "backend/devops/src/erp_devops/api/v1/runs/run_problem_builder.py"
     ],
     "brief": "Implement the `/v1` routers K08's tests in `backend/devops/tests/api/v1/{costs,budgets,quality}/` describe:\n- `CostsRouter` (`api/v1/costs/costs_router.py`);\n- `BudgetsRouter` (`api/v1/budgets/budgets_router.py`), with the run-admission and the budget-notices routes;\n- `QualityRouter` (`api/v1/quality/quality_router.py`).\n\nEach router is a class holding an `APIRouter`, like T1.06's routers. Register them in `AppFactory.build()` of T1.06's application factory (`backend/devops/src/erp_devops/api/app_factory.py`), with the caller's rights of T1.12: costs for the maintainer and the hosting engineer, read-only for owners ([S-F25-18](docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-18-agent-costs.md)); quality for the maintainer ([S-F25-19](docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-19-agent-quality.md)); setting a budget for the maintainer and the hosting engineer.\n\nAfter T1.12's run-record route stores a record, call `BudgetService.evaluate` for its request, so that the maintainers are told at once (acceptance criterion 2). Add any new problem codes to `conf/catalogs/error_codes.yaml`. Regenerate `backend/devops/tests/api/openapi_before.json`, the snapshot that `backend/devops/tests/api/test_openapi.py` compares to the OpenAPI document, from `AppFactory(DevopsConfig()).build().openapi()`, with sorted keys and a two-space indent. Keep `backend/devops/tests/api/test_app_factory.py` passing, and write the wiring tests there: it counts the endpoints and wants every route under `/v1/` and tagged, so update its count. Routers call `service` only and hold no business rule; `api` never imports `storage` (`AGENT.md`).\n\nSpecifications: [UC-F25-18](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md), [UC-F25-19](docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), [BR-F25-11](docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-11-agents-metered-and-audited.md), [D398](docs/specs/06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md), [FL-F25-04](docs/specs/02-functional/f25-devops-agents/flows/fl-f25-04-approve-and-govern.md), [performance](docs/specs/05-non-functional/performance.md), [repository layout](docs/technical/architecture/repository-layout.md).",
@@ -1269,10 +1269,10 @@ Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person 
       "K06"
     ],
     "files": [
-      "backend/devops/src/erp_devops/models/runs/agent_run.py",
-      "backend/devops/src/erp_devops/models/runs/enums.py",
-      "backend/devops/src/erp_devops/models/runs/exceptions/agent_run_exceptions.py",
-      "backend/devops/src/erp_devops/models/runs/exceptions/__init__.py"
+      "backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py",
+      "backend/devops/src/erp_devops/models/devops_agent_runs/enums.py",
+      "backend/devops/src/erp_devops/models/devops_agent_runs/exceptions/devops_agent_run_exceptions.py",
+      "backend/devops/src/erp_devops/models/evaluation_cases/exceptions/__init__.py"
     ],
     "brief": "Ticket T1.25 (docs/tickets/T1.25/TICKET.md), plan change approved by the person on 2026-12-02: the quality KPIs of UC-F25-19 need facts per run that T1.12's AgentRun (E-F25-10 Agent run, BR-F25-11) does not hold. Add them to AgentRun as OPTIONAL fields, each with its Field(description=...) and its own validator and exception (AGENT.md, Pydantic models), every default None (or 0 / [] where a count or list), so every record already stored still loads unchanged: requested_at (the request's creation time), user_ticket_at (the USER ticket's time), released_at (the release time), approved_first_time (bool), first_candidate_passed (bool), candidates_rejected (int >= 0, candidate commits rejected before the draft pull request), spec_checks_run and spec_checks_passed (int >= 0, BR-F25-16; passed <= run), revision (bool, a revision run) and work_kind (a new StrEnum WorkKind in models/runs/enums.py with the kinds of work the F25 specifications name, sorted). Datetimes are timezone-aware; a model validator refuses user_ticket_at or released_at before requested_at and spec_checks_passed above spec_checks_run. Keep every existing field and validator; make K06's tests in tests/models/runs pass (do not edit them; a wrong test goes back to K06). Do not touch the repository or any other model. Re-export the ten new exceptions from exceptions/__init__.py, in its sorted __all__.",
     "done_when": "uv run --package devops pytest backend/devops/tests/models/runs -n 2 passes; an AgentRun stored before this change (no new keys) still loads; ruff and mypy pass on the changed files.",

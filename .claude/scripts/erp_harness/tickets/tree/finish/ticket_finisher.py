@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.documents.changes_table import ChangesTable
 from erp_harness.tickets.tree.documents.ticket_documents import TicketDocuments
 from erp_harness.tickets.tree.finish.commit_trailers import CommitTrailers
@@ -211,7 +212,7 @@ class TicketFinisher:
                 return sha
         return ""
 
-    def _finish_locked(self, home: Path, ticket: str, open_pull_request: bool) -> Dict[str, object]:
+    def _finish_locked(self, home: Path, ticket: str, open_pull_request: bool) -> JsonTypes.Object:
         """Commit and publish the ticket, the finish lock held.
 
         Args:
@@ -220,7 +221,7 @@ class TicketFinisher:
             open_pull_request (bool): Whether to open or update the pull request after the push.
 
         Returns:
-            Dict[str, object]: The commit, the home, the tasks, the locks rebuilt, and the push or merge.
+            JsonTypes.Object: The commit, the home, the tasks, the locks rebuilt, and the push or merge.
 
         Raises:
             SETicketTreeError: When ``.rej`` files are left, nothing is to commit, the documents have problems, or a
@@ -237,7 +238,7 @@ class TicketFinisher:
             if not pending:
                 self.logger.info("Refused finish: %s has nothing to commit.", ticket)
                 raise SETicketTreeError("There is nothing to commit for this ticket.")
-            resumed: Dict[str, object] = {
+            resumed: JsonTypes.Object = {
                 "commit": pending,
                 "home": str(home),
                 "tasks": list(self.states.integrated_ids(state)),
@@ -257,7 +258,7 @@ class TicketFinisher:
         locks, notes = self.locks.rebuilt_locks(home, paths)
         self.notes.extend(f"note: {note}" for note in notes)
         commit = self._commit_paths(home, paths, title, f"Tasks: {', '.join(tasks) or 'none recorded'}.", locks)
-        result: Dict[str, object] = {"commit": commit, "home": str(home), "tasks": list(tasks)}
+        result: JsonTypes.Object = {"commit": commit, "home": str(home), "tasks": list(tasks)}
         result["locks"] = {name: "rebuilt from the ticket's own files" for name in sorted(locks)}
         if self.git.has_remote(home):
             result.update(self.publisher.publish(home, ticket, open_pull_request))
@@ -272,7 +273,7 @@ class TicketFinisher:
     # Publicly Exposed Methods #
     ############################
 
-    def finish(self, top: Path, ticket: str, open_pull_request: bool = True) -> Dict[str, object]:
+    def finish(self, top: Path, ticket: str, open_pull_request: bool = True) -> JsonTypes.Object:
         """Commit the ticket's own files once on the shared branch, then publish it or merge it locally.
 
         Args:
@@ -281,7 +282,7 @@ class TicketFinisher:
             open_pull_request (bool): Whether to open or update the pull request after the push.
 
         Returns:
-            Dict[str, object]: The commit, the home, the tasks, the locks rebuilt, and the push or merge.
+            JsonTypes.Object: The commit, the home, the tasks, the locks rebuilt, and the push or merge.
 
         Notes:
             One finish runs at a time: a lock in the common git directory serialises them.

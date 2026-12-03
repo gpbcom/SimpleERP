@@ -6,10 +6,10 @@
 
 - A USER feature holds exactly one ticket with one component label (D433, BR-F25-02), and a report is answered "received" in plain words (BR-F25-09), as [TICKET.md](TICKET.md) states.
 - A possible vulnerability never reaches a public issue (BR-F25-12), and a company holding health data is left to a person with no agent run on it (BR-F25-13).
-- The closed service adds no AGPL source (D388), so it cannot import `erp_models` ([`yaml_catalog.py`](../../../backend/services/devops/src/erp_devops/models/sanitising/yaml_catalog.py)).
+- The closed service adds no AGPL source (D388), so it cannot import `erp_models` ([`yaml_catalog.py`](../../../backend/devops/src/erp_devops/models/yaml_catalogs/yaml_catalog.py)).
 - Retries follow BR-F3-32 (1, 2 and 4 s), and what was typed is kept on failure (UC-F25-01, UC-F25-02).
 - [`AGENT.md`](../../../AGENT.md): one class per file, no hard-coded data (catalogues in `conf/catalogs/`), no Pydantic model outside `models`, async methods after sync ones, no `print`, no command line.
-- A service is a FastAPI application served by uvicorn on its factory ([`app_builder.py`](../../../backend/services/devops/src/erp_devops/api/http/app_builder.py)).
+- A service is a FastAPI application served by uvicorn on its factory ([`app_builder.py`](../../../backend/devops/src/erp_devops/api/http/app_builder.py)).
 
 ## ⚖️ Choices at a glance
 
@@ -27,7 +27,7 @@
 
 ## <a id="d1"></a>D1: Where "what was typed" is kept
 
-**Chosen:** one JSON file per submission, written atomically before any GitHub call · **Where:** [`intake_record_repository.py:57`](../../../backend/services/devops/src/erp_devops/storage/intake/intake_record_repository.py#L57) and [`:81`](../../../backend/services/devops/src/erp_devops/storage/intake/intake_record_repository.py#L81) · **Source:** PLAN.md assumption
+**Chosen:** one JSON file per submission, written atomically before any GitHub call · **Where:** [`intake_record_repository.py:57`](../../../backend/devops/src/erp_devops/storage/request/request.py#L57) and [`:81`](../../../backend/devops/src/erp_devops/storage/request/request.py#L81) · **Source:** PLAN.md assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -40,7 +40,7 @@
 
 ## <a id="d2"></a>D2: How a resend avoids a second feature
 
-**Chosen:** a client-made `submission_id`, and a record whose steps (feature, ticket, link) are skipped once done · **Where:** [`intake_service.py:209`](../../../backend/services/devops/src/erp_devops/service/intake/intake_service.py#L209) · **Source:** PLAN.md assumption
+**Chosen:** a client-made `submission_id`, and a record whose steps (feature, ticket, link) are skipped once done · **Where:** [`intake_service.py:209`](../../../backend/devops/src/erp_devops/service/intake/intake_service.py#L209) · **Source:** PLAN.md assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -53,7 +53,7 @@
 
 ## <a id="d3"></a>D3: How a report is routed
 
-**Chosen:** health sector first, then the reporter's flag, then a security term (English and French), else a public issue · **Where:** [`route_selector.py:76`](../../../backend/services/devops/src/erp_devops/service/routing/route_selector.py#L76) · **Source:** PLAN.md assumption
+**Chosen:** health sector first, then the reporter's flag, then a security term (English and French), else a public issue · **Where:** [`route_selector.py:76`](../../../backend/devops/src/erp_devops/service/routing/route_selector.py#L76) · **Source:** PLAN.md assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -62,11 +62,11 @@
 
 **Trade-off:** more private advisories for no public leak.
 
-**Revisit when:** the term catalogue ([`security_terms.yaml`](../../../backend/services/devops/conf/catalogs/security_terms.yaml)) produces too many false positives.
+**Revisit when:** the term catalogue ([`security_terms.yaml`](../../../backend/devops/conf/catalogs/security_terms.yaml)) produces too many false positives.
 
 ## <a id="d4"></a>D4: Retries
 
-**Chosen:** retry only "GitHub not answering", three times after waits of 1, 2 and 4 s, with the base in configuration · **Where:** [`call_retrier.py:40`](../../../backend/services/devops/src/erp_devops/service/retries/call_retrier.py#L40) · **Source:** PLAN.md assumption
+**Chosen:** retry only "GitHub not answering", three times after waits of 1, 2 and 4 s, with the base in configuration · **Where:** [`call_retrier.py:40`](../../../backend/devops/src/erp_devops/service/retries/call_retrier.py#L40) · **Source:** PLAN.md assumption
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -79,7 +79,7 @@
 
 ## <a id="d5"></a>D5: Reading catalogues
 
-**Chosen:** a local `YamlCatalog` whose `read_mapping` uses `Path.read_text`, and `load` only validates · **Where:** [`yaml_catalog.py:34`](../../../backend/services/devops/src/erp_devops/models/sanitising/yaml_catalog.py#L34) · **Source:** K23
+**Chosen:** a local `YamlCatalog` whose `read_mapping` uses `Path.read_text`, and `load` only validates · **Where:** [`yaml_catalog.py:34`](../../../backend/devops/src/erp_devops/models/yaml_catalogs/yaml_catalog.py#L34) · **Source:** K23
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -93,7 +93,7 @@
 
 ## <a id="d6"></a>D6: Finding catalogue paths
 
-**Chosen:** use a relative path from the working folder if it exists, else from the service folder, and copy the config with the resolved paths · **Where:** [`app_builder.py:55`](../../../backend/services/devops/src/erp_devops/api/http/app_builder.py#L55) · **Source:** K20
+**Chosen:** use a relative path from the working folder if it exists, else from the service folder, and copy the config with the resolved paths · **Where:** [`app_builder.py:55`](../../../backend/devops/src/erp_devops/api/http/app_builder.py#L55) · **Source:** K20
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -108,7 +108,7 @@
 
 ## <a id="d7"></a>D7: The GitHub stand-in of the tests
 
-**Chosen:** stdlib `ThreadingHTTPServer` with a handler built by `functools.partial`, and a separate state class · **Where:** [`stand_in_server.py:49`](../../../backend/services/devops/tests/support/stand_in/stand_in_server.py#L49) · **Source:** K23
+**Chosen:** stdlib `ThreadingHTTPServer` with a handler built by `functools.partial`, and a separate state class · **Where:** [`stand_in_server.py:49`](../../../backend/devops/tests/support/stand_in/stand_in_server.py#L49) · **Source:** K23
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -117,7 +117,7 @@
 | FastAPI or uvicorn in a thread | Realistic | A heavier stand-in |
 | `httpx.MockTransport` | Light | No socket, and [`AGENT.md`](../../../AGENT.md) bans `unittest.mock`-style doubles; no connection-refused test |
 
-The request and answer holders are plain frozen dataclasses with the method as a string ([`stand_in_request.py:8`](../../../backend/services/devops/tests/support/stand_in/stand_in_request.py#L8)), because Pydantic is allowed only in `models`. The method is not type-checked.
+The request and answer holders are plain frozen dataclasses with the method as a string ([`stand_in_request.py:8`](../../../backend/devops/tests/support/stand_in/stand_in.py#L8)), because Pydantic is allowed only in `models`. The method is not type-checked.
 
 **Trade-off:** more files for a real socket.
 
@@ -125,7 +125,7 @@ The request and answer holders are plain frozen dataclasses with the method as a
 
 ## <a id="d8"></a>D8: Capturing logs in tests
 
-**Chosen:** `LogCapture` is a `logging.Handler` attached to the root logger inside a `with` block · **Where:** [`log_capture.py:8`](../../../backend/services/devops/tests/support/logs/log_capture.py#L8) · **Source:** K23
+**Chosen:** `LogCapture` is a `logging.Handler` attached to the root logger inside a `with` block · **Where:** [`log_capture.py:8`](../../../backend/devops/tests/support/logs/log_capture.py#L8) · **Source:** K23
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -137,11 +137,11 @@ The request and answer holders are plain frozen dataclasses with the method as a
 
 ## <a id="d9"></a>D9: How the README describes access to the API
 
-**Chosen:** the caller restriction depends on the deployment, and the `app.yaml` sections are described rather than only renamed · **Where:** [`README.md:17`](../../../backend/services/devops/README.md#L17) · **Source:** the fix of the round-1 review
+**Chosen:** the caller restriction depends on the deployment, and the `app.yaml` sections are described rather than only renamed · **Where:** [`README.md:17`](../../../backend/devops/README.md#L17) · **Source:** the fix of the round-1 review
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ Deployment-dependent | Accurate: [`intake_router.py`](../../../backend/services/devops/src/erp_devops/api/http/intake_router.py) checks no caller | The guarantee is left to the operator |
+| ✅ Deployment-dependent | Accurate: [`intake_router.py`](../../../backend/devops/src/erp_devops/api/http/intake_router.py) checks no caller | The guarantee is left to the operator |
 | "Closed to the outside" as a service fact | Reassuring | False for the code |
 | Name a network or edition as the guarantee | Concrete | Not stated by the specifications |
 
@@ -151,7 +151,7 @@ The request and answer holders are plain frozen dataclasses with the method as a
 
 ## 📝 Assumptions behind the choices
 
-- The service is built in `backend/services/devops` and the split into the private repository is T1.06's concern: supports [D5](#d5).
+- The service is built in `backend/devops` and the split into the private repository is T1.06's concern: supports [D5](#d5).
 - A file store for records until the service has a database: supports [D1](#d1).
 - The retry waits and the 5-second budget on the failure path: supports [D4](#d4).
 - The terms of "may be a vulnerability" (flag or catalogue match, English and French): supports [D3](#d3).

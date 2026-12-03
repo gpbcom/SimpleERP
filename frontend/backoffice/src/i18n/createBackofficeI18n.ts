@@ -4,8 +4,8 @@ import type { App, Plugin } from 'vue'
 import { createI18n } from '@simpleerp/i18n'
 import type { Catalog } from '@simpleerp/i18n'
 
-import en from '../locales/en.json'
-import fr from '../locales/fr.json'
+import en from '../locales/shared/en.json'
+import fr from '../locales/shared/fr.json'
 import type { BackofficeLocale } from './resolveInitialLocale'
 
 /** Create the i18n plugin of the back office, which keeps `<html lang>` equal to the active locale. */

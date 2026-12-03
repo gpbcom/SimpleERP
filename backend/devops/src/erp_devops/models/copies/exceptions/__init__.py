@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from erp_devops.models.copies.exceptions.company_profile.company_profile_exceptions import (
+from erp_devops.models.company_profiles.exceptions.company_profile_exceptions import (
     SECompanyProfileInvalidCompanyId,
     SECompanyProfileInvalidCountry,
     SECompanyProfileInvalidSectors,
     SEInvalidCompanyProfileException,
 )
-from erp_devops.models.copies.exceptions.company_snapshot.company_snapshot_exceptions import (
+from erp_devops.models.company_snapshots.exceptions.company_snapshot_exceptions import (
     SECompanySnapshotInvalidCompanyId,
     SECompanySnapshotInvalidCountry,
     SECompanySnapshotInvalidEvents,
@@ -26,7 +26,7 @@ from erp_devops.models.copies.exceptions.copy_read.copy_read_exceptions import (
     SECopyReadRefusalWithoutReason,
     SEInvalidCopyReadException,
 )
-from erp_devops.models.copies.exceptions.masked_copy.masked_copy_exceptions import (
+from erp_devops.models.masked_copies.exceptions.masked_copy_exceptions import (
     SEInvalidMaskedCopyException,
     SEMaskedCopyContentNotReady,
     SEMaskedCopyInvalidCompanyId,

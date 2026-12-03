@@ -6,12 +6,13 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 # Third-party imports
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.tickets.helpers import APPROVED, CHECK_PLAN_ENV, CLOSED_ENV, GIT_ENV, GRAPH_ENV, make_repo
 
 TICKET = "T9.01"
@@ -80,7 +81,7 @@ def running_ticket(main: Path, task_ids: List[str], integrated: List[str]) -> No
     (state / "state.json").write_text(json.dumps(content), encoding="utf-8")
 
 
-def a_ticket_run(config: Path, main: Path, events: List[Dict[str, object]], age_s: float = 0) -> Path:
+def a_ticket_run(config: Path, main: Path, events: List[JsonTypes.Object], age_s: float = 0) -> Path:
     """Write a live ``ticket-run`` run of TICKET, as Claude Code keeps it, and return its folder."""
     session = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(main.resolve())) / "session"
     scripts = session / "workflows" / "scripts"
@@ -108,15 +109,15 @@ def a_ticket_run(config: Path, main: Path, events: List[Dict[str, object]], age_
     return run
 
 
-def started(key: str, label: str, phase: str, agent: Optional[str] = None) -> Dict[str, object]:
+def started(key: str, label: str, phase: str, agent: Optional[str] = None) -> JsonTypes.Object:
     return {"type": "started", "key": key, "label": f"{TICKET} {label}", "phase": phase, "agentId": agent or key}
 
 
-def returned(key: str, result: Dict[str, object]) -> Dict[str, object]:
+def returned(key: str, result: JsonTypes.Object) -> JsonTypes.Object:
     return {"type": "result", "key": key, "result": result}
 
 
-def gate_done_verify_running() -> List[Dict[str, object]]:
+def gate_done_verify_running() -> List[JsonTypes.Object]:
     """A re-run of TICKET: the gate passed, no wave ran (every task integrated before), the verifier works."""
     return [
         {"type": "launched"},

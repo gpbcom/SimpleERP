@@ -11,7 +11,7 @@
 
 ## What it delivers
 
-- The shared library `erp-entities` (`backend/shared/entities/`, import `erp_entities`, AGPL-3.0-only, depending on `erp-models` only), with the abstract generic bases in the syntax of PEP 695 and `async`: `BaseRepository` (`create`, `read`, `update`, `delete`, `list`) and `BaseService` (`create`, `get`, `update`, `delete`, `list`), as [One abstract generic base per layer](../../technical/architecture/repository-layout.md#target-design-specified-in-gh-2-not-built-yet) sets.
+- The shared library `erp-entities` (`backend/shared/entities/`, import `erp_entities`, AGPL-3.0-only, depending on `erp-models` only), with the abstract generic bases in the syntax of PEP 695 and `async`: `BaseRepository` (`create`, `read`, `update`, `delete`, `list`) and `BaseService` (`create`, `get`, `update`, `delete`, `list`), as [One abstract generic base per layer](../../technical/architecture/repository-layout.md#the-layout) sets.
 - `NoPayload` in `erp_models/base/`, `SEOperationNotSupportedError` in `erp_models/exceptions/errors/`, and its 405 problem+json handler in `erp_context` (`backend/shared/context`), as [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) sets.
 - The conventions rules of the layers in `tests/conventions/`: a service's `service/` holds only `<entity>/<entity>_service.py` with its `<Entity>Service` on `BaseService` (beside `exceptions/`, `factories/` and `jobs/`), its `storage/` only `<entity>/<entity>_repository.py` with its `<Entity>Repository` on `BaseRepository` and no other public method, the bases found in `erp_entities` or in the closed service's own copies; the shared-name rule scoped to one layer.
 - `AGENT.md`'s rules of the layers and the bases, as [Consequences of D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) lists.
@@ -26,7 +26,7 @@
 
 ## Technical pages it builds on
 
-- [🏗️ Repository layout](../../technical/architecture/repository-layout.md#target-design-specified-in-gh-2-not-built-yet): the tree, the one service and one repository per entity rule, and the abstract generic base per layer in `erp-entities`.
+- [🏗️ Repository layout](../../technical/architecture/repository-layout.md#the-layout): the tree, the one service and one repository per entity rule, and the abstract generic base per layer in `erp-entities`.
 - [🏗️ Back end](../../technical/architecture/backend.md): one service and one repository per entity, the five operations, `SEOperationNotSupportedError` answered 405, `get` answering `None` as 404.
 
 ## Screens touched

@@ -1,22 +1,22 @@
-$ uv run --all-packages mypy backend/models/src backend/services/devops/src backend/services/platform/src backend/shared/config/src backend/shared/context/src backend/shared/country-rules/src backend/shared/lifecycle/src backend/shared/logging/src backend/shared/metering/src backend/shared/outbox/src backend/shared/testing/src
+$ uv run --all-packages mypy backend/models/src backend/devops/src backend/platform/src backend/shared/config/src backend/shared/context/src backend/shared/country-rules/src backend/shared/lifecycle/src backend/shared/logging/src backend/shared/metering/src backend/shared/outbox/src backend/shared/testing/src
 (cwd ., on the ticket's own files only)
 
 Success: no issues found in 575 source files
 warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
-   Building devops @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/services/devops
+   Building devops @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/devops
    Building erp-context @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/context
    Building erp-country-rules @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/country-rules
    Building erp-models @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/models
    Building erp-metering @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/metering
    Building erp-outbox @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/outbox
    Building erp-testing @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/testing
-   Building platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/services/platform
+   Building platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/platform
       Built erp-context @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/context
-      Built devops @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/services/devops
+      Built devops @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/devops
       Built erp-country-rules @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/country-rules
       Built erp-metering @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/metering
       Built erp-models @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/models
-      Built platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/services/platform
+      Built platform @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/platform
       Built erp-testing @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/testing
       Built erp-outbox @ file:///home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-1264659-uj6pyufx/backend/shared/outbox
 Installed 20 packages in 2ms

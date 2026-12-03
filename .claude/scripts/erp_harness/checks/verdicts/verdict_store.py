@@ -9,6 +9,7 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.checks.check_repository import CheckRepository
+from erp_harness.models.json_types import JsonTypes
 
 
 class VerdictStore:
@@ -57,7 +58,7 @@ class VerdictStore:
 
     def recorded_verdict(
         self, ticket: str, key: Dict[str, str], root: Optional[Path] = None
-    ) -> Optional[Dict[str, object]]:
+    ) -> Optional[JsonTypes.Object]:
         """Return the recorded verdict of the code checks when it passed with the same key.
 
         Args:
@@ -66,7 +67,7 @@ class VerdictStore:
             root (Optional[Path]): The checkout, ``ROOT`` by default.
 
         Returns:
-            Optional[Dict[str, object]]: The record, or None when there is none for this key.
+            Optional[JsonTypes.Object]: The record, or None when there is none for this key.
         """
         path = self.verified_path(ticket, root)
         if path is None or not path.is_file() or not key.get("tree"):
@@ -85,7 +86,7 @@ class VerdictStore:
         self,
         ticket: str,
         key: Dict[str, str],
-        verdict: Dict[str, object],
+        verdict: JsonTypes.Object,
         code_checks: List[str],
         root: Optional[Path] = None,
     ) -> None:
@@ -94,7 +95,7 @@ class VerdictStore:
         Args:
             ticket (str): The ticket ID.
             key (Dict[str, str]): The key of what the checks judged.
-            verdict (Dict[str, object]): The verdict.
+            verdict (JsonTypes.Object): The verdict.
             code_checks (List[str]): The checks of the verdict that judge the code.
             root (Optional[Path]): The checkout, ``ROOT`` by default.
         """
@@ -114,11 +115,11 @@ class VerdictStore:
         path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
         self.logger.info("Recorded the verdict of %s for the tree %s.", ticket, key["tree"][:12])
 
-    def code_check_names(self, verdict: Dict[str, object]) -> List[str]:
+    def code_check_names(self, verdict: JsonTypes.Object) -> List[str]:
         """Return the checks of a verdict that judge the code: every check but those of the ticket's documents.
 
         Args:
-            verdict (Dict[str, object]): The verdict.
+            verdict (JsonTypes.Object): The verdict.
 
         Returns:
             List[str]: The names of the code checks that passed.

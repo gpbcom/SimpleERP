@@ -7,9 +7,9 @@ from logging import Logger
 from fastapi import Request
 
 # First-party imports
-from erp_platform.service.contract.contract_service import ContractService
-from erp_platform.service.health.health_service import HealthService
-from erp_platform.service.problem.problem_service import ProblemService
+from erp_platform.service.contract.contract import ContractService
+from erp_platform.service.health.health import HealthService
+from erp_platform.service.problem.problem import ProblemService
 
 
 def get_logger(request: Request) -> Logger:

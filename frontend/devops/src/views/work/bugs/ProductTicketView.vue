@@ -6,7 +6,7 @@ import { workClient } from '@/api/work/workClient'
 import type { AgentTicket } from '@/api/work/workTypes'
 import { i18nKey } from '@/i18n/createDevopsI18n'
 import { boardStatusOf } from '@/work/boardStatus'
-import StateBadge from '@/work/StateBadge.vue'
+import StateBadge from '@/components/shared/StateBadge.vue'
 import WorkScreenFrame from '@/work/WorkScreenFrame.vue'
 
 const i18n = inject(i18nKey)

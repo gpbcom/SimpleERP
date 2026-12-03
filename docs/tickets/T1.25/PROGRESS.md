@@ -27,74 +27,74 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 | --- | --- | --- | --- |
 | 2026-11-28 19:01 | Plan written: 18 tasks, 6 waves | planner | ⏳ Awaiting approval |
 | 2026-11-28 19:17 | Plan approved by the person (group approval) | 👤 person | 🟢 Approved |
-| 2026-12-01 18:11 | Plan brought to the built layout: routers api/http/ → api/v1/, wiring in AppFactory.build() (api/app_factory.py, AppLifespan, test_app_factory.py, openapi_before.json) instead of the never-built AppBuilder, backend/services/ paths → backend/devops/ and backend/ | 👤 person | 🟢 |
-| 2026-12-02 09:51 | Wave 1: backend/devops/src/erp_devops/models/runs/agent_run.py blocks K06 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-01 18:11 | Plan brought to the built layout: routers api/http/ → api/v1/, wiring in AppFactory.build() (api/app_factory.py, AppLifespan, test_app_factory.py, openapi_before.json) instead of the never-built AppBuilder, backend/ paths → backend/devops/ and backend/ | 👤 person | 🟢 |
+| 2026-12-02 09:51 | Wave 1: backend/devops/src/erp_devops/models/devops_agent_runs/devops_agent_run.py blocks K06 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-12-02 09:51 | Integrate (Waves) | runner | ✅ 7 integrated, 0 blocked, not committed |
 | 2026-12-02 09:51 | Wave 1: 7 of 8 tasks done | workers | ❌ |
 | 2026-12-02 09:51 | Stopped in wave 1: K06 not done | workflow | ❌ |
 | 2026-12-02 09:54 | Plan change: KPI facts become optional AgentRun fields (E-F25-10); K06 writes their tests first, new K19 (wave 2) implements them in agent_run.py, enums.py and its exceptions; K15 waits for K19 | 👤 person | 🟢 |
 | 2026-12-02 10:15 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 10:15 | Wave 1: 1 of 1 tasks done | workers | ✅ |
-| 2026-12-02 10:15 | Wave 2: backend/devops/tests/models/config/test_devops_config.py blocks K12 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:15 | Wave 2: backend/devops/src/erp_devops/models/runs/exceptions/__init__.py blocks K19 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:15 | Wave 2: backend/devops/tests/models/devops_configs/test_devops_config.py blocks K12 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:15 | Wave 2: backend/devops/src/erp_devops/models/evaluation_cases/exceptions/__init__.py blocks K19 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-12-02 10:15 | Integrate (Waves) | runner | ✅ 3 integrated, 0 blocked, not committed |
 | 2026-12-02 10:15 | Wave 2: 3 of 5 tasks done | workers | ❌ |
 | 2026-12-02 10:15 | Stopped in wave 2: K12, K19 not done | workflow | ❌ |
 | 2026-12-02 10:16 | Plan change: K19 also owns models/runs/exceptions/__init__.py (re-export of the 10 new exceptions); K12 also owns tests/models/config/test_devops_config.py (budgets and quality sections) | 👤 person | 🟢 |
-| 2026-12-02 10:34 | Wave 2: 1 blocking file(s) sent to their owners: backend/devops/tests/models/runs/test_agent_run.py | workers | 🔁 |
+| 2026-12-02 10:34 | Wave 2: 1 blocking file(s) sent to their owners: backend/devops/tests/models/devops_agent_runs/test_devops_agent_run.py | workers | 🔁 |
 | 2026-12-02 10:34 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 10:34 | Integrate (Waves) | runner | ✅ 2 integrated, 0 blocked, not committed |
 | 2026-12-02 10:34 | Wave 2: 2 of 2 tasks done | workers | ✅ |
-| 2026-12-02 10:34 | Wave 3: backend/devops/tests/storage/budgets/helpers.py blocks K13 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:34 | Wave 3: backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:34 | Wave 3: backend/devops/tests/service/costs/test_cost_service.py, test_cost_service_page.py, helpers.py (K04), against backend/devops/src/erp_devops/models/costs/*.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:34 | Wave 3: backend/devops/src/erp_devops/models/quality/kind_quality.py blocks K15 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:34 | Wave 3: backend/devops/src/erp_devops/storage/agent_run/agent_run_repository.py blocks K15 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:34 | Wave 3: backend/devops/tests/storage/budget_notice/helpers.py blocks K13 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:34 | Wave 3: backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:34 | Wave 3: backend/devops/tests/service/cost/test_cost.py, test_cost_service_page.py, helpers.py (K04), against backend/devops/src/erp_devops/models/costs/*.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:34 | Wave 3: backend/devops/src/erp_devops/models/kind_qualities/kind_quality.py blocks K15 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:34 | Wave 3: backend/devops/src/erp_devops/storage/devops_agent_run/devops_agent_run.py blocks K15 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-12-02 10:34 | Wave 3: 0 of 3 tasks done | workers | ❌ |
 | 2026-12-02 10:34 | Stopped in wave 3: K13, K14, K15 not done | workflow | ❌ |
 | 2026-12-02 10:48 | Plan change: K14 also owns storage/agent_run/agent_run_repository.py and its test (public list_all()); K15 depends on K14 (wave 4) and reads runs through list_all() | 👤 person | 🟢 |
-| 2026-12-02 10:55 | Wave 3: backend/devops/tests/storage/budgets/helpers.py blocks K13 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/costs/run_cost.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/costs/kind_cost.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/costs/request_costs.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/costs/request_costs_page.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:55 | Wave 3: backend/devops/tests/storage/budget_notice/helpers.py blocks K13 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/run_costs/run_cost.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/kind_costs/kind_cost.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/request_costs/request_costs.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 10:55 | Wave 3: backend/devops/src/erp_devops/models/request_costs_pages/request_costs_page.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-12-02 10:55 | Wave 3: 0 of 2 tasks done | workers | ❌ |
 | 2026-12-02 10:55 | Stopped in wave 3: K13, K14 not done | workflow | ❌ |
 | 2026-12-02 10:58 | Plan change: K07 owns tests/storage/budgets/helpers.py by its exact path (notice_kind); K04 owns its 3 cost service test files by exact path and follows the K09 model names (request, work_kind, runs, items); K14 reports K04 test files, never the models (harness gap: ownersOf misses files inside an owned folder) | 👤 person | 🟢 |
-| 2026-12-02 11:09 | Wave 3: backend/devops/tests/service/costs/test_cost_service_performance.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 11:09 | Wave 3: 1 blocking file(s) sent to their owners: backend/devops/tests/storage/budgets/helpers.py | workers | 🔁 |
+| 2026-12-02 11:09 | Wave 3: backend/devops/tests/service/cost/test_cost_service_performance.py blocks K14 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 11:09 | Wave 3: 1 blocking file(s) sent to their owners: backend/devops/tests/storage/budget_notice/helpers.py | workers | 🔁 |
 | 2026-12-02 11:09 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 11:09 | Wave 3: 1 of 2 tasks done | workers | ❌ |
 | 2026-12-02 11:09 | Stopped in wave 3: K14 not done | workflow | ❌ |
 | 2026-12-02 11:12 | Plan change: K04 owns every file of tests/service/costs/ by exact path (conftest.py, helpers.py, test_cost_service.py, test_cost_service_page.py, test_cost_service_performance.py), all following the K09 model names | 👤 person | 🟢 |
-| 2026-12-02 11:26 | Wave 3: 1 blocking file(s) sent to their owners: backend/devops/tests/service/costs/test_cost_service.py | workers | 🔁 |
+| 2026-12-02 11:26 | Wave 3: 1 blocking file(s) sent to their owners: backend/devops/tests/service/cost/test_cost.py | workers | 🔁 |
 | 2026-12-02 11:26 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 11:26 | Wave 3: 1 of 1 tasks done | workers | ✅ |
-| 2026-12-02 11:26 | Wave 4: backend/devops/src/erp_devops/models/quality/kind_quality.py blocks K15 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 11:26 | Wave 4: backend/devops/tests/service/budgets/budget_service/test_budget_setting.py blocks K16 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 11:26 | Wave 4: backend/devops/tests/service/budgets/budget_service/test_budget_warnings.py blocks K16 and no task of the plan owns it, plan change needed | workflow | ⛔ |
-| 2026-12-02 11:26 | Wave 4: backend/devops/tests/service/budgets/test_admission_service.py blocks K16 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 11:26 | Wave 4: backend/devops/src/erp_devops/models/kind_qualities/kind_quality.py blocks K15 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 11:26 | Wave 4: backend/devops/tests/service/budget/budget/test_budget_setting.py blocks K16 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 11:26 | Wave 4: backend/devops/tests/service/budget/budget/test_budget_warnings.py blocks K16 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 11:26 | Wave 4: backend/devops/tests/service/run_admission/test_run_admission.py blocks K16 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-12-02 11:26 | Wave 4: 0 of 2 tasks done | workers | ❌ |
 | 2026-12-02 11:26 | Stopped in wave 4: K15, K16 not done | workflow | ❌ |
 | 2026-12-02 11:35 | Plan change: every folder a task owns (K01 to K18) also lists the exact path of each file in it today, so a blocking file inside an owned folder reaches its owner (harness gap: ownersOf misses files inside an owned folder); ownership unchanged | 👤 person | 🟢 |
-| 2026-12-02 12:02 | Wave 4: 5 blocking file(s) sent to their owners: backend/devops/src/erp_devops/models/quality/kind_quality.py, backend/devops/tests/service/budgets/budget_service/test_budget_setting.py, backend/devops/tests/service/budgets/budget_service/test_budget_warnings.py, backend/devops/tests/service/budgets/test_admission_service.py, backend/devops/tests/service/budgets/helpers.py | workers | 🔁 |
-| 2026-12-02 12:02 | Integrate (Waves): hand-off of K11 refused as a whole, out of its scope: backend/devops/tests/models/quality/test_kind_quality.py | ticket_tree.py | ⛔ |
+| 2026-12-02 12:02 | Wave 4: 5 blocking file(s) sent to their owners: backend/devops/src/erp_devops/models/kind_qualities/kind_quality.py, backend/devops/tests/service/budget/budget/test_budget_setting.py, backend/devops/tests/service/budget/budget/test_budget_warnings.py, backend/devops/tests/service/run_admission/test_run_admission.py, backend/devops/tests/service/budget/helpers.py | workers | 🔁 |
+| 2026-12-02 12:02 | Integrate (Waves): hand-off of K11 refused as a whole, out of its scope: backend/devops/tests/models/kind_qualities/test_kind_quality.py | ticket_tree.py | ⛔ |
 | 2026-12-02 12:02 | Integrate (Waves) | runner | ✅ 1 integrated, 1 blocked, not committed |
-| 2026-12-02 12:02 | Waves: 1 blocking file(s) sent to their owners: backend/devops/tests/models/quality/test_kind_quality.py | workers | 🔁 |
+| 2026-12-02 12:02 | Waves: 1 blocking file(s) sent to their owners: backend/devops/tests/models/kind_qualities/test_kind_quality.py | workers | 🔁 |
 | 2026-12-02 12:02 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 12:02 | Integrate (Waves) | runner | ✅ 2 integrated, 0 blocked, not committed |
 | 2026-12-02 12:02 | Wave 4: 2 of 2 tasks done | workers | ✅ |
-| 2026-12-02 12:02 | Wave 5: backend/devops/src/erp_devops/service/budgets/budget_services.py blocks K17 and no task of the plan owns it, plan change needed | workflow | ⛔ |
+| 2026-12-02 12:02 | Wave 5: backend/devops/src/erp_devops/service/assemblies/budget_services.py blocks K17 and no task of the plan owns it, plan change needed | workflow | ⛔ |
 | 2026-12-02 12:02 | Wave 5: 0 of 1 tasks done | workers | ❌ |
 | 2026-12-02 12:02 | Stopped in wave 5: K17 not done | workflow | ❌ |
 | 2026-12-02 12:02 | Plan change: K16 also owns service/budgets/budget_services.py (BudgetServices, the assembler the api layer uses) and tests/service/budgets/test_budget_services.py | 👤 person | 🟢 |
-| 2026-12-02 12:18 | Wave 5: 1 blocking file(s) sent to their owners: backend/devops/src/erp_devops/service/budgets/budget_services.py (new file, owned by no K17 path; plan owner is the budgets service task K15, or a new task) | workers | 🔁 |
+| 2026-12-02 12:18 | Wave 5: 1 blocking file(s) sent to their owners: backend/devops/src/erp_devops/service/assemblies/budget_services.py (new file, owned by no K17 path; plan owner is the budgets service task K15, or a new task) | workers | 🔁 |
 | 2026-12-02 12:18 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 12:18 | Wave 5: 0 of 1 tasks done | workers | ❌ |
 | 2026-12-02 12:18 | Stopped in wave 5: K17 not done | workflow | ❌ |
 | 2026-12-02 12:18 | Plan change: the quality API test runs carry work_kind (K08), the report keeps grouping by work_kind; every owned folder lists its current files by exact path again (new files of K14 to K17 included) | 👤 person | 🟢 |
 | 2026-12-02 12:54 | Decision: a run with no work_kind takes its workflow as its kind in the quality report (QualityService and EvaluationSetBuilder, K15); this replaces the 12:18 choice that the test sets work_kind | 👤 person | 🟢 |
-| 2026-12-02 13:21 | Wave 5: 1 blocking file(s) sent to their owners: backend/devops/src/erp_devops/service/quality/quality_service.py | workers | 🔁 |
+| 2026-12-02 13:21 | Wave 5: 1 blocking file(s) sent to their owners: backend/devops/src/erp_devops/service/quality/quality.py | workers | 🔁 |
 | 2026-12-02 13:21 | Integrate (Waves) | runner | ✅ 1 integrated, 0 blocked, not committed |
 | 2026-12-02 13:21 | Wave 5: 1 of 1 tasks done | workers | ✅ |
 | 2026-12-02 13:21 | Wave 6: 1 of 1 tasks done | workers | ✅ |
@@ -116,14 +116,14 @@ The specification and design pages of [TICKET.md](TICKET.md), copied by `python3
 
 | File | What to change |
 | --- | --- |
-| `backend/devops/src/erp_devops/api/v1/runs/agent_run_router.py`, `backend/devops/tests/api/v1/budgets/test_budget_notices.py` | Owner K17. Line ~74 catches only SEBudgetError. Its one subclass, an unknown request, cannot occur for a stored run. A storage failure in the budgets or notices file (SEBudgetStorageError, SEJsonLinesFileError) still turns the 201 into a 500 after the run is stored, and the agent's retry then gets 409. Also catch those families, log type(error).__name__ at WARNING, and add a test with an unreadable notices file. |
-| `backend/devops/src/erp_devops/api/v1/budgets/budgets_router.py`, `backend/devops/src/erp_devops/service/budgets/budget_service.py` | Owner K17/K16. BudgetsRouter.notices calls the storage object through budget_service.notices_repository.newest(0, 1_000_000), then slices in memory. Add a paged BudgetService method that uses the repository's (offset, limit) paging and a count, and call it from the router. |
+| `backend/devops/src/erp_devops/api/v1/devops_agent_runs/devops_agent_run_router.py`, `backend/devops/tests/api/v1/budgets/test_budget_notices.py` | Owner K17. Line ~74 catches only SEBudgetError. Its one subclass, an unknown request, cannot occur for a stored run. A storage failure in the budgets or notices file (SEBudgetStorageError, SEJsonLinesFileError) still turns the 201 into a 500 after the run is stored, and the agent's retry then gets 409. Also catch those families, log type(error).__name__ at WARNING, and add a test with an unreadable notices file. |
+| `backend/devops/src/erp_devops/api/v1/budgets/budgets_router.py`, `backend/devops/src/erp_devops/service/budget/budget.py` | Owner K17/K16. BudgetsRouter.notices calls the storage object through budget_service.notices_repository.newest(0, 1_000_000), then slices in memory. Add a paged BudgetService method that uses the repository's (offset, limit) paging and a count, and call it from the router. |
 | `backend/devops/src/erp_devops/models/quality/enums.py` | Owner K11. The KpiName docstring swaps two figures. REPAIR_CYCLES is computed as rejected candidate commits per ticket (reports.md), and REWORK as revision runs per request (the approved plan). Correct both Attributes lines. |
-| `backend/devops/src/erp_devops/service/costs/cost_service.py`, `backend/devops/src/erp_devops/service/quality/quality_service.py` | Owner K16/K15. Costs group by run.workflow, while quality groups runs by work_kind, else workflow, and cases by the first stated work_kind of the request. A request whose runs mix stated and unstated kinds puts its runs and its case under different kinds, so a per-kind line can show runs with no figures. Use one kind rule for both, and test the mixed case. |
+| `backend/devops/src/erp_devops/service/cost/cost.py`, `backend/devops/src/erp_devops/service/quality/quality.py` | Owner K16/K15. Costs group by run.workflow, while quality groups runs by work_kind, else workflow, and cases by the first stated work_kind of the request. A request whose runs mix stated and unstated kinds puts its runs and its case under different kinds, so a per-kind line can show runs with no figures. Use one kind rule for both, and test the mixed case. |
 | `backend/devops/src/erp_devops/api/v1/budgets/budgets_router.py` | Owner K17. amount_of refuses a JSON number with decimals, such as {"amount_eur": 150.5}, although RequestBudget accepts floats. Accept a float through str(raw), or say in the docstring and OpenAPI description that a string is expected. |
 | `backend/devops/README.md` | Owner K18. The overview says the cost, budget and quality routes 'check a caller's role'. The role is whatever the caller writes in X-SimpleERP-Role, with no authentication behind it. Say so, and say that these routes also rely on the hosted network. |
-| `backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py backend/devops/tests/storage/budgets/test_budget_notice_repository.py` | Owner K13 (test K07). The key now uses amount_eur, which covers a raised budget. It does not cover a budget set back to an amount it had before, for example 100 then 200 then 100: the old notices of 100.00 match the key, so that version raises nothing new. If that matters, key on the budget version (RequestBudget set_at or its version number) rather than the amount, and add a test that sets 100, 200, then 100 again. |
-| `backend/devops/src/erp_devops/storage/budgets/budget_notice_repository.py backend/devops/README.md` | Owner K13/K18. The class Notes list the key as request, budget amount, kind and threshold, while _key, read, update, delete and add say request, kind, threshold and budget amount. Use the tuple's real order everywhere. In the README, the line 'and each new notice is written to the log at `WARNING`. The' now ends short. Reflow the paragraph. |
+| `backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py backend/devops/tests/storage/budget_notice/test_budget_notice.py` | Owner K13 (test K07). The key now uses amount_eur, which covers a raised budget. It does not cover a budget set back to an amount it had before, for example 100 then 200 then 100: the old notices of 100.00 match the key, so that version raises nothing new. If that matters, key on the budget version (RequestBudget set_at or its version number) rather than the amount, and add a test that sets 100, 200, then 100 again. |
+| `backend/devops/src/erp_devops/storage/budget_notice/budget_notice.py backend/devops/README.md` | Owner K13/K18. The class Notes list the key as request, budget amount, kind and threshold, while _key, read, update, delete and add say request, kind, threshold and budget amount. Use the tuple's real order everywhere. In the README, the line 'and each new notice is written to the log at `WARNING`. The' now ends short. Reflow the paragraph. |
 
 <!-- timings -->
 ## ⏱️ Timings

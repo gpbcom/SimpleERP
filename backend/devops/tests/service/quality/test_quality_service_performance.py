@@ -6,9 +6,9 @@ from time import perf_counter
 
 import pytest
 
+from erp_devops.models.devops_agent_runs.enums import WorkKind
 from erp_devops.models.quality.enums import KpiName
-from erp_devops.models.runs.enums import WorkKind
-from erp_devops.service.quality.quality_service import QualityService
+from erp_devops.service.quality.quality import QualityService
 from tests.service.quality.helpers import PERIOD_FROM, PERIOD_TO, STARTED_AT, a_run, figure_of, write_runs
 
 

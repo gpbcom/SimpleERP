@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 # Standard library imports
-from abc import ABC, abstractmethod
-from logging import Logger, getLogger
+from abc import abstractmethod
+from logging import Logger
 from typing import Optional
 
+# First-party imports
+from erp_lifecycle.runnables.base_runnable import BaseRunnable
 
-class Runnable(ABC):
+
+class Runnable(BaseRunnable):
     """A synchronous unit of work with an ``initialize``, ``run`` and ``close`` lifecycle.
 
     Attributes:
@@ -24,7 +27,7 @@ class Runnable(ABC):
         Args:
             logger (Optional[Logger]): Logger to use. A logger named after the module is created when it is ``None``.
         """
-        self.logger = logger if logger else getLogger(__name__)
+        super().__init__(logger)
 
     ############################
     # Publicly Exposed Methods #

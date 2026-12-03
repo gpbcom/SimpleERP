@@ -5,19 +5,20 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 # Third-party imports
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
 from erp_harness.plans.rendering.plan_page import PlanPage
 from erp_harness.plans.rendering.plan_reader import PlanReader
 from erp_harness.plans.rendering.plan_view import PlanView
 
 SCRIPT = Path(__file__).resolve().parents[3] / ".claude" / "scripts" / "tickets" / "plan.py"
-TASKS: List[Dict[str, object]] = [
+TASKS: List[JsonTypes.Object] = [
     {
         "id": "K01",
         "title": "Tests of the <thing>",

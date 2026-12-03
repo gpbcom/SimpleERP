@@ -25,23 +25,6 @@ from erp_harness.layout.derived_files import DerivedFiles
 class ChecksCommand(HarnessCommand):
     """The command ``checks.py --ticket <ID> [--base develop] [--no-reuse]``: the done check of a ticket (TKT-6).
 
-    Run every applicable check of a ticket deterministically, save the evidence, and print the verdict as JSON.
-
-    Usage, from the repository root, on the ticket branch:
-        python3 .claude/scripts/tickets/checks.py --ticket T0.01 [--base develop] [--no-reuse]
-
-    Which checks apply is decided here, never by a model (TKT-6): a check whose target does not exist yet (no pnpm
-    workspace, no front-end package, no Python source for mypy, no ``helm`` on the PATH) is reported under
-    ``not_applicable`` with its reason. Only project code is checked with the AGENT.md tools (``backend/``,
-    ``frontend/``, ``plugins/``, ``sdk/``, ``infra/``, ``packs/``, ``tests/``, the layout of decision D438); the
-    ticket's documents are covered by ``ticket_refs.py check`` (TICKET.md, PLAN.md and PROGRESS.md refer to the
-    specification, TKT-2), which always runs, and ``plan.py check`` (the readable view of PLAN.md is up to date). Each
-    check's output is saved to ``docs/tickets/<ID>/tests-evidences/<check>.txt``. The last line printed is the JSON
-    verdict: ``{"passed": bool, "failures": [{"check", "file", "detail", "environment"}], "not_applicable": [...],
-    "passed_checks": [...]}``. A failure with ``environment: true`` comes from a missing tool or module, or from
-    Playwright tests that ran out of time twice on an overloaded machine, not from the code. A wrong ticket prints the
-    usage on stderr and exits 2.
-
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
         TICKET_OPTION (str): The option that names the ticket.
@@ -60,6 +43,20 @@ class ChecksCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
+        - Run every applicable check of a ticket deterministically, save the evidence, and print the verdict as JSON.
+        - Usage, from the repository root, on the ticket branch:
+            python3 .claude/scripts/tickets/checks.py --ticket T0.01 [--base develop] [--no-reuse]
+        - Which checks apply is decided here, never by a model (TKT-6): a check whose target does not exist yet (no
+          pnpm workspace, no front-end package, no Python source for mypy, no ``helm`` on the PATH) is reported under
+          ``not_applicable`` with its reason. Only project code is checked with the AGENT.md tools (``backend/``,
+          ``frontend/``, ``plugins/``, ``sdk/``, ``infra/``, ``packs/``, ``tests/``, the layout of decision D438); the
+          ticket's documents are covered by ``ticket_refs.py check`` (TICKET.md, PLAN.md and PROGRESS.md refer to the
+          specification, TKT-2), which always runs, and ``plan.py check`` (the readable view of PLAN.md is up to
+          date). Each check's output is saved to ``docs/tickets/<ID>/tests-evidences/<check>.txt``. The last line
+          printed is the JSON verdict: ``{"passed": bool, "failures": [{"check", "file", "detail", "environment"}],
+          "not_applicable": [...], "passed_checks": [...]}``. A failure with ``environment: true`` comes from a
+          missing tool or module, or from Playwright tests that ran out of time twice on an overloaded machine, not
+          from the code. A wrong ticket prints the usage on stderr and exits 2.
         - Several tickets share the main checkout (TKT-16), and the AGENT.md tools read a whole workspace, so another
           ticket's half-built work would fail this one. When the ticket has recorded its own files, every check runs in
           a clean temporary worktree of ``HEAD`` holding only the ticket's own changes (TKT-6), made beside the main
@@ -218,6 +215,9 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
 
         Returns:
             int: 0 when every check passed, 1 when one failed, 2 on a usage error.
+
+        Raises:
+            Exception: Any error that stops a check, after it is reported on stderr and the clean tree is removed.
 
         Notes:
             A verdict recorded for the same ticket, base, ``origin/develop`` and files is reused unless ``--no-reuse``

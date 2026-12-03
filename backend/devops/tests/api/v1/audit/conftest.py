@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.api.v1.runs.helpers import build_client
+from tests.api.v1.devops_agent_runs.helpers import build_client
 
 
 @pytest.fixture

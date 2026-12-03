@@ -8,6 +8,8 @@ import tomllib
 from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Set
 
+from pydantic import JsonValue
+
 
 class AgplBoundaryScanner:
     """Find what a closed service copies from, or links to, the AGPL sources.
@@ -114,7 +116,7 @@ class AgplBoundaryScanner:
             return None
         return self.canonical(name) if isinstance(name, str) else None
 
-    def requirement_names(self, requirements: object) -> Set[str]:
+    def requirement_names(self, requirements: JsonValue) -> Set[str]:
         """Read the project names of a list of requirement strings, leaving out anything else."""
         names: Set[str] = set()
         if isinstance(requirements, list):

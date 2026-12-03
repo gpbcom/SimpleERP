@@ -3,10 +3,12 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import ClassVar, Dict, List, Tuple
+from typing import ClassVar, List, Tuple
 
 import pytest
 import yaml
+
+from erp_harness.models.json_types import JsonTypes
 
 
 class TestRunnersScaleSetValues:
@@ -26,13 +28,13 @@ class TestRunnersScaleSetValues:
     # Internal Helpers Methods #
     ############################
 
-    def _load(self, path: Path) -> Dict[str, object]:
+    def _load(self, path: Path) -> JsonTypes.Object:
         with path.open(encoding="utf-8") as handle:
             loaded = yaml.safe_load(handle)
         assert isinstance(loaded, dict)
         return loaded
 
-    def _scale_set(self) -> Dict[str, object]:
+    def _scale_set(self) -> JsonTypes.Object:
         return self._load(self.SCALE_SET)
 
     def _owner(self) -> str:
@@ -44,13 +46,13 @@ class TestRunnersScaleSetValues:
         port = self._load(self.CHART_VALUES)["egressProxy"]["port"]  # type: ignore[index]
         return f"http://{self.PROXY_HOST}:{port}"
 
-    def _runner_container(self) -> Dict[str, object]:
+    def _runner_container(self) -> JsonTypes.Object:
         containers = self._scale_set()["template"]["spec"]["containers"]  # type: ignore[index]
         matching = [item for item in containers if item.get("name") == "runner"]
         assert len(matching) == 1
         return matching[0]
 
-    def _keys(self, node: object) -> List[str]:
+    def _keys(self, node: JsonTypes.Value) -> List[str]:
         found: List[str] = []
         if isinstance(node, dict):
             for key, child in node.items():
@@ -61,7 +63,7 @@ class TestRunnersScaleSetValues:
                 found.extend(self._keys(child))
         return found
 
-    def _privileged(self, node: object) -> bool:
+    def _privileged(self, node: JsonTypes.Value) -> bool:
         if isinstance(node, dict):
             return any(
                 (key == "privileged" and child is True) or self._privileged(child) for key, child in node.items()

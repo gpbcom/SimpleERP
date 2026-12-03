@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import ClassVar
 
 from erp_devops.api.app_factory import AppFactory
-from erp_devops.models.config.devops_config import DevopsConfig
+from erp_devops.models.devops_configs.devops_config import DevopsConfig
 
 
 class TestOpenapi:

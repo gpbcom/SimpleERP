@@ -6,6 +6,8 @@ import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from erp_harness.models.json_types import JsonTypes
+
 SCRIPT_PATH = Path(__file__).resolve().parents[3] / ".claude" / "scripts" / "team" / "worker_handoff.py"
 TICKET = "T9.01"
 ROLE = "Backend Engineer"
@@ -88,11 +90,11 @@ def a_team(tmp_path: Path, files: Optional[List[str]] = None) -> Dict[str, str]:
     return team
 
 
-def a_run(command: str, exit_code: int, commit: str) -> Dict[str, object]:
+def a_run(command: str, exit_code: int, commit: str) -> JsonTypes.Object:
     return {"command": command, "exit_code": exit_code, "commit": commit, "at": "2026-11-28T10:00:00+00:00"}
 
 
-def write_runs(team: Dict[str, str], runs: List[Dict[str, object]]) -> None:
+def write_runs(team: Dict[str, str], runs: List[JsonTypes.Object]) -> None:
     (Path(team["team_dir"]) / SLUG / "checks.json").write_text(json.dumps(runs), encoding="utf-8")
 
 
@@ -104,7 +106,7 @@ def a_refused_write(file: str, owner: str) -> Dict[str, str]:
     return {"file": file, "tool": "Edit", "owner": owner, "at": "2026-11-28T10:05:00+00:00"}
 
 
-def a_handoff(team: Dict[str, str]) -> Dict[str, object]:
+def a_handoff(team: Dict[str, str]) -> JsonTypes.Object:
     """Build the complete, correct handoff of the Backend Engineer."""
     worktree = Path(team["worktree"])
     commits = git(worktree, "rev-list", "--reverse", f"{team['start']}..{team['tip']}").split()
@@ -128,19 +130,19 @@ def run_script(team: Dict[str, str], *args: str) -> subprocess.CompletedProcess[
     )
 
 
-def submit_and_check(team: Dict[str, str], handoff: Dict[str, object]) -> Dict[str, object]:
+def submit_and_check(team: Dict[str, str], handoff: JsonTypes.Object) -> JsonTypes.Object:
     """Submit the handoff, check it, and return the checked result with the exit code under ``exit_code``."""
     path = Path(team["worktree"]).parent / "handoff.json"
     path.write_text(json.dumps(handoff), encoding="utf-8")
     submitted = run_script(team, "submit", "--ticket", TICKET, "--file", str(path))
     assert submitted.returncode == 0, submitted.stderr
     checked = run_script(team, "check", "--ticket", TICKET, "--role", ROLE)
-    result: Dict[str, object] = json.loads(checked.stdout)
+    result: JsonTypes.Object = json.loads(checked.stdout)
     result["exit_code"] = checked.returncode
     return result
 
 
-def stored_handoff(team: Dict[str, str], number: int = 1) -> Dict[str, object]:
+def stored_handoff(team: Dict[str, str], number: int = 1) -> JsonTypes.Object:
     path = Path(team["team_dir"]) / SLUG / "handoffs" / f"{number:02d}.json"
-    stored: Dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+    stored: JsonTypes.Object = json.loads(path.read_text(encoding="utf-8"))
     return stored

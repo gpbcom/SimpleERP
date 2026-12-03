@@ -6,36 +6,38 @@ import json
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Optional, Tuple, cast
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
 from erp_harness.plans.rendering.plan_page import PlanPage
 from erp_harness.plans.rendering.plan_reader import PlanReader
 
 
 class PlanCommand(HarnessCommand):
-    """The command ``plan.py render|check|outline|task --ticket <ID> [--id K07]``: the task graph of a plan (TKT-3).
-
-    Usage, from the repository root: ``python3 .claude/scripts/tickets/plan.py render --ticket T1.07`` writes the
-    readable view of ``docs/tickets/<ID>/PLAN.md`` from its json block and folds the block; ``check`` prints a problem
-    and exits 1 when the view is out of date; ``outline`` prints the graph as JSON without the briefs, done-whens and
-    interfaces; ``task --id K07`` prints the brief and done-when of one task. A plan that cannot be read prints its
-    problem and exits 1, and wrong arguments exit 2. The work is ``PlanPage`` and ``PlanReader`` of
-    ``erp_harness.plans``.
+    """The command ``plan.py render|check|outline|task --ticket <ID> [--id K07] [--part 1/3]``: a task graph (TKT-3).
 
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         COMMANDS (Tuple[str, ...]): The sub-commands.
         TICKET_PATTERN (re.Pattern[str]): A ticket ID, such as ``T1.07``.
         OUTLINE_LEFT_OUT (Tuple[str, ...]): The fields ``outline`` leaves out: the long texts the run gate never reads.
+        PART_PATTERN (re.Pattern[str]): A part of the outline, such as ``2/3``.
         root (Path): The root of the repository whose plans are read.
         reader (PlanReader): Reads the task graph.
         page (PlanPage): Renders the page.
         logger (Logger): Logger instance.
 
     Notes:
+        Usage, from the repository root: ``python3 .claude/scripts/tickets/plan.py render --ticket T1.07`` writes
+        the readable view of ``docs/tickets/<ID>/PLAN.md`` from its json block and folds the block; ``check`` prints
+        a problem and exits 1 when the view is out of date; ``outline`` prints the graph as JSON without the briefs,
+        done-whens and interfaces; ``task --id K07`` prints the brief and done-when of one task. A plan that cannot
+        be read prints its problem and exits 1, and wrong arguments exit 2. The work is ``PlanPage`` and
+        ``PlanReader`` of ``erp_harness.plans``.
+
         - ``render`` writes the page only when it changes, so that a plan already rendered keeps its file untouched.
         - **The outline travels through the run gate's one runner step (TKT-7), which a haiku agent must relay whole.**
           **A field of unbounded length left in it overflows the runner**: a pinned ``interface`` made T1.19's outline
@@ -43,6 +45,9 @@ class PlanCommand(HarnessCommand):
           ``title``, ``agent``, ``files`` and ``wave``.
         - **The outline stays under the runner's 30,000-character limit (TKT-7)**: each task's ``files`` are grouped by
           folder (``{"src/a/": ["x.py", "y.py"]}``) and the JSON is compact. ``ticket-run.js`` expands them again.
+        - **``--part I/N`` prints only the I-th of N slices of the outline, in plan order (TKT-7).** A haiku runner
+          does not relay a 28.6 KB line word for word: T1.44's 83 tasks stopped its run three times at the gate. The
+          run reads the outline in parts, each in its own runner call, and joins them.
         - A worker loses nothing: a task's interface is already inside its brief (``check_plan.py`` refuses a plan
           whose brief lacks it, LV-P0-03), and ``task`` prints that brief.
     """
@@ -51,6 +56,7 @@ class PlanCommand(HarnessCommand):
     COMMANDS: ClassVar[Tuple[str, ...]] = ("render", "check", "outline", "task")
     TICKET_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
     OUTLINE_LEFT_OUT: ClassVar[Tuple[str, ...]] = ("brief", "done_when", "interface")
+    PART_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"([1-9]\d*)/([1-9]\d*)")
 
     def __init__(self, root: Optional[Path] = None, logger: Optional[Logger] = None) -> None:
         """Create the command.
@@ -78,13 +84,29 @@ class PlanCommand(HarnessCommand):
         parser.add_argument("command", choices=self.COMMANDS)
         parser.add_argument("--ticket", required=True)
         parser.add_argument("--id", help="The task id, for the task command.")
+        parser.add_argument("--part", help="The slice I/N of the outline to print, such as 2/3.")
         return parser
 
-    def _group_files(self, files: List[object]) -> Dict[str, List[str]]:
+    def _part(self, text: Optional[str]) -> Optional[Tuple[int, int]]:
+        """Read the slice ``I/N`` of ``--part``.
+
+        Args:
+            text (Optional[str]): The value of ``--part``, or None.
+
+        Returns:
+            Optional[Tuple[int, int]]: The slice and the number of slices, or None for the whole outline or an invalid
+            value (I above N, or not ``I/N``).
+        """
+        found = self.PART_PATTERN.fullmatch(text) if text else None
+        if found is None or int(found.group(1)) > int(found.group(2)):
+            return None
+        return int(found.group(1)), int(found.group(2))
+
+    def _group_files(self, files: List[JsonTypes.Value]) -> Dict[str, List[str]]:
         """Group file paths by folder, keeping the order of the files.
 
         Args:
-            files (List[object]): The paths of a task.
+            files (List[JsonTypes.Value]): The paths of a task.
 
         Returns:
             Dict[str, List[str]]: The file names by folder, the folder with its trailing slash and ``""`` for a file
@@ -97,25 +119,37 @@ class PlanCommand(HarnessCommand):
         self.logger.debug("Grouped %d files into %d folders.", len(files), len(grouped))
         return grouped
 
-    def _show(self, graph: List[Dict[str, object]], command: str, task_id: Optional[str]) -> int:
-        """Print the outline of the graph, or the brief and done-when of one task.
+    def _show(
+        self,
+        graph: List[JsonTypes.Object],
+        command: str,
+        task_id: Optional[str],
+        part: Optional[Tuple[int, int]] = None,
+    ) -> int:
+        """Print the outline of the graph, or one slice of it, or the brief and done-when of one task.
 
         Args:
-            graph (List[Dict[str, object]]): The tasks.
+            graph (List[JsonTypes.Object]): The tasks.
             command (str): ``outline`` or ``task``.
             task_id (Optional[str]): The task, for ``task``.
+            part (Optional[Tuple[int, int]]): The slice I of N slices of the outline to print, or None for all of it.
 
         Returns:
             int: 0 when printed, 1 for an unknown task.
         """
         if command == "outline":
+            shown = graph
+            if part is not None:
+                index, count = part
+                shown = graph[(index - 1) * len(graph) // count : index * len(graph) // count]
+                self.logger.debug("Outline part %d of %d: %d of %d tasks.", index, count, len(shown), len(graph))
             outline = [
-                {key: value for key, value in task.items() if key not in self.OUTLINE_LEFT_OUT} for task in graph
+                {key: value for key, value in task.items() if key not in self.OUTLINE_LEFT_OUT} for task in shown
             ]
             for entry in outline:
                 files = entry.get("files")
                 if isinstance(files, list):
-                    entry["files"] = self._group_files(files)
+                    entry["files"] = cast(JsonTypes.Value, self._group_files(files))
             print(json.dumps(outline, ensure_ascii=False, separators=(",", ":")))
             return 0
         task = next((task for task in graph if task["id"] == task_id), None)
@@ -134,7 +168,7 @@ class PlanCommand(HarnessCommand):
         """Run ``render``, ``check``, ``outline`` or ``task`` on the ``PLAN.md`` of the ticket named.
 
         Args:
-            argv (List[str]): ``render|check|outline|task --ticket <ID> [--id <task>]``.
+            argv (List[str]): ``render|check|outline|task --ticket <ID> [--id <task>] [--part I/N]``.
 
         Returns:
             int: 0 when done, 1 when the plan cannot be read, its view is out of date or the task is unknown.
@@ -147,12 +181,16 @@ class PlanCommand(HarnessCommand):
         if arguments.command == "task" and not arguments.id:
             self.logger.info("Refused the task command without --id.")
             parser.error("The task command needs --id, such as --id K07.")
+        part = self._part(arguments.part)
+        if arguments.part is not None and (arguments.command != "outline" or part is None):
+            self.logger.info("Refused the part %r for %s.", arguments.part, arguments.command)
+            parser.error(f"Invalid part: {arguments.part!r}. Must be I/N with 1 <= I <= N, for the outline command.")
         path = self.root / "docs" / "tickets" / arguments.ticket / "PLAN.md"
         relative = path.relative_to(self.root)
         try:
             text = path.read_text(encoding="utf-8")
             if arguments.command in ("outline", "task"):
-                return self._show(self.reader.read_graph(text)[1], arguments.command, arguments.id)
+                return self._show(self.reader.read_graph(text)[1], arguments.command, arguments.id, part)
             rendered = self.page.render(text)
         except (OSError, SEPlanError) as error:
             self.logger.info("The plan %s cannot be read (%s).", relative, type(error).__name__)

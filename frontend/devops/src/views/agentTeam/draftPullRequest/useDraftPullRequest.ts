@@ -2,7 +2,7 @@ import { computed, ref } from 'vue'
 
 import { askDraftChanges, followDraft } from '@/api/agentTeam/agentTeamActions'
 import { fetchDraft, type ValuedProblemError } from '@/api/agentTeam/agentTeamClient'
-import { useCurrentRolesStore } from '@/stores/currentRoles'
+import { useCurrentRolesStore } from '@/stores/currentRoles/currentRoles'
 
 import { useScreenState, type Loaded } from '../shared/useScreenState'
 import type { DraftContext, DraftProblem, DraftPullRequest } from './draftPullRequestTypes'

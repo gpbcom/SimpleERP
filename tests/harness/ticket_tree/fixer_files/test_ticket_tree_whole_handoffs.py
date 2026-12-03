@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 from typing import Dict, List
 
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.ticket_tree.fixer_files.helpers import (
     BASE_REPOSITORY,
     BASE_SERVICE,
@@ -40,7 +41,7 @@ def integrated_tasks(main: Path) -> List[str]:
     return [str(task) for task in state.get("integrated") or []]
 
 
-def blocked_files(result: Dict[str, object]) -> Dict[str, List[str]]:
+def blocked_files(result: JsonTypes.Object) -> Dict[str, List[str]]:
     blocked = result["blocked_handoffs"]
     assert isinstance(blocked, list)
     return {str(entry["task"]): [str(item["file"]) for item in entry["blocked_by"]] for entry in blocked}

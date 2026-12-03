@@ -5,20 +5,20 @@ from typing import Dict, List
 
 from fastapi import FastAPI, Request
 
-from erp_context.api.middleware.company_context_middleware import CompanyContextMiddleware
+from erp_context.api.company_contexts.company_context_middleware import CompanyContextMiddleware
 from erp_context.api.problems.problem_builder import ProblemBuilder
-from erp_context.api.problems.refusal_handler import RefusalHandler
+from erp_context.api.refusal_handlers.refusal_handler import RefusalHandler
 from erp_context.api.rights.rights_guard import RightsGuard
-from erp_context.service.context.company_context_service import CompanyContextService
-from erp_context.service.rights.policy import Policy
-from erp_context.service.rights.rights_service import RightsService
-from erp_context.storage.context.request_context_store import RequestContextStore
+from erp_context.service.company_contexts.company_context import CompanyContextService
+from erp_context.service.policies.policy import Policy
+from erp_context.service.rights.rights import RightsService
+from erp_context.storage.request_contexts.request_context import RequestContextStore
 from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
-from erp_models.configuration.context_config import ContextConfig
-from erp_models.context.record_ref import RecordRef
-from erp_models.context.user_context import UserContext
+from erp_models.configuration.context_configs.context_config import ContextConfig
+from erp_models.context.record_refs.record_ref import RecordRef
+from erp_models.context.user_contexts.user_context import UserContext
 from erp_models.exceptions.errors import SEAccessError
-from erp_models.ids.company_id import CompanyId
+from erp_models.ids.company_ids.company_id import CompanyId
 
 USER_ID = "user-9b2c"
 COMPANY_ID = "company-7f3a"

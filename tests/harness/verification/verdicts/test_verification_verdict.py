@@ -4,12 +4,13 @@ from __future__ import annotations
 
 # Standard library imports
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 # Third-party imports
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.verification.verdicts.helpers import (
     MOCKS_ONLY_SPEC,
     REAL_FLOW_SPEC,
@@ -98,7 +99,7 @@ class TestVerificationVerdict:
         ],
     )
     def test_changes_requested_with_an_incomplete_finding_is_refused(
-        self, tmp_path: Path, broken: Dict[str, object]
+        self, tmp_path: Path, broken: JsonTypes.Object
     ) -> None:
         repo, candidate, _ = a_checked_record(tmp_path)
         findings = write_findings(tmp_path, [broken])
@@ -141,7 +142,7 @@ class TestVerificationVerdict:
         record = latest_record(repo)
         assert record["state"] == "Changes requested"
         assert record["verdict"] == "CHANGES_REQUESTED"
-        recorded: List[Dict[str, object]] = record["findings"]  # type: ignore[assignment]
+        recorded: List[JsonTypes.Object] = record["findings"]  # type: ignore[assignment]
         assert [finding["source"] for finding in recorded] == ["review"]
         assert recorded[0]["file"] == "work.txt"
         assert recorded[0]["line"] == 1
@@ -157,7 +158,7 @@ class TestVerificationVerdict:
         record = latest_record(repo)
         assert record["state"] == "Changes requested"
         assert record["verdict"] == "CHANGES_REQUESTED"
-        recorded: List[Dict[str, object]] = record["findings"]  # type: ignore[assignment]
+        recorded: List[JsonTypes.Object] = record["findings"]  # type: ignore[assignment]
         signals = [finding for finding in recorded if finding["source"] == "signal"]
         assert signals
         assert any("full" in str(finding["correction"]).lower() for finding in signals)

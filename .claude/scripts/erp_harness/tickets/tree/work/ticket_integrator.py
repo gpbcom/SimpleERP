@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.layout.derived_files import DerivedFiles
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
@@ -92,7 +93,7 @@ class TicketIntegrator:
     # Internal Helpers Methods #
     ############################
 
-    def _refusals(self, task: str, foreign: Dict[str, str], verdict: ScopeVerdict) -> List[object]:
+    def _refusals(self, task: str, foreign: Dict[str, str], verdict: ScopeVerdict) -> List[JsonTypes.Value]:
         """Return the entries of ``refused`` for one hand-off: another open ticket's files, then the plan's refusals.
 
         Args:
@@ -101,27 +102,31 @@ class TicketIntegrator:
             verdict (ScopeVerdict): The judgement of the hand-off against its task.
 
         Returns:
-            List[object]: One entry per refused path, with its task, its owner and, for the plan's, its reason.
+            List[JsonTypes.Value]: One entry per refused path, with its task, its owner and, for the plan's, its
+            reason.
         """
-        entries: List[object] = []
+        entries: List[JsonTypes.Value] = []
         for name, owner in sorted(foreign.items()):
             entries.append({"task": task, "file": name, "owner": owner})
         for name, owner in sorted(verdict.refused.items()):
             entries.append({"task": task, "file": name, "owner": owner, "reason": verdict.reasons[name]})
         return entries
 
-    def _block(self, top: Path, folder: Path, task: str, meta: Dict[str, object], verdict: ScopeVerdict) -> object:
+    def _block(
+        self, top: Path, folder: Path, task: str, meta: JsonTypes.Object, verdict: ScopeVerdict
+    ) -> JsonTypes.Object:
         """Set aside a hand-off with a path out of its task's scope, apply nothing of it, and say what blocks it.
 
         Args:
             top (Path): The ticket's home.
             folder (Path): The ticket's state folder.
             task (str): The task ID of the hand-off.
-            meta (Dict[str, object]): The record of the hand-off, with its ``worktree`` and ``branch``.
+            meta (JsonTypes.Object): The record of the hand-off, with its ``worktree`` and ``branch``.
             verdict (ScopeVerdict): The judgement of the hand-off, with at least one refused path.
 
         Returns:
-            object: The task and its ``blocked_by``: each refused path with the problem, as a worker reports it.
+            JsonTypes.Object: The task and its ``blocked_by``: each refused path with the problem, as a worker
+            reports it.
 
         Notes:
             The patch and its record move from ``pending/`` to ``refused/``, numbered like ``applied/``, so that
@@ -139,7 +144,7 @@ class TicketIntegrator:
         if meta_path.is_file():
             meta_path.replace(kept.with_suffix(".json"))
         self.remove_worktree(top, meta)
-        blocked_by = [
+        blocked_by: List[JsonTypes.Value] = [
             {
                 "file": name,
                 "problem": f"Out of the scope of {task}: {verdict.reasons[name]}. "  # noqa: E501
@@ -156,12 +161,12 @@ class TicketIntegrator:
     # Publicly Exposed Methods #
     ############################
 
-    def remove_worktree(self, main: Path, meta: Dict[str, object]) -> None:
+    def remove_worktree(self, main: Path, meta: JsonTypes.Object) -> None:
         """Remove a worker worktree and its harness branch once its hand-off is integrated or obsolete.
 
         Args:
             main (Path): The ticket's home.
-            meta (Dict[str, object]): The record of the hand-off, with its ``worktree`` and ``branch``.
+            meta (JsonTypes.Object): The record of the hand-off, with its ``worktree`` and ``branch``.
         """
         path = Path(str(meta.get("worktree") or ""))
         if str(path) and path.exists() and path.resolve() != main.resolve():
@@ -174,7 +179,7 @@ class TicketIntegrator:
             self.git.command(main, "branch", "-D", branch, check=False)
             self.logger.debug("Deleted the branch %s.", branch)
 
-    def integrate(self, top: Path, ticket: str, tasks: List[str], resolved: bool) -> Tuple[Dict[str, object], int]:
+    def integrate(self, top: Path, ticket: str, tasks: List[str], resolved: bool) -> Tuple[JsonTypes.Object, int]:
         """Apply the hand-offs of the tasks to the ticket's home, in order, stopping at the first conflict.
 
         Args:
@@ -184,7 +189,7 @@ class TicketIntegrator:
             resolved (bool): Whether the conflict of the first task was resolved by hand.
 
         Returns:
-            Tuple[Dict[str, object], int]: The tasks integrated, the conflicts, the files refused, the hand-offs
+            Tuple[JsonTypes.Object, int]: The tasks integrated, the conflicts, the files refused, the hand-offs
             refused as a whole with what blocks each, the paths added to their task, the tasks left, the derived files
             written again and the tree of the integrated work; and 1 on a conflict, else 0.
 
@@ -199,11 +204,11 @@ class TicketIntegrator:
         folder = self.states.state_dir(top, ticket)
         state = self.states.load_state(top, ticket)
         owners = self.states.owners_of_files(top, ticket)
-        done: List[object] = []
-        conflicts: List[object] = []
-        refused: List[object] = []
-        blocked: List[object] = []
-        added: List[object] = []
+        done: List[JsonTypes.Value] = []
+        conflicts: List[JsonTypes.Value] = []
+        refused: List[JsonTypes.Value] = []
+        blocked: List[JsonTypes.Value] = []
+        added: List[JsonTypes.Value] = []
         remaining = list(tasks)
         containers = self.derived.container_folders(top)
         applied_names: List[str] = []
@@ -214,7 +219,7 @@ class TicketIntegrator:
             if not patch.is_file():
                 self.logger.info("Refused integrate: %s has no hand-off.", task)
                 raise SETicketTreeError(f"No hand-off for {task}: the worker must run handoff --task {task}.")
-            meta: Dict[str, object] = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
+            meta: JsonTypes.Object = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
             listed = meta.get("files") or []
             statuses = [
                 line.split("\t") for line in (listed if isinstance(listed, list) else []) if isinstance(line, str)
@@ -242,12 +247,12 @@ class TicketIntegrator:
                 code, _ = self.git.command(top, *apply, "--check", str(patch), check=False)
                 if code != 0:
                     self.git.command(top, *apply, "--reject", str(patch), check=False)
-                    conflicts.append({"task": task, "rejects": self.trees.rejects(top), "patch": str(patch)})
+                    conflicts.append({"task": task, "rejects": list(self.trees.rejects(top)), "patch": str(patch)})
                     self.logger.info("The hand-off of %s conflicts.", task)
                     break
                 self.git.command(top, *apply, str(patch))
             refused.extend(self._refusals(task, foreign, verdict))
-            added.extend(self.additions.record(top, ticket, verdict.added))
+            added.extend(dict(entry) for entry in self.additions.record(top, ticket, verdict.added))
             kept = [name for name in names if name not in foreign]
             applied = folder / self.states.APPLIED
             applied.mkdir(parents=True, exist_ok=True)
@@ -259,7 +264,7 @@ class TicketIntegrator:
             state["integrated"] = [*(integrated if isinstance(integrated, list) else []), task]
             paths = state.get(self.states.PATHS_KEY)
             if isinstance(paths, list):
-                state[self.states.PATHS_KEY] = sorted({*paths, *kept})
+                state[self.states.PATHS_KEY] = list(sorted({*(str(path) for path in paths), *kept}))
             self.remove_worktree(top, meta)
             applied_names += kept
             done.append(task)
@@ -273,14 +278,14 @@ class TicketIntegrator:
             state["tree"] = self.trees.snapshot(top)
             self.trees.write_patch(top, str(state["base"]), str(state["tree"]), folder / self.states.INTEGRATED_PATCH)
         self.states.save_state(top, ticket, state)
-        result: Dict[str, object] = {
+        result: JsonTypes.Object = {
             "integrated": done,
             "conflicts": conflicts,
             "refused": refused,
             "blocked_handoffs": blocked,
             "added": added,
-            "remaining": remaining,
-            "derived": written,
+            "remaining": list(remaining),
+            "derived": list(written),
             "tree": state.get("tree") or "",
         }
         return result, 1 if conflicts else 0

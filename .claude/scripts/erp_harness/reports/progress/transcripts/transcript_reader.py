@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.progress.models.transcripts.agent_stats import AgentStats
 from erp_harness.reports.progress.models.transcripts.agent_window import AgentWindow
 from erp_harness.reports.progress.models.transcripts.api_call import ApiCall
@@ -53,12 +54,28 @@ class TranscriptReader:
     ############################
 
     def _model_of(self, run: Path, agent_id: str) -> str:
-        """Return the model an agent's meta file names, empty when it has none."""
+        """Return the model an agent's meta file names, empty when it has none.
+
+        Args:
+            run (Path): The folder of the run.
+            agent_id (str): The ID of the agent.
+
+        Returns:
+            str: The model named, or an empty string.
+        """
         meta_file = run / f"agent-{agent_id}.meta.json"
         return json.loads(meta_file.read_text(encoding="utf-8")).get("model", "") if meta_file.exists() else ""
 
-    def _rows_of(self, run: Path, agent_id: str) -> List[Dict[str, object]]:
-        """Return the rows of an agent's transcript, none when it has no transcript."""
+    def _rows_of(self, run: Path, agent_id: str) -> List[JsonTypes.Object]:
+        """Return the rows of an agent's transcript, none when it has no transcript.
+
+        Args:
+            run (Path): The folder of the run.
+            agent_id (str): The ID of the agent.
+
+        Returns:
+            List[JsonTypes.Object]: The rows of the transcript, none without one.
+        """
         transcript = run / f"agent-{agent_id}.jsonl"
         return self.read_jsonl(transcript) if transcript.exists() else []
 
@@ -66,16 +83,16 @@ class TranscriptReader:
     # Publicly Exposed Methods #
     ############################
 
-    def read_jsonl(self, path: Path) -> List[Dict[str, object]]:
+    def read_jsonl(self, path: Path) -> List[JsonTypes.Object]:
         """Read a JSON lines file, leaving out the lines that are not JSON.
 
         Args:
             path (Path): The file.
 
         Returns:
-            List[Dict[str, object]]: One entry per readable line.
+            List[JsonTypes.Object]: One entry per readable line.
         """
-        rows: List[Dict[str, object]] = []
+        rows: List[JsonTypes.Object] = []
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 rows.append(json.loads(line))
@@ -83,11 +100,11 @@ class TranscriptReader:
                 continue
         return rows
 
-    def stamp_of(self, row: Dict[str, object]) -> Optional[float]:
+    def stamp_of(self, row: JsonTypes.Object) -> Optional[float]:
         """Return the moment of a transcript row.
 
         Args:
-            row (Dict[str, object]): The row.
+            row (JsonTypes.Object): The row.
 
         Returns:
             Optional[float]: Its timestamp in seconds since the epoch, ``None`` when it has no readable one.
@@ -100,11 +117,11 @@ class TranscriptReader:
         except ValueError:
             return None
 
-    def new_call(self, row: Dict[str, object], seen: Set[str]) -> Optional[Tuple[Dict[str, int], str]]:
+    def new_call(self, row: JsonTypes.Object, seen: Set[str]) -> Optional[Tuple[Dict[str, int], str]]:
         """Return the usage and the model of a row's API call when no earlier row counted it, and note it.
 
         Args:
-            row (Dict[str, object]): The row.
+            row (JsonTypes.Object): The row.
             seen (Set[str]): The message ids already counted, changed in place.
 
         Returns:
@@ -120,13 +137,13 @@ class TranscriptReader:
             return None
         if ident:
             seen.add(ident)
-        return {key: int(usage.get(key, 0) or 0) for key, _ in self.TOKEN_KINDS}, str(message.get("model") or "")
+        return {key: int(usage.get(key, 0) or 0) for key, _ in self.TOKEN_KINDS}, str(message.get("model") or "")  # type: ignore
 
-    def api_calls(self, rows: List[Dict[str, object]]) -> List[ApiCall]:
+    def api_calls(self, rows: List[JsonTypes.Object]) -> List[ApiCall]:
         """Return each API call of a transcript once, in order.
 
         Args:
-            rows (List[Dict[str, object]]): The rows of the transcript.
+            rows (List[JsonTypes.Object]): The rows of the transcript.
 
         Returns:
             List[ApiCall]: The moment, the usage and the model of each call.

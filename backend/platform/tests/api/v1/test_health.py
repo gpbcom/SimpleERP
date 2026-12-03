@@ -8,8 +8,8 @@ from fastapi import FastAPI
 
 from erp_platform.api.dependencies import get_health_service, get_logger
 from erp_platform.api.v1.health import router
-from erp_platform.service.health.health_service import HealthService
-from tests.api.v1.recording_health_service import RecordingHealthService
+from erp_platform.service.health.health import HealthService
+from tests.api.v1.recording_health import RecordingHealthService
 
 
 class TestHealth:

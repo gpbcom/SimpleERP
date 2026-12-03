@@ -6,27 +6,15 @@ import json
 import sys
 from logging import Logger
 from pathlib import Path, PurePosixPath
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_ci.commands.ci_command import CiCommand
+from erp_ci.models.json_types import JsonTypes
 
 
 class StudyNoteCommand(CiCommand):
     """The command ``study_note.py``: the commands of the study note script.
-
-    The feature study workflow writes a JSON study note before it answers. The steps of the workflow run this script, so
-    that the note exists, cites the pages and files it read, and is valid before any answer goes out (BR-F25-06,
-    E-F25-04, UC-F25-05, FL-F25-02 E1).
-
-    Usage:
-        study_note.py check --note <file> --issue <number> --root <folder>
-        study_note.py outcome --note <file>
-        study_note.py render --note <file> --repo <owner/name> --ref <ref>
-        study_note.py answer --note <file> --repo <owner/name> --ref <ref>
-
-    ``check`` prints one problem per line on stderr and exits 1 when the note is invalid. ``render`` and ``answer``
-    exit 1 and print nothing when the note has no such part.
 
     Attributes:
         USAGE (str): The usage text printed by ``--help``.
@@ -36,9 +24,51 @@ class StudyNoteCommand(CiCommand):
         KEYS (Tuple[str, ...]): The keys a note may hold.
         SPECS_FOLDER (str): The folder every specification page is under.
         problems (List[str]): The problems found by the last command.
+
+    Notes:
+        The feature study workflow writes a JSON study note before it answers. The steps of the workflow run this
+        script, so that the note exists, cites the pages and files it read, and is valid before any answer goes out
+        (BR-F25-06, E-F25-04, UC-F25-05, FL-F25-02 E1).
+
+        Usage:
+            study_note.py check --note <file> --issue <number> --root <folder>
+            study_note.py outcome --note <file>
+            study_note.py render --note <file> --repo <owner/name> --ref <ref>
+            study_note.py answer --note <file> --repo <owner/name> --ref <ref>
+
+        ``check`` prints one problem per line on stderr and exits 1 when the note is invalid. ``render`` and ``answer``
+        exit 1 and print nothing when the note has no such part.
     """
 
-    USAGE: ClassVar[str] = __doc__ or ""
+    USAGE: ClassVar[str] = (
+        "The command ``study_note.py``: the commands of the study note script.\n"
+        "\n"
+        "    The feature study workflow writes a JSON study note before it answers. "
+        "The steps of the workflow run this script, so\n"
+        "    that the note exists, cites the pages and files it read, and is valid before any answer goes out "
+        "(BR-F25-06,\n"
+        "    E-F25-04, UC-F25-05, FL-F25-02 E1).\n"
+        "\n"
+        "    Usage:\n"
+        "        study_note.py check --note <file> --issue <number> --root <folder>\n"
+        "        study_note.py outcome --note <file>\n"
+        "        study_note.py render --note <file> --repo <owner/name> --ref <ref>\n"
+        "        study_note.py answer --note <file> --repo <owner/name> --ref <ref>\n"
+        "\n"
+        "    ``check`` prints one problem per line on stderr and exits 1 when the note is invalid. "
+        "``render`` and ``answer``\n"
+        "    exit 1 and print nothing when the note has no such part.\n"
+        "\n"
+        "    Attributes:\n"
+        "        USAGE (str): The usage text printed by ``--help``.\n"
+        "        MARKER (str): The comment that opens a rendered note, so that a later step finds it.\n"
+        "        OUTCOMES (Tuple[str, ...]): The outcomes a note may have.\n"
+        "        MET_BY_KINDS (Tuple[str, ...]): The kinds of thing that may already meet a need.\n"
+        "        KEYS (Tuple[str, ...]): The keys a note may hold.\n"
+        "        SPECS_FOLDER (str): The folder every specification page is under.\n"
+        "        problems (List[str]): The problems found by the last command.\n"
+        "    "
+    )
     MARKER: ClassVar[str] = "<!-- study-note -->"
     OUTCOMES: ClassVar[Tuple[str, ...]] = ("new-need", "already-met", "unknown-area")
     MET_BY_KINDS: ClassVar[Tuple[str, ...]] = ("setting", "plugin")
@@ -66,14 +96,14 @@ class StudyNoteCommand(CiCommand):
     # Internal Helpers Methods #
     ############################
 
-    def _load(self, note_path: str) -> Optional[Dict[str, object]]:
+    def _load(self, note_path: str) -> Optional[JsonTypes.Object]:
         """Read a note file, recording a problem when it is not a JSON object.
 
         Args:
             note_path (str): The path of the note file.
 
         Returns:
-            Optional[Dict[str, object]]: The note, or ``None`` when it cannot be read.
+            Optional[JsonTypes.Object]: The note, or ``None`` when it cannot be read.
         """
         try:
             text = Path(note_path).read_text(encoding="utf-8")
@@ -90,12 +120,12 @@ class StudyNoteCommand(CiCommand):
             return None
         return data
 
-    def _check_path(self, field: str, value: object, root: Path, specs: bool) -> None:
+    def _check_path(self, field: str, value: JsonTypes.Value, root: Path, specs: bool) -> None:
         """Record the problems of one cited path.
 
         Args:
             field (str): The field the path comes from.
-            value (object): The path as written in the note.
+            value (JsonTypes.Value): The path as written in the note.
             root (Path): The repository root the path must exist under.
             specs (bool): Whether it must be a specification page rather than code.
         """
@@ -114,11 +144,11 @@ class StudyNoteCommand(CiCommand):
         elif not (root / value).is_file():
             self.problems.append(f"Invalid {field}: {value!r}. Must exist under the root.")
 
-    def _check_reads(self, note: Dict[str, object], field: str, root: Path, specs: bool) -> List[str]:
+    def _check_reads(self, note: JsonTypes.Object, field: str, root: Path, specs: bool) -> List[str]:
         """Record the problems of one list of reads and return its paths.
 
         Args:
-            note (Dict[str, object]): The note.
+            note (JsonTypes.Object): The note.
             field (str): ``specs_read`` or ``code_read``.
             root (Path): The repository root.
             specs (bool): Whether the list holds specification pages.
@@ -146,11 +176,11 @@ class StudyNoteCommand(CiCommand):
                 paths.append(str(entry["path"]))
         return paths
 
-    def _check_met_by(self, note: Dict[str, object], read: List[str]) -> None:
+    def _check_met_by(self, note: JsonTypes.Object, read: List[str]) -> None:
         """Record the problems of ``met_by`` and ``answer`` of an already-met note.
 
         Args:
-            note (Dict[str, object]): The note.
+            note (JsonTypes.Object): The note.
             read (List[str]): Every path the note says it read.
         """
         met_by = note.get("met_by")
@@ -169,11 +199,11 @@ class StudyNoteCommand(CiCommand):
         if not isinstance(answer, str) or not answer.strip():
             self.problems.append(f"Invalid answer: {answer!r}. Must be a non-empty text.")
 
-    def _check_note(self, note: Dict[str, object], issue: int, root: Path) -> None:
+    def _check_note(self, note: JsonTypes.Object, issue: int, root: Path) -> None:
         """Record every problem of a note.
 
         Args:
-            note (Dict[str, object]): The note.
+            note (JsonTypes.Object): The note.
             issue (int): The issue the note must answer.
             root (Path): The repository root.
         """
@@ -217,26 +247,26 @@ class StudyNoteCommand(CiCommand):
         """
         return f"https://github.com/{repo}/blob/{ref}/{path}"
 
-    def _entries(self, note: Dict[str, object], field: str) -> List[Dict[str, object]]:
+    def _entries(self, note: JsonTypes.Object, field: str) -> List[JsonTypes.Object]:
         """Return the entries of a list field of a note.
 
         Args:
-            note (Dict[str, object]): The note.
+            note (JsonTypes.Object): The note.
             field (str): ``specs_read`` or ``code_read``.
 
         Returns:
-            List[Dict[str, object]]: The entries that are objects.
+            List[JsonTypes.Object]: The entries that are objects.
         """
         value = note.get(field)
         if not isinstance(value, list):
             return []
         return [entry for entry in value if isinstance(entry, dict)]
 
-    def _bullets(self, note: Dict[str, object], field: str, repo: str, ref: str) -> List[str]:
+    def _bullets(self, note: JsonTypes.Object, field: str, repo: str, ref: str) -> List[str]:
         """Return the Markdown bullets linking each file of a list field.
 
         Args:
-            note (Dict[str, object]): The note.
+            note (JsonTypes.Object): The note.
             field (str): ``specs_read`` or ``code_read``.
             repo (str): The repository.
             ref (str): The commit or branch.
@@ -263,14 +293,14 @@ class StudyNoteCommand(CiCommand):
         sys.stderr.write(f"{message}\n")
         return 1
 
-    def _read_valid(self, note_path: str) -> Optional[Dict[str, object]]:
+    def _read_valid(self, note_path: str) -> Optional[JsonTypes.Object]:
         """Read a note and return it only when its outcome is known.
 
         Args:
             note_path (str): The path of the note file.
 
         Returns:
-            Optional[Dict[str, object]]: The note, or ``None``, with the problem recorded.
+            Optional[JsonTypes.Object]: The note, or ``None``, with the problem recorded.
         """
         note = self._load(note_path)
         if note is None:

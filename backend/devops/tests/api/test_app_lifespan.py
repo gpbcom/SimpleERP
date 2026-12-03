@@ -8,9 +8,9 @@ from fastapi import FastAPI
 
 from erp_devops.api.app_factory import AppFactory
 from erp_devops.api.app_lifespan import AppLifespan
-from erp_devops.api.mcp.copy_mcp_server import CopyMcpServer
-from erp_devops.models.config.copies.copies_config import CopiesConfig
-from erp_devops.service.copies.copy_services import CopyServices
+from erp_devops.api.copy_mcp_servers.copy_mcp_server import CopyMcpServer
+from erp_devops.models.copies_configs.copies_config import CopiesConfig
+from erp_devops.service.assemblies.copy_services import CopyServices
 
 
 class TestAppLifespan:
@@ -29,7 +29,7 @@ class TestAppLifespan:
     async def test_a_logger_given_to_the_lifespan_receives_its_messages(self, caplog: pytest.LogCaptureFixture) -> None:
         caplog.set_level(logging.INFO)
         own = logging.getLogger("devops.tests.own_lifespan_logger")
-        application = FastAPI(lifespan=AppLifespan(own))
+        application = FastAPI(lifespan=AppLifespan(logger=own))
         async with application.router.lifespan_context(application):
             pass
         assert {r.name for r in caplog.records if r.levelno == logging.INFO} == {own.name}

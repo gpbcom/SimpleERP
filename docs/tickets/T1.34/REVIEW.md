@@ -13,7 +13,7 @@
 Unchanged from round 1: all twelve pass in `tests-evidences/playwright-frontend-devops.txt` (978 passed, 2 skipped). `test.txt` (457 Vitest tests), `lint.txt`, `typecheck.txt` and `readmes.txt` (prints nothing) are green. The checks ran on origin/develop 8e490a2a2.
 
 ### Look at first
-- `frontend/devops/src/views/agentTeam/AgentWorkersView.vue:24`: the `'current'` default run id. When the page is opened from Agent roles, Stop the run and Stop a worker act on `runs/current`. The `?role=` query is ignored. No service exists yet, so this is not blocking, but it is an implied contract.
+- `frontend/devops/src/views/agentTeam/agentWorkers/AgentWorkersView.vue:24`: the `'current'` default run id. When the page is opened from Agent roles, Stop the run and Stop a worker act on `runs/current`. The `?role=` query is ignored. No service exists yet, so this is not blocking, but it is an implied contract.
 - `frontend/devops/src/router/routes.ts`: the new `agentTeamWorkersOfRole` route has `roles: ['maintainer', 'hosting_engineer']`, the same as the per-run workers route. The guard is client-side only and fails closed.
 
 ### Assumptions accepted

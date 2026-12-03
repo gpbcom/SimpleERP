@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict
 
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.worker_handoff_evidence.helpers import (
     REQUIRED_CHECKS,
     a_handoff,
@@ -93,7 +93,7 @@ class TestWorkerHandoffChecks:
     def test_a_refused_write_named_in_a_blocker_makes_the_handoff_blocked(self, tmp_path: Path) -> None:
         team = a_team(tmp_path)
         write_refused_writes(team, [a_refused_write("frontend/app.vue", "Frontend Engineer")])
-        handoff: Dict[str, object] = a_handoff(team)
+        handoff: JsonTypes.Object = a_handoff(team)
         handoff["blockers"] = ["Edit of frontend/app.vue was refused, the Frontend Engineer owns it"]
         result = submit_and_check(team, handoff)
         assert result["state"] == "Blocked"

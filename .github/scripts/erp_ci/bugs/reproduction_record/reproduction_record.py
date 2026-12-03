@@ -5,10 +5,11 @@ import json
 import re
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple, cast
 
 # First-party imports
 from erp_ci.bugs.reproduction_record.models.exceptions import SEReproductionRecordInvalid
+from erp_ci.models.json_types import JsonTypes
 
 
 class ReproductionRecord:
@@ -62,7 +63,7 @@ class ReproductionRecord:
         self.logger.debug("Reproduction record refused: %s", message)
         return SEReproductionRecordInvalid(message)
 
-    def _read(self, path: Path, label: str) -> Dict[str, object]:
+    def _read(self, path: Path, label: str) -> JsonTypes.Object:
         """Read a JSON object from a file.
 
         Args:
@@ -70,7 +71,7 @@ class ReproductionRecord:
             label (str): What the file is, for the messages.
 
         Returns:
-            Dict[str, object]: The JSON object.
+            JsonTypes.Object: The JSON object.
 
         Raises:
             SEReproductionRecordInvalid: When the file is unreadable, is not JSON or is not an object.
@@ -84,11 +85,11 @@ class ReproductionRecord:
         self.logger.debug("Read the %s file %s.", label, path)
         return data
 
-    def _check_keys(self, data: Dict[str, object], keys: Tuple[str, ...], label: str) -> None:
+    def _check_keys(self, data: JsonTypes.Object, keys: Tuple[str, ...], label: str) -> None:
         """Check that an object has exactly the given keys.
 
         Args:
-            data (Dict[str, object]): The object.
+            data (JsonTypes.Object): The object.
             keys (Tuple[str, ...]): The keys it must have.
             label (str): What the object is, for the messages.
 
@@ -98,11 +99,11 @@ class ReproductionRecord:
         if sorted(data) != sorted(keys):
             raise self._refuse(f"The {label} must have exactly the keys {', '.join(keys)}.")
 
-    def _strings(self, value: object, label: str) -> List[str]:
+    def _strings(self, value: JsonTypes.Value, label: str) -> List[str]:
         """Check that a value is a list of non-empty strings.
 
         Args:
-            value (object): The value.
+            value (JsonTypes.Value): The value.
             label (str): What the value is, for the messages.
 
         Returns:
@@ -113,7 +114,7 @@ class ReproductionRecord:
         """
         if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
             raise self._refuse(f"The {label} must be a list of non-empty strings.")
-        return list(value)
+        return [str(item) for item in value]
 
     def _existing(self, relative: str, label: str) -> Path:
         """Find a file of the checkout.
@@ -134,11 +135,11 @@ class ReproductionRecord:
             raise self._refuse(f"The {label} {relative} is not a file of the checkout.")
         return found
 
-    def _check_location(self, item: object) -> None:
+    def _check_location(self, item: JsonTypes.Value) -> None:
         """Check one located cause: its keys, its file and its line.
 
         Args:
-            item (object): The located cause.
+            item (JsonTypes.Value): The located cause.
 
         Raises:
             SEReproductionRecordInvalid: When it is malformed or points at nothing.
@@ -157,14 +158,14 @@ class ReproductionRecord:
         if not 1 <= line <= count:
             raise self._refuse(f"The line {line} of the cause at {path} is outside the file, which has {count} lines.")
 
-    def _cause(self, cause: Dict[str, object]) -> Dict[str, object]:
+    def _cause(self, cause: JsonTypes.Object) -> JsonTypes.Object:
         """Check the cause file of a reproduced bug.
 
         Args:
-            cause (Dict[str, object]): The content of the cause file.
+            cause (JsonTypes.Object): The content of the cause file.
 
         Returns:
-            Dict[str, object]: The cause to record.
+            JsonTypes.Object: The cause to record.
 
         Raises:
             SEReproductionRecordInvalid: When the cause is malformed or cannot be located.
@@ -194,18 +195,18 @@ class ReproductionRecord:
     ############################
 
     def build(
-        self, request: str, commit: str, reproduction: Dict[str, object], cause: Optional[Dict[str, object]]
-    ) -> Dict[str, object]:
+        self, request: str, commit: str, reproduction: JsonTypes.Object, cause: Optional[JsonTypes.Object]
+    ) -> JsonTypes.Object:
         """Check the inputs and build the record.
 
         Args:
             request (str): The number of the bug request.
             commit (str): The commit that was reproduced on.
-            reproduction (Dict[str, object]): The result of the reproduce agent.
-            cause (Optional[Dict[str, object]]): The result of the root-cause agent, if any.
+            reproduction (JsonTypes.Object): The result of the reproduce agent.
+            cause (Optional[JsonTypes.Object]): The result of the root-cause agent, if any.
 
         Returns:
-            Dict[str, object]: The record.
+            JsonTypes.Object: The record.
 
         Raises:
             SEReproductionRecordInvalid: When an input is invalid.
@@ -220,11 +221,11 @@ class ReproductionRecord:
         evidence = self._strings(reproduction["evidence"], "evidence")
         if outcome not in self.OUTCOMES:
             raise self._refuse(f"The outcome {outcome!r} must be one of {', '.join(self.OUTCOMES)}.")
-        recorded: Optional[Dict[str, object]] = None
+        recorded: Optional[JsonTypes.Object] = None
         if outcome == self.REPRODUCED:
             if not steps or not evidence:
                 raise self._refuse("A reproduced bug must have steps and evidence.")
-            unknown: Dict[str, object] = {"status": "unknown", "causes": [], "specs": []}
+            unknown: JsonTypes.Object = {"status": "unknown", "causes": [], "specs": []}
             recorded = self._cause(cause) if cause is not None else unknown
         else:
             if cause is not None:
@@ -236,8 +237,8 @@ class ReproductionRecord:
             "request": int(request),
             "commit": commit,
             "outcome": outcome,
-            "steps": steps,
-            "evidence": evidence,
+            "steps": cast(JsonTypes.Value, steps),
+            "evidence": cast(JsonTypes.Value, evidence),
             "cause": recorded,
         }
 

@@ -8,6 +8,8 @@ from typing import ClassVar, Dict, List, Optional
 import pytest
 import yaml
 
+from erp_harness.models.json_types import JsonTypes
+
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="helm is not on the PATH")
 class TestRunnersEgressProxy:
@@ -18,7 +20,7 @@ class TestRunnersEgressProxy:
     HOSTS: ClassVar[List[str]] = ["github.com", "*.github.com", "*.githubusercontent.com", "ghcr.io"]
     GATEWAY: ClassVar[str] = "gateway.example.org"
 
-    def render(self, *options: str) -> List[Dict[str, object]]:
+    def render(self, *options: str) -> List[JsonTypes.Object]:
         result = subprocess.run(
             ["helm", "template", "runners", str(self.CHART), "--namespace", "arc-runners", *options],
             capture_output=True,
@@ -28,30 +30,30 @@ class TestRunnersEgressProxy:
         assert result.returncode == 0, result.stderr
         return [document for document in yaml.safe_load_all(result.stdout) if document]
 
-    def named(self, documents: List[Dict[str, object]], kind: str) -> List[Dict[str, object]]:
+    def named(self, documents: List[JsonTypes.Object], kind: str) -> List[JsonTypes.Object]:
         return [
             document
             for document in documents
             if document["kind"] == kind and document["metadata"]["name"] == self.NAME  # type: ignore[index]
         ]
 
-    def only(self, documents: List[Dict[str, object]], kind: str) -> Dict[str, object]:
+    def only(self, documents: List[JsonTypes.Object], kind: str) -> JsonTypes.Object:
         found = self.named(documents, kind)
         assert len(found) == 1
         return found[0]
 
-    def container(self, documents: List[Dict[str, object]]) -> Dict[str, object]:
+    def container(self, documents: List[JsonTypes.Object]) -> JsonTypes.Object:
         deployment = self.only(documents, "Deployment")
         containers = deployment["spec"]["template"]["spec"]["containers"]  # type: ignore[index]
         assert len(containers) == 1
         return containers[0]  # type: ignore[no-any-return]
 
-    def envoy(self, documents: List[Dict[str, object]]) -> Dict[str, object]:
+    def envoy(self, documents: List[JsonTypes.Object]) -> JsonTypes.Object:
         data = self.only(documents, "ConfigMap")["data"]
         return yaml.safe_load(data["envoy.yaml"])  # type: ignore[index,no-any-return]
 
-    def find(self, node: object, key: str) -> List[object]:
-        found: List[object] = []
+    def find(self, node: JsonTypes.Value, key: str) -> List[JsonTypes.Value]:
+        found: List[JsonTypes.Value] = []
         if isinstance(node, dict):
             for name, child in node.items():
                 if name == key:
@@ -62,11 +64,11 @@ class TestRunnersEgressProxy:
                 found.extend(self.find(child, key))
         return found
 
-    def listener_port(self, listener: Dict[str, object]) -> Optional[int]:
+    def listener_port(self, listener: JsonTypes.Object) -> Optional[int]:
         ports = self.find(listener.get("address"), "port_value")
         return ports[0] if ports else None  # type: ignore[return-value]
 
-    def virtual_hosts(self, documents: List[Dict[str, object]]) -> List[Dict[str, object]]:
+    def virtual_hosts(self, documents: List[JsonTypes.Object]) -> List[JsonTypes.Object]:
         config = self.envoy(documents)
         listeners = [
             listener
@@ -74,20 +76,20 @@ class TestRunnersEgressProxy:
             if self.listener_port(listener) == self.PORT
         ]
         assert len(listeners) == 1
-        hosts: List[Dict[str, object]] = []
+        hosts: List[JsonTypes.Object] = []
         for group in self.find(listeners[0], "virtual_hosts"):
             hosts.extend(group)  # type: ignore[arg-type]
         return hosts
 
-    def forwarding(self, host: Dict[str, object]) -> bool:
-        routes: List[Dict[str, object]] = host["routes"]  # type: ignore[assignment]
+    def forwarding(self, host: JsonTypes.Object) -> bool:
+        routes: List[JsonTypes.Object] = host["routes"]  # type: ignore[assignment]
         return bool(routes) and all(
             "connect_matcher" in route["match"] and "route" in route  # type: ignore[operator]
             for route in routes
         )
 
-    def refusing(self, host: Dict[str, object]) -> bool:
-        routes: List[Dict[str, object]] = host["routes"]  # type: ignore[assignment]
+    def refusing(self, host: JsonTypes.Object) -> bool:
+        routes: List[JsonTypes.Object] = host["routes"]  # type: ignore[assignment]
         return (
             host["domains"] == ["*"]
             and bool(routes)

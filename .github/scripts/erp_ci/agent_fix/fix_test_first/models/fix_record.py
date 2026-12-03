@@ -2,10 +2,11 @@ from __future__ import annotations
 
 # Standard library imports
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import List, Optional, cast
 
 # First-party imports
 from erp_ci.agent_fix.fix_test_first.models.exceptions import SEFixTestFirstRecordUnreadable
+from erp_ci.models.json_types import JsonTypes
 
 
 @dataclass(frozen=True)
@@ -46,11 +47,11 @@ class FixRecord:
     ############################
 
     @classmethod
-    def from_dict(cls, data: Dict[str, object]) -> FixRecord:
+    def from_dict(cls, data: JsonTypes.Object) -> FixRecord:
         """Build a record from its JSON document.
 
         Args:
-            data (Dict[str, object]): The document read.
+            data (JsonTypes.Object): The document read.
 
         Returns:
             FixRecord: The record, with a default for every key the document lacks.
@@ -87,14 +88,14 @@ class FixRecord:
             red_commit=red_commit if isinstance(red_commit, str) else None,
         )
 
-    def as_dict(self) -> Dict[str, object]:
+    def as_dict(self) -> JsonTypes.Object:
         """Return the JSON document of the record.
 
         Returns:
-            Dict[str, object]: Every key of the record, with ``base`` for a red check and ``red_commit`` for a green
+            JsonTypes.Object: Every key of the record, with ``base`` for a red check and ``red_commit`` for a green
                 one.
         """
-        document: Dict[str, object] = {"verdict": self.verdict, "reason": self.reason}
+        document: JsonTypes.Object = {"verdict": self.verdict, "reason": self.reason}
         if self.base is not None:
             document["base"] = self.base
         if self.red_commit is not None:
@@ -104,8 +105,8 @@ class FixRecord:
                 "commit": self.commit,
                 "command": self.command,
                 "exit_code": self.exit_code,
-                "files": self.files,
-                "tests": self.tests,
+                "files": cast(JsonTypes.Value, self.files),
+                "tests": cast(JsonTypes.Value, self.tests),
                 "started_at": self.started_at,
                 "finished_at": self.finished_at,
                 "log": self.log,

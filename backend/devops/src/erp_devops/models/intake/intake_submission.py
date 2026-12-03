@@ -8,14 +8,14 @@ from typing import ClassVar, List, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_devops.models.bug_or_feature_requests.bug_or_feature_request import BugOrFeatureRequest
 from erp_devops.models.intake.exceptions import (
     SEIntakeSubmissionInvalidCompanySectors,
     SEIntakeSubmissionInvalidExamples,
     SEIntakeSubmissionInvalidSecurity,
     SEIntakeSubmissionInvalidSubmissionId,
 )
-from erp_devops.models.intake.screenshots.masked_screenshot import MaskedScreenshot
-from erp_devops.models.requests.bug_or_feature_request import BugOrFeatureRequest
+from erp_devops.models.masked_screenshots.masked_screenshot import MaskedScreenshot
 
 
 class IntakeSubmission(BaseModel):

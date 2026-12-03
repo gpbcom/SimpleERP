@@ -9,6 +9,7 @@ from typing import Dict, List
 import pytest
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.commands.plan_command import PlanCommand
 
 TICKET = "T9.99"
@@ -26,7 +27,7 @@ FOLDERS = (
 INTERFACE = "class Thing: def run(self) -> None. " * 100
 
 
-def a_task(number: int) -> Dict[str, object]:
+def a_task(number: int) -> JsonTypes.Object:
     return {
         "id": f"K{number:02d}",
         "title": f"Task {number}",
@@ -40,7 +41,7 @@ def a_task(number: int) -> Dict[str, object]:
     }
 
 
-def a_big_plan() -> List[Dict[str, object]]:
+def a_big_plan() -> List[JsonTypes.Object]:
     tasks = [a_task(n) for n in range(1, BIG_TASK_COUNT + 1)]
     for index in range(BIG_FILE_COUNT):
         extension = "vue" if index % 3 == 0 else "py"
@@ -55,13 +56,13 @@ def flat(files: Dict[str, List[str]]) -> List[str]:
     return [folder + name for folder, names in files.items() for name in names]
 
 
-def write_plan(root: Path, tasks: List[Dict[str, object]]) -> None:
+def write_plan(root: Path, tasks: List[JsonTypes.Object]) -> None:
     folder = root / "docs" / "tickets" / TICKET
     folder.mkdir(parents=True)
     (folder / "PLAN.md").write_text(f"# Plan\n\n## Task graph\n\n```json\n{json.dumps(tasks)}\n```\n", encoding="utf-8")
 
 
-def outline_of(root: Path, tasks: List[Dict[str, object]], capsys: pytest.CaptureFixture[str]) -> str:
+def outline_of(root: Path, tasks: List[JsonTypes.Object], capsys: pytest.CaptureFixture[str]) -> str:
     write_plan(root, tasks)
     assert PlanCommand(root=root).main(["outline", "--ticket", TICKET]) == 0
     return capsys.readouterr().out

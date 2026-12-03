@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import Dict, NamedTuple
+from typing import NamedTuple
+
+# First-party imports
+from erp_harness.models.json_types import JsonTypes
 
 
 class PreToolUseDecision(NamedTuple):
@@ -15,11 +18,11 @@ class PreToolUseDecision(NamedTuple):
     decision: str
     reason: str
 
-    def output(self) -> Dict[str, object]:
+    def output(self) -> JsonTypes.Object:
         """Return the JSON object the hook prints on stdout for Claude Code.
 
         Returns:
-            Dict[str, object]: The ``hookSpecificOutput`` of a PreToolUse hook, its keys in the order Claude Code
+            JsonTypes.Object: The ``hookSpecificOutput`` of a PreToolUse hook, its keys in the order Claude Code
             documents.
         """
         return {

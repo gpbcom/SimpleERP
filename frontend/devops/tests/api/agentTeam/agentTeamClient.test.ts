@@ -17,7 +17,7 @@ import {
   fetchVerifications,
   fetchWorkers,
 } from '../../../src/api/agentTeam/agentTeamClient'
-import { startStandInDevops, type StandInAnswer, type StandInDevops } from '../standInDevops'
+import { startStandInDevops, type StandInAnswer, type StandInDevops } from '../shared/standInDevops'
 
 const BASE = '/v1/agent-team'
 const COMMIT = '0123456789abcdef0123456789abcdef01234567'

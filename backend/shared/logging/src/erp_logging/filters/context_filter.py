@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-import logging
+from logging import Filter, Logger, LogRecord, getLogger
 from typing import ClassVar, Optional
 
 # First-party imports
@@ -9,13 +9,13 @@ from erp_logging.context.log_context import LogContext
 from erp_models.exceptions.errors import SELoggingConfigInvalidError
 
 
-class ContextFilter(logging.Filter):
+class ContextFilter(Filter):
     """Tag every log record with the service, the company and the request.
 
     Attributes:
         UNSET (str): The value written when the company or the request is not bound.
         service (str): The name of the service that writes the records.
-        logger (logging.Logger): Logger instance.
+        logger (Logger): Logger instance.
 
     Notes:
         - **The filter is attached to the handlers, not to the loggers**, so that every propagated record is tagged,
@@ -26,18 +26,18 @@ class ContextFilter(logging.Filter):
 
     UNSET: ClassVar[str] = "-"
 
-    def __init__(self, service: str, logger: Optional[logging.Logger] = None) -> None:
+    def __init__(self, service: str, logger: Optional[Logger] = None) -> None:
         """Create the filter.
 
         Args:
             service (str): The name of the service.
-            logger (Optional[logging.Logger]): Logger instance.
+            logger (Optional[Logger]): Logger instance.
 
         Raises:
             SELoggingConfigInvalidError: If the service is blank.
         """
         super().__init__()
-        self.logger = logger if logger else logging.getLogger(__name__)
+        self.logger = logger if logger else getLogger(__name__)
         stripped = service.strip() if isinstance(service, str) else ""
         if not stripped:
             self.logger.error("The context filter received a blank service.")
@@ -51,11 +51,11 @@ class ContextFilter(logging.Filter):
     # Publicly Exposed Methods #
     ############################
 
-    def filter(self, record: logging.LogRecord) -> bool:
+    def filter(self, record: LogRecord) -> bool:
         """Tag one record.
 
         Args:
-            record (logging.LogRecord): The record to tag.
+            record (LogRecord): The record to tag.
 
         Returns:
             bool: Always ``True``, so that no record is dropped.

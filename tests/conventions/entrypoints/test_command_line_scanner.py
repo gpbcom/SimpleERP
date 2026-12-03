@@ -11,16 +11,17 @@ from tests.conventions.entrypoints.command_line_scanner import CommandLineScanne
 
 
 class TestCommandLineScanner:
-    SERVICE: ClassVar[str] = "backend/services/sales"
+    SERVICE: ClassVar[str] = "backend/sales"
     PACKAGE: ClassVar[str] = f"{SERVICE}/src/erp_sales"
     MANIFEST: ClassVar[str] = '[project]\nname = "sales"\nversion = "0.1.0"\ndependencies = ["fastapi", "uvicorn"]\n'
     CLEAN_TREE: ClassVar[Dict[str, str]] = {
+        f"{SERVICE}/Dockerfile": "FROM scratch\n",
         f"{SERVICE}/pyproject.toml": MANIFEST,
         f"{PACKAGE}/__init__.py": "",
         f"{PACKAGE}/api/__init__.py": "",
         f"{PACKAGE}/api/app_factory.py": "from __future__ import annotations\n\nfrom fastapi import FastAPI\n",
         f"{PACKAGE}/api/v1/health.py": "from __future__ import annotations\n",
-        f"{PACKAGE}/service/clients/client_service.py": "from __future__ import annotations\n",
+        f"{PACKAGE}/service/clients/client.py": "from __future__ import annotations\n",
         f"{PACKAGE}/storage/__init__.py": "",
         f"{PACKAGE}/models/__init__.py": "",
         f"{SERVICE}/tests/api/test_app_factory.py": "from __future__ import annotations\n",
@@ -49,12 +50,12 @@ class TestCommandLineScanner:
     @pytest.mark.parametrize(
         "name",
         [
-            "backend/services/sales/src/erp_sales/api/cli.py",
-            "backend/services/sales/src/erp_sales/api/cli/__init__.py",
-            "backend/services/sales/src/erp_sales/api/sales_cli.py",
-            "backend/services/sales/src/erp_sales/api/cli_commands.py",
-            "backend/services/sales/src/erp_sales/__main__.py",
-            "backend/services/sales/tests/api/cli/test_sales_cli.py",
+            "backend/sales/src/erp_sales/api/cli.py",
+            "backend/sales/src/erp_sales/api/cli/__init__.py",
+            "backend/sales/src/erp_sales/api/sales_cli.py",
+            "backend/sales/src/erp_sales/api/cli_commands.py",
+            "backend/sales/src/erp_sales/__main__.py",
+            "backend/sales/tests/api/cli/test_sales_cli.py",
             "backend/shared/logging/src/erp_logging/cli.py",
             "backend/models/src/erp_models/cli.py",
             "plugins/shipping/src/erp_shipping/cli.py",
@@ -68,7 +69,7 @@ class TestCommandLineScanner:
     def test_a_name_that_only_contains_cli_passes(self, tmp_path: Path) -> None:
         files = {
             f"{self.PACKAGE}/service/clients/metering_client.py": "",
-            f"{self.PACKAGE}/service/clients/client_service.py": "",
+            f"{self.PACKAGE}/service/clients/client.py": "",
             f"{self.PACKAGE}/models/clients/clinic.py": "",
         }
         assert self.write(tmp_path, files).command_line_modules() == []

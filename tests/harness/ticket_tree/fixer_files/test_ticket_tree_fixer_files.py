@@ -15,6 +15,7 @@ from typing import Dict, List
 
 import pytest
 
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.commands.plan_command import PlanCommand
 from tests.harness.ticket_tree.fixer_files.helpers import (
     APPROVED,
@@ -60,7 +61,7 @@ def progress(main: Path) -> str:
     return path.read_text(encoding="utf-8") if path.is_file() else ""
 
 
-def refused_files(result: Dict[str, object]) -> List[str]:
+def refused_files(result: JsonTypes.Object) -> List[str]:
     refused = result["refused"]
     assert isinstance(refused, list)
     return [str(entry["file"]) for entry in refused]

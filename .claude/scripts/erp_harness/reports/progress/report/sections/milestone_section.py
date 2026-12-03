@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.progress.models.report.group_facts import GroupFacts
 from erp_harness.reports.progress.report.progress_bars import ProgressBars
 from erp_harness.tickets.group.group_report import GroupReport
@@ -89,7 +90,14 @@ class MilestoneSection:
     ############################
 
     def _listed(self, items: List[str]) -> str:
-        """Return the first ``SHOWN`` items joined, followed by how many more there are."""
+        """Return the first ``SHOWN`` items joined, followed by how many more there are.
+
+        Args:
+            items (List[str]): The items to list.
+
+        Returns:
+            str: The first items joined, followed by how many more there are.
+        """
         more = len(items) - self.SHOWN
         return ", ".join(items[: self.SHOWN]) + (f" … and {more} more" if more > 0 else "")
 
@@ -117,13 +125,13 @@ class MilestoneSection:
             held.setdefault(head, []).append(f"{found.group('lock')} lock on {items}")
         return [f"✋ {' · '.join([head, *locks])}" for head, locks in held.items()]
 
-    def _detail(self, main: Path, row: GroupRow, areas: Dict[str, Dict[str, object]]) -> List[str]:
+    def _detail(self, main: Path, row: GroupRow, areas: Dict[str, JsonTypes.Object]) -> List[str]:
         """Return the lines of one ticket.
 
         Args:
             main (Path): The main checkout.
             row (GroupRow): The ticket and its state.
-            areas (Dict[str, Dict[str, object]]): The ticket graph.
+            areas (Dict[str, JsonTypes.Object]): The ticket graph.
 
         Returns:
             List[str]: Its line (its state, its tasks and files, its pull request, what it waits for, its areas), then
@@ -144,7 +152,7 @@ class MilestoneSection:
             detail += f" · ⛓️ waits for {', '.join(row.waits_for)}"
         if row.can_start:
             detail += " · ▶️ may start"
-        area = ", ".join(sorted(rule.graph_file.area_of(areas, row.ticket)))
+        area = ", ".join(sorted(rule.graph_file.area_of(areas, row.ticket)))  # type: ignore
         line = f"- {GroupReport.ICON[row.state]} {row.ticket}  {row.title[:60]} · {detail}" + (
             f" · 🗂️ {area}" if area else ""
         )
@@ -232,7 +240,7 @@ class MilestoneSection:
             for state in self.ACTIVE
             for row in rows
             if row.state == state
-            for line in self._detail(main, row, areas)
+            for line in self._detail(main, row, areas)  # type: ignore
         ]
         lines += [f"▶️ CAN START {ticket}" for ticket in facts.startable] or ["▶️ nothing may start now"]
         usage = self.usage_line()
@@ -257,6 +265,6 @@ class MilestoneSection:
         """
         areas = self.groups.rule.graph_file.graph(main)
         approved = [row for row in facts.rows if row.state == "approved"]
-        return [line for row in approved for line in self._detail(main, row, areas)] or [
+        return [line for row in approved for line in self._detail(main, row, areas)] or [  # type: ignore
             "💤 no approved ticket is waiting"
         ]

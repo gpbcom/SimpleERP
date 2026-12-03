@@ -23,8 +23,8 @@ class TestLogsFolders:
         [
             "backend/shared/testing/src/erp_testing/logs/log_capture.py",
             "backend/shared/testing/tests/logs/test_log_capture.py",
-            "backend/services/demo/src/demo/logs/__init__.py",
-            "backend/services/demo/tests/logs/sub/test_x.py",
+            "backend/demo/src/demo/logs/__init__.py",
+            "backend/demo/tests/logs/sub/test_x.py",
         ],
     )
     def test_a_logs_package_of_src_or_tests_is_tracked(self, path: str) -> None:
@@ -34,7 +34,7 @@ class TestLogsFolders:
         "path",
         [
             "logs/app.log",
-            "backend/services/platform/logs/platform.log",
+            "backend/platform/logs/platform.log",
             "backend/shared/logging/logs/logging.jsonl",
         ],
     )

@@ -15,22 +15,22 @@ from erp_ci.commands.ci_command import CiCommand
 class AgentsTokenProbeCommand(CiCommand):
     """The command ``agents_token_probe.py``: prove a live agents' token writes but cannot approve, merge or push.
 
-    Prove a live agents' token writes but cannot approve, merge or push to a protected branch (BR-F25-05, D435).
-
-    Usage:
-        GH_TOKEN=<the agents' installation token> python3 .github/scripts/agents/agents_token_probe.py
-            --repo <owner/name> [--suffix <text>]
-
-    The suffix defaults to ``GITHUB_RUN_ID``, then to the epoch seconds. Nothing is written unless ``develop`` and
-    ``master`` both hold a pull request rule. The probe then creates a branch, a file, an issue and a pull request,
-    tries to approve and merge the pull request and to move ``develop`` and ``master``, and expects GitHub to refuse
-    each of those four. It closes and deletes what it made, and exits 0 only if everything is as expected.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
 
     Notes:
+        Prove a live agents' token writes but cannot approve, merge or push to a protected branch (BR-F25-05, D435).
+
+        Usage:
+            GH_TOKEN=<the agents' installation token> python3 .github/scripts/agents/agents_token_probe.py
+                --repo <owner/name> [--suffix <text>]
+
+        The suffix defaults to ``GITHUB_RUN_ID``, then to the epoch seconds. Nothing is written unless ``develop`` and
+        ``master`` both hold a pull request rule. The probe then creates a branch, a file, an issue and a pull request,
+        tries to approve and merge the pull request and to move ``develop`` and ``master``, and expects GitHub to refuse
+        each of those four. It closes and deletes what it made, and exits 0 only if everything is as expected.
+
         The suffix of the probe's names is ``--suffix``, else ``GITHUB_RUN_ID``, else the epoch seconds. The exit code
         is the probe's: 0 only if everything is as expected.
     """

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Pattern
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.parsing.progress_text import ProgressText
 from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
@@ -42,7 +43,7 @@ class HistoryReader:
     # Publicly Exposed Methods #
     ############################
 
-    def merges(self, root: Path, ref: str) -> List[Dict[str, object]]:
+    def merges(self, root: Path, ref: str) -> List[JsonTypes.Object]:
         """Return the first-parent merges of ``ref``, oldest first, with their pull request, size and own commits.
 
         Args:
@@ -50,7 +51,7 @@ class HistoryReader:
             ref (str): The ref.
 
         Returns:
-            List[Dict[str, object]]: First-parent merges of ``ref``, oldest first, with their pull request, size and own commits.
+            List[JsonTypes.Object]: First-parent merges of ``ref``, oldest first, with their pull request, size and own commits.
         """  # noqa: E501
         code, out = self.git.command(
             root,
@@ -65,7 +66,7 @@ class HistoryReader:
         )
         if code != 0:
             return []
-        found: List[Dict[str, object]] = []
+        found: List[JsonTypes.Object] = []
         for chunk in out.split("@@")[1:]:
             head, _, stat = chunk.partition("\n")
             sha, date, subject = [*head.split("\t", 2), "", ""][:3]
@@ -105,11 +106,11 @@ class HistoryReader:
         found.reverse()
         return found
 
-    def merge_kind(self, merge: Dict[str, object]) -> str:
+    def merge_kind(self, merge: JsonTypes.Object) -> str:
         """Return what a merge brought: ``ticket``, ``harness``, ``ci``, ``fix`` or ``other``, from its subject.
 
         Args:
-            merge (Dict[str, object]): The merge.
+            merge (JsonTypes.Object): The merge.
 
         Returns:
             str: What a merge brought: ``ticket``, ``harness``, ``ci``, ``fix`` or ``other``, from its subject.
@@ -125,11 +126,11 @@ class HistoryReader:
             return "ticket"
         return "other"
 
-    def merged_tickets_of(self, merge: Dict[str, object]) -> List[str]:
+    def merged_tickets_of(self, merge: JsonTypes.Object) -> List[str]:
         """Return the tickets a merge brought: its ticket commits, or the IDs its subject names.
 
         Args:
-            merge (Dict[str, object]): The merge.
+            merge (JsonTypes.Object): The merge.
 
         Returns:
             List[str]: Tickets a merge brought: its ticket commits, or the IDs its subject names.
@@ -138,7 +139,7 @@ class HistoryReader:
             m.group(1)
             for m in (TicketPublisher.TICKET_SUBJECT.match(str(c["subject"])) for c in merge["commits"])  # type: ignore
             if m  # type: ignore
-        ]  # type: ignore[attr-defined]
+        ]  # type: ignore
         if self.merge_kind(merge) == "ticket":
             found += self.TICKET_IN_TEXT.findall(str(merge["subject"]).split(":", 1)[0])
         return sorted(set(found))

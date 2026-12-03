@@ -3,10 +3,12 @@ from __future__ import annotations
 import shutil
 import subprocess
 from pathlib import Path
-from typing import ClassVar, Dict, List
+from typing import ClassVar, List
 
 import pytest
 import yaml
+
+from erp_harness.models.json_types import JsonTypes
 
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="helm is not on the PATH")
@@ -18,7 +20,7 @@ class TestDevopsChart:
     NAME: ClassVar[str] = "simpleerp-devops"
     RIGHTS: ClassVar[List[str]] = ["Role", "RoleBinding", "ClusterRole", "ClusterRoleBinding", "Secret"]
 
-    def render(self, path: Path, *options: str) -> List[Dict[str, object]]:
+    def render(self, path: Path, *options: str) -> List[JsonTypes.Object]:
         result = subprocess.run(
             ["helm", "template", "simpleerp", str(path), *options],
             capture_output=True,
@@ -28,24 +30,24 @@ class TestDevopsChart:
         assert result.returncode == 0, result.stderr
         return [document for document in yaml.safe_load_all(result.stdout) if document]
 
-    def alone(self, *options: str) -> List[Dict[str, object]]:
+    def alone(self, *options: str) -> List[JsonTypes.Object]:
         return self.render(self.CHART, "--set", f"global.image.tag={self.TAG}", *options)
 
-    def of_kind(self, documents: List[Dict[str, object]], kind: str) -> List[Dict[str, object]]:
+    def of_kind(self, documents: List[JsonTypes.Object], kind: str) -> List[JsonTypes.Object]:
         return [document for document in documents if document["kind"] == kind]
 
-    def pod(self, documents: List[Dict[str, object]]) -> Dict[str, object]:
+    def pod(self, documents: List[JsonTypes.Object]) -> JsonTypes.Object:
         return self.of_kind(documents, "Deployment")[0]["spec"]["template"]["spec"]  # type: ignore[index,return-value]
 
-    def volume(self, documents: List[Dict[str, object]], name: str) -> Dict[str, object]:
+    def volume(self, documents: List[JsonTypes.Object], name: str) -> JsonTypes.Object:
         volumes = self.pod(documents)["volumes"]
         return next(volume for volume in volumes if volume["name"] == name)  # type: ignore[attr-defined,union-attr]
 
-    def mount(self, documents: List[Dict[str, object]], name: str) -> Dict[str, object]:
+    def mount(self, documents: List[JsonTypes.Object], name: str) -> JsonTypes.Object:
         mounts = self.pod(documents)["containers"][0]["volumeMounts"]  # type: ignore[index]
         return next(mount for mount in mounts if mount["name"] == name)
 
-    def policy(self, documents: List[Dict[str, object]]) -> Dict[str, object]:
+    def policy(self, documents: List[JsonTypes.Object]) -> JsonTypes.Object:
         return self.of_kind(documents, "NetworkPolicy")[0]["spec"]  # type: ignore[return-value]
 
     @pytest.mark.parametrize("kind", ["Deployment", "Service", "ServiceAccount", "NetworkPolicy"])

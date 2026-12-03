@@ -7,6 +7,7 @@ from logging import Logger, getLogger
 from typing import ClassVar, Dict, List, Optional, Sequence, Tuple, cast
 
 # First-party imports
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.runs.models.exceptions import SECheckpointRefused
 
 
@@ -68,12 +69,12 @@ class CheckpointValidator:
     # Internal Helpers Methods #
     ############################
 
-    def _commit(self, field: str, value: object, optional: bool) -> Optional[str]:
+    def _commit(self, field: str, value: JsonTypes.Value, optional: bool) -> Optional[str]:
         """Validate a commit identifier.
 
         Args:
             field (str): The field name, for the message.
-            value (object): The value to check.
+            value (JsonTypes.Value): The value to check.
             optional (bool): Whether None is allowed.
 
         Returns:
@@ -88,12 +89,12 @@ class CheckpointValidator:
             raise SECheckpointRefused(f"Invalid {field}: {value!r}. Must be 40 lowercase hexadecimal characters.")
         return value
 
-    def _text(self, field: str, value: object, optional: bool = False) -> Optional[str]:
+    def _text(self, field: str, value: JsonTypes.Value, optional: bool = False) -> Optional[str]:
         """Validate a non-empty string.
 
         Args:
             field (str): The field name, for the message.
-            value (object): The value to check.
+            value (JsonTypes.Value): The value to check.
             optional (bool): Whether None is allowed.
 
         Returns:
@@ -108,12 +109,12 @@ class CheckpointValidator:
             raise SECheckpointRefused(f"Invalid {field}: {value!r}. Must be a non-empty string.")
         return value.strip()
 
-    def _choice(self, field: str, value: object, choices: Sequence[str]) -> str:
+    def _choice(self, field: str, value: JsonTypes.Value, choices: Sequence[str]) -> str:
         """Validate a member of an enum.
 
         Args:
             field (str): The field name, for the message.
-            value (object): The value to check.
+            value (JsonTypes.Value): The value to check.
             choices (Sequence[str]): The allowed values.
 
         Returns:
@@ -126,21 +127,21 @@ class CheckpointValidator:
             raise SECheckpointRefused(f"Invalid {field}: {value!r}. Must be one of {', '.join(choices)}.")
         return value
 
-    def _workers(self, value: object) -> List[Dict[str, object]]:
+    def _workers(self, value: JsonTypes.Value) -> List[JsonTypes.Object]:
         """Validate the worker branches.
 
         Args:
-            value (object): The value to check.
+            value (JsonTypes.Value): The value to check.
 
         Returns:
-            List[Dict[str, object]]: The branches, each with its role, branch and commits.
+            List[JsonTypes.Object]: The branches, each with its role, branch and commits.
 
         Raises:
             SECheckpointRefused: When the list or one of its entries is invalid.
         """
         if not isinstance(value, list):
             raise SECheckpointRefused(f"Invalid worker_branches: {value!r}. Must be a list.")
-        workers: List[Dict[str, object]] = []
+        workers: List[JsonTypes.Object] = []
         for entry in value:
             if not isinstance(entry, dict) or set(entry) != {"role", "branch", "commits"}:
                 raise SECheckpointRefused(
@@ -158,14 +159,14 @@ class CheckpointValidator:
             )
         return workers
 
-    def _metrics(self, value: object) -> Dict[str, object]:
+    def _metrics(self, value: JsonTypes.Value) -> JsonTypes.Object:
         """Validate the metrics.
 
         Args:
-            value (object): The value to check.
+            value (JsonTypes.Value): The value to check.
 
         Returns:
-            Dict[str, object]: The four metrics.
+            JsonTypes.Object: The four metrics.
 
         Raises:
             SECheckpointRefused: When a metric is missing, unknown, negative or not a number.
@@ -184,15 +185,15 @@ class CheckpointValidator:
     # Publicly Exposed Methods #
     ############################
 
-    def validate(self, data: object, require_saved_at: bool) -> Dict[str, object]:
+    def validate(self, data: JsonTypes.Value, require_saved_at: bool) -> JsonTypes.Object:
         """Validate a whole checkpoint.
 
         Args:
-            data (object): The decoded checkpoint.
+            data (JsonTypes.Value): The decoded checkpoint.
             require_saved_at (bool): Whether ``saved_at`` must be present, as in a stored checkpoint.
 
         Returns:
-            Dict[str, object]: The checkpoint, normalised.
+            JsonTypes.Object: The checkpoint, normalised.
 
         Raises:
             SECheckpointRefused: When a field is missing, unknown or invalid.
@@ -225,7 +226,7 @@ class CheckpointValidator:
             "repository": self.repo,
             "issue": issue,
             "starting_commit": self._commit("starting_commit", data["starting_commit"], False),
-            "worker_branches": self._workers(data["worker_branches"]),
+            "worker_branches": list(self._workers(data["worker_branches"])),
             "integration_branch": self._text("integration_branch", data["integration_branch"], True),
             "candidate_commit": self._commit("candidate_commit", data["candidate_commit"], True),
             "stage": self._choice("stage", data["stage"], self.STAGES),
@@ -238,12 +239,12 @@ class CheckpointValidator:
             "owner": self._text("owner", data["owner"]),
         }
 
-    def check_invariants(self, stored: Dict[str, object], new: Dict[str, object]) -> None:
+    def check_invariants(self, stored: JsonTypes.Object, new: JsonTypes.Object) -> None:
         """Refuse a save that rewrites or loses what the stored checkpoint recorded.
 
         Args:
-            stored (Dict[str, object]): The checkpoint on GitHub.
-            new (Dict[str, object]): The checkpoint to save.
+            stored (JsonTypes.Object): The checkpoint on GitHub.
+            new (JsonTypes.Object): The checkpoint to save.
 
         Raises:
             SECheckpointRefused: When the stored run has ended, or the save changes the starting commit, loses a
@@ -255,8 +256,8 @@ class CheckpointValidator:
             )
         if stored["starting_commit"] != new["starting_commit"]:
             raise SECheckpointRefused("The starting commit never changes.")
-        kept = {str(w["branch"]): w for w in cast(List[Dict[str, object]], new["worker_branches"])}
-        for worker in cast(List[Dict[str, object]], stored["worker_branches"]):
+        kept = {str(w["branch"]): w for w in cast(List[JsonTypes.Object], new["worker_branches"])}
+        for worker in cast(List[JsonTypes.Object], stored["worker_branches"]):
             branch = str(worker["branch"])
             now = kept.get(branch)
             if now is None or now["role"] != worker["role"]:

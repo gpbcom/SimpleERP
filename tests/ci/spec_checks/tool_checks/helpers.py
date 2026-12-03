@@ -9,6 +9,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Dict, List, Optional
 
+# First-party imports
+from erp_ci.models.json_types import JsonTypes
+
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPT = ROOT / ".github" / "scripts" / "spec_checks" / "tool_checks.py"
 RESOLVER = ROOT / ".claude" / "skills" / "ticket" / "scripts" / "spec_ids.py"
@@ -62,7 +65,7 @@ def run_script(root: Path, args: List[str]) -> subprocess.CompletedProcess[str]:
 
 def checks_of(
     tmp_path: Path, head_files: Dict[str, str], base_extra: Optional[Dict[str, str]] = None
-) -> Dict[str, List[Dict[str, object]]]:
+) -> Dict[str, List[JsonTypes.Object]]:
     """Run the script on a fixture repository, and return the findings by check name."""
     root = make_repo(tmp_path, head_files, base_extra)
     out = tmp_path / "tools.json"

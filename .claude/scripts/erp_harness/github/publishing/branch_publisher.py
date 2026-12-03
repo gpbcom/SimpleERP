@@ -4,10 +4,11 @@ from __future__ import annotations
 import json
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_harness.github.publishing.models.exceptions import SEPublishingError
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
@@ -159,7 +160,7 @@ class BranchPublisher:
             return f"{branch} is not a GitFlow branch of the person's work ({', '.join(self.PREFIXES)})."
         return None
 
-    def publish(self, home: Path, title: str, body: str) -> Dict[str, object]:
+    def publish(self, home: Path, title: str, body: str) -> JsonTypes.Object:
         """Push the branch checked out in ``home`` and open or label its pull request (TKT-28).
 
         Args:
@@ -168,7 +169,7 @@ class BranchPublisher:
             body (str): The body of a new pull request.
 
         Returns:
-            Dict[str, object]: ``pushed``, ``branch``, ``base`` and ``pull_request``.
+            JsonTypes.Object: ``pushed``, ``branch``, ``base`` and ``pull_request``.
 
         Raises:
             SEPublishingError: When the branch is refused, or its push or its pull request fails.

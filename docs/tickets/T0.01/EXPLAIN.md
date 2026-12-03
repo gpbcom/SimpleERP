@@ -12,7 +12,7 @@
 
 ## ⚙️ How it works
 
-1. **uv workspace root:** the root file declares the members `backend/models`, `backend/shared/*`, `backend/services/*`, `plugins/*` and `sdk`; only its comment changed, in [`pyproject.toml:11-16`](../../../pyproject.toml#L11-L16).
+1. **uv workspace root:** the root file declares the members `backend/models`, `backend/shared/*`, `backend/*`, `plugins/*` and `sdk`; only its comment changed, in [`pyproject.toml:11-16`](../../../pyproject.toml#L11-L16).
 2. **Shared models member:** `erp-models` is built with `uv_build` and exposes the module `erp_models`, in [`backend/models/pyproject.toml:10-15`](../../../backend/models/pyproject.toml#L10-L15). The package itself is an empty [`__init__.py`](../../../backend/models/src/erp_models/__init__.py).
 3. **SDK member:** `erp-sdk` has no `[build-system]` and no source, so it is a virtual member, in [`sdk/pyproject.toml:1-8`](../../../sdk/pyproject.toml#L1-L8).
 4. **One lock:** the two members are recorded in the `[manifest]` and as `[[package]]` entries of [`uv.lock:5-11`](../../../uv.lock#L5-L11) and [`uv.lock:74-83`](../../../uv.lock#L74-L83), so `uv sync --locked` resolves them from one file.
@@ -37,7 +37,7 @@
 | [`backend/models/README.md`](../../../backend/models/README.md) | Added | [1-8](../../../backend/models/README.md#L1) | +8 | −0 |
 | [`backend/models/pyproject.toml`](../../../backend/models/pyproject.toml) | Added | [1-15](../../../backend/models/pyproject.toml#L1) | +15 | −0 |
 | [`backend/models/src/erp_models/__init__.py`](../../../backend/models/src/erp_models/__init__.py) | Added | ➖ | +0 | −0 |
-| [`backend/services/README.md`](../../../backend/services/README.md) | Added | [1-8](../../../backend/services/README.md#L1) | +8 | −0 |
+| [`backend/README.md`](../../../backend/README.md) | Added | [1-8](../../../backend/README.md#L1) | +8 | −0 |
 | [`backend/shared/README.md`](../../../backend/shared/README.md) | Added | [1-9](../../../backend/shared/README.md#L1) | +9 | −0 |
 | [`docs/technical/architecture/configuration.md`](../../../docs/technical/architecture/configuration.md) | Modified | [7-11](../../../docs/technical/architecture/configuration.md#L7), [16-28](../../../docs/technical/architecture/configuration.md#L16) | +18 | −3 |
 | [`docs/technical/architecture/repository-layout.md`](../../../docs/technical/architecture/repository-layout.md) | Modified | [8-26](../../../docs/technical/architecture/repository-layout.md#L8) | +19 | −1 |
@@ -74,7 +74,7 @@
 - [`backend/models/`](../../../backend/models/pyproject.toml) (pyproject, [README](../../../backend/models/README.md), empty package) and [`sdk/`](../../../sdk/pyproject.toml) ([README](../../../sdk/README.md)): the two uv members, so the lock has something to pin.
 - [`uv.lock`](../../../uv.lock), lines [5-11](../../../uv.lock#L5-L11) and [74-83](../../../uv.lock#L74-L83): the manifest and the two package entries.
 - [`package.json`](../../../package.json), [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml), [`pnpm-lock.yaml`](../../../pnpm-lock.yaml) and the two app manifests: the pnpm workspace and its lock.
-- The folder READMEs ([`backend/shared`](../../../backend/shared/README.md), [`backend/services`](../../../backend/services/README.md), [`frontend/packages`](../../../frontend/packages/README.md), [`plugins`](../../../plugins/README.md), [`infra/compose`](../../../infra/compose/README.md), [`infra/helm`](../../../infra/helm/README.md), [`infra/terraform`](../../../infra/terraform/README.md), [`packs/countries`](../../../packs/countries/README.md), [`packs/sectors`](../../../packs/sectors/README.md), the app READMEs [`backoffice`](../../../frontend/backoffice/README.md) and [`mobile`](../../../frontend/mobile/README.md)): acceptance criterion 4.
+- The folder READMEs ([`backend/shared`](../../../backend/shared/README.md), [`backend`](../../../backend/README.md), [`frontend/packages`](../../../frontend/packages/README.md), [`plugins`](../../../plugins/README.md), [`infra/compose`](../../../infra/compose/README.md), [`infra/helm`](../../../infra/helm/README.md), [`infra/terraform`](../../../infra/terraform/README.md), [`packs/countries`](../../../packs/countries/README.md), [`packs/sectors`](../../../packs/sectors/README.md), the app READMEs [`backoffice`](../../../frontend/backoffice/README.md) and [`mobile`](../../../frontend/mobile/README.md)): acceptance criterion 4.
 - [`README.md`](../../../README.md), lines [194](../../../README.md#L194), [220-221](../../../README.md#L220-L221) and [303-304](../../../README.md#L303-L304): Node 22 prerequisite, install commands, the structure paragraph.
 - [`docs/technical/architecture/configuration.md`](../../../docs/technical/architecture/configuration.md), lines [7-11](../../../docs/technical/architecture/configuration.md#L7-L11) and [16-28](../../../docs/technical/architecture/configuration.md#L16-L28): per-service `conf/` paths and a Workspaces table of the root files.
 - [`docs/technical/architecture/repository-layout.md`](../../../docs/technical/architecture/repository-layout.md), lines [8-26](../../../docs/technical/architecture/repository-layout.md#L8-L26): the Today section lists what exists, as links.

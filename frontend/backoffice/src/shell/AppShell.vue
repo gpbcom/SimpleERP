@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useLayoutStore } from '../stores/layout'
-import { useThemeStore } from '../stores/theme'
+import { useLayoutStore } from '../stores/layout/layout'
+import { useThemeStore } from '../stores/theme/theme'
 import AppSidebar from './AppSidebar.vue'
 import BottomTabBar from './BottomTabBar.vue'
 import SkipLink from './SkipLink.vue'

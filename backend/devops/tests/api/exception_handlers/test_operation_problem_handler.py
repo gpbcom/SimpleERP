@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from erp_devops.api.exception_handlers.operation_problem_handler import OperationProblemHandler
 from erp_devops.api.exception_handlers.problem_handler import ProblemHandler
 from erp_devops.api.exception_handlers.read_problem_handler import ReadProblemHandler
-from erp_devops.models.exceptions import SEOperationNotSupportedError
+from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
 
 
 class TestOperationProblemHandler:

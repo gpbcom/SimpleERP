@@ -49,7 +49,7 @@ def write(root: Path, *names: str) -> Path:
 
 class TestChecksFrontEnd:
     def test_no_front_end_change_runs_nothing(self, tmp_path: Path) -> None:
-        commands, skipped = front_end_run(tmp_path, ["backend/services/sales/src/erp_sales/a.py"])
+        commands, skipped = front_end_run(tmp_path, ["backend/sales/src/erp_sales/a.py"])
         assert commands == []
         assert skipped == ["typescript: no front-end change"]
 

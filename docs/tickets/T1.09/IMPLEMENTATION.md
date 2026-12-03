@@ -38,7 +38,7 @@
 
 ## <a id="d2"></a>D2: Where a security report is made private
 
-**Chosen:** both the model and the reader · **Where:** [`backend/services/devops/src/erp_devops/models/reads/items/request_item.py:317`](../../../backend/services/devops/src/erp_devops/models/reads/items/request_item.py#L317) and [`backend/services/devops/src/erp_devops/service/reads/request_reader.py:64`](../../../backend/services/devops/src/erp_devops/service/reads/request_reader.py#L64) · **Source:** reviewer, round 1 blocking findings
+**Chosen:** both the model and the reader · **Where:** [`backend/devops/src/erp_devops/models/request_items/request_item.py:317`](../../../backend/devops/src/erp_devops/models/request_items/request_item.py#L317) and [`backend/devops/src/erp_devops/service/reads/request_reader.py:64`](../../../backend/devops/src/erp_devops/service/reads/request_reader.py#L64) · **Source:** reviewer, round 1 blocking findings
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -51,7 +51,7 @@
 
 ## <a id="d3"></a>D3: Source of the lists
 
-**Chosen:** requests from the stored intake records, features and tickets from GitHub search, all cut by one `ListPager` · **Where:** [`backend/services/devops/src/erp_devops/service/reads/list_pager.py:159`](../../../backend/services/devops/src/erp_devops/service/reads/list_pager.py#L159), [`backend/services/devops/src/erp_devops/storage/github/github_app_client.py:422`](../../../backend/services/devops/src/erp_devops/storage/github/github_app_client.py#L422) · **Source:** plan tasks K18 to K20
+**Chosen:** requests from the stored intake records, features and tickets from GitHub search, all cut by one `ListPager` · **Where:** [`backend/devops/src/erp_devops/service/reads/list_pager.py:159`](../../../backend/devops/src/erp_devops/service/reads/list_pager.py#L159), [`backend/devops/src/erp_devops/storage/user_ticket/user_ticket.py:422`](../../../backend/devops/src/erp_devops/storage/user_ticket/user_ticket.py#L422) · **Source:** plan tasks K18 to K20
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -84,13 +84,13 @@
 | ✅ Browser canvas | The unmasked pixels never leave the customer's machine (criterion 4 says "masked before sending"); the pure `maskPixels` is unit tested | The server cannot tell a masked image from a raw one |
 | Server | One place to audit | Fails the criterion: the raw image is already sent |
 
-**Trade-off:** trust in the client for the pixels. The request also carries the regions (see [`frontend/devops/src/api/intakeClient.ts:95`](../../../frontend/devops/src/api/intakeClient.ts#L95)).
+**Trade-off:** trust in the client for the pixels. The request also carries the regions (see [`frontend/devops/src/api/intake/intakeClient.ts:95`](../../../frontend/devops/src/api/intake/intakeClient.ts#L95)).
 
 **Revisit when:** the intake API checks a screenshot itself.
 
 ## <a id="d6"></a>D6: `state` and `case_state` as checked strings
 
-**Chosen:** `ClassVar` tuples and validators · **Where:** [`backend/services/devops/src/erp_devops/models/reads/items/request_item.py:54-55`](../../../backend/services/devops/src/erp_devops/models/reads/items/request_item.py#L54-L55) · **Source:** reviewer's fix, round 1
+**Chosen:** `ClassVar` tuples and validators · **Where:** [`backend/devops/src/erp_devops/models/request_items/request_item.py:54-55`](../../../backend/devops/src/erp_devops/models/request_items/request_item.py#L54-L55) · **Source:** reviewer's fix, round 1
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -103,11 +103,11 @@
 
 ## <a id="d7"></a>D7: Client retries
 
-**Chosen:** retry network errors and 502, 503, 504 twice with the same body, never a 4xx · **Where:** [`frontend/devops/src/api/intakeClient.ts:64-93`](../../../frontend/devops/src/api/intakeClient.ts#L64-L93) · **Source:** read from the diff
+**Chosen:** retry network errors and 502, 503, 504 twice with the same body, never a 4xx · **Where:** [`frontend/devops/src/api/intake/intakeClient.ts:64-93`](../../../frontend/devops/src/api/intake/intakeClient.ts#L64-L93) · **Source:** read from the diff
 
 | Option | For | Against |
 | --- | --- | --- |
-| ✅ Limited retry | The service answers 503 and 502 when GitHub fails ([`backend/services/devops/src/erp_devops/api/http/reads/read_problem_handler.py:38-39`](../../../backend/services/devops/src/erp_devops/api/http/reads/read_problem_handler.py#L38-L39)), which a retry may clear | A failure shows after the retries |
+| ✅ Limited retry | The service answers 503 and 502 when GitHub fails ([`backend/devops/src/erp_devops/api/http/reads/read_problem_handler.py:38-39`](../../../backend/devops/src/erp_devops/api/http/reads/read_problem_handler.py#L38-L39)), which a retry may clear | A failure shows after the retries |
 | No retry | Immediate error | A brief blip shows the error state |
 
 **Trade-off:** the reason for two retries is not recorded. Open point.

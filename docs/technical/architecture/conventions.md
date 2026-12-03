@@ -1,0 +1,73 @@
+# Rules a test enforces
+
+The rules that `tests/conventions/` and the other tests enforce, as listed in `AGENT.md`. Each link points back
+into `AGENT.md`, where the rule's section is.
+
+`tests/conventions/` fails on any of these, in `src/` and `tests/` unless stated:
+
+- More than one top-level class in a file, whatever the kind of class.
+- More than five Python files in a folder, not counting `__init__.py` and `conftest.py`.
+- A folder named `enums`, an enum outside its folder's `enums.py`, an `enums.py` unsorted or without its
+  `test_enums.py`, an exception outside its grouped file, or a grouped file not opened by its base. See
+  [File shape](../../../AGENT.md#file-shape).
+- A nested function.
+- `@staticmethod`. Use an instance method or a `@classmethod`.
+- `Any` or `object` in a type annotation, in any Python file of the repository, the harness's included. See
+  [Typing](../../../AGENT.md#typing).
+- A command line, in the packages of `backend/`, `plugins/` and `sdk/`: a `cli` module or package, a `__main__.py`, a
+  console script in a `pyproject.toml`, and, in `src/`, an argument parser or a read of `sys.argv`. See
+  [Layout](../../../AGENT.md#layout).
+- A sync `def` endpoint in an `api/` layer. Every endpoint is an `async def`. See [Layout](../../../AGENT.md#layout).
+- An endpoint docstring without its `\f` line before its sections, or a `\f` in any other docstring. See
+  [Docstrings and comments](../../../AGENT.md#docstrings-and-comments).
+- A docstring of `backend/`, `plugins/`, `sdk/` or the harness with prose after its summary line outside `Notes:`, or
+  without the `Args:`, `Returns:` or `Raises:` its code needs. See [Docstrings and comments](../../../AGENT.md#docstrings-and-comments).
+- A service or repository whose `create`, `get` or `read`, `update`, `delete` or `list` is not `async`. See
+  [Layout](../../../AGENT.md#layout).
+- A service with `read`, or a repository with `get`. See [Layout](../../../AGENT.md#layout).
+- An `_unsupported` helper that raises instead of returning the error, or an unsupported operation whose body is not
+  `raise self._unsupported("<operation>")`. See [Layout](../../../AGENT.md#layout).
+- A service or repository without `__init__`, or whose last constructor parameter is not `logger: Optional[Logger] = None`.
+  See [Layout](../../../AGENT.md#layout).
+- A service that builds a repository it cannot be given, or names it `repository`. See [Layout](../../../AGENT.md#layout).
+- A service or repository whose `Notes:` omit a command beyond the five operations, or an unsupported operation. See
+  [Layout](../../../AGENT.md#layout).
+- A service or repository without a parametrised `test_unsupported_operations.py`. See [Layout](../../../AGENT.md#layout).
+- A Python file of `backend/`, `plugins/` or `sdk/` whose name ends in `_service`, `_repository`, `_store`, `_response`
+  or `_request`, but for the files listed in `tests/conventions/helpers.py`, named after an entity whose own name ends in
+  that word. See [File shape](../../../AGENT.md#file-shape).
+- A class outside `src/models/` that logs and does not take `logger: Optional[Logger] = None` as its last constructor
+  argument, set with `self.logger = logger if logger else getLogger(__name__)` or passed last to `super().__init__`. See
+  [Logging](../../../AGENT.md#logging).
+- A method under a class's "Internal Helpers Methods" banner whose name does not start with an underscore. See
+  [File shape](../../../AGENT.md#file-shape).
+- An attribute starting with an underscore: `self.process`, never `self._process`. Methods may start with one. The only
+  exception is a name a third-party protocol owns, listed in `tests/conventions/helpers.py`.
+- An import that [Layout](../../../AGENT.md#layout) does not allow.
+- A Pydantic model outside `backend/models/src/`, and a `models/` package in an open service or package. See
+  [Models library](../../../AGENT.md#models-library).
+- A class outside `src/models/` with `start` or `stop`, or with `run` but no lifecycle base class.
+- A node without `__call__`, or with `run`.
+- A sync method declared after an async method of the same banner section of its class. See
+  [File shape](../../../AGENT.md#file-shape).
+- Code at module level in `src/`. See [File shape](../../../AGENT.md#file-shape).
+- A `package.json` under `frontend/` whose package name is not in the `@simpleerp` scope, outside `node_modules`.
+- A back-end folder below a layer that holds a file whose name does not start with the folder's entity, and a listed
+  folder of `tests/conventions/helpers.py` that names no folder. See [File shape](../../../AGENT.md#file-shape).
+- A file of a front-end app's `api/`, `components/`, `composables/`, `stores/`, `views/` or `locales/` folder that sits
+  directly in it rather than in an entity sub-folder or `shared/`, and two files of one app's `src/` with the same name,
+  but for `index.ts`. See [Front ends](../../../AGENT.md#front-ends).
+- A type written with `|` (`int | None`, `str | int`) in any Python file of the repository, the harness's included.
+  See [Typing](../../../AGENT.md#typing).
+- An import under the comment of another group, in a file that writes the group comments. See [Imports](../../../AGENT.md#imports).
+- A module docstring in a harness file, or a class, function or method of a harness file without a docstring, the
+  files of the TKT-33 backlog included. See [Harness code](../../../AGENT.md#harness-code).
+- In a harness file outside the backlog, the rules above that are not about layers and lifecycles, and: code at
+  module level, a command file of another shape, an import below the top or outside the standard library and `yaml`,
+  `sys.argv` or `print` outside a command, a definition without a docstring, a data holder outside `models/`, imports
+  without group comments. See [Harness code](../../../AGENT.md#harness-code).
+
+`tests/harness/docs/test_readmes.py` fails on a `README.md` of a folder that lacks the shape of the root one, its
+Mermaid diagram or a fresh graphify graph. See [READMEs](../../../AGENT.md#readmes).
+
+⬆️ [Architecture](README.md)

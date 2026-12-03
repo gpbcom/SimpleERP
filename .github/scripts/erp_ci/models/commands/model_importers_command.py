@@ -16,20 +16,20 @@ from erp_ci.models.model_importers import ModelImporters
 class ModelImportersCommand(CiCommand):
     """The command ``importers.py``: write or check ``backend/models/importers.yaml`` (D576, Q3b).
 
-    Usage:
-        python3 .github/scripts/models/importers.py write [--root <repo root>]
-        python3 .github/scripts/models/importers.py check [--root <repo root>]
-
-    ``write`` maps each module of ``erp_models`` to the sorted workspace packages whose ``src/`` or ``tests/`` import
-    it, and prints the file it wrote. ``check`` prints nothing and exits 0 when the committed file matches the imports,
-    and prints the command to run and exits 1 when it is stale or missing.
-
     Attributes:
         USAGE (str): What the command prints to stderr when its arguments are wrong.
         COMMANDS (Tuple[str, ...]): The sub-commands.
         logger (Logger): Logger instance.
 
     Notes:
+        Usage:
+            python3 .github/scripts/models/importers.py write [--root <repo root>]
+            python3 .github/scripts/models/importers.py check [--root <repo root>]
+
+        ``write`` maps each module of ``erp_models`` to the sorted workspace packages whose ``src/`` or ``tests/``
+        import it, and prints the file it wrote. ``check`` prints nothing and exits 0 when the committed file matches
+        the imports, and prints the command to run and exits 1 when it is stale or missing.
+
         CI's change selection and the start rule read the map, so a stale one would scope them wrongly: the test
         ``tests/ci/models/test_model_importers.py`` fails on it, as ``check`` does.
     """
@@ -50,7 +50,14 @@ class ModelImportersCommand(CiCommand):
     ############################
 
     def _parse_args(self, argv: List[str]) -> Optional[argparse.Namespace]:
-        """Read the arguments: the sub-command and the root, or None when they are bad."""
+        """Read the arguments: the sub-command and the root, or None when they are bad.
+
+        Args:
+            argv (List[str]): The arguments of the command line, without the program name.
+
+        Returns:
+            Optional[argparse.Namespace]: The parsed command and root, or None when the arguments are bad.
+        """
         parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False, exit_on_error=False)
         parser.add_argument("command")
         parser.add_argument("--root", type=Path, default=self.REPOSITORY)

@@ -6,6 +6,7 @@ from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
 from erp_ci.commands.models.exceptions import SECiError
+from erp_ci.models.json_types import JsonTypes
 from erp_ci.specs.feature.feature_draft_reader import FeatureDraftReader
 
 
@@ -99,7 +100,7 @@ class FeatureIssueWriter:
             self.logger.info("Creating the label %s.", name)
             self.reader.post("labels", ["-f", f"name={name}", "-f", f"color={colour}"])
 
-    def create(self, title: str, body: str) -> Dict[str, object]:
+    def create(self, title: str, body: str) -> JsonTypes.Object:
         """Create one issue with both labels.
 
         Args:
@@ -107,7 +108,7 @@ class FeatureIssueWriter:
             body (str): The body.
 
         Returns:
-            Dict[str, object]: The created issue.
+            JsonTypes.Object: The created issue.
         """
         fields = ["-f", f"title={title}", "-f", f"body={body}"]
         fields += ["-f", f"labels[]={self.SPECS_LABEL}", "-f", f"labels[]={self.APPROVAL_LABEL}"]
@@ -115,12 +116,12 @@ class FeatureIssueWriter:
         self.logger.info("Created issue #%s.", issue.get("number"))
         return issue
 
-    def link_sub_issues(self, feature: Dict[str, object], tickets: List[Dict[str, object]]) -> None:
+    def link_sub_issues(self, feature: JsonTypes.Object, tickets: List[JsonTypes.Object]) -> None:
         """Make each ticket a sub-issue of the feature, the missing ones only.
 
         Args:
-            feature (Dict[str, object]): The SPECS feature.
-            tickets (List[Dict[str, object]]): The ticket issues.
+            feature (JsonTypes.Object): The SPECS feature.
+            tickets (List[JsonTypes.Object]): The ticket issues.
         """
         path = f"issues/{feature['number']}/sub_issues"
         linked = {item.get("number") for item in self.reader.items(self.reader.get(path))}

@@ -7,9 +7,10 @@ import pytest
 
 from tests.conventions.convention_scanner import ConventionScanner
 
-SERVICE = "backend/services/sales/src/erp_sales"
+SERVICE = "backend/sales/src/erp_sales"
 MODEL = "backend/models/src/erp_models/a.py"
 CLEAN_TREE: Dict[str, str] = {
+    "backend/sales/Dockerfile": "FROM scratch\n",
     f"{SERVICE}/api/__init__.py": "",
     f"{SERVICE}/service/__init__.py": "",
     f"{SERVICE}/storage/__init__.py": "",

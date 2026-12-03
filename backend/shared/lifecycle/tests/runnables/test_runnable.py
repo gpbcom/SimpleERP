@@ -40,7 +40,7 @@ class TestRunnable:
     @pytest.mark.parametrize("missing", ["initialize", "run", "close"])
     def test_a_subclass_missing_a_method_cannot_be_instantiated(self, missing: str) -> None:
         """Check each of the three methods is abstract."""
-        methods: Dict[str, Callable[[object], None]] = {
+        methods: Dict[str, Callable[[Runnable], None]] = {
             name: (lambda self: None) for name in ("initialize", "run", "close") if name != missing
         }
         incomplete = type("Incomplete", (Runnable,), methods)

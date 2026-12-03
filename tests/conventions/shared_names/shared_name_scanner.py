@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Set
 
-from tests.conventions.helpers import ENTITY_LAYERS_PENDING, distribution_name, package_folders
+from tests.conventions.helpers import package_folders
 
 
 class SharedNameScanner:
@@ -17,11 +17,13 @@ class SharedNameScanner:
     Attributes:
         NEUTRAL_BASES (FrozenSet[str]): The bases that relate no two classes.
         VALIDATOR_DECORATORS (FrozenSet[str]): The decorators of a Pydantic validator, whose method is not public API.
+        FACTORIES_FOLDER (str): The folder of the concrete factories of a layer, which is a group of its own.
         root (Path): The repository tree read.
     """
 
     NEUTRAL_BASES: ClassVar[FrozenSet[str]] = frozenset({"object", "ABC", "Generic", "Protocol"})
     VALIDATOR_DECORATORS: ClassVar[FrozenSet[str]] = frozenset({"field_validator", "model_validator"})
+    FACTORIES_FOLDER: ClassVar[str] = "factories"
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -50,8 +52,10 @@ class SharedNameScanner:
         return not names & self.VALIDATOR_DECORATORS
 
     def _group(self, source: Path, file: Path) -> Path:
-        """Return the layer folder of a file, or the package folder when the file sits directly in it."""
+        """Return the layer folder of a file, its ``factories`` folder, or the package folder when it sits in it."""
         relative = file.relative_to(source)
+        if len(relative.parts) > 2 and relative.parts[1] == self.FACTORIES_FOLDER:
+            return source / relative.parts[0] / self.FACTORIES_FOLDER
         return source / relative.parts[0] if len(relative.parts) > 1 else source
 
     def _classes(self, package_folder: Path) -> Dict[Path, Dict[str, ast.ClassDef]]:
@@ -126,8 +130,6 @@ class SharedNameScanner:
         """Return one offender per pair of unrelated classes of a layer and per public name they share."""
         offenders: List[str] = []
         for folder in package_folders(self.root):
-            if distribution_name(folder) in ENTITY_LAYERS_PENDING:
-                continue
             groups = self._classes(folder)
             ancestors = self._package_ancestors(groups)
             for group, classes in groups.items():

@@ -14,7 +14,7 @@ from erp_models.catalogs.countries.exceptions import (
     SECountryRuleInvalidVersions,
     SECountryRuleOverlappingVersions,
 )
-from erp_models.catalogs.countries.rule_version import RuleVersion
+from erp_models.catalogs.rule_versions.rule_version import RuleVersion
 
 
 class CountryRule(FrozenErpModel):

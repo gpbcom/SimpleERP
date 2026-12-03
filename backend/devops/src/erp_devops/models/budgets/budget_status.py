@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from decimal import Decimal, InvalidOperation
-from typing import ClassVar, List, Optional
+from typing import ClassVar, List, Optional, Union
 
 # Third-party imports
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
@@ -80,14 +80,14 @@ class BudgetStatus(BaseModel):
         return value
 
     @field_validator("amount_eur", mode="before")
-    def validate_amount_eur(cls, value: JsonValue) -> object:
+    def validate_amount_eur(cls, value: JsonValue) -> Optional[Decimal]:
         """Validate ``amount_eur``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The amount, as a ``Decimal``, or ``None`` when none is given.
+            Optional[Decimal]: The amount, as a ``Decimal``, or ``None`` when none is given.
 
         Raises:
             SEBudgetStatusInvalidAmountEur: When it is not a finite number of at least ``AMOUNT_EUR_MIN``
@@ -114,14 +114,14 @@ class BudgetStatus(BaseModel):
         return amount
 
     @field_validator("spent_eur", mode="before")
-    def validate_spent_eur(cls, value: JsonValue) -> object:
+    def validate_spent_eur(cls, value: JsonValue) -> Decimal:
         """Validate ``spent_eur``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The amount, as a ``Decimal``.
+            Decimal: The amount, as a ``Decimal``.
 
         Raises:
             SEBudgetStatusInvalidSpentEur: When it is not a finite number of at least ``SPENT_EUR_MIN``.
@@ -143,14 +143,14 @@ class BudgetStatus(BaseModel):
         return amount
 
     @field_validator("share_pct", mode="before")
-    def validate_share_pct(cls, value: JsonValue) -> object:
+    def validate_share_pct(cls, value: JsonValue) -> Decimal:
         """Validate ``share_pct``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The amount, as a ``Decimal``, or zero when none is given.
+            Decimal: The amount, as a ``Decimal``, or zero when none is given.
 
         Raises:
             SEBudgetStatusInvalidSharePct: When it is not a finite number of at least ``SHARE_PCT_MIN``.
@@ -174,14 +174,14 @@ class BudgetStatus(BaseModel):
         return amount
 
     @field_validator("state", mode="before")
-    def validate_state(cls, value: JsonValue) -> object:
+    def validate_state(cls, value: JsonValue) -> Union[BudgetState, str]:
         """Validate ``state``.
 
         Args:
             value (JsonValue): The raw input.
 
         Returns:
-            object: The member or its value, or ``BudgetState.WITHIN`` when none is given.
+            Union[BudgetState, str]: The member or its value, or ``BudgetState.WITHIN`` when none is given.
 
         Raises:
             SEBudgetStatusInvalidState: When it is not a ``BudgetState``.

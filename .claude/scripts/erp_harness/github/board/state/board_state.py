@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, cast
 
 # First-party imports
 from erp_harness.github.board.board_config import BoardConfig
+from erp_harness.models.json_types import JsonTypes
 
 
 class BoardState:
@@ -15,7 +16,7 @@ class BoardState:
 
     Attributes:
         config (BoardConfig): Where the board lives.
-        data (Dict[str, object]): The state as the JSON holds it, which the typed views below read and change.
+        data (JsonTypes.Object): The state as the JSON holds it, which the typed views below read and change.
         logger (Logger): Logger instance.
 
     Notes:
@@ -35,7 +36,7 @@ class BoardState:
         """
         self.logger = logger if logger else getLogger(__name__)
         self.config = config if config else BoardConfig()
-        data: Dict[str, object] = {
+        data: JsonTypes.Object = {
             "repo": self.config.repo,
             "milestones": {},
             "issues": {},
@@ -62,38 +63,66 @@ class BoardState:
 
     @property
     def milestones(self) -> Dict[str, int]:
-        """The number of each phase's milestone."""
+        """The number of each phase's milestone.
+
+        Returns:
+            Dict[str, int]: The milestone number of each phase ID.
+        """
         return cast(Dict[str, int], self.data["milestones"])
 
     @property
-    def issues(self) -> Dict[str, Dict[str, object]]:
-        """The number, node ID and database ID of each issue, by phase, epic or ticket ID."""
-        return cast(Dict[str, Dict[str, object]], self.data["issues"])
+    def issues(self) -> Dict[str, JsonTypes.Object]:
+        """The number, node ID and database ID of each issue, by phase, epic or ticket ID.
+
+        Returns:
+            Dict[str, JsonTypes.Object]: The issue numbers and IDs, by phase, epic or ticket ID.
+        """
+        return cast(Dict[str, JsonTypes.Object], self.data["issues"])
 
     @property
     def subissues(self) -> List[List[str]]:
-        """The ``[parent, child]`` pairs already linked as sub-issues."""
+        """The ``[parent, child]`` pairs already linked as sub-issues.
+
+        Returns:
+            List[List[str]]: The linked ``[parent, child]`` pairs.
+        """
         return cast(List[List[str]], self.data["subissues"])
 
     @property
     def blocked(self) -> List[List[str]]:
-        """The ``[ticket, prerequisite]`` pairs already linked as blocked by."""
+        """The ``[ticket, prerequisite]`` pairs already linked as blocked by.
+
+        Returns:
+            List[List[str]]: The linked ``[ticket, prerequisite]`` pairs.
+        """
         return cast(List[List[str]], self.data["blocked"])
 
     @property
     def items(self) -> Dict[str, Dict[str, str]]:
-        """The project item ID and column of each card."""
+        """The project item ID and column of each card.
+
+        Returns:
+            Dict[str, Dict[str, str]]: The project item ID and column of each card, by issue ID.
+        """
         return cast(Dict[str, Dict[str, str]], self.data["items"])
 
     @property
     def closed(self) -> List[str]:
-        """The issues and milestones already closed."""
+        """The issues and milestones already closed.
+
+        Returns:
+            List[str]: The IDs of the issues and milestones already closed.
+        """
         return cast(List[str], self.data["closed"])
 
     @property
-    def project(self) -> Dict[str, object]:
-        """The project, with its ID, number, URL, Status field and Status options, empty before it exists."""
-        return cast(Dict[str, object], self.data.get("project", {}))
+    def project(self) -> JsonTypes.Object:
+        """The project, with its ID, number, URL, Status field and Status options, empty before it exists.
+
+        Returns:
+            JsonTypes.Object: The project's facts, empty before the project exists.
+        """
+        return cast(JsonTypes.Object, self.data.get("project", {}))
 
     def has_project(self) -> bool:
         """Tell whether the state records a project.
@@ -128,8 +157,8 @@ class BoardState:
             titles (Dict[str, str]): The title of each ticket.
         """
         self.config.cache_dir.mkdir(parents=True, exist_ok=True)
-        numbers = {k: v["number"] for k, v in cast(Dict[str, Dict[str, object]], self.data.get("issues", {})).items()}
-        project = cast(Dict[str, object], self.data.get("project", {}))
+        numbers = {k: v["number"] for k, v in cast(Dict[str, JsonTypes.Object], self.data.get("issues", {})).items()}
+        project = cast(JsonTypes.Object, self.data.get("project", {}))
         self.config.cache.write_text(
             json.dumps(
                 {

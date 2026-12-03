@@ -15,16 +15,17 @@ from erp_ci.triage.triage_links import TriageLinks
 class TriageLinksCommand(CiCommand):
     """The command ``links.py``: write the triage of one request on GitHub.
 
-    Usage:
-        python3 .github/scripts/triage/links.py --repo <owner/name> --decision <file>
-
-    Reads the decision file that ``verdict.py`` wrote and writes the duplicate link, the new voice, the unsure note
-    and the proposal comment through ``TriageLinks``. The exit code is 0 when everything the decision asks for is on
-    GitHub, 1 when a ``gh`` call fails and 2 when the decision file is malformed.
-
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
         logger (Logger): Logger instance.
+
+    Notes:
+        Usage:
+            python3 .github/scripts/triage/links.py --repo <owner/name> --decision <file>
+
+        Reads the decision file that ``verdict.py`` wrote and writes the duplicate link, the new voice, the unsure note
+        and the proposal comment through ``TriageLinks``. The exit code is 0 when everything the decision asks for is on
+        GitHub, 1 when a ``gh`` call fails and 2 when the decision file is malformed.
     """
 
     DESCRIPTION: ClassVar[str] = "Write the triage of one request on GitHub."

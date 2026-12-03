@@ -9,6 +9,7 @@ from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
 from erp_harness.contracts.models.exceptions import SEContractFileError
+from erp_harness.models.json_types import JsonTypes
 
 
 class ContractFiles:
@@ -41,14 +42,14 @@ class ContractFiles:
     # Publicly Exposed Methods #
     ############################
 
-    def read_json(self, path: str) -> object:
+    def read_json(self, path: str) -> JsonTypes.Value:
         """Read a json file, or fail with a sentence.
 
         Args:
             path (str): The file.
 
         Returns:
-            object: What the file holds.
+            JsonTypes.Value: What the file holds.
 
         Raises:
             SEContractFileError: When the file cannot be read or parsed.
@@ -88,14 +89,14 @@ class ContractFiles:
         Path(path).write_text(text, encoding="utf-8")
         self.logger.info("Wrote the contract to %s.", path)
 
-    def read_graph(self, path: str) -> List[Dict[str, object]]:
+    def read_graph(self, path: str) -> List[JsonTypes.Object]:
         """Read the task graph from a ``PLAN.md`` (its single json block) or a json file.
 
         Args:
             path (str): The file.
 
         Returns:
-            List[Dict[str, object]]: The tasks.
+            List[JsonTypes.Object]: The tasks.
 
         Raises:
             SEContractFileError: When the file cannot be read or holds no task graph.
@@ -122,7 +123,7 @@ class ContractFiles:
         if not isinstance(loaded, list) or not all(isinstance(task, dict) for task in loaded):
             self.logger.info("The task graph of %s is not a list of tasks.", path)
             raise SEContractFileError(f"The task graph of {path} is not a list of tasks.")
-        return loaded
+        return [task for task in loaded if isinstance(task, dict)]
 
     def read_roles(self, path: Optional[str]) -> Dict[str, str]:
         """Return the role of each agent, from ``--roles`` or from the active roles of ``.claude/roles.json``.

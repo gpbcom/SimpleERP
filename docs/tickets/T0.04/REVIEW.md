@@ -22,7 +22,7 @@
 ## Look at first
 
 - **Exception hierarchy and codes**: `backend/models/src/erp_models/exceptions/se_exception.py`, `se_error.py`, `se_invalid_model_exception.py`. This is the contract the T0.14 problem+json handler will read through `CODE`.
-- **Validation of the catalogue**: `backend/models/src/erp_models/errors/entries/error_code_entry.py` (one validator per field, each with its own exception) and `backend/models/src/erp_models/errors/catalogs/error_catalog.py` (`validate_codes` checks the keys, `resolve` refuses an unknown code).
+- **Validation of the catalogue**: `backend/models/src/erp_models/errors/error_code_entries/error_code_entry.py` (one validator per field, each with its own exception) and `backend/models/src/erp_models/errors/error_catalogs/error_catalog.py` (`validate_codes` checks the keys, `resolve` refuses an unknown code).
 - **Convention scanner**: `tests/conventions/exceptions/exception_scanner.py`. It finds exceptions by base name, followed through other exceptions, so a class based on another built-in exception (such as `ValueError`) is not seen yet (see the follow-ups).
 - **Identity, permissions and company data isolation**: the ticket has none. It adds no route, no store and no company data. Error messages are translation keys only, which keeps secrets out of errors (REQ-T05-03, criterion 2).
 

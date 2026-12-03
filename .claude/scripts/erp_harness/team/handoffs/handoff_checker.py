@@ -3,9 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional
+from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.team.handoffs.handoff_fields import HandoffFields
 from erp_harness.team.handoffs.handoff_problems import HandoffProblems
 from erp_harness.team.handoffs.handoff_store import HandoffStore
@@ -62,7 +63,7 @@ class HandoffChecker:
     # Publicly Exposed Methods #
     ############################
 
-    def check(self, top: Path, ticket: str, role: str) -> Dict[str, object]:
+    def check(self, top: Path, ticket: str, role: str) -> JsonTypes.Object:
         """Check the latest handoff of a role, write its verdict back and return it.
 
         Args:
@@ -71,7 +72,7 @@ class HandoffChecker:
             role (str): The role.
 
         Returns:
-            Dict[str, object]: The ``role``, ``number``, ``state``, ``reason``, ``problems`` and ``checked_at``.
+            JsonTypes.Object: The ``role``, ``number``, ``state``, ``reason``, ``problems`` and ``checked_at``.
 
         Raises:
             SETeamHandoffError: When the role has submitted no handoff.
@@ -110,7 +111,7 @@ class HandoffChecker:
             "checked_at": handoff["checked_at"],
         }
 
-    def accepted(self, top: Path, ticket: str) -> Dict[str, object]:
+    def accepted(self, top: Path, ticket: str) -> JsonTypes.Object:
         """Return the latest handoff of each role of the team when it is Accepted.
 
         Args:
@@ -118,10 +119,10 @@ class HandoffChecker:
             ticket (str): The ticket ID.
 
         Returns:
-            Dict[str, object]: The ``accepted`` list, each with its ``role``, ``number`` and ``commits``.
+            JsonTypes.Object: The ``accepted`` list, each with its ``role``, ``number`` and ``commits``.
         """
         roles = self.record.load_team(top, ticket).get("roles")
-        listed: List[object] = []
+        listed: List[JsonTypes.Value] = []
         for role in roles if isinstance(roles, dict) else {}:
             files = self.store.numbered(top, ticket, role)
             if not files:

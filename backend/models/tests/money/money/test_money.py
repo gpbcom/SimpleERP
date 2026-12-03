@@ -4,15 +4,15 @@ from decimal import Decimal
 from typing import Dict
 
 import pytest
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
-from erp_models.money.exceptions import (
+from erp_models.money.money.exceptions import (
     SEInvalidMoneyException,
     SEMoneyCurrencyMismatch,
     SEMoneyInvalidAmount,
     SEMoneyInvalidCurrency,
 )
-from erp_models.money.money import Money
+from erp_models.money.money.money import Money
 
 
 class TestMoney:
@@ -42,7 +42,7 @@ class TestMoney:
             (Decimal("0.00"), Decimal("0.00")),
         ],
     )
-    def test_an_amount_is_kept_exactly_as_a_decimal(self, value: object, expected: Decimal) -> None:
+    def test_an_amount_is_kept_exactly_as_a_decimal(self, value: JsonValue, expected: Decimal) -> None:
         money = Money.model_validate({"amount": value, "currency": "EUR"})
 
         assert isinstance(money.amount, Decimal)
@@ -57,7 +57,7 @@ class TestMoney:
         [("amount", SEMoneyInvalidAmount), ("currency", SEMoneyInvalidCurrency)],
     )
     def test_none_becomes_the_default(self, name: str, error: type[Exception]) -> None:
-        values: Dict[str, object] = {"amount": "1.00", "currency": "EUR"}
+        values: Dict[str, JsonValue] = {"amount": "1.00", "currency": "EUR"}
         values[name] = None
 
         with pytest.raises(error):
@@ -93,8 +93,8 @@ class TestMoney:
             ("currency", True, SEMoneyInvalidCurrency),
         ],
     )
-    def test_rejects_bad_values(self, name: str, value: object, error: type[Exception]) -> None:
-        values: Dict[str, object] = {"amount": "1.00", "currency": "EUR"}
+    def test_rejects_bad_values(self, name: str, value: JsonValue, error: type[Exception]) -> None:
+        values: Dict[str, JsonValue] = {"amount": "1.00", "currency": "EUR"}
         values[name] = value
 
         with pytest.raises(error):

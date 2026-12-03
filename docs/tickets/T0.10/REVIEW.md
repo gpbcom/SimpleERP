@@ -22,9 +22,9 @@
 
 ## Look at first
 
-- **The transaction boundary** decides whether an event can be lost or invented. `add` writes but never commits or rolls back, `create_table` and `mark_published` commit, and `connect` opens with `autocommit=False`: `backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox_store.py` lines 61-154.
-- **Publishing before marking**, and stopping the pass on a refusal: `backend/shared/outbox/src/erp_outbox/service/relay/outbox_relay.py` lines 69-100.
-- **Company data isolation.** `company_id` is required on every envelope (`backend/models/src/erp_models/events/event_envelope.py` lines 47, 101-127). The outbox is one table per database, and so per company under D405. `pending()` returns every event of that database, so a service that shared one database between companies would mix them. Read these with the services that adopt the outbox.
+- **The transaction boundary** decides whether an event can be lost or invented. `add` writes but never commits or rolls back, `create_table` and `mark_published` commit, and `connect` opens with `autocommit=False`: `backend/shared/outbox/src/erp_outbox/storage/sqlite/sqlite_outbox.py` lines 61-154.
+- **Publishing before marking**, and stopping the pass on a refusal: `backend/shared/outbox/src/erp_outbox/service/outbox_relays/outbox_relay.py` lines 69-100.
+- **Company data isolation.** `company_id` is required on every envelope (`backend/models/src/erp_models/events/event_envelopes/event_envelope.py` lines 47, 101-127). The outbox is one table per database, and so per company under D405. `pending()` returns every event of that database, so a service that shared one database between companies would mix them. Read these with the services that adopt the outbox.
 - **No secret in the logs.** Only event ids, types, counts and the database path are logged. The payload never is.
 - **The `uv.lock` diff** is the `erp-outbox` member and its package entry only, so CI's `uv sync --locked --all-packages` matches this commit.
 

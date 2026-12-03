@@ -22,9 +22,9 @@
 
 ## Look at first
 
-- **Version lookup and the overlap rule.** `CountryRule.validate_periods` checks that versions are in order and never overlap, and `CountryRules._find_version` picks the one in force. Together they guarantee a single value per day. Files: `backend/shared/country-rules/src/erp_country_rules/models/rules/country_rule.py`, `backend/shared/country-rules/src/erp_country_rules/service/rules/country_rules.py`.
-- **Reading values.** Floats are refused, and Money mappings are delegated to `erp_models.Money`. File: `backend/shared/country-rules/src/erp_country_rules/models/rules/rule_version.py`.
-- **Path guard and cache.** The country code must match `[A-Z]{2}` before any path is built. A pack is cached per repository instance, and a failed load is not cached. Read this file line by line. File: `backend/shared/country-rules/src/erp_country_rules/storage/packs/country_pack_repository.py`.
+- **Version lookup and the overlap rule.** `CountryRule.validate_periods` checks that versions are in order and never overlap, and `CountryRules._find_version` picks the one in force. Together they guarantee a single value per day. Files: `backend/models/src/erp_models/catalogs/countries/country_rule.py`, `backend/shared/country-rules/src/erp_country_rules/service/country_rules/country_rules.py`.
+- **Reading values.** Floats are refused, and Money mappings are delegated to `erp_models.Money`. File: `backend/models/src/erp_models/catalogs/rule_versions/rule_version.py`.
+- **Path guard and cache.** The country code must match `[A-Z]{2}` before any path is built. A pack is cached per repository instance, and a failed load is not cached. Read this file line by line. File: `backend/shared/country-rules/src/erp_country_rules/storage/country_packs/country_pack.py`.
 - **Company data isolation.** Not affected. Packs are shared legal reference data, not company data, and no rule value is ever logged.
 - **The lock.** `uv.lock` adds only `erp-country-rules`, and its dependencies match `backend/shared/country-rules/pyproject.toml`.
 

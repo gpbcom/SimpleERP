@@ -27,10 +27,10 @@
 10. `Make one paid call under the metering flow. Args: paid_call (PaidCall): The…` - 1 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `MeteringClient` --uses--> `UsageEventWriter`  [INFERRED]
-  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/events/usage_event_writer.py
 - `MeteringClient` --uses--> `MeteringServerRepository`  [INFERRED]
-  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/servers/metering_server_repository.py
+  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/metering_servers/metering_server.py
+- `MeteringClient` --uses--> `UsageEventWriter`  [INFERRED]
+  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/usage_events/usage_event_writer.py
 
 ## Import Cycles
 - None detected.
@@ -45,7 +45,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `MeteringServerRepository` connect `MeteringServerRepository` to `metering_client.py`, `UsageEventWriter`, `MeteringClient`, `.__init__`, `.check_budget`, `._unavailable`, `.reserve`, `._send`, `.settle`?**
   _High betweenness centrality (0.348) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `MeteringClient` (e.g. with `UsageEventWriter` and `MeteringServerRepository`) actually correct?**
+- **Are the 2 inferred relationships involving `MeteringClient` (e.g. with `MeteringServerRepository` and `UsageEventWriter`) actually correct?**
   _`MeteringClient` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `UsageEventWriter` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._

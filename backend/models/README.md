@@ -13,16 +13,16 @@
 <p align="center">
   <b>erp_models</b> holds the <b>shared Pydantic models</b> of every <b>public contract</b> of SimpleERP: API
   resources, events, money, paging, configuration, catalogues, error codes, enums and their <b>SE exceptions</b>. Each
-  one is defined once here, by kind, and the services, the shared libraries, <code>plugins/</code> and <code>sdk/</code>
-  import it, so that no two of them read a different shape.
+  one is defined once here, by kind and by entity, and the services, the shared libraries, <code>plugins/</code> and
+  <code>sdk/</code> import it, so that no two of them read a different shape.
 </p>
 
 > [!NOTE]
-> **Status:** the models of the open product are gathered here (T1.42): the base models, ids, UTC timestamps, money,
-> paging, idempotency keys, the events, the configuration and context models, the catalogues, the request and response
-> schemas, the output contracts and the testing helpers. The resources of each business area (customers, invoices and
-> the others) are not here yet: each arrives with the ticket that builds its service, from phase P2 onwards
-> ([roadmap](../../docs/specs/00-vision/roadmap/phases/README.md)).
+> **Status:** the models of the open product are gathered here (T1.42, then T1.44 by entity): the base models, ids,
+> UTC timestamps, money, paging, idempotency keys, the events, the configuration and context models, the catalogues,
+> the request and response schemas, the output contracts and the testing helpers. The resources of each business area
+> (customers, invoices and the others) are not here yet: each arrives with the ticket that builds its service, from
+> phase P2 onwards ([roadmap](../../docs/specs/00-vision/roadmap/phases/README.md)).
 
 ## 📑 Table of contents
 
@@ -45,33 +45,35 @@ shared libraries, `plugins/` and `sdk/` import it, as the layout of
 
 **Layout revised ([D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)).**
 `erp_models` is the one models library of the open product. With T1.42, every Pydantic model, enum and model exception
-of the open packages moved here, organised by kind and never by the package that uses it. `importers.yaml` lists the
-packages that import each module. With T1.41, each folder's enums share one `enums.py` and a model's exceptions one
-`exceptions/<model>_exceptions.py`. T1.39 adds `base/no_payload.py` and `SEOperationNotSupportedError`.
+of the open packages moved here, organised by kind and never by the package that uses it. With T1.44, the modules are
+organised by entity ([D580](../../docs/specs/06-decisions/technical/d580-one-folder-per-entity.md)): a folder is named
+after one entity and holds only its files, so `money/money/` holds `Money` and `money/money/exceptions/` its
+exceptions. `importers.yaml` lists the packages that import each module. Each folder's enums share one `enums.py`, and
+a model's exceptions one `exceptions/<model>_exceptions.py`.
 
 | Kind | Holds | Import path | Specification |
 | --- | --- | --- | --- |
-| `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, `OpaqueId`, the base of opaque texts, and `NoPayload`, the empty payload or query of an entity that takes none | `erp_models.base.erp_model`, `erp_models.base.frozen_erp_model`, `erp_models.base.opaque_id`, `erp_models.base.no_payload` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md), [D576 Repository layout](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) |
-| `ids` | `RecordId`, the id of a record, and `CompanyId`, the opaque id of a company | `erp_models.ids.record_id`, `erp_models.ids.company_id` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
-| `money` | `Money`, an exact `Decimal` with an ISO 4217 code, with `zero`, `add` and `total` | `erp_models.money.money` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
-| `times` | `UtcTimestamp`, an aware instant converted to UTC, naive times being refused | `erp_models.times.utc_timestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more` | `erp_models.paging.cursor_page` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
-| `idempotency` | `IdempotencyKey`, equal and hashable by value | `erp_models.idempotency.idempotency_key` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
-| `events` | `EventEnvelope`, frozen: event id, type, company, UTC instant and a JSON payload; `metering/`, the usage event | `erp_models.events.event_envelope`, `erp_models.events.metering.usage_event` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `countries/`, the country pack, rule and rule version; `refusals/`, the refusal catalogue and its codes | `erp_models.catalogs.yaml_catalog`, `erp_models.catalogs.countries.country_pack`, `erp_models.catalogs.refusals.refusal_catalog` | [Configuration](../../docs/technical/architecture/configuration.md) |
-| `configuration` | `ConfigSection`, `PlatformConfig`, `ContextConfig` and `CountryRulesConfig`, the sections of each service's `conf/app.yaml` | `erp_models.configuration.config_section`, `erp_models.configuration.platform_config` | [Configuration](../../docs/technical/architecture/configuration.md) |
-| `context` | `RequestContext`, `UserContext`, `RecordRef` and `RightsDecision`, the context and rights a request carries | `erp_models.context.request_context`, `erp_models.context.rights_decision` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `errors` | `ErrorCatalog` and `ErrorCodeEntry`, the catalogue of error codes | `erp_models.errors.catalogs.error_catalog`, `erp_models.errors.entries.error_code_entry` | [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
-| `exceptions` | `SEException`, `SEError` and `SEInvalidModelException`, the bases of every `SE` exception; `errors/`, the error families the libraries raise | `erp_models.exceptions`, `erp_models.exceptions.errors` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
-| `schema` | `requests/` (the paid call and the settlement of metering), `responses/` (the health status, the budget check, the reservation, the problem and problem details) | `erp_models.schema.requests.metering.paid_call`, `erp_models.schema.responses.problems.problem` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
-| `outputs` | `contracts/`, the contract change and the contract report of the output contracts | `erp_models.outputs.contracts.contract_report` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
-| `testing` | `postgres/`, the connection and server configuration of a test database; `stand_in/`, the answers of a stand-in server; `synthetic/`, the catalogue, company and user of synthetic data | `erp_models.testing.postgres.postgres_connection`, `erp_models.testing.stand_in.stand_in_answer`, `erp_models.testing.synthetic.synthetic_company` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
+| `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, `OpaqueId`, the base of opaque texts, and `NoPayload`, the empty payload or query of an entity that takes none | `erp_models.base.erp_model.ErpModel`, `erp_models.base.frozen_erp_model.FrozenErpModel`, `erp_models.base.opaque_id.OpaqueId`, `erp_models.base.no_payload.NoPayload` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md), [D576 Repository layout](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) |
+| `ids` | `RecordId`, the id of a record, and `CompanyId`, the opaque id of a company, each in its own folder | `erp_models.ids.record_ids.record_id.RecordId`, `erp_models.ids.company_ids.company_id.CompanyId` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
+| `money` | `Money`, an exact `Decimal` with an ISO 4217 code, with `zero`, `add` and `total`, and its exceptions in `money/exceptions/` | `erp_models.money.money.money.Money`, `erp_models.money.money.exceptions` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
+| `times` | `UtcTimestamp`, an aware instant converted to UTC, naive times being refused | `erp_models.times.utc_timestamps.utc_timestamp.UtcTimestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more` | `erp_models.paging.cursor_pages.cursor_page.CursorPage` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
+| `idempotency` | `IdempotencyKey`, equal and hashable by value | `erp_models.idempotency.idempotency_keys.idempotency_key.IdempotencyKey` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
+| `events` | `EventEnvelope`, frozen: event id, type, company, UTC instant and a JSON payload; `usage_events/`, the usage event of metering | `erp_models.events.event_envelopes.event_envelope.EventEnvelope`, `erp_models.events.usage_events.usage_event.UsageEvent` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `countries/`, the country pack and rule; `rule_versions/`, the rule version; `refusals/`, the refusal catalogue and its codes | `erp_models.catalogs.yaml_catalogs.yaml_catalog.YamlCatalog`, `erp_models.catalogs.countries.country_pack.CountryPack`, `erp_models.catalogs.rule_versions.rule_version.RuleVersion`, `erp_models.catalogs.refusals.refusal_catalog.RefusalCatalog` | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `configuration` | `ConfigSection`, `PlatformConfig`, `ContextConfig` and `CountryRulesConfig`, the sections of each service's `conf/app.yaml`, each in its own folder | `erp_models.configuration.config_sections.config_section.ConfigSection`, `erp_models.configuration.platform_configs.platform_config.PlatformConfig` | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `context` | `RequestContext`, `UserContext`, `RecordRef` and `RightsDecision`, the context and rights a request carries, each in its own folder | `erp_models.context.request_contexts.request_context.RequestContext`, `erp_models.context.rights_decisions.rights_decision.RightsDecision` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `errors` | `ErrorCatalog` and `ErrorCodeEntry`, the catalogue of error codes | `erp_models.errors.error_catalogs.error_catalog.ErrorCatalog`, `erp_models.errors.error_code_entries.error_code_entry.ErrorCodeEntry` | [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
+| `exceptions` | `SEException`, `SEError` and `SEInvalidModelException`, the bases of every `SE` exception; `errors/`, the error families the libraries raise | `erp_models.exceptions.base_exceptions`, `erp_models.exceptions.errors` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
+| `schema` | One folder per resource: `paid_calls/` and `settlements/` (metering), `budget_checks/`, `reservations/`, `health_status/` and `problems/` (the problem and problem details) | `erp_models.schema.paid_calls.paid_call.PaidCall`, `erp_models.schema.problems.problem.Problem` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
+| `outputs` | `contracts/`, the contract change and the contract report of the output contracts | `erp_models.outputs.contracts.contract_report.ContractReport` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
+| `testing` | `postgres/`, the connection and server configuration of a test database; `stand_in/`, the answers of a stand-in server; `synthetic/`, the catalogue, company and user of synthetic data | `erp_models.testing.postgres.postgres_connection.PostgresConnection`, `erp_models.testing.stand_in.stand_in_answer.StandInAnswer`, `erp_models.testing.synthetic.synthetic_company.SyntheticCompany` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
 
 ## 💼 Business logic
 
 Shared models enforce, in one place, the rules a company cannot afford to see differ between two services.
 
-- **Each model has one definition.** A contract is defined once, in its kind's folder here, so that the service that
+- **Each model has one definition.** A contract is defined once, in its entity's folder here, so that the service that
   publishes it and the service that reads it cannot disagree about its shape. A package that needs a model imports it;
   it never copies it, and a change to a shared rule is made once for every package that uses it.
 - **An amount is exact.** `Money` is a `Decimal` with an ISO 4217 code. Floats are refused, nothing is rounded here
@@ -119,15 +121,16 @@ flowchart TD
    the graph. [`NoPayload`](src/erp_models/base/no_payload.py) derives from it with no field, so an entity that takes
    no payload refuses every key it is sent.
 2. **Validators.** Every field has its own `@field_validator`, in mode `before`, that raises the field's own `SE`
-   exception, for example [`Money`](src/erp_models/money/money.py). `None` becomes the default, a `bool` is refused
+   exception, for example [`Money`](src/erp_models/money/money/money.py). `None` becomes the default, a `bool` is refused
    where a number is expected, and strings are stripped.
 3. **Exceptions.** A model's exceptions share one grouped file, `exceptions/<model>_exceptions.py`, opened by its base
    `SEInvalid<Model>Exception`, and an error family shares `exceptions/<domain>_errors.py`. The folder's `__init__.py`
-   re-exports them through a sorted `__all__`, so callers import from the package (`erp_models.money.exceptions`). The
-   layout follows [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md).
-4. **Catalogues.** [`YamlCatalog.load(path)`](src/erp_models/catalogs/yaml_catalog.py) reads a UTF-8 YAML mapping and
-   raises the catalogue's `UNREADABLE` exception, so data stays out of Python code. The country and refusal catalogues
-   of [`catalogs/`](src/erp_models/catalogs/) are read the same way.
+   re-exports them through a sorted `__all__`, so callers import from the package (`erp_models.money.money.exceptions`).
+   The layout follows [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) and,
+   by entity, [D580](../../docs/specs/06-decisions/technical/d580-one-folder-per-entity.md).
+4. **Catalogues.** [`YamlCatalog.load(path)`](src/erp_models/catalogs/yaml_catalogs/yaml_catalog.py) reads a UTF-8 YAML
+   mapping and raises the catalogue's `UNREADABLE` exception, so data stays out of Python code. The country and refusal
+   catalogues of [`catalogs/`](src/erp_models/catalogs/) are read the same way.
 5. **Importers.** [`importers.yaml`](importers.yaml) maps each module of `erp_models` to the workspace packages that
    import it. It is generated by [`importers.py`](../../.github/scripts/models/importers.py) from the imports, never
    edited by hand, and [`test_model_importers.py`](../../tests/ci/models/test_model_importers.py) checks that it is
@@ -137,14 +140,14 @@ flowchart TD
 ### Exceptions and error codes
 
 Every error raised by a shared contract derives from one of three bases in
-[`erp_models.exceptions`](src/erp_models/exceptions/__init__.py). Each class carries a stable `CODE`, which the API
-reports with the message, and each message text comes from a translation key.
+[`erp_models.exceptions`](src/erp_models/exceptions/base_exceptions.py). Each class carries a stable `CODE`, which the
+API reports with the message, and each message text comes from a translation key.
 
 | Base | `CODE` | Parent of |
 | --- | --- | --- |
-| [`SEException`](src/erp_models/exceptions/base_exceptions.py) | `UNEXPECTED-ERROR-01` | The root of every `SE` exception |
-| [`SEError`](src/erp_models/exceptions/base_exceptions.py) | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error`, such as [`SEOperationNotSupportedError`](src/erp_models/exceptions/errors/operations/operation_not_supported_errors.py) (`OPERATION-NOT-SUPPORTED-01`, answered 405) |
-| [`SEInvalidModelException`](src/erp_models/exceptions/base_exceptions.py) | `INVALID-INPUT-01` | Every model exception, `SEInvalid<Model>Exception` |
+| `SEException` | `UNEXPECTED-ERROR-01` | The root of every `SE` exception |
+| `SEError` | `SERVICE-FAILURE-01` | Every layer error, `SE<Domain>Error`, such as [`SEOperationNotSupportedError`](src/erp_models/exceptions/errors/operations/operation_not_supported_errors.py) (`OPERATION-NOT-SUPPORTED-01`, answered 405) |
+| `SEInvalidModelException` | `INVALID-INPUT-01` | Every model exception, `SEInvalid<Model>Exception` |
 
 - **An `SE` exception never subclasses `ValueError`.** Pydantic catches a `ValueError` raised inside a validator and
   wraps it in its own `ValidationError`, so the specific exception would be lost to the caller. The bases derive from
@@ -176,14 +179,14 @@ flowchart LR
     CAT -->|unknown code| ERR[SEErrorCatalogUnknownCode]
 ```
 
-- [`ErrorCatalog.load(path)`](src/erp_models/errors/catalogs/error_catalog.py) reads the YAML as UTF-8 and validates
-  it. A missing or malformed file raises `SEErrorCatalogUnreadable`.
+- [`ErrorCatalog.load(path)`](src/erp_models/errors/error_catalogs/error_catalog.py) reads the YAML as UTF-8 and
+  validates it. A missing or malformed file raises `SEErrorCatalogUnreadable`.
 - `ErrorCatalog.resolve(code)` returns the entry of a known code. An unknown code, including an empty one or one in
   lower case, raises `SEErrorCatalogUnknownCode`, so no caller shows a code without an entry.
 
 **Adding an error code** takes two places in one change: a new entry in `error_codes.yaml`, with its three translation
 keys and its `reference`, and the exception that raises it, which sets `CODE` to the same value.
-[`test_error_codes_data.py`](tests/errors/catalogs/test_error_codes_data.py) loads the file and checks every entry, so
+[`test_error_codes_data.py`](tests/errors/error_codes_data/test_error_codes_data.py) loads the file and checks every entry, so
 an entry with a missing field fails the build.
 
 ### StrEnum conventions
@@ -217,42 +220,42 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/models
 
 ```text
 backend/models/
-├── pyproject.toml              # The uv package erp-models (Pydantic, PyYAML)
-├── importers.yaml              # The packages that import each module, generated: never edited by hand
+├── pyproject.toml                       # The uv package erp-models (Pydantic, PyYAML)
+├── importers.yaml                       # The packages that import each module, generated: never edited by hand
 ├── conf/catalogs/
-│   └── error_codes.yaml        # The error-code catalogue: keys only
+│   └── error_codes.yaml                 # The error-code catalogue: keys only
 ├── src/erp_models/
-│   ├── base/                   # ErpModel, FrozenErpModel, OpaqueId, NoPayload (no field, every key refused)
-│   ├── catalogs/               # YamlCatalog, countries/ (country pack, rule, rule version), refusals/ (refusal catalogue and codes)
-│   ├── configuration/          # ConfigSection, PlatformConfig, ContextConfig, CountryRulesConfig
-│   ├── context/                # RequestContext, UserContext, RecordRef, RightsDecision and their enums.py
-│   ├── errors/                 # catalogs/ (ErrorCatalog) and entries/ (ErrorCodeEntry)
-│   ├── events/                 # EventEnvelope, metering/ (UsageEvent)
-│   ├── exceptions/             # base_exceptions.py (SEException, SEError, SEInvalidModelException), errors/ (the error families)
-│   ├── idempotency/            # IdempotencyKey
-│   ├── ids/                    # RecordId, CompanyId
-│   ├── money/                  # Money
-│   ├── outputs/                # contracts/ (ContractChange, ContractReport and their enums.py)
-│   ├── paging/                 # CursorPage
-│   ├── schema/                 # requests/ (paid call, settlement), responses/ (health, budget check, reservation, problems)
-│   ├── testing/                # postgres/ (connection and server config), stand_in/ (answers), synthetic/ (catalogue, company, user)
-│   └── times/                  # UtcTimestamp
-└── tests/                      # Mirrors src/erp_models/, plus the StrEnum conventions
+│   ├── base/                            # ErpModel, FrozenErpModel, OpaqueId, NoPayload (no field, every key refused)
+│   ├── catalogs/                        # countries/ (country pack, rule), rule_versions/ (rule version), refusals/ (catalogue and codes), yaml_catalogs/ (YamlCatalog)
+│   ├── configuration/                   # config_sections/, platform_configs/, context_configs/, country_rules_configs/
+│   ├── context/                         # request_contexts/, user_contexts/, record_refs/, rights_decisions/ and enums.py
+│   ├── errors/                          # error_catalogs/ (ErrorCatalog), error_code_entries/ (ErrorCodeEntry)
+│   ├── events/                          # event_envelopes/ (EventEnvelope), usage_events/ (UsageEvent)
+│   ├── exceptions/                      # base_exceptions.py (SEException, SEError, SEInvalidModelException), errors/ (the error families)
+│   ├── idempotency/                     # idempotency_keys/ (IdempotencyKey)
+│   ├── ids/                             # record_ids/ (RecordId), company_ids/ (CompanyId)
+│   ├── money/                           # money/ (Money and its exceptions/)
+│   ├── outputs/                         # contracts/ (ContractChange, ContractReport and their enums.py)
+│   ├── paging/                          # cursor_pages/ (CursorPage)
+│   ├── schema/                          # paid_calls/, settlements/, budget_checks/, reservations/, health_status/, problems/
+│   ├── testing/                         # postgres/ (connection and server config), stand_in/ (answers), synthetic/ (catalogue, company, user)
+│   └── times/                           # utc_timestamps/ (UtcTimestamp)
+└── tests/                               # Mirrors src/erp_models/, plus the StrEnum conventions
 ```
 
-Each sub-package holds its models, its `exceptions/` folder with one grouped file per model (`<model>_exceptions.py`)
-or error family (`<domain>_errors.py`), and its `enums.py` when it has enums.
+Each entity folder holds its models, its `exceptions/` folder with one grouped file per model
+(`<model>_exceptions.py`) or error family (`<domain>_errors.py`), and its `enums.py` when it has enums.
 
 ## 🚀 Usage
 
 ```python
-from erp_models.money.money import Money
+from erp_models.money.money.money import Money
 
 total = Money.total("EUR", [Money(amount="10.50", currency="EUR"), Money(amount="2.00", currency="EUR")])
 ```
 
 A service imports a model from its full path and an exception from its package, for example
-`from erp_models.money.exceptions import SEMoneyCurrencyMismatch`.
+`from erp_models.money.money.exceptions import SEMoneyCurrencyMismatch`.
 
 ## ✅ Testing
 
@@ -272,7 +275,7 @@ keys and a round trip.
   [Repository layout](../../docs/technical/architecture/repository-layout.md) and
   [Backend](../../docs/technical/architecture/backend.md) pages.
 - [D576 Repository layout after mega trends](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md),
-  for the models library and `importers.yaml`.
+  for the models library and `importers.yaml`, and [D580 One folder per entity](../../docs/specs/06-decisions/technical/d580-one-folder-per-entity.md).
 - [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) and the [API](../../docs/technical/interfaces/api.md) design page.
 - [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md).
 

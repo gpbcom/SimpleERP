@@ -60,7 +60,7 @@
 
 ## <a id="d4"></a>D4: Where a refusal shows
 
-**Chosen:** a banner for a call the user did not start, a dialog by default, the field when one is named · **Where:** [`platformClient.ts:26`](../../../frontend/backoffice/src/api/platformClient.ts#L26), [`toRefusal.ts:45-46`](../../../frontend/backoffice/src/errors/toRefusal.ts#L45-L46) · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** a banner for a call the user did not start, a dialog by default, the field when one is named · **Where:** [`platformClient.ts:26`](../../../frontend/backoffice/src/api/platform/platformClient.ts#L26), [`toRefusal.ts:45-46`](../../../frontend/backoffice/src/errors/toRefusal.ts#L45-L46) · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -71,7 +71,7 @@
 
 ## <a id="d5"></a>D5: Something to refuse at start
 
-**Chosen:** one `/v1/health` call at start · **Where:** [`main.ts:11`](../../../frontend/backoffice/src/main.ts#L11), [`checkPlatform.ts:7-18`](../../../frontend/backoffice/src/api/checkPlatform.ts#L7-L18) · **Source:** [PLAN.md](PLAN.md)
+**Chosen:** one `/v1/health` call at start · **Where:** [`main.ts:11`](../../../frontend/backoffice/src/main.ts#L11), [`checkPlatform.ts:7-18`](../../../frontend/backoffice/src/api/platform/checkPlatform.ts#L7-L18) · **Source:** [PLAN.md](PLAN.md)
 
 | Option | For | Against |
 | --- | --- | --- |

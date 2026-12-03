@@ -9,7 +9,7 @@ from pathlib import Path
 from erp_harness.checks.check_repository import CheckRepository
 from tests.harness.checks.test_checks import git
 
-LATE = "backend/services/late/src/erp_late/added_after.py"
+LATE = "backend/late/src/erp_late/added_after.py"
 
 
 def repository_with_a_stale_develop(tmp_path: Path) -> Path:

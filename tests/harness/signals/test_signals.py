@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Dict, List
 
 # First-party imports
+from erp_harness.models.json_types import JsonTypes
 from tests.harness.signals.helpers import (
     MOCKED_SPEC,
     REAL_SPEC,
@@ -28,14 +29,14 @@ class TestSignals:
         top: Path,
         base: str,
         commit: str,
-        checks: List[Dict[str, object]],
+        checks: List[JsonTypes.Object],
         criteria: List[Dict[str, str]],
-    ) -> List[Dict[str, object]]:
+    ) -> List[JsonTypes.Object]:
         return signals_module().find(top, base, commit, checks, criteria)
 
     def test_a_back_end_only_change_gives_no_signal(self, tmp_path: Path) -> None:
-        base = a_repository(tmp_path, {"backend/services/x/a.py": "a = 1\n"})
-        commit = a_commit(tmp_path, {"backend/services/x/a.py": "a = 2\n"})
+        base = a_repository(tmp_path, {"backend/x/a.py": "a = 1\n"})
+        commit = a_commit(tmp_path, {"backend/x/a.py": "a = 2\n"})
         found = self.find(tmp_path, base, commit, [a_check("unit", "pytest")], [a_criterion("AC1", "unit")])
         assert found == []
 
@@ -67,8 +68,8 @@ class TestSignals:
         assert found == []
 
     def test_a_criterion_whose_check_never_ran_gives_criteria_not_covered(self, tmp_path: Path) -> None:
-        base = a_repository(tmp_path, {"backend/services/x/a.py": "a = 1\n"})
-        commit = a_commit(tmp_path, {"backend/services/x/a.py": "a = 2\n"})
+        base = a_repository(tmp_path, {"backend/x/a.py": "a = 1\n"})
+        commit = a_commit(tmp_path, {"backend/x/a.py": "a = 2\n"})
         found = self.find(tmp_path, base, commit, [a_check("unit", "pytest")], [a_criterion("AC2", "acceptance")])
         assert kinds(found) == ["criteria_not_covered"]
 

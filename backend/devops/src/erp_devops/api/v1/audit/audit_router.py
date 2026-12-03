@@ -13,7 +13,7 @@ from erp_devops.api.dependencies import get_audit_service, get_logger
 from erp_devops.models.audit.audit_page import AuditPage
 from erp_devops.models.audit.audit_query import AuditQuery
 from erp_devops.models.audit.exceptions import SEInvalidAuditQueryException
-from erp_devops.service.audit.audit_service import AuditService
+from erp_devops.service.audit.audit import AuditService
 
 router = APIRouter(prefix="/v1/audit", tags=["Audit"])
 

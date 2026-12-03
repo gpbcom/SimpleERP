@@ -2,8 +2,8 @@
 import { computed, inject, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import ErrorMessage from '@/components/ErrorMessage.vue'
-import FormField from '@/components/FormField.vue'
+import ErrorMessage from '@/components/shared/ErrorMessage.vue'
+import FormField from '@/components/shared/FormField.vue'
 import { i18nKey } from '@/i18n/createDevopsI18n'
 
 import { STOPPABLE, type HandoffRecord } from './workerHandoffTypes'

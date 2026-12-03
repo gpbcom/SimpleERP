@@ -12,7 +12,8 @@ class TestChecksEnvironment:
         self, tmp_path: Path
     ) -> None:
         main, tree = tmp_path / "main", tmp_path / "tree"
-        (main / "backend/services/sales/src/erp_sales").mkdir(parents=True)
+        (main / "backend/sales/src/erp_sales").mkdir(parents=True)
+        (main / "backend/sales/Dockerfile").write_text("", encoding="utf-8")
         tree.mkdir()
         out = "ModuleNotFoundError: No module named 'erp_sales'"
         assert EnvironmentFailures(main).environment_failure(1, out, tree) is False
