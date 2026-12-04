@@ -89,6 +89,12 @@ class GroupReport:
 
         Returns:
             str: `` · #<number> ✅.. ❌.. ⏳.. ⏭️..``, or an empty string.
+
+        Notes:
+            - **A branch with no open pull request makes ``gh`` print ``null null``**, since ``PR_JQ`` reads the
+              number and the head of a missing first entry: the line is shown only for a pull request number. Between
+              a ticket's commit and its pull request, the report showed ``#null ✅0 ❌0 ⏳0 ⏭️0`` (T1.46,
+              2026-12-04, TKT-9).
         """
         self.logger.debug("Pull request line: main %s, ticket %s.", main, ticket)
         ledger = self.groups.rule.ledger
@@ -115,9 +121,11 @@ class GroupReport:
             text=True,
             check=False,
         )
-        if result.returncode != 0 or not result.stdout.strip() or result.stdout.strip() == "null":
+        found = result.stdout.split() if result.returncode == 0 else []
+        if len(found) != 2 or not found[0].isdigit():
+            self.logger.debug("Branch %s has no open pull request.", branch)
             return ""
-        number, sha = result.stdout.split()
+        number, sha = found
         runs = subprocess.run(
             ["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/check-runs?per_page=100", "--jq", self.CHECKS_JQ],
             cwd=main,
