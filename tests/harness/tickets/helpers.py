@@ -162,20 +162,35 @@ def add_remote(main: Path, *branches: str) -> Path:
 
 
 def plan_run(
-    config: Path, main: Path, ticket: str, returned: bool, age_s: float, workflow: str = "ticket-plan"
+    config: Path,
+    main: Path,
+    ticket: str,
+    returned: bool,
+    age_s: float,
+    workflow: str = "ticket-plan",
+    by_path: bool = False,
 ) -> None:
-    """Write the transcripts of a ticket workflow run (``ticket-plan`` or ``ticket-run``), as Claude Code keeps them."""
+    """Write the transcripts of a ticket workflow run (``ticket-plan`` or ``ticket-run``), as Claude Code keeps them.
+
+    A run started by its script path (``by_path``) has no copy of its script: its workflow is read from the phase its
+    journal names, against the repository's ``.claude/workflows/``, copied into ``main``."""
     session = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(main.resolve())) / "session"
     run_id = f"wf_{workflow}"
-    (session / "workflows" / "scripts").mkdir(parents=True, exist_ok=True)
-    (session / "workflows" / "scripts" / f"{workflow}-{run_id}.js").write_text(
-        "export const meta = {}\n", encoding="utf-8"
-    )
+    if by_path:
+        (main / ".claude" / "workflows").mkdir(parents=True, exist_ok=True)
+        for script in (repo_root() / ".claude" / "workflows").glob("*.js"):
+            (main / ".claude" / "workflows" / script.name).write_text(script.read_text(encoding="utf-8"), "utf-8")
+    else:
+        (session / "workflows" / "scripts").mkdir(parents=True, exist_ok=True)
+        (session / "workflows" / "scripts" / f"{workflow}-{run_id}.js").write_text(
+            "export const meta = {}\n", encoding="utf-8"
+        )
     run = session / "subagents" / "workflows" / run_id
     run.mkdir(parents=True, exist_ok=True)
+    phase = "Plan" if workflow == "ticket-plan" else "Gate"
     events: List[JsonTypes.Object] = [
         {"type": "launched"},
-        {"type": "started", "key": "k1", "label": f"planner {ticket}"},
+        {"type": "started", "key": "k1", "label": f"planner {ticket}", "phase": phase},
     ]
     if returned:
         events.append({"type": "result", "key": "k1", "result": {}})

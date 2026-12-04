@@ -11,6 +11,7 @@ from typing import ClassVar, FrozenSet, List, Optional, Set
 
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
+from erp_harness.reports.progress.progress_paths import ProgressPaths
 
 
 class LiveWorkflows:
@@ -307,14 +308,20 @@ class LiveWorkflows:
 
         Returns:
             Set[str]: The ticket IDs.
+
+        Notes:
+            - **A run started by its script path counts too** (L-74): it has no copy in ``workflows/scripts/``, so
+              its workflow is read by ``ProgressPaths.workflow_meta``, from the phases its journal names. T1.47's
+              ``ticket-plan``, started by path, was taken for a ticket with no plan: ``watch`` said it waited for the
+              person and ended at its first report (2026-12-04, TKT-9, TKT-20).
         """
         now = time.time()
+        paths = ProgressPaths(repository=main, logger=self.logger)
         found: Set[str] = set()
         for project in self.claude_projects(main):
-            for script in project.glob(f"*/workflows/scripts/{workflow}-*.js"):
-                run = script.parents[2] / "subagents" / "workflows" / script.name[len(workflow) + 1 : -len(".js")]
-                ticket = self.plan_run_active(run, now)
-                if ticket:
+            for run in project.glob("*/subagents/workflows/*"):
+                ticket = self.plan_run_active(run, now) if run.is_dir() else None
+                if ticket and paths.workflow_meta(run).name == workflow:
                     found.add(ticket)
         self.logger.debug("%d tickets in a live %s workflow.", len(found), workflow)
         return found

@@ -73,6 +73,7 @@ happened, so that each problem is closed once and never met twice
 | [L-71](#l-71) | 2026-12-04 | A fixer undid the plan's interface to pass a check no task owned | 🟢 Closed |
 | [L-72](#l-72) | 2026-12-04 | A run stopped by hand showed live for 20 minutes | 🟢 Closed |
 | [L-73](#l-73) | 2026-12-04 | A ticket between its commit and its pull request showed #null | 🟢 Closed |
+| [L-74](#l-74) | 2026-12-04 | A plan started by its script path was taken for a ticket with no plan | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -772,3 +773,16 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** GroupReport.pull_request_line shows the line only for a pull request number.
 - **Test:** `tests/harness/tickets/group/test_group_report.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-74"></a>L-74: A plan started by its script path was taken for a ticket with no plan
+
+- **Status:** 🟢 Closed
+- **Seen:** 2026-12-04, T1.47 report of 20:20, ticket-plan run wf_b0da1768-624
+- **What happened:** tickets.py watch T1.47 showed T1.47 as no plan, waiting for the person, and ended at its first
+  report while its ticket-plan run wrote TICKET.md.
+- **Cause:** LiveWorkflows.live_tickets found a workflow's runs only through the copy of their script in
+  workflows/scripts/, which a run started by scriptPath does not leave; L-70 had fixed run_tickets only.
+- **Fix:** live_tickets reads every live run and keeps those whose workflow ProgressPaths.workflow_meta names, from the
+  script copy or from the phases of the journal.
+- **Test:** `tests/harness/tickets/test_groups.py`
+- **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)
