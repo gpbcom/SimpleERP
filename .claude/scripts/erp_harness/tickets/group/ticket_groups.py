@@ -222,8 +222,8 @@ class TicketGroups:
         done = merged | finished
         running = ledger.open_tickets(main)
         planning = self.workflows.planning_tickets(main)
-        live = self.workflows.live_tickets(main, self.workflows.RUN_WORKFLOW)
-        starting = live - set(running)
+        starting = self.workflows.starting_tickets(main, set(running))
+        live = self.workflows.run_tickets(main) | starting
         tickets = rule.graph_file.graph(main)
         all_done = set(rule.done.done_tickets(main))
         found: List[GroupRow] = []

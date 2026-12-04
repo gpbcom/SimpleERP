@@ -721,7 +721,9 @@ happened, so that each problem is closed once and never met twice
 - **What happened:** For the 20 minutes the person was deciding how to go on, every P1 report said 🔄 running for T1.46
   in its Milestone section, beside 💤 no workflow run is live.
 - **Cause:** TicketGroups.rows called every open ticket running, whether its ticket-run was live or not.
-- **Fix:** An open ticket whose ticket-run is not live is ⏸️ stopped, waits for you: counted, listed with its tasks and
-  files, and in Running for, but no longer moving, so the watch ends with ✋.
+- **Fix:** An open ticket whose run is not live is ⏸️ stopped, waits for you: counted, listed with its tasks and files,
+  and in Running for, but no longer moving, so the watch ends with ✋. Its run is read from every live run's agents
+  (LiveWorkflows.run_tickets), so that a run started by its script path, which has no copy in workflows/scripts/, counts
+  as live: the first version took T1.46 for stopped while its K28 worked.
 - **Test:** `tests/harness/tickets/test_groups.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)

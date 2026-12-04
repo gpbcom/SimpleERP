@@ -319,6 +319,29 @@ class LiveWorkflows:
         self.logger.debug("%d tickets in a live %s workflow.", len(found), workflow)
         return found
 
+    def run_tickets(self, main: Path) -> Set[str]:
+        """Return the tickets a live workflow run works on, whatever its workflow and however it was started.
+
+        Args:
+            main (Path): The main checkout.
+
+        Returns:
+            Set[str]: The ticket IDs, read from the labels of each live run's agents.
+
+        Notes:
+            - **A run started by its script path counts too** (L-70): it has no copy in ``workflows/scripts/``,
+              which ``live_tickets`` reads, so its ticket was taken for stopped while its K28 worked.
+        """
+        now = time.time()
+        found: Set[str] = set()
+        for project in self.claude_projects(main):
+            for run in project.glob("*/subagents/workflows/*"):
+                ticket = self.plan_run_active(run, now) if run.is_dir() else None
+                if ticket:
+                    found.add(ticket)
+        self.logger.debug("%d tickets in a live workflow run.", len(found))
+        return found
+
     def planning_tickets(self, main: Path) -> Set[str]:
         """Return the tickets whose plan a ``ticket-plan`` workflow is writing now.
 

@@ -226,12 +226,12 @@ class TestGroups:
         assert "Waiting for the person" in report
 
     @pytest.mark.parametrize(
-        ("live", "shown"),
-        [(True, "🔄 {ticket}"), (False, "⏸️ {ticket}")],
-        ids=["its run is live", "T1.46, its run stopped"],
+        ("live", "by_path", "shown"),
+        [(True, False, "🔄 {ticket}"), (True, True, "🔄 {ticket}"), (False, False, "⏸️ {ticket}")],
+        ids=["its run is live", "T1.46, its run started by its script path is live", "T1.46, its run stopped"],
     )
     def test_an_open_ticket_is_running_only_while_its_run_is_live(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, live: bool, shown: str
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, live: bool, by_path: bool, shown: str
     ) -> None:
         main = make_repo(tmp_path)
         write_plan(main, NEXT, APPROVED)
@@ -239,6 +239,9 @@ class TestGroups:
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
         if live:
             plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0, workflow="ticket-run")
+        if by_path:
+            for script in (tmp_path / "config").glob("projects/*/*/workflows/scripts/*.js"):
+                script.unlink()
         report = run(main, "watch", PHASE, "--once").stdout
         assert shown.format(ticket=NEXT) in report
         assert ("· stopped, waits for you ·" in report) is not live
