@@ -690,7 +690,7 @@
     "T1.46"
    ],
    "external": [],
-   "area": "backend/devops, backend/models, tests/conventions, docs, AGENT.md",
+   "area": "backend/devops, backend/models, backend/platform, backend/shared, frontend/devops, tests/conventions, docs, AGENT.md",
    "size": "L"
   },
   "T2.01": {

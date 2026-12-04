@@ -113,4 +113,4 @@ The owner, on 4 December 2026, during phase P1, to be applied by
 
 ---
 
-⬅️ [D581 A service package holds only its layers and `utils/`](d581-a-service-package-holds-only-its-layers-and-utils.md) · ⬆️ [Up](README.md)
+⬅️ [D581 A service package holds only its layers and `utils/`](d581-a-service-package-holds-only-its-layers-and-utils.md) · ⬆️ [Up](README.md) · ➡️ [D583 Hyphens, not underscores, in values and file names](d583-hyphens-not-underscores-in-values-and-file-names.md)
