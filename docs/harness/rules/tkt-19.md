@@ -44,6 +44,11 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   path of a blocker's `file` belongs to a task of the plan (a convention test that found the problem), each file of
   the plan that its `problem` names becomes a blocker of its own, sent to its owner before the retry. Only a blocker
   whose problem names no file of the plan stops the run as above.
+- **A fixer keeps the interfaces the plan pins** (L-71): each fixer is given the `interface` of every task it works
+  for, and never changes what they pin (a class, a method, a module, a folder) nor brings back what the plan removed
+  to make a check pass. A check or a test it may not change that contradicts them is its blocker. A file the blocked
+  task owns itself is never taken for another task's, so such a blocker, whose problem names only the fixer's own
+  files, stops the run for a plan change instead of going back to the fixer.
 - **A blocking file that no task owns** (a configuration file, a backlog line of `pyproject.toml`) is fixed by the
   coordinator in the home once the person has approved that plan change, never by a worker, and tracked at once with `ticket_tree.py track --ticket <ID> --path
   <file>` (TKT-5), so that the verifier's clean tree and the ticket's one commit hold the fix.
@@ -100,3 +105,6 @@ path out of its task's scope (a new file, a rename target, another task's file) 
 hand-off or a fixer's new file under its own folder is not, and
 `tests/harness/workflows/blockers/test_refused_handoffs.py` fails when the task of a hand-off refused as a whole is not
 sent to the owner of its path before one retry, or not stopped for a plan change when no task owns it.
+`tests/harness/workflows/blockers/owners/test_fixer_interfaces.py` fails when a fixer is not given the interfaces of
+its tasks, or when a check that contradicts one goes back to the fixer as its own file instead of stopping the run
+for a plan change (L-71).

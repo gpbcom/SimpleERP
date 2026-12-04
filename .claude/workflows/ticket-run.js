@@ -514,9 +514,13 @@ function ownedPathOf(f) {
 // no task owns them, and the run stopped for a plan change, though its problem named a devops test that K19 owns. So when
 // no path of a blocker's file belongs to a task of the plan, each file of the plan its problem names becomes a blocker
 // of its own, sent to its owner like any other; a blocker whose problem names none stops the run as before (L-44).
+// L-71: a file the blocked task owns itself is never another task's: on T1.46 (2026-12-04) a merged fixer was blocked
+// by a convention test that contradicts the interface the plan pins, and its problem named the repository it owns, so
+// that the blocker went back to it as its own file and it undid the merge again. Only the files of other tasks count,
+// and a blocker that names none of them stops the run for a plan change.
 function ownedBlockersOf(t, result) {
   if (!result || !Array.isArray(result.blocked_by)) return result
-  const owned = f => ownersOf({ file: f }).some(o => Number.isInteger(o.wave) && o !== t)
+  const owned = f => !ownedBy(t, f) && ownersOf({ file: f }).some(o => Number.isInteger(o.wave) && o !== t)
   const blocked_by = result.blocked_by.flatMap(b => {
     if (pathsOf(b).some(owned)) return [b]
     const named = detailPathsOf({ detail: b.problem }).filter(f => namesAFile(f) && owned(f))
@@ -563,7 +567,13 @@ function mergeTasks(list) {
     id: `FIX-${uniq.map(t => t.id).join('+')}`, title: `Fix for ${uniq.map(t => t.id).join(' and ')}`, agent: uniq[0].agent,
     files: [...new Set(uniq.flatMap(t => t.files))],
     brief: `You own the files of the tasks ${uniq.map(t => t.id).join(' and ')}: fix the problems below in them.`, done_when: 'the verifier passes',
+    interfaces: uniq.flatMap(interfacesOf),
   }
+}
+// L-71: what the plan pins of the tasks a fixer works for, "<id>: <interface>", which no fix may undo.
+function interfacesOf(t) {
+  if (Array.isArray(t.interfaces)) return t.interfaces
+  return t.interface ? [`${t.id}: ${typeof t.interface === 'string' ? t.interface : JSON.stringify(t.interface)}`] : []
 }
 function groupFixes(items) {
   let groups = []
@@ -681,6 +691,17 @@ async function fixRound(items, label) {
 // K09's base classes, T1.42's K01 tests moved to a new modules/ sub-folder) no longer stops for a plan change.
 const FIX_NEW_FILES = 'A fix may also add new files, or move your own files, under the folders of your files (a new sub-folder included): ' +
   'integrate adds them to your task. Any other file goes to blocked_by (TKT-19).'
+// L-71: on T1.46 (2026-12-04) three fixers in a row made a convention test pass by undoing the merges the plan pins
+// (BudgetRepository and CopyRepository carrying their other records), because the test, which no task owned, still
+// wanted the old shape. A fixer is given the interfaces of its tasks, and a check that contradicts one is a blocker.
+function fixKeeps(t) {
+  const pinned = interfacesOf(t)
+  return pinned.length
+    ? `\nThe approved plan pins these interfaces: ${pinned.join(' | ')}. Never change what they pin (a class, a method, a module, a folder) ` +
+      'and never bring back what the plan removed, to make a check pass. When a check or a test you may not change contradicts them, ' +
+      'hand off what you did, set status to blocked and list that check\'s file in blocked_by with what in it contradicts which interface (TKT-19, L-71).'
+    : ''
+}
 async function runFixers(groups, label, extra) {
   return limited(groups, MAX_PARALLEL, g => {
     if (g.task.direct) {
@@ -689,7 +710,7 @@ async function runFixers(groups, label, extra) {
         agentType: g.task.agent, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
       }).then(r => ({ task: g.task, result: r ? { status: 'done', blocked_by: [], assumptions: [], decisions: [] } : null, direct: true }))
     }
-    return workerAgent(workerPrompt(g.task, `Fix only these problems, within your files: ${JSON.stringify(g.items)}\n${FIX_NEW_FILES}${extra ? `\n${extra}` : ''}`), {
+    return workerAgent(workerPrompt(g.task, `Fix only these problems, within your files: ${JSON.stringify(g.items)}\n${FIX_NEW_FILES}${fixKeeps(g.task)}${extra ? `\n${extra}` : ''}`), {
       agentType: g.task.agent, isolation: 'worktree', schema: RESULT, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
     }).then(r => ({ task: g.task, result: ownedBlockersOf(g.task, r) }))
   })

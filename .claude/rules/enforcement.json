@@ -537,6 +537,11 @@
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
         "what": "the milestone lines of tickets.py watch, an open ticket whose run is not live shown as ⏸️ stopped, not 🔄 running (L-70)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/stopped/test_stopped_run.py",
+        "what": "progress.py stopped --run records a run stopped by hand, so that it is no longer live in the reports nor for the start rule, and recording it again changes nothing (L-72)"
       }
     ],
     "TKT-10": [
@@ -1072,6 +1077,11 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/test_own_file_blockers.py",
         "what": "a fixer blocked only by its own files is integrated and sent those files back in the same round, before the next verifier (L-66)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/owners/test_fixer_interfaces.py",
+        "what": "a fixer is given the interfaces the plan pins for its tasks, and a check that contradicts one is a blocker that stops the run for a plan change, never sent back to the fixer as its own file (L-71)"
       }
     ],
     "TKT-20": [
