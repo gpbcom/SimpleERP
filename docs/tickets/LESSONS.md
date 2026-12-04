@@ -66,6 +66,7 @@ happened, so that each problem is closed once and never met twice
 | [L-64](#l-64) | 2026-12-04 | A blocker that named the check stopped the run for a plan change | 🟢 Closed |
 | [L-65](#l-65) | 2026-12-04 | The report lost a live run after one agent failed | 🟢 Closed |
 | [L-66](#l-66) | 2026-12-04 | A fixer blocked by its own file lost its work and its round | 🟢 Closed |
+| [L-67](#l-67) | 2026-12-04 | A working agent's time stayed at one second | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -670,3 +671,16 @@ happened, so that each problem is closed once and never met twice
   back to it once in the same round, told the file is its own (fixOwnFiles in ticket-run.js).
 - **Test:** `tests/harness/workflows/blockers/test_own_file_blockers.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-67"></a>L-67: A working agent's time stayed at one second
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_b5bc177c-8be, P1 report of 14:24
+- **What happened:** The verifier of T1.46 ran checks.py for 16 minutes, and its row in the P1 report showed 0m01s, so
+  the report broke its template (TKT-9).
+- **Cause:** An agent's time was the span between the first and the last row of its transcript, and an agent blocked in
+  one long tool call writes no row until the call returns.
+- **Fix:** A working agent's time runs from its first row to now; a finished one keeps the span of its rows
+  (run_reader.py, AgentStats.started).
+- **Test:** `tests/harness/progress/report/test_runs_section.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)

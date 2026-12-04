@@ -11,8 +11,10 @@ class AgentStats(NamedTuple):
         model (str): Its model, empty when unknown.
         used (int): Its input and output tokens.
         duration (Optional[float]): The seconds between its first and last row, ``None`` without rows.
+        started (Optional[float]): The moment of its first row, in seconds since the epoch, ``None`` without rows.
     """
 
     model: str
     used: int
     duration: Optional[float]
+    started: Optional[float] = None

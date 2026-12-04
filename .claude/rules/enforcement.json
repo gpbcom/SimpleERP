@@ -516,7 +516,7 @@
       {
         "kind": "test",
         "path": "tests/harness/progress/report/test_runs_section.py",
-        "what": "a live run's bars from its journal and state, every agent a row with blocked reasons, a stopped or silent run not live, a run whose agent waits on one long tool call live until the call times out, a run whose agent failed and is retried live with that agent ❌ (L-65), a run started by its script path read as its workflow with every step"
+        "what": "a live run's bars from its journal and state, every agent a row with blocked reasons, a stopped or silent run not live, a run whose agent waits on one long tool call live until the call times out, a run whose agent failed and is retried live with that agent ❌ (L-65), a run started by its script path read as its workflow with every step, a working agent's time running from its first row to now (L-67)"
       },
       {
         "kind": "test",

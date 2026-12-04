@@ -39,6 +39,9 @@ class RunReader:
           its result (L-62), so T1.46's run went on after one fixer failed, but the report listed it as stopped and
           showed no live run for an hour (2026-12-04, TKT-9). Only an event of another type, or one naming no agent,
           ends a run.
+        - **A working agent's time runs from its first row to now.** An agent blocked in one long tool call writes no
+          row until the call returns, so the time between its first and last row stayed at a second: T1.46's verifier
+          showed 0m01s after 16 minutes of ``checks.py`` (2026-12-04, TKT-9).
         - It reads only the run's own files (its journal, its agents' transcripts and meta files) and never a session's
         transcript, so the report shows what each agent did without reading what it said.
     """
@@ -208,7 +211,9 @@ class RunReader:
             summary = self.formatter.summarise(agent.result) if agent.done else ""
             result = " · ".join([f"⛔ blocked by {reason}" for reason in blocked] + ([summary] if summary else []))
             result = self.FAILED_RESULT if agent.failed else result
-            rows.append(RunAgent(state, str(agent.label), str(agent.phase), icon, stats.duration, stats.used, result))
+            working = state == "🔄" and stats.started is not None
+            duration = time.time() - float(stats.started or 0) if working else stats.duration
+            rows.append(RunAgent(state, str(agent.label), str(agent.phase), icon, duration, stats.used, result))
         tickets = sorted(set(self.TICKET_ID.findall(" ".join(str(agent.label) for agent in agents.values()))))
         self.logger.debug("Read the run %s: %d agents.", run.name, len(rows))
         return LiveRun(
