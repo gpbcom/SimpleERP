@@ -88,11 +88,21 @@ class TestChecksTrivy:
         build, trivy, remove = log
         image = build[build.index("-t") + 1]
         assert IMAGE.fullmatch(image)
-        assert build == ["docker", "build", "-f", DOCKERFILE, "-t", image, "."]
+        assert build == ["docker", "build", "--build-arg", build[3], "-f", DOCKERFILE, "-t", image, "."]
+        assert re.fullmatch(r"OS_PACKAGES_REFRESH=\d+-\d+", build[3])
         assert trivy == ["trivy", "image", "--severity", "HIGH,CRITICAL", "--ignore-unfixed", "--exit-code", "1", image]
         assert remove == ["docker", "image", "rm", "--force", image]
         assert verdict["passed"] == [f"docker build {FOLDER}", f"trivy {FOLDER}"]
         assert verdict["failures"] == []
+
+    def test_each_build_refreshes_the_os_packages_as_ci_does(self, tmp_path: Path) -> None:
+        (tmp_path / "first").mkdir()
+        (tmp_path / "second").mkdir()
+        first = scan(tmp_path / "first", [SOURCE])[1][0]
+        second = scan(tmp_path / "second", [SOURCE])[1][0]
+        assert first[2] == second[2] == "--build-arg"
+        assert first[3].startswith("OS_PACKAGES_REFRESH=")
+        assert first[3] != second[3]
 
     def test_the_scan_is_the_one_of_ci_s_images_job(self, tmp_path: Path) -> None:
         _, log = scan(tmp_path, [SOURCE])
