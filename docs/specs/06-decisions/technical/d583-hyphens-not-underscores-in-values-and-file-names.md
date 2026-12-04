@@ -87,4 +87,4 @@ The owner, on 4 December 2026, during phase P1, choosing the scope above, to be 
 
 ---
 
-⬅️ [D582 Folders grouped by domain in the service, storage and models layers](d582-folders-grouped-by-domain.md) · ⬆️ [Up](README.md)
+⬅️ [D582 Folders grouped by domain in the service, storage and models layers](d582-folders-grouped-by-domain.md) · ⬆️ [Up](README.md) · ➡️ [D584 No kind suffix in file names, in every layer](d584-no-kind-suffix-in-file-names.md)

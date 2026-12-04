@@ -12,11 +12,11 @@ As of 29 Nov 2026: 43 of the 688 tickets are merged. The 645 software tickets le
 | Scenario | Lanes | Review time | Working days | Built by | Review load |
 | --- | --- | --- | --- | --- | --- |
 | One ticket at a time | 1 | full | 155 | 5 Jul 2027 | 52 % |
-| 2 tickets at once | 2 | full | 105 | 23 Apr 2027 | 78 % |
-| 3 tickets at once | 3 | full | 106 | 26 Apr 2027 | 77 % |
-| 4 tickets at once | 4 | full | 106 | 26 Apr 2027 | 77 % |
+| 2 tickets at once | 2 | full | 103 | 22 Apr 2027 | 79 % |
+| 3 tickets at once | 3 | full | 105 | 23 Apr 2027 | 78 % |
+| 4 tickets at once | 4 | full | 105 | 23 Apr 2027 | 78 % |
 | 4 at once, lighter review | 4 | halved off the security-critical code | 72 | 10 Mar 2027 | 56 % |
-| 6 at once, lighter review | 6 | halved off the security-critical code | 73 | 10 Mar 2027 | 56 % |
+| 6 at once, lighter review | 6 | halved off the security-critical code | 72 | 10 Mar 2027 | 56 % |
 | Roadmap plan, the phases' own dates | | | 27 months | 16 Mar 2029 | |
 
 ```mermaid
@@ -25,9 +25,9 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %d %b
     One ticket at a time :serial, 2026-11-29, 2027-07-05
-    2 tickets at once :k2, 2026-11-29, 2027-04-23
-    3 tickets at once :k3, 2026-11-29, 2027-04-26
-    4 tickets at once :k4, 2026-11-29, 2027-04-26
+    2 tickets at once :k2, 2026-11-29, 2027-04-22
+    3 tickets at once :k3, 2026-11-29, 2027-04-23
+    4 tickets at once :k4, 2026-11-29, 2027-04-23
     4 at once lighter review :k4_light, 2026-11-29, 2027-03-10
     6 at once lighter review :k6_light, 2026-11-29, 2027-03-10
 ```
@@ -39,17 +39,17 @@ gantt
     title Phases, 4 tickets at once
     dateFormat YYYY-MM-DD
     axisFormat %d %b
-    P1 DevOps agents (29) :p1, 2026-11-30, 2027-03-30
+    P1 DevOps agents (29) :p1, 2026-11-30, 2027-03-09
     P2 Platform core (88) :p2, 2026-11-30, 2027-03-17
     P3 Platform features (95) :p3, 2026-12-08, 2027-03-31
     P4 Customers and sales (48) :p4, 2026-12-21, 2027-03-23
     P5 Purchasing and stock (35) :p5, 2026-12-21, 2027-01-18
     P6 Accounting (36) :p6, 2026-12-23, 2027-02-08
     P7 HR, projects and legal (88) :p7, 2026-12-08, 2027-03-11
-    P8 Plugins and the plugin store (72) :p8, 2026-12-24, 2027-03-11
+    P8 Plugins and the plugin store (72) :p8, 2026-12-24, 2027-03-12
     P9 Growth and insight (36) :p9, 2027-02-23, 2027-03-30
-    P10 Sectors (70) :p10, 2027-03-11, 2027-04-21
-    P11 Hosted edition services (48) :p11, 2027-03-01, 2027-04-26
+    P10 Sectors (70) :p10, 2027-03-12, 2027-04-20
+    P11 Hosted edition services (48) :p11, 2027-03-01, 2027-04-23
 ```
 
 ## <a id="dependencies"></a>⛓️ Dependencies
@@ -88,10 +88,10 @@ T2.01 › T2.12 › T2.30 › T2.40 › T2.51 › T2.60 › T3.06 › T3.16 › 
 | 6 | T1.32 T2.60 T2.61 T2.62 T2.65 T2.66 T2.75 T2.85 T3.03 T3.07 T3.15 T4.01 T4.03 T5.01 T6.02 T7.56 | 16 |
 | 7 | T1.44 T2.83 T2.84 T3.06 T3.09 T3.13 T3.18 T3.24 T3.25 T3.36 T4.02 T5.02 T5.10 T6.03 T6.04 T6.08 T6.10 T6.12 T8.61 T11.01 | 20 |
 | 8 | T1.45 T1.46 T3.01 T3.08 T3.10 T3.11 T3.16 T3.17 T3.29 T3.30 T3.40 T3.41 T3.42 T3.48 T3.53 T3.54 T4.08 T5.04 T5.12 T6.06 T6.17 T6.24 T7.09 T7.11 T8.62 T8.63 T8.65 T11.03 T11.06 | 29 |
-| 9 | T1.26 T1.28 T1.29 T1.30 T1.36 T1.47 T3.12 T3.14 T3.19 T3.20 T3.21 T3.22 T3.23 T3.26 T3.27 T3.28 T3.33 T3.38 T3.39 T3.47 T3.49 T3.60 T3.63 T3.64 T3.65 T3.66 T3.71 T5.08 T8.64 T8.66 T8.67 T11.07 T11.12 | 33 |
-| 10 | T1.27 T1.31 T3.31 T3.32 T3.34 T3.35 T3.37 T3.44 T3.45 T3.46 T3.51 T3.52 T3.57 T3.59 T3.61 T3.74 T3.82 T3.83 T3.85 T8.68 T8.69 T8.70 T11.20 T11.34 | 24 |
-| 11 | T1.35 T3.43 T3.50 T3.55 T3.56 T3.58 T3.62 T3.67 T3.69 T3.70 T3.75 T3.76 T3.77 T3.78 T3.80 T3.87 T3.90 T3.93 T5.19 T6.11 T7.05 T9.01 T9.05 T11.17 T11.21 T11.22 T11.35 | 27 |
-| 12 | T3.68 T3.72 T3.73 T3.79 T3.81 T3.86 T3.88 T3.89 T3.91 T3.92 T3.94 T7.06 T7.10 T7.13 T7.21 T7.22 T7.31 T7.33 T7.36 T7.42 T7.44 T9.03 T9.07 T9.17 | 24 |
+| 9 | T1.36 T1.47 T3.12 T3.14 T3.19 T3.20 T3.21 T3.22 T3.23 T3.26 T3.27 T3.28 T3.33 T3.38 T3.39 T3.47 T3.49 T3.60 T3.63 T3.64 T3.65 T3.66 T3.71 T5.08 T8.64 T8.66 T8.67 T11.07 T11.12 | 29 |
+| 10 | T1.26 T1.28 T1.29 T1.30 T3.31 T3.32 T3.34 T3.35 T3.37 T3.44 T3.45 T3.46 T3.51 T3.52 T3.57 T3.59 T3.61 T3.74 T3.82 T3.83 T3.85 T8.68 T8.69 T8.70 T11.20 T11.34 | 26 |
+| 11 | T1.27 T1.31 T3.43 T3.50 T3.55 T3.56 T3.58 T3.62 T3.67 T3.69 T3.70 T3.75 T3.76 T3.77 T3.78 T3.80 T3.87 T3.90 T3.93 T5.19 T6.11 T7.05 T9.01 T9.05 T11.17 T11.21 T11.22 T11.35 | 28 |
+| 12 | T1.35 T3.68 T3.72 T3.73 T3.79 T3.81 T3.86 T3.88 T3.89 T3.91 T3.92 T3.94 T7.06 T7.10 T7.13 T7.21 T7.22 T7.31 T7.33 T7.36 T7.42 T7.44 T9.03 T9.07 T9.17 | 25 |
 | 13 | T3.84 T4.05 T7.12 T7.15 T7.23 T7.24 T7.27 T7.28 T7.37 T7.61 T9.06 T9.11 | 12 |
 | 14 | T3.95 T4.06 T4.07 T4.09 T4.12 T5.03 T5.09 T7.07 T7.08 T7.16 T7.18 T7.25 T7.29 T7.32 T7.35 T7.43 T7.45 T9.18 T9.19 T9.20 | 20 |
 | 15 | T4.10 T4.11 T4.13 T5.05 T5.23 T7.17 T7.30 T7.34 T7.38 T7.39 T7.41 T7.46 T7.47 T7.54 T7.57 | 15 |
@@ -134,7 +134,7 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %b %Y
     section Software
-    645 tickets, 4 at once :sw, 2026-11-29, 2027-04-26
+    645 tickets, 4 at once :sw, 2026-11-29, 2027-04-23
 ```
 
 | Item | Date | Tickets waiting for it | Tickets after it |
