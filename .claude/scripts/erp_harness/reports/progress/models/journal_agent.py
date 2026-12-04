@@ -17,6 +17,7 @@ class JournalAgent:
         agent_id (JsonTypes.Value): The identifier of its transcript.
         done (bool): Whether its result came back.
         result (JsonTypes.Value): Its result, ``None`` until it is done.
+        failed (bool): Whether it failed: the journal wrote ``failed`` for it, and the workflow retries it or stops.
     """
 
     label: JsonTypes.Value
@@ -24,3 +25,4 @@ class JournalAgent:
     agent_id: JsonTypes.Value
     done: bool
     result: JsonTypes.Value
+    failed: bool = False

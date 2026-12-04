@@ -99,3 +99,31 @@ class TestRunsSection:
         text = section_text(main, tmp_path / "config")
         assert ("no workflow run is live" not in text) is live
         assert (RUN_ID in LiveWorkflows().running_runs(main)) is live
+
+    def test_a_run_whose_agent_failed_and_is_retried_stays_live(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        running_ticket(main, ["K01"], [])
+        events = [
+            started("a1", "K01 implementer", "Waves"),
+            {"type": "failed", "key": "a1", "agentId": "a1"},
+            started("a2", "K01 implementer (retry)", "Waves"),
+        ]
+        a_ticket_run(tmp_path / "config", main, events)
+        text = section_text(main, tmp_path / "config")
+        assert "no workflow run is live" not in text
+        assert "| ❌ | T9.01 K01 implementer |" in text
+        assert "| 🔄 | T9.01 K01 implementer (retry) |" in text
+        assert RUN_ID in LiveWorkflows().running_runs(main)
+
+    def test_a_run_started_by_its_script_path_is_read_as_its_workflow_with_every_step(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        running_ticket(main, ["K01"], [])
+        run = a_ticket_run(tmp_path / "config", main, gate_done_verify_running())
+        (run.parents[2] / "workflows" / "scripts" / f"ticket-run-{RUN_ID}.js").unlink()
+        text = section_text(main, tmp_path / "config")
+        assert f"· ticket-run · run {RUN_ID}" in text
+        assert "1/5 done, now Verify" in text
