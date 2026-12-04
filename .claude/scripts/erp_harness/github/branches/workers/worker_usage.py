@@ -10,6 +10,7 @@ from typing import ClassVar, Optional, Set, Tuple
 from erp_harness.github.branches.models.worker_use import WorkerUse
 from erp_harness.tickets.start.live_workflows import LiveWorkflows
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
+from erp_harness.tickets.tree.git.worker_continuation import WorkerContinuation
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
 
 
@@ -21,11 +22,13 @@ class WorkerUsage:
         git (TicketGit): Runs git.
         states (TicketStates): Finds the hand-offs of each open ticket.
         workflows (LiveWorkflows): Tells the workflow runs that still run.
+        continuation (WorkerContinuation): Finds the worktrees the open tickets' unfinished tasks continue from.
         logger (Logger): Logger instance.
 
     Notes:
         - **A worker's branch is kept only while its worktree is in use**: Claude Code locks the worktree while its
-          agent runs, its workflow run still runs, or a pending hand-off of an open ticket names it. Before, every
+          agent runs, its workflow run still runs, a pending hand-off of an open ticket names it, or it is the last
+          worktree of an open ticket's unfinished task, which the next attempt continues from (TKT-11). Before, every
           worker's branch was kept while any ticket was open, and tickets are almost always open: the main checkout
           held about 110 worktrees of finished runs.
         - It is read once per classification, not once per branch: the journals of every run are read here.
@@ -38,6 +41,7 @@ class WorkerUsage:
         git: Optional[TicketGit] = None,
         states: Optional[TicketStates] = None,
         workflows: Optional[LiveWorkflows] = None,
+        continuation: Optional[WorkerContinuation] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the reading.
@@ -46,11 +50,14 @@ class WorkerUsage:
             git (Optional[TicketGit]): Runs git. Defaults to a new one.
             states (Optional[TicketStates]): Finds the hand-offs. Defaults to one on ``git``.
             workflows (Optional[LiveWorkflows]): Tells the runs that still run. Defaults to a new one.
+            continuation (Optional[WorkerContinuation]): Finds the unfinished tasks' worktrees. Defaults to one on
+                ``git``.
             logger (Optional[Logger]): Logger instance.
         """
         self.git = git if git else TicketGit()
         self.states = states if states else TicketStates(self.git)
         self.workflows = workflows if workflows else LiveWorkflows()
+        self.continuation = continuation if continuation else WorkerContinuation(self.git, states=self.states)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -117,20 +124,24 @@ class WorkerUsage:
             open_ids (Set[str]): The tickets that are open.
 
         Returns:
-            WorkerUse: The locked worktrees, the runs that still run and the pending hand-offs.
+            WorkerUse: The locked worktrees, the runs that still run, the pending hand-offs and the worktrees of the
+            unfinished tasks.
         """
         trees, branches = self._hand_offs(main, open_ids)
+        continued = {tree for ticket in sorted(open_ids) for tree in self.continuation.unfinished_workers(main, ticket)}
         use = WorkerUse(
             locked=frozenset(self._locked(main)),
             runs=frozenset(self.workflows.running_runs(main)),
             handed_off_trees=frozenset(trees),
             handed_off_branches=frozenset(branches),
             tickets_open=bool(open_ids),
+            continued_trees=frozenset(continued),
         )
         self.logger.debug(
-            "%d locked worktrees, %d runs that still run, %d hand-offs pending.",
+            "%d locked worktrees, %d runs that still run, %d hand-offs pending, %d unfinished tasks' worktrees.",
             len(use.locked),
             len(use.runs),
             len(trees),
+            len(continued),
         )
         return use

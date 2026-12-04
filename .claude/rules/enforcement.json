@@ -1045,8 +1045,13 @@
       },
       {
         "kind": "test",
-        "path": "tests/harness/workflows/blockers/test_glob_owners.py",
+        "path": "tests/harness/workflows/blockers/owners/test_glob_owners.py",
         "what": "a blocking file under a task's files glob has that task as its owner: a later wave's counts the blocked task as done (L-37), an earlier wave's gets a fix, a sibling folder still stops the run (L-61)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/owners/test_checker_blockers.py",
+        "what": "a blocker that names only a check goes to the owner of the file its problem names, not to a plan-change stop"
       }
     ],
     "TKT-20": [
@@ -1209,6 +1214,11 @@
         "kind": "script",
         "path": ".claude/scripts/erp_harness/github/branches/branch_classifier.py",
         "what": "gives every branch its verdict; deletes only merged, integrated or superseded ones, after a backup bundle"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/erp_harness/github/branches/workers/worker_usage.py",
+        "what": "keeps a worker's worktree while it is locked, its run runs, a pending hand-off names it, or it is the last worktree of an open ticket's unfinished task (TKT-11)"
       },
       {
         "kind": "script",

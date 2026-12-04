@@ -9,7 +9,7 @@ import pytest
 from erp_harness.github.branches.models.worker_use import WorkerUse
 from erp_harness.tickets.start.live_workflows import LiveWorkflows
 from tests.harness.tickets.helpers import NEXT, git, lines, make_repo, open_ticket
-from tests.harness.tickets.sync.helpers import OTHER_RUN, RUN, tickets, worker, workflow_run
+from tests.harness.tickets.sync.helpers import OTHER_RUN, RUN, mark, tickets, worker, workflow_run
 
 BACKUP_REFS = "refs/erp-backup/"
 
@@ -86,6 +86,41 @@ class TestWorkerBranches:
         assert tickets(main, main, "prune").returncode == 0
         assert tree.exists()
 
+    def test_the_worktree_of_an_open_tickets_unfinished_task_is_kept_after_its_run_ends(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        open_ticket(main, NEXT)
+        workflow_run(main, RUN, running=False)
+        tree = worker(main, RUN, 6)
+        mark(tree, NEXT, "FIX-K01+K02")
+        assert "its task is unfinished" in verdict(main, f"worktree-{RUN}-6")
+        assert tickets(main, main, "prune").returncode == 0
+        assert f"worktree-{RUN}-6" in local_branches(main)
+        assert (tree / "work.txt").read_text(encoding="utf-8") == "uncommitted\n"
+
+    def test_only_the_last_worktree_of_an_unfinished_task_is_kept(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        open_ticket(main, NEXT)
+        workflow_run(main, RUN, running=False)
+        older, last = worker(main, RUN, 7), worker(main, RUN, 8)
+        mark(older, NEXT, "K02", age_s=600)
+        mark(last, NEXT, "K02")
+        assert tickets(main, main, "prune").returncode == 0
+        assert not older.exists()
+        assert last.exists()
+
+    def test_the_worktree_of_an_integrated_task_or_a_closed_ticket_is_pruned(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        open_ticket(main, NEXT)
+        state = main / ".git" / "erp" / NEXT / "state.json"
+        state.write_text(json.dumps({**json.loads(state.read_text(encoding="utf-8")), "integrated": ["K01"]}))
+        workflow_run(main, RUN, running=False)
+        done, closed = worker(main, RUN, 9), worker(main, RUN, 10)
+        mark(done, NEXT, "K01")
+        mark(closed, "T9.99", "K03")
+        assert tickets(main, main, "prune").returncode == 0
+        assert not done.exists()
+        assert not closed.exists()
+
     def test_a_worker_whose_name_carries_no_run_keeps_the_rule_of_before(self, tmp_path: Path) -> None:
         main = make_repo(tmp_path)
         open_ticket(main, NEXT)
@@ -107,7 +142,18 @@ class TestWorkerBranches:
 
     def test_the_use_of_a_worker_names_its_reason(self, tmp_path: Path) -> None:
         tree = tmp_path / "tree"
-        use = WorkerUse(frozenset({tree.resolve()}), frozenset({RUN}), frozenset(), frozenset({"worktree-x"}), True)
+        kept = tmp_path / "kept"
+        use = WorkerUse(
+            frozenset({tree.resolve()}),
+            frozenset({RUN}),
+            frozenset(),
+            frozenset({"worktree-x"}),
+            True,
+            frozenset({kept}),
+        )
+        assert use.reason(f"worktree-{OTHER_RUN}-2", kept) == (
+            "its task is unfinished: the next attempt continues from its work"
+        )
         assert use.reason(f"worktree-{OTHER_RUN}-1", tree) == "its worktree is locked: its agent runs"
         assert use.reason("worktree-x", None) == "its hand-off waits to be integrated"
         assert use.reason(f"worktree-{RUN}-7", None) == f"its workflow run {RUN} still runs"

@@ -73,3 +73,14 @@ def head_of(main: Path, branch: str) -> str:
 
 def holds(main: Path, branch: str, ref: str) -> bool:
     return subprocess.run(["git", "merge-base", "--is-ancestor", ref, branch], cwd=main, check=False).returncode == 0
+
+
+def mark(tree: Path, ticket: str, task: str, age_s: int = 0) -> None:
+    """Write the markers ``ticket_tree.py start --task`` leaves in a worker's git directory, started ``age_s`` ago."""
+    folder = Path(git(tree, "rev-parse", "--absolute-git-dir"))
+    (folder / "erp-ticket").write_text(ticket + "\n", encoding="utf-8")
+    (folder / "erp-task").write_text(task + "\n", encoding="utf-8")
+    base = folder / "erp-base-tree"
+    base.write_text(git(tree, "rev-parse", "HEAD^{tree}") + "\n", encoding="utf-8")
+    moment = time.time() - age_s
+    os.utime(base, (moment, moment))

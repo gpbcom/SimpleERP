@@ -19,10 +19,15 @@ class WorkerUse:
         handed_off_trees (FrozenSet[Path]): The worktrees a pending hand-off of an open ticket names, resolved.
         handed_off_branches (FrozenSet[str]): The branches a pending hand-off of an open ticket names.
         tickets_open (bool): Whether a ticket is open.
+        continued_trees (FrozenSet[Path]): The worktrees a new attempt of an open ticket's unfinished task continues
+            from, resolved (``WorkerContinuation.unfinished_workers``).
 
     Notes:
         - A worker's branch whose name carries no run ID, as before the runs named their worktrees, keeps the rule of
           before: it is in use while a ticket is open.
+        - **The worktree of a worker that ended without its hand-off is kept while its task is unfinished** (TKT-11,
+          TKT-25): neither locked nor named by a hand-off, and its run over, it was judged merged and pruned, though it
+          held the only copy of the work the next attempt continues from.
     """
 
     RUN_IN_BRANCH: ClassVar[re.Pattern[str]] = re.compile(r"^worktree-(wf_[0-9a-f]+-[0-9a-f]+)-\d+$")
@@ -32,6 +37,7 @@ class WorkerUse:
     handed_off_trees: FrozenSet[Path]
     handed_off_branches: FrozenSet[str]
     tickets_open: bool
+    continued_trees: FrozenSet[Path] = frozenset()
 
     ############################
     # Publicly Exposed Methods #
@@ -52,6 +58,8 @@ class WorkerUse:
             return "its worktree is locked: its agent runs"
         if branch in self.handed_off_branches or (tree is not None and tree in self.handed_off_trees):
             return "its hand-off waits to be integrated"
+        if tree is not None and tree in self.continued_trees:
+            return "its task is unfinished: the next attempt continues from its work"
         found = self.RUN_IN_BRANCH.match(branch)
         if found is None:
             return "a ticket is open: its workers may be running" if self.tickets_open else None

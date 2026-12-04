@@ -40,6 +40,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   each such file, the task it blocks and the worker's problem, and `next` naming the plan change: a task that owns
   the file, or a brief that no longer needs it, approved by the person and recorded in 📝 Events with
   `progress.py event` before `/ticket-run <ID>` again (TKT-11).
+- **A blocker that names the check, not the file, goes to the owner of the file its problem names** (L-64): when no
+  path of a blocker's `file` belongs to a task of the plan (a convention test that found the problem), each file of
+  the plan that its `problem` names becomes a blocker of its own, sent to its owner before the retry. Only a blocker
+  whose problem names no file of the plan stops the run as above.
 - **A blocking file that no task owns** (a configuration file, a backlog line of `pyproject.toml`) is fixed by the
   coordinator in the home once the person has approved that plan change, never by a worker, and tracked at once with `ticket_tree.py track --ticket <ID> --path
   <file>` (TKT-5), so that the verifier's clean tree and the ticket's one commit hold the fix.
@@ -78,10 +82,12 @@ hook; `tests/harness/ticket_tree/track/test_ticket_tree_track.py` fails when a c
 misses the verifier's clean tree or the commit, or when `track` takes a file another open ticket holds;
 `tests/harness/workflows/blockers/test_unowned_blockers.py` fails when a task blocked by a file no task owns is
 retried, or when the stop does not name the file, the task, the problem and the plan change to approve;
+`tests/harness/workflows/blockers/owners/test_checker_blockers.py` fails when a blocker that names only a check stops the run
+though its problem names a file of the plan;
 `tests/harness/workflows/blockers/test_fix_round_blockers.py` fails when the owner of a file that blocks a fixer of a
 verify round is not given a fix agent in that round before the fixer's retry and the next verifier, when a file no
 task owns gets one, or when a fixer blocked by a file no task owns does not stop the run for a plan change before the
-next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py` fails when a path a task creates or moves under its own glob is refused, or when the glob covers a sibling folder (L-60); `tests/harness/workflows/blockers/test_glob_owners.py` fails when a blocking file under a later wave's glob stops the run instead of counting the task done, or one under an earlier wave's glob does not reach its owner (L-61); `tests/harness/plan_paths/test_plan_file_globs.py` fails when an entry covers a path beside it or misses one it matches; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
+next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glob_files.py` fails when a path a task creates or moves under its own glob is refused, or when the glob covers a sibling folder (L-60); `tests/harness/workflows/blockers/owners/test_glob_owners.py` fails when a blocking file under a later wave's glob stops the run instead of counting the task done, or one under an earlier wave's glob does not reach its owner (L-61); `tests/harness/plan_paths/test_plan_file_globs.py` fails when an entry covers a path beside it or misses one it matches; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py` fails when a fixer's new
 file under its task's folder, or its files moved to a new sub-folder, is not integrated, appended to its task in
 `PLAN.md` (still passing `check_plan.py` and `plan.py check`, still approved) and written in 📝 Events once, or when
 a new path outside the task's folders, a file of another task or a path another open ticket holds is applied;
