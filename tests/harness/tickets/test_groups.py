@@ -199,12 +199,13 @@ class TestGroups:
         assert headings[0].startswith(f"# 📋 {PHASE} report · 🕒 ")
         assert [heading.split(" ", 2)[2] for heading in headings[1:]] == SECTION_NAMES
 
+    @pytest.mark.parametrize("by_path", [False, True], ids=["started by name", "L-74, started by its script path"])
     def test_watch_keeps_going_while_the_plans_of_the_group_are_written(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, by_path: bool
     ) -> None:
         main = make_repo(tmp_path)
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
-        plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0)
+        plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0, by_path=by_path)
         report = run(main, "watch", PHASE, "--once").stdout
         assert f"🛠️ {NEXT}" in report
         assert "plan being written" in report
@@ -247,14 +248,15 @@ class TestGroups:
         assert ("· stopped, waits for you ·" in report) is not live
         assert ("🔄 running 1" in report) is live
 
+    @pytest.mark.parametrize("by_path", [False, True], ids=["started by name", "L-74, started by its script path"])
     def test_a_ticket_whose_run_is_at_its_gate_is_running_and_holds_its_area(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, by_path: bool
     ) -> None:
         main = make_repo(tmp_path)
         write_plan(main, NEXT, APPROVED)
         write_plan(main, SAME_AREA, APPROVED)
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
-        plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0, workflow="ticket-run")
+        plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0, workflow="ticket-run", by_path=by_path)
         report = run(main, "watch", PHASE, "--once").stdout
         assert f"🔄 {NEXT}" in report
         assert "CAN START" not in report

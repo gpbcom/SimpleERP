@@ -547,6 +547,11 @@
         "kind": "test",
         "path": "tests/harness/tickets/group/test_group_report.py",
         "what": "a finished ticket's pull request line shows its number and its checks, and nothing while its branch has no open pull request, never #null (L-73)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/test_groups.py",
+        "what": "a ticket-plan or ticket-run started by its script path counts as live: watch shows the plan being written and keeps going, and the ticket at its gate holds its area (L-74)"
       }
     ],
     "TKT-10": [
