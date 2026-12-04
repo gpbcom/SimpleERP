@@ -225,6 +225,25 @@ class TestGroups:
         assert f"⬜ {NEXT}" in report
         assert "Waiting for the person" in report
 
+    @pytest.mark.parametrize(
+        ("live", "shown"),
+        [(True, "🔄 {ticket}"), (False, "⏸️ {ticket}")],
+        ids=["its run is live", "T1.46, its run stopped"],
+    )
+    def test_an_open_ticket_is_running_only_while_its_run_is_live(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, live: bool, shown: str
+    ) -> None:
+        main = make_repo(tmp_path)
+        write_plan(main, NEXT, APPROVED)
+        open_ticket(main, NEXT)
+        monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+        if live:
+            plan_run(tmp_path / "config", main, NEXT, returned=False, age_s=0, workflow="ticket-run")
+        report = run(main, "watch", PHASE, "--once").stdout
+        assert shown.format(ticket=NEXT) in report
+        assert ("· stopped, waits for you ·" in report) is not live
+        assert ("🔄 running 1" in report) is live
+
     def test_a_ticket_whose_run_is_at_its_gate_is_running_and_holds_its_area(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:

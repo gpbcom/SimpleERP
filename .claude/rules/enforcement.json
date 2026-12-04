@@ -532,6 +532,11 @@
         "kind": "test",
         "path": "tests/harness/progress/report/test_worktrees_section.py",
         "what": "caches are no edit, the pull requests with their CI counts from gh pr checks, only the repository's own clean trees and task worktrees hidden"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/test_groups.py",
+        "what": "the milestone lines of tickets.py watch, an open ticket whose run is not live shown as ⏸️ stopped, not 🔄 running (L-70)"
       }
     ],
     "TKT-10": [

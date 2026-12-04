@@ -56,6 +56,7 @@ not say why, or a stopped run is listed as live, or a run whose agent waits on o
 started by its script path is not read as its workflow with every step and its timings, or a working agent
 blocked in one long tool call does not show the time since it started (L-67); when a failing milestone or an
 offline `gh` costs more than its one ⚠️ line, or stops the sections after it; when a cache counts as the last edit
-of a worktree; when the usage line shows without `ERP_USAGE_CACHE`, or not with it. `tests/harness/tickets/test_groups.py` checks the milestone lines of
-`tickets.py watch` (`▶️ CAN START`, 🛠️ plan being written, ✋ waiting for the person). The conversation shows the
-whole report at least every 2 minutes for the whole run.
+of a worktree; when the usage line shows without `ERP_USAGE_CACHE`, or not with it.
+`tests/harness/tickets/test_groups.py` checks the milestone lines of `tickets.py watch` (`▶️ CAN START`, 🛠️ plan
+being written, ✋ waiting for the person, and ⏸️ stopped for an open ticket whose run is not live, L-70). The
+conversation shows the whole report at least every 2 minutes for the whole run.

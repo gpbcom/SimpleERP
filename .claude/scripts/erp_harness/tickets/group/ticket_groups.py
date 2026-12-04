@@ -209,8 +209,11 @@ class TicketGroups:
             List[GroupRow]: One row per ticket, in order.
 
         Notes:
-            A ticket held back only by an earlier ticket of the group that may start gets a note for the person: the
-            two cannot start together, and once the earlier one runs, ``check`` refuses this one as well.
+            - **An open ticket whose ``ticket-run`` is not live is stopped, not running** (L-70): on 2026-12-04 T1.46's
+              run stopped at its last verifier round, and every report said "🔄 running" for the 20 minutes the
+              person was deciding, beside "💤 no workflow run is live".
+            - A ticket held back only by an earlier ticket of the group that may start gets a note for the person: the
+              two cannot start together, and once the earlier one runs, ``check`` refuses this one as well.
         """
         rule, ledger = self.rule, self.rule.ledger
         ref = ledger.develop_ref(main, fetch=True)
@@ -219,7 +222,8 @@ class TicketGroups:
         done = merged | finished
         running = ledger.open_tickets(main)
         planning = self.workflows.planning_tickets(main)
-        starting = self.workflows.starting_tickets(main, set(running))
+        live = self.workflows.live_tickets(main, self.workflows.RUN_WORKFLOW)
+        starting = live - set(running)
         tickets = rule.graph_file.graph(main)
         all_done = set(rule.done.done_tickets(main))
         found: List[GroupRow] = []
@@ -229,8 +233,10 @@ class TicketGroups:
                 state = "merged"
             elif ticket in finished:
                 state = "review"
+            elif ticket in running and rule.plans.plan_state(main, ticket) == "code_review":
+                state = "code_review"
             elif ticket in running:
-                state = "code_review" if rule.plans.plan_state(main, ticket) == "code_review" else "running"
+                state = "running" if ticket in live else "stopped"
             elif ticket in starting:
                 state = "running"
             else:

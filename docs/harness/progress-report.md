@@ -55,8 +55,8 @@ or a table row, so that Markdown never runs two lines into one.
 | Header | `# 📋 <milestone> report · 🕒 HH:MM` | The references, or the phase of the run's ticket |
 | 🧭 Milestone | 🏁 bar of the tickets done of the group, done/total, left | `TicketGroups.members` (every ticket, done ones included) and `resolve` (the ones left) |
 | | 🗺️ the tickets of the roadmap's phase that the board does not hold under it (added to the ticket graph after `board.py bootstrap`), so not counted | `TicketGroups.off_board` and the ticket graph |
-| | 📊 counts: 🔄 running · 🔍 awaits your code review · 👀 in review (PR in CI) · ✅ approved · 📝 plan awaits approval · 🛠️ plan being written · ⬜ no plan | `TicketGroups.rows`, the one answer of `resolve`, `next` and `watch` |
-| | One line per ticket not approved nor done: its title, 🧩 plan tasks integrated and 📄 files for a running one, its pull request and checks for one in review, ⛓️ what it waits for, 🗂️ its areas | The rows, `PLAN.md`, the ticket's state, `gh` |
+| | 📊 counts: 🔄 running · ⏸️ stopped, waits for you (open, its run not live) · 🔍 awaits your code review · 👀 in review (PR in CI) · ✅ approved · 📝 plan awaits approval · 🛠️ plan being written · ⬜ no plan | `TicketGroups.rows`, the one answer of `resolve`, `next` and `watch` |
+| | One line per ticket not approved nor done: its title, 🧩 plan tasks integrated and 📄 files for a running or stopped one, its pull request and checks for one in review, ⛓️ what it waits for, 🗂️ its areas | The rows, `PLAN.md`, the ticket's state, `gh` |
 | | `▶️ CAN START <ID>`, one per ticket that may start (`/issue-run` starts a run on each), or `▶️ nothing may start now` | The rows |
 | | 📊 weekly usage, only when `ERP_USAGE_CACHE` is set | The file it names |
 | | 🏁 every ticket merged, or ✋ waiting for the person | The rows |
@@ -132,7 +132,7 @@ area lock, a pull request, the usage file set):
 
 - 🏁 Milestone 🟦🟦🟦▫️▫️▫️▫️▫️▫️▫️ 25% · 1/4 tickets done · ⏳ 3 left
 - 🗺️ T9.04 is in the roadmap but not under P9 on the board, so not counted: python3 .claude/scripts/github/board.py bootstrap adds it.
-- 📊 🔄 running 1 · 🔍 awaits your code review 0 · 👀 in review 0 · ✅ approved 1 · 📝 plan awaits approval 0 · 🛠️ plan being written 0 · ⬜ no plan 1
+- 📊 🔄 running 1 · ⏸️ stopped, waits for you 0 · 🔍 awaits your code review 0 · 👀 in review 0 · ✅ approved 1 · 📝 plan awaits approval 0 · 🛠️ plan being written 0 · ⬜ no plan 1
 - 🔄 T9.01  Marketing service, social accounts and brand kit · running · 🧩 2/3 tasks · 📄 1 files · 🗂️ backend/services/sales
 - ⬜ T9.03  Post composer and approval · no plan · ⛓️ waits for T9.01 · 🗂️ infra/terraform
 - ▶️ nothing may start now

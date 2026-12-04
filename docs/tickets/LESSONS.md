@@ -69,6 +69,7 @@ happened, so that each problem is closed once and never met twice
 | [L-67](#l-67) | 2026-12-04 | A working agent's time stayed at one second | 🟢 Closed |
 | [L-68](#l-68) | 2026-12-04 | The local image scan reused a cached OS package upgrade | 🟢 Closed |
 | [L-69](#l-69) | 2026-12-04 | Fixers undid a merge the plan pins and deleted its tests | 🟢 Closed |
+| [L-70](#l-70) | 2026-12-04 | A stopped ticket showed as running | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -712,3 +713,15 @@ happened, so that each problem is closed once and never met twice
   under a glob of the hand-off's own task.
 - **Test:** `tests/harness/ticket_tree/fixer_files/test_ticket_tree_tests_first.py`
 - **Rule:** [TKT-4](../../.claude/rules/tickets.md#tkt-4)
+
+### <a id="l-70"></a>L-70: A stopped ticket showed as running
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_b5bc177c-8be, after its stop at verifier round 3
+- **What happened:** For the 20 minutes the person was deciding how to go on, every P1 report said 🔄 running for T1.46
+  in its Milestone section, beside 💤 no workflow run is live.
+- **Cause:** TicketGroups.rows called every open ticket running, whether its ticket-run was live or not.
+- **Fix:** An open ticket whose ticket-run is not live is ⏸️ stopped, waits for you: counted, listed with its tasks and
+  files, and in Running for, but no longer moving, so the watch ends with ✋.
+- **Test:** `tests/harness/tickets/test_groups.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
