@@ -586,6 +586,26 @@
         "kind": "test",
         "path": "tests/harness/ticket_tree/fixer_files/test_ticket_tree_fixer_files.py",
         "what": "a path a fixer added under its task's folders keeps PLAN.md passing check_plan.py and plan.py check, still approved, with no stop for a plan change"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "start --task carries into a new worker the work an earlier attempt of the task left (its worktree handed off again, its pending hand-off applied, printed under continued); the new worker's hand-off replaces the pending one, so integrate applies it once (L-62)"
+      },
+      {
+        "kind": "workflow",
+        "path": ".claude/workflows/ticket-run.js",
+        "what": "a worker or fixer whose agent ends without its result is a task not finished, retried once from its last hand-off; a retry that ends the same way stops the run with stopped and next, never an exception; every worker starts with --task and hands off after each coherent batch; mergeTasks sorts a fix task's tasks in plan order, so its FIX ID is stable (L-62)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/continuation/test_ticket_tree_continuation.py",
+        "what": "a retry continues from the last hand-off and the files changed after it, even with no hand-off; the continued hand-off replaces the pending one and is integrated once; an integrated task starts from the ticket's work only; a hand-off that no longer applies is kept for the worker to read"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/unfinished/test_unfinished_workers.py",
+        "what": "a wave worker or a fixer that ends without its result is retried once, in the same round for a fixer, and the run goes on; a second end stops the run with stopped and next before the next verifier; every worker starts with --task and hands off after each batch (L-62); the same owners named in another order make the same FIX ID"
       }
     ],
     "TKT-12": [

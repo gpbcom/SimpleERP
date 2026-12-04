@@ -61,6 +61,7 @@ happened, so that each problem is closed once and never met twice
 | [L-59](#l-59) | 2026-12-03 | The stale-plan-path gate refused what a task creates under its glob | 🟢 Closed |
 | [L-60](#l-60) | 2026-12-03 | Integrate refused what a task creates under its glob | 🟢 Closed |
 | [L-61](#l-61) | 2026-12-04 | The workflow found no owner for a file under a task's glob | 🟢 Closed |
+| [L-62](#l-62) | 2026-12-04 | A fixer that ran out of context failed the whole run and lost its work | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -583,3 +584,26 @@ happened, so that each problem is closed once and never met twice
   owner.
 - **Test:** `tests/harness/workflows/blockers/test_glob_owners.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-62"></a>L-62: A fixer that ran out of context failed the whole run and lost its work
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, four runs, 2026-12-04
+- **What happened:** A fix task merged from the files of ten tasks (FIX-K20+K21+K22+K13+K16+K17+K19+K23+K10+K03) worked
+  for hours, then ended without calling StructuredOutput at about 180k to 210k tokens. The Workflow runtime threw and
+  the whole run failed. Each fresh run started the fixer again from the integrated work, redid the same work and ran out
+  again; only resuming the workflow, which reused the same worktree, made progress.
+- **Cause:** ticket-run.js awaited each worker and fixer agent call bare, so a call that threw ended the run, and its
+  retries never ran. A worker handed off only at its end, and ticket_tree.py start copied only the integrated work, so
+  the work of an attempt that ended early stayed in its worktree.
+- **Fix:** workerAgent in ticket-run.js takes a worker or fixer that ends without its result as a task not finished: the
+  wave retries it once, a fix round retries it once at once, and a retry that ends the same way stops the run with
+  stopped and next. Every worker starts with start --task and hands off after each coherent batch of changes; start
+  --task hands the earlier attempt's worktree off again and applies the task's pending hand-off on top of the ticket's
+  work, and the new hand-off replaces it, so integrate applies it once. mergeTasks sorts the tasks of a fix task in plan
+  order (K03 before K10, other IDs after by string), its agent the first one's, so the same owners always make the same
+  FIX ID and a fresh run finds the earlier fixer's hand-off: the two runs of T1.46 had named the same ten owners
+  FIX-K20+K21+...+K03 and FIX-K13+K16+...+K03.
+- **Test:** `tests/harness/workflows/unfinished/test_unfinished_workers.py`,
+  `tests/harness/ticket_tree/continuation/test_ticket_tree_continuation.py`
+- **Rule:** [TKT-11](../../.claude/rules/tickets.md#tkt-11)

@@ -5,7 +5,8 @@ function with ``agent``, ``log`` and ``phase`` replaced: each agent answers from
 a batched command line as the shell would, step by step, from the outputs and exit codes the test gives, skipping a
 step whose ``when`` guard names a step that failed. It returns the workflow's result, every agent call and every log.
 ``replies`` replaces the runner's first answers, one per runner call, so that a test can make a runner report nothing:
-``"shell"`` in it answers as the shell would.
+``"shell"`` in it answers as the shell would. An answer ``{"__throw__": "<message>"}`` makes that agent call throw, as
+the Workflow runtime does for an agent that ends without its structured result.
 """
 
 from __future__ import annotations
@@ -61,8 +62,10 @@ async function agent(prompt, opts) {
     return reply === 'shell' ? runnerAnswer(prompt) : reply
   }
   const queue = given.answers[opts.agentType]
-  if (Array.isArray(queue)) return queue.length > 1 ? queue.shift() : queue[0]
-  return queue === undefined ? 'ok' : queue
+  const listed = Array.isArray(queue) ? (queue.length > 1 ? queue.shift() : queue[0]) : queue
+  const answer = listed === undefined ? 'ok' : listed
+  if (answer && typeof answer === 'object' && answer.__throw__) throw new Error(answer.__throw__)
+  return answer
 }
 const body = new AsyncFunction('args', 'agent', 'log', 'phase', 'parallel', 'pipeline', source)
 body(given.args, agent, m => logs.push(String(m)), () => {}, null, null)

@@ -17,7 +17,7 @@ from pydantic import JsonValue
 from tests.harness.workflows.helpers import RUN, TREE, calls_of, gate_commands, simulate, step
 
 NEW = "src/builders/problem_builder.py"
-FIXER = "FIX-K02+K01"
+FIXER = "FIX-K01+K02"
 FAILED: Dict[str, JsonValue] = {
     "passed": False,
     "failures": [{"check": "pytest", "file": "src/a.py tests/a.py", "detail": "test_a fails"}],
@@ -73,7 +73,7 @@ class TestRefusedHandoffs:
     ) -> None:
         commands = {f'--task "{FIXER}"': refused(FIXER, [NEW]), **gate_commands()}
         ran = simulate(tmp_path, RUN, commands, {"verifier": FAILED})
-        assert f"{FIXER} implementer (fix)" in labels(ran)
+        assert f"{FIXER} test-writer (fix)" in labels(ran)
         assert [c["label"] for c in calls_of(ran, "verifier")] == ["verifier round 1"]
         assert calls_of(ran, "reviewer") == []
         stopped = str(ran["result"]["stopped"])
