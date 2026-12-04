@@ -542,6 +542,11 @@
         "kind": "test",
         "path": "tests/harness/progress/stopped/test_stopped_run.py",
         "what": "progress.py stopped --run records a run stopped by hand, so that it is no longer live in the reports nor for the start rule, and recording it again changes nothing (L-72)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/group/test_group_report.py",
+        "what": "a finished ticket's pull request line shows its number and its checks, and nothing while its branch has no open pull request, never #null (L-73)"
       }
     ],
     "TKT-10": [
