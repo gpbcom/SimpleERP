@@ -1052,6 +1052,11 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/owners/test_checker_blockers.py",
         "what": "a blocker that names only a check goes to the owner of the file its problem names, not to a plan-change stop"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/test_own_file_blockers.py",
+        "what": "a fixer blocked only by its own files is integrated and sent those files back in the same round, before the next verifier (L-66)"
       }
     ],
     "TKT-20": [

@@ -65,6 +65,7 @@ happened, so that each problem is closed once and never met twice
 | [L-63](#l-63) | 2026-12-04 | The session-start sync pruned the worktree of an unfinished task | 🟢 Closed |
 | [L-64](#l-64) | 2026-12-04 | A blocker that named the check stopped the run for a plan change | 🟢 Closed |
 | [L-65](#l-65) | 2026-12-04 | The report lost a live run after one agent failed | 🟢 Closed |
+| [L-66](#l-66) | 2026-12-04 | A fixer blocked by its own file lost its work and its round | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -654,3 +655,18 @@ happened, so that each problem is closed once and never met twice
   every phase of its journal (ProgressPaths._meta_from_journal).
 - **Test:** `tests/harness/progress/report/test_runs_section.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-66"></a>L-66: A fixer blocked by its own file lost its work and its round
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, run wf_cb63dcde-ed8, verify rounds 2 and 3, 2026-12-04 13:21 to 13:55
+- **What happened:** The fixer FIX-K13+K16+K17+K19+K20+K23 changed 21 files, then named the missing final newline of
+  utils/entities/entity_operations.py, a file under its own backend/devops/src/erp_devops/**, as its blocker. Its work
+  was not integrated and nobody was sent the file: verify round 3 ran 22 minutes on the same tree, found the same 7
+  failures, and the run stopped.
+- **Cause:** integrate applies only hand-offs whose status is done, and blockersOf leaves out the files a fixer owns
+  itself, so a fixer blocked only by its own files had no path forward in its round.
+- **Fix:** fixRound counts a fixer blocked only by its own files as done, integrates its hand-off, and sends those files
+  back to it once in the same round, told the file is its own (fixOwnFiles in ticket-run.js).
+- **Test:** `tests/harness/workflows/blockers/test_own_file_blockers.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
