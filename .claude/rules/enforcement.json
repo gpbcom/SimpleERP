@@ -129,6 +129,16 @@
         "what": "code not written yet is expected; a syntax error, a missing helper or a failing import sends the test-writer back"
       },
       {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "integrate refuses a hand-off that deletes or moves a test a test-writer task wrote first (L-69)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/fixer_files/test_ticket_tree_tests_first.py",
+        "what": "a hand-off deleting a test another task wrote first is refused and goes back to its writer (L-69)"
+      },
+      {
         "kind": "agent",
         "path": ".claude/agents/test-writer.md",
         "what": "proves its tests load before its hand-off and reports each expected import"

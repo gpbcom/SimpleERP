@@ -23,6 +23,8 @@ class TaskScope:
         FIX_PREFIX (str): What starts the ID of a fix task the workflow made of several tasks (``FIX-K01+K02``).
         FIX_JOIN (str): What joins their IDs.
         NEW_STATUSES (str): The ``git diff --name-status`` letters whose last path is new in the ticket.
+        GONE_STATUSES (str): The ``git diff --name-status`` letters whose first path is gone from the ticket.
+        TEST_WRITER (str): The agent of the tasks that write the tests first (TKT-4).
         git (TicketGit): Runs git.
         states (TicketStates): Reads the tickets' states and folders.
         reader (PlanReader): Reads the task graph of a ``PLAN.md``.
@@ -46,11 +48,19 @@ class TaskScope:
           nothing, and T1.46's integrate refused all 152 paths K10 moved under its own glob.
         - The repository root is no folder of a task: a top-level file owns no folder. The ticket's own folder,
           ``docs/tickets/<ID>/``, is the ticket's, never judged.
+        - **Only its writer deletes a test written first** (TKT-4, L-69): a hand-off that deletes or moves a file a
+          ``test-writer`` task of the plan lists is refused, its owner that task, even when a glob of the hand-off's
+          own task covers it. On 2026-12-04 a fixer of T1.46 whose task owned ``backend/devops/tests/storage/**``
+          deleted the tests K02 had written first for the merge of ``budget_notice/`` into ``budget/``, after
+          another fixer had brought ``budget_notice/`` back: the merge the plan pins was undone, and nothing failed
+          but the last check of the last round.
     """
 
     FIX_PREFIX: ClassVar[str] = "FIX-"
     FIX_JOIN: ClassVar[str] = "+"
     NEW_STATUSES: ClassVar[str] = "ACR"
+    GONE_STATUSES: ClassVar[str] = "DR"
+    TEST_WRITER: ClassVar[str] = "test-writer"
 
     def __init__(
         self,
@@ -158,6 +168,26 @@ class TaskScope:
                 return str(parent)
         return ""
 
+    def _test_writer(self, name: str, others: List[JsonTypes.Object]) -> str:
+        """Return the task of the plan that wrote a file first, as a test, if another task holds the hand-off.
+
+        Args:
+            name (str): A path the hand-off deletes or moves.
+            others (List[JsonTypes.Object]): The tasks of the plan the hand-off is not for.
+
+        Returns:
+            str: The ``test-writer`` task that lists the path, or ``""``.
+        """
+        self.logger.debug("Test writer: name %s, %d others.", name, len(others))
+        return next(
+            (
+                str(item.get("id"))
+                for item in others
+                if item.get("agent") == self.TEST_WRITER and any(self._covers(e, name) for e in self._files(item))
+            ),
+            "",
+        )
+
     def _holder(self, top: Path, ticket: str, name: str) -> str:
         """Return another open ticket that holds a new path: in its folder, its tasks' files or its plan (TKT-16).
 
@@ -249,6 +279,7 @@ class TaskScope:
         own = [entry for item in mine for entry in self._files(item)]
         others = [item for item in graph if item not in mine]
         new = {line[-1] for line in lines if len(line) > 1 and line[0][:1] in self.NEW_STATUSES}
+        gone = {line[1] for line in lines if len(line) > 1 and line[0][:1] in self.GONE_STATUSES}
         folder_of_ticket = self.states.ticket_folder(ticket)
         names = sorted(
             name
@@ -257,6 +288,11 @@ class TaskScope:
         )
         existing: Optional[Set[str]] = None
         for name in names:
+            writer = self._test_writer(name, others) if name in gone else ""
+            if writer:
+                verdict.refused[name] = writer
+                verdict.reasons[name] = f"a test {writer} wrote first, which only {writer} deletes (TKT-4)"
+                continue
             if any(self._covers(entry, name) for entry in own):
                 continue
             owner = next((str(o.get("id")) for o in others if any(self._covers(e, name) for e in self._files(o))), "")
