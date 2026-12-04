@@ -91,6 +91,8 @@ next verifier round; `tests/harness/ticket_tree/fixer_files/test_ticket_tree_glo
 file under its task's folder, or its files moved to a new sub-folder, is not integrated, appended to its task in
 `PLAN.md` (still passing `check_plan.py` and `plan.py check`, still approved) and written in 📝 Events once, or when
 a new path outside the task's folders, a file of another task or a path another open ticket holds is applied;
+`tests/harness/workflows/blockers/test_own_file_blockers.py` fails when a fixer blocked only by its own files is not
+integrated, or is not sent those files back in the same round before the next verifier (L-66);
 `tests/harness/workflows/blockers/test_fixer_new_files.py` fails when a fixer is not told it may add files under its
 task's folders and nothing else, or when a path `integrate` added does not go to its task in the next fix round;
 `tests/harness/ticket_tree/fixer_files/test_ticket_tree_whole_handoffs.py` fails when any part of a hand-off with a

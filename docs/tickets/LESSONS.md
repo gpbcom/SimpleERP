@@ -65,6 +65,8 @@ happened, so that each problem is closed once and never met twice
 | [L-63](#l-63) | 2026-12-04 | The session-start sync pruned the worktree of an unfinished task | 🟢 Closed |
 | [L-64](#l-64) | 2026-12-04 | A blocker that named the check stopped the run for a plan change | 🟢 Closed |
 | [L-65](#l-65) | 2026-12-04 | The report lost a live run after one agent failed | 🟢 Closed |
+| [L-66](#l-66) | 2026-12-04 | A fixer blocked by its own file lost its work and its round | 🟢 Closed |
+| [L-67](#l-67) | 2026-12-04 | A working agent's time stayed at one second | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -652,5 +654,33 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** An agent's 'failed' event naming a started agent marks that agent ❌ and returns it, never ends the run
   (RunReader, LiveWorkflows); a run with no copy of its script is matched to the repository's workflow whose phases hold
   every phase of its journal (ProgressPaths._meta_from_journal).
+- **Test:** `tests/harness/progress/report/test_runs_section.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-66"></a>L-66: A fixer blocked by its own file lost its work and its round
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, run wf_cb63dcde-ed8, verify rounds 2 and 3, 2026-12-04 13:21 to 13:55
+- **What happened:** The fixer FIX-K13+K16+K17+K19+K20+K23 changed 21 files, then named the missing final newline of
+  utils/entities/entity_operations.py, a file under its own backend/devops/src/erp_devops/**, as its blocker. Its work
+  was not integrated and nobody was sent the file: verify round 3 ran 22 minutes on the same tree, found the same 7
+  failures, and the run stopped.
+- **Cause:** integrate applies only hand-offs whose status is done, and blockersOf leaves out the files a fixer owns
+  itself, so a fixer blocked only by its own files had no path forward in its round.
+- **Fix:** fixRound counts a fixer blocked only by its own files as done, integrates its hand-off, and sends those files
+  back to it once in the same round, told the file is its own (fixOwnFiles in ticket-run.js).
+- **Test:** `tests/harness/workflows/blockers/test_own_file_blockers.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-67"></a>L-67: A working agent's time stayed at one second
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_b5bc177c-8be, P1 report of 14:24
+- **What happened:** The verifier of T1.46 ran checks.py for 16 minutes, and its row in the P1 report showed 0m01s, so
+  the report broke its template (TKT-9).
+- **Cause:** An agent's time was the span between the first and the last row of its transcript, and an agent blocked in
+  one long tool call writes no row until the call returns.
+- **Fix:** A working agent's time runs from its first row to now; a finished one keeps the span of its rows
+  (run_reader.py, AgentStats.started).
 - **Test:** `tests/harness/progress/report/test_runs_section.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)

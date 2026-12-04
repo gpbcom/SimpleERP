@@ -178,14 +178,15 @@ class TranscriptReader:
             agent_id (str): The agent.
 
         Returns:
-            AgentStats: Its model, its input and output tokens and the seconds between its first and last row.
+            AgentStats: Its model, its input and output tokens, the seconds between its first and last row and the
+            moment of its first row.
         """
         self.logger.debug("Returning the model, the tokens and the duration of an agent of a run.")
         rows = self._rows_of(run, agent_id)
         moments = [moment for moment in (self.stamp_of(row) for row in rows) if moment is not None]
         used = sum(call.usage["input_tokens"] + call.usage["output_tokens"] for call in self.api_calls(rows))
         duration = (max(moments) - min(moments)) if moments else None
-        return AgentStats(self._model_of(run, agent_id), used, duration)
+        return AgentStats(self._model_of(run, agent_id), used, duration, min(moments) if moments else None)
 
     def agent_window(self, run: Path, agent_id: str) -> AgentWindow:
         """Return a step's first and last moment, its tokens by kind, its model and the context of its first call.

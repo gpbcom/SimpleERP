@@ -612,13 +612,48 @@ async function finishFixers(groups, results, label) {
   }
   return results.map(r => again.find(x => x.task.id === r.task.id) || r)
 }
+// L-66: a fixer blocked only by files its own task owns did its work, and the files it names are its own to fix. On
+// T1.46 (2026-12-04) the fixer of K13+K16+K17+K19+K20+K23 changed 21 files, then reported the missing final newline of
+// utils/entities/entity_operations.py, under its own backend/devops/src/erp_devops/**, as its blocker. A blocked
+// hand-off is never integrated and blockersOf leaves out a fixer's own files, so its work was lost and nobody was sent
+// the file: the next verifier ran 22 minutes on the same tree and found the same 7 failures. Such a fixer now counts as
+// done, so its hand-off is integrated, and is sent its own files once more, in the same round.
+function ownedBy(task, file) {
+  return ownersOf({ file }).some(o => o === task || o.files.some(f => task.files.includes(f)))
+}
+function selfBlocked(r) {
+  const b = (r.result && r.result.status === 'blocked' && r.result.blocked_by) || []
+  return b.length > 0 && b.every(x => pathsOf(x).length > 0 && pathsOf(x).every(f => ownedBy(r.task, f)))
+}
+async function fixOwnFiles(own, label) {
+  log(`${label}: ${own.map(r => r.task.id).join(', ')} blocked only by its own files: its work is integrated and the files sent back to it (L-66)`)
+  note(`${label}: ${own.map(r => r.task.id).join(', ')} blocked by its own files, sent back to it`, 'workers', '🔁')
+  const handed = own.map(r => ({ task: r.task, result: { ...r.result, status: 'done' } }))
+  collect(handed)
+  await integrate(handed, label)
+  const back = own.map(r => ({
+    task: r.task,
+    items: r.result.blocked_by.map(b => ({ file: b.file, check: 'own file', detail: `${b.problem} This file is yours: your task owns it, so fix it yourself and never name it in blocked_by.` })),
+  }))
+  const again = (await runFixers(back, label)).filter(r => !r.direct)
+  for (const r of again.filter(x => !x.result)) {
+    stalled.push({ task: r.task.id, label })
+    note(`${label}: ${r.task.id} not finished after its own files were sent back, run stopped`, 'workflow', '❌')
+  }
+  collect(again)
+  await integrate(again, label)
+  return again
+}
 async function fixRound(items, label) {
   const groups = groupFixes(items)
   log(`${label}: ${items.length} problem(s) sent to ${groups.length} fixer(s): ${groups.map(g => g.task.id).join(', ')}`)
-  const results = await finishFixers(groups, await runFixers(groups, label), label)
+  const first = await finishFixers(groups, await runFixers(groups, label), label)
+  const ownBlocked = first.filter(selfBlocked)
+  const results = first.filter(r => !ownBlocked.includes(r))
   const handed = results.filter(r => !r.direct)
   collect(handed)
   await integrate(handed, label)
+  if (ownBlocked.length) results.push(...await fixOwnFiles(ownBlocked, label))
   const held = holdUnowned(handed, label)
   const blockers = blockersOf(results.filter(r => !held.has(r.task.id)))
   if (!blockers.length) return

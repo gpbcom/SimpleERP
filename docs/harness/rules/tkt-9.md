@@ -53,8 +53,9 @@ prints them out of order; when a bar has not ten cells, its colour or its percen
 count as done once every task of the plan is integrated, or a fix task fills the tasks bar; when a blocked agent does
 not say why, or a stopped run is listed as live, or a run whose agent waits on one long tool call within its
 `timeout` (the verifier's `checks.py`) is not, or a run whose agent failed and is retried (L-62) is not, or a run
-started by its script path is not read as its workflow with every step and its timings; when a failing milestone or an offline `gh` costs more than its one
-⚠️ line, or stops the sections after it; when a cache counts as the last edit of a worktree; when the usage line
-shows without `ERP_USAGE_CACHE`, or not with it. `tests/harness/tickets/test_groups.py` checks the milestone lines of
+started by its script path is not read as its workflow with every step and its timings, or a working agent
+blocked in one long tool call does not show the time since it started (L-67); when a failing milestone or an
+offline `gh` costs more than its one ⚠️ line, or stops the sections after it; when a cache counts as the last edit
+of a worktree; when the usage line shows without `ERP_USAGE_CACHE`, or not with it. `tests/harness/tickets/test_groups.py` checks the milestone lines of
 `tickets.py watch` (`▶️ CAN START`, 🛠️ plan being written, ✋ waiting for the person). The conversation shows the
 whole report at least every 2 minutes for the whole run.

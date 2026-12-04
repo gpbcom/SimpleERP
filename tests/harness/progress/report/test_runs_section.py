@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 # Standard library imports
+import json
+import re
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -127,3 +130,15 @@ class TestRunsSection:
         text = section_text(main, tmp_path / "config")
         assert f"· ticket-run · run {RUN_ID}" in text
         assert "1/5 done, now Verify" in text
+
+    def test_a_working_agent_blocked_in_one_long_call_shows_the_time_since_it_started(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        main = a_repository(tmp_path, monkeypatch)
+        running_ticket(main, ["K01"], [])
+        run = a_ticket_run(tmp_path / "config", main, gate_done_verify_running())
+        stamp = (datetime.now(UTC) - timedelta(minutes=16)).isoformat()
+        entry = {"timestamp": stamp, "type": "assistant", "message": {"content": [{"type": "text", "text": "Run."}]}}
+        (run / "agent-a2.jsonl").write_text(json.dumps(entry) + "\n", encoding="utf-8")
+        text = section_text(main, tmp_path / "config")
+        assert re.search(r"\| 🔄 \| T9\.01 verifier \|[^|]*\| 1[67]m\d\ds \|", text), text
