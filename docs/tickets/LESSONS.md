@@ -64,6 +64,7 @@ happened, so that each problem is closed once and never met twice
 | [L-62](#l-62) | 2026-12-04 | A fixer that ran out of context failed the whole run and lost its work | 🟢 Closed |
 | [L-63](#l-63) | 2026-12-04 | The session-start sync pruned the worktree of an unfinished task | 🟢 Closed |
 | [L-64](#l-64) | 2026-12-04 | A blocker that named the check stopped the run for a plan change | 🟢 Closed |
+| [L-65](#l-65) | 2026-12-04 | The report lost a live run after one agent failed | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -637,3 +638,19 @@ happened, so that each problem is closed once and never met twice
   of the plan its problem names becomes a blocker of its own, sent to its owner.
 - **Test:** `tests/harness/workflows/blockers/owners/test_checker_blockers.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-65"></a>L-65: The report lost a live run after one agent failed
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, run wf_cb63dcde-ed8, 2026-12-04 12:20 to 13:47
+- **What happened:** The 2-minute P1 report showed no live run for over an hour while T1.46 verified, listed the run as
+  'workflow' with three steps, and its Running for line said no timing yet: the report did not follow its template
+  (TKT-9).
+- **Cause:** The readers took the journal's 'failed' event of one agent (a fixer that ran out of context, retried by
+  L-62) for the end of the whole run. The run, started by its script path, had no copy of its script under
+  workflows/scripts/, the only place its workflow and phases were read from.
+- **Fix:** An agent's 'failed' event naming a started agent marks that agent ❌ and returns it, never ends the run
+  (RunReader, LiveWorkflows); a run with no copy of its script is matched to the repository's workflow whose phases hold
+  every phase of its journal (ProgressPaths._meta_from_journal).
+- **Test:** `tests/harness/progress/report/test_runs_section.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)

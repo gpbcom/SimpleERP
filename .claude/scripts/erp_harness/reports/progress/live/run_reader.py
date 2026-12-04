@@ -23,6 +23,8 @@ class RunReader:
 
     Attributes:
         RUNNING_TYPES (Tuple[str, ...]): The journal events that say the workflow still runs.
+        AGENT_FAILED (str): The journal event of one agent that failed, with that agent's ``key``: not the run's end.
+        FAILED_RESULT (str): The result shown for an agent that failed.
         QUIET_END_S (int): The seconds a journal stays quiet, with every agent returned, before the run counts as ended.
         FAILED_WORDS (Tuple[str, ...]): The words of an end event that make the run failed or stopped.
         TICKET_ID (re.Pattern[str]): A ticket ID in an agent's label.
@@ -33,11 +35,17 @@ class RunReader:
         logger (Logger): Logger instance.
 
     Notes:
-        It reads only the run's own files (its journal, its agents' transcripts and meta files) and never a session's
+        - **An agent's ``failed`` event is not the end of its run.** The workflow retries a worker that ends without
+          its result (L-62), so T1.46's run went on after one fixer failed, but the report listed it as stopped and
+          showed no live run for an hour (2026-12-04, TKT-9). Only an event of another type, or one naming no agent,
+          ends a run.
+        - It reads only the run's own files (its journal, its agents' transcripts and meta files) and never a session's
         transcript, so the report shows what each agent did without reading what it said.
     """
 
     RUNNING_TYPES: ClassVar[Tuple[str, ...]] = ("launched", "started", "result")
+    AGENT_FAILED: ClassVar[str] = "failed"
+    FAILED_RESULT: ClassVar[str] = "failed: the workflow retries it or stops"
     QUIET_END_S: ClassVar[int] = 90
     FAILED_WORDS: ClassVar[Tuple[str, ...]] = ("fail", "error", "abort", "kill", "stop", "cancel")
     TICKET_ID: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
@@ -93,6 +101,8 @@ class RunReader:
                 order.append(key)
             elif kind == "result" and key in agents:
                 agents[key] = replace(agents[key], done=True, result=event.get("result"))
+            elif kind == self.AGENT_FAILED and key in agents:
+                agents[key] = replace(agents[key], done=True, failed=True)
             elif kind not in self.RUNNING_TYPES:
                 ended = kind
         return agents, order, ended
@@ -194,9 +204,10 @@ class RunReader:
             icon = self.formatter.model_icon(stats.model)
             by_model[icon] = by_model.get(icon, 0) + stats.used
             blocked = self._blocked_reasons(agent.result) if agent.done else []
-            state = ("⛔" if blocked else "✅") if agent.done else ("❌" if ended else "🔄")
+            state = "❌" if agent.failed else ("⛔" if blocked else "✅") if agent.done else ("❌" if ended else "🔄")
             summary = self.formatter.summarise(agent.result) if agent.done else ""
             result = " · ".join([f"⛔ blocked by {reason}" for reason in blocked] + ([summary] if summary else []))
+            result = self.FAILED_RESULT if agent.failed else result
             rows.append(RunAgent(state, str(agent.label), str(agent.phase), icon, stats.duration, stats.used, result))
         tickets = sorted(set(self.TICKET_ID.findall(" ".join(str(agent.label) for agent in agents.values()))))
         self.logger.debug("Read the run %s: %d agents.", run.name, len(rows))

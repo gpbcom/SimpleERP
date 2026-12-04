@@ -51,6 +51,49 @@ class ProgressPaths:
         self.repository = repository if repository else self.REPOSITORY
 
     ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _phases(self, script: str) -> List[str]:
+        """Return the phase titles a workflow script declares in its ``meta``.
+
+        Args:
+            script (str): The text of the script.
+
+        Returns:
+            List[str]: The titles, in order, or none when the script declares no phases.
+        """
+        self.logger.debug("Reading the phases a workflow script declares.")
+        meta = script.split("phases:", 1)
+        return re.findall(r"title:\s*'([^']+)'", meta[1].split("]", 1)[0]) if len(meta) > 1 else []
+
+    def _meta_from_journal(self, run: Path) -> WorkflowMeta:
+        """Return the workflow of a run that has no copy of its script: the repository's workflow with its phases.
+
+        Args:
+            run (Path): The folder of the run.
+
+        Returns:
+            WorkflowMeta: The workflow of ``.claude/workflows/`` whose phases hold every phase the run's journal names,
+            or ``workflow`` and no phases when none does.
+
+        Notes:
+            - **A run started by ``scriptPath`` leaves no ``workflows/scripts/<name>-<run>.js``**: the copy exists only
+              for a workflow started by its name. T1.46's re-run, started by path because a named workflow loads only
+              at session start, was listed as ``workflow`` with three steps, and its ⏱️ Running for line said no
+              timing yet (2026-12-04, TKT-9).
+        """
+        seen = {str(row.get("phase", "")) for row in self.reader.read_jsonl(run / "journal.jsonl") if row.get("phase")}
+        folder = self.repository / ".claude" / "workflows"
+        for script in sorted(folder.glob("*.js")) if seen and folder.is_dir() else []:
+            phases = self._phases(script.read_text(encoding="utf-8"))
+            if seen <= set(phases):
+                self.logger.debug("Run %s is a %s run, read from its phases.", run.name, script.stem)
+                return WorkflowMeta(script.stem, phases)
+        self.logger.debug("Run %s names no workflow of the repository.", run.name)
+        return WorkflowMeta("workflow", [])
+
+    ############################
     # Publicly Exposed Methods #
     ############################
 
@@ -138,16 +181,15 @@ class ProgressPaths:
             run (Path): The folder of the run.
 
         Returns:
-            WorkflowMeta: Read from the workflow's script, ``workflow`` and no phases when it is not found.
+            WorkflowMeta: Read from the copy of the workflow's script, else from the repository's workflow whose phases
+            match the journal's (``_meta_from_journal``).
         """
         self.logger.debug("Returning the name and the phases of the workflow a run belongs to.")
         scripts = list(run.parents[2].glob(f"workflows/scripts/*-{run.name}.js"))
         if not scripts:
-            return WorkflowMeta("workflow", [])
+            return self._meta_from_journal(run)
         name = scripts[0].name[: -len(f"-{run.name}.js")]
-        meta = scripts[0].read_text(encoding="utf-8").split("phases:", 1)
-        phases = re.findall(r"title:\s*'([^']+)'", meta[1].split("]", 1)[0]) if len(meta) > 1 else []
-        return WorkflowMeta(name, phases)
+        return WorkflowMeta(name, self._phases(scripts[0].read_text(encoding="utf-8")))
 
     def ticket_runs(self, ticket: str) -> List[Path]:
         """Return the workflow runs that worked on a ticket.

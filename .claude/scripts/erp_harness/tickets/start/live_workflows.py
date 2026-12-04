@@ -20,6 +20,8 @@ class LiveWorkflows:
         PLAN_WORKFLOW (str): The workflow that writes a ticket's plan.
         RUN_WORKFLOW (str): The workflow that runs a ticket's plan.
         JOURNAL_TYPES (FrozenSet[str]): The events of a journal while its run goes on.
+        RETURN_TYPES (FrozenSet[str]): The events of one agent that has returned: its result, or its failure, which
+            the workflow retries (L-62) and which does not end the run.
         JOURNAL_QUIET_S (int): The longest gap between two agents of a run.
         RUN_STALLED_S (int): How long a run may leave its files untouched before it counts as killed.
         CALL_DEFAULT_S (int): How long a tool call may last when it names no ``timeout``: the Bash tool's default.
@@ -50,6 +52,7 @@ class LiveWorkflows:
     PLAN_WORKFLOW: ClassVar[str] = "ticket-plan"
     RUN_WORKFLOW: ClassVar[str] = "ticket-run"
     JOURNAL_TYPES: ClassVar[FrozenSet[str]] = frozenset({"launched", "started", "result"})
+    RETURN_TYPES: ClassVar[FrozenSet[str]] = frozenset({"result", "failed"})
     JOURNAL_QUIET_S: ClassVar[int] = 90
     RUN_STALLED_S: ClassVar[int] = 20 * 60
     CALL_DEFAULT_S: ClassVar[int] = 2 * 60
@@ -147,6 +150,23 @@ class LiveWorkflows:
         self.logger.debug("Run %s may stay untouched for %d s.", run.name, limit)
         return limit
 
+    def _ends_run(self, event: JsonTypes.Object, started: Set[str]) -> bool:
+        """Return whether a journal event ends its run.
+
+        Args:
+            event (JsonTypes.Object): The event.
+            started (Set[str]): The keys of the agents the run started.
+
+        Returns:
+            bool: True for an event of none of ``JOURNAL_TYPES``, but for one agent's failure, which names a started
+            agent.
+
+        Notes:
+            - Runs for every event: its outcome is logged by ``_active_events``.
+        """
+        kind = str(event.get("type", ""))
+        return kind not in self.JOURNAL_TYPES and not (kind in self.RETURN_TYPES and str(event.get("key")) in started)
+
     def _active_events(self, run: Path, now: float) -> Optional[List[JsonTypes.Object]]:
         """Return the events of a workflow run's journal while the run still runs.
 
@@ -175,11 +195,11 @@ class LiveWorkflows:
         events = self._journal_events(journal)
         if events is None:
             return None
-        if any(str(event.get("type", "")) not in self.JOURNAL_TYPES for event in events):
+        started = {str(event.get("key")) for event in events if event.get("type") == "started"}
+        if any(self._ends_run(event, started) for event in events):
             self.logger.debug("Run %s has an end event.", run.name)
             return None
-        started = {str(event.get("key")) for event in events if event.get("type") == "started"}
-        returned = {str(event.get("key")) for event in events if event.get("type") == "result"}
+        returned = {str(event.get("key")) for event in events if event.get("type") in self.RETURN_TYPES}
         if started <= returned and quiet_s > self.JOURNAL_QUIET_S:
             self.logger.debug("Run %s is between two agents for too long.", run.name)
             return None
