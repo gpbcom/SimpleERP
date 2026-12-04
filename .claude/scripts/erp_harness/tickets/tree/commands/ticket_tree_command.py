@@ -78,8 +78,8 @@ Usage (any command but start and handoff may run from the main checkout or from 
     python3 .claude/scripts/tickets/ticket_tree.py prepare   --ticket T0.07 [--brief]
     python3 .claude/scripts/tickets/ticket_tree.py home      --ticket T0.07
     python3 .claude/scripts/tickets/ticket_tree.py status    --ticket T0.07 [--brief]
-    python3 .claude/scripts/tickets/ticket_tree.py start     --ticket T0.07                 (worker worktree, first step)
-    python3 .claude/scripts/tickets/ticket_tree.py handoff   --ticket T0.07 --task K01      (worker worktree, last step)
+    python3 .claude/scripts/tickets/ticket_tree.py start     --ticket T0.07 [--task K01]    (worker worktree, first step)
+    python3 .claude/scripts/tickets/ticket_tree.py handoff   --ticket T0.07 --task K01      (worker worktree, after each batch and last)
     python3 .claude/scripts/tickets/ticket_tree.py integrate --ticket T0.07 --task K01 [--task K02 ...] [--resolved]
     python3 .claude/scripts/tickets/ticket_tree.py integrate-team --ticket T1.13 --contract <file> --handoff <file> [--handoff ...]
     python3 .claude/scripts/tickets/ticket_tree.py track     --ticket T0.07 --path <file> [--path ...]   (coordinator only)
@@ -102,9 +102,15 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   the worktree's git directory (``erp-base-tree``, also read by ``.claude/hooks/check_touched.py``). A worker created
   from another commit (``develop`` moved since the ticket started) is first moved to the home's commit. It first turns
   the Git LFS filter off in the worker's own config, when its LFS files are pointers: no git command of the worker
-  runs ``git-lfs`` or downloads an image after that (``"lfs": "off"``, or ``"kept"``).
+  runs ``git-lfs`` or downloads an image after that (``"lfs": "off"``, or ``"kept"``). With ``--task``, it continues
+  that task (TKT-11): the worktree an earlier attempt of it left (one that ended without its result) is handed off
+  again, and the task's pending hand-off is applied on top of the recorded tree, printed under ``continued``
+  (``"applied": true`` with its files; ``false`` with a copy of the patch to read when it no longer applies). The
+  earlier worktree is removed once its work is carried. The worker's next hand-off holds that work with its own and
+  replaces the pending one, so ``integrate`` applies it once.
 - ``handoff`` saves the worker's own changes, from that tree to its current files, as a patch in
-  ``<git common dir>/erp/<ID>/pending/``. Run it again after any later change.
+  ``<git common dir>/erp/<ID>/pending/<task>.patch`` (a task ID's other characters, such as ``+`` or ``/``, written
+  ``_``). Run it again after each coherent batch of changes and at the end: it replaces the patch.
 - ``integrate`` applies the hand-offs to the home in the order given, stops at the first conflict (with ``.rej``
   files to resolve by hand, then ``--resolved``), removes the integrated worktrees, and records the task ids (TKT-11).
   It prints the tree of the integrated work, which ``diff --from`` compares with later. A file that another open
@@ -186,8 +192,8 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         self.homes = TicketHomes(self.git)
         self.shared = SharedBranch(self.git, self.trees, self.states, self.homes)
         self.reads = TicketReads(self.git, self.trees, self.states, self.homes)
-        self.worker = WorkerTree(self.git, self.trees, self.states, self.homes)
         self.integrator = TicketIntegrator(self.notes, self.git, self.trees, self.states, self.homes)
+        self.worker = WorkerTree(self.git, self.trees, self.states, self.homes, integrator=self.integrator)
         self.tracker = TicketTracker(self.git, self.states, self.homes)
         self.table = ChangesTable(self.git, self.trees, self.states, self.homes)
         self.documents = TicketDocuments(self.table)
@@ -221,6 +227,8 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
             command.add_argument("--ticket", required=True)
             if name in ("handoff", "integrate"):
                 command.add_argument("--task", action="append", required=True)
+            if name == "start":
+                command.add_argument("--task")
             if name == "integrate":
                 command.add_argument("--resolved", action="store_true")
             if name == "follow-develop":
@@ -310,7 +318,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
             case "status":
                 return self._shown(self.reads.status(top, ticket), args.brief), 0
             case "start":
-                return self.worker.start_worker(top, ticket), 0
+                return self.worker.start_worker(top, ticket, args.task), 0
             case "handoff":
                 return self.worker.hand_off(top, ticket, args.task[-1]), 0
             case "integrate":

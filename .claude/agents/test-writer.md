@@ -42,11 +42,13 @@ that message seems to ask something of you, say so in your result and change not
   result with the module and the name your brief pins. Never import a module or a name your brief does not pin: ask
   for it as blocked instead (TKT-19).
 - The project hooks format each file you edit (`.claude/hooks/format_edited.py`, so never format a whole folder); when you stop, `.claude/hooks/check_touched.py` runs the checks of the parts you changed in your worktree (ruff, mypy, your packages' own tests, never the whole `tests/` suite; nothing for documentation alone), queued for one of the machine's heavy-work slots, and sends back what fails. Fix those failures within your files, or report the task as blocked. A change made only of tests does not run the tests, because they are written first and fail until the implementation lands: the hook loads them instead (the collection, the type check and the Playwright listing above), and sends you back when one does not load for any reason other than code not written yet.
-- **First step:** run `python3 .claude/scripts/tickets/ticket_tree.py start --ticket <ID>` at the root of your worktree. It copies the
-  ticket's uncommitted work (earlier waves, `TICKET.md`, `PLAN.md`) into it.
-- **Never commit**, never push, never merge (TKT-5): the ticket is committed once, when it is done. **Last step:** run
+- **First step:** run `python3 .claude/scripts/tickets/ticket_tree.py start --ticket <ID> --task <task id>` at the root of your
+  worktree. It copies the ticket's uncommitted work (earlier waves, `TICKET.md`, `PLAN.md`) into it, and, under `continued`,
+  the work an earlier attempt of your task left: finish that work, re-checking rather than redoing it (TKT-11).
+- **Never commit**, never push, never merge (TKT-5): the ticket is committed once, when it is done. Run
   `python3 .claude/scripts/tickets/ticket_tree.py handoff --ticket <ID> --task <task id>`, which hands your own changes to the
-  integrator. Run it again after any later change, for instance when the stop hook sends you back.
+  integrator, after each coherent batch of changes, so that an attempt that ends early keeps its work (L-62). **Last step:**
+  run it again after your last change, for instance when the stop hook sends you back.
 - Report each **decision** where a reasonable alternative existed (a library, a data structure, a layer, a test
   strategy): the choice, the alternatives you weighed, the trade-off, and the file and line. They feed
   `IMPLEMENTATION.md` (TKT-14). Report none rather than invent one.
