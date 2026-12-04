@@ -313,7 +313,7 @@ async function runTasks(tasks, phaseName, extra) {
   return limited(tasks, MAX_PARALLEL, t =>
     workerAgent(workerPrompt(t, extra), {
       agentType: t.agent, isolation: 'worktree', schema: RESULT, phase: phaseName, label: `${t.id} ${t.agent}`,
-    }).then(r => ({ task: t, result: r })))
+    }).then(r => ({ task: t, result: ownedBlockersOf(t, r) })))
 }
 
 // LV-P0-05: ticket_tree.py integrate applies the hand-offs deterministically, and in P0 the sonnet integrator only ran
@@ -509,6 +509,23 @@ function ownedPathOf(f) {
   const owner = tasks.find(t => t.files.some(exact))
   return owner ? owner.files.find(exact) : ''
 }
+// L-64: a worker may name, as its blocker, the check that finds the problem instead of the files that hold it. On T1.46
+// (2026-12-04) K27 named three convention tests, in one string ("tests/conventions/a.py, tests/conventions/b.py (findings"),
+// no task owns them, and the run stopped for a plan change, though its problem named a devops test that K19 owns. So when
+// no path of a blocker's file belongs to a task of the plan, each file of the plan its problem names becomes a blocker
+// of its own, sent to its owner like any other; a blocker whose problem names none stops the run as before (L-44).
+function ownedBlockersOf(t, result) {
+  if (!result || !Array.isArray(result.blocked_by)) return result
+  const owned = f => ownersOf({ file: f }).some(o => Number.isInteger(o.wave) && o !== t)
+  const blocked_by = result.blocked_by.flatMap(b => {
+    if (pathsOf(b).some(owned)) return [b]
+    const named = detailPathsOf({ detail: b.problem }).filter(f => namesAFile(f) && owned(f))
+    if (!named.length) return [b]
+    log(`${t.id}: no task owns its blocker ${b.file}; the files its problem names go to their owners: ${named.join(', ')} (L-64)`)
+    return named.map(f => ({ file: f, problem: `${b.problem} (found by ${pathsOf(b).join(', ') || b.file})` }))
+  })
+  return { ...result, blocked_by }
+}
 function offendersOf(failures) {
   const items = []
   const seen = new Set()
@@ -639,7 +656,7 @@ async function runFixers(groups, label, extra) {
     }
     return workerAgent(workerPrompt(g.task, `Fix only these problems, within your files: ${JSON.stringify(g.items)}\n${FIX_NEW_FILES}${extra ? `\n${extra}` : ''}`), {
       agentType: g.task.agent, isolation: 'worktree', schema: RESULT, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
-    }).then(r => ({ task: g.task, result: r }))
+    }).then(r => ({ task: g.task, result: ownedBlockersOf(g.task, r) }))
   })
 }
 // L-62: the stop of a task that ended without its result on its retry too, never an exception: its work stays in its

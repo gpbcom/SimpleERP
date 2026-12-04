@@ -62,6 +62,8 @@ happened, so that each problem is closed once and never met twice
 | [L-60](#l-60) | 2026-12-03 | Integrate refused what a task creates under its glob | 🟢 Closed |
 | [L-61](#l-61) | 2026-12-04 | The workflow found no owner for a file under a task's glob | 🟢 Closed |
 | [L-62](#l-62) | 2026-12-04 | A fixer that ran out of context failed the whole run and lost its work | 🟢 Closed |
+| [L-63](#l-63) | 2026-12-04 | The session-start sync pruned the worktree of an unfinished task | 🟢 Closed |
+| [L-64](#l-64) | 2026-12-04 | A blocker that named the check stopped the run for a plan change | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -582,7 +584,7 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** globCovers reads a files glob as PlanFileGlobs does (** any number of folders, * any part of one name), so a
   file under a later wave's glob counts the blocked task as done (L-37) and one under an earlier wave's glob goes to its
   owner.
-- **Test:** `tests/harness/workflows/blockers/test_glob_owners.py`
+- **Test:** `tests/harness/workflows/blockers/owners/test_glob_owners.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
 
 ### <a id="l-62"></a>L-62: A fixer that ran out of context failed the whole run and lost its work
@@ -607,3 +609,31 @@ happened, so that each problem is closed once and never met twice
 - **Test:** `tests/harness/workflows/unfinished/test_unfinished_workers.py`,
   `tests/harness/ticket_tree/continuation/test_ticket_tree_continuation.py`
 - **Rule:** [TKT-11](../../.claude/rules/tickets.md#tkt-11)
+
+### <a id="l-63"></a>L-63: The session-start sync pruned the worktree of an unfinished task
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, 2026-12-04
+- **What happened:** The tickets.py sync of a new session pruned the worktree of the fixer of run wf_09cb0bb6-7e8 as
+  merged, with two others; the fixer had ended without its hand-off, so its 149 files were only there, and came back
+  only from the backup bundle.
+- **Cause:** A worker's branch was in use only while its worktree was locked, its run still ran or a pending hand-off
+  named it; a worker that ended without its result is none of these, though since L-62 the next attempt continues from
+  its worktree.
+- **Fix:** WorkerUsage keeps the last worktree of each task of an open ticket not integrated yet
+  (WorkerContinuation.unfinished_workers), read from its erp-ticket and erp-task markers.
+- **Test:** `tests/harness/tickets/sync/test_worker_branches.py`
+- **Rule:** [TKT-25](../../.claude/rules/tickets.md#tkt-25)
+
+### <a id="l-64"></a>L-64: A blocker that named the check stopped the run for a plan change
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46, 2026-12-04
+- **What happened:** K27 named three convention tests, in one comma-separated string, as its blocker; no task owns them,
+  so the run stopped for a plan change after 3 minutes, though its problem named a devops test file that K19 owns.
+- **Cause:** The workflow judged a blocker by the paths of its file field only; a worker may name the check that finds
+  the problem instead of the files that hold it.
+- **Fix:** ownedBlockersOf in ticket-run.js: when no path of a blocker's file belongs to a task of the plan, each file
+  of the plan its problem names becomes a blocker of its own, sent to its owner.
+- **Test:** `tests/harness/workflows/blockers/owners/test_checker_blockers.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)

@@ -5,7 +5,7 @@ import json
 import shutil
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, List, Optional, Set, Tuple
+from typing import ClassVar, Dict, List, Optional, Set, Tuple
 
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
@@ -173,6 +173,41 @@ class WorkerContinuation:
         latest = max(found)[1]
         self.logger.debug("The last earlier worker of %s is %s.", task, latest)
         return latest
+
+    def unfinished_workers(self, top: Path, ticket: str) -> Set[Path]:
+        """Return the worker worktrees a new attempt of the ticket's unfinished tasks would continue from.
+
+        Args:
+            top (Path): A checkout of the repository.
+            ticket (str): The ticket ID.
+
+        Returns:
+            Set[Path]: For each task not integrated yet, the last worktree that started for it, resolved, its
+            hand-off neither integrated nor refused.
+
+        Notes:
+            - **These worktrees are the only copy of a worker's work that ended without its hand-off** (TKT-11): the
+              branch verdicts keep them (TKT-25), so that ``tickets.py sync`` never prunes the work
+              ``previous_worker`` carries into the next attempt. On T1.46 (2026-12-04) the sync of a new session
+              pruned such a fixer's worktree as merged, and its 149 files came back only from the backup bundle.
+        """
+        integrated = set(self.states.integrated_ids(self.states.load_state(top, ticket)))
+        closed = self._closed_worktrees(top, ticket)
+        latest: Dict[str, Tuple[float, Path]] = {}
+        for path, _ in self.git.worktrees(top):
+            resolved = path.resolve()
+            if resolved in closed or not path.is_dir():
+                continue
+            folder = self.git.git_dir(path)
+            base = folder / self.BASE_TREE_FILE
+            task = self._marker(folder, self.TASK_FILE)
+            if not base.is_file() or not task or task in integrated or self._marker(folder, self.TICKET_FILE) != ticket:
+                continue
+            moment = base.stat().st_mtime
+            if task not in latest or moment > latest[task][0]:
+                latest[task] = (moment, resolved)
+        self.logger.debug("%d worktrees hold unfinished tasks of %s.", len(latest), ticket)
+        return {path for _, path in latest.values()}
 
     def has_changes(self, top: Path) -> bool:
         """Tell whether a worker worktree changed anything since it started.

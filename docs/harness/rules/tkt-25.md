@@ -28,8 +28,10 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - A worker's worktree and branch never outlive the ticket: `ticket_tree.py integrate` removes them once integrated,
   and `prune` removes what a stopped run left. **A worker's branch is in use only while its worktree is**: locked by
   Claude Code, named after a workflow run that still runs (`worktree-wf_<run>-<n>`, read from the run's journal,
-  `LiveWorkflows`), or named by a pending hand-off of an open ticket; a worker branch named after no run keeps the
-  older rule, open while a ticket is open. Every other worker branch is judged like any branch, so the worktrees of
+  `LiveWorkflows`), named by a pending hand-off of an open ticket, or **the last worktree of an open ticket's task
+  not integrated yet** (its `erp-ticket` and `erp-task` markers, `WorkerContinuation.unfinished_workers`): a worker
+  that ended without its hand-off leaves its work only there, and the next attempt continues from it (TKT-11). A
+  worker branch named after no run keeps the older rule, open while a ticket is open. Every other worker branch is judged like any branch, so the worktrees of
   finished runs no longer pile up while tickets are open (about 110 on 2026-12-03).
 - **After a merge, the branches follow `develop` by themselves** (the person's request of 2026-12-03):
   - on GitHub, `rebase-branches.yml` runs when `automerge.yml` ends and on a person's push to `develop`, and has
@@ -50,7 +52,7 @@ replaced, and worktrees hold uncommitted copies: rebasing them puts old code bac
 them by hand loses it with no way back. `master`, far behind, would be rewritten outside GitFlow.
 
 **Check:** `tests/harness/tickets/sync/` (a finished run's worker is pruned, a live run's, a locked or a handed-off
-one is kept; sync rebases, leaves and aborts as above, twice changes nothing), `tests/harness/sync_branches/` (the
+one is kept, and so is the last worktree of an open ticket's unfinished task, but not one of an integrated task; sync rebases, leaves and aborts as above, twice changes nothing), `tests/harness/sync_branches/` (the
 session hook returns at once and stays off where it must), `tests/harness/wiring/test_harness_settings.py` (the hook
 is wired) and `tests/ci/workflows/branches/` (the GitHub rebase) pass; the tests of `tests/harness/tickets/test_branches.py` (verdicts, backup before deletion, dry run, workers
 kept while a ticket is open, GitHub branches, leftover folders) and of `tests/harness/gitflow/test_gitflow.py` (the
