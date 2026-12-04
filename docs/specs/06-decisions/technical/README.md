@@ -46,3 +46,4 @@ The decisions of this theme, in number order.
 | 📜 | D580 | [One folder per entity, in the back end and the front ends](d580-one-folder-per-entity.md) | ✅ |
 | 📜 | D581 | [A service package holds only its layers and `utils/`](d581-a-service-package-holds-only-its-layers-and-utils.md) | ✅ |
 | 📜 | D582 | [Folders grouped by domain in the service, storage and models layers](d582-folders-grouped-by-domain.md) | ✅ |
+| 📜 | D583 | [Hyphens, not underscores, in values and file names](d583-hyphens-not-underscores-in-values-and-file-names.md) | ✅ |
