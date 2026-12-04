@@ -14,16 +14,15 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 # First-party imports
-from erp_devops.models.bug_or_feature_requests.exceptions.bug_or_feature_request_exceptions import (
-    SEInvalidBugOrFeatureRequestException,
+from erp_devops.service.request.exceptions import (
+    SERequestIntakeRefusedError,
+    SERequestIntakeSendFailedError,
+    SERequestScreenshotUnreadableError,
 )
-from erp_devops.models.intake.exceptions import SEInvalidIntakeSubmissionException
-from erp_devops.models.mask_regions.exceptions.mask_region_exceptions import SEInvalidMaskRegionException
-from erp_devops.models.masked_screenshots.exceptions.masked_screenshot_exceptions import (
-    SEInvalidMaskedScreenshotException,
-)
-from erp_devops.service.intake.exceptions.intake_errors import SEIntakeRefusedError, SEIntakeSendFailedError
-from erp_devops.service.screenshot.exceptions.screenshot_errors import SEScreenshotUnreadableError
+from erp_models.records.bug_or_feature_request.exceptions import SEInvalidBugOrFeatureRequestException
+from erp_models.records.mask_region.exceptions import SEInvalidMaskRegionException
+from erp_models.records.masked_screenshot.exceptions import SEInvalidMaskedScreenshotException
+from erp_models.schema.requests.intake_submission.exceptions import SEInvalidIntakeSubmissionException
 
 
 class ProblemHandler:
@@ -48,9 +47,9 @@ class ProblemHandler:
     MEDIA_TYPE: ClassVar[str] = "application/problem+json"
     REQUEST_CODE: ClassVar[str] = "DEVOPS-REQUEST-01"
     ANSWERS: ClassVar[Dict[type, Tuple[str, int]]] = {
-        SEIntakeSendFailedError: ("DEVOPS-INTAKE-01", 503),
-        SEIntakeRefusedError: ("DEVOPS-INTAKE-02", 502),
-        SEScreenshotUnreadableError: ("DEVOPS-INTAKE-03", 422),
+        SERequestIntakeSendFailedError: ("DEVOPS-INTAKE-01", 503),
+        SERequestIntakeRefusedError: ("DEVOPS-INTAKE-02", 502),
+        SERequestScreenshotUnreadableError: ("DEVOPS-INTAKE-03", 422),
     }
     FIELDS: ClassVar[Dict[type, List[str]]] = {}
     INVALID_REQUESTS: ClassVar[Tuple[type, ...]] = (

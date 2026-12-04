@@ -7,8 +7,8 @@ import pytest
 import yaml
 from pydantic import JsonValue
 
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.models.triage_targets_configs.triage_targets_config import TriageTargetsConfig
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
 
 
 class TestAppYamlTriageTargets:
@@ -33,7 +33,7 @@ class TestAppYamlTriageTargets:
         assert set(section[severity]) == self.TARGET_FIELDS
 
     def test_the_file_loads_the_default_targets(self) -> None:
-        config = DevopsConfig.model_validate(self.read_mapping(self.CONF_FILE))
+        config = DevOpsConfig.model_validate(self.read_mapping(self.CONF_FILE))
         assert config.triage_targets == TriageTargetsConfig()
 
     @pytest.mark.parametrize(
@@ -64,6 +64,6 @@ class TestAppYamlTriageTargets:
         content["triage_targets"]["critical"]["acknowledge_within_h"] = 2
         copy = tmp_path / "app.yaml"
         copy.write_text(yaml.safe_dump(content), encoding="utf-8")
-        config = DevopsConfig.model_validate(self.read_mapping(copy))
+        config = DevOpsConfig.model_validate(self.read_mapping(copy))
         assert config.triage_targets.critical.acknowledge_within_h == 2
         assert config.triage_targets.high == TriageTargetsConfig().high

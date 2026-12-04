@@ -5,15 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
-from erp_devops.storage.config.exceptions.config_storage_errors import SEConfigFileUnreadableError, SEConfigStorageError
 from erp_devops.storage.configuration.configuration import ConfigurationRepository
+from erp_devops.storage.configuration.exceptions import SEConfigurationFileUnreadableError, SEConfigurationStorageError
+from erp_models.base.no_payload import NoPayload
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 
 class TestConfigurationRepository:
     def test_the_refusal_is_a_storage_error(self) -> None:
-        assert issubclass(SEConfigFileUnreadableError, SEConfigStorageError)
+        assert issubclass(SEConfigurationFileUnreadableError, SEConfigurationStorageError)
 
     async def test_a_yaml_mapping_is_read(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
@@ -34,7 +34,7 @@ class TestConfigurationRepository:
         assert await ConfigurationRepository(path).read(None) == {}
 
     async def test_a_missing_file_is_refused(self, tmp_path: Path) -> None:
-        with pytest.raises(SEConfigFileUnreadableError):
+        with pytest.raises(SEConfigurationFileUnreadableError):
             await ConfigurationRepository(tmp_path / "absent.yaml").read(None)
 
     @pytest.mark.parametrize(
@@ -46,11 +46,11 @@ class TestConfigurationRepository:
         path = tmp_path / "app.yaml"
         path.write_text(content, encoding="utf-8")
 
-        with pytest.raises(SEConfigFileUnreadableError):
+        with pytest.raises(SEConfigurationFileUnreadableError):
             await ConfigurationRepository(path).read(None)
 
     async def test_a_missing_file_keeps_its_cause(self, tmp_path: Path) -> None:
-        with pytest.raises(SEConfigFileUnreadableError) as raised:
+        with pytest.raises(SEConfigurationFileUnreadableError) as raised:
             await ConfigurationRepository(tmp_path / "absent.yaml").read(None)
 
         assert raised.value.__cause__ is not None
@@ -59,7 +59,7 @@ class TestConfigurationRepository:
         path = tmp_path / "app.yaml"
         path.write_text("key: [unclosed\n", encoding="utf-8")
 
-        with pytest.raises(SEConfigFileUnreadableError) as raised:
+        with pytest.raises(SEConfigurationFileUnreadableError) as raised:
             await ConfigurationRepository(path).read(None)
 
         assert raised.value.__cause__ is not None
@@ -73,7 +73,7 @@ class TestConfigurationRepository:
 
         with (
             caplog.at_level(logging.DEBUG, logger="tests.configuration_repository"),
-            pytest.raises(SEConfigFileUnreadableError),
+            pytest.raises(SEConfigurationFileUnreadableError),
         ):
             await ConfigurationRepository(path, logger).read(None)
 

@@ -12,33 +12,32 @@ from fastapi import FastAPI
 
 # First-party imports
 from erp_devops.api.app_lifespan import AppLifespan
-from erp_devops.api.copy_mcp_servers.copy_mcp_server import CopyMcpServer
+from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 from erp_devops.api.exception_handlers.run_problem_handler import RunProblemHandler
 from erp_devops.api.v1.audit.audit_router import router as audit_router
-from erp_devops.api.v1.budgets.budgets_router import BudgetsRouter
-from erp_devops.api.v1.copies.copy_router import CopiesRouter
-from erp_devops.api.v1.costs.costs_router import CostsRouter
-from erp_devops.api.v1.devops_agent_rights.devops_agent_rights_router import router as agent_rights_router
-from erp_devops.api.v1.devops_agent_runs.devops_agent_run_router import router as agent_run_router
+from erp_devops.api.v1.budget.budgets_router import BudgetsRouter
+from erp_devops.api.v1.copy.copy_router import CopiesRouter
+from erp_devops.api.v1.cost.costs_router import CostsRouter
+from erp_devops.api.v1.devops_agent.devops_agent_router import router as devops_agent_router
 from erp_devops.api.v1.health import router as health_router
 from erp_devops.api.v1.quality.quality_router import QualityRouter
-from erp_devops.api.v1.requests.requests import router as requests_router
-from erp_devops.api.v1.user_features.user_features import router as user_features_router
-from erp_devops.api.v1.user_tickets.user_tickets import router as user_tickets_router
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.service.assemblies.budget_services import BudgetServices
-from erp_devops.service.assemblies.copy_services import CopyServices
+from erp_devops.api.v1.request.requests import router as requests_router
+from erp_devops.api.v1.user_feature.user_features import router as user_features_router
+from erp_devops.api.v1.user_ticket.user_tickets import router as user_tickets_router
 from erp_devops.service.audit.audit import AuditService
+from erp_devops.service.budget.budget import BudgetService
 from erp_devops.service.configuration.configuration import ConfigurationService
-from erp_devops.service.devops_agent_rights.devops_agent_rights import DevopsAgentRightsService
-from erp_devops.service.devops_agent_run.devops_agent_run import DevopsAgentRunService
-from erp_devops.service.devops_config.exceptions.devops_config_errors import SEDevopsConfigInvalidError
+from erp_devops.service.configuration.exceptions import SEConfigurationInvalidError
+from erp_devops.service.copy.copy import CopyService
+from erp_devops.service.cost.cost import CostService
+from erp_devops.service.devops_agent.devops_agent import DevOpsAgentService
 from erp_devops.service.health.health import HealthService
 from erp_devops.service.log.log import LogService
+from erp_devops.service.quality.quality import QualityService
 from erp_devops.service.request.request import RequestService
-from erp_devops.service.ticket_draft.ticket_draft import TicketDraftService
 from erp_devops.service.user_feature.user_feature import UserFeatureService
 from erp_devops.service.user_ticket.user_ticket import UserTicketService
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
 
 
 class AppFactory:
@@ -52,7 +51,7 @@ class AppFactory:
         ERROR_CODES_FILE (ClassVar[str]): The error code catalogue, beside the other catalogues.
         SERVICE_ROOT (ClassVar[Path]): The folder of the service, which holds ``conf/``.
         TAGS (ClassVar[List[Dict[str, str]]]): The metadata of the tags of the routers, in the OpenAPI document.
-        config (DevopsConfig): The validated configuration.
+        config (DevOpsConfig): The validated configuration.
         logger (Logger): Logger instance.
 
     Notes:
@@ -60,9 +59,8 @@ class AppFactory:
           never listens.
         - The services are built once, here, and stored on ``app.state``: the providers of
           ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
-        - The agent services (runs, rights and audit, UC-F25-17 and BR-F25-11) are built from the store's
-          configuration, each with its own repositories on the store's files, so that ``api`` never imports
-          ``storage``.
+        - Each service builds its own repositories from the configuration section it is given (D581), so that
+          ``api`` never imports ``storage``.
         - A relative catalogue path is read from the working folder, as ``conf/app.yaml`` is. **When the working
           folder has no such file, the service folder answers instead**, so that the application also builds when a
           test runner starts from the repository root.
@@ -88,11 +86,11 @@ class AppFactory:
         {"name": "Quality", "description": "The quality of the agents' work (UC-F25-19)."},
     ]
 
-    def __init__(self, config: DevopsConfig, logger: Optional[Logger] = None) -> None:
+    def __init__(self, config: DevOpsConfig, logger: Optional[Logger] = None) -> None:
         """Initialise the factory.
 
         Args:
-            config (DevopsConfig): The validated configuration.
+            config (DevOpsConfig): The validated configuration.
             logger (Optional[Logger]): Logger instance.
         """
         self.config = config
@@ -120,17 +118,17 @@ class AppFactory:
         return path
 
     @classmethod
-    def _load(cls, logger: Logger) -> DevopsConfig:
+    def _load(cls, logger: Logger) -> DevOpsConfig:
         """Read the configuration on an event loop of its own, in a worker thread.
 
         Args:
             logger (Logger): Logger instance.
 
         Returns:
-            DevopsConfig: The validated configuration.
+            DevOpsConfig: The validated configuration.
 
         Raises:
-            SEDevopsConfigInvalidError: If the configuration file is invalid, or answers nothing.
+            SEConfigurationInvalidError: If the configuration file is invalid, or answers nothing.
 
         Notes:
             uvicorn calls the factory inside its own running event loop, where ``asyncio.run`` cannot start, so the
@@ -141,7 +139,7 @@ class AppFactory:
             config = executor.submit(run, service.get(None)).result()
         if config is None:
             logger.error("The configuration service answered nothing.")
-            raise SEDevopsConfigInvalidError(f"Invalid configuration file: {cls.CONFIG_PATH!r}.")
+            raise SEConfigurationInvalidError(f"Invalid configuration file: {cls.CONFIG_PATH!r}.")
         return config
 
     ############################
@@ -159,8 +157,8 @@ class AppFactory:
         copies = self.config.copies.model_copy(
             update={"masking_catalog_path": self._locate(self.config.copies.masking_catalog_path)}
         )
-        services = CopyServices(copies, self.logger)
-        mcp_server = CopyMcpServer(services.read_service, self.logger)
+        copy_service = CopyService(copies, logger=self.logger)
+        mcp_server = CopyMcpServer(copy_service, self.logger)
         application = FastAPI(title=self.TITLE, lifespan=AppLifespan(mcp_server, self.logger), openapi_tags=self.TAGS)
         sanitiser_path = self._locate(self.config.intake.sanitiser_catalog_path)
         intake = self.config.intake.model_copy(
@@ -172,32 +170,33 @@ class AppFactory:
         application.state.logger = self.logger
         application.state.health_service = HealthService(self.logger)
         github = self.config.github
-        application.state.request_service = RequestService(intake, github, logger=self.logger)
+        application.state.request_service = RequestService(
+            intake, github, self.config.triage_targets, logger=self.logger
+        )
         application.state.user_ticket_service = UserTicketService(intake, github, logger=self.logger)
         application.state.user_feature_service = UserFeatureService(intake, github, logger=self.logger)
-        application.state.ticket_draft_service = TicketDraftService(intake, logger=self.logger)
         RunProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
         store = self.config.store
         application.state.audit_service = AuditService(store, logger=self.logger)
-        application.state.agent_rights_service = DevopsAgentRightsService(store, logger=self.logger)
-        application.state.agent_run_service = DevopsAgentRunService(store, logger=self.logger)
-        budgets = BudgetServices(store, self.config.budgets, self.config.quality, self.logger)
-        application.state.budget_service = budgets.budget_service
+        application.state.devops_agent_service = DevOpsAgentService(store, logger=self.logger)
+        budget_service = BudgetService(self.config.budgets, store, logger=self.logger)
+        application.state.budget_service = budget_service
         routers = (
             health_router,
             requests_router,
             user_features_router,
             user_tickets_router,
-            agent_run_router,
-            agent_rights_router,
+            devops_agent_router,
             audit_router,
         )
         for router in routers:
             application.include_router(router)
-        application.include_router(CopiesRouter(services, self.logger).router)
-        application.include_router(CostsRouter(budgets.cost_service, self.logger).router)
-        application.include_router(BudgetsRouter(budgets.budget_service, budgets.admission_service, self.logger).router)
-        application.include_router(QualityRouter(budgets.quality_service, self.logger).router)
+        application.include_router(CopiesRouter(copy_service, self.logger).router)
+        application.include_router(CostsRouter(CostService(store, logger=self.logger), self.logger).router)
+        application.include_router(BudgetsRouter(budget_service, self.logger).router)
+        application.include_router(
+            QualityRouter(QualityService(self.config.quality, store, logger=self.logger), self.logger).router
+        )
         application.mount("/mcp", mcp_server.asgi_app())
         self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 4)
         return application
@@ -211,7 +210,7 @@ class AppFactory:
 
         Raises:
             SELoggingConfigInvalidError: If the logging file is invalid.
-            SEDevopsConfigInvalidError: If the configuration file is invalid.
+            SEConfigurationInvalidError: If the configuration file is invalid.
         """
         LogService(Path(cls.LOGGER_PATH)).configure()
         logger = getLogger(cls.SERVICE)

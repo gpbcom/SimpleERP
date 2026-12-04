@@ -4,7 +4,7 @@ from typing import Type
 
 import pytest
 
-from erp_devops.service.read.exceptions.read_errors import SEReadSourceNotAnsweringError, SEReadSourceRefusedError
+from erp_devops.service.exceptions import SEReadSourceNotAnsweringError, SEReadSourceRefusedError
 from erp_devops.service.user_ticket.user_ticket import UserTicketService
 from erp_devops.storage.request.request import RequestRepository
 from tests.service.user_ticket.user_ticket.helpers import (

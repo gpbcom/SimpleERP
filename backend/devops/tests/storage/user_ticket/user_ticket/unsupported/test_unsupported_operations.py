@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
 from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 
 class TestUserTicketRepositoryUnsupportedOperations:

@@ -9,9 +9,9 @@ from fastapi import APIRouter, Depends, status
 
 # First-party imports
 from erp_devops.api.dependencies import get_health_service, get_logger
-from erp_devops.models.service_health.service_health import ServiceHealth
+from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.health.health import HealthService
-from erp_devops.service.read.exceptions.read_errors import SEReadNotFoundError
+from erp_models.schema.responses.service_health.service_health import ServiceHealth
 
 router = APIRouter(prefix="/v1/health", tags=["Health"])
 

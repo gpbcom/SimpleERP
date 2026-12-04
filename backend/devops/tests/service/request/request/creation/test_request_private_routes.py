@@ -4,12 +4,13 @@ from typing import List
 
 import pytest
 
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake.enums import IntakeRoute
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
-from erp_devops.models.requests.enums import RequestState
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
+from erp_models.records.request.enums import RequestState
+from erp_models.schema.requests.intake_submission.enums import IntakeRoute
 from tests.service.request.request.helpers import (
     ADVISORIES_PATH,
     ADVISORY_ID,
@@ -113,7 +114,7 @@ class TestPrivateRoutes:
         route: IntakeRoute,
     ) -> None:
         certified = intake_config.model_copy(update={"hds_certified_model_path": True})
-        service = RequestService(certified, github_config)
+        service = RequestService(certified, github_config, TriageTargetsConfig())
 
         await service.create(a_submission("sub-0066", security=security, company_sectors=["SC09"]))
 
@@ -125,7 +126,7 @@ class TestPrivateRoutes:
         self, intake_config: IntakeConfig, github_config: GithubAppConfig, requests: RequestRepository
     ) -> None:
         configured = intake_config.model_copy(update={"health_sectors": ["SC12"]})
-        service = RequestService(configured, github_config)
+        service = RequestService(configured, github_config, TriageTargetsConfig())
 
         await service.create(a_submission("sub-0067", company_sectors=["SC12"]))
         await service.create(a_submission("sub-0068", company_sectors=["SC09"]))

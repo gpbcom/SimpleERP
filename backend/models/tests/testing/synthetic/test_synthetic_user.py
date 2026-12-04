@@ -6,8 +6,8 @@ import pytest
 from pydantic import JsonValue, ValidationError
 
 from erp_models.base.frozen_erp_model import FrozenErpModel
-from erp_models.ids.company_ids.company_id import CompanyId
-from erp_models.ids.record_ids.record_id import RecordId
+from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.ids.record_id.record_id import RecordId
 from erp_models.testing.synthetic.exceptions import (
     SEInvalidSyntheticUserException,
     SESyntheticUserInvalidCompanyId,

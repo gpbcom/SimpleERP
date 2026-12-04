@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from erp_devops.service.cost.cost import CostService
-from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
+from erp_devops.storage.devops_agent.devops_agent import DevOpsAgentRepository
+from erp_models.configuration.store_config.store_config import StoreConfig
 
 
 @pytest.fixture
@@ -14,10 +15,15 @@ def runs_path(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def runs_repository(runs_path: Path) -> DevopsAgentRunRepository:
-    return DevopsAgentRunRepository(runs_path)
+def runs_repository(runs_path: Path) -> DevOpsAgentRepository:
+    return DevOpsAgentRepository(runs_path, runs_path.with_name("rights.jsonl"))
 
 
 @pytest.fixture
-def cost_service(runs_repository: DevopsAgentRunRepository) -> CostService:
-    return CostService(runs_repository)
+def store(runs_path: Path) -> StoreConfig:
+    return StoreConfig(runs_path=str(runs_path), rights_path=str(runs_path.with_name("rights.jsonl")))
+
+
+@pytest.fixture
+def cost_service(store: StoreConfig, runs_repository: DevOpsAgentRepository) -> CostService:
+    return CostService(store, runs_repository)

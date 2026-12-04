@@ -7,10 +7,10 @@ from logging import Logger, getLogger
 from typing import Optional, Union
 
 # First-party imports
-from erp_country_rules.storage.country_packs.country_pack import CountryPackRepository
-from erp_models.catalogs.countries.country_pack import CountryPack
-from erp_models.catalogs.countries.country_rule import CountryRule
-from erp_models.catalogs.rule_versions.rule_version import RuleVersion
+from erp_country_rules.storage.country_pack.country_pack import CountryPackRepository
+from erp_models.catalogs.country.country_pack import CountryPack
+from erp_models.catalogs.country.country_rule import CountryRule
+from erp_models.catalogs.rule_version.rule_version import RuleVersion
 from erp_models.exceptions.errors import SECountryRuleNotFoundError, SECountryRuleNotInForceError
 from erp_models.money.money.money import Money
 

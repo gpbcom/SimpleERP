@@ -12,24 +12,8 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.github.enums import UserFeatureLabel, UserTicketLabel
-from erp_devops.models.github.issues.github_issue_query import GithubIssueQuery
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake.intake_record import IntakeRecord
-from erp_devops.models.intake.intake_record_query import IntakeRecordQuery
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
-from erp_devops.models.issue_filters.issue_filter import IssueFilter
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.reads.enums import FeatureState, ReadView, TicketState, TriageSeverity, TriageState
-from erp_devops.models.reads.read_issue import ReadIssue
-from erp_devops.models.triage_summaries.exceptions.triage_summary_exceptions import SEInvalidTriageSummaryException
-from erp_devops.models.triage_summaries.triage_summary import TriageSummary
-from erp_devops.models.user_feature_items.user_feature_item import UserFeatureItem
-from erp_devops.models.user_ticket_details.user_ticket_detail import UserTicketDetail
-from erp_devops.models.user_ticket_items.user_ticket_item import UserTicketItem
-from erp_devops.service.read.exceptions.read_errors import (
+from erp_devops.service.bases.base import BaseService
+from erp_devops.service.exceptions import (
     SEReadError,
     SEReadInvalidCursorError,
     SEReadInvalidLimitError,
@@ -37,9 +21,28 @@ from erp_devops.service.read.exceptions.read_errors import (
     SEReadSourceNotAnsweringError,
     SEReadSourceRefusedError,
 )
-from erp_devops.storage.github.exceptions.github_errors import SEGithubError, SEGithubNotAnsweringError
+from erp_devops.storage.exceptions import SEGithubError, SEGithubNotAnsweringError
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.paging.list_page.list_page import ListPage
+from erp_models.records.github_issue.enums import UserFeatureLabel, UserLabel, UserTicketLabel
+from erp_models.records.github_issue.github_issue_query import GithubIssueQuery
+from erp_models.records.intake_record.intake_record import IntakeRecord
+from erp_models.records.intake_record.intake_record_query import IntakeRecordQuery
+from erp_models.records.request.enums import RequestKind
+from erp_models.records.triage.enums import TriageState
+from erp_models.schema.requests.issue_filter.issue_filter import IssueFilter
+from erp_models.schema.requests.read.enums import FeatureState, ReadView, TicketState, TriageSeverity
+from erp_models.schema.requests.read.read_issue import ReadIssue
+from erp_models.schema.responses.ticket_draft.ticket_draft import TicketDraft
+from erp_models.schema.responses.triage_summary.exceptions import SEInvalidTriageSummaryException
+from erp_models.schema.responses.triage_summary.triage_summary import TriageSummary
+from erp_models.schema.responses.user_feature_item.user_feature_item import UserFeatureItem
+from erp_models.schema.responses.user_ticket_detail.user_ticket_detail import UserTicketDetail
+from erp_models.schema.responses.user_ticket_item.user_ticket_item import UserTicketItem
 
 
 class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload, IssueFilter]):
@@ -62,6 +65,8 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
     Notes:
         - ``get`` and ``list`` are offered, so ``create``, ``update`` and ``delete`` raise
           ``SEOperationNotSupportedError``.
+        - ``draft`` builds the draft of the next request not filed, and **a waiting security report is never a draft**
+          (BR-F25-12).
         - A USER ticket is an issue that carries a component label (BR-F25-02).
         - The reporters of a ticket are the intake records that filed it, at least one.
         - **A security report is never read**: the records of a private route are left out before any ticket is
@@ -106,6 +111,21 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
     ############################
     # Internal Helpers Methods #
     ############################
+
+    def _kind_label(self, kind: RequestKind) -> UserTicketLabel:
+        """Give the component label of a kind of request.
+
+        Args:
+            kind (RequestKind): The kind of the request.
+
+        Returns:
+            UserTicketLabel: The label of a bug or of a feature request.
+        """
+        match kind:
+            case RequestKind.BUG:
+                return UserTicketLabel.USER_REPORTED_BUG
+            case RequestKind.FEATURE:
+                return UserTicketLabel.USER_FEATURE_REQUEST
 
     def _source_error(self, error: SEGithubError) -> SEReadError:
         """Turn a failed read of GitHub into the error of the service.
@@ -441,6 +461,31 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
         )
         self.logger.info("Read one USER ticket.")
         return detail
+
+    async def draft(self) -> Optional[TicketDraft]:
+        """Build the draft of the USER ticket of the next request not filed yet.
+
+        Returns:
+            Optional[TicketDraft]: The draft of the first public request that is not filed, or ``None`` when no
+                public request waits.
+
+        Raises:
+            SERequestIntakeRecordUnreadableError: When a stored record cannot be read.
+        """
+        for record in await self.requests.list(IntakeRecordQuery()):
+            if record.filed or record.submission.security:
+                continue
+            request = record.submission.request
+            component = self._kind_label(request.kind)
+            self.logger.info("Built the draft of the next waiting request.")
+            return TicketDraft(
+                reference=record.submission.submission_id,
+                component_label=component,
+                labels=[component.value, UserLabel.NEEDS_MAINTAINER_APPROVAL.value],
+                reporter=request.reporter,
+            )
+        self.logger.debug("No public request waits to be filed.")
+        return None
 
     async def update(self, key: int, change: NoPayload) -> UserTicketDetail:
         """Refuse: a USER ticket is changed on GitHub.

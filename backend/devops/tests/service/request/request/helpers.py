@@ -9,13 +9,13 @@ from zlib import compress, crc32
 
 from pydantic import JsonValue
 
-from erp_devops.models.bug_or_feature_requests.bug_or_feature_request import BugOrFeatureRequest
-from erp_devops.models.intake.enums import IntakeRoute
-from erp_devops.models.intake.intake_record import IntakeRecord
-from erp_devops.models.intake.intake_submission import IntakeSubmission
-from erp_devops.models.mask_regions.mask_region import MaskRegion
-from erp_devops.models.masked_screenshots.masked_screenshot import MaskedScreenshot
-from erp_devops.models.requests.enums import RequestKind
+from erp_models.records.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
+from erp_models.records.intake_record.intake_record import IntakeRecord
+from erp_models.records.mask_region.mask_region import MaskRegion
+from erp_models.records.masked_screenshot.masked_screenshot import MaskedScreenshot
+from erp_models.records.request.enums import RequestKind
+from erp_models.schema.requests.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.intake_submission.intake_submission import IntakeSubmission
 from tests.support.stand_in.stand_in import StandInRequest
 from tests.support.stand_in.stand_in_server import StandInServer
 

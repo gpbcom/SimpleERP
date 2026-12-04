@@ -122,7 +122,7 @@ class ShapeScanner:
         else:
             return True
         stem = self._stem(first.name, prefix, end)
-        if stem is None or ExceptionScanner.WORD_BOUNDARY.sub("_", stem).lower() != file_stem:
+        if stem is None or ExceptionScanner(self.root).file_stem(stem) != file_stem:
             return True
         return node.name != first.name and node.name not in derived
 

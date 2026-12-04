@@ -8,7 +8,7 @@ from typing import Optional
 
 # First-party imports
 from erp_models.exceptions.errors import SEOperationNotSupportedError
-from erp_models.paging.cursor_pages.cursor_page import CursorPage
+from erp_models.paging.cursor_page.cursor_page import CursorPage
 
 
 class BaseService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](ABC):

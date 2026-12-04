@@ -11,9 +11,9 @@ import yaml
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.models.copies_configs.copies_config import CopiesConfig
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.models.masking.masking_catalog import MaskingCatalog
+from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
+from erp_models.configuration.copies_config.copies_config import CopiesConfig
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
 
 
 class TestCopiesConf:
@@ -36,7 +36,7 @@ class TestCopiesConf:
         assert CopiesConfig.model_validate(self.read_app()["copies"]) == CopiesConfig()
 
     def test_the_whole_file_loads_into_the_root_configuration(self) -> None:
-        assert DevopsConfig.model_validate(self.read_app()).copies == CopiesConfig()
+        assert DevOpsConfig.model_validate(self.read_app()).copies == CopiesConfig()
 
     def test_the_masking_catalog_loads(self) -> None:
         assert self.load_catalog().mask

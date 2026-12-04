@@ -9,16 +9,16 @@ from typing import Dict, Optional
 from pydantic import JsonValue, ValidationError
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.service.devops_config.exceptions.devops_config_errors import SEDevopsConfigInvalidError
-from erp_devops.storage.config.exceptions.config_storage_errors import SEConfigStorageError
+from erp_devops.service.bases.base import BaseService
+from erp_devops.service.configuration.exceptions.configuration_errors import SEConfigurationInvalidError
 from erp_devops.storage.configuration.configuration import ConfigurationRepository
+from erp_devops.storage.configuration.exceptions import SEConfigurationStorageError
+from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_models.paging.list_page.list_page import ListPage
 
 
-class ConfigurationService(BaseService[DevopsConfig, None, NoPayload, NoPayload, NoPayload]):
+class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload, NoPayload]):
     """Serve the single configuration of the service, read from its YAML file.
 
     Attributes:
@@ -53,43 +53,43 @@ class ConfigurationService(BaseService[DevopsConfig, None, NoPayload, NoPayload,
     # Publicly Exposed Methods #
     ############################
 
-    async def create(self, payload: NoPayload) -> DevopsConfig:
+    async def create(self, payload: NoPayload) -> DevOpsConfig:
         """Refuse: the configuration is not created here.
 
         Args:
             payload (NoPayload): Nothing.
 
         Returns:
-            DevopsConfig: Never returned, the operation always raises.
+            DevOpsConfig: Never returned, the operation always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
         raise self._unsupported("create")
 
-    async def get(self, key: None) -> Optional[DevopsConfig]:
+    async def get(self, key: None) -> Optional[DevOpsConfig]:
         """Read and validate the configuration file.
 
         Args:
             key (None): Unused, there is one configuration.
 
         Returns:
-            Optional[DevopsConfig]: The validated configuration.
+            Optional[DevOpsConfig]: The validated configuration.
 
         Raises:
-            SEDevopsConfigInvalidError: If the file cannot be read or does not validate.
+            SEConfigurationInvalidError: If the file cannot be read or does not validate.
         """
         self.logger.debug("Loading the configuration from %s.", self.path)
         try:
             mapping: Optional[Dict[str, JsonValue]] = await self.configurations.read(None)
-            config = DevopsConfig.model_validate(mapping)
-        except (SEConfigStorageError, ValidationError) as error:
+            config = DevOpsConfig.model_validate(mapping)
+        except (SEConfigurationStorageError, ValidationError) as error:
             self.logger.error("Invalid configuration %s: %s.", self.path, type(error).__name__)
-            raise SEDevopsConfigInvalidError(f"Invalid configuration file: {str(self.path)!r}.") from error
+            raise SEConfigurationInvalidError(f"Invalid configuration file: {str(self.path)!r}.") from error
         self.logger.info("Loaded the configuration from %s.", self.path)
         return config
 
-    async def update(self, key: None, change: NoPayload) -> DevopsConfig:
+    async def update(self, key: None, change: NoPayload) -> DevOpsConfig:
         """Refuse: the configuration is not changed here.
 
         Args:
@@ -97,7 +97,7 @@ class ConfigurationService(BaseService[DevopsConfig, None, NoPayload, NoPayload,
             change (NoPayload): Nothing.
 
         Returns:
-            DevopsConfig: Never returned, the operation always raises.
+            DevOpsConfig: Never returned, the operation always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.

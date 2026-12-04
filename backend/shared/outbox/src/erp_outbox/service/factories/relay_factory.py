@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # First-party imports
 from erp_lifecycle.factories.runnable_factory import RunnableFactory
-from erp_outbox.service.outbox_relays.outbox_relay import OutboxRelay
+from erp_outbox.service.outbox_relay.outbox_relay import OutboxRelay
 
 
 class RelayFactory(RunnableFactory[OutboxRelay]):

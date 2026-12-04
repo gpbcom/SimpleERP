@@ -6,12 +6,19 @@ from typing import List
 
 import pytest
 
-from erp_devops.models.masking.masking_catalog import MaskingCatalog
 from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard
 from erp_devops.service.masker.masker import Masker
 from erp_devops.storage.company_source.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_devops.storage.copy_read.copy_read import CopyReadRepository
+from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
+
+
+@pytest.fixture(autouse=True)
+def service_folder(monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Run each test from the service folder, where ``conf/`` is, whatever the folder pytest started in."""
+    folder = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(folder)
+    return folder
 
 
 @pytest.fixture
@@ -39,18 +46,13 @@ def audit_path(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def copies(copies_dir: Path) -> CopyRepository:
-    return CopyRepository(copies_dir)
+def copies(copies_dir: Path, audit_path: Path) -> CopyRepository:
+    return CopyRepository(copies_dir, audit_path)
 
 
 @pytest.fixture
 def sources(source_dir: Path) -> CompanySourceRepository:
     return CompanySourceRepository(source_dir)
-
-
-@pytest.fixture
-def reads(audit_path: Path) -> CopyReadRepository:
-    return CopyReadRepository(audit_path)
 
 
 @pytest.fixture

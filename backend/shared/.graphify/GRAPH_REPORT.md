@@ -68,15 +68,15 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `SyntheticCompanyContext` --uses--> `CompanyContextService`  [INFERRED]
-  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/service/company_contexts/company_context.py
+  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/service/company_context/company_context.py
 - `SyntheticCompanyContext` --uses--> `RequestContextStore`  [INFERRED]
-  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/storage/request_contexts/request_context.py
+  testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/storage/request_context/request_context.py
 - `HelperFactory` --uses--> `AsyncRunnable`  [INFERRED]
   testing/src/erp_testing/factories/helper_factory.py → lifecycle/src/erp_lifecycle/runnables/async_runnable.py
 - `HelperFactory` --uses--> `Runnable`  [INFERRED]
   testing/src/erp_testing/factories/helper_factory.py → lifecycle/src/erp_lifecycle/runnables/runnable.py
 - `UsageEventWriter` --uses--> `OutboxStore`  [INFERRED]
-  metering/src/erp_metering/storage/usage_events/usage_event_writer.py → outbox/src/erp_outbox/storage/outbox.py
+  metering/src/erp_metering/storage/usage_event/usage_event_writer.py → outbox/src/erp_outbox/storage/outbox.py
 
 ## Import Cycles
 - None detected.

@@ -26,7 +26,8 @@ class EntityFolderScanner:
 
     Notes:
         - A file belongs to an entity when its name starts with the entity's name.
-        - A folder's entity is its name made singular (``request_budgets`` gives ``request_budget``).
+        - A folder's entity is its own name (``request_budget/`` holds the ``request_budget`` files).
+        - A folder named in the plural of its files' entity (``request_budgets/``) is reported.
         - Files directly in a layer folder are about no entity and pass.
     """
 
@@ -52,7 +53,7 @@ class EntityFolderScanner:
         return path.relative_to(self.root).as_posix()
 
     def _singular(self, name: str) -> str:
-        """Return the entity a folder is named after: its name made singular."""
+        """Return the singular of a name, which recognises a plural folder."""
         if name.endswith("ies"):
             return f"{name[:-3]}y"
         if name.endswith(("sses", "statuses")):
@@ -79,8 +80,8 @@ class EntityFolderScanner:
         relative = self._relative(path)
         return any(relative.startswith(f"{folder}/") for folder in NO_ENTITY_FOLDERS)
 
-    def _breach(self, base: Path, shared: bool, path: Path) -> Optional[str]:
-        """Return the report of a file that is not of its folder's entity, or None when it is."""
+    def _judged(self, base: Path, shared: bool, path: Path) -> Optional[Tuple[str, str]]:
+        """Return the entity folder and the stem of a judged file, or None when the file is not judged."""
         if path.name in self.EXEMPT_FILES:
             return None
         parts = path.relative_to(base).parts
@@ -93,24 +94,44 @@ class EntityFolderScanner:
             rest = rest[1:]
         if len(rest) < 2:
             return None
-        entity = self._singular(rest[0])
-        if path.name.removeprefix(self.TEST_PREFIX).startswith(entity):
-            return None
-        return f"{self._relative(path)}: not of {entity}"
+        depth = len(parts) - len(rest)
+        folder = self._relative(base.joinpath(*parts[: depth + 1]))
+        return folder, path.name.removeprefix(self.TEST_PREFIX)
+
+    def _walk(self) -> List[Tuple[str, str]]:
+        """Return the entity folder and the stem of every judged file."""
+        judged: List[Tuple[str, str]] = []
+        for base, shared in self._bases():
+            for path in base.rglob("*.py"):
+                if path.is_file() and not self._skipped(path):
+                    item = self._judged(base, shared, path)
+                    if item:
+                        judged.append(item)
+        return judged
 
     ############################
     # Publicly Exposed Methods #
     ############################
 
     def mixed_entity_folders(self) -> List[str]:
-        """Return each file that is not of the entity of the folder below its layer, as ``path: not of <entity>``."""
+        """Return each file that is not of its folder's name, as ``path: not of <folder name>``."""
         found: Set[str] = set()
         for base, shared in self._bases():
             for path in base.rglob("*.py"):
                 if path.is_file() and not self._skipped(path):
-                    report = self._breach(base, shared, path)
-                    if report:
-                        found.add(report)
+                    item = self._judged(base, shared, path)
+                    if item and not item[1].startswith(Path(item[0]).name):
+                        found.add(f"{self._relative(path)}: not of {Path(item[0]).name}")
+        return sorted(found)
+
+    def plural_entity_folders(self) -> List[str]:
+        """Return each folder named in the plural of its files' entity, as ``path: plural of <singular>``."""
+        found: Set[str] = set()
+        for folder, stem in self._walk():
+            name = Path(folder).name
+            singular = self._singular(name)
+            if singular != name and stem.startswith(singular) and not stem.startswith(name):
+                found.add(f"{folder}: plural of {singular}")
         return sorted(found)
 
     def stale_no_entity_folders(self) -> List[str]:

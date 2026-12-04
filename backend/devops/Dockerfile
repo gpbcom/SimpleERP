@@ -12,7 +12,7 @@ WORKDIR /repo
 # uv checks the lock against every workspace member, so each member's pyproject.toml must exist.
 COPY .python-version pyproject.toml uv.lock ./
 COPY sdk/pyproject.toml sdk/
-COPY backend/models/pyproject.toml backend/models/
+COPY backend/models/ backend/models/
 COPY backend/shared/config/pyproject.toml backend/shared/config/
 COPY backend/shared/context/pyproject.toml backend/shared/context/
 COPY backend/shared/country-rules/pyproject.toml backend/shared/country-rules/

@@ -10,13 +10,13 @@ from typing import List, Optional
 from pydantic import ValidationError
 
 # First-party imports
-from erp_devops.entities.repositories.base import BaseRepository
-from erp_devops.models.audit.audit_entry import AuditEntry
-from erp_devops.models.audit.audit_query import AuditQuery
-from erp_devops.models.audit.exceptions import SEInvalidAuditEntryException
-from erp_devops.models.no_payloads.no_payload import NoPayload
 from erp_devops.storage.audit.exceptions import SEAuditRecordUnreadableError
+from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.json_lines.json_lines import JsonLinesRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.records.audit_entry.audit_entry import AuditEntry
+from erp_models.records.audit_entry.exceptions import SEInvalidAuditEntryException
+from erp_models.schema.requests.audit_query.audit_query import AuditQuery
 
 
 class AuditRepository(

@@ -6,11 +6,11 @@ from typing import List
 
 import pytest
 
-from erp_devops.models.audit.audit_query import AuditQuery
-from erp_devops.models.audit.enums import ActorRole, AuditDecision, AuditKind
-from erp_devops.models.audit.exceptions import SEInvalidAuditEntryException
 from erp_devops.service.audit.audit import AuditService
 from erp_devops.storage.audit.audit import AuditRepository
+from erp_models.records.audit_entry.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.records.audit_entry.exceptions import SEInvalidAuditEntryException
+from erp_models.schema.requests.audit_query.audit_query import AuditQuery
 
 
 class TestAuditService:

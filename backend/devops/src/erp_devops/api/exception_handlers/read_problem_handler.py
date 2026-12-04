@@ -5,8 +5,7 @@ from typing import ClassVar, Dict, Tuple
 
 # First-party imports
 from erp_devops.api.exception_handlers.problem_handler import ProblemHandler
-from erp_devops.models.page_filters.exceptions.page_filter_exceptions import SEInvalidPageFilterException
-from erp_devops.service.read.exceptions.read_errors import (
+from erp_devops.service.exceptions import (
     SEReadInvalidCursorError,
     SEReadInvalidLimitError,
     SEReadInvalidViewError,
@@ -14,6 +13,7 @@ from erp_devops.service.read.exceptions.read_errors import (
     SEReadSourceNotAnsweringError,
     SEReadSourceRefusedError,
 )
+from erp_models.paging.page_filter.exceptions.page_filter_exceptions import SEInvalidPageFilterException
 
 
 class ReadProblemHandler(ProblemHandler):

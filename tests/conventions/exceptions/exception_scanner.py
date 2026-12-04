@@ -22,6 +22,8 @@ class ExceptionScanner:
         PREFIX (str): What every exception name starts with.
         FOLDER (str): The name of the folder an exception lives in.
         WORD_BOUNDARY (re.Pattern[str]): Where a class name is cut to make its file name.
+        SPECIAL_WORDS (Dict[str, str]): The words with a special spelling, as ``{"devops": "DevOps"}``: a class name
+            keeps such a word whole in its file name, and a snake-case folder name turns it into its spelling.
         root (Path): The repository tree read.
     """
 
@@ -29,6 +31,7 @@ class ExceptionScanner:
     PREFIX: ClassVar[str] = "SE"
     FOLDER: ClassVar[str] = "exceptions"
     WORD_BOUNDARY: ClassVar[re.Pattern[str]] = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+    SPECIAL_WORDS: ClassVar[Dict[str, str]] = {"devops": "DevOps"}
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -74,7 +77,7 @@ class ExceptionScanner:
 
     def _file_name(self, class_name: str) -> str:
         """Return the snake case file name of a class."""
-        return f"{self.WORD_BOUNDARY.sub('_', class_name).lower()}.py"
+        return f"{self.file_stem(class_name)}.py"
 
     def _where(self, path: Path, line: int) -> str:
         return f"{path.relative_to(self.root).as_posix()}:{line}"
@@ -103,6 +106,12 @@ class ExceptionScanner:
     ############################
     # Publicly Exposed Methods #
     ############################
+
+    def file_stem(self, class_name: str) -> str:
+        """Return the snake case stem of a class name, with each special word kept whole (``DevOps`` is ``devops``)."""
+        for word, spelling in self.SPECIAL_WORDS.items():
+            class_name = class_name.replace(spelling, word.capitalize())
+        return self.WORD_BOUNDARY.sub("_", class_name).lower()
 
     def misnamed_exceptions(self) -> List[str]:
         """Return the exceptions whose name does not start with ``SE``."""

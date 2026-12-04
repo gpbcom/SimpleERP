@@ -4,9 +4,9 @@ from typing import List
 
 import pytest
 
-from erp_devops.models.evaluation_cases.evaluation_case import EvaluationCase
-from erp_devops.models.quality.enums import KpiName
 from erp_devops.service.kpi_calculator.kpi_calculator import KpiCalculator
+from erp_models.records.evaluation_case.evaluation_case import EvaluationCase
+from erp_models.schema.responses.quality_report.enums import KpiName
 from tests.service.quality.helpers import a_case, figure_of, hours_after_request
 
 

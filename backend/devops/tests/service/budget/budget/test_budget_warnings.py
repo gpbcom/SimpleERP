@@ -4,21 +4,22 @@ from decimal import Decimal
 
 import pytest
 
-from erp_devops.models.audit.enums import ActorRole
-from erp_devops.models.budgets.enums import BudgetNoticeKind, BudgetState
-from erp_devops.models.budgets_configs.budgets_config import BudgetsConfig
 from erp_devops.service.budget.budget import BudgetService
 from erp_devops.service.budget.exceptions.budget_errors import SEBudgetError
 from erp_devops.service.cost.cost import CostService
-from erp_devops.storage.budget_notice.budget_notice import BudgetNoticeRepository
-from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
-from erp_devops.storage.request_budget.request_budget import RequestBudgetRepository
+from erp_devops.storage.budget.budget import BudgetRepository
+from erp_devops.storage.devops_agent.devops_agent import DevOpsAgentRepository
+from erp_models.configuration.budgets_config.budgets_config import BudgetsConfig
+from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_models.records.audit_entry.enums import ActorRole
+from erp_models.records.budget_notice.enums import BudgetNoticeKind
+from erp_models.schema.responses.budget_status.enums import BudgetState
 from tests.service.budget.helpers import OTHER_REQUEST, REQUEST, UNKNOWN_REQUEST, a_run
 
 
 class TestBudgetWarnings:
     async def test_spending_below_the_threshold_stays_within_and_records_nothing(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_run("run-1", "79.00"))
         await budget_service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)
@@ -29,7 +30,7 @@ class TestBudgetWarnings:
         assert await budget_service.notices(REQUEST) == []
 
     async def test_reaching_the_default_threshold_warns_the_maintainers_once(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_run("run-1", "80.00"))
         await budget_service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)
@@ -41,7 +42,7 @@ class TestBudgetWarnings:
         assert [(notice.notice_kind, notice.threshold_pct) for notice in notices] == [(BudgetNoticeKind.WARNING, 80)]
 
     async def test_evaluating_again_does_not_record_a_second_notice_for_the_same_threshold(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_run("run-1", "85.00"))
         await budget_service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)
@@ -53,7 +54,7 @@ class TestBudgetWarnings:
 
     @pytest.mark.parametrize("cost", ["100.00", "130.00"])
     async def test_spending_at_or_over_the_budget_reaches_it_with_one_reached_notice(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository, cost: str
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository, cost: str
     ) -> None:
         await runs_repository.create(a_run("run-1", cost))
         await budget_service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)
@@ -66,7 +67,7 @@ class TestBudgetWarnings:
         assert kinds.count(BudgetNoticeKind.REACHED) == 1
 
     async def test_a_warning_then_the_budget_reached_record_a_notice_each(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_run("run-1", "82.00"))
         await budget_service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)
@@ -80,14 +81,12 @@ class TestBudgetWarnings:
 
     async def test_every_configured_threshold_warns_once_when_reached(
         self,
-        budgets_repository: RequestBudgetRepository,
-        notices_repository: BudgetNoticeRepository,
+        store: StoreConfig,
+        budget_repository: BudgetRepository,
         cost_service: CostService,
-        runs_repository: DevopsAgentRunRepository,
+        runs_repository: DevOpsAgentRepository,
     ) -> None:
-        service = BudgetService(
-            budgets_repository, notices_repository, cost_service, BudgetsConfig(warning_thresholds_pct=[50, 80])
-        )
+        service = BudgetService(BudgetsConfig(warning_thresholds_pct=[50, 80]), store, budget_repository, cost_service)
         await service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)
         await runs_repository.create(a_run("run-1", "60.00"))
         await service.evaluate(REQUEST)
@@ -100,7 +99,7 @@ class TestBudgetWarnings:
         assert thresholds == [50, 80]
 
     async def test_a_request_without_a_budget_stays_within_and_records_nothing(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_run("run-1", "500.00", request=OTHER_REQUEST))
 
@@ -111,7 +110,7 @@ class TestBudgetWarnings:
         assert await budget_service.notices(OTHER_REQUEST) == []
 
     async def test_the_notices_of_one_request_do_not_mix_with_another(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_run("run-1", "90.00"))
         await runs_repository.create(a_run("run-2", "10.00", request=OTHER_REQUEST))
@@ -129,7 +128,7 @@ class TestBudgetWarnings:
             await budget_service.evaluate(UNKNOWN_REQUEST)
 
     async def test_a_raised_budget_notifies_the_maintainers_again(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await budget_service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)
         await runs_repository.create(a_run("run-1", "100.00"))

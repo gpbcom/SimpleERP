@@ -6,13 +6,13 @@ from decimal import Decimal
 import pytest
 
 from erp_devops.service.cost.cost import CostService
-from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
+from erp_devops.storage.devops_agent.devops_agent import DevOpsAgentRepository
 from tests.service.cost.helpers import FIRST_START, a_costed_run
 
 
 class TestCostServicePage:
     @pytest.fixture
-    async def three_requests(self, runs_repository: DevopsAgentRunRepository) -> None:
+    async def three_requests(self, runs_repository: DevOpsAgentRepository) -> None:
         await runs_repository.create(a_costed_run("run-1", 10, "triage", "1.00", FIRST_START))
         await runs_repository.create(a_costed_run("run-2", 20, "triage", "2.00", FIRST_START + timedelta(hours=2)))
         await runs_repository.create(a_costed_run("run-3", 30, "build", "3.00", FIRST_START + timedelta(hours=1)))

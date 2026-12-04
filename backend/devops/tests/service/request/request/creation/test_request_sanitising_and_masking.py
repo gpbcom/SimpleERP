@@ -6,12 +6,15 @@ from typing import List
 import pytest
 from PIL import Image
 
-from erp_devops.models.mask_regions.mask_region import MaskRegion
-from erp_devops.models.sanitiser_catalogs.sanitiser_catalog import SanitiserCatalog
-from erp_devops.service.intake.exceptions.intake_errors import SEIntakeSendFailedError
+from erp_devops.service.request.exceptions import (
+    SERequestIntakeSendFailedError,
+    SERequestScreenshotError,
+    SERequestScreenshotUnreadableError,
+)
 from erp_devops.service.request.request import RequestService
-from erp_devops.service.screenshot.exceptions.screenshot_errors import SEScreenshotError, SEScreenshotUnreadableError
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.catalogs.sanitiser_catalog.sanitiser_catalog import SanitiserCatalog
+from erp_models.records.mask_region.mask_region import MaskRegion
 from tests.service.request.request.helpers import (
     BLACK,
     CATALOGS,
@@ -35,7 +38,7 @@ from tests.support.stand_in.stand_in_server import StandInServer
 
 class TestSanitisingAndMasking:
     def test_the_refusal_is_a_screenshot_error(self) -> None:
-        assert issubclass(SEScreenshotUnreadableError, SEScreenshotError)
+        assert issubclass(SERequestScreenshotUnreadableError, SERequestScreenshotError)
 
     async def stored_image(self, requests: RequestRepository, submission_id: str) -> Image.Image:
         record = await requests.read(submission_id)
@@ -130,7 +133,7 @@ class TestSanitisingAndMasking:
     ) -> None:
         github_server.answer("POST", ISSUES_PATH, StandInAnswer(status=503, body={"message": "down"}))
 
-        with LogCapture() as logs, pytest.raises(SEIntakeSendFailedError):
+        with LogCapture() as logs, pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission("sub-0087"))
 
         for value in [*PERSONAL_VALUES, "The export button does nothing"]:
@@ -217,7 +220,7 @@ class TestSanitisingAndMasking:
     ) -> None:
         screenshot = a_screenshot([], SIGNATURE + b"not a real png")
 
-        with pytest.raises(SEScreenshotUnreadableError):
+        with pytest.raises(SERequestScreenshotUnreadableError):
             await service.create(a_submission("sub-0086", screenshot=screenshot))
 
         assert github_server.requests == []

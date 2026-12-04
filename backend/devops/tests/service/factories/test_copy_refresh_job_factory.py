@@ -3,19 +3,19 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from erp_devops.models.copies.enums import CopyState
-from erp_devops.models.masking.masking_catalog import MaskingCatalog
 from erp_devops.service.factories.copy_refresh_job_factory import CopyRefreshJobFactory
 from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard
 from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
 from erp_devops.service.masker.masker import Masker
 from erp_devops.storage.company_source.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
+from erp_models.schema.responses.copy_summary.enums import CopyState
 
 
 class TestCopyRefreshJobFactory:
     def copies_of(self, tmp_path: Path) -> CopyRepository:
-        return CopyRepository(tmp_path / "copies")
+        return CopyRepository(tmp_path / "copies", tmp_path / "audit.jsonl")
 
     def factory(self, tmp_path: Path) -> CopyRefreshJobFactory:
         source_dir = tmp_path / "source"

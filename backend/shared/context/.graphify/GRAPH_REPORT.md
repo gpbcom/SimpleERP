@@ -32,15 +32,15 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `CompanyContextMiddleware` --uses--> `ProblemBuilder`  [INFERRED]
-  src/erp_context/api/company_contexts/company_context_middleware.py → src/erp_context/api/problems/problem_builder.py
+  src/erp_context/api/company_context/company_context_middleware.py → src/erp_context/api/problem/problem_builder.py
 - `CompanyContextMiddleware` --uses--> `ProblemResponse`  [INFERRED]
-  src/erp_context/api/company_contexts/company_context_middleware.py → src/erp_context/api/problems/problem.py
+  src/erp_context/api/company_context/company_context_middleware.py → src/erp_context/api/problem/problem.py
 - `CompanyContextMiddleware` --uses--> `CompanyContextService`  [INFERRED]
-  src/erp_context/api/company_contexts/company_context_middleware.py → src/erp_context/service/company_contexts/company_context.py
+  src/erp_context/api/company_context/company_context_middleware.py → src/erp_context/service/company_context/company_context.py
 - `OperationNotSupportedHandler` --uses--> `CompanyContextService`  [INFERRED]
-  src/erp_context/api/operation_not_supported_handlers/operation_not_supported_handler.py → src/erp_context/service/company_contexts/company_context.py
+  src/erp_context/api/operation_not_supported_handler/operation_not_supported_handler.py → src/erp_context/service/company_context/company_context.py
 - `RefusalHandler` --uses--> `ProblemResponse`  [INFERRED]
-  src/erp_context/api/refusal_handlers/refusal_handler.py → src/erp_context/api/problems/problem.py
+  src/erp_context/api/refusal_handler/refusal_handler.py → src/erp_context/api/problem/problem.py
 
 ## Import Cycles
 - None detected.

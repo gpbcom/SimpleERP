@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
-from tests.api.v1.devops_agent_runs.helpers import OTHER_CUSTOMER, OWN_CUSTOMER, a_read_request, a_right_change, a_run
+from tests.api.v1.devops_agent.helpers import OTHER_CUSTOMER, OWN_CUSTOMER, a_read_request, a_right_change, a_run
 
 
 class TestAuditRouter:

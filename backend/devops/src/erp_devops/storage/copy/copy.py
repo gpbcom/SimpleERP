@@ -10,39 +10,46 @@ from typing import List, Optional
 from pydantic import ValidationError
 
 # First-party imports
-from erp_devops.entities.repositories.base import BaseRepository
-from erp_devops.models.copies.exceptions import SEInvalidMaskedCopyException
-from erp_devops.models.masked_copies.masked_copy import MaskedCopy
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.storage.copy.exceptions import SECopyStorageUnreadableError
+from erp_devops.storage.bases.base import BaseRepository
+from erp_devops.storage.copy.exceptions import SECopyReadUnreadableError, SECopyStorageUnreadableError
+from erp_models.base.no_payload import NoPayload
+from erp_models.records.copy_read.copy_read import CopyRead
+from erp_models.records.copy_read.exceptions import SEInvalidCopyReadException
+from erp_models.records.masked_copy.exceptions import SEInvalidMaskedCopyException
+from erp_models.records.masked_copy.masked_copy import MaskedCopy
 
 
 class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPayload]):
-    """Keep the masked copy of each run (D442, BR-F25-04).
+    """Keep the masked copy of each run and the record of every read of a copy (D442, BR-F25-04).
 
     Attributes:
         copies_dir (Path): The folder holding ``<run_id>.json`` for each run, the masked copies.
+        audit_path (Path): The append-only JSON-lines file of every read of a copy, served or refused.
         logger (Logger): Logger instance.
 
     Notes:
         - The entity is the masked copy: ``create`` saves the copy of a run, ``read`` gives it back by run id.
-        - ``update``, ``delete`` and ``list`` raise ``SEOperationNotSupportedError``: a second save for the same run
-          replaces the first through ``create``, and the copies are never listed.
-        - The live data of a company is ``CompanySourceRepository``'s, and the record of reads is
-          ``CopyReadRepository``'s.
+        - **Commands:** ``create`` and ``read`` of the copies, then ``create_copy_read``, ``read_copy_read`` and
+          ``list_copy_reads`` of the record of reads.
+        - **The record of reads only appends: an earlier line is never rewritten or removed.**
+        - **Unsupported:** ``update``, ``delete`` and ``list`` raise ``SEOperationNotSupportedError``: a second save
+          for the same run replaces the first through ``create``, and the copies are never listed.
+        - The live data of a company is ``CompanySourceRepository``'s.
         - A save puts a temporary file beside the copy, then renames it over the copy.
         - The blocking file work of the async operations runs through ``asyncio.to_thread``, in sync helpers.
         - **No value of a copy is ever logged**, only the run ids.
     """
 
-    def __init__(self, copies_dir: Path, logger: Optional[Logger] = None) -> None:
+    def __init__(self, copies_dir: Path, audit_path: Path, logger: Optional[Logger] = None) -> None:
         """Initialise the repository.
 
         Args:
             copies_dir (Path): The folder the copies are stored in, created on the first save.
+            audit_path (Path): The file the reads are recorded in, created on the first append.
             logger (Optional[Logger]): Logger instance.
         """
         self.copies_dir = copies_dir
+        self.audit_path = audit_path
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -113,6 +120,53 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
             raise SECopyStorageUnreadableError(f"Cannot read the copy of run {run_id!r}.") from error
         self.logger.debug("Read the copy of run %s.", run_id)
         return copy
+
+    def _append_read(self, read: CopyRead) -> CopyRead:
+        """Append one read to the record of reads, blocking.
+
+        Args:
+            read (CopyRead): The read to record.
+
+        Returns:
+            CopyRead: The read recorded.
+
+        Raises:
+            SECopyReadUnreadableError: When the file cannot be written.
+        """
+        try:
+            self.audit_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.audit_path.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(read.model_dump_json() + "\n")
+        except OSError as error:
+            self.logger.error("Cannot append to the audit %s: %s.", self.audit_path, type(error).__name__)
+            raise SECopyReadUnreadableError(f"Cannot append to {str(self.audit_path)!r}.") from error
+        self.logger.info("Audited a %s read of run %s.", read.outcome, read.run_id)
+        return read
+
+    def _load_reads(self, run_id: Optional[str]) -> List[CopyRead]:
+        """Read the recorded reads, in the order they were appended, blocking.
+
+        Args:
+            run_id (Optional[str]): Keep only the reads of this run, or all when ``None``.
+
+        Returns:
+            List[CopyRead]: The reads, empty when there is no record file.
+
+        Raises:
+            SECopyReadUnreadableError: When the file or a line is not readable.
+        """
+        if not self.audit_path.exists():
+            self.logger.debug("No audit file at %s.", self.audit_path)
+            return []
+        try:
+            lines = [line for line in self.audit_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            reads = [CopyRead.model_validate_json(line) for line in lines]
+        except (OSError, ValueError, ValidationError, SEInvalidCopyReadException) as error:
+            self.logger.error("Cannot read the audit %s: %s.", self.audit_path, type(error).__name__)
+            raise SECopyReadUnreadableError(f"Cannot read {str(self.audit_path)!r}.") from error
+        kept = [read for read in reads if run_id is None or read.run_id == run_id]
+        self.logger.debug("Read %d audited reads, kept %d.", len(reads), len(kept))
+        return kept
 
     ############################
     # Publicly Exposed Methods #
@@ -185,3 +239,49 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
             SEOperationNotSupportedError: Always.
         """
         raise self._unsupported("list")
+
+    async def create_copy_read(self, payload: CopyRead) -> CopyRead:
+        """Append one read to the record of reads.
+
+        Args:
+            payload (CopyRead): The read to record.
+
+        Returns:
+            CopyRead: The read recorded.
+
+        Raises:
+            SECopyReadUnreadableError: When the file cannot be written.
+        """
+        return await asyncio.to_thread(self._append_read, payload)
+
+    async def read_copy_read(self, key: str) -> Optional[CopyRead]:
+        """Find the first read recorded for a run.
+
+        Args:
+            key (str): The run.
+
+        Returns:
+            Optional[CopyRead]: The read, or ``None`` when the run was never read.
+
+        Raises:
+            SECopyReadUnreadableError: When the file or a line is not readable.
+        """
+        reads = await asyncio.to_thread(self._load_reads, key)
+        if not reads:
+            self.logger.debug("No read recorded for run %s.", key)
+            return None
+        return reads[0]
+
+    async def list_copy_reads(self, query: Optional[str]) -> List[CopyRead]:
+        """Read the recorded reads, in the order they were appended.
+
+        Args:
+            query (Optional[str]): Keep only the reads of this run, or all when ``None``.
+
+        Returns:
+            List[CopyRead]: The reads, empty when there is no record file.
+
+        Raises:
+            SECopyReadUnreadableError: When the file or a line is not readable.
+        """
+        return await asyncio.to_thread(self._load_reads, query)

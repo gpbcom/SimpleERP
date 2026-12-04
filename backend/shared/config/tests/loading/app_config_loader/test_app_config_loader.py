@@ -12,7 +12,7 @@ import pytest
 from backend.shared.config.tests.loading.app_config_loader.sample_app_config import SampleAppConfig
 from erp_config.loading.app_config_loader import AppConfigLoader
 from erp_config.loading.environment_overrides import EnvironmentOverrides
-from erp_models.configuration.config_sections.exceptions.config_section_exceptions import SEConfigSectionInvalidKey
+from erp_models.configuration.config_section.exceptions.config_section_exceptions import SEConfigSectionInvalidKey
 from erp_models.exceptions.errors import (
     SEAppConfigInvalidError,
     SEAppConfigMissingDefaultError,

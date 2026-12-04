@@ -4,9 +4,9 @@ import logging
 
 import pytest
 
-from erp_devops.models.service_health.enums import ServiceHealthState
-from erp_devops.models.service_health.service_health import ServiceHealth
 from erp_devops.service.health.health import HealthService
+from erp_models.schema.responses.service_health.enums import ServiceHealthState
+from erp_models.schema.responses.service_health.service_health import ServiceHealth
 
 
 class TestHealthService:

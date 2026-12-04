@@ -10,11 +10,11 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI
 
 from erp_devops.api.app_factory import AppFactory
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
 from erp_devops.storage.request.request import RequestRepository
-from tests.api.v1.requests.helpers import APP_ID, CATALOGS, INSTALLATION_ID, TOKEN_BODY, TOKEN_PATH
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from tests.api.v1.request.helpers import APP_ID, CATALOGS, INSTALLATION_ID, TOKEN_BODY, TOKEN_PATH
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer
 
@@ -55,7 +55,7 @@ def repository(records_dir: Path) -> RequestRepository:
 
 
 @pytest.fixture
-def config(stand_in: StandInServer, secrets_dir: Path, records_dir: Path) -> DevopsConfig:
+def config(stand_in: StandInServer, secrets_dir: Path, records_dir: Path) -> DevOpsConfig:
     intake = IntakeConfig(
         records_dir=str(records_dir),
         secrets_dir=str(secrets_dir),
@@ -64,11 +64,11 @@ def config(stand_in: StandInServer, secrets_dir: Path, records_dir: Path) -> Dev
         security_terms_path=str(CATALOGS / "security_terms.yaml"),
     )
     github = GithubAppConfig(api_url=stand_in.url, app_id=APP_ID, installation_id=INSTALLATION_ID)
-    return DevopsConfig(intake=intake, github=github)
+    return DevOpsConfig(intake=intake, github=github)
 
 
 @pytest.fixture
-def application(config: DevopsConfig) -> FastAPI:
+def application(config: DevOpsConfig) -> FastAPI:
     return AppFactory(config).build()
 
 

@@ -8,8 +8,8 @@ import pytest
 
 # First-party imports
 from erp_country_rules.service.country_rules.country_rules import CountryRules
-from erp_country_rules.storage.country_packs.country_pack import CountryPackRepository
-from erp_models.configuration.country_rules_configs.country_rules_config import CountryRulesConfig
+from erp_country_rules.storage.country_pack.country_pack import CountryPackRepository
+from erp_models.configuration.country_rules_config.country_rules_config import CountryRulesConfig
 
 
 @pytest.fixture

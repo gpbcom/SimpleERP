@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from erp_devops.models.requests.enums import RequestKind, RequestState
 from erp_devops.service.request.request import RequestService
+from erp_models.records.request.enums import RequestKind, RequestState
 from tests.service.request.request.helpers import (
     EMAIL,
     ISSUES_PATH,

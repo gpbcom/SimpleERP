@@ -1,0 +1,22 @@
+$ pnpm --filter ./frontend/packages/ui run --if-present typecheck
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/ui@0.0.0 typecheck /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/ui
+> pnpm --filter @simpleerp/tokens run build && vue-tsc --noEmit
+
+
+> @simpleerp/tokens@0.0.0 build /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens
+> tsx src/build/main.ts
+
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/tokens.css
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/tokens.ts
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/inter-latin-400-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/LICENSE-inter
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/inter-latin-500-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/inter-latin-600-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-600-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/LICENSE-plus-jakarta-sans
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-700-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/plus-jakarta-sans-latin-800-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/jetbrains-mono-latin-400-normal.woff2
+/home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs/frontend/packages/tokens/dist/fonts/LICENSE-jetbrains-mono

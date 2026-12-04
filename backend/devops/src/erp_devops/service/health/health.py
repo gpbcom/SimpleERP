@@ -5,11 +5,11 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.service_health.enums import ServiceHealthState
-from erp_devops.models.service_health.service_health import ServiceHealth
+from erp_devops.service.bases.base import BaseService
+from erp_models.base.no_payload import NoPayload
+from erp_models.paging.list_page.list_page import ListPage
+from erp_models.schema.responses.service_health.enums import ServiceHealthState
+from erp_models.schema.responses.service_health.service_health import ServiceHealth
 
 
 class HealthService(BaseService[ServiceHealth, None, NoPayload, NoPayload, NoPayload]):

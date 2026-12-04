@@ -20,6 +20,7 @@ class AgplBoundaryScanner:
         EXCLUDED_DIRS (FrozenSet[str]): Folder names that are never read.
         EXCLUDED_FILES (FrozenSet[str]): File names that are never read (lock files).
         ALLOWED_PACKAGES (FrozenSet[str]): Top-level packages the closed service may import.
+        ALLOWED_PROJECTS (FrozenSet[str]): Canonical project names the closed service may depend on.
         MIN_FILE_LINES (int): Fewest normalised lines for a whole-file copy to count.
         WINDOW_LINES (int): Consecutive normalised lines that make a partial copy.
         DEPENDENCY_NAME (re.Pattern[str]): Reads the project name at the start of a requirement.
@@ -67,7 +68,8 @@ class AgplBoundaryScanner:
         }
     )
     EXCLUDED_FILES: ClassVar[FrozenSet[str]] = frozenset({"uv.lock", "pnpm-lock.yaml", "package-lock.json"})
-    ALLOWED_PACKAGES: ClassVar[FrozenSet[str]] = frozenset({"erp_devops"})
+    ALLOWED_PACKAGES: ClassVar[FrozenSet[str]] = frozenset({"erp_devops", "erp_models"})
+    ALLOWED_PROJECTS: ClassVar[FrozenSet[str]] = frozenset({"erp-models"})
     MIN_FILE_LINES: ClassVar[int] = 5
     WINDOW_LINES: ClassVar[int] = 20
     DEPENDENCY_NAME: ClassVar[re.Pattern[str]] = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
@@ -187,7 +189,7 @@ class AgplBoundaryScanner:
                 windows.setdefault(self.digest(lines[start : start + self.WINDOW_LINES]), relative)
             if path.name == "pyproject.toml":
                 name = self.project_name(path)
-                if name:
+                if name and name not in self.ALLOWED_PROJECTS:
                     names.setdefault(name, relative)
         packages = self.agpl_packages(agpl_files)
         found: List[str] = []

@@ -5,14 +5,14 @@ from pathlib import Path
 from typing import ClassVar
 
 from erp_devops.api.app_factory import AppFactory
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
 
 
 class TestOpenapi:
     SNAPSHOT: ClassVar[Path] = Path(__file__).resolve().parent / "openapi_before.json"
 
     def test_the_openapi_document_is_the_one_before_the_change(self) -> None:
-        application = AppFactory(DevopsConfig()).build()
+        application = AppFactory(DevOpsConfig()).build()
         snapshot = json.loads(self.SNAPSHOT.read_text(encoding="utf-8"))
         assert json.loads(json.dumps(application.openapi(), sort_keys=True)) == snapshot
 

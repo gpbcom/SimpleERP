@@ -11,10 +11,10 @@ import yaml
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.no_payloads.no_payload import NoPayload
+from erp_devops.service.bases.base import BaseService
 from erp_devops.service.log.exceptions import SELoggingConfigInvalidError
+from erp_models.base.no_payload import NoPayload
+from erp_models.paging.list_page.list_page import ListPage
 
 
 class LogService(BaseService[Dict[str, JsonValue], None, NoPayload, NoPayload, NoPayload]):

@@ -28,9 +28,9 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `MeteringClient` --uses--> `MeteringServerRepository`  [INFERRED]
-  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/metering_servers/metering_server.py
+  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/metering_server/metering_server.py
 - `MeteringClient` --uses--> `UsageEventWriter`  [INFERRED]
-  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/usage_events/usage_event_writer.py
+  src/erp_metering/service/metering/metering_client.py → src/erp_metering/storage/usage_event/usage_event_writer.py
 
 ## Import Cycles
 - None detected.

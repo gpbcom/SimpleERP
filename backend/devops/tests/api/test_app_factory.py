@@ -17,10 +17,10 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from erp_devops.api.app_factory import AppFactory
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.models.store.store_config import StoreConfig
-from erp_devops.service.devops_config.exceptions.devops_config_errors import SEDevopsConfigInvalidError
-from tests.api.v1.devops_agent_runs.helpers import a_run
+from erp_devops.service.configuration.exceptions.configuration_errors import SEConfigurationInvalidError
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.store_config.store_config import StoreConfig
+from tests.api.v1.devops_agent.helpers import a_run
 
 
 class TestAppFactory:
@@ -75,7 +75,7 @@ class TestAppFactory:
         return output
 
     def built(self) -> FastAPI:
-        return AppFactory(DevopsConfig()).build()
+        return AppFactory(DevOpsConfig()).build()
 
     @pytest.fixture
     def client(self, tmp_path: Path) -> TestClient:
@@ -84,7 +84,7 @@ class TestAppFactory:
             rights_path=str(tmp_path / "rights.jsonl"),
             audit_path=str(tmp_path / "audit.jsonl"),
         )
-        return TestClient(AppFactory(DevopsConfig(store=store)).build())
+        return TestClient(AppFactory(DevOpsConfig(store=store)).build())
 
     @pytest.mark.parametrize(
         "path",
@@ -127,9 +127,7 @@ class TestAppFactory:
             "request_service",
             "user_ticket_service",
             "user_feature_service",
-            "ticket_draft_service",
-            "agent_run_service",
-            "agent_rights_service",
+            "devops_agent_service",
             "audit_service",
             "budget_service",
         )
@@ -217,7 +215,7 @@ class TestAppFactory:
         shutil.copytree(self.SERVICE_FOLDER / "conf", tmp_path / "conf")
         (tmp_path / "conf" / "app.yaml").write_text(f"unexpected_key: {self.CANARY}\n", encoding="utf-8")
         monkeypatch.chdir(tmp_path)
-        with pytest.raises(SEDevopsConfigInvalidError):
+        with pytest.raises(SEConfigurationInvalidError):
             AppFactory.create()
 
     async def test_the_created_application_reports_ok_over_asgi(self, monkeypatch: pytest.MonkeyPatch) -> None:

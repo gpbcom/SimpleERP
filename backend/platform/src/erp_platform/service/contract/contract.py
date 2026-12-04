@@ -12,10 +12,10 @@ from pydantic import JsonValue
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOpenApiDocumentUnreadableError
-from erp_models.outputs.contracts.contract_change import ContractChange
-from erp_models.outputs.contracts.contract_report import ContractReport
-from erp_models.outputs.contracts.enums import ContractChangeKind
-from erp_models.paging.cursor_pages.cursor_page import CursorPage
+from erp_models.outputs.contract.contract_change import ContractChange
+from erp_models.outputs.contract.contract_report import ContractReport
+from erp_models.outputs.contract.enums import ContractChangeKind
+from erp_models.paging.cursor_page.cursor_page import CursorPage
 from erp_platform.storage.contract.contract import ContractRepository
 
 

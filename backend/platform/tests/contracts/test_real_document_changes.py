@@ -7,7 +7,7 @@ from typing import Dict, List, Tuple
 
 from pydantic import JsonValue
 
-from erp_models.outputs.contracts.enums import ContractChangeKind
+from erp_models.outputs.contract.enums import ContractChangeKind
 from erp_platform.service.contract.contract import ContractService
 
 

@@ -5,11 +5,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import List, Optional
 
-from erp_devops.models.devops_agent_runs.devops_agent_run import DevopsAgentRun
-from erp_devops.models.devops_agent_runs.enums import WorkKind
-from erp_devops.models.evaluation_cases.evaluation_case import EvaluationCase
-from erp_devops.models.kpi_figures.kpi_figure import KpiFigure
-from erp_devops.models.quality.enums import KpiName
+from erp_models.records.devops_agent_run.devops_agent_run import DevOpsAgentRun
+from erp_models.records.devops_agent_run.enums import WorkKind
+from erp_models.records.evaluation_case.evaluation_case import EvaluationCase
+from erp_models.schema.responses.kpi_figure.kpi_figure import KpiFigure
+from erp_models.schema.responses.quality_report.enums import KpiName
 
 REPOSITORY = "acme/erp"
 REQUESTED_AT = datetime(2026, 11, 10, 9, 0, tzinfo=UTC)
@@ -32,8 +32,8 @@ def a_run(
     candidates_rejected: int = 0,
     spec_checks_run: int = 0,
     spec_checks_passed: int = 0,
-) -> DevopsAgentRun:
-    return DevopsAgentRun(
+) -> DevOpsAgentRun:
+    return DevOpsAgentRun(
         run_id=run_id,
         repository=REPOSITORY,
         request=request,
@@ -92,7 +92,7 @@ def figure_of(figures: List[KpiFigure], name: KpiName) -> KpiFigure:
     return next(figure for figure in figures if figure.name is name)
 
 
-def write_runs(path: Path, runs: List[DevopsAgentRun]) -> None:
+def write_runs(path: Path, runs: List[DevOpsAgentRun]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
         for run in runs:

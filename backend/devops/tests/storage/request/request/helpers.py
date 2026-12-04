@@ -3,11 +3,11 @@ from __future__ import annotations
 import base64
 from typing import List, Optional
 
-from erp_devops.models.bug_or_feature_requests.bug_or_feature_request import BugOrFeatureRequest
-from erp_devops.models.intake.enums import IntakeRoute
-from erp_devops.models.intake.intake_record import IntakeRecord
-from erp_devops.models.intake.intake_submission import IntakeSubmission
-from erp_devops.models.masked_screenshots.masked_screenshot import MaskedScreenshot
+from erp_models.records.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
+from erp_models.records.intake_record.intake_record import IntakeRecord
+from erp_models.records.masked_screenshot.masked_screenshot import MaskedScreenshot
+from erp_models.schema.requests.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.intake_submission.intake_submission import IntakeSubmission
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + bytes(range(256)) + b"\x00\xff end"
 TEXT = "The invoice total is wrong, café été."

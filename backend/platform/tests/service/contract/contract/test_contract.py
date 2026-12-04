@@ -10,7 +10,7 @@ import pytest
 from pydantic import JsonValue
 
 from erp_models.exceptions.errors import SEOpenApiDocumentUnreadableError
-from erp_models.outputs.contracts.enums import ContractChangeKind
+from erp_models.outputs.contract.enums import ContractChangeKind
 from erp_platform.service.contract.contract import ContractService
 from erp_platform.storage.contract.contract import ContractRepository
 

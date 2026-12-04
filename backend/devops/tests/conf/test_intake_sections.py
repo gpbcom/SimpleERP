@@ -10,9 +10,9 @@ import yaml
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
 
 
 class TestIntakeSections:
@@ -46,6 +46,6 @@ class TestIntakeSections:
         assert github["installation_id"] is None
 
     def test_the_whole_file_loads_into_the_root_configuration(self) -> None:
-        config = DevopsConfig.model_validate(self.read_mapping())
+        config = DevOpsConfig.model_validate(self.read_mapping())
         assert config.intake == IntakeConfig()
         assert config.github == GithubAppConfig()

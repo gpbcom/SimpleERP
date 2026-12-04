@@ -7,15 +7,15 @@ from typing import Dict, List
 import pytest
 from pydantic import JsonValue
 
-from erp_devops.models.request_filters.request_filter import RequestFilter
-from erp_devops.models.requests.enums import RequestKind, RequestState
-from erp_devops.service.read.exceptions.read_errors import (
+from erp_devops.service.exceptions import (
     SEReadInvalidCursorError,
     SEReadInvalidLimitError,
     SEReadInvalidViewError,
 )
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.records.request.enums import RequestKind, RequestState
+from erp_models.schema.requests.request_filter.request_filter import RequestFilter
 from tests.service.request.request.helpers import ADVISORY_ID, SECURITY_TEXT, a_record
 
 

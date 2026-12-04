@@ -79,6 +79,12 @@ class TestEntityLayerScanner:
                 "append:    def find_by_name(self) -> None: ...\n",
                 1,
             ),
+            (
+                "repositories_with_other_public_methods",
+                "storage/customer/customer.py",
+                "append:    def create_notice(self) -> None: ...\n",
+                1,
+            ),
         ],
         ids=[
             "helper-in-entity-folder",
@@ -91,6 +97,7 @@ class TestEntityLayerScanner:
             "repository-off-base",
             "foreign-base",
             "extra-public-method",
+            "sync-record-method",
         ],
     )
     def test_each_broken_fixture_fails_its_rule_with_the_path_of_the_file(
@@ -134,6 +141,17 @@ class TestEntityLayerScanner:
         root = self.write(tmp_path, {**self.service(), self.REPOSITORY_FILE: text})
         assert self.scan(root, "repositories_with_other_public_methods") == []
 
+    def test_async_methods_on_another_record_are_accepted(self, tmp_path: Path) -> None:
+        text = (
+            self.GOOD_REPOSITORY
+            + "    async def create_notice(self) -> None: ...\n"
+            + "    async def read_notice(self) -> None: ...\n"
+            + "    async def list_notices(self) -> None: ...\n"
+            + "    async def read_copy_read(self) -> None: ...\n"
+        )
+        root = self.write(tmp_path, {**self.service(), self.REPOSITORY_FILE: text})
+        assert self.scan(root, "repositories_with_other_public_methods") == []
+
     def test_a_second_service_is_checked_too(self, tmp_path: Path) -> None:
         files = self.service("backend/stock", "erp_stock", "stock")
         files["backend/stock/src/erp_stock/service/pricing.py"] = "x = 1\n"
@@ -170,3 +188,18 @@ class TestEntityLayerScanner:
         }
         root = self.write(tmp_path, files)
         assert self.scan(root, rule) == []
+
+    def devops_agent(self, name: str) -> Dict[str, str]:
+        files = self.service()
+        files[f"{self.BASE}/service/devops_agent/devops_agent.py"] = self.GOOD_SERVICE.replace("CustomerService", name)
+        return files
+
+    def test_a_devops_agent_service_is_spelled_with_devops_as_one_word(self, tmp_path: Path) -> None:
+        root = self.write(tmp_path, self.devops_agent("DevOpsAgentService"))
+        assert self.scan(root, "stray_entity_classes") == []
+
+    def test_the_old_devops_spelling_is_reported(self, tmp_path: Path) -> None:
+        root = self.write(tmp_path, self.devops_agent("DevopsAgentService"))
+        offenders = self.scan(root, "stray_entity_classes")
+        assert offenders
+        assert all(offender.startswith(f"{self.BASE}/service/devops_agent/devops_agent.py") for offender in offenders)

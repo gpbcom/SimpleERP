@@ -7,10 +7,11 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
 from tests.service.request.request.helpers import CATALOGS, KEY_NAME, TOKEN_PATH
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer
@@ -59,7 +60,7 @@ def github_config(github_server: StandInServer, intake_config: IntakeConfig, pri
 
 @pytest.fixture
 def service(intake_config: IntakeConfig, github_config: GithubAppConfig) -> RequestService:
-    return RequestService(intake_config, github_config)
+    return RequestService(intake_config, github_config, TriageTargetsConfig())
 
 
 @pytest.fixture

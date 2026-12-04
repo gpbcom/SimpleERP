@@ -26,7 +26,7 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `CountryRules` --uses--> `CountryPackRepository`  [INFERRED]
-  src/erp_country_rules/service/country_rules/country_rules.py → src/erp_country_rules/storage/country_packs/country_pack.py
+  src/erp_country_rules/service/country_rules/country_rules.py → src/erp_country_rules/storage/country_pack/country_pack.py
 
 ## Import Cycles
 - None detected.

@@ -80,15 +80,15 @@ flowchart LR
 
 1. **Ask for a value.** [`CountryRules.value(rule, country, date)`](src/erp_country_rules/service/country_rules/country_rules.py)
    is the one public call.
-2. **Find the pack.** [`CountryPackRepository.get`](src/erp_country_rules/storage/country_packs/country_pack.py)
+2. **Find the pack.** [`CountryPackRepository.get`](src/erp_country_rules/storage/country_pack/country_pack.py)
    upper-cases the country and requires two ASCII letters. It reads `<packs_dir>/<country in lower case>/rules.yaml`
    once and keeps the pack in memory. A missing file raises `SECountryPackNotFoundError`, and an unreadable one
    `SECountryPackUnreadable`.
-3. **Validate the pack.** [`CountryPack`](../../models/src/erp_models/catalogs/countries/country_pack.py) holds `country`,
-   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/countries/country_rule.py)
+3. **Validate the pack.** [`CountryPack`](../../models/src/erp_models/catalogs/country/country_pack.py) holds `country`,
+   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/country/country_rule.py)
    refuses overlapping versions.
 4. **Find the rule.** An unknown name raises `SECountryRuleNotFoundError`.
-5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/rule_versions/rule_version.py) has `valid_from`, an
+5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/rule_version/rule_version.py) has `valid_from`, an
    optional inclusive `valid_to` and a `value`. The one with `valid_from <= date <= valid_to` wins. When none does,
    `SECountryRuleNotInForceError` is raised.
 6. **Return the value,** a `Decimal` or an `erp_models` `Money`, and log which version answered.
@@ -118,7 +118,7 @@ backend/shared/country-rules/
 ├── pyproject.toml                    # The uv package erp-country-rules (erp-models, pydantic, pyyaml)
 ├── src/erp_country_rules/
 │   ├── storage/
-│   │   └── country_packs/
+│   │   └── country_pack/
 │   │       └── country_pack.py       # CountryPackRepository, reads and keeps the packs
 │   └── service/
 │       └── country_rules/

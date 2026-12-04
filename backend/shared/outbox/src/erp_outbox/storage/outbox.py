@@ -5,8 +5,8 @@ from abc import ABC, abstractmethod
 from typing import List
 
 # First-party imports
-from erp_models.events.event_envelopes.event_envelope import EventEnvelope
-from erp_models.ids.record_ids.record_id import RecordId
+from erp_models.events.event_envelope.event_envelope import EventEnvelope
+from erp_models.ids.record_id.record_id import RecordId
 
 
 class OutboxStore[ConnectionT](ABC):

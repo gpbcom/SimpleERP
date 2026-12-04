@@ -7,12 +7,12 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from pydantic import JsonValue
 
-from erp_devops.models.github.enums import UserLabel
-from erp_devops.models.github.issues.github_issue_draft import GithubIssueDraft
-from erp_devops.models.github.issues.github_issue_query import GithubIssueQuery
-from erp_devops.models.github.issues.github_sub_issue_link import GithubSubIssueLink
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
 from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.records.github_issue.enums import UserLabel
+from erp_models.records.github_issue.github_issue_draft import GithubIssueDraft
+from erp_models.records.github_issue.github_issue_query import GithubIssueQuery
+from erp_models.records.github_sub_issue_link.github_sub_issue_link import GithubSubIssueLink
 from tests.support.stand_in.stand_in import StandInRequest
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer

@@ -15,6 +15,9 @@ The tests of `tests/conventions/` and `tests/layout/` enforce the layout on ever
 
 - the file-name rules: a product file is named after its entity or action, and a class keeps its suffix, with the four
   exceptions of `ENTITY_NAMED_FILES` in `tests/conventions/helpers.py` ([service and repository layers](service-and-repository-layers.md));
+- the package rules of `tests/conventions/service_packages/`, under which a service package holds only `api/`, `service/`,
+  `storage/` and `utils/`, and of `tests/conventions/service_entities/`, under which an entity has one service class and
+  one repository class;
 - the endpoint rules: a router holds its `router` and the endpoints it decorates, and no service has a command line
   ([AGENT.md](../../../AGENT.md#layout));
 - the docstring rules: a Google docstring on every class and method of `src/`;
@@ -72,6 +75,7 @@ backend/
       service/       one <entity>/<entity>.py per entity, holding its <Entity>Service; factories/ and jobs/ for the
                      runnables
       api/           the FastAPI application: routers, handlers, the app factory
+      utils/         the code several layers share, such as the bases of a closed service; no other folder
 frontend/
   backoffice/        one web app (D407)
   portals/           customer and supplier portals
@@ -97,8 +101,9 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
 
 - Each back-end micro-service sits directly under `backend/`, as `backend/<service>/`, recognised by its `Dockerfile`.
   Its package, `erp_<service>` (`erp_<service>_service` when a library already holds that name, as for the `config`
-  service), is layered: storage (the repositories), service (the business logic), api (the endpoints); each layer calls
-  only the one below, and all three import `erp_models` (AGENT.md, D576).
+  service), holds only four folders: storage (the repositories), service (the business logic), api (the endpoints) and
+  utils (the code several layers share), as [D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)
+  sets. Each layer calls only the one below, and all of them import `erp_models` (AGENT.md, D576).
 - **One service and one repository per entity**, an entity being a resource of the API: one `<Entity>Service` in
   `service/<entity>/<entity>.py` and one `<Entity>Repository` in `storage/<entity>/<entity>.py`, each folder holding
   nothing else but its `exceptions/`. The file is named after the entity, and its class keeps its suffix
@@ -118,13 +123,16 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   operations.
 - `backend/models/` is the one models library of the open product: every Pydantic model, enum and model exception is
   defined there once, by kind, never by the package that uses it, and `importers.yaml` says which packages import each
-  module. Each folder's enums are in one `enums.py`, and each model's exceptions in one `exceptions/<model>_exceptions.py`
+  module. It holds the models of every service, the closed `devops` one included, so that a service package has no
+  `models/` folder: the records and the `schema/requests` and `schema/responses` of each entity are in their kind's
+  folder of `erp_models`. Each folder's enums are in one `enums.py`, and each model's exceptions in one `exceptions/<model>_exceptions.py`
   (D576).
 - What several business domains share is a library under `backend/shared/`, imported by the services; a service never
   imports another service. The one-service-per-entity and one-repository-per-entity rules do not apply to the libraries.
 - **One folder per entity, in the back end and the front ends** ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)).
   Below each layer of a package (below each kind folder of `erp_models`), a folder is named after one entity and holds
-  only that entity's files, each file's name starting with the entity's name. A folder's entity is its name made singular.
+  only that entity's files, each file's name starting with the entity's name. A folder's entity is its name made singular, and an entity folder is
+  never named in the plural (`service/customer/`, not `service/customers/`).
   A domain that mixes entities is split into sibling folders. The folders about no entity are listed in
   `tests/conventions/helpers.py`. In a front end's `api/`, `components/`, `composables/`, `stores/`, `views/` and
   `locales/`, each file sits in an entity sub-folder or in `shared/`, and no two files of one app's `src/` share a name,
@@ -136,12 +144,13 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   served by uvicorn, and no package of `backend/`, `plugins/` or `sdk/` holds a `cli` module, a `__main__.py` or a
   console script ([D406](../../specs/06-decisions/technical/d406-back-end.md), `AGENT.md`, "Layout").
 - Outside this repository: the closed hosted services (D388, D415), the store's plugins and generated features, and the
-  private GitOps repository of the hosted clusters (D420). The closed `devops` service keeps its own `models/` package and
-  its own copies of the two bases, in the same shape, because it may not link AGPL code (D388, D576).
+  private GitOps repository of the hosted clusters (D420). The closed `devops` service keeps its own copies of the two bases,
+  in `service/bases/`, `storage/bases/` and `utils/entities/`, in the same shape, because it may not link AGPL code (D388,
+  D576, D581). Its models are in `erp_models`, as every other service's.
 - Left out of the layout: a shared storage library, shared Docker base images, a single root `tests/`, `__main__.py` and
   console scripts (D576).
 
 Decided in [D438](../../specs/06-decisions/technical/d438-repository-layout.md), revised by
 [D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md).
 
-Last reviewed: 2026-12-03 (T1.44, D576, D578, D579, D580)
+Last reviewed: 2026-12-04 (T1.46, D576, D578, D579, D580, D581)

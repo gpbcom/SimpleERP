@@ -1,4 +1,4 @@
-"""Pydantic models live in ``backend/models/src/`` only, and an open service has no ``models/`` layer (D576, D388)."""
+"""Pydantic models live in ``backend/models/src/`` only, and no service has a ``models/`` layer (D581)."""
 
 from __future__ import annotations
 
@@ -47,8 +47,9 @@ class TestModelsLibrary:
             "backend/shared/x/src/erp_x/quote.py",
             "backend/sales/src/erp_sales/api/quote.py",
             "backend/sales/src/erp_sales/models/quote.py",
+            "backend/devops/src/erp_devops/models/quote.py",
         ],
-        ids=["library", "open-service-api", "open-service-models"],
+        ids=["library", "open-service-api", "open-service-models", "closed-service-models"],
     )
     def test_a_model_outside_the_models_library_is_reported_with_its_line_and_class(
         self, tmp_path: Path, path: str
@@ -73,14 +74,8 @@ class TestModelsLibrary:
         found = self.write(tmp_path, files).models_outside_the_library()
         assert sorted(found) == [f"{self.LIBRARY}/deep.py:4 B", f"{self.LIBRARY}/direct.py:4 A"]
 
-    @pytest.mark.parametrize(
-        "path",
-        [f"{MODELS}/sales/quote.py", f"{CLOSED}/models/quote.py"],
-        ids=["models-library", "closed-service"],
-    )
-    def test_a_model_in_the_models_library_or_the_closed_service_is_not_reported(
-        self, tmp_path: Path, path: str
-    ) -> None:
+    def test_a_model_in_the_models_library_is_not_reported(self, tmp_path: Path) -> None:
+        path = f"{self.MODELS}/sales/quote.py"
         assert self.write(tmp_path, {path: self.MODEL}).models_outside_the_library() == []
 
     def test_a_plain_class_and_a_string_enum_are_not_reported(self, tmp_path: Path) -> None:
@@ -92,16 +87,16 @@ class TestModelsLibrary:
 
     @pytest.mark.parametrize(
         "folder",
-        ["backend/shared/x/src/erp_x/models", "backend/sales/src/erp_sales/models"],
-        ids=["library", "open-service"],
+        [
+            "backend/shared/x/src/erp_x/models",
+            "backend/sales/src/erp_sales/models",
+            "backend/devops/src/erp_devops/models",
+        ],
+        ids=["library", "open-service", "closed-service"],
     )
-    def test_a_models_folder_under_a_library_or_an_open_service_is_reported(self, tmp_path: Path, folder: str) -> None:
+    def test_a_models_folder_under_a_library_or_any_service_is_reported(self, tmp_path: Path, folder: str) -> None:
         scanner = self.write(tmp_path, {f"{folder}/__init__.py": ""})
         assert scanner.models_packages_outside_the_library() == [folder]
-
-    def test_a_models_folder_under_the_closed_service_is_not_reported(self, tmp_path: Path) -> None:
-        scanner = self.write(tmp_path, {f"{self.CLOSED}/models/__init__.py": ""})
-        assert scanner.models_packages_outside_the_library() == []
 
     def test_the_models_folders_are_sorted(self, tmp_path: Path) -> None:
         files = {f"{self.OPEN}/models/__init__.py": "", f"{self.LIBRARY}/models/__init__.py": ""}
@@ -117,6 +112,11 @@ class TestModelsLibrary:
         scanner = self.write(tmp_path, files)
         assert scanner.services_missing_layers() == [f"{self.OPEN} has no storage/"]
 
-    def test_a_closed_service_without_models_is_reported(self, tmp_path: Path) -> None:
+    def test_a_closed_service_with_api_service_and_storage_and_no_models_passes(self, tmp_path: Path) -> None:
         files = {f"{self.CLOSED}/{layer}/__init__.py": "" for layer in ("api", "service", "storage")}
-        assert self.write(tmp_path, files).services_missing_layers() == [f"{self.CLOSED} has no models/"]
+        assert self.write(tmp_path, files).services_missing_layers() == []
+
+    def test_a_closed_service_missing_storage_is_reported_like_an_open_one(self, tmp_path: Path) -> None:
+        files = {f"{self.CLOSED}/{layer}/__init__.py": "" for layer in ("api", "service")}
+        scanner = self.write(tmp_path, files)
+        assert scanner.services_missing_layers() == [f"{self.CLOSED} has no storage/"]

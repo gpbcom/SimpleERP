@@ -9,7 +9,7 @@ from typing import ClassVar, List, Optional, Tuple, Type
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
-from erp_models.catalogs.yaml_catalogs.yaml_catalog import YamlCatalog
+from erp_models.catalogs.yaml_catalog.yaml_catalog import YamlCatalog
 from erp_models.testing.synthetic.exceptions import (
     SESyntheticCatalogInvalidCompanyWords,
     SESyntheticCatalogInvalidEmailDomain,

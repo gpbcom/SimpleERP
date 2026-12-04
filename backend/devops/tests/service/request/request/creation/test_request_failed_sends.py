@@ -4,15 +4,16 @@ from time import monotonic
 
 import pytest
 
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
-from erp_devops.service.intake.exceptions.intake_errors import (
-    SEIntakeError,
-    SEIntakeRefusedError,
-    SEIntakeSendFailedError,
+from erp_devops.service.request.exceptions import (
+    SERequestIntakeError,
+    SERequestIntakeRefusedError,
+    SERequestIntakeSendFailedError,
 )
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
 from tests.service.request.request.helpers import (
     ADVISORIES_PATH,
     BUG_TEXT,
@@ -45,7 +46,7 @@ class TestFailedSends:
     ) -> None:
         github_server.answer("POST", ISSUES_PATH, DOWN)
 
-        with pytest.raises(SEIntakeSendFailedError):
+        with pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission())
 
         assert len(posts_to(github_server, ISSUES_PATH)) == 4
@@ -53,17 +54,19 @@ class TestFailedSends:
     async def test_the_failure_is_an_intake_error(self, service: RequestService, github_server: StandInServer) -> None:
         github_server.answer("POST", ISSUES_PATH, DOWN)
 
-        with pytest.raises(SEIntakeError):
+        with pytest.raises(SERequestIntakeError):
             await service.create(a_submission())
 
     async def test_the_waits_double_each_time(
         self, intake_config: IntakeConfig, github_config: GithubAppConfig, github_server: StandInServer
     ) -> None:
-        slow = RequestService(intake_config.model_copy(update={"retry_base_wait_ms": 20}), github_config)
+        slow = RequestService(
+            intake_config.model_copy(update={"retry_base_wait_ms": 20}), github_config, TriageTargetsConfig()
+        )
         github_server.answer("POST", ISSUES_PATH, DOWN)
         started = monotonic()
 
-        with pytest.raises(SEIntakeSendFailedError):
+        with pytest.raises(SERequestIntakeSendFailedError):
             await slow.create(a_submission())
 
         assert monotonic() - started >= 0.140
@@ -71,7 +74,9 @@ class TestFailedSends:
     async def test_a_success_waits_for_nothing(
         self, intake_config: IntakeConfig, github_config: GithubAppConfig, github_server: StandInServer
     ) -> None:
-        patient = RequestService(intake_config.model_copy(update={"retry_base_wait_ms": 5000}), github_config)
+        patient = RequestService(
+            intake_config.model_copy(update={"retry_base_wait_ms": 5000}), github_config, TriageTargetsConfig()
+        )
         github_server.answer("POST", ISSUES_PATH, ISSUE)
         started = monotonic()
 
@@ -84,7 +89,7 @@ class TestFailedSends:
     ) -> None:
         github_server.answer("POST", ISSUES_PATH, DOWN)
 
-        with pytest.raises(SEIntakeSendFailedError):
+        with pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission("sub-0070"))
 
         record = await requests.read("sub-0070")
@@ -97,7 +102,7 @@ class TestFailedSends:
     ) -> None:
         github_server.answer("POST", ISSUES_PATH, REFUSED)
 
-        with pytest.raises(SEIntakeRefusedError):
+        with pytest.raises(SERequestIntakeRefusedError):
             await service.create(a_submission("sub-0074"))
 
         assert await requests.read("sub-0074") is not None
@@ -105,7 +110,7 @@ class TestFailedSends:
     async def test_a_refusal_is_not_retried(self, service: RequestService, github_server: StandInServer) -> None:
         github_server.answer("POST", ISSUES_PATH, REFUSED)
 
-        with pytest.raises(SEIntakeRefusedError):
+        with pytest.raises(SERequestIntakeRefusedError):
             await service.create(a_submission())
 
         assert len(posts_to(github_server, ISSUES_PATH)) == 1
@@ -115,7 +120,7 @@ class TestFailedSends:
     ) -> None:
         github_server.answer("POST", ADVISORIES_PATH, REFUSED)
 
-        with pytest.raises(SEIntakeRefusedError):
+        with pytest.raises(SERequestIntakeRefusedError):
             await service.create(a_submission(security=True))
 
         assert len(posts_to(github_server, ADVISORIES_PATH)) == 1
@@ -124,7 +129,7 @@ class TestFailedSends:
         self, service: RequestService, github_server: StandInServer, requests: RequestRepository
     ) -> None:
         github_server.answer("POST", ISSUES_PATH, DOWN)
-        with pytest.raises(SEIntakeSendFailedError):
+        with pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission("sub-0071"))
         github_server.answer("POST", ISSUES_PATH, ISSUE)
         failed_posts = len(posts_to(github_server, ISSUES_PATH))
@@ -140,7 +145,7 @@ class TestFailedSends:
         self, service: RequestService, github_server: StandInServer, requests: RequestRepository
     ) -> None:
         github_server.answer("POST", SUB_ISSUES_PATH, DOWN)
-        with pytest.raises(SEIntakeSendFailedError):
+        with pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission("sub-0072"))
         assert len(posts_to(github_server, ISSUES_PATH)) == 2
         github_server.answer("POST", SUB_ISSUES_PATH, ISSUE)

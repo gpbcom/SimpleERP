@@ -5,12 +5,12 @@ from decimal import Decimal
 import pytest
 from pydantic import JsonValue
 
-from erp_devops.models.audit.enums import ActorRole
-from erp_devops.models.budgets.enums import BudgetState
-from erp_devops.models.request_budgets.exceptions.request_budget_exceptions import SERequestBudgetInvalidAmountEur
 from erp_devops.service.budget.budget import BudgetService
 from erp_devops.service.budget.exceptions.budget_errors import SEBudgetError
-from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
+from erp_devops.storage.devops_agent.devops_agent import DevOpsAgentRepository
+from erp_models.records.audit_entry.enums import ActorRole
+from erp_models.records.request_budget.exceptions import SERequestBudgetInvalidAmountEur
+from erp_models.schema.responses.budget_status.enums import BudgetState
 from tests.service.budget.helpers import REQUEST, UNKNOWN_REQUEST, a_run
 
 
@@ -39,7 +39,7 @@ class TestBudgetSetting:
         assert [budget.set_by for budget in history] == [ActorRole.MAINTAINER, ActorRole.HOSTING_ENGINEER]
 
     async def test_the_status_follows_the_latest_budget(
-        self, budget_service: BudgetService, runs_repository: DevopsAgentRunRepository
+        self, budget_service: BudgetService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_run("run-1", "60.00"))
         await budget_service.set_budget(REQUEST, Decimal("100.00"), ActorRole.MAINTAINER)

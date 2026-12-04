@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import ClassVar, List, Optional
 
 # First-party imports
-from erp_models.events.event_envelopes.event_envelope import EventEnvelope
+from erp_models.events.event_envelope.event_envelope import EventEnvelope
 from erp_models.exceptions.errors import SEOutboxStoreError
-from erp_models.ids.record_ids.record_id import RecordId
+from erp_models.ids.record_id.record_id import RecordId
 from erp_outbox.storage.outbox import OutboxStore
 
 

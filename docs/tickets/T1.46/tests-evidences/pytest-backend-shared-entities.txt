@@ -1,0 +1,9 @@
+$ uv run --all-packages pytest backend/shared/entities/tests -q -n 2 -o verbosity_assertions=2 --basetemp /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-882067-tvfgb_qs-pytest/backend-shared-entities-tests
+(cwd ., on the ticket's own files only)
+
+bringing up nodes...
+bringing up nodes...
+
+.................................................                        [100%]
+49 passed in 0.36s
+warning: `VIRTUAL_ENV=/home/guillaume/Documents/Projects/Others/simple-erp/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead

@@ -18,7 +18,7 @@ class TestMaskedCopies:
         assert await repository.read("run-1") == a_copy()
 
     async def test_saving_writes_one_file_named_after_the_run_and_creates_the_folder(self, tmp_path: Path) -> None:
-        repository = CopyRepository(tmp_path / "deep" / "copies")
+        repository = CopyRepository(tmp_path / "deep" / "copies", tmp_path / "audit.jsonl")
 
         await repository.create(a_copy())
 

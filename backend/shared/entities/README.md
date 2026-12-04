@@ -47,7 +47,7 @@ services import it, one layer each: their `api` calls their `service`, and their
 | Delivers | Specification |
 | --- | --- |
 | The uniform operations of every entity, and the refusal of an unsupported one | [D576](../../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) |
-| The paged listing that every `list` answers with | [`CursorPage`](../../models/src/erp_models/paging/cursor_pages/cursor_page.py) |
+| The paged listing that every `list` answers with | [`CursorPage`](../../models/src/erp_models/paging/cursor_page/cursor_page.py) |
 
 ## 💼 Business logic
 
@@ -103,11 +103,11 @@ sequenceDiagram
    the refusal at `ERROR` and returns the `SEOperationNotSupportedError` from [`erp_models`](../../models/src/erp_models/exceptions/errors/operations/operation_not_supported_errors.py),
    which the operation raises. The helper never raises by itself.
 5. **The 405 answer.** The exception reaches the `OperationNotSupportedHandler` of
-   [`erp_context`](../context/src/erp_context/api/operation_not_supported_handlers/operation_not_supported_handler.py), registered by each
+   [`erp_context`](../context/src/erp_context/api/operation_not_supported_handler/operation_not_supported_handler.py), registered by each
    application, which answers problem+json with the status 405.
 6. **Listing is ordered and paged.** `list` returns every matching record in order at the repository, and a
    `CursorPage` of resources at the service. The cursor is opaque: the service that pages encodes it, and the client only
-   hands it back ([`cursor_page.py`](../../models/src/erp_models/paging/cursor_pages/cursor_page.py)).
+   hands it back ([`cursor_page.py`](../../models/src/erp_models/paging/cursor_page/cursor_page.py)).
 7. **Logging.** Each subclass sets `self.logger` in its own constructor, whose last parameter is
    `logger: Optional[Logger] = None`, defaulting to the logger of its module. Only the refusal is logged by the base, at
    `ERROR`; the operations of a subclass log what they do.

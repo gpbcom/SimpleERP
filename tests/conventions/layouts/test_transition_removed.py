@@ -12,6 +12,7 @@ from tests.conventions.helpers import (
     BACKEND_NON_SERVICE_FOLDERS,
     ENTITY_NAMED_FILES,
     FORCED_ANNOTATIONS,
+    SERVICE_LAYERS,
     SOURCE_GLOBS,
     TEST_GLOBS,
     service_folders,
@@ -27,10 +28,13 @@ class TestTransitionRemoved:
         "layout_pending",
         "shapes_pending",
         "layout_converted",
+        "CLOSED_SERVICES",
+        "closed_service",
+        "OPEN_SERVICE_LAYERS",
     ]
     ENTITY_FILES: ClassVar[Dict[str, str]] = {
-        "backend/devops/src/erp_devops/models/bug_or_feature_requests/bug_or_feature_request.py": "BugOrFeatureRequest",
-        "backend/devops/tests/models/bug_or_feature_requests/test_bug_or_feature_request.py": "BugOrFeatureRequest",
+        "backend/models/src/erp_models/records/bug_or_feature_request/bug_or_feature_request.py": "BugOrFeatureRequest",
+        "backend/models/tests/records/bug_or_feature_request/test_bug_or_feature_request.py": "BugOrFeatureRequest",
         "backend/models/src/erp_models/testing/stand_in/stand_in_request.py": "StandInRequest",
         "backend/models/tests/testing/stand_in/test_stand_in_request.py": "StandInRequest",
     }
@@ -76,3 +80,6 @@ class TestTransitionRemoved:
 
     def test_the_entity_named_files_are_the_four_of_d579(self) -> None:
         assert ENTITY_NAMED_FILES == self.ENTITY_FILES
+
+    def test_a_service_package_holds_api_service_and_storage_as_its_layers(self) -> None:
+        assert SERVICE_LAYERS == ("api", "service", "storage")

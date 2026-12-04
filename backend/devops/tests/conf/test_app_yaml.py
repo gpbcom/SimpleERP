@@ -6,10 +6,10 @@ from typing import Dict
 import yaml
 from pydantic import JsonValue
 
-from erp_devops.models.budgets_configs.budgets_config import BudgetsConfig
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
-from erp_devops.models.quality_configs.quality_config import QualityConfig
-from erp_devops.models.store.store_config import StoreConfig
+from erp_models.configuration.budgets_config.budgets_config import BudgetsConfig
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.quality_config.quality_config import QualityConfig
+from erp_models.configuration.store_config.store_config import StoreConfig
 
 
 class TestAppYaml:
@@ -23,13 +23,13 @@ class TestAppYaml:
         assert self.CONF_FILE.is_file()
 
     def test_the_file_validates_as_a_devops_config(self) -> None:
-        assert isinstance(DevopsConfig.model_validate(self.read_mapping()), DevopsConfig)
+        assert isinstance(DevOpsConfig.model_validate(self.read_mapping()), DevOpsConfig)
 
     def test_the_file_writes_out_every_default(self) -> None:
-        assert DevopsConfig.model_validate(self.read_mapping()) == DevopsConfig()
+        assert DevOpsConfig.model_validate(self.read_mapping()) == DevOpsConfig()
 
     def test_the_keys_of_the_file_are_exactly_the_fields_of_the_model(self) -> None:
-        assert set(self.read_mapping()) == set(DevopsConfig.model_fields)
+        assert set(self.read_mapping()) == set(DevOpsConfig.model_fields)
 
     def test_the_file_holds_neither_a_host_nor_a_port(self) -> None:
         keys = set(self.read_mapping())
@@ -43,7 +43,7 @@ class TestAppYaml:
         }
 
     def test_devops_config_loads_the_store_section(self) -> None:
-        config = DevopsConfig.model_validate(self.read_mapping())
+        config = DevOpsConfig.model_validate(self.read_mapping())
         assert config.store == StoreConfig()
 
     def test_the_file_writes_out_every_budgets_default(self) -> None:
@@ -57,6 +57,6 @@ class TestAppYaml:
         assert self.read_mapping()["quality"] == {"min_runs": 10}
 
     def test_devops_config_loads_the_budgets_and_quality_sections(self) -> None:
-        config = DevopsConfig.model_validate(self.read_mapping())
+        config = DevOpsConfig.model_validate(self.read_mapping())
         assert config.budgets == BudgetsConfig()
         assert config.quality == QualityConfig()

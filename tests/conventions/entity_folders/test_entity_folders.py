@@ -9,7 +9,7 @@ from tests.conventions.helpers import ROOT
 
 
 class TestEntityFolders:
-    RULES: ClassVar[List[str]] = ["mixed_entity_folders", "stale_no_entity_folders"]
+    RULES: ClassVar[List[str]] = ["mixed_entity_folders", "plural_entity_folders", "stale_no_entity_folders"]
 
     @pytest.mark.parametrize("rule", RULES)
     def test_the_repository_follows_the_rule(self, rule: str) -> None:

@@ -53,8 +53,8 @@ FORCED_ANNOTATIONS: FrozenSet[str] = frozenset(
 # ``_request`` (D579): each path, relative to the root in posix form, with the entity's class name. The rules that name
 # an entity file after its layer leave them alone.
 ENTITY_NAMED_FILES: Dict[str, str] = {
-    "backend/devops/src/erp_devops/models/bug_or_feature_requests/bug_or_feature_request.py": "BugOrFeatureRequest",
-    "backend/devops/tests/models/bug_or_feature_requests/test_bug_or_feature_request.py": "BugOrFeatureRequest",
+    "backend/models/src/erp_models/records/bug_or_feature_request/bug_or_feature_request.py": "BugOrFeatureRequest",
+    "backend/models/tests/records/bug_or_feature_request/test_bug_or_feature_request.py": "BugOrFeatureRequest",
     "backend/models/src/erp_models/testing/stand_in/stand_in_request.py": "StandInRequest",
     "backend/models/tests/testing/stand_in/test_stand_in_request.py": "StandInRequest",
 }
@@ -69,16 +69,18 @@ NO_ENTITY_FOLDERS: Dict[str, str] = {
     "backend/models/tests/exceptions/errors": "The tests of the error families are about no entity.",
     "backend/shared/lifecycle/src/erp_lifecycle/runnables": "The runnable base classes are about no entity.",
     "backend/shared/lifecycle/tests/runnables": "The tests of the runnable base classes are about no entity.",
-    "backend/devops/src/erp_devops/lifecycle/runnables": "The runnables of the service are about no entity.",
-    "backend/devops/tests/lifecycle/runnables": "The tests of the runnables of the service are about no entity.",
-    "backend/devops/src/erp_devops/service/assemblies": "The assemblies build the services of several entities.",
+    "backend/devops/src/erp_devops/service/bases": "The bases of the services are about no entity.",
+    "backend/devops/tests/service/bases": "The tests of the bases of the services are about no entity.",
+    "backend/devops/src/erp_devops/storage/bases": "The bases of the repositories are about no entity.",
+    "backend/devops/tests/storage/bases": "The tests of the bases of the repositories are about no entity.",
+    "backend/devops/src/erp_devops/service/runnables": "The runnables of the service are about no entity.",
+    "backend/devops/tests/service/runnables": "The tests of the runnables of the service are about no entity.",
     "backend/devops/src/erp_devops/service/evaluation_set_builder": "The evaluation sets group runs of every kind.",
     "backend/devops/src/erp_devops/service/health_data_guard": "The health-data check applies to every company.",
     "backend/devops/src/erp_devops/service/jobs": "The jobs of the service are about no entity.",
     "backend/devops/src/erp_devops/service/kpi_calculator": "The KPI figures cover every kind of work.",
     "backend/devops/src/erp_devops/service/masker": "The masking applies to every company's snapshot.",
     "backend/devops/src/erp_devops/service/factories": "The concrete factories are about no entity.",
-    "backend/devops/tests/service/assemblies": "The tests of the assemblies are about no entity.",
     "backend/devops/tests/service/jobs": "The tests of the jobs are about no entity.",
     "backend/devops/tests/service/factories": "The tests of the concrete factories are about no entity.",
     "backend/shared/outbox/src/erp_outbox/service/factories": "The concrete factories are about no entity.",
@@ -88,18 +90,20 @@ NO_ENTITY_FOLDERS: Dict[str, str] = {
     "backend/platform/src/erp_platform/api/exception_handlers": "The exception handlers answer for every entity.",
     "backend/platform/tests/api/exception_handlers": "The tests of the exception handlers are about no entity.",
     "backend/shared/testing/src/erp_testing": "The test support is about no entity.",
+    "backend/devops/src/erp_devops/service/exceptions": "The service error families span entities, each by its domain.",
+    "backend/devops/tests/service/exceptions": "The tests of the service error families are about no entity.",
+    "backend/devops/src/erp_devops/storage/exceptions": "The storage error families span entities, each by its domain.",
 }
 # Each layer, and the layers it may import. A layer may always import itself.
 ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {
-    "api": frozenset({"api", "service", "models"}),
-    "service": frozenset({"service", "storage", "models"}),
-    "storage": frozenset({"storage", "models"}),
+    "api": frozenset({"api", "service", "models", "utils"}),
+    "service": frozenset({"service", "storage", "models", "utils"}),
+    "storage": frozenset({"storage", "models", "utils"}),
     "models": frozenset({"models"}),
+    "utils": frozenset({"utils", "models"}),
 }
-# The closed services, by distribution name (D388): they keep their own ``models/`` layer. Every other service is open.
-CLOSED_SERVICES: FrozenSet[str] = frozenset({"devops"})
-# The layers of an open service (D576): its Pydantic models are in ``erp_models``, so it has no ``models/`` layer.
-OPEN_SERVICE_LAYERS: Tuple[str, ...] = ("api", "service", "storage")
+# The layers of a service (D581): its Pydantic models are in ``erp_models``, so it has no ``models/`` layer.
+SERVICE_LAYERS: Tuple[str, ...] = ("api", "service", "storage")
 # The names a class has when it is a Pydantic model: ``BaseModel`` and ``RootModel``.
 PYDANTIC_BASES: FrozenSet[str] = frozenset({"BaseModel", "RootModel"})
 # Names a third-party protocol owns, which may start with an underscore.
@@ -188,8 +192,3 @@ def distribution_name(package_folder: Path) -> Optional[str]:
         project = tomllib.load(handle).get("project", {})
     name = project.get("name") if isinstance(project, dict) else None
     return str(name) if name else None
-
-
-def closed_service(package_folder: Path) -> bool:
-    """Tell whether a package folder is a closed service (D388): its distribution name is in ``CLOSED_SERVICES``."""
-    return distribution_name(package_folder) in CLOSED_SERVICES

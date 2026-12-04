@@ -6,6 +6,7 @@ import base64
 import binascii
 import io
 import re
+from datetime import UTC, datetime, timedelta
 from functools import partial
 from logging import Logger, getLogger
 from typing import Awaitable, Callable, ClassVar, Dict, List, Optional, Pattern, Tuple
@@ -15,37 +16,48 @@ from PIL import Image, ImageDraw, UnidentifiedImageError
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.github.advisories.github_advisory_draft import GithubAdvisoryDraft
-from erp_devops.models.github.enums import UserLabel
-from erp_devops.models.github.issues.github_issue_draft import GithubIssueDraft
-from erp_devops.models.github.issues.github_sub_issue_link import GithubSubIssueLink
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake.enums import IntakeRoute
-from erp_devops.models.intake.intake_record import IntakeRecord
-from erp_devops.models.intake.intake_record_query import IntakeRecordQuery
-from erp_devops.models.intake.intake_submission import IntakeSubmission
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.masked_screenshots.masked_screenshot import MaskedScreenshot
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.reads.enums import ReadView
-from erp_devops.models.request_filters.request_filter import RequestFilter
-from erp_devops.models.request_items.request_item import RequestItem
-from erp_devops.models.requests.enums import RequestKind, RequestState
-from erp_devops.models.sanitiser_catalogs.sanitiser_catalog import SanitiserCatalog
-from erp_devops.models.security_term_catalogs.security_term_catalog import SecurityTermCatalog
-from erp_devops.service.intake.exceptions.intake_errors import SEIntakeRefusedError, SEIntakeSendFailedError
-from erp_devops.service.read.exceptions.read_errors import (
+from erp_devops.service.bases.base import BaseService
+from erp_devops.service.exceptions import (
     SEReadInvalidCursorError,
     SEReadInvalidLimitError,
     SEReadInvalidViewError,
 )
-from erp_devops.service.screenshot.exceptions.screenshot_errors import SEScreenshotUnreadableError
-from erp_devops.storage.github.exceptions.github_errors import SEGithubNotAnsweringError, SEGithubRefusedError
+from erp_devops.service.request.exceptions import (
+    SERequestIntakeRefusedError,
+    SERequestIntakeSendFailedError,
+    SERequestScreenshotUnreadableError,
+    SERequestTriageTransitionError,
+)
+from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRefusedError
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
 from erp_devops.storage.vulnerability.vulnerability import VulnerabilityRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.catalogs.sanitiser_catalog.sanitiser_catalog import SanitiserCatalog
+from erp_models.catalogs.security_term_catalog.security_term_catalog import SecurityTermCatalog
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.triage_target.triage_target import TriageTarget
+from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
+from erp_models.paging.list_page.list_page import ListPage
+from erp_models.records.github_advisory.github_advisory_draft import GithubAdvisoryDraft
+from erp_models.records.github_issue.enums import UserLabel
+from erp_models.records.github_issue.github_issue_draft import GithubIssueDraft
+from erp_models.records.github_sub_issue_link.github_sub_issue_link import GithubSubIssueLink
+from erp_models.records.intake_record.intake_record import IntakeRecord
+from erp_models.records.intake_record.intake_record_query import IntakeRecordQuery
+from erp_models.records.masked_screenshot.masked_screenshot import MaskedScreenshot
+from erp_models.records.reach.reach import Reach
+from erp_models.records.request.enums import RequestKind, RequestState
+from erp_models.records.triage.enums import Severity, TriageStage, TriageState
+from erp_models.records.triage.triage import Triage
+from erp_models.records.triage.triage_time_left import TriageTimeLeft
+from erp_models.schema.requests.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.intake_submission.intake_submission import IntakeSubmission
+from erp_models.schema.requests.read.enums import ReadView
+from erp_models.schema.requests.request_filter.request_filter import RequestFilter
+from erp_models.schema.requests.triage_creation.triage_creation import TriageCreation
+from erp_models.schema.responses.request_item.request_item import RequestItem
 
 
 class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, RequestFilter]):
@@ -71,6 +83,8 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         requests (RequestRepository): Where each submission and its progress are kept.
         user_tickets (UserTicketRepository): Files the USER feature and the USER ticket.
         vulnerabilities (VulnerabilityRepository): Files the private advisory.
+        targets (TriageTargetsConfig): The target times of each severity.
+        clock (Optional[Callable[[], datetime]]): Returns the current timezone-aware time, or ``None`` for the system.
         logger (Logger): Logger instance.
 
     Notes:
@@ -89,6 +103,12 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         - A retry waits base, 2 times base then 4 times base (BR-F3-32). **A refusal is never retried.**
         - A cursor is the base64 of the offset of the next row, so it is opaque to the caller.
         - The helpers of the old intake, routing, sanitising, screenshot, retry and read classes are private methods.
+        - A triage is the maintainer's confirmed triage, the agents only propose (BR-F25-07, BR-F25-14).
+        - A target is in whole hours from the moment of the triage (BR-F25-14, E-F25-11).
+        - A triage is late when the clock is strictly after a target that still applies, and late stays late.
+        - Named commands: ``create_triage``, ``rank``, ``check``, ``flag_late``, ``acknowledge`` and ``resolve``.
+        - The ranking is lexicographic on companies, users and votes, the lowest ticket number breaking a tie.
+        - **A triage is never changed**: each step returns a new one that the model validates again.
         - ``update`` and ``delete`` are not supported.
     """
 
@@ -109,9 +129,11 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         self,
         intake: IntakeConfig,
         github: GithubAppConfig,
+        targets: TriageTargetsConfig,
         requests: Optional[RequestRepository] = None,
         user_tickets: Optional[UserTicketRepository] = None,
         vulnerabilities: Optional[VulnerabilityRepository] = None,
+        clock: Optional[Callable[[], datetime]] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Initialise the service and load its catalogues.
@@ -119,12 +141,16 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         Args:
             intake (IntakeConfig): The intake configuration.
             github (GithubAppConfig): How to reach GitHub.
+            targets (TriageTargetsConfig): The target times of each severity.
             requests (Optional[RequestRepository]): Where the requests are kept, or the default folder store.
             user_tickets (Optional[UserTicketRepository]): The USER issues, or the default GitHub one.
             vulnerabilities (Optional[VulnerabilityRepository]): The private advisories, or the default GitHub one.
+            clock (Optional[Callable[[], datetime]]): Returns the current time, or ``None`` for the system clock.
             logger (Optional[Logger]): Logger instance.
         """
         self.intake = intake
+        self.targets = targets
+        self.clock = clock
         self.sanitiser_catalog = SanitiserCatalog.load(intake.sanitiser_catalog_path)
         self.patterns = [re.compile(pattern) for pattern in self.sanitiser_catalog.patterns]
         self.terms = SecurityTermCatalog.load(intake.security_terms_path)
@@ -300,7 +326,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             MaskedScreenshot: A new screenshot with the masked, metadata-free PNG and the same regions.
 
         Raises:
-            SEScreenshotUnreadableError: When the bytes do not decode as an image.
+            SERequestScreenshotUnreadableError: When the bytes do not decode as an image.
         """
         try:
             with Image.open(io.BytesIO(screenshot.png_bytes)) as opened:
@@ -308,7 +334,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
                 source = opened.convert("RGB")
         except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
             self.logger.error("Cannot decode a screenshot: %s.", type(error).__name__)
-            raise SEScreenshotUnreadableError(
+            raise SERequestScreenshotUnreadableError(
                 "Unreadable screenshot. "  # noqa: E501
                 "Must decode as a PNG image."
             ) from error
@@ -477,6 +503,93 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         self.logger.info("Cut a page of %d rows out of %d.", len(page.items), page.total)
         return page
 
+    def _now(self) -> datetime:
+        """Return the current time.
+
+        Returns:
+            datetime: The time of the given clock, or the system time in UTC without one.
+        """
+        if self.clock is not None:
+            self.logger.debug("Reading the time from the given clock.")
+            return self.clock()
+        self.logger.debug("Reading the system time.")
+        return datetime.now(UTC)
+
+    def _updated(self, triage: Triage, stage: TriageStage, state: TriageState) -> Triage:
+        """Build a new triage from another with a new stage and state, and its time left counted again.
+
+        Args:
+            triage (Triage): The triage to start from.
+            stage (TriageStage): The new stage.
+            state (TriageState): The new state.
+
+        Returns:
+            Triage: The new triage, validated again by the model.
+        """
+        data = triage.model_dump()
+        data["stage"] = stage
+        data["state"] = state
+        moved = Triage.model_validate(data)
+        data["time_left"] = self._time_left(moved)
+        self.logger.debug("Updated one triage to the stage %s and the state %s.", stage, state)
+        return Triage.model_validate(data)
+
+    def _seconds_left(self, target: Optional[datetime], now: datetime) -> Optional[int]:
+        """Count the seconds from now to a target.
+
+        Args:
+            target (Optional[datetime]): The target time, or ``None`` for no target.
+            now (datetime): The current time.
+
+        Returns:
+            Optional[int]: The seconds left, negative once passed, or ``None`` for no target.
+        """
+        if target is None:
+            self.logger.debug("No target to count the seconds to.")
+            return None
+        return int((target - now).total_seconds())
+
+    def _target_for(self, severity: Severity) -> TriageTarget:
+        """Return the target times of a severity.
+
+        Args:
+            severity (Severity): The severity of the request.
+
+        Returns:
+            TriageTarget: The configured target.
+        """
+        match severity:
+            case Severity.CRITICAL:
+                return self.targets.critical
+            case Severity.HIGH:
+                return self.targets.high
+            case Severity.NORMAL:
+                return self.targets.normal
+            case Severity.LOW:
+                return self.targets.low
+
+    def _time_left(self, triage: Triage) -> TriageTimeLeft:
+        """Count the time left before each target of a triage.
+
+        Args:
+            triage (Triage): The triage.
+
+        Returns:
+            TriageTimeLeft: The seconds left, ``None`` where no target applies.
+        """
+        now = self._now()
+        self.logger.debug("Counting the time left of a triage in the stage %s.", triage.stage)
+        match triage.stage:
+            case TriageStage.TRIAGED:
+                return TriageTimeLeft(
+                    acknowledge_left_s=self._seconds_left(triage.acknowledge_by, now),
+                    resolve_left_s=self._seconds_left(triage.resolve_by, now),
+                )
+            case TriageStage.ACKNOWLEDGED:
+                return TriageTimeLeft(resolve_left_s=self._seconds_left(triage.resolve_by, now))
+            case TriageStage.RESOLVED:
+                return TriageTimeLeft()
+
     async def _retry[T](self, operation: Callable[[], Awaitable[T]]) -> T:
         """Call ``operation``, retrying it when GitHub does not answer.
 
@@ -513,20 +626,20 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             T: What the call returned.
 
         Raises:
-            SEIntakeSendFailedError: When GitHub does not answer after the last retry.
-            SEIntakeRefusedError: When GitHub refuses the call.
+            SERequestIntakeSendFailedError: When GitHub does not answer after the last retry.
+            SERequestIntakeRefusedError: When GitHub refuses the call.
         """
         try:
             return await self._retry(operation)
         except SEGithubNotAnsweringError as error:
             self.logger.error("GitHub did not answer after the retries.")
-            raise SEIntakeSendFailedError(
+            raise SERequestIntakeSendFailedError(
                 "GitHub did not answer. "  # noqa: E501
                 "The submission is kept and can be sent again."
             ) from error
         except SEGithubRefusedError as error:
             self.logger.error("GitHub refused the call.")
-            raise SEIntakeRefusedError(
+            raise SERequestIntakeRefusedError(
                 "GitHub refused the call. "  # noqa: E501
                 "The submission is kept."
             ) from error
@@ -552,7 +665,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             IntakeRecord: The saved record.
 
         Raises:
-            SEScreenshotUnreadableError: When the screenshot does not decode.
+            SERequestScreenshotUnreadableError: When the screenshot does not decode.
         """
         if submission.screenshot is not None:
             submission = submission.model_copy(update={"screenshot": self._mask(submission.screenshot)})
@@ -656,6 +769,117 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
     # Publicly Exposed Methods #
     ############################
 
+    def rank(self, reaches: Dict[int, Reach]) -> Dict[int, int]:
+        """Rank tickets from the widest reach to the narrowest.
+
+        Args:
+            reaches (Dict[int, Reach]): The reach of each ticket, by ticket number.
+
+        Returns:
+            Dict[int, int]: The priority of each ticket, from 1 to the number of tickets, in rank order.
+        """
+        self.logger.debug("Ranking %d tickets.", len(reaches))
+        ordered: List[int] = sorted(
+            reaches,
+            key=lambda number: (-reaches[number].companies, -reaches[number].users, -reaches[number].votes, number),
+        )
+        ranks = {number: position for position, number in enumerate(ordered, start=1)}
+        self.logger.info("Ranked %d tickets.", len(ranks))
+        return ranks
+
+    def check(self, triage: Triage) -> Triage:
+        """Mark a triage late when a target that still applies has passed, and count its time left.
+
+        Args:
+            triage (Triage): The triage.
+
+        Returns:
+            Triage: The triage with its time left, late or not. A resolved one is returned as it is.
+        """
+        if triage.stage == TriageStage.RESOLVED:
+            self.logger.debug("Ticket %d is resolved, so it needs no check.", triage.ticket)
+            return triage
+        if triage.state == TriageState.LATE:
+            self.logger.debug("Ticket %d is already late.", triage.ticket)
+            return self._updated(triage, triage.stage, triage.state)
+        left = self._time_left(triage)
+        passed = [value for value in (left.acknowledge_left_s, left.resolve_left_s) if value is not None and value < 0]
+        if not passed:
+            self.logger.debug("Ticket %d is within its targets.", triage.ticket)
+            return self._updated(triage, triage.stage, triage.state)
+        self.logger.debug("Ticket %d has passed a target.", triage.ticket)
+        return self._updated(triage, triage.stage, TriageState.LATE)
+
+    def flag_late(self, triages: List[Triage]) -> List[Triage]:
+        """Pick the late triages, to flag them to the maintainers.
+
+        Args:
+            triages (List[Triage]): The triages to check.
+
+        Returns:
+            List[Triage]: The late triages, marked late, in the order given.
+        """
+        flagged: List[Triage] = []
+        for triage in triages:
+            checked = self.check(triage)
+            if checked.state == TriageState.LATE:
+                self.logger.warning(
+                    "Ticket %d is past its target. "  # noqa: E501
+                    "It is flagged to the maintainers.",
+                    checked.ticket,
+                )
+                flagged.append(checked)
+        self.logger.debug("Flagged %d of %d triages.", len(flagged), len(triages))
+        return flagged
+
+    def acknowledge(self, triage: Triage) -> Triage:
+        """Acknowledge a triaged request that is still on time.
+
+        Args:
+            triage (Triage): The triage.
+
+        Returns:
+            Triage: The acknowledged triage.
+
+        Raises:
+            SERequestTriageTransitionError: When it is not triaged and on time.
+        """
+        checked = self.check(triage)
+        if checked.stage != TriageStage.TRIAGED or checked.state != TriageState.ON_TIME:
+            self.logger.error("Ticket %d cannot be acknowledged.", checked.ticket)
+            raise SERequestTriageTransitionError(
+                f"Invalid stage: {checked.stage.value!r}. "  # noqa: E501
+                "Must be triaged and on time to be acknowledged."
+            )
+        result = self._updated(checked, TriageStage.ACKNOWLEDGED, checked.state)
+        self.logger.info("Acknowledged ticket %d.", result.ticket)
+        return result
+
+    def resolve(self, triage: Triage) -> Triage:
+        """Resolve an acknowledged or late request.
+
+        Args:
+            triage (Triage): The triage.
+
+        Returns:
+            Triage: The resolved triage.
+
+        Raises:
+            SERequestTriageTransitionError: When it is neither acknowledged nor late, or already resolved.
+        """
+        checked = self.check(triage)
+        if checked.stage == TriageStage.RESOLVED or (
+            checked.stage == TriageStage.TRIAGED and checked.state != TriageState.LATE
+        ):
+            self.logger.error("Ticket %d cannot be resolved.", checked.ticket)
+            raise SERequestTriageTransitionError(
+                f"Invalid stage: {checked.stage.value!r}. "  # noqa: E501
+                "Must be acknowledged or late to be resolved."
+            )
+        result = self._updated(checked, TriageStage.RESOLVED, checked.state)
+        self.logger.info("Resolved ticket %d.", result.ticket)
+        return result
+
     async def create(self, payload: IntakeSubmission) -> RequestItem:
         """File one submission, or resume it.
 
@@ -666,9 +890,9 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             RequestItem: The request, received.
 
         Raises:
-            SEScreenshotUnreadableError: When the screenshot does not decode.
-            SEIntakeSendFailedError: When GitHub does not answer after the last retry.
-            SEIntakeRefusedError: When GitHub refuses a call.
+            SERequestScreenshotUnreadableError: When the screenshot does not decode.
+            SERequestIntakeSendFailedError: When GitHub does not answer after the last retry.
+            SERequestIntakeRefusedError: When GitHub refuses a call.
         """
         submission_id = payload.submission_id
         record = await self.requests.read(submission_id)
@@ -689,6 +913,37 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
                 record = await self._file_issues(record)
         return self._item(record)
 
+    async def create_triage(self, payload: TriageCreation) -> Triage:
+        """Set the triage of one ticket.
+
+        Args:
+            payload (TriageCreation): The ticket, the severity the maintainer confirmed and the rank.
+
+        Returns:
+            Triage: The triage, with its target, its target times and its time left counted from now.
+        """
+        target = self._target_for(payload.severity)
+        now = self._now()
+        acknowledge_by: Optional[datetime] = None
+        resolve_by: Optional[datetime] = None
+        if target.acknowledge_within_h is not None:
+            acknowledge_by = now + timedelta(hours=target.acknowledge_within_h)
+        if target.resolve_within_h is not None:
+            resolve_by = now + timedelta(hours=target.resolve_within_h)
+        self.logger.debug("Severity %s gives targets %s and %s.", payload.severity, acknowledge_by, resolve_by)
+        created = Triage(
+            ticket=payload.ticket,
+            severity=payload.severity,
+            priority=payload.priority,
+            acknowledge_by=acknowledge_by,
+            resolve_by=resolve_by,
+            resolve_at_next_release=target.resolve_at_next_release,
+            target=target,
+        )
+        result = self._updated(created, created.stage, created.state)
+        self.logger.info("Set the triage of ticket %d.", result.ticket)
+        return result
+
     async def get(self, key: str) -> Optional[RequestItem]:
         """Read one request by the reference of its receipt.
 
@@ -699,7 +954,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             Optional[RequestItem]: The request, or ``None`` when there is none or the reference cannot name a file.
 
         Raises:
-            SEIntakeRecordUnreadableError: When the stored record cannot be read.
+            SERequestIntakeRecordUnreadableError: When the stored record cannot be read.
         """
         if not self.REFERENCE_PATTERN.fullmatch(key):
             self.logger.debug("A reference that cannot name a stored request was asked for.")
@@ -749,7 +1004,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             SEReadInvalidViewError: When the list does not name the view.
             SEReadInvalidLimitError: When the limit is not between 1 and 50.
             SEReadInvalidCursorError: When the cursor is not one the service gave.
-            SEIntakeRecordUnreadableError: When a stored record cannot be read.
+            SERequestIntakeRecordUnreadableError: When a stored record cannot be read.
         """
         chosen = self._view_of(query.view)
         self._check_limit(query.limit)

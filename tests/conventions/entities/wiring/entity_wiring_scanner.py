@@ -88,7 +88,7 @@ class EntityWiringScanner:
     def _is_entity(self, node: ast.ClassDef, layer: str) -> bool:
         """Tell whether a class is an entity service or repository, by its name and its layer."""
         suffix = self.SERVICE_SUFFIX if layer == self.SERVICE_LAYER else self.REPOSITORY_SUFFIX
-        return node.name.endswith(suffix)
+        return node.name not in self.BASE_NAMES and node.name.endswith(suffix)
 
     def _entities(self) -> List[Tuple[Path, Path, str, ast.ClassDef]]:
         """Return every entity class with its file, its package folder and its layer."""

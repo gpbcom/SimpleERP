@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.storage.intake_record.exceptions.intake_record_errors import (
-    SEIntakeRecordStorageError,
-    SEIntakeRecordUnwritableError,
+from erp_devops.storage.request.exceptions import (
+    SERequestIntakeRecordStorageError,
+    SERequestIntakeRecordUnwritableError,
 )
 from erp_devops.storage.request.request import RequestRepository
 from tests.storage.request.request.helpers import a_record
@@ -14,7 +14,7 @@ from tests.storage.request.request.helpers import a_record
 
 class TestWrites:
     def test_an_unwritable_refusal_is_a_storage_error(self) -> None:
-        assert issubclass(SEIntakeRecordUnwritableError, SEIntakeRecordStorageError)
+        assert issubclass(SERequestIntakeRecordUnwritableError, SERequestIntakeRecordStorageError)
 
     async def test_a_created_record_is_returned_and_read_back_equal(self, tmp_path: Path) -> None:
         repository = RequestRepository(tmp_path)
@@ -79,7 +79,7 @@ class TestWrites:
 
         arguments = {"create": (a_record(),), "update": ("sub-1", a_record())}[operation]
 
-        with pytest.raises(SEIntakeRecordUnwritableError) as raised:
+        with pytest.raises(SERequestIntakeRecordUnwritableError) as raised:
             await getattr(repository, operation)(*arguments)
 
         assert raised.value.__cause__ is not None
@@ -90,7 +90,7 @@ class TestWrites:
         await repository.create(record)
         (tmp_path / "sub-2.json").mkdir()
 
-        with pytest.raises(SEIntakeRecordUnwritableError):
+        with pytest.raises(SERequestIntakeRecordUnwritableError):
             await repository.create(a_record("sub-2"))
 
         assert await repository.read("sub-1") == record

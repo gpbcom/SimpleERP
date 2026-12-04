@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from typing import Optional
 
-from erp_devops.entities.services.auditing import AuditingService
-from erp_devops.models.audit.audit_entry import AuditEntry
-from erp_devops.models.audit.enums import ActorRole, AuditDecision, AuditKind
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.no_payloads.no_payload import NoPayload
+from erp_devops.service.bases.auditing import AuditingService
+from erp_models.base.no_payload import NoPayload
+from erp_models.paging.list_page.list_page import ListPage
+from erp_models.records.audit_entry.audit_entry import AuditEntry
+from erp_models.records.audit_entry.enums import ActorRole, AuditDecision, AuditKind
 
 
 class SampleAuditingService(AuditingService[str, str, str, NoPayload, str]):

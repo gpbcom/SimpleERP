@@ -4,22 +4,26 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from logging import Logger, getLogger
+from pathlib import Path
 from typing import ClassVar, List, Optional
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.audit.enums import ActorRole
-from erp_devops.models.budgets.budget_notice import BudgetNotice
-from erp_devops.models.budgets.budget_status import BudgetStatus
-from erp_devops.models.budgets.enums import BudgetNoticeKind, BudgetState
-from erp_devops.models.budgets_configs.budgets_config import BudgetsConfig
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.request_budgets.request_budget import RequestBudget
+from erp_devops.service.bases.base import BaseService
 from erp_devops.service.budget.exceptions.budget_errors import SEBudgetRequestUnknownError
 from erp_devops.service.cost.cost import CostService
 from erp_devops.service.cost.exceptions.cost_errors import SECostRequestUnknownError
-from erp_devops.storage.budget_notice.budget_notice import BudgetNoticeRepository
-from erp_devops.storage.request_budget.request_budget import RequestBudgetRepository
+from erp_devops.storage.budget.budget import BudgetRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.budgets_config.budgets_config import BudgetsConfig
+from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_models.records.audit_entry.enums import ActorRole
+from erp_models.records.budget_notice.budget_notice import BudgetNotice
+from erp_models.records.budget_notice.enums import BudgetNoticeKind
+from erp_models.records.request_budget.request_budget import RequestBudget
+from erp_models.schema.responses.budget_status.budget_status import BudgetStatus
+from erp_models.schema.responses.budget_status.enums import BudgetState
+from erp_models.schema.responses.run_admission.enums import AdmissionDecision
+from erp_models.schema.responses.run_admission.run_admission import RunAdmission
 
 
 class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, int]):
@@ -29,14 +33,16 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         FULL_PCT (int): The share at which the budget is reached, in percent.
         SHARE_PLACES (Decimal): The quantum of a share, two decimals.
         NOTICES_LIMIT (int): The most notices read at once.
-        budgets (RequestBudgetRepository): Where the versions of the budgets are kept.
-        notices_repository (BudgetNoticeRepository): Where the notices are kept.
+        config (BudgetsConfig): The warning thresholds and the turn limits.
+        store (StoreConfig): Where the runs are stored, and so the budgets beside them.
+        budget_repository (BudgetRepository): Where the versions of the budgets are kept.
         costs (CostService): Where the spend of a request is read.
-        config (BudgetsConfig): The warning thresholds.
         logger (Logger): Logger instance.
 
     Notes:
-        - The commands are ``set_budget``, ``status``, ``notices`` and ``evaluate``.
+        - The commands are ``set_budget``, ``status``, ``notices``, ``evaluate`` and ``admit``.
+        - ``admit`` answers whether the next run of a request may start, from its latest budget. **It only decides
+          for the next run**: a run in progress and the recorded runs are never touched.
         - ``create`` appends a version of a budget, ``get`` gives the one in force on a request and ``list`` every
           version of a request, oldest first: its signature overrides the base one with ``# type: ignore[override]``.
           ``update`` and ``delete`` raise ``SEOperationNotSupportedError``, since a change is a new version.
@@ -51,30 +57,47 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
 
     def __init__(
         self,
-        budgets: RequestBudgetRepository,
-        notices: BudgetNoticeRepository,
-        costs: CostService,
         config: BudgetsConfig,
+        store: StoreConfig,
+        budget_repository: Optional[BudgetRepository] = None,
+        cost_service: Optional[CostService] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Initialise the service.
 
         Args:
-            budgets (RequestBudgetRepository): Where the versions of the budgets are kept.
-            notices (BudgetNoticeRepository): Where the notices are kept.
-            costs (CostService): Where the spend of a request is read.
-            config (BudgetsConfig): The warning thresholds.
+            config (BudgetsConfig): The warning thresholds and the turn limits.
+            store (StoreConfig): Where the runs are stored, and so the budgets beside them.
+            budget_repository (Optional[BudgetRepository]): Where the versions of the budgets are kept. By default,
+                one on the budget file beside the runs file of the store.
+            cost_service (Optional[CostService]): Where the spend of a request is read. By default, one on the store.
             logger (Optional[Logger]): Logger instance.
         """
-        self.budgets = budgets
-        self.notices_repository = notices
-        self.costs = costs
         self.config = config
+        self.store = store
         self.logger = logger if logger else getLogger(__name__)
+        folder = Path(store.runs_path).parent
+        self.budget_repository = (
+            budget_repository
+            if budget_repository
+            else BudgetRepository(folder / "budgets.jsonl", folder / "budget_notices.jsonl", logger)
+        )
+        self.costs = cost_service if cost_service else CostService(store, logger=logger)
 
     ############################
     # Internal Helpers Methods #
     ############################
+
+    def _turn_limit(self, kind: str) -> Optional[int]:
+        """Give the turn limit of a kind of run.
+
+        Args:
+            kind (str): The kind of work.
+
+        Returns:
+            Optional[int]: The limit of the kind, else the default, else ``None``.
+        """
+        return self.config.turn_limits.get(kind, self.config.default_turn_limit)
 
     def _status_of(self, request: int, budget: Optional[RequestBudget], spent: Decimal) -> BudgetStatus:
         """Build the status of a request from its budget and its spend.
@@ -125,8 +148,8 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             raised_at=datetime.now(UTC),
         )
         key = (notice.request, kind, threshold, amount)
-        if await self.notices_repository.read(key) is None:
-            await self.notices_repository.create(notice)
+        if await self.budget_repository.read_notice(key) is None:
+            await self.budget_repository.create_notice(notice)
             self.logger.warning(
                 "Notified the maintainers: request %d, %s at %d%%, %s of %s EUR.",
                 status.request,
@@ -150,7 +173,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             RequestBudget: The version kept.
         """
         self.logger.debug("Keeping a budget version for request %d.", payload.request)
-        return await self.budgets.create(payload)
+        return await self.budget_repository.create(payload)
 
     async def get(self, key: int) -> Optional[RequestBudget]:
         """Give the budget in force on a request.
@@ -162,7 +185,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             Optional[RequestBudget]: The last version saved, or ``None`` when there is none.
         """
         self.logger.debug("Reading the budget of request %d.", key)
-        return await self.budgets.read(key)
+        return await self.budget_repository.read(key)
 
     async def update(self, key: int, change: NoPayload) -> RequestBudget:
         """Refuse the change of a version: a new version is appended instead.
@@ -199,7 +222,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Returns:
             List[RequestBudget]: The versions, empty when none was set.
         """
-        return await self.budgets.list(query)
+        return await self.budget_repository.list(query)
 
     async def set_budget(self, request: int, amount_eur: Decimal, actor: ActorRole) -> RequestBudget:
         """Set the budget of a request, as a new version.
@@ -229,7 +252,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Returns:
             List[BudgetNotice]: The notices of the request.
         """
-        newest = await self.notices_repository.list((0, self.NOTICES_LIMIT))
+        newest = await self.budget_repository.list_notices((0, self.NOTICES_LIMIT))
         found = [notice for notice in reversed(newest) if notice.request == request]
         self.logger.debug("Found %d notices for request %d.", len(found), request)
         return found
@@ -281,3 +304,28 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             await self._notify(status, status.amount_eur, BudgetNoticeKind.REACHED, self.FULL_PCT)
         self.logger.info("Evaluated request %d, state %s.", request, status.state.value)
         return status
+
+    async def admit(self, request: int, kind: str) -> RunAdmission:
+        """Decide whether the next run of a request may start.
+
+        Args:
+            request (int): The request number.
+            kind (str): The kind of work the run would do.
+
+        Returns:
+            RunAdmission: The decision, the turn limit of the kind and the status.
+
+        Raises:
+            SEBudgetRequestUnknownError: If ``request`` is not a request number.
+        """
+        status = await self.status(request)
+        match status.state:
+            case BudgetState.REACHED:
+                decision = AdmissionDecision.STOPPED
+                self.logger.warning("Stopped the next %s run of request %d: its budget is reached.", kind, request)
+            case BudgetState.WARNED | BudgetState.WITHIN:
+                decision = AdmissionDecision.ALLOWED
+                self.logger.info("Allowed the next %s run of request %d.", kind, request)
+        return RunAdmission(
+            request=request, work_kind=kind, decision=decision, turn_limit=self._turn_limit(kind), status=status
+        )
