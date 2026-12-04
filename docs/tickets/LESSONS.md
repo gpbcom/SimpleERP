@@ -70,6 +70,8 @@ happened, so that each problem is closed once and never met twice
 | [L-68](#l-68) | 2026-12-04 | The local image scan reused a cached OS package upgrade | 🟢 Closed |
 | [L-69](#l-69) | 2026-12-04 | Fixers undid a merge the plan pins and deleted its tests | 🟢 Closed |
 | [L-70](#l-70) | 2026-12-04 | A stopped ticket showed as running | 🟢 Closed |
+| [L-71](#l-71) | 2026-12-04 | A fixer undid the plan's interface to pass a check no task owned | 🟢 Closed |
+| [L-72](#l-72) | 2026-12-04 | A run stopped by hand showed live for 20 minutes | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -726,4 +728,34 @@ happened, so that each problem is closed once and never met twice
   (LiveWorkflows.run_tickets), so that a run started by its script path, which has no copy in workflows/scripts/, counts
   as live: the first version took T1.46 for stopped while its K28 worked.
 - **Test:** `tests/harness/tickets/test_groups.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-71"></a>L-71: A fixer undid the plan's interface to pass a check no task owned
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_1d5a3e32-2be, verifier round 1, after K28
+- **What happened:** tests/conventions/entities/entity_layer_scanner.py, written in T1.39 and owned by no task, still
+  allowed a repository only the five CRUD methods. The merged fixer FIX-K13+K16+K17+K19+K20+K23+K28 began splitting
+  budget_notice/ and copy_read/ out of BudgetRepository and CopyRepository again, the merge K20 and K28 deliver as the
+  plan pins it and D581 requires. The main session stopped the run before its hand-off.
+- **Cause:** a fixer was given no interface of its tasks, so nothing told it the check was wrong rather than the code.
+  Had it reported the check as its blocker, L-64 would have sent the repository it owns back to it as another task's
+  file, and the loop would have gone on.
+- **Fix:** every fixer is given the interfaces of its tasks and told to report a check that contradicts them as blocked;
+  a file the blocked task owns itself never counts as another task's, so such a blocker stops the run for a plan change
+  (here K29, the scanner following D581).
+- **Test:** `tests/harness/workflows/blockers/owners/test_fixer_interfaces.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-72"></a>L-72: A run stopped by hand showed live for 20 minutes
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_1d5a3e32-2be, stopped by the main session at 16:23
+- **What happened:** after the main session stopped the run with the TaskStop tool, every P1 report still showed it
+  live, its fixer 🔄 working, and T1.46 🔄 running, and the start rule would have held its re-run on its own files.
+- **Cause:** TaskStop writes no end event in the run's journal, and nothing links the stopped task to its run, so a run
+  counted as live until its files stayed untouched for 20 minutes.
+- **Fix:** `progress.py stopped --run <run id>` appends the end event `{"type": "killed"}` to the run's journal, once,
+  and TKT-9 has the session that stops a run record it at once.
+- **Test:** `tests/harness/progress/stopped/test_stopped_run.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)

@@ -31,6 +31,10 @@ rewritten, and a last one when the watch ends, fails or stalls (⚠️ no change
 prints one ⚠️ line in its own section, and the report still prints. `progress.py once` and `tickets.py watch <refs>
 --once` give the report on demand.
 
+**A run stopped by hand is recorded at once** (L-72): the session that stops a workflow with the TaskStop tool runs
+`python3 .claude/scripts/reports/progress.py stopped --run <run id>`, since TaskStop writes no end event and the run
+would show live, its ticket 🔄 running and its files held by the start rule, until it stalls 20 minutes later.
+
 **Every sub-agent, not only the ticket workflows.** Background work the harness does not watch (sub-agents of the
 Agent tool, a long shell job) is added to the relay one line each: 🔄 working, ✅ finished, ❌ failed, ⚠️ silent; its
 task and the files it owns; what it is doing now (the last file it changed and how long ago, or its log's last line);
@@ -60,3 +64,5 @@ of a worktree; when the usage line shows without `ERP_USAGE_CACHE`, or not with 
 `tests/harness/tickets/test_groups.py` checks the milestone lines of `tickets.py watch` (`▶️ CAN START`, 🛠️ plan
 being written, ✋ waiting for the person, and ⏸️ stopped for an open ticket whose run is not live, L-70). The
 conversation shows the whole report at least every 2 minutes for the whole run.
+`tests/harness/progress/stopped/test_stopped_run.py` fails when a run recorded with `progress.py stopped` is
+still live, or when recording it again changes its journal (L-72).

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
+import json
 import re
 import subprocess
 import sys
@@ -31,6 +32,7 @@ class ProgressCommand(HarnessCommand):
         USAGE (str): What the command prints to stderr when its arguments are wrong.
         STALL_S (int): The seconds without change after which ``watch`` reports a stall and stops.
         DEFAULT_EVERY_S (int): The seconds between two reports of ``watch``.
+        STOPPED_EVENT (str): The type of the end event ``stopped`` appends to a run's journal.
         TICKET_PATTERN (re.Pattern[str]): A ticket ID, such as ``T1.07``.
         PHASE_PATTERN (re.Pattern[str]): A phase, such as ``P1``.
         paths (ProgressPaths): Finds the runs and the tickets' folders.
@@ -43,6 +45,7 @@ class ProgressCommand(HarnessCommand):
         Usage, from the repository root:
             python3 .claude/scripts/reports/progress.py watch [--every 120] [--run <run id>]
             python3 .claude/scripts/reports/progress.py once [--run <run id>]
+            python3 .claude/scripts/reports/progress.py stopped --run <run id>
             python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write] [--file <PROGRESS.md>]
             python3 .claude/scripts/reports/progress.py event --ticket <ID> --step <event> --result <result> [--by <who>]
                 [--at <time>]
@@ -60,6 +63,10 @@ class ProgressCommand(HarnessCommand):
         - ``timings``, ``event``, ``review`` and ``coordinator`` write the figures and the rows of TKT-10, TKT-18 and
           TKT-30.
         - It exits 2 on wrong arguments, 1 when no workflow is found or a run stalls, and 0 otherwise.
+        - **``stopped`` records a run stopped by hand** (L-72): a workflow stopped with the TaskStop tool writes no
+          end event, so the reports showed T1.46 running and its run live for 20 minutes after the main session
+          stopped it (2026-12-04), and the start rule held its re-run. ``stopped`` appends the end event
+          ``{"type": "killed"}`` to the run's journal, and does nothing to a journal that already holds one (TKT-23).
     """  # noqa: E501
 
     USAGE: ClassVar[
@@ -69,13 +76,15 @@ class ProgressCommand(HarnessCommand):
 Usage, from the repository root:
     python3 .claude/scripts/reports/progress.py watch [--every 120] [--run <run id>]
     python3 .claude/scripts/reports/progress.py once [--run <run id>]
+    python3 .claude/scripts/reports/progress.py stopped --run <run id>
 
 ``watch`` prints one report every ``--every`` seconds (default 120, rule TKT-9) and exits when the workflow ends (an end
 event, or every agent returned and the journal quiet for 90 seconds), or
 after 20 minutes without any change (stalled). Arm it with the Monitor tool: each report is one notification, one
 Markdown block in six sections (milestone, waiting tickets, live runs, worktrees and pull requests, machine, running
 for), the same template as tickets.py watch (docs/harness/progress-report.md). ``once`` prints a single report.
-Without ``--run``, the most recently changed workflow of this project is used.
+Without ``--run``, the most recently changed workflow of this project is used. ``stopped`` records that a run was
+stopped by hand (the TaskStop tool writes no end event), so that the reports no longer show it live.
 
     python3 .claude/scripts/reports/progress.py timings --ticket <ID> [--write] [--file <PROGRESS.md>]
 
@@ -115,6 +124,7 @@ bars 🟦 in progress 🟩 complete ▫️ left.
 """  # noqa: E501
     STALL_S: ClassVar[int] = 20 * 60
     DEFAULT_EVERY_S: ClassVar[int] = 120
+    STOPPED_EVENT: ClassVar[str] = "killed"
     TICKET_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
     PHASE_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"P\d+")
     TIMINGS_USAGE: ClassVar[str] = "usage: progress.py timings --ticket T0.01 [--write] [--file <PROGRESS.md>]"
@@ -223,6 +233,38 @@ bars 🟦 in progress 🟩 complete ▫️ left.
         print(f"wrote {path}")
         return 0
 
+    def _stopped(self, args: List[str]) -> int:
+        """Record in a run's journal that it was stopped by hand, so that no report shows it live any more.
+
+        Args:
+            args (List[str]): The command line arguments, ``stopped`` first, then ``--run <run id>``.
+
+        Returns:
+            int: 0 when the stop is recorded or was already, 1 when the run is not found, 2 without ``--run``.
+
+        Notes:
+            - A journal that already holds the end event is left as it is (TKT-23).
+        """
+        run_id = self._option(args, "--run")
+        if not run_id:
+            return self._refuse(self.USAGE)
+        run = self.paths.find_run(run_id)
+        if run is None:
+            self.logger.warning("No workflow run %s for this project.", run_id)
+            print(f"⚠️ No workflow run {run_id} for this project.")
+            return 1
+        journal = run / "journal.jsonl"
+        events = self.reader.read_jsonl(journal)
+        if any(str(event.get("type")) == self.STOPPED_EVENT for event in events):
+            self.logger.info("Run %s was already recorded as stopped.", run_id)
+            print(f"⏹️ Run {run_id} was already recorded as stopped.")
+            return 0
+        with journal.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"type": self.STOPPED_EVENT, "by": "hand"}) + "\n")
+        self.logger.info("Recorded run %s as stopped.", run_id)
+        print(f"⏹️ Run {run_id} recorded as stopped: the reports no longer show it live.")
+        return 0
+
     def _record(self, args: List[str]) -> int:
         """Run ``event``, ``review`` or ``coordinator``: what the progress script records besides the timings.
 
@@ -304,7 +346,7 @@ bars 🟦 in progress 🟩 complete ▫️ left.
         """Run the command the arguments name.
 
         Args:
-            argv (List[str]): The action (``watch``, ``once``, ``timings``, ``event``, ``review``,
+            argv (List[str]): The action (``watch``, ``once``, ``stopped``, ``timings``, ``event``, ``review``,
                 ``coordinator``), then its options.
 
         Returns:
@@ -315,6 +357,8 @@ bars 🟦 in progress 🟩 complete ▫️ left.
             return self._record(args)
         if args and args[0] == "timings":
             return self._timings(args)
+        if args and args[0] == "stopped":
+            return self._stopped(args)
         if not args or args[0] not in ("watch", "once"):
             return self._refuse(self.USAGE)
         every = int(args[args.index("--every") + 1]) if "--every" in args else self.DEFAULT_EVERY_S
