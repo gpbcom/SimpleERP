@@ -79,6 +79,8 @@ applicable. **CI's builds upgrade the OS packages outside the layer cache**: eac
 `.github/workflows/images.yml` gives it the run's ID and attempt in both of its builds, so that layer never comes
 back `CACHED` from the actions cache and the security fixes published since reach the image, while the build
 stages above it stay cached (#1012 failed Trivy on a CVE Alpine had already fixed, from a cached `apk upgrade`).
+The local scan of `checks.py` passes it too, new on every build (L-68): T1.46's scan failed on an openssl that Debian
+had already fixed, from a cached `apt-get upgrade`.
 **Playwright runs only when a front-end image is built** (the person's request of 2026-12-03, to merge faster: CI's
 end-to-end job took 15 to 27 minutes on every pull request that built any image). CI's selection
 (`detect_changes.py`, its `e2e` line) asks for it when a front end, a shared front-end package or a service's

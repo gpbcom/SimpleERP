@@ -3,6 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import os
 import re
+import time
 from logging import Logger, getLogger
 from typing import ClassVar, List, Optional, Tuple
 
@@ -21,6 +22,7 @@ class TrivyChecks(CodeCheck):
         TRIVY_SCAN (Tuple[str, ...]): The scan of CI's images job (``.github/workflows/images.yml``), word for word:
             a fixed HIGH or CRITICAL vulnerability fails it.
         SLUG (re.Pattern[str]): The characters of a folder's name that its image's name leaves out.
+        REFRESH_ARG (str): The build argument that each Dockerfile declares just before its OS package upgrade.
         folders (ImageFolders): Finds the image folders a change reaches.
         logger (Logger): Logger instance.
 
@@ -29,6 +31,9 @@ class TrivyChecks(CodeCheck):
           found only in CI (#894).
         - Each image is tagged after this process (``erp-checks-<pid>-<folder>:scan``) and removed whatever the build
           and the scan gave (TKT-27). A failure of either goes to the folder's ``Dockerfile``.
+        - **Each build passes ``OS_PACKAGES_REFRESH``, new on every build, as CI's images job does.** Without it,
+          Docker reused the cached layer of the OS package upgrade, and the scan of T1.46 failed on an openssl that
+          Debian had already fixed (2026-12-04, L-68).
         - Without ``docker`` or ``trivy`` on the ``PATH``, the scan is not applicable: a missing tool is never a
           failure.
     """
@@ -44,6 +49,7 @@ class TrivyChecks(CodeCheck):
         "1",
     )
     SLUG: ClassVar[re.Pattern[str]] = re.compile(r"[^a-z0-9]+")
+    REFRESH_ARG: ClassVar[str] = "OS_PACKAGES_REFRESH"
 
     def __init__(self, folders: Optional[ImageFolders] = None, logger: Optional[Logger] = None) -> None:
         """Create the scan.
@@ -79,7 +85,8 @@ class TrivyChecks(CodeCheck):
             slug = self.SLUG.sub("-", folder.lower()).strip("-")
             image = f"{CleanTrees.TREE_PREFIX}{os.getpid()}-{slug}:{self.IMAGE_TAG}"
             try:
-                build = ["docker", "build", "-f", dockerfile, "-t", image, "."]
+                refresh = f"{self.REFRESH_ARG}={os.getpid()}-{time.time_ns()}"
+                build = ["docker", "build", "--build-arg", refresh, "-f", dockerfile, "-t", image, "."]
                 if checks.check(f"docker build {folder}", build, dockerfile, route=False):
                     checks.check(f"trivy {folder}", [*self.TRIVY_SCAN, image], dockerfile, route=False)
             finally:

@@ -67,6 +67,7 @@ happened, so that each problem is closed once and never met twice
 | [L-65](#l-65) | 2026-12-04 | The report lost a live run after one agent failed | 🟢 Closed |
 | [L-66](#l-66) | 2026-12-04 | A fixer blocked by its own file lost its work and its round | 🟢 Closed |
 | [L-67](#l-67) | 2026-12-04 | A working agent's time stayed at one second | 🟢 Closed |
+| [L-68](#l-68) | 2026-12-04 | The local image scan reused a cached OS package upgrade | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -684,3 +685,15 @@ happened, so that each problem is closed once and never met twice
   (run_reader.py, AgentStats.started).
 - **Test:** `tests/harness/progress/report/test_runs_section.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-68"></a>L-68: The local image scan reused a cached OS package upgrade
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_b5bc177c-8be, verifier round 1
+- **What happened:** The trivy checks of backend/devops and backend/platform failed on an openssl that Debian had
+  already fixed, and the fixers could change nothing to fix it.
+- **Cause:** checks.py built each image without OS_PACKAGES_REFRESH, which CI's images job sets on every run, so Docker
+  reused the cached layer of the apt-get upgrade.
+- **Fix:** TrivyChecks passes --build-arg OS_PACKAGES_REFRESH=<pid>-<time>, new on every build.
+- **Test:** `tests/harness/checks/gaps/test_checks_trivy.py`
+- **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)

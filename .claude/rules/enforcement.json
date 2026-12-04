@@ -280,7 +280,7 @@
       {
         "kind": "test",
         "path": "tests/harness/checks/gaps/test_checks_trivy.py",
-        "what": "each changed image folder is built and scanned with CI's trivy command, the image is removed, failures go to the Dockerfile, missing tools are not applicable, a stopped daemon is an environment failure"
+        "what": "each changed image folder is built and scanned with CI's trivy command, the image is removed, failures go to the Dockerfile, missing tools are not applicable, a stopped daemon is an environment failure, each build passes a new OS_PACKAGES_REFRESH as CI does (L-68)"
       },
       {
         "kind": "test",
