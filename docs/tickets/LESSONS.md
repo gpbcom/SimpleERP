@@ -72,6 +72,7 @@ happened, so that each problem is closed once and never met twice
 | [L-70](#l-70) | 2026-12-04 | A stopped ticket showed as running | 🟢 Closed |
 | [L-71](#l-71) | 2026-12-04 | A fixer undid the plan's interface to pass a check no task owned | 🟢 Closed |
 | [L-72](#l-72) | 2026-12-04 | A run stopped by hand showed live for 20 minutes | 🟢 Closed |
+| [L-73](#l-73) | 2026-12-04 | A ticket between its commit and its pull request showed #null | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -758,4 +759,16 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** `progress.py stopped --run <run id>` appends the end event `{"type": "killed"}` to the run's journal, once,
   and TKT-9 has the session that stops a run record it at once.
 - **Test:** `tests/harness/progress/stopped/test_stopped_run.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
+
+### <a id="l-73"></a>L-73: A ticket between its commit and its pull request showed #null
+
+- **Status:** 🟢 Closed
+- **Seen:** 2026-12-04, P1 report of 18:54, T1.46 in review
+- **What happened:** The milestone line of tickets.py watch showed `#null ✅0 ❌0 ⏳0 ⏭️0` for T1.46 while its integrator
+  had committed and not yet opened its pull request.
+- **Cause:** With no open pull request on the branch, the `--jq` filter of GroupReport reads the number and head of a
+  missing entry and gh prints `null null`; the guard only refused a bare `null`.
+- **Fix:** GroupReport.pull_request_line shows the line only for a pull request number.
+- **Test:** `tests/harness/tickets/group/test_group_report.py`
 - **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)
