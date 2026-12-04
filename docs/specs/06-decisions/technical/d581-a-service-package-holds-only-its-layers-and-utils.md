@@ -149,6 +149,12 @@ The owner, on 3 December 2026, during phase P1, to be applied by
 [T1.44](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-44) is merged: T1.44 holds `backend/devops` and
 `tests/conventions` until then.
 
+Revised by [D582](d582-folders-grouped-by-domain.md) on 4 December 2026: `utils/` is no longer only the folder at
+the top of a service package. An entity folder may hold a `utils/` sub-folder for a helper that is not a service
+class (`service/health_data_guard/health_data_guard.py` moves to `service/health_data_guard/utils/guard.py`), and the
+folders of each layer are grouped by domain. Applied by
+[T1.47](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-47).
+
 ## Consequences
 
 - **Revises [D388](../vision/d388-hosted-edition-open-core.md) for the models.** The closed edition's models live in
@@ -221,4 +227,4 @@ The owner, on 3 December 2026, during phase P1, to be applied by
 
 ---
 
-⬅️ [D580 One folder per entity, in the back end and the front ends](d580-one-folder-per-entity.md) · ⬆️ [Up](README.md)
+⬅️ [D580 One folder per entity, in the back end and the front ends](d580-one-folder-per-entity.md) · ⬆️ [Up](README.md) · ➡️ [D582](d582-folders-grouped-by-domain.md)

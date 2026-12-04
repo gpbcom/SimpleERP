@@ -86,6 +86,13 @@ folder this decision covers, `erp_models` and the shared libraries included, and
 [T1.46](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-46), whose test of `tests/conventions/` fails on a
 folder named in the plural of the entity its files start with.
 
+Revised by [D582](d582-folders-grouped-by-domain.md) on 4 December 2026: below the service, storage and models
+layers, the folders are grouped by domain (`service/github/user/ticket/ticket.py`, `service/github/user/feature.py`),
+a domain folder holding sub-domain folders and entity files, and a file is named after its entity without repeating
+its folders' prefix (`request/triage.py`, not `request/request_triage.py`). Applied by
+[T1.47](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-47). At most five Python files per folder still
+holds.
+
 ## Consequences
 
 - **`AGENT.md`'s File shape** gains the rule: "One folder per entity: below each layer, a folder is named after one

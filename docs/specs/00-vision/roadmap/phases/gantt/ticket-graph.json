@@ -685,6 +685,14 @@
    "area": "backend/devops, backend/models, backend/shared, tests/conventions, docs",
    "size": "L"
   },
+  "T1.47": {
+   "deps": [
+    "T1.46"
+   ],
+   "external": [],
+   "area": "backend/devops, backend/models, tests/conventions, docs, AGENT.md",
+   "size": "L"
+  },
   "T2.01": {
    "deps": [
     "T0.08",
