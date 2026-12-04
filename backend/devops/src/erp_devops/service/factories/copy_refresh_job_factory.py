@@ -5,7 +5,7 @@ from logging import Logger
 from typing import Optional
 
 # First-party imports
-from erp_devops.lifecycle.factories.runnable_factory import RunnableFactory
+from erp_devops.service.factories.runnable_factory import RunnableFactory
 from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard
 from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
 from erp_devops.service.masker.masker import Masker

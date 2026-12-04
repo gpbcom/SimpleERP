@@ -10,11 +10,11 @@ from typing import ClassVar, Dict, List, Optional, Pattern, Set
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.models.company_snapshots.company_snapshot import CompanySnapshot
-from erp_devops.models.copies.enums import CopyState
-from erp_devops.models.masked_copies.masked_copy import MaskedCopy
-from erp_devops.models.masking.masking_catalog import MaskingCatalog
-from erp_devops.models.masking.masking_rules import MaskingRules
+from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
+from erp_models.catalogs.masking.masking_rules import MaskingRules
+from erp_models.records.company_snapshot.company_snapshot import CompanySnapshot
+from erp_models.records.masked_copy.masked_copy import MaskedCopy
+from erp_models.schema.responses.copy_summary.enums import CopyState
 
 
 class Masker:

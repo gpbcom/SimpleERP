@@ -4,14 +4,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Tuple
 
-from erp_devops.models.copies.enums import CopyState
-from erp_devops.models.masked_copies.masked_copy import MaskedCopy
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_models.records.masked_copy.masked_copy import MaskedCopy
+from erp_models.schema.responses.copy_summary.enums import CopyState
 
 
 def a_repository(tmp_path: Path) -> CopyRepository:
     """Build a repository whose copies folder is under the temporary folder."""
-    return CopyRepository(tmp_path / "copies")
+    return CopyRepository(tmp_path / "copies", tmp_path / "audit.jsonl")
 
 
 def a_copy(run_id: str = "run-1", logs: Tuple[str, ...] = ("one line",)) -> MaskedCopy:

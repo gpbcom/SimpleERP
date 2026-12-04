@@ -10,11 +10,9 @@ from fastapi import Request
 # First-party imports
 from erp_devops.service.audit.audit import AuditService
 from erp_devops.service.budget.budget import BudgetService
-from erp_devops.service.devops_agent_rights.devops_agent_rights import DevopsAgentRightsService
-from erp_devops.service.devops_agent_run.devops_agent_run import DevopsAgentRunService
+from erp_devops.service.devops_agent.devops_agent import DevOpsAgentService
 from erp_devops.service.health.health import HealthService
 from erp_devops.service.request.request import RequestService
-from erp_devops.service.ticket_draft.ticket_draft import TicketDraftService
 from erp_devops.service.user_feature.user_feature import UserFeatureService
 from erp_devops.service.user_ticket.user_ticket import UserTicketService
 
@@ -94,48 +92,18 @@ def get_user_feature_service(request: Request) -> UserFeatureService:
     return service
 
 
-def get_ticket_draft_service(request: Request) -> TicketDraftService:
-    """Return the service that builds the draft of the next ticket.
+def get_devops_agent_service(request: Request) -> DevOpsAgentService:
+    """Return the service that records the agent runs, decides their reads and changes the rights of the agents.
 
     Args:
         request (Request): The request being answered.
 
     Returns:
-        TicketDraftService: The ticket draft service of the application.
+        DevOpsAgentService: The agent service of the application.
     """
     logger = get_logger(request)
-    logger.debug("Resolved the %s of the application.", "ticket_draft_service")
-    service: TicketDraftService = request.app.state.ticket_draft_service
-    return service
-
-
-def get_agent_run_service(request: Request) -> DevopsAgentRunService:
-    """Return the service that records the agent runs and decides their reads.
-
-    Args:
-        request (Request): The request being answered.
-
-    Returns:
-        DevopsAgentRunService: The agent run service of the application.
-    """
-    logger = get_logger(request)
-    logger.debug("Resolved the %s of the application.", "agent_run_service")
-    service: DevopsAgentRunService = request.app.state.agent_run_service
-    return service
-
-
-def get_agent_rights_service(request: Request) -> DevopsAgentRightsService:
-    """Return the service that changes and reads the rights of the agents.
-
-    Args:
-        request (Request): The request being answered.
-
-    Returns:
-        DevopsAgentRightsService: The agent rights service of the application.
-    """
-    logger = get_logger(request)
-    logger.debug("Resolved the %s of the application.", "agent_rights_service")
-    service: DevopsAgentRightsService = request.app.state.agent_rights_service
+    logger.debug("Resolved the %s of the application.", "devops_agent_service")
+    service: DevOpsAgentService = request.app.state.devops_agent_service
     return service
 
 

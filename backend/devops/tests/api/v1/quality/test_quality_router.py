@@ -6,7 +6,7 @@ from typing import Dict
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.api.v1.costs.helpers import a_cost_run, as_role, is_problem
+from tests.api.v1.cost.helpers import a_cost_run, as_role, is_problem
 
 PERIOD = {"from": "2026-11-01T00:00:00Z", "to": "2026-12-31T00:00:00Z"}
 OTHER_PERIOD = {"from": "2025-01-01T00:00:00Z", "to": "2025-12-31T00:00:00Z"}

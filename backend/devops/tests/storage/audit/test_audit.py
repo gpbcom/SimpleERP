@@ -7,15 +7,15 @@ from typing import Optional
 
 import pytest
 
-from erp_devops.models.audit.audit_entry import AuditEntry
-from erp_devops.models.audit.audit_query import AuditQuery
-from erp_devops.models.audit.enums import AuditDecision, AuditKind
 from erp_devops.storage.audit.audit import AuditRepository
 from erp_devops.storage.audit.exceptions import SEAuditRecordUnreadableError, SEAuditStorageError
 from erp_devops.storage.json_lines.exceptions.json_lines_file_errors import (
     SEJsonLinesFileUnreadableError,
     SEJsonLinesFileUnwritableError,
 )
+from erp_models.records.audit_entry.audit_entry import AuditEntry
+from erp_models.records.audit_entry.enums import AuditDecision, AuditKind
+from erp_models.schema.requests.audit_query.audit_query import AuditQuery
 
 
 class TestAuditRepository:

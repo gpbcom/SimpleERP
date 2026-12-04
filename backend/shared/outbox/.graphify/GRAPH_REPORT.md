@@ -30,15 +30,15 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `RelayFactory` --uses--> `OutboxRelay`  [INFERRED]
-  src/erp_outbox/service/factories/relay_factory.py → src/erp_outbox/service/outbox_relays/outbox_relay.py
+  src/erp_outbox/service/factories/relay_factory.py → src/erp_outbox/service/outbox_relay/outbox_relay.py
 - `SqliteRelayFactory` --uses--> `OutboxRelay`  [INFERRED]
-  src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/service/outbox_relays/outbox_relay.py
+  src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/service/outbox_relay/outbox_relay.py
 - `SqliteRelayFactory` --uses--> `Publisher`  [INFERRED]
-  src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/storage/publishers/publisher.py
+  src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/storage/publisher/publisher.py
 - `SqliteRelayFactory` --uses--> `SqliteOutboxStore`  [INFERRED]
   src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/storage/sqlite/sqlite_outbox.py
 - `OutboxRelay` --uses--> `OutboxStore`  [INFERRED]
-  src/erp_outbox/service/outbox_relays/outbox_relay.py → src/erp_outbox/storage/outbox.py
+  src/erp_outbox/service/outbox_relay/outbox_relay.py → src/erp_outbox/storage/outbox.py
 
 ## Import Cycles
 - None detected.

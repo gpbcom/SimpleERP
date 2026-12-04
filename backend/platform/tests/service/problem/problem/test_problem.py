@@ -8,12 +8,12 @@ from typing import Dict
 import pytest
 from pydantic import JsonValue
 
-from erp_models.errors.error_catalogs.error_catalog import ErrorCatalog
-from erp_models.errors.error_code_entries.error_code_entry import ErrorCodeEntry
-from erp_models.schema.problems.problem_details import ProblemDetails
+from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_models.errors.error_code_entry.error_code_entry import ErrorCodeEntry
+from erp_models.schema.problem.problem_details import ProblemDetails
 from erp_platform.service.problem.exceptions import SEProblemError, SEProblemUnknownCodeError
 from erp_platform.service.problem.problem import ProblemService
-from erp_platform.storage.error_codes.exceptions import SEErrorCodeCatalogUnreadableError
+from erp_platform.storage.problem.exceptions import SEProblemCatalogUnreadableError
 from erp_platform.storage.problem.problem import ProblemRepository
 
 
@@ -77,7 +77,7 @@ class TestProblemService:
     async def test_the_first_problem_on_a_missing_file_raises(self, tmp_path: Path) -> None:
         service = ProblemService(tmp_path / "missing.yaml")
 
-        with pytest.raises(SEErrorCodeCatalogUnreadableError):
+        with pytest.raises(SEProblemCatalogUnreadableError):
             await service.problem("PLATFORM-ROUTE-01", 404)
 
     async def test_the_catalogue_is_read_once_and_kept(self) -> None:

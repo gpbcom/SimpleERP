@@ -5,53 +5,53 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.devops_configs.devops_config import DevopsConfig
 from erp_devops.service.configuration.configuration import ConfigurationService
-from erp_devops.service.devops_config.exceptions.devops_config_errors import (
-    SEDevopsConfigError,
-    SEDevopsConfigInvalidError,
+from erp_devops.service.configuration.exceptions.configuration_errors import (
+    SEConfigurationError,
+    SEConfigurationInvalidError,
 )
+from erp_models.configuration.devops_config.devops_config import DevOpsConfig
 
 
 class TestConfigurationService:
     def test_the_refusal_is_a_configuration_error(self) -> None:
-        assert issubclass(SEDevopsConfigInvalidError, SEDevopsConfigError)
+        assert issubclass(SEConfigurationInvalidError, SEConfigurationError)
 
     async def test_an_empty_file_gives_the_default_configuration(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("", encoding="utf-8")
 
-        assert await ConfigurationService(path).get(None) == DevopsConfig()
+        assert await ConfigurationService(path).get(None) == DevOpsConfig()
 
     async def test_an_empty_mapping_gives_the_default_configuration(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("{}\n", encoding="utf-8")
 
-        assert await ConfigurationService(path).get(None) == DevopsConfig()
+        assert await ConfigurationService(path).get(None) == DevOpsConfig()
 
     async def test_a_missing_file_is_refused(self, tmp_path: Path) -> None:
-        with pytest.raises(SEDevopsConfigInvalidError):
+        with pytest.raises(SEConfigurationInvalidError):
             await ConfigurationService(tmp_path / "absent.yaml").get(None)
 
     async def test_a_file_that_does_not_parse_is_refused(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("key: [unclosed\n", encoding="utf-8")
 
-        with pytest.raises(SEDevopsConfigInvalidError):
+        with pytest.raises(SEConfigurationInvalidError):
             await ConfigurationService(path).get(None)
 
     async def test_an_unknown_key_is_refused(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("no_such_setting: 1\n", encoding="utf-8")
 
-        with pytest.raises(SEDevopsConfigInvalidError):
+        with pytest.raises(SEConfigurationInvalidError):
             await ConfigurationService(path).get(None)
 
     async def test_the_refusal_keeps_its_cause(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("no_such_setting: 1\n", encoding="utf-8")
 
-        with pytest.raises(SEDevopsConfigInvalidError) as raised:
+        with pytest.raises(SEConfigurationInvalidError) as raised:
             await ConfigurationService(path).get(None)
 
         assert raised.value.__cause__ is not None
@@ -65,7 +65,7 @@ class TestConfigurationService:
 
         with (
             caplog.at_level(logging.DEBUG, logger="tests.configuration_service"),
-            pytest.raises(SEDevopsConfigInvalidError),
+            pytest.raises(SEConfigurationInvalidError),
         ):
             await ConfigurationService(path, logger=logger).get(None)
 

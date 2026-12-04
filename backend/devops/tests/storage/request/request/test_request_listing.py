@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.intake.intake_record_query import IntakeRecordQuery
-from erp_devops.storage.intake_record.exceptions.intake_record_errors import SEIntakeRecordUnreadableError
+from erp_devops.storage.request.exceptions import SERequestIntakeRecordUnreadableError
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.records.intake_record.intake_record_query import IntakeRecordQuery
 from tests.storage.request.request.helpers import a_record
 
 
@@ -66,5 +66,5 @@ class TestListing:
         await repository.create(a_record("sub-0001"))
         (tmp_path / "sub-0002.json").write_text("not json", encoding="utf-8")
 
-        with pytest.raises(SEIntakeRecordUnreadableError):
+        with pytest.raises(SERequestIntakeRecordUnreadableError):
             await repository.list(IntakeRecordQuery(recently_changed_first=recently_changed_first))

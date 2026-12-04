@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from erp_models.events.event_envelopes.event_envelope import EventEnvelope
-from erp_models.ids.company_ids.company_id import CompanyId
+from erp_models.events.event_envelope.event_envelope import EventEnvelope
+from erp_models.ids.company_id.company_id import CompanyId
 from erp_outbox.service.factories.relay_factory import RelayFactory
 from erp_outbox.service.factories.sqlite.sqlite_relay_factory import SqliteRelayFactory
-from erp_outbox.service.outbox_relays.outbox_relay import OutboxRelay
-from erp_outbox.storage.recording_publishers.recording_publisher import RecordingPublisher
+from erp_outbox.service.outbox_relay.outbox_relay import OutboxRelay
+from erp_outbox.storage.recording_publisher.recording_publisher import RecordingPublisher
 from erp_outbox.storage.sqlite.sqlite_outbox import SqliteOutboxStore
 
 

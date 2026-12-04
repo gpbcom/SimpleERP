@@ -4,7 +4,7 @@ from pathlib import Path
 
 from starlette.requests import Request
 
-from erp_models.configuration.platform_configs.platform_config import PlatformConfig
+from erp_models.configuration.platform_config.platform_config import PlatformConfig
 from erp_platform.api.app_factory import AppFactory
 from erp_platform.api.dependencies import (
     get_contract_service,

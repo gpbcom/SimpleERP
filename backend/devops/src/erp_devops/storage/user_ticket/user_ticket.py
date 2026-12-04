@@ -12,17 +12,16 @@ import jwt
 from pydantic import BaseModel, JsonValue, ValidationError
 
 # First-party imports
-from erp_devops.entities.repositories.base import BaseRepository
-from erp_devops.models.github.exceptions import SEInvalidGithubInstallationTokenException
-from erp_devops.models.github.github_installation_token import GithubInstallationToken
-from erp_devops.models.github.issues.github_issue_draft import GithubIssueDraft
-from erp_devops.models.github.issues.github_issue_query import GithubIssueQuery
-from erp_devops.models.github.issues.github_sub_issue_link import GithubSubIssueLink
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.reads.exceptions import SEInvalidReadIssueException
-from erp_devops.models.reads.read_issue import ReadIssue
-from erp_devops.storage.github.exceptions.github_errors import SEGithubNotAnsweringError, SEGithubRefusedError
-from erp_devops.storage.secret.exceptions.secret_errors import SESecretUnreadableError
+from erp_devops.storage.bases.base import BaseRepository
+from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRefusedError, SESecretUnreadableError
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.records.github_installation_token.exceptions import SEInvalidGithubInstallationTokenException
+from erp_models.records.github_installation_token.github_installation_token import GithubInstallationToken
+from erp_models.records.github_issue.github_issue_draft import GithubIssueDraft
+from erp_models.records.github_issue.github_issue_query import GithubIssueQuery
+from erp_models.records.github_sub_issue_link.github_sub_issue_link import GithubSubIssueLink
+from erp_models.schema.requests.read.exceptions import SEInvalidReadIssueException
+from erp_models.schema.requests.read.read_issue import ReadIssue
 
 
 class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, GithubSubIssueLink, GithubIssueQuery]):

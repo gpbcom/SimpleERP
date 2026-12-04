@@ -3,29 +3,32 @@ from __future__ import annotations
 # Standard library imports
 from datetime import datetime
 from logging import Logger, getLogger
+from pathlib import Path
 from typing import Dict, List, Optional
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.devops_agent_runs.devops_agent_run import DevopsAgentRun
-from erp_devops.models.evaluation_cases.evaluation_case import EvaluationCase
-from erp_devops.models.kind_qualities.kind_quality import KindQuality
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.quality.quality_report import QualityReport
-from erp_devops.models.quality_configs.quality_config import QualityConfig
+from erp_devops.service.bases.base import BaseService
 from erp_devops.service.evaluation_set_builder.evaluation_set_builder import EvaluationSetBuilder
 from erp_devops.service.kpi_calculator.kpi_calculator import KpiCalculator
 from erp_devops.service.quality.exceptions import SEQualityInvalidPeriodError
-from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
+from erp_devops.storage.devops_agent.devops_agent import DevOpsAgentRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.quality_config.quality_config import QualityConfig
+from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_models.paging.list_page.list_page import ListPage
+from erp_models.records.devops_agent_run.devops_agent_run import DevOpsAgentRun
+from erp_models.records.evaluation_case.evaluation_case import EvaluationCase
+from erp_models.schema.responses.kind_quality.kind_quality import KindQuality
+from erp_models.schema.responses.quality_report.quality_report import QualityReport
 
 
 class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPayload]):
     """Report the quality of the agents' work, overall and per kind of work (UC-F25-19).
 
     Attributes:
-        runs (DevopsAgentRunRepository): Where the runs are read.
         config (QualityConfig): The quality configuration.
+        store (StoreConfig): Where the runs and the rights are stored.
+        devops_agent_repository (DevOpsAgentRepository): Where the runs are read.
         builder (EvaluationSetBuilder): Turns runs into evaluation cases.
         calculator (KpiCalculator): Computes the figures.
         logger (Logger): Logger instance.
@@ -39,16 +42,29 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         - The runs are read once and grouped in memory, so 10,000 records are reported in well under 5 seconds.
     """
 
-    def __init__(self, runs: DevopsAgentRunRepository, config: QualityConfig, logger: Optional[Logger] = None) -> None:
+    def __init__(
+        self,
+        config: QualityConfig,
+        store: StoreConfig,
+        devops_agent_repository: Optional[DevOpsAgentRepository] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         """Initialise the service.
 
         Args:
-            runs (DevopsAgentRunRepository): Where the runs are read.
             config (QualityConfig): The quality configuration.
+            store (StoreConfig): Where the runs and the rights are stored.
+            devops_agent_repository (Optional[DevOpsAgentRepository]): Where the runs are read. By default, one on the
+                runs and rights files of the store.
             logger (Optional[Logger]): Logger instance.
         """
-        self.runs = runs
         self.config = config
+        self.store = store
+        self.devops_agent_repository = (
+            devops_agent_repository
+            if devops_agent_repository
+            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path), logger)
+        )
         self.logger = logger if logger else getLogger(__name__)
         self.builder = EvaluationSetBuilder(self.logger)
         self.calculator = KpiCalculator(config, self.logger)
@@ -57,23 +73,23 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
     # Internal Helpers Methods #
     ############################
 
-    def _kind_of(self, run: DevopsAgentRun) -> str:
+    def _kind_of(self, run: DevOpsAgentRun) -> str:
         """Give the kind of work of a run.
 
         Args:
-            run (DevopsAgentRun): The run.
+            run (DevOpsAgentRun): The run.
 
         Returns:
             str: Its work kind, or its workflow when it states none.
         """
         return run.work_kind.value if run.work_kind is not None else run.workflow
 
-    def _kind_quality(self, kind: str, runs: List[DevopsAgentRun], cases: List[EvaluationCase]) -> KindQuality:
+    def _kind_quality(self, kind: str, runs: List[DevOpsAgentRun], cases: List[EvaluationCase]) -> KindQuality:
         """Build the figures of one kind of work.
 
         Args:
             kind (str): The kind of work.
-            runs (List[DevopsAgentRun]): Its runs of the period.
+            runs (List[DevOpsAgentRun]): Its runs of the period.
             cases (List[EvaluationCase]): Its evaluation cases.
 
         Returns:
@@ -110,9 +126,9 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
             raise SEQualityInvalidPeriodError(
                 f"The period from {period_from.isoformat()} to {period_to.isoformat()} ends before it starts."
             )
-        every_run = await self.runs.list(None)
+        every_run = await self.devops_agent_repository.list(None)
         runs = [run for run in every_run if period_from <= run.started_at < period_to]
-        by_kind: Dict[str, List[DevopsAgentRun]] = {}
+        by_kind: Dict[str, List[DevOpsAgentRun]] = {}
         for run in runs:
             by_kind.setdefault(self._kind_of(run), []).append(run)
         cases = self.builder.build(runs)

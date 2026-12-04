@@ -12,20 +12,8 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.entities.services.base import BaseService
-from erp_devops.models.github.enums import UserFeatureLabel
-from erp_devops.models.github.issues.github_issue_query import GithubIssueQuery
-from erp_devops.models.github_app_configs.github_app_config import GithubAppConfig
-from erp_devops.models.intake.intake_record import IntakeRecord
-from erp_devops.models.intake.intake_record_query import IntakeRecordQuery
-from erp_devops.models.intake_configs.intake_config import IntakeConfig
-from erp_devops.models.issue_filters.issue_filter import IssueFilter
-from erp_devops.models.list_pages.list_page import ListPage
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.reads.enums import FeatureState, ReadView
-from erp_devops.models.reads.read_issue import ReadIssue
-from erp_devops.models.user_feature_items.user_feature_item import UserFeatureItem
-from erp_devops.service.read.exceptions.read_errors import (
+from erp_devops.service.bases.base import BaseService
+from erp_devops.service.exceptions import (
     SEReadError,
     SEReadInvalidCursorError,
     SEReadInvalidLimitError,
@@ -33,9 +21,21 @@ from erp_devops.service.read.exceptions.read_errors import (
     SEReadSourceNotAnsweringError,
     SEReadSourceRefusedError,
 )
-from erp_devops.storage.github.exceptions.github_errors import SEGithubError, SEGithubNotAnsweringError
+from erp_devops.storage.exceptions import SEGithubError, SEGithubNotAnsweringError
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
+from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.paging.list_page.list_page import ListPage
+from erp_models.records.github_issue.enums import UserFeatureLabel
+from erp_models.records.github_issue.github_issue_query import GithubIssueQuery
+from erp_models.records.intake_record.intake_record import IntakeRecord
+from erp_models.records.intake_record.intake_record_query import IntakeRecordQuery
+from erp_models.schema.requests.issue_filter.issue_filter import IssueFilter
+from erp_models.schema.requests.read.enums import FeatureState, ReadView
+from erp_models.schema.requests.read.read_issue import ReadIssue
+from erp_models.schema.responses.user_feature_item.user_feature_item import UserFeatureItem
 
 
 class UserFeatureService(BaseService[UserFeatureItem, int, NoPayload, NoPayload, IssueFilter]):

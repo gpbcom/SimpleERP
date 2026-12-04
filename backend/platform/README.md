@@ -132,7 +132,7 @@ and `storage` all import. `api` never imports `storage`.
 
 1. **Start.** uvicorn calls [`AppFactory.create`](src/erp_platform/api/app_factory.py), which sets up the logs, reads
    `conf/app.yaml` with the environment overrides, validates it into a
-   [`PlatformConfig`](../models/src/erp_models/configuration/platform_configs/platform_config.py) of `erp_models` and hands it to `build`.
+   [`PlatformConfig`](../models/src/erp_models/configuration/platform_config/platform_config.py) of `erp_models` and hands it to `build`.
    An invalid configuration raises its own exception before the application exists, so uvicorn exits without serving.
 2. **Build.** [`AppFactory.build`](src/erp_platform/api/app_factory.py) creates the `FastAPI` application, builds the
    three services and stores them on `app.state`, includes the router of [`api/v1/`](src/erp_platform/api/v1/),
@@ -147,7 +147,7 @@ and `storage` all import. `api` never imports `storage`.
    [`HealthStatus`](../models/src/erp_models/schema/health_status/health_status.py) of `{"status": "ok"}`.
 5. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem_handler.py), registered once by the
    factory, turns an unknown path, a wrong method, an invalid request or any other failure into a
-   [`ProblemDetails`](../models/src/erp_models/schema/problems/problem_details.py), built by `problem` on the
+   [`ProblemDetails`](../models/src/erp_models/schema/problem/problem_details.py), built by `problem` on the
    [`ProblemService`](src/erp_platform/service/problem/problem.py) from a code. The code is looked up in the
    catalogue read by the [`ProblemRepository`](src/erp_platform/storage/problem/problem.py), and an unknown
    code raises `SEProblemUnknownCodeError`.
@@ -159,8 +159,8 @@ and `storage` all import. `api` never imports `storage`.
    document through the [`ContractRepository`](src/erp_platform/storage/contract/contract.py), says it is
    stale when it differs from the live one by JSON equality, and, given a baseline, compares the two with its private
    comparison methods (operations, parameters, schemas and properties) to find the breaking changes. It returns a
-   [`ContractReport`](../models/src/erp_models/outputs/contracts/contract_report.py) of
-   [`ContractChange`](../models/src/erp_models/outputs/contracts/contract_change.py) entries.
+   [`ContractReport`](../models/src/erp_models/outputs/contract/contract_report.py) of
+   [`ContractChange`](../models/src/erp_models/outputs/contract/contract_change.py) entries.
 8. **Committed document.** There is no `export` in the service. The script
    [`.github/scripts/api/export_openapi.py`](../../.github/scripts/api/export_openapi.py) writes
    [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
@@ -213,8 +213,8 @@ backend/platform/
 ```
 
 The models of the service are in [`erp_models`](../models/README.md), not here: `PlatformConfig` in
-`configuration/`, `HealthStatus` and `HealthState` in `schema/responses/health/`, `ProblemDetails` in
-`schema/responses/problems/`, and `ContractChange`, `ContractReport` and `ContractChangeKind` in `outputs/contracts/`.
+`configuration/platform_config/`, `HealthStatus` and `HealthState` in `schema/health_status/`, `ProblemDetails` in
+`schema/problem/`, and `ContractChange`, `ContractReport` and `ContractChangeKind` in `outputs/contract/`.
 
 ## 🔧 Configuration
 

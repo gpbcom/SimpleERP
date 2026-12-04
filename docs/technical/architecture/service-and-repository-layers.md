@@ -26,6 +26,9 @@ flowchart LR
   packages, with their tests. Any other file in an entity folder follows the entity name.
 - The abstract bases are `erp_entities.service.base` (`BaseService`) and `erp_entities.storage.base`
   (`BaseRepository`), in `backend/shared/entities/`.
+- The closed `devops` service keeps its own copies of the two bases, `BaseService` in `service/bases/`, `BaseRepository`
+  in `storage/bases/` and `EntityOperations` in `utils/entities/`, because it may not link or copy AGPL code
+  ([D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)).
 
 ## The rules
 
@@ -33,15 +36,23 @@ flowchart LR
   `storage/<entity>/<entity>.py` holds one `<Entity>Repository`, for each entity that has stored data. An entity with no
   stored data has no repository.
 - Each entity folder holds nothing else but its `exceptions/`. `service/exceptions/` and `storage/exceptions/` hold the
-  error families several entities share, and `service/factories/` and `service/jobs/` hold the runnables.
+  error families several entities share, and `service/factories/` and `service/jobs/` hold the runnables. A service
+  package holds only `api/`, `service/`, `storage/` and `utils/`
+  ([D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)):
+  `utils/` holds the code several layers share, such as the bases of a closed service.
 - Every helper is a private method of the service or repository that uses it. There is no `common/` folder and no
   collaborator class. A service may call the repository of another entity.
+- **Every operation on one entity sits in one class and one file**, the merged shape of
+  [D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md): the five
+  operations of the entity are its `<Entity>Service` methods, and any other record of the entity is a named public
+  method of that same class, never a second service beside it. `service/<entity>/<entity>.py` holds the one class, and a
+  second entity's service never lives in the first entity's folder.
 - `BaseService` and `BaseRepository` are abstract, generic in PEP 695 syntax, with no module-level `TypeVar`, and
   `async`. Their type parameters are the record or resource, its key (`None` for a single resource), what a creation and
   a change carry, and what a list filters on.
 - **The bases have no `__init__`.** A service or repository takes its logger as the last constructor argument, and
-  takes each repository it uses as a constructor parameter, built by default inside the constructor and named after its
-  entity.
+  takes each repository it uses as a constructor parameter, named after its entity. When none is given, the service
+  builds its own repository in the constructor, the conservative reading of D581 over "never builds one itself".
 - Every `<Entity>Repository` implements `create`, `read`, `update`, `delete` and `list`, as `async` methods. It has no
   other public method. Its `list` returns every matching record in order, and the service builds the page.
 - Every `<Entity>Service` implements `create`, `get`, `update`, `delete` and `list`, as `async` methods. `get` returns the
@@ -49,19 +60,24 @@ flowchart LR
 - Blocking work sits in private sync helpers, called through `asyncio.to_thread`. Sync methods are declared before the
   async ones of their section.
 - `NoPayload` (`erp_models.base.no_payload`), an empty frozen model, stands for a payload or a query the entity never
-  takes.
+  takes. It comes from `erp_models`, as does `SEOperationNotSupportedError`.
+- A repository keeps the five operations for the entity's main record. Its other records are named async methods of
+  the same class, `<operation>_<record>` (`create_notice`, `list_notices`, `read_copy_read`), the operation being one of
+  `create`, `read`, `update`, `delete` and `list` (D581). Any other public method, such as `find_by_name`, or a sync
+  one, is refused by `EntityLayerScanner` in `tests/conventions/entities/`.
 - An operation the entity does not support is refused through `_unsupported(operation)`, a private helper of the base.
   It logs at `ERROR` and returns `SEOperationNotSupportedError` (`erp_models.exceptions.errors`), and the operation
   raises it: `raise self._unsupported("<operation>")`. The helper's own `ERROR` line is the log of that refusal, so the
   operation adds none. Each edition answers the error with its own 405 handler:
-  `OperationNotSupportedHandler` of `erp_context` for the open product, and the copy in `devops` for the closed service
-  ([D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)). Its route is not exposed.
+  `OperationNotSupportedHandler` of `erp_context` for the open product, and the copy in `devops` for the closed service,
+  which keeps its own 405 handler ([D388](../../specs/06-decisions/vision/d388-hosted-edition-open-core.md)). Its route is
+  not exposed.
 - A business command, beyond the five methods, is a named public method of the service. Its `Notes:` lists every command
   and every unsupported operation of the class.
 - Each service and each repository has a parametrised `test_unsupported_operations.py` in its tests folder, which checks
   each refused operation raises `SEOperationNotSupportedError`.
-- The closed `devops` service keeps its own copies of the two bases, of `NoPayload` and of the error and its handler,
-  because it may not link or copy AGPL code.
+- The closed `devops` service keeps its own copies of the two bases and of its 405 handler, because it may not link or
+  copy AGPL code. `NoPayload` and `SEOperationNotSupportedError` come from `erp_models`, which every edition may import.
 
 ## Logs
 
@@ -99,6 +115,11 @@ The tests of `tests/conventions/` run on every Python package. None is skipped: 
   and each class has its `test_unsupported_operations.py`.
 - `tests/conventions/shared_names/`: a public method name shared by classes of one layer that does not come from a shared
   base class.
+- `tests/conventions/service_packages/` (`service_package_scanner.py`, run by `test_service_packages.py`): a service
+  package whose folder is not one of `api/`, `service/`, `storage/` and `utils/`, or that holds a file at its top level.
+  A service is found by its `Dockerfile`, so a new service is covered without a change to the tests.
+- `tests/conventions/service_entities/` (`service_entity_scanner.py`, run by `test_service_entities.py`): an entity split
+  across several service classes or folders, which the merged shape of one class and one file refuses. The classes are read with the AST, so no code is imported.
 
 Each scanner has its own test file beside it, which checks each breach is found and its clean twin is not.
 
@@ -112,7 +133,7 @@ Each service and repository is built the way the `devops` service's are:
   the error, and never raises it.
 - Its constructor takes the logger last, as `logger: Optional[Logger] = None` (see [Logging](../../../AGENT.md#logging)).
 - A service receives each repository it uses through its constructor, named after its entity, as in
-  `self.customer_repository`. It never builds one itself, and never names it `repository`.
+  `self.customer_repository`, and builds one itself only when none is given. It never names it `repository`.
 - Its `Notes:` list the commands it runs and the operations it does not support.
 - Its tests include a parametrised `test_unsupported_operations.py`.
 - Each edition answers an unsupported operation with a 405 from its own handler.

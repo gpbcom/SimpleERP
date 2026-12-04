@@ -15,17 +15,16 @@ from tests.conventions.helpers import (
     FRONTEND_FOLDER,
     METHOD_BANNERS,
     NPM_SCOPE,
-    OPEN_SERVICE_LAYERS,
     PLUGIN_AND_SDK_SOURCE_GLOBS,
     PYDANTIC_BASES,
     ROUTER_CLASS,
     ROUTER_NAME,
     RUNNABLE_BASES,
+    SERVICE_LAYERS,
     SHARED_LIBRARY_SOURCE_GLOB,
     SHARED_MODELS_PACKAGE,
     SHARED_MODELS_SOURCE,
     THIRD_PARTY_ATTRIBUTES,
-    closed_service,
     package_test_folders,
     service_source_folders,
     source_folders,
@@ -102,12 +101,8 @@ class ConventionScanner:
         return names
 
     def _outside_library_sources(self) -> List[Path]:
-        """The ``src/`` folders that hold no model: all but ``backend/models/src`` and the closed services."""
-        return [
-            source
-            for source in self._source_folders()
-            if source != self.root / SHARED_MODELS_SOURCE and not closed_service(source.parent)
-        ]
+        """The ``src/`` folders that hold no model: all but ``backend/models/src``."""
+        return [source for source in self._source_folders() if source != self.root / SHARED_MODELS_SOURCE]
 
     def _packages(self, source: Path) -> List[Path]:
         """The package folders of a ``src/`` folder, leaving out caches and build metadata."""
@@ -380,18 +375,18 @@ class ConventionScanner:
         ]
 
     def services_missing_layers(self) -> List[str]:
-        """Report the layers a service package lacks: ``api``, ``service`` and ``storage``, and ``models`` if closed."""
+        """Report the layers a service package lacks: ``api``, ``service`` and ``storage`` (D581)."""
         return [
             f"{package.relative_to(self.root)} has no {layer}/"
             for source in service_source_folders(self.root)
             for package in self._packages(source)
             if package.name not in ALLOWED_IMPORTS
-            for layer in (tuple(ALLOWED_IMPORTS) if closed_service(source.parent) else OPEN_SERVICE_LAYERS)
+            for layer in SERVICE_LAYERS
             if not (package / layer).is_dir()
         ]
 
     def models_outside_the_library(self) -> List[str]:
-        """Report each Pydantic model outside ``backend/models/src`` and the closed services (D576, D388)."""
+        """Report each Pydantic model outside ``backend/models/src`` (D581)."""
         pydantic = PYDANTIC_BASES | self._library_names()
         sources = self._outside_library_sources()
         return [
@@ -403,7 +398,7 @@ class ConventionScanner:
         ]
 
     def models_packages_outside_the_library(self) -> List[str]:
-        """Report each ``models/`` folder of a package outside ``backend/models/src`` and the closed services."""
+        """Report each ``models/`` folder of a package outside ``backend/models/src``."""
         return sorted(
             str((package / "models").relative_to(self.root))
             for source in self._outside_library_sources()

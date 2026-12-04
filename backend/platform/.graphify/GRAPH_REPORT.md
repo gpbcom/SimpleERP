@@ -1,11 +1,11 @@
 # Graph Report - platform
 
 ## Corpus Check
-- 29 files · ~5,223 words
+- 28 files · ~5,223 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 345 nodes · 510 edges · 26 communities (4 shown, 22 thin omitted)
+- 344 nodes · 510 edges · 25 communities (4 shown, 21 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
@@ -18,7 +18,7 @@
 - codes
 - ProblemService
 - ProblemHandler
-- SEErrorCodeCatalogUnreadableError
+- SEProblemCatalogUnreadableError
 - AppFactory
 - SEProblemUnknownCodeError
 - app.yaml
@@ -50,7 +50,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 22 thin omitted)
+## Communities (25 total, 21 thin omitted)
 
 ### Community 2 - "HealthService"
 Cohesion: 0.07
@@ -69,22 +69,22 @@ Cohesion: 0.07
 Nodes (26): codes, OPERATION-NOT-SUPPORTED-01, PLATFORM-INTERNAL-01, PLATFORM-METHOD-01, PLATFORM-REQUEST-01, PLATFORM-ROUTE-01, action, reference (+18 more)
 
 ## Knowledge Gaps
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `ContractService` connect `ContractService` to `app_factory.py`, `AppFactory`, `HealthService`, `.__init__`?**
-  _High betweenness centrality (0.180) - this node is a cross-community bridge._
+  _High betweenness centrality (0.181) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `ContractService` (e.g. with `AppFactory` and `get_contract_service()`) actually correct?**
   _`ContractService` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `app_factory.py` be split into smaller, more focused modules?**
   _Cohesion score 0.05878084179970972 - nodes in this community are weakly interconnected._
 - **Why does `ProblemService` connect `ProblemService` to `app_factory.py`, `AppFactory`, `HealthService`, `ProblemHandler`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `ProblemService` (e.g. with `AppFactory` and `get_problem_service()`) actually correct?**
   _`ProblemService` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `ContractService` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Why does `HealthService` connect `HealthService` to `app_factory.py`, `AppFactory`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._

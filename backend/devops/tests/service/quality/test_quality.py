@@ -6,14 +6,15 @@ from typing import List
 
 import pytest
 
-from erp_devops.models.devops_agent_runs.devops_agent_run import DevopsAgentRun
-from erp_devops.models.devops_agent_runs.enums import WorkKind
-from erp_devops.models.kind_qualities.kind_quality import KindQuality
-from erp_devops.models.quality.enums import KpiName
-from erp_devops.models.quality.quality_report import QualityReport
-from erp_devops.models.quality_configs.quality_config import QualityConfig
 from erp_devops.service.quality.quality import QualityService
-from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
+from erp_devops.storage.devops_agent.devops_agent import DevOpsAgentRepository
+from erp_models.configuration.quality_config.quality_config import QualityConfig
+from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_models.records.devops_agent_run.devops_agent_run import DevOpsAgentRun
+from erp_models.records.devops_agent_run.enums import WorkKind
+from erp_models.schema.responses.kind_quality.kind_quality import KindQuality
+from erp_models.schema.responses.quality_report.enums import KpiName
+from erp_models.schema.responses.quality_report.quality_report import QualityReport
 from tests.service.quality.helpers import (
     PERIOD_FROM,
     PERIOD_TO,
@@ -31,7 +32,7 @@ class TestQualityService:
 
     def approved_runs(
         self, count: int, approved: int, kind: WorkKind = WorkKind.BUG, first: int = 1
-    ) -> List[DevopsAgentRun]:
+    ) -> List[DevOpsAgentRun]:
         return [
             a_run(f"run-{kind.value}-{index}", index, work_kind=kind, approved_first_time=index < first + approved)
             for index in range(first, first + count)
@@ -133,27 +134,27 @@ class TestQualityService:
 
     @pytest.mark.parametrize(("min_runs", "enough"), [(4, False), (3, True)])
     async def test_the_minimum_runs_come_from_the_configuration(
-        self, runs_repository: DevopsAgentRunRepository, runs_path: Path, min_runs: int, enough: bool
+        self, store: StoreConfig, runs_repository: DevOpsAgentRepository, runs_path: Path, min_runs: int, enough: bool
     ) -> None:
         write_runs(runs_path, self.approved_runs(3, 3))
-        service = QualityService(runs_repository, QualityConfig(min_runs=min_runs))
+        service = QualityService(QualityConfig(min_runs=min_runs), store, runs_repository)
         assert (await service.report(PERIOD_FROM, PERIOD_TO)).enough is enough
 
     async def test_the_minimum_counts_runs_and_not_requests(
-        self, runs_repository: DevopsAgentRunRepository, runs_path: Path
+        self, store: StoreConfig, runs_repository: DevOpsAgentRepository, runs_path: Path
     ) -> None:
         runs = [a_run(f"run-{index}", 1, started_at=STARTED_AT + timedelta(hours=index)) for index in range(4)]
         write_runs(runs_path, runs)
-        service = QualityService(runs_repository, QualityConfig(min_runs=4))
+        service = QualityService(QualityConfig(min_runs=4), store, runs_repository)
         assert (await service.report(PERIOD_FROM, PERIOD_TO)).enough is True
 
     async def test_a_run_outside_the_period_is_not_counted(
-        self, runs_repository: DevopsAgentRunRepository, runs_path: Path
+        self, store: StoreConfig, runs_repository: DevOpsAgentRepository, runs_path: Path
     ) -> None:
         before = a_run("run-before", 900, started_at=PERIOD_FROM - timedelta(days=3), approved_first_time=False)
         after = a_run("run-after", 901, started_at=PERIOD_TO + timedelta(days=3), approved_first_time=False)
         write_runs(runs_path, [*self.approved_runs(3, 3), before, after])
-        report = await QualityService(runs_repository, QualityConfig(min_runs=3)).report(PERIOD_FROM, PERIOD_TO)
+        report = await QualityService(QualityConfig(min_runs=3), store, runs_repository).report(PERIOD_FROM, PERIOD_TO)
         approval = figure_of(report.overall, KpiName.APPROVAL_RATE)
         assert approval.sample_size == 3
         assert approval.value == pytest.approx(100)

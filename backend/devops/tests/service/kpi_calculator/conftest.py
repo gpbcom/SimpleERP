@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from erp_devops.models.quality_configs.quality_config import QualityConfig
 from erp_devops.service.kpi_calculator.kpi_calculator import KpiCalculator
+from erp_models.configuration.quality_config.quality_config import QualityConfig
 
 
 @pytest.fixture

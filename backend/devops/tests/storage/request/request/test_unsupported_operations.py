@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 from tests.storage.request.request.helpers import a_record
 
 

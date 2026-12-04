@@ -10,10 +10,10 @@ from pydantic import ValidationError
 
 # First-party imports
 from erp_devops.api.dependencies import get_audit_service, get_logger
-from erp_devops.models.audit.audit_page import AuditPage
-from erp_devops.models.audit.audit_query import AuditQuery
-from erp_devops.models.audit.exceptions import SEInvalidAuditQueryException
 from erp_devops.service.audit.audit import AuditService
+from erp_models.schema.requests.audit_query.audit_query import AuditQuery
+from erp_models.schema.requests.audit_query.exceptions import SEInvalidAuditQueryException
+from erp_models.schema.responses.audit_page.audit_page import AuditPage
 
 router = APIRouter(prefix="/v1/audit", tags=["Audit"])
 

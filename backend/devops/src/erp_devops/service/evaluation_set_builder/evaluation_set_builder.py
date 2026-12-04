@@ -5,8 +5,8 @@ from logging import Logger, getLogger
 from typing import Dict, List, Optional, Tuple
 
 # First-party imports
-from erp_devops.models.devops_agent_runs.devops_agent_run import DevopsAgentRun
-from erp_devops.models.evaluation_cases.evaluation_case import EvaluationCase
+from erp_models.records.devops_agent_run.devops_agent_run import DevOpsAgentRun
+from erp_models.records.evaluation_case.evaluation_case import EvaluationCase
 
 
 class EvaluationSetBuilder:
@@ -37,26 +37,26 @@ class EvaluationSetBuilder:
     # Internal Helpers Methods #
     ############################
 
-    def _group(self, runs: List[DevopsAgentRun]) -> Dict[Tuple[str, int], List[DevopsAgentRun]]:
+    def _group(self, runs: List[DevOpsAgentRun]) -> Dict[Tuple[str, int], List[DevOpsAgentRun]]:
         """Group runs by request, each group in order of start.
 
         Args:
-            runs (List[DevopsAgentRun]): The runs.
+            runs (List[DevOpsAgentRun]): The runs.
 
         Returns:
-            Dict[Tuple[str, int], List[DevopsAgentRun]]: The runs of each repository and request.
+            Dict[Tuple[str, int], List[DevOpsAgentRun]]: The runs of each repository and request.
         """
-        groups: Dict[Tuple[str, int], List[DevopsAgentRun]] = {}
+        groups: Dict[Tuple[str, int], List[DevOpsAgentRun]] = {}
         for run in sorted(runs, key=self._started):
             groups.setdefault((run.repository, run.request), []).append(run)
         self.logger.debug("Grouped %d runs into %d requests.", len(runs), len(groups))
         return groups
 
-    def _started(self, run: DevopsAgentRun) -> float:
+    def _started(self, run: DevOpsAgentRun) -> float:
         """Give the sort key of a run.
 
         Args:
-            run (DevopsAgentRun): The run.
+            run (DevOpsAgentRun): The run.
 
         Returns:
             float: The timestamp of its start.
@@ -74,12 +74,12 @@ class EvaluationSetBuilder:
         """
         return next((flag for flag in flags if flag is not None), None)
 
-    def _case(self, request: int, runs: List[DevopsAgentRun]) -> Optional[EvaluationCase]:
+    def _case(self, request: int, runs: List[DevOpsAgentRun]) -> Optional[EvaluationCase]:
         """Build the case of one request.
 
         Args:
             request (int): The request number.
-            runs (List[DevopsAgentRun]): Its runs, in order of start.
+            runs (List[DevOpsAgentRun]): Its runs, in order of start.
 
         Returns:
             Optional[EvaluationCase]: The case, or ``None`` when no run carries the request time.
@@ -109,11 +109,11 @@ class EvaluationSetBuilder:
     # Publicly Exposed Methods #
     ############################
 
-    def build(self, runs: List[DevopsAgentRun]) -> List[EvaluationCase]:
+    def build(self, runs: List[DevOpsAgentRun]) -> List[EvaluationCase]:
         """Build one evaluation case per request of the runs.
 
         Args:
-            runs (List[DevopsAgentRun]): The run records of the period.
+            runs (List[DevOpsAgentRun]): The run records of the period.
 
         Returns:
             List[EvaluationCase]: The cases, in order of the first run of each request.

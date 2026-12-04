@@ -8,9 +8,9 @@ from fastapi import FastAPI
 
 from erp_devops.api.app_factory import AppFactory
 from erp_devops.api.app_lifespan import AppLifespan
-from erp_devops.api.copy_mcp_servers.copy_mcp_server import CopyMcpServer
-from erp_devops.models.copies_configs.copies_config import CopiesConfig
-from erp_devops.service.assemblies.copy_services import CopyServices
+from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
+from erp_devops.service.copy.copy import CopyService
+from erp_models.configuration.copies_config.copies_config import CopiesConfig
 
 
 class TestAppLifespan:
@@ -35,10 +35,10 @@ class TestAppLifespan:
         assert {r.name for r in caplog.records if r.levelno == logging.INFO} == {own.name}
 
     async def test_the_mcp_session_manager_runs_while_the_application_serves(self, tmp_path: Path) -> None:
-        services = CopyServices(
+        copy_service = CopyService(
             CopiesConfig(masking_catalog_path=AppFactory.SERVICE_ROOT / "conf/catalogs/masking.yaml")
         )
-        server = CopyMcpServer(services.read_service)
+        server = CopyMcpServer(copy_service)
         application = FastAPI(lifespan=AppLifespan(mcp_server=server))
         async with application.router.lifespan_context(application):
             assert server.mcp.session_manager._task_group is not None  # noqa: SLF001

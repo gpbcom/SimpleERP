@@ -8,10 +8,10 @@ from typing import Optional
 # First-party imports
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
-from erp_models.errors.error_catalogs.error_catalog import ErrorCatalog
-from erp_models.errors.error_catalogs.exceptions import SEErrorCatalogUnknownCode
-from erp_models.paging.cursor_pages.cursor_page import CursorPage
-from erp_models.schema.problems.problem_details import ProblemDetails
+from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_models.errors.error_catalog.exceptions import SEErrorCatalogUnknownCode
+from erp_models.paging.cursor_page.cursor_page import CursorPage
+from erp_models.schema.problem.problem_details import ProblemDetails
 from erp_platform.service.problem.exceptions import SEProblemUnknownCodeError
 from erp_platform.storage.problem.problem import ProblemRepository
 
@@ -135,7 +135,7 @@ class ProblemService(BaseService[ProblemDetails, str, NoPayload, NoPayload, NoPa
 
         Raises:
             SEProblemUnknownCodeError: When the code is not in the catalogue.
-            SEErrorCodeCatalogUnreadableError: When the catalogue cannot be read.
+            SEProblemCatalogUnreadableError: When the catalogue cannot be read.
         """
         self.logger.debug("Building the problem of %s with status %d.", code, status)
         if self.catalog is None:

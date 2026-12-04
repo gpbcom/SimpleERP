@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from erp_devops.models.no_payloads.no_payload import NoPayload
 from erp_devops.storage.json_lines.json_lines import JsonLinesRepository
+from erp_models.base.no_payload import NoPayload
 
 
 class SampleJsonLinesRepository(JsonLinesRepository[str, str, str, NoPayload, str]):

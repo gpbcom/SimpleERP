@@ -5,9 +5,9 @@ from typing import Tuple
 import pytest
 from pydantic import JsonValue
 
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
 from erp_devops.service.user_ticket.user_ticket import UserTicketService
+from erp_models.base.no_payload import NoPayload
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 
 class TestUserTicketServiceUnsupportedOperations:

@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.storage.intake_record.exceptions.intake_record_errors import (
-    SEIntakeRecordStorageError,
-    SEIntakeRecordUnreadableError,
+from erp_devops.storage.request.exceptions import (
+    SERequestIntakeRecordStorageError,
+    SERequestIntakeRecordUnreadableError,
 )
 from erp_devops.storage.request.request import RequestRepository
 from tests.storage.request.request.helpers import EXAMPLES, PNG_BYTES, TEXT, a_record
@@ -14,7 +14,7 @@ from tests.storage.request.request.helpers import EXAMPLES, PNG_BYTES, TEXT, a_r
 
 class TestReads:
     def test_an_unreadable_refusal_is_a_storage_error(self) -> None:
-        assert issubclass(SEIntakeRecordUnreadableError, SEIntakeRecordStorageError)
+        assert issubclass(SERequestIntakeRecordUnreadableError, SERequestIntakeRecordStorageError)
 
     async def test_the_text_the_examples_and_the_screenshot_bytes_are_kept_exactly(self, tmp_path: Path) -> None:
         repository = RequestRepository(tmp_path)
@@ -57,19 +57,19 @@ class TestReads:
     async def test_a_corrupt_file_is_refused(self, tmp_path: Path, content: str) -> None:
         (tmp_path / "sub-1.json").write_text(content, encoding="utf-8")
 
-        with pytest.raises(SEIntakeRecordUnreadableError):
+        with pytest.raises(SERequestIntakeRecordUnreadableError):
             await RequestRepository(tmp_path).read("sub-1")
 
     async def test_a_file_that_is_not_utf8_is_refused(self, tmp_path: Path) -> None:
         (tmp_path / "sub-1.json").write_bytes(b"\xff\xfe\x00 not utf8")
 
-        with pytest.raises(SEIntakeRecordUnreadableError):
+        with pytest.raises(SERequestIntakeRecordUnreadableError):
             await RequestRepository(tmp_path).read("sub-1")
 
     async def test_a_corrupt_file_keeps_its_cause(self, tmp_path: Path) -> None:
         (tmp_path / "sub-1.json").write_text("{not json", encoding="utf-8")
 
-        with pytest.raises(SEIntakeRecordUnreadableError) as raised:
+        with pytest.raises(SERequestIntakeRecordUnreadableError) as raised:
             await RequestRepository(tmp_path).read("sub-1")
 
         assert raised.value.__cause__ is not None

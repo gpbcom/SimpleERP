@@ -4,8 +4,8 @@ from typing import List, Optional
 
 import pytest
 
-from erp_devops.models.company_profiles.company_profile import CompanyProfile
 from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard
+from erp_models.records.company_profile.company_profile import CompanyProfile
 
 
 def a_profile(sectors: Optional[List[str]]) -> CompanyProfile:

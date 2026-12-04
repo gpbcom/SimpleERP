@@ -12,9 +12,9 @@ from pydantic import ValidationError
 # First-party imports
 from erp_entities.storage.base import BaseRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.errors.error_catalogs.error_catalog import ErrorCatalog
-from erp_models.errors.error_catalogs.exceptions import SEInvalidErrorCatalogException
-from erp_platform.storage.error_codes.exceptions import SEErrorCodeCatalogUnreadableError
+from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_models.errors.error_catalog.exceptions import SEInvalidErrorCatalogException
+from erp_platform.storage.problem.exceptions import SEProblemCatalogUnreadableError
 
 
 class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload, NoPayload]):
@@ -51,14 +51,14 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
             ErrorCatalog: The validated catalogue.
 
         Raises:
-            SEErrorCodeCatalogUnreadableError: When the file cannot be read or is not a valid catalogue.
+            SEProblemCatalogUnreadableError: When the file cannot be read or is not a valid catalogue.
         """
         self.logger.debug("Loading the error code catalogue from %s.", self.path)
         try:
             catalog = ErrorCatalog.load(self.path)
         except (SEInvalidErrorCatalogException, ValidationError) as error:
             self.logger.error("Cannot load the error code catalogue %s: %s.", self.path, type(error).__name__)
-            raise SEErrorCodeCatalogUnreadableError(
+            raise SEProblemCatalogUnreadableError(
                 f"Unreadable error code catalogue: {self.path}. "  # noqa: E501
                 f"It could not be loaded ({type(error).__name__})."
             ) from error
@@ -79,7 +79,7 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
             Optional[ErrorCatalog]: The validated catalogue, never None.
 
         Raises:
-            SEErrorCodeCatalogUnreadableError: When the file cannot be read or is not a valid catalogue.
+            SEProblemCatalogUnreadableError: When the file cannot be read or is not a valid catalogue.
         """
         return await asyncio.to_thread(self._load)
 

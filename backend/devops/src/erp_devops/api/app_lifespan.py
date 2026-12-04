@@ -9,7 +9,7 @@ from typing import AsyncIterator, Optional
 from fastapi import FastAPI
 
 # First-party imports
-from erp_devops.api.copy_mcp_servers.copy_mcp_server import CopyMcpServer
+from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 
 
 class AppLifespan:

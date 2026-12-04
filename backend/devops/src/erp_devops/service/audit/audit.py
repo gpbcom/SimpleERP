@@ -6,14 +6,14 @@ from pathlib import Path
 from typing import Optional
 
 # First-party imports
-from erp_devops.entities.services.auditing import AuditingService
-from erp_devops.models.audit.audit_entry import AuditEntry
-from erp_devops.models.audit.audit_page import AuditPage
-from erp_devops.models.audit.audit_query import AuditQuery
-from erp_devops.models.audit.enums import ActorRole, AuditDecision, AuditKind
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.store.store_config import StoreConfig
+from erp_devops.service.bases.auditing import AuditingService
 from erp_devops.storage.audit.audit import AuditRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_models.records.audit_entry.audit_entry import AuditEntry
+from erp_models.records.audit_entry.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.schema.requests.audit_query.audit_query import AuditQuery
+from erp_models.schema.responses.audit_page.audit_page import AuditPage
 
 
 class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQuery]):

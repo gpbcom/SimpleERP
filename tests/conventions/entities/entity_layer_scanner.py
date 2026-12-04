@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from typing import ClassVar, FrozenSet, List, Optional, Set, Tuple
 
+from tests.conventions.exceptions.exception_scanner import ExceptionScanner
 from tests.conventions.helpers import NO_ENTITY_FOLDERS, service_folders
 
 
@@ -26,7 +27,9 @@ class EntityLayerScanner:
         SERVICE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``service/`` that are not entities, with the ones that
             ``NO_ENTITY_FOLDERS`` lists.
         STORAGE_EXTRA_FOLDERS (FrozenSet[str]): The folders of ``storage/`` that are not entities.
-        REPOSITORY_METHODS (FrozenSet[str]): The only public methods of a repository.
+        REPOSITORY_METHODS (FrozenSet[str]): The five public methods of a repository's main record.
+        RECORD_METHOD (re.Pattern[str]): The name of the async method of another record of the entity (D581),
+            ``<operation>_<record>`` with one of the five operations and a snake-case record, as ``create_notice``.
         IGNORED_FILES (FrozenSet[str]): The files no rule reads.
         EXCEPTIONS_FOLDER (str): The folder of the exceptions, in an entity folder.
         MAX_DEPTH (int): How many base classes of the service's own package are followed.
@@ -42,6 +45,9 @@ class EntityLayerScanner:
     SERVICE_EXTRA_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions", "factories", "jobs"})
     STORAGE_EXTRA_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions"})
     REPOSITORY_METHODS: ClassVar[FrozenSet[str]] = frozenset({"create", "read", "update", "delete", "list"})
+    RECORD_METHOD: ClassVar[re.Pattern[str]] = re.compile(
+        r"^(create|read|update|delete|list)_[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+    )
     IGNORED_FILES: ClassVar[FrozenSet[str]] = frozenset({"__init__.py", "conftest.py"})
     EXCEPTIONS_FOLDER: ClassVar[str] = "exceptions"
     MAX_DEPTH: ClassVar[int] = 3
@@ -95,8 +101,8 @@ class EntityLayerScanner:
         return extras | frozenset(listed)
 
     def _pascal(self, folder_name: str) -> str:
-        """Return the PascalCase of a snake-case name."""
-        return "".join(word.capitalize() for word in folder_name.split("_"))
+        """Return the PascalCase of a snake-case name, with the special spellings of ``ExceptionScanner``."""
+        return "".join(ExceptionScanner.SPECIAL_WORDS.get(word, word.capitalize()) for word in folder_name.split("_"))
 
     def _expected(self, path: Path, layer: str) -> str:
         """Return the name of the class an entity file must hold."""
@@ -268,7 +274,11 @@ class EntityLayerScanner:
         return sorted(offenders)
 
     def repositories_with_other_public_methods(self) -> List[str]:
-        """Return the public methods of a repository that are not one of the five of ``REPOSITORY_METHODS``."""
+        """Return the public methods of a repository that are neither one of the five nor one of another record.
+
+        Notes:
+            - A record method is async and named ``<operation>_<record>`` (``RECORD_METHOD``), as D581 says.
+        """
         offenders: List[str] = []
         for layer_folder, layer, _ in self._layers():
             if layer != self.STORAGE_LAYER:
@@ -278,10 +288,12 @@ class EntityLayerScanner:
                 if entity is None:
                     continue
                 offenders.extend(
-                    f"{self._where(path, node.lineno)}: public method {node.name} is not one of the five"
+                    f"{self._where(path, node.lineno)}: public method {node.name} is neither one of the five "
+                    "nor an async <operation>_<record> method"
                     for node in entity.body
                     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
                     and not node.name.startswith("_")
                     and node.name not in self.REPOSITORY_METHODS
+                    and not (isinstance(node, ast.AsyncFunctionDef) and self.RECORD_METHOD.match(node.name))
                 )
         return sorted(offenders)

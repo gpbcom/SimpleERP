@@ -6,14 +6,14 @@ from typing import Dict, Optional, Type
 import pytest
 from pydantic import JsonValue
 
-from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
-from erp_devops.storage.github.exceptions.github_errors import (
+from erp_devops.storage.exceptions import (
     SEGithubError,
     SEGithubNotAnsweringError,
     SEGithubRefusedError,
+    SESecretUnreadableError,
 )
-from erp_devops.storage.secret.exceptions.secret_errors import SESecretUnreadableError
 from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 from tests.storage.user_ticket.user_ticket.helpers import (
     INSTALLATION_TOKEN,
     ISSUES_PATH,

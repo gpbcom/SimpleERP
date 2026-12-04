@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from pydantic import JsonValue
 
-from erp_devops.models.company_snapshots.company_snapshot import CompanySnapshot
-from erp_devops.models.copies.enums import CopyState
-from erp_devops.models.masking.masking_catalog import MaskingCatalog
 from erp_devops.service.masker.masker import Masker
+from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
+from erp_models.records.company_snapshot.company_snapshot import CompanySnapshot
+from erp_models.schema.responses.copy_summary.enums import CopyState
 
 TESTS_DIR = Path(__file__).resolve().parents[2]
 SEEDED = TESTS_DIR / "fixtures" / "companies" / "seeded_company.json"

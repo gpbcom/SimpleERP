@@ -205,9 +205,9 @@
         "title": "BugOrFeatureRequest",
         "type": "object"
       },
-      "DevopsAgentRight": {
+      "DevOpsAgentRight": {
         "additionalProperties": false,
-        "description": "The current state of one permission of the agents on a repository (UC-F25-17).\n\nAttributes:\n    REPOSITORY_PATTERN (Pattern[str]): The shape of a repository name, ``owner/name``.\n    REQUIRED (Dict[str, Type[SEInvalidDevopsAgentRightException]]): The required fields and the exception of each.\n    repository (str): The repository concerned, as ``owner/name``.\n    permission (AgentPermission): The permission concerned.\n    granted (bool): Whether the agents hold it.\n    changed_by (ActorRole): The role of the person who last changed it (D452).\n    changed_at (datetime): When it was last changed, timezone-aware.\n\nNotes:\n    - Every field is required, and ``granted`` must be a real boolean.\n    - A date is accepted as a timezone-aware ``datetime`` or as ISO 8601 text with its offset.",
+        "description": "The current state of one permission of the agents on a repository (UC-F25-17).\n\nAttributes:\n    REPOSITORY_PATTERN (Pattern[str]): The shape of a repository name, ``owner/name``.\n    REQUIRED (Dict[str, Type[SEInvalidDevOpsAgentRightException]]): The required fields and the exception of each.\n    repository (str): The repository concerned, as ``owner/name``.\n    permission (AgentPermission): The permission concerned.\n    granted (bool): Whether the agents hold it.\n    changed_by (ActorRole): The role of the person who last changed it (D452).\n    changed_at (datetime): When it was last changed, timezone-aware.\n\nNotes:\n    - Every field is required, and ``granted`` must be a real boolean.\n    - A date is accepted as a timezone-aware ``datetime`` or as ISO 8601 text with its offset.",
         "properties": {
           "changed_at": {
             "description": "When it was last changed, timezone-aware.",
@@ -241,7 +241,7 @@
           "changed_by",
           "changed_at"
         ],
-        "title": "DevopsAgentRight",
+        "title": "DevOpsAgentRight",
         "type": "object"
       },
       "FeatureState": {
@@ -641,7 +641,7 @@
         "type": "string"
       },
       "TriageState": {
-        "description": "Whether the target times of a triage are kept (E-F25-11).\n\nAttributes:\n    ON_TIME (str): The target times are kept.\n    LATE (str): A target time is missed.",
+        "description": "Whether a triage meets its target time.\n\nAttributes:\n    ON_TIME (str): The target time is met so far.\n    LATE (str): The target time is exceeded.\n\nNotes:\n    See E-F25-11 (``docs/specs/02-functional/f25-devops-agents/data/e-f25-11-triage.md``) and BR-F25-14.",
         "enum": [
           "on_time",
           "late"
@@ -833,7 +833,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/DevopsAgentRight"
+                    "$ref": "#/components/schemas/DevOpsAgentRight"
                   },
                   "title": "Response List Rights V1 Agent Rights Get",
                   "type": "array"
@@ -880,7 +880,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DevopsAgentRight"
+                  "$ref": "#/components/schemas/DevOpsAgentRight"
                 }
               }
             },

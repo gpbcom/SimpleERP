@@ -150,3 +150,13 @@ class TestShapeScanner:
         other_file = f"{self.MODELS}/src/erp_models/exceptions/{other}"
         scanner = self.write(tmp_path, {**self.MODELS_TREE, other_file: self.ROOTS})
         assert len(scanner.misplaced_exceptions()) == 3
+
+    DEVOPS_ERRORS: ClassVar[str] = "class SEDevOpsAgentRunError(Exception):\n    pass\n"
+
+    def test_devops_is_one_word_in_the_file_of_a_family(self, tmp_path: Path) -> None:
+        file = f"{self.SALES_SRC}/service/exceptions/devops_agent_run_errors.py"
+        assert self.write(tmp_path, {file: self.DEVOPS_ERRORS}).misplaced_exceptions() == []
+
+    def test_devops_cut_in_two_words_is_reported(self, tmp_path: Path) -> None:
+        file = f"{self.SALES_SRC}/service/exceptions/dev_ops_agent_run_errors.py"
+        assert len(self.write(tmp_path, {file: self.DEVOPS_ERRORS}).misplaced_exceptions()) == 1

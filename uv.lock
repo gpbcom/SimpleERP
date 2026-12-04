@@ -224,6 +224,7 @@ version = "0.1.0"
 source = { editable = "backend/devops" }
 dependencies = [
     { name = "colorlog" },
+    { name = "erp-models" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "mcp" },
@@ -242,6 +243,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "colorlog", specifier = ">=6.12.0" },
+    { name = "erp-models", editable = "backend/models" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "mcp", specifier = ">=1.9,<2" },

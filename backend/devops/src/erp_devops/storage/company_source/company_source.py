@@ -11,9 +11,9 @@ from typing import Dict, List, Optional
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.entities.repositories.base import BaseRepository
-from erp_devops.models.no_payloads.no_payload import NoPayload
+from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.company_source.exceptions import SECompanySourceNotFoundError, SECompanySourceUnreadableError
+from erp_models.base.no_payload import NoPayload
 
 
 class CompanySourceRepository(BaseRepository[Dict[str, JsonValue], str, NoPayload, NoPayload, NoPayload]):

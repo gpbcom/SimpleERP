@@ -4,8 +4,8 @@ from typing import Dict, List
 
 from pydantic import JsonValue
 
-from erp_devops.models.github.issues.github_issue_query import GithubIssueQuery
 from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
+from erp_models.records.github_issue.github_issue_query import GithubIssueQuery
 from tests.storage.user_ticket.user_ticket.helpers import (
     INSTALLATION_TOKEN,
     SEARCH_PATH,

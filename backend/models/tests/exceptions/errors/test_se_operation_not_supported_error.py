@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import erp_models.exceptions as exceptions
-from erp_models.errors.error_catalogs.error_catalog import ErrorCatalog
+from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
 from erp_models.exceptions import SEError
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 

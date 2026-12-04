@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List
+from typing import Dict, List
 
 import pytest
 
@@ -10,6 +10,15 @@ from tests.boundary.helpers import FAKE_AGPL, OWN_CODE, SOURCE_FILE, agpl_root, 
 
 
 class TestAgplBoundaryScanner:
+    MODELS_FILES: Dict[str, str] = {
+        "backend/models/pyproject.toml": '[project]\nname = "erp-models"\nversion = "0.1.0"\n',
+        "backend/models/src/erp_models/__init__.py": "",
+        "backend/models/src/erp_models/ids.py": "\n".join(f"model_value_{number} = {number}" for number in range(30))
+        + "\n",
+        "backend/shared/outbox/pyproject.toml": '[project]\nname = "erp-outbox"\nversion = "0.1.0"\n',
+        "backend/shared/outbox/src/erp_outbox/__init__.py": "",
+    }
+
     @pytest.fixture
     def fake_agpl(self, tmp_path: Path) -> Path:
         root = tmp_path / "agpl"
@@ -21,6 +30,11 @@ class TestAgplBoundaryScanner:
         root = tmp_path / "closed"
         root.mkdir()
         return root
+
+    @pytest.fixture
+    def models_agpl(self, fake_agpl: Path) -> Path:
+        write(fake_agpl, self.MODELS_FILES)
+        return fake_agpl
 
     def scan(self, closed: Path, agpl: Path) -> List[str]:
         return AgplBoundaryScanner(closed, agpl).offenders()
@@ -127,3 +141,72 @@ class TestAgplBoundaryScanner:
     def test_a_missing_closed_root_fails(self, fake_agpl: Path, tmp_path: Path) -> None:
         with pytest.raises(FileNotFoundError):
             self.scan(tmp_path / "missing", fake_agpl)
+
+    @pytest.mark.parametrize(
+        "source", ["import erp_models\n", "from erp_models.ids import CompanyId\n", "import erp_models.ids\n"]
+    )
+    def test_an_import_of_erp_models_is_not_an_offender(self, closed: Path, models_agpl: Path, source: str) -> None:
+        write(closed, {"src/erp_devops/loader.py": source})
+        assert self.scan(closed, models_agpl) == []
+
+    @pytest.mark.parametrize("name", ["erp-models", "erp_models", "Erp.Models"])
+    def test_a_dependency_on_erp_models_is_not_an_offender(self, closed: Path, models_agpl: Path, name: str) -> None:
+        write(closed, {"pyproject.toml": f'[project]\nname = "erp-devops"\ndependencies = ["{name}>=0.1"]\n'})
+        assert self.scan(closed, models_agpl) == []
+
+    @pytest.mark.parametrize("name", ["erp-models", "erp_models", "Erp.Models"])
+    def test_a_workspace_source_naming_erp_models_is_not_an_offender(
+        self, closed: Path, models_agpl: Path, name: str
+    ) -> None:
+        write(
+            closed,
+            {
+                "pyproject.toml": (
+                    '[project]\nname = "erp-devops"\ndependencies = []\n'
+                    f'[tool.uv.sources]\n"{name}" = {{ workspace = true }}\n'
+                )
+            },
+        )
+        assert self.scan(closed, models_agpl) == []
+
+    def test_an_import_of_another_agpl_package_is_still_reported_with_erp_models_allowed(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        write(closed, {"src/erp_devops/loader.py": "import erp_models\nfrom erp_outbox.relay import Relay\n"})
+        assert self.scan(closed, models_agpl) == ["src/erp_devops/loader.py: imports the AGPL package erp_outbox."]
+
+    def test_a_dependency_on_another_agpl_project_is_still_reported_with_erp_models_allowed(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        write(
+            closed,
+            {"pyproject.toml": '[project]\nname = "erp-devops"\ndependencies = ["erp-models", "erp-outbox"]\n'},
+        )
+        assert self.scan(closed, models_agpl) == [
+            "pyproject.toml: depends on the AGPL project erp-outbox (backend/shared/outbox/pyproject.toml)."
+        ]
+
+    def test_a_whole_file_copy_of_an_erp_models_file_is_still_an_offender(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        text = self.MODELS_FILES["backend/models/src/erp_models/ids.py"]
+        write(closed, {"src/erp_devops/ids.py": text})
+        assert self.scan(closed, models_agpl) == [
+            "src/erp_devops/ids.py: is a copy of the AGPL file backend/models/src/erp_models/ids.py."
+        ]
+
+    def test_twenty_copied_lines_of_an_erp_models_file_are_still_an_offender(
+        self, closed: Path, models_agpl: Path
+    ) -> None:
+        lines = self.MODELS_FILES["backend/models/src/erp_models/ids.py"].splitlines()
+        write(closed, {"src/erp_devops/mixed.py": OWN_CODE + "\n".join(lines[3:23]) + "\n" + OWN_CODE})
+        assert self.scan(closed, models_agpl) == [
+            "src/erp_devops/mixed.py: copies 20 consecutive lines from the AGPL file "
+            "backend/models/src/erp_models/ids.py."
+        ]
+
+    def test_the_allowed_packages_are_the_closed_service_and_erp_models(self) -> None:
+        assert frozenset({"erp_devops", "erp_models"}) == AgplBoundaryScanner.ALLOWED_PACKAGES
+
+    def test_the_allowed_projects_are_erp_models(self) -> None:
+        assert frozenset({"erp-models"}) == AgplBoundaryScanner.ALLOWED_PROJECTS

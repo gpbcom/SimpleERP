@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.models.operations.exceptions.operation_errors import SEOperationNotSupportedError
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_models.base.no_payload import NoPayload
+from erp_models.exceptions.errors import SEOperationNotSupportedError
 from tests.storage.copy.copy.helpers import a_copy
 
 
@@ -17,7 +17,7 @@ class TestUnsupportedOperations:
         self, tmp_path: Path, caplog: pytest.LogCaptureFixture, name: str
     ) -> None:
         logger = logging.getLogger("tests.copy_repository")
-        repository = CopyRepository(tmp_path / "copies", logger)
+        repository = CopyRepository(tmp_path / "copies", tmp_path / "audit.jsonl", logger)
         calls = {
             "update": repository.update("run-1", NoPayload()),
             "delete": repository.delete("run-1"),
@@ -36,7 +36,7 @@ class TestUnsupportedOperations:
         assert any(record.levelno == logging.ERROR for record in caplog.records)
 
     async def test_a_refused_delete_keeps_the_copy(self, tmp_path: Path) -> None:
-        repository = CopyRepository(tmp_path / "copies")
+        repository = CopyRepository(tmp_path / "copies", tmp_path / "audit.jsonl")
         await repository.create(a_copy())
 
         with pytest.raises(SEOperationNotSupportedError):

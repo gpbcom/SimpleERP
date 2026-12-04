@@ -12,13 +12,13 @@ from typing import List, Optional
 from pydantic import ValidationError
 
 # First-party imports
-from erp_devops.entities.repositories.base import BaseRepository
-from erp_devops.models.intake.intake_record import IntakeRecord
-from erp_devops.models.intake.intake_record_query import IntakeRecordQuery
-from erp_devops.storage.intake_record.exceptions.intake_record_errors import (
-    SEIntakeRecordUnreadableError,
-    SEIntakeRecordUnwritableError,
+from erp_devops.storage.bases.base import BaseRepository
+from erp_devops.storage.request.exceptions import (
+    SERequestIntakeRecordUnreadableError,
+    SERequestIntakeRecordUnwritableError,
 )
+from erp_models.records.intake_record.intake_record import IntakeRecord
+from erp_models.records.intake_record.intake_record_query import IntakeRecordQuery
 
 
 class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRecord, IntakeRecordQuery]):
@@ -32,7 +32,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         - This file store keeps what was typed until the closed service has its database (an assumption of T1.08).
         - A write puts a temporary file in the same folder, then ``os.replace`` it, so a reader sees the whole old
           record or the whole new one, never half of one.
-        - A listing reads every file, so a damaged file stops it with ``SEIntakeRecordUnreadableError``.
+        - A listing reads every file, so a damaged file stops it with ``SERequestIntakeRecordUnreadableError``.
         - A record is never removed: ``delete`` raises ``SEOperationNotSupportedError``.
         - The modification time of a file is the private order of ``recently_changed_first``.
         - The blocking file work runs through ``asyncio.to_thread``, in private sync helpers.
@@ -96,7 +96,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             IntakeRecord: The record stored.
 
         Raises:
-            SEIntakeRecordUnwritableError: If the record cannot be written.
+            SERequestIntakeRecordUnwritableError: If the record cannot be written.
         """
         submission_id = record.submission.submission_id
         self.logger.debug("Saving the intake record of submission %s.", submission_id)
@@ -106,7 +106,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             self.logger.error(
                 "Cannot save the intake record of submission %s: %s.", submission_id, type(error).__name__
             )
-            raise SEIntakeRecordUnwritableError(
+            raise SERequestIntakeRecordUnwritableError(
                 f"Cannot save the intake record of submission {submission_id!r}."
             ) from error
         self.logger.info("Saved the intake record of submission %s.", submission_id)
@@ -122,7 +122,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             Optional[IntakeRecord]: The record, or ``None`` when there is none.
 
         Raises:
-            SEIntakeRecordUnreadableError: If the file cannot be read or is not a valid record.
+            SERequestIntakeRecordUnreadableError: If the file cannot be read or is not a valid record.
         """
         self.logger.debug("Loading the intake record of submission %s.", submission_id)
         try:
@@ -135,7 +135,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             self.logger.error(
                 "Cannot read the intake record of submission %s: %s.", submission_id, type(error).__name__
             )
-            raise SEIntakeRecordUnreadableError(
+            raise SERequestIntakeRecordUnreadableError(
                 f"Cannot read the intake record of submission {submission_id!r}."
             ) from error
 
@@ -164,7 +164,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             List[IntakeRecord]: The records by submission id, or by decreasing modification time.
 
         Raises:
-            SEIntakeRecordUnreadableError: If a file cannot be read or is not a valid record.
+            SERequestIntakeRecordUnreadableError: If a file cannot be read or is not a valid record.
         """
         if not self.records_dir.is_dir():
             self.logger.debug("No intake record folder yet.")
@@ -194,7 +194,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             IntakeRecord: The record stored.
 
         Raises:
-            SEIntakeRecordUnwritableError: If the record cannot be written.
+            SERequestIntakeRecordUnwritableError: If the record cannot be written.
         """
         return await asyncio.to_thread(self._save, payload)
 
@@ -208,7 +208,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             Optional[IntakeRecord]: The record, or ``None`` when there is none.
 
         Raises:
-            SEIntakeRecordUnreadableError: If the file cannot be read or is not a valid record.
+            SERequestIntakeRecordUnreadableError: If the file cannot be read or is not a valid record.
         """
         return await asyncio.to_thread(self._load, key)
 
@@ -223,7 +223,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             IntakeRecord: The record stored.
 
         Raises:
-            SEIntakeRecordUnwritableError: If the record cannot be written.
+            SERequestIntakeRecordUnwritableError: If the record cannot be written.
         """
         self.logger.debug("Updating the intake record of submission %s.", key)
         return await asyncio.to_thread(self._save, change)
@@ -249,6 +249,6 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             List[IntakeRecord]: The records by submission id, or the last written first.
 
         Raises:
-            SEIntakeRecordUnreadableError: If a file cannot be read or is not a valid record.
+            SERequestIntakeRecordUnreadableError: If a file cannot be read or is not a valid record.
         """
         return await asyncio.to_thread(self._list, query.recently_changed_first)

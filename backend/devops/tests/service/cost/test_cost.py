@@ -6,13 +6,13 @@ import pytest
 
 from erp_devops.service.cost.cost import CostService
 from erp_devops.service.cost.exceptions.cost_errors import SECostRequestUnknownError
-from erp_devops.storage.devops_agent_run.devops_agent_run import DevopsAgentRunRepository
+from erp_devops.storage.devops_agent.devops_agent import DevOpsAgentRepository
 from tests.service.cost.helpers import a_costed_run
 
 
 class TestCostService:
     async def test_the_costs_of_one_run_carry_its_request_kind_cost_and_turns(
-        self, cost_service: CostService, runs_repository: DevopsAgentRunRepository
+        self, cost_service: CostService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_costed_run("run-1", 313, "triage-and-fix", "12.50", turns=7))
 
@@ -27,7 +27,7 @@ class TestCostService:
         )
 
     async def test_a_request_of_214_euros_is_split_per_kind_with_no_rounding_loss(
-        self, cost_service: CostService, runs_repository: DevopsAgentRunRepository
+        self, cost_service: CostService, runs_repository: DevOpsAgentRepository
     ) -> None:
         for run_id, workflow, amount in [
             ("run-1", "triage", "10.10"),
@@ -52,7 +52,7 @@ class TestCostService:
         assert len(costs.runs) == 5
 
     async def test_many_small_amounts_add_up_exactly(
-        self, cost_service: CostService, runs_repository: DevopsAgentRunRepository
+        self, cost_service: CostService, runs_repository: DevOpsAgentRepository
     ) -> None:
         for index in range(30):
             await runs_repository.create(a_costed_run(f"run-{index}", 7, "triage", "0.10"))
@@ -62,7 +62,7 @@ class TestCostService:
         assert costs.total_eur == Decimal("3.00")
 
     async def test_only_the_runs_of_the_asked_request_are_counted(
-        self, cost_service: CostService, runs_repository: DevopsAgentRunRepository
+        self, cost_service: CostService, runs_repository: DevOpsAgentRepository
     ) -> None:
         await runs_repository.create(a_costed_run("run-1", 1, "triage", "5.00"))
         await runs_repository.create(a_costed_run("run-2", 2, "triage", "7.00"))

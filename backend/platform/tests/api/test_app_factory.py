@@ -12,11 +12,11 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from erp_context.api.operation_not_supported_handlers.operation_not_supported_handler import (
+from erp_context.api.operation_not_supported_handler.operation_not_supported_handler import (
     OperationNotSupportedHandler,
 )
-from erp_models.catalogs.refusals.refusal_catalog import RefusalCatalog
-from erp_models.configuration.platform_configs.platform_config import PlatformConfig
+from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.configuration.platform_config.platform_config import PlatformConfig
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.api.app_factory import AppFactory

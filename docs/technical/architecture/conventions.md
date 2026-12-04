@@ -58,6 +58,21 @@ into `AGENT.md`, where the rule's section is.
 - A `package.json` under `frontend/` whose package name is not in the `@simpleerp` scope, outside `node_modules`.
 - A back-end folder below a layer that holds a file whose name does not start with the folder's entity, and a listed
   folder of `tests/conventions/helpers.py` that names no folder. See [File shape](../../../AGENT.md#file-shape).
+- A back-end folder named in the plural of the entity its files start with, such as `service/customers/` for
+  `customer.py`. An entity folder is in the singular, as `service/customer/` holds `customer.py`
+  ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)). Checked by
+  `tests/conventions/entity_folders/`, which reports a plural folder unless `tests/conventions/helpers.py` lists it.
+- A service package that holds a folder other than `api/`, `service/`, `storage/` and `utils/`, or a file at its top
+  level. The helpers that several layers share go in `utils/`, and a closed service's models in `erp_models`
+  ([D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)). Checked by
+  `tests/conventions/service_packages/`, whose scanner reads every service's `src/` from its `Dockerfile`.
+- A service that splits one entity across several classes or folders, such as `DevopsAgentRightsService` beside
+  `DevopsAgentRunService` for the agents, or a second service class in one entity's file. Every operation on one entity
+  sits in one class and one file, so an entity has one `service/<entity>/<entity>.py` and one
+  `storage/<entity>/<entity>.py`
+  ([D581](../../specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md),
+  [D578](../../specs/06-decisions/technical/d578-every-service-and-repository-built-like-devops.md)). Checked by
+  `tests/conventions/service_entities/`, whose scanner reads the classes of every service with the AST.
 - A file of a front-end app's `api/`, `components/`, `composables/`, `stores/`, `views/` or `locales/` folder that sits
   directly in it rather than in an entity sub-folder or `shared/`, and two files of one app's `src/` with the same name,
   but for `index.ts`. See [Front ends](../../../AGENT.md#front-ends).

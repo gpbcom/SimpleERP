@@ -11,8 +11,8 @@ from pydantic import JsonValue, ValidationError
 
 # First-party imports
 from erp_config.loading.environment_overrides import EnvironmentOverrides
-from erp_models.configuration.config_sections.config_section import ConfigSection
-from erp_models.configuration.config_sections.exceptions.config_section_exceptions import (
+from erp_models.configuration.config_section.config_section import ConfigSection
+from erp_models.configuration.config_section.exceptions.config_section_exceptions import (
     SEInvalidConfigSectionException,
 )
 from erp_models.exceptions.errors import (

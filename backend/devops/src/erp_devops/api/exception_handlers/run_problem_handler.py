@@ -10,22 +10,18 @@ from pydantic import ValidationError
 # First-party imports
 from erp_devops.api.exception_handlers.operation_problem_handler import OperationProblemHandler
 from erp_devops.api.exception_handlers.problem_handler import ProblemHandler
-from erp_devops.models.devops_agent_reads.exceptions.devops_agent_read_exceptions import (
-    SEInvalidDevopsAgentReadException,
-)
-from erp_devops.models.devops_agent_runs.exceptions.devops_agent_run_exceptions import SEInvalidDevopsAgentRunException
-from erp_devops.models.devops_agent_writes.exceptions.devops_agent_write_exceptions import (
-    SEInvalidDevopsAgentWriteException,
-)
-from erp_devops.models.reads.exceptions.read_request_exceptions import SEInvalidReadRequestException
-from erp_devops.models.refresh.exceptions.refresh_request_exceptions import SEInvalidRefreshRequestException
 from erp_devops.service.copy.exceptions.copy_errors import (
     SECopyNotFoundError,
     SECopyReadRefusedError,
     SECopyRefreshFailedError,
     SECopyRunBoundToAnotherCompanyError,
 )
-from erp_devops.service.devops_agent_run.exceptions.devops_agent_run_errors import SEDevopsAgentRunDuplicateError
+from erp_devops.service.devops_agent.exceptions import SEDevOpsAgentRunDuplicateError
+from erp_models.records.devops_agent_read.exceptions import SEInvalidDevOpsAgentReadException
+from erp_models.records.devops_agent_run.exceptions import SEInvalidDevOpsAgentRunException
+from erp_models.records.devops_agent_write.exceptions import SEInvalidDevOpsAgentWriteException
+from erp_models.schema.requests.read.exceptions import SEInvalidReadRequestException
+from erp_models.schema.requests.refresh.exceptions import SEInvalidRefreshRequestException
 
 
 class RunProblemHandler(OperationProblemHandler):
@@ -44,27 +40,27 @@ class RunProblemHandler(OperationProblemHandler):
         - **The catalogue holds no code of its own for the runs and the copies yet**: they use ``DEVOPS-REQUEST-01``
           with 404, 409 and 422, and ``DEVOPS-INTAKE-02`` with 502 for a copy that could not be refreshed.
         - **No message of an exception reaches a body or a log**: a body names the fields at fault and never a value.
-        - A model exception names its field in its class name, as in ``SEDevopsAgentRunInvalidCostUsd``.
+        - A model exception names its field in its class name, as in ``SEDevOpsAgentRunInvalidCostUsd``.
     """
 
     FIELD_PATTERN: ClassVar[str] = r"^SE[A-Za-z]*?Invalid([A-Za-z]+)$"
     FIELD_ERRORS: ClassVar[Tuple[type, ...]] = (
-        SEInvalidDevopsAgentRunException,
-        SEInvalidDevopsAgentReadException,
-        SEInvalidDevopsAgentWriteException,
+        SEInvalidDevOpsAgentRunException,
+        SEInvalidDevOpsAgentReadException,
+        SEInvalidDevOpsAgentWriteException,
         SEInvalidReadRequestException,
         SEInvalidRefreshRequestException,
     )
     ANSWERS: ClassVar[Dict[type, Tuple[str, int]]] = {
         **OperationProblemHandler.ANSWERS,
-        SEDevopsAgentRunDuplicateError: (ProblemHandler.REQUEST_CODE, 409),
+        SEDevOpsAgentRunDuplicateError: (ProblemHandler.REQUEST_CODE, 409),
         SECopyNotFoundError: (ProblemHandler.REQUEST_CODE, 404),
         SECopyReadRefusedError: (ProblemHandler.REQUEST_CODE, 409),
         SECopyRunBoundToAnotherCompanyError: (ProblemHandler.REQUEST_CODE, 409),
         SECopyRefreshFailedError: ("DEVOPS-INTAKE-02", 502),
     }
     FIELDS: ClassVar[Dict[type, List[str]]] = {
-        SEDevopsAgentRunDuplicateError: ["run_id"],
+        SEDevOpsAgentRunDuplicateError: ["run_id"],
         SECopyRunBoundToAnotherCompanyError: ["company_id"],
     }
     INVALID_REQUESTS: ClassVar[Tuple[type, ...]] = (

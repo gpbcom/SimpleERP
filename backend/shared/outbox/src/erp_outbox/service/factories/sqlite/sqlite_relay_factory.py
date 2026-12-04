@@ -7,8 +7,8 @@ from typing import Optional
 
 # First-party imports
 from erp_outbox.service.factories.relay_factory import RelayFactory
-from erp_outbox.service.outbox_relays.outbox_relay import OutboxRelay
-from erp_outbox.storage.publishers.publisher import Publisher
+from erp_outbox.service.outbox_relay.outbox_relay import OutboxRelay
+from erp_outbox.storage.publisher.publisher import Publisher
 from erp_outbox.storage.sqlite.sqlite_outbox import SqliteOutboxStore
 
 

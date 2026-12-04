@@ -99,3 +99,13 @@ class TestExceptionScanner:
     def test_an_offender_names_its_file_and_line(self, tmp_path: Path) -> None:
         scanner = self.write(tmp_path, self.BROKEN_TREES["misnamed"][1])
         assert scanner.misnamed_exceptions() == [f"{self.EXCEPTIONS}/customer_error.py:1"]
+
+    def test_devops_is_one_word_in_a_file_name(self, tmp_path: Path) -> None:
+        text = "class SEDevOpsAgentRunError(Exception):\n    pass\n"
+        scanner = self.write(tmp_path, {f"{self.EXCEPTIONS}/se_devops_agent_run_error.py": text})
+        assert scanner.misplaced_exceptions() == []
+
+    def test_devops_cut_in_two_words_is_reported(self, tmp_path: Path) -> None:
+        text = "class SEDevOpsAgentRunError(Exception):\n    pass\n"
+        scanner = self.write(tmp_path, {f"{self.EXCEPTIONS}/se_dev_ops_agent_run_error.py": text})
+        assert len(scanner.misplaced_exceptions()) == 1

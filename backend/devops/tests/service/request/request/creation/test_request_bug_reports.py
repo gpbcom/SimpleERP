@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from time import monotonic
 
-from erp_devops.models.intake.enums import IntakeRoute
-from erp_devops.models.requests.enums import RequestKind, RequestState
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.records.request.enums import RequestKind, RequestState
+from erp_models.schema.requests.intake_submission.enums import IntakeRoute
 from tests.service.request.request.helpers import (
     ISSUE_ID,
     ISSUES_PATH,

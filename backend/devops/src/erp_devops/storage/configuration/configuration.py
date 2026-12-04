@@ -11,9 +11,9 @@ import yaml
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.entities.repositories.base import BaseRepository
-from erp_devops.models.no_payloads.no_payload import NoPayload
-from erp_devops.storage.config.exceptions.config_storage_errors import SEConfigFileUnreadableError
+from erp_devops.storage.bases.base import BaseRepository
+from erp_devops.storage.configuration.exceptions import SEConfigurationFileUnreadableError
+from erp_models.base.no_payload import NoPayload
 
 
 class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPayload, NoPayload, NoPayload]):
@@ -44,16 +44,16 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
     # Internal Helpers Methods #
     ############################
 
-    def _refuse(self, error: Exception) -> SEConfigFileUnreadableError:
+    def _refuse(self, error: Exception) -> SEConfigurationFileUnreadableError:
         """Build the exception for a read failure.
 
         Args:
             error (Exception): The cause of the failure.
 
         Returns:
-            SEConfigFileUnreadableError: The exception to raise from ``error``.
+            SEConfigurationFileUnreadableError: The exception to raise from ``error``.
         """
-        return SEConfigFileUnreadableError(f"Cannot read the configuration file {str(self.path)!r}.")
+        return SEConfigurationFileUnreadableError(f"Cannot read the configuration file {str(self.path)!r}.")
 
     def _read_file(self) -> Dict[str, JsonValue]:
         """Read the file as a YAML mapping, blocking.
@@ -62,7 +62,7 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
             Dict[str, JsonValue]: The mapping, empty when the document is empty.
 
         Raises:
-            SEConfigFileUnreadableError: If the file is missing, is not valid YAML or is not a mapping.
+            SEConfigurationFileUnreadableError: If the file is missing, is not valid YAML or is not a mapping.
         """
         self.logger.debug("Reading the configuration file %s.", self.path)
         try:
@@ -108,7 +108,7 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
             Optional[Dict[str, JsonValue]]: The mapping, empty when the document is empty.
 
         Raises:
-            SEConfigFileUnreadableError: If the file is missing, is not valid YAML or is not a mapping.
+            SEConfigurationFileUnreadableError: If the file is missing, is not valid YAML or is not a mapping.
         """
         return await asyncio.to_thread(self._read_file)
 

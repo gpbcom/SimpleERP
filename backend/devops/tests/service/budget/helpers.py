@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from erp_devops.models.devops_agent_runs.devops_agent_run import DevopsAgentRun
+from erp_models.records.devops_agent_run.devops_agent_run import DevOpsAgentRun
 
 REQUEST = 313
 OTHER_REQUEST = 400
@@ -12,8 +12,8 @@ WORKFLOW = "triage-and-fix"
 OTHER_WORKFLOW = "review"
 
 
-def a_run(run_id: str, cost: str, request: int = REQUEST, workflow: str = WORKFLOW) -> DevopsAgentRun:
-    return DevopsAgentRun(
+def a_run(run_id: str, cost: str, request: int = REQUEST, workflow: str = WORKFLOW) -> DevOpsAgentRun:
+    return DevOpsAgentRun(
         run_id=run_id,
         repository="acme/erp",
         request=request,

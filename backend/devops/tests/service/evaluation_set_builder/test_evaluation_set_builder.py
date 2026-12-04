@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import List
 
-from erp_devops.models.devops_agent_runs.enums import WorkKind
-from erp_devops.models.evaluation_cases.evaluation_case import EvaluationCase
 from erp_devops.service.evaluation_set_builder.evaluation_set_builder import EvaluationSetBuilder
+from erp_models.records.devops_agent_run.enums import WorkKind
+from erp_models.records.evaluation_case.evaluation_case import EvaluationCase
 from tests.service.quality.helpers import REQUESTED_AT, STARTED_AT, a_run, hours_after_request
 
 

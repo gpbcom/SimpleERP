@@ -5,8 +5,7 @@ from typing import Dict, List, Optional, Type
 import pytest
 from pydantic import JsonValue
 
-from erp_devops.models.issue_filters.issue_filter import IssueFilter
-from erp_devops.service.read.exceptions.read_errors import (
+from erp_devops.service.exceptions import (
     SEReadInvalidCursorError,
     SEReadInvalidViewError,
     SEReadSourceNotAnsweringError,
@@ -14,6 +13,7 @@ from erp_devops.service.read.exceptions.read_errors import (
 )
 from erp_devops.service.user_ticket.user_ticket import UserTicketService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.schema.requests.issue_filter.issue_filter import IssueFilter
 from tests.service.user_ticket.user_ticket.helpers import (
     ADVISORY_ID,
     APPROVAL,

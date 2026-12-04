@@ -8,8 +8,8 @@ from typing import Optional
 
 import pytest
 
-from erp_models.errors.error_catalogs.error_catalog import ErrorCatalog
-from erp_platform.storage.error_codes.exceptions import SEErrorCodeCatalogUnreadableError, SEErrorCodeStorageError
+from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_platform.storage.problem.exceptions import SEProblemCatalogError, SEProblemCatalogUnreadableError
 from erp_platform.storage.problem.problem import ProblemRepository
 
 
@@ -60,7 +60,7 @@ class TestProblemRepository:
         assert entry.reference
 
     async def test_a_missing_file_is_refused(self, tmp_path: Path) -> None:
-        with pytest.raises(SEErrorCodeCatalogUnreadableError):
+        with pytest.raises(SEProblemCatalogUnreadableError):
             await ProblemRepository(tmp_path / "missing.yaml").read(None)
 
     @pytest.mark.parametrize(
@@ -71,21 +71,21 @@ class TestProblemRepository:
         path = tmp_path / "error_codes.yaml"
         path.write_text(content, encoding="utf-8")
 
-        with pytest.raises(SEErrorCodeCatalogUnreadableError):
+        with pytest.raises(SEProblemCatalogUnreadableError):
             await ProblemRepository(path).read(None)
 
     async def test_the_unreadable_error_is_a_storage_error(self, tmp_path: Path) -> None:
-        with pytest.raises(SEErrorCodeStorageError):
+        with pytest.raises(SEProblemCatalogError):
             await ProblemRepository(tmp_path / "missing.yaml").read(None)
 
     async def test_the_unreadable_error_keeps_its_cause(self, tmp_path: Path) -> None:
-        with pytest.raises(SEErrorCodeCatalogUnreadableError) as raised:
+        with pytest.raises(SEProblemCatalogUnreadableError) as raised:
             await ProblemRepository(tmp_path / "missing.yaml").read(None)
 
         assert raised.value.__cause__ is not None
 
     async def test_a_refusal_writes_an_error_log_line(self, tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
-        with caplog.at_level(logging.DEBUG), pytest.raises(SEErrorCodeCatalogUnreadableError):
+        with caplog.at_level(logging.DEBUG), pytest.raises(SEProblemCatalogUnreadableError):
             await ProblemRepository(tmp_path / "missing.yaml").read(None)
 
         assert [record for record in caplog.records if record.levelno == logging.ERROR]
@@ -95,7 +95,7 @@ class TestProblemRepository:
     ) -> None:
         logger = logging.getLogger("tests.problem_repository")
 
-        with caplog.at_level(logging.DEBUG), pytest.raises(SEErrorCodeCatalogUnreadableError):
+        with caplog.at_level(logging.DEBUG), pytest.raises(SEProblemCatalogUnreadableError):
             await ProblemRepository(tmp_path / "missing.yaml", logger).read(None)
 
         assert any(record.name == "tests.problem_repository" for record in caplog.records)

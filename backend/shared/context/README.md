@@ -41,7 +41,7 @@
 and FastAPI, and every service imports it. It has the layers `api`, `service` and `storage` of
 [AGENT.md](../../../AGENT.md#layout). Its public models are no longer in the library: they live in the shared models of
 [`erp_models`](../../models/README.md) (D576), in `context/`, `configuration/`, `catalogs/refusals/`,
-`schema/problems/` and `exceptions/errors/`, so that every service and plugin reads the same contract.
+`schema/problem/` and `exceptions/errors/`, so that every service and plugin reads the same contract.
 
 | Delivers | Specification |
 | --- | --- |
@@ -94,24 +94,24 @@ sequenceDiagram
     M->>S: release(token)
 ```
 
-1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/company_contexts/company_context_middleware.py)
+1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/company_context/company_context_middleware.py)
    lets a path of `ContextConfig.public_paths` through, answers a websocket with a close, and otherwise reads the
    company, user and request headers. A missing request id is replaced by a generated one.
 2. **Refuse when the identity is missing.** No or invalid company raises `SEAccessNoCompanyError` (400), and no user
    raises `SEAccessNoUserError` (401). The middleware logs it and answers with the problem document.
-3. **Bind the context.** [`CompanyContextService.bind`](src/erp_context/service/company_contexts/company_context.py)
-   stores a `RequestContext` in [`RequestContextStore`](src/erp_context/storage/request_contexts/request_context.py), a
+3. **Bind the context.** [`CompanyContextService.bind`](src/erp_context/service/company_context/company_context.py)
+   stores a `RequestContext` in [`RequestContextStore`](src/erp_context/storage/request_context/request_context.py), a
    `ContextVar`, and `release` resets it when the request ends, even on failure.
 4. **Read it below the routes.** `CompanyContextService.current` returns the context, or raises
    `SEAccessNoCompanyError` when none is bound. `peek` returns `None` instead.
 5. **Decide a right.** [`RightsService.decide`](src/erp_context/service/rights/rights.py) first compares the
-   company of the record with the user's (`other-company`). It then asks every [`Policy`](src/erp_context/service/policies/policy.py)
+   company of the record with the user's (`other-company`). It then asks every [`Policy`](src/erp_context/service/policy/policy.py)
    to vote `ALLOW`, `DENY` or `ABSTAIN`. A deny wins, an allow without a deny passes, and no vote at all is `no-policy`.
 6. **Enforce in a route.** [`RightsGuard.check`](src/erp_context/api/rights/rights_guard.py) takes the user from the
    bound context and calls `RightsService.enforce`, which raises `SEAccessDeniedError`.
-7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/refusal_handlers/refusal_handler.py) turns an `SEAccessError`
+7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/refusal_handler/refusal_handler.py) turns an `SEAccessError`
    into a `Problem` through the `ProblemBuilder`, using the [`RefusalCatalog`](conf/catalogs/refusal_codes.yaml).
-8. **Answer an unsupported operation.** [`OperationNotSupportedHandler`](src/erp_context/api/operation_not_supported_handlers/operation_not_supported_handler.py)
+8. **Answer an unsupported operation.** [`OperationNotSupportedHandler`](src/erp_context/api/operation_not_supported_handler/operation_not_supported_handler.py)
    answers `SEOperationNotSupportedError` with the status 405 as `application/problem+json`. It fills the body from the
    error catalogue of `erp_models`, under the code `OPERATION-NOT-SUPPORTED-01`, and never quotes the message of the
    error. A service registers it once with `app.add_exception_handler(SEOperationNotSupportedError, handler)`.
@@ -143,17 +143,17 @@ backend/shared/context/
 │   └── refusal_codes.yaml            # One code per refusal reason
 ├── src/erp_context/
 │   ├── api/
-│   │   ├── company_contexts/         # CompanyContextMiddleware
-│   │   ├── operation_not_supported_handlers/  # OperationNotSupportedHandler (405)
-│   │   ├── problems/                 # ProblemBuilder, ProblemResponse (problem.py)
-│   │   ├── refusal_handlers/         # RefusalHandler
+│   │   ├── company_context/          # CompanyContextMiddleware
+│   │   ├── operation_not_supported_handler/  # OperationNotSupportedHandler (405)
+│   │   ├── problem/                  # ProblemBuilder, ProblemResponse (problem.py)
+│   │   ├── refusal_handler/          # RefusalHandler
 │   │   └── rights/                   # RightsGuard
 │   ├── service/
-│   │   ├── company_contexts/         # CompanyContextService
-│   │   ├── policies/                 # the Policy contract
+│   │   ├── company_context/          # CompanyContextService
+│   │   ├── policy/                   # the Policy contract
 │   │   └── rights/                   # RightsService
 │   └── storage/
-│       └── request_contexts/         # RequestContextStore, a ContextVar
+│       └── request_context/          # RequestContextStore, a ContextVar
 │                                     # Models: erp_models.context (RequestContext, UserContext, RecordRef,
 │                                     # RightsDecision, PolicyEffect, RefusalReason), erp_models.configuration
 │                                     # (ContextConfig), erp_models.catalogs.refusals (RefusalCatalog, RefusalCode),
