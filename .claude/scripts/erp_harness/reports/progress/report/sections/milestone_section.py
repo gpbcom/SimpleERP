@@ -49,6 +49,7 @@ class MilestoneSection:
     USAGE_ENV: ClassVar[str] = "ERP_USAGE_CACHE"
     COUNTED: ClassVar[Tuple[str, ...]] = (
         "running",
+        "stopped",
         "code_review",
         "review",
         "approved",
@@ -56,7 +57,15 @@ class MilestoneSection:
         "planning",
         "no_plan",
     )
-    ACTIVE: ClassVar[Tuple[str, ...]] = ("running", "code_review", "review", "planned", "planning", "no_plan")
+    ACTIVE: ClassVar[Tuple[str, ...]] = (
+        "running",
+        "stopped",
+        "code_review",
+        "review",
+        "planned",
+        "planning",
+        "no_plan",
+    )
     MOVING: ClassVar[Tuple[str, ...]] = ("running", "review", "planning")
     SHOWN: ClassVar[int] = 3
     LISTED: ClassVar[re.Pattern[str]] = re.compile(
@@ -142,7 +151,7 @@ class MilestoneSection:
         self.logger.debug("Returning the lines of one ticket.")
         rule = self.groups.rule
         detail = GroupReport.LABEL[row.state]
-        if row.state in ("running", "code_review"):
+        if row.state in ("running", "stopped", "code_review"):
             states = rule.ledger.states
             loaded = states.load_state(main, row.ticket)
             plan_ids = self.bars.plan_task_ids(rule.ledger.folder_of(main, row.ticket) / "PLAN.md")

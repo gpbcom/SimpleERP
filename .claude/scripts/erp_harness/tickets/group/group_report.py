@@ -34,6 +34,7 @@ class GroupReport:
         ("review", "👀", "in review"),
         ("code_review", "🔍", "awaits your code review"),
         ("running", "🔄", "running"),
+        ("stopped", "⏸️", "stopped, waits for you"),
         ("approved", "✅", "approved"),
         ("planned", "📝", "plan awaits approval"),
         ("planning", "🛠️", "plan being written"),

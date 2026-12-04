@@ -195,7 +195,7 @@ class ProgressReport:
         third = [warning] if warning else self.guard.lines("live runs", partial(self.runs.lines, main, runs), 60)
         fourth = self.guard.lines("worktrees", partial(self.worktrees.lines, main), self.SECTION_TIMEOUT_S)
         fifth = self.guard.lines("machine", self.machine.lines, self.SECTION_TIMEOUT_S)
-        running = [row.ticket for row in facts.rows if row.state == "running"] if facts else []
+        running = [row.ticket for row in facts.rows if row.state in ("running", "stopped")] if facts else []
         running += [ticket for run in runs if not run.ended for ticket in run.tickets if ticket not in running]
         sixth = self.guard.lines("running for", partial(self.running_for.lines, running), self.SECTION_TIMEOUT_S)
         milestone = " ".join(refs) or "workflow"

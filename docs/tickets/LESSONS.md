@@ -68,6 +68,8 @@ happened, so that each problem is closed once and never met twice
 | [L-66](#l-66) | 2026-12-04 | A fixer blocked by its own file lost its work and its round | 🟢 Closed |
 | [L-67](#l-67) | 2026-12-04 | A working agent's time stayed at one second | 🟢 Closed |
 | [L-68](#l-68) | 2026-12-04 | The local image scan reused a cached OS package upgrade | 🟢 Closed |
+| [L-69](#l-69) | 2026-12-04 | Fixers undid a merge the plan pins and deleted its tests | 🟢 Closed |
+| [L-70](#l-70) | 2026-12-04 | A stopped ticket showed as running | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -697,3 +699,31 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** TrivyChecks passes --build-arg OS_PACKAGES_REFRESH=<pid>-<time>, new on every build.
 - **Test:** `tests/harness/checks/gaps/test_checks_trivy.py`
 - **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)
+
+### <a id="l-69"></a>L-69: Fixers undid a merge the plan pins and deleted its tests
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_b5bc177c-8be, verifier round 3
+- **What happened:** K20 merged budget_notice/ into budget/ and copy_read/ into copy/, as the plan pins, but one fixer
+  brought budget_notice/ and copy_read/ back and a later one deleted test_budget_notices.py and test_copy_reads.py,
+  which K02 had written first. The last check of the last round failed on the twin folders and the run stopped.
+- **Cause:** integrate judged a fixer's paths only against its tasks' files, and K20's glob
+  backend/devops/tests/storage/** covered the tests K02 wrote first, so their deletion was applied.
+- **Fix:** TaskScope refuses a hand-off that deletes or moves a file a test-writer task lists, its owner that task, even
+  under a glob of the hand-off's own task.
+- **Test:** `tests/harness/ticket_tree/fixer_files/test_ticket_tree_tests_first.py`
+- **Rule:** [TKT-4](../../.claude/rules/tickets.md#tkt-4)
+
+### <a id="l-70"></a>L-70: A stopped ticket showed as running
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.46 run wf_b5bc177c-8be, after its stop at verifier round 3
+- **What happened:** For the 20 minutes the person was deciding how to go on, every P1 report said 🔄 running for T1.46
+  in its Milestone section, beside 💤 no workflow run is live.
+- **Cause:** TicketGroups.rows called every open ticket running, whether its ticket-run was live or not.
+- **Fix:** An open ticket whose run is not live is ⏸️ stopped, waits for you: counted, listed with its tasks and files,
+  and in Running for, but no longer moving, so the watch ends with ✋. Its run is read from every live run's agents
+  (LiveWorkflows.run_tickets), so that a run started by its script path, which has no copy in workflows/scripts/, counts
+  as live: the first version took T1.46 for stopped while its K28 worked.
+- **Test:** `tests/harness/tickets/test_groups.py`
+- **Rule:** [TKT-9](../../.claude/rules/tickets.md#tkt-9)

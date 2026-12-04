@@ -129,6 +129,16 @@
         "what": "code not written yet is expected; a syntax error, a missing helper or a failing import sends the test-writer back"
       },
       {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "integrate refuses a hand-off that deletes or moves a test a test-writer task wrote first (L-69)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/fixer_files/test_ticket_tree_tests_first.py",
+        "what": "a hand-off deleting a test another task wrote first is refused and goes back to its writer (L-69)"
+      },
+      {
         "kind": "agent",
         "path": ".claude/agents/test-writer.md",
         "what": "proves its tests load before its hand-off and reports each expected import"
@@ -522,6 +532,11 @@
         "kind": "test",
         "path": "tests/harness/progress/report/test_worktrees_section.py",
         "what": "caches are no edit, the pull requests with their CI counts from gh pr checks, only the repository's own clean trees and task worktrees hidden"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/test_groups.py",
+        "what": "the milestone lines of tickets.py watch, an open ticket whose run is not live shown as ⏸️ stopped, not 🔄 running (L-70)"
       }
     ],
     "TKT-10": [

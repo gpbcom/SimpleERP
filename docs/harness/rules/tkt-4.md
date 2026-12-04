@@ -12,6 +12,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   TypeScript, `playwright test --list` for Playwright. A collection error is its own failure to fix; the only expected
   one is an import of code not written yet that the brief's pinned interface names, which it reports. The SubagentStop
   hook runs the same collection on a change made only of tests (TKT-13), and sends it back on any other error.
+- **Only its writer deletes a test written first.** A hand-off that deletes or moves a file a `test-writer` task
+  lists is refused and goes back to that task (TKT-19), even when a glob of the hand-off's own task covers it (L-69).
 - Within a wave, a file belongs to one task only; a task that needs a file owned by another waits for the next wave.
 - At most **8 agents run at once** (balanced tier).
 - Documentation and specification updates are separate tasks running beside the code.
@@ -24,4 +26,6 @@ test-writer (LV-P0-03 of [the P0 report](../../tickets/HARNESS-EFFICIENCY-P0.md)
 **Check:** the workflow moves any task that shares a file with another of its wave to the next wave, and logs it; the
 tests of `tests/harness/check_touched/runs/test_check_touched_tests_first.py` (code not written yet is expected, a
 test of its own fault sends the test-writer back) and `tests/harness/wiring/test_agent_definitions.py` (the
-test-writer runs the three loads) pass.
+test-writer runs the three loads) pass, and so does
+`tests/harness/ticket_tree/fixer_files/test_ticket_tree_tests_first.py` (a fixer deleting a test another task wrote
+first is refused, L-69).
