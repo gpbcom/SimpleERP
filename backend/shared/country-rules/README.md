@@ -84,8 +84,8 @@ flowchart LR
    upper-cases the country and requires two ASCII letters. It reads `<packs_dir>/<country in lower case>/rules.yaml`
    once and keeps the pack in memory. A missing file raises `SECountryPackNotFoundError`, and an unreadable one
    `SECountryPackUnreadable`.
-3. **Validate the pack.** [`CountryPack`](../../models/src/erp_models/catalogs/country/country_pack.py) holds `country`,
-   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/country/country_rule.py)
+3. **Validate the pack.** [`CountryPack`](../../models/src/erp_models/catalogs/country/pack.py) holds `country`,
+   `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/country/rule.py)
    refuses overlapping versions.
 4. **Find the rule.** An unknown name raises `SECountryRuleNotFoundError`.
 5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/rule_version/rule_version.py) has `valid_from`, an

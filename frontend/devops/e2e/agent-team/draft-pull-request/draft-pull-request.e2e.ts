@@ -67,7 +67,7 @@ test.describe('S-F25-36 Draft pull request', () => {
   })
 
   test('Error names a head that differs from the verified commit and does not open the draft', async ({ page }) => {
-    await refuse(page, DRAFT_PATH, 'draft_head_differs_from_verified_commit', { head: 'a1b2c3d', verified: COMMIT })
+    await refuse(page, DRAFT_PATH, 'draft-head-differs-from-verified-commit', { head: 'a1b2c3d', verified: COMMIT })
     await openAs(page, 'U47')
     const alert = page.getByRole('alert')
     await expect(alert).toBeVisible()
@@ -78,11 +78,11 @@ test.describe('S-F25-36 Draft pull request', () => {
   })
 
   test('Error names a missing section of the body and does not open the draft', async ({ page }) => {
-    await refuse(page, DRAFT_PATH, 'draft_section_missing', { section: 'known_limits' })
+    await refuse(page, DRAFT_PATH, 'draft-section-missing', { section: 'known-limits' })
     await openAs(page, 'U47')
     const alert = page.getByRole('alert')
     await expect(alert).toBeVisible()
-    await expect(alert).toContainText('known_limits')
+    await expect(alert).toContainText('known-limits')
     await expect(page.getByRole('button', { name: t('actions.askForChanges') })).toHaveCount(0)
   })
 

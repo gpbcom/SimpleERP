@@ -3,29 +3,29 @@ export type AgentPermission =
   | 'contents'
   | 'deploy'
   | 'issues'
-  | 'masked_copy_read'
+  | 'masked-copy-read'
   | 'merge'
   | 'pull_requests'
-  | 'remove_approval_label'
-  | 'set_ready'
+  | 'remove-approval-label'
+  | 'set-ready'
 
 /** Every permission, in the order the rights editor lists them. */
 export const AGENT_PERMISSIONS: AgentPermission[] = [
   'contents',
   'deploy',
   'issues',
-  'masked_copy_read',
+  'masked-copy-read',
   'merge',
   'pull_requests',
-  'remove_approval_label',
-  'set_ready',
+  'remove-approval-label',
+  'set-ready',
 ]
 
 /** What a right change does. */
 export type RightAction = 'grant' | 'revoke'
 
 /** The role of the person who acts. */
-export type ActorRole = 'maintainer' | 'hosting_engineer'
+export type ActorRole = 'maintainer' | 'hosting-engineer'
 
 /** One right of the agents on a repository, as the service answers it. */
 export interface AgentRight {
@@ -45,7 +45,7 @@ export interface RightChange {
 }
 
 /** The kind of an audit entry. */
-export type AuditKind = 'run_recorded' | 'read' | 'write' | 'right_changed' | 'right_refused'
+export type AuditKind = 'run-recorded' | 'read' | 'write' | 'right-changed' | 'right-refused'
 
 /** One entry of the audit trail. */
 export interface AuditEntry {

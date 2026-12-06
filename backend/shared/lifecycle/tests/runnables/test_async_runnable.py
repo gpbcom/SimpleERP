@@ -8,7 +8,7 @@ from typing import Awaitable, Callable, Dict
 
 import pytest
 
-from backend.shared.lifecycle.tests.runnables.recording_async_runnable import RecordingAsyncRunnable
+from backend.shared.lifecycle.tests.runnables.recording.recording_async_runnable import RecordingAsyncRunnable
 from erp_lifecycle.runnables.async_runnable import AsyncRunnable
 
 

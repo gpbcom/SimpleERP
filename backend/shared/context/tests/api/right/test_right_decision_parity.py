@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from erp_context.service.policy.policy import Policy
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from tests.api.allow_action_policy.allow_action_policy import AllowActionPolicy
 from tests.api.right.helpers import (
     COMPANY_ID,

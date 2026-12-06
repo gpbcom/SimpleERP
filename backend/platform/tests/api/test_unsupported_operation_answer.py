@@ -7,12 +7,12 @@ import httpx
 
 from erp_models.configuration.platform_config.platform_config import PlatformConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
-from erp_platform.api.app_factory import AppFactory
+from erp_platform.api.app import AppFactory
 from erp_platform.service.health.health import HealthService
 
 
 class TestUnsupportedOperationAnswer:
-    ERROR_CODES_PATH: ClassVar[Path] = Path(__file__).resolve().parents[2] / "conf" / "catalogs" / "error_codes.yaml"
+    ERROR_CODES_PATH: ClassVar[Path] = Path(__file__).resolve().parents[2] / "conf" / "catalogs" / "error-codes.yaml"
     COMPANY_HEADERS: ClassVar[Dict[str, str]] = {"X-Company-Id": "C-12", "X-User-Id": "U-7"}
     BODY_MEMBERS: ClassVar[Set[str]] = {"type", "title", "status", "detail", "code", "action", "reference", "instance"}
 

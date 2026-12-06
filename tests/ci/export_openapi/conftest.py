@@ -37,7 +37,7 @@ class AppFactory:
         api.mkdir(parents=True)
         (folder / "src" / "erp_sample" / "__init__.py").write_text("", encoding="utf-8")
         (api / "__init__.py").write_text("", encoding="utf-8")
-        (api / "app_factory.py").write_text(factory, encoding="utf-8")
+        (api / "app.py").write_text(factory, encoding="utf-8")
         (folder / "conf").mkdir()
         (folder / "conf" / "app.yaml").write_text("Sample éè service\n", encoding="utf-8")
         return folder

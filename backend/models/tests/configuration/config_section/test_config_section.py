@@ -6,7 +6,7 @@ import pytest
 from pydantic import JsonValue, ValidationError
 
 from erp_models.configuration.config_section.exceptions.config_section_exceptions import SEConfigSectionInvalidKey
-from tests.configuration.sample_mail_section.sample_mail_section import SampleMailSection
+from tests.configuration.config_section.sample_mail_section.sample_mail_section import SampleMailSection
 
 
 class TestConfigSection:

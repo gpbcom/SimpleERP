@@ -8,13 +8,13 @@ from typing import Optional
 from fastapi import Request
 
 # First-party imports
-from erp_devops.service.audit.audit import AuditService
-from erp_devops.service.budget.budget import BudgetService
-from erp_devops.service.devops_agent.devops_agent import DevOpsAgentService
-from erp_devops.service.health.health import HealthService
+from erp_devops.service.agent.devops_agent import DevOpsAgentService
+from erp_devops.service.github.user.feature import UserFeatureService
+from erp_devops.service.github.user.ticket.ticket import UserTicketService
+from erp_devops.service.platform.audit import AuditService
+from erp_devops.service.platform.health import HealthService
 from erp_devops.service.request.request import RequestService
-from erp_devops.service.user_feature.user_feature import UserFeatureService
-from erp_devops.service.user_ticket.user_ticket import UserTicketService
+from erp_devops.service.spend.budget import BudgetService
 
 
 def get_logger(request: Request) -> Logger:

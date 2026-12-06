@@ -28,7 +28,7 @@ class TestContractReport:
         assert report.stale is True
         assert report.breaking_changes == [self.CHANGE]
         parsed = ContractReport.model_validate(
-            {"stale": False, "breaking_changes": [{"kind": "path_removed", "location": "#/paths/~1v1~1health"}]}
+            {"stale": False, "breaking_changes": [{"kind": "path-removed", "location": "#/paths/~1v1~1health"}]}
         )
         assert parsed.breaking_changes == [self.CHANGE]
 
@@ -45,10 +45,10 @@ class TestContractReport:
             ("stale", "yes", SEContractReportInvalidStale),
             ("stale", "", SEContractReportInvalidStale),
             ("stale", [], SEContractReportInvalidStale),
-            ("breaking_changes", "path_removed", SEContractReportInvalidBreakingChanges),
+            ("breaking_changes", "path-removed", SEContractReportInvalidBreakingChanges),
             ("breaking_changes", 1, SEContractReportInvalidBreakingChanges),
             ("breaking_changes", True, SEContractReportInvalidBreakingChanges),
-            ("breaking_changes", {"kind": "path_removed"}, SEContractReportInvalidBreakingChanges),
+            ("breaking_changes", {"kind": "path-removed"}, SEContractReportInvalidBreakingChanges),
         ],
     )
     def test_rejects_bad_values(self, name: str, value: JsonValue, error: type[Exception]) -> None:

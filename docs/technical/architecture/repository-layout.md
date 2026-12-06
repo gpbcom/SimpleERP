@@ -134,7 +134,43 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   only that entity's files, each file's name starting with the entity's name. A folder's entity is its name made singular, and an entity folder is
   never named in the plural (`service/customer/`, not `service/customers/`).
   A domain that mixes entities is split into sibling folders. The folders about no entity are listed in
-  `tests/conventions/helpers.py`. In a front end's `api/`, `components/`, `composables/`, `stores/`, `views/` and
+  `tests/conventions/helpers.py`.
+- **Folders grouped by domain** ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md)). The
+  folders of `service/`, `storage/` and the `erp_models` kinds `records/`, `schema/requests/`, `schema/responses/`,
+  `configuration/` and `catalogs/` sit under domain folders, which hold related entities and may hold sub-domain
+  folders. A file is named after its entity without its folders' prefix (`request/triage.py`, not
+  `request/request_triage.py`). An entity folder may hold its own `utils/` for a helper that is not a service class, as
+  `service/health_data_guard/utils/guard.py`. The target groups of `devops` are:
+
+  ```text
+  backend/devops/src/erp_devops/
+    service/
+      github/        the USER tickets (github/user/ticket/), their drafts and the USER features (github/user/feature.py)
+      request/       the request, its triage and its intake
+      agent/         the DevOps agent, the evaluation set builder, the quality and the KPIs
+      spend/         the budget and the cost
+      copy/          the copy and its masker
+      health_data_guard/   the health-data check, in utils/guard.py
+      platform/      the audit, the logs, the health and the configuration
+      bases/ factories/ jobs/ runnables/ exceptions/   the folders about no entity
+    storage/         the same domain groups, with the GitHub issues, advisories and installation tokens under github/
+  erp_models/
+    records/github/user/ticket/ticket.py     the same domain groups in records/, schema/requests/, schema/responses/,
+                                             configuration/ and catalogs/
+  ```
+
+  The exact mapping of every current folder is fixed by the plan of T1.47, which the owner approves.
+- **Kebab case in values and non-Python names** ([D583](../../specs/06-decisions/technical/d583-hyphens-not-underscores-in-values-and-file-names.md)).
+  Enum values, string codes, the keys of `conf/catalogs/` and the message keys of the translation catalogues use hyphens,
+  as do the names of YAML, JSON, template, Markdown, Docker and front-end files (`error-codes.yaml`,
+  `openapi-before.json`). Python modules, packages and identifiers keep snake case. The tests are
+  `tests/conventions/kebab_case/`.
+- **No kind suffix in a file name** ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)).
+  A router is `api/v1/<entity>/<entity>.py`, the application is `api/app.py` (`AppFactory`), and the handlers, the
+  middleware and the factories drop their kind word (`api/exception_handlers/run_problem.py`,
+  `factories/runnable.py`). The class keeps its name. The tests are `tests/conventions/file_names/`.
+
+  In a front end's `api/`, `components/`, `composables/`, `stores/`, `views/` and
   `locales/`, each file sits in an entity sub-folder or in `shared/`, and no two files of one app's `src/` share a name,
   except `index.ts`. The rule is checked by `tests/conventions/entity_folders/test_entity_folders.py`, whose scanner
   `tests/conventions/entity_folders/entity_folder_scanner.py` reads every package of the tree, and by the tests of

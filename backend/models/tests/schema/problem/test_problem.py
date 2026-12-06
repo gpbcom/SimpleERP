@@ -20,11 +20,11 @@ from erp_models.schema.problem.problem import Problem
 
 class TestProblem:
     VALID: Dict[str, JsonValue] = {
-        "title": "errors.access_company_01.title",
+        "title": "errors.access-company-01.title",
         "status": 400,
-        "detail": "errors.access_company_01.why",
+        "detail": "errors.access-company-01.why",
         "code": "ACCESS-COMPANY-01",
-        "action": "errors.access_company_01.action",
+        "action": "errors.access-company-01.action",
         "reference": "ACCESS-COMPANY-01",
     }
 
@@ -53,11 +53,11 @@ class TestProblem:
         problem = Problem.model_validate({**self.VALID, "type": " about:blank ", "instance": " req-123 "})
 
         assert problem.type == "about:blank"
-        assert problem.title == "errors.access_company_01.title"
+        assert problem.title == "errors.access-company-01.title"
         assert problem.status == 400
-        assert problem.detail == "errors.access_company_01.why"
+        assert problem.detail == "errors.access-company-01.why"
         assert problem.code == "ACCESS-COMPANY-01"
-        assert problem.action == "errors.access_company_01.action"
+        assert problem.action == "errors.access-company-01.action"
         assert problem.reference == "ACCESS-COMPANY-01"
         assert problem.instance == "req-123"
 

@@ -19,7 +19,7 @@ const ROLE_BADGES: Record<RoleState, { key: string; tone: Tone }> = {
   Retired: { key: 'retired', tone: 'neutral' },
 }
 const WORKER_STATES: Record<WorkerState, { key: string; tone: Tone }> = {
-  handed_over: { key: 'handedOver', tone: 'success' },
+  'handed-over': { key: 'handedOver', tone: 'success' },
   working: { key: 'working', tone: 'neutral' },
   waiting: { key: 'waiting', tone: 'neutral' },
   stopped: { key: 'stopped', tone: 'error' },

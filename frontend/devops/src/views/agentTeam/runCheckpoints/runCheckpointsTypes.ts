@@ -11,11 +11,11 @@ export const STATE_TONES: Record<string, string> = {
 }
 
 /** The roles that may use the actions of the list: U48, U13 and U47. */
-export const ACTION_ROLES = ['hosting_engineer', 'owner', 'maintainer']
+export const ACTION_ROLES = ['hosting-engineer', 'owner', 'maintainer']
 
 /** The default saved view of each role's workspace (D493). */
 export const DEFAULT_VIEWS: Record<string, string> = {
-  hosting_engineer: 'needs-attention',
+  'hosting-engineer': 'needs-attention',
   owner: 'needs-attention',
   maintainer: 'all',
 }

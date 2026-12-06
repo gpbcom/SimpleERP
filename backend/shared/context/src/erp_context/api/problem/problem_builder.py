@@ -5,7 +5,7 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.exceptions.errors import SEAccessError
 from erp_models.schema.problem.problem import Problem
 

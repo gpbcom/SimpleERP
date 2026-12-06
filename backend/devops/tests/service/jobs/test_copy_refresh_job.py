@@ -7,12 +7,12 @@ from typing import List
 import pytest
 
 from erp_devops.service.copy.exceptions.copy_errors import SECopyRefreshFailedError, SECopyRunBoundToAnotherCompanyError
-from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard
+from erp_devops.service.copy.masker import Masker
+from erp_devops.service.health_data_guard.utils.guard import HealthDataGuard
 from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
-from erp_devops.service.masker.masker import Masker
-from erp_devops.storage.company_source.company_source import CompanySourceRepository
+from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.schema.responses.copy_summary.enums import CopyState
+from erp_models.schema.responses.copy.summary.enums import CopyState
 
 
 class TestCopyRefreshJob:
@@ -110,7 +110,7 @@ class TestCopyRefreshJob:
         text = (copies_dir / "R-2.json").read_text(encoding="utf-8")
         for value in ("Luc Bernard", "luc.bernard@example.fr", "Anne Petit", "PA-1", "CU-9"):
             assert value not in text
-        assert json.loads(text)["state"] == "held_for_person"
+        assert json.loads(text)["state"] == "held-for-person"
 
     async def test_an_unknown_company_fails_and_is_recorded(
         self, copies: CopyRepository, sources: CompanySourceRepository, guard: HealthDataGuard, masker: Masker

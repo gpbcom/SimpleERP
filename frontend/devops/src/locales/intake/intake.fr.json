@@ -73,17 +73,17 @@
         "why": "Quelque chose dans votre saisie a été refusé.",
         "action": "Corriger"
       },
-      "devops_request_01": {
+      "devops-request-01": {
         "title": "Impossible de l'enregistrer tel quel.",
         "why": "Quelque chose dans votre saisie a été refusé. Vérifiez le texte, puis corrigez-le.",
         "action": "Corriger"
       },
-      "devops_intake_01": {
+      "devops-intake-01": {
         "title": "Nous n'avons pas pu l'envoyer.",
         "why": "Le service n'a pas répondu, même après un nouvel essai. Votre saisie est conservée.",
         "action": "Réessayer"
       },
-      "devops_intake_02": {
+      "devops-intake-02": {
         "title": "Nous n'avons pas pu le transmettre.",
         "why": "Le lieu où les signalements sont gardés l'a refusé pour le moment. Votre saisie est conservée.",
         "action": "Réessayer"

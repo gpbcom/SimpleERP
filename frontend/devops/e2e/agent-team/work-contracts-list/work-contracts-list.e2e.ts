@@ -45,8 +45,8 @@ const COLUMNS: Array<[string, string, (row: WorkContract) => string]> = [
 ]
 const VIEWS: Array<[string, string]> = [
   ['all', 'views.all'],
-  ['needs_attention', 'views.needsAttention'],
-  ['recently_changed', 'views.recentlyChanged'],
+  ['needs-attention', 'views.needsAttention'],
+  ['recently-changed', 'views.recentlyChanged'],
 ]
 
 function escaped(value: string): string {

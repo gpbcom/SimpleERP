@@ -55,7 +55,7 @@ class ChangeSelector:
           check read its files too, so a change there must not break them unseen.
         - **A back-end catalogue a front-end project mirrors selects that project** (``FRONTEND_MIRRORS``), when it
           exists: ``frontend/packages/i18n``'s tests read the error and refusal codes of the back end and hold the
-          front-end catalogue to exactly them, so a code added to ``backend/platform/conf/catalogs/error_codes.yaml``,
+          front-end catalogue to exactly them, so a code added to ``backend/platform/conf/catalogs/error-codes.yaml``,
           which selects only its service otherwise, would fail them on the next front-end change instead (T1.39).
         - **Playwright runs only when a front-end image is built** (``e2e``, TKT-6): a change to a front end, to a
           shared front-end package or to a service's committed OpenAPI document, the API every screen calls, or a
@@ -96,9 +96,9 @@ class ChangeSelector:
     )
     REPOSITORY_PREFIXES: ClassVar[Tuple[str, ...]] = ("tests/", ".claude/", ".githooks/", ".github/", "qa/")
     FRONTEND_MIRRORS: ClassVar[Dict[str, str]] = {
-        "backend/models/conf/catalogs/error_codes.yaml": "frontend/packages/i18n",
-        "backend/platform/conf/catalogs/error_codes.yaml": "frontend/packages/i18n",
-        "backend/shared/context/conf/catalogs/refusal_codes.yaml": "frontend/packages/i18n",
+        "backend/models/conf/catalogs/error-codes.yaml": "frontend/packages/i18n",
+        "backend/platform/conf/catalogs/error-codes.yaml": "frontend/packages/i18n",
+        "backend/shared/context/conf/catalogs/refusal-codes.yaml": "frontend/packages/i18n",
     }
     GRAPH_FOLDER: ClassVar[str] = ".graphify"
 

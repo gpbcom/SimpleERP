@@ -6,11 +6,11 @@ from typing import List
 
 import pytest
 
-from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard
-from erp_devops.service.masker.masker import Masker
-from erp_devops.storage.company_source.company_source import CompanySourceRepository
+from erp_devops.service.copy.masker import Masker
+from erp_devops.service.health_data_guard.utils.guard import HealthDataGuard
+from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
+from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
 
 
 @pytest.fixture(autouse=True)
@@ -27,9 +27,9 @@ def source_dir(tmp_path: Path) -> Path:
     folder = tmp_path / "source"
     folder.mkdir()
     fixtures = Path(__file__).resolve().parent / "fixtures" / "companies"
-    shutil.copy(fixtures / "seeded_company.json", folder / "C-laptop-seeded.json")
-    shutil.copy(fixtures / "health_practice.json", folder / "C-laptop-health.json")
-    shutil.copy(fixtures / "unknown_sectors.json", folder / "C-laptop-unknown.json")
+    shutil.copy(fixtures / "seeded-company.json", folder / "C-laptop-seeded.json")
+    shutil.copy(fixtures / "health-practice.json", folder / "C-laptop-health.json")
+    shutil.copy(fixtures / "unknown-sectors.json", folder / "C-laptop-unknown.json")
     return folder
 
 

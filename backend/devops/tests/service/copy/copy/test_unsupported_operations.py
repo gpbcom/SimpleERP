@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 
 from erp_devops.service.copy.copy import CopyService
-from erp_devops.service.masker.masker import Masker
+from erp_devops.service.copy.masker import Masker
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.copies_config.copies_config import CopiesConfig
+from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 

@@ -34,7 +34,7 @@ class ErrorCodeEntry(FrozenErpModel):
         - The fields are not named ``*_key``, which AGENT.md reserves for secret store entries.
     """
 
-    MESSAGE_KEY_PATTERN: ClassVar[str] = r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$"
+    MESSAGE_KEY_PATTERN: ClassVar[str] = r"^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$"
     REFERENCE_PATTERN: ClassVar[str] = r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{2}$"
 
     title: str = Field(description="The translation key of the title.")
@@ -58,7 +58,7 @@ class ErrorCodeEntry(FrozenErpModel):
         if not isinstance(value, str) or re.fullmatch(cls.MESSAGE_KEY_PATTERN, value.strip()) is None:
             raise SEErrorCodeEntryInvalidTitle(
                 f"Invalid title: {value!r}. "  # noqa: E501
-                "Must be a translation key such as errors.site_close_01.title."
+                "Must be a translation key such as errors.site-close-01.title."
             )
         return value.strip()
 
@@ -78,7 +78,7 @@ class ErrorCodeEntry(FrozenErpModel):
         if not isinstance(value, str) or re.fullmatch(cls.MESSAGE_KEY_PATTERN, value.strip()) is None:
             raise SEErrorCodeEntryInvalidWhy(
                 f"Invalid why: {value!r}. "  # noqa: E501
-                "Must be a translation key such as errors.site_close_01.why."
+                "Must be a translation key such as errors.site-close-01.why."
             )
         return value.strip()
 
@@ -98,7 +98,7 @@ class ErrorCodeEntry(FrozenErpModel):
         if not isinstance(value, str) or re.fullmatch(cls.MESSAGE_KEY_PATTERN, value.strip()) is None:
             raise SEErrorCodeEntryInvalidAction(
                 f"Invalid action: {value!r}. "  # noqa: E501
-                "Must be a translation key such as errors.site_close_01.action."
+                "Must be a translation key such as errors.site-close-01.action."
             )
         return value.strip()
 

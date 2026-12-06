@@ -1,10 +1,10 @@
 // Records of S-F25-31 Agent workers: E-F25-20 roles turned into workers of one run (BR-F25-24, E-F25-19).
 
 export type RoleState = 'Active' | 'Suspended' | 'Retired'
-export type WorkerState = 'handed_over' | 'working' | 'waiting' | 'stopped'
+export type WorkerState = 'handed-over' | 'working' | 'waiting' | 'stopped'
 
 export interface Blocker {
-  kind: 'refused_write' | 'failed_check'
+  kind: 'refused-write' | 'failed-check'
   message: string
   path?: string
   check?: string
@@ -118,7 +118,7 @@ export function reviewerWorker(roleState: RoleState = 'Active'): Worker {
 
 export function refusedWrite(): Blocker {
   return {
-    kind: 'refused_write',
+    kind: 'refused-write',
     message: `write to ${REFUSED_WRITE_PATH} refused, owned by Frontend`,
     path: REFUSED_WRITE_PATH,
   }
@@ -128,7 +128,7 @@ export function threeWorkers(roleState: RoleState = 'Active'): Worker[] {
   const backend = writer(ROLE_NAMES.backend, 'T1', 'backend', 31, '0.64', 'working', roleState)
   backend.blockers = [refusedWrite()]
   return [
-    writer(ROLE_NAMES.test, 'T0', 'test-engineer', 18, '0.21', 'handed_over', roleState),
+    writer(ROLE_NAMES.test, 'T0', 'test-engineer', 18, '0.21', 'handed-over', roleState),
     backend,
     writer(ROLE_NAMES.frontend, 'T3', 'frontend', 12, '0.18', 'working', roleState),
   ]
@@ -157,7 +157,7 @@ export function stoppedRun(): WorkersItem {
     worker_state: 'stopped',
     blockers: [
       {
-        kind: 'failed_check',
+        kind: 'failed-check',
         message: 'last check failed',
         check: LAST_CHECK,
         exit_code: LAST_EXIT_CODE,

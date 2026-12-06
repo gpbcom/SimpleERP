@@ -5,9 +5,9 @@ from typing import Dict, List, Optional
 from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
-from erp_devops.api.app_factory import AppFactory
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_devops.api.app import AppFactory
+from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.platform.store_config.store_config import StoreConfig
 
 REPOSITORY = "gpbcom/SimpleERP"
 OTHER_CUSTOMER = "customer-b"
@@ -43,7 +43,7 @@ def a_run(
         "output_tokens": 4200,
         "cost_usd": 0.42,
         "reads": reads if reads is not None else [{"target": "repository", "reference": "src/app.py"}],
-        "writes": writes if writes is not None else [{"kind": "pull_request", "reference": "pr-77"}],
+        "writes": writes if writes is not None else [{"kind": "pull-request", "reference": "pr-77"}],
     }
 
 

@@ -104,7 +104,7 @@ test.describe('S-F25-08 Reproduce', () => {
   })
 
   test('Empty says that no reproduction is running when the API answers 404', async ({ page }) => {
-    await stubWork(page, API, { status: 404, body: problem(404, 'not_found') })
+    await stubWork(page, API, { status: 404, body: problem(404, 'not-found') })
     await page.goto(ROUTE)
     await expectState(page, 's-f25-08', 'empty')
     if (isEnglish()) await expect(page.getByText('No reproduction running')).toBeVisible()

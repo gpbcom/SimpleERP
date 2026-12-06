@@ -14,7 +14,7 @@ from tests.ci.detect_changes.helpers import (
 
 I18N = "frontend/packages/i18n"
 PLATFORM = "backend/platform"
-PLATFORM_ERRORS = f"{PLATFORM}/conf/catalogs/error_codes.yaml"
+PLATFORM_ERRORS = f"{PLATFORM}/conf/catalogs/error-codes.yaml"
 
 
 def write_mirror(root: Path) -> None:

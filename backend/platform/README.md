@@ -101,7 +101,7 @@ The tickets that built it are [T0.14](../../docs/tickets/T0.14/TICKET.md) and
 | `PLATFORM-REQUEST-01` | 422 | The request is not valid |
 | `PLATFORM-INTERNAL-01` | 500 | An unexpected failure, reported without its cause |
 
-The codes and their message keys are in [`conf/catalogs/error_codes.yaml`](conf/catalogs/error_codes.yaml).
+The codes and their message keys are in [`conf/catalogs/error-codes.yaml`](conf/catalogs/error-codes.yaml).
 
 ## ⚙️ How it works
 
@@ -111,14 +111,14 @@ flowchart TD
     AF -->|reads| CONF[conf/app.yaml and logger.yaml]
     AF -->|validates into| PC[PlatformConfig, erp_models]
     AF --> AB[AppFactory.build]
-    AB --> HR[api/v1/health.py, GET /v1/health]
+    AB --> HR[api/v1/health/health.py, GET /v1/health]
     AB --> PH[ProblemHandler]
     AB --> OH[OperationNotSupportedHandler, erp_context]
     AB --> MW[CompanyContextMiddleware, erp_context]
     HR -->|Depends get_health_service| HS[HealthService]
     PH -->|built with app.state.problem_service| PS[ProblemService]
     PS --> PR[ProblemRepository]
-    PR --> YAML[(error_codes.yaml)]
+    PR --> YAML[(error-codes.yaml)]
     CS[ContractService] --> CR[ContractRepository]
     CR --> JSON[(openapi.json)]
     HS -.->|returns| HSM[HealthStatus, erp_models]
@@ -130,22 +130,22 @@ Each layer calls only the one below it: `api` calls `service`, and `service` cal
 are not in this service: they are the shared contracts of [`erp_models`](../models/README.md), which `api`, `service`
 and `storage` all import. `api` never imports `storage`.
 
-1. **Start.** uvicorn calls [`AppFactory.create`](src/erp_platform/api/app_factory.py), which sets up the logs, reads
+1. **Start.** uvicorn calls [`AppFactory.create`](src/erp_platform/api/app.py), which sets up the logs, reads
    `conf/app.yaml` with the environment overrides, validates it into a
    [`PlatformConfig`](../models/src/erp_models/configuration/platform_config/platform_config.py) of `erp_models` and hands it to `build`.
    An invalid configuration raises its own exception before the application exists, so uvicorn exits without serving.
-2. **Build.** [`AppFactory.build`](src/erp_platform/api/app_factory.py) creates the `FastAPI` application, builds the
+2. **Build.** [`AppFactory.build`](src/erp_platform/api/app.py) creates the `FastAPI` application, builds the
    three services and stores them on `app.state`, includes the router of [`api/v1/`](src/erp_platform/api/v1/),
    registers the problem handler and the 405 handler of an unsupported operation, and adds the company-context
    middleware with the configured public paths.
 3. **Providers.** [`api/dependencies.py`](src/erp_platform/api/dependencies.py) holds the `get_<x>` providers that
    read the services and the logger from `app.state`: `get_health_service`, `get_problem_service`,
-   `get_contract_service` and `get_logger`. Only the endpoint of `api/v1/health.py` uses them, `get_health_service` and `get_logger` through `Depends`. No handler uses a provider, and nothing calls `get_problem_service` or `get_contract_service` yet.
-4. **Health.** The router of [`api/v1/health.py`](src/erp_platform/api/v1/health.py), with its own `/v1/health`
+   `get_contract_service` and `get_logger`. Only the endpoint of `api/v1/health/health.py` uses them, `get_health_service` and `get_logger` through `Depends`. No handler uses a provider, and nothing calls `get_problem_service` or `get_contract_service` yet.
+4. **Health.** The router of [`api/v1/health/health.py`](src/erp_platform/api/v1/health/health.py), with its own `/v1/health`
    prefix and its `Health` tag, serves `GET /v1/health`. Its endpoint calls `get(None)` on the
    [`HealthService`](src/erp_platform/service/health/health.py), which answers a
    [`HealthStatus`](../models/src/erp_models/schema/health_status/health_status.py) of `{"status": "ok"}`.
-5. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem_handler.py), registered once by the
+5. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem.py), registered once by the
    factory, turns an unknown path, a wrong method, an invalid request or any other failure into a
    [`ProblemDetails`](../models/src/erp_models/schema/problem/problem_details.py), built by `problem` on the
    [`ProblemService`](src/erp_platform/service/problem/problem.py) from a code. The code is looked up in the
@@ -154,7 +154,7 @@ and `storage` all import. `api` never imports `storage`.
 6. **Unsupported operations.** When an entity is asked for an operation it does not support, `SEOperationNotSupportedError`
    is raised, and the factory has registered the `OperationNotSupportedHandler` of `erp_context` for it. That handler
    answers 405 in problem+json with the `OPERATION-NOT-SUPPORTED-01` entry of
-   [`error_codes.yaml`](conf/catalogs/error_codes.yaml).
+   [`error-codes.yaml`](conf/catalogs/error-codes.yaml).
 7. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract.py) reads the committed
    document through the [`ContractRepository`](src/erp_platform/storage/contract/contract.py), says it is
    stale when it differs from the live one by JSON equality, and, given a baseline, compares the two with its private
@@ -195,13 +195,13 @@ backend/platform/
 ├── conf/
 │   ├── app.yaml                  # Every default of the configuration
 │   ├── logger.yaml               # Coloured console and rotating file in logs/
-│   └── catalogs/error_codes.yaml # The error-code catalogue
+│   └── catalogs/error-codes.yaml # The error-code catalogue
 ├── src/erp_platform/
 │   ├── api/                      # The application, its providers and its handlers
-│   │   ├── app_factory.py        # AppFactory: builds the FastAPI application
+│   │   ├── app.py               # AppFactory: create() and build() the FastAPI application
 │   │   ├── dependencies.py       # The get_<x> providers read from app.state
-│   │   ├── exception_handlers/   # ProblemHandler, the problem+json answers
-│   │   └── v1/health.py          # GET /v1/health, its router
+│   │   ├── exception_handlers/   # problem.py: ProblemHandler, the problem+json answers
+│   │   └── v1/health/health.py   # GET /v1/health, its router
 │   ├── service/                  # One service per entity, on BaseService
 │   │   ├── contract/             # ContractService: check, with its comparison as private methods
 │   │   ├── health/               # HealthService: get(None) answers the health status
@@ -223,7 +223,7 @@ The models of the service are in [`erp_models`](../models/README.md), not here: 
 | Key | Default | Holds |
 | --- | --- | --- |
 | `public_paths` | `/v1/health` | The paths that need no company |
-| `error_codes_path` | `conf/catalogs/error_codes.yaml` | The catalogue of error codes |
+| `error_codes_path` | `conf/catalogs/error-codes.yaml` | The catalogue of error codes |
 
 Each key can be overridden by an environment variable with the prefix `ERP`, read through the configuration library
 of [`backend/shared/config`](../shared/config/README.md). [`conf/logger.yaml`](conf/logger.yaml) configures the
@@ -238,7 +238,7 @@ From `backend/platform/`, uvicorn serves the application factory:
 
 ```bash
 cd backend/platform
-uv run --package platform uvicorn --factory erp_platform.api.app_factory:AppFactory.create --port 8000
+uv run --package platform uvicorn --factory erp_platform.api.app:AppFactory.create --port 8000
 curl http://localhost:8000/v1/health
 ```
 

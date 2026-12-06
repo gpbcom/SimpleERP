@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import ClassVar, Dict, List, Tuple
+from typing import ClassVar, Dict, FrozenSet, List, Tuple
 
 import pytest
 
+from tests.conventions.helpers import DOMAIN_AREAS
 from tests.conventions.service_entities import service_entity_scanner as scanner_module
 from tests.conventions.service_entities.service_entity_scanner import ServiceEntityScanner
 
 SRC = "backend/sales/src/erp_sales"
+DEVOPS = "backend/devops/src/erp_devops"
 
 
 class TestServiceEntityScanner:
@@ -176,6 +178,99 @@ class TestServiceEntityScanner:
         listed[f"{SRC}/service/costs"] = "Costs are about no entity."
         root = self.build(tmp_path, self.entities("service", ["cost", "costs"]))
         assert ServiceEntityScanner(root).twin_entity_folders() == []
+
+    def areas(self, layer: str) -> Dict[str, FrozenSet[str]]:
+        return {f"{SRC}/{layer}": frozenset({"github", "request", "agent", "spend", "copy"})}
+
+    def test_a_domain_folder_beside_its_triage_twin_is_reported(self, tmp_path: Path) -> None:
+        files = {
+            f"{SRC}/service/request/request.py": "class RequestService: ...\n",
+            f"{SRC}/service/request_triage/request_triage.py": "class RequestTriageService: ...\n",
+        }
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), self.areas("service"))
+        assert scanner.twin_entity_folders() == [f"{SRC}/service: request/ and request_triage/"]
+
+    def test_a_folder_beside_a_file_of_the_same_entity_is_reported(self, tmp_path: Path) -> None:
+        files = {
+            f"{SRC}/service/github/user/ticket/ticket.py": "class TicketService: ...\n",
+            f"{SRC}/service/github/user/ticket.py": "class TicketService: ...\n",
+        }
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), self.areas("service"))
+        assert scanner.twin_entity_folders() == [f"{SRC}/service/github/user: ticket.py and ticket/"]
+
+    def test_the_decided_service_tree_passes(self, tmp_path: Path) -> None:
+        files = {
+            f"{SRC}/service/github/user/ticket/ticket.py": "class TicketService: ...\n",
+            f"{SRC}/service/github/user/feature.py": "class FeatureService: ...\n",
+            f"{SRC}/service/spend/budget.py": "class BudgetService: ...\n",
+            f"{SRC}/service/spend/cost.py": "class CostService: ...\n",
+            f"{SRC}/service/agent/devops_agent.py": "class DevopsAgentService: ...\n",
+            f"{SRC}/service/agent/quality.py": "class QualityService: ...\n",
+            f"{SRC}/service/health_data_guard/utils/guard.py": "class Guard: ...\n",
+            f"{SRC}/service/health_data_guard/__init__.py": "",
+            f"{SRC}/service/request/request.py": "class RequestService: ...\n",
+        }
+        areas = {f"{SRC}/service": frozenset({"github", "request", "agent", "spend", "health_data_guard"})}
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), areas)
+        assert scanner.twin_entity_folders() == []
+        assert scanner.entity_class_counts() == []
+
+    def test_the_decided_storage_tree_passes(self, tmp_path: Path) -> None:
+        files = {
+            f"{SRC}/storage/copy/copy.py": "class CopyRepository: ...\n",
+            f"{SRC}/storage/copy/company_source.py": "class CompanySourceRepository: ...\n",
+        }
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), self.areas("storage"))
+        assert scanner.twin_entity_folders() == []
+        assert scanner.entity_class_counts() == []
+
+    def test_a_domain_folder_holding_several_services_and_helpers_passes(self, tmp_path: Path) -> None:
+        files = {
+            f"{SRC}/service/agent/devops_agent.py": "class DevopsAgentService: ...\n",
+            f"{SRC}/service/agent/quality.py": "class QualityService: ...\n",
+            f"{SRC}/service/agent/kpi_calculator.py": "class KpiCalculator: ...\n",
+            f"{SRC}/service/copy/masker.py": "class Masker: ...\n",
+            f"{SRC}/service/copy/copy.py": "class CopyService: ...\n",
+        }
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), self.areas("service"))
+        assert scanner.entity_class_counts() == []
+
+    def test_a_file_defining_two_services_inside_an_area_is_reported(self, tmp_path: Path) -> None:
+        files = {
+            f"{SRC}/service/agent/agents.py": "class AgentService: ...\nclass QualityService: ...\n",
+            f"{SRC}/service/agent/exceptions/errors.py": "class AService: ...\nclass BService: ...\n",
+        }
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), self.areas("service"))
+        assert scanner.entity_class_counts() == [f"{SRC}/service/agent/agents.py: 2 Service classes"]
+
+    def test_a_file_defining_two_repositories_inside_an_area_is_reported(self, tmp_path: Path) -> None:
+        files = {f"{SRC}/storage/copy/copy.py": "class ARepository: ...\nclass BRepository: ...\n"}
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), self.areas("storage"))
+        assert scanner.entity_class_counts() == [f"{SRC}/storage/copy/copy.py: 2 Repository classes"]
+
+    def test_a_folder_outside_the_areas_keeps_the_d580_rules(self, tmp_path: Path) -> None:
+        files = {
+            f"{SRC}/service/budgets/budget.py": "class BudgetService: ...\n",
+            f"{SRC}/service/budgets/extra.py": "class ExtraService: ...\n",
+            f"{SRC}/service/cost/cost.py": "class CostService: ...\n",
+            f"{SRC}/service/costs/costs.py": "class CostsService: ...\n",
+        }
+        scanner = ServiceEntityScanner(self.build(tmp_path, files), self.areas("storage"))
+        assert scanner.twin_entity_folders() == [f"{SRC}/service: cost/ and costs/"]
+        assert scanner.entity_class_counts() == [f"{SRC}/service/budgets: 2 Service classes"]
+
+    def test_the_default_areas_are_the_domain_areas(self, tmp_path: Path) -> None:
+        files = {
+            f"{DEVOPS}/service/request/request.py": "class RequestService: ...\n",
+            f"{DEVOPS}/service/request_triage/request_triage.py": "class RequestTriageService: ...\n",
+            f"{DEVOPS}/service/agent/agents.py": "class AService: ...\nclass BService: ...\n",
+            "backend/devops/Dockerfile": "FROM scratch\n",
+            f"{DEVOPS}/__init__.py": "",
+        }
+        scanner = ServiceEntityScanner(self.build(tmp_path, files))
+        assert "backend/devops/src/erp_devops/service" in DOMAIN_AREAS
+        assert scanner.twin_entity_folders() == [f"{DEVOPS}/service: request/ and request_triage/"]
+        assert scanner.entity_class_counts() == [f"{DEVOPS}/service/agent/agents.py: 2 Service classes"]
 
     def test_a_package_holding_only_an_init_file_is_reported(self, tmp_path: Path) -> None:
         files = {**self.entity("service", "budgets"), f"{SRC}/service/budgets/helpers/__init__.py": ""}

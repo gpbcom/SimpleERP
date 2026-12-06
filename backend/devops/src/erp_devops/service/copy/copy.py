@@ -11,19 +11,19 @@ from pydantic import JsonValue
 # First-party imports
 from erp_devops.service.bases.base import BaseService
 from erp_devops.service.copy.exceptions import SECopyNotFoundError, SECopyReadRefusedError
-from erp_devops.service.factories.copy_refresh_job_factory import CopyRefreshJobFactory
-from erp_devops.service.health_data_guard.health_data_guard import HealthDataGuard
-from erp_devops.service.masker.masker import Masker
-from erp_devops.storage.company_source.company_source import CompanySourceRepository
+from erp_devops.service.copy.masker import Masker
+from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
+from erp_devops.service.health_data_guard.utils.guard import HealthDataGuard
+from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
-from erp_models.configuration.copies_config.copies_config import CopiesConfig
+from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
+from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 from erp_models.paging.list_page.list_page import ListPage
-from erp_models.records.copy_read.copy_read import CopyRead
-from erp_models.records.copy_read.enums import CopyTool, ReadOutcome
-from erp_models.records.masked_copy.masked_copy import MaskedCopy
-from erp_models.schema.responses.copy_summary.enums import CopyState
+from erp_models.records.copy.masked_copy.masked_copy import MaskedCopy
+from erp_models.records.copy.read.enums import CopyTool, ReadOutcome
+from erp_models.records.copy.read.read import CopyRead
+from erp_models.schema.responses.copy.summary.enums import CopyState
 
 
 class CopyService(BaseService[JsonValue, str, NoPayload, NoPayload, NoPayload]):

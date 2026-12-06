@@ -66,7 +66,7 @@ function onToggle(permission: AgentPermission, event: Event): void {
             :disabled="readOnly || offline"
             @change="onToggle(permission, $event)"
           >
-          <span>{{ t(`agentRun.agentRights.permission.${permission}`) }}</span>
+          <span>{{ t(`agentRun.agentRights.permission.${permission.replaceAll('_', '-')}`) }}</span>
         </label>
         <p
           v-if="refused[permission]"

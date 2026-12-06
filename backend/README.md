@@ -145,7 +145,7 @@ The dependencies point one way, down to the contracts:
    ([AGENT.md](../AGENT.md)).
 4. **Layers inside a service.** `api` calls `service`, `service` calls `storage`, and all three import the service's
    own `models`. The tests of [`tests/conventions/`](../tests/conventions/) fail on any other import.
-5. **One application each.** A service is a regular FastAPI application: `api/app_factory.py` holds
+5. **One application each.** A service is a regular FastAPI application: `api/app.py` holds
    `AppFactory.create()`, which reads `conf/app.yaml`, configures the logs from `conf/logger.yaml` and returns the
    application, and uvicorn serves it with `--factory`. There is no `cli`, no `__main__.py` and no console script in
    any package of `backend/`.
@@ -199,7 +199,7 @@ backend/
 ```bash
 uv sync --locked
 cd backend/platform
-uv run --package platform uvicorn --factory erp_platform.api.app_factory:AppFactory.create --port 8000
+uv run --package platform uvicorn --factory erp_platform.api.app:AppFactory.create --port 8000
 curl http://localhost:8000/v1/health
 ```
 
@@ -207,7 +207,7 @@ The closed `devops` service is served the same way, from its own folder:
 
 ```bash
 cd backend/devops
-uv run --package devops uvicorn --factory erp_devops.api.app_factory:AppFactory.create --port 8001
+uv run --package devops uvicorn --factory erp_devops.api.app:AppFactory.create --port 8001
 ```
 
 ## ✅ Testing

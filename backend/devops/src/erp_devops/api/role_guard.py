@@ -26,7 +26,7 @@ class RoleGuard:
 
     HEADER: ClassVar[str] = "X-SimpleERP-Role"
     MAINTAINER: ClassVar[str] = "maintainer"
-    HOSTING_ENGINEER: ClassVar[str] = "hosting_engineer"
+    HOSTING_ENGINEER: ClassVar[str] = "hosting-engineer"
     OWNER: ClassVar[str] = "owner"
 
     def __init__(self, allowed: Tuple[str, ...], logger: Optional[Logger] = None) -> None:

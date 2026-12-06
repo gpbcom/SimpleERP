@@ -19,12 +19,12 @@ class TestEnums:
 
     def test_its_members_and_values_are_exactly_the_specified_ones(self) -> None:
         expected: Dict[str, str] = {
-            "PATH_REMOVED": "path_removed",
-            "OPERATION_REMOVED": "operation_removed",
-            "PARAMETER_REMOVED": "parameter_removed",
-            "SCHEMA_REMOVED": "schema_removed",
-            "PROPERTY_REMOVED": "property_removed",
-            "TYPE_CHANGED": "type_changed",
+            "PATH_REMOVED": "path-removed",
+            "OPERATION_REMOVED": "operation-removed",
+            "PARAMETER_REMOVED": "parameter-removed",
+            "SCHEMA_REMOVED": "schema-removed",
+            "PROPERTY_REMOVED": "property-removed",
+            "TYPE_CHANGED": "type-changed",
         }
         assert {member.name: member.value for member in ContractChangeKind} == expected
 

@@ -18,9 +18,9 @@ from erp_models.exceptions import SEInvalidModelException
 
 class TestErrorCodeEntry:
     VALID: Dict[str, str] = {
-        "title": "errors.site_close_01.title",
-        "why": "errors.site_close_01.why",
-        "action": "errors.site_close_01.action",
+        "title": "errors.site-close-01.title",
+        "why": "errors.site-close-01.why",
+        "action": "errors.site-close-01.action",
         "reference": "SITE-CLOSE-01",
     }
 
@@ -41,15 +41,15 @@ class TestErrorCodeEntry:
 
     def test_full_valid_construction(self) -> None:
         entry = ErrorCodeEntry(
-            title="  errors.site_close_01.title  ",
-            why=" errors.site_close_01.why ",
-            action="errors.site_close_01.action ",
+            title="  errors.site-close-01.title  ",
+            why=" errors.site-close-01.why ",
+            action="errors.site-close-01.action ",
             reference="  SITE-CLOSE-01 ",
         )
 
-        assert entry.title == "errors.site_close_01.title"
-        assert entry.why == "errors.site_close_01.why"
-        assert entry.action == "errors.site_close_01.action"
+        assert entry.title == "errors.site-close-01.title"
+        assert entry.why == "errors.site-close-01.why"
+        assert entry.action == "errors.site-close-01.action"
         assert entry.reference == "SITE-CLOSE-01"
 
     @pytest.mark.parametrize("name", ["title", "why", "action", "reference"])
@@ -68,8 +68,8 @@ class TestErrorCodeEntry:
             12,
             True,
             ["errors.a.title"],
-            "Errors.site_close_01.title",
-            "errors.Site_close.title",
+            "Errors.site-close-01.title",
+            "errors.Site-close.title",
             "errors site.title",
             "errors.site close.title",
             "title",

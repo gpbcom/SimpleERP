@@ -37,7 +37,7 @@ const code = computed(() => {
   return typeof value === 'string' ? value : undefined
 })
 const errorTitle = computed(() => {
-  const key = `intake.errors.${(code.value ?? '').toLowerCase().replace(/-/g, '_')}.title`
+  const key = `intake.errors.${(code.value ?? '').toLowerCase()}.title`
   const label = t(key)
   return label === key ? t('userTicket.error.unavailable') : label
 })

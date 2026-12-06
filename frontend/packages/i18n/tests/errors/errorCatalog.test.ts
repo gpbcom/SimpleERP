@@ -23,10 +23,10 @@ interface RefusalEntry {
 
 const ROOT = resolve(__dirname, '../../../../..');
 const CODES_PATHS = [
-  'backend/models/conf/catalogs/error_codes.yaml',
-  'backend/platform/conf/catalogs/error_codes.yaml',
+  'backend/models/conf/catalogs/error-codes.yaml',
+  'backend/platform/conf/catalogs/error-codes.yaml',
 ];
-const REFUSALS_PATH = 'backend/shared/context/conf/catalogs/refusal_codes.yaml';
+const REFUSALS_PATH = 'backend/shared/context/conf/catalogs/refusal-codes.yaml';
 
 function read<T>(path: string): T {
   return parse(readFileSync(resolve(ROOT, path), 'utf-8')) as T;

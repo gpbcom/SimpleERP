@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Dict, Optional
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
-SOURCE_FILE = "backend/platform/src/erp_platform/api/app_factory.py"
+SOURCE_FILE = "backend/platform/src/erp_platform/api/app.py"
 
 
 def agpl_root() -> Optional[Path]:

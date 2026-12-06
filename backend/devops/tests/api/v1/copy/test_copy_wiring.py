@@ -8,10 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
-from erp_devops.api.app_factory import AppFactory
-from erp_models.configuration.copies_config.copies_config import CopiesConfig
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_devops.api.app import AppFactory
+from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
+from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.platform.store_config.store_config import StoreConfig
 
 
 class TestCopiesWiring:
@@ -83,5 +83,5 @@ class TestCopiesWiring:
 
     def test_a_health_company_is_held_and_has_no_mcp_config(self, app_client: TestClient) -> None:
         refreshed = app_client.post("/v1/copies", json={"run_id": "run-2", "company_id": "C-laptop-health"})
-        assert refreshed.json()["state"] == "held_for_person"
+        assert refreshed.json()["state"] == "held-for-person"
         assert app_client.get("/v1/copies/run-2/mcp-config").status_code == 409

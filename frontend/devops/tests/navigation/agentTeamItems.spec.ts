@@ -11,16 +11,16 @@ import { routes } from '../../src/router/routes'
 import AppShell from '../../src/shell/AppShell.vue'
 
 const ENTRIES: Array<{ href: string; label: string; roles: string[] }> = [
-  { href: '/agent-team/runs', label: 'agentTeam.navigation.runResume', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+  { href: '/agent-team/runs', label: 'agentTeam.navigation.runResume', roles: ['hosting-engineer', 'maintainer', 'owner'] },
   { href: '/agent-team/approvals', label: 'agentTeam.navigation.contractApproval', roles: ['maintainer'] },
   { href: '/agent-team/work-contracts', label: 'agentTeam.navigation.workContracts', roles: ['maintainer'] },
-  { href: '/agent-team/agent-roles', label: 'agentTeam.navigation.agentRoles', roles: ['maintainer', 'hosting_engineer'] },
+  { href: '/agent-team/agent-roles', label: 'agentTeam.navigation.agentRoles', roles: ['maintainer', 'hosting-engineer'] },
   { href: '/agent-team/worker-handoffs', label: 'agentTeam.navigation.workerHandoffs', roles: ['maintainer'] },
   { href: '/agent-team/verifications', label: 'agentTeam.navigation.verifications', roles: ['maintainer'] },
-  { href: '/agent-team/run-checkpoints', label: 'agentTeam.navigation.runCheckpoints', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+  { href: '/agent-team/run-checkpoints', label: 'agentTeam.navigation.runCheckpoints', roles: ['hosting-engineer', 'maintainer', 'owner'] },
 ]
 
-const ROLES = ['maintainer', 'hosting_engineer', 'owner', 'customer']
+const ROLES = ['maintainer', 'hosting-engineer', 'owner', 'customer']
 
 async function sidebarFor(role: string): Promise<string[]> {
   vi.stubGlobal(

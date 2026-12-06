@@ -17,8 +17,8 @@ flowchart LR
     Repository -. subclasses .-> BaseRepository["erp_entities.storage.base<br/>BaseRepository"]
 ```
 
-- A product file is named after its entity or its action, never after its layer: `service/customers/customers.py`
-  holds `CustomerService`, and `storage/customers/customers.py` holds `CustomerRepository`
+- A product file is named after its entity or its action, never after its layer: `service/customer/customer.py`
+  holds `CustomerService`, and `storage/customer/customer.py` holds `CustomerRepository`
   ([D579](../../specs/06-decisions/technical/d579-product-file-names-name-the-entity-not-the-layer.md)). The class keeps
   its `Service` or `Repository` suffix, so the file name does not repeat the layer.
 - The rule is checked by `ENTITY_NAMED_FILES` of `tests/conventions/helpers.py`, which lists the four files that
@@ -35,6 +35,12 @@ flowchart LR
 - An entity is a resource of the API. One `service/<entity>/<entity>.py` holds one `<Entity>Service`, and one
   `storage/<entity>/<entity>.py` holds one `<Entity>Repository`, for each entity that has stored data. An entity with no
   stored data has no repository.
+- The folders of `service/` and `storage/` are grouped by domain, and a file is named after its entity without its
+  folders' prefix: `service/github/user/ticket/ticket.py` holds the USER ticket, and `service/request/triage.py` holds
+  the triage of a request ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md)).
+- No file name ends in a kind word: `api/app.py` holds `AppFactory`, `api/v1/budget/budget.py` holds the router of the
+  budget, and `api/exception_handlers/run_problem.py` holds `RunProblemHandler`
+  ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)).
 - Each entity folder holds nothing else but its `exceptions/`. `service/exceptions/` and `storage/exceptions/` hold the
   error families several entities share, and `service/factories/` and `service/jobs/` hold the runnables. A service
   package holds only `api/`, `service/`, `storage/` and `utils/`

@@ -12,11 +12,11 @@
         "contents": "Contenu",
         "deploy": "Déploiement",
         "issues": "Tickets",
-        "masked_copy_read": "Lecture de la copie masquée",
+        "masked-copy-read": "Lecture de la copie masquée",
         "merge": "Fusion",
-        "pull_requests": "Pull requests",
-        "remove_approval_label": "Retrait de l'étiquette d'approbation",
-        "set_ready": "Passage à Prêt"
+        "pull-requests": "Pull requests",
+        "remove-approval-label": "Retrait de l'étiquette d'approbation",
+        "set-ready": "Passage à Prêt"
       },
       "audit": {
         "title": "Journal d'audit",
@@ -25,11 +25,11 @@
         "next": "Page suivante",
         "none": "Aucune entrée d'audit",
         "kinds": {
-          "run_recorded": "Exécution enregistrée",
+          "run-recorded": "Exécution enregistrée",
           "read": "Lecture",
           "write": "Écriture",
-          "right_changed": "Droit modifié",
-          "right_refused": "Droit refusé"
+          "right-changed": "Droit modifié",
+          "right-refused": "Droit refusé"
         },
         "decision": {
           "allowed": "Autorisé",

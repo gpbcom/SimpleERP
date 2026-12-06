@@ -35,8 +35,8 @@
         "retired": "Retired"
       },
       "kinds": {
-        "refused_write": "Refused write",
-        "failed_check": "Failed check"
+        "refused-write": "Refused write",
+        "failed-check": "Failed check"
       },
       "states": {
         "handedOver": "Handed over",

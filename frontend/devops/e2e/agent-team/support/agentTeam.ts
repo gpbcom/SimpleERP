@@ -13,7 +13,7 @@ export const PHONE = { width: 390, height: 844 } as const
 
 const ROLES: Record<Persona, string[]> = {
   U47: ['maintainer'],
-  U48: ['hosting_engineer'],
+  U48: ['hosting-engineer'],
   U13: ['owner'],
 }
 

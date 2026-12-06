@@ -35,8 +35,8 @@
         "retired": "Retiré"
       },
       "kinds": {
-        "refused_write": "Écriture refusée",
-        "failed_check": "Contrôle échoué"
+        "refused-write": "Écriture refusée",
+        "failed-check": "Contrôle échoué"
       },
       "states": {
         "handedOver": "Transmis",

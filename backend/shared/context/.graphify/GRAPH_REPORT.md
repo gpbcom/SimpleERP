@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- company_context_middleware.py
+- api/company_context/company_context.py
 - CompanyContextMiddleware
 - ProblemResponse
 - rights.py
@@ -32,22 +32,22 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `CompanyContextMiddleware` --uses--> `ProblemBuilder`  [INFERRED]
-  src/erp_context/api/company_context/company_context_middleware.py → src/erp_context/api/problem/problem_builder.py
+  src/erp_context/api/company_context/company_context.py → src/erp_context/api/problem/problem_builder.py
 - `CompanyContextMiddleware` --uses--> `ProblemResponse`  [INFERRED]
-  src/erp_context/api/company_context/company_context_middleware.py → src/erp_context/api/problem/problem.py
+  src/erp_context/api/company_context/company_context.py → src/erp_context/api/problem/problem.py
 - `CompanyContextMiddleware` --uses--> `CompanyContextService`  [INFERRED]
-  src/erp_context/api/company_context/company_context_middleware.py → src/erp_context/service/company_context/company_context.py
+  src/erp_context/api/company_context/company_context.py → src/erp_context/service/company_context/company_context.py
 - `OperationNotSupportedHandler` --uses--> `CompanyContextService`  [INFERRED]
-  src/erp_context/api/operation_not_supported_handler/operation_not_supported_handler.py → src/erp_context/service/company_context/company_context.py
+  src/erp_context/api/operation_not_supported/operation_not_supported.py → src/erp_context/service/company_context/company_context.py
 - `RefusalHandler` --uses--> `ProblemResponse`  [INFERRED]
-  src/erp_context/api/refusal_handler/refusal_handler.py → src/erp_context/api/problem/problem.py
+  src/erp_context/api/refusal/refusal.py → src/erp_context/api/problem/problem.py
 
 ## Import Cycles
 - None detected.
 
 ## Communities (21 total, 19 thin omitted)
 
-### Community 0 - "company_context_middleware.py"
+### Community 0 - "api/company_context/company_context.py"
 Cohesion: 0.10
 Nodes (3): ProblemBuilder, RefusalHandler, RequestContextStore
 
@@ -61,11 +61,11 @@ Nodes (8): entries, action_key, code, reason, reference, status, title_key, why_
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CompanyContextService` connect `CompanyContextService` to `company_context_middleware.py`, `CompanyContextMiddleware`, `.bind`, `ProblemResponse`?**
+- **Why does `CompanyContextService` connect `CompanyContextService` to `api/company_context/company_context.py`, `CompanyContextMiddleware`, `.bind`, `ProblemResponse`?**
   _High betweenness centrality (0.332) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `CompanyContextService` (e.g. with `CompanyContextMiddleware` and `OperationNotSupportedHandler`) actually correct?**
   _`CompanyContextService` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **Should `company_context_middleware.py` be split into smaller, more focused modules?**
+- **Should `api/company_context/company_context.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10252100840336134 - nodes in this community are weakly interconnected._
 - **Why does `RightsService` connect `RightsService` to `rights.py`, `CompanyContextService`?**
   _High betweenness centrality (0.168) - this node is a cross-community bridge._
@@ -73,5 +73,5 @@ _Questions this graph is uniquely positioned to answer:_
   _`ProblemResponse` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `CompanyContextMiddleware` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `CompanyContextMiddleware` connect `CompanyContextMiddleware` to `company_context_middleware.py`, `ProblemResponse`, `CompanyContextService`?**
+- **Why does `CompanyContextMiddleware` connect `CompanyContextMiddleware` to `api/company_context/company_context.py`, `ProblemResponse`, `CompanyContextService`?**
   _High betweenness centrality (0.126) - this node is a cross-community bridge._

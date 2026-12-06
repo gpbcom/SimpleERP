@@ -29,7 +29,7 @@ class PlatformConfig(ConfigSection):
         default_factory=lambda: ["/v1/health"], description="The paths served without a bearer token."
     )
     error_codes_path: str = Field(
-        default="conf/catalogs/error_codes.yaml",
+        default="conf/catalogs/error-codes.yaml",
         description="The error catalogue file, relative to the working folder.",
     )
 

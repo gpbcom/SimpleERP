@@ -7,11 +7,11 @@ from typing import Dict, List, Optional
 
 from fastapi import FastAPI
 
-from erp_context.api.company_context.company_context_middleware import CompanyContextMiddleware
+from erp_context.api.company_context.company_context import CompanyContextMiddleware
 from erp_context.api.problem.problem_builder import ProblemBuilder
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.configuration.context_config.context_config import ContextConfig
 
 COMPANY_HEADER = "X-Company-Id"
@@ -24,7 +24,7 @@ LOGGER_NAME = "erp_context.tests.middleware"
 
 
 def catalog_path() -> Path:
-    return Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal_codes.yaml"
+    return Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal-codes.yaml"
 
 
 def load_catalog() -> RefusalCatalog:

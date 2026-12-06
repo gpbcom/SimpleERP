@@ -18,17 +18,17 @@ function aReport(overrides: Record<string, unknown> = {}): Record<string, unknow
     period_from: '2026-11-03T00:00:00Z',
     period_to: '2026-12-03T00:00:00Z',
     overall: [
-      aFigure('approval_rate', 71, '%'),
-      aFigure('spec_check_pass_rate', 88, '%'),
-      aFigure('time_to_triage', 4, 'h'),
+      aFigure('approval-rate', 71, '%'),
+      aFigure('spec-check-pass-rate', 88, '%'),
+      aFigure('time-to-triage', 4, 'h'),
       aFigure('rework', null, '%', false, 2),
     ],
     per_kind: [
-      { kind: 'bug', run_count: 9, figures: [aFigure('approval_rate', 80, '%')], message: null },
+      { kind: 'bug', run_count: 9, figures: [aFigure('approval-rate', 80, '%')], message: null },
       {
         kind: 'feature',
         run_count: 1,
-        figures: [aFigure('approval_rate', 50, '%', false, 1)],
+        figures: [aFigure('approval-rate', 50, '%', false, 1)],
         message: 'Too few runs for feature.',
       },
     ],
@@ -67,15 +67,15 @@ test.describe('S-F25-19 Agent quality', () => {
     await page.setViewportSize(PHONE)
     await open(page)
     await expectState(page, 's-f25-19', 'read-only')
-    await expect(figure(page, 'approval_rate')).toBeVisible()
+    await expect(figure(page, 'approval-rate')).toBeVisible()
     await expect(root(page).getByTestId('kind-quality').first()).toBeVisible()
   })
 
-  test('AC10: approval_rate 71 percent shows 71 % beside the spec_check_pass_rate', async ({ page }) => {
+  test('AC10: approval-rate 71 percent shows 71 % beside the spec-check-pass-rate', async ({ page }) => {
     await open(page)
-    await expect(figure(page, 'approval_rate')).toContainText('71 %')
-    await expect(figure(page, 'spec_check_pass_rate')).toBeVisible()
-    await expect(figure(page, 'spec_check_pass_rate')).toContainText('88 %')
+    await expect(figure(page, 'approval-rate')).toContainText('71 %')
+    await expect(figure(page, 'spec-check-pass-rate')).toBeVisible()
+    await expect(figure(page, 'spec-check-pass-rate')).toContainText('88 %')
   })
 
   test('A figure without a value shows Not computed', async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe('S-F25-19 Agent quality', () => {
     const few = figure(page, 'rework').getByTestId('few-runs')
     await expect(few).toBeVisible()
     if (isEnglish()) await expect(few).toContainText('Few runs: 2')
-    await expect(figure(page, 'approval_rate').getByTestId('few-runs')).toHaveCount(0)
+    await expect(figure(page, 'approval-rate').getByTestId('few-runs')).toHaveCount(0)
   })
 
   test('AC10: each kind shows its figures and a kind message when it has one', async ({ page }) => {
@@ -121,7 +121,7 @@ test.describe('S-F25-19 Agent quality', () => {
     page,
   }) => {
     await open(page)
-    await expect(figure(page, 'approval_rate')).toBeVisible()
+    await expect(figure(page, 'approval-rate')).toBeVisible()
     await expect(root(page).getByTestId('kind-quality').first()).toContainText(/9/)
   })
 
@@ -182,7 +182,7 @@ test.describe('S-F25-19 Agent quality', () => {
     await goOffline(page)
     await expectState(page, 's-f25-19', 'offline')
     await expect(root(page).getByTestId('offline-banner')).toBeVisible()
-    await expect(figure(page, 'approval_rate')).toContainText('71 %')
+    await expect(figure(page, 'approval-rate')).toContainText('71 %')
     for (const button of await root(page).getByRole('button').all()) await expect(button).toBeDisabled()
   })
 

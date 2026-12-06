@@ -12,7 +12,7 @@ from erp_platform.service.problem.problem import ProblemService
 class TestUnsupportedOperations:
     @pytest.mark.parametrize("operation", ["create", "get", "update", "delete", "list"])
     async def test_an_operation_a_problem_never_takes_is_refused(self, operation: str) -> None:
-        service = ProblemService(Path("error_codes.yaml"))
+        service = ProblemService(Path("error-codes.yaml"))
         calls = {
             "create": lambda: service.create(NoPayload()),
             "get": lambda: service.get("PLATFORM-ROUTE-01"),

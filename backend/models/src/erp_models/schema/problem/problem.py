@@ -44,7 +44,7 @@ class Problem(FrozenErpModel):
     """
 
     CODE_PATTERN: ClassVar[str] = r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{2}$"
-    KEY_PATTERN: ClassVar[str] = r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$"
+    KEY_PATTERN: ClassVar[str] = r"^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$"
     STATUS_MIN: ClassVar[int] = 400
     STATUS_MAX: ClassVar[int] = 599
 
@@ -95,7 +95,7 @@ class Problem(FrozenErpModel):
         if not isinstance(value, str) or re.fullmatch(cls.KEY_PATTERN, value.strip()) is None:
             raise SEProblemInvalidTitle(
                 f"Invalid title: {value!r}. "  # noqa: E501
-                "Must be a translation key such as errors.rights_denied_01.title."
+                "Must be a translation key such as errors.rights-denied-01.title."
             )
         return value.strip()
 
@@ -135,7 +135,7 @@ class Problem(FrozenErpModel):
         if not isinstance(value, str) or re.fullmatch(cls.KEY_PATTERN, value.strip()) is None:
             raise SEProblemInvalidDetail(
                 f"Invalid detail: {value!r}. "  # noqa: E501
-                "Must be a translation key such as errors.rights_denied_01.why."
+                "Must be a translation key such as errors.rights-denied-01.why."
             )
         return value.strip()
 
@@ -175,7 +175,7 @@ class Problem(FrozenErpModel):
         if not isinstance(value, str) or re.fullmatch(cls.KEY_PATTERN, value.strip()) is None:
             raise SEProblemInvalidAction(
                 f"Invalid action: {value!r}. "  # noqa: E501
-                "Must be a translation key such as errors.rights_denied_01.action."
+                "Must be a translation key such as errors.rights-denied-01.action."
             )
         return value.strip()
 

@@ -81,10 +81,10 @@ sequenceDiagram
 3. **Log and re-raise.** An error of `initialize()` or `run()` is logged at `ERROR` with its type and raised unchanged.
 4. **Always close.** `close()` runs in the `finally` block, so it must be safe after a failed or partial `initialize()`
    and when called twice. In `AsyncRunnable` all three are awaited.
-5. **Build through a factory.** [`RunnableFactory`](src/erp_lifecycle/factories/runnable_factory.py) is generic over
+5. **Build through a factory.** [`RunnableFactory`](src/erp_lifecycle/factories/runnable.py) is generic over
    the kind of runnable. A concrete factory takes the runnable's inputs at its own constructor, so `create()` takes no
    argument and returns a runnable that is not yet initialised.
-   [`SqliteRelayFactory`](../outbox/src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py) is an example.
+   [`SqliteRelayFactory`](../outbox/src/erp_outbox/service/factories/sqlite/sqlite_relay.py) is an example.
 
 ## 🕸️ Code graph
 

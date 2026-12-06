@@ -1,28 +1,50 @@
 from __future__ import annotations
 
+import ast
 from pathlib import Path
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, FrozenSet, List, Optional, Tuple
 
 from tests.conventions.helpers import ENTITY_NAMED_FILES, SKIPPED_FOLDERS, package_folders
 
 
 class LayerNameScanner:
-    """The file-name rule of the product packages: a file names its entity, never its layer or kind (D579).
+    """The file-name rule of the product packages: a file names its entity, never its layer or kind (D579, D584).
 
-    A file whose name ends in ``_service``, ``_repository``, ``_store``, ``_response`` or ``_request`` is reported,
-    unless it is a key of the listed files, whose entity itself ends so. Only the ``src/`` and ``tests/`` folders of
-    the packages found through ``package_folders`` are read. Each rule returns its offenders as texts, sorted, so that
-    a test asserts the list is empty.
+    A file whose name ends in ``_service``, ``_repository``, ``_store``, ``_response``, ``_request``, ``_router``,
+    ``_handler``, ``_middleware``, ``_lifespan`` or ``_factory`` is reported, unless it is a key of the listed files,
+    whose entity itself ends so. A file below ``api/v1/`` that holds a router is reported unless it is
+    ``<entity>/<entity>.py`` with the entity in the singular. Only the ``src/`` and ``tests/`` folders of the packages
+    found through ``package_folders`` are read. Each rule returns its offenders as texts, sorted, so that a test
+    asserts the list is empty.
 
     Attributes:
         SUFFIXES (Tuple[str, ...]): The endings a file name must not have.
         SOURCE_FOLDERS (Tuple[str, ...]): The folders of a package that are read.
+        ROUTER_FOLDERS (Tuple[str, str]): The folders, one inside the other, below which routers are judged.
+        ROUTER_NAME (str): The module-level name that makes a file hold a router.
+        ROUTER_CLASS_SUFFIX (str): The ending of a module-level class that makes a file hold a router.
+        ROUTER_BASES (FrozenSet[str]): The router base classes, which are no router themselves.
         root (Path): The repository tree read.
         listed (Dict[str, str]): The files allowed to end so, by path relative to the root, with their entity.
     """
 
-    SUFFIXES: ClassVar[Tuple[str, ...]] = ("_service", "_repository", "_store", "_response", "_request")
+    SUFFIXES: ClassVar[Tuple[str, ...]] = (
+        "_service",
+        "_repository",
+        "_store",
+        "_response",
+        "_request",
+        "_router",
+        "_handler",
+        "_middleware",
+        "_lifespan",
+        "_factory",
+    )
     SOURCE_FOLDERS: ClassVar[Tuple[str, ...]] = ("src", "tests")
+    ROUTER_FOLDERS: ClassVar[Tuple[str, str]] = ("api", "v1")
+    ROUTER_NAME: ClassVar[str] = "router"
+    ROUTER_CLASS_SUFFIX: ClassVar[str] = "Router"
+    ROUTER_BASES: ClassVar[FrozenSet[str]] = frozenset({"ResourceRouter"})
 
     def __init__(self, root: Path, listed: Optional[Dict[str, str]] = None) -> None:
         self.root = root
@@ -51,6 +73,43 @@ class LayerNameScanner:
         stem = relative.rsplit("/", 1)[-1][: -len(".py")]
         return next((suffix for suffix in self.SUFFIXES if stem.endswith(suffix)), None)
 
+    def _singular(self, name: str) -> str:
+        """Return the singular of a name, which recognises a plural folder."""
+        if name.endswith("ies"):
+            return f"{name[:-3]}y"
+        if name.endswith(("sses", "statuses")):
+            return name[:-2]
+        if name.endswith("s") and not name.endswith("ss"):
+            return name[:-1]
+        return name
+
+    def _holds_router(self, path: Path) -> bool:
+        """Tell whether a file has a module-level router assignment or router class."""
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError, OSError):
+            return False
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                if node.name.endswith(self.ROUTER_CLASS_SUFFIX) and node.name not in self.ROUTER_BASES:
+                    return True
+                continue
+            targets = node.targets if isinstance(node, ast.Assign) else []
+            if isinstance(node, ast.AnnAssign):
+                targets = [node.target]
+            if any(isinstance(target, ast.Name) and target.id == self.ROUTER_NAME for target in targets):
+                return True
+        return False
+
+    def _below_router_folder(self, package: Path, path: Path) -> Optional[List[str]]:
+        """Return the parts of a path below its ``api/v1/`` folder, or None when it is not below one."""
+        parts = path.relative_to(package / "src").parts
+        first, second = self.ROUTER_FOLDERS
+        for index in range(len(parts) - 2):
+            if parts[index] == first and parts[index + 1] == second:
+                return list(parts[index + 2 :])
+        return None
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -71,3 +130,21 @@ class LayerNameScanner:
             for path, entity in self.listed.items()
             if not (self.root / path).is_file()
         )
+
+    def misnamed_routers(self) -> List[str]:
+        """Return the router files below ``api/v1/`` that are not ``<entity>/<entity>.py``."""
+        offenders: List[str] = []
+        for package in package_folders(self.root):
+            if not (package / "src").is_dir():
+                continue
+            for path in (package / "src").rglob("*.py"):
+                relative = path.relative_to(self.root)
+                if path.name == "__init__.py" or SKIPPED_FOLDERS.intersection(relative.parts):
+                    continue
+                below = self._below_router_folder(package, path)
+                if below is None or not self._holds_router(path):
+                    continue
+                well_named = len(below) == 2 and below[1] == f"{below[0]}.py" and self._singular(below[0]) == below[0]
+                if not well_named:
+                    offenders.append(f"{relative.as_posix()}: not api/v1/<entity>/<entity>.py")
+        return sorted(set(offenders))

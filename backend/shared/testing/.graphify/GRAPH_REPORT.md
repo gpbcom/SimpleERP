@@ -37,11 +37,11 @@
 - `TestingPlugin` --uses--> `SyntheticCompanyContext`  [INFERRED]
   src/erp_testing/plugin/testing_plugin.py → src/erp_testing/context/synthetic_company_context.py
 - `PostgresTestServerFactory` --uses--> `PostgresTestServer`  [INFERRED]
-  src/erp_testing/factories/postgres/postgres_test_server_factory.py → src/erp_testing/postgres/postgres_test_server.py
+  src/erp_testing/factories/postgres/postgres_test_server.py → src/erp_testing/postgres/postgres_test_server.py
 - `TestingPlugin` --uses--> `PostgresTestServerFactory`  [INFERRED]
-  src/erp_testing/plugin/testing_plugin.py → src/erp_testing/factories/postgres/postgres_test_server_factory.py
+  src/erp_testing/plugin/testing_plugin.py → src/erp_testing/factories/postgres/postgres_test_server.py
 - `TestingPlugin` --uses--> `StandInServerFactory`  [INFERRED]
-  src/erp_testing/plugin/testing_plugin.py → src/erp_testing/factories/stand_in/stand_in_server_factory.py
+  src/erp_testing/plugin/testing_plugin.py → src/erp_testing/factories/stand_in/stand_in_server.py
 - `TestingPlugin` --uses--> `LogCapture`  [INFERRED]
   src/erp_testing/plugin/testing_plugin.py → src/erp_testing/logs/log_capture.py
 

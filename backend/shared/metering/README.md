@@ -137,7 +137,7 @@ backend/shared/metering/
 │   └── storage/
 │       ├── metering_server/              # MeteringServerRepository, the HTTP client of the server
 │       └── usage_event/                  # UsageEventWriter, writes through the outbox
-└── tests/                                # Mirrors src/erp_metering/, with a stand-in metering server in stand_in/
+└── tests/                                # Mirrors src/erp_metering/, with the stand-in metering server (stand_in/stand_in_metering_server.py, stand_in_metering.py)
 ```
 
 ## 🚀 Usage

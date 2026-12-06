@@ -51,7 +51,7 @@ class TestUserTicketsReads:
         body = (await client.get(f"{TICKETS_PATH}/6")).json()
 
         assert body["state"] == "open"
-        assert body["triage"] == {"severity": "normal", "priority": 1, "state": "on_time"}
+        assert body["triage"] == {"severity": "normal", "priority": 1, "state": "on-time"}
 
     @pytest.mark.parametrize("number", [99, 5])
     async def test_an_unknown_ticket_or_an_issue_that_is_no_ticket_is_a_404_problem(

@@ -21,7 +21,7 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
     """Read the platform's error code catalogue from its YAML file.
 
     Attributes:
-        path (Path): The catalogue file, ``conf/catalogs/error_codes.yaml``.
+        path (Path): The catalogue file, ``conf/catalogs/error-codes.yaml``.
         logger (Logger): Logger instance.
 
     Notes:

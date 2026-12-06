@@ -9,9 +9,9 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
-from erp_models.configuration.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
+from erp_models.configuration.github.app_config.app_config import GithubAppConfig
+from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
 from tests.service.request.request.helpers import CATALOGS, KEY_NAME, TOKEN_PATH
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer
@@ -45,8 +45,8 @@ def intake_config(tmp_path: Path) -> IntakeConfig:
         records_dir=str(tmp_path / "records"),
         secrets_dir=str(tmp_path / "secrets"),
         retry_base_wait_ms=1,
-        sanitiser_catalog_path=str(CATALOGS / "sanitiser_patterns.yaml"),
-        security_terms_path=str(CATALOGS / "security_terms.yaml"),
+        sanitiser_catalog_path=str(CATALOGS / "sanitiser-patterns.yaml"),
+        security_terms_path=str(CATALOGS / "security-terms.yaml"),
     )
 
 

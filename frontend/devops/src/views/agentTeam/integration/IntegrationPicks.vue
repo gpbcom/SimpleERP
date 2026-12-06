@@ -14,10 +14,10 @@ const t = useIntegrationText()
 const COLUMNS = ['order', 'role', 'commit', 'message', 'result']
 const RESULT_KEYS: Record<string, string> = {
   applied: 'applied',
-  conflict_aborted: 'conflictAborted',
+  'conflict-aborted': 'conflictAborted',
   waiting: 'waiting',
 }
-const RESULT_TONES: Record<string, string> = { applied: 'success', conflict_aborted: 'error', waiting: 'neutral' }
+const RESULT_TONES: Record<string, string> = { applied: 'success', 'conflict-aborted': 'error', waiting: 'neutral' }
 
 const columns = computed(() => COLUMNS.map((key) => ({ key, label: t(`columns.${key}`) })))
 const rows = computed(() => props.picks.map((pick) => ({ ...pick })))

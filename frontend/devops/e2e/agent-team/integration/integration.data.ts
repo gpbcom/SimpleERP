@@ -1,6 +1,6 @@
 // Records of S-F25-33 Integration, shaped as E-F25-21 Worker handoff and served by GET runs/{run_id}/integration.
 
-export type PickResult = 'applied' | 'conflict_aborted' | 'waiting'
+export type PickResult = 'applied' | 'conflict-aborted' | 'waiting'
 
 export interface Pick {
   order: number
@@ -82,7 +82,7 @@ export function aConflictingIntegration(state = 'stopped'): Integration {
         role: 'Frontend Engineer',
         commit: 'e88f3c4',
         message: 'Export button on the payslip list',
-        result: 'conflict_aborted',
+        result: 'conflict-aborted',
       },
       { order: 5, role: 'Documenter', commit: '1a2b3c4', message: 'Document the export', result: 'waiting' },
     ],

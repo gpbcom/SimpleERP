@@ -5,7 +5,7 @@ from pathlib import Path
 from starlette.requests import Request
 
 from erp_models.configuration.platform_config.platform_config import PlatformConfig
-from erp_platform.api.app_factory import AppFactory
+from erp_platform.api.app import AppFactory
 from erp_platform.api.dependencies import (
     get_contract_service,
     get_health_service,
@@ -15,7 +15,7 @@ from erp_platform.api.dependencies import (
 
 
 class TestDependencies:
-    ERROR_CODES_PATH = Path(__file__).resolve().parents[2] / "conf" / "catalogs" / "error_codes.yaml"
+    ERROR_CODES_PATH = Path(__file__).resolve().parents[2] / "conf" / "catalogs" / "error-codes.yaml"
 
     def a_request(self) -> Request:
         app = AppFactory(PlatformConfig(error_codes_path=str(self.ERROR_CODES_PATH))).build()

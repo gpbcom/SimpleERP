@@ -103,7 +103,7 @@ sequenceDiagram
    the refusal at `ERROR` and returns the `SEOperationNotSupportedError` from [`erp_models`](../../models/src/erp_models/exceptions/errors/operations/operation_not_supported_errors.py),
    which the operation raises. The helper never raises by itself.
 5. **The 405 answer.** The exception reaches the `OperationNotSupportedHandler` of
-   [`erp_context`](../context/src/erp_context/api/operation_not_supported_handler/operation_not_supported_handler.py), registered by each
+   [`erp_context`](../context/src/erp_context/api/operation_not_supported/operation_not_supported.py), registered by each
    application, which answers problem+json with the status 405.
 6. **Listing is ordered and paged.** `list` returns every matching record in order at the repository, and a
    `CursorPage` of resources at the service. The cursor is opaque: the service that pages encodes it, and the client only

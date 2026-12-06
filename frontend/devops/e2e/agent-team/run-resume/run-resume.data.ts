@@ -1,7 +1,7 @@
 // Records of S-F25-37 Run resume, shaped as E-F25-23 Run checkpoint in snake_case.
 
 export type RunState = 'queued' | 'active' | 'interrupted' | 'finished' | 'abandoned'
-export type RunStage = 'started' | 'workers_done' | 'integrated' | 'verified' | 'pull_request_open'
+export type RunStage = 'started' | 'workers-done' | 'integrated' | 'verified' | 'pull-request-open'
 
 export type RunCheckpoint = {
   run: number
@@ -13,7 +13,7 @@ export type RunCheckpoint = {
   next_stage: RunStage | null
   verified_commit: string | null
   draft_pull_request: number | null
-  stop_cause: 'lost_runner' | 'timeout' | 'turn_limit' | 'budget' | null
+  stop_cause: 'lost-runner' | 'timeout' | 'turn-limit' | 'budget' | null
   metrics: {
     elapsed_min: number
     cost: { amount: number; currency: string }
@@ -60,7 +60,7 @@ export function aRun(state: RunState, overrides: Partial<RunCheckpoint> = {}): R
   }
   if (state === 'interrupted') base.stop_cause = 'timeout'
   if (state === 'finished') {
-    base.stage = 'pull_request_open'
+    base.stage = 'pull-request-open'
     base.next_stage = null
     base.verified_commit = '9f2c4e1a0b3d5c7e8f9a1b2c3d4e5f6071829304'
     base.draft_pull_request = 57
@@ -68,7 +68,7 @@ export function aRun(state: RunState, overrides: Partial<RunCheckpoint> = {}): R
   if (state === 'abandoned') base.next_stage = null
   if (state === 'queued') {
     base.stage = 'started'
-    base.next_stage = 'workers_done'
+    base.next_stage = 'workers-done'
     base.worker_branches = []
     base.metrics = { elapsed_min: 0, cost: { amount: 0, currency: 'USD' }, repair_cycles: 0, maintainer_interventions: 0 }
   }
@@ -94,7 +94,7 @@ export function theThreeRuns(): RunCheckpoint[] {
     aRun('active', {
       run: 82,
       ticket: 318,
-      stage: 'workers_done',
+      stage: 'workers-done',
       next_stage: 'integrated',
       stop_cause: null,
       metrics: { elapsed_min: 12, cost: { amount: 1.3, currency: 'USD' }, repair_cycles: 0, maintainer_interventions: 0 },

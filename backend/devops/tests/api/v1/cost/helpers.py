@@ -6,11 +6,11 @@ from typing import Dict, Optional
 from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
-from erp_devops.api.app_factory import AppFactory
-from erp_models.configuration.budgets_config.budgets_config import BudgetsConfig
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.quality_config.quality_config import QualityConfig
-from erp_models.configuration.store_config.store_config import StoreConfig
+from erp_devops.api.app import AppFactory
+from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
+from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.platform.store_config.store_config import StoreConfig
+from erp_models.configuration.spend.budgets_config.budgets_config import BudgetsConfig
 from tests.api.v1.devops_agent.helpers import a_run
 
 ROLE_HEADER = "X-SimpleERP-Role"

@@ -94,7 +94,7 @@ sequenceDiagram
     M->>S: release(token)
 ```
 
-1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/company_context/company_context_middleware.py)
+1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/company_context/company_context.py)
    lets a path of `ContextConfig.public_paths` through, answers a websocket with a close, and otherwise reads the
    company, user and request headers. A missing request id is replaced by a generated one.
 2. **Refuse when the identity is missing.** No or invalid company raises `SEAccessNoCompanyError` (400), and no user
@@ -109,9 +109,9 @@ sequenceDiagram
    to vote `ALLOW`, `DENY` or `ABSTAIN`. A deny wins, an allow without a deny passes, and no vote at all is `no-policy`.
 6. **Enforce in a route.** [`RightsGuard.check`](src/erp_context/api/rights/rights_guard.py) takes the user from the
    bound context and calls `RightsService.enforce`, which raises `SEAccessDeniedError`.
-7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/refusal_handler/refusal_handler.py) turns an `SEAccessError`
-   into a `Problem` through the `ProblemBuilder`, using the [`RefusalCatalog`](conf/catalogs/refusal_codes.yaml).
-8. **Answer an unsupported operation.** [`OperationNotSupportedHandler`](src/erp_context/api/operation_not_supported_handler/operation_not_supported_handler.py)
+7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/refusal/refusal.py) turns an `SEAccessError`
+   into a `Problem` through the `ProblemBuilder`, using the [`RefusalCatalog`](conf/catalogs/refusal-codes.yaml).
+8. **Answer an unsupported operation.** [`OperationNotSupportedHandler`](src/erp_context/api/operation_not_supported/operation_not_supported.py)
    answers `SEOperationNotSupportedError` with the status 405 as `application/problem+json`. It fills the body from the
    error catalogue of `erp_models`, under the code `OPERATION-NOT-SUPPORTED-01`, and never quotes the message of the
    error. A service registers it once with `app.add_exception_handler(SEOperationNotSupportedError, handler)`.
@@ -140,13 +140,13 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/context
 backend/shared/context/
 ├── pyproject.toml                    # The uv package erp-context (erp-models, fastapi, pydantic)
 ├── conf/catalogs/
-│   └── refusal_codes.yaml            # One code per refusal reason
+│   └── refusal-codes.yaml            # One code per refusal reason
 ├── src/erp_context/
 │   ├── api/
 │   │   ├── company_context/          # CompanyContextMiddleware
-│   │   ├── operation_not_supported_handler/  # OperationNotSupportedHandler (405)
+│   │   ├── operation_not_supported/  # OperationNotSupportedHandler (405)
 │   │   ├── problem/                  # ProblemBuilder, ProblemResponse (problem.py)
-│   │   ├── refusal_handler/          # RefusalHandler
+│   │   ├── refusal/                  # RefusalHandler
 │   │   └── rights/                   # RightsGuard
 │   ├── service/
 │   │   ├── company_context/          # CompanyContextService

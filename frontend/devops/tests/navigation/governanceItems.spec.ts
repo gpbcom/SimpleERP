@@ -12,10 +12,10 @@ interface Entry {
 const ENTRIES: Entry[] = [
   { id: 'approvals', to: '/approvals', labelKey: 'approval.approvalsList.title', roles: ['maintainer'] },
   { id: 'revisions', to: '/revisions', labelKey: 'agentPullRequest.revisions.title', roles: ['maintainer', 'owner'] },
-  { id: 'agent-rights', to: '/agent-rights', labelKey: 'agentRun.agentRights.title', roles: ['hosting_engineer', 'maintainer'] },
-  { id: 'agent-costs', to: '/agent-costs', labelKey: 'agentRun.agentCosts.title', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+  { id: 'agent-rights', to: '/agent-rights', labelKey: 'agentRun.agentRights.title', roles: ['hosting-engineer', 'maintainer'] },
+  { id: 'agent-costs', to: '/agent-costs', labelKey: 'agentRun.agentCosts.title', roles: ['hosting-engineer', 'maintainer', 'owner'] },
   { id: 'agent-quality', to: '/agent-quality', labelKey: 'approval.agentQuality.title', roles: ['maintainer'] },
-  { id: 'agent-runs', to: '/agent-runs', labelKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting_engineer'] },
+  { id: 'agent-runs', to: '/agent-runs', labelKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting-engineer'] },
 ]
 
 function itemOf(id: string): (typeof navigationItems)[number] | undefined {

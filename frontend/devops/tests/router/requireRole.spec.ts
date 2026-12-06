@@ -6,15 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { requireRole } from '../../src/router/requireRole'
 import { routes } from '../../src/router/routes'
 
-const ROLES = ['maintainer', 'hosting_engineer', 'owner', 'customer']
+const ROLES = ['maintainer', 'hosting-engineer', 'owner', 'customer']
 
 const RULES: Array<[string, string, string[]]> = [
   ['agentTeamContractApproval', '/agent-team/approvals', ['maintainer']],
-  ['agentTeamWorkers', '/agent-team/runs/r1/workers', ['maintainer', 'hosting_engineer']],
+  ['agentTeamWorkers', '/agent-team/runs/r1/workers', ['maintainer', 'hosting-engineer']],
   ['agentTeamDraftPullRequest', '/agent-team/runs/r1/draft', ['maintainer', 'owner']],
-  ['agentTeamRunResume', '/agent-team/runs', ['hosting_engineer', 'maintainer', 'owner']],
-  ['agentTeamAgentRoles', '/agent-team/agent-roles', ['maintainer', 'hosting_engineer']],
-  ['agentTeamRunCheckpoints', '/agent-team/run-checkpoints', ['hosting_engineer', 'maintainer', 'owner']],
+  ['agentTeamRunResume', '/agent-team/runs', ['hosting-engineer', 'maintainer', 'owner']],
+  ['agentTeamAgentRoles', '/agent-team/agent-roles', ['maintainer', 'hosting-engineer']],
+  ['agentTeamRunCheckpoints', '/agent-team/run-checkpoints', ['hosting-engineer', 'maintainer', 'owner']],
 ]
 
 const CASES = RULES.flatMap(([name, url, allowed]) =>

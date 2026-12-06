@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import ClassVar, FrozenSet, List, Optional, Pattern, Set, Tuple
+from typing import ClassVar, Dict, FrozenSet, List, Optional, Pattern, Set, Tuple
 
-from tests.conventions.helpers import NO_ENTITY_FOLDERS, SKIPPED_FOLDERS, package_folders
+from tests.conventions.helpers import DOMAIN_AREAS, NO_ENTITY_FOLDERS, SKIPPED_FOLDERS, package_folders
 
 
 class EntityFolderScanner:
@@ -22,9 +22,12 @@ class EntityFolderScanner:
         TEST_PREFIX (str): The start of a test file's name, left out before the entity is compared.
         SCHEMA_FOLDER (str): The kind folder of ``erp_models`` that holds the request and response schemas.
         SCHEMA_KINDS (FrozenSet[str]): The folders below ``schema`` that are kinds, so the entity is the folder below.
+        STRUCTURAL_FOLDERS (FrozenSet[str]): The folders below an area that are no entity, and hold their own files.
         root (Path): The repository tree read.
+        areas (Dict[str, FrozenSet[str]]): The domain areas (D582), judged by their domains instead of D580.
 
     Notes:
+        - A file below a domain area is judged by D582, not by D580.
         - A file belongs to an entity when its name starts with the entity's name.
         - A folder's entity is its own name (``request_budget/`` holds the ``request_budget`` files).
         - A folder named in the plural of its files' entity (``request_budgets/``) is reported.
@@ -41,8 +44,11 @@ class EntityFolderScanner:
     SCHEMA_FOLDER: ClassVar[str] = "schema"
     SCHEMA_KINDS: ClassVar[FrozenSet[str]] = frozenset({"requests", "responses"})
 
-    def __init__(self, root: Path) -> None:
+    STRUCTURAL_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions"})
+
+    def __init__(self, root: Path, areas: Optional[Dict[str, FrozenSet[str]]] = None) -> None:
         self.root = root
+        self.areas = dict(DOMAIN_AREAS) if areas is None else dict(areas)
 
     ############################
     # Internal Helpers Methods #
@@ -78,7 +84,42 @@ class EntityFolderScanner:
         if SKIPPED_FOLDERS.intersection(path.relative_to(self.root).parts):
             return True
         relative = self._relative(path)
+        if any(relative.startswith(f"{area}/") for area in self.areas):
+            return True
         return any(relative.startswith(f"{folder}/") for folder in NO_ENTITY_FOLDERS)
+
+    def _repeats(self, area: str, path: Path) -> Optional[str]:
+        """Return the folder prefix a folder or file name repeats, or None when it repeats none."""
+        base = self.root / area
+        parts = path.relative_to(base).parts
+        folders = list(parts[:-1])
+        if (
+            SKIPPED_FOLDERS.intersection(parts)
+            or any(part.startswith(".") for part in parts)
+            or self.STRUCTURAL_FOLDERS.intersection(folders)
+            or path.name in self.EXEMPT_FILES
+        ):
+            return None
+        if folders and folders[0] not in self.areas[area]:
+            return None
+        if path.is_dir():
+            return None if self._holds_files(path) else self._prefix(path.name, folders)
+        stem = path.stem.removeprefix(self.TEST_PREFIX)
+        return self._prefix(stem, folders) or (self._prefix(folders[-1], folders[:-1]) if folders else None)
+
+    def _prefix(self, name: str, folders: List[str]) -> Optional[str]:
+        """Return the nearest folder of a list whose name followed by an underscore starts a name."""
+        for folder in reversed(folders):
+            if name.startswith(f"{folder}_"):
+                return f"{folder}_"
+        return None
+
+    def _holds_files(self, folder: Path) -> bool:
+        """Tell whether a folder holds a file that is judged by name, one that is not exempt."""
+        return any(
+            entry.is_file() and entry.suffix == ".py" and entry.name not in self.EXEMPT_FILES
+            for entry in folder.iterdir()
+        )
 
     def _judged(self, base: Path, shared: bool, path: Path) -> Optional[Tuple[str, str]]:
         """Return the entity folder and the stem of a judged file, or None when the file is not judged."""
@@ -137,3 +178,38 @@ class EntityFolderScanner:
     def stale_no_entity_folders(self) -> List[str]:
         """Return each path of ``NO_ENTITY_FOLDERS`` that names no folder."""
         return sorted(path for path in NO_ENTITY_FOLDERS if not (self.root / path).is_dir())
+
+    def repeated_prefixes(self) -> List[str]:
+        """Return each folder or file below an area whose name starts with a folder between it and the area."""
+        found: List[str] = []
+        for area in sorted(self.areas):
+            base = self.root / area
+            if not base.is_dir():
+                continue
+            for path in base.rglob("*"):
+                if path.is_dir() or path.suffix == ".py":
+                    prefix = self._repeats(area, path)
+                    if prefix:
+                        found.append(f"{self._relative(path)}: repeats {prefix}")
+        return sorted(found)
+
+    def flat_domain_rows(self) -> List[str]:
+        """Return each sub-folder of an area whose name is not one of the area's domains."""
+        found: List[str] = []
+        for area, domains in self.areas.items():
+            base = self.root / area
+            if not base.is_dir():
+                continue
+            for folder in base.iterdir():
+                if (
+                    folder.is_dir()
+                    and folder.name != "__pycache__"
+                    and not folder.name.startswith(".")
+                    and folder.name not in domains
+                ):
+                    found.append(f"{self._relative(folder)}: not a domain of {area}")
+        return sorted(found)
+
+    def stale_domain_areas(self) -> List[str]:
+        """Return each area that names no folder."""
+        return sorted(f"{area} names no folder" for area in self.areas if not (self.root / area).is_dir())

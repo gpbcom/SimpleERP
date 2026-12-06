@@ -33,8 +33,8 @@ and [REQ-T11-02](../../specs/03-technical/t11-legal-corpora/requirements/req-t11
 
 **A regular FastAPI application (D406, 2026-11-27).** Every service is a regular FastAPI application. Its `api` layer is
 the application: the routers, their dependencies, the middlewares and the exception handlers, and the application
-factory `AppFactory.create()` in `api/app_factory.py`, which reads `conf/app.yaml`, configures logging and returns the
-application. uvicorn serves it (`uvicorn --factory <service_pkg>.api.app_factory:AppFactory.create`), in the image and on
+factory `AppFactory.create()` in `api/app.py`, which reads `conf/app.yaml`, configures logging and returns the
+application. uvicorn serves it (`uvicorn --factory <service_pkg>.api.app:AppFactory.create`), in the image and on
 a laptop. There is never a `cli` module, a console script or an argument parser: a job runs beside the application as an
 `AsyncRunnable` its lifespan initialises and closes, an operation a person starts is an endpoint, a check is a test, and
 a CI step is a script of `.github/scripts/` (`AGENT.md`, "Layout").

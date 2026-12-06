@@ -13,10 +13,10 @@ from pydantic import ValidationError
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.copy.exceptions import SECopyReadUnreadableError, SECopyStorageUnreadableError
 from erp_models.base.no_payload import NoPayload
-from erp_models.records.copy_read.copy_read import CopyRead
-from erp_models.records.copy_read.exceptions import SEInvalidCopyReadException
-from erp_models.records.masked_copy.exceptions import SEInvalidMaskedCopyException
-from erp_models.records.masked_copy.masked_copy import MaskedCopy
+from erp_models.records.copy.masked_copy.exceptions import SEInvalidMaskedCopyException
+from erp_models.records.copy.masked_copy.masked_copy import MaskedCopy
+from erp_models.records.copy.read.exceptions import SEInvalidCopyReadException
+from erp_models.records.copy.read.read import CopyRead
 
 
 class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPayload]):

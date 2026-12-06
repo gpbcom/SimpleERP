@@ -32,6 +32,14 @@ class TestLayerNameScanner:
         ("sdk/src/erp_sdk/client_response.py", "_response"),
         ("sdk/tests/test_client_store.py", "_store"),
         ("backend/models/src/erp_models/schema/customer_request.py", "_request"),
+        ("backend/sales/src/erp_sales/api/v1/audit/audit_router.py", "_router"),
+        ("backend/sales/src/erp_sales/api/exception_handlers/run_problem_handler.py", "_handler"),
+        ("backend/sales/src/erp_sales/api/company_context/company_context_middleware.py", "_middleware"),
+        ("backend/sales/src/erp_sales/api/app_lifespan.py", "_lifespan"),
+        ("backend/sales/src/erp_sales/api/app_factory.py", "_factory"),
+        ("backend/sales/src/erp_sales/service/factories/sqlite/sqlite_relay_factory.py", "_factory"),
+        ("backend/sales/tests/api/test_app_factory.py", "_factory"),
+        ("backend/sales/tests/factories/stand_in_runnable_factory.py", "_factory"),
     ]
     CLEAN: ClassVar[List[str]] = [
         "backend/sales/src/erp_sales/service/customers/customer.py",
@@ -50,6 +58,20 @@ class TestLayerNameScanner:
         "qa/personas/persona_service.py",
         ".claude/scripts/erp_harness/plan_store.py",
         ".github/scripts/erp_ci/release_response.py",
+    ]
+    ROUTER_BASE: ClassVar[str] = "backend/sales/src/erp_sales/api/v1/"
+    ROUTER_TEXT: ClassVar[str] = "router = APIRouter()\n"
+    ROUTER_BREACHES: ClassVar[List[Tuple[str, str]]] = [
+        ("budget/budgets_router.py", "class BudgetsRouter(ResourceRouter): ...\n"),
+        ("request/requests.py", ROUTER_TEXT),
+        ("health.py", ROUTER_TEXT),
+        ("budgets/budgets.py", ROUTER_TEXT),
+    ]
+    ROUTER_CLEAN: ClassVar[List[Tuple[str, str]]] = [
+        ("budget/budget.py", ROUTER_TEXT),
+        ("resource.py", "class ResourceRouter: ...\n"),
+        ("__init__.py", ROUTER_TEXT),
+        ("budget/helpers.py", "class Thing: ...\n"),
     ]
     LISTED_PATH: ClassVar[str] = "backend/sales/src/erp_sales/storage/bug_or_feature_request.py"
     LISTED: ClassVar[Dict[str, str]] = {LISTED_PATH: "BugOrFeatureRequest"}
@@ -117,3 +139,21 @@ class TestLayerNameScanner:
     def test_the_listed_entities_default_to_the_helpers_constant(self, tmp_path: Path) -> None:
         root = self.build(tmp_path, [])
         assert len(LayerNameScanner(root).listed_paths_missing()) == 4
+
+    def build_routers(self, tmp_path: Path, name: str, text: str) -> Path:
+        root = self.build(tmp_path, [])
+        target = root / self.ROUTER_BASE / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        return root
+
+    @pytest.mark.parametrize(("name", "text"), ROUTER_BREACHES)
+    def test_a_router_file_not_named_after_its_entity_is_reported(self, tmp_path: Path, name: str, text: str) -> None:
+        root = self.build_routers(tmp_path, name, text)
+        expected = [f"{self.ROUTER_BASE}{name}: not api/v1/<entity>/<entity>.py"]
+        assert LayerNameScanner(root, {}).misnamed_routers() == expected
+
+    @pytest.mark.parametrize(("name", "text"), ROUTER_CLEAN)
+    def test_a_well_named_or_non_router_file_passes(self, tmp_path: Path, name: str, text: str) -> None:
+        root = self.build_routers(tmp_path, name, text)
+        assert LayerNameScanner(root, {}).misnamed_routers() == []

@@ -147,7 +147,7 @@ document is checked byte for byte under two hash seeds, and a document built fro
 `/ticket-run` ends with the verifier's and the reviewer's verdicts in `PROGRESS.md`; the tests of
 `tests/harness/checks/` pass, one of them proving that another ticket's uncommitted change never reaches the clean
 tree, `tests/harness/checks/runs/test_checks_front_end.py` that a change to
-`backend/models/conf/catalogs/error_codes.yaml` checks `frontend/packages/i18n`, those of
+`backend/models/conf/catalogs/error-codes.yaml` checks `frontend/packages/i18n`, those of
 `tests/harness/checks/pre_push/` that the stack and Playwright run before the push and are removed
 (`test_checks_e2e.py`), those of `tests/harness/checks/e2e_load/` that the failed Playwright tests run once more,
 alone, that a test passing then is no failure, that only a test failing twice reaches the verdict and that timeouts

@@ -6,7 +6,7 @@ import pytest
 from fastapi import FastAPI, Request
 from pydantic import JsonValue
 
-from erp_devops.api.app_factory import AppFactory
+from erp_devops.api.app import AppFactory
 from erp_devops.api.dependencies import (
     get_audit_service,
     get_devops_agent_service,
@@ -16,7 +16,7 @@ from erp_devops.api.dependencies import (
     get_user_feature_service,
     get_user_ticket_service,
 )
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 
 
 class TestDependencies:

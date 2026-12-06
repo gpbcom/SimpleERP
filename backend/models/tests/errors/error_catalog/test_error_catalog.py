@@ -24,15 +24,15 @@ class TestErrorCatalog:
     YAML = (
         "codes:\n"
         "  SITE-CLOSE-01:\n"
-        "    title: errors.site_close_01.title\n"
-        "    why: errors.site_close_01.why\n"
-        "    action: errors.site_close_01.action\n"
+        "    title: errors.site-close-01.title\n"
+        "    why: errors.site-close-01.why\n"
+        "    action: errors.site-close-01.action\n"
         "    reference: SITE-CLOSE-01\n"
     )
     BAD_TITLE = {"title": "", "why": "w", "action": "a", "reference": "SITE-CLOSE-01"}
 
     def entry(self, code: str) -> Dict[str, str]:
-        key = code.lower().replace("-", "_")
+        key = code.lower()
         return {
             "title": f"errors.{key}.title",
             "why": f"errors.{key}.why",
@@ -97,9 +97,9 @@ class TestErrorCatalog:
 
     def test_a_known_code_resolves_to_its_four_values(self) -> None:
         entry = ErrorCatalog(codes=self.valid()).resolve(self.CODE)
-        assert entry.title == "errors.site_close_01.title"
-        assert entry.why == "errors.site_close_01.why"
-        assert entry.action == "errors.site_close_01.action"
+        assert entry.title == "errors.site-close-01.title"
+        assert entry.why == "errors.site-close-01.why"
+        assert entry.action == "errors.site-close-01.action"
         assert entry.reference == self.CODE
 
     @pytest.mark.parametrize("code", ["MISSING-CODE-01", "", "site-close-01"])
