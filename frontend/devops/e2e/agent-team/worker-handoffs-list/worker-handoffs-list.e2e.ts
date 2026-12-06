@@ -170,7 +170,7 @@ test.describe('S-F25-L21 Worker handoffs', () => {
     const l = listTexts()
     await page.clock.setFixedTime(HANDOFF_NOW)
     await asPersona(page, 'U47')
-    await refuse(page, LIST_API, 'query_failed', {}, { status: 500 })
+    await refuse(page, LIST_API, 'query-failed', {}, { status: 500 })
     await page.goto(ROUTE)
     await expect(page.getByRole('alert')).toBeVisible()
     await serve(page, LIST_API, pageOf(buildHandoffs()))

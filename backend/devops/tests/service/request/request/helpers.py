@@ -9,14 +9,14 @@ from zlib import compress, crc32
 
 from pydantic import JsonValue
 
-from erp_models.records.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
-from erp_models.records.intake_record.intake_record import IntakeRecord
-from erp_models.records.mask_region.mask_region import MaskRegion
-from erp_models.records.masked_screenshot.masked_screenshot import MaskedScreenshot
+from erp_models.records.request.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.enums import RequestKind
-from erp_models.schema.requests.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.intake_submission.intake_submission import IntakeSubmission
-from tests.support.stand_in.stand_in import StandInRequest
+from erp_models.records.request.intake_record.intake_record import IntakeRecord
+from erp_models.records.request.mask_region.mask_region import MaskRegion
+from erp_models.records.request.masked_screenshot.masked_screenshot import MaskedScreenshot
+from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.intake_submission.intake_submission import IntakeSubmission
+from tests.support.stand_in.stand_in_call import StandInCall
 from tests.support.stand_in.stand_in_server import StandInServer
 
 CATALOGS = Path(__file__).resolve().parents[4] / "conf" / "catalogs"
@@ -114,18 +114,18 @@ def a_record(
     )
 
 
-def posts_to(server: StandInServer, path: str) -> List[StandInRequest]:
+def posts_to(server: StandInServer, path: str) -> List[StandInCall]:
     """The POST requests the stand-in received on one path."""
     return [request for request in server.requests if request.method == "POST" and request.path == path]
 
 
-def json_of(request: StandInRequest) -> Dict[str, JsonValue]:
+def json_of(request: StandInCall) -> Dict[str, JsonValue]:
     """The JSON body of one request."""
     body: Dict[str, JsonValue] = loads(request.body)
     return body
 
 
-def labels_of(request: StandInRequest) -> List[str]:
+def labels_of(request: StandInCall) -> List[str]:
     """The labels sent with one issue."""
     labels = json_of(request)["labels"]
     assert isinstance(labels, list)

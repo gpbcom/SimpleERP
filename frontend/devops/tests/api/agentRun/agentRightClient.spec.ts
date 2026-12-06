@@ -14,14 +14,14 @@ const RIGHT = {
   repository: 'gpbcom/SimpleERP',
   permission: 'issues',
   granted: true,
-  changed_by: 'hosting_engineer',
+  changed_by: 'hosting-engineer',
   changed_at: '2026-12-01T10:00:00Z',
 }
 const CHANGE = {
   repository: 'gpbcom/SimpleERP',
   permission: 'issues',
   action: 'grant',
-  actor: 'hosting_engineer',
+  actor: 'hosting-engineer',
 } as const
 const PAGE = { entries: [], total: 0, offset: 0, limit: 50 }
 
@@ -91,7 +91,7 @@ describe('TestAgentRightClient', () => {
   it('reads the audit with the kind as kind and the run id as run_id', async () => {
     answers = [json(200, PAGE)]
     await createAgentRightClient({ baseUrl: BASE }).audit({
-      kind: 'right_changed',
+      kind: 'right-changed',
       runId: 'run-9',
       offset: 0,
       limit: 50,
@@ -99,7 +99,7 @@ describe('TestAgentRightClient', () => {
     expect(Object.fromEntries(calls[0].url.searchParams)).toEqual({
       offset: '0',
       limit: '50',
-      kind: 'right_changed',
+      kind: 'right-changed',
       run_id: 'run-9',
     })
   })

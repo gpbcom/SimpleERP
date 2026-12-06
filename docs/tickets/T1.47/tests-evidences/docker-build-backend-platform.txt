@@ -1,0 +1,339 @@
+$ docker build --build-arg OS_PACKAGES_REFRESH=520721-1796553251976765394 -f backend/platform/Dockerfile -t erp-checks-520721-backend-platform:scan .
+(cwd ., on the ticket's own files only)
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.79kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.2s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:latest
+#4 DONE 0.2s
+
+#5 [internal] load metadata for docker.io/library/python:3.13-slim
+#5 DONE 0.2s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 DONE 0.0s
+
+#8 FROM ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
+#8 resolve ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af 0.0s done
+#8 DONE 0.0s
+
+#9 [build  1/10] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#9 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#9 CACHED
+
+#7 [internal] load build context
+#7 transferring context: 6.13MB 0.1s done
+#7 DONE 0.1s
+
+#10 [build  3/10] WORKDIR /repo
+#10 CACHED
+
+#11 [build  5/10] COPY sdk/pyproject.toml sdk/pyproject.toml
+#11 CACHED
+
+#12 [build  2/10] COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+#12 CACHED
+
+#13 [build  4/10] COPY pyproject.toml uv.lock .python-version ./
+#13 CACHED
+
+#14 [build  6/10] COPY backend/models/ backend/models/
+#14 CACHED
+
+#15 [build  7/10] COPY backend/shared/ backend/shared/
+#15 DONE 0.1s
+
+#16 [runtime 2/7] RUN echo "Refreshing the OS packages (520721-1796553251976765394)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10001 --no-create-home simpleerp
+#16 0.149 Refreshing the OS packages (520721-1796553251976765394).
+#16 0.206 Hit:1 http://deb.debian.org/debian trixie InRelease
+#16 0.206 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#16 ...
+
+#17 [build  8/10] COPY backend/platform/ backend/platform/
+#17 DONE 0.1s
+
+#18 [build  9/10] COPY backend/devops/pyproject.toml backend/devops/
+#18 DONE 0.1s
+
+#16 [runtime 2/7] RUN echo "Refreshing the OS packages (520721-1796553251976765394)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10001 --no-create-home simpleerp
+#16 0.227 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#16 0.240 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+#16 0.430 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#16 0.444 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [316 kB]
+#16 0.947 Fetched 10.1 MB in 1s (12.9 MB/s)
+#16 0.947 Reading package lists...
+#16 1.298 Reading package lists...
+#16 1.630 Building dependency tree...
+#16 1.720 Reading state information...
+#16 1.750 Calculating upgrade...
+#16 1.855 The following packages will be upgraded:
+#16 1.856   libssl3t64 libzstd1 login.defs openssl openssl-provider-legacy passwd
+#16 1.906 6 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+#16 1.906 Need to get 6041 kB of archives.
+#16 1.906 After this operation, 14.3 kB of additional disk space will be used.
+#16 1.906 Get:1 http://deb.debian.org/debian-security trixie-security/main amd64 login.defs all 1:4.17.4-2+deb13u1 [186 kB]
+#16 1.944 Get:2 http://deb.debian.org/debian-security trixie-security/main amd64 passwd amd64 1:4.17.4-2+deb13u1 [1228 kB]
+#16 1.998 Get:3 http://deb.debian.org/debian-security trixie-security/main amd64 openssl-provider-legacy amd64 3.5.10-1~deb13u1 [326 kB]
+#16 2.016 Get:4 http://deb.debian.org/debian-security trixie-security/main amd64 libzstd1 amd64 1.5.7+dfsg-1+deb13u1 [304 kB]
+#16 2.022 Get:5 http://deb.debian.org/debian-security trixie-security/main amd64 libssl3t64 amd64 3.5.10-1~deb13u1 [2472 kB]
+#16 2.061 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 openssl amd64 3.5.10-1~deb13u1 [1524 kB]
+#16 2.187 debconf: unable to initialize frontend: Dialog
+#16 2.187 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#16 2.187 debconf: falling back to frontend: Readline
+#16 2.188 debconf: unable to initialize frontend: Readline
+#16 2.188 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 6.)
+#16 2.188 debconf: falling back to frontend: Teletype
+#16 2.192 debconf: unable to initialize frontend: Teletype
+#16 2.192 debconf: (This frontend requires a controlling tty.)
+#16 2.192 debconf: falling back to frontend: Noninteractive
+#16 2.547 Fetched 6041 kB in 0s (25.8 MB/s)
+#16 2.571 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#16 2.575 Preparing to unpack .../login.defs_1%3a4.17.4-2+deb13u1_all.deb ...
+#16 2.589 Unpacking login.defs (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+#16 2.636 Setting up login.defs (1:4.17.4-2+deb13u1) ...
+#16 2.690 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#16 2.694 Preparing to unpack .../passwd_1%3a4.17.4-2+deb13u1_amd64.deb ...
+#16 2.717 Unpacking passwd (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+#16 2.828 Setting up passwd (1:4.17.4-2+deb13u1) ...
+#16 2.912 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#16 2.914 Preparing to unpack .../openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb ...
+#16 2.931 Unpacking openssl-provider-legacy (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#16 2.992 Setting up openssl-provider-legacy (3.5.10-1~deb13u1) ...
+
+#16 ...
+
+#19 [build 10/10] RUN uv sync --locked --no-dev --package platform --no-editable
+#19 0.303 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
+#19 0.303 Creating virtual environment at: /opt/venv
+#19 0.307 Resolved 71 packages in 2ms
+#19 0.310    Building platform @ file:///repo/backend/platform
+#19 0.310    Building erp-config @ file:///repo/backend/shared/config
+#19 0.310    Building erp-context @ file:///repo/backend/shared/context
+#19 0.311    Building erp-entities @ file:///repo/backend/shared/entities
+#19 0.311    Building erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#19 0.311    Building erp-logging @ file:///repo/backend/shared/logging
+#19 0.311    Building erp-models @ file:///repo/backend/models
+#19 0.314       Built erp-logging @ file:///repo/backend/shared/logging
+#19 0.314       Built erp-entities @ file:///repo/backend/shared/entities
+#19 0.315       Built erp-config @ file:///repo/backend/shared/config
+#19 0.315       Built erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#19 0.316       Built erp-context @ file:///repo/backend/shared/context
+#19 0.318       Built platform @ file:///repo/backend/platform
+#19 0.389       Built erp-models @ file:///repo/backend/models
+#19 0.418 Downloading pydantic-core (2.2MiB)
+#19 2.486  Downloaded pydantic-core
+#19 2.486 Prepared 23 packages in 2.17s
+#19 2.521 Installed 23 packages in 34ms
+#19 2.702 Bytecode compiled 979 files in 181ms
+#19 2.702  + annotated-doc==0.0.7
+#19 2.703  + annotated-types==0.8.0
+#19 2.703  + anyio==4.16.0
+#19 2.703  + click==8.5.1
+#19 2.703  + colorlog==6.12.0
+#19 2.703  + erp-config==0.1.0 (from file:///repo/backend/shared/config)
+#19 2.703  + erp-context==0.1.0 (from file:///repo/backend/shared/context)
+#19 2.703  + erp-entities==0.1.0 (from file:///repo/backend/shared/entities)
+#19 2.703  + erp-lifecycle==0.1.0 (from file:///repo/backend/shared/lifecycle)
+#19 2.703  + erp-logging==0.1.0 (from file:///repo/backend/shared/logging)
+#19 2.703  + erp-models==0.1.0 (from file:///repo/backend/models)
+#19 2.703  + fastapi==0.165.0
+#19 2.703  + h11==0.16.0
+#19 2.703  + idna==3.20
+#19 2.703  + opentelemetry-api==1.45.2
+#19 2.703  + platform==0.1.0 (from file:///repo/backend/platform)
+#19 2.703  + pydantic==2.14.4
+#19 2.703  + pydantic-core==2.50.5
+#19 2.703  + pyyaml==6.0.4
+#19 2.703  + starlette==1.10.0
+#19 2.703  + typing-extensions==4.16.0
+#19 2.703  + typing-inspection==0.4.5
+#19 2.703  + uvicorn==0.55.0
+#19 DONE 2.7s
+
+#16 [runtime 2/7] RUN echo "Refreshing the OS packages (520721-1796553251976765394)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10001 --no-create-home simpleerp
+#16 3.055 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#16 3.057 Preparing to unpack .../libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb ...
+#16 3.088 Unpacking libzstd1:amd64 (1.5.7+dfsg-1+deb13u1) over (1.5.7+dfsg-1) ...
+#16 3.145 Setting up libzstd1:amd64 (1.5.7+dfsg-1+deb13u1) ...
+#16 3.195 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#16 3.199 Preparing to unpack .../libssl3t64_3.5.10-1~deb13u1_amd64.deb ...
+#16 3.214 Unpacking libssl3t64:amd64 (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#16 3.330 Setting up libssl3t64:amd64 (3.5.10-1~deb13u1) ...
+#16 3.371 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#16 3.375 Preparing to unpack .../openssl_3.5.10-1~deb13u1_amd64.deb ...
+#16 3.389 Unpacking openssl (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#16 3.470 Setting up openssl (3.5.10-1~deb13u1) ...
+#16 3.491 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+#16 4.301 Found existing installation: pip 26.2.2
+#16 4.319 Uninstalling pip-26.2.2:
+#16 4.381   Successfully uninstalled pip-26.2.2
+#16 4.389 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#16 4.445 useradd warning: simpleerp's uid 10001 is greater than SYS_UID_MAX 999
+#16 DONE 4.5s
+
+#20 [runtime 3/7] COPY --from=build /opt/venv /opt/venv
+#20 DONE 0.2s
+
+#21 [runtime 4/7] WORKDIR /app
+#21 DONE 0.1s
+
+#22 [runtime 5/7] COPY backend/platform/conf/ conf/
+#22 DONE 0.1s
+
+#23 [runtime 6/7] COPY backend/shared/context/conf/catalogs/refusal-codes.yaml conf/catalogs/refusal-codes.yaml
+#23 DONE 0.1s
+
+#24 [runtime 7/7] RUN mkdir -p logs && chown simpleerp /app/logs
+#24 DONE 0.2s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 0.8s done
+#25 exporting manifest sha256:83ea1736a1bab8529bd60fc5211931ff57e8aa52e17e3a419c916081f62327c9 0.0s done
+#25 exporting config sha256:121ba2266117749d3ba7c095ff2512259ebfa5babebcb835fd5330b78184b14d 0.0s done
+#25 exporting attestation manifest sha256:37a62aa30669c99f26e016506bf25384cf89cf3dcaa90bf48e27c212a4ff09ee 0.0s done
+#25 exporting manifest list sha256:3dd745c83d378ec5d485569e93933b2c49b4f850510cef2c365cc9492f0f48d9 0.0s done
+#25 naming to docker.io/library/erp-checks-520721-backend-platform:scan done
+#25 unpacking to docker.io/library/erp-checks-520721-backend-platform:scan
+#25 unpacking to docker.io/library/erp-checks-520721-backend-platform:scan 0.4s done
+#25 DONE 1.3s

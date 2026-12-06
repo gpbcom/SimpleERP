@@ -56,7 +56,7 @@ These are the rules of the [error messages pattern](../../specs/04-ux/design-sys
 **Where the texts live.** The French and English texts are in the catalogues
 [`fr/errors.json`](../../../frontend/packages/i18n/src/catalogues/fr/errors.json) and
 [`en/errors.json`](../../../frontend/packages/i18n/src/catalogues/en/errors.json) of `@simpleerp/i18n`, under the keys of
-the error catalogues of the back end (`error_codes.yaml` of the models and of the platform, and `refusal_codes.yaml` of
+the error catalogues of the back end (`error-codes.yaml` of the models and of the platform, and `refusal-codes.yaml` of
 the context library), in the languages of [D21](../../specs/06-decisions/foundations/d21-languages.md). The package
 exports them as `errorCatalogs`, and the error outlet of the back office translates with them first, so a refusal
 never shows a raw key.

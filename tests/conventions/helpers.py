@@ -53,8 +53,8 @@ FORCED_ANNOTATIONS: FrozenSet[str] = frozenset(
 # ``_request`` (D579): each path, relative to the root in posix form, with the entity's class name. The rules that name
 # an entity file after its layer leave them alone.
 ENTITY_NAMED_FILES: Dict[str, str] = {
-    "backend/models/src/erp_models/records/bug_or_feature_request/bug_or_feature_request.py": "BugOrFeatureRequest",
-    "backend/models/tests/records/bug_or_feature_request/test_bug_or_feature_request.py": "BugOrFeatureRequest",
+    "backend/models/src/erp_models/records/request/bug_or_feature_request/bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
+    "backend/models/tests/records/request/bug_or_feature_request/test_bug_or_feature_request.py": "BugOrFeatureRequest",
     "backend/models/src/erp_models/testing/stand_in/stand_in_request.py": "StandInRequest",
     "backend/models/tests/testing/stand_in/test_stand_in_request.py": "StandInRequest",
 }
@@ -75,11 +75,8 @@ NO_ENTITY_FOLDERS: Dict[str, str] = {
     "backend/devops/tests/storage/bases": "The tests of the bases of the repositories are about no entity.",
     "backend/devops/src/erp_devops/service/runnables": "The runnables of the service are about no entity.",
     "backend/devops/tests/service/runnables": "The tests of the runnables of the service are about no entity.",
-    "backend/devops/src/erp_devops/service/evaluation_set_builder": "The evaluation sets group runs of every kind.",
     "backend/devops/src/erp_devops/service/health_data_guard": "The health-data check applies to every company.",
     "backend/devops/src/erp_devops/service/jobs": "The jobs of the service are about no entity.",
-    "backend/devops/src/erp_devops/service/kpi_calculator": "The KPI figures cover every kind of work.",
-    "backend/devops/src/erp_devops/service/masker": "The masking applies to every company's snapshot.",
     "backend/devops/src/erp_devops/service/factories": "The concrete factories are about no entity.",
     "backend/devops/tests/service/jobs": "The tests of the jobs are about no entity.",
     "backend/devops/tests/service/factories": "The tests of the concrete factories are about no entity.",
@@ -93,6 +90,67 @@ NO_ENTITY_FOLDERS: Dict[str, str] = {
     "backend/devops/src/erp_devops/service/exceptions": "The service error families span entities, each by its domain.",
     "backend/devops/tests/service/exceptions": "The tests of the service error families are about no entity.",
     "backend/devops/src/erp_devops/storage/exceptions": "The storage error families span entities, each by its domain.",
+}
+# The folders grouped by domain (D582), each relative to the root in posix form, with the names its direct sub-folders
+# may have: the entity-folder rules judge the entries below an area by their domain, not by D580. The ``tests/``
+# folders mirror their ``src/`` ones. The scanners fail on an area that names no folder and on a sub-folder not listed.
+DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
+    **{
+        area: frozenset(
+            {
+                "github",
+                "request",
+                "agent",
+                "spend",
+                "copy",
+                "health_data_guard",
+                "platform",
+                "bases",
+                "factories",
+                "jobs",
+                "runnables",
+                "exceptions",
+            }
+        )
+        for area in ("backend/devops/src/erp_devops/service", "backend/devops/tests/service")
+    },
+    **{
+        area: frozenset({"github", "request", "agent", "spend", "copy", "platform", "bases", "exceptions"})
+        for area in ("backend/devops/src/erp_devops/storage", "backend/devops/tests/storage")
+    },
+    **{
+        area: frozenset({"github", "request", "agent", "spend", "copy", "platform"})
+        for area in ("backend/models/src/erp_models/records", "backend/models/tests/records")
+    },
+    **{
+        area: frozenset({"github", "request", "agent", "copy", "platform"})
+        for area in ("backend/models/src/erp_models/schema/requests", "backend/models/tests/schema/requests")
+    },
+    **{
+        area: frozenset({"github", "request", "agent", "spend", "copy", "platform"})
+        for area in ("backend/models/src/erp_models/schema/responses", "backend/models/tests/schema/responses")
+    },
+    **{
+        area: frozenset(
+            {
+                "github",
+                "request",
+                "agent",
+                "spend",
+                "copy",
+                "platform",
+                "config_section",
+                "context_config",
+                "country_rules_config",
+                "platform_config",
+            }
+        )
+        for area in ("backend/models/src/erp_models/configuration", "backend/models/tests/configuration")
+    },
+    **{
+        area: frozenset({"request", "copy", "country", "refusal", "rule_version", "yaml_catalog"})
+        for area in ("backend/models/src/erp_models/catalogs", "backend/models/tests/catalogs")
+    },
 }
 # Each layer, and the layers it may import. A layer may always import itself.
 ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {

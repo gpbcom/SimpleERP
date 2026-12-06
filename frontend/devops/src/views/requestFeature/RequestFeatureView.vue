@@ -54,7 +54,7 @@ function failureOf(error: unknown): Failure {
   let code = 'DEVOPS-INTAKE-01'
   if (known?.kind === 'refused') code = known.problem?.code ?? 'DEVOPS-REQUEST-01'
   else if (known?.status === 502) code = 'DEVOPS-INTAKE-02'
-  const base = `intake.errors.${code.toLowerCase().replace(/-/g, '_')}`
+  const base = `intake.errors.${code.toLowerCase()}`
   const key = t(`${base}.title`) === `${base}.title` ? 'intake.errors.generic' : base
   return {
     title: t(`${key}.title`),

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!-- graphify sources sha256:35f4054ba2ab4731907f70074c13353d737fa5884d3a050244cf4ec16c94022d nodes:168 -->
+<!-- graphify sources sha256:70ee3003b8eb3642086cf5b31076b92eab01cd7685d812bfb77c585b777a4295 nodes:168 -->
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1432.8pt" height="1000.8pt" viewBox="0 0 1432.8 1000.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -3396,12 +3396,12 @@ z
    </g>
    <g id="text_40">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="618.034751" y="514.443903" transform="rotate(-0 618.034751 514.443903)">company_context_middleware.py</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="618.034751" y="514.443903" transform="rotate(-0 618.034751 514.443903)">api/company_context/company_context.py</text>
     </g>
    </g>
    <g id="text_41">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="587.844182" y="474.87072" transform="rotate(-0 587.844182 474.87072)">operation_not_supported_handler.py</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="587.844182" y="474.87072" transform="rotate(-0 587.844182 474.87072)">operation_not_supported.py</text>
     </g>
    </g>
    <g id="text_42">
@@ -3426,7 +3426,7 @@ z
    </g>
    <g id="text_46">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="613.38687" y="473.0862" transform="rotate(-0 613.38687 473.0862)">refusal_handler.py</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="613.38687" y="473.183544" transform="rotate(-0 613.38687 473.183544)">refusal.py</text>
     </g>
    </g>
    <g id="text_47">
@@ -3436,7 +3436,7 @@ z
    </g>
    <g id="text_48">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="628.677612" y="530.417329" transform="rotate(-0 628.677612 530.417329)">company_context.py</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="628.677612" y="530.514673" transform="rotate(-0 628.677612 530.514673)">service/company_context/company_context.py</text>
     </g>
    </g>
    <g id="text_49">
@@ -3541,7 +3541,7 @@ z
    </g>
    <g id="text_69">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="614.473686" y="92.896866" transform="rotate(-0 614.473686 92.896866)">operation_not_supported_handler/__init__.py</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="614.473686" y="92.896866" transform="rotate(-0 614.473686 92.896866)">operation_not_supported/__init__.py</text>
     </g>
    </g>
    <g id="text_70">
@@ -3551,7 +3551,7 @@ z
    </g>
    <g id="text_71">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1300.205008" y="774.267991" transform="rotate(-0 1300.205008 774.267991)">refusal_handler/__init__.py</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1300.205008" y="774.267991" transform="rotate(-0 1300.205008 774.267991)">refusal/__init__.py</text>
     </g>
    </g>
    <g id="text_72">
@@ -3886,7 +3886,7 @@ z
    </g>
    <g id="text_138">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1186.97495" y="606.008474" transform="rotate(-0 1186.97495 606.008474)">refusal_codes.yaml</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="1186.97495" y="606.105818" transform="rotate(-0 1186.97495 606.105818)">refusal-codes.yaml</text>
     </g>
    </g>
    <g id="text_139">
@@ -4016,7 +4016,7 @@ z
    </g>
    <g id="text_164">
     <g clip-path="url(#p1a4b177fd0)">
-     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="726.469382" y="489.435417" transform="rotate(-0 726.469382 489.435417)">erp_models_catalogs_refusal_refusal_catalog</text>
+     <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="726.469382" y="489.435417" transform="rotate(-0 726.469382 489.435417)">erp_models_catalogs_refusal_catalog</text>
     </g>
    </g>
    <g id="text_165">

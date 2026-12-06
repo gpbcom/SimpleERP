@@ -77,7 +77,7 @@ test.describe('S-F25-34 Candidate verification', () => {
   })
 
   test('Error follows D122 and shows the problem the service refused with', async ({ page }) => {
-    await refuse(page, ENDPOINT, 'verification_unavailable', {}, { method: 'GET' })
+    await refuse(page, ENDPOINT, 'verification-unavailable', {}, { method: 'GET' })
     await page.goto(ROUTE)
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page.getByRole('table')).toHaveCount(0)

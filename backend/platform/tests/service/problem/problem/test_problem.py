@@ -26,7 +26,7 @@ class TestProblemService:
     ]
 
     def real_path(self) -> Path:
-        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error_codes.yaml"
+        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error-codes.yaml"
 
     def test_the_constructor_reads_no_file(self, tmp_path: Path) -> None:
         service = ProblemService(tmp_path / "missing.yaml")

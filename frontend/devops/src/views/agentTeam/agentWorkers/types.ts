@@ -3,7 +3,7 @@ import { inject } from 'vue'
 import { i18nKey, type Params } from '@/i18n/createDevopsI18n'
 
 export type RoleState = 'Active' | 'Suspended' | 'Retired'
-export type WorkerState = 'handed_over' | 'working' | 'waiting' | 'stopped'
+export type WorkerState = 'handed-over' | 'working' | 'waiting' | 'stopped'
 
 export interface Money {
   amount: string
@@ -12,7 +12,7 @@ export interface Money {
 
 /** A refused write or a failed check that holds a worker (BR-F25-22). */
 export interface Blocker {
-  kind: 'refused_write' | 'failed_check'
+  kind: 'refused-write' | 'failed-check'
   message: string
   path?: string
   check?: string

@@ -25,7 +25,7 @@ class TestContractChange:
         change = ContractChange(kind=ContractChangeKind.PROPERTY_REMOVED, location=self.LOCATION)
         assert change.kind is ContractChangeKind.PROPERTY_REMOVED
         assert change.location == self.LOCATION
-        from_strings = ContractChange.model_validate({"kind": "type_changed", "location": f"  {self.LOCATION}  "})
+        from_strings = ContractChange.model_validate({"kind": "type-changed", "location": f"  {self.LOCATION}  "})
         assert from_strings.kind is ContractChangeKind.TYPE_CHANGED
         assert from_strings.location == self.LOCATION
 
@@ -34,7 +34,7 @@ class TestContractChange:
         [("kind", SEContractChangeInvalidKind), ("location", SEContractChangeInvalidLocation)],
     )
     def test_none_becomes_the_default(self, name: str, error: type[Exception]) -> None:
-        data: Dict[str, JsonValue] = {"kind": "path_removed", "location": self.LOCATION}
+        data: Dict[str, JsonValue] = {"kind": "path-removed", "location": self.LOCATION}
         data[name] = None
         with pytest.raises(error):
             ContractChange.model_validate(data)
@@ -47,7 +47,7 @@ class TestContractChange:
             ("kind", "PATH_REMOVED", SEContractChangeInvalidKind),
             ("kind", 1, SEContractChangeInvalidKind),
             ("kind", True, SEContractChangeInvalidKind),
-            ("kind", ["path_removed"], SEContractChangeInvalidKind),
+            ("kind", ["path-removed"], SEContractChangeInvalidKind),
             ("location", "", SEContractChangeInvalidLocation),
             ("location", "   ", SEContractChangeInvalidLocation),
             ("location", "/paths/health", SEContractChangeInvalidLocation),
@@ -57,7 +57,7 @@ class TestContractChange:
         ],
     )
     def test_rejects_bad_values(self, name: str, value: JsonValue, error: type[Exception]) -> None:
-        data: Dict[str, JsonValue] = {"kind": "path_removed", "location": self.LOCATION}
+        data: Dict[str, JsonValue] = {"kind": "path-removed", "location": self.LOCATION}
         data[name] = value
         with pytest.raises(error):
             ContractChange.model_validate(data)
@@ -68,7 +68,7 @@ class TestContractChange:
 
     def test_rejects_unknown_keys(self) -> None:
         with pytest.raises(ValidationError):
-            ContractChange.model_validate({"kind": "path_removed", "location": self.LOCATION, "unknown": 1})
+            ContractChange.model_validate({"kind": "path-removed", "location": self.LOCATION, "unknown": 1})
 
     def test_it_is_frozen(self) -> None:
         change = ContractChange(kind=ContractChangeKind.PATH_REMOVED, location=self.LOCATION)

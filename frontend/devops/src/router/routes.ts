@@ -43,13 +43,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/agent-team/workers',
     name: 'agentTeamWorkersOfRole',
     component: () => import('@/views/agentTeam/agentWorkers/AgentWorkersView.vue'),
-    meta: { titleKey: 'agentTeam.navigation.workers', roles: ['maintainer', 'hosting_engineer'] },
+    meta: { titleKey: 'agentTeam.navigation.workers', roles: ['maintainer', 'hosting-engineer'] },
   },
   {
     path: '/agent-team/runs/:runId/workers',
     name: 'agentTeamWorkers',
     component: () => import('@/views/agentTeam/agentWorkers/AgentWorkersView.vue'),
-    meta: { titleKey: 'agentTeam.navigation.workers', roles: ['maintainer', 'hosting_engineer'] },
+    meta: { titleKey: 'agentTeam.navigation.workers', roles: ['maintainer', 'hosting-engineer'] },
   },
   {
     path: '/agent-team/handoffs/:handoffId',
@@ -85,7 +85,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/agent-team/runs',
     name: 'agentTeamRunResume',
     component: () => import('@/views/agentTeam/runResume/RunResumeView.vue'),
-    meta: { titleKey: 'agentTeam.navigation.runResume', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+    meta: { titleKey: 'agentTeam.navigation.runResume', roles: ['hosting-engineer', 'maintainer', 'owner'] },
   },
   {
     path: '/agent-team/work-contracts',
@@ -97,7 +97,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/agent-team/agent-roles',
     name: 'agentTeamAgentRoles',
     component: () => import('@/views/agentTeam/agentRoles/AgentRolesListView.vue'),
-    meta: { titleKey: 'agentTeam.navigation.agentRoles', roles: ['maintainer', 'hosting_engineer'] },
+    meta: { titleKey: 'agentTeam.navigation.agentRoles', roles: ['maintainer', 'hosting-engineer'] },
   },
   {
     path: '/agent-team/worker-handoffs',
@@ -115,7 +115,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/agent-team/run-checkpoints',
     name: 'agentTeamRunCheckpoints',
     component: () => import('@/views/agentTeam/runCheckpoints/RunCheckpointsListView.vue'),
-    meta: { titleKey: 'agentTeam.navigation.runCheckpoints', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+    meta: { titleKey: 'agentTeam.navigation.runCheckpoints', roles: ['hosting-engineer', 'maintainer', 'owner'] },
   },
   {
     path: '/study-notes',
@@ -211,7 +211,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/approvals/review',
     name: 'approvals',
     component: () => import('@/views/approval/ApprovalsView.vue'),
-    meta: { titleKey: 'approval.approvals.title', roles: ['maintainer', 'hosting_engineer'] },
+    meta: { titleKey: 'approval.approvals.title', roles: ['maintainer', 'hosting-engineer'] },
   },
   {
     path: '/revisions',
@@ -223,13 +223,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/agent-rights',
     name: 'agent-rights',
     component: () => import('@/views/agentRun/AgentRightsView.vue'),
-    meta: { titleKey: 'agentRun.agentRights.title', roles: ['hosting_engineer', 'maintainer'] },
+    meta: { titleKey: 'agentRun.agentRights.title', roles: ['hosting-engineer', 'maintainer'] },
   },
   {
     path: '/agent-costs',
     name: 'agent-costs',
     component: () => import('@/views/agentRun/AgentCostsView.vue'),
-    meta: { titleKey: 'agentRun.agentCosts.title', roles: ['hosting_engineer', 'maintainer', 'owner'] },
+    meta: { titleKey: 'agentRun.agentCosts.title', roles: ['hosting-engineer', 'maintainer', 'owner'] },
   },
   {
     path: '/agent-quality',
@@ -241,6 +241,6 @@ export const routes: RouteRecordRaw[] = [
     path: '/agent-runs',
     name: 'agent-runs-list',
     component: () => import('@/views/agentRun/AgentRunsListView.vue'),
-    meta: { titleKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting_engineer'] },
+    meta: { titleKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting-engineer'] },
   },
 ]

@@ -12,7 +12,7 @@ export type CheckpointState = 'queued' | 'active' | 'interrupted' | 'finished' |
 export type Verdict = 'PASS' | 'CHANGES_REQUESTED'
 
 /** The decisions a maintainer takes on the repair cycles of a run (UC-F25-35). */
-export type RepairDecision = 'change_contract' | 'ask_changes' | 'take_over' | 'decline'
+export type RepairDecision = 'change-contract' | 'ask-changes' | 'take-over' | 'decline'
 
 /** The money of the screens: an amount as text and its currency. */
 export interface Money {

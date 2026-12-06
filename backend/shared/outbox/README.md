@@ -92,7 +92,7 @@ until the event is published.
 
 **Relaying.** [`OutboxRelay`](src/erp_outbox/service/outbox_relay/outbox_relay.py) is a `Runnable` of
 [`erp_lifecycle`](../lifecycle/README.md), built by a
-[`SqliteRelayFactory`](src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py), a `RelayFactory` of
+[`SqliteRelayFactory`](src/erp_outbox/service/factories/sqlite/sqlite_relay.py), a `RelayFactory` of
 `erp_outbox.service.factories`.
 
 1. **Initialise.** `initialize()` opens the connection and creates the table when it is missing.

@@ -33,9 +33,13 @@ into `AGENT.md`, where the rule's section is.
 - A service or repository whose `Notes:` omit a command beyond the five operations, or an unsupported operation. See
   [Layout](../../../AGENT.md#layout).
 - A service or repository without a parametrised `test_unsupported_operations.py`. See [Layout](../../../AGENT.md#layout).
-- A Python file of `backend/`, `plugins/` or `sdk/` whose name ends in `_service`, `_repository`, `_store`, `_response`
-  or `_request`, but for the files listed in `tests/conventions/helpers.py`, named after an entity whose own name ends in
-  that word. See [File shape](../../../AGENT.md#file-shape).
+- A Python file of `backend/`, `plugins/` or `sdk/` whose name ends in `_service`, `_repository`, `_store`, `_response`,
+  `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, but for the files listed in
+  `tests/conventions/helpers.py`, named after an entity whose own name ends in that word. Checked by
+  `tests/conventions/file_names/`, which also checks that `listed_paths_missing` names real files and that a router is
+  `api/v1/<entity>/<entity>.py`
+  ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)). See
+  [File shape](../../../AGENT.md#file-shape).
 - A class outside `src/models/` that logs and does not take `logger: Optional[Logger] = None` as its last constructor
   argument, set with `self.logger = logger if logger else getLogger(__name__)` or passed last to `super().__init__`. See
   [Logging](../../../AGENT.md#logging).
@@ -58,6 +62,18 @@ into `AGENT.md`, where the rule's section is.
 - A `package.json` under `frontend/` whose package name is not in the `@simpleerp` scope, outside `node_modules`.
 - A back-end folder below a layer that holds a file whose name does not start with the folder's entity, and a listed
   folder of `tests/conventions/helpers.py` that names no folder. See [File shape](../../../AGENT.md#file-shape).
+- A back-end folder of `service/`, `storage/` or `erp_models` that mixes entities, repeats its folders' prefix in a file
+  name (`service/request/request_triage.py`), or lies outside the domain areas, the domain folders being listed in
+  `tests/conventions/helpers.py`. Checked by `tests/conventions/entity_folders/`, whose rules are `mixed_entity_folders`,
+  `repeated_prefixes`, `flat_domain_rows`, `stale_domain_areas` and `stale_no_entity_folders`, and by
+  `tests/conventions/service_entities/`, whose rules judge the entity folders of the domain groups
+  ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md)).
+- A value, code or non-Python file name with an underscore where D583 asks for a hyphen: an enum value of a `StrEnum`,
+  a key of `conf/catalogs/`, a message key of a translation catalogue, or the name of a YAML, JSON, template, Markdown,
+  Docker or front-end file. Python names keep snake case. Checked by `tests/conventions/kebab_case/`, whose rules are
+  `snake_enum_values`, `snake_catalog_entries`, `snake_message_keys` and `snake_file_names`
+  ([D583](../../specs/06-decisions/technical/d583-hyphens-not-underscores-in-values-and-file-names.md)). See
+  [Data and enums](../../../AGENT.md#data-and-enums) and [Naming](../../../AGENT.md#naming).
 - A back-end folder named in the plural of the entity its files start with, such as `service/customers/` for
   `customer.py`. An entity folder is in the singular, as `service/customer/` holds `customer.py`
   ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)). Checked by

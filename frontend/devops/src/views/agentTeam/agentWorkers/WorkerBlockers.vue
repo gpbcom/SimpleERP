@@ -18,7 +18,7 @@ function toggle(id: string): void {
   opened.value = opened.value.includes(id) ? opened.value.filter((other) => other !== id) : [...opened.value, id]
 }
 function detailOf(blocker: Blocker): string {
-  if (blocker.kind === 'failed_check') return blocker.check ?? ''
+  if (blocker.kind === 'failed-check') return blocker.check ?? ''
   return blocker.path ?? ''
 }
 </script>
@@ -35,7 +35,7 @@ function detailOf(blocker: Blocker): string {
         :key="entry.id"
       >
         <span>{{ entry.role }}: {{ entry.blocker.message }}</span>
-        <span v-if="entry.blocker.kind === 'failed_check'">
+        <span v-if="entry.blocker.kind === 'failed-check'">
           <code>{{ entry.blocker.check }}</code>
           {{ t('exitCode', { code: entry.blocker.exit_code ?? 0 }) }}
         </span>

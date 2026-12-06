@@ -12,8 +12,8 @@ from erp_models.testing.postgres.exceptions import SEPostgresBinariesNotFoundErr
 from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
 from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
 from erp_testing.context.synthetic_company_context import SyntheticCompanyContext
-from erp_testing.factories.postgres.postgres_test_server_factory import PostgresTestServerFactory
-from erp_testing.factories.stand_in.stand_in_server_factory import StandInServerFactory
+from erp_testing.factories.postgres.postgres_test_server import PostgresTestServerFactory
+from erp_testing.factories.stand_in.stand_in_server import StandInServerFactory
 from erp_testing.logs.log_capture import LogCapture
 from erp_testing.postgres.postgres_test_server import PostgresTestServer
 from erp_testing.stand_in.stand_in_server import StandInServer

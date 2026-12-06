@@ -5,7 +5,7 @@ from typing import Callable, Dict
 
 import pytest
 
-from backend.shared.lifecycle.tests.runnables.recording_runnable import RecordingRunnable
+from backend.shared.lifecycle.tests.runnables.recording.recording_runnable import RecordingRunnable
 from erp_lifecycle.runnables.runnable import Runnable
 
 

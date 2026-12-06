@@ -17,7 +17,7 @@ from starlette.types import ASGIApp
 # First-party imports
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.copy.exceptions import SECopyReadRefusedError
-from erp_models.records.copy_read.enums import CopyTool
+from erp_models.records.copy.read.enums import CopyTool
 
 
 class CopyMcpServer:

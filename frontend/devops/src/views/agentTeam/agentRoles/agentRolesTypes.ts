@@ -14,10 +14,10 @@ export const STATE_TONES: Record<RoleState, string> = {
 export const WRITES_VALUES = ['yes', 'no'] as const
 
 /** The roles that may use each action of the list (the maintainer, U47, and the hosting engineer, U48). */
-export const ACTION_ROLES = ['maintainer', 'hosting_engineer']
+export const ACTION_ROLES = ['maintainer', 'hosting-engineer']
 
 /** The roles whose workspace opens the list on its Needs attention view (D493). */
-export const ATTENTION_FIRST_ROLES = ['hosting_engineer']
+export const ATTENTION_FIRST_ROLES = ['hosting-engineer']
 
 /** The key of a state's badge text. */
 export function badgeKey(state: string): string {

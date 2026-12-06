@@ -76,8 +76,8 @@ class TestChecksFrontEnd:
     @pytest.mark.parametrize(
         "path",
         [
-            "backend/models/conf/catalogs/error_codes.yaml",
-            "backend/shared/context/conf/catalogs/refusal_codes.yaml",
+            "backend/models/conf/catalogs/error-codes.yaml",
+            "backend/shared/context/conf/catalogs/refusal-codes.yaml",
         ],
     )
     def test_a_shared_back_end_change_checks_every_front_end_as_ci_does(self, tmp_path: Path, path: str) -> None:
@@ -90,7 +90,7 @@ class TestChecksFrontEnd:
 
     def test_the_platform_error_catalogue_checks_the_i18n_package_only(self, tmp_path: Path) -> None:
         commands, _ = front_end_run(
-            write(tmp_path, *WORKSPACE), ["backend/platform/conf/catalogs/error_codes.yaml"], ci=True
+            write(tmp_path, *WORKSPACE), ["backend/platform/conf/catalogs/error-codes.yaml"], ci=True
         )
         assert commands == [["pnpm", "install", "--frozen-lockfile"], *project_scripts(I18N)]
 

@@ -67,13 +67,13 @@ service among them. Each folder's enums share one `enums.py`, and a model's exce
 | `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more`; `ListPage`, the offset page; `PageFilter`, the paging query | `erp_models.paging.cursor_page.cursor_page.CursorPage`, `erp_models.paging.list_page.list_page.ListPage`, `erp_models.paging.page_filter.page_filter.PageFilter` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
 | `idempotency` | `IdempotencyKey`, equal and hashable by value | `erp_models.idempotency.idempotency_key.idempotency_key.IdempotencyKey` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
 | `events` | `EventEnvelope`, frozen: event id, type, company, UTC instant and a JSON payload; `usage_event/`, the usage event of metering | `erp_models.events.event_envelope.event_envelope.EventEnvelope`, `erp_models.events.usage_event.usage_event.UsageEvent` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `country/`, the country pack and rule; `rule_version/`, the rule version; `refusal/`, the refusal catalogue and its codes; `masking/`, `sanitiser_catalog/` and `security_term_catalog/`, the catalogues of the masking and sanitising rules | `erp_models.catalogs.yaml_catalog.yaml_catalog.YamlCatalog`, `erp_models.catalogs.country.country_pack.CountryPack`, `erp_models.catalogs.rule_version.rule_version.RuleVersion`, `erp_models.catalogs.refusal.refusal_catalog.RefusalCatalog` | [Configuration](../../docs/technical/architecture/configuration.md) |
-| `configuration` | One folder per section of a service's `conf/app.yaml`: `platform_config/`, `context_config/`, `country_rules_config/`, `devops_config/`, `budgets_config/`, `copies_config/`, `github_app_config/`, `intake_config/`, `mcp_config/`, `quality_config/`, `store_config/`, `triage_targets_config/`, and the entries they hold (`mcp_server_entry/`, `triage_target/`), on `config_section/`, the base of every section | `erp_models.configuration.config_section.config_section.ConfigSection`, `erp_models.configuration.platform_config.platform_config.PlatformConfig` | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `copy/`, `country/`, `refusal/`, `request/` and `rule_version/`, the catalogues of their domain, each with its own model | `erp_models.catalogs.yaml_catalog`, [`catalogs/`](src/erp_models/catalogs/) | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `configuration` | One folder per section of a service's `conf/app.yaml`, such as `platform_config/`, `context_config/`, `country_rules_config/`, `agent/`, `copy/`, `github/`, `request/`, `spend/` and `platform/`, on `config_section/`, the base of every section | [`configuration/`](src/erp_models/configuration/), `erp_models.configuration.platform_config` | [Configuration](../../docs/technical/architecture/configuration.md) |
 | `context` | `RequestContext`, `UserContext`, `RecordRef` and `RightsDecision`, the context and rights a request carries, each in its own folder, and `enums.py` | `erp_models.context.request_context.request_context.RequestContext`, `erp_models.context.rights_decision.rights_decision.RightsDecision` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
 | `errors` | `ErrorCatalog` and `ErrorCodeEntry`, the catalogue of error codes | `erp_models.errors.error_catalog.error_catalog.ErrorCatalog`, `erp_models.errors.error_code_entry.error_code_entry.ErrorCodeEntry` | [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
 | `exceptions` | `SEException`, `SEError` and `SEInvalidModelException`, the bases of every `SE` exception, in `base_exceptions.py`; `errors/`, the error families the libraries raise, by domain (`access_errors.py`, `metering_errors.py`, `outbox_errors.py`, `configuration/`, `operations/`...) | `erp_models.exceptions.base_exceptions`, `erp_models.exceptions.errors` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
-| `records` | One folder per record of a business or devops area, each with its `exceptions/` and, when it has enums, its `enums.py`: `request/`, `request_budget/`, `triage/`, `user_ticket/`, `user_feature/`, `intake_record/`, `copy_read/`, `masked_copy/`, `masked_screenshot/`, `mask_region/`, `audit_entry/`, `company_profile/`, `company_snapshot/`, `github_issue/`, `github_advisory/`, `vulnerability_case/`, `evaluation_case/`, `devops_agent_run/`, `devops_agent_read/`, `devops_agent_write/`, `devops_agent_right/` and the others | `erp_models.records.request.request_status.RequestStatus`, `erp_models.records.devops_agent_run.devops_agent_run.DevOpsAgentRun`, `erp_models.records.triage.triage.Triage` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `schema` | The request and response schemas of the API, by resource: `requests/` (the inputs: `read/`, `refresh/`, `right_change/`, `triage_creation/`, `intake_submission/`, `audit_query/`, `issue_filter/`, `request_filter/`), `responses/` (the outputs: `request_item/`, `ticket_draft/`, `budget_status/`, `run_admission/`, `copy_summary/`, `kpi_figure/`, `quality_report/`, `service_health/`...), and the resources `paid_call/`, `settlement/`, `budget_check/`, `reservation/`, `health_status/`, `problem/` (the problem and problem details) | `erp_models.schema.paid_call.paid_call.PaidCall`, `erp_models.schema.requests.read.read.Read`, `erp_models.schema.responses.budget_status.budget_status.BudgetStatus`, `erp_models.schema.problem.problem.Problem` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
+| `records` | One folder per domain (`agent/`, `copy/`, `github/`, `platform/`, `request/`, `spend/`), each holding one folder per record with its `exceptions/` and, when it has enums, its `enums.py` | [`records/`](src/erp_models/records/) | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `schema` | The request and response schemas of the API, by domain: `requests/` (the inputs) and `responses/` (the outputs), each split into `agent/`, `copy/`, `github/`, `platform/` and `request/` (`responses/` also has `spend/`), and the resources `paid_call/`, `settlement/`, `budget_check/`, `reservation/`, `health_status/` and `problem/` | [`schema/`](src/erp_models/schema/) | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
 | `outputs` | `contract/`, the contract change and the contract report of the output contracts | `erp_models.outputs.contract.contract_report.ContractReport` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
 | `testing` | `postgres/`, the connection and server configuration of a test database; `stand_in/`, the answers of a stand-in server; `synthetic/`, the catalogue, company and user of synthetic data | `erp_models.testing.postgres.postgres_connection.PostgresConnection`, `erp_models.testing.stand_in.stand_in_answer.StandInAnswer`, `erp_models.testing.synthetic.synthetic_company.SyntheticCompany` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
 
@@ -168,7 +168,7 @@ API reports with the message, and each message text comes from a translation key
 
 ### The error code catalogue
 
-[`conf/catalogs/error_codes.yaml`](conf/catalogs/error_codes.yaml) lists every error code the platform reports, as a
+[`conf/catalogs/error-codes.yaml`](conf/catalogs/error-codes.yaml) lists every error code the platform reports, as a
 mapping under `codes`:
 
 ```yaml
@@ -185,7 +185,7 @@ codes:
 
 ```mermaid
 flowchart LR
-    YAML[error_codes.yaml] -->|load path| CAT[ErrorCatalog]
+    YAML[error-codes.yaml] -->|load path| CAT[ErrorCatalog]
     CAT -->|resolve code| ENTRY[ErrorCodeEntry]
     CAT -->|unknown code| ERR[SEErrorCatalogUnknownCode]
 ```
@@ -195,7 +195,7 @@ flowchart LR
 - `ErrorCatalog.resolve(code)` returns the entry of a known code. An unknown code, including an empty one or one in
   lower case, raises `SEErrorCatalogUnknownCode`, so no caller shows a code without an entry.
 
-**Adding an error code** takes two places in one change: a new entry in `error_codes.yaml`, with its three translation
+**Adding an error code** takes two places in one change: a new entry in `error-codes.yaml`, with its three translation
 keys and its `reference`, and the exception that raises it, which sets `CODE` to the same value.
 [`test_error_codes_data.py`](tests/errors/error_codes_data/test_error_codes_data.py) loads the file and checks every entry, so
 an entry with a missing field fails the build.
@@ -234,11 +234,11 @@ backend/models/
 ├── pyproject.toml                       # The uv package erp-models (Pydantic, PyYAML)
 ├── importers.yaml                       # The packages that import each module, devops included: generated, never edited by hand
 ├── conf/catalogs/
-│   └── error_codes.yaml                 # The error-code catalogue: keys only
+│   └── error-codes.yaml                 # The error-code catalogue: keys only
 ├── src/erp_models/
 │   ├── base/                            # ErpModel, FrozenErpModel, OpaqueId, NoPayload (no field, every key refused)
-│   ├── catalogs/                        # country/, rule_version/, refusal/, masking/, sanitiser_catalog/, security_term_catalog/, yaml_catalog/ (YamlCatalog)
-│   ├── configuration/                   # one folder per config section (platform_config/, devops_config/, budgets_config/...), config_section/ (the base)
+│   ├── catalogs/                        # copy/, country/, refusal/, request/, rule_version/ and yaml_catalog/ (YamlCatalog)
+│   ├── configuration/                   # one folder per configuration section (platform_config/, agent/, copy/, github/, request/, spend/...), config_section/ (the base)
 │   ├── context/                         # request_context/, user_context/, record_ref/, rights_decision/ and enums.py
 │   ├── errors/                          # error_catalog/ (ErrorCatalog), error_code_entry/ (ErrorCodeEntry)
 │   ├── events/                          # event_envelope/ (EventEnvelope), usage_event/ (UsageEvent)
@@ -248,10 +248,10 @@ backend/models/
 │   ├── money/                           # money/ (Money and its exceptions/)
 │   ├── outputs/                         # contract/ (ContractChange, ContractReport and their enums.py)
 │   ├── paging/                          # cursor_page/ (CursorPage), list_page/ (ListPage), page_filter/ (PageFilter)
-│   ├── records/                         # one folder per record: request/, triage/, devops_agent_run/, audit_entry/, github_issue/... (each with its exceptions/)
-│   ├── schema/                          # paid_call/, settlement/, budget_check/, reservation/, health_status/, problem/
-│   │   ├── requests/                    # the request schemas: read/, refresh/, right_change/, triage_creation/, audit_query/...
-│   │   └── responses/                   # the response schemas: request_item/, budget_status/, run_admission/, kpi_figure/...
+│   ├── records/                         # one folder per domain: agent/, copy/, github/, platform/, request/, spend/, each with its entities' folders and exceptions/
+│   ├── schema/                          # budget_check/, health_status/, paid_call/, problem/, reservation/, settlement/
+│   │   ├── requests/                    # the request schemas, by domain: agent/, copy/, github/, platform/, request/
+│   │   └── responses/                   # the response schemas, by domain: agent/, copy/, github/, platform/, request/, spend/
 │   ├── testing/                         # postgres/ (connection and server config), stand_in/ (answers), synthetic/ (catalogue, company, user)
 │   └── times/                           # utc_timestamp/ (UtcTimestamp)
 └── tests/                               # Mirrors src/erp_models/, plus the StrEnum conventions

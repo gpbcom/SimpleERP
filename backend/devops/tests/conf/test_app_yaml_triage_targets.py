@@ -7,8 +7,8 @@ import pytest
 import yaml
 from pydantic import JsonValue
 
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
+from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
 
 
 class TestAppYamlTriageTargets:

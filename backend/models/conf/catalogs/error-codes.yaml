@@ -1,0 +1,28 @@
+# Error code catalogue: each code with its title, why and action message keys and its support reference.
+# Later tickets add their own codes here. Keys only: the texts belong to the translation catalogues.
+codes:
+  UNEXPECTED-ERROR-01:
+    title: errors.unexpected-error-01.title
+    why: errors.unexpected-error-01.why
+    action: errors.unexpected-error-01.action
+    reference: UNEXPECTED-ERROR-01
+  SERVICE-FAILURE-01:
+    title: errors.service-failure-01.title
+    why: errors.service-failure-01.why
+    action: errors.service-failure-01.action
+    reference: SERVICE-FAILURE-01
+  INVALID-INPUT-01:
+    title: errors.invalid-input-01.title
+    why: errors.invalid-input-01.why
+    action: errors.invalid-input-01.action
+    reference: INVALID-INPUT-01
+  SITE-CLOSE-01:
+    title: errors.site-close-01.title
+    why: errors.site-close-01.why
+    action: errors.site-close-01.action
+    reference: SITE-CLOSE-01
+  OPERATION-NOT-SUPPORTED-01:
+    title: errors.operation-not-supported-01.title
+    why: errors.operation-not-supported-01.why
+    action: errors.operation-not-supported-01.action
+    reference: OPERATION-NOT-SUPPORTED-01

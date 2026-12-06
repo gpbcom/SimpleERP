@@ -80,10 +80,10 @@ A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_p
 `config.pluginmanager.register(TestingPlugin(), "erp-testing")`. It then offers these fixtures.
 
 1. **`stand_in_server`.** A [`StandInServer`](src/erp_testing/stand_in/stand_in_server.py) is a `Runnable` built by its
-   [factory](src/erp_testing/factories/stand_in/stand_in_server_factory.py). It binds `127.0.0.1` on a free port and
+   [factory](src/erp_testing/factories/stand_in/stand_in_server.py). It binds `127.0.0.1` on a free port and
    serves from a background thread, already serving when `initialize()` returns. A test registers a
    [`StandInRoute`](../../models/src/erp_models/testing/stand_in/stand_in_route.py) with its real model, and sets an answer with
-   `answer()`. The [`StandInHandler`](src/erp_testing/stand_in/stand_in_handler.py) records each request and answers
+   `answer()`. The [`StandInHandler`](src/erp_testing/stand_in/stand_in.py) records each request and answers
    with the set answer, or, when none is set, with the valid empty value of the route's model (`[]` for a list route).
 2. **`postgres_server`.** A [`PostgresTestServer`](src/erp_testing/postgres/postgres_test_server.py) finds the
    binaries with [`PostgresBinaries`](src/erp_testing/postgres/postgres_binaries.py) (the `search_dirs` of
@@ -130,7 +130,7 @@ backend/shared/testing/
 │   └── synthetic.yaml                    # The invented words, names and sector codes of the builders
 ├── src/erp_testing/
 │   ├── plugin/                           # TestingPlugin: the fixtures
-│   ├── stand_in/                         # StandInServer, its HTTP server and its handler
+│   ├── stand_in/                         # StandInServer, StandInHttpServer and StandInHandler (stand_in.py)
 │   ├── postgres/                         # PostgresTestServer and PostgresBinaries
 │   ├── synthetic/                        # SyntheticBuilder, CompanyBuilder, UserBuilder
 │   ├── context/                          # SyntheticCompanyContext

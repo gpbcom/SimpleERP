@@ -7,7 +7,7 @@ import pytest
 
 from erp_context.service.policy.policy import Policy
 from erp_context.service.rights.rights import RightsService
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import RefusalReason
 from erp_models.context.record_ref.record_ref import RecordRef
 from erp_models.context.user_context.user_context import UserContext

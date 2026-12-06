@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+# Standard library imports
+from typing import ClassVar, Dict, Tuple
+
+# First-party imports
+from erp_devops.api.exception_handlers.problem import ProblemHandler
+from erp_devops.api.exception_handlers.read_problem import ReadProblemHandler
+from erp_devops.service.agent.exceptions import SEQualityInvalidPeriodError
+from erp_devops.service.spend.exceptions.budget_errors import SEBudgetRequestUnknownError
+from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError
+from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.records.spend.request_budget.exceptions import SEInvalidRequestBudgetException
+
+
+class OperationProblemHandler(ReadProblemHandler):
+    """Answer the errors of the read API and an unsupported operation in problem+json (D122, D576).
+
+    Attributes:
+        ANSWERS (ClassVar[Dict[type, Tuple[str, int]]]): The code and the status of each error of the service, the
+            reads', the 405 of an operation an entity does not support and the 422 of a bad request, period or budget.
+        INVALID_REQUESTS (ClassVar[Tuple[type, ...]]): The errors of an invalid request, the reads' and a bad budget.
+
+    Notes:
+        - An ``SEOperationNotSupportedError`` is answered 405 with ``DEVOPS-REQUEST-01``, because the catalogue holds
+          no code of its own for it yet.
+        - No message of an exception reaches a body or a log, as in ``ProblemHandler``.
+    """
+
+    ANSWERS: ClassVar[Dict[type, Tuple[str, int]]] = {
+        **ReadProblemHandler.ANSWERS,
+        SEOperationNotSupportedError: (ProblemHandler.REQUEST_CODE, 405),
+        SEBudgetRequestUnknownError: (ProblemHandler.REQUEST_CODE, 422),
+        SECostRequestUnknownError: (ProblemHandler.REQUEST_CODE, 422),
+        SEQualityInvalidPeriodError: (ProblemHandler.REQUEST_CODE, 422),
+    }
+    INVALID_REQUESTS: ClassVar[Tuple[type, ...]] = (
+        *ReadProblemHandler.INVALID_REQUESTS,
+        SEInvalidRequestBudgetException,
+    )

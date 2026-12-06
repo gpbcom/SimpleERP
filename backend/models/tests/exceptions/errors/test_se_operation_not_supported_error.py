@@ -12,7 +12,7 @@ from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 
 class TestSEOperationNotSupportedError:
-    PATH = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "error_codes.yaml"
+    PATH = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "error-codes.yaml"
 
     def test_it_is_a_layer_error(self) -> None:
         assert issubclass(SEOperationNotSupportedError, SEError)

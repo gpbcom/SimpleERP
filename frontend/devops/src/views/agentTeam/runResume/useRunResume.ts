@@ -82,7 +82,7 @@ export function useRunResume(): RunResume {
   }))
   const can = computed(() => {
     const state = selected.value?.state
-    const hosting = roles.roles.includes('hosting_engineer')
+    const hosting = roles.roles.includes('hosting-engineer')
     const maintainer = roles.roles.includes('maintainer')
     const live = state !== undefined && LIVE.includes(state)
     return {

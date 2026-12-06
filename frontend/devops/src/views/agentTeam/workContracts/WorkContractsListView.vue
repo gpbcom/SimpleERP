@@ -36,8 +36,8 @@ const COLUMN_FIELDS = [
 
 const VIEW_IDS = [
   ['all', 'all'],
-  ['needsAttention', 'needs_attention'],
-  ['recentlyChanged', 'recently_changed'],
+  ['needsAttention', 'needs-attention'],
+  ['recentlyChanged', 'recently-changed'],
 ] as const
 
 const columns = computed<AgentTeamColumn[]>(() =>

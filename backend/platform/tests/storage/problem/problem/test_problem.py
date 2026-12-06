@@ -17,7 +17,7 @@ class TestProblemRepository:
     CODES = ["PLATFORM-ROUTE-01", "PLATFORM-METHOD-01", "PLATFORM-REQUEST-01", "PLATFORM-INTERNAL-01"]
 
     def real_path(self) -> Path:
-        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error_codes.yaml"
+        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error-codes.yaml"
 
     def test_read_is_a_coroutine_function(self) -> None:
         assert inspect.iscoroutinefunction(ProblemRepository.read)
@@ -68,7 +68,7 @@ class TestProblemRepository:
         ["codes: [unclosed", "- just\n- a list\n", "", "codes: {}\n", "codes:\n  not a code:\n    title: x\n"],
     )
     async def test_an_unreadable_file_is_refused(self, tmp_path: Path, content: str) -> None:
-        path = tmp_path / "error_codes.yaml"
+        path = tmp_path / "error-codes.yaml"
         path.write_text(content, encoding="utf-8")
 
         with pytest.raises(SEProblemCatalogUnreadableError):

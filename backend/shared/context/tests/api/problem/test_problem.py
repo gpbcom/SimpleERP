@@ -13,11 +13,11 @@ class TestProblemResponse:
     @pytest.fixture
     def problem(self) -> Problem:
         return Problem(
-            title="errors.no_company.title",
+            title="errors.no-company.title",
             status=401,
-            detail="errors.no_company.why",
+            detail="errors.no-company.why",
             code="CONTEXT-COMPANY-01",
-            action="errors.no_company.action",
+            action="errors.no-company.action",
             reference="CONTEXT-COMPANY-01",
             instance="req-1",
         )

@@ -238,5 +238,30 @@ class TestEntityWiringScanner:
         root = self.write(tmp_path, self.files(changes))
         assert self.scan(root, "missing_unsupported_tests") == []
 
+    def test_the_tests_of_a_domain_tree_entity_are_found_below_its_domain_folder(self, tmp_path: Path) -> None:
+        changes = {
+            self.REPOSITORY_FILE: None,
+            "backend/sales/src/erp_sales/storage/github/user/ticket/ticket.py": self.repository_text().replace(
+                "CustomerRepository", "UserTicketRepository"
+            ),
+            self.REPOSITORY_TESTS: None,
+            "backend/sales/tests/storage/github/user/ticket/ticket/unsupported/test_operations.py": self.GOOD_TEST,
+        }
+        root = self.write(tmp_path, self.files(changes))
+        assert self.scan(root, "missing_unsupported_tests") == []
+
+    def test_a_domain_tree_entity_without_its_refusal_tests_is_reported(self, tmp_path: Path) -> None:
+        changes = {
+            self.REPOSITORY_FILE: None,
+            "backend/sales/src/erp_sales/storage/github/user/ticket/ticket.py": self.repository_text().replace(
+                "CustomerRepository", "UserTicketRepository"
+            ),
+            self.REPOSITORY_TESTS: None,
+        }
+        root = self.write(tmp_path, self.files(changes))
+        offenders = self.scan(root, "missing_unsupported_tests")
+        assert len(offenders) == 1
+        assert offenders[0].startswith("backend/sales/src/erp_sales/storage/github/user/ticket/ticket.py")
+
     def test_a_tree_without_services_has_no_offender(self, tmp_path: Path) -> None:
         assert {rule: self.scan(tmp_path, rule) for rule in self.RULES} == {rule: [] for rule in self.RULES}

@@ -5,7 +5,7 @@ from itertools import combinations
 from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
-from tests.conventions.helpers import NO_ENTITY_FOLDERS, service_folders
+from tests.conventions.helpers import DOMAIN_AREAS, NO_ENTITY_FOLDERS, service_folders
 
 
 class ServiceEntityScanner:
@@ -19,22 +19,27 @@ class ServiceEntityScanner:
         SERVICE_SUFFIXES (Tuple[str, ...]): The class name endings that make a class a service.
         SERVICE_BASES (FrozenSet[str]): The base classes that make a class a service.
         PREFIX_WORDS (int): The number of leading words two folders share when they hold one entity.
+        ENTRY_EXEMPT (FrozenSet[str]): The file stems that are no entity inside a domain area.
         root (Path): The repository tree read.
+        areas (Dict[str, FrozenSet[str]]): The domain areas (D582), judged by their entries instead of D580.
 
     Notes:
         - A service is a folder of ``backend/`` that holds a ``Dockerfile``.
         - A service package is each folder of the service's ``src/`` that holds an ``__init__.py``.
+        - A layer folder named in ``areas`` is judged by D582: its entries, at any depth, and its files.
         - No method raises: a file that cannot be read or parsed is left out.
     """
 
     LAYER_SUFFIXES: ClassVar[Dict[str, str]] = {"service": "Service", "storage": "Repository"}
-    SHARED_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions", "__pycache__"})
+    SHARED_FOLDERS: ClassVar[FrozenSet[str]] = frozenset({"exceptions", "utils", "__pycache__"})
     SERVICE_SUFFIXES: ClassVar[Tuple[str, ...]] = ("Service", "Services")
     SERVICE_BASES: ClassVar[FrozenSet[str]] = frozenset({"BaseService", "AuditingService"})
     PREFIX_WORDS: ClassVar[int] = 2
+    ENTRY_EXEMPT: ClassVar[FrozenSet[str]] = frozenset({"__init__", "enums", "conftest", "helpers"})
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, areas: Optional[Dict[str, FrozenSet[str]]] = None) -> None:
         self.root = root
+        self.areas = dict(DOMAIN_AREAS) if areas is None else dict(areas)
 
     ############################
     # Internal Helpers Methods #
@@ -73,7 +78,7 @@ class ServiceEntityScanner:
         for package in self._packages():
             for layer, suffix in self.LAYER_SUFFIXES.items():
                 base = package / layer
-                if not base.is_dir():
+                if not base.is_dir() or self._relative(base) in self.areas:
                     continue
                 for folder in sorted(base.iterdir()):
                     if (
@@ -84,6 +89,58 @@ class ServiceEntityScanner:
                     ):
                         found.append((folder, suffix))
         return found
+
+    def _area_layers(self) -> List[Tuple[Path, str]]:
+        """Return each layer folder that is a domain area, with the class suffix of its layer."""
+        found: List[Tuple[Path, str]] = []
+        for package in self._packages():
+            for layer, suffix in self.LAYER_SUFFIXES.items():
+                base = package / layer
+                if base.is_dir() and self._relative(base) in self.areas:
+                    found.append((base, suffix))
+        return found
+
+    def _is_shared(self, folder: Path) -> bool:
+        """Tell whether a folder is about no entity, or holds generated files."""
+        return (
+            folder.name in self.SHARED_FOLDERS
+            or folder.name.startswith(".")
+            or self._relative(folder) in NO_ENTITY_FOLDERS
+        )
+
+    def _entries(self, folder: Path) -> List[str]:
+        """Return the entries of a folder that hold an entity, sub-folders as ``name/`` and files as ``name.py``."""
+        entries: List[str] = []
+        for entry in sorted(folder.iterdir()):
+            if entry.is_dir() and not self._is_shared(entry):
+                entries.append(f"{entry.name}/")
+            elif entry.is_file() and entry.suffix == ".py" and entry.stem not in self.ENTRY_EXEMPT:
+                entries.append(entry.name)
+        return entries
+
+    def _area_folders(self, base: Path) -> List[Path]:
+        """Return a layer folder and every folder below it that is judged."""
+        folders = [base]
+        for entry in sorted(base.iterdir()):
+            if entry.is_dir() and not self._is_shared(entry):
+                folders.extend(self._area_folders(entry))
+        return folders
+
+    def _area_files(self, base: Path) -> List[Path]:
+        """Return each file below an area, outside the exceptions and utils folders."""
+        found: List[Path] = []
+        for path in sorted(base.rglob("*.py")):
+            parts = path.relative_to(base).parts[:-1]
+            if path.is_file() and not {"exceptions", "utils", "__pycache__"}.intersection(parts):
+                found.append(path)
+        return found
+
+    def _module_class_count(self, path: Path, suffix: str) -> int:
+        """Return the number of module-level classes ending with a suffix in one file."""
+        tree = self._parse(path)
+        if tree is None:
+            return 0
+        return sum(1 for node in tree.body if isinstance(node, ast.ClassDef) and node.name.endswith(suffix))
 
     def _same_entity(self, first: str, second: str) -> bool:
         """Tell whether two folder names hold one entity."""
@@ -152,6 +209,14 @@ class ServiceEntityScanner:
             for first, second in combinations(sorted(names), 2):
                 if self._same_entity(first, second):
                     found.add(f"{self._relative(layer)}: {first}/ and {second}/")
+        for base, _ in self._area_layers():
+            for folder in self._area_folders(base):
+                entries = self._entries(folder)
+                for first, second in combinations(sorted(entries), 2):
+                    if self._same_entity(
+                        first.removesuffix("/").removesuffix(".py"), second.removesuffix("/").removesuffix(".py")
+                    ):
+                        found.add(f"{self._relative(folder)}: {first} and {second}")
         return sorted(found)
 
     def entity_class_counts(self) -> List[str]:
@@ -165,6 +230,11 @@ class ServiceEntityScanner:
             count = self._class_count(folder, suffix)
             if count != 1:
                 found.append(f"{self._relative(folder)}: {count} {suffix} classes")
+        for base, suffix in self._area_layers():
+            for path in self._area_files(base):
+                count = self._module_class_count(path, suffix)
+                if count > 1:
+                    found.append(f"{self._relative(path)}: {count} {suffix} classes")
         return sorted(found)
 
     def init_only_packages(self) -> List[str]:

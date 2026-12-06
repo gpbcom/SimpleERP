@@ -14,13 +14,13 @@ from starlette.testclient import TestClient
 
 from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 from erp_devops.service.copy.copy import CopyService
-from erp_devops.service.masker.masker import Masker
+from erp_devops.service.copy.masker import Masker
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.catalogs.masking.masking_catalog import MaskingCatalog
-from erp_models.configuration.copies_config.copies_config import CopiesConfig
-from erp_models.records.company_snapshot.company_snapshot import CompanySnapshot
-from erp_models.records.masked_copy.masked_copy import MaskedCopy
-from erp_models.schema.responses.copy_summary.enums import CopyState
+from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
+from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
+from erp_models.records.copy.company_snapshot.company_snapshot import CompanySnapshot
+from erp_models.records.copy.masked_copy.masked_copy import MaskedCopy
+from erp_models.schema.responses.copy.summary.enums import CopyState
 
 TESTS_DIR = Path(__file__).resolve().parents[2]
 FIXTURES_DIR = TESTS_DIR / "fixtures" / "companies"
@@ -56,7 +56,7 @@ def build_copy_service(folder: Path) -> CopyService:
     """Build a real copy service holding a ready copy and a held record, over files in ``folder``."""
     masker = Masker(MaskingCatalog.load(CATALOG_PATH))
     copies = CopyRepository(folder / "copies", audit_path_of(folder))
-    snapshot = CompanySnapshot.model_validate_json((FIXTURES_DIR / "seeded_company.json").read_text(encoding="utf-8"))
+    snapshot = CompanySnapshot.model_validate_json((FIXTURES_DIR / "seeded-company.json").read_text(encoding="utf-8"))
     now = datetime(2027, 3, 1, 12, 0, tzinfo=UTC)
     asyncio.run(copies.create(masker.mask(snapshot, READY_RUN, now)))
     asyncio.run(

@@ -27,7 +27,7 @@ class CiSelection:
     Notes:
         - **The harness asks CI rather than copying its rules**, so that the verifier (``checks.py``), the hook of
           TKT-13 and CI select the same parts for one change: a ticket that changed only
-          ``backend/models/conf/catalogs/error_codes.yaml`` passed ``checks.py`` and failed CI in
+          ``backend/models/conf/catalogs/error-codes.yaml`` passed ``checks.py`` and failed CI in
           ``frontend/packages/i18n`` (T1.39), because ``checks.py`` ran no front-end check for a back-end change.
         - A harness file imports only the standard library, ``yaml`` and its own package (``tests/conventions/``),
           so CI's selection is run as CI runs it, ``detect_changes.py --root <tree>`` with the changed paths on

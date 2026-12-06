@@ -15,13 +15,14 @@ const PERMISSIONS = [
   'contents',
   'deploy',
   'issues',
-  'masked_copy_read',
+  'masked-copy-read',
   'merge',
   'pull_requests',
-  'remove_approval_label',
-  'set_ready',
+  'remove-approval-label',
+  'set-ready',
 ]
-const KINDS = ['run_recorded', 'read', 'write', 'right_changed', 'right_refused']
+const RUN_ID_PARAM = "run_id"
+const KINDS = ['run-recorded', 'read', 'write', 'right-changed', 'right-refused']
 const REFUSED_TEXT = 'Refused: agents never merge, deploy, set Ready or remove the approval label.'
 
 interface Right {
@@ -64,7 +65,7 @@ function right(permission: string, granted: boolean): Right {
     repository: REPOSITORY,
     permission,
     granted,
-    changed_by: 'hosting_engineer',
+    changed_by: 'hosting-engineer',
     changed_at: '2026-12-01T09:00:00Z',
   }
 }
@@ -74,12 +75,12 @@ function entry(index: number, kind: string, runId: string | null = null): Entry 
     entry_id: `aud-${kind}-${index}`,
     at: '2026-12-01T10:00:00Z',
     kind,
-    decision: kind === 'right_refused' ? 'refused' : 'allowed',
+    decision: kind === 'right-refused' ? 'refused' : 'allowed',
     repository: REPOSITORY,
     request: 300 + index,
     run_id: runId,
     subject: 'contents',
-    actor: 'hosting_engineer',
+    actor: 'hosting-engineer',
   }
 }
 
@@ -137,11 +138,11 @@ async function serve(page: Page, stub: Stub = {}): Promise<Seen> {
       const url = new URL(route.request().url())
       seen.audits.push(url)
       const kind = url.searchParams.get('kind')
-      const runId = url.searchParams.get('run_id')
+      const runId = url.searchParams.get(RUN_ID_PARAM)
       const offset = Number(url.searchParams.get('offset') ?? '0')
-      let list = stub.entries ?? entries(3, 'run_recorded')
+      let list = stub.entries ?? entries(3, 'run-recorded')
       if (kind) list = entries(4, kind)
-      if (runId) list = entries(1, 'run_recorded', runId)
+      if (runId) list = entries(1, 'run-recorded', runId)
       const total = kind ? list.length : (stub.total ?? list.length)
       await route.fulfill({
         status: 200,
@@ -260,7 +261,7 @@ test.describe('S-F25-17 Agent rights', () => {
       repository: REPOSITORY,
       permission: 'contents',
       action: 'revoke',
-      actor: 'hosting_engineer',
+      actor: 'hosting-engineer',
     })
     await expect(row.getByTestId('right-toggle')).not.toBeChecked()
     await expect(row.getByTestId('right-refused')).toHaveCount(0)
@@ -277,7 +278,7 @@ test.describe('S-F25-17 Agent rights', () => {
       repository: REPOSITORY,
       permission: 'deploy',
       action: 'grant',
-      actor: 'hosting_engineer',
+      actor: 'hosting-engineer',
     })
     await expect(row.getByTestId('right-toggle')).toBeChecked()
   })
@@ -289,19 +290,19 @@ test.describe('S-F25-17 Agent rights', () => {
     await row.getByTestId('right-toggle').check()
     await page.getByTestId('save-rights').click()
     await expect.poll(() => seen.posts.length).toBe(1)
-    expect(seen.posts[0]).toMatchObject({ permission: 'merge', action: 'grant', actor: 'hosting_engineer' })
+    expect(seen.posts[0]).toMatchObject({ permission: 'merge', action: 'grant', actor: 'hosting-engineer' })
     await expect(row.getByTestId('right-refused')).toBeVisible()
     if (isEnglish()) await expect(row.getByTestId('right-refused')).toHaveText(REFUSED_TEXT)
     await expect(row.getByTestId('right-toggle')).not.toBeChecked()
   })
 
   test('The audit trail shows the kind and the decision of each entry', async ({ page }) => {
-    await asEngineer(page, { entries: [entry(1, 'right_refused'), entry(2, 'run_recorded')] })
+    await asEngineer(page, { entries: [entry(1, 'right-refused'), entry(2, 'run-recorded')] })
     const rows = page.getByTestId('audit-entry')
     await expect(rows).toHaveCount(2)
-    await expect(rows.first()).toHaveAttribute('data-kind', 'right_refused')
+    await expect(rows.first()).toHaveAttribute('data-kind', 'right-refused')
     await expect(rows.first()).toHaveAttribute('data-decision', 'refused')
-    await expect(rows.nth(1)).toHaveAttribute('data-kind', 'run_recorded')
+    await expect(rows.nth(1)).toHaveAttribute('data-kind', 'run-recorded')
     await expect(rows.nth(1)).toHaveAttribute('data-decision', 'allowed')
   })
 
@@ -329,7 +330,7 @@ test.describe('S-F25-17 Agent rights', () => {
   test('A run id in the address sends run_id and shows the run as Recorded', async ({ page }) => {
     const seen = await asEngineer(page, {}, '?run=run-7')
     await expectState(page, SCREEN, 'normal')
-    expect(seen.audits.at(-1)?.searchParams.get('run_id')).toBe('run-7')
+    expect(seen.audits.at(-1)?.searchParams.get(RUN_ID_PARAM)).toBe('run-7')
     const run = page.getByTestId('agent-run')
     await expect(run).toBeVisible()
     await expect(run).toContainText('run-7')

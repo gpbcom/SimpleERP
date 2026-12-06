@@ -8,7 +8,7 @@ from pydantic import JsonValue
 from starlette.testclient import TestClient
 
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.records.copy_read.enums import ReadOutcome
+from erp_models.records.copy.read.enums import ReadOutcome
 from tests.api.copy_mcp_server.helpers import (
     FORBIDDEN_VALUES,
     HELD_COMPANY,

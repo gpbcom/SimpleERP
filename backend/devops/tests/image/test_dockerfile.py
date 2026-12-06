@@ -59,7 +59,8 @@ class TestDockerfile:
         command = next(line for line in self.runtime() if line.startswith("CMD"))
         assert "uvicorn" in command
         assert "--factory" in command
-        assert "erp_devops.api.app_factory:AppFactory.create" in command
+        assert "erp_devops.api.app:AppFactory.create" in command
+        assert "app_factory" not in command
         assert "0.0.0.0" in command
 
     def test_the_runtime_stage_copies_no_shared_library_and_no_shared_models(self) -> None:

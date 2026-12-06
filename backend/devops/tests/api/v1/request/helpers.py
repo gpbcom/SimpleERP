@@ -9,7 +9,7 @@ from typing import Dict, List, Optional
 
 from pydantic import JsonValue
 
-from tests.support.stand_in.stand_in import StandInRequest
+from tests.support.stand_in.stand_in_call import StandInCall
 from tests.support.stand_in.stand_in_server import StandInServer
 
 CATALOGS = Path(__file__).resolve().parents[4] / "conf" / "catalogs"
@@ -99,7 +99,7 @@ def a_submission(
     return body
 
 
-def requests_to(server: StandInServer, path: str) -> List[StandInRequest]:
+def requests_to(server: StandInServer, path: str) -> List[StandInCall]:
     """List the POST requests the stand-in received on one path."""
     return [item for item in server.requests if item.method == "POST" and item.path == path]
 

@@ -18,7 +18,7 @@ class TestPlatformConfig:
     def test_defaults(self) -> None:
         config = PlatformConfig()
         assert config.public_paths == ["/v1/health"]
-        assert config.error_codes_path == "conf/catalogs/error_codes.yaml"
+        assert config.error_codes_path == "conf/catalogs/error-codes.yaml"
 
     def test_it_is_a_configuration_section(self) -> None:
         assert issubclass(PlatformConfig, ConfigSection)

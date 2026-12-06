@@ -19,7 +19,7 @@ interface RightsRecord {
 }
 
 const PAGE_SIZE = 50
-const KINDS: AuditKind[] = ['run_recorded', 'read', 'write', 'right_changed', 'right_refused']
+const KINDS: AuditKind[] = ['run-recorded', 'read', 'write', 'right-changed', 'right-refused']
 
 const i18n = inject(i18nKey)
 if (!i18n) throw new Error('The i18n plugin is not installed.')
@@ -68,7 +68,7 @@ async function load(): Promise<RightsRecord> {
   refused.value = {}
   kind.value = ''
   await loadAudit(0)
-  return { rights, readOnly: !roles.roles.includes('hosting_engineer') }
+  return { rights, readOnly: !roles.roles.includes('hosting-engineer') }
 }
 
 function isEmpty(record: RightsRecord): boolean {
@@ -95,7 +95,7 @@ async function save(): Promise<void> {
           repository: repository.value,
           permission,
           action: wanted ? 'grant' : 'revoke',
-          actor: 'hosting_engineer',
+          actor: 'hosting-engineer',
         })
         saved.value = { ...saved.value, [permission]: answer.granted }
         granted.value = { ...granted.value, [permission]: answer.granted }

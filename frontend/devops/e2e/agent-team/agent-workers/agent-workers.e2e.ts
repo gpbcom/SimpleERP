@@ -35,7 +35,7 @@ const ROLE_STATES: Array<[RoleState, string]> = [
   ['Retired', 'retired'],
 ]
 const WORKER_STATES: Array<[WorkerState, string]> = [
-  ['handed_over', 'handedOver'],
+  ['handed-over', 'handedOver'],
   ['working', 'working'],
   ['waiting', 'waiting'],
 ]

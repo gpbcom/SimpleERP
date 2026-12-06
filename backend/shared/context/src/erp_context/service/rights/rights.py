@@ -6,7 +6,7 @@ from typing import List, Optional
 
 # First-party imports
 from erp_context.service.policy.policy import Policy
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import PolicyEffect, RefusalReason
 from erp_models.context.record_ref.record_ref import RecordRef
 from erp_models.context.rights_decision.rights_decision import RightsDecision

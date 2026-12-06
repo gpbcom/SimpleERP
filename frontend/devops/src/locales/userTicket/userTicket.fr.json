@@ -42,7 +42,7 @@
     }
   },
   "errors": {
-    "devops_request_01": {
+    "devops-request-01": {
       "title": "La demande a été refusée",
       "why": "La demande ne respecte pas les règles de l'accueil.",
       "action": "Réessayer"

@@ -5,7 +5,7 @@
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 888 nodes · 1305 edges · 126 communities (13 shown, 113 thin omitted)
+- 888 nodes · 1305 edges · 127 communities (13 shown, 114 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
@@ -20,10 +20,10 @@
 - StandInHandler
 - MeteringServerRepository
 - SqliteOutboxStore
+- StandInServer
 - RightsService
 - CompanyContextService
 - LoggingSetup
-- StandInServer
 - PostgresBinaries
 - OutboxStore
 - testing_plugin.py
@@ -34,7 +34,7 @@
 - MeteringClient
 - Publisher
 - ProblemResponse
-- stand_in_server.py
+- erp_testing/stand_in/stand_in_server.py
 - UsageEventWriter
 - erp_models_exceptions_errors
 - rights.py
@@ -45,14 +45,14 @@
 - file
 - json
 - UserBuilder
-- runnable.py
+- runnables/runnable.py
 - typing
-- HelperFactory
-- runnable_factory.py
+- factories/runnable.py
 - log_colors
 - console
 - console
 - synthetic.yaml
+- HelperFactory
 
 ## God Nodes (most connected - your core abstractions)
 1. `CompanyContextService` - 22 edges
@@ -72,22 +72,22 @@
 - `SyntheticCompanyContext` --uses--> `RequestContextStore`  [INFERRED]
   testing/src/erp_testing/context/synthetic_company_context.py → context/src/erp_context/storage/request_context/request_context.py
 - `HelperFactory` --uses--> `AsyncRunnable`  [INFERRED]
-  testing/src/erp_testing/factories/helper_factory.py → lifecycle/src/erp_lifecycle/runnables/async_runnable.py
+  testing/src/erp_testing/factories/helper.py → lifecycle/src/erp_lifecycle/runnables/async_runnable.py
 - `HelperFactory` --uses--> `Runnable`  [INFERRED]
-  testing/src/erp_testing/factories/helper_factory.py → lifecycle/src/erp_lifecycle/runnables/runnable.py
+  testing/src/erp_testing/factories/helper.py → lifecycle/src/erp_lifecycle/runnables/runnable.py
 - `UsageEventWriter` --uses--> `OutboxStore`  [INFERRED]
   metering/src/erp_metering/storage/usage_event/usage_event_writer.py → outbox/src/erp_outbox/storage/outbox.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (126 total, 113 thin omitted)
+## Communities (127 total, 114 thin omitted)
 
 ### Community 1 - "country_rules.py"
 Cohesion: 0.06
 Nodes (3): CountryRules, CountryPackRepository, JsonLinesFormatter
 
-### Community 11 - "CompanyContextService"
+### Community 12 - "CompanyContextService"
 Cohesion: 0.13
 Nodes (3): CompanyContextMiddleware, RightsGuard, CompanyContextService
 
@@ -95,11 +95,11 @@ Nodes (3): CompanyContextMiddleware, RightsGuard, CompanyContextService
 Cohesion: 0.20
 Nodes (3): PostgresTestServerFactory, TestingPlugin, PostgresTestServer
 
-### Community 20 - "OutboxRelay"
+### Community 19 - "OutboxRelay"
 Cohesion: 0.21
 Nodes (3): RelayFactory, SqliteRelayFactory, OutboxRelay
 
-### Community 22 - "logger.yaml"
+### Community 21 - "logger.yaml"
 Cohesion: 0.15
 Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
 
@@ -119,7 +119,7 @@ Nodes (9): datefmt, force_color, format, secondary_log_colors, file, CRITICAL, E
 Cohesion: 0.22
 Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
 
-### Community 51 - "log_colors"
+### Community 50 - "log_colors"
 Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
@@ -136,22 +136,22 @@ Cohesion: 0.33
 Nodes (5): company_words, email_domain, first_names, last_names, sectors
 
 ## Knowledge Gaps
-- **113 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **114 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CompanyContextService` connect `CompanyContextService` to `rights.py`, `.bind`, `typing`, `SyntheticCompanyContext`, `company_context_middleware.py`, `ProblemResponse`, `.__init__`, `erp_models_exceptions_errors`, `.peek`?**
+- **Why does `CompanyContextService` connect `CompanyContextService` to `.bind`, `erp_models_exceptions_errors`, `typing`, `SyntheticCompanyContext`, `api/company_context/company_context.py`, `ProblemResponse`, `.__init__`, `.peek`, `rights.py`?**
   _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `CompanyContextService` (e.g. with `CompanyContextMiddleware` and `OperationNotSupportedHandler`) actually correct?**
   _`CompanyContextService` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `EnvironmentOverrides` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
-- **Why does `StandInServer` connect `StandInServer` to `.__init__`, `Runnable`, `StandInHandler`, `HelperFactory`, `testing_plugin.py`, `.__init__`, `CompanyBuilder`, `stand_in_server.py`?**
+- **Why does `StandInServer` connect `StandInServer` to `.__init__`, `.__init__`, `Runnable`, `StandInHandler`, `testing_plugin.py`, `CompanyBuilder`, `HelperFactory`, `erp_testing/stand_in/stand_in_server.py`?**
   _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `PostgresTestServer` (e.g. with `PostgresTestServerFactory` and `TestingPlugin`) actually correct?**
   _`PostgresTestServer` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `country_rules.py` be split into smaller, more focused modules?**
   _Cohesion score 0.05758582502768549 - nodes in this community are weakly interconnected._
-- **Why does `PostgresTestServer` connect `testing_plugin.py` to `.connection`, `.data_dir`, `Runnable`, `PostgresBinaries`, `.__init__`, `._execute`, `postgres_test_server.py`?**
+- **Why does `PostgresTestServer` connect `testing_plugin.py` to `.__init__`, `.connection`, `.data_dir`, `Runnable`, `PostgresBinaries`, `._execute`, `erp_testing/postgres/postgres_test_server.py`?**
   _High betweenness centrality (0.062) - this node is a cross-community bridge._

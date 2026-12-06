@@ -2,7 +2,7 @@
 
 How code is written in SimpleERP. See `README.md` for what it does and how to use it.
 
-When you edit a file, follow these rules even where a neighbouring file does not.
+Follow these rules even where a neighbouring file does not.
 
 ## Commands
 
@@ -18,10 +18,8 @@ pnpm --filter ./frontend/<app> run lint
 pnpm --filter ./frontend/<app> run typecheck
 ```
 
-- `.github/workflows/ci.yml` runs on every push and pull request, for what the change touches: `ruff check`,
-  `ruff format --check`, `mypy` and `pytest` for each Python package (`python.yml`), and lint, type check and tests for
-  each front end (`typescript.yml`). All of them must pass.
-- Serve a service on a laptop from `backend/<service>/` with the uvicorn command of [Layout](#layout).
+- `.github/workflows/ci.yml` runs on every push and pull request, for what the change touches (`python.yml`,
+  `typescript.yml`). All of its checks must pass.
 - Format only the files you edited, never a whole folder.
 
 ## Layout
@@ -30,10 +28,10 @@ Each back-end service holds these layers, under its own package, in `backend/<se
 
 | Path | Holds |
 | --- | --- |
-| `src/<service_pkg>/api/` | The FastAPI application: its routers, their dependencies, middlewares and exception handlers, and its application factory. They call `service` and hold no business rules. Every endpoint is an `async def` (D576) |
+| `src/<service_pkg>/api/` | The FastAPI application: its routers, their dependencies, middlewares and exception handlers, and its application (`api/app.py`, `AppFactory`). They call `service` and hold no business rules. Every endpoint is an `async def` (D576) |
 | `src/<service_pkg>/service/` | The business rules, one `<Entity>Service` per entity |
 | `src/<service_pkg>/storage/` | Reading and writing data, and nothing else: one `<Entity>Repository` per entity |
-| `src/<service_pkg>/utils/` | The code several layers share, every file in a folder named after one entity or one purpose (`utils/entities/`) |
+| `src/<service_pkg>/utils/` | The code several layers share, every file in a folder named after one entity or one purpose (`utils/entities/`). An entity folder of `service/` or `storage/` may hold its own `utils/` for a helper that is not a service class |
 | `conf/app.yaml` | The configuration, with every default written out |
 | `conf/logger.yaml` | The logging: coloured console and coloured rotating file, written to `logs/` |
 | `conf/catalogs/` | Data that would otherwise be hard-coded |
@@ -61,11 +59,11 @@ service and repository is built the way the `devops` service's are, as that page
 **Every service is a regular FastAPI application, and no package has a command line.**
 
 - A service's `api/` layer is its FastAPI application: the routers of `api/v1/`, their `Depends` providers, the
-  middlewares and the exception handlers, and `api/app_factory.py`. `AppFactory.create()`, a `@classmethod` that
+  middlewares and the exception handlers, and `api/app.py`. `AppFactory.create()`, a `@classmethod` that
   takes no argument, reads `conf/app.yaml` in the working folder, configures logging from `conf/logger.yaml` and
   returns the `FastAPI` application.
 - uvicorn serves it, in the image and on a laptop:
-  `uvicorn --factory <service_pkg>.api.app_factory:AppFactory.create --host <host> --port <port>`. The address and the
+  `uvicorn --factory <service_pkg>.api.app:AppFactory.create --host <host> --port <port>`. The address and the
   port are uvicorn's options, never the service's configuration.
 - **NEVER a `cli` module or package** (`cli.py`, `cli/`, `<name>_cli.py`, `cli_<name>.py`), a `__main__.py`, a console
   script (`[project.scripts]` or any other) in a `pyproject.toml`, an argument parser (`argparse`, `click`, `typer`) or
@@ -140,14 +138,14 @@ ends, each with its own Docker image. The first tickets of phase P0 create this 
 | `compose.e2e.yaml` | Starts the real images for Playwright |
 | `.github/workflows/` | The CI/CD pipeline |
 
-The Python rules in this file apply to `backend/`, `plugins/` and `sdk/`. They do not apply to front-end code.
+The Python rules apply to `backend/`, `plugins/` and `sdk/` only.
 
 **Services**
 
 - The layers of [Layout](#layout) sit inside each service, under `backend/<service>/src/<service_pkg>/`.
 - NEVER add a top-level `api`, `service`, `storage` or `models` package to a service: services share one uv environment.
-- A service never imports another service. Code they share goes in `backend/shared/`, which holds no business rules,
-  and the contracts they share go in `backend/models/`.
+- A service never imports another service: shared code goes in `backend/shared/` (no business rules), shared contracts
+  in `backend/models/`.
 - Services call each other through their HTTP API, and publish events through their outbox.
 - `plugins/` and `sdk/` import `erp_models`, never a service: a plugin reaches SimpleERP only through the public API.
 - Adding a service must not need a change to `tests/conventions/`, so that its rules cover new code automatically.
@@ -161,30 +159,21 @@ The Python rules in this file apply to `backend/`, `plugins/` and `sdk/`. They d
 **Front ends**
 
 - Vue 3 with TypeScript and Vite, Pinia for state, and `frontend/packages/` components built on the design tokens ([D407](docs/specs/06-decisions/technical/d407-front-end.md)).
-- **Every npm package uses the `@simpleerp` scope**, apps and shared packages alike: `@simpleerp/backoffice`,
-  `@simpleerp/config`, `@simpleerp/tokens`, `@simpleerp/ui`, `@simpleerp/api-client`. Never `@simple-erp` or another
-  scope.
+- **Every npm package uses the `@simpleerp` scope** (`@simpleerp/backoffice`, `@simpleerp/ui`...), never `@simple-erp`.
 - Each screen follows its screen page and its HTML mock-ups in `docs/specs/`.
-- Front-end tests use Playwright, and live in the app's `e2e/` folder: `frontend/backoffice/e2e/`,
-  `frontend/portals/<portal>/e2e/`, `frontend/mobile/e2e/`.
-- They run against the real images started by `compose.e2e.yaml`, never a development server, so that they test what
-  ships.
+- Playwright tests live in the app's `e2e/` folder and run against the real images started by `compose.e2e.yaml`,
+  never a development server.
 - In an app's `api/`, `components/`, `composables/`, `stores/`, `views/` and `locales/`, every file sits in a sub-folder
   named after one entity, or in `shared/`. No two files of one app's `src/` share a name, but for `index.ts`
   ([D580](docs/specs/06-decisions/technical/d580-one-folder-per-entity.md)).
 
 **CI/CD**
 
-Each step must pass before the next one starts:
-
-1. Detect what changed, and run jobs only for those services, packages and front ends. A change in `backend/models/`,
-   `backend/shared/`, `frontend/packages/`, `uv.lock` or `pnpm-lock.yaml` runs all of them.
-2. Run `ruff check`, `ruff format --check`, `mypy` and `pytest` for each changed Python package, and lint, type check
-   and tests for each changed front end.
-3. Build each changed image.
-4. Run Playwright against those images when a front end or an `openapi.json` changed (TKT-6), and upload the HTML
-   report if a test fails.
-5. Publish the images tagged with the commit SHA, from `develop` or `master` only.
+Each step must pass before the next one starts: (1) detect what changed, and run jobs only for those services,
+packages and front ends (a change in `backend/models/`, `backend/shared/`, `frontend/packages/`, `uv.lock` or
+`pnpm-lock.yaml` runs all of them); (2) lint, type-check and test each changed package and front end; (3) build each
+changed image; (4) run Playwright against those images when a front end or an `openapi.json` changed (TKT-6), uploading
+the HTML report on failure; (5) publish the images tagged with the commit SHA, from `develop` or `master` only.
 
 ## Rules a test enforces
 
@@ -192,7 +181,9 @@ Each step must pass before the next one starts:
 [the rules a test enforces](docs/technical/architecture/conventions.md), which holds every one with its links. Three of
 them judge the service packages and their entity folders: `tests/conventions/service_packages/` (only the layers
 `api`, `service`, `storage` and `utils`), `tests/conventions/service_entities/` (one entity per folder under `service/`
-and `storage/`) and `tests/conventions/entity_folders/` (entity folders named in the singular).
+and `storage/`), `tests/conventions/entity_folders/` (entity folders named in the singular, grouped by domain), and
+`tests/conventions/file_names/` (no kind suffix, and routers named `api/v1/<entity>/<entity>.py`). The values, codes and
+non-Python file names are checked by `tests/conventions/kebab_case/`, which judges them in kebab case (D583).
 
 ## File shape
 
@@ -219,6 +210,22 @@ folder is named after one entity and holds only that entity's files, every file'
 A domain that mixes entities is split into sibling folders. The folders about no entity are listed in
 `tests/conventions/helpers.py`. A folder's entity is its name, so `request_budget/` holds the `request_budget` files,
 and entity folders are named in the singular.
+
+**Folders grouped by domain** ([D582](docs/specs/06-decisions/technical/d582-folders-grouped-by-domain.md)): the folders
+of `service/`, `storage/` and the `erp_models` kinds `records/`, `schema/requests/`, `schema/responses/`,
+`configuration/` and `catalogs/` are grouped by domain. A domain folder groups related entities and may hold
+sub-domain folders and entity files, as `service/github/user/ticket/ticket.py` and `service/github/user/feature.py`.
+A file is named after its entity without repeating its folders' prefix: `service/request/triage.py`, not
+`service/request/request_triage.py`. The folders that are not grouped by domain are the entity folders of the first
+rule and the folders about no entity.
+
+**No kind suffix in a file name** ([D584](docs/specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)): no
+Python file of `backend/`, `plugins/` or `sdk/`, in `src/` or `tests/`, ends in `_service`, `_repository`, `_store`,
+`_response`, `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, when that word names the layer
+or the kind of class it holds. The folder names the layer and the kind. A router is `api/v1/<entity>/<entity>.py`, in
+the singular, and holds its `router = APIRouter(...)` and the endpoints it decorates. The application is `api/app.py`,
+holding `AppFactory`. A class keeps its own name and its suffix: `RunProblemHandler` is in
+`api/exception_handlers/run_problem.py`.
 
 An `exceptions/` package's `__init__.py` re-exports its grouped files, so callers import from the package, and an enum
 from its `enums` module (`from models.customers.enums import CustomerStatus`). Other code is imported by its full path:
@@ -300,12 +307,9 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 - **Never write a union with `|`**, in a signature, a variable, a string annotation, a docstring or an `isinstance`:
   `Union[JsonValue, CompanyId]`, `Optional[str]`, `isinstance(value, (int, str))`. This holds in every Python file of
   the repository, `.claude/` and `.github/` included. A `|` between sets, dictionaries or numbers is no type and stays.
-- Use `JsonValue` for raw input in validators.
-- **Never write `Any` or `object` in a type annotation** (D577), in any Python file of the repository, the harness's
-  included. Use `JsonValue`, a precise model, a generic, a `Protocol` or a `Union` instead. In the harness, use
-  `JsonTypes.Value` and `JsonTypes.Object` of `erp_harness.models.json_types` and `erp_ci.models.json_types`.
-- The signatures a Python or third-party base class forces are listed by name in `FORCED_ANNOTATIONS` of
-  `tests/conventions/helpers.py`, and nowhere else.
+- **Never write `Any` or `object` in a type annotation** (D577), in any Python file, the harness's included. Use
+  `JsonValue`, a precise model, a generic, a `Protocol` or a `Union`. The harness uses `JsonTypes.Value` and
+  `JsonTypes.Object`. Forced signatures are listed in `FORCED_ANNOTATIONS` of `tests/conventions/helpers.py`, only.
 
 ## Naming
 
@@ -315,6 +319,8 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 - Bounds on a field are `ClassVar`s named `<FIELD>_MIN` and `<FIELD>_MAX`.
 - A field ending in `_key` names a secret store entry and never holds a secret.
 - Use `error` for a caught exception and `value` for a validator's input.
+- Values, codes and non-Python file names are kebab case (D583): `right-changed`, `error-codes.yaml`. Python names keep
+  snake case.
 
 ## Docstrings and comments
 
@@ -379,27 +385,15 @@ def __init__(self, config: DatabaseConfig, logger: Optional[Logger] = None) -> N
 ```
 
 - Use lazy arguments, never an f-string: `self.logger.info("Created customer %s in %d ms.", name, duration_ms)`.
-- Use the levels this way:
-
-  | Level | For |
-  | --- | --- |
-  | `DEBUG` | Decisions and small steps |
-  | `INFO` | What was actually done |
-  | `WARNING` | A degraded result the code recovers from |
-  | `ERROR` | A failure, just before raising |
-
-- **Every endpoint of an `api/` layer logs at `INFO`, at least once, what it did,** so that each request can be traced.
+- Levels: `DEBUG` for decisions and small steps, `INFO` for what was done, `WARNING` for a degraded result the code
+  recovers from, `ERROR` for a failure just before raising.
+- **Every endpoint of an `api/` layer logs at `INFO`, at least once, what it did.**
 - **Every other function and method of `backend/`, `plugins/`, `sdk/` and the harness logs, at each level that applies,**
-  through the logger its class takes. Do not invent a failure to report, but every failure path has its `WARNING` or
-  `ERROR`, and `raise self._unsupported(...)` is covered by the helper's `ERROR` log.
-- **The exempt kinds stay silent,** because they have nothing to report, and their outcome is logged one level up:
-  - the Pydantic models and every `models/` package, which never log;
-  - `tests/`;
-  - one-line getters and predicates, a body of one statement, its docstring left out;
-  - constructors (`__init__`) and abstract methods;
-  - data holders: dataclasses, `NamedTuple`, `TypedDict`, `Protocol`, enums and exceptions;
-  - code that runs for every event, marked by a `Notes:` bullet `- Runs for every event: <where its outcome is
-    logged>.`
+  through its class's logger. Every failure path has its `WARNING` or `ERROR`; `raise self._unsupported(...)` is
+  covered by the helper's `ERROR` log.
+- **The exempt kinds stay silent:** the Pydantic models and `models/` packages, `tests/`, one-line getters and
+  predicates, constructors, abstract methods, data holders (dataclasses, `NamedTuple`, `TypedDict`, `Protocol`, enums,
+  exceptions), and code that runs for every event, marked `- Runs for every event: <where its outcome is logged>.`
 - The harness logs to stderr at `ERP_HARNESS_LOG_LEVEL`, so that its stdout never changes.
 - The log file holds colour codes. Read it with `tail -f` or `less -R`.
 - `DEBUG` lines are written by default, because the root level in `conf/logger.yaml` is `DEBUG`. Keep them short.
@@ -415,8 +409,8 @@ Models are defined in `backend/models/src/erp_models/`, by kind, and imported fr
 Every field has a `Field(description=...)` and a `@field_validator` that raises its own exception. Fields with the same
 rule may share a validator.
 
-- Validators are named `validate_<field>` and use `mode="before"`. Do not add `@classmethod`: ruff is configured for
-  `field_validator`.
+- Validators are named `validate_<field>`, use `mode="before"` and take `JsonValue` for raw input. Do not add
+  `@classmethod`: ruff is configured for `field_validator`.
 - `None` becomes the default, if the field has one.
 - Reject `bool` where a number is expected, because Python treats it as an `int`.
 - Strip strings, and reject empty ones.
@@ -430,37 +424,36 @@ rule may share a validator.
   which provides `load(path)` and raises the model's `UNREADABLE` exception.
 - A string that selects behaviour is a `StrEnum` with `@unique`, in its folder's `enums.py` (see
   [File shape](#file-shape)), with its members listed under `Attributes:`.
-- Use `match`/`case` to branch on an enum.
-- Open files with `encoding="utf-8"`.
-- Secrets live in a secret store. They never appear in configuration or logs.
+- Enum values, string codes, the keys of `conf/catalogs/` and the message keys of the translation catalogues are
+  kebab case: `RIGHT_CHANGED = "right-changed"`, `errors.devops-intake-01.title`. The member names stay `UPPER_CASE`
+  ([D583](docs/specs/06-decisions/technical/d583-hyphens-not-underscores-in-values-and-file-names.md)).
+- Non-Python file names are kebab case: `error-codes.yaml`, `openapi-before.json`. Python modules, packages and
+  identifiers, the configuration keys a Pydantic model reads and the JSON field names of the contracts keep snake case.
+- Use `match`/`case` to branch on an enum. Open files with `encoding="utf-8"`.
+- Secrets live in a secret store, never in configuration or logs.
 
 ## Tests
 
 - Name files `test_<subject>.py`, in the folder that mirrors the source. There are no `__init__.py` files.
-- Each `enums.py` is mirrored by a `test_enums.py` beside the tests of its folder, with one `TestEnums` class.
-- Put each file's tests in one `Test<Subject>` class. A helper class, such as a stand-in server, gets its own file.
-- When a source file needs several test classes, give it a folder of its name:
-  `tests/service/customers/customer/`.
-- In that folder, `helpers.py` holds the functions and constants several classes share, and `conftest.py` the fixtures.
-  Import them by their full path: `from tests.service.customers.customer.helpers import a_customer`.
+- Each `enums.py` is mirrored by a `test_enums.py` with one `TestEnums` class.
+- Put each file's tests in one `Test<Subject>` class. A helper class gets its own file.
+- When a source file needs several test classes, give it a folder of its name (`tests/service/customers/customer/`),
+  whose `helpers.py` and `conftest.py` are imported by full path.
 - Scripts that tests run as child processes load their helpers by path, so keep them in place.
-- Name tests as sentences: `test_a_customer_without_a_name_is_refused`.
-- Tests need no docstrings, banners or import comments. Add a docstring only if the purpose is not obvious.
-- Assert the specific exception: `pytest.raises(SEDatabaseConfigInvalidPort)`.
-- Use `pytest.mark.parametrize` for cases of the same behaviour.
+- Name tests as sentences: `test_a_customer_without_a_name_is_refused`. No docstrings, banners or import comments.
+- Assert the specific exception with `pytest.raises`, and use `pytest.mark.parametrize` for cases of one behaviour.
 - Async tests need no marker, because `asyncio_mode` is `auto`.
-- Prefer real things to mocks. `unittest.mock` is not used: tests use real services, such as a local test server.
+- Prefer real things to mocks: `unittest.mock` is not used.
 - Every model gets a `Test<Model>` class with the six tests `test_defaults`, `test_full_valid_construction`, `test_none_becomes_the_default`, `test_rejects_bad_values`, `test_rejects_unknown_keys` and `test_round_trip`.
 
 ## READMEs
 
-Every `README.md` of a folder is as professional as the root one: every service, shared library, front end, package,
-infra module, pack, `plugins/` and `sdk/`, and every container folder above them (`backend/`, `frontend/packages/`).
-A new package gets its README in the ticket that creates it, and a ticket that changes a folder's code updates its
-README and redraws its graph (TKT-29). The `readme` skill (`.claude/skills/readme/`) gives the shape: the root
-README's header, the sections in order, prose on how it works, a Mermaid diagram, and a graphify graph
-(`.graphify/graph.svg`, drawn by `python3 .claude/scripts/docs/readmes.py graph --folder <folder>`). An empty graph
-is replaced by `> No code graph: <why>`. `python3 .claude/scripts/docs/readmes.py check` lists the gaps.
+Every `README.md` of a folder is as professional as the root one, for every service, library, front end, package,
+infra module, pack, `plugins/`, `sdk/` and container folder. A new package gets its README in its creating ticket, and
+a ticket that changes a folder's code updates its README and graph (TKT-29). The `readme` skill
+(`.claude/skills/readme/`) gives the shape. The graph is `.graphify/graph.svg`, drawn by
+`python3 .claude/scripts/docs/readmes.py graph --folder <folder>`; an empty one is `> No code graph: <why>`.
+`readmes.py check` lists the gaps.
 
 ## Harness code
 
@@ -470,16 +463,12 @@ follows every rule of this file, written like the code of `backend/shared/`, wit
 - **Its classes live in packages**: `erp_harness` in `.claude/scripts/erp_harness/` and `erp_ci` in
   `.github/scripts/erp_ci/`, one sub-package per concern (`specs`, `tickets`, `plans`, `github`...), with its command
   classes in `commands/`, its data holders in `models/` and its exceptions in `models/exceptions/`.
-- **No module docstring, and a Google docstring on every class, function and method**, in every harness file, as in
-  the code of P0: private and nested ones included, and the files of the backlog too. The same rules as
-  [Docstrings and comments](#docstrings-and-comments) apply: prose after the summary line goes under `Notes:`. What a
-  file does and how it is used are written under the `Notes:` of its class's docstring (a command's usage under its
-  `<Name>Command` class), or, in a file of the backlog, in the docstring of its `main` or main function; a text a command
-  prints stays in its argparse description or its `USAGE` constant.
+- **No module docstring, and a Google docstring on every class, function and method**, in every harness file, backlog
+  files included. Prose goes under `Notes:`: a command's usage under its `<Name>Command` class, or, in a backlog file,
+  under its `main` docstring. A text a command prints stays in its argparse description or its `USAGE` constant.
 - **A command file keeps its path**, since workflows, skills, hooks and agents call it. It holds no docstring, only
   `from __future__ import annotations`, `import sys` and `from pathlib import Path` under their comment (after its
-  shebang, when it is executable), and this block, the only code at module level and the only import below the top
-  of a file:
+  shebang, when executable), and this block, the only module-level code and the only import below the file's top:
 
   ```python
   if __name__ == "__main__":
@@ -490,19 +479,16 @@ follows every rule of this file, written like the code of `backend/shared/`, wit
   ```
 
 - Every command subclasses `HarnessCommand` (`erp_harness/commands/harness_command.py`) and writes its work in
-  `handle(argv)`. `main(argv)` sends the logs to stderr at the level of `ERP_HARNESS_LOG_LEVEL` (`WARNING` by
-  default), so stdout, which tests, hooks and workflows parse, never changes. A refusal the command prints itself
-  (its usage, a hook's message) is logged at `INFO`. Commands print, may use `argparse`, and read `sys.argv` only
-  through `main`; other classes return values.
+  `handle(argv)`. `main(argv)` sends logs to stderr at `ERP_HARNESS_LOG_LEVEL` (`WARNING` by default), so stdout,
+  which tests, hooks and workflows parse, never changes. A refusal the command prints itself is logged at `INFO`.
+  Commands print and read `sys.argv` only through `main`; other classes return values.
 - **Standard library only**, and `yaml`: no Pydantic. Data holders are `@dataclass(frozen=True)` or `NamedTuple`.
-- Tests import the classes (`.claude/scripts` is on pytest's `pythonpath`) and run a command file as a child process.
-- **The files not converted yet are their lines in `[tool.ruff.lint.per-file-ignores]` of `pyproject.toml`, and
-  nothing else.** `tests/conventions/` skips exactly those, but for the two docstring rules, and fails on a line that
-  names no file. Converting a file removes its line; a new harness file is written to this standard and never listed.
+- Tests import the classes and run a command file as a child process.
+- **Unconverted files are listed in `[tool.ruff.lint.per-file-ignores]` of `pyproject.toml`, and nothing else.**
+  Converting a file removes its line; a new harness file is never listed.
 
 ## Formatting and prose
 
 - Ruff handles formatting, with lines up to 120 characters and double quotes.
-- Write docstrings, messages and documentation in plain British English: `Initialise`, `normalised`, `colour`,
-  `catalogue`. Identifiers use `catalog`.
+- Write in plain British English (`Initialise`, `normalised`, `colour`). Identifiers use `catalog`.
 - Do not use em dashes.

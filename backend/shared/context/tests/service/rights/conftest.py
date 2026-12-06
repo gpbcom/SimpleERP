@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.record_ref.record_ref import RecordRef
 from erp_models.context.user_context.user_context import UserContext
 from erp_models.ids.company_id.company_id import CompanyId
@@ -13,7 +13,7 @@ from erp_models.ids.company_id.company_id import CompanyId
 
 @pytest.fixture
 def catalog() -> RefusalCatalog:
-    path = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal_codes.yaml"
+    path = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal-codes.yaml"
     return RefusalCatalog.load(path)
 
 

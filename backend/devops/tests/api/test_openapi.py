@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 from typing import ClassVar
 
-from erp_devops.api.app_factory import AppFactory
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
+from erp_devops.api.app import AppFactory
+from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 
 
 class TestOpenapi:
-    SNAPSHOT: ClassVar[Path] = Path(__file__).resolve().parent / "openapi_before.json"
+    SNAPSHOT: ClassVar[Path] = Path(__file__).resolve().parent / "openapi-before.json"
 
     def test_the_openapi_document_is_the_one_before_the_change(self) -> None:
         application = AppFactory(DevOpsConfig()).build()

@@ -8,18 +8,18 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from erp_devops.api.exception_handlers.run_problem_handler import RunProblemHandler
-from erp_devops.api.v1.copy.copy_router import CopiesRouter
+from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
+from erp_devops.api.v1.copy.copy import CopiesRouter
 from erp_devops.service.copy.copy import CopyService
-from erp_models.configuration.copies_config.copies_config import CopiesConfig
+from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "companies"
 MASKING_CATALOG = Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "masking.yaml"
-ERROR_CODES = MASKING_CATALOG.parent / "error_codes.yaml"
+ERROR_CODES = MASKING_CATALOG.parent / "error-codes.yaml"
 SOURCES: Dict[str, str] = {
-    "C-laptop-seeded": "seeded_company.json",
-    "C-laptop-health": "health_practice.json",
-    "C-laptop-unknown": "unknown_sectors.json",
+    "C-laptop-seeded": "seeded-company.json",
+    "C-laptop-health": "health-practice.json",
+    "C-laptop-unknown": "unknown-sectors.json",
 }
 PERSONAL_VALUES: List[str] = [
     "Jeanne Martin",

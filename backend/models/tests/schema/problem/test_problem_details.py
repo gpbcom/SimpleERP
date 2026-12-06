@@ -19,9 +19,9 @@ from erp_models.schema.problem.problem_details import ProblemDetails
 class TestProblemDetails:
     def a_problem(self) -> ProblemDetails:
         return ProblemDetails(
-            title="errors.site_close_01.title",
+            title="errors.site-close-01.title",
             status=404,
-            detail="errors.site_close_01.why",
+            detail="errors.site-close-01.why",
             code="SITE-CLOSE-01",
         )
 
@@ -36,14 +36,14 @@ class TestProblemDetails:
 
     def test_full_valid_construction(self) -> None:
         problem = ProblemDetails(
-            title="  errors.site_close_01.title  ",
+            title="  errors.site-close-01.title  ",
             status=404,
-            detail=" errors.site_close_01.why ",
+            detail=" errors.site-close-01.why ",
             code=" SITE-CLOSE-01 ",
         )
-        assert problem.title == "errors.site_close_01.title"
+        assert problem.title == "errors.site-close-01.title"
         assert problem.status == 404
-        assert problem.detail == "errors.site_close_01.why"
+        assert problem.detail == "errors.site-close-01.why"
         assert problem.code == "SITE-CLOSE-01"
 
     @pytest.mark.parametrize(

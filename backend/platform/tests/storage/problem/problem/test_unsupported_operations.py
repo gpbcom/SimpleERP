@@ -13,7 +13,7 @@ from erp_platform.storage.problem.problem import ProblemRepository
 
 class TestUnsupportedOperations:
     def real_path(self) -> Path:
-        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error_codes.yaml"
+        return Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "error-codes.yaml"
 
     async def call(self, repository: ProblemRepository, operation: str) -> None:
         match operation:

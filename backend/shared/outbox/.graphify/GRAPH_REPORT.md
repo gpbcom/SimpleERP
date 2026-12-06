@@ -30,13 +30,13 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `RelayFactory` --uses--> `OutboxRelay`  [INFERRED]
-  src/erp_outbox/service/factories/relay_factory.py → src/erp_outbox/service/outbox_relay/outbox_relay.py
+  src/erp_outbox/service/factories/relay.py → src/erp_outbox/service/outbox_relay/outbox_relay.py
 - `SqliteRelayFactory` --uses--> `OutboxRelay`  [INFERRED]
-  src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/service/outbox_relay/outbox_relay.py
+  src/erp_outbox/service/factories/sqlite/sqlite_relay.py → src/erp_outbox/service/outbox_relay/outbox_relay.py
 - `SqliteRelayFactory` --uses--> `Publisher`  [INFERRED]
-  src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/storage/publisher/publisher.py
+  src/erp_outbox/service/factories/sqlite/sqlite_relay.py → src/erp_outbox/storage/publisher/publisher.py
 - `SqliteRelayFactory` --uses--> `SqliteOutboxStore`  [INFERRED]
-  src/erp_outbox/service/factories/sqlite/sqlite_relay_factory.py → src/erp_outbox/storage/sqlite/sqlite_outbox.py
+  src/erp_outbox/service/factories/sqlite/sqlite_relay.py → src/erp_outbox/storage/sqlite/sqlite_outbox.py
 - `OutboxRelay` --uses--> `OutboxStore`  [INFERRED]
   src/erp_outbox/service/outbox_relay/outbox_relay.py → src/erp_outbox/storage/outbox.py
 
@@ -51,17 +51,17 @@
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SqliteOutboxStore` connect `SqliteOutboxStore` to `OutboxStore`, `sqlite_relay_factory.py`, `SqliteRelayFactory`?**
+- **Why does `SqliteOutboxStore` connect `SqliteOutboxStore` to `OutboxStore`, `sqlite_relay.py`, `SqliteRelayFactory`?**
   _High betweenness centrality (0.304) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `OutboxRelay` (e.g. with `RelayFactory` and `SqliteRelayFactory`) actually correct?**
   _`OutboxRelay` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `SqliteOutboxStore` be split into smaller, more focused modules?**
   _Cohesion score 0.13450292397660818 - nodes in this community are weakly interconnected._
-- **Why does `OutboxStore` connect `OutboxStore` to `SqliteOutboxStore`, `sqlite_relay_factory.py`, `OutboxRelay`?**
+- **Why does `OutboxStore` connect `OutboxStore` to `SqliteOutboxStore`, `sqlite_relay.py`, `OutboxRelay`?**
   _High betweenness centrality (0.283) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Publisher` (e.g. with `SqliteRelayFactory` and `OutboxRelay`) actually correct?**
   _`Publisher` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Why does `Publisher` connect `Publisher` to `sqlite_relay_factory.py`, `OutboxRelay`, `SqliteRelayFactory`, `.publish`?**
+- **Why does `Publisher` connect `Publisher` to `sqlite_relay.py`, `OutboxRelay`, `SqliteRelayFactory`, `.publish`?**
   _High betweenness centrality (0.232) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `SqliteRelayFactory` (e.g. with `OutboxRelay` and `Publisher`) actually correct?**
   _`SqliteRelayFactory` has 3 INFERRED edges - model-reasoned connections that need verification._

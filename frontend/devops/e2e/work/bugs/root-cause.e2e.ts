@@ -55,7 +55,7 @@ test.describe('S-F25-09 Root cause', () => {
   })
 
   test('Empty says that there is no cause yet when the API answers 404', async ({ page }) => {
-    await stubWork(page, API, { status: 404, body: problem(404, 'not_found') })
+    await stubWork(page, API, { status: 404, body: problem(404, 'not-found') })
     await page.goto(ROUTE)
     await expectState(page, 's-f25-09', 'empty')
     if (isEnglish()) await expect(page.getByText('No cause yet')).toBeVisible()

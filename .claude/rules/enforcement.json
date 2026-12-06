@@ -265,12 +265,12 @@
       {
         "kind": "test",
         "path": "tests/harness/checks/runs/test_checks_front_end.py",
-        "what": "the front-end checks run through pnpm; a change outside the front end checks the front-end projects that CI's detect_changes.py selects for it, so backend/models/conf/catalogs/error_codes.yaml checks frontend/packages/i18n (T1.39)"
+        "what": "the front-end checks run through pnpm; a change outside the front end checks the front-end projects that CI's detect_changes.py selects for it, so backend/models/conf/catalogs/error-codes.yaml checks frontend/packages/i18n (T1.39)"
       },
       {
         "kind": "test",
         "path": "tests/ci/detect_changes/catalogs/test_catalog_mirrors.py",
-        "what": "a back-end catalogue that frontend/packages/i18n mirrors (backend/platform/conf/catalogs/error_codes.yaml) selects that package, in CI and so in checks.py"
+        "what": "a back-end catalogue that frontend/packages/i18n mirrors (backend/platform/conf/catalogs/error-codes.yaml) selects that package, in CI and so in checks.py"
       },
       {
         "kind": "test",

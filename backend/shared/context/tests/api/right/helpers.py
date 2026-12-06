@@ -5,15 +5,15 @@ from typing import Dict, List
 
 from fastapi import FastAPI, Request
 
-from erp_context.api.company_context.company_context_middleware import CompanyContextMiddleware
+from erp_context.api.company_context.company_context import CompanyContextMiddleware
 from erp_context.api.problem.problem_builder import ProblemBuilder
-from erp_context.api.refusal_handler.refusal_handler import RefusalHandler
+from erp_context.api.refusal.refusal import RefusalHandler
 from erp_context.api.rights.rights_guard import RightsGuard
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.service.policy.policy import Policy
 from erp_context.service.rights.rights import RightsService
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.configuration.context_config.context_config import ContextConfig
 from erp_models.context.record_ref.record_ref import RecordRef
 from erp_models.context.user_context.user_context import UserContext
@@ -29,7 +29,7 @@ SECRET_TOKEN = "Bearer secret-token-123"
 
 def load_catalog() -> RefusalCatalog:
     """Load the shipped refusal catalogue, found from this file."""
-    path = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal_codes.yaml"
+    path = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "refusal-codes.yaml"
     return RefusalCatalog.load(path)
 
 

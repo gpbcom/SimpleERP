@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from erp_context.api.problem.problem_builder import ProblemBuilder
-from erp_models.catalogs.refusal.refusal_catalog import RefusalCatalog
+from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions.errors import SEAccessError
 from tests.api.company_context.helpers import load_catalog

@@ -26,17 +26,17 @@
     "abandoned": "Abandoned"
   },
   "causes": {
-    "lost_runner": "Lost runner",
+    "lost-runner": "Lost runner",
     "timeout": "30-minute timeout",
-    "turn_limit": "Turn limit",
+    "turn-limit": "Turn limit",
     "budget": "Budget reached"
   },
   "stages": {
     "started": "Started",
-    "workers_done": "Worker commits",
+    "workers-done": "Worker commits",
     "integrated": "Integration done",
     "verified": "Verification done",
-    "pull_request_open": "Pull request open"
+    "pull-request-open": "Pull request open"
   },
   "values": {
     "minutes": "{count} min",

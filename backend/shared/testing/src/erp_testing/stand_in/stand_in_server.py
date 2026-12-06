@@ -19,7 +19,7 @@ from erp_models.testing.stand_in.exceptions import (
 from erp_models.testing.stand_in.stand_in_answer import StandInAnswer
 from erp_models.testing.stand_in.stand_in_request import StandInRequest
 from erp_models.testing.stand_in.stand_in_route import StandInRoute
-from erp_testing.stand_in.stand_in_handler import StandInHandler
+from erp_testing.stand_in.stand_in import StandInHandler
 from erp_testing.stand_in.stand_in_http_server import StandInHttpServer
 
 

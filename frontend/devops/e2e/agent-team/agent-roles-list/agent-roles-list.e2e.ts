@@ -181,7 +181,7 @@ test.describe('S-F25-L20 Agent roles', () => {
 
       test('Error says the query failed and Retry asks again', async ({ page }) => {
         await asPersona(page, persona)
-        await refuse(page, 'roles', 'query_failed', {}, { status: 500 })
+        await refuse(page, 'roles', 'query-failed', {}, { status: 500 })
         await page.goto(ROUTE)
         await expect(page.getByRole('alert')).toBeVisible()
         await serve(page, 'roles', pageOf(buildRoles(8)))

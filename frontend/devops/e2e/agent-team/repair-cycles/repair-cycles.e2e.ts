@@ -20,9 +20,9 @@ const t = (path: string, values?: Record<string, string>): string =>
 const shared = (path: string): string => text(sharedTexts(), `agentTeam.shared.${path}`)
 
 const DECISIONS: Array<[string, string]> = [
-  ['change_contract', 'actions.changeTheContract'],
-  ['ask_changes', 'actions.askForChangesByHand'],
-  ['take_over', 'actions.takeOver'],
+  ['change-contract', 'actions.changeTheContract'],
+  ['ask-changes', 'actions.askForChangesByHand'],
+  ['take-over', 'actions.takeOver'],
   ['decline', 'actions.declineTheRun'],
 ]
 
@@ -64,7 +64,7 @@ test.describe('S-F25-35 Repair cycles', () => {
     await refuse(
       page,
       DECISION_PATH,
-      'handoff_refused',
+      'handoff-refused',
       { test: 'the weakened test', finding: 'totals differ on a part-time payslip' },
       { method: 'POST' },
     )
@@ -77,7 +77,7 @@ test.describe('S-F25-35 Repair cycles', () => {
   })
 
   test('Read-only shows the cycles and the decision and offers no action', async ({ page }) => {
-    await serve(page, REPAIRS_PATH, body(repairCycles({ decision: 'take_over' })))
+    await serve(page, REPAIRS_PATH, body(repairCycles({ decision: 'take-over' })))
     await page.goto(ROUTE)
     await expect(page.getByText(t('states.readOnly'))).toBeVisible()
     await expect(page.getByText('totals differ on a part-time payslip')).toBeVisible()
@@ -136,7 +136,7 @@ test.describe('S-F25-35 Repair cycles', () => {
 
   test('Changing the contract goes to the contract approval', async ({ page }) => {
     await serve(page, REPAIRS_PATH, body(repairCycles()))
-    await serve(page, DECISION_PATH, body(repairCycles({ decision: 'change_contract' })), { method: 'POST' })
+    await serve(page, DECISION_PATH, body(repairCycles({ decision: 'change-contract' })), { method: 'POST' })
     await page.goto(ROUTE)
     await page.getByRole('button', { name: t('actions.changeTheContract') }).click()
     await expect(page).toHaveURL(/\/agent-team\/approvals/)

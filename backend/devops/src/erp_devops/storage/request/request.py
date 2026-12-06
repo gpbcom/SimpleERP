@@ -17,8 +17,8 @@ from erp_devops.storage.request.exceptions import (
     SERequestIntakeRecordUnreadableError,
     SERequestIntakeRecordUnwritableError,
 )
-from erp_models.records.intake_record.intake_record import IntakeRecord
-from erp_models.records.intake_record.intake_record_query import IntakeRecordQuery
+from erp_models.records.request.intake_record.intake_record import IntakeRecord
+from erp_models.records.request.intake_record.query import IntakeRecordQuery
 
 
 class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRecord, IntakeRecordQuery]):

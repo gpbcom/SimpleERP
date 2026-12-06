@@ -9,11 +9,11 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI
 
-from erp_devops.api.app_factory import AppFactory
+from erp_devops.api.app import AppFactory
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
-from erp_models.configuration.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.github.app_config.app_config import GithubAppConfig
+from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
 from tests.api.v1.request.helpers import APP_ID, CATALOGS, INSTALLATION_ID, TOKEN_BODY, TOKEN_PATH
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer
@@ -60,8 +60,8 @@ def config(stand_in: StandInServer, secrets_dir: Path, records_dir: Path) -> Dev
         records_dir=str(records_dir),
         secrets_dir=str(secrets_dir),
         retry_base_wait_ms=1,
-        sanitiser_catalog_path=str(CATALOGS / "sanitiser_patterns.yaml"),
-        security_terms_path=str(CATALOGS / "security_terms.yaml"),
+        sanitiser_catalog_path=str(CATALOGS / "sanitiser-patterns.yaml"),
+        security_terms_path=str(CATALOGS / "security-terms.yaml"),
     )
     github = GithubAppConfig(api_url=stand_in.url, app_id=APP_ID, installation_id=INSTALLATION_ID)
     return DevOpsConfig(intake=intake, github=github)

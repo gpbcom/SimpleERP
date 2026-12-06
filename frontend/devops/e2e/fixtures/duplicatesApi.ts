@@ -96,11 +96,11 @@ export function anUnsureDuplicates(): Duplicates {
 export function aProblem(overrides: Partial<Problem> = {}): Problem {
   return {
     type: 'about:blank',
-    title: 'errors.devops_request_02.title',
+    title: 'errors.devops-request-02.title',
     status: 503,
-    detail: 'errors.devops_request_02.why',
+    detail: 'errors.devops-request-02.why',
     code: 'DEVOPS-REQUEST-02',
-    action: 'errors.devops_request_02.action',
+    action: 'errors.devops-request-02.action',
     reference: 'DEVOPS-REQUEST-02',
     ...overrides,
   }

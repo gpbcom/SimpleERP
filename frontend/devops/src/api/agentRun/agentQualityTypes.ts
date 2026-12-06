@@ -1,11 +1,11 @@
 /** The name of a quality figure. */
 export type KpiName =
-  | 'approval_rate'
-  | 'time_to_triage'
-  | 'time_to_ship'
-  | 'repair_cycles'
-  | 'first_pass_verification'
-  | 'spec_check_pass_rate'
+  | 'approval-rate'
+  | 'time-to-triage'
+  | 'time-to-ship'
+  | 'repair-cycles'
+  | 'first-pass-verification'
+  | 'spec-check-pass-rate'
   | 'rework'
 
 /** One quality figure, with the size of its sample. */

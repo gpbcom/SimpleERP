@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from erp_devops.storage.audit.audit import AuditRepository
-from erp_models.records.audit_entry.enums import ActorRole, AuditDecision, AuditKind
-from erp_models.schema.requests.audit_query.audit_query import AuditQuery
+from erp_devops.storage.platform.audit import AuditRepository
+from erp_models.records.platform.audit_entry.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.schema.requests.platform.audit_query.audit_query import AuditQuery
 from tests.support.audit.sample_auditing import SampleAuditingService
 
 

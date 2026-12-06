@@ -29,35 +29,35 @@ from erp_devops.service.request.exceptions import (
     SERequestTriageTransitionError,
 )
 from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRefusedError
+from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
+from erp_devops.storage.github.vulnerability import VulnerabilityRepository
 from erp_devops.storage.request.request import RequestRepository
-from erp_devops.storage.user_ticket.user_ticket import UserTicketRepository
-from erp_devops.storage.vulnerability.vulnerability import VulnerabilityRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.catalogs.sanitiser_catalog.sanitiser_catalog import SanitiserCatalog
-from erp_models.catalogs.security_term_catalog.security_term_catalog import SecurityTermCatalog
-from erp_models.configuration.github_app_config.github_app_config import GithubAppConfig
-from erp_models.configuration.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.triage_target.triage_target import TriageTarget
-from erp_models.configuration.triage_targets_config.triage_targets_config import TriageTargetsConfig
+from erp_models.catalogs.request.sanitiser_catalog.sanitiser_catalog import SanitiserCatalog
+from erp_models.catalogs.request.security_term_catalog.security_term_catalog import SecurityTermCatalog
+from erp_models.configuration.github.app_config.app_config import GithubAppConfig
+from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.request.triage_target.triage_target import TriageTarget
+from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
 from erp_models.paging.list_page.list_page import ListPage
-from erp_models.records.github_advisory.github_advisory_draft import GithubAdvisoryDraft
-from erp_models.records.github_issue.enums import UserLabel
-from erp_models.records.github_issue.github_issue_draft import GithubIssueDraft
-from erp_models.records.github_sub_issue_link.github_sub_issue_link import GithubSubIssueLink
-from erp_models.records.intake_record.intake_record import IntakeRecord
-from erp_models.records.intake_record.intake_record_query import IntakeRecordQuery
-from erp_models.records.masked_screenshot.masked_screenshot import MaskedScreenshot
-from erp_models.records.reach.reach import Reach
+from erp_models.records.github.advisory.draft import GithubAdvisoryDraft
+from erp_models.records.github.issue.draft import GithubIssueDraft
+from erp_models.records.github.issue.enums import UserLabel
+from erp_models.records.github.sub_issue_link.sub_issue_link import GithubSubIssueLink
 from erp_models.records.request.enums import RequestKind, RequestState
-from erp_models.records.triage.enums import Severity, TriageStage, TriageState
-from erp_models.records.triage.triage import Triage
-from erp_models.records.triage.triage_time_left import TriageTimeLeft
-from erp_models.schema.requests.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.intake_submission.intake_submission import IntakeSubmission
-from erp_models.schema.requests.read.enums import ReadView
-from erp_models.schema.requests.request_filter.request_filter import RequestFilter
-from erp_models.schema.requests.triage_creation.triage_creation import TriageCreation
-from erp_models.schema.responses.request_item.request_item import RequestItem
+from erp_models.records.request.intake_record.intake_record import IntakeRecord
+from erp_models.records.request.intake_record.query import IntakeRecordQuery
+from erp_models.records.request.masked_screenshot.masked_screenshot import MaskedScreenshot
+from erp_models.records.request.reach.reach import Reach
+from erp_models.records.request.triage.enums import Severity, TriageStage, TriageState
+from erp_models.records.request.triage.time_left import TriageTimeLeft
+from erp_models.records.request.triage.triage import Triage
+from erp_models.schema.requests.github.read.enums import ReadView
+from erp_models.schema.requests.request.filter.filter import RequestFilter
+from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.intake_submission.intake_submission import IntakeSubmission
+from erp_models.schema.requests.request.triage_creation.triage_creation import TriageCreation
+from erp_models.schema.responses.request.item.item import RequestItem
 
 
 class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, RequestFilter]):

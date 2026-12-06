@@ -13,12 +13,12 @@
       "notComputed": "Non calculé",
       "fewRuns": "Peu d'exécutions : {sample_size}",
       "kpi": {
-        "approval_rate": "Taux d'approbation",
-        "time_to_triage": "Délai de tri",
-        "time_to_ship": "Délai de livraison",
-        "repair_cycles": "Cycles de réparation",
-        "first_pass_verification": "Vérification au premier passage",
-        "spec_check_pass_rate": "Taux de réussite des contrôles de spécification",
+        "approval-rate": "Taux d'approbation",
+        "time-to-triage": "Délai de tri",
+        "time-to-ship": "Délai de livraison",
+        "repair-cycles": "Cycles de réparation",
+        "first-pass-verification": "Vérification au premier passage",
+        "spec-check-pass-rate": "Taux de réussite des contrôles de spécification",
         "rework": "Reprises"
       }
     }

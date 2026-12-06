@@ -70,7 +70,7 @@ const SECURITY_WORDS = /vulnerab|exploit|password leak|data leak/i
 const REQUESTS_URL = /\/v1\/intake\/requests(\/[^/?#]+)?(\?.*)?$/
 
 export function problem(code: string, status: number): ProblemBody {
-  const key = code.toLowerCase().replace(/-/g, '_')
+  const key = code.toLowerCase()
   return {
     type: 'about:blank',
     title: `errors.${key}.title`,

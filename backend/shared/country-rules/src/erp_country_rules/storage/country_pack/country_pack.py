@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import ClassVar, Dict, Optional, Pattern
 
 # First-party imports
-from erp_models.catalogs.country.country_pack import CountryPack
 from erp_models.catalogs.country.exceptions import SECountryPackUnreadable
+from erp_models.catalogs.country.pack import CountryPack
 from erp_models.configuration.country_rules_config.country_rules_config import CountryRulesConfig
 from erp_models.exceptions.errors import SECountryPackNotFoundError
 
