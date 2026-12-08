@@ -416,6 +416,11 @@
       },
       {
         "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "the planner has the turns TKT-7 states, in its file and its prompt, and stops reading before the last ones (L-75)"
+      },
+      {
+        "kind": "test",
         "path": "tests/harness/plan/test_plan_outline.py",
         "what": "the plan outline the run gate relays leaves out the interfaces and stays small"
       },

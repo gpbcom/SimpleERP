@@ -32,8 +32,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   tasks with long interfaces prints under 4,000 bytes. A runner that cannot relay its output ends without a result.
 - **The sonnet integrator is called only when `ticket_tree.py integrate` stops** (a conflict to resolve by hand, or any
   other refusal), with what it printed, and for `finish`. A wave that applies cleanly is integrated by the runner.
-- The planner has 40 turns: its facts are gathered before it runs (TKT-3), so it reads only the code the ticket
-  changes, several files a turn.
+- The planner has 80 turns: its facts are gathered before it runs (TKT-3), so it reads only the code the ticket
+  changes, several files a turn, and it stops reading by turn 70 to return its graph.
 
 **Why:** cost grows with the number of agents and the size of their context; quality matters most at the plan and
 the review. In P0 (`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-04 and LV-P0-05) the runner took 404 steps and
@@ -42,7 +42,8 @@ the review. In P0 (`docs/tickets/HARNESS-EFFICIENCY-P0.md`, LV-P0-04 and LV-P0-0
 ended without a result twice. In T1.17 the gate printed the list of the ticket's
 90 files twice, from `status` and `prepare`, some 40 KB that overflowed the runner. In T1.39 the gate's runner
 returned `{"exit_code": 0, "output": []}` and the run stopped on "Plan not approved (no status line)" although the
-plan was approved: a relaunch passed the same gate.
+plan was approved: a relaunch passed the same gate. On 2026-12-08 the re-plans of T1.29 and T1.30, on the devops
+service grown by T1.26 and T1.47, used up the planner's 40 turns while still reading and returned no graph (L-75).
 
 **Check:** the token use per agent is logged in `PROGRESS.md` from the workflow's report. The tests of
 `tests/harness/workflows/` pass: the batched steps keep each exit code and skip a guarded step after a failure
@@ -50,6 +51,7 @@ plan was approved: a relaunch passed the same gate.
 (`test_run_gate_and_integration.py`), each run under node with stand-in agents, and the gate's `status` and
 `prepare`, as `ticket-run.js` writes them, print under 2,000 bytes for a ticket of 90 files and still give the
 integrated tasks, the home and the tree (`gate_output/test_gate_output_size.py`), and the outline of a plan with long interfaces holds only the keys the gate
-reads and stays under 4,000 bytes, and the outline of 44 tasks and 300 long paths stays under the runner's 30,000-character limit because `plan.py outline` groups each task's files by folder (`tests/harness/plan/test_plan_outline.py`), which `ticket-run.js` expands again (`tests/harness/workflows/gate_output/test_grouped_outline.py`). A runner step that reports nothing is
+reads and stays under 4,000 bytes, and the outline of 44 tasks and 300 long paths stays under the runner's 30,000-character limit because `plan.py outline` groups each task's files by folder (`tests/harness/plan/test_plan_outline.py`), which `ticket-run.js` expands again (`tests/harness/workflows/gate_output/test_grouped_outline.py`). The planner's turn limit is the one this page states, in its file and its prompt, and leaves it room to
+return its graph (`tests/harness/wiring/test_agent_definitions.py`). A runner step that reports nothing is
 retried once and never read as a verdict, in both workflows
 (`tests/harness/workflows/unreported/test_unreported_runner_steps.py`).
