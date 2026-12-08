@@ -17,6 +17,8 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from erp_devops.api.app import AppFactory
+from erp_devops.api.lifespan import AppLifespan
+from erp_devops.service.jobs.vulnerability_deadline_alert_job import VulnerabilityDeadlineAlertJob
 from erp_devops.service.platform.exceptions.configuration_errors import SEConfigurationInvalidError
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 from erp_models.configuration.platform.store_config.store_config import StoreConfig
@@ -178,6 +180,37 @@ class TestAppFactory:
         client.put("/v1/requests/7/budget", json={"amount_eur": "10.00"}, headers={"X-SimpleERP-Role": "maintainer"})
         assert (tmp_path / "budgets.jsonl").is_file()
 
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/v1/vulnerability-cases",
+            "/v1/vulnerability-cases/{advisory}",
+            "/v1/vulnerability-cases/{advisory}/history",
+            "/v1/vulnerability-cases/{advisory}/confirmation",
+            "/v1/vulnerability-cases/{advisory}/closure",
+            "/v1/vulnerability-cases/{advisory}/reports/{deadline}",
+            "/v1/vulnerability-cases/{advisory}/fix",
+            "/v1/vulnerability-cases/{advisory}/disclosure",
+        ],
+    )
+    def test_the_openapi_document_lists_the_vulnerability_case_routes(self, client: TestClient, path: str) -> None:
+        assert path in client.get("/openapi.json").json()["paths"]
+
+    def test_the_openapi_tags_include_the_vulnerability_cases(self) -> None:
+        tags = {tag["name"]: tag["description"] for tag in self.built().openapi()["tags"]}
+        assert tags["Vulnerability cases"] == "The vulnerability cases handled under the CRA (UC-F25-22)."
+
+    def test_the_vulnerability_case_routes_answer_a_role_before_anything(self, client: TestClient) -> None:
+        assert client.get("/v1/vulnerability-cases").status_code == 403
+        assert client.get("/v1/vulnerability-cases", headers={"X-SimpleERP-Role": "maintainer"}).status_code == 200
+
+    def test_the_lifespan_holds_the_deadline_alert_job_at_the_configured_interval(self) -> None:
+        lifespan = self.built().router.lifespan_context
+        assert isinstance(lifespan, AppLifespan)
+        jobs = [job for job in lifespan.jobs if isinstance(job, VulnerabilityDeadlineAlertJob)]
+        assert len(jobs) == 1
+        assert jobs[0].interval_s == float(DevOpsConfig().vulnerability_cases.alert_interval_s)
+
     def test_the_mcp_server_is_mounted_at_mcp(self) -> None:
         mounts = [getattr(route, "path", "") for route in self.built().routes if getattr(route, "path", "") == "/mcp"]
         assert mounts == ["/mcp"]
@@ -193,7 +226,7 @@ class TestAppFactory:
 
     def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
         routes = self.endpoint_routes(self.built())
-        assert len(routes) == 33
+        assert len(routes) == 43
         assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -22,11 +22,13 @@ class ReadView(StrEnum):
     Attributes:
         ALL (str): Every row, in the order of the list.
         NEEDS_ATTENTION (str): The rows in the state open.
+        OPEN (str): The rows that are not finished.
         RECENTLY_CHANGED (str): The rows changed last first.
     """
 
     ALL = "all"
     NEEDS_ATTENTION = "needs-attention"
+    OPEN = "open"
     RECENTLY_CHANGED = "recently-changed"
 
 

@@ -7,10 +7,14 @@ from pydantic import JsonValue, ValidationError
 
 from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 from erp_models.configuration.github.app_config.app_config import GithubAppConfig
+from erp_models.configuration.github.vulnerability_case_config.vulnerability_case_config import (
+    VulnerabilityCaseConfig,
+)
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 from erp_models.configuration.platform.devops_config.exceptions.devops_config_exceptions import (
     SEDevOpsConfigInvalidRequestStatus,
     SEDevOpsConfigInvalidStore,
+    SEDevOpsConfigInvalidVulnerabilityCases,
     SEInvalidDevOpsConfigException,
 )
 from erp_models.configuration.platform.store_config.store_config import StoreConfig
@@ -35,6 +39,7 @@ class TestDevOpsConfig:
             "budgets",
             "quality",
             "request_status",
+            "vulnerability_cases",
         }
 
     def test_the_copies_section_round_trips(self) -> None:
@@ -115,5 +120,28 @@ class TestDevOpsConfig:
     def test_a_request_status_that_is_not_a_mapping_is_refused(self, value: JsonValue) -> None:
         values: Dict[str, JsonValue] = {"request_status": value}
         with pytest.raises(SEDevOpsConfigInvalidRequestStatus) as raised:
+            DevOpsConfig(**values)
+        assert isinstance(raised.value, SEInvalidDevOpsConfigException)
+
+    def test_the_vulnerability_cases_default_to_the_default_vulnerability_case_config(self) -> None:
+        assert DevOpsConfig().vulnerability_cases == VulnerabilityCaseConfig()
+
+    def test_a_vulnerability_cases_mapping_is_accepted(self) -> None:
+        config = DevOpsConfig(vulnerability_cases={"disclosure_delay_days": 60})
+        assert config.vulnerability_cases.disclosure_delay_days == 60
+        assert config.vulnerability_cases.alert_before_h == VulnerabilityCaseConfig().alert_before_h
+
+    def test_a_vulnerability_case_config_is_accepted(self) -> None:
+        cases = VulnerabilityCaseConfig(alert_before_h=24)
+        assert DevOpsConfig(vulnerability_cases=cases).vulnerability_cases == cases
+
+    def test_a_none_vulnerability_cases_becomes_the_default(self) -> None:
+        values: Dict[str, JsonValue] = {"vulnerability_cases": None}
+        assert DevOpsConfig(**values).vulnerability_cases == VulnerabilityCaseConfig()
+
+    @pytest.mark.parametrize("value", ["data", ["data"], 12])
+    def test_vulnerability_cases_that_are_not_a_mapping_are_refused(self, value: JsonValue) -> None:
+        values: Dict[str, JsonValue] = {"vulnerability_cases": value}
+        with pytest.raises(SEDevOpsConfigInvalidVulnerabilityCases) as raised:
             DevOpsConfig(**values)
         assert isinstance(raised.value, SEInvalidDevOpsConfigException)

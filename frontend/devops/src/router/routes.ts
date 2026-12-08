@@ -28,6 +28,18 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'triages.title' },
   },
   {
+    path: '/vulnerability-cases',
+    name: 'vulnerability-cases',
+    component: () => import('@/views/vulnerabilityCases/VulnerabilityCasesListView.vue'),
+    meta: { titleKey: 'vulnerabilityCases.title', roles: ['maintainer', 'hosting-engineer'] },
+  },
+  {
+    path: '/vulnerability-cases/:advisory',
+    name: 'vulnerability-case',
+    component: () => import('@/views/vulnerabilityCase/VulnerabilityCaseView.vue'),
+    meta: { titleKey: 'vulnerabilityCase.title', roles: ['maintainer', 'hosting-engineer'] },
+  },
+  {
     path: '/agent-team/contracts/:contractId',
     name: 'agentTeamWorkContract',
     component: () => import('@/views/agentTeam/workContract/WorkContractView.vue'),

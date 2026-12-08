@@ -61,3 +61,9 @@ request_status:
   webhooks_path: data/request-webhooks.jsonl
   votes_path: data/request-votes.jsonl
   notice_catalog_path: conf/catalogs/request-notices.yaml
+vulnerability_cases:
+  cases_path: data/vulnerability-cases.jsonl
+  notices_path: data/vulnerability-notices.jsonl
+  disclosure_delay_days: 90
+  alert_before_h: 12
+  alert_interval_s: 300

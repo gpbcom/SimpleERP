@@ -24,7 +24,7 @@ from erp_devops.service.request.exceptions import (
 )
 from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRefusedError
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
-from erp_devops.storage.github.vulnerability import VulnerabilityRepository
+from erp_devops.storage.github.vulnerability.vulnerability import VulnerabilityRepository
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload

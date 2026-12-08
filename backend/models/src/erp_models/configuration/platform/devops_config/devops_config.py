@@ -7,10 +7,14 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
 from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 from erp_models.configuration.github.app_config.app_config import GithubAppConfig
+from erp_models.configuration.github.vulnerability_case_config.vulnerability_case_config import (
+    VulnerabilityCaseConfig,
+)
 from erp_models.configuration.platform.devops_config.exceptions.devops_config_exceptions import (
     SEDevOpsConfigInvalidRequestStatus,
     SEDevOpsConfigInvalidStore,
     SEDevOpsConfigInvalidTriageTargets,
+    SEDevOpsConfigInvalidVulnerabilityCases,
 )
 from erp_models.configuration.platform.store_config.store_config import StoreConfig
 from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
@@ -32,6 +36,8 @@ class DevOpsConfig(BaseModel):
         budgets (BudgetsConfig): How the budgets warn and the turns are limited (D398).
         quality (QualityConfig): How the quality of the agents' work is measured (UC-F25-19).
         request_status (RequestStatusConfig): How the request statuses, notices and votes are stored (BR-F25-17).
+        vulnerability_cases (VulnerabilityCaseConfig): How the vulnerability cases, notices and alerts
+            are stored (BR-F25-15).
 
     Notes:
         - The address and the port are uvicorn's options, never the service's configuration.
@@ -54,6 +60,10 @@ class DevOpsConfig(BaseModel):
 
     request_status: RequestStatusConfig = Field(
         default_factory=RequestStatusConfig, description="The settings of the request statuses, notices and votes."
+    )
+    vulnerability_cases: VulnerabilityCaseConfig = Field(
+        default_factory=VulnerabilityCaseConfig,
+        description="The settings of the vulnerability cases, notices and deadline alerts.",
     )
 
     @field_validator("store", mode="before")
@@ -119,5 +129,27 @@ class DevOpsConfig(BaseModel):
             return value
         raise SEDevOpsConfigInvalidRequestStatus(
             f"Invalid request_status: {value!r}. "  # noqa: E501
+            "Must be a mapping of settings."
+        )
+
+    @field_validator("vulnerability_cases", mode="before")
+    def validate_vulnerability_cases(cls, value: JsonValue) -> JsonValue:
+        """Validate ``vulnerability_cases``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The mapping or the ``VulnerabilityCaseConfig``, or the default when it is ``None``.
+
+        Raises:
+            SEDevOpsConfigInvalidVulnerabilityCases: When it is neither a mapping nor a ``VulnerabilityCaseConfig``.
+        """
+        if value is None:
+            return cls.model_fields["vulnerability_cases"].get_default(call_default_factory=True)
+        if isinstance(value, (dict, VulnerabilityCaseConfig)):
+            return value
+        raise SEDevOpsConfigInvalidVulnerabilityCases(
+            f"Invalid vulnerability_cases: {value!r}. "  # noqa: E501
             "Must be a mapping of settings."
         )

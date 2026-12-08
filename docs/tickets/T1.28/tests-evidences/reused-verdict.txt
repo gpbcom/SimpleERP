@@ -1,0 +1,4 @@
+# checks.py
+(the code checks were not run again (TKT-18), on the main checkout)
+
+Reused the verdict of 2026-12-08 20:33:20: the code is the tree 9e08289911789772ac6003a8a2215623ac83c212, unchanged since it passed.

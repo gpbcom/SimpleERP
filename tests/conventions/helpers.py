@@ -133,6 +133,7 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
                 "request",
                 "user_feature",
                 "user_ticket",
+                "vulnerability_case",
             }
         )
         for area in ("backend/devops/src/erp_devops/api/v1", "backend/devops/tests/api/v1")

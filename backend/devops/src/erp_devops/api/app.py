@@ -26,11 +26,14 @@ from erp_devops.api.v1.request.status import RequestStatusRouter
 from erp_devops.api.v1.request.vote import RequestVoteRouter
 from erp_devops.api.v1.user_feature.user_feature import router as user_features_router
 from erp_devops.api.v1.user_ticket.user_ticket import router as user_tickets_router
+from erp_devops.api.v1.vulnerability_case.vulnerability_case import VulnerabilityCaseRouter
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.service.copy.copy import CopyService
+from erp_devops.service.factories.vulnerability_deadline_alert_job import VulnerabilityDeadlineAlertJobFactory
 from erp_devops.service.github.user.feature import UserFeatureService
 from erp_devops.service.github.user.ticket.ticket import UserTicketService
+from erp_devops.service.github.vulnerability_case import VulnerabilityCaseService
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.service.platform.configuration import ConfigurationService
 from erp_devops.service.platform.exceptions import SEConfigurationInvalidError
@@ -39,6 +42,7 @@ from erp_devops.service.platform.log import LogService
 from erp_devops.service.request.request import RequestService
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
+from erp_devops.service.runnables.async_runnable import AsyncRunnable
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
@@ -65,6 +69,8 @@ class AppFactory:
           ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
         - The status and vote services are passed to their routers and not stored on ``app.state``, because only
           those two routers use them.
+        - **The lifespan is set on the router after every router is included**, because ``include_router`` wraps it
+          in a merged lifespan, so that ``app.router.lifespan_context`` is the ``AppLifespan`` itself.
         - Each service builds its own repositories from the configuration section it is given (D581), so that
           ``api`` never imports ``storage``.
         - A relative catalogue path is read from the working folder, as ``conf/app.yaml`` is. **When the working
@@ -92,6 +98,7 @@ class AppFactory:
         {"name": "Quality", "description": "The quality of the agents' work (UC-F25-19)."},
         {"name": "Request statuses", "description": "Where the requests stand, their notices and the factory offer."},
         {"name": "Request votes", "description": "The declined requests that stay public as votes (UC-F25-24)."},
+        {"name": "Vulnerability cases", "description": "The vulnerability cases handled under the CRA (UC-F25-22)."},
     ]
 
     def __init__(self, config: DevOpsConfig, logger: Optional[Logger] = None) -> None:
@@ -167,7 +174,6 @@ class AppFactory:
         )
         copy_service = CopyService(copies)
         mcp_server = CopyMcpServer(copy_service)
-        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(mcp_server), openapi_tags=self.TAGS)
         sanitiser_path = self._locate(self.config.intake.sanitiser_catalog_path)
         intake = self.config.intake.model_copy(
             update={
@@ -175,9 +181,14 @@ class AppFactory:
                 "security_terms_path": self._locate(self.config.intake.security_terms_path),
             }
         )
+        github = self.config.github
+        cases = VulnerabilityCaseService(self.config.vulnerability_cases, intake, github)
+        interval_s = float(self.config.vulnerability_cases.alert_interval_s)
+        jobs: List[AsyncRunnable] = [VulnerabilityDeadlineAlertJobFactory(cases, interval_s).create()]
+        lifespan = AppLifespan(mcp_server, jobs)
+        application = FastAPI(title=self.TITLE, openapi_tags=self.TAGS)
         application.state.logger = self.logger
         application.state.health_service = HealthService()
-        github = self.config.github
         application.state.request_service = RequestService(intake, github, self.config.triage_targets)
         application.state.user_ticket_service = UserTicketService(intake, github)
         application.state.user_feature_service = UserFeatureService(intake, github)
@@ -208,8 +219,10 @@ class AppFactory:
         votes = RequestVoteService(request_status, intake, statuses=statuses)
         application.include_router(RequestStatusRouter(statuses).router)
         application.include_router(RequestVoteRouter(votes).router)
+        application.include_router(VulnerabilityCaseRouter(cases).router)
+        application.router.lifespan_context = lifespan
         application.mount("/mcp", mcp_server.asgi_app())
-        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 6)
+        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 7)
         return application
 
     @classmethod

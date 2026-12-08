@@ -17,6 +17,15 @@ from erp_devops.service.copy.exceptions.copy_errors import (
     SECopyRefreshFailedError,
     SECopyRunBoundToAnotherCompanyError,
 )
+from erp_devops.service.github.exceptions import (
+    SEVulnerabilityCaseAdvisoryError,
+    SEVulnerabilityCaseDisclosureBeforeFixError,
+    SEVulnerabilityCaseDuplicateError,
+    SEVulnerabilityCaseLockedError,
+    SEVulnerabilityCaseNotFoundError,
+    SEVulnerabilityCaseReportNotDueError,
+    SEVulnerabilityCaseTransitionError,
+)
 from erp_devops.service.request.exceptions import (
     SERequestStatusFactoryOfferRefusedError,
     SERequestStatusReasonMissingError,
@@ -32,6 +41,12 @@ from erp_models.records.agent.devops_agent_write.exceptions import SEInvalidDevO
 from erp_models.records.request.exceptions import SEInvalidRequestStatusException
 from erp_models.schema.requests.copy.refresh.exceptions import SEInvalidRefreshRequestException
 from erp_models.schema.requests.github.read.exceptions import SEInvalidReadRequestException
+from erp_models.schema.requests.github.vulnerability_case.exceptions import (
+    SEInvalidVulnerabilityCaseChangeException,
+    SEInvalidVulnerabilityCaseCreationException,
+    SEInvalidVulnerabilityCaseFixException,
+    SEInvalidVulnerabilityCaseQueryException,
+)
 from erp_models.schema.requests.request.github_event.exceptions import SEInvalidGithubRequestEventException
 from erp_models.schema.requests.request.status_query.exceptions import SEInvalidRequestStatusQueryException
 from erp_models.schema.requests.request.vote_casting.exceptions import SEInvalidVoteCastingException
@@ -45,7 +60,7 @@ class RunProblemHandler(OperationProblemHandler):
         FIELD_ERRORS (ClassVar[Tuple[type, ...]]): The model exceptions whose class name names the field at fault.
         ANSWERS (ClassVar[Dict[type, Tuple[str, int]]]): The code and the status of each error of the service, the
             operations' and the 409 of a run recorded twice, the 404, 409 and 502 of a copy,
-            the 404, 409 and 422 of a request status and of a vote.
+            the 404, 409 and 422 of a request status and of a vote, the 404, 409 and 502 of a vulnerability case.
         FIELDS (ClassVar[Dict[type, List[str]]]): The fields at fault that the answer of a conflict names.
         INVALID_REQUESTS (ClassVar[Tuple[type, ...]]): The errors of an invalid request, the operations' and those of
             a run, a read and a refresh, whose answer names the fields at fault.
@@ -83,6 +98,13 @@ class RunProblemHandler(OperationProblemHandler):
         SERequestVoteDuplicateError: (ProblemHandler.REQUEST_CODE, 409),
         SERequestVoteNotPublicError: (ProblemHandler.REQUEST_CODE, 409),
         SERequestVoteNotFoundError: (ProblemHandler.REQUEST_CODE, 404),
+        SEVulnerabilityCaseNotFoundError: (ProblemHandler.REQUEST_CODE, 404),
+        SEVulnerabilityCaseDuplicateError: (ProblemHandler.REQUEST_CODE, 409),
+        SEVulnerabilityCaseTransitionError: (ProblemHandler.REQUEST_CODE, 409),
+        SEVulnerabilityCaseDisclosureBeforeFixError: (ProblemHandler.REQUEST_CODE, 409),
+        SEVulnerabilityCaseLockedError: (ProblemHandler.REQUEST_CODE, 409),
+        SEVulnerabilityCaseReportNotDueError: (ProblemHandler.REQUEST_CODE, 409),
+        SEVulnerabilityCaseAdvisoryError: (ProblemHandler.REQUEST_CODE, 502),
     }
     FIELDS: ClassVar[Dict[type, List[str]]] = {
         SEDevOpsAgentRunDuplicateError: ["run_id"],
@@ -92,6 +114,10 @@ class RunProblemHandler(OperationProblemHandler):
         *OperationProblemHandler.INVALID_REQUESTS,
         ValidationError,
         *FIELD_ERRORS,
+        SEInvalidVulnerabilityCaseCreationException,
+        SEInvalidVulnerabilityCaseChangeException,
+        SEInvalidVulnerabilityCaseFixException,
+        SEInvalidVulnerabilityCaseQueryException,
     )
 
     ############################
