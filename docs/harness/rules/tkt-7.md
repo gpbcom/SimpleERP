@@ -15,11 +15,12 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - Agents read only what their brief names, and report in a few lines (the schema of the workflow).
 - **A fixed command never costs a model's judgement, and one gate costs one agent.** The workflow API runs no shell
   command without an agent, so every deterministic command (the done check, the ticket and plan checks, the start
-  rule, the planner facts, `ticket_tree.py prepare` and `integrate`, the documents check, the timings) goes to the
-  `runner`, and **all the commands of one gate go in one runner step**: each between its `ERP_STEP=<name>` and
+  rule, the planner facts, the writing of `PLAN.md`, `ticket_tree.py prepare` and `integrate`, the documents check,
+  the timings) goes to the `runner`, and **all the commands of one gate go in one runner step**: each between its `ERP_STEP=<name>` and
   `ERP_EXIT_CODE=<name>:<code>` lines, its verdict its own exit code, never the runner's reading (L-31, L-40). A
   command that needs others to pass first is guarded in the shell (`prepare` runs only when the status, the plan check
   and the start rule passed). The run gate is one runner step instead of a scribe, two runners and an integrator.
+  **A step runs from the repository root** unless it names its own folder, and nothing runs outside a repository.
 - **A runner step that reports nothing is retried once and never read as a verdict.** When the runner returns no
   result, an empty output, or lines without the marks of the steps the shell ran, `runSteps` gives the same command
   line to the same runner once more; silent again, the step is reported as not run (the gate stops with "The gate's
@@ -43,11 +44,13 @@ ended without a result twice. In T1.17 the gate printed the list of the ticket's
 90 files twice, from `status` and `prepare`, some 40 KB that overflowed the runner. In T1.39 the gate's runner
 returned `{"exit_code": 0, "output": []}` and the run stopped on "Plan not approved (no status line)" although the
 plan was approved: a relaunch passed the same gate. On 2026-12-08 the re-plans of T1.29 and T1.30, on the devops
-service grown by T1.26 and T1.47, used up the planner's 40 turns while still reading and returned no graph (L-75).
+service grown by T1.26 and T1.47, used up the planner's 40 turns while still reading and returned no graph (L-75). The same day T1.30's plan checks ran in
+`docs/tickets/T1.30/`, where the session had been left, and found no script (L-77).
 
 **Check:** the token use per agent is logged in `PROGRESS.md` from the workflow's report. The tests of
 `tests/harness/workflows/` pass: the batched steps keep each exit code and skip a guarded step after a failure
-(`test_batched_steps.py`), the run gate is one runner step and the integrator is called only on a conflict
+(`test_batched_steps.py`), a step without its own folder runs from the repository root and nothing runs outside a
+repository (`test_batched_steps.py`), the run gate is one runner step and the integrator is called only on a conflict
 (`test_run_gate_and_integration.py`), each run under node with stand-in agents, and the gate's `status` and
 `prepare`, as `ticket-run.js` writes them, print under 2,000 bytes for a ticket of 90 files and still give the
 integrated tasks, the home and the tree (`gate_output/test_gate_output_size.py`), and the outline of a plan with long interfaces holds only the keys the gate
