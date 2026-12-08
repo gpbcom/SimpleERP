@@ -1,0 +1,20 @@
+$ pnpm --filter ./frontend/backoffice run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/backoffice@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-2034741-j2853bas/frontend/backoffice
+> vitest run
+
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-2034741-j2853bas/frontend/backoffice
+
+
+ Test Files  11 passed (11)
+      Tests  128 passed (128)
+   Start at  14:09:32
+   Duration  1.55s (environment 55%, transform 18%, import 13%, tests 12%, setup 1%, worker 1%)
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package

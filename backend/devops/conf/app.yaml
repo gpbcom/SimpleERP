@@ -53,3 +53,11 @@ budgets:
   default_turn_limit: null
 quality:
   min_runs: 10
+request_status:
+  vote_threshold: 25
+  studied_label: studied
+  statuses_path: data/request-statuses.jsonl
+  notices_path: data/request-notices.jsonl
+  webhooks_path: data/request-webhooks.jsonl
+  votes_path: data/request-votes.jsonl
+  notice_catalog_path: conf/catalogs/request-notices.yaml

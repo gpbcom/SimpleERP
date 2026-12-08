@@ -63,7 +63,7 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         self.devops_agent_repository = (
             devops_agent_repository
             if devops_agent_repository
-            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path), logger)
+            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path))
         )
         self.logger = logger if logger else getLogger(__name__)
 

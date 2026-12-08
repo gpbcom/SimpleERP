@@ -135,8 +135,8 @@ class BudgetsRouter(ResourceRouter):
             APIRouter: The router of the budgets, their admission and their notices.
         """
         self.logger.debug("Building the router of the budgets.")
-        read = [Depends(RoleGuard(self.READERS, self.logger))]
-        write = [Depends(RoleGuard(self.SETTERS, self.logger))]
+        read = [Depends(RoleGuard(self.READERS))]
+        write = [Depends(RoleGuard(self.SETTERS))]
         router = APIRouter(tags=["Budgets"])
         router.add_api_route(
             "/v1/requests/{request_id}/budget",

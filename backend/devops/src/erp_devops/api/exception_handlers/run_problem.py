@@ -17,11 +17,24 @@ from erp_devops.service.copy.exceptions.copy_errors import (
     SECopyRefreshFailedError,
     SECopyRunBoundToAnotherCompanyError,
 )
+from erp_devops.service.request.exceptions import (
+    SERequestStatusFactoryOfferRefusedError,
+    SERequestStatusReasonMissingError,
+    SERequestStatusTransitionError,
+    SERequestStatusUnknownRequestError,
+    SERequestVoteDuplicateError,
+    SERequestVoteNotFoundError,
+    SERequestVoteNotPublicError,
+)
 from erp_models.records.agent.devops_agent_read.exceptions import SEInvalidDevOpsAgentReadException
 from erp_models.records.agent.devops_agent_run.exceptions import SEInvalidDevOpsAgentRunException
 from erp_models.records.agent.devops_agent_write.exceptions import SEInvalidDevOpsAgentWriteException
+from erp_models.records.request.exceptions import SEInvalidRequestStatusException
 from erp_models.schema.requests.copy.refresh.exceptions import SEInvalidRefreshRequestException
 from erp_models.schema.requests.github.read.exceptions import SEInvalidReadRequestException
+from erp_models.schema.requests.request.github_event.exceptions import SEInvalidGithubRequestEventException
+from erp_models.schema.requests.request.status_query.exceptions import SEInvalidRequestStatusQueryException
+from erp_models.schema.requests.request.vote_casting.exceptions import SEInvalidVoteCastingException
 
 
 class RunProblemHandler(OperationProblemHandler):
@@ -31,7 +44,8 @@ class RunProblemHandler(OperationProblemHandler):
         FIELD_PATTERN (ClassVar[str]): Reads the field out of the name of a model exception.
         FIELD_ERRORS (ClassVar[Tuple[type, ...]]): The model exceptions whose class name names the field at fault.
         ANSWERS (ClassVar[Dict[type, Tuple[str, int]]]): The code and the status of each error of the service, the
-            operations' and the 409 of a run recorded twice, the 404, 409 and 502 of a copy.
+            operations' and the 409 of a run recorded twice, the 404, 409 and 502 of a copy,
+            the 404, 409 and 422 of a request status and of a vote.
         FIELDS (ClassVar[Dict[type, List[str]]]): The fields at fault that the answer of a conflict names.
         INVALID_REQUESTS (ClassVar[Tuple[type, ...]]): The errors of an invalid request, the operations' and those of
             a run, a read and a refresh, whose answer names the fields at fault.
@@ -50,6 +64,10 @@ class RunProblemHandler(OperationProblemHandler):
         SEInvalidDevOpsAgentWriteException,
         SEInvalidReadRequestException,
         SEInvalidRefreshRequestException,
+        SEInvalidGithubRequestEventException,
+        SEInvalidVoteCastingException,
+        SEInvalidRequestStatusQueryException,
+        SEInvalidRequestStatusException,
     )
     ANSWERS: ClassVar[Dict[type, Tuple[str, int]]] = {
         **OperationProblemHandler.ANSWERS,
@@ -58,6 +76,13 @@ class RunProblemHandler(OperationProblemHandler):
         SECopyReadRefusedError: (ProblemHandler.REQUEST_CODE, 409),
         SECopyRunBoundToAnotherCompanyError: (ProblemHandler.REQUEST_CODE, 409),
         SECopyRefreshFailedError: ("DEVOPS-INTAKE-02", 502),
+        SERequestStatusUnknownRequestError: (ProblemHandler.REQUEST_CODE, 404),
+        SERequestStatusTransitionError: (ProblemHandler.REQUEST_CODE, 409),
+        SERequestStatusFactoryOfferRefusedError: (ProblemHandler.REQUEST_CODE, 409),
+        SERequestStatusReasonMissingError: (ProblemHandler.REQUEST_CODE, 422),
+        SERequestVoteDuplicateError: (ProblemHandler.REQUEST_CODE, 409),
+        SERequestVoteNotPublicError: (ProblemHandler.REQUEST_CODE, 409),
+        SERequestVoteNotFoundError: (ProblemHandler.REQUEST_CODE, 404),
     }
     FIELDS: ClassVar[Dict[type, List[str]]] = {
         SEDevOpsAgentRunDuplicateError: ["run_id"],

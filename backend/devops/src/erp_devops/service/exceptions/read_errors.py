@@ -21,6 +21,10 @@ class SEReadInvalidViewError(SEReadError):
     """Raised when the view asked for is not one the list names."""
 
 
+class SEReadNoViewError(SEReadError):
+    """Raised when a list names no saved view."""
+
+
 class SEReadNotFoundError(SEReadError):
     """Raised when the request, the draft or the ticket asked for does not exist."""
 

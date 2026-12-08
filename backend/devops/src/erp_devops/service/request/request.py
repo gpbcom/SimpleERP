@@ -3,10 +3,9 @@ from __future__ import annotations
 # Standard library imports
 import asyncio
 import base64
-import binascii
 import io
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from functools import partial
 from logging import Logger, getLogger
 from typing import Awaitable, Callable, ClassVar, Dict, List, Optional, Pattern, Tuple
@@ -16,12 +15,7 @@ from PIL import Image, ImageDraw, UnidentifiedImageError
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.service.bases.base import BaseService
-from erp_devops.service.exceptions import (
-    SEReadInvalidCursorError,
-    SEReadInvalidLimitError,
-    SEReadInvalidViewError,
-)
+from erp_devops.service.bases.paged import PagedService
 from erp_devops.service.request.exceptions import (
     SERequestIntakeRefusedError,
     SERequestIntakeSendFailedError,
@@ -32,6 +26,7 @@ from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRef
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.github.vulnerability import VulnerabilityRepository
 from erp_devops.storage.request.request import RequestRepository
+from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload
 from erp_models.catalogs.request.sanitiser_catalog.sanitiser_catalog import SanitiserCatalog
 from erp_models.catalogs.request.security_term_catalog.security_term_catalog import SecurityTermCatalog
@@ -60,7 +55,7 @@ from erp_models.schema.requests.request.triage_creation.triage_creation import T
 from erp_models.schema.responses.request.item.item import RequestItem
 
 
-class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, RequestFilter]):
+class RequestService(PagedService[RequestItem, str, IntakeSubmission, NoPayload, RequestFilter]):
     """Everything the application does with a customer's bug or feature request (BR-F25-02, BR-F25-12, BR-F25-13).
 
     Attributes:
@@ -72,10 +67,6 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         SENTENCE_END (Pattern[str]): Where the first sentence ends.
         WHITESPACE (Pattern[str]): A run of whitespace.
         FILL (Tuple[int, int, int]): The opaque colour a screenshot region is filled with.
-        LIMIT_MIN (int): The smallest page size.
-        LIMIT_MAX (int): The largest page size.
-        CURSOR_PREFIX (str): What starts the text a cursor encodes.
-        CURSOR_PATTERN (re.Pattern[str]): The shape of the text a cursor encodes.
         intake (IntakeConfig): The health sectors, the HDS certification and the retry wait.
         sanitiser_catalog (SanitiserCatalog): The patterns and the replacement text.
         patterns (List[Pattern[str]]): The catalogue patterns, compiled once.
@@ -84,7 +75,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         user_tickets (UserTicketRepository): Files the USER feature and the USER ticket.
         vulnerabilities (VulnerabilityRepository): Files the private advisory.
         targets (TriageTargetsConfig): The target times of each severity.
-        clock (Optional[Callable[[], datetime]]): Returns the current timezone-aware time, or ``None`` for the system.
+        clock (Clock): Gives the current timezone-aware time, from the given clock or the system.
         logger (Logger): Logger instance.
 
     Notes:
@@ -120,10 +111,6 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
     SENTENCE_END: ClassVar[Pattern[str]] = re.compile(r"[.!?]+(?:\s|$)|\n")
     WHITESPACE: ClassVar[Pattern[str]] = re.compile(r"\s+")
     FILL: ClassVar[Tuple[int, int, int]] = (0, 0, 0)
-    LIMIT_MIN: ClassVar[int] = 1
-    LIMIT_MAX: ClassVar[int] = 50
-    CURSOR_PREFIX: ClassVar[str] = "o"
-    CURSOR_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"o[0-9]{1,9}")
 
     def __init__(
         self,
@@ -150,7 +137,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         """
         self.intake = intake
         self.targets = targets
-        self.clock = clock
+        self.clock = Clock(clock)
         self.sanitiser_catalog = SanitiserCatalog.load(intake.sanitiser_catalog_path)
         self.patterns = [re.compile(pattern) for pattern in self.sanitiser_catalog.patterns]
         self.terms = SecurityTermCatalog.load(intake.security_terms_path)
@@ -382,139 +369,6 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             case_state="reported" if private else None,
         )
 
-    def _view_of(self, view: Optional[str]) -> ReadView:
-        """Read the saved view asked for.
-
-        Args:
-            view (Optional[str]): The id of the view, or ``None`` for the first one the list names.
-
-        Returns:
-            ReadView: The view.
-
-        Raises:
-            SEReadInvalidViewError: When the list does not name the view.
-        """
-        if view is None:
-            return self.VIEWS[0]
-        for candidate in self.VIEWS:
-            if candidate.value == view:
-                self.logger.debug("Read the view %s.", candidate.value)
-                return candidate
-        self.logger.error("A view the list does not name was asked for.")
-        raise SEReadInvalidViewError(
-            "Invalid view. "  # noqa: E501
-            "Must be one of the views the list names."
-        )
-
-    def _check_limit(self, limit: int) -> None:
-        """Check the size of the page asked for.
-
-        Args:
-            limit (int): The size of the page.
-
-        Raises:
-            SEReadInvalidLimitError: When it is not between ``LIMIT_MIN`` and ``LIMIT_MAX``.
-        """
-        if isinstance(limit, bool) or not self.LIMIT_MIN <= limit <= self.LIMIT_MAX:
-            self.logger.error("A page size outside %d to %d was asked for.", self.LIMIT_MIN, self.LIMIT_MAX)
-            raise SEReadInvalidLimitError(
-                f"Invalid limit: {limit!r}. "  # noqa: E501
-                f"Must be in [{self.LIMIT_MIN}, {self.LIMIT_MAX}]."
-            )
-
-    def _encode(self, offset: int) -> str:
-        """Encode the offset of the next row as a cursor.
-
-        Args:
-            offset (int): The offset.
-
-        Returns:
-            str: The opaque cursor.
-        """
-        return base64.urlsafe_b64encode(f"{self.CURSOR_PREFIX}{offset}".encode("ascii")).decode("ascii")
-
-    def _offset_of(self, cursor: Optional[str]) -> int:
-        """Decode a cursor the service gave.
-
-        Args:
-            cursor (Optional[str]): The cursor, or ``None`` for the first page.
-
-        Returns:
-            int: The offset of the first row of the page.
-
-        Raises:
-            SEReadInvalidCursorError: When the cursor is not one this service encodes.
-        """
-        if cursor is None:
-            return 0
-        try:
-            text = base64.b64decode(cursor.encode("ascii"), altchars=b"-_", validate=True).decode("ascii")
-        except (ValueError, binascii.Error) as error:
-            self.logger.error("A cursor the service did not give was sent (%s).", type(error).__name__)
-            raise SEReadInvalidCursorError(
-                "Invalid cursor. "  # noqa: E501
-                "Must be the next_cursor of a previous page."
-            ) from error
-        if not self.CURSOR_PATTERN.fullmatch(text):
-            self.logger.error("A cursor the service did not give was sent.")
-            raise SEReadInvalidCursorError(
-                "Invalid cursor. "  # noqa: E501
-                "Must be the next_cursor of a previous page."
-            )
-        return int(text[len(self.CURSOR_PREFIX) :])
-
-    def _facets(self, rows: List[Dict[str, JsonValue]]) -> Dict[str, Dict[str, int]]:
-        """Count, for each facet, how many rows hold each value.
-
-        Args:
-            rows (List[Dict[str, JsonValue]]): The rows that match the filters.
-
-        Returns:
-            Dict[str, Dict[str, int]]: The counts, with every facet present even when empty.
-        """
-        facets: Dict[str, Dict[str, int]] = {field: {} for field in self.FACETS}
-        for row in rows:
-            for field in self.FACETS:
-                value = str(row.get(field))
-                facets[field][value] = facets[field].get(value, 0) + 1
-        self.logger.debug("Counted %d facets on %d rows.", len(facets), len(rows))
-        return facets
-
-    def _page(self, rows: List[Dict[str, JsonValue]], filters: Dict[str, str], offset: int, limit: int) -> ListPage:
-        """Filter the rows, count the facets and cut one page.
-
-        Args:
-            rows (List[Dict[str, JsonValue]]): Every row of the view, in order.
-            filters (Dict[str, str]): The value each filtered field must hold.
-            offset (int): The offset of the first row of the page.
-            limit (int): The size of the page.
-
-        Returns:
-            ListPage: The page, with the total and the facets of the filtered rows.
-        """
-        matching = [row for row in rows if all(row.get(name) == value for name, value in filters.items())]
-        end = offset + limit
-        page = ListPage(
-            items=matching[offset:end],
-            next_cursor=self._encode(end) if end < len(matching) else None,
-            total=len(matching),
-            facets=self._facets(matching),
-        )
-        self.logger.info("Cut a page of %d rows out of %d.", len(page.items), page.total)
-        return page
-
-    def _now(self) -> datetime:
-        """Return the current time.
-
-        Returns:
-            datetime: The time of the given clock, or the system time in UTC without one.
-        """
-        if self.clock is not None:
-            self.logger.debug("Reading the time from the given clock.")
-            return self.clock()
-        self.logger.debug("Reading the system time.")
-        return datetime.now(UTC)
-
     def _updated(self, triage: Triage, stage: TriageStage, state: TriageState) -> Triage:
         """Build a new triage from another with a new stage and state, and its time left counted again.
 
@@ -577,7 +431,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         Returns:
             TriageTimeLeft: The seconds left, ``None`` where no target applies.
         """
-        now = self._now()
+        now = self.clock.now()
         self.logger.debug("Counting the time left of a triage in the stage %s.", triage.stage)
         match triage.stage:
             case TriageStage.TRIAGED:
@@ -923,7 +777,7 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
             Triage: The triage, with its target, its target times and its time left counted from now.
         """
         target = self._target_for(payload.severity)
-        now = self._now()
+        now = self.clock.now()
         acknowledge_by: Optional[datetime] = None
         resolve_by: Optional[datetime] = None
         if target.acknowledge_within_h is not None:
@@ -1013,4 +867,4 @@ class RequestService(BaseService[RequestItem, str, IntakeSubmission, NoPayload, 
         records = await self.requests.list(recent)
         rows: List[Dict[str, JsonValue]] = [self._item(record).model_dump(mode="json") for record in records]
         self.logger.debug("Listing %d requests in the view %s.", len(rows), chosen.value)
-        return self._page(rows, query.filters, offset, query.limit)
+        return self._filtered_page(rows, query.filters, offset, query.limit)

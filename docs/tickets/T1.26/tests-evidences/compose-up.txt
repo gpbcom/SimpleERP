@@ -1,0 +1,469 @@
+$ docker compose -p erp-checks-2034741-e2e -f compose.e2e.yaml up --build --detach --wait
+(cwd ., on the ticket's own files only)
+
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.93kB done
+#1 DONE 0.0s
+
+#2 [platform internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.79kB done
+#2 DONE 0.0s
+
+#3 [backoffice internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.65kB done
+#3 DONE 0.1s
+
+#4 [devops-console internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.29kB done
+#4 DONE 0.1s
+
+#5 [devops-console] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#5 DONE 0.2s
+
+#6 [platform] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#6 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#6 CACHED
+
+#7 [backoffice internal] load metadata for docker.io/library/node:22-alpine
+#7 ...
+
+#8 [platform internal] load metadata for docker.io/library/python:3.13-slim
+#8 DONE 0.2s
+
+#9 [platform internal] load metadata for ghcr.io/astral-sh/uv:latest
+#9 DONE 0.2s
+
+#10 [platform internal] load .dockerignore
+#10 transferring context: 2B done
+#10 DONE 0.0s
+
+#11 [devops-console internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#11 ...
+
+#12 [platform build  1/10] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#12 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#12 DONE 0.0s
+
+#13 [platform] FROM ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
+#13 resolve ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af 0.0s done
+#13 DONE 0.0s
+
+#11 [backoffice internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#11 DONE 0.6s
+
+#10 [devops-console internal] load .dockerignore
+#10 transferring context: 2B done
+#10 DONE 0.0s
+
+#7 [backoffice internal] load metadata for docker.io/library/node:22-alpine
+#7 DONE 0.6s
+
+#14 [platform internal] load build context
+#14 transferring context: 6.15MB 0.1s done
+#14 DONE 0.1s
+
+#15 [backoffice build 1/7] FROM docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+#15 resolve docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 0.0s done
+#15 DONE 0.1s
+
+#16 [devops-console runtime 1/4] FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+#16 resolve docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e 0.0s done
+#16 DONE 0.1s
+
+#17 [platform build  3/10] WORKDIR /repo
+#17 CACHED
+
+#18 [platform build  5/10] COPY sdk/pyproject.toml sdk/pyproject.toml
+#18 CACHED
+
+#19 [platform build  2/10] COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+#19 CACHED
+
+#20 [platform build  4/10] COPY pyproject.toml uv.lock .python-version ./
+#20 CACHED
+
+#21 [platform build  6/10] COPY backend/models/ backend/models/
+#21 CACHED
+
+#22 [devops-console internal] load build context
+#22 transferring context: 6.53MB 0.1s done
+#22 DONE 0.2s
+
+#23 [backoffice internal] load build context
+#23 transferring context: 2.24MB 0.0s done
+#23 DONE 0.1s
+
+#24 [backoffice runtime 2/4] RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})."     && apk upgrade --no-cache
+#24 CACHED
+
+#25 [backoffice build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#25 CACHED
+
+#26 [backoffice build 6/7] COPY frontend/backoffice/ frontend/backoffice/
+#26 CACHED
+
+#27 [backoffice build 2/7] RUN npm install --global corepack@latest && corepack enable
+#27 CACHED
+
+#28 [backoffice build 3/7] WORKDIR /repo
+#28 CACHED
+
+#29 [backoffice build 5/7] COPY frontend/packages/ frontend/packages/
+#29 CACHED
+
+#30 [backoffice build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/backoffice..." --filter "./frontend/packages/*"     && pnpm --filter ./frontend/packages/tokens run build     && pnpm --filter ./frontend/packages/ui run build     && pnpm --filter ./frontend/backoffice run build
+#30 CACHED
+
+#31 [backoffice runtime 3/4] COPY frontend/backoffice/nginx.conf /etc/nginx/templates/default.conf.template
+#31 CACHED
+
+#32 [backoffice runtime 4/4] COPY --from=build /repo/frontend/backoffice/dist /usr/share/nginx/html
+#32 CACHED
+
+#33 [platform build  7/10] COPY backend/shared/ backend/shared/
+#33 DONE 0.1s
+
+#34 [platform build  8/10] COPY backend/platform/ backend/platform/
+#34 ...
+
+#27 [devops-console build 2/7] RUN npm install --global corepack@latest && corepack enable
+#27 CACHED
+
+#28 [devops-console build 3/7] WORKDIR /repo
+#28 CACHED
+
+#25 [backoffice build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#25 CACHED
+
+#35 [devops-console build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#35 CACHED
+
+#36 [devops-console build 5/7] COPY frontend/packages/ frontend/packages/
+#36 DONE 0.1s
+
+#34 [platform build  8/10] COPY backend/platform/ backend/platform/
+#34 DONE 0.1s
+
+#37 [backoffice] exporting to image
+#37 exporting layers done
+#37 exporting manifest sha256:1b6028622462dce5d712b5dffc8b380e2e90accac429e7d63d6a4463c4bc34eb 0.0s done
+#37 exporting config sha256:28d49eee5a9b19d2db934062ad0500c6802eba31cc01fa5561637b403e05c1be 0.0s done
+#37 exporting attestation manifest sha256:d1c550cecc3c9cfe7bd53e863a3bde70df6ff3a722b9ea6c702e811a3509388b 0.0s done
+#37 exporting manifest list sha256:afa6a1a14f6bd3f821775957509eaf94c6e429f5116ecd2d0f8e86399bdeabb6 0.0s done
+#37 naming to docker.io/library/erp-checks-2034741-backoffice:e2e done
+#37 unpacking to docker.io/library/erp-checks-2034741-backoffice:e2e 0.1s done
+#37 DONE 0.3s
+
+#38 [platform build  9/10] COPY backend/devops/pyproject.toml backend/devops/
+#38 DONE 0.1s
+
+#39 [devops-console build 6/7] COPY frontend/devops/ frontend/devops/
+#39 DONE 0.1s
+
+#40 [backoffice] resolving provenance for metadata file
+#40 DONE 0.0s
+
+#41 [devops-console build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./frontend/packages/*"     && cd frontend/devops && pnpm exec vue-tsc --build tsconfig.app.json && pnpm exec vite build
+#41 0.356 ! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.34.9.tgz
+#41 ...
+
+#42 [platform build 10/10] RUN uv sync --locked --no-dev --package platform --no-editable
+#42 0.405 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
+#42 0.405 Creating virtual environment at: /opt/venv
+#42 0.408 Resolved 71 packages in 1ms
+#42 0.411    Building platform @ file:///repo/backend/platform
+#42 0.411    Building erp-config @ file:///repo/backend/shared/config
+#42 0.411    Building erp-context @ file:///repo/backend/shared/context
+#42 0.411    Building erp-entities @ file:///repo/backend/shared/entities
+#42 0.411    Building erp-logging @ file:///repo/backend/shared/logging
+#42 0.411    Building erp-models @ file:///repo/backend/models
+#42 0.411    Building erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#42 0.413       Built erp-config @ file:///repo/backend/shared/config
+#42 0.414       Built erp-logging @ file:///repo/backend/shared/logging
+#42 0.414       Built erp-entities @ file:///repo/backend/shared/entities
+#42 0.415       Built erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#42 0.417       Built erp-context @ file:///repo/backend/shared/context
+#42 0.429       Built platform @ file:///repo/backend/platform
+#42 0.489       Built erp-models @ file:///repo/backend/models
+#42 0.524 Downloading pydantic-core (2.2MiB)
+#42 0.653  Downloaded pydantic-core
+#42 0.653 Prepared 23 packages in 244ms
+#42 0.687 Installed 23 packages in 33ms
+#42 0.922 Bytecode compiled 1023 files in 235ms
+#42 0.922  + annotated-doc==0.0.7
+#42 0.923  + annotated-types==0.8.0
+#42 0.923  + anyio==4.16.0
+#42 0.923  + click==8.5.1
+#42 0.923  + colorlog==6.12.0
+#42 0.923  + erp-config==0.1.0 (from file:///repo/backend/shared/config)
+#42 0.923  + erp-context==0.1.0 (from file:///repo/backend/shared/context)
+#42 0.923  + erp-entities==0.1.0 (from file:///repo/backend/shared/entities)
+#42 0.923  + erp-lifecycle==0.1.0 (from file:///repo/backend/shared/lifecycle)
+#42 0.923  + erp-logging==0.1.0 (from file:///repo/backend/shared/logging)
+#42 0.923  + erp-models==0.1.0 (from file:///repo/backend/models)
+#42 0.923  + fastapi==0.165.0
+#42 0.923  + h11==0.16.0
+#42 0.923  + idna==3.20
+#42 0.923  + opentelemetry-api==1.45.2
+#42 0.923  + platform==0.1.0 (from file:///repo/backend/platform)
+#42 0.923  + pydantic==2.14.4
+#42 0.923  + pydantic-core==2.50.5
+#42 0.923  + pyyaml==6.0.4
+#42 0.923  + starlette==1.10.0
+#42 0.923  + typing-extensions==4.16.0
+#42 0.923  + typing-inspection==0.4.5
+#42 0.923  + uvicorn==0.55.0
+#42 DONE 1.0s
+
+#43 [platform runtime 2/7] RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10001 --no-create-home simpleerp
+#43 CACHED
+
+#44 [platform runtime 3/7] COPY --from=build /opt/venv /opt/venv
+#44 DONE 0.2s
+
+#41 [devops-console build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./frontend/packages/*"     && cd frontend/devops && pnpm exec vue-tsc --build tsconfig.app.json && pnpm exec vite build
+#41 ...
+
+#45 [platform runtime 4/7] WORKDIR /app
+#45 DONE 0.1s
+
+#46 [platform runtime 5/7] COPY backend/platform/conf/ conf/
+#46 DONE 0.1s
+
+#47 [platform runtime 6/7] COPY backend/shared/context/conf/catalogs/refusal-codes.yaml conf/catalogs/refusal-codes.yaml
+#47 DONE 0.1s
+
+#41 [devops-console build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./frontend/packages/*"     && cd frontend/devops && pnpm exec vue-tsc --build tsconfig.app.json && pnpm exec vite build
+#41 1.532 Scope: 6 of 7 workspace projects
+#41 ...
+
+#48 [platform runtime 7/7] RUN mkdir -p logs && chown simpleerp /app/logs
+#48 DONE 0.2s
+
+#41 [devops-console build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./frontend/packages/*"     && cd frontend/devops && pnpm exec vue-tsc --build tsconfig.app.json && pnpm exec vite build
+#41 1.583 Lockfile is up to date, resolution step is skipped
+#41 1.611 Progress: resolved 1, reused 0, downloaded 0, added 0
+#41 1.715 .                                        | +384 ++++++++++++++++++++++++++++++++
+#41 2.345 
+#41 2.345    ╭──────────────────────────────────────────────────────────────────────╮
+#41 2.345    │                                                                      │
+#41 2.345    │                 Update available! 10.34.9 → 12.26.0.                 │
+#41 2.345    │                 Changelog: https://pnpm.io/v/12.26.0                 │
+#41 2.345    │   To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -   │
+#41 2.345    │                                                                      │
+#41 2.345    ╰──────────────────────────────────────────────────────────────────────╯
+#41 2.345 
+#41 2.611 Progress: resolved 384, reused 0, downloaded 268, added 267
+#41 ...
+
+#49 [platform] exporting to image
+#49 exporting layers 0.9s done
+#49 exporting manifest sha256:9f0b86229c8a953605babd060dbc9b5379c71c3b59af84c9b9a9e135e84d682d 0.0s done
+#49 exporting config sha256:7707c9184d458b5b24711f82ab564acc5e7fe13fc68c7000b63d104278c73c6e 0.0s done
+#49 exporting attestation manifest sha256:e26b6deef2b7ac6b0fadf9f2b7c0b61c66d5d35abc4b40cdd4a1e16b49cf4c32 0.0s done
+#49 exporting manifest list sha256:ddc871693ca689f5e6dbe87da36a735fa2da492125c3d40bf300fb6ae61502eb 0.0s done
+#49 naming to docker.io/library/erp-checks-2034741-platform:e2e done
+#49 unpacking to docker.io/library/erp-checks-2034741-platform:e2e 0.5s done
+#49 DONE 1.6s
+
+#50 [platform] resolving provenance for metadata file
+#50 DONE 0.0s
+
+#41 [devops-console build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./frontend/packages/*"     && cd frontend/devops && pnpm exec vue-tsc --build tsconfig.app.json && pnpm exec vite build
+#41 3.612 Progress: resolved 384, reused 0, downloaded 383, added 383
+#41 4.178 Progress: resolved 384, reused 0, downloaded 384, added 384, done
+#41 4.330 ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+#41 4.330 │                                                                              │
+#41 4.330 │   Ignored build scripts: esbuild@0.28.2.                                     │
+#41 4.330 │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+#41 4.330 │   to run scripts.                                                            │
+#41 4.330 │                                                                              │
+#41 4.330 ╰──────────────────────────────────────────────────────────────────────────────╯
+#41 4.383 Done in 3.2s using pnpm v10.34.9
+#41 5.693 vite v8.4.0 building client environment for production...
+#41 5.704 transforming...
+#41 6.325 ✓ 2180 modules transformed.
+#41 6.389 rendering chunks...
+#41 6.441 computing gzip size...
+#41 6.445 dist/index.html                                       0.40 kB │ gzip:  0.27 kB
+#41 6.445 dist/assets/RunCheckpointsListView-BRjXkiwr.css       0.12 kB │ gzip:  0.12 kB
+#41 6.445 dist/assets/OfflineNotice-D9x4Pfht.css                0.16 kB │ gzip:  0.14 kB
+#41 6.445 dist/assets/CountChart-CMiAr7AT.css                   0.23 kB │ gzip:  0.14 kB
+#41 6.445 dist/assets/CommitId-B-Nfqt60.css                     0.27 kB │ gzip:  0.19 kB
+#41 6.445 dist/assets/OfflineBanner-DAnTLGp5.css                0.35 kB │ gzip:  0.20 kB
+#41 6.445 dist/assets/EmptyState-ObM2sKpx.css                   0.38 kB │ gzip:  0.21 kB
+#41 6.445 dist/assets/RootCauseView-DNONQEAz.css                0.40 kB │ gzip:  0.21 kB
+#41 6.445 dist/assets/ErrorMessage-BS2aXrD3.css                 0.40 kB │ gzip:  0.23 kB
+#41 6.445 dist/assets/SpecChecksView-D1hkXXUy.css               0.41 kB │ gzip:  0.20 kB
+#41 6.445 dist/assets/WorkScreenFrame-DaS__hcc.css              0.46 kB │ gzip:  0.24 kB
+#41 6.445 dist/assets/KpiStrip-D1yMNR2w.css                     0.47 kB │ gzip:  0.25 kB
+#41 6.445 dist/assets/StudyView-Beqndwbz.css                    0.47 kB │ gzip:  0.23 kB
+#41 6.445 dist/assets/LoadProgress-CTDjS8lw.css                 0.49 kB │ gzip:  0.26 kB
+#41 6.445 dist/assets/AgentCostsView-C5s4BkX-.css               0.57 kB │ gzip:  0.24 kB
+#41 6.445 dist/assets/StateBadge-BR3GXTnx.css                   0.58 kB │ gzip:  0.25 kB
+#41 6.445 dist/assets/FormField-Cz8qsujk.css                    0.59 kB │ gzip:  0.23 kB
+#41 6.445 dist/assets/IntegrationView-1ZMWnPDp.css              0.67 kB │ gzip:  0.32 kB
+#41 6.445 dist/assets/PlaceholderRows-C2PvvgnQ.css              0.71 kB │ gzip:  0.28 kB
+#41 6.445 dist/assets/AgentQualityView-B6o-cC3t.css             0.75 kB │ gzip:  0.30 kB
+#41 6.445 dist/assets/ApprovalsView-BWBreacR.css                0.77 kB │ gzip:  0.28 kB
+#41 6.445 dist/assets/ReproduceView-BZufen7y.css                0.78 kB │ gzip:  0.30 kB
+#41 6.445 dist/assets/LoadingPlaceholder-V7i8RqkR.css           0.79 kB │ gzip:  0.33 kB
+#41 6.445 dist/assets/RepairCyclesView-CqjLskYn.css             0.81 kB │ gzip:  0.36 kB
+#41 6.445 dist/assets/SpecsFeatureView-voWZtA2i.css             0.82 kB │ gzip:  0.31 kB
+#41 6.445 dist/assets/RevisionsView-Bv_NBqJi.css                0.83 kB │ gzip:  0.32 kB
+#41 6.445 dist/assets/FixPullRequestView-rynL8ifF.css           0.90 kB │ gzip:  0.37 kB
+#41 6.445 dist/assets/UserTicketView-BB9DZvxQ.css               0.92 kB │ gzip:  0.34 kB
+#41 6.445 dist/assets/AgentWorkersView-VW8FemPP.css             0.98 kB │ gzip:  0.35 kB
+#41 6.445 dist/assets/ProductTicketView-Csdg15fC.css            1.04 kB │ gzip:  0.36 kB
+#41 6.445 dist/assets/DuplicatesView-DC8RjhDD.css               1.05 kB │ gzip:  0.41 kB
+#41 6.445 dist/assets/CandidateVerificationView-Br0K3l-o.css    1.06 kB │ gzip:  0.38 kB
+#41 6.445 dist/assets/AgentRightsView-3ilK9V1w.css              1.18 kB │ gzip:  0.32 kB
+#41 6.445 dist/assets/DataTable-CA0oQNb8.css                    1.22 kB │ gzip:  0.48 kB
+#41 6.445 dist/assets/SpecPullRequestView-Ctjfq4Gk.css          1.23 kB │ gzip:  0.45 kB
+#41 6.445 dist/assets/WorkerHandoffView-D9ZAPePg.css            1.42 kB │ gzip:  0.40 kB
+#41 6.445 dist/assets/TriageBoardView-CcL3tOwF.css              1.66 kB │ gzip:  0.58 kB
+#41 6.445 dist/assets/RequestFeatureView-RsrWEiEd.css           1.79 kB │ gzip:  0.51 kB
+#41 6.445 dist/assets/RunResumeView-BlqCZ0HA.css                1.86 kB │ gzip:  0.59 kB
+#41 6.445 dist/assets/ContractApprovalView-CfAHPQ2B.css         2.27 kB │ gzip:  0.64 kB
+#41 6.445 dist/assets/AggregatedList-B_R7402F.css               2.31 kB │ gzip:  0.70 kB
+#41 6.445 dist/assets/ReportBugView-DwQWR2vc.css                2.47 kB │ gzip:  0.66 kB
+#41 6.445 dist/assets/index-BKyQHb-O.css                        2.54 kB │ gzip:  0.91 kB
+#41 6.445 dist/assets/DraftPullRequestView-CmZkX8Cx.css         2.77 kB │ gzip:  0.68 kB
+#41 6.445 dist/assets/AgentTeamList-B9fXss4q.css                2.89 kB │ gzip:  0.75 kB
+#41 6.445 dist/assets/WorkContractView-xAgm_HUf.css             3.02 kB │ gzip:  0.83 kB
+#41 6.445 dist/assets/TriagesListView-DTFcdFYP.css              3.77 kB │ gzip:  1.05 kB
+#41 6.445 dist/assets/WorkListView-VFsN0k9q.css                 4.80 kB │ gzip:  1.02 kB
+#41 6.445 dist/assets/boardStatus-CjtbGaNM.js                   0.07 kB │ gzip:  0.09 kB
+#41 6.445 dist/assets/useLoadProgress-Dusnyw_D.js               0.30 kB │ gzip:  0.22 kB
+#41 6.445 dist/assets/useOnline-BMR2cNWW.js                     0.38 kB │ gzip:  0.23 kB
+#41 6.445 dist/assets/EmptyState-B8DPggWE.js                    0.52 kB │ gzip:  0.33 kB
+#41 6.445 dist/assets/UserFeaturesView-CiejbLc4.js              0.55 kB │ gzip:  0.38 kB
+#41 6.445 dist/assets/StudyNotesListView-B6LxFG_k.js            0.57 kB │ gzip:  0.35 kB
+#41 6.445 dist/assets/AgentTicketsListView-Bs-SsntU.js          0.58 kB │ gzip:  0.36 kB
+#41 6.445 dist/assets/ReproductionsListView-Djs4ak0n.js         0.59 kB │ gzip:  0.35 kB
+#41 6.445 dist/assets/BugOrFeatureRequestsView-CqK2pqN-.js      0.59 kB │ gzip:  0.40 kB
+#41 6.445 dist/assets/UserTicketsView-CGGJN8AJ.js               0.61 kB │ gzip:  0.41 kB
+#41 6.445 dist/assets/ApprovalsListView-Czvd4o1T.js             0.63 kB │ gzip:  0.37 kB
+#41 6.445 dist/assets/KpiStrip-Dg5a-UK4.js                      0.65 kB │ gzip:  0.41 kB
+#41 6.445 dist/assets/StateBadge-PnEJ49JY.js                    0.69 kB │ gzip:  0.40 kB
+#41 6.445 dist/assets/to-api-error-BebYemJk.js                  0.69 kB │ gzip:  0.39 kB
+#41 6.445 dist/assets/AgentRunsListView-jA4Hf5Pu.js             0.72 kB │ gzip:  0.39 kB
+#41 6.445 dist/assets/OfflineNotice-jTVEe2E3.js                 0.72 kB │ gzip:  0.43 kB
+#41 6.445 dist/assets/ErrorMessage-BsYXZ3g3.js                  0.73 kB │ gzip:  0.42 kB
+#41 6.445 dist/assets/LoadProgress-ZssNyNW3.js                  0.74 kB │ gzip:  0.44 kB
+#41 6.445 dist/assets/PlaceholderRows-9M2tiJYM.js               0.76 kB │ gzip:  0.40 kB
+#41 6.445 dist/assets/AgentPullRequestsListView-DRY7j809.js     0.79 kB │ gzip:  0.41 kB
+#41 6.445 dist/assets/CountChart-Botl98sy.js                    0.94 kB │ gzip:  0.56 kB
+#41 6.445 dist/assets/FormField-BN6RFSmY.js                     1.01 kB │ gzip:  0.56 kB
+#41 6.445 dist/assets/SpecsFeaturesListView-DGSRoHOC.js         1.04 kB │ gzip:  0.44 kB
+#41 6.445 dist/assets/workClient-CKkNOy3u.js                    1.08 kB │ gzip:  0.63 kB
+#41 6.445 dist/assets/OfflineBanner-BKiAc0tM.js                 1.43 kB │ gzip:  0.74 kB
+#41 6.445 dist/assets/triagesClient-rN-YcHCV.js                 1.48 kB │ gzip:  0.81 kB
+#41 6.445 dist/assets/RootCauseView-Vb3HFYA-.js                 1.51 kB │ gzip:  0.79 kB
+#41 6.445 dist/assets/CommitId-mwdiy9EE.js                      1.55 kB │ gzip:  0.85 kB
+#41 6.445 dist/assets/SpecCheckReportsListView-BJvbXQFG.js      1.63 kB │ gzip:  0.67 kB
+#41 6.445 dist/assets/agentTeamClient-Cmt03I6O.js               1.75 kB │ gzip:  0.85 kB
+#41 6.445 dist/assets/StudyView-Blh9j4Cy.js                     1.82 kB │ gzip:  0.80 kB
+#41 6.445 dist/assets/LoadingPlaceholder-VMDlUgwP.js            2.01 kB │ gzip:  0.92 kB
+#41 6.445 dist/assets/intakeClient-B2lLrEK3.js                  2.04 kB │ gzip:  1.05 kB
+#41 6.445 dist/assets/SpecPullRequestView-i6L2iF8w.js           2.28 kB │ gzip:  1.13 kB
+#41 6.445 dist/assets/SpecChecksView-BwSPSm3_.js                2.32 kB │ gzip:  0.97 kB
+#41 6.445 dist/assets/ReproduceView--5DzkkKj.js                 2.36 kB │ gzip:  1.04 kB
+#41 6.445 dist/assets/DataTable-vDwLVGQ3.js                     2.62 kB │ gzip:  1.17 kB
+#41 6.445 dist/assets/WorkScreenFrame-BTrBjGgn.js               2.66 kB │ gzip:  1.26 kB
+#41 6.445 dist/assets/FixPullRequestView-B7jcm9kv.js            2.66 kB │ gzip:  1.23 kB
+#41 6.445 dist/assets/SpecsFeatureView-Bi2c2lKk.js              2.66 kB │ gzip:  1.06 kB
+#41 6.445 dist/assets/ProductTicketView-CBaNKVMD.js             2.69 kB │ gzip:  1.08 kB
+#41 6.445 dist/assets/WorkerHandoffsListView-BorH0UUy.js        3.61 kB │ gzip:  1.62 kB
+#41 6.445 dist/assets/VerificationsListView-BRhs4daF.js         3.68 kB │ gzip:  1.66 kB
+#41 6.445 dist/assets/ApprovalsView-CqXOh9Dr.js                 3.73 kB │ gzip:  1.70 kB
+#41 6.445 dist/assets/AgentRolesListView-aBdgDN_8.js            3.91 kB │ gzip:  1.80 kB
+#41 6.445 dist/assets/AgentQualityView-Do1cpp-P.js              4.00 kB │ gzip:  1.59 kB
+#41 6.445 dist/assets/WorkContractsListView-SFmTmE5P.js         4.15 kB │ gzip:  1.80 kB
+#41 6.445 dist/assets/RunCheckpointsListView-BXzNfjnM.js        4.17 kB │ gzip:  1.90 kB
+#41 6.445 dist/assets/RevisionsView-ByR4QMSQ.js                 4.38 kB │ gzip:  1.89 kB
+#41 6.445 dist/assets/AgentCostsView-CPEz0OQv.js                4.82 kB │ gzip:  2.10 kB
+#41 6.445 dist/assets/RepairCyclesView-DdT2GtbP.js              5.22 kB │ gzip:  2.25 kB
+#41 6.445 dist/assets/RequestFeatureView-BbRbc5fm.js            5.23 kB │ gzip:  2.15 kB
+#41 6.445 dist/assets/UserTicketView-BowJ8NbY.js                5.94 kB │ gzip:  1.99 kB
+#41 6.445 dist/assets/DuplicatesView-BoTI8GBq.js                6.15 kB │ gzip:  2.50 kB
+#41 6.445 dist/assets/IntegrationView-Dn-qgvST.js               6.56 kB │ gzip:  2.57 kB
+#41 6.445 dist/assets/AgentRightsView-B4pp-_Fv.js               6.88 kB │ gzip:  2.74 kB
+#41 6.445 dist/assets/WorkerHandoffView-CfgycqcK.js             6.97 kB │ gzip:  2.70 kB
+#41 6.445 dist/assets/CandidateVerificationView-BZ0WgjIK.js     7.06 kB │ gzip:  2.75 kB
+#41 6.445 dist/assets/AgentWorkersView-y2JdaPjb.js              7.08 kB │ gzip:  2.72 kB
+#41 6.445 dist/assets/ContractApprovalView-BUMaiQNw.js          8.18 kB │ gzip:  3.15 kB
+#41 6.445 dist/assets/TriageBoardView-BPxFjYW5.js               8.24 kB │ gzip:  3.21 kB
+#41 6.445 dist/assets/DraftPullRequestView-DuoVXsh4.js          8.30 kB │ gzip:  3.09 kB
+#41 6.445 dist/assets/WorkContractView-E0LCKwqB.js              8.74 kB │ gzip:  3.18 kB
+#41 6.445 dist/assets/AggregatedList-DET-VY5Z.js                8.96 kB │ gzip:  3.58 kB
+#41 6.445 dist/assets/AgentTeamList-C_DZ36Ld.js                 9.39 kB │ gzip:  3.72 kB
+#41 6.445 dist/assets/RunResumeView-BGGYzeqf.js                10.48 kB │ gzip:  3.93 kB
+#41 6.445 dist/assets/ReportBugView-BlmCQf9E.js                11.05 kB │ gzip:  4.20 kB
+#41 6.445 dist/assets/WorkListView-BO4BsYuN.js                 11.18 kB │ gzip:  4.04 kB
+#41 6.445 dist/assets/TriagesListView-D27p-qoS.js              15.07 kB │ gzip:  5.33 kB
+#41 6.445 dist/assets/index-C99IYLvs.js                       205.60 kB │ gzip: 68.03 kB
+#41 6.445 
+#41 6.446 ✓ built in 752ms
+#41 DONE 6.7s
+
+#24 [devops-console runtime 2/4] RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})."     && apk upgrade --no-cache
+#24 CACHED
+
+#51 [devops-console runtime 3/4] COPY frontend/devops/nginx.conf /etc/nginx/templates/default.conf.template
+#51 CACHED
+
+#52 [devops-console runtime 4/4] COPY --from=build /repo/frontend/devops/dist /usr/share/nginx/html
+#52 CACHED
+
+#53 [devops-console] exporting to image
+#53 exporting layers done
+#53 exporting manifest sha256:b20ed6e5e54f3ff67ebcf783e4612bf028fd13d78f70c561d29f2f436e43d796 0.0s done
+#53 exporting config sha256:d14d9585c43f1848742ee76b900961641ac21ebd13656a00e41cb9aac8c573f0 0.0s done
+#53 exporting attestation manifest sha256:9c4d03880b1843bee504a8ede1aa4cff1aa6618c383d3ae574e1a60365f50e17 0.0s done
+#53 exporting manifest list sha256:583e61a36235aae337e86bbe8a4fa4e539886fd2bfaed2a56f40ba0b14dd22ea 0.0s done
+#53 naming to docker.io/library/erp-checks-2034741-devops-console:e2e
+#53 naming to docker.io/library/erp-checks-2034741-devops-console:e2e done
+#53 unpacking to docker.io/library/erp-checks-2034741-devops-console:e2e 0.0s done
+#53 DONE 0.2s
+
+#54 [devops-console] resolving provenance for metadata file
+#54 DONE 0.0s
+ Image erp-checks-2034741-backoffice:e2e Building 
+ Image erp-checks-2034741-devops-console:e2e Building 
+ Image erp-checks-2034741-platform:e2e Building 
+ Image erp-checks-2034741-platform:e2e Built 
+ Image erp-checks-2034741-backoffice:e2e Built 
+ Image erp-checks-2034741-devops-console:e2e Built 
+ Network erp-checks-2034741-e2e_default Creating 
+ Network erp-checks-2034741-e2e_default Creating 
+ Network erp-checks-2034741-e2e_default Created 
+ Network erp-checks-2034741-e2e_default Created 
+ Container erp-checks-2034741-e2e-postgres-1 Creating 
+ Container erp-checks-2034741-e2e-devops-console-1 Creating 
+ Container erp-checks-2034741-e2e-devops-console-1 Created 
+ Container erp-checks-2034741-e2e-postgres-1 Created 
+ Container erp-checks-2034741-e2e-platform-1 Creating 
+ Container erp-checks-2034741-e2e-platform-1 Created 
+ Container erp-checks-2034741-e2e-backoffice-1 Creating 
+ Container erp-checks-2034741-e2e-backoffice-1 Created 
+ Container erp-checks-2034741-e2e-devops-console-1 Starting 
+ Container erp-checks-2034741-e2e-postgres-1 Starting 
+ Container erp-checks-2034741-e2e-devops-console-1 Started 
+ Container erp-checks-2034741-e2e-postgres-1 Started 
+ Container erp-checks-2034741-e2e-postgres-1 Waiting 
+ Container erp-checks-2034741-e2e-postgres-1 Healthy 
+ Container erp-checks-2034741-e2e-platform-1 Starting 
+ Container erp-checks-2034741-e2e-platform-1 Started 
+ Container erp-checks-2034741-e2e-platform-1 Waiting 
+ Container erp-checks-2034741-e2e-platform-1 Healthy 
+ Container erp-checks-2034741-e2e-backoffice-1 Starting 
+ Container erp-checks-2034741-e2e-backoffice-1 Started 
+ Container erp-checks-2034741-e2e-backoffice-1 Waiting 
+ Container erp-checks-2034741-e2e-devops-console-1 Waiting 
+ Container erp-checks-2034741-e2e-postgres-1 Waiting 
+ Container erp-checks-2034741-e2e-platform-1 Waiting 
+ Container erp-checks-2034741-e2e-platform-1 Healthy 
+ Container erp-checks-2034741-e2e-postgres-1 Healthy 
+ Container erp-checks-2034741-e2e-devops-console-1 Healthy 
+ Container erp-checks-2034741-e2e-backoffice-1 Healthy

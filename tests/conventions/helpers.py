@@ -55,6 +55,8 @@ FORCED_ANNOTATIONS: FrozenSet[str] = frozenset(
 ENTITY_NAMED_FILES: Dict[str, str] = {
     "backend/models/src/erp_models/records/request/bug_or_feature_request/bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
     "backend/models/tests/records/request/bug_or_feature_request/test_bug_or_feature_request.py": "BugOrFeatureRequest",
+    "backend/models/src/erp_models/schema/responses/request/public_request/public_request.py": "PublicRequest",  # noqa: E501
+    "backend/models/tests/schema/responses/request/public_request/test_public_request.py": "PublicRequest",  # noqa: E501
     "backend/models/src/erp_models/testing/stand_in/stand_in_request.py": "StandInRequest",
     "backend/models/tests/testing/stand_in/test_stand_in_request.py": "StandInRequest",
 }
@@ -117,6 +119,23 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
     **{
         area: frozenset({"github", "request", "agent", "spend", "copy", "platform", "bases", "exceptions"})
         for area in ("backend/devops/src/erp_devops/storage", "backend/devops/tests/storage")
+    },
+    **{
+        area: frozenset(
+            {
+                "audit",
+                "budget",
+                "copy",
+                "cost",
+                "devops_agent",
+                "health",
+                "quality",
+                "request",
+                "user_feature",
+                "user_ticket",
+            }
+        )
+        for area in ("backend/devops/src/erp_devops/api/v1", "backend/devops/tests/api/v1")
     },
     **{
         area: frozenset({"github", "request", "agent", "spend", "copy", "platform"})

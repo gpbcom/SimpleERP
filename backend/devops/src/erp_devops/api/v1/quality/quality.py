@@ -73,7 +73,7 @@ class QualityRouter(ResourceRouter):
             APIRouter: The router of ``/v1/quality``, open to the maintainer only.
         """
         self.logger.debug("Building the router of the quality.")
-        guard = Depends(RoleGuard(self.READERS, self.logger))
+        guard = Depends(RoleGuard(self.READERS))
         router = APIRouter(prefix=self.PREFIX, tags=["Quality"], dependencies=[guard])
         router.add_api_route("", self.report, methods=["GET"], summary="Give the quality of the agents' work.")
         self.logger.info("Built the router of the quality with %d routes.", len(router.routes))

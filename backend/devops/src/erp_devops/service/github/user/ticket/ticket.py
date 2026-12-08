@@ -1,9 +1,6 @@
 from __future__ import annotations
 
 # Standard library imports
-import base64
-import binascii
-import re
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
@@ -12,32 +9,20 @@ from typing import ClassVar, Dict, List, Optional, Tuple
 from pydantic import JsonValue
 
 # First-party imports
-from erp_devops.service.bases.base import BaseService
-from erp_devops.service.exceptions import (
-    SEReadError,
-    SEReadInvalidCursorError,
-    SEReadInvalidLimitError,
-    SEReadInvalidViewError,
-    SEReadSourceNotAnsweringError,
-    SEReadSourceRefusedError,
-)
-from erp_devops.storage.exceptions import SEGithubError, SEGithubNotAnsweringError
+from erp_devops.service.bases.user_issue import UserIssueService
+from erp_devops.storage.exceptions import SEGithubError
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.github.app_config.app_config import GithubAppConfig
 from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
 from erp_models.paging.list_page.list_page import ListPage
-from erp_models.records.github.issue.enums import UserFeatureLabel, UserLabel, UserTicketLabel
-from erp_models.records.github.issue.query import GithubIssueQuery
+from erp_models.records.github.issue.enums import UserLabel, UserTicketLabel
 from erp_models.records.request.enums import RequestKind
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
 from erp_models.records.request.intake_record.query import IntakeRecordQuery
 from erp_models.records.request.triage.enums import TriageState
 from erp_models.schema.requests.github.issue_filter.issue_filter import IssueFilter
-from erp_models.schema.requests.github.read.enums import FeatureState, ReadView, TicketState, TriageSeverity
-from erp_models.schema.requests.github.read.issue import ReadIssue
-from erp_models.schema.responses.github.user.feature.item.item import UserFeatureItem
+from erp_models.schema.requests.github.read.enums import ReadView, TicketState, TriageSeverity
 from erp_models.schema.responses.github.user.ticket.detail.detail import UserTicketDetail
 from erp_models.schema.responses.github.user.ticket.draft.draft import TicketDraft
 from erp_models.schema.responses.github.user.ticket.item.item import UserTicketItem
@@ -45,16 +30,12 @@ from erp_models.schema.responses.request.triage_summary.exceptions import SEInva
 from erp_models.schema.responses.request.triage_summary.triage_summary import TriageSummary
 
 
-class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload, IssueFilter]):
+class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPayload, IssueFilter]):
     """Read the USER tickets, which are GitHub issues the intake filed (S-F25-L03).
 
     Attributes:
         VIEWS (Tuple[ReadView, ...]): The saved views of the USER tickets, the first being the default.
         FACETS (Tuple[str, ...]): The facets of the list, which are also its filters.
-        LIMIT_MIN (int): The smallest page size.
-        LIMIT_MAX (int): The server page size, the largest page the list shows.
-        CURSOR_PREFIX (str): What starts the text a cursor encodes.
-        CURSOR_PATTERN (re.Pattern[str]): The shape of the text a cursor encodes.
         SEVERITY_PREFIX (str): What starts the label that holds the severity.
         PRIORITY_PREFIX (str): What starts the label that holds the priority.
         TRIAGE_PREFIX (str): What starts the label that holds the state of the triage.
@@ -72,15 +53,10 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
         - **A security report is never read**: the records of a private route are left out before any ticket is
           built (BR-F25-12).
         - A cursor is the base64 of the offset of the next row, and **no view, cursor or filter value is logged**.
-        - The label and pager helpers are repeated in ``UserFeatureService`` on purpose, as D576 allows.
     """
 
     VIEWS: ClassVar[Tuple[ReadView, ...]] = (ReadView.ALL, ReadView.NEEDS_ATTENTION, ReadView.RECENTLY_CHANGED)
     FACETS: ClassVar[Tuple[str, ...]] = ("state",)
-    LIMIT_MIN: ClassVar[int] = 1
-    LIMIT_MAX: ClassVar[int] = 50
-    CURSOR_PREFIX: ClassVar[str] = "o"
-    CURSOR_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"o[0-9]{1,9}")
     SEVERITY_PREFIX: ClassVar[str] = "severity:"
     PRIORITY_PREFIX: ClassVar[str] = "priority:"
     TRIAGE_PREFIX: ClassVar[str] = "triage:"
@@ -103,10 +79,8 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
-        self.user_tickets = (
-            user_tickets if user_tickets else UserTicketRepository(github, Path(intake.secrets_dir), self.logger)
-        )
-        self.requests = requests if requests else RequestRepository(Path(intake.records_dir), self.logger)
+        self.user_tickets = user_tickets if user_tickets else UserTicketRepository(github, Path(intake.secrets_dir))
+        self.requests = requests if requests else RequestRepository(Path(intake.records_dir))
 
     ############################
     # Internal Helpers Methods #
@@ -126,49 +100,6 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
                 return UserTicketLabel.USER_REPORTED_BUG
             case RequestKind.FEATURE:
                 return UserTicketLabel.USER_FEATURE_REQUEST
-
-    def _source_error(self, error: SEGithubError) -> SEReadError:
-        """Turn a failed read of GitHub into the error of the service.
-
-        Args:
-            error (SEGithubError): The error of the storage layer, of which only the type is logged.
-
-        Returns:
-            SEReadError: The error to raise.
-        """
-        if isinstance(error, SEGithubNotAnsweringError):
-            self.logger.error("GitHub did not answer the read (%s).", type(error).__name__)
-            return SEReadSourceNotAnsweringError("GitHub did not answer the read.")
-        self.logger.error("GitHub refused the read (%s).", type(error).__name__)
-        return SEReadSourceRefusedError("GitHub refused the read.")
-
-    def _feature(self, issue: int, ticket: int) -> UserFeatureItem:
-        """Build a USER feature.
-
-        Args:
-            issue (int): The number of the feature issue.
-            ticket (int): The number of its ticket issue.
-
-        Returns:
-            UserFeatureItem: The feature, active.
-        """
-        return UserFeatureItem(issue=issue, label=UserFeatureLabel.USER, ticket=ticket, state=FeatureState.ACTIVE)
-
-    def _by_update(self, pairs: List[Tuple[Dict[str, JsonValue], str]], view: ReadView) -> List[Dict[str, JsonValue]]:
-        """Put the rows in the order of a view.
-
-        Args:
-            pairs (List[Tuple[Dict[str, JsonValue], str]]): Each row with the time its issue changed, by issue number.
-            view (ReadView): The view.
-
-        Returns:
-            List[Dict[str, JsonValue]]: The rows, the last changed first for the recently changed view.
-        """
-        ordered = pairs
-        if view is ReadView.RECENTLY_CHANGED:
-            ordered = sorted(pairs, key=lambda pair: pair[1], reverse=True)
-        self.logger.debug("Ordered %d rows for the view %s.", len(ordered), view.value)
-        return [row for row, _ in ordered]
 
     def _value_of(self, labels: List[str], prefix: str) -> Optional[str]:
         """Find the value of the first label that starts with a prefix.
@@ -246,162 +177,6 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
             return TriageSummary()
         self.logger.debug("Read the triage of an issue.")
         return summary
-
-    def _view_of(self, view: Optional[str]) -> ReadView:
-        """Read the saved view asked for.
-
-        Args:
-            view (Optional[str]): The id of the view, or ``None`` for the default.
-
-        Returns:
-            ReadView: The view.
-
-        Raises:
-            SEReadInvalidViewError: When the list does not name the view.
-        """
-        if view is None:
-            return self.VIEWS[0]
-        for candidate in self.VIEWS:
-            if candidate.value == view:
-                self.logger.debug("Read the view %s.", candidate.value)
-                return candidate
-        self.logger.error("A view the list does not name was asked for.")
-        raise SEReadInvalidViewError(
-            "Invalid view. "  # noqa: E501
-            "Must be one of the views the list names."
-        )
-
-    def _check_limit(self, limit: int) -> None:
-        """Check the size of the page asked for.
-
-        Args:
-            limit (int): The size of the page.
-
-        Raises:
-            SEReadInvalidLimitError: When it is not between ``LIMIT_MIN`` and ``LIMIT_MAX``.
-        """
-        if isinstance(limit, bool) or not self.LIMIT_MIN <= limit <= self.LIMIT_MAX:
-            self.logger.error("A page size outside %d to %d was asked for.", self.LIMIT_MIN, self.LIMIT_MAX)
-            raise SEReadInvalidLimitError(
-                f"Invalid limit: {limit!r}. "  # noqa: E501
-                f"Must be in [{self.LIMIT_MIN}, {self.LIMIT_MAX}]."
-            )
-
-    def _encode(self, offset: int) -> str:
-        """Encode the offset of the next row as a cursor.
-
-        Args:
-            offset (int): The offset.
-
-        Returns:
-            str: The opaque cursor.
-        """
-        return base64.urlsafe_b64encode(f"{self.CURSOR_PREFIX}{offset}".encode("ascii")).decode("ascii")
-
-    def _offset_of(self, cursor: Optional[str]) -> int:
-        """Decode a cursor the service gave.
-
-        Args:
-            cursor (Optional[str]): The cursor, or ``None`` for the first page.
-
-        Returns:
-            int: The offset of the first row of the page.
-
-        Raises:
-            SEReadInvalidCursorError: When the cursor is not one this service encodes.
-        """
-        if cursor is None:
-            return 0
-        try:
-            text = base64.b64decode(cursor.encode("ascii"), altchars=b"-_", validate=True).decode("ascii")
-        except (ValueError, binascii.Error) as error:
-            self.logger.error("A cursor the service did not give was sent (%s).", type(error).__name__)
-            raise SEReadInvalidCursorError(
-                "Invalid cursor. "  # noqa: E501
-                "Must be the next_cursor of a previous page."
-            ) from error
-        if not self.CURSOR_PATTERN.fullmatch(text):
-            self.logger.error("A cursor the service did not give was sent.")
-            raise SEReadInvalidCursorError(
-                "Invalid cursor. "  # noqa: E501
-                "Must be the next_cursor of a previous page."
-            )
-        return int(text[len(self.CURSOR_PREFIX) :])
-
-    def _facets(self, rows: List[Dict[str, JsonValue]]) -> Dict[str, Dict[str, int]]:
-        """Count, for each facet, how many rows hold each value.
-
-        Args:
-            rows (List[Dict[str, JsonValue]]): The rows that match the filters.
-
-        Returns:
-            Dict[str, Dict[str, int]]: The counts, with every facet present even when empty.
-        """
-        facets: Dict[str, Dict[str, int]] = {field: {} for field in self.FACETS}
-        for row in rows:
-            for field in self.FACETS:
-                value = str(row.get(field))
-                facets[field][value] = facets[field].get(value, 0) + 1
-        self.logger.debug("Counted %d facets on %d rows.", len(facets), len(rows))
-        return facets
-
-    def _page(self, rows: List[Dict[str, JsonValue]], filters: Dict[str, str], offset: int, limit: int) -> ListPage:
-        """Filter the rows, count the facets and cut one page.
-
-        Args:
-            rows (List[Dict[str, JsonValue]]): Every row of the view, in order.
-            filters (Dict[str, str]): The value each filtered field must hold.
-            offset (int): The offset of the first row of the page.
-            limit (int): The size of the page.
-
-        Returns:
-            ListPage: The page, with the total and the facets of the filtered rows.
-        """
-        matching = [row for row in rows if all(row.get(name) == value for name, value in filters.items())]
-        end = offset + limit
-        page = ListPage(
-            items=matching[offset:end],
-            next_cursor=self._encode(end) if end < len(matching) else None,
-            total=len(matching),
-            facets=self._facets(matching),
-        )
-        self.logger.info("Cut a page of %d rows out of %d.", len(page.items), page.total)
-        return page
-
-    async def _public_records(self) -> List[IntakeRecord]:
-        """List the records that file public issues.
-
-        Returns:
-            List[IntakeRecord]: The records of the public route, by submission identifier.
-        """
-        records = await self.requests.list(IntakeRecordQuery())
-        public = [record for record in records if not record.submission.security]
-        self.logger.debug("Kept %d public records out of %d.", len(public), len(records))
-        return public
-
-    async def _issues(self, labels: List[str]) -> List[ReadIssue]:
-        """Read the issues that carry one of the labels, each once, by number.
-
-        Args:
-            labels (List[str]): The labels to read.
-
-        Returns:
-            List[ReadIssue]: The issues, by number.
-
-        Raises:
-            SEReadSourceNotAnsweringError: When GitHub does not answer.
-            SEReadSourceRefusedError: When GitHub refuses the read.
-        """
-        found: Dict[int, ReadIssue] = {}
-        for label in labels:
-            try:
-                for issue in await self.user_tickets.list(GithubIssueQuery(label=label)):
-                    found[issue.number] = issue
-            except SEGithubError as error:
-                self.logger.error("Reading the issues failed (%s).", type(error).__name__)
-                raise self._source_error(error) from error
-        self.logger.debug("Read %d issues.", len(found))
-        return [found[number] for number in sorted(found)]
 
     ############################
     # Publicly Exposed Methods #
@@ -550,4 +325,4 @@ class UserTicketService(BaseService[UserTicketDetail, int, NoPayload, NoPayload,
             )
             pairs.append((ticket.model_dump(mode="json"), issue.updated_at))
         self.logger.debug("Listing %d tickets in the view %s.", len(pairs), chosen.value)
-        return self._page(self._by_update(pairs, chosen), query.filters, offset, query.limit)
+        return self._filtered_page(self._by_update(pairs, chosen), query.filters, offset, query.limit)

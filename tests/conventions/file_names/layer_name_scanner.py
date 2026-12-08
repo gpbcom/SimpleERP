@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Tuple
 
-from tests.conventions.helpers import ENTITY_NAMED_FILES, SKIPPED_FOLDERS, package_folders
+from tests.conventions.helpers import DOMAIN_AREAS, ENTITY_NAMED_FILES, SKIPPED_FOLDERS, package_folders
 
 
 class LayerNameScanner:
@@ -13,9 +13,10 @@ class LayerNameScanner:
     A file whose name ends in ``_service``, ``_repository``, ``_store``, ``_response``, ``_request``, ``_router``,
     ``_handler``, ``_middleware``, ``_lifespan`` or ``_factory`` is reported, unless it is a key of the listed files,
     whose entity itself ends so. A file below ``api/v1/`` that holds a router is reported unless it is
-    ``<entity>/<entity>.py`` with the entity in the singular. Only the ``src/`` and ``tests/`` folders of the packages
-    found through ``package_folders`` are read. Each rule returns its offenders as texts, sorted, so that a test
-    asserts the list is empty.
+    ``<entity>/<entity>.py`` with the entity in the singular, or, below an ``api/v1`` folder that is a domain area,
+    ``<domain>/<entity>.py`` with both in the singular and the file not repeating the folder's prefix.
+    Only the ``src/`` and ``tests/`` folders of the packages found through ``package_folders`` are read. Each rule
+    returns its offenders as texts, sorted, so that a test asserts the list is empty.
 
     Attributes:
         SUFFIXES (Tuple[str, ...]): The endings a file name must not have.
@@ -26,6 +27,7 @@ class LayerNameScanner:
         ROUTER_BASES (FrozenSet[str]): The router base classes, which are no router themselves.
         root (Path): The repository tree read.
         listed (Dict[str, str]): The files allowed to end so, by path relative to the root, with their entity.
+        areas (Dict[str, FrozenSet[str]]): The folders grouped by domain, by path relative to the root.
     """
 
     SUFFIXES: ClassVar[Tuple[str, ...]] = (
@@ -46,9 +48,15 @@ class LayerNameScanner:
     ROUTER_CLASS_SUFFIX: ClassVar[str] = "Router"
     ROUTER_BASES: ClassVar[FrozenSet[str]] = frozenset({"ResourceRouter"})
 
-    def __init__(self, root: Path, listed: Optional[Dict[str, str]] = None) -> None:
+    def __init__(
+        self,
+        root: Path,
+        listed: Optional[Dict[str, str]] = None,
+        areas: Optional[Dict[str, FrozenSet[str]]] = None,
+    ) -> None:
         self.root = root
         self.listed = dict(ENTITY_NAMED_FILES) if listed is None else listed
+        self.areas = dict(DOMAIN_AREAS) if areas is None else areas
 
     ############################
     # Internal Helpers Methods #
@@ -75,6 +83,8 @@ class LayerNameScanner:
 
     def _singular(self, name: str) -> str:
         """Return the singular of a name, which recognises a plural folder."""
+        if name.endswith("status"):
+            return name
         if name.endswith("ies"):
             return f"{name[:-3]}y"
         if name.endswith(("sses", "statuses")):
@@ -82,6 +92,26 @@ class LayerNameScanner:
         if name.endswith("s") and not name.endswith("ss"):
             return name[:-1]
         return name
+
+    def _is_domain_area(self, package: Path, path: Path) -> bool:
+        """Tell whether the ``api/v1`` folder above a path is a domain area."""
+        parts = path.relative_to(self.root).parts
+        depth = len(package.relative_to(self.root).parts) + 1
+        rest = parts[depth:]
+        first, second = self.ROUTER_FOLDERS
+        for index in range(len(rest) - 2):
+            if rest[index] == first and rest[index + 1] == second:
+                return "/".join(parts[: depth + index + 2]) in self.areas
+        return False
+
+    def _well_named(self, below: List[str], grouped: bool) -> bool:
+        """Tell whether the parts of a router path below ``api/v1`` name it as the rule wants."""
+        if len(below) != 2 or self._singular(below[0]) != below[0]:
+            return False
+        if below[1] == f"{below[0]}.py":
+            return True
+        stem = below[1][: -len(".py")]
+        return grouped and self._singular(stem) == stem and not stem.startswith(f"{below[0]}_")
 
     def _holds_router(self, path: Path) -> bool:
         """Tell whether a file has a module-level router assignment or router class."""
@@ -144,7 +174,6 @@ class LayerNameScanner:
                 below = self._below_router_folder(package, path)
                 if below is None or not self._holds_router(path):
                     continue
-                well_named = len(below) == 2 and below[1] == f"{below[0]}.py" and self._singular(below[0]) == below[0]
-                if not well_named:
+                if not self._well_named(below, self._is_domain_area(package, path)):
                     offenders.append(f"{relative.as_posix()}: not api/v1/<entity>/<entity>.py")
         return sorted(set(offenders))

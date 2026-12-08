@@ -25,8 +25,10 @@
 > logs) are in place, one service and one repository per entity, on devops's own bases (T1.40, D578). The intake API
 > (`POST /v1/intake/requests`), its read API under `/v1/intake/`, the health check, the agent routes, the cost, budget
 > and quality routes and the masked copies with their MCP server are in place. The triage has no route or repository
-> yet. The screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with
-> T1.24, the vulnerability case with T1.28, and the status follow-up with T1.26, all in phase P1
+> yet. The request statuses, the in-app notices, the notices written to the email outbox and the votes of declined requests
+> are in place (T1.26). Nothing sends the email notices or the webhooks yet: both are written to outbox files. The
+> screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with
+> T1.24 and the vulnerability case with T1.28, all in phase P1
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The bug job that reproduces a bug on a
 > copy comes with T1.21, the sources of hosted companies come later, and the country-specific lists with T11. The
 > workflow step that sends the records comes with T1.04 and T1.23. The platform's cost management comes with P3.
@@ -225,6 +227,15 @@ of customers out of GitHub.
   [D415](../../docs/specs/06-decisions/technical/d415-supply-chain-controls.md)). The boundary test of
   [`tests/boundary/`](tests/boundary/) fails on a copied file, and CI runs it.
 
+### Request statuses, notices and votes
+
+A customer is told in plain words what happens to a request, in the app and in an email notice written to the notices
+outbox file (nothing sends the email yet), and the AI that writes the notice is always named (BR-F25-09). When a need
+is specific to one company, the feature factory is offered to that company rather than a change to the common product
+(BR-F25-10). A declined request is not hidden: it stays public, and the
+companies that need it can vote for it, so that the maintainers see the demand (BR-F25-17). The mechanism is in
+[Request statuses, notices and votes](#request-statuses-notices-and-votes), under How it works.
+
 ## ⚙️ How it works
 
 Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/), and one repository, in
@@ -233,6 +244,8 @@ Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/),
 | Entity | Service | Repository | Operations answered |
 | --- | --- | --- | --- |
 | Request, with its triage | [`RequestService`](src/erp_devops/service/request/request.py) | [`RequestRepository`](src/erp_devops/storage/request/request.py) | `create`, `get`, `list`, and the triage's `rank`, `check`, `flag_late`, `acknowledge` and `resolve` |
+| Request status, with its notices and webhooks | [`RequestStatusService`](src/erp_devops/service/request/status.py) | [`RequestStatusRepository`](src/erp_devops/storage/request/status.py) | `create`, `get`, `list`, `record`, `get_own`, `list_notices`, `offer_factory`, `study_again` and `update` |
+| Request vote | [`RequestVoteService`](src/erp_devops/service/request/vote.py) | [`RequestVoteRepository`](src/erp_devops/storage/request/vote.py) | `create`, `get`, `list`, `update` and `delete` |
 | USER ticket, with its draft | [`UserTicketService`](src/erp_devops/service/github/user/ticket/ticket.py) | [`UserTicketRepository`](src/erp_devops/storage/github/user/ticket/ticket.py) | `create`, `get`, `list`, and `draft()` |
 | USER feature | [`UserFeatureService`](src/erp_devops/service/github/user/feature.py) | the USER ticket and request repositories | `create`, `get`, `list` |
 | Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability.py) | `create` |
@@ -259,8 +272,17 @@ The bases are devops's own, and are not the `erp_entities` library of [`backend/
   the classes of the layer that share a public name share a base class (D576);
 - [`BaseService`](src/erp_devops/service/bases/base.py) and [`BaseRepository`](src/erp_devops/storage/bases/base.py)
   subclass it and add the fifth operation, `get` and `read`;
+- [`PagedService`](src/erp_devops/service/bases/paged.py) subclasses `BaseService` and holds, once, the page size bounds
+  and the opaque cursor (`_check_limit`, `_encode`, `_offset_of`) of the user feature, user ticket, request, request status
+  and request vote services, and `PagedService._page` builds their page;
+- `PagedService` also holds the list helpers: `_view_of` picks the read view, `_facets` counts the facets of the rows and
+  `_filtered_page` builds the filtered page of a list;
+- [`UserIssueService`](src/erp_devops/service/bases/user_issue.py) is the base of the user feature and user ticket
+  services, and holds their GitHub reads once;
 - [`AuditingService`](src/erp_devops/service/bases/auditing.py) is the base of the services that audit what they do, with
   the one audit entry builder;
+- [`Clock`](src/erp_devops/utils/clock/clock.py) is the one source of the current time of the request services: the clock
+  they are given, or the system time in UTC;
 - the empty payload of an operation that takes none is `NoPayload` in `erp_models`, and the error of the 405 is
   `SEOperationNotSupportedError`, with [`OperationProblemHandler`](src/erp_devops/api/exception_handlers/operation_problem.py)
   as its handler.
@@ -292,11 +314,14 @@ flowchart TD
    `SimpleERP devops`, with [`AppLifespan`](src/erp_devops/api/lifespan.py) as its lifespan. It builds the services
    once, through the factories of [`service/factories/`](src/erp_devops/service/factories/), and stores them on `app.state`,
    where the `get_*` providers of [`api/dependencies.py`](src/erp_devops/api/dependencies.py) hand them to the endpoints
-   through `Depends`. It registers the problem handlers of [`api/exception_handlers/`](src/erp_devops/api/exception_handlers/)
+   through `Depends`. The same module holds `get_company`, which reads the `X-SimpleERP-Company` header for the request
+   status and request vote routers and refuses a missing or blank one with 403. It registers the problem handlers of [`api/exception_handlers/`](src/erp_devops/api/exception_handlers/)
    and includes the routers of [`api/v1/`](src/erp_devops/api/v1/), one folder per resource, each with its own `/v1` prefix.
 3. **Async routers.** Every endpoint is an `async def` that makes one `await` on its service and holds no rule. The
-   routers are [`health`](src/erp_devops/api/v1/health/health.py), [`requests.py`](src/erp_devops/api/v1/request/request.py),
-   [`user_features.py`](src/erp_devops/api/v1/user_feature/user_feature.py),
+   routers are [`health`](src/erp_devops/api/v1/health/health.py), the request routers of
+   [`api/v1/request/`](src/erp_devops/api/v1/request/) ([`request.py`](src/erp_devops/api/v1/request/request.py),
+   [`status.py`](src/erp_devops/api/v1/request/status.py) and [`vote.py`](src/erp_devops/api/v1/request/vote.py)),
+   [`user_feature.py`](src/erp_devops/api/v1/user_feature/user_feature.py),
    [`user_tickets.py`](src/erp_devops/api/v1/user_ticket/user_ticket.py) and the agent, budget, copy, cost, quality and
    audit routers. An `SE` error propagates out of the endpoint: the
    [`ProblemHandler`](src/erp_devops/api/exception_handlers/problem.py) and the
@@ -304,7 +329,7 @@ flowchart TD
    `OperationProblemHandler`, turn each one into its problem answer.
 4. **Health.** `GET /v1/health` calls [`HealthService.create()`](src/erp_devops/service/platform/health.py) and answers a
    `ServiceHealth` model from `erp_models`.
-5. **Request to receipt.** `POST /v1/intake/requests` ([`requests.py`](src/erp_devops/api/v1/request/request.py)) takes an
+5. **Request to receipt.** `POST /v1/intake/requests` ([`request.py`](src/erp_devops/api/v1/request/request.py)) takes an
    `IntakeSubmission` and calls [`RequestService.create()`](src/erp_devops/service/request/request.py), which answers the
    `RequestItem` of the submission. The endpoint keeps only its `reference` and its `status`, and answers them as an
    `IntakeReceipt` with `201 Created`. `RequestService.create()`:
@@ -529,6 +554,51 @@ The runnables of the closed service are in [`service/runnables/`](src/erp_devops
 
 Their inputs go to the constructor and their results are read from attributes afterwards.
 
+### Request status, notice and vote flow
+
+The status of a request is computed from the events GitHub sends about it: an issue opened, a label, a milestone, a close and a release published.
+[`RequestStatusService.record`](src/erp_devops/service/request/status.py) reads each event, moves the request to the
+status it implies, and checks the move against the allowed transitions of the service (`TRANSITIONS`). Every change is
+written as a new status record, so the history of a request stays in the file.
+
+```mermaid
+flowchart LR
+    GH[GitHub event] --> REC[record_event, maintainers only]
+    REC --> SVC[RequestStatusService.record]
+    SVC --> ST[(request statuses)]
+    SVC --> NT[(notices: app and email, AI disclosed)]
+    SVC --> WH[(webhook outbox: status changed)]
+    ST --> READ[statuses and notices of the company]
+    VOTE[votes on declined requests] --> VS[RequestVoteService]
+    VS --> ST
+```
+
+1. **Statuses.** [`RequestStatusService.record`](src/erp_devops/service/request/status.py) maps each event to a status
+   (E-F25-09), and ignores the events it does not map:
+   - an issue opened gives `RECEIVED`;
+   - a label equal to the configured studied label gives `STUDIED`;
+   - a release milestone gives `PLANNED`, with the release it names;
+   - an issue closed as not planned, with a reason, gives `DECLINED`; without a reason, it is refused;
+   - a published release ships every request planned for that release, which gives `SHIPPED`.
+
+   A declined request stays public, and its votes are counted per company (BR-F25-17). Each change is checked against
+   the allowed transitions (`TRANSITIONS`), and is written as a new status record, so the history of a request stays in
+   the file.
+2. **Notices.** Each status change writes one notice per reporter and per channel, the in-app notice and the email, each
+   with the plain words of [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml). The email is written
+   to the notices outbox file (`notices_path`) and nothing sends it yet. Every notice says
+   that an AI wrote it, as the catalogue's `ai_disclosure` text does (BR-F25-09, UC-F25-14, UC-F25-15).
+3. **Webhook outbox.** Each status change writes one "request status changed" webhook per reporting company, to the
+   file set by `webhooks_path`, so that another service can relay it through the outbox (integrations page, Webhooks).
+4. **Feature factory.** A need that is specific to one company is declined with a factory offer (BR-F25-10,
+   UC-F25-16). The offer writes a declined status change, then one offer notice per reporter and per channel. The
+   request is not built here.
+5. **Votes.** The declined requests are listed publicly, anonymised. A company votes on a request through
+   [`RequestVoteService`](src/erp_devops/service/request/vote.py). When the counted votes pass `vote_threshold`, the request
+   is studied again and its reporters and voters are told (E-F25-14, BR-F25-17, UC-F25-24).
+
+The rules that the routes apply to these records are in [Usage](#-usage).
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/devops](.graphify/graph.svg)
@@ -549,13 +619,13 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
 devops/
 ├── Dockerfile                        # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml                    # The uv package, with the third-party dependencies and erp-models
-├── conf/                             # app.yaml (the intake, github, triage_targets, store, copies, budgets and quality sections), logger.yaml
-│   └── catalogs/                     # error-codes, masking, sanitiser-patterns and security-terms
+├── conf/                             # app.yaml (the intake, github, triage_targets, store, copies, budgets, quality and request_status sections), logger.yaml
+│   └── catalogs/                     # error-codes, masking, request-notices, sanitiser-patterns and security-terms
 ├── src/erp_devops/
 │   ├── api/                          # The FastAPI application: routers, dependencies and handlers, no business rule
 │   │   ├── app.py                    # AppFactory: create(), served by uvicorn, and build()
 │   │   ├── lifespan.py               # AppLifespan: starts and stops the runnables and the MCP session manager
-│   │   ├── dependencies.py           # The get_* providers, which read the services from app.state
+│   │   ├── dependencies.py           # The get_* providers, which read the services from app.state, and get_company
 │   │   ├── role_guard.py             # The role check of the cost, budget and quality routes (X-SimpleERP-Role)
 │   │   ├── copy_mcp_server/          # CopyMcpServer, the five read-only tools of a copy
 │   │   ├── exception_handlers/       # problem.py, read_problem.py, run_problem.py, operation_problem.py: SE errors as problem+json
@@ -568,11 +638,11 @@ devops/
 │   │       ├── cost/                 # cost.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
 │   │       ├── devops_agent/         # devops_agent.py: the runs, the reads and the rights of the agents
 │   │       ├── quality/              # quality.py: GET /v1/quality
-│   │       ├── request/              # request.py: the bug or feature requests and their triage
+│   │       ├── request/              # request.py: the bug or feature requests and their triage; status.py: the statuses, the notices and the factory offer; vote.py: the public declined list and the votes
 │   │       ├── user_feature/         # user_feature.py: the USER features
 │   │       └── user_ticket/          # user_ticket.py: the USER tickets and their draft
 │   ├── service/                      # The business rules, one folder per entity or domain, each with its SE errors in exceptions/
-│   │   ├── bases/                    # BaseService and AuditingService: the bases of the services
+│   │   ├── bases/                    # BaseService, PagedService (with its list helpers), UserIssueService and AuditingService: the bases of the services
 │   │   ├── agent/                    # DevOpsAgentService, EvaluationSetBuilder, KpiCalculator and Quality
 │   │   ├── copy/                     # CopyService and Masker: the masked copies and their reads
 │   │   ├── exceptions/               # read_errors.py: the read errors shared by the services
@@ -581,7 +651,7 @@ devops/
 │   │   ├── health_data_guard/        # utils/guard.py: refuses the copy of a health-data company that is not certified
 │   │   ├── jobs/                     # CopyRefreshJob: the company-bound refresh of a copy
 │   │   ├── platform/                 # AuditService, ConfigurationService, HealthService and LogService, with their exceptions/
-│   │   ├── request/                  # RequestService, with its triage and its intake and screenshot errors
+│   │   ├── request/                  # RequestService, with its triage and its intake and screenshot errors, RequestStatusService and RequestVoteService
 │   │   ├── runnables/                # Runnable, AsyncRunnable and BaseRunnable: initialize, run, close
 │   │   └── spend/                    # BudgetService and CostService, with their exceptions/
 │   ├── storage/                      # Reading and writing data, one folder per domain, each with its SE errors in exceptions/
@@ -591,9 +661,10 @@ devops/
 │   │   ├── exceptions/               # github_errors.py and secret_errors.py: the families several entities share
 │   │   ├── github/                   # VulnerabilityRepository, and the user ticket calls to GitHub in user/ticket/
 │   │   ├── platform/                 # AuditRepository and ConfigurationRepository, with their exceptions/
-│   │   ├── request/                  # RequestRepository, the intake records
+│   │   ├── request/                  # RequestRepository, the intake records, RequestStatusRepository and RequestVoteRepository
 │   │   └── spend/                    # BudgetRepository, with its notice and request errors
 │   └── utils/                        # Shared helpers of the layers, with no business rule
+│       ├── clock/                    # clock.py: Clock, the given clock or the system time in UTC
 │       └── entities/                 # entity_operations.py: create, update, delete, list and _unsupported()
 └── tests/                            # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
@@ -619,6 +690,25 @@ The agent routes answer under `/v1`:
 | `POST /v1/agent-rights` | Grants or revokes one right of the agents |
 | `GET /v1/agent-rights?repository=` | Lists the rights in force on one repository |
 | `GET /v1/audit` | Gives one page of the audit trail |
+
+The request statuses and the votes answer under `/v1/request-statuses` and `/v1/request-votes`. These routes read the
+company from the `X-SimpleERP-Company` header, which a missing or blank value refuses with `403`: the read routes of the
+statuses (`GET /v1/request-statuses`, `GET /v1/request-statuses/{request_id}` and `GET /v1/request-statuses/notices`)
+and the three vote routes. The two maintainer routes, `POST /v1/request-statuses/github-events` and
+`POST /v1/request-statuses/{request_id}/factory-offer`, take no company. The roles are named in
+the `X-SimpleERP-Role` header: the maintainer records the events and offers the factory, an owner or an administrator
+reads the statuses and the notices, and the votes are open to the owner and the administrator.
+
+| Route | Does |
+| --- | --- |
+| `POST /v1/request-statuses/github-events` | Records one GitHub event on a request (maintainer) |
+| `GET /v1/request-statuses/notices` | Pages the in-app notices of the company (owner, administrator) |
+| `GET /v1/request-statuses` | Pages the requests of the company with their status (owner, administrator) |
+| `GET /v1/request-statuses/{request_id}` | Gives the status of one request of the company (owner, administrator) |
+| `POST /v1/request-statuses/{request_id}/factory-offer` | Declines a need of one company and offers the feature factory, `201 Created` (maintainer) |
+| `GET /v1/request-votes/public` | Pages the declined requests that stay public as votes (owner, administrator) |
+| `POST /v1/request-votes` | Votes on a declined request, `201 Created` (owner, administrator) |
+| `DELETE /v1/request-votes/{request_id}` | Withdraws the vote of the company on a declined request, `204 No Content` (owner, administrator) |
 
 The masked copies answer under `/v1/copies`, and the MCP server of the copies is mounted at `/mcp`:
 
@@ -664,6 +754,11 @@ out. The host and the port are uvicorn's options, never the service's. The setti
 intake's health sectors and the HDS certification of the model path, and the GitHub App's connection. Logging is set in
 [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in `logs/`. Secrets, such as the
 GitHub App key, come from a secret store and never from this file.
+
+The `request_status` section sets the vote threshold (`vote_threshold`, 25 by default), the `studied_label` that marks a
+request studied, and the four files the statuses, notices, webhooks and votes are kept in. `notice_catalog_path` points
+at [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml), whose texts are the plain words of the
+notices and whose `ai_disclosure` is the sentence that says an AI wrote them.
 
 **Logging.** The service logs to the coloured console and to `logs/devops.log`, which rotates at 5 MB and keeps five
 backups. The root level is `DEBUG`, so every level is written by default, and `asyncio` is kept at `WARNING`. The levels

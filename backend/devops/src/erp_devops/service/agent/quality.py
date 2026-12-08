@@ -63,11 +63,11 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         self.devops_agent_repository = (
             devops_agent_repository
             if devops_agent_repository
-            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path), logger)
+            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path))
         )
         self.logger = logger if logger else getLogger(__name__)
-        self.builder = EvaluationSetBuilder(self.logger)
-        self.calculator = KpiCalculator(config, self.logger)
+        self.builder = EvaluationSetBuilder()
+        self.calculator = KpiCalculator(config)
 
     ############################
     # Internal Helpers Methods #

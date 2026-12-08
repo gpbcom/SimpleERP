@@ -10,6 +10,10 @@ class SEInvalidDevOpsConfigException(Exception):
     """
 
 
+class SEDevOpsConfigInvalidRequestStatus(SEInvalidDevOpsConfigException):
+    """Exception raised when an invalid ``request_status`` is provided."""
+
+
 class SEDevOpsConfigInvalidStore(SEInvalidDevOpsConfigException):
     """Exception raised when an invalid ``store`` is provided."""
 
