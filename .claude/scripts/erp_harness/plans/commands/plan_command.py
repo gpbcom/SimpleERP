@@ -14,10 +14,11 @@ from erp_harness.models.json_types import JsonTypes
 from erp_harness.plans.models.exceptions import SEPlanError
 from erp_harness.plans.rendering.plan_page import PlanPage
 from erp_harness.plans.rendering.plan_reader import PlanReader
+from erp_harness.plans.writing.plan_writer import PlanWriter
 
 
 class PlanCommand(HarnessCommand):
-    """The command ``plan.py render|check|outline|task --ticket <ID> [--id K07] [--part 1/3]``: a task graph (TKT-3).
+    """The command ``plan.py write|render|check|outline|task --ticket <ID> [--id K07]``: a task graph (TKT-3).
 
     Attributes:
         DESCRIPTION (str): The description ``--help`` prints.
@@ -28,6 +29,7 @@ class PlanCommand(HarnessCommand):
         root (Path): The root of the repository whose plans are read.
         reader (PlanReader): Reads the task graph.
         page (PlanPage): Renders the page.
+        writer (PlanWriter): Writes the page from the planner's answer.
         logger (Logger): Logger instance.
 
     Notes:
@@ -38,6 +40,10 @@ class PlanCommand(HarnessCommand):
         be read prints its problem and exits 1, and wrong arguments exit 2. The work is ``PlanPage`` and
         ``PlanReader`` of ``erp_harness.plans``.
 
+        - **``write --ticket <ID>`` is how ``ticket-plan.js`` writes the plan (TKT-3)**: it writes ``PLAN.md`` from the
+          last answer of the ticket's planner in its run's journal, with its waves, rendered, and prints its shape as
+          one JSON line (``{"tasks":26,"waves":9,"widest":8,"notes":[]}``). No agent copies the graph, which a haiku
+          scribe cut to one task of 26 when T1.29's reached 286,000 characters.
         - ``render`` writes the page only when it changes, so that a plan already rendered keeps its file untouched.
         - **The outline travels through the run gate's one runner step (TKT-7), which a haiku agent must relay whole.**
           **A field of unbounded length left in it overflows the runner**: a pinned ``interface`` made T1.19's outline
@@ -53,7 +59,7 @@ class PlanCommand(HarnessCommand):
     """
 
     DESCRIPTION: ClassVar[str] = "Render the task graph of a PLAN.md for people."
-    COMMANDS: ClassVar[Tuple[str, ...]] = ("render", "check", "outline", "task")
+    COMMANDS: ClassVar[Tuple[str, ...]] = ("write", "render", "check", "outline", "task")
     TICKET_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
     OUTLINE_LEFT_OUT: ClassVar[Tuple[str, ...]] = ("brief", "done_when", "interface")
     PART_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"([1-9]\d*)/([1-9]\d*)")
@@ -69,6 +75,7 @@ class PlanCommand(HarnessCommand):
         self.root = root if root else self.REPOSITORY
         self.reader = PlanReader()
         self.page = PlanPage(self.reader)
+        self.writer = PlanWriter(self.root)
 
     ############################
     # Internal Helpers Methods #
@@ -162,6 +169,25 @@ class PlanCommand(HarnessCommand):
         print(f"# {task['id']}: {task['title']}\n\n## Brief\n\n{task['brief']}\n\n## Done when\n\n{task['done_when']}")
         return 0
 
+    def _write(self, ticket: str, relative: Path) -> int:
+        """Write the plan of a ticket from its planner's answer and print its shape.
+
+        Args:
+            ticket (str): The ticket ID.
+            relative (Path): The page, relative to the repository root, for the message of a failure.
+
+        Returns:
+            int: 0 when written, 1 when the answer cannot be read or the page cannot be written.
+        """
+        try:
+            shape = self.writer.write(ticket)
+        except (OSError, SEPlanError) as error:
+            self.logger.info("Did not write %s (%s).", relative, type(error).__name__)
+            print(f"{relative}: not written: {error}.")
+            return 1
+        print(json.dumps(shape._asdict(), ensure_ascii=False, separators=(",", ":")))
+        return 0
+
     ############################
     # Publicly Exposed Methods #
     ############################
@@ -170,10 +196,11 @@ class PlanCommand(HarnessCommand):
         """Run ``render``, ``check``, ``outline`` or ``task`` on the ``PLAN.md`` of the ticket named.
 
         Args:
-            argv (List[str]): ``render|check|outline|task --ticket <ID> [--id <task>] [--part I/N]``.
+            argv (List[str]): ``write|render|check|outline|task --ticket <ID> [--id <task>] [--part I/N]``.
 
         Returns:
-            int: 0 when done, 1 when the plan cannot be read, its view is out of date or the task is unknown.
+            int: 0 when done, 1 when the plan cannot be written or read, its view is out of date or the task is
+            unknown.
         """
         parser = self._parser()
         arguments = parser.parse_args(argv)
@@ -189,6 +216,8 @@ class PlanCommand(HarnessCommand):
             parser.error(f"Invalid part: {arguments.part!r}. Must be I/N with 1 <= I <= N, for the outline command.")
         path = self.root / "docs" / "tickets" / arguments.ticket / "PLAN.md"
         relative = path.relative_to(self.root)
+        if arguments.command == "write":
+            return self._write(arguments.ticket, relative)
         try:
             text = path.read_text(encoding="utf-8")
             if arguments.command in ("outline", "task"):

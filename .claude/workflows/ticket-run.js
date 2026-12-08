@@ -119,9 +119,13 @@ function stepLine(step) {
   if (!step.when || !step.when.length) return run
   return `if ${step.when.map(n => `[ "$ERP_E_${n}" = 0 ]`).join(' && ')}; then ${run}; fi`
 }
+// L-77, TKT-7: a runner's shell starts in whatever folder its session was left in: on 2026-12-08 T1.30's plan checks
+// ran in docs/tickets/T1.30/ and found no script. A step without its own folder runs from the repository root, and
+// nothing runs when there is none, which the caller reports as a step that did not report.
 function batchLine(dir, steps) {
   const body = steps.map(stepLine).join('; ')
-  return dir ? `cd ${JSON.stringify(dir)} && { ${body}; }` : body
+  const home = dir ? `cd ${JSON.stringify(dir)}` : 'ERP_HOME="$(git rev-parse --show-toplevel)" && cd "$ERP_HOME"'
+  return `${home} && { ${body}; }`
 }
 // Each step's output and exit code, read from the marks only; a step whose marks are missing has exit_code null and
 // never passes. A single command whose closing mark is missing falls back on the runner's exit_code, as before.

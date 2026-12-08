@@ -54,7 +54,7 @@
       {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-plan.js",
-        "what": "writes the facts before the planner, points the planner at them, and copies each task's pinned interface into its brief; its plan schema accepts only the task ids K01, K02..., and its prompt has every interface written in full"
+        "what": "writes the facts before the planner, points the planner at them, and has plan.py write write PLAN.md from the planner's answer, never an agent (L-76); its plan schema accepts only the task ids K01, K02... and refuses an empty title, brief or done_when and a task without a file, and its prompt has every interface written in full"
       },
       {
         "kind": "test",
@@ -105,6 +105,21 @@
         "kind": "test",
         "path": "tests/harness/workflows/stale_paths/test_stale_plan_paths_gate.py",
         "what": "a stale path stops the run at the gate before prepare, with next telling the person to fix, approve and re-run the plan; --force notes it and goes on"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/plan.py",
+        "what": "plan.py write writes PLAN.md from the planner's answer in the run's journal, with its waves and each pinned interface copied into its brief (L-76)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/plan/test_plan_write.py",
+        "what": "a graph of 286,000 characters is written whole, the page awaits approval with every assumption, the interface reaches its brief once, the newest run's answer is written, and nothing is written without an answer or with a cycle (L-76)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/plan/test_plan_waves.py",
+        "what": "each task comes after its dependencies, no wave holds a file twice, unknown dependencies are dropped and a cycle is refused"
       }
     ],
     "TKT-4": [
@@ -488,6 +503,11 @@
         "kind": "test",
         "path": "tests/harness/workflows/unreported/test_unreported_runner_steps.py",
         "what": "a runner step that reports nothing (no result, an empty output, or lines without the marks of the steps that ran) is retried once with the same command line and never read as a verdict; silent twice, the gate stops with that, never with Plan not approved (T1.39)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/test_batched_steps.py",
+        "what": "a runner step without its own folder runs from the repository root, and nothing runs outside a repository (L-77)"
       }
     ],
     "TKT-8": [

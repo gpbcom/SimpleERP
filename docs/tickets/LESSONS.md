@@ -75,6 +75,8 @@ happened, so that each problem is closed once and never met twice
 | [L-73](#l-73) | 2026-12-04 | A ticket between its commit and its pull request showed #null | 🟢 Closed |
 | [L-74](#l-74) | 2026-12-04 | A plan started by its script path was taken for a ticket with no plan | 🟢 Closed |
 | [L-75](#l-75) | 2026-12-08 | The planner ran out of turns before returning its graph | 🟢 Closed |
+| [L-76](#l-76) | 2026-12-08 | The scribe cut the task graph it was asked to copy | 🟢 Closed |
+| [L-77](#l-77) | 2026-12-08 | A runner step ran in the folder its session was left in | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -799,4 +801,32 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** The planner has 80 turns, the same in its file, its prompt and TKT-7, and its prompt has it stop reading by
   turn 70 to return its graph.
 - **Test:** `tests/harness/wiring/test_agent_definitions.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-76"></a>L-76: The scribe cut the task graph it was asked to copy
+
+- **Status:** 🟢 Closed
+- **Seen:** /ticket-plan T1.29 and T1.30, 2026-12-08; T1.28, 2026-12-02
+- **What happened:** Given T1.29's graph of 286,000 characters to copy into PLAN.md, the haiku scribe wrote one task of
+  26 and the plan check failed. For T1.30 it dropped K15's done_when and changed a word of K01's brief. On 2026-12-02 it
+  had shortened 19 of T1.28's 33 briefs. Each plan was rebuilt by hand from the run's journal.
+- **Cause:** ticket-plan.js gave the planner's whole graph to a haiku agent to copy word for word: an agent's output is
+  limited, and it rewrites what it copies.
+- **Fix:** plan.py write --ticket <ID> writes PLAN.md from the planner's answer in the run's journal, with its waves and
+  its pinned interfaces, and renders it. The workflow runs it in a runner step, and no agent copies the graph. The
+  planner's schema also refuses an empty title, brief or done_when and a task without a file, as check_plan.py does.
+- **Test:** `tests/harness/plan/test_plan_write.py`
+- **Rule:** [TKT-3](../../.claude/rules/tickets.md#tkt-3)
+
+### <a id="l-77"></a>L-77: A runner step ran in the folder its session was left in
+
+- **Status:** 🟢 Closed
+- **Seen:** /ticket-plan T1.30, 2026-12-08
+- **What happened:** The plan checks of T1.30's run exited 2. The session had been left in docs/tickets/T1.30/, the
+  runner's shell started there, and python3 found no .claude/scripts. The plan was sound: the same checks passed from
+  the repository root.
+- **Cause:** A runner step without its own folder ran its commands in whatever folder the shell started in.
+- **Fix:** batchLine starts every step without a folder with a cd to the root that git rev-parse --show-toplevel gives,
+  in both workflows. Outside a repository nothing runs, and the step is reported as not run.
+- **Test:** `tests/harness/workflows/test_batched_steps.py`
 - **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)

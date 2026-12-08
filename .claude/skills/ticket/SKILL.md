@@ -19,7 +19,7 @@ A ticket refers to the specifications of `docs/specs/` by their IDs, as the page
 
 | Step | Command | What runs | Result |
 | --- | --- | --- | --- |
-| 1. Plan | `/ticket-plan <ID>` | ticket-writer writes `TICKET.md`, `check_ticket.py` checks it, planner writes `PLAN.md`, scribe writes the files, `check_plan.py` checks the graph | `PLAN.md` with `**Plan:** 🟡 Awaiting approval`. The run stops there. |
+| 1. Plan | `/ticket-plan <ID>` | ticket-writer writes `TICKET.md`, `check_ticket.py` checks it, the planner designs the graph, `plan.py write` writes `PLAN.md` from it, `check_plan.py` checks the graph | `PLAN.md` with `**Plan:** 🟡 Awaiting approval`. The run stops there. |
 | 2. Approve | Edit the status line | Nothing runs | `**Plan:** 🟢 Approved`. The person does this, and only the person. |
 | 3. Run | `/ticket-run <ID>` | `check_plan.py` as a gate, then the waves in worktrees, the integrator, the verifier, the reviewer, the explainer | `EXPLAIN.md`, `IMPLEMENTATION.md` and `REVIEW.md` written, the work still uncommitted, `**Push:** 🟡 Awaiting code review` in `PLAN.md`. The run stops there. |
 | 4. Code review | Edit the push line | Nothing runs | `**Push:** 🟢 Approved`, once the person has reviewed the code (TKT-18). The person does this, and only the person. |

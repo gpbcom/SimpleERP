@@ -45,7 +45,7 @@ PLANNED: Dict[str, JsonValue] = {
 PLAN_ANSWERS: Dict[str, JsonValue] = {
     "ticket-writer": {"id": "T9.99", "title": "Demo", "criteria": 1, "specs": ["D438"], "assumptions": []},
     "planner": PLANNED,
-    "scribe": {"written": ["PLAN.md"], "problems": []},
+    "scribe": {"written": ["PROGRESS.md"], "problems": []},
 }
 
 
@@ -59,6 +59,7 @@ class TestScriptedEventRows:
             "tickets.py done": step([], 1),
             "check_ticket.py": step([]),
             "planner_facts.py": step(["facts"]),
+            "plan.py write": step(['{"tasks":2,"waves":2,"widest":1,"notes":[]}']),
             "check_plan.py": step([] if plan_exit == 0 else ["PLAN.md: a problem."], plan_exit),
             "ticket_refs.py check": step([]),
             "plan.py check": step([]),

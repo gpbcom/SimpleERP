@@ -83,3 +83,22 @@ class TestBatchedSteps:
     def test_both_workflows_share_the_same_runner_helpers(self) -> None:
         for name in FUNCTIONS:
             assert js_function(RUN, name) == js_function(PLAN, name), name
+
+    def run_from(self, workflow: str, folder: Path) -> subprocess.CompletedProcess[str]:
+        steps = [{"name": "where", "command": "pwd"}]
+        line = self.node(workflow, f"process.stdout.write(batchLine('', {json.dumps(steps)}))")
+        return subprocess.run(["bash", "-c", line], cwd=folder, capture_output=True, text=True, check=False)
+
+    @pytest.mark.parametrize("workflow", [RUN, PLAN])
+    def test_a_step_without_its_own_folder_runs_from_the_repository_root(self, workflow: str, tmp_path: Path) -> None:
+        subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+        inside = tmp_path / "docs" / "tickets" / "T9.99"
+        inside.mkdir(parents=True)
+        shell = self.run_from(workflow, inside)
+        assert shell.stdout.splitlines() == ["ERP_STEP=where", str(tmp_path), "ERP_EXIT_CODE=where:0"]
+
+    @pytest.mark.parametrize("workflow", [RUN, PLAN])
+    def test_outside_a_repository_no_step_runs(self, workflow: str, tmp_path: Path) -> None:
+        shell = self.run_from(workflow, tmp_path)
+        assert "ERP_STEP=where" not in shell.stdout
+        assert shell.returncode != 0
