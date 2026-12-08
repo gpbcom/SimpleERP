@@ -3,12 +3,13 @@ from __future__ import annotations
 from typing import Callable
 
 import pytest
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import JsonValue
 
 from erp_devops.api.app import AppFactory
 from erp_devops.api.dependencies import (
     get_audit_service,
+    get_company,
     get_devops_agent_service,
     get_health_service,
     get_logger,
@@ -40,6 +41,27 @@ class TestDependencies:
     ) -> None:
         application = AppFactory(DevOpsConfig()).build()
         assert provider(self.a_request(application)) is getattr(application.state, name)
+
+    def a_request_with_company(self, application: FastAPI, value: str) -> Request:
+        headers = [(b"x-simpleerp-company", value.encode("utf-8"))]
+        return Request({"type": "http", "app": application, "headers": headers})
+
+    def test_the_company_is_read_and_stripped(self) -> None:
+        application = AppFactory(DevOpsConfig()).build()
+        assert get_company(self.a_request_with_company(application, "  acme ")) == "acme"
+
+    def test_a_missing_company_is_refused(self) -> None:
+        application = AppFactory(DevOpsConfig()).build()
+        with pytest.raises(HTTPException) as caught:
+            get_company(self.a_request(application))
+        assert caught.value.status_code == 403
+        assert caught.value.detail == "SECompanyMissing"
+
+    def test_a_blank_company_is_refused(self) -> None:
+        application = AppFactory(DevOpsConfig()).build()
+        with pytest.raises(HTTPException) as caught:
+            get_company(self.a_request_with_company(application, "   "))
+        assert caught.value.status_code == 403
 
     def test_two_requests_of_one_application_share_the_same_service(self) -> None:
         application = AppFactory(DevOpsConfig()).build()

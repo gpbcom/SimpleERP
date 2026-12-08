@@ -9,11 +9,13 @@ from erp_models.configuration.copy.copies_config.copies_config import CopiesConf
 from erp_models.configuration.github.app_config.app_config import GithubAppConfig
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 from erp_models.configuration.platform.devops_config.exceptions.devops_config_exceptions import (
+    SEDevOpsConfigInvalidRequestStatus,
     SEDevOpsConfigInvalidStore,
     SEInvalidDevOpsConfigException,
 )
 from erp_models.configuration.platform.store_config.store_config import StoreConfig
 from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
 
 
 class TestDevOpsConfig:
@@ -32,6 +34,7 @@ class TestDevOpsConfig:
             "copies",
             "budgets",
             "quality",
+            "request_status",
         }
 
     def test_the_copies_section_round_trips(self) -> None:
@@ -89,5 +92,28 @@ class TestDevOpsConfig:
     def test_a_store_that_is_not_a_mapping_is_refused(self, value: JsonValue) -> None:
         values: Dict[str, JsonValue] = {"store": value}
         with pytest.raises(SEDevOpsConfigInvalidStore) as raised:
+            DevOpsConfig(**values)
+        assert isinstance(raised.value, SEInvalidDevOpsConfigException)
+
+    def test_the_request_status_defaults_to_the_default_request_status_config(self) -> None:
+        assert DevOpsConfig().request_status == RequestStatusConfig()
+
+    def test_a_request_status_mapping_is_accepted(self) -> None:
+        config = DevOpsConfig(request_status={"vote_threshold": 10})
+        assert config.request_status.vote_threshold == 10
+        assert config.request_status.studied_label == RequestStatusConfig().studied_label
+
+    def test_a_request_status_config_is_accepted(self) -> None:
+        request_status = RequestStatusConfig(studied_label="seen")
+        assert DevOpsConfig(request_status=request_status).request_status == request_status
+
+    def test_a_none_request_status_becomes_the_default(self) -> None:
+        values: Dict[str, JsonValue] = {"request_status": None}
+        assert DevOpsConfig(**values).request_status == RequestStatusConfig()
+
+    @pytest.mark.parametrize("value", ["data", ["data"], 12])
+    def test_a_request_status_that_is_not_a_mapping_is_refused(self, value: JsonValue) -> None:
+        values: Dict[str, JsonValue] = {"request_status": value}
+        with pytest.raises(SEDevOpsConfigInvalidRequestStatus) as raised:
             DevOpsConfig(**values)
         assert isinstance(raised.value, SEInvalidDevOpsConfigException)

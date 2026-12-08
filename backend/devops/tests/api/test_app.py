@@ -158,6 +158,22 @@ class TestAppFactory:
     ) -> None:
         assert path in client.get("/openapi.json").json()["paths"]
 
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/v1/request-statuses/github-events",
+            "/v1/request-statuses",
+            "/v1/request-statuses/notices",
+            "/v1/request-statuses/{request_id}",
+            "/v1/request-statuses/{request_id}/factory-offer",
+            "/v1/request-votes",
+            "/v1/request-votes/public",
+            "/v1/request-votes/{request_id}",
+        ],
+    )
+    def test_the_openapi_document_lists_the_request_status_and_vote_routes(self, client: TestClient, path: str) -> None:
+        assert path in client.get("/openapi.json").json()["paths"]
+
     def test_the_budget_files_are_written_beside_the_runs_file(self, client: TestClient, tmp_path: Path) -> None:
         client.put("/v1/requests/7/budget", json={"amount_eur": "10.00"}, headers={"X-SimpleERP-Role": "maintainer"})
         assert (tmp_path / "budgets.jsonl").is_file()
@@ -177,7 +193,7 @@ class TestAppFactory:
 
     def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
         routes = self.endpoint_routes(self.built())
-        assert len(routes) == 25
+        assert len(routes) == 33
         assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:

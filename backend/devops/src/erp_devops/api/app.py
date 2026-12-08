@@ -22,6 +22,8 @@ from erp_devops.api.v1.devops_agent.devops_agent import router as devops_agent_r
 from erp_devops.api.v1.health.health import router as health_router
 from erp_devops.api.v1.quality.quality import QualityRouter
 from erp_devops.api.v1.request.request import router as requests_router
+from erp_devops.api.v1.request.status import RequestStatusRouter
+from erp_devops.api.v1.request.vote import RequestVoteRouter
 from erp_devops.api.v1.user_feature.user_feature import router as user_features_router
 from erp_devops.api.v1.user_ticket.user_ticket import router as user_tickets_router
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
@@ -35,6 +37,8 @@ from erp_devops.service.platform.exceptions import SEConfigurationInvalidError
 from erp_devops.service.platform.health import HealthService
 from erp_devops.service.platform.log import LogService
 from erp_devops.service.request.request import RequestService
+from erp_devops.service.request.status import RequestStatusService
+from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
@@ -59,6 +63,8 @@ class AppFactory:
           never listens.
         - The services are built once, here, and stored on ``app.state``: the providers of
           ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
+        - The status and vote services are passed to their routers and not stored on ``app.state``, because only
+          those two routers use them.
         - Each service builds its own repositories from the configuration section it is given (D581), so that
           ``api`` never imports ``storage``.
         - A relative catalogue path is read from the working folder, as ``conf/app.yaml`` is. **When the working
@@ -84,6 +90,8 @@ class AppFactory:
         {"name": "Costs", "description": "What the requests cost the agents (UC-F25-18)."},
         {"name": "Budgets", "description": "The budgets of the requests, run admission and notices (D398)."},
         {"name": "Quality", "description": "The quality of the agents' work (UC-F25-19)."},
+        {"name": "Request statuses", "description": "Where the requests stand, their notices and the factory offer."},
+        {"name": "Request votes", "description": "The declined requests that stay public as votes (UC-F25-24)."},
     ]
 
     def __init__(self, config: DevOpsConfig, logger: Optional[Logger] = None) -> None:
@@ -134,7 +142,7 @@ class AppFactory:
             uvicorn calls the factory inside its own running event loop, where ``asyncio.run`` cannot start, so the
             read runs on a private loop in a worker thread.
         """
-        service = ConfigurationService(Path(cls.CONFIG_PATH), logger=logger)
+        service = ConfigurationService(Path(cls.CONFIG_PATH))
         with ThreadPoolExecutor(max_workers=1) as executor:
             config = executor.submit(run, service.get(None)).result()
         if config is None:
@@ -157,9 +165,9 @@ class AppFactory:
         copies = self.config.copies.model_copy(
             update={"masking_catalog_path": self._locate(self.config.copies.masking_catalog_path)}
         )
-        copy_service = CopyService(copies, logger=self.logger)
-        mcp_server = CopyMcpServer(copy_service, self.logger)
-        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(mcp_server, self.logger), openapi_tags=self.TAGS)
+        copy_service = CopyService(copies)
+        mcp_server = CopyMcpServer(copy_service)
+        application = FastAPI(title=self.TITLE, lifespan=AppLifespan(mcp_server), openapi_tags=self.TAGS)
         sanitiser_path = self._locate(self.config.intake.sanitiser_catalog_path)
         intake = self.config.intake.model_copy(
             update={
@@ -168,18 +176,16 @@ class AppFactory:
             }
         )
         application.state.logger = self.logger
-        application.state.health_service = HealthService(self.logger)
+        application.state.health_service = HealthService()
         github = self.config.github
-        application.state.request_service = RequestService(
-            intake, github, self.config.triage_targets, logger=self.logger
-        )
-        application.state.user_ticket_service = UserTicketService(intake, github, logger=self.logger)
-        application.state.user_feature_service = UserFeatureService(intake, github, logger=self.logger)
-        RunProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE, self.logger).register(application)
+        application.state.request_service = RequestService(intake, github, self.config.triage_targets)
+        application.state.user_ticket_service = UserTicketService(intake, github)
+        application.state.user_feature_service = UserFeatureService(intake, github)
+        RunProblemHandler(sanitiser_path.parent / self.ERROR_CODES_FILE).register(application)
         store = self.config.store
-        application.state.audit_service = AuditService(store, logger=self.logger)
-        application.state.devops_agent_service = DevOpsAgentService(store, logger=self.logger)
-        budget_service = BudgetService(self.config.budgets, store, logger=self.logger)
+        application.state.audit_service = AuditService(store)
+        application.state.devops_agent_service = DevOpsAgentService(store)
+        budget_service = BudgetService(self.config.budgets, store)
         application.state.budget_service = budget_service
         routers = (
             health_router,
@@ -191,14 +197,19 @@ class AppFactory:
         )
         for router in routers:
             application.include_router(router)
-        application.include_router(CopiesRouter(copy_service, self.logger).router)
-        application.include_router(CostsRouter(CostService(store, logger=self.logger), self.logger).router)
-        application.include_router(BudgetsRouter(budget_service, self.logger).router)
-        application.include_router(
-            QualityRouter(QualityService(self.config.quality, store, logger=self.logger), self.logger).router
+        application.include_router(CopiesRouter(copy_service).router)
+        application.include_router(CostsRouter(CostService(store)).router)
+        application.include_router(BudgetsRouter(budget_service).router)
+        application.include_router(QualityRouter(QualityService(self.config.quality, store)).router)
+        request_status = self.config.request_status.model_copy(
+            update={"notice_catalog_path": str(self._locate(Path(self.config.request_status.notice_catalog_path)))}
         )
+        statuses = RequestStatusService(request_status, intake)
+        votes = RequestVoteService(request_status, intake, statuses=statuses)
+        application.include_router(RequestStatusRouter(statuses).router)
+        application.include_router(RequestVoteRouter(votes).router)
         application.mount("/mcp", mcp_server.asgi_app())
-        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 4)
+        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 6)
         return application
 
     @classmethod
@@ -216,6 +227,6 @@ class AppFactory:
         logger = getLogger(cls.SERVICE)
         logger.debug("Creating the application of the %s service.", cls.SERVICE)
         config = cls._load(logger)
-        application = cls(config, logger).build()
+        application = cls(config).build()
         logger.info("Created the application of the %s service.", cls.SERVICE)
         return application

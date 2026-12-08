@@ -37,11 +37,15 @@ into `AGENT.md`, where the rule's section is.
   `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, but for the files listed in
   `tests/conventions/helpers.py`, named after an entity whose own name ends in that word. Checked by
   `tests/conventions/file_names/`, which also checks that `listed_paths_missing` names real files and that a router is
-  `api/v1/<entity>/<entity>.py`
+  `api/v1/<entity>/<entity>.py`, or `api/v1/<domain>/<entity>.py` in a folder grouped by domain, as
+  `api/v1/request/status.py` ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md))
   ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)). See
   [File shape](../../../AGENT.md#file-shape).
 - A class outside `src/models/` that logs and does not take `logger: Optional[Logger] = None` as its last constructor
   argument, set with `self.logger = logger if logger else getLogger(__name__)` or passed last to `super().__init__`. See
+  [Logging](../../../AGENT.md#logging).
+- A call that builds a class with a logger argument, positional or keyword, in the scanned services (`backend/devops/src`
+  for now): each class makes its own logger. Checked by `tests/conventions/logger_passing/`. See
   [Logging](../../../AGENT.md#logging).
 - An endpoint of an `api/` layer with no `INFO` log. See [Logging](../../../AGENT.md#logging).
 - A `raise` with no `ERROR` log before it in its block. See [Logging](../../../AGENT.md#logging).

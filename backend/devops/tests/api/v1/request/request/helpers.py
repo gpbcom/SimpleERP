@@ -12,7 +12,7 @@ from pydantic import JsonValue
 from tests.support.stand_in.stand_in_call import StandInCall
 from tests.support.stand_in.stand_in_server import StandInServer
 
-CATALOGS = Path(__file__).resolve().parents[4] / "conf" / "catalogs"
+CATALOGS = Path(__file__).resolve().parents[5] / "conf" / "catalogs"
 OWNER = "gpbcom"
 REPOSITORY = "SimpleERP"
 APP_ID = 1

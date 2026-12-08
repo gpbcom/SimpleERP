@@ -47,7 +47,7 @@ class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload,
         """
         self.path = path
         self.logger = logger if logger else getLogger(__name__)
-        self.configurations = configurations if configurations else ConfigurationRepository(path, self.logger)
+        self.configurations = configurations if configurations else ConfigurationRepository(path)
 
     ############################
     # Publicly Exposed Methods #

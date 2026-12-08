@@ -80,9 +80,9 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         self.budget_repository = (
             budget_repository
             if budget_repository
-            else BudgetRepository(folder / "budgets.jsonl", folder / "budget_notices.jsonl", logger)
+            else BudgetRepository(folder / "budgets.jsonl", folder / "budget_notices.jsonl")
         )
-        self.costs = cost_service if cost_service else CostService(store, logger=logger)
+        self.costs = cost_service if cost_service else CostService(store)
 
     ############################
     # Internal Helpers Methods #

@@ -1,0 +1,681 @@
+from __future__ import annotations
+
+# Standard library imports
+from datetime import datetime
+from logging import Logger, getLogger
+from pathlib import Path
+from typing import Callable, ClassVar, Dict, List, Optional, Set, Tuple
+
+# First-party imports
+from erp_devops.service.bases.paged import PagedService
+from erp_devops.service.exceptions import SEReadNotFoundError
+from erp_devops.service.request.exceptions import (
+    SERequestStatusFactoryOfferRefusedError,
+    SERequestStatusReasonMissingError,
+    SERequestStatusTransitionError,
+    SERequestStatusUnknownRequestError,
+)
+from erp_devops.storage.request.request import RequestRepository
+from erp_devops.storage.request.status import RequestStatusRepository
+from erp_devops.storage.request.vote import RequestVoteRepository
+from erp_devops.utils.clock.clock import Clock
+from erp_models.base.no_payload import NoPayload
+from erp_models.catalogs.request.notice_catalog.notice_catalog import RequestNoticeCatalog
+from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
+from erp_models.paging.list_page.list_page import ListPage
+from erp_models.records.request.enums import RequestState
+from erp_models.records.request.intake_record.intake_record import IntakeRecord
+from erp_models.records.request.intake_record.query import IntakeRecordQuery
+from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
+from erp_models.records.request.notice.notice import RequestNotice
+from erp_models.records.request.status import RequestStatus
+from erp_models.records.request.webhook.webhook import RequestWebhook
+from erp_models.schema.requests.request.github_event.enums import GithubEventAction, GithubStateReason
+from erp_models.schema.requests.request.github_event.github_event import GithubRequestEvent
+from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
+from erp_models.schema.responses.request.status_item.status_item import RequestStatusItem
+
+
+class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPayload, RequestStatusQuery]):
+    """Follow the status of each request, tell its reporters and its voters, and offer the feature factory.
+
+    Attributes:
+        TRANSITIONS (Dict[RequestState, Tuple[RequestState, ...]]): The statuses each status may move to.
+        CHANNELS (Tuple[NoticeChannel, ...]): The channels every reporter is told on.
+        config (RequestStatusConfig): Where the statuses, notices, webhooks, votes and texts are kept.
+        intake (IntakeConfig): The intake configuration, whose folder holds the reporters' records.
+        statuses (RequestStatusRepository): Where the status changes, notices and webhooks are kept.
+        votes (RequestVoteRepository): Where the votes on declined requests are kept.
+        requests (RequestRepository): Where the intake records, and so the reporters, are kept.
+        catalog (RequestNoticeCatalog): The plain words of the notices.
+        clock (Clock): Gives the current timezone-aware time, from the given clock or the system.
+        logger (Logger): Logger instance.
+
+    Notes:
+        - The reporters of a request are the intake records of its ticket number that took the public issue route.
+          **A record of the private advisory or person route never reaches a status, a notice or a webhook**
+          (BR-F25-12).
+        - ``create`` records one change and tells the reporters, ``record`` maps a GitHub event to changes,
+          ``offer_factory`` declines a need of one company and offers the feature factory (BR-F25-10) and
+          ``study_again`` reopens a declined request (BR-F25-17).
+        - ``get_own`` answers one company about a request it reported, ``list_notices`` lists its app notices and
+          ``list_declined`` lists the declined requests that stay public as votes.
+        - ``update`` and ``delete`` raise ``SEOperationNotSupportedError``, since every change stays for the audit.
+        - **No company, reporter, reason, title or text is logged**, only request numbers, statuses and counts.
+    """
+
+    TRANSITIONS: ClassVar[Dict[RequestState, Tuple[RequestState, ...]]] = {
+        RequestState.RECEIVED: (RequestState.STUDIED, RequestState.PLANNED, RequestState.DECLINED),
+        RequestState.STUDIED: (RequestState.PLANNED, RequestState.DECLINED),
+        RequestState.PLANNED: (RequestState.PLANNED, RequestState.SHIPPED, RequestState.DECLINED),
+        RequestState.DECLINED: (RequestState.STUDIED,),
+        RequestState.SHIPPED: (),
+    }
+    CHANNELS: ClassVar[Tuple[NoticeChannel, ...]] = (NoticeChannel.APP, NoticeChannel.EMAIL)
+
+    def __init__(
+        self,
+        config: RequestStatusConfig,
+        intake: IntakeConfig,
+        statuses: Optional[RequestStatusRepository] = None,
+        votes: Optional[RequestVoteRepository] = None,
+        requests: Optional[RequestRepository] = None,
+        catalog: Optional[RequestNoticeCatalog] = None,
+        clock: Optional[Callable[[], datetime]] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
+        """Initialise the service and load its catalogue.
+
+        Args:
+            config (RequestStatusConfig): Where the statuses, notices, webhooks, votes and texts are kept.
+            intake (IntakeConfig): The intake configuration.
+            statuses (Optional[RequestStatusRepository]): Where the changes are kept, or the default files.
+            votes (Optional[RequestVoteRepository]): Where the votes are kept, or the default file.
+            requests (Optional[RequestRepository]): Where the intake records are kept, or the default folder.
+            catalog (Optional[RequestNoticeCatalog]): The plain words of the notices, or the configured file.
+            clock (Optional[Callable[[], datetime]]): Returns the current time, or ``None`` for the system clock.
+            logger (Optional[Logger]): Logger instance.
+        """
+        self.config = config
+        self.intake = intake
+        self.clock = Clock(clock)
+        self.logger = logger if logger else getLogger(__name__)
+        self.statuses = (
+            statuses
+            if statuses
+            else RequestStatusRepository(
+                Path(config.statuses_path), Path(config.notices_path), Path(config.webhooks_path)
+            )
+        )
+        self.votes = votes if votes else RequestVoteRepository(Path(config.votes_path))
+        self.requests = requests if requests else RequestRepository(Path(intake.records_dir))
+        self.catalog = catalog if catalog else RequestNoticeCatalog.load(Path(config.notice_catalog_path))
+
+    ############################
+    # Internal Helpers Methods #
+    ############################
+
+    def _is_same(self, last: Optional[RequestStatus], status: RequestState, release: Optional[str]) -> bool:
+        """Tell whether a change repeats the last one.
+
+        Args:
+            last (Optional[RequestStatus]): The last change of the request.
+            status (RequestState): The status asked for.
+            release (Optional[str]): The release asked for.
+
+        Returns:
+            bool: ``True`` when the last change has the same status and release.
+        """
+        return last is not None and last.status is status and last.release == release
+
+    def _is_allowed(self, last: Optional[RequestStatus], status: RequestState) -> bool:
+        """Tell whether the table lets a request move to a status.
+
+        Args:
+            last (Optional[RequestStatus]): The last change of the request.
+            status (RequestState): The status asked for.
+
+        Returns:
+            bool: ``True`` when the move is allowed, a first ``RECEIVED`` change included.
+        """
+        if last is None:
+            self.logger.debug("Checking a first change to %s.", status.value)
+            return status is RequestState.RECEIVED or status in self.TRANSITIONS[RequestState.RECEIVED]
+        return status in self.TRANSITIONS[last.status]
+
+    def _is_public(self, record: IntakeRecord) -> bool:
+        """Tell whether a record is one of a public reporter.
+
+        Args:
+            record (IntakeRecord): The intake record.
+
+        Returns:
+            bool: ``True`` when the record took the public issue route.
+        """
+        return record.route is IntakeRoute.PUBLIC_ISSUE
+
+    def _item(self, record: IntakeRecord, last: Optional[RequestStatus]) -> RequestStatusItem:
+        """Build what a customer reads of one of its requests.
+
+        Args:
+            record (IntakeRecord): The intake record.
+            last (Optional[RequestStatus]): The last change of its request, if any.
+
+        Returns:
+            RequestStatusItem: The reference, the kind and the status, ``RECEIVED`` without a change.
+        """
+        return RequestStatusItem(
+            reference=record.submission.submission_id,
+            request=record.ticket_number,
+            kind=record.submission.request.kind,
+            status=last.status if last else RequestState.RECEIVED,
+            release=last.release if last else None,
+            reason=last.reason if last else None,
+            changed_at=last.changed_at if last else None,
+        )
+
+    def _notice(
+        self,
+        status: RequestStatus,
+        company: str,
+        reporter: Optional[str],
+        channel: NoticeChannel,
+        kind: NoticeKind,
+        text: str,
+    ) -> RequestNotice:
+        """Build one notice of a change.
+
+        Args:
+            status (RequestStatus): The change told.
+            company (str): The company told.
+            reporter (Optional[str]): The person told, ``None`` for a voting company.
+            channel (NoticeChannel): Where the notice reaches the person.
+            kind (NoticeKind): What the notice tells.
+            text (str): The plain words, the disclosure included.
+
+        Returns:
+            RequestNotice: The notice, made now.
+        """
+        return RequestNotice(
+            request=status.request,
+            company=company,
+            reporter=reporter,
+            channel=channel,
+            kind=kind,
+            status=status.status,
+            release=status.release,
+            reason=status.reason,
+            text=text,
+            ai_disclosed=True,
+            created_at=self.clock.now(),
+        )
+
+    def _release_of(self, milestone: Optional[str]) -> Optional[str]:
+        """Read a release from a milestone or a tag name.
+
+        Args:
+            milestone (Optional[str]): The name, with at most one leading ``v``.
+
+        Returns:
+            Optional[str]: The release, or ``None`` when the name is not one.
+        """
+        if milestone is None:
+            self.logger.debug("No milestone to read a release from.")
+            return None
+        name = milestone[1:] if milestone.startswith("v") else milestone
+        return name if RequestStatus.RELEASE_PATTERN.fullmatch(name) else None
+
+    async def _reporters(self, request: int) -> List[IntakeRecord]:
+        """List the records of the public reporters of a request.
+
+        Args:
+            request (int): The request number.
+
+        Returns:
+            List[IntakeRecord]: The records whose ticket number is ``request`` and whose route is public.
+        """
+        records = await self.requests.list(IntakeRecordQuery())
+        found = [record for record in records if record.ticket_number == request and self._is_public(record)]
+        self.logger.debug("Found %d public reporters for request %d.", len(found), request)
+        return found
+
+    async def _voting_companies(self, request: int) -> List[str]:
+        """List the companies with a counted vote on a request.
+
+        Args:
+            request (int): The request number.
+
+        Returns:
+            List[str]: The distinct companies, in the order of their votes.
+        """
+        companies: List[str] = []
+        for vote in await self.votes.list(request):
+            if vote.company not in companies:
+                companies.append(vote.company)
+        self.logger.debug("Found %d voting companies for request %d.", len(companies), request)
+        return companies
+
+    async def _notify_reporters(
+        self,
+        stored: RequestStatus,
+        reporters: List[IntakeRecord],
+        kind: NoticeKind,
+        text: str,
+        keep_reason: bool = True,
+    ) -> List[RequestNotice]:
+        """Write one notice per reporter and channel, each company and reporter pair once.
+
+        Args:
+            stored (RequestStatus): The change told.
+            reporters (List[IntakeRecord]): The records of the public reporters.
+            kind (NoticeKind): The kind of the notices.
+            text (str): The text of the notices.
+            keep_reason (bool): Whether the notices carry the reason of the change.
+
+        Returns:
+            List[RequestNotice]: The notices written.
+        """
+        notices: List[RequestNotice] = []
+        told: Set[Tuple[str, str]] = set()
+        for record in reporters:
+            company = record.submission.request.company
+            reporter = record.submission.request.reporter
+            if (company, reporter) in told:
+                continue
+            told.add((company, reporter))
+            for channel in self.CHANNELS:
+                notice = self._notice(stored, company, reporter, channel, kind, text)
+                if not keep_reason:
+                    notice = notice.model_copy(update={"reason": None})
+                notices.append(await self.statuses.create_notice(notice))
+        self.logger.debug("Wrote %d notices for request %d.", len(notices), stored.request)
+        return notices
+
+    async def _tell_reporters(self, stored: RequestStatus, reporters: List[IntakeRecord]) -> None:
+        """Write one notice per reporter and channel, and one webhook per reporting company.
+
+        Args:
+            stored (RequestStatus): The change told.
+            reporters (List[IntakeRecord]): The records of the public reporters.
+        """
+        kind = NoticeKind.SHIPPED if stored.status is RequestState.SHIPPED else NoticeKind.STATUS_CHANGED
+        text = self.catalog.text(stored.status.value, stored.release, stored.reason)
+        notices = await self._notify_reporters(stored, reporters, kind, text)
+        companies: List[str] = []
+        for record in reporters:
+            company = record.submission.request.company
+            if company not in companies:
+                companies.append(company)
+        for company in companies:
+            await self.statuses.create_webhook(
+                RequestWebhook(
+                    request=stored.request,
+                    company=company,
+                    status=stored.status,
+                    release=stored.release,
+                    reason=stored.reason,
+                    occurred_at=stored.changed_at,
+                )
+            )
+        self.logger.info("Told %d reporters of request %d.", len(notices) // len(self.CHANNELS), stored.request)
+
+    async def _tell_voters(
+        self, stored: RequestStatus, reporters: List[IntakeRecord], last: Optional[RequestStatus]
+    ) -> None:
+        """Tell the voting companies that a request shipped or is studied again.
+
+        Args:
+            stored (RequestStatus): The change told.
+            reporters (List[IntakeRecord]): The records of the public reporters, who are told apart.
+            last (Optional[RequestStatus]): The change before it.
+        """
+        match stored.status:
+            case RequestState.SHIPPED:
+                kind = NoticeKind.SHIPPED
+                text = self.catalog.text("shipped", stored.release)
+            case RequestState.STUDIED if last is not None and last.status is RequestState.DECLINED:
+                kind = NoticeKind.STUDIED_AGAIN
+                text = self.catalog.text("studied-again")
+            case _:
+                self.logger.debug("The voters of request %d are not told.", stored.request)
+                return
+        owners = {record.submission.request.company for record in reporters}
+        voters = [company for company in await self._voting_companies(stored.request) if company not in owners]
+        for company in voters:
+            for channel in self.CHANNELS:
+                await self.statuses.create_notice(self._notice(stored, company, None, channel, kind, text))
+        self.logger.info("Told %d voting companies of request %d.", len(voters), stored.request)
+
+    async def _apply(self, request: int, change: RequestStatus) -> Optional[RequestStatus]:
+        """Record the change of an event, or skip it without raising.
+
+        Args:
+            request (int): The request number.
+            change (RequestStatus): The change the event gives.
+
+        Returns:
+            Optional[RequestStatus]: The change recorded, or ``None`` when it was skipped.
+        """
+        if not await self._reporters(request):
+            self.logger.debug("Skipped request %d: no public reporter filed it.", request)
+            return None
+        last = await self.statuses.read(request)
+        if self._is_same(last, change.status, change.release):
+            self.logger.debug("Skipped request %d: it already is %s.", request, change.status.value)
+            return None
+        if not self._is_allowed(last, change.status):
+            self.logger.warning("Skipped request %d: it cannot move to %s.", request, change.status.value)
+            return None
+        return await self.create(change)
+
+    async def _ship(self, event: GithubRequestEvent) -> List[RequestStatus]:
+        """Ship every request planned for the release an event publishes.
+
+        Args:
+            event (GithubRequestEvent): The ``PUBLISHED`` event.
+
+        Returns:
+            List[RequestStatus]: The changes made, possibly none.
+        """
+        release = self._release_of(event.release)
+        if release is None:
+            self.logger.debug("The published event names no release.")
+            return []
+        shipped: List[RequestStatus] = []
+        for last in await self.statuses.list_latest():
+            if last.status is not RequestState.PLANNED or last.release != release:
+                continue
+            change = RequestStatus(
+                request=last.request,
+                status=RequestState.SHIPPED,
+                release=release,
+                title=event.title,
+                changed_at=event.occurred_at,
+            )
+            applied = await self._apply(last.request, change)
+            if applied is not None:
+                shipped.append(applied)
+        self.logger.info("Shipped %d requests.", len(shipped))
+        return shipped
+
+    ############################
+    # Publicly Exposed Methods #
+    ############################
+
+    async def create(self, payload: RequestStatus) -> RequestStatus:
+        """Record one status change and tell the reporters, the webhooks and the voters.
+
+        Args:
+            payload (RequestStatus): The change to record.
+
+        Returns:
+            RequestStatus: The change stored, or the last one when the payload repeats it.
+
+        Raises:
+            SERequestStatusUnknownRequestError: If no public reporter filed the request.
+            SERequestStatusTransitionError: If the table does not allow the change.
+        """
+        reporters = await self._reporters(payload.request)
+        if not reporters:
+            self.logger.error("Request %d has no public reporter.", payload.request)
+            raise SERequestStatusUnknownRequestError(
+                f"Unknown request: {payload.request!r}. "  # noqa: E501
+                "Must be a request that a public reporter filed."
+            )
+        last = await self.statuses.read(payload.request)
+        if last is not None and self._is_same(last, payload.status, payload.release):
+            self.logger.debug("Request %d already is %s.", payload.request, payload.status.value)
+            return last
+        if not self._is_allowed(last, payload.status):
+            self.logger.error(
+                "Request %d cannot move from %s to %s.",
+                payload.request,
+                last.status.value if last else RequestState.RECEIVED.value,
+                payload.status.value,
+            )
+            raise SERequestStatusTransitionError(
+                f"Invalid status: {payload.status.value!r}. "  # noqa: E501
+                "Must be one the table of transitions allows."
+            )
+        change = payload.model_copy(update={"title": payload.title or (last.title if last else None)})
+        stored = await self.statuses.create(change)
+        await self._tell_reporters(stored, reporters)
+        await self._tell_voters(stored, reporters, last)
+        self.logger.info("Request %d is now %s.", stored.request, stored.status.value)
+        return stored
+
+    async def record(self, event: GithubRequestEvent) -> List[RequestStatus]:
+        """Turn one GitHub event into the status changes it gives.
+
+        Args:
+            event (GithubRequestEvent): The event of the user issues.
+
+        Returns:
+            List[RequestStatus]: The changes made, possibly none.
+
+        Raises:
+            SERequestStatusReasonMissingError: If an issue is closed as not planned without a reason.
+        """
+        status: Optional[RequestState] = None
+        release: Optional[str] = None
+        reason: Optional[str] = None
+        match event.action:
+            case GithubEventAction.OPENED:
+                status = RequestState.RECEIVED
+            case GithubEventAction.LABELED:
+                if event.label == self.config.studied_label:
+                    status = RequestState.STUDIED
+            case GithubEventAction.MILESTONED:
+                release = self._release_of(event.milestone)
+                if release is not None:
+                    status = RequestState.PLANNED
+            case GithubEventAction.CLOSED:
+                if event.state_reason is GithubStateReason.NOT_PLANNED:
+                    if event.reason is None:
+                        self.logger.error("An issue was closed as not planned without a reason.")
+                        raise SERequestStatusReasonMissingError(
+                            "Invalid reason: None. "  # noqa: E501
+                            "Must be given when an issue is closed as not planned."
+                        )
+                    status = RequestState.DECLINED
+                    reason = event.reason
+            case GithubEventAction.PUBLISHED:
+                return await self._ship(event)
+        if status is None or event.request is None:
+            self.logger.debug("The %s event gives no change.", event.action.value)
+            return []
+        change = RequestStatus(
+            request=event.request,
+            status=status,
+            release=release,
+            reason=reason,
+            title=event.title,
+            changed_at=event.occurred_at,
+        )
+        applied = await self._apply(event.request, change)
+        return [applied] if applied is not None else []
+
+    async def offer_factory(self, request: int) -> List[RequestNotice]:
+        """Decline a need of one company and offer it the feature factory (BR-F25-10).
+
+        Args:
+            request (int): The request number.
+
+        Returns:
+            List[RequestNotice]: The offers written, one per reporter and channel.
+
+        Raises:
+            SERequestStatusUnknownRequestError: If no public reporter filed the request.
+            SERequestStatusFactoryOfferRefusedError: If several companies report or vote for the request.
+
+        Notes:
+            - Offering the factory for a request that already is declined writes nothing and returns an empty list.
+        """
+        reporters = await self._reporters(request)
+        if not reporters:
+            self.logger.error("Request %d has no public reporter.", request)
+            raise SERequestStatusUnknownRequestError(
+                f"Unknown request: {request!r}. "  # noqa: E501
+                "Must be a request that a public reporter filed."
+            )
+        last = await self.statuses.read(request)
+        if last is not None and last.status is RequestState.DECLINED:
+            self.logger.info("Request %d already is declined, so the factory is not offered again.", request)
+            return []
+        companies = {record.submission.request.company for record in reporters}
+        companies.update(await self._voting_companies(request))
+        if len(companies) > 1:
+            self.logger.error("Request %d is needed by %d companies.", request, len(companies))
+            raise SERequestStatusFactoryOfferRefusedError(
+                f"Invalid request: {request!r}. "  # noqa: E501
+                "Must be the need of one company only."
+            )
+        stored = await self.create(
+            RequestStatus(
+                request=request,
+                status=RequestState.DECLINED,
+                reason=self.catalog.texts["factory-offer-reason"],
+                changed_at=self.clock.now(),
+            )
+        )
+        text = self.catalog.text("factory-offer")
+        offers = await self._notify_reporters(stored, reporters, NoticeKind.FACTORY_OFFER, text, keep_reason=False)
+        self.logger.info(
+            "Offered the feature factory for request %d to %d reporters.", request, len(offers) // len(self.CHANNELS)
+        )
+        return offers
+
+    async def study_again(self, request: int) -> RequestStatus:
+        """Study a declined request again (BR-F25-17).
+
+        Args:
+            request (int): The request number.
+
+        Returns:
+            RequestStatus: The change stored.
+        """
+        self.logger.debug("Studying request %d again.", request)
+        return await self.create(
+            RequestStatus(request=request, status=RequestState.STUDIED, changed_at=self.clock.now())
+        )
+
+    async def get(self, key: int) -> Optional[RequestStatus]:
+        """Give the last status change of a request.
+
+        Args:
+            key (int): The request number.
+
+        Returns:
+            Optional[RequestStatus]: The last change, or ``None`` when there is none.
+        """
+        return await self.statuses.read(key)
+
+    async def get_own(self, company: str, request: int) -> RequestStatusItem:
+        """Give the status of a request that a company reported.
+
+        Args:
+            company (str): The company that asks.
+            request (int): The request number.
+
+        Returns:
+            RequestStatusItem: The reference, the kind and the last status of the request.
+
+        Raises:
+            SEReadNotFoundError: If the company reported no such request, which is also the answer for another
+                company's request.
+        """
+        for record in await self.requests.list(IntakeRecordQuery()):
+            if (
+                record.ticket_number == request
+                and self._is_public(record)
+                and record.submission.request.company == company
+            ):
+                self.logger.info("Read the status of request %d.", request)
+                return self._item(record, await self.statuses.read(request))
+        self.logger.error("Request %d is not one the company reported.", request)
+        raise SEReadNotFoundError("The request does not exist.")
+
+    async def list(self, query: RequestStatusQuery) -> ListPage:
+        """List the requests of a company with their last status, the most recently changed first.
+
+        Args:
+            query (RequestStatusQuery): The company, the cursor and the size of the page.
+
+        Returns:
+            ListPage: The items, the cursor of the next page and the number of requests.
+
+        Raises:
+            SEReadInvalidCursorError: If the cursor is not one the service gave.
+        """
+        offset = self._offset_of(query.cursor)
+        records = await self.requests.list(IntakeRecordQuery(recently_changed_first=True))
+        mine = [
+            record
+            for record in records
+            if self._is_public(record) and record.submission.request.company == query.company
+        ]
+        latest = {status.request: status for status in await self.statuses.list_latest()}
+        rows = [
+            self._item(
+                record, latest.get(record.ticket_number) if record.ticket_number is not None else None
+            ).model_dump(mode="json")
+            for record in mine[offset : offset + query.limit]
+        ]
+        self.logger.info("Listed %d of %d requests.", len(rows), len(mine))
+        return self._page(rows, len(mine), offset, query.limit)
+
+    async def list_notices(self, query: RequestStatusQuery) -> ListPage:
+        """List the app notices of a company, newest first.
+
+        Args:
+            query (RequestStatusQuery): The company, the cursor and the size of the page.
+
+        Returns:
+            ListPage: The notices, the cursor of the next page and their number.
+
+        Raises:
+            SEReadInvalidCursorError: If the cursor is not one the service gave.
+        """
+        offset = self._offset_of(query.cursor)
+        notices = await self.statuses.list_notices(query.company, NoticeChannel.APP)
+        rows = [notice.model_dump(mode="json") for notice in notices[offset : offset + query.limit]]
+        self.logger.info("Listed %d of %d notices.", len(rows), len(notices))
+        return self._page(rows, len(notices), offset, query.limit)
+
+    async def list_declined(self) -> List[RequestStatus]:
+        """List the requests whose last change is a decline, the most recently changed first.
+
+        Returns:
+            List[RequestStatus]: The last changes that are declined.
+        """
+        declined = [status for status in await self.statuses.list_latest() if status.status is RequestState.DECLINED]
+        self.logger.info("Found %d declined requests.", len(declined))
+        return declined
+
+    async def update(self, key: int, change: NoPayload) -> RequestStatus:
+        """Refuse the change of a status: a new change is recorded instead.
+
+        Args:
+            key (int): The request number.
+            change (NoPayload): Nothing.
+
+        Returns:
+            RequestStatus: Never returned, the operation always raises.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("update")
+
+    async def delete(self, key: int) -> None:
+        """Refuse the deletion of a status: the changes stay for the audit.
+
+        Args:
+            key (int): The request number.
+
+        Raises:
+            SEOperationNotSupportedError: Always.
+        """
+        raise self._unsupported("delete")

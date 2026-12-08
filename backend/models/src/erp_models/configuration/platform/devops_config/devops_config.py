@@ -8,11 +8,13 @@ from erp_models.configuration.agent.quality_config.quality_config import Quality
 from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 from erp_models.configuration.github.app_config.app_config import GithubAppConfig
 from erp_models.configuration.platform.devops_config.exceptions.devops_config_exceptions import (
+    SEDevOpsConfigInvalidRequestStatus,
     SEDevOpsConfigInvalidStore,
     SEDevOpsConfigInvalidTriageTargets,
 )
 from erp_models.configuration.platform.store_config.store_config import StoreConfig
 from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
 from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
 from erp_models.configuration.spend.budgets_config.budgets_config import BudgetsConfig
 
@@ -29,6 +31,7 @@ class DevOpsConfig(BaseModel):
         copies (CopiesConfig): Where the masked copies are made, read and audited (BR-F25-04, BR-F25-13).
         budgets (BudgetsConfig): How the budgets warn and the turns are limited (D398).
         quality (QualityConfig): How the quality of the agents' work is measured (UC-F25-19).
+        request_status (RequestStatusConfig): How the request statuses, notices and votes are stored (BR-F25-17).
 
     Notes:
         - The address and the port are uvicorn's options, never the service's configuration.
@@ -48,6 +51,10 @@ class DevOpsConfig(BaseModel):
     copies: CopiesConfig = Field(default_factory=CopiesConfig, description="The settings of the masked copies.")
     budgets: BudgetsConfig = Field(default_factory=BudgetsConfig, description="The settings of the budgets.")
     quality: QualityConfig = Field(default_factory=QualityConfig, description="The settings of the quality measure.")
+
+    request_status: RequestStatusConfig = Field(
+        default_factory=RequestStatusConfig, description="The settings of the request statuses, notices and votes."
+    )
 
     @field_validator("store", mode="before")
     def validate_store(cls, value: JsonValue) -> JsonValue:
@@ -91,4 +98,26 @@ class DevOpsConfig(BaseModel):
         raise SEDevOpsConfigInvalidTriageTargets(
             f"Invalid triage_targets: {value!r}. "  # noqa: E501
             "Must be a mapping of severities."
+        )
+
+    @field_validator("request_status", mode="before")
+    def validate_request_status(cls, value: JsonValue) -> JsonValue:
+        """Validate ``request_status``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The mapping or the ``RequestStatusConfig``, or the default when it is ``None``.
+
+        Raises:
+            SEDevOpsConfigInvalidRequestStatus: When it is neither a mapping nor a ``RequestStatusConfig``.
+        """
+        if value is None:
+            return cls.model_fields["request_status"].get_default(call_default_factory=True)
+        if isinstance(value, (dict, RequestStatusConfig)):
+            return value
+        raise SEDevOpsConfigInvalidRequestStatus(
+            f"Invalid request_status: {value!r}. "  # noqa: E501
+            "Must be a mapping of settings."
         )

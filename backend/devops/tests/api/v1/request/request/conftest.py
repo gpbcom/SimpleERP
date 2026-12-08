@@ -4,7 +4,7 @@ from typing import Iterator
 
 import pytest
 
-from tests.api.v1.request.helpers import (
+from tests.api.v1.request.request.helpers import (
     ADVISORY_BODY,
     ADVISORY_PATH,
     ISSUE_BODY,

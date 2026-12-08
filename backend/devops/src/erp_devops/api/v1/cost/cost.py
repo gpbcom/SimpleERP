@@ -87,7 +87,7 @@ class CostsRouter(ResourceRouter):
             APIRouter: The router of prefix ``/v1/costs``, open to the readers of the costs only.
         """
         self.logger.debug("Building the router of the costs.")
-        guard = Depends(RoleGuard(self.READERS, self.logger))
+        guard = Depends(RoleGuard(self.READERS))
         router = APIRouter(prefix=self.PREFIX, tags=["Costs"], dependencies=[guard])
         router.add_api_route("/requests", self.page, methods=["GET"], summary="Page the costs of the requests.")
         router.add_api_route(

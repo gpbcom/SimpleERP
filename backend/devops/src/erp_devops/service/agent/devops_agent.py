@@ -76,9 +76,9 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         self.devops_agent_repository = (
             devops_agent_repository
             if devops_agent_repository
-            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path), logger)
+            else DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path))
         )
-        audit_repository = audit_repository if audit_repository else AuditRepository(Path(store.audit_path), logger)
+        audit_repository = audit_repository if audit_repository else AuditRepository(Path(store.audit_path))
         super().__init__(audit_repository, logger)
 
     ############################

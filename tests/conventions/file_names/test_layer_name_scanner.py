@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import ClassVar, Dict, List, Tuple
+from typing import ClassVar, Dict, FrozenSet, List, Tuple
 
 import pytest
 
@@ -138,7 +138,7 @@ class TestLayerNameScanner:
 
     def test_the_listed_entities_default_to_the_helpers_constant(self, tmp_path: Path) -> None:
         root = self.build(tmp_path, [])
-        assert len(LayerNameScanner(root).listed_paths_missing()) == 4
+        assert len(LayerNameScanner(root).listed_paths_missing()) == 6
 
     def build_routers(self, tmp_path: Path, name: str, text: str) -> Path:
         root = self.build(tmp_path, [])
@@ -157,3 +157,23 @@ class TestLayerNameScanner:
     def test_a_well_named_or_non_router_file_passes(self, tmp_path: Path, name: str, text: str) -> None:
         root = self.build_routers(tmp_path, name, text)
         assert LayerNameScanner(root, {}).misnamed_routers() == []
+
+    AREAS: ClassVar[Dict[str, FrozenSet[str]]] = {
+        "backend/sales/src/erp_sales/api/v1": frozenset({"audit", "request"}),
+    }
+
+    @pytest.mark.parametrize("name", ["request/status.py", "audit/audit.py", "request/request.py"])
+    def test_a_router_grouped_in_a_domain_area_passes(self, tmp_path: Path, name: str) -> None:
+        root = self.build_routers(tmp_path, name, self.ROUTER_TEXT)
+        assert LayerNameScanner(root, {}, self.AREAS).misnamed_routers() == []
+
+    @pytest.mark.parametrize("name", ["request/request_status.py", "request/statuses.py", "requests/status.py"])
+    def test_a_misnamed_router_in_a_domain_area_is_reported(self, tmp_path: Path, name: str) -> None:
+        root = self.build_routers(tmp_path, name, self.ROUTER_TEXT)
+        expected = [f"{self.ROUTER_BASE}{name}: not api/v1/<entity>/<entity>.py"]
+        assert LayerNameScanner(root, {}, self.AREAS).misnamed_routers() == expected
+
+    def test_a_grouped_router_outside_a_domain_area_is_reported(self, tmp_path: Path) -> None:
+        root = self.build_routers(tmp_path, "request/status.py", self.ROUTER_TEXT)
+        expected = [f"{self.ROUTER_BASE}request/status.py: not api/v1/<entity>/<entity>.py"]
+        assert LayerNameScanner(root, {}, {}).misnamed_routers() == expected

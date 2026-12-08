@@ -47,7 +47,7 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
                 audit file of the store.
             logger (Optional[Logger]): Logger instance.
         """
-        audits = audits if audits else AuditRepository(Path(store.audit_path), logger)
+        audits = audits if audits else AuditRepository(Path(store.audit_path))
         super().__init__(audits, logger)
         self.store = store
 

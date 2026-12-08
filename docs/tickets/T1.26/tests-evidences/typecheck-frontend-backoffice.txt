@@ -1,0 +1,5 @@
+$ pnpm --filter ./frontend/backoffice run --if-present typecheck
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/backoffice@0.0.0 typecheck /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-2034741-j2853bas/frontend/backoffice
+> vue-tsc --build && tsc -p e2e/tsconfig.json --noEmit

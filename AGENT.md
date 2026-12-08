@@ -2,7 +2,7 @@
 
 How code is written in SimpleERP. See `README.md` for what it does and how to use it.
 
-Follow these rules even where a neighbouring file does not.
+Follow these rules even where neighbours do not.
 
 ## Commands
 
@@ -115,8 +115,7 @@ A new kind comes with a decision (D576, [D388](docs/specs/06-decisions/vision/d3
 
 SimpleERP is a mono-repo with the back end and the front end apart
 ([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)): Python back-end micro-services and Vue front
-ends, each with its own Docker image. The first tickets of phase P0 create this layout, and the tests of
-`tests/conventions/` that enforce it.
+ends, each with its own Docker image. Phase P0's first tickets create this layout, which `tests/conventions/` enforces.
 
 | Path | Holds |
 | --- | --- |
@@ -148,7 +147,7 @@ The Python rules apply to `backend/`, `plugins/` and `sdk/` only.
   in `backend/models/`.
 - Services call each other through their HTTP API, and publish events through their outbox.
 - `plugins/` and `sdk/` import `erp_models`, never a service: a plugin reaches SimpleERP only through the public API.
-- Adding a service must not need a change to `tests/conventions/`, so that its rules cover new code automatically.
+- A new service needs no change to `tests/conventions/`, so its rules cover it automatically.
 
 **Docker images**
 
@@ -182,7 +181,8 @@ the HTML report on failure; (5) publish the images tagged with the commit SHA, f
 them judge the service packages and their entity folders: `tests/conventions/service_packages/` (only the layers
 `api`, `service`, `storage` and `utils`), `tests/conventions/service_entities/` (one entity per folder under `service/`
 and `storage/`), `tests/conventions/entity_folders/` (entity folders named in the singular, grouped by domain), and
-`tests/conventions/file_names/` (no kind suffix, and routers named `api/v1/<entity>/<entity>.py`). The values, codes and
+`tests/conventions/file_names/` (no kind suffix, and routers named `api/v1/<entity>/<entity>.py`, or `api/v1/<domain>/<entity>.py` in a folder
+grouped by domain). The values, codes and
 non-Python file names are checked by `tests/conventions/kebab_case/`, which judges them in kebab case (D583).
 
 ## File shape
@@ -223,8 +223,10 @@ rule and the folders about no entity.
 Python file of `backend/`, `plugins/` or `sdk/`, in `src/` or `tests/`, ends in `_service`, `_repository`, `_store`,
 `_response`, `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, when that word names the layer
 or the kind of class it holds. The folder names the layer and the kind. A router is `api/v1/<entity>/<entity>.py`, in
-the singular, and holds its `router = APIRouter(...)` and the endpoints it decorates. The application is `api/app.py`,
-holding `AppFactory`. A class keeps its own name and its suffix: `RunProblemHandler` is in
+the singular, or, in a folder grouped by domain
+([D582](docs/specs/06-decisions/technical/d582-folders-grouped-by-domain.md)), `api/v1/<domain>/<entity>.py`, as
+`api/v1/request/status.py`. It holds its `router = APIRouter(...)` and the endpoints it decorates. The application is
+`api/app.py`, holding `AppFactory`. A class keeps its own name and its suffix: `RunProblemHandler` is in
 `api/exception_handlers/run_problem.py`.
 
 An `exceptions/` package's `__init__.py` re-exports its grouped files, so callers import from the package, and an enum
@@ -395,16 +397,14 @@ def __init__(self, config: DatabaseConfig, logger: Optional[Logger] = None) -> N
   predicates, constructors, abstract methods, data holders (dataclasses, `NamedTuple`, `TypedDict`, `Protocol`, enums,
   exceptions), and code that runs for every event, marked `- Runs for every event: <where its outcome is logged>.`
 - The harness logs to stderr at `ERP_HARNESS_LOG_LEVEL`, so that its stdout never changes.
-- The log file holds colour codes. Read it with `tail -f` or `less -R`.
-- `DEBUG` lines are written by default, because the root level in `conf/logger.yaml` is `DEBUG`. Keep them short.
+- `DEBUG` lines are written by default (the root level in `conf/logger.yaml` is `DEBUG`). Keep them short.
 - **Never log a secret or a typed value.** If an error might quote one, log `type(error).__name__`.
 - `models` never logs. It raises.
 - Nothing in `src/` uses `print`: a service answers through its HTTP API and reports through its logs.
 
 ## Pydantic models
 
-Models are defined in `backend/models/src/erp_models/`, by kind, and imported from there (see
-[Models library](#models-library)). No service keeps models of its own, the closed devops service included.
+Models live in `backend/models/src/erp_models/` ([Models library](#models-library)).
 
 Every field has a `Field(description=...)` and a `@field_validator` that raises its own exception. Fields with the same
 rule may share a validator.

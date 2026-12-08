@@ -76,16 +76,12 @@ class CopyService(BaseService[JsonValue, str, NoPayload, NoPayload, NoPayload]):
         """
         self.config = config
         self.logger = logger if logger else getLogger(__name__)
-        self.copies = (
-            copy_repository if copy_repository else CopyRepository(config.copies_dir, config.audit_path, logger)
-        )
+        self.copies = copy_repository if copy_repository else CopyRepository(config.copies_dir, config.audit_path)
         self.sources = (
-            company_source_repository
-            if company_source_repository
-            else CompanySourceRepository(config.source_dir, logger)
+            company_source_repository if company_source_repository else CompanySourceRepository(config.source_dir)
         )
-        self.masker = masker if masker else Masker(MaskingCatalog.load(config.masking_catalog_path), logger)
-        self.guard = guard if guard else HealthDataGuard(config.health_data_sectors, config.hds_certified_path, logger)
+        self.masker = masker if masker else Masker(MaskingCatalog.load(config.masking_catalog_path))
+        self.guard = guard if guard else HealthDataGuard(config.health_data_sectors, config.hds_certified_path)
 
     ############################
     # Internal Helpers Methods #
@@ -190,7 +186,6 @@ class CopyService(BaseService[JsonValue, str, NoPayload, NoPayload, NoPayload]):
             sources=self.sources,
             guard=self.guard,
             masker=self.masker,
-            logger=self.logger,
         )
 
     async def get(  # type: ignore[override]

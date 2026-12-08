@@ -108,6 +108,13 @@ Shared models enforce, in one place, the rules a company cannot afford to see di
 - **The devops service's records are shared too.** Its run, read, write and right records are defined here, so that
   the devops service and the tools that read its runs cannot disagree about what a run costs or who may act
   ([D581](../../docs/specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)).
+- **A customer is told in plain words, and an AI is named.** The notice of a request status carries its text from
+  the notice catalogue, and its AI disclosure is part of the model, so that no notice reaches a customer without it
+  ([BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md)).
+- **A declined request stays visible as a vote.** `RequestVote` records one vote per company and request, and the public
+  list of declined requests is a `PublicRequest`, so the demand for a feature is counted in public
+  ([BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md),
+  [E-F25-14](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-14-vote.md)).
 
 ## ⚙️ How it works
 
@@ -147,6 +154,28 @@ flowchart TD
    from the imports, never edited by hand, and [`test_model_importers.py`](../../tests/ci/models/test_model_importers.py)
    checks that it is up to date. CI's change detection and the start rule read it, so a change to one model selects only
    the packages that import it.
+
+### Request statuses, notices, votes and webhooks
+
+The T1.26 models follow a customer's request from its GitHub events to the notice it reads. Each is defined once, by
+kind, in its folder here, and imported by the devops service.
+
+| Kind | Model | Folder | What it holds |
+| --- | --- | --- | --- |
+| Record | `RequestStatus` (extended) | [`records/request/status.py`](src/erp_models/records/request/status.py) | One status change of a request, with its `RequestState`: `RECEIVED`, `STUDIED`, `PLANNED`, `SHIPPED` or `DECLINED`, and its release once shipped |
+| Record | `RequestNotice` | [`records/request/notice/`](src/erp_models/records/request/notice/) | One notice to a reporter, on a `NoticeChannel` (app or email) and of a `NoticeKind`, with its text and its AI disclosure (E-F25-09) |
+| Record | `RequestVote` | [`records/request/vote/`](src/erp_models/records/request/vote/) | One vote of a company on a declined request, with its `VoteState` (E-F25-14) |
+| Record | `RequestWebhook` | [`records/request/webhook/`](src/erp_models/records/request/webhook/) | One "request status changed" webhook, of a `WebhookEvent`, for the outbox of the company |
+| Configuration | `RequestStatusConfig` | [`configuration/request/status_config/`](src/erp_models/configuration/request/status_config/) | The `vote_threshold`, the `studied_label` and the paths of the statuses, notices, webhooks, votes and notice catalogue |
+| Catalogue | `RequestNoticeCatalog` | [`catalogs/request/notice_catalog/`](src/erp_models/catalogs/request/notice_catalog/) | The texts of [`request-notices.yaml`](../devops/conf/catalogs/request-notices.yaml), read with `YamlCatalog` |
+| Request schema | `GithubRequestEvent` | [`schema/requests/request/github_event/`](src/erp_models/schema/requests/request/github_event/) | One GitHub event on a request: its action, label, milestone, state reason and time |
+| Request schema | `RequestStatusQuery` | [`schema/requests/request/status_query/`](src/erp_models/schema/requests/request/status_query/) | The company, cursor and limit of a page of statuses |
+| Request schema | `VoteCasting` | [`schema/requests/request/vote_casting/`](src/erp_models/schema/requests/request/vote_casting/) | The body of a vote: the request only |
+| Response schema | `RequestStatusItem` | [`schema/responses/request/status_item/`](src/erp_models/schema/responses/request/status_item/) | The status of one request as the company reads it |
+| Response schema | `PublicRequest` | [`schema/responses/request/public_request/`](src/erp_models/schema/responses/request/public_request/) | One declined request on the public list, with its votes and whether the caller voted |
+
+Each of these folders holds its own `exceptions/` (`SEInvalid...Exception` and its field errors), and the enums of
+the notices, the webhooks, the votes and the GitHub events sit in their folder's `enums.py`.
 
 ### Exceptions and error codes
 

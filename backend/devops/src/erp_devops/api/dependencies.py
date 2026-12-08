@@ -5,7 +5,7 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # Third-party imports
-from fastapi import Request
+from fastapi import HTTPException, Request, status
 
 # First-party imports
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
@@ -30,6 +30,30 @@ def get_logger(request: Request) -> Logger:
     logger = state_logger if state_logger else getLogger(__name__)
     logger.debug("Resolved the logger of the application.")
     return logger
+
+
+def get_company(request: Request) -> str:
+    """Return the company of the caller, from the ``X-SimpleERP-Company`` header.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        str: The company, stripped.
+
+    Raises:
+        HTTPException: 403 when the header is missing or blank.
+
+    Notes:
+        - **The company is never logged.**
+    """
+    logger = get_logger(request)
+    company = request.headers.get("X-SimpleERP-Company", "").strip()
+    if not company:
+        logger.error("Refused a caller with no company.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="SECompanyMissing")
+    logger.debug("Resolved the company of the caller.")
+    return company
 
 
 def get_health_service(request: Request) -> HealthService:

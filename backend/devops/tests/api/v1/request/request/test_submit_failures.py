@@ -3,7 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from tests.api.v1.request.helpers import (
+from tests.api.v1.request.request.helpers import (
     BUG_TEXT,
     COMPANY,
     INTAKE_PATH,

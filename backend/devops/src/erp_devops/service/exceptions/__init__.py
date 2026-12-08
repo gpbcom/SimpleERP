@@ -6,6 +6,7 @@ from erp_devops.service.exceptions.read_errors import (
     SEReadInvalidLimitError,
     SEReadInvalidViewError,
     SEReadNotFoundError,
+    SEReadNoViewError,
     SEReadSourceNotAnsweringError,
     SEReadSourceRefusedError,
 )
@@ -15,6 +16,7 @@ __all__ = [
     "SEReadInvalidCursorError",
     "SEReadInvalidLimitError",
     "SEReadInvalidViewError",
+    "SEReadNoViewError",
     "SEReadNotFoundError",
     "SEReadSourceNotAnsweringError",
     "SEReadSourceRefusedError",
