@@ -18,6 +18,7 @@ class TestAgentDefinitions:
 
     MODEL_KEY: ClassVar[str] = "model"
     EFFORT_KEY: ClassVar[str] = "effort"
+    PLANNER_TURNS_MIN: ClassVar[int] = 80
 
     def tkt7_table(self) -> Dict[str, Dict[str, str]]:
         section = read_text("docs/harness/rules/tkt-7.md")
@@ -48,6 +49,19 @@ class TestAgentDefinitions:
             fields = agent_frontmatter(agent_path(name))
             assert fields.get("model") == expected[self.MODEL_KEY], name
             assert fields.get("effort") == expected[self.EFFORT_KEY], name
+
+    def test_the_planner_has_the_turns_tkt_7_states_and_room_to_return_its_graph(self) -> None:
+        stated = re.search(r"The planner has (\d+) turns", read_text("docs/harness/rules/tkt-7.md"))
+        assert stated
+        limit = int(stated.group(1))
+        assert limit >= self.PLANNER_TURNS_MIN
+        path = agent_path("planner")
+        assert int(agent_frontmatter(path)["maxTurns"]) == limit
+        body = agent_body(path)
+        assert f"you have {limit} turns" in body
+        stop = re.search(r"Stop reading\s+by turn (\d+)", body)
+        assert stop
+        assert int(stop.group(1)) < limit
 
     def test_every_kind_of_task_has_an_agent(self) -> None:
         for name in (*self.WORKERS, "reviewer"):

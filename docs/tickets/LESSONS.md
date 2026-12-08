@@ -74,6 +74,7 @@ happened, so that each problem is closed once and never met twice
 | [L-72](#l-72) | 2026-12-04 | A run stopped by hand showed live for 20 minutes | 🟢 Closed |
 | [L-73](#l-73) | 2026-12-04 | A ticket between its commit and its pull request showed #null | 🟢 Closed |
 | [L-74](#l-74) | 2026-12-04 | A plan started by its script path was taken for a ticket with no plan | 🟢 Closed |
+| [L-75](#l-75) | 2026-12-08 | The planner ran out of turns before returning its graph | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -786,3 +787,16 @@ happened, so that each problem is closed once and never met twice
   script copy or from the phases of the journal.
 - **Test:** `tests/harness/tickets/test_groups.py`
 - **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)
+
+### <a id="l-75"></a>L-75: The planner ran out of turns before returning its graph
+
+- **Status:** 🟢 Closed
+- **Seen:** 2026-12-08, re-plans of T1.29 and T1.30, runs wf_e330be9d-ede and wf_e2427baa-ffe
+- **What happened:** Both planners ended after about 10 minutes and 85 tool calls without calling StructuredOutput, and
+  the workflow failed with no plan.
+- **Cause:** The planner had 40 turns, set when the devops service was smaller; on the service grown by T1.26 and T1.47
+  it was still reading code when the limit came.
+- **Fix:** The planner has 80 turns, the same in its file, its prompt and TKT-7, and its prompt has it stop reading by
+  turn 70 to return its graph.
+- **Test:** `tests/harness/wiring/test_agent_definitions.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)

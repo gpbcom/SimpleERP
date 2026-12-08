@@ -5,7 +5,7 @@ tools: Read, Grep, Glob
 model: opus
 effort: high
 color: purple
-maxTurns: 40
+maxTurns: 80
 ---
 
 You plan one ticket of SimpleERP as a graph of tasks for worker agents, following `docs/harness/rules/` (TKT-3,
@@ -26,8 +26,8 @@ hold, for the folder counts or for a prerequisite's interface. Never give a task
 shared file to one task only; plan a sub-folder for a folder at the limit.
 
 Then read `TICKET.md`, the linked specifications, and only the parts of the repository the ticket changes, several
-files in one turn wherever you can: you have 40 turns, and each costs the whole context again (TKT-7). Then design
-tasks:
+files in one turn wherever you can: you have 80 turns, and each costs the whole context again (TKT-7). Stop reading
+by turn 70 and return the graph: a planner that runs out of turns returns nothing. Then design tasks:
 
 - **Small and independent:** one concern, one layer (`api`, `service`, `storage`, `models`), one service, package or
   app per task. Prefer more small tasks over fewer big ones.
