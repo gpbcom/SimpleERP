@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import List, Optional
+from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
@@ -16,6 +16,7 @@ class GitTrees:
     """The git trees, patches and blobs the ticket tree carries the uncommitted work with, never a commit (TKT-5).
 
     Attributes:
+        BLOB_MODE (str): The mode a file is staged with when the index holds no mode for it.
         git (TicketGit): Runs git.
         logger (Logger): Logger instance.
 
@@ -23,6 +24,8 @@ class GitTrees:
         A tree is written on a temporary copy of the index, so that ``git add -A`` changes nothing the person or the
         agent sees, and it never appears in the history.
     """
+
+    BLOB_MODE: ClassVar[str] = "100644"
 
     def __init__(self, git: Optional[TicketGit] = None, logger: Optional[Logger] = None) -> None:
         """Create the access to the trees.
@@ -121,6 +124,32 @@ class GitTrees:
         self.logger.debug("Blob: home %s, commit %s.", home, commit)
         result = subprocess.run(["git", "-C", str(home), "show", f"{commit}:{name}"], capture_output=True, check=False)
         return result.stdout if result.returncode == 0 else None
+
+    def stage_contents(self, home: Path, index: Path, contents: Dict[str, Optional[bytes]]) -> None:
+        """Stage files with the given content in a temporary index, each with the mode the index gives it.
+
+        Args:
+            home (Path): A checkout of the repository.
+            index (Path): The temporary index, in a folder of its own where the blobs are written first.
+            contents (Dict[str, Optional[bytes]]): Each file, relative to the repository, and its content, ``None`` to
+                remove it.
+
+        Notes:
+            An executable script keeps its mode, and a new file gets ``BLOB_MODE``. The blobs are written without
+            filters: the content is what the commit holds.
+        """
+        blob_file = index.parent / "blob"
+        for name, content in sorted(contents.items()):
+            if content is None:
+                self.git.command(home, "update-index", "--force-remove", "--", name, index=index)
+                continue
+            blob_file.write_bytes(content)
+            blob_id = self.git.command(home, "hash-object", "-w", "--no-filters", str(blob_file))[1]
+            staged = self.git.command(home, "ls-files", "--stage", "--", name, index=index)[1].split()
+            mode = staged[0] if staged else self.BLOB_MODE
+            self.git.command(home, "update-index", "--add", "--cacheinfo", f"{mode},{blob_id},{name}", index=index)
+        blob_file.unlink(missing_ok=True)
+        self.logger.debug("Staged %d files with their content.", len(contents))
 
     def three_way(self, base: bytes, ours: bytes, theirs: bytes) -> Optional[bytes]:
         """Return the three-way merge of two versions of a file.

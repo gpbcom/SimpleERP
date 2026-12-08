@@ -20,8 +20,11 @@ from erp_harness.tickets.tree.finish.ticket_publisher import TicketPublisher
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
+from erp_harness.tickets.tree.refresh.commit_replay import CommitReplay
+from erp_harness.tickets.tree.refresh.ticket_refresh import TicketRefresh
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
+from erp_harness.tickets.tree.work.shared_branch import SharedBranch
 from erp_harness.tickets.tree.work.ticket_integrator import TicketIntegrator
 
 
@@ -30,7 +33,6 @@ class TicketFinisher:
 
     Attributes:
         FINISH_LOCK (str): The lock, in the state folder, that lets one finish run at a time.
-        BLOB_MODE (str): The mode a rebuilt or derived file is committed with when the index holds no mode for it.
         notes (List[str]): The notes for the person, in the order they arise: the command prints them on stderr.
         git (TicketGit): Runs git.
         trees (GitTrees): Writes the trees.
@@ -43,6 +45,7 @@ class TicketFinisher:
         merge (LocalMerge): Merges the branch into ``develop`` when there is no remote.
         integrator (TicketIntegrator): Removes the worktrees of the hand-offs left.
         signature (CommitTrailers): Writes the sign-off and the co-author lines that end the commit.
+        refresher (TicketRefresh): Rebuilds the branch on ``origin/develop`` when ``develop`` moved, then pushes it.
         logger (Logger): Logger instance.
 
     Notes:
@@ -53,10 +56,13 @@ class TicketFinisher:
         - **A commit whose push failed is published by the next finish** (TKT-23): on 2026-11-28 GitHub refused a push
           while ``automerge`` merged and deleted ``feature/tickets``, the commit stayed local, and a second finish
           found nothing to commit.
+        - **The push goes through ``TicketRefresh``**, as ``ticket_tree.py refresh`` does: when ``origin/develop``
+          moved since the branch started, the branch's own commits are rebuilt on top of it, the main checkout follows
+          with every uncommitted file kept, and the push replaces the remote branch with a lease. Before, the usage
+          said so and no code did it: T1.28's pull request #1076 conflicted on four graph files.
     """
 
     FINISH_LOCK: ClassVar[str] = "finish.lock"
-    BLOB_MODE: ClassVar[str] = "100644"
 
     def __init__(
         self,
@@ -72,6 +78,7 @@ class TicketFinisher:
         merge: Optional[LocalMerge] = None,
         integrator: Optional[TicketIntegrator] = None,
         signature: Optional[CommitTrailers] = None,
+        refresher: Optional[TicketRefresh] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the finish.
@@ -89,6 +96,8 @@ class TicketFinisher:
             merge (Optional[LocalMerge]): Merges the branch locally. Defaults to a new one.
             integrator (Optional[TicketIntegrator]): Removes the worktrees. Defaults to a new one.
             signature (Optional[CommitTrailers]): Writes the last lines of the commit. Defaults to new ones on ``git``.
+            refresher (Optional[TicketRefresh]): Rebuilds the branch on ``origin/develop`` and pushes it. Defaults to a
+                new one on these parts.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
@@ -105,6 +114,17 @@ class TicketFinisher:
         )
         self.signature = signature if signature else CommitTrailers(self.git)
         self.merge = merge if merge else LocalMerge(notes, self.git, self.signature)
+        self.refresher = (
+            refresher
+            if refresher
+            else TicketRefresh(
+                notes,
+                self.git,
+                shared=SharedBranch(self.git, self.trees, self.states, self.homes),
+                replay=CommitReplay(notes, self.git, self.trees, locks=self.locks),
+                publisher=self.publisher,
+            )
+        )
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -167,13 +187,8 @@ class TicketFinisher:
             index = Path(folder) / "index"
             self.git.command(home, "read-tree", "HEAD", index=index)
             self.git.command(home, "add", "-A", "--", *present, index=index)
-            for name, content in (contents or {}).items():
-                blob_file = Path(folder) / "blob"
-                blob_file.write_bytes(content)
-                blob_id = self.git.command(home, "hash-object", "-w", str(blob_file))[1]
-                staged = self.git.command(home, "ls-files", "--stage", "--", name, index=index)[1].split()
-                mode = staged[0] if staged else self.BLOB_MODE
-                self.git.command(home, "update-index", "--add", "--cacheinfo", f"{mode},{blob_id},{name}", index=index)
+            staged: Dict[str, Optional[bytes]] = {name: content for name, content in (contents or {}).items()}
+            self.trees.stage_contents(home, index, staged)
             tree = self.git.command(home, "write-tree", index=index)[1]
         commit = self.git.command(home, "commit-tree", tree, "-p", old, "-m", title, "-m", body, "-m", trailers)[1]
         branch = f"refs/heads/{self.git.current_branch(home)}"
@@ -247,7 +262,8 @@ class TicketFinisher:
                 "home": str(home),
                 "tasks": list(self.states.integrated_ids(state)),
             }
-            resumed.update(self.publisher.publish(home, ticket, open_pull_request))
+            resumed.update(self.refresher.refresh(home, ticket, open_pull_request))
+            resumed["commit"] = resumed.get("head", pending)
             resumed["resumed"] = True
             self._cleanup_ticket(home, ticket)
             self.logger.info("Published the commit %s that an earlier finish made.", pending)
@@ -265,7 +281,8 @@ class TicketFinisher:
         result: JsonTypes.Object = {"commit": commit, "home": str(home), "tasks": list(tasks)}
         result["locks"] = {name: "rebuilt from the ticket's own files" for name in sorted(locks)}
         if self.git.has_remote(home):
-            result.update(self.publisher.publish(home, ticket, open_pull_request))
+            result.update(self.refresher.refresh(home, ticket, open_pull_request))
+            result["commit"] = result.get("head", commit)
         else:
             result.update(
                 {"pushed": False, "merge": self.merge.merge_locally(home, ticket), "branch": self.git.DEVELOP}

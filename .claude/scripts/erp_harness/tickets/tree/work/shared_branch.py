@@ -38,9 +38,11 @@ class SharedBranch:
           changed it (then it conflicts), with the bytecode of a removed Python file and the folders left empty: the
           old paths of the files #942 moved, and the ``__pycache__`` folders of deleted sources, stayed behind and
           confused the hooks, the scanners and later runs.
-        - **A derived file never conflicts** (D576): ``importers.yaml`` and a container's graph that both ``develop``
-          and the checkout changed take ``develop``'s version, then are written again from the checkout once the
-          branch has moved (``derived``), since they belong to no ticket.
+        - **A generated file never conflicts** (D576, L-78): ``importers.yaml`` and any README folder's graph that both
+          ``develop`` and the checkout changed take ``develop``'s version, then are written again from the checkout
+          once the branch has moved (``derived``): two versions of a graph never merge.
+        - ``move`` does the move for ``follow_develop`` and for ``TicketRefresh``, which moves the branch to its own
+          commits rebuilt on ``origin/develop`` (``finish`` and ``refresh``, TKT-5).
         - **A file named ``resolved`` keeps its working copy** when it conflicts: the person or a fixer already
           merged ``develop``'s version into it, so the old base no longer tells the change apart. It is refused while
           it still holds a conflict marker, and a resolved file that does not conflict is merged as any other.
@@ -223,41 +225,35 @@ class SharedBranch:
             "paths": list(self.states.ticket_paths(state, ticket)),
         }
 
-    def follow_develop(self, top: Path, resolved: Optional[List[str]] = None) -> JsonTypes.Object:
-        """Move the shared branch to ``origin/develop``, keeping every running ticket's uncommitted work (TKT-16).
+    def move(self, home: Path, current: str, target: str, resolved: Optional[List[str]] = None) -> JsonTypes.Object:
+        """Move the shared branch from one commit to another, keeping every running ticket's uncommitted work.
 
         Args:
-            top (Path): A checkout of the repository.
-            resolved (Optional[List[str]]): The files, relative to the checkout, already merged with ``develop`` by
+            home (Path): The main checkout, on the shared branch at ``current``.
+            current (str): The commit the branch is at.
+            target (str): The commit it moves to: ``origin/develop``, or the branch rebuilt on top of it.
+            resolved (Optional[List[str]]): The files, relative to the checkout, already merged with the target by
                 hand, whose working copy is kept when they conflict.
 
         Returns:
-            JsonTypes.Object: Whether the branch moved, its head, and, once moved, the files written (``updated``),
-            the files ``develop`` deleted or moved away that were removed from the checkout (``removed``), the stale
-            bytecode and empty folders removed after them (``cleaned``), the derived files written again
-            (``derived``), the files named resolved whose working copy was kept (``kept``), and the open tickets.
+            JsonTypes.Object: That the branch moved, its head, the files written (``updated``), the files the target
+            deleted or moved away that were removed from the checkout (``removed``), the stale bytecode and empty
+            folders removed after them (``cleaned``), the derived files written again (``derived``), the files named
+            resolved whose working copy was kept (``kept``), and the open tickets.
 
         Raises:
-            SETicketTreeError: When the main checkout is not on the shared branch, when the branch holds commits
-                ``develop`` lacks, when ``develop`` and the running tickets changed a file in ways that conflict, or
-                when a file named resolved still holds a conflict marker.
+            SETicketTreeError: When the target and the running tickets changed a file in ways that conflict, or when a
+                file named resolved still holds a conflict marker: then nothing changes.
+
+        Notes:
+            - ``follow_develop`` and ``TicketRefresh`` (``finish`` and ``refresh``) move the branch through here: a
+              file only the target changed is written, a file both changed gets a three-way merge, a generated file
+              (a derived file, any graph) is taken from the target then written again from the checkout, and nothing
+              changes at all when one file conflicts.
+            - The branch moves with ``git reset --mixed``, so the real index follows it and every uncommitted file
+              stays as it is unless the target changed it.
         """
-        home = self.git.main_checkout(top)
         shared = self.homes.SHARED_BRANCH
-        develop = self.git.DEVELOP
-        if self.git.current_branch(home) != shared:
-            self.logger.error("Refused follow-develop: the main checkout is not on %s.", shared)
-            raise SETicketTreeError(f"The main checkout is not on {shared}: there is no shared branch to move.")
-        target = self.git.command(home, "rev-parse", self.shared_start(home))[1]
-        current = self.git.head(home)
-        if current == target:
-            self.logger.debug("%s is already at %s.", shared, target)
-            return {"moved": False, "head": current}
-        if self.git.command(home, "merge-base", "--is-ancestor", current, target, check=False)[0] != 0:
-            self.logger.error("Refused follow-develop: %s holds commits of its own.", shared)
-            raise SETicketTreeError(
-                f"{shared} holds commits {develop} does not have yet: let their pull request merge, then run again."
-            )
         upstream = self.trees.changed_names(home, current, target)
         local = set(self.trees.changed_names(home, current, self.trees.snapshot(home)))
         merged: Dict[str, Optional[bytes]] = {}
@@ -267,7 +263,7 @@ class SharedBranch:
         containers = self.derived.container_folders(home)
         for name in upstream:
             theirs = self.trees.blob(home, target, name)
-            if name not in local or self.derived.is_derived(name, containers):
+            if name not in local or self.derived.is_generated(name, containers):
                 merged[name] = theirs
                 continue
             base = self.trees.blob(home, current, name)
@@ -287,10 +283,10 @@ class SharedBranch:
         if ignored:
             self.logger.info("Named resolved but not in conflict, merged as usual: %s", " ".join(ignored))
         if conflicts:
-            self.logger.error("Refused follow-develop: %d files conflict.", len(conflicts))
+            self.logger.error("Refused to move %s: %d files conflict.", shared, len(conflicts))
             raise SETicketTreeError(
-                f"{develop} and the running tickets both changed these files and they do not merge: "
-                f"{', '.join(conflicts)}. Nothing was changed."
+                f"{shared} moves to {target[:12]}, and it and the running tickets both changed these files in ways "
+                f"that do not merge: {', '.join(conflicts)}. Nothing was changed."
             )
         self.git.command(home, "reset", "--quiet", "--mixed", target)
         removed: List[str] = []
@@ -326,3 +322,40 @@ class SharedBranch:
             "kept": list(sorted(kept)),
             "tickets": list(self.states.open_states(home)),
         }
+
+    def follow_develop(self, top: Path, resolved: Optional[List[str]] = None) -> JsonTypes.Object:
+        """Move the shared branch to ``origin/develop``, keeping every running ticket's uncommitted work (TKT-16).
+
+        Args:
+            top (Path): A checkout of the repository.
+            resolved (Optional[List[str]]): The files, relative to the checkout, already merged with ``develop`` by
+                hand, whose working copy is kept when they conflict.
+
+        Returns:
+            JsonTypes.Object: Whether the branch moved, its head, and, once moved, the files written (``updated``),
+            the files ``develop`` deleted or moved away that were removed from the checkout (``removed``), the stale
+            bytecode and empty folders removed after them (``cleaned``), the derived files written again
+            (``derived``), the files named resolved whose working copy was kept (``kept``), and the open tickets.
+
+        Raises:
+            SETicketTreeError: When the main checkout is not on the shared branch, when the branch holds commits
+                ``develop`` lacks, when ``develop`` and the running tickets changed a file in ways that conflict, or
+                when a file named resolved still holds a conflict marker.
+        """
+        home = self.git.main_checkout(top)
+        shared = self.homes.SHARED_BRANCH
+        develop = self.git.DEVELOP
+        if self.git.current_branch(home) != shared:
+            self.logger.error("Refused follow-develop: the main checkout is not on %s.", shared)
+            raise SETicketTreeError(f"The main checkout is not on {shared}: there is no shared branch to move.")
+        target = self.git.command(home, "rev-parse", self.shared_start(home))[1]
+        current = self.git.head(home)
+        if current == target:
+            self.logger.debug("%s is already at %s.", shared, target)
+            return {"moved": False, "head": current}
+        if self.git.command(home, "merge-base", "--is-ancestor", current, target, check=False)[0] != 0:
+            self.logger.error("Refused follow-develop: %s holds commits of its own.", shared)
+            raise SETicketTreeError(
+                f"{shared} holds commits {develop} does not have yet: let their pull request merge, then run again."
+            )
+        return self.move(home, current, target, resolved)
