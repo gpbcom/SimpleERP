@@ -65,6 +65,10 @@ The owner, on 4 December 2026, during phase P1, to be applied by
 [T1.47](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-47), a new ticket after
 [T1.46](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-46) is merged, and not inside T1.46.
 
+The owner extended it on 8 December 2026 to the routers of `api/v1/` in `devops`, applied by
+[T1.26](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-26): "All request related folders will be merged
+into one folder: `backend/devops/src/erp_devops/api/v1/request`. Remove the `request_` prefix."
+
 ## Consequences
 
 - **Revises [D580](d580-one-folder-per-entity.md)**: below the service, storage and models layers, a folder is no
@@ -84,12 +88,19 @@ The owner, on 4 December 2026, during phase P1, to be applied by
   enforces follows the revised tests.
 - **Moves keep the code**: as in D580 and D581, a move changes paths and imports only, each test folder follows its
   source, and the READMEs and graphs of the packages it touches are redrawn (TKT-29).
+- **Extended to `api/v1/` of `devops` on 8 December 2026**
+  ([T1.26](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-26)): the routers of one domain share its folder, as
+  `api/v1/request/request.py`, `api/v1/request/status.py` and `api/v1/request/vote.py`, and their tests mirror them in
+  `tests/api/v1/request/request/`, `status/` and `vote/`. A router is `api/v1/<entity>/<entity>.py`, or
+  `api/v1/<domain>/<entity>.py` in a folder grouped by domain, and the routers' URL paths and class names do not
+  change. `tests/conventions/` lists `api/v1/` of `devops` and its tests among the areas grouped by domain.
 - Rules out: a file that repeats its folders' prefix (`request/request_triage.py`), and a flat row of entity folders
   in the service layer of `devops`.
 - **Assumptions**, the most conservative option where the owner did not say (TKT-8):
-  - D582 covers the layers the owner named, `service/` and `storage/` of `devops` and the kinds of `erp_models` named
-    above. `api/`, the shared libraries of `backend/shared/`, `backend/platform`, `plugins/`, `sdk/` and the front ends
-    keep D580's folders until a decision of the owner says otherwise, so the revised tests accept both shapes.
+  - D582 covers the layers the owner named: `service/` and `storage/` of `devops`, the kinds of `erp_models` named
+    above, and, since 8 December 2026, `api/v1/` of `devops`. The rest of `api/`, the shared libraries of
+    `backend/shared/`, `backend/platform`, `plugins/`, `sdk/` and the front ends keep D580's folders until a decision
+    of the owner says otherwise, so the revised tests accept both shapes.
   - The class names do not change: a move renames files and folders, never a class (D579 keeps `UserTicketService`
     whatever its file is called).
   - The structural file names of `AGENT.md` (`exceptions/<model>_exceptions.py`, `exceptions/<domain>_errors.py`,
