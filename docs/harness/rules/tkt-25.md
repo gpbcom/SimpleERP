@@ -45,6 +45,9 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
     the main checkout's branch and a branch that conflicts are left, each with a line; it never pushes and never
     touches `develop`, `master` or `feature/tickets`. `ERP_BRANCH_SYNC=0` turns it off. A merge happens on GitHub, and
     a local repository only learns of it when it fetches: every session start fetches.
+  - `feature/tickets` follows `develop` through `ticket_tree.py` only: `follow-develop` once `develop` holds all of
+    it, and `finish` and `refresh --ticket <ID>` while it holds a ticket's commit, which they rebuild on top of
+    `origin/develop` and push with a lease (TKT-5).
 
 **Why:** after a few weeks of parallel tickets, a repository holds many local branches, merged branches on GitHub and
 worker worktrees, most of them with no work of their own. Worker branches hold first attempts that later fix rounds

@@ -58,21 +58,37 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   which holds every running ticket's changes; the working copy is left as it is for them. A lock that cannot be
   rebuilt stops the commit with the tool's output; a missing `uv` or `pnpm` leaves the lock as it is, with a note
   (TKT-24).
+- **The branch is rebuilt on `origin/develop` before its push.** With a remote, `finish` fetches `origin` and, when
+  `origin/develop` is not an ancestor of the branch, rebuilds every commit of the branch that `develop` lacks, the
+  ticket's among them, on top of it, keeping its message and author: each file is merged three ways on git trees,
+  never in the checkout. A lock file, `importers.yaml` or a graph that both changed is taken from `develop` and
+  written again from the merged files in a clean worktree beside the main checkout, always removed (TKT-27). The main
+  checkout then moves to the new commit keeping every running ticket's uncommitted work, as `follow-develop` moves it,
+  and the branch is pushed with `--force-with-lease` on the remote commit it read, so a push made since is never
+  overwritten. A conflict on any other file, in the commits or in the checkout, names the files and changes nothing.
+  For a ticket already pushed, whose state is gone, `ticket_tree.py refresh --ticket <ID>` does the same from its
+  commit; its pull request stays, and run again it does nothing (TKT-23). `tickets.py sync` and `rebase-branches.yml`
+  leave `feature/tickets` to these two (TKT-25).
 - A ticket that stops keeps its work uncommitted in its home, and `/ticket-run` continues it (TKT-11).
-- **Only `finish` pushes**, and only `feature/tickets`. Nothing is ever pushed to `develop` or `master` by hand
+- **Only `finish` and `refresh` push**, and only `feature/tickets`. Nothing is ever pushed to `develop` or `master` by hand
   (TKT-15).
 
 **Why:** the history of `develop` gets one readable commit per ticket and its merge, instead of one commit per task
 and one merge per wave, and a ticket that stops halfway leaves nothing half-finished in the history. Parallel agents
 never edit the same checkout; parallel tickets share one, but each commits only its own files. In T1.17 the
 coordinator added a backlog line to `pyproject.toml`, which no task owned: the verifier's clean tree left it out, the
-checks failed twice more, and the one commit would have lacked it until `state.json` was edited by hand.
+checks failed twice more, and the one commit would have lacked it until `state.json` was edited by hand. On
+2026-12-08 T1.28's pull request #1076 conflicted on four graphs that `develop` (#1075) redrew after its commit: the
+usage of `finish` promised the rebase, no code did it, and nothing else may rebuild `feature/tickets` (L-78).
 
 **Check:** `git log develop` shows one commit per ticket and its merge; `python3 .claude/scripts/tickets/ticket_tree.py status
 --ticket <ID>` lists the tasks integrated so far; the tests of `tests/harness/ticket_tree/` pass, among them
 `finish_locks/` (the committed `uv.lock` and `pnpm-lock.yaml` hold the ticket's package and not the other ticket's,
 and a missing tool leaves the lock with a note), `finish_trailers/` (the commit and the local merge end with the
-sign-off, then the co-author line, and `finish` without a git identity commits nothing), and
+sign-off, then the co-author line, and `finish` without a git identity commits nothing), `refresh/` (`finish`
+rebuilds the ticket's commit on the `develop` that moved before its push; `refresh` rebuilds a published one with its
+message and author, redraws the graph both changed, keeps the other tickets' uncommitted files and pushes; a conflict
+in the commit or in the checkout changes nothing; a second run changes nothing), and
 `track/test_ticket_tree_track.py` (a tracked fix reaches the diff, the verifier's clean tree and the commit, tracking
 again adds nothing, and a file another open ticket holds, a worker worktree or a path outside the repository is
 refused with nothing added).

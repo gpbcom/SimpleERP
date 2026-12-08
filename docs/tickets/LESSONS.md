@@ -77,6 +77,7 @@ happened, so that each problem is closed once and never met twice
 | [L-75](#l-75) | 2026-12-08 | The planner ran out of turns before returning its graph | 🟢 Closed |
 | [L-76](#l-76) | 2026-12-08 | The scribe cut the task graph it was asked to copy | 🟢 Closed |
 | [L-77](#l-77) | 2026-12-08 | A runner step ran in the folder its session was left in | 🟢 Closed |
+| [L-78](#l-78) | 2026-12-08 | finish promised a rebase on origin/develop that no code did | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -830,3 +831,22 @@ happened, so that each problem is closed once and never met twice
   in both workflows. Outside a repository nothing runs, and the step is reported as not run.
 - **Test:** `tests/harness/workflows/test_batched_steps.py`
 - **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-78"></a>L-78: finish promised a rebase on origin/develop that no code did
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.28, PR #1076, 2026-12-08
+- **What happened:** T1.28's commit sat on feature/tickets while #1075 redrew the generated graphs on develop. PR #1076
+  conflicted on backend/.graphify and backend/devops/.graphify, and nothing in the harness could rebuild the branch:
+  sync and rebase-branches.yml skip feature/tickets by design, follow-develop refuses a branch with commits of its own,
+  and the git guard refuses a hand-run rebase there.
+- **Cause:** The usage of ticket_tree.py finish said it rebased the commit on origin/develop when develop moved, but no
+  code did: finish pushed the branch as it was. Two versions of a graph never merge, since each carries the digest of
+  the sources it was drawn from.
+- **Fix:** finish and the new ticket_tree.py refresh --ticket <ID> share TicketRefresh: they fetch origin and rebuild
+  the branch's own commits on origin/develop on git trees, with their message and author. A lock, importers.yaml or a
+  graph both sides changed is taken from develop and written again in a clean worktree. The main checkout follows with
+  every uncommitted file kept (SharedBranch.move, the path of follow-develop), and the push uses --force-with-lease on
+  the remote commit read. A conflict on any other file changes nothing, and a second run does nothing.
+- **Test:** `tests/harness/ticket_tree/refresh/test_ticket_tree_refresh.py`
+- **Rule:** [TKT-5](../../.claude/rules/tickets.md#tkt-5)

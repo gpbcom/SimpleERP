@@ -215,6 +215,25 @@ class DerivedFiles:
         self.logger.debug("%s is derived: %s.", bare, derived)
         return derived
 
+    def is_generated(self, name: str, containers: List[str]) -> bool:
+        """Tell whether a file is written from the code: a derived file, or a file of any README folder's graph.
+
+        Args:
+            name (str): The file, relative to the root.
+            containers (List[str]): The container folders of the tree.
+
+        Returns:
+            bool: True for a file that is taken from ``develop`` and written again, never merged line by line.
+
+        Notes:
+            A project's graph stays a file of the ticket that changes the project (``is_derived`` is ``False``), but
+            two versions of it never merge: each holds the digest of the sources it was drawn from. So a graph both
+            sides changed is taken from ``develop`` and redrawn, as a derived file is.
+        """
+        generated = self.is_derived(name, containers) or ReadmeSources.GRAPH_FOLDER in name.split("/")[:-1]
+        self.logger.debug("%s is generated: %s.", name, generated)
+        return generated
+
     def owned(self, names: Iterable[str], root: Path) -> Set[str]:
         """Return the names a ticket may hold: every given name but the derived files.
 

@@ -181,6 +181,21 @@
         "what": "the ticket's commit and its local merge end with the DCO sign-off of git's identity, then the Co-Authored-By line; without an identity finish refuses and commits nothing"
       },
       {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/ticket_tree.py",
+        "what": "finish and refresh rebuild the branch's own commits on origin/develop when develop moved, redraw the generated files both changed, move the main checkout keeping the running tickets' work, and push with a lease (L-78)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/refresh/test_ticket_tree_refresh.py",
+        "what": "refresh rebuilds a published ticket's commit on the develop that moved with its message and author, takes the graph from develop and redraws it, keeps the other tickets' uncommitted files and pushes; a conflict in the commit or in the checkout changes nothing; a second run changes nothing"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/refresh/test_ticket_tree_finish_rebase.py",
+        "what": "finish rebuilds the ticket's commit on origin/develop when develop moved, before its push, and keeps it on its base otherwise"
+      },
+      {
         "kind": "hook",
         "path": ".claude/hooks/guard_git.py",
         "what": "agents never commit, merge or push by hand"
