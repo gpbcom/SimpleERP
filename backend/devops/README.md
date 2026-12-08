@@ -28,7 +28,8 @@
 > yet. The request statuses, the in-app notices, the notices written to the email outbox and the votes of declined requests
 > are in place (T1.26). Nothing sends the email notices or the webhooks yet: both are written to outbox files. The
 > screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with
-> T1.24 and the vulnerability case with T1.28, all in phase P1
+> T1.24, all in phase P1. The vulnerability case (T1.28) is in place: its routes, its deadline alerts and its records,
+> with the EU reporting platform not called (see [Vulnerability cases](#vulnerability-cases))
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The bug job that reproduces a bug on a
 > copy comes with T1.21, the sources of hosted companies come later, and the country-specific lists with T11. The
 > workflow step that sends the records comes with T1.04 and T1.23. The platform's cost management comes with P3.
@@ -201,7 +202,7 @@ of customers out of GitHub.
   disclosed without a fix or with deadlines but no exploitation
   ([BR-F25-12](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md),
   [E-F25-12](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md)). The vulnerability
-  case comes with T1.28.
+  case is described under [Vulnerability cases](#vulnerability-cases).
 - **Health data is out of reach.** A report from a company of a health sector, or one that would need a certified model
   path, is never sent to GitHub or to an agent: it goes to a person, with no agent in the loop
   ([BR-F25-13](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-13-health-data-out-of-reach.md)).
@@ -248,7 +249,7 @@ Every entity has one service, in [`service/<entity>/`](src/erp_devops/service/),
 | Request vote | [`RequestVoteService`](src/erp_devops/service/request/vote.py) | [`RequestVoteRepository`](src/erp_devops/storage/request/vote.py) | `create`, `get`, `list`, `update` and `delete` |
 | USER ticket, with its draft | [`UserTicketService`](src/erp_devops/service/github/user/ticket/ticket.py) | [`UserTicketRepository`](src/erp_devops/storage/github/user/ticket/ticket.py) | `create`, `get`, `list`, and `draft()` |
 | USER feature | [`UserFeatureService`](src/erp_devops/service/github/user/feature.py) | the USER ticket and request repositories | `create`, `get`, `list` |
-| Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability.py) | `create` |
+| Vulnerability | none (its case comes with T1.28) | [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability/vulnerability.py) | `create` |
 | Budget, with run admission | [`BudgetService`](src/erp_devops/service/spend/budget.py) | [`BudgetRepository`](src/erp_devops/storage/spend/budget.py) | `create`, `set_budget`, `status`, `evaluate` and `admit` |
 | Agent run and rights | [`DevOpsAgentService`](src/erp_devops/service/agent/devops_agent.py) | [`DevOpsAgentRepository`](src/erp_devops/storage/agent/devops_agent.py) | `create`, `get`, `list`, and `authorise` |
 | Copy | [`CopyService`](src/erp_devops/service/copy/copy.py) | [`CopyRepository`](src/erp_devops/storage/copy/copy.py) | `create`, `get`, and the read of a copy |
@@ -340,7 +341,7 @@ flowchart TD
       saves the new `IntakeRecord`;
    3. for `person`, marks the record filed and leaves it to a person;
    4. for `private-advisory`, `_file_advisory()` files a `GithubAdvisoryDraft` through the
-      [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability.py);
+      [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability/vulnerability.py);
    5. for `public-issue`, `_file_issues()` runs `_file_feature()`, `_file_ticket()` and `_file_link()`: the USER feature,
       then its one USER ticket, labelled with its `UserLabel`, with a `GithubIssueDraft` whose summary `_sanitise()` has
       cleaned against [`sanitiser-patterns.yaml`](conf/catalogs/sanitiser-patterns.yaml), and then the link between them.
@@ -355,7 +356,7 @@ flowchart TD
    [`conf/app.yaml`](conf/app.yaml). The triage has no route or repository yet.
 7. **Credentials.** The GitHub App key is read from the secret store by the
    [`UserTicketRepository`](src/erp_devops/storage/github/user/ticket/ticket.py) and the
-   [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability.py), and never from the configuration or
+   [`VulnerabilityRepository`](src/erp_devops/storage/github/vulnerability/vulnerability.py), and never from the configuration or
    the logs.
 8. **Read API.** The routers under `/v1/intake/` answer the lists and reads that the screens of the customer and the
    maintainers show:
@@ -539,6 +540,109 @@ flowchart LR
    repository and request, and gives each request one evaluation case. The
    [`KpiCalculator`](src/erp_devops/service/agent/kpi_calculator.py) then computes one figure per KPI, overall and per
    kind of work, in a quality report.
+
+### Vulnerability cases
+
+A report that may be a vulnerability is handled as a case of the Cyber Resilience Act (CRA), from the private advisory
+on GitHub to the public disclosure ([UC-F25-22](../../docs/specs/02-functional/f25-devops-agents/use-cases/06-vulnerability-handling/uc-f25-22-handle-a-reported-vulnerability-under-the-cra.md),
+[FL-F25-06](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-06-vulnerability-handling.md)). The service is
+[`VulnerabilityCaseService`](src/erp_devops/service/github/vulnerability_case.py), which keeps the case in its own
+versions and calls GitHub for the advisory before it changes the case. The maintainers take each step, in this order:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Reported: report, private advisory filed
+  Reported --> Confirmed: confirmation
+  Reported --> Closed: closure, reporter told
+  Confirmed --> Fixed: fix released, reporter told
+  Fixed --> Disclosed: disclosure, advisory published
+  Closed --> [*]
+  Disclosed --> [*]
+```
+
+- **Report.** The maintainer records the advisory, the severity and whether the flaw is actively exploited. The case
+  starts as *reported*.
+- **Confirm or close.** A confirmed case is dated, and an exploited one has its exploitation dated too. A case that is
+  not a vulnerability is closed: its advisory is closed on GitHub, and the reporter is told. A closed case is never
+  changed again.
+- **Fix.** The fix is recorded with its release, its time and the failing test written first
+  ([BR-F25-08](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-08-fixes-test-first.md)). The
+  reporter is told.
+- **Disclose.** A case with no fix is refused, so that no flaw is published before its fix
+  ([BR-F25-12](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md)).
+  A fixed case has its advisory published on GitHub, and the reporter is told.
+
+Every change appends one version with its time and its author, and a case is never deleted. The author is the role of
+the caller, read from the role header and never from the body.
+
+#### Reporting deadlines
+
+[BR-F25-15](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-15-vulnerabilities-handled-under-the-cra.md)
+sets four deadlines. The service computes each one from the dates of the case:
+
+| Deadline | Due | Met when |
+| --- | --- | --- |
+| Early warning | 24 hours after the exploitation is known | the report is recorded as sent |
+| Notification | 72 hours after the exploitation is known | the report is recorded as sent |
+| Final report | 14 days after the fix is released, for an exploited case | the report is recorded as sent |
+| Disclosure | 90 days after the confirmation (`disclosure_delay_days`) | the case is disclosed |
+
+The early warning, the notification and the final report are reports to the EU single reporting platform. **The EU
+platform is not called**: a report is recorded as sent, with its date, once a maintainer has sent it by hand, and it
+is refused when it is not due or was already sent. A case that is not exploited has no report to send.
+
+#### Routes and rights
+
+[`VulnerabilityCaseRouter`](src/erp_devops/api/v1/vulnerability_case/vulnerability_case.py) serves the ten routes under
+`/v1/vulnerability-cases`. The role is read from the `X-SimpleERP-Role` header by the
+[role guard](src/erp_devops/api/role_guard.py).
+
+| Route | Who may call it | Does |
+| --- | --- | --- |
+| `POST /v1/vulnerability-cases` | maintainer | Reports one case, with 201 |
+| `GET /v1/vulnerability-cases` | maintainer, hosting engineer | Pages the cases, filtered by view, state, severity, exploitation or advisory |
+| `GET /v1/vulnerability-cases/{advisory}` | maintainer, hosting engineer | Gives one case |
+| `GET /v1/vulnerability-cases/{advisory}/history` | maintainer, hosting engineer | Gives every version of one case |
+| `PATCH /v1/vulnerability-cases/{advisory}` | maintainer | Changes the severity or the exploitation |
+| `POST /v1/vulnerability-cases/{advisory}/confirmation` | maintainer | Confirms a reported case |
+| `POST /v1/vulnerability-cases/{advisory}/closure` | maintainer | Closes a reported case that is not a vulnerability |
+| `POST /v1/vulnerability-cases/{advisory}/reports/{deadline}` | maintainer | Records one CRA report as sent |
+| `POST /v1/vulnerability-cases/{advisory}/fix` | maintainer | Records the fix of a confirmed case |
+| `POST /v1/vulnerability-cases/{advisory}/disclosure` | maintainer | Discloses a fixed case and publishes its advisory |
+
+A body that names its author (`changed_by`) is refused with 422. The hosting engineer reads the cases to deploy the
+fix, and changes none of them.
+
+#### Deadline alerts
+
+[`VulnerabilityDeadlineAlertJob`](src/erp_devops/service/jobs/vulnerability_deadline_alert_job.py) runs beside the
+application. [`AppLifespan`](src/erp_devops/api/lifespan.py) initialises it at the start and closes it at the stop, and
+[`api/app.py`](src/erp_devops/api/app.py) builds it with `VulnerabilityDeadlineAlertJobFactory`. Every
+`alert_interval_s` seconds it records, for each confirmed, fixed or disclosed case, a notice to the maintainers for each
+deadline not yet met whose alert window has started, that is `alert_before_h` hours before the due time. A deadline
+already alerted is not alerted again. A failed pass logs a warning, and the next pass runs.
+
+```mermaid
+sequenceDiagram
+  participant J as Deadline alert job
+  participant S as VulnerabilityCaseService
+  participant R as Case and notice files
+  loop every alert_interval_s
+    J->>S: alert_deadlines()
+    S->>R: read the cases and the notices
+    S->>R: record one notice per new deadline alert
+    S-->>J: the new notices
+  end
+```
+
+The notices are written to a file, and nothing sends them yet.
+
+#### GitHub advisory
+
+The private advisory of a case is filed on GitHub when the case is reported, and moved by the service: it is **closed**
+when the case is closed, and **published** when the case is disclosed. Each GitHub call is tried twice when GitHub does
+not answer, and a refusal is never tried again. A call that still fails leaves the case unchanged, and the route
+answers with the advisory error.
 
 ### Lifecycle
 
@@ -797,6 +901,15 @@ The `budgets` section of [`conf/app.yaml`](conf/app.yaml) sets how the budgets w
 
 The `quality` section of [`conf/app.yaml`](conf/app.yaml) sets `min_runs` (`10` by default), the number of runs below which
 a quality figure is not reliable. It is a whole number of at least 1.
+
+The `vulnerability_cases` section of [`conf/app.yaml`](conf/app.yaml) holds the vulnerability case's settings:
+
+- `cases_path` (`data/vulnerability-cases.jsonl`), where each version of a case is appended;
+- `notices_path` (`data/vulnerability-notices.jsonl`), where the deadline alerts and the notices to the reporter are
+  appended;
+- `disclosure_delay_days` (`90`), the days from the confirmation to the disclosure deadline;
+- `alert_before_h` (`12`), the hours before a due time at which its alert starts;
+- `alert_interval_s` (`300`), the seconds between two passes of the deadline alert job.
 
 The `store` section of [`conf/app.yaml`](conf/app.yaml) gives the three files of the agent layer: `runs_path` (the agent
 runs, `data/agent_runs.jsonl`), `rights_path` (the rights of the agents, `data/agent_rights.jsonl`) and `audit_path` (the

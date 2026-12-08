@@ -32,7 +32,9 @@
 > is reached regardless shows the error state of D122, not the empty state. With ticket `T1.32`, the work screens (the
 > study, the spec pull request, the spec checks, the specs feature, the reproduction, the root cause, the fix pull request,
 > the product ticket, and six lists of the agents' records) are built, read-only, with their tests. With ticket `T1.33`, the governance screens (the approvals, the revisions, the agent rights, the agent costs, the agent quality, and the approvals and agent runs lists) are built with their clients and routes, and the customer screens come with ticket `T1.35`. This console is the front end of the **closed hosted service**: it is self-contained and meant for the
-> private repository (see [Overview](#-overview)).
+> private repository (see [Overview](#-overview)). With ticket `T1.28`, the vulnerability case and the vulnerability cases
+> list are built with their messages in English and French and their Playwright tests, and only the maintainer and the
+> hosting engineer may open them.
 
 ## 📑 Table of contents
 
@@ -76,6 +78,8 @@ It delivers these specification pages:
 | The work lists | [S-F25-L04](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l04-study-notes.md), [S-F25-L05](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l05-agent-pull-requests.md), [S-F25-L06](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l06-agent-tickets.md), [S-F25-L07](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l07-reproductions.md), [S-F25-L13](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l13-spec-check-reports.md), [S-F25-L15](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l15-specs-features.md) |
 | The governance screens | [S-F25-12](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-12-approvals.md), [S-F25-13](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-13-revisions.md), [S-F25-17](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-17-agent-rights.md), [S-F25-18](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-18-agent-costs.md), [S-F25-19](../../docs/specs/02-functional/f25-devops-agents/screens/04-approve-and-govern/s-f25-19-agent-quality.md), [S-F25-L08](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l08-approvals.md) and [S-F25-L10](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l10-agent-runs.md) |
 | The team builds a ticket | [FL-F25-08](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-08-team-builds-a-ticket.md), [UC-F25-29](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-29-write-the-work-contract-of-a-ticket.md) to [UC-F25-37](../../docs/specs/02-functional/f25-devops-agents/use-cases/08-team-builds-a-ticket/uc-f25-37-resume-an-interrupted-run.md) |
+| The vulnerability case and the vulnerability cases list | [S-F25-22](../../docs/specs/02-functional/f25-devops-agents/screens/06-vulnerability-handling/s-f25-22-vulnerability-case.md), [S-F25-L12](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l12-vulnerability-cases.md) |
+| Handling a reported vulnerability under the CRA | [UC-F25-22](../../docs/specs/02-functional/f25-devops-agents/use-cases/06-vulnerability-handling/uc-f25-22-handle-a-reported-vulnerability-under-the-cra.md), [FL-F25-06](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-06-vulnerability-handling.md) |
 | The response budget of the screens | [D408](../../docs/specs/06-decisions/technical/d408-performance-and-profiles.md), the first page of each screen within 1 second |
 
 ## 💼 Business logic
@@ -205,6 +209,29 @@ are:
 The approvals list ([S-F25-L08](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l08-approvals.md))
 and the agent runs list ([S-F25-L10](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l10-agent-runs.md))
 give the same records as the detail screens, with their facets and their actions only as the roles allow.
+
+## 💼 Vulnerability business logic
+
+The vulnerability screens are for the maintainer (U47) and the hosting engineer (U48). They show one private vulnerability
+with its deadlines under the Cyber Resilience Act, and the list of every case. The console's route guard admits only these
+two roles. The hosting engineer reads a case and deploys its fix, so every action is disabled for them. The rules they
+serve are:
+
+- **Exploited flaws are reported on their deadlines.** When a flaw is actively exploited, the early warning is due 24 hours
+  after the flaw is confirmed, and the notification 72 hours after. The case shows each deadline as sent or due, and a
+  deadline near or passed is shown in red with its text
+  ([BR-F25-15](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-15-vulnerabilities-handled-under-the-cra.md),
+  [UC-F25-22](../../docs/specs/02-functional/f25-devops-agents/use-cases/06-vulnerability-handling/uc-f25-22-handle-a-reported-vulnerability-under-the-cra.md)).
+- **Security reports stay private.** A case is never a public request. The Publish advisory action is disabled until the fix
+  is released, and it says that it comes after the fix
+  ([BR-F25-12](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-12-security-reports-stay-private.md),
+  [S-F25-22](../../docs/specs/02-functional/f25-devops-agents/screens/06-vulnerability-handling/s-f25-22-vulnerability-case.md)).
+- **A fix starts from a failing test.** The case records the release that fixes it, and the fix is written with its test
+  first ([BR-F25-08](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-08-fixes-test-first.md)).
+- **A closed case is final.** A case closed as not a vulnerability, or disclosed, has no next state, and the history shows
+  how it got there ([E-F25-12](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md)).
+- **Offline, nothing is sent.** Advisories are online only. When the connection is lost, the case stays on screen, every
+  action is disabled and nothing is queued.
 
 ## ⚙️ How it works
 
@@ -408,6 +435,41 @@ service, with one read-only client.
     [`e2e/work/`](e2e/work/), one folder per feature or bug, run against the real image of
     [`compose.e2e.yaml`](../../compose.e2e.yaml).
 
+### The vulnerability screens
+
+```mermaid
+flowchart TD
+    Routes["router/routes.ts: /vulnerability-cases and /vulnerability-cases/:advisory"] --> Guard["router/requireRole.ts"]
+    Guard --> ListView["views/vulnerabilityCases/VulnerabilityCasesListView.vue"]
+    Guard --> CaseView["views/vulnerabilityCase/VulnerabilityCaseView.vue"]
+    ListView --> ListStore["stores/vulnerabilityCaseList/"]
+    CaseView --> CaseStore["stores/vulnerabilityCase/"]
+    ListStore --> Client["api/vulnerabilityCases/vulnerabilityCasesClient.ts"]
+    CaseStore --> Client
+    Client --> Service["DevOps service /v1/vulnerability-cases"]
+```
+
+The vulnerability screens read and change the cases of the DevOps service through one client. The list and the case each
+have their own store, and each view is built from its own components.
+
+25. **The routes and the role guard.** [`routes.ts`](src/router/routes.ts) declares two routes: `/vulnerability-cases` for
+    the list, and `/vulnerability-cases/:advisory` for one case, found by its advisory. Both carry the roles `maintainer` and
+    `hosting-engineer`, and [`requireRole.ts`](src/router/requireRole.ts) sends anyone else to `home?notAllowed=1`.
+26. **The client and the stores.** [`src/api/vulnerabilityCases/`](src/api/vulnerabilityCases/) is the one client of the
+    vulnerability cases. It reads a page of cases and one case with its history, and it opens, changes, confirms and closes
+    a case, sends the report of a deadline and records the fix. [`vulnerabilityCaseList`](src/stores/vulnerabilityCaseList/vulnerabilityCaseList.ts)
+    holds the list's filters, facets and selection, and [`vulnerabilityCase`](src/stores/vulnerabilityCase/vulnerabilityCase.ts)
+    holds one case and its status: idle, loading, ready, missing or error.
+27. **The views and components.** [`VulnerabilityCasesListView.vue`](src/views/vulnerabilityCases/VulnerabilityCasesListView.vue)
+    draws the list with the KPI strip, the table, the facets and the bulk bar of
+    [`src/components/vulnerabilityCaseList/`](src/components/vulnerabilityCaseList/).
+    [`VulnerabilityCaseView.vue`](src/views/vulnerabilityCase/VulnerabilityCaseView.vue) draws one case with the header,
+    the deadline rows, the timeline and the actions of [`src/components/vulnerabilityCase/`](src/components/vulnerabilityCase/).
+28. **The messages and the tests.** The labels are in [`src/locales/vulnerabilityCases/`](src/locales/vulnerabilityCases/)
+    and [`src/locales/vulnerabilityCase/`](src/locales/vulnerabilityCase/), in English and French. The Playwright tests are
+    in [`e2e/vulnerability/`](e2e/vulnerability/), one file per screen, and they answer the case API with stand-ins from
+    [`e2e/fixtures/vulnerabilityCasesApi.ts`](e2e/fixtures/vulnerabilityCasesApi.ts).
+
 ## 🕸️ Code graph
 
 ![graphify graph of frontend/devops](.graphify/graph.svg)
@@ -427,7 +489,8 @@ python3 .claude/scripts/docs/readmes.py graph --folder frontend/devops
 devops/
 ├── e2e/                    # Playwright tests of the intake, list, duplicates, triage, agent-team and work screens
 │   ├── work/               # One folder per work feature, bug and list
-│   └── agent-team/         # One folder per agent-team screen, with its data and test, and support/
+│   ├── agent-team/         # One folder per agent-team screen, with its data and test, and support/
+│   └── vulnerability/      # The Playwright tests of the vulnerability case and of the cases list
 ├── src/
 │   ├── api/                # The calls to the DevOps service, one folder per kind of call
 │   │   ├── agentPullRequest/ # The revisions client and its wire types
@@ -438,13 +501,16 @@ devops/
 │   │   ├── intake/         # intakeClient, its IntakeError and its wire types
 │   │   ├── session/        # fetchCurrentRoles, the roles of the signed-in user
 │   │   ├── triages/        # triagesClient and the wire types of the triages
+│   │   ├── vulnerabilityCases/ # vulnerabilityCasesClient, the one client of the vulnerability cases, and its wire types
 │   │   └── work/           # workClient, the read-only client of the agents' records, and its wire types
 │   ├── app/                # createDevopsApp, which assembles the app
 │   ├── components/
 │   │   ├── duplicates/     # DuplicateRow, a row of the Duplicates screen
 │   │   ├── shared/         # The shared components: tables, forms, messages, badges, charts, loading and offline states
 │   │   ├── triage/         # The triage board's row, badges and severity select
-│   │   └── triageList/     # The triages list's table, facets, KPI strip and bulk bar
+│   │   ├── triageList/     # The triages list's table, facets, KPI strip and bulk bar
+│   │   ├── vulnerabilityCase/ # The case's header, deadline rows, timeline and actions
+│   │   └── vulnerabilityCaseList/ # The cases list's table, facets, KPI strip and bulk bar
 │   ├── composables/
 │   │   └── connection/     # useConnection, the online state of the console
 │   ├── format/             # formatTarget and formatTimeLeft, the times of the triage
@@ -453,7 +519,9 @@ devops/
 │   │   ├── agentPullRequest/ # The revisions catalogues, in English and French
 │   │   ├── agentRun/       # The agent rights, costs and runs catalogues, in English and French
 │   │   ├── agentTeam/      # The agent-team catalogues, one per screen, in English and French
-│   │   └── approval/       # The governance catalogues, one per screen, in English and French
+│   │   ├── approval/       # The governance catalogues, one per screen, in English and French
+│   │   ├── vulnerabilityCase/ # The catalogue of the vulnerability case, in English and French
+│   │   └── vulnerabilityCases/ # The catalogue of the vulnerability cases list, in English and French
 │   ├── lists/              # usePagedList, the paging of a list
 │   ├── navigation/         # The items of the shell's navigation
 │   ├── network/            # Load progress and the online state
@@ -461,7 +529,7 @@ devops/
 │   ├── screenshot/         # The masking of a screenshot
 │   ├── shell/              # AppShell, the frame of every page
 │   ├── work/               # WorkScreenFrame, WorkListView and the state helpers of the work screens
-│   ├── stores/             # The Pinia stores, one folder each: duplicates, triageBoard, triageList and currentRoles
+│   ├── stores/             # The Pinia stores, one folder each: currentRoles, duplicates, triageBoard, triageList, vulnerabilityCase and vulnerabilityCaseList
 │   ├── styles/             # The tokens' stylesheet
 │   └── views/
 │       ├── agentPullRequest/ # RevisionsView, the revisions of the agents' pull requests
@@ -482,6 +550,8 @@ devops/
 │       ├── userFeatures/   # The user features list
 │       ├── userTicket/     # UserTicketView and its routes
 │       ├── userTickets/    # The user tickets list
+│       ├── vulnerabilityCase/ # VulnerabilityCaseView, the vulnerability case screen
+│       ├── vulnerabilityCases/ # VulnerabilityCasesListView, the vulnerability cases list
 │       └── work/           # The work views: bugs, featureRequests and lists of the agents' records
 ├── tests/                  # Vitest unit tests: stores, clients, formats, states and stand-in servers
 │   └── work/               # The tests of the work frame, the list view, the badges and the masked text
@@ -520,6 +590,14 @@ the catalogues of messages.
 
 ```bash
 pnpm --filter ./frontend/devops run test
+```
+
+The vulnerability screens have their Playwright tests in [`e2e/vulnerability/`](e2e/vulnerability/), one file for the
+cases list and one for the case. They answer the case API with stand-ins, so they test the console against the contract
+of ticket `T1.28` rather than against a running service.
+
+```bash
+pnpm --filter ./frontend/devops exec playwright test e2e/vulnerability
 ```
 
 The work screens have their own unit tests in [`tests/work/`](tests/work/) and Playwright tests in

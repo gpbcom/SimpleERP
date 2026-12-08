@@ -32,7 +32,15 @@ class TestEnums:
         ("enum", "expected"),
         [
             (FeatureState, {"ACTIVE": "active"}),
-            (ReadView, {"ALL": "all", "NEEDS_ATTENTION": "needs-attention", "RECENTLY_CHANGED": "recently-changed"}),
+            (
+                ReadView,
+                {
+                    "ALL": "all",
+                    "NEEDS_ATTENTION": "needs-attention",
+                    "OPEN": "open",
+                    "RECENTLY_CHANGED": "recently-changed",
+                },
+            ),
             (TicketState, {"OPEN": "open", "LATE": "late", "FLAGGED": "flagged"}),
             (TriageSeverity, {"CRITICAL": "critical", "HIGH": "high", "NORMAL": "normal", "LOW": "low"}),
             (TriageState, {"ON_TIME": "on-time", "LATE": "late"}),
@@ -47,6 +55,7 @@ class TestEnums:
             (FeatureState, "ACTIVE", "active"),
             (ReadView, "ALL", "all"),
             (ReadView, "NEEDS_ATTENTION", "needs-attention"),
+            (ReadView, "OPEN", "open"),
             (ReadView, "RECENTLY_CHANGED", "recently-changed"),
             (TicketState, "OPEN", "open"),
             (TicketState, "LATE", "late"),

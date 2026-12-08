@@ -23,6 +23,8 @@
 > then T1.46 for the devops service, [D581](../../docs/specs/06-decisions/technical/d581-a-service-package-holds-only-its-layers-and-utils.md)):
 > the base models, ids, UTC timestamps, money, paging, idempotency keys, the events, the configuration and context
 > models, the catalogues, the records, the request and response schemas, the output contracts and the testing helpers.
+> The vulnerability case models of [E-F25-12](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md)
+> (T1.28) are here too: the case, its notices, the advisory change, their configuration section and their requests.
 > The resources of the business areas that have no service yet (customers, invoices and the others) are not here: each
 > arrives with the ticket that builds its service, from phase P2 onwards
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/README.md)).
@@ -111,6 +113,14 @@ Shared models enforce, in one place, the rules a company cannot afford to see di
 - **A customer is told in plain words, and an AI is named.** The notice of a request status carries its text from
   the notice catalogue, and its AI disclosure is part of the model, so that no notice reaches a customer without it
   ([BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md)).
+- **A vulnerability is fixed with a failing test first, and reported on time.** `VulnerabilityCase` refuses a fix
+  that has no failing test and a disclosure that comes before its fix, and it only carries the reporting deadlines of
+  an exploited vulnerability, so a case cannot claim a fix it does not have
+  ([BR-F25-08](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-08-fixes-test-first.md),
+  [BR-F25-15](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-15-vulnerabilities-handled-under-the-cra.md)).
+- **A deadline notice names its deadline.** A `VulnerabilityNotice` for a near deadline carries the deadline and its due
+  time and goes to the maintainers, and every other notice goes to the reporter. The advisory moves between states
+  through `GithubAdvisoryChange`, which carries only the state it is moved to.
 - **A declined request stays visible as a vote.** `RequestVote` records one vote per company and request, and the public
   list of declined requests is a `PublicRequest`, so the demand for a feature is counted in public
   ([BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md),
@@ -131,6 +141,12 @@ flowchart TD
     SEInvalidModelException --> Field[SE Model Invalid Field]
     SEOperationNotSupportedError -->|answered 405| Problem[problem+json]
     Importers[importers.yaml] -->|generated, checked by a test| Packages[workspace packages]
+    VulnerabilityCaseConfig -->|cases_path, notices_path| VulnerabilityCase
+    VulnerabilityCase -->|one notice per deadline or change| VulnerabilityNotice
+    VulnerabilityCase -->|state| VulnerabilityCaseState
+    GithubAdvisoryChange -->|moves| GithubAdvisoryState
+    VulnerabilityCaseItem -->|extends| VulnerabilityCase
+    VulnerabilityCaseFix & VulnerabilityCaseChange & VulnerabilityCaseCreation -->|request bodies| VulnerabilityCase
 ```
 
 1. **Base models.** [`ErpModel`](src/erp_models/base/erp_model.py) forbids unknown keys, and
@@ -176,6 +192,39 @@ kind, in its folder here, and imported by the devops service.
 
 Each of these folders holds its own `exceptions/` (`SEInvalid...Exception` and its field errors), and the enums of
 the notices, the webhooks, the votes and the GitHub events sit in their folder's `enums.py`.
+
+### Vulnerability cases
+
+The T1.28 models follow a reported vulnerability of SimpleERP from its report to its disclosure, as
+[E-F25-12](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md) defines it under
+[UC-F25-22](../../docs/specs/02-functional/f25-devops-agents/use-cases/06-vulnerability-handling/uc-f25-22-handle-a-reported-vulnerability-under-the-cra.md).
+Each is defined once, in its folder here, and imported by the devops service.
+
+```mermaid
+stateDiagram-v2
+    [*] --> reported
+    reported --> confirmed
+    reported --> closed : not a vulnerability
+    confirmed --> fixed
+    fixed --> disclosed
+    disclosed --> [*]
+    closed --> [*]
+```
+
+| Kind | Model | Folder | What it holds |
+| --- | --- | --- | --- |
+| Record | `VulnerabilityCase` | [`records/github/vulnerability_case/`](src/erp_models/records/github/vulnerability_case/) | One version of a case: its advisory, its `VulnerabilityCaseState`, its `VulnerabilitySeverity`, whether it is exploited, the times of its reporting and its fix, and who changed it. A fix needs a failing test, a disclosure needs a fix, and the reporting times only exist for an exploited vulnerability (BR-F25-08, BR-F25-15) |
+| Record | `VulnerabilityNotice` | [`records/github/vulnerability_case/`](src/erp_models/records/github/vulnerability_case/) | One notice of a case, of a `VulnerabilityNoticeKind` for a `VulnerabilityNoticeAudience`. A deadline notice carries its `VulnerabilityDeadline` (`disclosure`, `early-warning`, `final-report` or `notification`) and its due time (UC-F25-22) |
+| Record | `GithubAdvisoryChange` | [`records/github/advisory/change.py`](src/erp_models/records/github/advisory/change.py) | What the service sends to move a private advisory to another `GithubAdvisoryState` |
+| Configuration | `VulnerabilityCaseConfig` | [`configuration/github/vulnerability_case_config/`](src/erp_models/configuration/github/vulnerability_case_config/) | The `cases_path` and `notices_path` of the JSON lines files, the disclosure delay in days and the deadline alerts (BR-F25-15). It is the `vulnerability_cases` section of `DevOpsConfig`, next to the request status section |
+| Request schema | `VulnerabilityCaseCreation` | [`schema/requests/github/vulnerability_case/creation.py`](src/erp_models/schema/requests/github/vulnerability_case/creation.py) | The body that opens a case: its advisory, severity, exploitation and author |
+| Request schema | `VulnerabilityCaseFix` | [`schema/requests/github/vulnerability_case/fix.py`](src/erp_models/schema/requests/github/vulnerability_case/fix.py) | The body that records a fix: its release, its release time and its failing test (BR-F25-08) |
+| Request schema | `VulnerabilityCaseChange` | [`schema/requests/github/vulnerability_case/change.py`](src/erp_models/schema/requests/github/vulnerability_case/change.py) | The body that changes the severity or the exploitation of a case, and no other field |
+| Request schema | `VulnerabilityCaseQuery` | [`schema/requests/github/vulnerability_case/query.py`](src/erp_models/schema/requests/github/vulnerability_case/query.py) | The filters of the list of cases (S-F25-L12): a free-text `view`, the state, severity, exploitation and advisory to keep, and the `cursor` and `limit` of the page |
+| Response schema | `VulnerabilityCaseItem` | [`schema/responses/github/vulnerability_case/item.py`](src/erp_models/schema/responses/github/vulnerability_case/item.py) | One case as the list shows it: the case itself, plus the dates the service computes for each deadline and whether it has passed |
+| Request enum | `ReadView.OPEN` | [`schema/requests/github/read/enums.py`](src/erp_models/schema/requests/github/read/enums.py) | The saved view `open` of a list (S-F25-L01 to S-F25-L03): the rows that are not finished |
+
+Each of these folders holds its own `exceptions/`, and the enums of a folder sit in its `enums.py`.
 
 ### Exceptions and error codes
 
@@ -247,9 +296,9 @@ Every `StrEnum` of a folder shares that folder's one `enums.py`, sorted by name,
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together,
 and a dashed edge a link graphify inferred rather than read. Its most connected nodes are `FrozenErpModel`,
-`SEInvalidModelException`, `DevOpsAgentRun`, `SEInvalidDevOpsAgentRunException`, `AuditEntry`, `PaidCall`, `CompanyId`,
-`Money`, `Triage` and `GithubAppConfig`. Its communities group the exceptions of each model, the devops records, the
-configuration sections, the catalogues and the events. The [graph report](.graphify/GRAPH_REPORT.md) lists every
+`SEInvalidModelException`, `DevOpsAgentRun`, `SEInvalidVulnerabilityCaseException`, `SEInvalidDevOpsAgentRunException`,
+`AuditEntry`, `PaidCall`, `CompanyId`, `YamlCatalog` and `DevOpsConfig`. Its communities group the exceptions of each
+model, the devops records, the vulnerability cases, the configuration sections, the catalogues and the events. The [graph report](.graphify/GRAPH_REPORT.md) lists every
 community.
 
 ```bash
@@ -279,7 +328,7 @@ backend/models/
 │   ├── paging/                          # cursor_page/ (CursorPage), list_page/ (ListPage), page_filter/ (PageFilter)
 │   ├── records/                         # one folder per domain: agent/, copy/, github/, platform/, request/, spend/, each with its entities' folders and exceptions/
 │   ├── schema/                          # budget_check/, health_status/, paid_call/, problem/, reservation/, settlement/
-│   │   ├── requests/                    # the request schemas, by domain: agent/, copy/, github/, platform/, request/
+│   │   ├── requests/                    # the request schemas, by domain: agent/, copy/, github/ (vulnerability_case/, read/), platform/, request/
 │   │   └── responses/                   # the response schemas, by domain: agent/, copy/, github/, platform/, request/, spend/
 │   ├── testing/                         # postgres/ (connection and server config), stand_in/ (answers), synthetic/ (catalogue, company, user)
 │   └── times/                           # utc_timestamp/ (UtcTimestamp)

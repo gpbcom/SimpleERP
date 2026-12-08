@@ -20,3 +20,7 @@ class SEDevOpsConfigInvalidStore(SEInvalidDevOpsConfigException):
 
 class SEDevOpsConfigInvalidTriageTargets(SEInvalidDevOpsConfigException):
     """Exception raised when an invalid ``triage_targets`` is provided."""
+
+
+class SEDevOpsConfigInvalidVulnerabilityCases(SEInvalidDevOpsConfigException):
+    """Exception raised when an invalid ``vulnerability_cases`` is provided."""
