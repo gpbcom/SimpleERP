@@ -70,7 +70,7 @@ which are planned again on the new style.
   `api/v1/routers/` any router that truly cannot be converted, with the reason in its docstring.
 - **A test of `tests/conventions/`** fails on a class that inherits from `ResourceRouter` outside `api/v1/routers/`, and
   on a router module that holds a class, and passes on the repository. `AGENT.md`'s Layout and File shape say the rule
-  from this decision, and T1.48 adds the test to `AGENT.md`'s Rules a test enforces and to
+  from this decision, and T1.48 adds the test to
   [the conventions page](../../../technical/architecture/conventions.md) once it exists.
 - **The OpenAPI document of `devops` is unchanged**, but for descriptions that follow a docstring, so
   `backend/devops/tests/api/openapi-before.json` is regenerated only for those.
