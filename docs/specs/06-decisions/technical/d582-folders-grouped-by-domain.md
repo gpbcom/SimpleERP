@@ -40,6 +40,7 @@ Option A: **the folders of the service, storage and models layers are grouped by
   `request/request_triage.py`.
 - **An entity folder may hold a `utils/` sub-folder** for a helper that is not a service class:
   `service/health_data_guard/health_data_guard.py` moves to `service/health_data_guard/utils/guard.py`.
+  [D586](d586-kebab-case-tags-and-api-mirrors-service.md) supersedes this example: the guard is in `service/platform/utils/guard.py`.
 - **`storage/` and `erp_models` mirror the same domain groups**: its `records/`, `schema/requests/`,
   `schema/responses/`, `configuration/` and `catalogs/` (for example `erp_models/records/github/user/ticket/ticket.py`).
 - **At most five Python files per folder** still holds (`AGENT.md`, "File shape").
@@ -94,6 +95,7 @@ into one folder: `backend/devops/src/erp_devops/api/v1/request`. Remove the `req
   `tests/api/v1/request/request/`, `status/` and `vote/`. A router is `api/v1/<entity>/<entity>.py`, or
   `api/v1/<domain>/<entity>.py` in a folder grouped by domain, and the routers' URL paths and class names do not
   change. `tests/conventions/` lists `api/v1/` of `devops` and its tests among the areas grouped by domain.
+  [D586](d586-kebab-case-tags-and-api-mirrors-service.md) aligns `api/v1/` on the folders and file names of `service/`.
 - Rules out: a file that repeats its folders' prefix (`request/request_triage.py`), and a flat row of entity folders
   in the service layer of `devops`.
 - **Assumptions**, the most conservative option where the owner did not say (TKT-8):

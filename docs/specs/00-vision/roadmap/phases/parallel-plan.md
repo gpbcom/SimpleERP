@@ -15,8 +15,8 @@ As of 8 Dec 2026: 65 of the 689 tickets are merged. The 624 software tickets lef
 | 2 tickets at once | 2 | full | 102 | 29 Apr 2027 | 77 % |
 | 3 tickets at once | 3 | full | 103 | 30 Apr 2027 | 76 % |
 | 4 tickets at once | 4 | full | 104 | 30 Apr 2027 | 76 % |
-| 4 at once, lighter review | 4 | halved off the security-critical code | 72 | 17 Mar 2027 | 55 % |
-| 6 at once, lighter review | 6 | halved off the security-critical code | 72 | 17 Mar 2027 | 55 % |
+| 4 at once, lighter review | 4 | halved off the security-critical code | 72 | 18 Mar 2027 | 55 % |
+| 6 at once, lighter review | 6 | halved off the security-critical code | 72 | 18 Mar 2027 | 55 % |
 | Roadmap plan, the phases' own dates | | | 27 months | 16 Mar 2029 | |
 
 ```mermaid
@@ -28,8 +28,8 @@ gantt
     2 tickets at once :k2, 2026-12-08, 2027-04-29
     3 tickets at once :k3, 2026-12-08, 2027-04-30
     4 tickets at once :k4, 2026-12-08, 2027-04-30
-    4 at once lighter review :k4_light, 2026-12-08, 2027-03-17
-    6 at once lighter review :k6_light, 2026-12-08, 2027-03-17
+    4 at once lighter review :k4_light, 2026-12-08, 2027-03-18
+    6 at once lighter review :k6_light, 2026-12-08, 2027-03-18
 ```
 
 With 4 tickets at once, every phase overlaps the others:

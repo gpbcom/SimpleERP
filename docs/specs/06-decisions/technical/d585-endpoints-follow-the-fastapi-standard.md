@@ -50,6 +50,7 @@ if it cannot be converted into standard FastAPI endpoints. Every endpoint follow
   else, and `api/v1/resource.py` stays only while one such class exists.
 - **The HTTP contract does not change.** Every path, method, role, status code, body, problem, summary, tag and
   `operationId` of the OpenAPI document stays as it is.
+  [D586](d586-kebab-case-tags-and-api-mirrors-service.md) then writes the tags in kebab case.
 
 ## Decided by
 
@@ -97,4 +98,4 @@ which are planned again on the new style.
 
 ---
 
-⬅️ [D584 No kind suffix in file names, in every layer](d584-no-kind-suffix-in-file-names.md) · ⬆️ [Up](README.md)
+⬅️ [D584 No kind suffix in file names, in every layer](d584-no-kind-suffix-in-file-names.md) · ⬆️ [Up](README.md) · ➡️ [D586 Kebab-case router tags, and `api/v1/` mirrors `service/`](d586-kebab-case-tags-and-api-mirrors-service.md)

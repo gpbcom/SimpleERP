@@ -706,8 +706,8 @@
     "T1.47"
    ],
    "external": [],
-   "area": "backend/devops, tests/conventions, docs, AGENT.md",
-   "size": "M"
+   "area": "backend/devops, backend/platform, tests/conventions, docs, AGENT.md",
+   "size": "L"
   },
   "T2.01": {
    "deps": [

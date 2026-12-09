@@ -46,6 +46,7 @@ The owner asked that the `_router` suffix go, and that the files be named the sa
   `api/v1/budget/budgets_router.py` becomes `api/v1/budget/budget.py`, `api/v1/request/requests.py` becomes
   `api/v1/request/request.py`, and `api/v1/resource_router.py` becomes `api/v1/resource.py`. A router module still holds
   its `router = APIRouter(...)` and the endpoints it decorates.
+  [D586](d586-kebab-case-tags-and-api-mirrors-service.md) puts a router at its service's path, `api/v1/spend/budget.py`.
 - **The other kinds drop the word, and their classes keep it**:
   `exception_handlers/run_problem_handler.py` holds `RunProblemHandler` as `exception_handlers/run_problem.py`;
   `company_context/company_context_middleware.py` holds `CompanyContextMiddleware` as `company_context/company_context.py`;
