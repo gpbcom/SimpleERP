@@ -165,6 +165,7 @@ class StartRule:
         merged: Optional[Set[str]] = None,
         finished: Optional[Set[str]] = None,
         starting: Optional[Set[str]] = None,
+        planning: Optional[Set[str]] = None,
     ) -> List[str]:
         """Return why a ticket may not start yet (TKT-16, TKT-30), one sentence each.
 
@@ -178,6 +179,8 @@ class StartRule:
                 harness-efficiency report is valid (TKT-30).
             starting (Optional[Set[str]]): The tickets whose ``ticket-run`` is live but not recorded as open yet, read
                 from the workflows' journals when not given.
+            planning (Optional[Set[str]]): The tickets whose ``ticket-plan`` run is live, read from the workflows'
+                journals when not given: a ticket planned again waits for its new plan (L-86).
 
         Returns:
             List[str]: The problems, none when the ticket may start.
@@ -192,6 +195,12 @@ class StartRule:
             merged = self.ledger.merged_tickets(main, ref) if merged is None else merged
             done = merged | self.ledger.finished_tickets(main, ref) if done is None else done
         found: List[str] = []
+        planning = self.workflows.planning_tickets(main) if planning is None else planning
+        if ticket in planning:
+            found.append(
+                f"A ticket-plan run is writing its plan again: wait for it to end, then approve the new plan of "
+                f"{ticket}."
+            )
         waiting = [dep for dep in self.graph_file.deps_of(tickets, ticket) if dep not in done]
         if waiting:
             found.append(

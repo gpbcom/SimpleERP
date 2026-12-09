@@ -7,7 +7,7 @@ import re
 import time
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import ClassVar, FrozenSet, List, Optional, Set
+from typing import ClassVar, FrozenSet, List, Optional, Set, Tuple
 
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
@@ -24,6 +24,8 @@ class LiveWorkflows:
         RETURN_TYPES (FrozenSet[str]): The events of one agent that has returned: its result, or its failure, which
             the workflow retries (L-62) and which does not end the run.
         JOURNAL_QUIET_S (int): The longest gap between two agents of a run.
+        LAST_STEPS (Tuple[str, ...]): The labels, up to the ticket ID, of the last step of a workflow: once it has
+            returned with every other agent, the run has done its work.
         RUN_STALLED_S (int): How long a run may leave its files untouched before it counts as killed.
         CALL_DEFAULT_S (int): How long a tool call may last when it names no ``timeout``: the Bash tool's default.
         CALL_MAX_S (int): The longest a tool call may last: the ceiling of the Bash tool's ``timeout``.
@@ -48,6 +50,9 @@ class LiveWorkflows:
           minutes, counted as killed: the progress report showed no live run while T1.45 verified (2026-12-03,
           TKT-9). A run therefore stays live while an agent it started waits on a tool call still within its
           ``timeout``, read from the last line of the agent's transcript (``stalled``).
+        - **A ``ticket-plan`` run has done its work once its last step returned** (L-85): its journal has no end
+          event, so it stayed live for 90 more seconds, its ticket ``planning``, and ``tickets.py approve`` approved
+          nothing and printed nothing right after T1.49's plan was written (2026-12-09, TKT-20).
     """
 
     PLAN_WORKFLOW: ClassVar[str] = "ticket-plan"
@@ -55,6 +60,7 @@ class LiveWorkflows:
     JOURNAL_TYPES: ClassVar[FrozenSet[str]] = frozenset({"launched", "started", "result"})
     RETURN_TYPES: ClassVar[FrozenSet[str]] = frozenset({"result", "failed"})
     JOURNAL_QUIET_S: ClassVar[int] = 90
+    LAST_STEPS: ClassVar[Tuple[str, ...]] = ("check PLAN.md ",)
     RUN_STALLED_S: ClassVar[int] = 20 * 60
     CALL_DEFAULT_S: ClassVar[int] = 2 * 60
     CALL_MAX_S: ClassVar[int] = 2 * 60 * 60
@@ -95,6 +101,23 @@ class LiveWorkflows:
                 self.logger.debug("Skipped a journal line being written in %s.", journal.parent.name)
                 continue
         return events
+
+    def _did_last_step(self, events: List[JsonTypes.Object], returned: Set[str]) -> bool:
+        """Return whether a run's last step, one of ``LAST_STEPS``, has returned.
+
+        Args:
+            events (List[JsonTypes.Object]): The events of the run's journal.
+            returned (Set[str]): The keys of the agents that returned.
+
+        Returns:
+            bool: True when an agent labelled with one of ``LAST_STEPS`` returned.
+        """
+        return any(
+            event.get("type") == "started"
+            and str(event.get("key")) in returned
+            and str(event.get("label", "")).startswith(self.LAST_STEPS)
+            for event in events
+        )
 
     def _call_timeout_s(self, run: Path, agent_id: str) -> float:
         """Return how long the tool call an agent of the run waits on may last.
@@ -201,6 +224,9 @@ class LiveWorkflows:
             self.logger.debug("Run %s has an end event.", run.name)
             return None
         returned = {str(event.get("key")) for event in events if event.get("type") in self.RETURN_TYPES}
+        if started <= returned and self._did_last_step(events, returned):
+            self.logger.debug("Run %s returned its last step.", run.name)
+            return None
         if started <= returned and quiet_s > self.JOURNAL_QUIET_S:
             self.logger.debug("Run %s is between two agents for too long.", run.name)
             return None

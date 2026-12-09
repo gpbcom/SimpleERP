@@ -169,11 +169,13 @@ def plan_run(
     age_s: float,
     workflow: str = "ticket-plan",
     by_path: bool = False,
+    last_step: str = "",
 ) -> None:
     """Write the transcripts of a ticket workflow run (``ticket-plan`` or ``ticket-run``), as Claude Code keeps them.
 
     A run started by its script path (``by_path``) has no copy of its script: its workflow is read from the phase its
-    journal names, against the repository's ``.claude/workflows/``, copied into ``main``."""
+    journal names, against the repository's ``.claude/workflows/``, copied into ``main``. A ``last_step`` adds that
+    step, returned, after the planner: ``check PLAN.md`` is the last step of a ``ticket-plan`` run."""
     session = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(main.resolve())) / "session"
     run_id = f"wf_{workflow}"
     if by_path:
@@ -194,6 +196,9 @@ def plan_run(
     ]
     if returned:
         events.append({"type": "result", "key": "k1", "result": {}})
+    if last_step:
+        events.append({"type": "started", "key": "k2", "label": f"{last_step} {ticket}", "phase": phase})
+        events.append({"type": "result", "key": "k2", "result": {}})
     journal = run / "journal.jsonl"
     journal.write_text("\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8")
     moment = time.time() - age_s

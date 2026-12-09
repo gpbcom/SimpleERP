@@ -84,6 +84,8 @@ happened, so that each problem is closed once and never met twice
 | [L-82](#l-82) | 2026-12-09 | no agent was told its turn limit, so none could hand off its work before it | 🟢 Closed |
 | [L-83](#l-83) | 2026-12-09 | each role's effort level was carried over from the previous models, with no way to measure a change | 🟢 Closed |
 | [L-84](#l-84) | 2026-12-09 | the CI agent routes set no effort level, and no run report said which one ran | 🟢 Closed |
+| [L-85](#l-85) | 2026-12-09 | tickets.py approve printed nothing right after a plan was written | 🟢 Closed |
+| [L-86](#l-86) | 2026-12-09 | a ticket planned again showed as approved, and the watch ended during its planning | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -946,3 +948,36 @@ happened, so that each problem is closed once and never met twice
   used it yet (tests/ci/agent_run_report/test_agent_run_report.py).
 - **Test:** `tests/ci/workflows/agent/test_agent_effort.py`
 - **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-85"></a>L-85: tickets.py approve printed nothing right after a plan was written
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.49, 2026-12-09
+- **What happened:** The ticket-plan run of T1.49 wrote and checked PLAN.md, and the approval ran at once: tickets.py
+  approve T1.49 printed nothing, approved nothing and exited 0. A second try a minute later did the same, and only a
+  third, 90 seconds after the run's last agent returned, approved the plan.
+- **Cause:** A finished workflow writes no end event in its journal, so LiveWorkflows kept the run live until its
+  journal had been quiet for 90 seconds. Meanwhile the ticket's state was planning, and PlanApprovals.awaiting left it
+  out without a word.
+- **Fix:** A ticket-plan run has done its work once its last step, check PLAN.md, has returned with every other agent
+  (LiveWorkflows.LAST_STEPS), so approve works at once. approve prints one line for every ticket of the group not done:
+  approved now, already approved, still being written, or no plan yet, and exits 1 when a plan is still being written,
+  has no plan or fails its check.
+- **Test:** `tests/harness/tickets/group/test_live_plan_runs.py`
+- **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)
+
+### <a id="l-86"></a>L-86: a ticket planned again showed as approved, and the watch ended during its planning
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.29, 2026-12-09
+- **What happened:** T1.29, T1.30 and T1.31 were planned again under D585 to D587 while their old plans were approved.
+  tickets.py watch showed them as approved, not as plans being written, and once T1.30 and T1.31 were done it ended with
+  every ticket waiting for the person while T1.29's planner still worked.
+- **Cause:** TicketGroups.rows made a ticket planning only when it had no plan or a plan awaiting approval. A
+  ticket-plan run rewrites PLAN.md only at its Write step, so the old approved plan was read until then, and an approved
+  ticket held by the start rule does not keep a watch going.
+- **Fix:** A live ticket-plan run makes its ticket planning whatever its old plan says, so the watch goes on and next
+  lists it nowhere. The start rule (tickets.py check) refuses a ticket whose ticket-plan run is live: wait for it to
+  end, then approve the new plan.
+- **Test:** `tests/harness/tickets/group/test_live_plan_runs.py`
+- **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)
