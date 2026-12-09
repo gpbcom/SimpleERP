@@ -226,7 +226,7 @@ class TestAppFactory:
 
     def test_every_endpoint_function_is_a_coroutine_function(self) -> None:
         routes = self.endpoint_routes(self.built())
-        assert len(routes) == 43
+        assert len(routes) == 49
         assert all(iscoroutinefunction(route.endpoint) for route in routes)
 
     def test_create_returns_a_fastapi_application(self, monkeypatch: pytest.MonkeyPatch) -> None:

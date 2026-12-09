@@ -28,6 +28,8 @@ from erp_devops.service.github.exceptions import (
 )
 from erp_devops.service.request.exceptions import (
     SERequestStatusFactoryOfferRefusedError,
+    SERequestStatusNotShippedError,
+    SERequestStatusOfferChoiceMadeError,
     SERequestStatusReasonMissingError,
     SERequestStatusTransitionError,
     SERequestStatusUnknownRequestError,
@@ -47,9 +49,13 @@ from erp_models.schema.requests.github.vulnerability_case.exceptions import (
     SEInvalidVulnerabilityCaseFixException,
     SEInvalidVulnerabilityCaseQueryException,
 )
+from erp_models.schema.requests.request.comment_posting.exceptions import SEInvalidCommentPostingException
 from erp_models.schema.requests.request.github_event.exceptions import SEInvalidGithubRequestEventException
+from erp_models.schema.requests.request.offer_choosing.exceptions import SEInvalidOfferChoosingException
+from erp_models.schema.requests.request.rating_giving.exceptions import SEInvalidRatingGivingException
 from erp_models.schema.requests.request.status_query.exceptions import SEInvalidRequestStatusQueryException
 from erp_models.schema.requests.request.vote_casting.exceptions import SEInvalidVoteCastingException
+from erp_models.schema.requests.request.vote_query.exceptions import SEInvalidRequestVoteQueryException
 
 
 class RunProblemHandler(OperationProblemHandler):
@@ -62,6 +68,8 @@ class RunProblemHandler(OperationProblemHandler):
             operations' and the 409 of a run recorded twice, the 404, 409 and 502 of a copy,
             the 404, 409 and 422 of a request status and of a vote, the 404, 409 and 502 of a vulnerability case.
         FIELDS (ClassVar[Dict[type, List[str]]]): The fields at fault that the answer of a conflict names.
+        UNNAMED_BODIES (ClassVar[Tuple[str, ...]]): The models of a customer body, whose ``ValidationError`` names no
+            field in its answer.
         INVALID_REQUESTS (ClassVar[Tuple[type, ...]]): The errors of an invalid request, the operations' and those of
             a run, a read and a refresh, whose answer names the fields at fault.
 
@@ -94,6 +102,8 @@ class RunProblemHandler(OperationProblemHandler):
         SERequestStatusUnknownRequestError: (ProblemHandler.REQUEST_CODE, 404),
         SERequestStatusTransitionError: (ProblemHandler.REQUEST_CODE, 409),
         SERequestStatusFactoryOfferRefusedError: (ProblemHandler.REQUEST_CODE, 409),
+        SERequestStatusNotShippedError: (ProblemHandler.REQUEST_CODE, 409),
+        SERequestStatusOfferChoiceMadeError: (ProblemHandler.REQUEST_CODE, 409),
         SERequestStatusReasonMissingError: (ProblemHandler.REQUEST_CODE, 422),
         SERequestVoteDuplicateError: (ProblemHandler.REQUEST_CODE, 409),
         SERequestVoteNotPublicError: (ProblemHandler.REQUEST_CODE, 409),
@@ -110,6 +120,7 @@ class RunProblemHandler(OperationProblemHandler):
         SEDevOpsAgentRunDuplicateError: ["run_id"],
         SECopyRunBoundToAnotherCompanyError: ["company_id"],
     }
+    UNNAMED_BODIES: ClassVar[Tuple[str, ...]] = ("CommentPosting", "OfferChoosing", "RatingGiving")
     INVALID_REQUESTS: ClassVar[Tuple[type, ...]] = (
         *OperationProblemHandler.INVALID_REQUESTS,
         ValidationError,
@@ -118,6 +129,10 @@ class RunProblemHandler(OperationProblemHandler):
         SEInvalidVulnerabilityCaseChangeException,
         SEInvalidVulnerabilityCaseFixException,
         SEInvalidVulnerabilityCaseQueryException,
+        SEInvalidCommentPostingException,
+        SEInvalidRatingGivingException,
+        SEInvalidOfferChoosingException,
+        SEInvalidRequestVoteQueryException,
     )
 
     ############################
@@ -144,6 +159,9 @@ class RunProblemHandler(OperationProblemHandler):
         Returns:
             List[str]: The names of the fields, sorted, with no value, and none for another error.
         """
+        if isinstance(error, ValidationError) and error.title in self.UNNAMED_BODIES:
+            self.logger.debug("Named no field of a refused customer body.")
+            return []
         if isinstance(error, ValidationError):
             names = {str(item["loc"][0]) for item in error.errors() if item["loc"]}
             self.logger.debug("Named %d fields of a validation error.", len(names))

@@ -25,8 +25,8 @@ from erp_devops.api.v1.devops_agent.devops_agent import router as devops_agent_r
 from erp_devops.api.v1.health.health import router as health_router
 from erp_devops.api.v1.quality.quality import QualityRouter
 from erp_devops.api.v1.request.request import router as requests_router
-from erp_devops.api.v1.request.status import RequestStatusRouter
-from erp_devops.api.v1.request.vote import RequestVoteRouter
+from erp_devops.api.v1.request.status import router as status_router
+from erp_devops.api.v1.request.vote import router as vote_router
 from erp_devops.api.v1.user_feature.user_feature import router as user_features_router
 from erp_devops.api.v1.user_ticket.user_ticket import router as user_tickets_router
 from erp_devops.api.v1.vulnerability_case.vulnerability_case import VulnerabilityCaseRouter
@@ -74,8 +74,8 @@ class AppFactory:
           never listens.
         - The services are built once, here, and stored on ``app.state``: the providers of
           ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
-        - The status and vote services are passed to their routers and not stored on ``app.state``, because only
-          those two routers use them.
+        - The status and vote services are stored on ``app.state`` like the others, the vote service built on the
+          status service.
         - **The lifespan is set on the router after every router is included**, because ``include_router`` wraps it
           in a merged lifespan, so that ``app.router.lifespan_context`` is the ``AppLifespan`` itself.
         - **One ``ToolRunner`` over the application serves the assistant MCP server and the A2A agent**, mounted at
@@ -228,9 +228,10 @@ class AppFactory:
             update={"notice_catalog_path": str(self._locate(Path(self.config.request_status.notice_catalog_path)))}
         )
         statuses = RequestStatusService(request_status, intake)
-        votes = RequestVoteService(request_status, intake, statuses=statuses)
-        application.include_router(RequestStatusRouter(statuses).router)
-        application.include_router(RequestVoteRouter(votes).router)
+        application.state.request_status_service = statuses
+        application.state.request_vote_service = RequestVoteService(request_status, intake, statuses=statuses)
+        application.include_router(status_router)
+        application.include_router(vote_router)
         application.include_router(VulnerabilityCaseRouter(cases).router)
         catalog = AssistantToolCatalog.load(sanitiser_path.parent / self.ASSISTANT_TOOLS_FILE)
         runner = ToolRunner(application, catalog)

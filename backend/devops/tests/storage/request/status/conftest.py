@@ -7,9 +7,13 @@ from typing import Callable, Optional
 import pytest
 
 from erp_devops.storage.request.status import RequestStatusRepository
+from erp_models.records.request.comment.comment import RequestComment
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.records.request.notice.notice import RequestNotice
+from erp_models.records.request.offer_choice.enums import OfferChoice
+from erp_models.records.request.offer_choice.offer_choice import RequestOfferChoice
+from erp_models.records.request.rating.rating import RequestRating
 from erp_models.records.request.status import RequestStatus
 from erp_models.records.request.webhook.webhook import RequestWebhook
 
@@ -34,6 +38,78 @@ def webhooks_path(tmp_path: Path) -> Path:
 @pytest.fixture
 def repository(statuses_path: Path, notices_path: Path, webhooks_path: Path) -> RequestStatusRepository:
     return RequestStatusRepository(statuses_path, notices_path, webhooks_path)
+
+
+@pytest.fixture
+def comments_path(tmp_path: Path) -> Path:
+    return tmp_path / "comments.jsonl"
+
+
+@pytest.fixture
+def ratings_path(tmp_path: Path) -> Path:
+    return tmp_path / "ratings.jsonl"
+
+
+@pytest.fixture
+def offer_choices_path(tmp_path: Path) -> Path:
+    return tmp_path / "offer-choices.jsonl"
+
+
+@pytest.fixture
+def customer_repository(
+    statuses_path: Path,
+    notices_path: Path,
+    webhooks_path: Path,
+    comments_path: Path,
+    ratings_path: Path,
+    offer_choices_path: Path,
+) -> RequestStatusRepository:
+    return RequestStatusRepository(
+        statuses_path,
+        notices_path,
+        webhooks_path,
+        comments_path=comments_path,
+        ratings_path=ratings_path,
+        offer_choices_path=offer_choices_path,
+    )
+
+
+def build_comment(
+    request: int = 7, company: str = "company-secret-1", minute: int = 0, text: str = "Any news?"
+) -> RequestComment:
+    return RequestComment(request=request, company=company, text=text, created_at=START + timedelta(minutes=minute))
+
+
+@pytest.fixture
+def a_comment() -> Callable[..., RequestComment]:
+    return build_comment
+
+
+def build_rating(
+    request: int = 7, company: str = "company-secret-1", minute: int = 0, rating: int = 4
+) -> RequestRating:
+    return RequestRating(request=request, company=company, rating=rating, rated_at=START + timedelta(minutes=minute))
+
+
+@pytest.fixture
+def a_rating() -> Callable[..., RequestRating]:
+    return build_rating
+
+
+def build_offer_choice(
+    request: int = 7,
+    company: str = "company-secret-1",
+    minute: int = 0,
+    choice: OfferChoice = OfferChoice.ACCEPTED,
+) -> RequestOfferChoice:
+    return RequestOfferChoice(
+        request=request, company=company, choice=choice, chosen_at=START + timedelta(minutes=minute)
+    )
+
+
+@pytest.fixture
+def an_offer_choice() -> Callable[..., RequestOfferChoice]:
+    return build_offer_choice
 
 
 def build_status(

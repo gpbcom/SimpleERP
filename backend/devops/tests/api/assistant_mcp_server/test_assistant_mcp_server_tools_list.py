@@ -18,6 +18,9 @@ READ_TOOLS = {
     "request-status-list",
     "request-status-get",
     "request-vote-list",
+    "request-comment-list",
+    "request-factory-offer-get",
+    "request-vote-company-list",
 }
 
 

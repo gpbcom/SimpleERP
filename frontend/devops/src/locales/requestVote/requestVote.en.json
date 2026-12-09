@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "publicRequests": "Public requests",
+    "votes": "Votes"
+  },
+  "publicRequests": {
+    "title": "Public requests",
+    "subtitle": "Declined requests, anonymised, open to votes",
+    "column": {
+      "request": "Request",
+      "status": "Status",
+      "reason": "Reason",
+      "votes": "Votes"
+    },
+    "status": {
+      "received": "Received",
+      "studied": "Studied",
+      "planned": "Planned",
+      "shipped": "Shipped",
+      "declined": "Declined"
+    },
+    "action": {
+      "vote": "Vote",
+      "withdraw": "Withdraw"
+    },
+    "vote": {
+      "counted": "Your vote is counted",
+      "withdrawn": "Your vote is withdrawn"
+    },
+    "empty": "No public request yet",
+    "readOnly": "Read only: Employees read only",
+    "loading": "Loading the public requests",
+    "offline": "Statuses last loaded stay readable. Every action is disabled until the connection is back.",
+    "error": {
+      "title": "The public requests cannot be loaded",
+      "why": "The service did not answer.",
+      "retry": "Try again",
+      "reference": "Reference"
+    }
+  },
+  "votes": {
+    "title": "Votes",
+    "kpi": {
+      "count": "Votes",
+      "newThisMonth": "new this month"
+    },
+    "facet": {
+      "state": "State",
+      "request": "Request",
+      "company": "Company"
+    },
+    "column": {
+      "request": "Request",
+      "state": "State",
+      "company": "Company",
+      "date": "Date"
+    },
+    "state": {
+      "counted": "Counted",
+      "withdrawn": "Withdrawn"
+    },
+    "view": {
+      "openCounted": "Open and counted"
+    },
+    "empty": "No vote yet"
+  }
+}

@@ -36,3 +36,15 @@ class SERequestStatusConfigInvalidVotesPath(SEInvalidRequestStatusConfigExceptio
 
 class SERequestStatusConfigInvalidWebhooksPath(SEInvalidRequestStatusConfigException):
     """Exception raised when an invalid ``webhooks_path`` is provided."""
+
+
+class SERequestStatusConfigInvalidCommentsPath(SEInvalidRequestStatusConfigException):
+    """Exception raised when an invalid ``comments_path`` is provided."""
+
+
+class SERequestStatusConfigInvalidOfferChoicesPath(SEInvalidRequestStatusConfigException):
+    """Exception raised when an invalid ``offer_choices_path`` is provided."""
+
+
+class SERequestStatusConfigInvalidRatingsPath(SEInvalidRequestStatusConfigException):
+    """Exception raised when an invalid ``ratings_path`` is provided."""

@@ -206,6 +206,36 @@ tools:
     path: /v1/vulnerability-cases/{advisory}/disclosure
     roles: [maintainer]
     effect: write
+  - name: request-comment-list
+    method: GET
+    path: /v1/request-statuses/{request_id}/comments
+    roles: [owner, administrator]
+    effect: read
+  - name: request-comment-add
+    method: POST
+    path: /v1/request-statuses/{request_id}/comments
+    roles: [owner, administrator]
+    effect: write
+  - name: request-rating-give
+    method: PUT
+    path: /v1/request-statuses/{request_id}/rating
+    roles: [owner]
+    effect: write
+  - name: request-factory-offer-get
+    method: GET
+    path: /v1/request-statuses/{request_id}/factory-offer
+    roles: [owner, administrator]
+    effect: read
+  - name: request-factory-offer-choose
+    method: POST
+    path: /v1/request-statuses/{request_id}/factory-offer/choice
+    roles: [owner]
+    effect: write
+  - name: request-vote-company-list
+    method: GET
+    path: /v1/request-votes
+    roles: [owner, administrator]
+    effect: read
 excluded:
   - GET /v1/health
   - POST /v1/request-statuses/github-events

@@ -8,8 +8,11 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, m
 
 # First-party imports
 from erp_models.configuration.request.status_config.exceptions import (
+    SERequestStatusConfigInvalidCommentsPath,
     SERequestStatusConfigInvalidNoticeCatalogPath,
     SERequestStatusConfigInvalidNoticesPath,
+    SERequestStatusConfigInvalidOfferChoicesPath,
+    SERequestStatusConfigInvalidRatingsPath,
     SERequestStatusConfigInvalidStatusesPath,
     SERequestStatusConfigInvalidStudiedLabel,
     SERequestStatusConfigInvalidVotesPath,
@@ -32,11 +35,14 @@ class RequestStatusConfig(BaseModel):
         notices_path (str): The file the notices are written to.
         webhooks_path (str): The file the webhooks are written to.
         votes_path (str): The file the votes are written to.
+        comments_path (str): The file the comments are written to.
+        ratings_path (str): The file the ratings are written to.
+        offer_choices_path (str): The file the offer choices are written to.
         notice_catalog_path (str): The catalogue of the notice texts.
 
     Notes:
         - The paths are relative to the working folder of the service.
-        - **The four ``.jsonl`` paths must differ**, or two stores would write to the same file.
+        - **The seven ``.jsonl`` paths must differ**, or two stores would write to the same file.
     """
 
     VOTE_THRESHOLD_MIN: ClassVar[int] = 1
@@ -55,6 +61,13 @@ class RequestStatusConfig(BaseModel):
         default="data/request-webhooks.jsonl", description="The file the webhooks are written to."
     )
     votes_path: str = Field(default="data/request-votes.jsonl", description="The file the votes are written to.")
+    comments_path: str = Field(
+        default="data/request-comments.jsonl", description="The file the comments are written to."
+    )
+    ratings_path: str = Field(default="data/request-ratings.jsonl", description="The file the ratings are written to.")
+    offer_choices_path: str = Field(
+        default="data/request-offer-choices.jsonl", description="The file the offer choices are written to."
+    )
     notice_catalog_path: str = Field(
         default="conf/catalogs/request-notices.yaml", description="The catalogue of the notice texts."
     )
@@ -191,6 +204,72 @@ class RequestStatusConfig(BaseModel):
             )
         return value.strip()
 
+    @field_validator("comments_path", mode="before")
+    def validate_comments_path(cls, value: JsonValue) -> JsonValue:
+        """Validate ``comments_path``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The stripped text, or the default when it is ``None``.
+
+        Raises:
+            SERequestStatusConfigInvalidCommentsPath: When it is not a non-empty text ending in ``.jsonl``.
+        """
+        if value is None:
+            return cls.model_fields["comments_path"].get_default(call_default_factory=True)
+        if not isinstance(value, str) or not value.strip().endswith(cls.SUFFIX):
+            raise SERequestStatusConfigInvalidCommentsPath(
+                f"Invalid comments_path: {value!r}. "  # noqa: E501
+                f"Must be a non-empty text ending in {cls.SUFFIX!r}."
+            )
+        return value.strip()
+
+    @field_validator("ratings_path", mode="before")
+    def validate_ratings_path(cls, value: JsonValue) -> JsonValue:
+        """Validate ``ratings_path``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The stripped text, or the default when it is ``None``.
+
+        Raises:
+            SERequestStatusConfigInvalidRatingsPath: When it is not a non-empty text ending in ``.jsonl``.
+        """
+        if value is None:
+            return cls.model_fields["ratings_path"].get_default(call_default_factory=True)
+        if not isinstance(value, str) or not value.strip().endswith(cls.SUFFIX):
+            raise SERequestStatusConfigInvalidRatingsPath(
+                f"Invalid ratings_path: {value!r}. "  # noqa: E501
+                f"Must be a non-empty text ending in {cls.SUFFIX!r}."
+            )
+        return value.strip()
+
+    @field_validator("offer_choices_path", mode="before")
+    def validate_offer_choices_path(cls, value: JsonValue) -> JsonValue:
+        """Validate ``offer_choices_path``.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The stripped text, or the default when it is ``None``.
+
+        Raises:
+            SERequestStatusConfigInvalidOfferChoicesPath: When it is not a non-empty text ending in ``.jsonl``.
+        """
+        if value is None:
+            return cls.model_fields["offer_choices_path"].get_default(call_default_factory=True)
+        if not isinstance(value, str) or not value.strip().endswith(cls.SUFFIX):
+            raise SERequestStatusConfigInvalidOfferChoicesPath(
+                f"Invalid offer_choices_path: {value!r}. "  # noqa: E501
+                f"Must be a non-empty text ending in {cls.SUFFIX!r}."
+            )
+        return value.strip()
+
     @field_validator("notice_catalog_path", mode="before")
     def validate_notice_catalog_path(cls, value: JsonValue) -> JsonValue:
         """Validate ``notice_catalog_path``.
@@ -215,7 +294,7 @@ class RequestStatusConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_distinct_paths(self) -> RequestStatusConfig:
-        """Validate that the four ``.jsonl`` paths are distinct.
+        """Validate that the seven ``.jsonl`` paths are distinct.
 
         Returns:
             RequestStatusConfig: This model.
@@ -224,6 +303,9 @@ class RequestStatusConfig(BaseModel):
             SERequestStatusConfigInvalidNoticesPath: When it equals ``statuses_path``.
             SERequestStatusConfigInvalidWebhooksPath: When it equals an earlier path.
             SERequestStatusConfigInvalidVotesPath: When it equals an earlier path.
+            SERequestStatusConfigInvalidCommentsPath: When it equals an earlier path.
+            SERequestStatusConfigInvalidRatingsPath: When it equals an earlier path.
+            SERequestStatusConfigInvalidOfferChoicesPath: When it equals an earlier path.
         """
         if self.notices_path == self.statuses_path:
             raise SERequestStatusConfigInvalidNoticesPath(
@@ -238,6 +320,22 @@ class RequestStatusConfig(BaseModel):
         if self.votes_path in (self.statuses_path, self.notices_path, self.webhooks_path):
             raise SERequestStatusConfigInvalidVotesPath(
                 f"Invalid votes_path: {self.votes_path!r}. "  # noqa: E501
+                "Must differ from the other paths."
+            )
+        earlier = (self.statuses_path, self.notices_path, self.webhooks_path, self.votes_path)
+        if self.comments_path in earlier:
+            raise SERequestStatusConfigInvalidCommentsPath(
+                f"Invalid comments_path: {self.comments_path!r}. "  # noqa: E501
+                "Must differ from the other paths."
+            )
+        if self.ratings_path in (*earlier, self.comments_path):
+            raise SERequestStatusConfigInvalidRatingsPath(
+                f"Invalid ratings_path: {self.ratings_path!r}. "  # noqa: E501
+                "Must differ from the other paths."
+            )
+        if self.offer_choices_path in (*earlier, self.comments_path, self.ratings_path):
+            raise SERequestStatusConfigInvalidOfferChoicesPath(
+                f"Invalid offer_choices_path: {self.offer_choices_path!r}. "  # noqa: E501
                 "Must differ from the other paths."
             )
         return self

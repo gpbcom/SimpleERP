@@ -1,0 +1,24 @@
+{
+  "customOffer": {
+    "title": "Offre sur mesure",
+    "aiDisclosed": "Cette offre a été écrite avec l’aide de l’IA.",
+    "noPrice": "Aucun prix n’est affiché ici : la fabrique de fonctionnalités donne son prix quand il existe.",
+    "active": "Active",
+    "none": "Aucune offre pour le moment",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "accepted": "Acceptée : votre choix est enregistré pour la fabrique de fonctionnalités.",
+    "declined": "Refusée : la demande reste publique sous forme de vote.",
+    "publicLink": "Voir les demandes publiques",
+    "makeOffer": "Faire une offre",
+    "readOnly": "Lecture seule : le propriétaire choisit",
+    "loading": "Chargement de l’offre",
+    "offline": "Toute action est désactivée jusqu’au retour de la connexion.",
+    "error": {
+      "title": "L’offre ne peut pas être chargée",
+      "why": "Le service n’a pas répondu.",
+      "retry": "Réessayer",
+      "reference": "Référence"
+    }
+  }
+}

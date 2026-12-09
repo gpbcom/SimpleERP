@@ -244,6 +244,71 @@
         "title": "DevOpsAgentRight",
         "type": "object"
       },
+      "FactoryOffer": {
+        "additionalProperties": false,
+        "description": "The feature-factory offer as the owner reads it (UC-F25-16, S-F25-16).\n\nAttributes:\n    model_config (ConfigDict): Unknown keys are refused and the model is frozen.\n    REQUEST_MIN (int): The smallest request number.\n    request (int): The number of the request.\n    text (str): The offer in plain words, with the AI disclosed.\n    offered_at (datetime): When the offer was made, timezone-aware.\n    factory_link (Optional[str]): The link to the factory, none until F19 exists.\n    choice (Optional[OfferChoice]): The owner's choice, if made.\n    chosen_at (Optional[datetime]): When the owner chose, if made.\n\nNotes:\n    - It holds no price: the priced offer of F19 is in P11.",
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfferChoice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The owner's choice, if made."
+          },
+          "chosen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the owner chose, if made.",
+            "title": "Chosen At"
+          },
+          "factory_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The link to the factory, none until F19 exists.",
+            "title": "Factory Link"
+          },
+          "offered_at": {
+            "description": "When the offer was made, timezone-aware.",
+            "format": "date-time",
+            "title": "Offered At",
+            "type": "string"
+          },
+          "request": {
+            "description": "The number of the request.",
+            "title": "Request",
+            "type": "integer"
+          },
+          "text": {
+            "description": "The offer in plain words, with the AI disclosed.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request",
+          "text",
+          "offered_at"
+        ],
+        "title": "FactoryOffer",
+        "type": "object"
+      },
       "FeatureState": {
         "description": "The state of a USER feature (E-F25-02).\n\nAttributes:\n    ACTIVE (str): The feature is active, the only state of the entity.",
         "enum": [
@@ -447,6 +512,50 @@
         "title": "MaskedScreenshot",
         "type": "object"
       },
+      "OfferChoice": {
+        "description": "The owner's choice on the feature-factory offer (BR-F25-10).\n\nAttributes:\n    ACCEPTED (str): The owner accepts the offer.\n    DECLINED (str): The owner declines the offer.",
+        "enum": [
+          "accepted",
+          "declined"
+        ],
+        "title": "OfferChoice",
+        "type": "string"
+      },
+      "RequestComment": {
+        "additionalProperties": false,
+        "description": "One comment a company left on one request (UC-F25-14).\n\nAttributes:\n    REQUEST_MIN (int): The smallest request number.\n    TEXT_MAX (int): The most characters a comment holds.\n    model_config (ConfigDict): Unknown keys are refused and the model is frozen.\n    request (int): The number of the request.\n    company (str): The commenting company.\n    text (str): The comment.\n    created_at (datetime): When the comment was left, timezone-aware.",
+        "properties": {
+          "company": {
+            "description": "The commenting company.",
+            "title": "Company",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When the comment was left, timezone-aware.",
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "request": {
+            "description": "The number of the request.",
+            "title": "Request",
+            "type": "integer"
+          },
+          "text": {
+            "description": "The comment.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request",
+          "company",
+          "text",
+          "created_at"
+        ],
+        "title": "RequestComment",
+        "type": "object"
+      },
       "RequestItem": {
         "additionalProperties": false,
         "description": "One bug or feature request of the list and of its read by reference (E-F25-01).\n\nAttributes:\n    ISSUE_MIN (int): The smallest ``issue``.\n    STATES (Tuple[str, ...]): The lifecycle states of the list (E-F25-01).\n    CASE_STATES (Tuple[str, ...]): The states of a security case (E-F25-12).\n    reference (str): The reference of the intake receipt.\n    company (str): The customer company that sent the request.\n    reporter (str): The person who reported it.\n    kind (RequestKind): Whether it is a bug or a feature.\n    text (Optional[str]): What the customer wrote, null for a private request.\n    status (RequestState): Where the request stands, in plain words (BR-F25-09).\n    state (str): The lifecycle state of the list, ``Active`` for a request that is open.\n    private (bool): Whether it is a security report, kept private (BR-F25-12).\n    issue (Optional[int]): The number of its USER feature issue, null for a private request.\n    examples (List[str]): The examples the customer gave, empty for a private request.\n    case_state (Optional[str]): The state of its security case, ``reported`` for a private request, else null.\n\nNotes:\n    - **A private request holds no text, no issue and no example**: a security report is never listed or read in\n      full (BR-F25-12).\n    - The console filters and badges the list on ``state``, ``examples`` and ``case_state``: the keys of this model\n      are the keys the console reads, so a field added here is added to its stand-ins too.",
@@ -550,6 +659,41 @@
         "title": "RequestKind",
         "type": "string"
       },
+      "RequestRating": {
+        "additionalProperties": false,
+        "description": "One company's rating of one shipped request (UC-F25-15).\n\nAttributes:\n    REQUEST_MIN (int): The smallest request number.\n    RATING_MIN (int): The lowest rating.\n    RATING_MAX (int): The highest rating.\n    model_config (ConfigDict): Unknown keys are refused and the model is frozen.\n    request (int): The number of the request.\n    company (str): The rating company.\n    rating (int): The rating given.\n    rated_at (datetime): When the rating was given, timezone-aware.",
+        "properties": {
+          "company": {
+            "description": "The rating company.",
+            "title": "Company",
+            "type": "string"
+          },
+          "rated_at": {
+            "description": "When the rating was given, timezone-aware.",
+            "format": "date-time",
+            "title": "Rated At",
+            "type": "string"
+          },
+          "rating": {
+            "description": "The rating given.",
+            "title": "Rating",
+            "type": "integer"
+          },
+          "request": {
+            "description": "The number of the request.",
+            "title": "Request",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request",
+          "company",
+          "rating",
+          "rated_at"
+        ],
+        "title": "RequestRating",
+        "type": "object"
+      },
       "RequestState": {
         "description": "Where a customer's request stands, in words the customer reads (BR-F25-09).\n\nAttributes:\n    RECEIVED (str): The request has been received.\n    STUDIED (str): The request has been looked at.\n    PLANNED (str): The request is planned for a coming release.\n    SHIPPED (str): The request is delivered in a release.\n    DECLINED (str): The request will not be done.",
         "enum": [
@@ -635,6 +779,60 @@
           "status"
         ],
         "title": "RequestStatusItem",
+        "type": "object"
+      },
+      "RequestVotePage": {
+        "additionalProperties": false,
+        "description": "One page of the company's votes (S-F25-L14).\n\nAttributes:\n    NEW_THIS_MONTH_MIN (int): The smallest ``new_this_month``.\n    new_this_month (int): How many votes were cast this month.\n\nNotes:\n    - Each item is ``{\"request\": int, \"state\": \"counted\" or \"withdrawn\", \"company\": str, \"date\": \"YYYY-MM-DD\"}``.",
+        "properties": {
+          "facets": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "description": "For each facet, how many matching rows hold each value.",
+            "title": "Facets",
+            "type": "object"
+          },
+          "items": {
+            "description": "The rows of the page, one JSON object each.",
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "new_this_month": {
+            "default": 0,
+            "description": "How many votes were cast this month.",
+            "title": "New This Month",
+            "type": "integer"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The opaque cursor of the next page, or null on the last page.",
+            "title": "Next Cursor"
+          },
+          "total": {
+            "default": 0,
+            "description": "How many rows match the filters, whatever the page.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "title": "RequestVotePage",
         "type": "object"
       },
       "ServiceHealth": {
@@ -2171,7 +2369,7 @@
     },
     "/v1/request-statuses": {
       "get": {
-        "description": "Answer ``GET /v1/request-statuses``: one page of the requests of the company with their status.\n\nArgs:\n    company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.\n    cursor (Optional[str]): The cursor of the next page.\n    limit (int): How many requests a page holds at most.\n\nReturns:\n    ListPage: The requests, the most recently changed first.",
+        "description": "Answer ``GET /v1/request-statuses``: one page of the requests of the company with their status.",
         "operationId": "statuses_v1_request_statuses_get",
         "parameters": [
           {
@@ -2205,6 +2403,60 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "The saved view of the list.",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The saved view of the list.",
+              "title": "View"
+            }
+          },
+          {
+            "description": "The state to keep.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The state to keep.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "The status to keep.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The status to keep.",
+              "title": "Status"
+            }
           }
         ],
         "responses": {
@@ -2237,7 +2489,7 @@
     },
     "/v1/request-statuses/github-events": {
       "post": {
-        "description": "Answer ``POST /v1/request-statuses/github-events``: record one GitHub event on a request.\n\nArgs:\n    payload (Dict[str, JsonValue]): The event, validated here with ``GithubRequestEvent``.\n\nReturns:\n    List[Dict[str, JsonValue]]: The status changes the event made.\n\nRaises:\n    SEInvalidGithubRequestEventException: If the event is not valid.",
+        "description": "Answer ``POST /v1/request-statuses/github-events``: record one GitHub event on a request.",
         "operationId": "record_event_v1_request_statuses_github_events_post",
         "requestBody": {
           "content": {
@@ -2291,7 +2543,7 @@
     },
     "/v1/request-statuses/notices": {
       "get": {
-        "description": "Answer ``GET /v1/request-statuses/notices``: one page of the in-app notices of the company.\n\nArgs:\n    company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.\n    cursor (Optional[str]): The cursor of the next page.\n    limit (int): How many notices a page holds at most.\n\nReturns:\n    ListPage: The notices, newest first.",
+        "description": "Answer ``GET /v1/request-statuses/notices``: one page of the in-app notices of the company.",
         "operationId": "notices_v1_request_statuses_notices_get",
         "parameters": [
           {
@@ -2357,7 +2609,7 @@
     },
     "/v1/request-statuses/{request_id}": {
       "get": {
-        "description": "Answer ``GET /v1/request-statuses/{request_id}``: the status of one request of the company.\n\nArgs:\n    company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.\n    request_id (int): The request number.\n\nReturns:\n    RequestStatusItem: The request and where it stands.\n\nRaises:\n    SEReadNotFoundError: If the request is unknown or another company's.",
+        "description": "Answer ``GET /v1/request-statuses/{request_id}``: the status of one request of the company.",
         "operationId": "status_v1_request_statuses__request_id__get",
         "parameters": [
           {
@@ -2401,9 +2653,162 @@
         ]
       }
     },
-    "/v1/request-statuses/{request_id}/factory-offer": {
+    "/v1/request-statuses/{request_id}/comments": {
+      "get": {
+        "description": "Answer ``GET /v1/request-statuses/{request_id}/comments``: the comments of the company (UC-F25-14).",
+        "operationId": "list_comments_v1_request_statuses__request_id__comments_get",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RequestComment"
+                  },
+                  "title": "Response List Comments V1 Request Statuses  Request Id  Comments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List the comments of the company on one of its requests.",
+        "tags": [
+          "Request statuses"
+        ]
+      },
       "post": {
-        "description": "Answer ``POST /v1/request-statuses/{request_id}/factory-offer``: offer the feature factory.\n\nArgs:\n    request_id (int): The request number.\n\nReturns:\n    JSONResponse: The notices that carry the offer, with 201.\n\nRaises:\n    SERequestStatusFactoryOfferRefusedError: If the request cannot be offered the factory.",
+        "description": "Answer ``POST /v1/request-statuses/{request_id}/comments``: add a comment (UC-F25-14).",
+        "operationId": "add_comment_v1_request_statuses__request_id__comments_post",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "description": "The comment: its text.",
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestComment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Comment on one request of the company.",
+        "tags": [
+          "Request statuses"
+        ]
+      }
+    },
+    "/v1/request-statuses/{request_id}/factory-offer": {
+      "get": {
+        "description": "Answer ``GET /v1/request-statuses/{request_id}/factory-offer``: the offer made to the company (UC-F25-16).",
+        "operationId": "factory_offer_v1_request_statuses__request_id__factory_offer_get",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactoryOffer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give the feature-factory offer made to the company on one request.",
+        "tags": [
+          "Request statuses"
+        ]
+      },
+      "post": {
+        "description": "Answer ``POST /v1/request-statuses/{request_id}/factory-offer``: offer the feature factory.",
         "operationId": "offer_factory_v1_request_statuses__request_id__factory_offer_post",
         "parameters": [
           {
@@ -2445,9 +2850,267 @@
         ]
       }
     },
-    "/v1/request-votes": {
+    "/v1/request-statuses/{request_id}/factory-offer/choice": {
       "post": {
-        "description": "Answer ``POST /v1/request-votes``: vote on a declined request.\n\nArgs:\n    company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.\n    payload (Dict[str, JsonValue]): The body, ``{\"request_id\": ...}``.\n\nReturns:\n    JSONResponse: The request, the state of the vote and when it was cast, with 201.\n\nRaises:\n    SEVoteCastingInvalidRequest: If the body is not exactly a request number.\n    SERequestVoteNotPublicError: If the request is not a declined one.\n    SERequestVoteDuplicateError: If the company already voted on it.",
+        "description": "Answer ``POST /v1/request-statuses/{request_id}/factory-offer/choice``: choose on the offer (UC-F25-16).",
+        "operationId": "choose_factory_offer_v1_request_statuses__request_id__factory_offer_choice_post",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "description": "The choice: accepted or declined.",
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactoryOffer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept or decline the feature-factory offer.",
+        "tags": [
+          "Request statuses"
+        ]
+      }
+    },
+    "/v1/request-statuses/{request_id}/rating": {
+      "put": {
+        "description": "Answer ``PUT /v1/request-statuses/{request_id}/rating``: rate a shipped feature (UC-F25-15).",
+        "operationId": "rate_v1_request_statuses__request_id__rating_put",
+        "parameters": [
+          {
+            "description": "The request number.",
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "description": "The request number.",
+              "minimum": 1,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "description": "The rating, from 1 to 5.",
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestRating"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rate a shipped feature the company asked for.",
+        "tags": [
+          "Request statuses"
+        ]
+      }
+    },
+    "/v1/request-votes": {
+      "get": {
+        "description": "Answer ``GET /v1/request-votes``: one page of the vote lines of the company (S-F25-L14).",
+        "operationId": "company_votes_v1_request_votes_get",
+        "parameters": [
+          {
+            "description": "The cursor of the next page.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The cursor of the next page.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "How many lines a page holds.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "How many lines a page holds.",
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The saved view: all, open-counted or recently-changed.",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The saved view: all, open-counted or recently-changed.",
+              "title": "View"
+            }
+          },
+          {
+            "description": "The vote state to keep.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The vote state to keep.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "The request number to keep.",
+            "in": "query",
+            "name": "request",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The request number to keep.",
+              "title": "Request"
+            }
+          },
+          {
+            "description": "The voting company to keep.",
+            "in": "query",
+            "name": "company",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The voting company to keep.",
+              "title": "Company"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestVotePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Page the votes of the company.",
+        "tags": [
+          "Request votes"
+        ]
+      },
+      "post": {
+        "description": "Answer ``POST /v1/request-votes``: vote on a declined request.",
         "operationId": "cast_v1_request_votes_post",
         "requestBody": {
           "content": {
@@ -2492,7 +3155,7 @@
     },
     "/v1/request-votes/public": {
       "get": {
-        "description": "Answer ``GET /v1/request-votes/public``: one page of the declined requests, with their votes.\n\nArgs:\n    company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.\n    cursor (Optional[str]): The cursor of the next page.\n    limit (int): How many requests a page holds at most.\n\nReturns:\n    ListPage: The public requests, with no company and no person.",
+        "description": "Answer ``GET /v1/request-votes/public``: one page of the declined requests, with their votes.",
         "operationId": "public_v1_request_votes_public_get",
         "parameters": [
           {
@@ -2558,7 +3221,7 @@
     },
     "/v1/request-votes/{request_id}": {
       "delete": {
-        "description": "Answer ``DELETE /v1/request-votes/{request_id}``: withdraw the vote of the company.\n\nArgs:\n    company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.\n    request_id (int): The request number.\n\nReturns:\n    Response: An empty answer, with 204.\n\nRaises:\n    SERequestVoteNotFoundError: If the company has no counted vote on the request.",
+        "description": "Answer ``DELETE /v1/request-votes/{request_id}``: withdraw the vote of the company.",
         "operationId": "withdraw_v1_request_votes__request_id__delete",
         "parameters": [
           {

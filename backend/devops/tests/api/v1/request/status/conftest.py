@@ -26,6 +26,9 @@ def client(tmp_path: Path) -> TestClient:
         "notices_path": str(tmp_path / "notices.jsonl"),
         "webhooks_path": str(tmp_path / "webhooks.jsonl"),
         "votes_path": str(tmp_path / "votes.jsonl"),
+        "comments_path": str(tmp_path / "comments.jsonl"),
+        "ratings_path": str(tmp_path / "ratings.jsonl"),
+        "offer_choices_path": str(tmp_path / "offer-choices.jsonl"),
     }
     options: Dict[str, JsonValue] = {
         "store": store,

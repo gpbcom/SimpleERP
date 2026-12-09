@@ -5,6 +5,9 @@ from erp_models.schema.requests.request.status_query.exceptions.request_status_q
     SERequestStatusQueryInvalidCompany,
     SERequestStatusQueryInvalidCursor,
     SERequestStatusQueryInvalidLimit,
+    SERequestStatusQueryInvalidState,
+    SERequestStatusQueryInvalidStatus,
+    SERequestStatusQueryInvalidView,
 )
 
 __all__ = [
@@ -12,4 +15,7 @@ __all__ = [
     "SERequestStatusQueryInvalidCompany",
     "SERequestStatusQueryInvalidCursor",
     "SERequestStatusQueryInvalidLimit",
+    "SERequestStatusQueryInvalidState",
+    "SERequestStatusQueryInvalidStatus",
+    "SERequestStatusQueryInvalidView",
 ]
