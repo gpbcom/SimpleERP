@@ -82,8 +82,20 @@ class PlanApprovals:
 
         Returns:
             List[str]: The ticket IDs, in order.
+
+        Notes:
+            - **A stopped ticket whose plan was changed awaits approval too (TKT-11, TKT-19)**: its plan is back to
+              ``🟡 Awaiting approval`` while the ticket stays open, so its row shows ``stopped`` and not ``planned``.
+              T1.35's plan change printed nothing and approved nothing before this.
         """
-        return [row.ticket for row in self.groups.rows(main, group) if row.state == "planned"]
+        plans = self.groups.rule.plans
+        awaiting = [
+            row.ticket
+            for row in self.groups.rows(main, group)
+            if row.state == "planned" or (row.state == "stopped" and plans.plan_state(main, row.ticket) == "planned")
+        ]
+        self.logger.debug("%d plans of the group await approval.", len(awaiting))
+        return awaiting
 
     def check_plan_passes(self, main: Path, ticket: str) -> bool:
         """Return whether a ticket's plan passes ``check_plan.py``, or the command of ``ERP_CHECK_PLAN``.

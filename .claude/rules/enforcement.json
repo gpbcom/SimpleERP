@@ -1148,7 +1148,7 @@
       {
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
-        "what": "groups, done sub-issues left out, the watch that keeps going while the plans of a group are written"
+        "what": "groups, done sub-issues left out, the watch that keeps going while the plans of a group are written, approve taking the changed plan of a stopped ticket"
       },
       {
         "kind": "script",
