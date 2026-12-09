@@ -4,23 +4,25 @@ from __future__ import annotations
 import json
 from contextlib import AbstractAsyncContextManager
 from logging import Logger, getLogger
-from typing import ClassVar, List, Mapping, NoReturn, Optional
+from typing import ClassVar, Dict, List, Mapping, NoReturn, Optional, Sequence
 
 # Third-party imports
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
-from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from mcp.types import CallToolResult, ContentBlock, TextContent, ToolAnnotations
+from pydantic import JsonValue
 from starlette.types import ASGIApp
 
 # First-party imports
+from erp_devops.api.mcp_server.mcp_server import McpServer
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.copy.exceptions import SECopyReadRefusedError
 from erp_models.records.copy.read.enums import CopyTool
 
 
-class CopyMcpServer:
+class CopyMcpServer(McpServer):
     """Serve the five read-only tools of a masked copy over MCP, for the agent of a run (BR-F25-04, REQ-T09-07, D442).
 
     Attributes:
@@ -157,6 +159,26 @@ class CopyMcpServer:
             AbstractAsyncContextManager[None]: The context to enter while the application serves.
         """
         return self.mcp.session_manager.run()
+
+    async def call_tool(self, name: str, arguments: Dict[str, JsonValue]) -> Sequence[ContentBlock]:
+        """Run one tool through the SDK server and return its content.
+
+        Args:
+            name (str): The tool called.
+            arguments (Dict[str, JsonValue]): The arguments of the call.
+
+        Returns:
+            Sequence[ContentBlock]: The content of the answer.
+
+        Raises:
+            ToolError: When the tool is unknown, its arguments are invalid or the read is refused.
+        """
+        result = await self.mcp.call_tool(name, dict(arguments))
+        if not isinstance(result, CallToolResult):
+            self.logger.error("The tool %s asked for more input.", name)
+            raise ToolError(f"Refused: {name!r} asked for more input.")
+        self.logger.debug("Ran the tool %s through the SDK server.", name)
+        return result.content
 
     async def copy_status(self, company_id: str, context: Context) -> str:
         """Read the state of the copy.

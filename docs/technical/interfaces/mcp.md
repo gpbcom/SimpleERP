@@ -1,11 +1,26 @@
 # MCP
 
-SimpleERP as an MCP server and as an MCP client: tools, rights, confirmations, transport, security (T6). Nothing of the
-target is built yet.
+SimpleERP as an MCP server and as an MCP client: tools, rights, confirmations, transport, security (T6). The devops
+service serves its assistant tools today; the rest of the target is not built yet.
 
 ## Today
 
-Nothing built yet.
+The devops service serves every F25 action as an MCP tool at `/assistant/mcp`, over Streamable HTTP, as
+[D411](../../specs/06-decisions/technical/d411-mcp-server-and-client.md) sets out. The tools are
+generated from the service's OpenAPI document and from the catalogue `conf/catalogs/assistant-tools.yaml`. The server is
+stateless, like the copy server at `/mcp`.
+
+- **Visibility and rights.** A caller sees and runs only the tools of its role. The role and the company come from the
+  request headers, never from the arguments of a tool.
+- **Read tools** run directly.
+- **Write tools** make no change on the first call. They answer confirmation-needed, and run only when the caller calls
+  them again with `confirmed` set to `true`, after the user has agreed. This two-call confirmation stands in for MCP
+  elicitation until the server can hold a session.
+- **Audit.** Each call is logged with its tool and its outcome. The log never holds the company or the values of the
+  call.
+
+The use of the assistant is set out in [BR-F3-34](../../specs/02-functional/f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md)
+and [UC-F25-20](../../specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md).
 
 ## Target design (specified in GH-2, not built yet)
 
@@ -28,4 +43,4 @@ sees only the tools a request needs; each tool's description is generated and te
 
 Decided in [D411](../../specs/06-decisions/technical/d411-mcp-server-and-client.md).
 
-Last reviewed: 2026-11-12 (GH-2)
+Last reviewed: 2026-12-08 (GH-2, T1.27)

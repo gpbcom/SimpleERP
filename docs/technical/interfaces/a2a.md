@@ -1,11 +1,23 @@
 # A2A
 
-SimpleERP as an A2A agent and as a caller of outside agents: skills, discovery, trust, rights (T6). Nothing of the
-target is built yet.
+SimpleERP as an A2A agent and as a caller of outside agents: skills, discovery, trust, rights (T6). The devops agents
+are served as one A2A agent of the hosted edition today; the rest of the target is not built yet.
 
 ## Today
 
-Nothing built yet.
+The devops agents are one A2A agent of the hosted edition, mounted at `/a2a`, as [D412](../../specs/06-decisions/technical/d412-a2a-agents.md) sets out.
+
+- **Discovery.** The agent card is at `/a2a/.well-known/agent-card.json`. It lists one skill per catalogued tool of
+  `conf/catalogs/assistant-tools.yaml`.
+- **Tasks.** `message/send` runs over JSON-RPC at `/a2a/`. Each task runs through the same tools and rules as the
+  [MCP tools](mcp.md), with the caller's role and company from the request headers, never from the message. A task
+  never runs across companies.
+- **Confirmation.** A write answers `input-required` until it is confirmed, and runs only once the caller sends the
+  confirmation.
+- **Audit.** Each task is logged with its skill and its state.
+
+The use of the assistant is set out in [BR-F3-34](../../specs/02-functional/f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md)
+and [UC-F25-20](../../specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md).
 
 ## Target design (specified in GH-2, not built yet)
 
@@ -27,4 +39,4 @@ the same rights, confirmations, budgets and audit.
 
 Decided in [D412](../../specs/06-decisions/technical/d412-a2a-agents.md).
 
-Last reviewed: 2026-11-12 (GH-2)
+Last reviewed: 2026-12-08 (GH-2, T1.27)

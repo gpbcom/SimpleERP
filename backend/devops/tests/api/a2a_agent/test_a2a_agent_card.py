@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+from typing import Dict, List
+
+from pydantic import JsonValue
+from starlette.testclient import TestClient
+
+from erp_models.catalogs.assistant.tool_catalog.tool_catalog import AssistantToolCatalog
+from tests.api.a2a_agent.helpers import CATALOG_PATH
+
+
+class TestA2aAgentCard:
+    PATH = "/a2a/.well-known/agent-card.json"
+
+    def card(self, client: TestClient) -> Dict[str, JsonValue]:
+        response = client.get(self.PATH)
+        assert response.status_code == 200
+        card: Dict[str, JsonValue] = response.json()
+        return card
+
+    def skills(self, client: TestClient) -> List[Dict[str, JsonValue]]:
+        skills = self.card(client)["skills"]
+        assert isinstance(skills, list)
+        return [skill for skill in skills if isinstance(skill, dict)]
+
+    def test_the_card_states_the_protocol_version(self, client: TestClient) -> None:
+        assert self.card(client)["protocolVersion"] == "0.3.0"
+
+    def test_the_card_url_ends_with_the_mount_path(self, client: TestClient) -> None:
+        assert str(self.card(client)["url"]).endswith("/a2a/")
+
+    def test_the_card_has_one_skill_per_catalogue_tool_with_its_effect_as_tag(self, client: TestClient) -> None:
+        catalog = AssistantToolCatalog.load(CATALOG_PATH)
+        assert [(skill["id"], skill["tags"]) for skill in self.skills(client)] == [
+            (tool.name, [tool.effect.value]) for tool in catalog.tools
+        ]
+
+    def test_the_card_holds_the_request_status_and_vote_skills(self, client: TestClient) -> None:
+        names = {skill["id"] for skill in self.skills(client)}
+        assert {"request-status-get", "request-vote-cast"} <= names

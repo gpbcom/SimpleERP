@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from erp_models.catalogs.assistant.tool.enums import ToolEffect
+from tests.api.tool_runner.helpers import ToolHarness
+
+
+class TestSchema:
+    def test_the_description_is_the_summary_of_the_operation(self, tmp_path: Path) -> None:
+        harness = ToolHarness(tmp_path)
+        tool = harness.catalog.tool("request-status-get")
+        assert tool is not None
+        assert harness.runner.description(tool) == "Give the status of one request of the company."
+
+    def test_the_status_tool_requires_the_request_id(self, tmp_path: Path) -> None:
+        harness = ToolHarness(tmp_path)
+        tool = harness.catalog.tool("request-status-get")
+        assert tool is not None
+        schema = harness.runner.input_schema(tool)
+        assert schema["type"] == "object"
+        assert schema["additionalProperties"] is False
+        assert "request_id" in schema["properties"]
+        assert "request_id" in schema["required"]
+
+    @pytest.mark.parametrize("name", ["request-report", "request-vote-cast"])
+    def test_a_tool_with_a_json_body_has_a_body_property(self, tmp_path: Path, name: str) -> None:
+        harness = ToolHarness(tmp_path)
+        tool = harness.catalog.tool(name)
+        assert tool is not None
+        schema = harness.runner.input_schema(tool)
+        assert "body" in schema["properties"]
+        assert "body" in schema["required"]
+
+    def test_only_the_tools_that_are_not_read_have_confirmed(self, tmp_path: Path) -> None:
+        harness = ToolHarness(tmp_path)
+        assert len(harness.catalog.tools) > 0
+        for tool in harness.catalog.tools:
+            properties = harness.runner.input_schema(tool)["properties"]
+            assert ("confirmed" in properties) is (tool.effect is not ToolEffect.READ)
+
+    def test_no_reference_to_the_components_is_left_in_a_schema(self, tmp_path: Path) -> None:
+        harness = ToolHarness(tmp_path)
+        for tool in harness.catalog.tools:
+            assert "#/components/" not in json.dumps(harness.runner.input_schema(tool))

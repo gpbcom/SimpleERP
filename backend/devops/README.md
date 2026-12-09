@@ -644,6 +644,69 @@ when the case is closed, and **published** when the case is disclosed. Each GitH
 not answer, and a refusal is never tried again. A call that still fails leaves the case unchanged, and the route
 answers with the advisory error.
 
+### Assistant tools and the A2A agent
+
+The in-app assistant and other agents reach the actions of this service through two doors on the same application: an
+MCP server at `/assistant/mcp` and an A2A agent at `/a2a`. Both answer from one catalogue, and both go through one
+[`ToolRunner`](src/erp_devops/api/tool_runner/tool_runner.py), so the rights of a call are decided in one place (BR-F3-34,
+[D411](../../docs/specs/06-decisions/technical/d411-mcp-server-and-client.md),
+[D412](../../docs/specs/06-decisions/technical/d412-a2a-agents.md)).
+
+```mermaid
+flowchart LR
+    MCP["MCP client at /assistant/mcp"] --> AMS["AssistantMcpServer, a McpServer"]
+    A2A["A2A client at /a2a"] --> AA["A2aAgent, a MountedApp"]
+    AMS --> RUN["ToolRunner.invoke()"]
+    AA --> RUN
+    CAT["conf/catalogs/assistant-tools.yaml"] --> RUN
+    OAS["OpenAPI document of the application"] --> RUN
+    RUN --> ROLE{"Role of the caller allowed?"}
+    ROLE -- "no" --> REF["refused"]
+    ROLE -- "yes, read tool" --> API["HTTP call in process, through the same endpoint"]
+    ROLE -- "yes, write tool, not confirmed" --> CONF["confirmation needed"]
+    ROLE -- "yes, write tool, confirmed" --> API
+    API --> OUT["AssistantToolOutcome"]
+```
+
+1. **One catalogue.** [`conf/catalogs/assistant-tools.yaml`](conf/catalogs/assistant-tools.yaml) lists each action of the
+   service as a tool: its name, its `method` and `path`, the `roles` that may call it and its `effect`. The operations
+   left out, such as the health check, are listed under `excluded`. The catalogue is read as an `AssistantToolCatalog`
+   from `erp_models`, so that the tools of a role are known before any call.
+2. **Generated from OpenAPI.** The description and the input schema of each tool are built from the OpenAPI document of
+   the application (`/openapi.json`), by [`ToolRunner`](src/erp_devops/api/tool_runner/tool_runner.py): the path and
+   query parameters, and the JSON body, with its component schemas copied under `$defs`. A tool therefore cannot drift
+   from the endpoint it calls.
+3. **Within the caller's roles.** [`AssistantMcpServer`](src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py)
+   lists to a caller only the tools its role may call. The role is read from the `X-SimpleERP-Role` header and the
+   company from `X-SimpleERP-Company`, never from a tool's arguments. The same two headers are sent on the in-process
+   call, so the endpoints' own role guards and company checks still apply.
+4. **Read tools run directly.** A tool whose `effect` is `read` is served at once.
+5. **Write tools are confirmed.** A `write` or `irreversible` tool answers `confirmation-needed`, with the text of what it
+   will do, until the caller confirms it, with `confirmed` set on the call or the `confirmed` argument. The MCP server
+   marks each tool with `readOnlyHint` and `destructiveHint` from its effect. Nothing is written before the confirmation.
+6. **Outcomes.** A call ends as `served`, `confirmation-needed`, `refused` (unknown tool or role, `401`, `403` or `404`),
+   `invalid` (`400`, `409` or `422`) or `failed`. The MCP server returns the first two as content and raises a tool error
+   for the others. The A2A agent maps them to task states: `completed`, `input-required`, `rejected` or `failed`.
+7. **MCP server.** [`AssistantMcpServer`](src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py) is a
+   stateless Streamable HTTP server, built on the `McpServer` base of
+   [`api/mcp_server/`](src/erp_devops/api/mcp_server/mcp_server.py). Its `call_tool` is the one method the base requires,
+   and its session manager runs in the application's lifespan.
+8. **A2A agent.** [`A2aAgent`](src/erp_devops/api/a2a_agent/a2a_agent.py) is a Starlette application on the `MountedApp`
+   base of [`api/mounted_app/`](src/erp_devops/api/mounted_app/). Its agent card is served at
+   `/a2a/.well-known/agent-card.json`, and its one JSON-RPC method, `message/send`, reads the skill and the arguments from
+   the first data part of the message. The task runs with the caller's role and company headers, and the same
+   confirmation applies: a write that is not confirmed answers `input-required`.
+9. **Mounting.** [`AppFactory.build()`](src/erp_devops/api/app.py) mounts the copy server at `/mcp`, the assistant server at
+   `/assistant/mcp` and the A2A agent at `/a2a`, and the [`AppLifespan`](src/erp_devops/api/lifespan.py) enters the
+   lifespan of each mounted application. A `MountedApp` returns its application from `asgi_app()` and may override
+   `lifespan()`. Its `McpServer` subclass answers each tool through `call_tool()`.
+
+The rule that every capability is reachable from the assistant is
+[BR-F3-34](../../docs/specs/02-functional/f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md),
+and the use case of a customer asking about their requests is
+[UC-F25-20](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md).
+The design of both doors is in [MCP](../../docs/technical/interfaces/mcp.md) and [A2A](../../docs/technical/interfaces/a2a.md).
+
 ### Lifecycle
 
 The runnables of the closed service are in [`service/runnables/`](src/erp_devops/service/runnables/), apart from the AGPL
@@ -724,14 +787,19 @@ devops/
 ├── Dockerfile                        # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml                    # The uv package, with the third-party dependencies and erp-models
 ├── conf/                             # app.yaml (the intake, github, triage_targets, store, copies, budgets, quality and request_status sections), logger.yaml
-│   └── catalogs/                     # error-codes, masking, request-notices, sanitiser-patterns and security-terms
+│   └── catalogs/                     # assistant-tools, error-codes, masking, request-notices, sanitiser-patterns and security-terms
 ├── src/erp_devops/
 │   ├── api/                          # The FastAPI application: routers, dependencies and handlers, no business rule
 │   │   ├── app.py                    # AppFactory: create(), served by uvicorn, and build()
 │   │   ├── lifespan.py               # AppLifespan: starts and stops the runnables and the MCP session manager
 │   │   ├── dependencies.py           # The get_* providers, which read the services from app.state, and get_company
 │   │   ├── role_guard.py             # The role check of the cost, budget and quality routes (X-SimpleERP-Role)
+│   │   ├── a2a_agent/                # A2aAgent: the agent card and the message/send method at /a2a
+│   │   ├── assistant_mcp_server/     # AssistantMcpServer: every catalogued action as an MCP tool at /assistant/mcp
 │   │   ├── copy_mcp_server/          # CopyMcpServer, the five read-only tools of a copy
+│   │   ├── mcp_server/               # McpServer, the base of the MCP servers: call_tool
+│   │   ├── mounted_app/              # MountedApp, the base of the applications mounted on the service
+│   │   ├── tool_runner/              # ToolRunner: one call of a tool, within the caller's roles, through the application
 │   │   ├── exception_handlers/       # problem.py, read_problem.py, run_problem.py, operation_problem.py: SE errors as problem+json
 │   │   └── v1/                       # The routers of version 1, one folder per resource
 │   │       ├── resource.py           # The shared router of the resources
@@ -964,6 +1032,11 @@ The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source 
 - [F25 DevOps agents](../../docs/specs/02-functional/f25-devops-agents/README.md) and the
   [data pages](../../docs/specs/02-functional/f25-devops-agents/data/README.md).
 - [UC-F25-18](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-18-follow-the-agents-costs-and-budgets.md) and [UC-F25-19](../../docs/specs/02-functional/f25-devops-agents/use-cases/04-approve-and-govern/uc-f25-19-measure-the-quality-of-the-agents-work.md), the costs, budgets and quality pages of [F25 DevOps agents](../../docs/specs/02-functional/f25-devops-agents/README.md).
+- [BR-F3-34 every capability is reachable from the assistant](../../docs/specs/02-functional/f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md)
+  and [UC-F25-20 ask the assistant about my requests](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md).
+- [D411 MCP server and client](../../docs/specs/06-decisions/technical/d411-mcp-server-and-client.md) and
+  [D412 A2A agents](../../docs/specs/06-decisions/technical/d412-a2a-agents.md), with the [MCP](../../docs/technical/interfaces/mcp.md)
+  and [A2A](../../docs/technical/interfaces/a2a.md) interface pages.
 - [T1.40 ticket](../../docs/tickets/T1.40/TICKET.md), which moved the layers to one service and one repository per entity.
 
 <p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · closed hosted service, not AGPL-3.0</sub></p>

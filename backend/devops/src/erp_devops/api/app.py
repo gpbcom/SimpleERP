@@ -11,9 +11,12 @@ from typing import ClassVar, Dict, List, Optional
 from fastapi import FastAPI
 
 # First-party imports
+from erp_devops.api.a2a_agent.a2a_agent import A2aAgent
+from erp_devops.api.assistant_mcp_server.assistant_mcp_server import AssistantMcpServer
 from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
 from erp_devops.api.lifespan import AppLifespan
+from erp_devops.api.tool_runner.tool_runner import ToolRunner
 from erp_devops.api.v1.audit.audit import router as audit_router
 from erp_devops.api.v1.budget.budget import BudgetsRouter
 from erp_devops.api.v1.copy.copy import CopiesRouter
@@ -45,6 +48,7 @@ from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.service.runnables.async_runnable import AsyncRunnable
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
+from erp_models.catalogs.assistant.tool_catalog.tool_catalog import AssistantToolCatalog
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 
 
@@ -57,6 +61,9 @@ class AppFactory:
         CONFIG_PATH (ClassVar[str]): The configuration file, relative to the working folder.
         LOGGER_PATH (ClassVar[str]): The logging file, relative to the working folder.
         ERROR_CODES_FILE (ClassVar[str]): The error code catalogue, beside the other catalogues.
+        ASSISTANT_TOOLS_FILE (ClassVar[str]): The catalogue of the assistant tools, beside the other catalogues.
+        ASSISTANT_MCP_PATH (ClassVar[str]): The path the assistant MCP server is mounted at.
+        A2A_PATH (ClassVar[str]): The path the A2A agent is mounted at.
         SERVICE_ROOT (ClassVar[Path]): The folder of the service, which holds ``conf/``.
         TAGS (ClassVar[List[Dict[str, str]]]): The metadata of the tags of the routers, in the OpenAPI document.
         config (DevOpsConfig): The validated configuration.
@@ -71,6 +78,9 @@ class AppFactory:
           those two routers use them.
         - **The lifespan is set on the router after every router is included**, because ``include_router`` wraps it
           in a merged lifespan, so that ``app.router.lifespan_context`` is the ``AppLifespan`` itself.
+        - **One ``ToolRunner`` over the application serves the assistant MCP server and the A2A agent**, mounted at
+          ``/assistant/mcp`` and ``/a2a`` beside the copy server's ``/mcp``. No mount shadows another, and mounts are
+          not in the OpenAPI document.
         - Each service builds its own repositories from the configuration section it is given (D581), so that
           ``api`` never imports ``storage``.
         - A relative catalogue path is read from the working folder, as ``conf/app.yaml`` is. **When the working
@@ -83,6 +93,9 @@ class AppFactory:
     CONFIG_PATH: ClassVar[str] = "conf/app.yaml"
     LOGGER_PATH: ClassVar[str] = "conf/logger.yaml"
     ERROR_CODES_FILE: ClassVar[str] = "error-codes.yaml"
+    ASSISTANT_TOOLS_FILE: ClassVar[str] = "assistant-tools.yaml"
+    ASSISTANT_MCP_PATH: ClassVar[str] = "/assistant/mcp"
+    A2A_PATH: ClassVar[str] = "/a2a"
     SERVICE_ROOT: ClassVar[Path] = Path(__file__).resolve().parents[3]
     TAGS: ClassVar[List[Dict[str, str]]] = [
         {"name": "Health", "description": "Whether the service is alive."},
@@ -185,7 +198,6 @@ class AppFactory:
         cases = VulnerabilityCaseService(self.config.vulnerability_cases, intake, github)
         interval_s = float(self.config.vulnerability_cases.alert_interval_s)
         jobs: List[AsyncRunnable] = [VulnerabilityDeadlineAlertJobFactory(cases, interval_s).create()]
-        lifespan = AppLifespan(mcp_server, jobs)
         application = FastAPI(title=self.TITLE, openapi_tags=self.TAGS)
         application.state.logger = self.logger
         application.state.health_service = HealthService()
@@ -220,9 +232,19 @@ class AppFactory:
         application.include_router(RequestStatusRouter(statuses).router)
         application.include_router(RequestVoteRouter(votes).router)
         application.include_router(VulnerabilityCaseRouter(cases).router)
-        application.router.lifespan_context = lifespan
+        catalog = AssistantToolCatalog.load(sanitiser_path.parent / self.ASSISTANT_TOOLS_FILE)
+        runner = ToolRunner(application, catalog)
+        assistant_server = AssistantMcpServer(runner)
+        a2a_agent = A2aAgent(runner)
+        application.router.lifespan_context = AppLifespan(mcp_server, jobs, [assistant_server, a2a_agent])
         application.mount("/mcp", mcp_server.asgi_app())
-        self.logger.info("Built the application with %d routers and the MCP server.", len(routers) + 7)
+        application.mount(self.ASSISTANT_MCP_PATH, assistant_server.asgi_app())
+        application.mount(self.A2A_PATH, a2a_agent.asgi_app())
+        self.logger.info(
+            "Built the application with %d routers, the MCP server of the copies, the assistant MCP server and the "
+            "A2A agent.",
+            len(routers) + 7,
+        )
         return application
 
     @classmethod
