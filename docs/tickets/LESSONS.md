@@ -83,6 +83,7 @@ happened, so that each problem is closed once and never met twice
 | [L-81](#l-81) | 2026-12-09 | an agent stopped at its maxTurns limit was reported as any agent that ended without its result, and no report counted turns | 🟢 Closed |
 | [L-82](#l-82) | 2026-12-09 | no agent was told its turn limit, so none could hand off its work before it | 🟢 Closed |
 | [L-83](#l-83) | 2026-12-09 | each role's effort level was carried over from the previous models, with no way to measure a change | 🟢 Closed |
+| [L-84](#l-84) | 2026-12-09 | the CI agent routes set no effort level, and no run report said which one ran | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -927,4 +928,21 @@ happened, so that each problem is closed once and never met twice
   feature/harness-* branch, kept for a stated number of tickets, compared with efficiency.py effort and recorded, and no
   level changed without that comparison (tests/harness/wiring/test_agent_definitions.py).
 - **Test:** `tests/harness/efficiency/turns/test_efficiency_turns.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-84"></a>L-84: the CI agent routes set no effort level, and no run report said which one ran
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 2) found that the claude_args of
+  .github/workflows/agent.yml passed the model, the turn limit and the budget but no effort, so the Claude Opus 5.5 and
+  Sonnet 5.5 routes ran at whatever default Claude Code applies, and agent_run_report.py did not record it.
+- **Cause:** agent.yml was written before Claude Code took an effort option, and TKT-7's tiers were applied to the local
+  agents only.
+- **Fix:** agent.yml takes a required effort input, passed as --effort after --model. Every caller sets the effort of
+  its model's TKT-7 tier (opus high, sonnet medium, haiku low); agent-check.yml lets the person pick it.
+  agent_run_report.py records it in GITHUB_OUTPUT and the step summary. Claude Code 2.1.337, which the pinned
+  claude-code-action v1.0.295 installs, carries the --effort option with the five levels in its binary; no CI run has
+  used it yet (tests/ci/agent_run_report/test_agent_run_report.py).
+- **Test:** `tests/ci/workflows/agent/test_agent_effort.py`
 - **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)

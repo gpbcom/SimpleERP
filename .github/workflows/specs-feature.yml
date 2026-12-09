@@ -23,6 +23,7 @@ jobs:
     uses: ./.github/workflows/agent.yml
     with:
       model: claude-opus-5-5
+      effort: high
       max_turns: 30
       max_budget_usd: 5
       extra_allowed_tools: mcp__github__add_issue_comment

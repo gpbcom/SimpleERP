@@ -13,6 +13,16 @@ on:
           - claude-opus-5-5
           - claude-sonnet-5-5
           - claude-haiku-5-5
+      effort:
+        description: The effort level of the agent (TKT-7).
+        type: choice
+        required: true
+        options:
+          - low
+          - medium
+          - high
+          - xhigh
+          - max
       max_turns:
         description: The most turns the agent may take.
         type: number
@@ -39,6 +49,7 @@ jobs:
         Do not change any file.
         Answer in one sentence.
       model: ${{ inputs.model }}
+      effort: ${{ inputs.effort }}
       max_turns: ${{ inputs.max_turns }}
       max_budget_usd: ${{ inputs.max_budget_usd }}
     secrets:

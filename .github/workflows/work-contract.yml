@@ -53,6 +53,7 @@ jobs:
     uses: ./.github/workflows/agent.yml
     with:
       model: opus
+      effort: high
       max_turns: 60
       max_budget_usd: 10
       artifact_name: work-contract-architect

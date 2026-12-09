@@ -55,6 +55,7 @@ jobs:
     uses: ./.github/workflows/agent.yml
     with:
       model: claude-opus-5-5
+      effort: high
       max_turns: 30
       max_budget_usd: 5
       artifact_name: spec-check-findings
@@ -168,6 +169,7 @@ jobs:
     uses: ./.github/workflows/agent.yml
     with:
       model: claude-opus-5-5
+      effort: high
       max_turns: 40
       max_budget_usd: 10
       extra_allowed_tools: "Bash(git fetch:*),Bash(git checkout:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git diff:*)"

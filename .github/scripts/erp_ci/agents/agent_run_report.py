@@ -12,7 +12,7 @@ from erp_ci.models.json_types import JsonTypes
 
 
 class AgentRunReport:
-    """The stop reason, turns and cost of one agent run, and the verdict on them (BR-F25-30, BR-F25-11, D437).
+    """The stop reason, turns, cost and effort of one agent run, and the verdict on them (BR-F25-30, BR-F25-11, D437).
 
     Attributes:
         SUBTYPES (Dict[str, str]): The stop reason of each known subtype of the result element.
@@ -22,6 +22,8 @@ class AgentRunReport:
     Notes:
         - **The text of a message is never read, logged or written**: only ``subtype``, ``num_turns`` and
           ``total_cost_usd`` of the last ``result`` element are.
+        - **The effort level of the run is recorded beside its turns and cost** (TKT-7, L-84): ``agent.yml`` passes
+          the level its caller set, so the routes can be compared level by level.
         - What the report recovers from (a missing or malformed file) and the verdict it gives are logged at ``INFO``:
           the command prints the verdict itself, and a ``WARNING`` would add a line to its stderr.
     """
@@ -101,12 +103,13 @@ class AgentRunReport:
     # Publicly Exposed Methods #
     ############################
 
-    def run(self, outcome: str, execution_file: Path) -> Tuple[str, int, float]:
-        """Work out and publish how a run stopped.
+    def run(self, outcome: str, execution_file: Path, effort: str = "") -> Tuple[str, int, float]:
+        """Work out and publish how a run stopped, with its effort level.
 
         Args:
             outcome (str): The outcome of the agent step: ``success``, ``failure`` or ``cancelled``.
             execution_file (Path): The execution file of the action.
+            effort (str): The effort level the run was started with, empty when none was set.
 
         Returns:
             Tuple[str, int, float]: The stop reason, the turns and the cost in US dollars.
@@ -120,14 +123,17 @@ class AgentRunReport:
             stop_reason = self.SUBTYPES.get(subtype, "error") if isinstance(subtype, str) else "error"
             turns = int(self._number(element.get("num_turns")))
             cost = self._number(element.get("total_cost_usd"))
-        self._append("GITHUB_OUTPUT", f"stop_reason={stop_reason}\nturns={turns}\ncost_usd={cost}\n")
+        self._append("GITHUB_OUTPUT", f"stop_reason={stop_reason}\nturns={turns}\ncost_usd={cost}\neffort={effort}\n")
         runner = os.environ.get("RUNNER_NAME", "unknown")
         environment = os.environ.get("RUNNER_ENVIRONMENT", "unknown")
         self._append(
             "GITHUB_STEP_SUMMARY",
-            f"Agent run stopped: {stop_reason}, {turns} turns, {cost} USD, on runner {runner} ({environment}).\n",
+            f"Agent run stopped: {stop_reason}, {turns} turns, {cost} USD, effort {effort or 'not set'}, "
+            f"on runner {runner} ({environment}).\n",
         )
-        self.logger.info("The agent run stopped on %s after %d turns.", stop_reason, turns)
+        self.logger.info(
+            "The agent run stopped on %s after %d turns, at effort %s.", stop_reason, turns, effort or "not set"
+        )
         return stop_reason, turns, cost
 
     def verdict(self, result: str, stop_reason: str, max_turns: int) -> Optional[str]:

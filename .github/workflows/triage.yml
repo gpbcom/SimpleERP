@@ -59,6 +59,7 @@ jobs:
         It triages one customer request and answers with one JSON object.
       prompt: ${{ needs.prepare.outputs.prompt }}
       model: claude-haiku-5-5
+      effort: low
       max_turns: 3
       max_budget_usd: 0.5
       allowed_tools: ""

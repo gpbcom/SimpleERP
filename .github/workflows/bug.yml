@@ -56,6 +56,7 @@ jobs:
     uses: ./.github/workflows/agent.yml
     with:
       model: claude-opus-5-5
+      effort: high
       max_turns: ${{ vars.BUG_MAX_TURNS }}
       max_budget_usd: ${{ vars.BUG_MAX_BUDGET_USD }}
       allowed_tools: Read,Grep,Glob
@@ -82,6 +83,7 @@ jobs:
     uses: ./.github/workflows/agent.yml
     with:
       model: claude-opus-5-5
+      effort: high
       max_turns: ${{ vars.BUG_MAX_TURNS }}
       max_budget_usd: ${{ vars.BUG_MAX_BUDGET_USD }}
       allowed_tools: Read,Grep,Glob
