@@ -1,0 +1,102 @@
+{
+  "nav": {
+    "myRequests": "Mes demandes",
+    "requestStatus": "Suivi des demandes"
+  },
+  "requests": {
+    "status": {
+      "received": "Reçue",
+      "studied": "À l’étude",
+      "planned": "Planifiée avec la version {release}",
+      "shipped": "Livrée avec la version {release}",
+      "declined": "Refusée : {reason}"
+    }
+  },
+  "myRequests": {
+    "title": "Mes demandes",
+    "status": {
+      "received": "Reçue",
+      "studied": "À l’étude",
+      "planned": "Planifiée",
+      "shipped": "Livrée",
+      "declined": "Refusée"
+    },
+    "active": "Active",
+    "release": "Version {release}",
+    "vote": "Voter",
+    "refresh": "Actualiser",
+    "comment": {
+      "label": "Votre commentaire",
+      "send": "Envoyer le commentaire",
+      "sent": "Commentaire envoyé : {text}"
+    },
+    "empty": {
+      "title": "Aucune demande pour le moment",
+      "message": "Vos demandes s’afficheront ici avec leur état."
+    },
+    "readOnly": "Lecture seule : entreprise uniquement",
+    "loading": "Chargement de vos demandes",
+    "offline": {
+      "banner": "Les états déjà chargés restent lisibles. Toute action est désactivée jusqu’au retour de la connexion."
+    },
+    "error": {
+      "title": "Vos demandes ne peuvent pas être chargées",
+      "why": "Le service n’a pas répondu.",
+      "retry": "Réessayer",
+      "reference": "Référence"
+    },
+    "column": {
+      "request": "Demande",
+      "status": "État"
+    }
+  },
+  "shipped": {
+    "title": "Demande livrée",
+    "release": "Livrée dans la version {release}",
+    "aiDisclosed": "Ce texte a été écrit avec l’aide de l’IA.",
+    "status": {
+      "received": "Reçue",
+      "studied": "À l’étude",
+      "planned": "Planifiée",
+      "shipped": "Livrée",
+      "declined": "Refusée"
+    },
+    "rating": {
+      "label": "Votre note de 1 à 5",
+      "save": "Enregistrer la note",
+      "saved": "Merci, votre note est enregistrée."
+    },
+    "notFound": "Aucun avis de livraison pour cette demande.",
+    "readOnly": "Lecture seule : toujours en lecture seule",
+    "loading": "Chargement de l’avis",
+    "offline": "Toute action est désactivée jusqu’au retour de la connexion.",
+    "error": {
+      "title": "L’avis ne peut pas être chargé",
+      "why": "Le service n’a pas répondu.",
+      "retry": "Réessayer",
+      "reference": "Référence"
+    }
+  },
+  "requestStatus": {
+    "title": "Suivi des demandes",
+    "kpi": {
+      "count": "demandes"
+    },
+    "facet": {
+      "state": "État",
+      "status": "Statut"
+    },
+    "column": {
+      "request": "Demande",
+      "status": "État"
+    },
+    "status": {
+      "received": "Reçue",
+      "studied": "À l’étude",
+      "planned": "Planifiée",
+      "shipped": "Livrée",
+      "declined": "Refusée"
+    },
+    "empty": "Aucun suivi de demande pour le moment"
+  }
+}

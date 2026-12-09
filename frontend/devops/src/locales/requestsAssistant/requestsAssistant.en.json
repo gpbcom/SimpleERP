@@ -1,0 +1,43 @@
+{
+  "nav": {
+    "requestsAssistant": "Requests assistant"
+  },
+  "tellCustomer": {
+    "assistant": {
+      "examples": "Example questions",
+      "offline": "The assistant is offline.",
+      "queued": "Your question is queued and will be answered when the connection is back."
+    }
+  },
+  "requestsAssistant": {
+    "title": "Requests assistant",
+    "examplesTitle": "Example questions",
+    "examples": {
+      "statusOne": "Where is my request?",
+      "statusAll": "What is the status of all my requests?",
+      "votes": "Which public requests have my votes?",
+      "vote": "I want to vote for a declined request",
+      "withdraw": "I want to withdraw my vote",
+      "comment": "I want to comment on my request"
+    },
+    "request": "Request number",
+    "question": "Your question",
+    "comment": "Comment",
+    "ask": "Ask",
+    "addComment": "Add comment",
+    "vote": "Vote",
+    "conversation": "Conversation",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "confirmPrompt": "Confirm this action?",
+    "retry": "Try again",
+    "queued": "Your question is queued and will be answered when the connection is back.",
+    "answeredOffline": "{count} answered while you were offline",
+    "readOnly": "Read only: Own company only",
+    "loading": "The assistant is answering",
+    "error": {
+      "title": "The assistant could not answer",
+      "why": "Your typed values are kept."
+    }
+  }
+}

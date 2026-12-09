@@ -33,7 +33,8 @@ class RequestVoteRepository(
     Notes:
         - The key of a vote is its request number and its company.
         - A withdrawal is a ``WITHDRAWN`` line appended after the counted one, so the votes stay audited.
-        - ``read`` gives the last line of a request and company, ``list`` the votes still counted.
+        - ``read`` gives the last line of a request and company, ``list`` the votes still counted,
+          ``list_lines`` the last line of a company on each request.
         - **Unsupported:** ``update`` and ``delete`` raise ``SEOperationNotSupportedError``.
         - A line that does not validate stops the read with ``SERequestVoteRecordUnreadableError``.
         - The blocking file work runs through ``asyncio.to_thread``.
@@ -183,3 +184,23 @@ class RequestVoteRepository(
         counted.sort(key=self._voted_at)
         self.logger.debug("Found %d counted votes for request %d.", len(counted), query)
         return counted
+
+    async def list_lines(self, company: str) -> List[RequestVote]:
+        """List the last line of one company on each request, counted or withdrawn.
+
+        Args:
+            company (str): The company.
+
+        Returns:
+            List[RequestVote]: The last lines, in the order they were written, empty when there are none.
+
+        Raises:
+            SERequestVoteRecordUnreadableError: If a stored line is not a valid vote.
+        """
+        last: Dict[int, RequestVote] = {}
+        for vote in await self._all_votes():
+            if vote.company == company:
+                last.pop(vote.request, None)
+                last[vote.request] = vote
+        self.logger.debug("Found %d vote lines of a company.", len(last))
+        return list(last.values())

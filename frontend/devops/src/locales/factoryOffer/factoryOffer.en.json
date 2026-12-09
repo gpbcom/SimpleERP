@@ -1,0 +1,24 @@
+{
+  "customOffer": {
+    "title": "Custom offer",
+    "aiDisclosed": "This offer was written with the help of AI.",
+    "noPrice": "No price is shown here: the feature factory gives its price when it exists.",
+    "active": "Active",
+    "none": "No offer yet",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Accepted: your choice is recorded for the feature factory.",
+    "declined": "Declined: the request stays public as a vote.",
+    "publicLink": "See the public requests",
+    "makeOffer": "Make an offer",
+    "readOnly": "Read only: The owner chooses",
+    "loading": "Loading the offer",
+    "offline": "Every action is disabled until the connection is back.",
+    "error": {
+      "title": "The offer cannot be loaded",
+      "why": "The service did not answer.",
+      "retry": "Try again",
+      "reference": "Reference"
+    }
+  }
+}

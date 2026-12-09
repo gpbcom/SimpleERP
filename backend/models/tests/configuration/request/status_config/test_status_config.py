@@ -7,8 +7,11 @@ from pydantic import JsonValue, ValidationError
 
 from erp_models.configuration.request.status_config.exceptions import (
     SEInvalidRequestStatusConfigException,
+    SERequestStatusConfigInvalidCommentsPath,
     SERequestStatusConfigInvalidNoticeCatalogPath,
     SERequestStatusConfigInvalidNoticesPath,
+    SERequestStatusConfigInvalidOfferChoicesPath,
+    SERequestStatusConfigInvalidRatingsPath,
     SERequestStatusConfigInvalidStatusesPath,
     SERequestStatusConfigInvalidStudiedLabel,
     SERequestStatusConfigInvalidVotesPath,
@@ -27,6 +30,9 @@ class TestRequestStatusConfig:
         assert config.notices_path == "data/request-notices.jsonl"
         assert config.webhooks_path == "data/request-webhooks.jsonl"
         assert config.votes_path == "data/request-votes.jsonl"
+        assert config.comments_path == "data/request-comments.jsonl"
+        assert config.ratings_path == "data/request-ratings.jsonl"
+        assert config.offer_choices_path == "data/request-offer-choices.jsonl"
         assert config.notice_catalog_path == "conf/catalogs/request-notices.yaml"
 
     def test_the_model_is_strict_frozen_and_validates_its_defaults(self) -> None:
@@ -42,6 +48,9 @@ class TestRequestStatusConfig:
             notices_path="var/notices.jsonl",
             webhooks_path="var/webhooks.jsonl",
             votes_path="var/votes.jsonl",
+            comments_path="var/comments.jsonl",
+            ratings_path="var/ratings.jsonl",
+            offer_choices_path="var/offer-choices.jsonl",
             notice_catalog_path="var/notices.yaml",
         )
         assert config.vote_threshold == 10
@@ -50,6 +59,9 @@ class TestRequestStatusConfig:
         assert config.notices_path == "var/notices.jsonl"
         assert config.webhooks_path == "var/webhooks.jsonl"
         assert config.votes_path == "var/votes.jsonl"
+        assert config.comments_path == "var/comments.jsonl"
+        assert config.ratings_path == "var/ratings.jsonl"
+        assert config.offer_choices_path == "var/offer-choices.jsonl"
         assert config.notice_catalog_path == "var/notices.yaml"
 
     def test_a_text_is_stripped(self) -> None:
@@ -65,6 +77,9 @@ class TestRequestStatusConfig:
             "notices_path",
             "webhooks_path",
             "votes_path",
+            "comments_path",
+            "ratings_path",
+            "offer_choices_path",
             "notice_catalog_path",
         ],
     )
@@ -96,6 +111,15 @@ class TestRequestStatusConfig:
             ("votes_path", "", SERequestStatusConfigInvalidVotesPath),
             ("votes_path", 12, SERequestStatusConfigInvalidVotesPath),
             ("votes_path", "data/votes.jsonl.bak", SERequestStatusConfigInvalidVotesPath),
+            ("comments_path", "", SERequestStatusConfigInvalidCommentsPath),
+            ("comments_path", 12, SERequestStatusConfigInvalidCommentsPath),
+            ("comments_path", "data/comments.json", SERequestStatusConfigInvalidCommentsPath),
+            ("ratings_path", "", SERequestStatusConfigInvalidRatingsPath),
+            ("ratings_path", True, SERequestStatusConfigInvalidRatingsPath),
+            ("ratings_path", "data/ratings.csv", SERequestStatusConfigInvalidRatingsPath),
+            ("offer_choices_path", "", SERequestStatusConfigInvalidOfferChoicesPath),
+            ("offer_choices_path", ["a.jsonl"], SERequestStatusConfigInvalidOfferChoicesPath),
+            ("offer_choices_path", "data/offer-choices", SERequestStatusConfigInvalidOfferChoicesPath),
             ("notice_catalog_path", "", SERequestStatusConfigInvalidNoticeCatalogPath),
             ("notice_catalog_path", 12, SERequestStatusConfigInvalidNoticeCatalogPath),
             ("notice_catalog_path", "conf/notices.jsonl", SERequestStatusConfigInvalidNoticeCatalogPath),
@@ -120,6 +144,10 @@ class TestRequestStatusConfig:
             ({"votes_path": "data/request-statuses.jsonl"}, SERequestStatusConfigInvalidVotesPath),
             ({"votes_path": "data/request-notices.jsonl"}, SERequestStatusConfigInvalidVotesPath),
             ({"votes_path": "data/request-webhooks.jsonl"}, SERequestStatusConfigInvalidVotesPath),
+            ({"comments_path": "data/request-votes.jsonl"}, SERequestStatusConfigInvalidCommentsPath),
+            ({"ratings_path": "data/request-comments.jsonl"}, SERequestStatusConfigInvalidRatingsPath),
+            ({"offer_choices_path": "data/request-ratings.jsonl"}, SERequestStatusConfigInvalidOfferChoicesPath),
+            ({"offer_choices_path": "data/request-statuses.jsonl"}, SERequestStatusConfigInvalidOfferChoicesPath),
             ({"notices_path": " data/request-statuses.jsonl "}, SERequestStatusConfigInvalidNoticesPath),
             (
                 {
@@ -127,6 +155,9 @@ class TestRequestStatusConfig:
                     "notices_path": "a.jsonl",
                     "webhooks_path": "a.jsonl",
                     "votes_path": "a.jsonl",
+                    "comments_path": "a.jsonl",
+                    "ratings_path": "a.jsonl",
+                    "offer_choices_path": "a.jsonl",
                 },
                 SERequestStatusConfigInvalidNoticesPath,
             ),
@@ -142,8 +173,11 @@ class TestRequestStatusConfig:
     @pytest.mark.parametrize(
         "error",
         [
+            SERequestStatusConfigInvalidCommentsPath,
             SERequestStatusConfigInvalidNoticeCatalogPath,
             SERequestStatusConfigInvalidNoticesPath,
+            SERequestStatusConfigInvalidOfferChoicesPath,
+            SERequestStatusConfigInvalidRatingsPath,
             SERequestStatusConfigInvalidStatusesPath,
             SERequestStatusConfigInvalidStudiedLabel,
             SERequestStatusConfigInvalidVoteThreshold,

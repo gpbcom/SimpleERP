@@ -1,211 +1,236 @@
 # Graph Report - backend
 
 ## Corpus Check
-- 921 files · ~175,232 words
+- 958 files · ~183,880 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 7652 nodes · 16122 edges · 543 communities (186 shown, 357 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 930 edges (avg confidence: 0.94)
+- 7990 nodes · 16900 edges · 598 communities (195 shown, 403 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 967 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 - NoPayload
-- CompanyContextService
 - erp_devops/api/app.py
 - typing
-- Money
-- requests/github/vulnerability_case/exceptions/__init__.py
-- erp_devops/api/dependencies.py
 - RequestService
-- OutboxStore
-- re
-- YamlCatalog
-- VulnerabilityCaseService
-- StandInServer
-- DevOpsAgentRun
-- RequestStatusService
-- AuditEntry
-- DevOpsAgentRepository
-- RequestNotice
-- CopyService
-- synthetic/exceptions/__init__.py
-- pydantic
-- github_event.py
-- schema/problem/exceptions/__init__.py
+- run_problem.py
 - ListPage
-- EvaluationCase
-- MaskedCopy
-- PageFilter
-- devops_agent_run.py
-- request/item/item.py
-- UserTicketRepository
-- logging
-- DevOpsAgentRight
-- github/vulnerability_case/vulnerability_case.py
-- CopyRead
-- stand_in/exceptions/__init__.py
+- VulnerabilityCaseService
+- RequestStatusService
+- erp_platform/api/app.py
+- BudgetStatus
+- statuses
+- CompanyId
+- UserContext
+- service/request/request.py
+- AuditEntry
+- company_votes
+- StandInServer
+- erp_devops/api/dependencies.py
 - DevOpsAgentService
 - RequestStatusRepository
-- VulnerabilityRepository
-- RequestVoteService
-- masking/catalog.py
-- RequestState
-- postgres/exceptions/__init__.py
-- ToolRunner
-- v1/copy/copy.py
-- quality_report.py
-- BudgetRepository
-- code.py
-- ContractService
-- RequestStatusQuery
-- IntakeRecord
-- VulnerabilityCase
-- SEInvalidModelException
-- advisory/exceptions/__init__.py
-- RequestWebhook
-- service/request/exceptions/__init__.py
-- audit_query.py
-- CopyMcpServer
-- RequestStatusConfig
-- VulnerabilityCaseRouter
-- intake_record/exceptions/__init__.py
-- BudgetStatus
-- erp_platform/api/app.py
-- KpiFigure
+- github_event.py
 - detail.py
+- TriageTarget
+- RequestNotice
+- devops_agent_run.py
+- request/item/item.py
+- ContractService
+- ErrorCatalog
+- RequestStatusConfig
+- DevOpsAgentRun
+- intake_submission.py
+- FactoryOffer
+- ConfigurationService
+- RequestWebhook
+- OutboxStore
+- DevOpsAgentRepository
+- code.py
+- MeteringServerRepository
 - Runnable
-- UserTicketService
+- AsyncRunnable
+- CountryPack
+- RequestContext
+- RequestState
+- CompanyContextService
+- intake_record/exceptions/__init__.py
+- UserTicketRepository
+- FrozenErpModel
+- synthetic/exceptions/__init__.py
+- records/request/status.py
+- postgres/exceptions/__init__.py
+- AssistantTool
+- masking/exceptions/__init__.py
+- country/exceptions/__init__.py
+- exceptions/errors/__init__.py
+- OutboxRelay
+- CopyRefreshJob
+- DevOpsAgentRight
 - GithubAppConfig
 - IntakeConfig
 - company_snapshot.py
-- StoreConfig
-- AsyncRunnable
-- storage/copy/exceptions/__init__.py
-- McpServerEntry
-- error_catalog.py
-- budget_notice.py
+- schema/problem/exceptions/__init__.py
+- quality_report.py
+- SEInvalidVulnerabilityCaseException
 - AssistantToolOutcome
-- PaidCall
-- assistant_mcp_server.py
+- factory_offer.py
 - VulnerabilityCaseConfig
-- usage_event.py
+- issue/exceptions/__init__.py
+- PaidCall
 - public_request.py
-- run_admission.py
-- github/vulnerability_case.py
-- BudgetService
+- frozen_erp_model.py
+- VulnerabilityCaseRouter
 - CopiesConfig
-- GithubIssueDraft
-- triage.py
-- TriageTarget
-- StandInHandler
-- tool_catalog.py
+- SEInvalidModelException
+- assistant_mcp_server.py
+- stand_in/exceptions/__init__.py
+- RequestRepository
+- VulnerabilityRepository
+- CopyState
+- evaluation_case.py
 - file
-- rule_version.py
-- AssistantToolCall
-- UserFeatureItem
-- audit_page.py
-- ContextConfig
-- tool.py
-- Triage
-- summary.py
-- storage/platform/exceptions/__init__.py
-- storage/request/exceptions/__init__.py
-- codes
 - devops_config.py
-- TriageTargetsConfig
-- SEInvalidEventEnvelopeException
-- erp_models/exceptions/__init__.py
-- contract_change.py
-- records/request/status.py
+- rule_version.py
+- triage.py
+- ProblemDetails
+- AssistantToolCall
+- health
+- MaskedCopy
+- ContextConfig
+- run_cost.py
+- CopyMcpServer
+- BudgetRepository
+- tool.py
+- UsageEvent
+- EvaluationCase
+- Triage
+- kpi_figure.py
+- CopyRead
+- codes
 - mask_region.py
 - right_change.py
-- fix.py
 - kind_quality.py
+- draft/draft.py
 - ticket/item/item.py
-- request_costs_page.py
+- StandInRoute
 - codes
+- KpiCalculator
 - devops_agent_read.py
+- masked_copy.py
 - request_budget.py
-- A2aAgent
+- VulnerabilityCaseFix
+- LogCapture
 - company_profile.py
 - reach.py
-- triage_summary.py
-- vote/vote.py
-- draft/draft.py
+- error_code_entry.py
+- advisory/exceptions/__init__.py
+- VulnerabilityCaseCreation
+- McpServerEntry
+- comment.py
+- rating.py
 - kind_cost.py
-- CostService
+- SyntheticCatalog
+- erp_testing/postgres/postgres_test_server.py
+- CopiesRouter
 - BudgetsConfig
 - feature/feature.py
 - records/github/user/ticket/ticket.py
 - triage_creation.py
+- SEInvalidUserFeatureItemException
 - codes
-- service/exceptions/__init__.py
 - record_run
+- Masker
 - notice_catalog.py
+- SEInvalidStoreConfigException
 - RightsDecision
-- records/github/vulnerability_case/exceptions/__init__.py
-- field_validator
-- PostgresServerConfig
-- ConfigurationService
-- .get
+- erp_models/exceptions/__init__.py
+- SEInvalidPostgresServerConfigException
+- synthetic_user.py
+- RequestBudget
+- storage/copy/exceptions/__init__.py
+- GithubAdvisory
 - LogContext
-- errors/configuration/__init__.py
 - SEInvalidReadRequestException
 - vulnerability_case/item.py
-- ProblemHandler
-- RunCost
+- SEAssistantToolCatalogInvalidExcluded
 - sanitiser_catalog.py
-- LoggingSetup
+- copy/read/read.py
+- records/github/vulnerability_case/exceptions/__init__.py
+- budget_notice.py
+- requests/github/vulnerability_case/exceptions/__init__.py
+- audit_query.py
+- AuditQuery
+- ._respond
 - service/agent/exceptions/__init__.py
 - devops_agent_write.py
 - installation_token/exceptions/__init__.py
 - refresh/exceptions/__init__.py
-- ReadRequest
 - VulnerabilityCaseQuery
-- VoteCasting
 - intake_receipt.py
+- EvaluationSetBuilder
+- QualityConfig
+- RequestVote
+- opaque_id.py
+- TriageTimeLeft
+- SEInvalidVulnerabilityCaseChangeException
+- SEInvalidStandInAnswerException
 - BaseService
 - BaseRepository
-- operation_problem.py
-- exceptions/errors/__init__.py
-- MaskedScreenshot
-- TriageTimeLeft
 - SEJsonLinesFileError
-- ConfigSection
+- storage/request/exceptions/__init__.py
 - platform_config.py
 - RequestCosts
-- PostgresConnection
-- EnvironmentOverrides
+- SECopyStorageUnreadableError
+- storage/platform/exceptions/__init__.py
+- SERequestStatusStorageError
 - security_term_catalog.py
-- cursor_page.py
-- run_cost.py
+- error_catalog/exceptions/__init__.py
+- page_filter_exceptions.py
 - github/read/exceptions/__init__.py
 - request_costs.py
+- Settlement
 - AppConfigLoader
-- PostgresBinaries
-- storage/agent/exceptions/__init__.py
-- StandInRoute
+- .get
+- AuditPage
+- SEVulnerabilityCaseStorageError
+- mcp_config.py
+- SECursorPageInvalidItems
+- PageFilter
+- .validate_rules
+- ReadIssue
+- vote_casting/exceptions/__init__.py
 - user_context_exceptions.py
 - GithubSubIssueLink
-- bug_or_feature_request.py
-- intake_submission.py
-- SEConfigurationInvalidError
+- vote/vote.py
+- audit_page.py
+- request_costs_page.py
+- EnvironmentOverrides
+- triage_targets
 - storage/spend/exceptions/__init__.py
-- BugOrFeatureRequest
-- StandInAnswer
-- StandInRequest
+- RequestFilter
+- SEMaskedScreenshotInvalidPngBase64
+- budget_check.py
+- SEReservationInvalidReservationId
+- RequestCostsPage
 - platform/conf/logger.yaml
 - logging/conf/logger.yaml
 - list_requests
-- quality_config.py
+- erp_platform/api/dependencies.py
+- devops/conf/app.yaml
+- request_status
 - texts
-- SEAccessError
-- SEServiceHealthInvalidStatus
-- github/read/read.py
+- SECommentPostingInvalidText
+- SEOfferChoosingInvalidChoice
+- SERatingGivingInvalidRating
+- SERequestVotePageInvalidNewThisMonth
+- SEUtcTimestampInvalidInstant
+- Runnable
+- GithubAdvisoryChange
 - SEHealthStatusInvalidStatus
-- SEStandInServerError
-- triage_targets
+- ConfigSection
+- GithubAdvisoryDraft
+- TriageState
 - file
 - file
 - json
@@ -215,56 +240,50 @@
 - json
 - github
 - intake
-- request_status
 - tools
-- devops/conf/app.yaml
 - copies
 - default
-- SEInvalidOpaqueIdException
-- SEIdempotencyKeyInvalidValue
+- SEConfigSectionInvalidKey
 - log_colors
-- get_health
-- SEProblemCatalogUnreadableError
 - log_colors
 - vulnerability_cases
-- Severity
+- list_audit
 - console
 - console
 - console
 - console
 - synthetic.yaml
-- synthetic_data_errors.py
 - JsonLinesFormatter
-- critical
-- normal
-- store
+- low
+- ToolEffect
+- VoteState
 - sanitiser-patterns.yaml
 - platform/conf/app.yaml
 - security-terms.yaml
 
 ## God Nodes (most connected - your core abstractions)
 1. `NoPayload` - 93 edges
-2. `RequestService` - 81 edges
-3. `FrozenErpModel` - 65 edges
-4. `VulnerabilityCaseService` - 61 edges
-5. `RequestStatusService` - 60 edges
+2. `RequestStatusService` - 88 edges
+3. `RequestService` - 81 edges
+4. `FrozenErpModel` - 65 edges
+5. `VulnerabilityCaseService` - 61 edges
 6. `SEInvalidModelException` - 59 edges
 7. `DevOpsAgentRun` - 57 edges
-8. `DevOpsAgentService` - 46 edges
-9. `ListPage` - 46 edges
-10. `RequestStatus` - 45 edges
+8. `RequestStatusRepository` - 47 edges
+9. `DevOpsAgentService` - 46 edges
+10. `ListPage` - 46 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `A2aAgent` --uses--> `ToolOutcomeStatus`  [INFERRED]
   devops/src/erp_devops/api/a2a_agent/a2a_agent.py → models/src/erp_models/outputs/assistant_tool_outcome/enums.py
 - `A2aAgent` --uses--> `AssistantToolCall`  [INFERRED]
   devops/src/erp_devops/api/a2a_agent/a2a_agent.py → models/src/erp_models/schema/requests/assistant/tool_call/tool_call.py
-- `AppFactory` --uses--> `AssistantToolCatalog`  [INFERRED]
-  devops/src/erp_devops/api/app.py → models/src/erp_models/catalogs/assistant/tool_catalog/tool_catalog.py
 - `AppFactory` --uses--> `DevOpsConfig`  [INFERRED]
   devops/src/erp_devops/api/app.py → models/src/erp_models/configuration/platform/devops_config/devops_config.py
 - `AssistantMcpServer` --uses--> `ToolEffect`  [INFERRED]
   devops/src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py → models/src/erp_models/catalogs/assistant/tool/enums.py
+- `AssistantMcpServer` --uses--> `ToolOutcomeStatus`  [INFERRED]
+  devops/src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py → models/src/erp_models/outputs/assistant_tool_outcome/enums.py
 
 ## Import Cycles
 - 3-file cycle: `models/src/erp_models/exceptions/__init__.py -> models/src/erp_models/exceptions/errors/__init__.py -> models/src/erp_models/exceptions/errors/country_rules_errors.py -> models/src/erp_models/exceptions/__init__.py`
@@ -272,769 +291,805 @@
 - 3-file cycle: `models/src/erp_models/exceptions/__init__.py -> models/src/erp_models/exceptions/errors/__init__.py -> models/src/erp_models/exceptions/errors/metering_errors.py -> models/src/erp_models/exceptions/__init__.py`
 - 3-file cycle: `models/src/erp_models/exceptions/__init__.py -> models/src/erp_models/exceptions/errors/__init__.py -> models/src/erp_models/exceptions/errors/outbox_errors.py -> models/src/erp_models/exceptions/__init__.py`
 
-## Communities (543 total, 357 thin omitted)
+## Communities (598 total, 403 thin omitted)
 
 ### Community 0 - "NoPayload"
+Cohesion: 0.02
+Nodes (15): UserIssueService, UserFeatureService, UserTicketService, VulnerabilityCaseRepository, NoPayload, UserFeatureLabel, UserTicketLabel, IssueFilter (+7 more)
+
+### Community 1 - "erp_devops/api/app.py"
 Cohesion: 0.03
-Nodes (16): NoPayload, ErrorCatalog, CursorPage, HealthState, HealthStatus, ProblemDetails, AppFactory, get_contract_service() (+8 more)
+Nodes (22): A2aAgent, AppFactory, AssistantMcpServer, AppLifespan, RoleGuard, ToolRunner, BudgetsRouter, CostsRouter (+14 more)
 
-### Community 1 - "CompanyContextService"
+### Community 2 - "typing"
+Cohesion: 0.07
+Nodes (13): AuditingService, BaseService, CopyService, CopyRefreshJobFactory, HealthDataGuard, BaseRepository, JsonLinesRepository, CompanySourceRepository (+5 more)
+
+### Community 3 - "RequestService"
 Cohesion: 0.04
-Nodes (12): SEInvalidRequestContextException, SERequestContextInvalidRequestId, SERequestContextInvalidUser, RequestContext, Problem, CompanyContextMiddleware, ProblemBuilder, ProblemResponse (+4 more)
+Nodes (8): RequestService, GithubIssueDraft, UserLabel, IntakeRecord, MaskedScreenshot, IntakeRoute, IntakeSubmission, RequestItem
 
-### Community 2 - "erp_devops/api/app.py"
+### Community 4 - "run_problem.py"
 Cohesion: 0.04
-Nodes (13): AppFactory, AssistantMcpServer, get_company(), AppLifespan, RoleGuard, BudgetsRouter, CopiesRouter, CostsRouter (+5 more)
+Nodes (30): OperationProblemHandler, ProblemHandler, ReadProblemHandler, SEVulnerabilityCaseAdvisoryError, SEVulnerabilityCaseDisclosureBeforeFixError, SEVulnerabilityCaseDuplicateError, SEVulnerabilityCaseError, SEVulnerabilityCaseLockedError (+22 more)
 
-### Community 3 - "typing"
+### Community 5 - "ListPage"
 Cohesion: 0.04
-Nodes (16): FrozenErpModel, OpaqueId, EventEnvelope, IdempotencyKey, CompanyId, SECompanyIdInvalidValue, SEInvalidCompanyIdException, SEInvalidRecordIdException (+8 more)
+Nodes (12): PagedService, RequestVoteService, RequestVoteRepository, Clock, SEInvalidListPageException, SEListPageInvalidFacets, SEListPageInvalidItems, SEListPageInvalidNextCursor (+4 more)
 
-### Community 4 - "Money"
+### Community 6 - "VulnerabilityCaseService"
+Cohesion: 0.06
+Nodes (10): VulnerabilityCaseService, VulnerabilityCaseState, VulnerabilityDeadline, VulnerabilityNoticeAudience, VulnerabilityNoticeKind, VulnerabilitySeverity, VulnerabilityNotice, VulnerabilityCase (+2 more)
+
+### Community 7 - "RequestStatusService"
 Cohesion: 0.04
-Nodes (13): UsageEvent, SEInvalidMoneyException, SEMoneyCurrencyMismatch, SEMoneyInvalidAmount, SEMoneyInvalidCurrency, Money, SEInvalidSettlementException, SESettlementInvalidActualCost (+5 more)
+Nodes (7): RequestStatusService, IntakeRecordQuery, NoticeChannel, NoticeKind, RequestStatus, CommentPosting, RatingGiving
 
-### Community 5 - "requests/github/vulnerability_case/exceptions/__init__.py"
+### Community 8 - "erp_platform/api/app.py"
+Cohesion: 0.04
+Nodes (9): HealthState, HealthStatus, AppFactory, ProblemHandler, get_health(), HealthService, ProblemService, RequestContextStore (+1 more)
+
+### Community 9 - "BudgetStatus"
 Cohesion: 0.05
-Nodes (25): VulnerabilityCaseState, VulnerabilityDeadline, VulnerabilityNoticeAudience, VulnerabilityNoticeKind, VulnerabilitySeverity, VulnerabilityNotice, VulnerabilityCaseChange, VulnerabilityCaseCreation (+17 more)
+Nodes (17): BudgetStatus, BudgetState, SEBudgetStatusInvalidAmountEur, SEBudgetStatusInvalidRequest, SEBudgetStatusInvalidSharePct, SEBudgetStatusInvalidSpentEur, SEBudgetStatusInvalidState, SEBudgetStatusInvalidThresholdsReached (+9 more)
 
-### Community 6 - "erp_devops/api/dependencies.py"
-Cohesion: 0.04
-Nodes (15): get_audit_service(), get_budget_service(), get_devops_agent_service(), get_health_service(), get_logger(), get_request_service(), get_user_feature_service(), get_user_ticket_service() (+7 more)
+### Community 10 - "statuses"
+Cohesion: 0.06
+Nodes (18): add_comment(), choose_factory_offer(), factory_offer(), get_status(), list_comments(), notices(), offer_factory(), rate() (+10 more)
 
-### Community 7 - "RequestService"
-Cohesion: 0.04
-Nodes (3): RequestService, IntakeSubmission, RequestItem
-
-### Community 8 - "OutboxStore"
-Cohesion: 0.04
-Nodes (7): RelayFactory, SqliteRelayFactory, OutboxRelay, OutboxStore, Publisher, RecordingPublisher, SqliteOutboxStore
-
-### Community 9 - "re"
+### Community 11 - "CompanyId"
 Cohesion: 0.05
-Nodes (15): SECountryPackInvalidCountry, SECountryPackInvalidRules, SECountryPackInvalidVersion, SECountryPackUnreadable, SEInvalidCountryPackException, SECountryRuleInvalidRule, SECountryRuleInvalidVersions, SECountryRuleOverlappingVersions (+7 more)
+Nodes (12): CompanyId, PostgresServerConfig, SyntheticCompany, SyntheticUser, SyntheticCompanyContext, HelperFactory, PostgresTestServerFactory, StandInServerFactory (+4 more)
 
-### Community 10 - "YamlCatalog"
+### Community 12 - "UserContext"
 Cohesion: 0.05
-Nodes (14): RefusalCatalog, RefusalCode, YamlCatalog, PolicyEffect, RefusalReason, SEInvalidRecordRefException, SERecordRefInvalidCompanyId, SERecordRefInvalidRecordId (+6 more)
+Nodes (16): RefusalCatalog, PolicyEffect, RefusalReason, SEInvalidRecordRefException, SERecordRefInvalidCompanyId, SERecordRefInvalidRecordId, SERecordRefInvalidRecordType, RecordRef (+8 more)
 
-### Community 11 - "VulnerabilityCaseService"
-Cohesion: 0.05
-Nodes (5): VulnerabilityDeadlineAlertJobFactory, VulnerabilityCaseService, VulnerabilityDeadlineAlertJob, Clock, VulnerabilityCaseItem
+### Community 13 - "service/request/request.py"
+Cohesion: 0.07
+Nodes (13): SEReadError, SEReadInvalidCursorError, SEReadInvalidLimitError, SEReadInvalidViewError, SEReadNotFoundError, SEReadNoViewError, SEReadSourceNotAnsweringError, SEReadSourceRefusedError (+5 more)
 
-### Community 12 - "StandInServer"
-Cohesion: 0.04
-Nodes (7): HelperFactory, PostgresTestServerFactory, StandInServerFactory, LogCapture, TestingPlugin, PostgresTestServer, StandInServer
-
-### Community 15 - "AuditEntry"
+### Community 14 - "AuditEntry"
 Cohesion: 0.06
 Nodes (11): AuditEntry, SEAuditEntryInvalidActor, SEAuditEntryInvalidAt, SEAuditEntryInvalidDecision, SEAuditEntryInvalidEntryId, SEAuditEntryInvalidKind, SEAuditEntryInvalidRepository, SEAuditEntryInvalidRequest (+3 more)
 
-### Community 16 - "DevOpsAgentRepository"
+### Community 15 - "company_votes"
+Cohesion: 0.06
+Nodes (13): cast(), company_votes(), public(), withdraw(), SEInvalidRequestVoteQueryException, SERequestVoteQueryInvalidCompany, SERequestVoteQueryInvalidCursor, SERequestVoteQueryInvalidLimit (+5 more)
+
+### Community 16 - "StandInServer"
+Cohesion: 0.05
+Nodes (6): HttpMethod, StandInAnswer, StandInRequest, StandInHttpServer, StandInServer, StandInHandler
+
+### Community 17 - "erp_devops/api/dependencies.py"
+Cohesion: 0.06
+Nodes (17): get_audit_service(), get_budget_service(), get_company(), get_devops_agent_service(), get_health_service(), get_logger(), get_request_service(), get_request_status_service() (+9 more)
+
+### Community 18 - "DevOpsAgentService"
+Cohesion: 0.05
+Nodes (11): DevOpsAgentService, ReadTarget, WorkKind, WriteKind, ActorRole, AuditDecision, AuditKind, AgentPermission (+3 more)
+
+### Community 19 - "RequestStatusRepository"
 Cohesion: 0.04
-Nodes (5): EvaluationSetBuilder, KpiCalculator, QualityService, DevOpsAgentRepository, QualityConfig
+Nodes (3): RequestStatusRepository, RequestComment, RequestRating
 
-### Community 17 - "RequestNotice"
-Cohesion: 0.07
-Nodes (16): NoticeChannel, NoticeKind, SEInvalidRequestNoticeException, SERequestNoticeInvalidAiDisclosed, SERequestNoticeInvalidChannel, SERequestNoticeInvalidCompany, SERequestNoticeInvalidCreatedAt, SERequestNoticeInvalidFactoryLink (+8 more)
-
-### Community 18 - "CopyService"
-Cohesion: 0.06
-Nodes (8): CopyService, Masker, CopyRefreshJobFactory, HealthDataGuard, CopyRefreshJob, CompanySourceRepository, CopyRepository, CopyState
-
-### Community 19 - "synthetic/exceptions/__init__.py"
-Cohesion: 0.06
-Nodes (17): SEInvalidSyntheticCatalogException, SESyntheticCatalogInvalidCompanyWords, SESyntheticCatalogInvalidEmailDomain, SESyntheticCatalogInvalidFirstNames, SESyntheticCatalogInvalidLastNames, SESyntheticCatalogInvalidSectors, SESyntheticCatalogUnreadable, SEInvalidSyntheticCompanyException (+9 more)
-
-### Community 20 - "pydantic"
-Cohesion: 0.07
-Nodes (14): UserIssueService, UserFeatureService, SEGithubError, SEGithubNotAnsweringError, SEGithubRefusedError, SESecretError, SESecretUnreadableError, UserFeatureLabel (+6 more)
-
-### Community 21 - "github_event.py"
+### Community 20 - "github_event.py"
 Cohesion: 0.07
 Nodes (15): GithubEventAction, GithubStateReason, SEGithubRequestEventInvalidAction, SEGithubRequestEventInvalidLabel, SEGithubRequestEventInvalidMilestone, SEGithubRequestEventInvalidOccurredAt, SEGithubRequestEventInvalidReason, SEGithubRequestEventInvalidRelease (+7 more)
 
-### Community 22 - "schema/problem/exceptions/__init__.py"
+### Community 21 - "detail.py"
 Cohesion: 0.06
-Nodes (14): SEInvalidProblemDetailsException, SEProblemDetailsInvalidCode, SEProblemDetailsInvalidDetail, SEProblemDetailsInvalidStatus, SEProblemDetailsInvalidTitle, SEInvalidProblemException, SEProblemInvalidAction, SEProblemInvalidCode (+6 more)
+Nodes (13): SEInvalidUserTicketDetailException, SEUserTicketDetailFeatureMismatch, SEUserTicketDetailInvalidComponentLabel, SEUserTicketDetailInvalidFeature, SEUserTicketDetailInvalidIssue, SEUserTicketDetailInvalidReporters, SEUserTicketDetailInvalidState, SEUserTicketDetailInvalidTriage (+5 more)
 
-### Community 23 - "ListPage"
-Cohesion: 0.06
-Nodes (8): PagedService, SEInvalidListPageException, SEListPageInvalidFacets, SEListPageInvalidItems, SEListPageInvalidNextCursor, SEListPageInvalidTotal, ListPage, IssueFilter
+### Community 22 - "TriageTarget"
+Cohesion: 0.07
+Nodes (13): SEInvalidTriageTargetException, SETriageTargetAcknowledgeAfterResolve, SETriageTargetAmbiguousResolution, SETriageTargetInvalidAcknowledgeWithinH, SETriageTargetInvalidResolveAtNextRelease, SETriageTargetInvalidResolveWithinH, TriageTarget, SEInvalidTriageTargetsConfigException (+5 more)
 
-### Community 24 - "EvaluationCase"
+### Community 23 - "RequestNotice"
 Cohesion: 0.08
-Nodes (13): EvaluationCase, SEEvaluationCaseInvalidApprovedFirstTime, SEEvaluationCaseInvalidCandidateCommitsRejected, SEEvaluationCaseInvalidFirstCandidatePassed, SEEvaluationCaseInvalidKind, SEEvaluationCaseInvalidReleasedAt, SEEvaluationCaseInvalidRequestedAt, SEEvaluationCaseInvalidRequestId (+5 more)
+Nodes (14): SEInvalidRequestNoticeException, SERequestNoticeInvalidAiDisclosed, SERequestNoticeInvalidChannel, SERequestNoticeInvalidCompany, SERequestNoticeInvalidCreatedAt, SERequestNoticeInvalidFactoryLink, SERequestNoticeInvalidKind, SERequestNoticeInvalidReason (+6 more)
 
-### Community 25 - "MaskedCopy"
-Cohesion: 0.07
-Nodes (12): SEInvalidMaskedCopyException, SEMaskedCopyContentNotReady, SEMaskedCopyInvalidCompanyId, SEMaskedCopyInvalidCountry, SEMaskedCopyInvalidEvents, SEMaskedCopyInvalidLogs, SEMaskedCopyInvalidMetrics, SEMaskedCopyInvalidRecords (+4 more)
-
-### Community 26 - "PageFilter"
-Cohesion: 0.07
-Nodes (12): SEInvalidIssueFilterException, SEInvalidPageFilterException, SEInvalidRequestFilterException, SEIssueFilterInvalidState, SEPageFilterInvalidCursor, SEPageFilterInvalidLimit, SEPageFilterInvalidView, SERequestFilterInvalidCompany (+4 more)
-
-### Community 27 - "devops_agent_run.py"
+### Community 24 - "devops_agent_run.py"
 Cohesion: 0.08
 Nodes (24): SEDevOpsAgentRunInvalidApprovedFirstTime, SEDevOpsAgentRunInvalidCandidatesRejected, SEDevOpsAgentRunInvalidCostUsd, SEDevOpsAgentRunInvalidCustomerRef, SEDevOpsAgentRunInvalidEndedAt, SEDevOpsAgentRunInvalidFirstCandidatePassed, SEDevOpsAgentRunInvalidInputTokens, SEDevOpsAgentRunInvalidOutputTokens (+16 more)
 
-### Community 28 - "request/item/item.py"
+### Community 25 - "request/item/item.py"
 Cohesion: 0.07
 Nodes (13): SEInvalidRequestItemException, SERequestItemInvalidCaseState, SERequestItemInvalidCompany, SERequestItemInvalidExamples, SERequestItemInvalidIssue, SERequestItemInvalidKind, SERequestItemInvalidPrivate, SERequestItemInvalidReference (+5 more)
 
-### Community 29 - "UserTicketRepository"
+### Community 26 - "ContractService"
 Cohesion: 0.07
-Nodes (3): UserTicketRepository, GithubIssueQuery, ReadIssue
+Nodes (5): ContractChange, ContractReport, ContractChangeKind, CursorPage, ContractService
 
-### Community 30 - "logging"
-Cohesion: 0.13
-Nodes (7): AuditingService, BaseService, BaseRepository, JsonLinesRepository, AuditRepository, ConfigurationRepository, EntityOperations
+### Community 27 - "ErrorCatalog"
+Cohesion: 0.05
+Nodes (5): ErrorCatalog, ContractRepository, SEProblemCatalogError, SEProblemCatalogUnreadableError, ProblemRepository
 
-### Community 31 - "DevOpsAgentRight"
-Cohesion: 0.07
-Nodes (7): DevOpsAgentRight, SEDevOpsAgentRightInvalidChangedAt, SEDevOpsAgentRightInvalidChangedBy, SEDevOpsAgentRightInvalidGranted, SEDevOpsAgentRightInvalidPermission, SEDevOpsAgentRightInvalidRepository, SEInvalidDevOpsAgentRightException
-
-### Community 32 - "github/vulnerability_case/vulnerability_case.py"
-Cohesion: 0.07
-Nodes (22): SEInvalidVulnerabilityCaseException, SEVulnerabilityCaseDeadlinesWithoutExploitation, SEVulnerabilityCaseDisclosedWithoutFix, SEVulnerabilityCaseFinalReportBeforeFix, SEVulnerabilityCaseFixWithoutFailingTest, SEVulnerabilityCaseInvalidAdvisory, SEVulnerabilityCaseInvalidChangedAt, SEVulnerabilityCaseInvalidChangedBy (+14 more)
-
-### Community 33 - "CopyRead"
-Cohesion: 0.07
-Nodes (9): SECopyReadInvalidCompanyId, SECopyReadInvalidOutcome, SECopyReadInvalidReadAt, SECopyReadInvalidReason, SECopyReadInvalidRunId, SECopyReadInvalidTool, SECopyReadRefusalWithoutReason, SEInvalidCopyReadException (+1 more)
-
-### Community 34 - "stand_in/exceptions/__init__.py"
+### Community 28 - "RequestStatusConfig"
 Cohesion: 0.08
-Nodes (15): SEInvalidStandInAnswerException, SEStandInAnswerInvalidBody, SEStandInAnswerInvalidHeaders, SEStandInAnswerInvalidStatus, SEInvalidStandInRequestException, SEStandInRequestInvalidBody, SEStandInRequestInvalidHeaders, SEStandInRequestInvalidMethod (+7 more)
+Nodes (12): SEInvalidRequestStatusConfigException, SERequestStatusConfigInvalidCommentsPath, SERequestStatusConfigInvalidNoticeCatalogPath, SERequestStatusConfigInvalidNoticesPath, SERequestStatusConfigInvalidOfferChoicesPath, SERequestStatusConfigInvalidRatingsPath, SERequestStatusConfigInvalidStatusesPath, SERequestStatusConfigInvalidStudiedLabel (+4 more)
 
-### Community 35 - "DevOpsAgentService"
+### Community 30 - "intake_submission.py"
 Cohesion: 0.07
-Nodes (7): DevOpsAgentService, ActorRole, AuditDecision, AuditKind, AgentPermission, RightAction, RightChange
+Nodes (11): BugOrFeatureRequest, SEBugOrFeatureRequestInvalidCompany, SEBugOrFeatureRequestInvalidKind, SEBugOrFeatureRequestInvalidReporter, SEBugOrFeatureRequestInvalidText, SEInvalidBugOrFeatureRequestException, SEIntakeSubmissionInvalidCompanySectors, SEIntakeSubmissionInvalidExamples (+3 more)
 
-### Community 37 - "VulnerabilityRepository"
-Cohesion: 0.08
-Nodes (3): VulnerabilityRepository, GithubAdvisory, GithubAdvisoryDraft
-
-### Community 38 - "RequestVoteService"
+### Community 31 - "FactoryOffer"
 Cohesion: 0.06
-Nodes (4): RequestVoteService, RequestVoteRepository, VoteState, RequestVote
+Nodes (9): OfferChoice, SEInvalidRequestOfferChoiceException, SERequestOfferChoiceInvalidChoice, SERequestOfferChoiceInvalidChosenAt, SERequestOfferChoiceInvalidCompany, SERequestOfferChoiceInvalidRequest, RequestOfferChoice, OfferChoosing (+1 more)
 
-### Community 39 - "masking/catalog.py"
+### Community 32 - "ConfigurationService"
+Cohesion: 0.05
+Nodes (6): ConfigurationService, SEConfigurationError, SEConfigurationInvalidError, SELoggingConfigInvalidError, SELoggingError, ConfigurationRepository
+
+### Community 33 - "RequestWebhook"
+Cohesion: 0.08
+Nodes (10): WebhookEvent, SEInvalidRequestWebhookException, SERequestWebhookInvalidCompany, SERequestWebhookInvalidEvent, SERequestWebhookInvalidOccurredAt, SERequestWebhookInvalidReason, SERequestWebhookInvalidRelease, SERequestWebhookInvalidRequest (+2 more)
+
+### Community 34 - "OutboxStore"
+Cohesion: 0.06
+Nodes (6): OpaqueId, SEInvalidRecordIdException, SERecordIdInvalidValue, RecordId, OutboxStore, SqliteOutboxStore
+
+### Community 35 - "DevOpsAgentRepository"
+Cohesion: 0.06
+Nodes (6): DevOpsAgentRepository, SEDevOpsAgentRightRecordUnreadableError, SEDevOpsAgentRightStorageError, SEDevOpsAgentRunAlreadyStoredError, SEDevOpsAgentRunRecordUnreadableError, SEDevOpsAgentRunStorageError
+
+### Community 36 - "code.py"
+Cohesion: 0.09
+Nodes (12): RefusalCode, SEInvalidRefusalCatalogException, SERefusalCatalogInvalidEntries, SERefusalCatalogUnreadable, SEInvalidRefusalCodeException, SERefusalCodeInvalidActionKey, SERefusalCodeInvalidCode, SERefusalCodeInvalidReason (+4 more)
+
+### Community 37 - "MeteringServerRepository"
+Cohesion: 0.06
+Nodes (3): MeteringClient, MeteringServerRepository, UsageEventWriter
+
+### Community 38 - "Runnable"
+Cohesion: 0.06
+Nodes (4): RunnableFactory, AsyncRunnable, BaseRunnable, Runnable
+
+### Community 39 - "AsyncRunnable"
+Cohesion: 0.06
+Nodes (5): RunnableFactory, VulnerabilityDeadlineAlertJobFactory, VulnerabilityDeadlineAlertJob, AsyncRunnable, BaseRunnable
+
+### Community 40 - "CountryPack"
+Cohesion: 0.06
+Nodes (6): CountryPack, CountryRulesConfig, SECountryRulesConfigInvalidPacksDir, SEInvalidCountryRulesConfigException, CountryRules, CountryPackRepository
+
+### Community 41 - "RequestContext"
 Cohesion: 0.07
-Nodes (10): MaskingCatalog, SEInvalidMaskingCatalogException, SEMaskingCatalogInvalidCountries, SEMaskingCatalogInvalidMask, SEMaskingCatalogUnreadable, SEInvalidMaskingRulesException, SEMaskingRulesInvalidPersonalDataFields, SEMaskingRulesInvalidSecretFields (+2 more)
+Nodes (5): SEInvalidRequestContextException, SERequestContextInvalidRequestId, SERequestContextInvalidUser, RequestContext, CompanyContextMiddleware
 
-### Community 40 - "RequestState"
+### Community 42 - "RequestState"
 Cohesion: 0.09
 Nodes (11): RequestKind, RequestState, SEInvalidRequestStatusItemException, SERequestStatusItemInvalidChangedAt, SERequestStatusItemInvalidKind, SERequestStatusItemInvalidReason, SERequestStatusItemInvalidReference, SERequestStatusItemInvalidRelease (+3 more)
 
-### Community 41 - "postgres/exceptions/__init__.py"
-Cohesion: 0.08
-Nodes (14): SEInvalidPostgresConnectionException, SEPostgresConnectionInvalidDatabase, SEPostgresConnectionInvalidHost, SEPostgresConnectionInvalidPort, SEPostgresConnectionInvalidUser, SEInvalidPostgresServerConfigException, SEPostgresServerConfigInvalidDatabase, SEPostgresServerConfigInvalidSearchDirs (+6 more)
-
-### Community 42 - "ToolRunner"
-Cohesion: 0.09
-Nodes (3): ToolRunner, ToolEffect, AssistantTool
-
-### Community 43 - "v1/copy/copy.py"
+### Community 43 - "CompanyContextService"
 Cohesion: 0.07
-Nodes (6): RunProblemHandler, SECopyError, SECopyNotFoundError, SECopyReadRefusedError, SECopyRefreshFailedError, SECopyRunBoundToAnotherCompanyError
+Nodes (6): Problem, OperationNotSupportedHandler, ProblemBuilder, ProblemResponse, RefusalHandler, CompanyContextService
 
-### Community 44 - "quality_report.py"
-Cohesion: 0.08
-Nodes (8): SEInvalidQualityReportException, SEQualityReportInvalidEnough, SEQualityReportInvalidMessage, SEQualityReportInvalidOverall, SEQualityReportInvalidPeriodFrom, SEQualityReportInvalidPeriodTo, SEQualityReportInvalidPerKind, QualityReport
-
-### Community 45 - "BudgetRepository"
-Cohesion: 0.06
-Nodes (3): BudgetRepository, BudgetNotice, BudgetNoticeKind
-
-### Community 46 - "code.py"
-Cohesion: 0.08
-Nodes (11): SEInvalidRefusalCatalogException, SERefusalCatalogInvalidEntries, SERefusalCatalogUnreadable, SEInvalidRefusalCodeException, SERefusalCodeInvalidActionKey, SERefusalCodeInvalidCode, SERefusalCodeInvalidReason, SERefusalCodeInvalidReference (+3 more)
-
-### Community 47 - "ContractService"
-Cohesion: 0.09
-Nodes (3): ContractChange, ContractReport, ContractService
-
-### Community 48 - "RequestStatusQuery"
-Cohesion: 0.08
-Nodes (5): SEInvalidRequestStatusQueryException, SERequestStatusQueryInvalidCompany, SERequestStatusQueryInvalidCursor, SERequestStatusQueryInvalidLimit, RequestStatusQuery
-
-### Community 49 - "IntakeRecord"
-Cohesion: 0.06
-Nodes (3): RequestRepository, IntakeRecord, IntakeRecordQuery
-
-### Community 50 - "VulnerabilityCase"
+### Community 44 - "intake_record/exceptions/__init__.py"
 Cohesion: 0.07
-Nodes (5): SEVulnerabilityCaseRecordUnreadableError, SEVulnerabilityCaseStorageError, SEVulnerabilityNoticeRecordUnreadableError, VulnerabilityCaseRepository, VulnerabilityCase
-
-### Community 51 - "SEInvalidModelException"
-Cohesion: 0.07
-Nodes (10): CountryRulesConfig, SECountryRulesConfigInvalidPacksDir, SEInvalidCountryRulesConfigException, SEInvalidModelException, BudgetCheck, SEBudgetCheckInvalidWithinBudget, SEInvalidBudgetCheckException, SEInvalidReservationException (+2 more)
-
-### Community 52 - "advisory/exceptions/__init__.py"
-Cohesion: 0.07
-Nodes (8): SEGithubAdvisoryChangeInvalidState, SEInvalidGithubAdvisoryChangeException, SEGithubAdvisoryDraftInvalidDescription, SEGithubAdvisoryDraftInvalidSummary, SEInvalidGithubAdvisoryDraftException, SEGithubAdvisoryInvalidGhsaId, SEGithubAdvisoryInvalidHtmlUrl, SEInvalidGithubAdvisoryException
-
-### Community 53 - "RequestWebhook"
-Cohesion: 0.09
-Nodes (10): WebhookEvent, SEInvalidRequestWebhookException, SERequestWebhookInvalidCompany, SERequestWebhookInvalidEvent, SERequestWebhookInvalidOccurredAt, SERequestWebhookInvalidReason, SERequestWebhookInvalidRelease, SERequestWebhookInvalidRequest (+2 more)
-
-### Community 54 - "service/request/exceptions/__init__.py"
-Cohesion: 0.08
-Nodes (16): SERequestIntakeError, SERequestIntakeRefusedError, SERequestIntakeSendFailedError, SERequestScreenshotError, SERequestScreenshotUnreadableError, SERequestStatusError, SERequestStatusFactoryOfferRefusedError, SERequestStatusReasonMissingError (+8 more)
-
-### Community 55 - "audit_query.py"
-Cohesion: 0.10
-Nodes (9): AuditQuery, SEAuditQueryInvalidKind, SEAuditQueryInvalidLimit, SEAuditQueryInvalidOffset, SEAuditQueryInvalidRequest, SEAuditQueryInvalidRunId, SEAuditQueryInvalidSince, SEAuditQueryInvalidUntil (+1 more)
-
-### Community 57 - "RequestStatusConfig"
-Cohesion: 0.10
-Nodes (9): SEInvalidRequestStatusConfigException, SERequestStatusConfigInvalidNoticeCatalogPath, SERequestStatusConfigInvalidNoticesPath, SERequestStatusConfigInvalidStatusesPath, SERequestStatusConfigInvalidStudiedLabel, SERequestStatusConfigInvalidVotesPath, SERequestStatusConfigInvalidVoteThreshold, SERequestStatusConfigInvalidWebhooksPath (+1 more)
-
-### Community 59 - "intake_record/exceptions/__init__.py"
-Cohesion: 0.09
 Nodes (10): SEIntakeRecordInvalidAdvisoryId, SEIntakeRecordInvalidFeatureNumber, SEIntakeRecordInvalidFiled, SEIntakeRecordInvalidRoute, SEIntakeRecordInvalidSubIssueLinked, SEIntakeRecordInvalidTicketId, SEIntakeRecordInvalidTicketNumber, SEInvalidIntakeRecordException (+2 more)
 
-### Community 60 - "BudgetStatus"
-Cohesion: 0.10
-Nodes (9): BudgetStatus, BudgetState, SEBudgetStatusInvalidAmountEur, SEBudgetStatusInvalidRequest, SEBudgetStatusInvalidSharePct, SEBudgetStatusInvalidSpentEur, SEBudgetStatusInvalidState, SEBudgetStatusInvalidThresholdsReached (+1 more)
-
-### Community 61 - "erp_platform/api/app.py"
-Cohesion: 0.08
-Nodes (3): ProblemHandler, SEProblemError, SEProblemUnknownCodeError
-
-### Community 62 - "KpiFigure"
+### Community 46 - "FrozenErpModel"
 Cohesion: 0.09
-Nodes (8): SEInvalidKpiFigureException, SEKpiFigureInvalidEnough, SEKpiFigureInvalidName, SEKpiFigureInvalidSampleSize, SEKpiFigureInvalidUnit, SEKpiFigureInvalidValue, KpiFigure, KpiName
+Nodes (11): FrozenErpModel, EventEnvelope, SEEventEnvelopeInvalidCompanyId, SEEventEnvelopeInvalidEventId, SEEventEnvelopeInvalidEventType, SEEventEnvelopeInvalidOccurredAt, SEEventEnvelopeInvalidPayload, SEInvalidEventEnvelopeException (+3 more)
 
-### Community 63 - "detail.py"
+### Community 47 - "synthetic/exceptions/__init__.py"
+Cohesion: 0.09
+Nodes (14): SEInvalidSyntheticCatalogException, SESyntheticCatalogInvalidCompanyWords, SESyntheticCatalogInvalidEmailDomain, SESyntheticCatalogInvalidFirstNames, SESyntheticCatalogInvalidLastNames, SESyntheticCatalogInvalidSectors, SESyntheticCatalogUnreadable, SEInvalidSyntheticCompanyException (+6 more)
+
+### Community 48 - "records/request/status.py"
 Cohesion: 0.10
-Nodes (9): UserTicketDetail, SEInvalidUserTicketDetailException, SEUserTicketDetailFeatureMismatch, SEUserTicketDetailInvalidComponentLabel, SEUserTicketDetailInvalidFeature, SEUserTicketDetailInvalidIssue, SEUserTicketDetailInvalidReporters, SEUserTicketDetailInvalidState (+1 more)
+Nodes (10): SEInvalidRequestStatusException, SERequestStatusDeclinedWithoutReason, SERequestStatusInvalidChangedAt, SERequestStatusInvalidReason, SERequestStatusInvalidRelease, SERequestStatusInvalidRequest, SERequestStatusInvalidStatus, SERequestStatusInvalidTitle (+2 more)
 
-### Community 64 - "Runnable"
+### Community 49 - "postgres/exceptions/__init__.py"
+Cohesion: 0.09
+Nodes (10): SEInvalidPostgresConnectionException, SEPostgresConnectionInvalidDatabase, SEPostgresConnectionInvalidHost, SEPostgresConnectionInvalidPort, SEPostgresConnectionInvalidUser, SEPostgresBinariesNotFoundError, SEPostgresTestServerError, SEPostgresTestServerNotStartedError (+2 more)
+
+### Community 51 - "masking/exceptions/__init__.py"
 Cohesion: 0.08
-Nodes (4): RunnableFactory, AsyncRunnable, BaseRunnable, Runnable
+Nodes (9): SEInvalidMaskingCatalogException, SEMaskingCatalogInvalidCountries, SEMaskingCatalogInvalidMask, SEMaskingCatalogUnreadable, SEInvalidMaskingRulesException, SEMaskingRulesInvalidPersonalDataFields, SEMaskingRulesInvalidSecretFields, SEMaskingRulesInvalidTextPatterns (+1 more)
 
-### Community 65 - "UserTicketService"
+### Community 52 - "country/exceptions/__init__.py"
+Cohesion: 0.09
+Nodes (12): SECountryPackInvalidCountry, SECountryPackInvalidRules, SECountryPackInvalidVersion, SECountryPackUnreadable, SEInvalidCountryPackException, SECountryRuleInvalidRule, SECountryRuleInvalidVersions, SECountryRuleOverlappingVersions (+4 more)
+
+### Community 53 - "exceptions/errors/__init__.py"
+Cohesion: 0.09
+Nodes (16): SEError, SECountryPackNotFoundError, SECountryRuleNotFoundError, SECountryRuleNotInForceError, SECountryRulesError, SEMeteringBudgetExhaustedError, SEMeteringError, SEMeteringReservationRefusedError (+8 more)
+
+### Community 54 - "OutboxRelay"
+Cohesion: 0.07
+Nodes (5): RelayFactory, SqliteRelayFactory, OutboxRelay, Publisher, RecordingPublisher
+
+### Community 55 - "CopyRefreshJob"
 Cohesion: 0.08
-Nodes (7): get_draft(), get_user_ticket(), list_user_tickets(), UserTicketService, UserLabel, UserTicketLabel, TicketDraft
+Nodes (7): RunProblemHandler, SECopyError, SECopyNotFoundError, SECopyReadRefusedError, SECopyRefreshFailedError, SECopyRunBoundToAnotherCompanyError, CopyRefreshJob
 
-### Community 66 - "GithubAppConfig"
+### Community 56 - "DevOpsAgentRight"
+Cohesion: 0.10
+Nodes (7): DevOpsAgentRight, SEDevOpsAgentRightInvalidChangedAt, SEDevOpsAgentRightInvalidChangedBy, SEDevOpsAgentRightInvalidGranted, SEDevOpsAgentRightInvalidPermission, SEDevOpsAgentRightInvalidRepository, SEInvalidDevOpsAgentRightException
+
+### Community 57 - "GithubAppConfig"
 Cohesion: 0.12
 Nodes (9): GithubAppConfig, SEGithubAppConfigInvalidApiUrl, SEGithubAppConfigInvalidAppId, SEGithubAppConfigInvalidInstallationId, SEGithubAppConfigInvalidOwner, SEGithubAppConfigInvalidPrivateKeyKey, SEGithubAppConfigInvalidRepository, SEGithubAppConfigInvalidTimeoutS (+1 more)
 
-### Community 67 - "IntakeConfig"
+### Community 58 - "IntakeConfig"
 Cohesion: 0.12
 Nodes (9): SEIntakeConfigInvalidHdsCertifiedModelPath, SEIntakeConfigInvalidHealthSectors, SEIntakeConfigInvalidRecordsDir, SEIntakeConfigInvalidRetryBaseWaitMs, SEIntakeConfigInvalidSanitiserCatalogPath, SEIntakeConfigInvalidSecretsDir, SEIntakeConfigInvalidSecurityTermsPath, SEInvalidIntakeConfigException (+1 more)
 
-### Community 68 - "company_snapshot.py"
+### Community 59 - "company_snapshot.py"
 Cohesion: 0.11
 Nodes (9): CompanySnapshot, SECompanySnapshotInvalidCompanyId, SECompanySnapshotInvalidCountry, SECompanySnapshotInvalidEvents, SECompanySnapshotInvalidLogs, SECompanySnapshotInvalidMetrics, SECompanySnapshotInvalidRecords, SECompanySnapshotInvalidSectors (+1 more)
 
-### Community 69 - "StoreConfig"
-Cohesion: 0.08
-Nodes (5): SEInvalidStoreConfigException, SEStoreConfigInvalidAuditPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidRunsPath, StoreConfig
-
-### Community 70 - "AsyncRunnable"
-Cohesion: 0.08
-Nodes (4): RunnableFactory, AsyncRunnable, BaseRunnable, Runnable
-
-### Community 71 - "storage/copy/exceptions/__init__.py"
-Cohesion: 0.07
-Nodes (7): SECompanySourceNotFoundError, SECompanySourceStorageError, SECompanySourceUnreadableError, SECopyReadStorageError, SECopyReadUnreadableError, SECopyStorageError, SECopyStorageUnreadableError
-
-### Community 72 - "McpServerEntry"
-Cohesion: 0.09
-Nodes (8): SEInvalidMcpConfigException, SEMcpConfigInvalidMcpServers, McpConfig, SEInvalidMcpServerEntryException, SEMcpServerEntryInvalidHeaders, SEMcpServerEntryInvalidType, SEMcpServerEntryInvalidUrl, McpServerEntry
-
-### Community 73 - "error_catalog.py"
+### Community 60 - "schema/problem/exceptions/__init__.py"
 Cohesion: 0.10
-Nodes (10): SEErrorCatalogInvalidCodes, SEErrorCatalogUnknownCode, SEErrorCatalogUnreadable, SEInvalidErrorCatalogException, ErrorCodeEntry, SEErrorCodeEntryInvalidAction, SEErrorCodeEntryInvalidReference, SEErrorCodeEntryInvalidTitle (+2 more)
+Nodes (9): SEInvalidProblemException, SEProblemInvalidAction, SEProblemInvalidCode, SEProblemInvalidDetail, SEProblemInvalidInstance, SEProblemInvalidReference, SEProblemInvalidStatus, SEProblemInvalidTitle (+1 more)
 
-### Community 74 - "budget_notice.py"
-Cohesion: 0.11
-Nodes (8): SEBudgetNoticeInvalidAmountEur, SEBudgetNoticeInvalidNoticeKind, SEBudgetNoticeInvalidRaisedAt, SEBudgetNoticeInvalidRecipients, SEBudgetNoticeInvalidRequest, SEBudgetNoticeInvalidSpentEur, SEBudgetNoticeInvalidThresholdPct, SEInvalidBudgetNoticeException
+### Community 61 - "quality_report.py"
+Cohesion: 0.10
+Nodes (8): SEInvalidQualityReportException, SEQualityReportInvalidEnough, SEQualityReportInvalidMessage, SEQualityReportInvalidOverall, SEQualityReportInvalidPeriodFrom, SEQualityReportInvalidPeriodTo, SEQualityReportInvalidPerKind, QualityReport
 
-### Community 75 - "AssistantToolOutcome"
+### Community 62 - "SEInvalidVulnerabilityCaseException"
+Cohesion: 0.08
+Nodes (18): SEInvalidVulnerabilityCaseException, SEVulnerabilityCaseInvalidAdvisory, SEVulnerabilityCaseInvalidChangedAt, SEVulnerabilityCaseInvalidChangedBy, SEVulnerabilityCaseInvalidClosedAt, SEVulnerabilityCaseInvalidConfirmedAt, SEVulnerabilityCaseInvalidDisclosedAt, SEVulnerabilityCaseInvalidEarlyWarningSentAt (+10 more)
+
+### Community 63 - "AssistantToolOutcome"
 Cohesion: 0.10
 Nodes (8): AssistantToolOutcome, ToolOutcomeStatus, SEAssistantToolOutcomeInvalidContent, SEAssistantToolOutcomeInvalidHttpStatus, SEAssistantToolOutcomeInvalidMessage, SEAssistantToolOutcomeInvalidStatus, SEAssistantToolOutcomeInvalidTool, SEInvalidAssistantToolOutcomeException
 
-### Community 76 - "PaidCall"
-Cohesion: 0.13
-Nodes (9): SEInvalidPaidCallException, SEPaidCallInvalidCompanyId, SEPaidCallInvalidConnector, SEPaidCallInvalidEstimatedCost, SEPaidCallInvalidFeature, SEPaidCallInvalidLegalDuty, SEPaidCallInvalidModule, SEPaidCallInvalidUserId (+1 more)
+### Community 64 - "factory_offer.py"
+Cohesion: 0.10
+Nodes (8): SEFactoryOfferChoiceWithoutDate, SEFactoryOfferInvalidChoice, SEFactoryOfferInvalidChosenAt, SEFactoryOfferInvalidFactoryLink, SEFactoryOfferInvalidOfferedAt, SEFactoryOfferInvalidRequest, SEFactoryOfferInvalidText, SEInvalidFactoryOfferException
 
-### Community 78 - "VulnerabilityCaseConfig"
+### Community 65 - "VulnerabilityCaseConfig"
 Cohesion: 0.11
 Nodes (8): SEInvalidVulnerabilityCaseConfigException, SEVulnerabilityCaseConfigInvalidAlertBeforeH, SEVulnerabilityCaseConfigInvalidAlertIntervalS, SEVulnerabilityCaseConfigInvalidCasesPath, SEVulnerabilityCaseConfigInvalidDisclosureDelayDays, SEVulnerabilityCaseConfigInvalidNoticesPath, SEVulnerabilityCaseConfigSamePaths, VulnerabilityCaseConfig
 
-### Community 79 - "usage_event.py"
-Cohesion: 0.10
-Nodes (8): SEInvalidUsageEventException, SEUsageEventInvalidActualCost, SEUsageEventInvalidCall, SEUsageEventInvalidOverBudget, SEUsageEventInvalidReservationId, SEUsageEventInvalidSettledAt, SEInvalidUtcTimestampException, SEUtcTimestampInvalidInstant
+### Community 66 - "issue/exceptions/__init__.py"
+Cohesion: 0.08
+Nodes (7): SEGithubIssueDraftInvalidBody, SEGithubIssueDraftInvalidLabels, SEGithubIssueDraftInvalidTitle, SEInvalidGithubIssueDraftException, SEGithubIssueQueryInvalidLabel, SEInvalidGithubIssueQueryException, GithubIssueQuery
 
-### Community 80 - "public_request.py"
+### Community 67 - "PaidCall"
+Cohesion: 0.12
+Nodes (9): SEInvalidPaidCallException, SEPaidCallInvalidCompanyId, SEPaidCallInvalidConnector, SEPaidCallInvalidEstimatedCost, SEPaidCallInvalidFeature, SEPaidCallInvalidLegalDuty, SEPaidCallInvalidModule, SEPaidCallInvalidUserId (+1 more)
+
+### Community 68 - "public_request.py"
 Cohesion: 0.11
 Nodes (8): SEInvalidPublicRequestException, SEPublicRequestInvalidDeclinedAt, SEPublicRequestInvalidReason, SEPublicRequestInvalidRequest, SEPublicRequestInvalidTitle, SEPublicRequestInvalidVoted, SEPublicRequestInvalidVotes, PublicRequest
 
-### Community 81 - "run_admission.py"
-Cohesion: 0.11
-Nodes (8): AdmissionDecision, SEInvalidRunAdmissionException, SERunAdmissionInvalidDecision, SERunAdmissionInvalidRequest, SERunAdmissionInvalidStatus, SERunAdmissionInvalidTurnLimit, SERunAdmissionInvalidWorkKind, RunAdmission
+### Community 69 - "frozen_erp_model.py"
+Cohesion: 0.12
+Nodes (5): SEInvalidMoneyException, SEMoneyCurrencyMismatch, SEMoneyInvalidAmount, SEMoneyInvalidCurrency, Money
 
-### Community 82 - "github/vulnerability_case.py"
-Cohesion: 0.11
-Nodes (10): SEVulnerabilityCaseAdvisoryError, SEVulnerabilityCaseDisclosureBeforeFixError, SEVulnerabilityCaseDuplicateError, SEVulnerabilityCaseError, SEVulnerabilityCaseLockedError, SEVulnerabilityCaseNotFoundError, SEVulnerabilityCaseReportNotDueError, SEVulnerabilityCaseTransitionError (+2 more)
-
-### Community 84 - "CopiesConfig"
+### Community 71 - "CopiesConfig"
 Cohesion: 0.13
 Nodes (8): CopiesConfig, SECopiesConfigInvalidAuditPath, SECopiesConfigInvalidCopiesDir, SECopiesConfigInvalidHdsCertifiedPath, SECopiesConfigInvalidHealthDataSectors, SECopiesConfigInvalidMaskingCatalogPath, SECopiesConfigInvalidSourceDir, SEInvalidCopiesConfigException
 
-### Community 85 - "GithubIssueDraft"
-Cohesion: 0.09
-Nodes (7): GithubIssueDraft, SEGithubIssueDraftInvalidBody, SEGithubIssueDraftInvalidLabels, SEGithubIssueDraftInvalidTitle, SEInvalidGithubIssueDraftException, SEGithubIssueQueryInvalidLabel, SEInvalidGithubIssueQueryException
-
-### Community 86 - "triage.py"
-Cohesion: 0.13
-Nodes (13): SEInvalidTriageException, SETriageAcknowledgeAfterResolve, SETriageAmbiguousResolution, SETriageInvalidAcknowledgeBy, SETriageInvalidPriority, SETriageInvalidResolveAtNextRelease, SETriageInvalidResolveBy, SETriageInvalidSeverity (+5 more)
-
-### Community 87 - "TriageTarget"
-Cohesion: 0.13
-Nodes (7): SEInvalidTriageTargetException, SETriageTargetAcknowledgeAfterResolve, SETriageTargetAmbiguousResolution, SETriageTargetInvalidAcknowledgeWithinH, SETriageTargetInvalidResolveAtNextRelease, SETriageTargetInvalidResolveWithinH, TriageTarget
-
-### Community 89 - "tool_catalog.py"
+### Community 72 - "SEInvalidModelException"
 Cohesion: 0.10
-Nodes (5): SEAssistantToolCatalogInvalidExcluded, SEAssistantToolCatalogInvalidTools, SEAssistantToolCatalogUnreadable, SEInvalidAssistantToolCatalogException, AssistantToolCatalog
+Nodes (8): SEException, SEInvalidModelException, SEContractChangeInvalidKind, SEContractChangeInvalidLocation, SEInvalidContractChangeException, SEContractReportInvalidBreakingChanges, SEContractReportInvalidStale, SEInvalidContractReportException
 
-### Community 90 - "file"
+### Community 74 - "stand_in/exceptions/__init__.py"
+Cohesion: 0.10
+Nodes (9): SEInvalidStandInRequestException, SEStandInRequestInvalidBody, SEStandInRequestInvalidHeaders, SEStandInRequestInvalidMethod, SEStandInRequestInvalidPath, SEStandInServerError, SEStandInServerNoEmptyValueError, SEStandInServerNotStartedError (+1 more)
+
+### Community 77 - "CopyState"
+Cohesion: 0.11
+Nodes (7): CopyState, SECopySummaryInvalidCompanyId, SECopySummaryInvalidRefreshedAt, SECopySummaryInvalidRunId, SECopySummaryInvalidState, SEInvalidCopySummaryException, CopySummary
+
+### Community 78 - "evaluation_case.py"
+Cohesion: 0.14
+Nodes (12): SEEvaluationCaseInvalidApprovedFirstTime, SEEvaluationCaseInvalidCandidateCommitsRejected, SEEvaluationCaseInvalidFirstCandidatePassed, SEEvaluationCaseInvalidKind, SEEvaluationCaseInvalidReleasedAt, SEEvaluationCaseInvalidRequestedAt, SEEvaluationCaseInvalidRequestId, SEEvaluationCaseInvalidRevisionRuns (+4 more)
+
+### Community 79 - "file"
 Cohesion: 0.07
 Nodes (29): level, class, class, datefmt, format, formatter, stream, disable_existing_loggers (+21 more)
 
-### Community 92 - "rule_version.py"
+### Community 80 - "devops_config.py"
+Cohesion: 0.13
+Nodes (6): DevOpsConfig, SEDevOpsConfigInvalidRequestStatus, SEDevOpsConfigInvalidStore, SEDevOpsConfigInvalidTriageTargets, SEDevOpsConfigInvalidVulnerabilityCases, SEInvalidDevOpsConfigException
+
+### Community 81 - "rule_version.py"
 Cohesion: 0.13
 Nodes (6): SEInvalidRuleVersionException, SERuleVersionEndsBeforeStart, SERuleVersionInvalidValidFrom, SERuleVersionInvalidValidTo, SERuleVersionInvalidValue, RuleVersion
 
-### Community 93 - "AssistantToolCall"
+### Community 82 - "triage.py"
+Cohesion: 0.15
+Nodes (13): SEInvalidTriageException, SETriageAcknowledgeAfterResolve, SETriageAmbiguousResolution, SETriageInvalidAcknowledgeBy, SETriageInvalidPriority, SETriageInvalidResolveAtNextRelease, SETriageInvalidResolveBy, SETriageInvalidSeverity (+5 more)
+
+### Community 83 - "ProblemDetails"
+Cohesion: 0.11
+Nodes (6): SEInvalidProblemDetailsException, SEProblemDetailsInvalidCode, SEProblemDetailsInvalidDetail, SEProblemDetailsInvalidStatus, SEProblemDetailsInvalidTitle, ProblemDetails
+
+### Community 84 - "AssistantToolCall"
 Cohesion: 0.13
 Nodes (7): SEAssistantToolCallInvalidArguments, SEAssistantToolCallInvalidCompany, SEAssistantToolCallInvalidConfirmed, SEAssistantToolCallInvalidRole, SEAssistantToolCallInvalidTool, SEInvalidAssistantToolCallException, AssistantToolCall
 
-### Community 95 - "UserFeatureItem"
-Cohesion: 0.13
-Nodes (6): SEInvalidUserFeatureItemException, SEUserFeatureItemInvalidIssue, SEUserFeatureItemInvalidLabel, SEUserFeatureItemInvalidState, SEUserFeatureItemInvalidTicket, UserFeatureItem
+### Community 86 - "health"
+Cohesion: 0.09
+Nodes (5): health(), ServiceHealthState, SEInvalidServiceHealthException, SEServiceHealthInvalidStatus, ServiceHealth
 
-### Community 96 - "audit_page.py"
-Cohesion: 0.13
-Nodes (6): AuditPage, SEAuditPageInvalidEntries, SEAuditPageInvalidLimit, SEAuditPageInvalidOffset, SEAuditPageInvalidTotal, SEInvalidAuditPageException
-
-### Community 97 - "ContextConfig"
+### Community 88 - "ContextConfig"
 Cohesion: 0.14
 Nodes (7): ErpModel, ContextConfig, SEContextConfigInvalidCompanyHeader, SEContextConfigInvalidPublicPaths, SEContextConfigInvalidRequestHeader, SEContextConfigInvalidUserHeader, SEInvalidContextConfigException
 
-### Community 98 - "tool.py"
+### Community 89 - "run_cost.py"
+Cohesion: 0.13
+Nodes (6): SEInvalidRunCostException, SERunCostInvalidCostEur, SERunCostInvalidRequest, SERunCostInvalidRunId, SERunCostInvalidTurns, SERunCostInvalidWorkKind
+
+### Community 91 - "BudgetRepository"
+Cohesion: 0.12
+Nodes (3): BudgetRepository, BudgetNotice, BudgetNoticeKind
+
+### Community 92 - "tool.py"
 Cohesion: 0.13
 Nodes (6): SEAssistantToolInvalidEffect, SEAssistantToolInvalidMethod, SEAssistantToolInvalidName, SEAssistantToolInvalidPath, SEAssistantToolInvalidRoles, SEInvalidAssistantToolException
 
-### Community 100 - "summary.py"
+### Community 93 - "UsageEvent"
 Cohesion: 0.13
-Nodes (6): SECopySummaryInvalidCompanyId, SECopySummaryInvalidRefreshedAt, SECopySummaryInvalidRunId, SECopySummaryInvalidState, SEInvalidCopySummaryException, CopySummary
+Nodes (7): SEInvalidUsageEventException, SEUsageEventInvalidActualCost, SEUsageEventInvalidCall, SEUsageEventInvalidOverBudget, SEUsageEventInvalidReservationId, SEUsageEventInvalidSettledAt, UsageEvent
 
-### Community 101 - "storage/platform/exceptions/__init__.py"
-Cohesion: 0.09
-Nodes (4): SEAuditRecordUnreadableError, SEAuditStorageError, SEConfigurationFileUnreadableError, SEConfigurationStorageError
+### Community 96 - "kpi_figure.py"
+Cohesion: 0.13
+Nodes (6): SEInvalidKpiFigureException, SEKpiFigureInvalidEnough, SEKpiFigureInvalidName, SEKpiFigureInvalidSampleSize, SEKpiFigureInvalidUnit, SEKpiFigureInvalidValue
 
-### Community 102 - "storage/request/exceptions/__init__.py"
-Cohesion: 0.12
-Nodes (10): SERequestIntakeRecordError, SERequestIntakeRecordStorageError, SERequestIntakeRecordUnreadableError, SERequestIntakeRecordUnwritableError, SERequestNoticeRecordUnreadableError, SERequestStatusRecordUnreadableError, SERequestStatusStorageError, SERequestWebhookRecordUnreadableError (+2 more)
-
-### Community 103 - "codes"
+### Community 98 - "codes"
 Cohesion: 0.07
 Nodes (26): codes, INVALID-INPUT-01, OPERATION-NOT-SUPPORTED-01, SERVICE-FAILURE-01, SITE-CLOSE-01, UNEXPECTED-ERROR-01, action, reference (+18 more)
 
-### Community 104 - "devops_config.py"
-Cohesion: 0.15
-Nodes (6): DevOpsConfig, SEDevOpsConfigInvalidRequestStatus, SEDevOpsConfigInvalidStore, SEDevOpsConfigInvalidTriageTargets, SEDevOpsConfigInvalidVulnerabilityCases, SEInvalidDevOpsConfigException
-
-### Community 105 - "TriageTargetsConfig"
-Cohesion: 0.15
-Nodes (6): SEInvalidTriageTargetsConfigException, SETriageTargetsConfigInvalidCritical, SETriageTargetsConfigInvalidHigh, SETriageTargetsConfigInvalidLow, SETriageTargetsConfigInvalidNormal, TriageTargetsConfig
-
-### Community 106 - "SEInvalidEventEnvelopeException"
-Cohesion: 0.13
-Nodes (6): SEEventEnvelopeInvalidCompanyId, SEEventEnvelopeInvalidEventId, SEEventEnvelopeInvalidEventType, SEEventEnvelopeInvalidOccurredAt, SEEventEnvelopeInvalidPayload, SEInvalidEventEnvelopeException
-
-### Community 107 - "erp_models/exceptions/__init__.py"
-Cohesion: 0.14
-Nodes (10): SEError, SEException, SECountryPackNotFoundError, SECountryRuleNotFoundError, SECountryRuleNotInForceError, SECountryRulesError, SEOperationNotSupportedError, SEOutboxError (+2 more)
-
-### Community 108 - "contract_change.py"
-Cohesion: 0.12
-Nodes (7): ContractChangeKind, SEContractChangeInvalidKind, SEContractChangeInvalidLocation, SEInvalidContractChangeException, SEContractReportInvalidBreakingChanges, SEContractReportInvalidStale, SEInvalidContractReportException
-
-### Community 109 - "records/request/status.py"
-Cohesion: 0.16
-Nodes (10): SEInvalidRequestStatusException, SERequestStatusDeclinedWithoutReason, SERequestStatusInvalidChangedAt, SERequestStatusInvalidReason, SERequestStatusInvalidRelease, SERequestStatusInvalidRequest, SERequestStatusInvalidStatus, SERequestStatusInvalidTitle (+2 more)
-
-### Community 110 - "mask_region.py"
+### Community 99 - "mask_region.py"
 Cohesion: 0.14
 Nodes (6): SEInvalidMaskRegionException, SEMaskRegionInvalidHeightPx, SEMaskRegionInvalidWidthPx, SEMaskRegionInvalidXPx, SEMaskRegionInvalidYPx, MaskRegion
 
-### Community 111 - "right_change.py"
+### Community 100 - "right_change.py"
 Cohesion: 0.13
 Nodes (5): SEInvalidRightChangeException, SERightChangeInvalidAction, SERightChangeInvalidActor, SERightChangeInvalidPermission, SERightChangeInvalidRepository
 
-### Community 112 - "fix.py"
-Cohesion: 0.13
-Nodes (6): SEInvalidVulnerabilityCaseFixException, SEVulnerabilityCaseFixInvalidChangedBy, SEVulnerabilityCaseFixInvalidFailingTest, SEVulnerabilityCaseFixInvalidRelease, SEVulnerabilityCaseFixInvalidReleasedAt, VulnerabilityCaseFix
-
-### Community 113 - "kind_quality.py"
+### Community 101 - "kind_quality.py"
 Cohesion: 0.14
 Nodes (6): SEInvalidKindQualityException, SEKindQualityInvalidFigures, SEKindQualityInvalidKind, SEKindQualityInvalidMessage, SEKindQualityInvalidRunCount, KindQuality
 
-### Community 114 - "ticket/item/item.py"
+### Community 102 - "draft/draft.py"
+Cohesion: 0.14
+Nodes (6): TicketDraft, SEInvalidTicketDraftException, SETicketDraftInvalidComponentLabel, SETicketDraftInvalidLabels, SETicketDraftInvalidReference, SETicketDraftInvalidReporter
+
+### Community 103 - "ticket/item/item.py"
 Cohesion: 0.14
 Nodes (6): SEInvalidUserTicketItemException, SEUserTicketItemInvalidComponentLabel, SEUserTicketItemInvalidIssue, SEUserTicketItemInvalidReporters, SEUserTicketItemInvalidState, UserTicketItem
 
-### Community 115 - "request_costs_page.py"
-Cohesion: 0.14
-Nodes (6): SEInvalidRequestCostsPageException, SERequestCostsPageInvalidItems, SERequestCostsPageInvalidPage, SERequestCostsPageInvalidSize, SERequestCostsPageInvalidTotal, RequestCostsPage
+### Community 104 - "StandInRoute"
+Cohesion: 0.11
+Nodes (6): SEInvalidStandInRouteException, SEStandInRouteInvalidMany, SEStandInRouteInvalidMethod, SEStandInRouteInvalidModel, SEStandInRouteInvalidPath, StandInRoute
 
-### Community 116 - "codes"
+### Community 105 - "codes"
 Cohesion: 0.07
 Nodes (26): codes, OPERATION-NOT-SUPPORTED-01, PLATFORM-INTERNAL-01, PLATFORM-METHOD-01, PLATFORM-REQUEST-01, PLATFORM-ROUTE-01, action, reference (+18 more)
 
-### Community 117 - "devops_agent_read.py"
+### Community 106 - "KpiCalculator"
+Cohesion: 0.11
+Nodes (3): KpiCalculator, KpiFigure, KpiName
+
+### Community 107 - "devops_agent_read.py"
 Cohesion: 0.13
 Nodes (5): DevOpsAgentRead, SEDevOpsAgentReadInvalidCustomerRef, SEDevOpsAgentReadInvalidReference, SEDevOpsAgentReadInvalidTarget, SEInvalidDevOpsAgentReadException
 
-### Community 118 - "request_budget.py"
+### Community 108 - "masked_copy.py"
+Cohesion: 0.17
+Nodes (11): SEInvalidMaskedCopyException, SEMaskedCopyContentNotReady, SEMaskedCopyInvalidCompanyId, SEMaskedCopyInvalidCountry, SEMaskedCopyInvalidEvents, SEMaskedCopyInvalidLogs, SEMaskedCopyInvalidMetrics, SEMaskedCopyInvalidRecords (+3 more)
+
+### Community 109 - "request_budget.py"
 Cohesion: 0.14
 Nodes (5): SEInvalidRequestBudgetException, SERequestBudgetInvalidAmountEur, SERequestBudgetInvalidRequest, SERequestBudgetInvalidSetAt, SERequestBudgetInvalidSetBy
 
-### Community 120 - "company_profile.py"
+### Community 110 - "VulnerabilityCaseFix"
+Cohesion: 0.12
+Nodes (6): SEInvalidVulnerabilityCaseFixException, SEVulnerabilityCaseFixInvalidChangedBy, SEVulnerabilityCaseFixInvalidFailingTest, SEVulnerabilityCaseFixInvalidRelease, SEVulnerabilityCaseFixInvalidReleasedAt, VulnerabilityCaseFix
+
+### Community 112 - "company_profile.py"
 Cohesion: 0.14
 Nodes (5): CompanyProfile, SECompanyProfileInvalidCompanyId, SECompanyProfileInvalidCountry, SECompanyProfileInvalidSectors, SEInvalidCompanyProfileException
 
-### Community 121 - "reach.py"
+### Community 113 - "reach.py"
 Cohesion: 0.14
 Nodes (5): SEInvalidReachException, SEReachInvalidCompanies, SEReachInvalidUsers, SEReachInvalidVotes, Reach
 
-### Community 122 - "triage_summary.py"
+### Community 114 - "error_code_entry.py"
+Cohesion: 0.16
+Nodes (6): ErrorCodeEntry, SEErrorCodeEntryInvalidAction, SEErrorCodeEntryInvalidReference, SEErrorCodeEntryInvalidTitle, SEErrorCodeEntryInvalidWhy, SEInvalidErrorCodeEntryException
+
+### Community 115 - "advisory/exceptions/__init__.py"
 Cohesion: 0.14
-Nodes (6): TriageState, SEInvalidTriageSummaryException, SETriageSummaryInvalidPriority, SETriageSummaryInvalidSeverity, SETriageSummaryInvalidState, TriageSummary
+Nodes (8): SEGithubAdvisoryChangeInvalidState, SEInvalidGithubAdvisoryChangeException, SEGithubAdvisoryDraftInvalidDescription, SEGithubAdvisoryDraftInvalidSummary, SEInvalidGithubAdvisoryDraftException, SEGithubAdvisoryInvalidGhsaId, SEGithubAdvisoryInvalidHtmlUrl, SEInvalidGithubAdvisoryException
 
-### Community 123 - "vote/vote.py"
+### Community 116 - "VulnerabilityCaseCreation"
+Cohesion: 0.12
+Nodes (6): VulnerabilityCaseCreation, SEInvalidVulnerabilityCaseCreationException, SEVulnerabilityCaseCreationInvalidAdvisory, SEVulnerabilityCaseCreationInvalidChangedBy, SEVulnerabilityCaseCreationInvalidExploited, SEVulnerabilityCaseCreationInvalidSeverity
+
+### Community 117 - "McpServerEntry"
+Cohesion: 0.16
+Nodes (5): SEInvalidMcpServerEntryException, SEMcpServerEntryInvalidHeaders, SEMcpServerEntryInvalidType, SEMcpServerEntryInvalidUrl, McpServerEntry
+
+### Community 118 - "comment.py"
 Cohesion: 0.15
-Nodes (5): SEInvalidRequestVoteException, SERequestVoteInvalidCompany, SERequestVoteInvalidRequest, SERequestVoteInvalidState, SERequestVoteInvalidVotedAt
+Nodes (5): SEInvalidRequestCommentException, SERequestCommentInvalidCompany, SERequestCommentInvalidCreatedAt, SERequestCommentInvalidRequest, SERequestCommentInvalidText
 
-### Community 124 - "draft/draft.py"
+### Community 119 - "rating.py"
 Cohesion: 0.15
-Nodes (5): SEInvalidTicketDraftException, SETicketDraftInvalidComponentLabel, SETicketDraftInvalidLabels, SETicketDraftInvalidReference, SETicketDraftInvalidReporter
+Nodes (5): SEInvalidRequestRatingException, SERequestRatingInvalidCompany, SERequestRatingInvalidRatedAt, SERequestRatingInvalidRating, SERequestRatingInvalidRequest
 
-### Community 125 - "kind_cost.py"
+### Community 120 - "kind_cost.py"
 Cohesion: 0.15
 Nodes (5): SEInvalidKindCostException, SEKindCostInvalidCostEur, SEKindCostInvalidRuns, SEKindCostInvalidWorkKind, KindCost
 
-### Community 127 - "BudgetsConfig"
+### Community 124 - "BudgetsConfig"
 Cohesion: 0.17
 Nodes (5): BudgetsConfig, SEBudgetsConfigInvalidDefaultTurnLimit, SEBudgetsConfigInvalidTurnLimits, SEBudgetsConfigInvalidWarningThresholdsPct, SEInvalidBudgetsConfigException
 
-### Community 128 - "feature/feature.py"
+### Community 125 - "feature/feature.py"
 Cohesion: 0.15
 Nodes (5): SEInvalidUserFeatureException, SEUserFeatureInvalidIssue, SEUserFeatureInvalidLabel, SEUserFeatureInvalidTicket, UserFeature
 
-### Community 129 - "records/github/user/ticket/ticket.py"
+### Community 126 - "records/github/user/ticket/ticket.py"
 Cohesion: 0.15
 Nodes (5): SEInvalidUserTicketException, SEUserTicketInvalidComponentLabel, SEUserTicketInvalidIssue, SEUserTicketInvalidReporters, UserTicket
 
-### Community 130 - "triage_creation.py"
+### Community 127 - "triage_creation.py"
 Cohesion: 0.15
 Nodes (5): SEInvalidTriageCreationException, SETriageCreationInvalidPriority, SETriageCreationInvalidSeverity, SETriageCreationInvalidTicket, TriageCreation
 
-### Community 131 - "codes"
+### Community 128 - "SEInvalidUserFeatureItemException"
+Cohesion: 0.15
+Nodes (5): SEInvalidUserFeatureItemException, SEUserFeatureItemInvalidIssue, SEUserFeatureItemInvalidLabel, SEUserFeatureItemInvalidState, SEUserFeatureItemInvalidTicket
+
+### Community 129 - "codes"
 Cohesion: 0.09
 Nodes (21): codes, DEVOPS-INTAKE-01, DEVOPS-INTAKE-02, DEVOPS-INTAKE-03, DEVOPS-REQUEST-01, action, reference, title (+13 more)
 
-### Community 132 - "service/exceptions/__init__.py"
-Cohesion: 0.19
-Nodes (8): SEReadError, SEReadInvalidCursorError, SEReadInvalidLimitError, SEReadInvalidViewError, SEReadNotFoundError, SEReadNoViewError, SEReadSourceNotAnsweringError, SEReadSourceRefusedError
-
-### Community 133 - "record_run"
+### Community 130 - "record_run"
 Cohesion: 0.19
 Nodes (6): authorise_read(), change_right(), get_run(), list_rights(), list_runs(), record_run()
 
-### Community 134 - "notice_catalog.py"
+### Community 132 - "notice_catalog.py"
 Cohesion: 0.16
 Nodes (5): SEInvalidRequestNoticeCatalogException, SERequestNoticeCatalogInvalidAiDisclosure, SERequestNoticeCatalogInvalidTexts, SERequestNoticeCatalogUnreadable, RequestNoticeCatalog
 
-### Community 135 - "RightsDecision"
+### Community 133 - "SEInvalidStoreConfigException"
+Cohesion: 0.14
+Nodes (4): SEInvalidStoreConfigException, SEStoreConfigInvalidAuditPath, SEStoreConfigInvalidRightsPath, SEStoreConfigInvalidRunsPath
+
+### Community 134 - "RightsDecision"
 Cohesion: 0.17
 Nodes (5): SEInvalidRightsDecisionException, SERightsDecisionInconsistent, SERightsDecisionInvalidAllowed, SERightsDecisionInvalidReason, RightsDecision
 
-### Community 136 - "records/github/vulnerability_case/exceptions/__init__.py"
-Cohesion: 0.16
-Nodes (8): SEInvalidVulnerabilityNoticeException, SEVulnerabilityNoticeDeadlineMismatch, SEVulnerabilityNoticeInvalidAdvisory, SEVulnerabilityNoticeInvalidAudience, SEVulnerabilityNoticeInvalidCreatedAt, SEVulnerabilityNoticeInvalidDeadline, SEVulnerabilityNoticeInvalidDueAt, SEVulnerabilityNoticeInvalidKind
-
-### Community 142 - "errors/configuration/__init__.py"
-Cohesion: 0.16
+### Community 135 - "erp_models/exceptions/__init__.py"
+Cohesion: 0.18
 Nodes (8): SEAppConfigError, SEAppConfigInvalidError, SEAppConfigMissingDefaultError, SEAppConfigUnknownOverrideError, SEAppConfigUnreadableError, SELoggingConfigInvalidError, SELoggingConfigUnreadableError, SELoggingSetupError
 
-### Community 143 - "SEInvalidReadRequestException"
+### Community 136 - "SEInvalidPostgresServerConfigException"
+Cohesion: 0.13
+Nodes (5): SEInvalidPostgresServerConfigException, SEPostgresServerConfigInvalidDatabase, SEPostgresServerConfigInvalidSearchDirs, SEPostgresServerConfigInvalidStartTimeoutS, SEPostgresServerConfigInvalidUser
+
+### Community 137 - "synthetic_user.py"
+Cohesion: 0.15
+Nodes (5): SEInvalidSyntheticUserException, SESyntheticUserInvalidCompanyId, SESyntheticUserInvalidEmail, SESyntheticUserInvalidId, SESyntheticUserInvalidName
+
+### Community 139 - "storage/copy/exceptions/__init__.py"
+Cohesion: 0.14
+Nodes (5): SECompanySourceNotFoundError, SECompanySourceStorageError, SECompanySourceUnreadableError, SECopyReadStorageError, SECopyReadUnreadableError
+
+### Community 142 - "SEInvalidReadRequestException"
 Cohesion: 0.13
 Nodes (8): SEInvalidReadRequestException, SEReadRequestInvalidReference, SEReadRequestInvalidRepository, SEReadRequestInvalidRequest, SEReadRequestInvalidRunCustomerRef, SEReadRequestInvalidRunId, SEReadRequestInvalidTarget, SEReadRequestInvalidTargetCustomerRef
 
-### Community 144 - "vulnerability_case/item.py"
+### Community 143 - "vulnerability_case/item.py"
 Cohesion: 0.21
 Nodes (9): SEInvalidVulnerabilityCaseItemException, SEVulnerabilityCaseItemInvalidDisclosedMonth, SEVulnerabilityCaseItemInvalidDisclosureDueAt, SEVulnerabilityCaseItemInvalidEarlyWarningDueAt, SEVulnerabilityCaseItemInvalidFinalReportDueAt, SEVulnerabilityCaseItemInvalidNear, SEVulnerabilityCaseItemInvalidNextStates, SEVulnerabilityCaseItemInvalidNotificationDueAt (+1 more)
 
-### Community 148 - "sanitiser_catalog.py"
+### Community 145 - "SEAssistantToolCatalogInvalidExcluded"
+Cohesion: 0.15
+Nodes (4): SEAssistantToolCatalogInvalidExcluded, SEAssistantToolCatalogInvalidTools, SEAssistantToolCatalogUnreadable, SEInvalidAssistantToolCatalogException
+
+### Community 146 - "sanitiser_catalog.py"
 Cohesion: 0.19
 Nodes (5): SEInvalidSanitiserCatalogException, SESanitiserCatalogInvalidPatterns, SESanitiserCatalogInvalidReplacement, SESanitiserCatalogUnreadable, SanitiserCatalog
 
-### Community 150 - "service/agent/exceptions/__init__.py"
+### Community 147 - "copy/read/read.py"
+Cohesion: 0.22
+Nodes (8): SECopyReadInvalidCompanyId, SECopyReadInvalidOutcome, SECopyReadInvalidReadAt, SECopyReadInvalidReason, SECopyReadInvalidRunId, SECopyReadInvalidTool, SECopyReadRefusalWithoutReason, SEInvalidCopyReadException
+
+### Community 148 - "records/github/vulnerability_case/exceptions/__init__.py"
+Cohesion: 0.22
+Nodes (8): SEInvalidVulnerabilityNoticeException, SEVulnerabilityNoticeDeadlineMismatch, SEVulnerabilityNoticeInvalidAdvisory, SEVulnerabilityNoticeInvalidAudience, SEVulnerabilityNoticeInvalidCreatedAt, SEVulnerabilityNoticeInvalidDeadline, SEVulnerabilityNoticeInvalidDueAt, SEVulnerabilityNoticeInvalidKind
+
+### Community 150 - "budget_notice.py"
+Cohesion: 0.22
+Nodes (8): SEBudgetNoticeInvalidAmountEur, SEBudgetNoticeInvalidNoticeKind, SEBudgetNoticeInvalidRaisedAt, SEBudgetNoticeInvalidRecipients, SEBudgetNoticeInvalidRequest, SEBudgetNoticeInvalidSpentEur, SEBudgetNoticeInvalidThresholdPct, SEInvalidBudgetNoticeException
+
+### Community 151 - "requests/github/vulnerability_case/exceptions/__init__.py"
+Cohesion: 0.22
+Nodes (8): SEInvalidVulnerabilityCaseQueryException, SEVulnerabilityCaseQueryInvalidAdvisory, SEVulnerabilityCaseQueryInvalidCursor, SEVulnerabilityCaseQueryInvalidExploited, SEVulnerabilityCaseQueryInvalidLimit, SEVulnerabilityCaseQueryInvalidSeverity, SEVulnerabilityCaseQueryInvalidState, SEVulnerabilityCaseQueryInvalidView
+
+### Community 152 - "audit_query.py"
+Cohesion: 0.22
+Nodes (8): SEAuditQueryInvalidKind, SEAuditQueryInvalidLimit, SEAuditQueryInvalidOffset, SEAuditQueryInvalidRequest, SEAuditQueryInvalidRunId, SEAuditQueryInvalidSince, SEAuditQueryInvalidUntil, SEInvalidAuditQueryException
+
+### Community 155 - "service/agent/exceptions/__init__.py"
 Cohesion: 0.16
 Nodes (6): SEDevOpsAgentRightForbiddenError, SEDevOpsAgentRightsError, SEDevOpsAgentRunDuplicateError, SEDevOpsAgentRunError, SEQualityError, SEQualityInvalidPeriodError
 
-### Community 151 - "devops_agent_write.py"
+### Community 156 - "devops_agent_write.py"
 Cohesion: 0.17
 Nodes (4): DevOpsAgentWrite, SEDevOpsAgentWriteInvalidKind, SEDevOpsAgentWriteInvalidReference, SEInvalidDevOpsAgentWriteException
 
-### Community 152 - "installation_token/exceptions/__init__.py"
+### Community 157 - "installation_token/exceptions/__init__.py"
 Cohesion: 0.17
 Nodes (4): SEGithubInstallationTokenInvalidExpiresAt, SEGithubInstallationTokenInvalidToken, SEInvalidGithubInstallationTokenException, GithubInstallationToken
 
-### Community 153 - "refresh/exceptions/__init__.py"
+### Community 158 - "refresh/exceptions/__init__.py"
 Cohesion: 0.17
 Nodes (4): SEInvalidRefreshRequestException, SERefreshRequestInvalidCompanyId, SERefreshRequestInvalidRunId, RefreshRequest
 
-### Community 156 - "VoteCasting"
-Cohesion: 0.17
-Nodes (4): SEInvalidVoteCastingException, SEVoteCastingInvalidCompany, SEVoteCastingInvalidRequest, VoteCasting
-
-### Community 157 - "intake_receipt.py"
+### Community 160 - "intake_receipt.py"
 Cohesion: 0.17
 Nodes (4): SEIntakeReceiptInvalidReference, SEIntakeReceiptInvalidStatus, SEInvalidIntakeReceiptException, IntakeReceipt
 
-### Community 160 - "operation_problem.py"
-Cohesion: 0.19
-Nodes (6): OperationProblemHandler, ReadProblemHandler, SEBudgetError, SEBudgetRequestUnknownError, SECostError, SECostRequestUnknownError
+### Community 162 - "QualityConfig"
+Cohesion: 0.15
+Nodes (3): SEInvalidQualityConfigException, SEQualityConfigInvalidMinRuns, QualityConfig
 
-### Community 161 - "exceptions/errors/__init__.py"
-Cohesion: 0.19
-Nodes (7): SEMeteringBudgetExhaustedError, SEMeteringError, SEMeteringReservationRefusedError, SEMeteringServerUnavailableError, SEMeteringUsageEventNotWrittenError, SEOpenApiDocumentError, SEOpenApiDocumentUnreadableError
+### Community 164 - "opaque_id.py"
+Cohesion: 0.16
+Nodes (5): SEInvalidOpaqueIdException, SEOpaqueIdInvalidValue, SEIdempotencyKeyInvalidValue, SEInvalidIdempotencyKeyException, IdempotencyKey
 
-### Community 162 - "MaskedScreenshot"
-Cohesion: 0.14
-Nodes (3): SEInvalidMaskedScreenshotException, SEMaskedScreenshotInvalidPngBase64, MaskedScreenshot
-
-### Community 163 - "TriageTimeLeft"
+### Community 165 - "TriageTimeLeft"
 Cohesion: 0.16
 Nodes (4): SEInvalidTriageTimeLeftException, SETriageTimeLeftInvalidAcknowledgeLeftS, SETriageTimeLeftInvalidResolveLeftS, TriageTimeLeft
 
-### Community 165 - "SEJsonLinesFileError"
+### Community 167 - "SEInvalidVulnerabilityCaseChangeException"
+Cohesion: 0.16
+Nodes (4): SEInvalidVulnerabilityCaseChangeException, SEVulnerabilityCaseChangeInvalidChangedBy, SEVulnerabilityCaseChangeInvalidExploited, SEVulnerabilityCaseChangeInvalidSeverity
+
+### Community 168 - "SEInvalidStandInAnswerException"
+Cohesion: 0.16
+Nodes (4): SEInvalidStandInAnswerException, SEStandInAnswerInvalidBody, SEStandInAnswerInvalidHeaders, SEStandInAnswerInvalidStatus
+
+### Community 172 - "SEJsonLinesFileError"
 Cohesion: 0.16
 Nodes (3): SEJsonLinesFileError, SEJsonLinesFileUnreadableError, SEJsonLinesFileUnwritableError
 
-### Community 166 - "ConfigSection"
-Cohesion: 0.16
-Nodes (3): ConfigSection, SEConfigSectionInvalidKey, SEInvalidConfigSectionException
+### Community 173 - "storage/request/exceptions/__init__.py"
+Cohesion: 0.19
+Nodes (6): SERequestIntakeRecordError, SERequestIntakeRecordStorageError, SERequestIntakeRecordUnreadableError, SERequestIntakeRecordUnwritableError, SERequestVoteRecordUnreadableError, SERequestVoteStorageError
 
-### Community 167 - "platform_config.py"
+### Community 174 - "platform_config.py"
 Cohesion: 0.21
 Nodes (4): SEInvalidPlatformConfigException, SEPlatformConfigInvalidErrorCodesPath, SEPlatformConfigInvalidPublicPaths, PlatformConfig
 
-### Community 172 - "security_term_catalog.py"
+### Community 178 - "storage/platform/exceptions/__init__.py"
+Cohesion: 0.17
+Nodes (4): SEAuditRecordUnreadableError, SEAuditStorageError, SEConfigurationFileUnreadableError, SEConfigurationStorageError
+
+### Community 179 - "SERequestStatusStorageError"
+Cohesion: 0.17
+Nodes (7): SERequestCommentRecordUnreadableError, SERequestNoticeRecordUnreadableError, SERequestOfferChoiceRecordUnreadableError, SERequestRatingRecordUnreadableError, SERequestStatusRecordUnreadableError, SERequestStatusStorageError, SERequestWebhookRecordUnreadableError
+
+### Community 180 - "security_term_catalog.py"
 Cohesion: 0.21
 Nodes (4): SEInvalidSecurityTermCatalogException, SESecurityTermCatalogInvalidTerms, SESecurityTermCatalogUnreadable, SecurityTermCatalog
 
-### Community 173 - "cursor_page.py"
-Cohesion: 0.20
-Nodes (3): SECursorPageInvalidItems, SECursorPageInvalidNextCursor, SEInvalidCursorPageException
+### Community 181 - "error_catalog/exceptions/__init__.py"
+Cohesion: 0.18
+Nodes (4): SEErrorCatalogInvalidCodes, SEErrorCatalogUnknownCode, SEErrorCatalogUnreadable, SEInvalidErrorCatalogException
 
-### Community 174 - "run_cost.py"
-Cohesion: 0.26
-Nodes (6): SEInvalidRunCostException, SERunCostInvalidCostEur, SERunCostInvalidRequest, SERunCostInvalidRunId, SERunCostInvalidTurns, SERunCostInvalidWorkKind
+### Community 182 - "page_filter_exceptions.py"
+Cohesion: 0.25
+Nodes (6): SEInvalidIssueFilterException, SEInvalidPageFilterException, SEIssueFilterInvalidState, SEPageFilterInvalidCursor, SEPageFilterInvalidLimit, SEPageFilterInvalidView
 
-### Community 175 - "github/read/exceptions/__init__.py"
+### Community 183 - "github/read/exceptions/__init__.py"
 Cohesion: 0.26
 Nodes (6): SEInvalidReadIssueException, SEReadIssueInvalidHtmlUrl, SEReadIssueInvalidId, SEReadIssueInvalidLabels, SEReadIssueInvalidNumber, SEReadIssueInvalidUpdatedAt
 
-### Community 176 - "request_costs.py"
+### Community 185 - "request_costs.py"
 Cohesion: 0.26
 Nodes (6): SEInvalidRequestCostsException, SERequestCostsInvalidKinds, SERequestCostsInvalidRequest, SERequestCostsInvalidRuns, SERequestCostsInvalidTotalEur, SERequestCostsTotalMismatch
 
-### Community 179 - "storage/agent/exceptions/__init__.py"
+### Community 186 - "Settlement"
 Cohesion: 0.21
-Nodes (5): SEDevOpsAgentRightRecordUnreadableError, SEDevOpsAgentRightStorageError, SEDevOpsAgentRunAlreadyStoredError, SEDevOpsAgentRunRecordUnreadableError, SEDevOpsAgentRunStorageError
+Nodes (4): SEInvalidSettlementException, SESettlementInvalidActualCost, SESettlementInvalidReservationId, Settlement
 
-### Community 182 - "user_context_exceptions.py"
+### Community 191 - "SEVulnerabilityCaseStorageError"
+Cohesion: 0.18
+Nodes (3): SEVulnerabilityCaseRecordUnreadableError, SEVulnerabilityCaseStorageError, SEVulnerabilityNoticeRecordUnreadableError
+
+### Community 192 - "mcp_config.py"
+Cohesion: 0.19
+Nodes (3): SEInvalidMcpConfigException, SEMcpConfigInvalidMcpServers, McpConfig
+
+### Community 193 - "SECursorPageInvalidItems"
+Cohesion: 0.20
+Nodes (3): SECursorPageInvalidItems, SECursorPageInvalidNextCursor, SEInvalidCursorPageException
+
+### Community 195 - ".validate_rules"
+Cohesion: 0.13
+Nodes (5): SEVulnerabilityCaseDeadlinesWithoutExploitation, SEVulnerabilityCaseDisclosedWithoutFix, SEVulnerabilityCaseFinalReportBeforeFix, SEVulnerabilityCaseFixWithoutFailingTest, SEVulnerabilityCaseStateMismatch
+
+### Community 197 - "vote_casting/exceptions/__init__.py"
+Cohesion: 0.20
+Nodes (3): SEInvalidVoteCastingException, SEVoteCastingInvalidCompany, SEVoteCastingInvalidRequest
+
+### Community 199 - "user_context_exceptions.py"
 Cohesion: 0.22
 Nodes (3): SEInvalidUserContextException, SEUserContextInvalidCompanyId, SEUserContextInvalidUserId
 
-### Community 183 - "GithubSubIssueLink"
+### Community 200 - "GithubSubIssueLink"
 Cohesion: 0.18
 Nodes (3): SEGithubSubIssueLinkInvalidSubIssueId, SEInvalidGithubSubIssueLinkException, GithubSubIssueLink
 
-### Community 185 - "bug_or_feature_request.py"
+### Community 202 - "vote/vote.py"
 Cohesion: 0.29
-Nodes (5): SEBugOrFeatureRequestInvalidCompany, SEBugOrFeatureRequestInvalidKind, SEBugOrFeatureRequestInvalidReporter, SEBugOrFeatureRequestInvalidText, SEInvalidBugOrFeatureRequestException
+Nodes (5): SEInvalidRequestVoteException, SERequestVoteInvalidCompany, SERequestVoteInvalidRequest, SERequestVoteInvalidState, SERequestVoteInvalidVotedAt
 
-### Community 186 - "intake_submission.py"
+### Community 204 - "audit_page.py"
 Cohesion: 0.29
-Nodes (5): SEIntakeSubmissionInvalidCompanySectors, SEIntakeSubmissionInvalidExamples, SEIntakeSubmissionInvalidSecurity, SEIntakeSubmissionInvalidSubmissionId, SEInvalidIntakeSubmissionException
+Nodes (5): SEAuditPageInvalidEntries, SEAuditPageInvalidLimit, SEAuditPageInvalidOffset, SEAuditPageInvalidTotal, SEInvalidAuditPageException
 
-### Community 189 - "SEConfigurationInvalidError"
-Cohesion: 0.23
-Nodes (4): SEConfigurationError, SEConfigurationInvalidError, SELoggingConfigInvalidError, SELoggingError
+### Community 205 - "request_costs_page.py"
+Cohesion: 0.29
+Nodes (5): SEInvalidRequestCostsPageException, SERequestCostsPageInvalidItems, SERequestCostsPageInvalidPage, SERequestCostsPageInvalidSize, SERequestCostsPageInvalidTotal
 
-### Community 190 - "storage/spend/exceptions/__init__.py"
+### Community 208 - "triage_targets"
+Cohesion: 0.15
+Nodes (13): acknowledge_within_h, resolve_at_next_release, resolve_within_h, acknowledge_within_h, resolve_at_next_release, resolve_within_h, acknowledge_within_h, resolve_at_next_release (+5 more)
+
+### Community 209 - "storage/spend/exceptions/__init__.py"
 Cohesion: 0.23
 Nodes (4): SEBudgetNoticeRecordUnreadableError, SEBudgetNoticeStorageError, SEBudgetRequestRecordUnreadableError, SEBudgetRequestStorageError
 
-### Community 194 - "platform/conf/logger.yaml"
+### Community 210 - "RequestFilter"
+Cohesion: 0.22
+Nodes (5): SEInvalidRequestFilterException, SERequestFilterInvalidCompany, SERequestFilterInvalidKind, SERequestFilterInvalidState, RequestFilter
+
+### Community 212 - "budget_check.py"
+Cohesion: 0.23
+Nodes (3): BudgetCheck, SEBudgetCheckInvalidWithinBudget, SEInvalidBudgetCheckException
+
+### Community 213 - "SEReservationInvalidReservationId"
+Cohesion: 0.23
+Nodes (3): SEInvalidReservationException, SEReservationInvalidReservationId, Reservation
+
+### Community 215 - "platform/conf/logger.yaml"
 Cohesion: 0.15
 Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
 
-### Community 195 - "logging/conf/logger.yaml"
+### Community 216 - "logging/conf/logger.yaml"
 Cohesion: 0.15
 Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
 
-### Community 196 - "list_requests"
+### Community 217 - "list_requests"
 Cohesion: 0.24
 Nodes (3): get_request(), list_requests(), submit()
 
-### Community 200 - "texts"
+### Community 218 - "erp_platform/api/dependencies.py"
+Cohesion: 0.24
+Nodes (4): get_contract_service(), get_health_service(), get_logger(), get_problem_service()
+
+### Community 219 - "devops/conf/app.yaml"
+Cohesion: 0.18
+Nodes (10): budgets, default_turn_limit, turn_limits, warning_thresholds_pct, quality, min_runs, store, audit_path (+2 more)
+
+### Community 220 - "request_status"
+Cohesion: 0.18
+Nodes (11): request_status, comments_path, notice_catalog_path, notices_path, offer_choices_path, ratings_path, statuses_path, studied_label (+3 more)
+
+### Community 221 - "texts"
 Cohesion: 0.18
 Nodes (10): ai_disclosure, texts, declined, factory-offer, factory-offer-reason, planned, received, shipped (+2 more)
 
-### Community 201 - "SEAccessError"
-Cohesion: 0.24
-Nodes (4): SEAccessDeniedError, SEAccessError, SEAccessNoCompanyError, SEAccessNoUserError
+### Community 236 - "TriageState"
+Cohesion: 0.33
+Nodes (3): Severity, TriageStage, TriageState
 
-### Community 204 - "github/read/read.py"
-Cohesion: 0.31
-Nodes (3): ReadTarget, WorkKind, WriteKind
-
-### Community 206 - "SEStandInServerError"
-Cohesion: 0.27
-Nodes (4): SEStandInServerError, SEStandInServerNoEmptyValueError, SEStandInServerNotStartedError, SEStandInServerUnknownRouteError
-
-### Community 208 - "triage_targets"
-Cohesion: 0.22
-Nodes (9): acknowledge_within_h, resolve_at_next_release, resolve_within_h, acknowledge_within_h, resolve_at_next_release, resolve_within_h, triage_targets, high (+1 more)
-
-### Community 209 - "file"
+### Community 237 - "file"
 Cohesion: 0.22
 Nodes (9): backupCount, class, encoding, filename, filters, formatter, level, maxBytes (+1 more)
 
-### Community 210 - "file"
+### Community 238 - "file"
 Cohesion: 0.22
 Nodes (9): datefmt, force_color, format, secondary_log_colors, file, CRITICAL, ERROR, WARNING (+1 more)
 
-### Community 211 - "json"
+### Community 239 - "json"
 Cohesion: 0.22
 Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
 
-### Community 212 - "entries"
+### Community 240 - "entries"
 Cohesion: 0.22
 Nodes (8): entries, action_key, code, reason, reference, status, title_key, why_key
 
-### Community 214 - "file"
+### Community 242 - "file"
 Cohesion: 0.22
 Nodes (9): backupCount, class, encoding, filename, filters, formatter, level, maxBytes (+1 more)
 
-### Community 215 - "file"
+### Community 243 - "file"
 Cohesion: 0.22
 Nodes (9): datefmt, force_color, format, secondary_log_colors, file, CRITICAL, ERROR, WARNING (+1 more)
 
-### Community 216 - "json"
+### Community 244 - "json"
 Cohesion: 0.22
 Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
 
-### Community 217 - "github"
+### Community 245 - "github"
 Cohesion: 0.25
 Nodes (8): github, api_url, app_id, installation_id, owner, private_key_key, repository, timeout_s
 
-### Community 218 - "intake"
+### Community 246 - "intake"
 Cohesion: 0.25
 Nodes (8): intake, hds_certified_model_path, health_sectors, records_dir, retry_base_wait_ms, sanitiser_catalog_path, secrets_dir, security_terms_path
 
-### Community 219 - "request_status"
-Cohesion: 0.25
-Nodes (8): request_status, notice_catalog_path, notices_path, statuses_path, studied_label, vote_threshold, votes_path, webhooks_path
-
-### Community 220 - "tools"
+### Community 247 - "tools"
 Cohesion: 0.25
 Nodes (7): excluded, tools, effect, method, name, path, roles
 
-### Community 221 - "devops/conf/app.yaml"
-Cohesion: 0.29
-Nodes (6): budgets, default_turn_limit, turn_limits, warning_thresholds_pct, quality, min_runs
-
-### Community 222 - "copies"
+### Community 250 - "copies"
 Cohesion: 0.29
 Nodes (7): copies, audit_path, copies_dir, hds_certified_path, health_data_sectors, masking_catalog_path, source_dir
 
-### Community 223 - "default"
+### Community 251 - "default"
 Cohesion: 0.29
 Nodes (6): countries, default, personal_data_fields, secret_fields, text_patterns, mask
 
-### Community 226 - "log_colors"
+### Community 253 - "log_colors"
 Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
-### Community 229 - "log_colors"
+### Community 254 - "log_colors"
 Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
-### Community 230 - "vulnerability_cases"
+### Community 255 - "vulnerability_cases"
 Cohesion: 0.33
 Nodes (6): vulnerability_cases, alert_before_h, alert_interval_s, cases_path, disclosure_delay_days, notices_path
 
-### Community 234 - "console"
+### Community 258 - "console"
 Cohesion: 0.33
 Nodes (6): class, filters, formatter, level, stream, console
 
-### Community 235 - "console"
+### Community 259 - "console"
 Cohesion: 0.33
 Nodes (6): datefmt, format, secondary_log_colors, formatters, console, json
 
-### Community 236 - "console"
+### Community 260 - "console"
 Cohesion: 0.33
 Nodes (6): class, filters, formatter, level, stream, console
 
-### Community 237 - "console"
+### Community 261 - "console"
 Cohesion: 0.33
 Nodes (6): datefmt, format, secondary_log_colors, formatters, console, json
 
-### Community 238 - "synthetic.yaml"
+### Community 262 - "synthetic.yaml"
 Cohesion: 0.33
 Nodes (5): company_words, email_domain, first_names, last_names, sectors
 
-### Community 241 - "critical"
+### Community 265 - "low"
 Cohesion: 0.50
-Nodes (4): acknowledge_within_h, resolve_at_next_release, resolve_within_h, critical
-
-### Community 242 - "normal"
-Cohesion: 0.50
-Nodes (4): acknowledge_within_h, resolve_at_next_release, resolve_within_h, normal
-
-### Community 243 - "store"
-Cohesion: 0.50
-Nodes (4): store, audit_path, rights_path, runs_path
+Nodes (4): acknowledge_within_h, resolve_at_next_release, resolve_within_h, low
 
 ## Knowledge Gaps
-- **357 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **403 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NoPayload` connect `NoPayload` to `erp_devops/api/app.py`, `typing`, `erp_devops/api/dependencies.py`, `RequestService`, `VulnerabilityCaseService`, `.get`, `DevOpsAgentRun`, `ConfigurationService`, `RequestStatusService`, `DevOpsAgentRepository`, `CopyService`, `RunCost`, `pydantic`, `ListPage`, `MaskedCopy`, `logging`, `DevOpsAgentService`, `RequestStatusRepository`, `VulnerabilityRepository`, `RequestVoteService`, `quality_report.py`, `BudgetRepository`, `ContractService`, `VulnerabilityCase`, `UserTicketService`, `BudgetService`, `._unsupported`, `storage/platform/exceptions/__init__.py`, `CostService`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+- **Why does `NoPayload` connect `NoPayload` to `erp_devops/api/app.py`, `typing`, `RequestService`, `ListPage`, `VulnerabilityCaseService`, `RequestStatusService`, `erp_platform/api/app.py`, `RequestBudget`, `GithubAdvisory`, `erp_devops/api/dependencies.py`, `DevOpsAgentService`, `RequestStatusRepository`, `ContractService`, `ErrorCatalog`, `ConfigurationService`, `DevOpsAgentRepository`, `FrozenErpModel`, `VulnerabilityRepository`, `ProblemDetails`, `BudgetRepository`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
 - **Are the 30 inferred relationships involving `NoPayload` (e.g. with `DevOpsAgentService` and `QualityService`) actually correct?**
   _`NoPayload` has 30 INFERRED edges - model-reasoned connections that need verification._
 - **Should `NoPayload` be split into smaller, more focused modules?**
-  _Cohesion score 0.029443173150266972 - nodes in this community are weakly interconnected._
-- **Why does `RequestService` connect `RequestService` to `NoPayload`, `erp_devops/api/app.py`, `triage_creation.py`, `erp_devops/api/dependencies.py`, `VulnerabilityCaseService`, `pydantic`, `sanitiser_catalog.py`, `ListPage`, `PageFilter`, `UserTicketRepository`, `MaskedScreenshot`, `TriageTimeLeft`, `VulnerabilityRepository`, `RequestState`, `security_term_catalog.py`, `IntakeRecord`, `GithubSubIssueLink`, `UserTicketService`, `GithubAppConfig`, `IntakeConfig`, `list_requests`, `GithubIssueDraft`, `TriageTarget`, `._unsupported`, `Triage`, `TriageTargetsConfig`, `Severity`, `reach.py`, `triage_summary.py`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
-- **Are the 38 inferred relationships involving `RequestService` (e.g. with `AppFactory` and `get_request_service()`) actually correct?**
-  _`RequestService` has 38 INFERRED edges - model-reasoned connections that need verification._
-- **Should `CompanyContextService` be split into smaller, more focused modules?**
-  _Cohesion score 0.035527082119976704 - nodes in this community are weakly interconnected._
-- **Why does `FrozenErpModel` connect `typing` to `NoPayload`, `CompanyContextService`, `Money`, `RightsDecision`, `re`, `YamlCatalog`, `synthetic/exceptions/__init__.py`, `schema/problem/exceptions/__init__.py`, `logging`, `ToolRunner`, `cursor_page.py`, `code.py`, `ContractService`, `SEInvalidModelException`, `error_catalog.py`, `AssistantToolOutcome`, `PaidCall`, `usage_event.py`, `rule_version.py`, `AssistantToolCall`, `ContextConfig`, `tool.py`, `contract_change.py`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _Cohesion score 0.01795185638514892 - nodes in this community are weakly interconnected._
+- **Why does `RequestService` connect `RequestService` to `NoPayload`, `erp_devops/api/app.py`, `ListPage`, `RequestStatusService`, `service/request/request.py`, `erp_devops/api/dependencies.py`, `sanitiser_catalog.py`, `TriageTarget`, `TriageTimeLeft`, `RequestState`, `UserTicketRepository`, `security_term_catalog.py`, `GithubAppConfig`, `IntakeConfig`, `GithubSubIssueLink`, `RequestRepository`, `VulnerabilityRepository`, `RequestFilter`, `list_requests`, `Triage`, `GithubAdvisoryDraft`, `TriageState`, `reach.py`, `triage_creation.py`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Are the 44 inferred relationships involving `RequestStatusService` (e.g. with `AppFactory` and `get_request_status_service()`) actually correct?**
+  _`RequestStatusService` has 44 INFERRED edges - model-reasoned connections that need verification._
+- **Should `erp_devops/api/app.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.02697622996130459 - nodes in this community are weakly interconnected._
+- **Why does `FrozenErpModel` connect `FrozenErpModel` to `NoPayload`, `typing`, `RightsDecision`, `erp_platform/api/app.py`, `synthetic_user.py`, `CompanyId`, `UserContext`, `ContractService`, `OutboxStore`, `opaque_id.py`, `code.py`, `CountryPack`, `RequestContext`, `CompanyContextService`, `synthetic/exceptions/__init__.py`, `AssistantTool`, `country/exceptions/__init__.py`, `Settlement`, `schema/problem/exceptions/__init__.py`, `AssistantToolOutcome`, `PaidCall`, `frozen_erp_model.py`, `SEInvalidModelException`, `rule_version.py`, `ProblemDetails`, `budget_check.py`, `AssistantToolCall`, `SEReservationInvalidReservationId`, `ContextConfig`, `tool.py`, `UsageEvent`, `error_code_entry.py`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._

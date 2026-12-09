@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 from logging import Logger
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # Third-party imports
 from pydantic import ValidationError
@@ -13,15 +13,24 @@ from pydantic import ValidationError
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.bases.json_lines import JsonLinesRepository
 from erp_devops.storage.request.exceptions import (
+    SERequestCommentRecordUnreadableError,
     SERequestNoticeRecordUnreadableError,
+    SERequestOfferChoiceRecordUnreadableError,
+    SERequestRatingRecordUnreadableError,
     SERequestStatusRecordUnreadableError,
     SERequestWebhookRecordUnreadableError,
 )
 from erp_models.base.no_payload import NoPayload
+from erp_models.records.request.comment.comment import RequestComment
+from erp_models.records.request.comment.exceptions import SEInvalidRequestCommentException
 from erp_models.records.request.exceptions import SEInvalidRequestStatusException
 from erp_models.records.request.notice.enums import NoticeChannel
 from erp_models.records.request.notice.exceptions import SEInvalidRequestNoticeException
 from erp_models.records.request.notice.notice import RequestNotice
+from erp_models.records.request.offer_choice.exceptions import SEInvalidRequestOfferChoiceException
+from erp_models.records.request.offer_choice.offer_choice import RequestOfferChoice
+from erp_models.records.request.rating.exceptions import SEInvalidRequestRatingException
+from erp_models.records.request.rating.rating import RequestRating
 from erp_models.records.request.status import RequestStatus
 from erp_models.records.request.webhook.exceptions import SEInvalidRequestWebhookException
 from erp_models.records.request.webhook.webhook import RequestWebhook
@@ -37,22 +46,45 @@ class RequestStatusRepository(
         path (Path): The append-only file holding one line per status change.
         notices_path (Path): The append-only file holding one line per notice.
         webhooks_path (Path): The append-only file holding one line per webhook.
+        comments_path (Path): The append-only file holding one line per customer comment.
+        ratings_path (Path): The append-only file holding one line per rating.
+        offer_choices_path (Path): The append-only file holding one line per offer choice.
+        COMMENTS_FILE (str): The default name of the comments file, beside the statuses file.
+        RATINGS_FILE (str): The default name of the ratings file, beside the statuses file.
+        OFFER_CHOICES_FILE (str): The default name of the offer choices file, beside the statuses file.
         logger (Logger): Logger instance.
 
     Notes:
         - The entity is the request status: its key is its request number, ``read`` gives the last change and
           ``list`` every change, so every change stays audited.
         - **Commands:** ``create``, ``read``, ``list`` and ``list_latest`` of the statuses, ``create_notice`` and
-          ``list_notices`` of the notices, ``create_webhook`` and ``list_webhooks`` of the webhooks.
+          ``list_notices`` of the notices, ``create_webhook`` and ``list_webhooks`` of the webhooks,
+          ``create_comment`` and ``list_comments`` of the comments, ``create_rating`` and ``read_rating`` of the
+          ratings, ``create_offer_choice`` and ``read_offer_choice`` of the offer choices.
+        - A comments, ratings or offer choices path left ``None`` is a file beside the statuses file.
+        - A rating is read as the last line of a company, an offer choice as its first line.
         - **Unsupported:** ``update`` and ``delete`` raise ``SEOperationNotSupportedError``.
         - A line that does not validate stops the read with ``SERequestStatusRecordUnreadableError``,
-          ``SERequestNoticeRecordUnreadableError`` or ``SERequestWebhookRecordUnreadableError``.
+          ``SERequestNoticeRecordUnreadableError`` or ``SERequestWebhookRecordUnreadableError``,
+          ``SERequestCommentRecordUnreadableError``,
+          ``SERequestRatingRecordUnreadableError`` or ``SERequestOfferChoiceRecordUnreadableError``.
         - The blocking file work runs through ``asyncio.to_thread``.
         - **A line's content is never logged, only request numbers and counts.**
     """
 
+    COMMENTS_FILE: ClassVar[str] = "request-comments.jsonl"
+    RATINGS_FILE: ClassVar[str] = "request-ratings.jsonl"
+    OFFER_CHOICES_FILE: ClassVar[str] = "request-offer-choices.jsonl"
+
     def __init__(
-        self, statuses_path: Path, notices_path: Path, webhooks_path: Path, logger: Optional[Logger] = None
+        self,
+        statuses_path: Path,
+        notices_path: Path,
+        webhooks_path: Path,
+        comments_path: Optional[Path] = None,
+        ratings_path: Optional[Path] = None,
+        offer_choices_path: Optional[Path] = None,
+        logger: Optional[Logger] = None,
     ) -> None:
         """Initialise the repository.
 
@@ -60,11 +92,19 @@ class RequestStatusRepository(
             statuses_path (Path): The append-only file the status changes are stored in.
             notices_path (Path): The append-only file the notices are stored in.
             webhooks_path (Path): The append-only file the webhooks are stored in.
+            comments_path (Optional[Path]): The comments file, beside the statuses file when ``None``.
+            ratings_path (Optional[Path]): The ratings file, beside the statuses file when ``None``.
+            offer_choices_path (Optional[Path]): The offer choices file, beside the statuses file when ``None``.
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(statuses_path, logger)
         self.notices_path = notices_path
         self.webhooks_path = webhooks_path
+        self.comments_path = comments_path if comments_path else statuses_path.with_name(self.COMMENTS_FILE)
+        self.ratings_path = ratings_path if ratings_path else statuses_path.with_name(self.RATINGS_FILE)
+        self.offer_choices_path = (
+            offer_choices_path if offer_choices_path else statuses_path.with_name(self.OFFER_CHOICES_FILE)
+        )
 
     ############################
     # Internal Helpers Methods #
@@ -123,6 +163,60 @@ class RequestStatusRepository(
         except (ValidationError, SEInvalidRequestWebhookException) as error:
             self.logger.error("Cannot read a webhook line: %s.", type(error).__name__)
             raise SERequestWebhookRecordUnreadableError("Cannot read a webhook line.") from error
+
+    def _parse_comment(self, line: str) -> RequestComment:
+        """Read one stored line as a comment.
+
+        Args:
+            line (str): The stored line.
+
+        Returns:
+            RequestComment: The record.
+
+        Raises:
+            SERequestCommentRecordUnreadableError: If the line is not valid.
+        """
+        try:
+            return RequestComment.model_validate_json(line)
+        except (ValidationError, SEInvalidRequestCommentException) as error:
+            self.logger.error("Cannot read a comment line: %s.", type(error).__name__)
+            raise SERequestCommentRecordUnreadableError("Cannot read a comment line.") from error
+
+    def _parse_rating(self, line: str) -> RequestRating:
+        """Read one stored line as a rating.
+
+        Args:
+            line (str): The stored line.
+
+        Returns:
+            RequestRating: The record.
+
+        Raises:
+            SERequestRatingRecordUnreadableError: If the line is not valid.
+        """
+        try:
+            return RequestRating.model_validate_json(line)
+        except (ValidationError, SEInvalidRequestRatingException) as error:
+            self.logger.error("Cannot read a rating line: %s.", type(error).__name__)
+            raise SERequestRatingRecordUnreadableError("Cannot read a rating line.") from error
+
+    def _parse_offer_choice(self, line: str) -> RequestOfferChoice:
+        """Read one stored line as an offer choice.
+
+        Args:
+            line (str): The stored line.
+
+        Returns:
+            RequestOfferChoice: The record.
+
+        Raises:
+            SERequestOfferChoiceRecordUnreadableError: If the line is not valid.
+        """
+        try:
+            return RequestOfferChoice.model_validate_json(line)
+        except (ValidationError, SEInvalidRequestOfferChoiceException) as error:
+            self.logger.error("Cannot read a offer choice line: %s.", type(error).__name__)
+            raise SERequestOfferChoiceRecordUnreadableError("Cannot read a offer choice line.") from error
 
     def _latest_order(self, status: RequestStatus) -> Tuple[float, int]:
         """Give the sort key of a latest status: the most recently changed first, then the request number.
@@ -198,6 +292,48 @@ class RequestStatusRepository(
         self.logger.debug("Reading every stored request webhook.")
         lines = await asyncio.to_thread(self._read_lines, self.webhooks_path)
         return [self._parse_webhook(line) for line in lines]
+
+    async def _all_comments(self) -> List[RequestComment]:
+        """Read every stored comment, off the event loop.
+
+        Returns:
+            List[RequestComment]: The records, in stored order.
+
+        Raises:
+            SERequestCommentRecordUnreadableError: If a line is not valid.
+            SEJsonLinesFileUnreadableError: If the file cannot be read.
+        """
+        self.logger.debug("Reading every stored request comment.")
+        lines = await asyncio.to_thread(self._read_lines, self.comments_path)
+        return [self._parse_comment(line) for line in lines]
+
+    async def _all_ratings(self) -> List[RequestRating]:
+        """Read every stored rating, off the event loop.
+
+        Returns:
+            List[RequestRating]: The records, in stored order.
+
+        Raises:
+            SERequestRatingRecordUnreadableError: If a line is not valid.
+            SEJsonLinesFileUnreadableError: If the file cannot be read.
+        """
+        self.logger.debug("Reading every stored request rating.")
+        lines = await asyncio.to_thread(self._read_lines, self.ratings_path)
+        return [self._parse_rating(line) for line in lines]
+
+    async def _all_offer_choices(self) -> List[RequestOfferChoice]:
+        """Read every stored offer choice, off the event loop.
+
+        Returns:
+            List[RequestOfferChoice]: The records, in stored order.
+
+        Raises:
+            SERequestOfferChoiceRecordUnreadableError: If a line is not valid.
+            SEJsonLinesFileUnreadableError: If the file cannot be read.
+        """
+        self.logger.debug("Reading every stored request offer choice.")
+        lines = await asyncio.to_thread(self._read_lines, self.offer_choices_path)
+        return [self._parse_offer_choice(line) for line in lines]
 
     ############################
     # Publicly Exposed Methods #
@@ -368,3 +504,115 @@ class RequestStatusRepository(
         webhooks.sort(key=self._occurred_at)
         self.logger.debug("Found %d webhooks for request %d.", len(webhooks), request)
         return webhooks
+
+    async def create_comment(self, payload: RequestComment) -> RequestComment:
+        """Append one comment.
+
+        Args:
+            payload (RequestComment): The record to keep.
+
+        Returns:
+            RequestComment: The record kept.
+
+        Raises:
+            SEJsonLinesFileUnwritableError: If the line cannot be written.
+        """
+        self.logger.debug("Appending a comment for request %d.", payload.request)
+        await asyncio.to_thread(self._append, payload.model_dump_json(), self.comments_path)
+        self.logger.info("Appended a comment for request %d.", payload.request)
+        return payload
+
+    async def list_comments(self, request: int, company: str) -> List[RequestComment]:
+        """List the comments of one company on one request, oldest first.
+
+        Args:
+            request (int): The request number.
+            company (str): The company.
+
+        Returns:
+            List[RequestComment]: The comments, empty when there are none.
+
+        Raises:
+            SERequestCommentRecordUnreadableError: If a stored line is not a valid comment.
+        """
+        comments = [
+            comment
+            for comment in await self._all_comments()
+            if comment.request == request and comment.company == company
+        ]
+        self.logger.debug("Found %d comments for request %d.", len(comments), request)
+        return comments
+
+    async def create_rating(self, payload: RequestRating) -> RequestRating:
+        """Append one rating.
+
+        Args:
+            payload (RequestRating): The record to keep.
+
+        Returns:
+            RequestRating: The record kept.
+
+        Raises:
+            SEJsonLinesFileUnwritableError: If the line cannot be written.
+        """
+        self.logger.debug("Appending a rating for request %d.", payload.request)
+        await asyncio.to_thread(self._append, payload.model_dump_json(), self.ratings_path)
+        self.logger.info("Appended a rating for request %d.", payload.request)
+        return payload
+
+    async def read_rating(self, request: int, company: str) -> Optional[RequestRating]:
+        """Find the last rating of one company on one request.
+
+        Args:
+            request (int): The request number.
+            company (str): The company.
+
+        Returns:
+            Optional[RequestRating]: The last rating, or ``None`` when there is none.
+
+        Raises:
+            SERequestRatingRecordUnreadableError: If a stored line is not a valid rating.
+        """
+        found: Optional[RequestRating] = None
+        for rating in await self._all_ratings():
+            if rating.request == request and rating.company == company:
+                found = rating
+        if found is None:
+            self.logger.debug("No rating for request %d.", request)
+        return found
+
+    async def create_offer_choice(self, payload: RequestOfferChoice) -> RequestOfferChoice:
+        """Append one offer choice.
+
+        Args:
+            payload (RequestOfferChoice): The record to keep.
+
+        Returns:
+            RequestOfferChoice: The record kept.
+
+        Raises:
+            SEJsonLinesFileUnwritableError: If the line cannot be written.
+        """
+        self.logger.debug("Appending a offer choice for request %d.", payload.request)
+        await asyncio.to_thread(self._append, payload.model_dump_json(), self.offer_choices_path)
+        self.logger.info("Appended a offer choice for request %d.", payload.request)
+        return payload
+
+    async def read_offer_choice(self, request: int, company: str) -> Optional[RequestOfferChoice]:
+        """Find the first offer choice of one company on one request.
+
+        Args:
+            request (int): The request number.
+            company (str): The company.
+
+        Returns:
+            Optional[RequestOfferChoice]: The first choice, or ``None`` when there is none.
+
+        Raises:
+            SERequestOfferChoiceRecordUnreadableError: If a stored line is not a valid offer choice.
+        """
+        for choice in await self._all_offer_choices():
+            if choice.request == request and choice.company == company:
+                return choice
+        self.logger.debug("No offer choice for request %d.", request)
+        return None

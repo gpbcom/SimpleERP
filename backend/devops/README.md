@@ -29,7 +29,9 @@
 > are in place (T1.26). Nothing sends the email notices or the webhooks yet: both are written to outbox files. The
 > screens that send a request come with T1.09, duplicates and the proposal workflow with T1.16, the board with
 > T1.24, all in phase P1. The vulnerability case (T1.28) is in place: its routes, its deadline alerts and its records,
-> with the EU reporting platform not called (see [Vulnerability cases](#vulnerability-cases))
+> with the EU reporting platform not called (see [Vulnerability cases](#vulnerability-cases)). The customer's follow-up
+> (comments, the rating of a shipped feature, the choice on the feature-factory offer) and the views of the votes are in
+> place too (T1.35), the factory itself with P11 (see [Customer follow-up](#customer-follow-up-ratings-and-the-factory-offer))
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The bug job that reproduces a bug on a
 > copy comes with T1.21, the sources of hosted companies come later, and the country-specific lists with T11. The
 > workflow step that sends the records comes with T1.04 and T1.23. The platform's cost management comes with P3.
@@ -148,6 +150,22 @@ of customers out of GitHub.
   ([BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md),
   [E-F25-09](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-09-request-status.md)). The status follow-up
   comes with T1.26.
+- **The customer may comment on its own request.** An owner or an administrator of a company reads and adds comments
+  on the requests of that company only, and a comment holds from 1 to 2000 characters once stripped, so that the
+  maintainers read a short, bounded text with its author and its time
+  ([UC-F25-14](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-14-follow-my-request-s-status.md),
+  [BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md)).
+- **The owner rates a shipped feature, from 1 to 5.** The owner of a company rates a request the company reported, once
+  it is shipped. A rating is an integer from 1 to 5, a request that is not shipped is refused, and the last rating of a
+  company wins ([UC-F25-15](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-15-be-told-when-it-ships.md),
+  [BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md)).
+  A company needs it so that the maintainers learn whether a shipped feature met the need.
+- **The owner decides on the feature-factory offer.** A need specific to one company is offered as a feature-factory
+  feature with its price ([BR-F25-10](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-10-custom-needs-go-to-the-factory.md),
+  [UC-F25-16](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-16-offer-the-feature-factory-for-a-custom-need.md)).
+  The owner accepts or declines it, and the choice is recorded once per offer. In phase P1 the choice changes no
+  status: the request stays public as a vote, as [BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)
+  requires, and the feature factory itself (F19) comes in phase P11.
 - **Every agent run is recorded and metered.** Each run leaves one record with the repository, the request it served, the
   turns, the input and output tokens and the cost in US dollars, and the reads and writes it made
   ([E-F25-10](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-10-agent-run.md),
@@ -766,6 +784,58 @@ flowchart LR
 
 The rules that the routes apply to these records are in [Usage](#-usage).
 
+### Customer follow-up, ratings and the factory offer
+
+The customer's side of a request is served by the routes of the request statuses and of the votes. A company reads and
+acts on its own requests only: each service call first checks that the company reported the request
+(`_owned`), and a request of another company is answered as not found.
+
+```mermaid
+flowchart LR
+    APP[Customer app] -->|GET statuses, S-F25-L09| ST_LIST[statuses page]
+    APP -->|GET and POST comments| CMT[comments]
+    APP -->|PUT rating, owner| RAT[rating]
+    APP -->|GET factory offer| OFR[factory offer]
+    APP -->|POST factory offer choice, owner| CHO[offer choice]
+    APP -->|GET votes, S-F25-L14| VOTES[votes page]
+    AI[AI assistant tools] --> CMT
+    AI --> RAT
+    AI --> OFR
+    AI --> CHO
+    AI --> VOTES
+    ST_LIST & CMT & RAT & OFR & CHO & VOTES --> SVC[RequestStatusService and RequestVoteService]
+    SVC --> REPO[(status, comment, rating, offer choice and vote records)]
+```
+
+1. **Statuses page.** [`statuses`](src/erp_devops/api/v1/request/status.py) pages the requests of the company with their
+   status for owners and administrators. It takes a cursor, a limit, a saved view (`view`), a state and a status
+   (`status`), which are the views and the filters of the list of [S-F25-L09](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l09-request-status.md).
+   The facets of that screen are counted on the rows it shows.
+2. **Comments.** [`list_comments`](src/erp_devops/service/request/status.py) and
+   [`add_comment`](src/erp_devops/service/request/status.py) read and keep a company's comments on one of its requests,
+   oldest first. A posting is checked by [`CommentPosting`](../models/src/erp_models/schema/requests/request/comment_posting/comment_posting.py)
+   (UC-F25-14).
+3. **Rating.** [`rate`](src/erp_devops/service/request/status.py) keeps the owner's rating of a shipped request, from 1
+   to 5 (UC-F25-15). It reads the last status first and refuses a request that is not shipped. The route is
+   [`rate`](src/erp_devops/api/v1/request/status.py) with the owner's role only.
+4. **Factory offer.** [`get_factory_offer`](src/erp_devops/service/request/status.py) gives the newest offer notice of the
+   company with its choice, and [`choose_factory_offer`](src/erp_devops/service/request/status.py) records the owner's
+   choice once (UC-F25-16, BR-F25-10). The choice changes no status and writes no link to the feature factory, which
+   comes in P11.
+5. **Votes page.** [`RequestVoteService.list_company`](src/erp_devops/service/request/vote.py) pages the votes of the
+   company for [S-F25-L14](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l14-votes.md). Its views
+   are `all`, `open-counted` (the counted votes) and `recently-changed`, and its filters are the state, the request and
+   the company. The public list of declined requests stays in [`vote.py`](src/erp_devops/api/v1/request/vote.py).
+6. **Assistant tools.** Six tools of [`assistant-tools.yaml`](conf/catalogs/assistant-tools.yaml) reach these routes, so
+   the assistant can do what the screens do (BR-F3-34): `request-comment-list`, `request-comment-add`,
+   `request-rating-give`, `request-factory-offer-get`, `request-factory-offer-choose` and `request-vote-company-list`.
+   Each is limited to the roles of its route, and a write is confirmed by the person first.
+
+The records of this flow are shared with the other services: their models are in
+[`backend/models`](../models/README.md), with [`RequestComment`](../models/src/erp_models/records/request/comment/comment.py),
+[`RequestRating`](../models/src/erp_models/records/request/rating/rating.py) and
+[`RequestOfferChoice`](../models/src/erp_models/records/request/offer_choice/offer_choice.py).
+
 ## 🕸️ Code graph
 
 ![graphify graph of backend/devops](.graphify/graph.svg)
@@ -810,7 +880,7 @@ devops/
 │   │       ├── cost/                 # cost.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
 │   │       ├── devops_agent/         # devops_agent.py: the runs, the reads and the rights of the agents
 │   │       ├── quality/              # quality.py: GET /v1/quality
-│   │       ├── request/              # request.py: the bug or feature requests and their triage; status.py: the statuses, the notices and the factory offer; vote.py: the public declined list and the votes
+│   │       ├── request/              # request.py: the bug or feature requests and their triage; status.py: the statuses, the notices, the comments, the rating and the factory offer; vote.py: the public declined list and the votes of a company
 │   │       ├── user_feature/         # user_feature.py: the USER features
 │   │       └── user_ticket/          # user_ticket.py: the USER tickets and their draft
 │   ├── service/                      # The business rules, one folder per entity or domain, each with its SE errors in exceptions/

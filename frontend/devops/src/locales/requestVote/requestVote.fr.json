@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "publicRequests": "Demandes publiques",
+    "votes": "Votes"
+  },
+  "publicRequests": {
+    "title": "Demandes publiques",
+    "subtitle": "Demandes refusées, anonymisées, ouvertes aux votes",
+    "column": {
+      "request": "Demande",
+      "status": "Statut",
+      "reason": "Motif",
+      "votes": "Votes"
+    },
+    "status": {
+      "received": "Reçue",
+      "studied": "À l’étude",
+      "planned": "Planifiée",
+      "shipped": "Livrée",
+      "declined": "Refusée"
+    },
+    "action": {
+      "vote": "Voter",
+      "withdraw": "Retirer"
+    },
+    "vote": {
+      "counted": "Votre vote est compté",
+      "withdrawn": "Votre vote est retiré"
+    },
+    "empty": "Aucune demande publique pour le moment",
+    "readOnly": "Lecture seule : employés en lecture seule",
+    "loading": "Chargement des demandes publiques",
+    "offline": "Les états déjà chargés restent lisibles. Toute action est désactivée jusqu’au retour de la connexion.",
+    "error": {
+      "title": "Les demandes publiques ne peuvent pas être chargées",
+      "why": "Le service n’a pas répondu.",
+      "retry": "Réessayer",
+      "reference": "Référence"
+    }
+  },
+  "votes": {
+    "title": "Votes",
+    "kpi": {
+      "count": "Votes",
+      "newThisMonth": "nouveaux ce mois-ci"
+    },
+    "facet": {
+      "state": "État",
+      "request": "Demande",
+      "company": "Entreprise"
+    },
+    "column": {
+      "request": "Demande",
+      "state": "État",
+      "company": "Entreprise",
+      "date": "Date"
+    },
+    "state": {
+      "counted": "Comptée",
+      "withdrawn": "Retirée"
+    },
+    "view": {
+      "openCounted": "Ouverts et comptés"
+    },
+    "empty": "Aucun vote pour le moment"
+  }
+}

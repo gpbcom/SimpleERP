@@ -82,6 +82,19 @@ It delivers these specification pages:
 | Handling a reported vulnerability under the CRA | [UC-F25-22](../../docs/specs/02-functional/f25-devops-agents/use-cases/06-vulnerability-handling/uc-f25-22-handle-a-reported-vulnerability-under-the-cra.md), [FL-F25-06](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-06-vulnerability-handling.md) |
 | The response budget of the screens | [D408](../../docs/specs/06-decisions/technical/d408-performance-and-profiles.md), the first page of each screen within 1 second |
 
+### The tell-the-customer screens
+
+The customer follows what they sent from five screens of the flow
+[FL-F25-05](../../docs/specs/02-functional/f25-devops-agents/flows/fl-f25-05-tell-the-customer.md): **My requests**
+([S-F25-14](../../docs/specs/02-functional/f25-devops-agents/screens/05-tell-the-customer/s-f25-14-my-requests.md)),
+**Shipped** ([S-F25-15](../../docs/specs/02-functional/f25-devops-agents/screens/05-tell-the-customer/s-f25-15-shipped.md)),
+**Custom offer** ([S-F25-16](../../docs/specs/02-functional/f25-devops-agents/screens/05-tell-the-customer/s-f25-16-custom-offer.md)),
+**Requests assistant** ([S-F25-20](../../docs/specs/02-functional/f25-devops-agents/screens/05-tell-the-customer/s-f25-20-requests-assistant.md))
+and **Public requests** ([S-F25-24](../../docs/specs/02-functional/f25-devops-agents/screens/05-tell-the-customer/s-f25-24-public-requests.md)).
+Two lists of the same flow show the aggregated views: **Request status**
+([S-F25-L09](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l09-request-status.md)) and **Votes**
+([S-F25-L14](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l14-votes.md)).
+
 ## 💼 Business logic
 
 The console enforces no rule of its own: the DevOps service decides what a report becomes. What the console guarantees is
@@ -116,6 +129,25 @@ what the customer sees and what leaves their browser. The rules it serves are:
   (ticket `T1.16`). The Triage board ([S-F25-21](../../docs/specs/02-functional/f25-devops-agents/screens/01-intake/s-f25-21-triage-board.md))
   and the Triages list ([S-F25-L11](../../docs/specs/02-functional/f25-devops-agents/screens/00-lists/s-f25-l11-triages.md))
   show what the service answers, and the maintainer confirms a triage or changes its severity.
+
+## 💼 Tell-the-customer business logic
+
+The customer's side of the flow shows three rules that the DevOps service decides and the console displays.
+
+- **Statuses in plain words.** A request reads as **received**, **studied**, **planned**, **shipped** or **declined**,
+  with the reason for a decline and the release for a plan or a shipment, never as an internal state
+  ([BR-F25-09](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-09-customer-told-in-plain-words.md)).
+  The console maps each status to its message key in [`plainStatus.ts`](src/requests/plainStatus.ts), and refuses a
+  declined status that has no reason.
+- **The public declined list shows no name.** A request declined as not planned, or offered to the feature factory,
+  stays in a public list with **no company and no person name**. Each company casts one vote on it, and a request
+  passing the vote threshold is studied again by the agents
+  ([BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)).
+- **A custom need goes to the factory.** A request useful to one customer only is offered as a feature-factory feature,
+  with its price, instead of a product change
+  ([BR-F25-10](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-10-custom-needs-go-to-the-factory.md)).
+  In phase `P1`, the custom offer screen records the owner's choice with **no price**; the price and the feature factory
+  (F19) come in phase `P11`.
 
 ## 💼 Work screens business logic
 
@@ -309,6 +341,54 @@ flowchart TD
    context, then copies the `dist/` folder into an unprivileged nginx image. [`nginx.conf`](nginx.conf) serves the assets
    with a long cache, `index.html` without one, and proxies `/v1/` to the DevOps service at `ERP_DEVOPS_URL`. Any other
    path falls back to `index.html`, so that the routes work on a reload.
+
+### The tell-the-customer screens
+
+Each screen follows one chain, from its view to the DevOps service. The Requests assistant adds one agent call.
+
+```mermaid
+flowchart LR
+  V[View] --> S[Pinia store]
+  S --> C[API client]
+  C -->|REST /v1| D[DevOps service]
+  S --> A[Assistant client]
+  A -->|POST /a2a/| D
+```
+
+1. **The view.** The five screens are in [`src/views/tell-the-customer/`](src/views/tell-the-customer/):
+   [`MyRequestsView.vue`](src/views/tell-the-customer/MyRequestsView.vue),
+   [`ShippedView.vue`](src/views/tell-the-customer/ShippedView.vue),
+   [`CustomOfferView.vue`](src/views/tell-the-customer/CustomOfferView.vue),
+   [`RequestsAssistantView.vue`](src/views/tell-the-customer/RequestsAssistantView.vue) and
+   [`PublicRequestsView.vue`](src/views/tell-the-customer/PublicRequestsView.vue). The two lists are
+   [`RequestStatusListView.vue`](src/views/lists/RequestStatusListView.vue) and
+   [`VotesListView.vue`](src/views/lists/VotesListView.vue). [`routes.ts`](src/router/routes.ts) routes them at
+   `/my-requests`, `/shipped/:request`, `/custom-offer/:request`, `/requests-assistant`, `/public-requests`,
+   `/request-status` and `/votes`. A status is shown by the [`RequestStatusBadge.vue`](src/components/requests/RequestStatusBadge.vue)
+   component.
+2. **The store.** One Pinia store per concern holds the state of the screen:
+   [`requestStatus.ts`](src/stores/requestStatus/requestStatus.ts) for the statuses,
+   [`requestVote.ts`](src/stores/requestVote/requestVote.ts) for the votes,
+   [`factoryOffer.ts`](src/stores/factoryOffer/factoryOffer.ts) for the custom offer, and
+   [`requestsAssistant.ts`](src/stores/requestsAssistant/requestsAssistant.ts) for the assistant.
+3. **The API client.** Each store calls a client of [`src/api/`](src/api/).
+   [`requestStatusClient.ts`](src/api/requestStatus/requestStatusClient.ts) reads `GET /v1/request-statuses` and one
+   request. [`requestVoteClient.ts`](src/api/requestVote/requestVoteClient.ts) reads `GET /v1/request-votes/public` and
+   `GET /v1/request-votes`, casts a vote with `POST /v1/request-votes` and withdraws it with
+   `DELETE /v1/request-votes/{request}`. [`factoryOfferClient.ts`](src/api/factoryOffer/factoryOfferClient.ts) reads the
+   offer of `/v1/request-statuses/{request}/factory-offer`. Each client retries once on a network failure or a 5xx, and
+   never on a 4xx.
+4. **The DevOps service.** The `/v1` paths are served by the DevOps service, which the image's [`nginx.conf`](nginx.conf)
+   reaches (step 11 of the image, above).
+
+The Requests assistant ([S-F25-20](../../docs/specs/02-functional/f25-devops-agents/screens/05-tell-the-customer/s-f25-20-requests-assistant.md))
+sends no free text. [`requestsAssistantClient.ts`](src/api/requestsAssistant/requestsAssistantClient.ts) posts a
+JSON-RPC `message/send` to the A2A agent at `POST /a2a/` ([D412](../../docs/specs/06-decisions/technical/d412-a2a-agents.md)),
+with one structured skill call as the data part of the message: the skill, its arguments and whether the customer has
+confirmed it. The skills, typed in [`requestsAssistantTypes.ts`](src/api/requestsAssistant/requestsAssistantTypes.ts),
+are `request-status-list`, `request-status-get`, `request-comment-list`, `request-comment-add`, `request-vote-list`,
+`request-vote-cast` and `request-vote-withdraw`. The task answers `completed`, `input-required` (a confirmation is
+needed), `rejected` or `failed`, and its outcome is shown in the chat.
 
 ### The governance screens
 
@@ -562,6 +642,24 @@ devops/
 └── vite.config.ts          # The Vite build and the Vitest settings
 ```
 
+The tell-the-customer part of the tree is in the same folders, one sub-folder per entity:
+
+```text
+frontend/devops/
+├── src/
+│   ├── requests/                  # plainStatus.ts, publicRequest.ts and requestTypes.ts: the plain words and the public list
+│   ├── api/                       # requestStatus, requestVote, factoryOffer and requestsAssistant clients and types
+│   ├── stores/                    # requestStatus, requestVote, factoryOffer and requestsAssistant Pinia stores
+│   ├── locales/                   # requestStatus, requestVote, factoryOffer and requestsAssistant messages, in fr and en
+│   ├── views/
+│   │   ├── tell-the-customer/     # MyRequests, Shipped, CustomOffer, RequestsAssistant and PublicRequests views
+│   │   └── lists/                 # RequestStatusListView, VotesListView and listRoutes.ts
+│   └── components/requests/       # RequestStatusBadge.vue, the status badge
+└── e2e/
+    ├── tell-the-customer/         # Playwright tests of the five customer screens
+    └── lists/                     # Playwright tests of the request status and votes lists
+```
+
 ## 🚀 Usage
 
 Run every command from the root of the repository, with pnpm (Node 22):
@@ -590,6 +688,16 @@ the catalogues of messages.
 
 ```bash
 pnpm --filter ./frontend/devops run test
+```
+
+The tell-the-customer screens are tested by the clients of [`tests/api/`](tests/api/) (`requestStatus`, `requestVote`,
+`factoryOffer` and `requestsAssistant`), by the stores of [`tests/stores/`](tests/stores/), by the status mapping in
+[`plainStatus.spec.ts`](tests/requests/plainStatus.spec.ts) and by the badge in [`tests/components/requests/`](tests/components/requests/).
+Their Playwright tests are in [`e2e/tell-the-customer/`](e2e/tell-the-customer/), one file per screen, and the two lists
+in [`e2e/lists/`](e2e/lists/). They answer the API with stand-ins, as the vulnerability tests do.
+
+```bash
+pnpm --filter ./frontend/devops exec playwright test e2e/tell-the-customer e2e/lists
 ```
 
 The vulnerability screens have their Playwright tests in [`e2e/vulnerability/`](e2e/vulnerability/), one file for the

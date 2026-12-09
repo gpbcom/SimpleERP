@@ -65,6 +65,9 @@ def config(tmp_path: Path) -> RequestStatusConfig:
         notices_path=str(data / "notices.jsonl"),
         webhooks_path=str(data / "webhooks.jsonl"),
         votes_path=str(data / "votes.jsonl"),
+        comments_path=str(data / "comments.jsonl"),
+        ratings_path=str(data / "ratings.jsonl"),
+        offer_choices_path=str(data / "offer-choices.jsonl"),
         notice_catalog_path=str(catalog),
     )
 
@@ -76,7 +79,14 @@ def catalog(config: RequestStatusConfig) -> RequestNoticeCatalog:
 
 @pytest.fixture
 def statuses(config: RequestStatusConfig) -> RequestStatusRepository:
-    return RequestStatusRepository(Path(config.statuses_path), Path(config.notices_path), Path(config.webhooks_path))
+    return RequestStatusRepository(
+        Path(config.statuses_path),
+        Path(config.notices_path),
+        Path(config.webhooks_path),
+        comments_path=Path(config.comments_path),
+        ratings_path=Path(config.ratings_path),
+        offer_choices_path=Path(config.offer_choices_path),
+    )
 
 
 @pytest.fixture

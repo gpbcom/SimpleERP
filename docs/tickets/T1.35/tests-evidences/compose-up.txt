@@ -1,0 +1,310 @@
+$ docker compose -p erp-checks-1822925-e2e -f compose.e2e.yaml up --build --detach --wait
+(cwd ., on the ticket's own files only)
+
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.93kB done
+#1 DONE 0.0s
+
+#2 [platform internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.79kB done
+#2 DONE 0.0s
+
+#3 [backoffice internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.65kB done
+#3 DONE 0.1s
+
+#4 [devops-console internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.29kB done
+#4 DONE 0.1s
+
+#5 [backoffice] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#5 DONE 0.2s
+
+#6 [devops-console] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#6 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#6 CACHED
+
+#7 [platform internal] load metadata for docker.io/library/python:3.13-slim
+#7 DONE 0.2s
+
+#8 [backoffice internal] load metadata for docker.io/nginxinc/nginx-unprivileged:alpine
+#8 DONE 0.2s
+
+#9 [backoffice internal] load metadata for docker.io/library/node:22-alpine
+#9 DONE 0.2s
+
+#10 [platform internal] load .dockerignore
+#10 transferring context: 2B done
+#10 DONE 0.0s
+
+#11 [platform internal] load metadata for ghcr.io/astral-sh/uv:latest
+#11 DONE 0.2s
+
+#12 [platform internal] load build context
+#12 DONE 0.0s
+
+#13 [devops-console internal] load build context
+#13 DONE 0.0s
+
+#14 [backoffice internal] load build context
+#14 DONE 0.0s
+
+#15 [platform build  1/10] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#15 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.1s done
+#15 DONE 0.1s
+
+#16 [backoffice runtime 1/4] FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+#16 resolve docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+#16 resolve docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e 0.1s done
+#16 DONE 0.1s
+
+#15 [platform build  1/10] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#15 DONE 0.1s
+
+#17 [platform] FROM ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
+#17 resolve ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af 0.1s done
+#17 DONE 0.1s
+
+#18 [backoffice build 1/7] FROM docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+#18 resolve docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 0.1s done
+#18 DONE 0.1s
+
+#14 [backoffice internal] load build context
+#14 transferring context: 2.25MB 0.0s done
+#14 DONE 0.1s
+
+#19 [backoffice build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/backoffice..." --filter "./frontend/packages/*"     && pnpm --filter ./frontend/packages/tokens run build     && pnpm --filter ./frontend/packages/ui run build     && pnpm --filter ./frontend/backoffice run build
+#19 CACHED
+
+#20 [backoffice build 5/7] COPY frontend/packages/ frontend/packages/
+#20 CACHED
+
+#21 [backoffice build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#21 CACHED
+
+#22 [backoffice runtime 3/4] COPY frontend/backoffice/nginx.conf /etc/nginx/templates/default.conf.template
+#22 CACHED
+
+#23 [backoffice build 2/7] RUN npm install --global corepack@latest && corepack enable
+#23 CACHED
+
+#24 [backoffice build 3/7] WORKDIR /repo
+#24 CACHED
+
+#25 [backoffice runtime 2/4] RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})."     && apk upgrade --no-cache
+#25 CACHED
+
+#26 [backoffice build 6/7] COPY frontend/backoffice/ frontend/backoffice/
+#26 CACHED
+
+#27 [backoffice runtime 4/4] COPY --from=build /repo/frontend/backoffice/dist /usr/share/nginx/html
+#27 CACHED
+
+#28 [backoffice] exporting to image
+#28 exporting layers done
+#28 exporting manifest sha256:dca2ca392e9827d969fed3bb9b7c48bbd210de07d728e9a1a5d2def65f98369d
+#28 ...
+
+#13 [devops-console internal] load build context
+#13 transferring context: 7.66MB 0.1s done
+#13 DONE 0.1s
+
+#25 [devops-console runtime 2/4] RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})."     && apk upgrade --no-cache
+#25 CACHED
+
+#29 [devops-console build 7/7] RUN pnpm install --frozen-lockfile --filter "./frontend/devops..." --filter "./frontend/packages/*"     && cd frontend/devops && pnpm exec vue-tsc --build tsconfig.app.json && pnpm exec vite build
+#29 CACHED
+
+#30 [devops-console runtime 3/4] COPY frontend/devops/nginx.conf /etc/nginx/templates/default.conf.template
+#30 CACHED
+
+#31 [devops-console build 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+#31 CACHED
+
+#24 [devops-console build 3/7] WORKDIR /repo
+#24 CACHED
+
+#32 [devops-console build 6/7] COPY frontend/devops/ frontend/devops/
+#32 CACHED
+
+#33 [devops-console build 5/7] COPY frontend/packages/ frontend/packages/
+#33 CACHED
+
+#23 [devops-console build 2/7] RUN npm install --global corepack@latest && corepack enable
+#23 CACHED
+
+#34 [devops-console runtime 4/4] COPY --from=build /repo/frontend/devops/dist /usr/share/nginx/html
+#34 CACHED
+
+#28 [backoffice] exporting to image
+#28 exporting manifest sha256:dca2ca392e9827d969fed3bb9b7c48bbd210de07d728e9a1a5d2def65f98369d 0.0s done
+#28 exporting config sha256:758108ab4de2e0c2789cfa0c1564d311cd0ca0da339fbf5821f436bda331ea78 0.0s done
+#28 exporting attestation manifest sha256:0ba9e70be63afe3a7e92eb9a2eba417d3da77d75309fc735e6bedae4b317bdd8 0.0s done
+#28 exporting manifest list sha256:0ad0da2f651dc460452315ec677b0a297d1d5b290ada0e20a1987314105665f2
+#28 exporting manifest list sha256:0ad0da2f651dc460452315ec677b0a297d1d5b290ada0e20a1987314105665f2 0.0s done
+#28 naming to docker.io/library/erp-checks-1822925-backoffice:e2e 0.0s done
+#28 unpacking to docker.io/library/erp-checks-1822925-backoffice:e2e 0.0s done
+#28 DONE 0.2s
+
+#12 [platform internal] load build context
+#12 transferring context: 20.61MB 0.2s done
+#12 DONE 0.2s
+
+#35 [platform build  4/10] COPY pyproject.toml uv.lock .python-version ./
+#35 CACHED
+
+#36 [platform build  5/10] COPY sdk/pyproject.toml sdk/pyproject.toml
+#36 CACHED
+
+#37 [platform build  3/10] WORKDIR /repo
+#37 CACHED
+
+#38 [platform build  2/10] COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+#38 CACHED
+
+#39 [platform build  6/10] COPY backend/models/ backend/models/
+#39 CACHED
+
+#40 [devops-console] exporting to image
+#40 exporting layers done
+#40 exporting manifest sha256:1b0619f01c9e4d7251bfc235e7d8521ac7a05d8790cb3e4e62991af9698f463f 0.0s done
+#40 exporting config sha256:dd85ee70e02110cf820523520fbcef004efc32e23ab8e5a7686163842de56ab4 0.0s done
+#40 exporting attestation manifest sha256:efe8f4f63e79e5406dfd7ec8b1cffd794c58d2169acebe7a43925fe827d6309c 0.0s done
+#40 exporting manifest list sha256:d6eab76cc581118f061ba90d3781a02152b202c3ffff858196c59422f68d249a
+#40 exporting manifest list sha256:d6eab76cc581118f061ba90d3781a02152b202c3ffff858196c59422f68d249a 0.0s done
+#40 naming to docker.io/library/erp-checks-1822925-devops-console:e2e 0.0s done
+#40 unpacking to docker.io/library/erp-checks-1822925-devops-console:e2e 0.1s done
+#40 DONE 0.3s
+
+#41 [platform build  7/10] COPY backend/shared/ backend/shared/
+#41 DONE 0.1s
+
+#42 [platform build  8/10] COPY backend/platform/ backend/platform/
+#42 DONE 0.1s
+
+#43 [backoffice] resolving provenance for metadata file
+#43 DONE 0.0s
+
+#44 [devops-console] resolving provenance for metadata file
+#44 DONE 0.0s
+
+#45 [platform build  9/10] COPY backend/devops/pyproject.toml backend/devops/
+#45 DONE 0.1s
+
+#46 [platform build 10/10] RUN uv sync --locked --no-dev --package platform --no-editable
+#46 0.321 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
+#46 0.321 Creating virtual environment at: /opt/venv
+#46 0.326 Resolved 69 packages in 2ms
+#46 0.329    Building platform @ file:///repo/backend/platform
+#46 0.329    Building erp-config @ file:///repo/backend/shared/config
+#46 0.329    Building erp-context @ file:///repo/backend/shared/context
+#46 0.330    Building erp-entities @ file:///repo/backend/shared/entities
+#46 0.330    Building erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#46 0.330    Building erp-logging @ file:///repo/backend/shared/logging
+#46 0.331    Building erp-models @ file:///repo/backend/models
+#46 0.332       Built erp-config @ file:///repo/backend/shared/config
+#46 0.334       Built erp-entities @ file:///repo/backend/shared/entities
+#46 0.335       Built erp-logging @ file:///repo/backend/shared/logging
+#46 0.335       Built erp-lifecycle @ file:///repo/backend/shared/lifecycle
+#46 0.348       Built erp-context @ file:///repo/backend/shared/context
+#46 0.349       Built platform @ file:///repo/backend/platform
+#46 0.421       Built erp-models @ file:///repo/backend/models
+#46 0.445 Downloading pydantic-core (2.2MiB)
+#46 0.697  Downloaded pydantic-core
+#46 0.697 Prepared 23 packages in 370ms
+#46 0.736 Installed 23 packages in 38ms
+#46 0.943 Bytecode compiled 1103 files in 207ms
+#46 0.943  + annotated-doc==0.0.7
+#46 0.943  + annotated-types==0.8.0
+#46 0.943  + anyio==4.16.0
+#46 0.943  + click==8.5.1
+#46 0.943  + colorlog==6.12.0
+#46 0.943  + erp-config==0.1.0 (from file:///repo/backend/shared/config)
+#46 0.943  + erp-context==0.1.0 (from file:///repo/backend/shared/context)
+#46 0.943  + erp-entities==0.1.0 (from file:///repo/backend/shared/entities)
+#46 0.943  + erp-lifecycle==0.1.0 (from file:///repo/backend/shared/lifecycle)
+#46 0.943  + erp-logging==0.1.0 (from file:///repo/backend/shared/logging)
+#46 0.943  + erp-models==0.1.0 (from file:///repo/backend/models)
+#46 0.943  + fastapi==0.165.1
+#46 0.943  + h11==0.16.0
+#46 0.943  + idna==3.20
+#46 0.943  + opentelemetry-api==1.45.2
+#46 0.943  + platform==0.1.0 (from file:///repo/backend/platform)
+#46 0.943  + pydantic==2.14.4
+#46 0.943  + pydantic-core==2.50.5
+#46 0.943  + pyyaml==6.0.4
+#46 0.943  + starlette==1.10.0
+#46 0.943  + typing-extensions==4.16.0
+#46 0.943  + typing-inspection==0.4.5
+#46 0.943  + uvicorn==0.55.0
+#46 DONE 1.0s
+
+#47 [platform runtime 2/7] RUN echo "Refreshing the OS packages (${OS_PACKAGES_REFRESH})."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10001 --no-create-home simpleerp
+#47 CACHED
+
+#48 [platform runtime 3/7] COPY --from=build /opt/venv /opt/venv
+#48 DONE 0.2s
+
+#49 [platform runtime 4/7] WORKDIR /app
+#49 DONE 0.1s
+
+#50 [platform runtime 5/7] COPY backend/platform/conf/ conf/
+#50 DONE 0.1s
+
+#51 [platform runtime 6/7] COPY backend/shared/context/conf/catalogs/refusal-codes.yaml conf/catalogs/refusal-codes.yaml
+#51 DONE 0.1s
+
+#52 [platform runtime 7/7] RUN mkdir -p logs && chown simpleerp /app/logs
+#52 DONE 0.2s
+
+#53 [platform] exporting to image
+#53 exporting layers 0.8s done
+#53 exporting manifest sha256:7c0f5dd6d603a1549c6022cf2034b223ac65be50db6a89ecf1abe0494bcaeb80 0.0s done
+#53 exporting config sha256:63099a1d44205a45380664a56d046ed7b21be2d9644dc4d7ad3f8f246c74c0b0 0.0s done
+#53 exporting attestation manifest sha256:db7e8f305062b9a9c169c06e9a46815de4de955acbb2f87ac06470b3fa04a63e 0.0s done
+#53 exporting manifest list sha256:3dabfab8db8e4a94b3672bb141ad777586bf50f1b407162f3d178459c9043c33 0.0s done
+#53 naming to docker.io/library/erp-checks-1822925-platform:e2e done
+#53 unpacking to docker.io/library/erp-checks-1822925-platform:e2e
+#53 unpacking to docker.io/library/erp-checks-1822925-platform:e2e 0.4s done
+#53 DONE 1.3s
+
+#54 [platform] resolving provenance for metadata file
+#54 DONE 0.0s
+ Image erp-checks-1822925-platform:e2e Building 
+ Image erp-checks-1822925-backoffice:e2e Building 
+ Image erp-checks-1822925-devops-console:e2e Building 
+ Image erp-checks-1822925-platform:e2e Built 
+ Image erp-checks-1822925-backoffice:e2e Built 
+ Image erp-checks-1822925-devops-console:e2e Built 
+ Network erp-checks-1822925-e2e_default Creating 
+ Network erp-checks-1822925-e2e_default Creating 
+ Network erp-checks-1822925-e2e_default Created 
+ Network erp-checks-1822925-e2e_default Created 
+ Container erp-checks-1822925-e2e-devops-console-1 Creating 
+ Container erp-checks-1822925-e2e-postgres-1 Creating 
+ Container erp-checks-1822925-e2e-postgres-1 Created 
+ Container erp-checks-1822925-e2e-platform-1 Creating 
+ Container erp-checks-1822925-e2e-devops-console-1 Created 
+ Container erp-checks-1822925-e2e-platform-1 Created 
+ Container erp-checks-1822925-e2e-backoffice-1 Creating 
+ Container erp-checks-1822925-e2e-backoffice-1 Created 
+ Container erp-checks-1822925-e2e-devops-console-1 Starting 
+ Container erp-checks-1822925-e2e-postgres-1 Starting 
+ Container erp-checks-1822925-e2e-devops-console-1 Started 
+ Container erp-checks-1822925-e2e-postgres-1 Started 
+ Container erp-checks-1822925-e2e-postgres-1 Waiting 
+ Container erp-checks-1822925-e2e-postgres-1 Healthy 
+ Container erp-checks-1822925-e2e-platform-1 Starting 
+ Container erp-checks-1822925-e2e-platform-1 Started 
+ Container erp-checks-1822925-e2e-platform-1 Waiting 
+ Container erp-checks-1822925-e2e-platform-1 Healthy 
+ Container erp-checks-1822925-e2e-backoffice-1 Starting 
+ Container erp-checks-1822925-e2e-backoffice-1 Started 
+ Container erp-checks-1822925-e2e-postgres-1 Waiting 
+ Container erp-checks-1822925-e2e-platform-1 Waiting 
+ Container erp-checks-1822925-e2e-backoffice-1 Waiting 
+ Container erp-checks-1822925-e2e-devops-console-1 Waiting 
+ Container erp-checks-1822925-e2e-platform-1 Healthy 
+ Container erp-checks-1822925-e2e-devops-console-1 Healthy 
+ Container erp-checks-1822925-e2e-postgres-1 Healthy 
+ Container erp-checks-1822925-e2e-backoffice-1 Healthy

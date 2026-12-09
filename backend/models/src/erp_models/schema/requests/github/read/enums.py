@@ -23,12 +23,14 @@ class ReadView(StrEnum):
         ALL (str): Every row, in the order of the list.
         NEEDS_ATTENTION (str): The rows in the state open.
         OPEN (str): The rows that are not finished.
+        OPEN_COUNTED (str): The votes that are counted (S-F25-L14).
         RECENTLY_CHANGED (str): The rows changed last first.
     """
 
     ALL = "all"
     NEEDS_ATTENTION = "needs-attention"
     OPEN = "open"
+    OPEN_COUNTED = "open-counted"
     RECENTLY_CHANGED = "recently-changed"
 
 

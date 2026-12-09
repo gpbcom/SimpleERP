@@ -60,6 +60,9 @@ request_status:
   notices_path: data/request-notices.jsonl
   webhooks_path: data/request-webhooks.jsonl
   votes_path: data/request-votes.jsonl
+  comments_path: data/request-comments.jsonl
+  ratings_path: data/request-ratings.jsonl
+  offer_choices_path: data/request-offer-choices.jsonl
   notice_catalog_path: conf/catalogs/request-notices.yaml
 vulnerability_cases:
   cases_path: data/vulnerability-cases.jsonl

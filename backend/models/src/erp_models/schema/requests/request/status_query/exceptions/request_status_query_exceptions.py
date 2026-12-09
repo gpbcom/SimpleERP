@@ -20,3 +20,15 @@ class SERequestStatusQueryInvalidCursor(SEInvalidRequestStatusQueryException):
 
 class SERequestStatusQueryInvalidLimit(SEInvalidRequestStatusQueryException):
     """Exception raised when an invalid ``limit`` is provided."""
+
+
+class SERequestStatusQueryInvalidView(SEInvalidRequestStatusQueryException):
+    """Exception raised when an invalid ``view`` is provided."""
+
+
+class SERequestStatusQueryInvalidState(SEInvalidRequestStatusQueryException):
+    """Exception raised when an invalid ``state`` is provided."""
+
+
+class SERequestStatusQueryInvalidStatus(SEInvalidRequestStatusQueryException):
+    """Exception raised when an invalid ``status`` is provided."""

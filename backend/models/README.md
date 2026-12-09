@@ -206,6 +206,30 @@ kind, in its folder here, and imported by the devops service.
 Each of these folders holds its own `exceptions/` (`SEInvalid...Exception` and its field errors), and the enums of
 the notices, the webhooks, the votes and the GitHub events sit in their folder's `enums.py`.
 
+### The customer's follow-up and the votes
+
+The T1.35 models let a customer follow a request after its status: comment on it, rate it once shipped, answer the
+feature-factory offer, and read its votes. Each is defined once, by kind, in its folder here, and imported by the
+devops service ([UC-F25-14](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-14-follow-my-request-s-status.md),
+[UC-F25-15](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-15-be-told-when-it-ships.md),
+[UC-F25-16](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-16-offer-the-feature-factory-for-a-custom-need.md)).
+
+| Kind | Model | Folder | What it holds |
+| --- | --- | --- | --- |
+| Record | `RequestComment` | [`records/request/comment/`](src/erp_models/records/request/comment/) | One comment a company left on one request, with its text, its author and its time (UC-F25-14) |
+| Record | `RequestRating` | [`records/request/rating/`](src/erp_models/records/request/rating/) | One company's rating of one shipped request, an integer from `RATING_MIN` to `RATING_MAX` (UC-F25-15) |
+| Record | `RequestOfferChoice` | [`records/request/offer_choice/`](src/erp_models/records/request/offer_choice/) | The owner's choice on the feature-factory offer of one request, with its `OfferChoice` (`ACCEPTED` or `DECLINED`) and its time (UC-F25-16, BR-F25-10) |
+| Request schema | `CommentPosting` | [`schema/requests/request/comment_posting/`](src/erp_models/schema/requests/request/comment_posting/) | The body of a comment: its text, stripped and of 1 to `TEXT_MAX` characters |
+| Request schema | `RatingGiving` | [`schema/requests/request/rating_giving/`](src/erp_models/schema/requests/request/rating_giving/) | The body of a rating: the rating alone |
+| Request schema | `OfferChoosing` | [`schema/requests/request/offer_choosing/`](src/erp_models/schema/requests/request/offer_choosing/) | The body that accepts or declines the offer: its `choice` alone |
+| Request schema | `RequestVoteQuery` | [`schema/requests/request/vote_query/`](src/erp_models/schema/requests/request/vote_query/) | The filters and paging of the company's votes (S-F25-L14): the saved `view`, the `state` and the `request` to keep, the `voter` (the `company` query parameter), the `cursor` and the `limit` |
+| Response schema | `FactoryOffer` | [`schema/responses/request/factory_offer/`](src/erp_models/schema/responses/request/factory_offer/) | The feature-factory offer as the owner reads it: its text, with the AI disclosed, its `factory_link` (none until F19 exists), and the `choice` and its time once made (UC-F25-16) |
+| Response schema | `RequestVotePage` | [`schema/responses/request/vote_page/`](src/erp_models/schema/responses/request/vote_page/) | One page of the company's votes (`ListPage`), with `new_this_month`, the count of votes cast this month (S-F25-L14) |
+| Request enum | `ReadView.OPEN_COUNTED` | [`schema/requests/github/read/enums.py`](src/erp_models/schema/requests/github/read/enums.py) | The saved view `open-counted` of the votes: the votes that are counted (S-F25-L14) |
+
+The enums of the offer choice sit in [`records/request/offer_choice/enums.py`](src/erp_models/records/request/offer_choice/enums.py),
+and each folder holds its own `exceptions/`.
+
 ### Vulnerability cases
 
 The T1.28 models follow a reported vulnerability of SimpleERP from its report to its disclosure, as

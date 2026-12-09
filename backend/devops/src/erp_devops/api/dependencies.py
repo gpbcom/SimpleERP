@@ -14,6 +14,8 @@ from erp_devops.service.github.user.ticket.ticket import UserTicketService
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.service.platform.health import HealthService
 from erp_devops.service.request.request import RequestService
+from erp_devops.service.request.status import RequestStatusService
+from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.service.spend.budget import BudgetService
 
 
@@ -158,4 +160,34 @@ def get_budget_service(request: Request) -> BudgetService:
     logger = get_logger(request)
     logger.debug("Resolved the %s of the application.", "budget_service")
     service: BudgetService = request.app.state.budget_service
+    return service
+
+
+def get_request_status_service(request: Request) -> RequestStatusService:
+    """Return the service that follows the status of the requests, their comments and their ratings.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        RequestStatusService: The request status service of the application.
+    """
+    logger = get_logger(request)
+    logger.debug("Resolved the %s of the application.", "request_status_service")
+    service: RequestStatusService = request.app.state.request_status_service
+    return service
+
+
+def get_request_vote_service(request: Request) -> RequestVoteService:
+    """Return the service that lists the declined requests and counts, withdraws and lists the votes.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        RequestVoteService: The request vote service of the application.
+    """
+    logger = get_logger(request)
+    logger.debug("Resolved the %s of the application.", "request_vote_service")
+    service: RequestVoteService = request.app.state.request_vote_service
     return service

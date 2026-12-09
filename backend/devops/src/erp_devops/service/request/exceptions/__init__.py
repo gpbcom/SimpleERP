@@ -12,6 +12,8 @@ from erp_devops.service.request.exceptions.request_screenshot_errors import (
 from erp_devops.service.request.exceptions.request_status_errors import (
     SERequestStatusError,
     SERequestStatusFactoryOfferRefusedError,
+    SERequestStatusNotShippedError,
+    SERequestStatusOfferChoiceMadeError,
     SERequestStatusReasonMissingError,
     SERequestStatusTransitionError,
     SERequestStatusUnknownRequestError,
@@ -35,6 +37,8 @@ __all__ = [
     "SERequestScreenshotUnreadableError",
     "SERequestStatusError",
     "SERequestStatusFactoryOfferRefusedError",
+    "SERequestStatusNotShippedError",
+    "SERequestStatusOfferChoiceMadeError",
     "SERequestStatusReasonMissingError",
     "SERequestStatusTransitionError",
     "SERequestStatusUnknownRequestError",

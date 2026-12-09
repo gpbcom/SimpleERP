@@ -6,11 +6,16 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import Callable, ClassVar, Dict, List, Optional, Set, Tuple
 
+# Third-party imports
+from pydantic import JsonValue
+
 # First-party imports
 from erp_devops.service.bases.paged import PagedService
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.exceptions import (
     SERequestStatusFactoryOfferRefusedError,
+    SERequestStatusNotShippedError,
+    SERequestStatusOfferChoiceMadeError,
     SERequestStatusReasonMissingError,
     SERequestStatusTransitionError,
     SERequestStatusUnknownRequestError,
@@ -24,17 +29,25 @@ from erp_models.catalogs.request.notice_catalog.notice_catalog import RequestNot
 from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
 from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
 from erp_models.paging.list_page.list_page import ListPage
+from erp_models.records.request.comment.comment import RequestComment
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.intake_record.intake_record import IntakeRecord
 from erp_models.records.request.intake_record.query import IntakeRecordQuery
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.records.request.notice.notice import RequestNotice
+from erp_models.records.request.offer_choice.offer_choice import RequestOfferChoice
+from erp_models.records.request.rating.rating import RequestRating
 from erp_models.records.request.status import RequestStatus
 from erp_models.records.request.webhook.webhook import RequestWebhook
+from erp_models.schema.requests.github.read.enums import ReadView
+from erp_models.schema.requests.request.comment_posting.comment_posting import CommentPosting
 from erp_models.schema.requests.request.github_event.enums import GithubEventAction, GithubStateReason
 from erp_models.schema.requests.request.github_event.github_event import GithubRequestEvent
 from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.offer_choosing.offer_choosing import OfferChoosing
+from erp_models.schema.requests.request.rating_giving.rating_giving import RatingGiving
 from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
+from erp_models.schema.responses.request.factory_offer.factory_offer import FactoryOffer
 from erp_models.schema.responses.request.status_item.status_item import RequestStatusItem
 
 
@@ -44,6 +57,8 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
     Attributes:
         TRANSITIONS (Dict[RequestState, Tuple[RequestState, ...]]): The statuses each status may move to.
         CHANNELS (Tuple[NoticeChannel, ...]): The channels every reporter is told on.
+        VIEWS (Tuple[ReadView, ...]): The saved views of the request list, the first being the default.
+        FACETS (Tuple[str, ...]): The facets of the request list, which are also its filters.
         config (RequestStatusConfig): Where the statuses, notices, webhooks, votes and texts are kept.
         intake (IntakeConfig): The intake configuration, whose folder holds the reporters' records.
         statuses (RequestStatusRepository): Where the status changes, notices and webhooks are kept.
@@ -62,6 +77,10 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
           ``study_again`` reopens a declined request (BR-F25-17).
         - ``get_own`` answers one company about a request it reported, ``list_notices`` lists its app notices and
           ``list_declined`` lists the declined requests that stay public as votes.
+        - ``list_comments``, ``add_comment``, ``rate``, ``get_factory_offer`` and ``choose_factory_offer`` serve a
+          company on the requests it reported only (UC-F25-14 to UC-F25-16): another company's request is not found.
+        - A rating needs a shipped request and the last one wins. An offer is chosen once, and the choice changes no
+          status and writes no F19 link, since F19 is P11.
         - ``update`` and ``delete`` raise ``SEOperationNotSupportedError``, since every change stays for the audit.
         - **No company, reporter, reason, title or text is logged**, only request numbers, statuses and counts.
     """
@@ -74,6 +93,8 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         RequestState.SHIPPED: (),
     }
     CHANNELS: ClassVar[Tuple[NoticeChannel, ...]] = (NoticeChannel.APP, NoticeChannel.EMAIL)
+    VIEWS: ClassVar[Tuple[ReadView, ...]] = (ReadView.ALL, ReadView.RECENTLY_CHANGED)
+    FACETS: ClassVar[Tuple[str, ...]] = ("state", "status")
 
     def __init__(
         self,
@@ -106,7 +127,12 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             statuses
             if statuses
             else RequestStatusRepository(
-                Path(config.statuses_path), Path(config.notices_path), Path(config.webhooks_path)
+                Path(config.statuses_path),
+                Path(config.notices_path),
+                Path(config.webhooks_path),
+                Path(config.comments_path),
+                Path(config.ratings_path),
+                Path(config.offer_choices_path),
             )
         )
         self.votes = votes if votes else RequestVoteRepository(Path(config.votes_path))
@@ -166,6 +192,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Returns:
             RequestStatusItem: The reference, the kind and the status, ``RECEIVED`` without a change.
         """
+        self.logger.debug("Built the item of request %s.", record.ticket_number)
         return RequestStatusItem(
             reference=record.submission.submission_id,
             request=record.ticket_number,
@@ -198,6 +225,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Returns:
             RequestNotice: The notice, made now.
         """
+        self.logger.debug("Built a %s notice for request %s.", kind.value, status.request)
         return RequestNotice(
             request=status.request,
             company=company,
@@ -210,6 +238,53 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             text=text,
             ai_disclosed=True,
             created_at=self.clock.now(),
+        )
+
+    def _changed_key(self, row: Dict[str, JsonValue]) -> Tuple[int, str]:
+        """Give the key that sorts the rows by their change, the unchanged ones last when reversed.
+
+        Args:
+            row (Dict[str, JsonValue]): The row of the list.
+
+        Returns:
+            Tuple[int, str]: ``(1, changed_at)`` for a changed request, else ``(0, "")``.
+        """
+        self.logger.debug("Keyed a row by its change.")
+        changed_at = row.get("changed_at")
+        return (1, str(changed_at)) if changed_at is not None else (0, "")
+
+    def _row(self, item: RequestStatusItem) -> Dict[str, JsonValue]:
+        """Build the row of the list from an item.
+
+        Args:
+            item (RequestStatusItem): What the customer reads of one request.
+
+        Returns:
+            Dict[str, JsonValue]: The item as JSON, plus ``state``, equal to ``status``.
+        """
+        self.logger.debug("Built the row of request %s.", item.request)
+        row = item.model_dump(mode="json")
+        row["state"] = row["status"]
+        return row
+
+    def _offer_of(self, notice: RequestNotice, choice: Optional[RequestOfferChoice]) -> FactoryOffer:
+        """Build the offer a notice tells, with the company's choice.
+
+        Args:
+            notice (RequestNotice): The factory offer notice.
+            choice (Optional[RequestOfferChoice]): The choice of the company, if made.
+
+        Returns:
+            FactoryOffer: The offer, with its choice and the time of it when made.
+        """
+        self.logger.debug("Built the offer of request %s.", notice.request)
+        return FactoryOffer(
+            request=notice.request,
+            text=notice.text,
+            offered_at=notice.created_at,
+            factory_link=notice.factory_link,
+            choice=choice.choice if choice else None,
+            chosen_at=choice.chosen_at if choice else None,
         )
 
     def _release_of(self, milestone: Optional[str]) -> Optional[str]:
@@ -226,6 +301,49 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             return None
         name = milestone[1:] if milestone.startswith("v") else milestone
         return name if RequestStatus.RELEASE_PATTERN.fullmatch(name) else None
+
+    async def _owned(self, company: str, request: int) -> IntakeRecord:
+        """Find the record of a request that a company reported.
+
+        Args:
+            company (str): The company that asks.
+            request (int): The request number.
+
+        Returns:
+            IntakeRecord: The first public record of the company on the request.
+
+        Raises:
+            SEReadNotFoundError: If the company reported no such request, which is also the answer for another
+                company's request.
+        """
+        for record in await self.requests.list(IntakeRecordQuery()):
+            if (
+                record.ticket_number == request
+                and self._is_public(record)
+                and record.submission.request.company == company
+            ):
+                return record
+        self.logger.error("Request %d is not one the company reported.", request)
+        raise SEReadNotFoundError("The request does not exist.")
+
+    async def _offer_notice(self, company: str, request: int) -> RequestNotice:
+        """Find the newest app notice of a factory offer on a request.
+
+        Args:
+            company (str): The company that asks.
+            request (int): The request number.
+
+        Returns:
+            RequestNotice: The newest app notice of kind ``factory-offer`` of the company on the request.
+
+        Raises:
+            SEReadNotFoundError: If the company has no such notice.
+        """
+        for notice in await self.statuses.list_notices(company, NoticeChannel.APP):
+            if notice.request == request and notice.kind is NoticeKind.FACTORY_OFFER:
+                return notice
+        self.logger.error("Request %d has no factory offer for the company.", request)
+        raise SEReadNotFoundError("The offer does not exist.")
 
     async def _reporters(self, request: int) -> List[IntakeRecord]:
         """List the records of the public reporters of a request.
@@ -570,6 +688,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Returns:
             Optional[RequestStatus]: The last change, or ``None`` when there is none.
         """
+        self.logger.debug("Read the last status of request %s.", key)
         return await self.statuses.read(key)
 
     async def get_own(self, company: str, request: int) -> RequestStatusItem:
@@ -586,30 +705,30 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             SEReadNotFoundError: If the company reported no such request, which is also the answer for another
                 company's request.
         """
-        for record in await self.requests.list(IntakeRecordQuery()):
-            if (
-                record.ticket_number == request
-                and self._is_public(record)
-                and record.submission.request.company == company
-            ):
-                self.logger.info("Read the status of request %d.", request)
-                return self._item(record, await self.statuses.read(request))
-        self.logger.error("Request %d is not one the company reported.", request)
-        raise SEReadNotFoundError("The request does not exist.")
+        record = await self._owned(company, request)
+        self.logger.info("Read the status of request %d.", request)
+        return self._item(record, await self.statuses.read(request))
 
     async def list(self, query: RequestStatusQuery) -> ListPage:
-        """List the requests of a company with their last status, the most recently changed first.
+        """List the requests of a company with their last status, filtered and in a saved view.
 
         Args:
-            query (RequestStatusQuery): The company, the cursor and the size of the page.
+            query (RequestStatusQuery): The company, the view, the filters, the cursor and the size of the page.
 
         Returns:
-            ListPage: The items, the cursor of the next page and the number of requests.
+            ListPage: The rows, the cursor of the next page, the number of requests and the facets.
 
         Raises:
             SEReadInvalidCursorError: If the cursor is not one the service gave.
+            SEReadInvalidViewError: If the view is not one the list names.
+
+        Notes:
+            - The default view keeps the most recently changed records first, and ``recently-changed`` sorts by
+              the change of the status, newest first, the unchanged requests last.
+            - Each row holds ``state``, equal to ``status``.
         """
         offset = self._offset_of(query.cursor)
+        view = self._view_of(query.view)
         records = await self.requests.list(IntakeRecordQuery(recently_changed_first=True))
         mine = [
             record
@@ -618,13 +737,15 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         ]
         latest = {status.request: status for status in await self.statuses.list_latest()}
         rows = [
-            self._item(
-                record, latest.get(record.ticket_number) if record.ticket_number is not None else None
-            ).model_dump(mode="json")
-            for record in mine[offset : offset + query.limit]
+            self._row(
+                self._item(record, latest.get(record.ticket_number) if record.ticket_number is not None else None)
+            )
+            for record in mine
         ]
-        self.logger.info("Listed %d of %d requests.", len(rows), len(mine))
-        return self._page(rows, len(mine), offset, query.limit)
+        if view is ReadView.RECENTLY_CHANGED:
+            rows.sort(key=self._changed_key, reverse=True)
+        self.logger.info("Listed %d requests in the %s view.", len(rows), view.value)
+        return self._filtered_page(rows, query.filters, offset, query.limit)
 
     async def list_notices(self, query: RequestStatusQuery) -> ListPage:
         """List the app notices of a company, newest first.
@@ -653,6 +774,123 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         declined = [status for status in await self.statuses.list_latest() if status.status is RequestState.DECLINED]
         self.logger.info("Found %d declined requests.", len(declined))
         return declined
+
+    async def list_comments(self, company: str, request: int) -> List[RequestComment]:
+        """List the comments of a company on a request it reported, oldest first.
+
+        Args:
+            company (str): The company that asks.
+            request (int): The request number.
+
+        Returns:
+            List[RequestComment]: The comments, empty when there are none.
+
+        Raises:
+            SEReadNotFoundError: If the company did not report the request.
+        """
+        await self._owned(company, request)
+        comments = await self.statuses.list_comments(request, company)
+        self.logger.info("Listed %d comments on request %d.", len(comments), request)
+        return comments
+
+    async def add_comment(self, company: str, request: int, posting: CommentPosting) -> RequestComment:
+        """Keep a comment of a company on a request it reported.
+
+        Args:
+            company (str): The company that comments.
+            request (int): The request number.
+            posting (CommentPosting): The text of the comment.
+
+        Returns:
+            RequestComment: The comment kept, made now.
+
+        Raises:
+            SEReadNotFoundError: If the company did not report the request.
+        """
+        await self._owned(company, request)
+        comment = await self.statuses.create_comment(
+            RequestComment(request=request, company=company, text=posting.text, created_at=self.clock.now())
+        )
+        self.logger.info("Kept a comment on request %d.", request)
+        return comment
+
+    async def rate(self, company: str, request: int, giving: RatingGiving) -> RequestRating:
+        """Keep the rating of a company on a shipped request it reported, the last rating winning.
+
+        Args:
+            company (str): The company that rates.
+            request (int): The request number.
+            giving (RatingGiving): The rating.
+
+        Returns:
+            RequestRating: The rating kept, made now.
+
+        Raises:
+            SEReadNotFoundError: If the company did not report the request.
+            SERequestStatusNotShippedError: If the last status of the request is not shipped.
+        """
+        await self._owned(company, request)
+        last = await self.statuses.read(request)
+        if last is None or last.status is not RequestState.SHIPPED:
+            self.logger.error("Request %d is not shipped, so it cannot be rated.", request)
+            raise SERequestStatusNotShippedError(
+                f"Invalid request: {request!r}. "  # noqa: E501
+                "Must be a shipped request."
+            )
+        rating = await self.statuses.create_rating(
+            RequestRating(request=request, company=company, rating=giving.rating, rated_at=self.clock.now())
+        )
+        self.logger.info("Kept a rating on request %d.", request)
+        return rating
+
+    async def get_factory_offer(self, company: str, request: int) -> FactoryOffer:
+        """Give the feature factory offer a company was told for a request, with its choice.
+
+        Args:
+            company (str): The company that asks.
+            request (int): The request number.
+
+        Returns:
+            FactoryOffer: The offer of the newest app notice of that kind, with the choice when made.
+
+        Raises:
+            SEReadNotFoundError: If the company has no such offer, another company's included.
+        """
+        notice = await self._offer_notice(company, request)
+        choice = await self.statuses.read_offer_choice(request, company)
+        self.logger.info("Read the factory offer of request %d.", request)
+        return self._offer_of(notice, choice)
+
+    async def choose_factory_offer(self, company: str, request: int, choosing: OfferChoosing) -> FactoryOffer:
+        """Record the choice of a company on the feature factory offer, once.
+
+        Args:
+            company (str): The company that chooses.
+            request (int): The request number.
+            choosing (OfferChoosing): Whether the offer is accepted or declined.
+
+        Returns:
+            FactoryOffer: The offer, with the choice made now.
+
+        Raises:
+            SEReadNotFoundError: If the company has no such offer.
+            SERequestStatusOfferChoiceMadeError: If the company already chose.
+
+        Notes:
+            - **The choice changes no status and writes no F19 link**: F19 is P11.
+        """
+        notice = await self._offer_notice(company, request)
+        if await self.statuses.read_offer_choice(request, company) is not None:
+            self.logger.error("The offer of request %d already has a choice.", request)
+            raise SERequestStatusOfferChoiceMadeError(
+                f"Invalid offer of request {request!r}. "  # noqa: E501
+                "Must be one without a choice."
+            )
+        choice = await self.statuses.create_offer_choice(
+            RequestOfferChoice(request=request, company=company, choice=choosing.choice, chosen_at=self.clock.now())
+        )
+        self.logger.info("Recorded the choice on the offer of request %d.", request)
+        return self._offer_of(notice, choice)
 
     async def update(self, key: int, change: NoPayload) -> RequestStatus:
         """Refuse the change of a status: a new change is recorded instead.

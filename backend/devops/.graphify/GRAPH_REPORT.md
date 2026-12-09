@@ -1,275 +1,268 @@
 # Graph Report - devops
 
 ## Corpus Check
-- 179 files · ~62,698 words
+- 179 files · ~66,148 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2553 nodes · 4984 edges · 212 communities (42 shown, 170 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 209 edges (avg confidence: 0.92)
+- 2659 nodes · 5262 edges · 205 communities (41 shown, 164 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 215 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 - ToolRunner
 - UserTicketRepository
-- typing
-- DevOpsAgentRepository
-- BudgetRepository
 - VulnerabilityRepository
-- RequestStatusRepository
-- CopyMcpServer
-- app.py
+- DevOpsAgentRepository
+- v1/request/status.py
 - DevOpsAgentService
-- dependencies.py
-- BaseService
+- logging
+- .read_notice
 - service/copy/copy.py
-- VulnerabilityCaseRouter
-- SEVulnerabilityCaseStorageError
+- VulnerabilityCaseRepository
+- RequestRepository
+- VulnerabilityCaseService
 - CopyRepository
-- RoleGuard
-- PagedService
+- app.py
+- spend/cost.py
+- VulnerabilityCaseRouter
+- typing
+- get_logger
+- BudgetsRouter
+- BudgetService
+- devops_agent/devops_agent.py
+- github/vulnerability_case.py
+- v1/copy/copy.py
 - file
 - run_problem.py
-- storage/github/user/ticket/ticket.py
-- RequestStatusService
-- devops_agent/devops_agent.py
-- UserIssueService
-- storage/copy/copy.py
-- v1/copy/copy.py
-- Masker
-- VulnerabilityCaseService
-- paged.py
-- CopyService
+- storage/copy/exceptions/__init__.py
+- CopyMcpServer
+- company_votes
+- service/request/vote.py
+- CostService
+- AppFactory
 - RequestVoteRepository
-- service/spend/budget.py
-- get_company
-- A2aAgent
+- Masker
+- RequestStatusRepository
+- paged.py
+- record_run
+- MountedApp
+- service/request/exceptions/__init__.py
 - codes
+- AssistantMcpServer
+- operation_problem.py
+- VulnerabilityDeadlineAlertJob
+- service/spend/budget.py
 - ProblemHandler
-- user_ticket.py
+- factories/runnable.py
 - AuditRepository
 - KpiCalculator
-- AuditService
-- ConfigurationService
-- JsonLinesRepository
-- problem.py
-- list_requests
-- QualityRouter
-- service/request/exceptions/__init__.py
-- AsyncRunnable
-- RequestRepository
-- .offer_factory
-- UserTicketService
-- jobs/vulnerability_deadline_alert_job.py
-- service/agent/devops_agent.py
-- .now
-- EvaluationSetBuilder
 - service/agent/exceptions/__init__.py
-- SEConfigurationInvalidError
-- storage/platform/exceptions/__init__.py
-- MountedApp
+- SEJsonLinesFileError
+- storage/request/exceptions/__init__.py
+- PagedService
+- UserIssueService
+- SERequestStatusStorageError
+- problem.py
+- storage/exceptions/__init__.py
+- EvaluationSetBuilder
+- triage_targets
 - assistant_mcp_server.py
+- storage/platform/exceptions/__init__.py
+- app.yaml
+- request_status
 - texts
 - RequestService
-- CostService
-- Runnable
-- storage/request/exceptions/__init__.py
-- RunnableFactory
-- RequestVoteService
-- SERequestStatusError
-- SERequestStatusStorageError
-- triage_targets
+- UserFeatureService
+- AsyncRunnable
+- RequestStatusService
 - github
 - intake
-- request_status
 - tools
-- BudgetService
-- app.yaml
+- CopiesRouter
 - copies
 - default
 - vulnerability_cases
-- list_audit
-- SEQualityInvalidPeriodError
-- SERequestScreenshotUnreadableError
-- SERequestVoteRecordUnreadableError
-- critical
-- normal
-- store
+- low
 - sanitiser-patterns.yaml
 - security-terms.yaml
 
 ## God Nodes (most connected - your core abstractions)
-1. `RequestService` - 52 edges
-2. `VulnerabilityCaseService` - 42 edges
-3. `RequestStatusService` - 41 edges
-4. `AppFactory` - 37 edges
-5. `UserTicketRepository` - 37 edges
-6. `get_logger()` - 33 edges
-7. `DevOpsAgentService` - 33 edges
-8. `BudgetService` - 31 edges
-9. `BaseRepository` - 30 edges
-10. `VulnerabilityRepository` - 29 edges
+1. `RequestStatusService` - 61 edges
+2. `RequestService` - 52 edges
+3. `get_logger()` - 51 edges
+4. `VulnerabilityCaseService` - 42 edges
+5. `RequestStatusRepository` - 39 edges
+6. `UserTicketRepository` - 37 edges
+7. `AppFactory` - 35 edges
+8. `DevOpsAgentService` - 33 edges
+9. `BudgetService` - 31 edges
+10. `BaseRepository` - 30 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `A2aAgent` --uses--> `ToolRunner`  [INFERRED]
-  src/erp_devops/api/a2a_agent/a2a_agent.py → src/erp_devops/api/tool_runner/tool_runner.py
 - `AppFactory` --uses--> `A2aAgent`  [INFERRED]
   src/erp_devops/api/app.py → src/erp_devops/api/a2a_agent/a2a_agent.py
+- `AppFactory` --uses--> `AssistantMcpServer`  [INFERRED]
+  src/erp_devops/api/app.py → src/erp_devops/api/assistant_mcp_server/assistant_mcp_server.py
 - `AppFactory` --uses--> `CopyMcpServer`  [INFERRED]
   src/erp_devops/api/app.py → src/erp_devops/api/copy_mcp_server/copy_mcp_server.py
 - `AppFactory` --uses--> `RunProblemHandler`  [INFERRED]
   src/erp_devops/api/app.py → src/erp_devops/api/exception_handlers/run_problem.py
-- `AppFactory` --uses--> `ToolRunner`  [INFERRED]
-  src/erp_devops/api/app.py → src/erp_devops/api/tool_runner/tool_runner.py
+- `AppFactory` --uses--> `AppLifespan`  [INFERRED]
+  src/erp_devops/api/app.py → src/erp_devops/api/lifespan.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (212 total, 170 thin omitted)
-
-### Community 2 - "typing"
-Cohesion: 0.11
-Nodes (3): BaseRepository, VulnerabilityCaseRepository, ConfigurationRepository
+## Communities (205 total, 164 thin omitted)
 
 ### Community 3 - "DevOpsAgentRepository"
 Cohesion: 0.06
-Nodes (6): DevOpsAgentRepository, SEDevOpsAgentRightRecordUnreadableError, SEDevOpsAgentRightStorageError, SEDevOpsAgentRunAlreadyStoredError, SEDevOpsAgentRunRecordUnreadableError, SEDevOpsAgentRunStorageError
+Nodes (5): DevOpsAgentRepository, SEDevOpsAgentRightRecordUnreadableError, SEDevOpsAgentRightStorageError, SEDevOpsAgentRunRecordUnreadableError, SEDevOpsAgentRunStorageError
 
-### Community 4 - "BudgetRepository"
-Cohesion: 0.06
-Nodes (5): BudgetRepository, SEBudgetNoticeRecordUnreadableError, SEBudgetNoticeStorageError, SEBudgetRequestRecordUnreadableError, SEBudgetRequestStorageError
-
-### Community 9 - "app.py"
-Cohesion: 0.08
-Nodes (7): AppFactory, AssistantMcpServer, AppLifespan, CopiesRouter, QualityService, UserFeatureService, LogService
-
-### Community 11 - "dependencies.py"
-Cohesion: 0.09
-Nodes (8): get_audit_service(), get_budget_service(), get_health_service(), get_logger(), get_user_feature_service(), health(), list_user_features(), HealthService
-
-### Community 13 - "service/copy/copy.py"
-Cohesion: 0.11
-Nodes (4): CopyRefreshJobFactory, HealthDataGuard, CopyRefreshJob, CompanySourceRepository
-
-### Community 15 - "SEVulnerabilityCaseStorageError"
-Cohesion: 0.08
-Nodes (3): SEVulnerabilityCaseRecordUnreadableError, SEVulnerabilityCaseStorageError, SEVulnerabilityNoticeRecordUnreadableError
-
-### Community 17 - "RoleGuard"
+### Community 4 - "v1/request/status.py"
 Cohesion: 0.12
-Nodes (5): RoleGuard, BudgetsRouter, CostsRouter, RequestStatusRouter, ResourceRouter
+Nodes (12): get_company(), get_request_status_service(), add_comment(), choose_factory_offer(), factory_offer(), get_status(), list_comments(), notices() (+4 more)
 
-### Community 19 - "file"
+### Community 6 - "logging"
+Cohesion: 0.08
+Nodes (8): get_health_service(), get_user_ticket_service(), health(), get_draft(), get_user_ticket(), list_user_tickets(), UserTicketService, HealthService
+
+### Community 7 - ".read_notice"
+Cohesion: 0.06
+Nodes (4): SEBudgetNoticeRecordUnreadableError, SEBudgetNoticeStorageError, SEBudgetRequestRecordUnreadableError, SEBudgetRequestStorageError
+
+### Community 8 - "service/copy/copy.py"
+Cohesion: 0.08
+Nodes (6): CopyService, CopyRefreshJobFactory, RunnableFactory, HealthDataGuard, CopyRefreshJob, CompanySourceRepository
+
+### Community 9 - "VulnerabilityCaseRepository"
 Cohesion: 0.07
-Nodes (29): level, class, class, datefmt, format, formatter, stream, disable_existing_loggers (+21 more)
+Nodes (4): SEVulnerabilityCaseRecordUnreadableError, SEVulnerabilityCaseStorageError, SEVulnerabilityNoticeRecordUnreadableError, VulnerabilityCaseRepository
 
-### Community 20 - "run_problem.py"
+### Community 13 - "app.py"
+Cohesion: 0.09
+Nodes (8): BaseService, ConfigurationService, SEConfigurationError, SEConfigurationInvalidError, SELoggingConfigInvalidError, SELoggingError, LogService, ConfigurationRepository
+
+### Community 14 - "spend/cost.py"
+Cohesion: 0.09
+Nodes (4): RoleGuard, QualityRouter, ResourceRouter, QualityService
+
+### Community 17 - "typing"
+Cohesion: 0.17
+Nodes (3): BaseRepository, JsonLinesRepository, EntityOperations
+
+### Community 18 - "get_logger"
+Cohesion: 0.08
+Nodes (8): get_budget_service(), get_logger(), get_request_service(), get_user_feature_service(), get_request(), list_requests(), submit(), list_user_features()
+
+### Community 21 - "devops_agent/devops_agent.py"
+Cohesion: 0.10
+Nodes (5): get_audit_service(), list_audit(), AuditingService, AuditService, SEDevOpsAgentRunAlreadyStoredError
+
+### Community 22 - "github/vulnerability_case.py"
 Cohesion: 0.12
 Nodes (8): SEVulnerabilityCaseAdvisoryError, SEVulnerabilityCaseDisclosureBeforeFixError, SEVulnerabilityCaseDuplicateError, SEVulnerabilityCaseError, SEVulnerabilityCaseLockedError, SEVulnerabilityCaseNotFoundError, SEVulnerabilityCaseReportNotDueError, SEVulnerabilityCaseTransitionError
 
-### Community 21 - "storage/github/user/ticket/ticket.py"
-Cohesion: 0.11
-Nodes (5): SEGithubError, SEGithubNotAnsweringError, SEGithubRefusedError, SESecretError, SESecretUnreadableError
-
-### Community 23 - "devops_agent/devops_agent.py"
-Cohesion: 0.15
-Nodes (7): get_devops_agent_service(), authorise_read(), change_right(), get_run(), list_rights(), list_runs(), record_run()
-
-### Community 25 - "storage/copy/copy.py"
-Cohesion: 0.11
-Nodes (7): SECompanySourceNotFoundError, SECompanySourceStorageError, SECompanySourceUnreadableError, SECopyReadStorageError, SECopyReadUnreadableError, SECopyStorageError, SECopyStorageUnreadableError
-
-### Community 26 - "v1/copy/copy.py"
-Cohesion: 0.13
+### Community 23 - "v1/copy/copy.py"
+Cohesion: 0.10
 Nodes (6): RunProblemHandler, SECopyError, SECopyNotFoundError, SECopyReadRefusedError, SECopyRefreshFailedError, SECopyRunBoundToAnotherCompanyError
 
-### Community 29 - "paged.py"
+### Community 24 - "file"
+Cohesion: 0.07
+Nodes (29): level, class, class, datefmt, format, formatter, stream, disable_existing_loggers (+21 more)
+
+### Community 25 - "run_problem.py"
+Cohesion: 0.09
+Nodes (7): SERequestStatusError, SERequestStatusFactoryOfferRefusedError, SERequestStatusNotShippedError, SERequestStatusOfferChoiceMadeError, SERequestStatusReasonMissingError, SERequestStatusTransitionError, SERequestStatusUnknownRequestError
+
+### Community 26 - "storage/copy/exceptions/__init__.py"
+Cohesion: 0.10
+Nodes (7): SECompanySourceNotFoundError, SECompanySourceStorageError, SECompanySourceUnreadableError, SECopyReadStorageError, SECopyReadUnreadableError, SECopyStorageError, SECopyStorageUnreadableError
+
+### Community 28 - "company_votes"
+Cohesion: 0.11
+Nodes (4): cast(), company_votes(), public(), withdraw()
+
+### Community 29 - "service/request/vote.py"
+Cohesion: 0.11
+Nodes (3): get_request_vote_service(), RequestVoteService, Clock
+
+### Community 35 - "paged.py"
 Cohesion: 0.17
 Nodes (8): SEReadError, SEReadInvalidCursorError, SEReadInvalidLimitError, SEReadInvalidViewError, SEReadNotFoundError, SEReadNoViewError, SEReadSourceNotAnsweringError, SEReadSourceRefusedError
 
-### Community 32 - "service/spend/budget.py"
-Cohesion: 0.13
-Nodes (4): SEBudgetError, SEBudgetRequestUnknownError, SECostError, SECostRequestUnknownError
+### Community 36 - "record_run"
+Cohesion: 0.17
+Nodes (7): get_devops_agent_service(), authorise_read(), change_right(), get_run(), list_rights(), list_runs(), record_run()
 
-### Community 36 - "codes"
+### Community 38 - "service/request/exceptions/__init__.py"
+Cohesion: 0.14
+Nodes (8): SERequestScreenshotError, SERequestScreenshotUnreadableError, SERequestTriageError, SERequestTriageTransitionError, SERequestVoteDuplicateError, SERequestVoteError, SERequestVoteNotFoundError, SERequestVoteNotPublicError
+
+### Community 39 - "codes"
 Cohesion: 0.09
 Nodes (21): codes, DEVOPS-INTAKE-01, DEVOPS-INTAKE-02, DEVOPS-INTAKE-03, DEVOPS-REQUEST-01, action, reference, title (+13 more)
 
-### Community 37 - "ProblemHandler"
-Cohesion: 0.14
-Nodes (3): OperationProblemHandler, ProblemHandler, ReadProblemHandler
-
-### Community 41 - "user_ticket.py"
-Cohesion: 0.15
-Nodes (4): get_user_ticket_service(), get_draft(), get_user_ticket(), list_user_tickets()
-
-### Community 47 - "JsonLinesRepository"
+### Community 42 - "operation_problem.py"
 Cohesion: 0.16
-Nodes (4): SEJsonLinesFileError, SEJsonLinesFileUnreadableError, SEJsonLinesFileUnwritableError, JsonLinesRepository
+Nodes (7): OperationProblemHandler, ReadProblemHandler, SEBudgetError, SEBudgetRequestUnknownError, SECostError, SECostRequestUnknownError, SECostRunUnknownError
 
-### Community 48 - "problem.py"
-Cohesion: 0.13
+### Community 54 - "service/agent/exceptions/__init__.py"
+Cohesion: 0.16
+Nodes (6): SEDevOpsAgentRightForbiddenError, SEDevOpsAgentRightsError, SEDevOpsAgentRunDuplicateError, SEDevOpsAgentRunError, SEQualityError, SEQualityInvalidPeriodError
+
+### Community 57 - "SEJsonLinesFileError"
+Cohesion: 0.16
+Nodes (3): SEJsonLinesFileError, SEJsonLinesFileUnreadableError, SEJsonLinesFileUnwritableError
+
+### Community 58 - "storage/request/exceptions/__init__.py"
+Cohesion: 0.19
+Nodes (6): SERequestIntakeRecordError, SERequestIntakeRecordStorageError, SERequestIntakeRecordUnreadableError, SERequestIntakeRecordUnwritableError, SERequestVoteRecordUnreadableError, SERequestVoteStorageError
+
+### Community 65 - "SERequestStatusStorageError"
+Cohesion: 0.17
+Nodes (7): SERequestCommentRecordUnreadableError, SERequestNoticeRecordUnreadableError, SERequestOfferChoiceRecordUnreadableError, SERequestRatingRecordUnreadableError, SERequestStatusRecordUnreadableError, SERequestStatusStorageError, SERequestWebhookRecordUnreadableError
+
+### Community 67 - "problem.py"
+Cohesion: 0.16
 Nodes (3): SERequestIntakeError, SERequestIntakeRefusedError, SERequestIntakeSendFailedError
 
-### Community 49 - "list_requests"
-Cohesion: 0.14
-Nodes (4): get_request_service(), get_request(), list_requests(), submit()
+### Community 71 - "storage/exceptions/__init__.py"
+Cohesion: 0.21
+Nodes (5): SEGithubError, SEGithubNotAnsweringError, SEGithubRefusedError, SESecretError, SESecretUnreadableError
 
-### Community 53 - "service/request/exceptions/__init__.py"
-Cohesion: 0.19
-Nodes (6): SERequestTriageError, SERequestTriageTransitionError, SERequestVoteDuplicateError, SERequestVoteError, SERequestVoteNotFoundError, SERequestVoteNotPublicError
+### Community 74 - "triage_targets"
+Cohesion: 0.15
+Nodes (13): acknowledge_within_h, resolve_at_next_release, resolve_within_h, acknowledge_within_h, resolve_at_next_release, resolve_within_h, acknowledge_within_h, resolve_at_next_release (+5 more)
 
-### Community 68 - "service/agent/exceptions/__init__.py"
-Cohesion: 0.23
-Nodes (4): SEDevOpsAgentRightForbiddenError, SEDevOpsAgentRightsError, SEDevOpsAgentRunDuplicateError, SEDevOpsAgentRunError
-
-### Community 69 - "SEConfigurationInvalidError"
-Cohesion: 0.23
-Nodes (4): SEConfigurationError, SEConfigurationInvalidError, SELoggingConfigInvalidError, SELoggingError
-
-### Community 72 - "storage/platform/exceptions/__init__.py"
+### Community 79 - "storage/platform/exceptions/__init__.py"
 Cohesion: 0.23
 Nodes (4): SEAuditRecordUnreadableError, SEAuditStorageError, SEConfigurationFileUnreadableError, SEConfigurationStorageError
 
-### Community 77 - "texts"
+### Community 82 - "app.yaml"
+Cohesion: 0.18
+Nodes (10): budgets, default_turn_limit, turn_limits, warning_thresholds_pct, quality, min_runs, store, audit_path (+2 more)
+
+### Community 83 - "request_status"
+Cohesion: 0.18
+Nodes (11): request_status, comments_path, notice_catalog_path, notices_path, offer_choices_path, ratings_path, statuses_path, studied_label (+3 more)
+
+### Community 84 - "texts"
 Cohesion: 0.18
 Nodes (10): ai_disclosure, texts, declined, factory-offer, factory-offer-reason, planned, received, shipped (+2 more)
 
-### Community 89 - "storage/request/exceptions/__init__.py"
-Cohesion: 0.31
-Nodes (4): SERequestIntakeRecordError, SERequestIntakeRecordStorageError, SERequestIntakeRecordUnreadableError, SERequestIntakeRecordUnwritableError
-
-### Community 97 - "SERequestStatusError"
-Cohesion: 0.27
-Nodes (4): SERequestStatusError, SERequestStatusFactoryOfferRefusedError, SERequestStatusReasonMissingError, SERequestStatusTransitionError
-
-### Community 100 - "SERequestStatusStorageError"
-Cohesion: 0.27
-Nodes (4): SERequestNoticeRecordUnreadableError, SERequestStatusRecordUnreadableError, SERequestStatusStorageError, SERequestWebhookRecordUnreadableError
-
-### Community 101 - "triage_targets"
-Cohesion: 0.22
-Nodes (9): acknowledge_within_h, resolve_at_next_release, resolve_within_h, acknowledge_within_h, resolve_at_next_release, resolve_within_h, triage_targets, high (+1 more)
-
-### Community 103 - "github"
+### Community 105 - "github"
 Cohesion: 0.25
 Nodes (8): github, api_url, app_id, installation_id, owner, private_key_key, repository, timeout_s
 
-### Community 104 - "intake"
+### Community 106 - "intake"
 Cohesion: 0.25
 Nodes (8): intake, hds_certified_model_path, health_sectors, records_dir, retry_base_wait_ms, sanitiser_catalog_path, secrets_dir, security_terms_path
 
-### Community 105 - "request_status"
-Cohesion: 0.25
-Nodes (8): request_status, notice_catalog_path, notices_path, statuses_path, studied_label, vote_threshold, votes_path, webhooks_path
-
-### Community 106 - "tools"
+### Community 107 - "tools"
 Cohesion: 0.25
 Nodes (7): excluded, tools, effect, method, name, path, roles
-
-### Community 110 - "app.yaml"
-Cohesion: 0.29
-Nodes (6): budgets, default_turn_limit, turn_limits, warning_thresholds_pct, quality, min_runs
 
 ### Community 111 - "copies"
 Cohesion: 0.29
@@ -279,39 +272,31 @@ Nodes (7): copies, audit_path, copies_dir, hds_certified_path, health_data_secto
 Cohesion: 0.29
 Nodes (6): countries, default, personal_data_fields, secret_fields, text_patterns, mask
 
-### Community 115 - "vulnerability_cases"
+### Community 116 - "vulnerability_cases"
 Cohesion: 0.33
 Nodes (6): vulnerability_cases, alert_before_h, alert_interval_s, cases_path, disclosure_delay_days, notices_path
 
-### Community 134 - "critical"
+### Community 131 - "low"
 Cohesion: 0.50
-Nodes (4): acknowledge_within_h, resolve_at_next_release, resolve_within_h, critical
-
-### Community 135 - "normal"
-Cohesion: 0.50
-Nodes (4): acknowledge_within_h, resolve_at_next_release, resolve_within_h, normal
-
-### Community 136 - "store"
-Cohesion: 0.50
-Nodes (4): store, audit_path, rights_path, runs_path
+Nodes (4): acknowledge_within_h, resolve_at_next_release, resolve_within_h, low
 
 ## Knowledge Gaps
-- **170 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **164 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `RequestService` connect `RequestService` to `UserTicketRepository`, `._call`, `VulnerabilityRepository`, `._file_issues`, `service/request/request.py`, `._unsupported`, `app.py`, `.__init__`, `dependencies.py`, `list_requests`, `PagedService`, `.create_triage`, `RequestRepository`, `IntakeSubmission`, `.update`, `._updated`, `.now`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `RequestStatusService` connect `RequestStatusService` to `v1/request/status.py`, `logging`, `RequestRepository`, `app.py`, `._unsupported`, `service/request/vote.py`, `AppFactory`, `RequestVoteRepository`, `RequestStatusRepository`, `service/request/status.py`, `RequestStatus`, `PagedService`, `.offer_factory`, `._owned`, `._offset_of`, `.choose_factory_offer`, `.__init__`, `.add_comment`, `._row`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+- **Are the 17 inferred relationships involving `RequestStatusService` (e.g. with `AppFactory` and `get_request_status_service()`) actually correct?**
+  _`RequestStatusService` has 17 INFERRED edges - model-reasoned connections that need verification._
+- **Should `ToolRunner` be split into smaller, more focused modules?**
+  _Cohesion score 0.06775956284153005 - nodes in this community are weakly interconnected._
+- **Why does `RequestService` connect `RequestService` to `._call`, `UserTicketRepository`, `VulnerabilityRepository`, `logging`, `RequestRepository`, `app.py`, `._unsupported`, `get_logger`, `service/request/vote.py`, `AppFactory`, `._file_issues`, `service/request/request.py`, `IntakeSubmission`, `PagedService`, `._updated`, `._view_of`, `.__init__`, `.create_triage`, `.update`?**
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `RequestService` (e.g. with `AppFactory` and `get_request_service()`) actually correct?**
   _`RequestService` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **Should `ToolRunner` be split into smaller, more focused modules?**
-  _Cohesion score 0.06533575317604355 - nodes in this community are weakly interconnected._
-- **Why does `AppFactory` connect `app.py` to `ToolRunner`, `CopyMcpServer`, `DevOpsAgentService`, `dependencies.py`, `VulnerabilityCaseRouter`, `RoleGuard`, `RequestStatusService`, `v1/copy/copy.py`, `VulnerabilityCaseService`, `CopyService`, `A2aAgent`, `AuditService`, `ConfigurationService`, `QualityRouter`, `AsyncRunnable`, `UserTicketService`, `jobs/vulnerability_deadline_alert_job.py`, `RequestService`, `CostService`, `RequestVoteService`, `BudgetService`, `._load`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
-- **Are the 7 inferred relationships involving `VulnerabilityCaseService` (e.g. with `AppFactory` and `VulnerabilityCaseRouter`) actually correct?**
-  _`VulnerabilityCaseService` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Should `UserTicketRepository` be split into smaller, more focused modules?**
   _Cohesion score 0.06954887218045112 - nodes in this community are weakly interconnected._
-- **Why does `RequestStatusService` connect `RequestStatusService` to `typing`, `.list`, `RequestStatusRepository`, `._unsupported`, `app.py`, `RoleGuard`, `PagedService`, `.__init__`, `.__init__`, `RequestVoteService`, `RequestRepository`, `.offer_factory`, `.__init__`, `.update`, `.now`, `RequestVoteRepository`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+- **Why does `AppFactory` connect `AppFactory` to `ToolRunner`, `DevOpsAgentService`, `logging`, `service/copy/copy.py`, `VulnerabilityCaseService`, `app.py`, `spend/cost.py`, `VulnerabilityCaseRouter`, `BudgetsRouter`, `BudgetService`, `devops_agent/devops_agent.py`, `v1/copy/copy.py`, `CopyMcpServer`, `service/request/vote.py`, `CostService`, `MountedApp`, `AssistantMcpServer`, `VulnerabilityDeadlineAlertJob`, `RequestService`, `UserFeatureService`, `AsyncRunnable`, `RequestStatusService`, `CopiesRouter`?**
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._

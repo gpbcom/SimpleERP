@@ -15,6 +15,7 @@ import {
   Gauge,
   GitPullRequest,
   GitPullRequestArrow,
+  Inbox,
   KeyRound,
   Library,
   Lightbulb,
@@ -22,8 +23,10 @@ import {
   MessageSquare,
   PlayCircle,
   ShieldCheck,
+  ThumbsUp,
   Ticket,
   Users,
+  Vote,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
@@ -62,4 +65,9 @@ export const navigationItems: NavigationItem[] = [
   { id: 'agent-costs', labelKey: 'agentRun.agentCosts.title', to: '/agent-costs', icon: Coins, roles: ['hosting-engineer', 'maintainer', 'owner'] },
   { id: 'agent-quality', labelKey: 'approval.agentQuality.title', to: '/agent-quality', icon: BarChart3, roles: ['maintainer'] },
   { id: 'agent-runs', labelKey: 'agentRun.agentRuns.title', to: '/agent-runs', icon: Activity, roles: ['maintainer', 'hosting-engineer'] },
+  { id: 'my-requests', labelKey: 'nav.myRequests', to: '/my-requests', icon: Inbox },
+  { id: 'public-requests', labelKey: 'nav.publicRequests', to: '/public-requests', icon: ThumbsUp },
+  { id: 'requests-assistant', labelKey: 'nav.requestsAssistant', to: '/requests-assistant', icon: Bot },
+  { id: 'request-status', labelKey: 'nav.requestStatus', to: '/request-status', icon: ListChecks },
+  { id: 'votes', labelKey: 'nav.votes', to: '/votes', icon: Vote },
 ]

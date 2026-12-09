@@ -9,6 +9,14 @@ class SERequestStatusFactoryOfferRefusedError(SERequestStatusError):
     """Raised when a request that several companies need is offered to the feature factory."""
 
 
+class SERequestStatusNotShippedError(SERequestStatusError):
+    """Raised when a request that is not shipped is rated."""
+
+
+class SERequestStatusOfferChoiceMadeError(SERequestStatusError):
+    """Raised when a company chooses on a feature factory offer it already chose on."""
+
+
 class SERequestStatusReasonMissingError(SERequestStatusError):
     """Raised when a request is closed as not planned without a reason."""
 

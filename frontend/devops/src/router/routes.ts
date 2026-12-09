@@ -255,4 +255,46 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/agentRun/AgentRunsListView.vue'),
     meta: { titleKey: 'agentRun.agentRuns.title', roles: ['maintainer', 'hosting-engineer'] },
   },
+  {
+    path: '/my-requests',
+    name: 'my-requests',
+    component: () => import('@/views/tell-the-customer/MyRequestsView.vue'),
+    meta: { titleKey: 'myRequests.title' },
+  },
+  {
+    path: '/shipped/:request',
+    name: 'shipped',
+    component: () => import('@/views/tell-the-customer/ShippedView.vue'),
+    meta: { titleKey: 'shipped.title' },
+  },
+  {
+    path: '/custom-offer/:request',
+    name: 'custom-offer',
+    component: () => import('@/views/tell-the-customer/CustomOfferView.vue'),
+    meta: { titleKey: 'customOffer.title' },
+  },
+  {
+    path: '/requests-assistant',
+    name: 'requests-assistant',
+    component: () => import('@/views/tell-the-customer/RequestsAssistantView.vue'),
+    meta: { titleKey: 'requestsAssistant.title' },
+  },
+  {
+    path: '/public-requests',
+    name: 'public-requests',
+    component: () => import('@/views/tell-the-customer/PublicRequestsView.vue'),
+    meta: { titleKey: 'publicRequests.title' },
+  },
+  {
+    path: '/request-status',
+    name: 'request-status',
+    component: () => import('@/views/lists/RequestStatusListView.vue'),
+    meta: { titleKey: 'requestStatus.title' },
+  },
+  {
+    path: '/votes',
+    name: 'votes',
+    component: () => import('@/views/lists/VotesListView.vue'),
+    meta: { titleKey: 'votes.title' },
+  },
 ]
