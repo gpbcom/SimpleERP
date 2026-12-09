@@ -127,4 +127,4 @@ conversion of D585, so that each router is moved and converted once.
 
 ---
 
-⬅️ [D585 Every endpoint follows the FastAPI standard, and a router class lives in `api/v1/routers/`](d585-endpoints-follow-the-fastapi-standard.md) · ⬆️ [Up](README.md)
+⬅️ [D585 Every endpoint follows the FastAPI standard, and a router class lives in `api/v1/routers/`](d585-endpoints-follow-the-fastapi-standard.md) · ⬆️ [Up](README.md) · ➡️ [D587 Every endpoint returns a Pydantic model](d587-endpoints-return-pydantic-models.md)

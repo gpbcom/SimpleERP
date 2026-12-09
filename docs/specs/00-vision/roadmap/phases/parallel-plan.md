@@ -7,13 +7,13 @@ markers below is written by `python3 .claude/scripts/reports/roadmap_gantt.py bu
 
 ## <a id="timeline"></a>📆 Timeline
 
-As of 8 Dec 2026: 65 of the 689 tickets are merged. The 624 software tickets left are scheduled in working days of 6 hours, without holidays. The [interactive Gantt chart](gantt/parallel-plan.html) shows every ticket.
+As of 8 Dec 2026: 65 of the 690 tickets are merged. The 625 software tickets left are scheduled in working days of 6 hours, without holidays. The [interactive Gantt chart](gantt/parallel-plan.html) shows every ticket.
 
 | Scenario | Lanes | Review time | Working days | Built by | Review load |
 | --- | --- | --- | --- | --- | --- |
-| One ticket at a time | 1 | full | 150 | 6 Jul 2027 | 52 % |
+| One ticket at a time | 1 | full | 151 | 6 Jul 2027 | 52 % |
 | 2 tickets at once | 2 | full | 102 | 29 Apr 2027 | 77 % |
-| 3 tickets at once | 3 | full | 103 | 30 Apr 2027 | 76 % |
+| 3 tickets at once | 3 | full | 104 | 30 Apr 2027 | 76 % |
 | 4 tickets at once | 4 | full | 104 | 30 Apr 2027 | 76 % |
 | 4 at once, lighter review | 4 | halved off the security-critical code | 72 | 18 Mar 2027 | 55 % |
 | 6 at once, lighter review | 6 | halved off the security-critical code | 72 | 18 Mar 2027 | 55 % |
@@ -39,16 +39,16 @@ gantt
     title Phases, 4 tickets at once
     dateFormat YYYY-MM-DD
     axisFormat %d %b
-    P1 DevOps agents (8) :p1, 2026-12-08, 2026-12-16
+    P1 DevOps agents (9) :p1, 2026-12-08, 2026-12-17
     P2 Platform core (88) :p2, 2026-12-08, 2027-03-24
     P3 Platform features (95) :p3, 2026-12-16, 2027-04-06
     P4 Customers and sales (48) :p4, 2026-12-28, 2027-03-30
     P5 Purchasing and stock (35) :p5, 2026-12-29, 2027-01-25
     P6 Accounting (36) :p6, 2026-12-30, 2027-02-15
     P7 HR, projects and legal (88) :p7, 2026-12-14, 2027-03-18
-    P8 Plugins and the plugin store (72) :p8, 2027-01-01, 2027-03-18
+    P8 Plugins and the plugin store (72) :p8, 2027-01-01, 2027-03-19
     P9 Growth and insight (36) :p9, 2027-03-02, 2027-04-06
-    P10 Sectors (70) :p10, 2027-03-18, 2027-04-26
+    P10 Sectors (70) :p10, 2027-03-19, 2027-04-26
     P11 Hosted edition services (48) :p11, 2027-03-09, 2027-04-30
 ```
 
@@ -83,8 +83,8 @@ T2.01 › T2.12 › T2.30 › T2.40 › T2.51 › T2.60 › T3.06 › T3.16 › 
 | 1 | T1.27 T1.28 T1.36 T2.01 T2.02 T2.03 T2.04 T2.05 T2.06 T2.07 T2.08 T2.09 T2.10 T2.11 T2.22 | 15 |
 | 2 | T1.35 T2.12 T2.13 T2.14 T2.15 T2.16 T2.17 T2.18 T2.19 T2.20 T2.21 T2.23 T2.28 T2.32 T2.33 T2.53 T2.72 T2.74 | 18 |
 | 3 | T1.48 T2.24 T2.25 T2.26 T2.27 T2.29 T2.30 T2.31 T2.34 T2.35 T2.36 T2.37 T2.41 T2.43 T2.44 T2.45 T2.46 T2.54 T2.58 T2.70 T2.81 | 21 |
-| 4 | T1.29 T1.30 T1.31 T2.38 T2.39 T2.40 T2.42 T2.47 T2.48 T2.52 T2.56 T2.57 T2.59 T2.64 T2.71 T2.73 T2.79 T2.86 T3.04 T4.04 T6.01 T7.01 T7.02 T7.03 T7.04 T8.02 T8.19 T8.48 | 28 |
-| 5 | T2.49 T2.50 T2.51 T2.55 T2.63 T2.67 T2.68 T2.69 T2.76 T2.77 T2.78 T2.80 T2.82 T2.87 T2.88 T3.02 T3.05 | 17 |
+| 4 | T1.49 T2.38 T2.39 T2.40 T2.42 T2.47 T2.48 T2.52 T2.56 T2.57 T2.59 T2.64 T2.71 T2.73 T2.79 T2.86 T3.04 T4.04 T6.01 T7.01 T7.02 T7.03 T7.04 T8.02 T8.19 T8.48 | 26 |
+| 5 | T1.29 T1.30 T1.31 T2.49 T2.50 T2.51 T2.55 T2.63 T2.67 T2.68 T2.69 T2.76 T2.77 T2.78 T2.80 T2.82 T2.87 T2.88 T3.02 T3.05 | 20 |
 | 6 | T2.60 T2.61 T2.62 T2.65 T2.66 T2.75 T2.85 T3.03 T3.07 T3.15 T4.01 T4.03 T5.01 T6.02 T7.56 | 15 |
 | 7 | T2.83 T2.84 T3.06 T3.09 T3.13 T3.18 T3.24 T3.25 T3.36 T4.02 T5.02 T5.10 T6.03 T6.04 T6.08 T6.10 T6.12 T8.61 T11.01 | 19 |
 | 8 | T3.01 T3.08 T3.10 T3.11 T3.16 T3.17 T3.29 T3.30 T3.40 T3.41 T3.42 T3.48 T3.53 T3.54 T4.08 T5.04 T5.12 T6.06 T6.17 T6.24 T7.09 T7.11 T8.62 T8.63 T8.65 T11.03 T11.06 | 27 |
@@ -134,7 +134,7 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %b %Y
     section Software
-    624 tickets, 4 at once :sw, 2026-12-08, 2027-04-30
+    625 tickets, 4 at once :sw, 2026-12-08, 2027-04-30
 ```
 
 | Item | Date | Tickets waiting for it | Tickets after it |
