@@ -24,16 +24,16 @@ class AgentRunReportCommand(CiCommand):
 
         Usage:
             python3 .github/scripts/agents/agent_run_report.py run --outcome <outcome> --execution-file <path>
-                --max-turns <n>
+                --max-turns <n> [--effort <level>]
             python3 .github/scripts/agents/agent_run_report.py verdict --result <result> --stop-reason <reason>
                 --max-turns <n>
 
         ``run`` reads the last ``result`` element of the execution file and reads only its ``subtype``, ``num_turns``
         and ``total_cost_usd``. It never prints, logs or writes the text of a message. It appends ``stop_reason``,
-        ``turns`` and ``cost_usd`` to ``GITHUB_OUTPUT``, and one line to ``GITHUB_STEP_SUMMARY`` with the runner's name
-        and environment. The stop reasons are ``completed``, ``turn_limit``, ``budget``, ``error`` and ``timeout``. A
-        missing or malformed file gives ``timeout`` when the step was cancelled and ``error`` otherwise, never a
-        traceback.
+        ``turns``, ``cost_usd`` and ``effort`` to ``GITHUB_OUTPUT``, and one line to ``GITHUB_STEP_SUMMARY`` with the
+        effort level and the runner's name and environment. The stop reasons are ``completed``, ``turn_limit``,
+        ``budget``, ``error`` and ``timeout``. A missing or malformed file gives ``timeout`` when the step was cancelled
+        and ``error`` otherwise, never a traceback.
 
         ``verdict`` prints ``::error::`` and exits 1 when the run stopped on its timeout, its turns, its budget or an
         error.
@@ -47,11 +47,13 @@ class AgentRunReportCommand(CiCommand):
 
 Usage:
     python3 .github/scripts/agents/agent_run_report.py run --outcome <outcome> --execution-file <path> --max-turns <n>
+        [--effort <level>]
     python3 .github/scripts/agents/agent_run_report.py verdict --result <result> --stop-reason <reason> --max-turns <n>
 
 ``run`` reads the last ``result`` element of the execution file and reads only its ``subtype``, ``num_turns`` and
-``total_cost_usd``. It never prints, logs or writes the text of a message. It appends ``stop_reason``, ``turns`` and
-``cost_usd`` to ``GITHUB_OUTPUT``, and one line to ``GITHUB_STEP_SUMMARY`` with the runner's name and environment.
+``total_cost_usd``. It never prints, logs or writes the text of a message. It appends ``stop_reason``, ``turns``,
+``cost_usd`` and ``effort`` to ``GITHUB_OUTPUT``, and one line to ``GITHUB_STEP_SUMMARY`` with the effort level and
+the runner's name and environment.
 The stop reasons are ``completed``, ``turn_limit``, ``budget``, ``error`` and ``timeout``. A missing or malformed file
 gives ``timeout`` when the step was cancelled and ``error`` otherwise, never a traceback.
 
@@ -88,13 +90,14 @@ gives ``timeout`` when the step was cancelled and ``error`` otherwise, never a t
         run.add_argument("--outcome", required=True)
         run.add_argument("--execution-file", required=True)
         run.add_argument("--max-turns", type=int, default=0)
+        run.add_argument("--effort", default="")
         verdict = commands.add_parser("verdict")
         verdict.add_argument("--result", required=True)
         verdict.add_argument("--stop-reason", default="")
         verdict.add_argument("--max-turns", type=int, required=True)
         args = parser.parse_args(argv)
         if args.command == "run":
-            self.report.run(args.outcome, Path(args.execution_file))
+            self.report.run(args.outcome, Path(args.execution_file), args.effort)
             return 0
         message = self.report.verdict(args.result, args.stop_reason, args.max_turns)
         if message is None:

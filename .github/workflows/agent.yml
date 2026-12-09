@@ -16,6 +16,10 @@ on:
         description: The model the agent uses.
         type: string
         required: true
+      effort:
+        description: The effort level of the agent (low, medium, high, xhigh or max), from the TKT-7 tier of its model.
+        type: string
+        required: true
       max_turns:
         description: The most turns the agent may take.
         type: number
@@ -192,6 +196,7 @@ jobs:
             ${{ inputs.prompt }}
           claude_args: |
             --model ${{ inputs.model }}
+            --effort ${{ inputs.effort }}
             --max-turns ${{ inputs.max_turns }}
             --max-budget-usd ${{ inputs.max_budget_usd }}
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(uv run pytest:*),Bash(uv run ruff check:*),Bash(uv run ruff format --check:*),Bash(uv run mypy:*),Bash(pnpm -r run lint),Bash(pnpm -r run typecheck),Bash(pnpm -r run test),Bash(python3 .claude/skills/ticket/scripts/check_ticket.py:*),Bash(python3 .claude/skills/ticket/scripts/check_plan.py:*),Bash(python3 .claude/skills/ticket/scripts/spec_ids.py:*),Bash(python3 .claude/scripts/docs/readmes.py check:*)${{ inputs.extra_allowed_tools != '' && format(',{0}', inputs.extra_allowed_tools) || '' }}"
@@ -236,11 +241,13 @@ jobs:
           CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           MAX_TURNS: ${{ inputs.max_turns }}
+          EFFORT: ${{ inputs.effort }}
         run: |
           uv run --no-project python .github/scripts/agents/agent_run_report.py run \
             --outcome "$CLAUDE_OUTCOME" \
             --execution-file "$EXECUTION_FILE" \
-            --max-turns "$MAX_TURNS"
+            --max-turns "$MAX_TURNS" \
+            --effort "$EFFORT"
 
   report:
     needs: run

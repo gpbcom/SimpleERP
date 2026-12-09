@@ -15,6 +15,7 @@ from tests.ci.agent_run_report.helpers import (
     assistant_message,
     result_message,
     run_report,
+    run_script,
     run_verdict,
     write_execution,
 )
@@ -69,6 +70,23 @@ class TestAgentRunReport:
         assert len(summary.strip().splitlines()) == 1
         for expected in ("completed", "12", "0.42", RUNNER_NAME, RUNNER_ENVIRONMENT):
             assert expected in summary
+
+    def test_the_effort_of_the_run_is_recorded_in_the_output_and_the_summary(self, tmp_path: Path) -> None:
+        execution = write_execution(tmp_path, [result_message("success", 12, 0.42)])
+        result, values, summary = run_script(
+            tmp_path, "run", "--outcome", "success", "--execution-file", str(execution), "--effort", "high"
+        )
+        assert result.returncode == 0, result.stderr
+        assert values["effort"] == "high"
+        assert "effort high" in summary
+
+    def test_a_run_without_an_effort_says_so(self, tmp_path: Path) -> None:
+        result, values, summary = run_report(
+            tmp_path, "success", write_execution(tmp_path, [result_message("success")])
+        )
+        assert result.returncode == 0, result.stderr
+        assert values["effort"] == ""
+        assert "effort not set" in summary
 
     def test_a_malformed_execution_file_gives_an_error_not_a_crash(self, tmp_path: Path) -> None:
         execution = tmp_path / "execution.json"

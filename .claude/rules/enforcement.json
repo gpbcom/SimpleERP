@@ -543,6 +543,21 @@
         "kind": "script",
         "path": ".claude/scripts/reports/efficiency.py",
         "what": "effort compares every role at every effort level over the phases given, the figures TKT-7 changes a level on (L-83)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/workflows/agent/test_agent_effort.py",
+        "what": "agent.yml requires an effort input and passes it as --effort after --model; every workflow that calls it sets the effort of its model's TKT-7 tier (opus high, sonnet medium, haiku low), agent-check.yml a choice of the five levels; the run report gets the level (L-84)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/agent_run_report/test_agent_run_report.py",
+        "what": "agent_run_report.py run records the effort level in GITHUB_OUTPUT and the step summary, and says when none was set (L-84)"
+      },
+      {
+        "kind": "ci",
+        "path": ".github/workflows/agent.yml",
+        "what": "every CI agent run is started with the effort level its caller sets, and its report records it (L-84)"
       }
     ],
     "TKT-8": [

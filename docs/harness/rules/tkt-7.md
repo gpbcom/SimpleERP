@@ -52,6 +52,12 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   5. **no level changes without that comparison**, and a level that was reverted is not tried again without a new
      reason recorded beside it.
 
+- **Every CI agent route sets its effort level, from the tier of its model above** (L-84): `.github/workflows/agent.yml`
+  takes a required `effort` input and passes it as `--effort` beside `--model`, and each workflow that calls it sets
+  `high` for an opus route, `medium` for a sonnet route and `low` for a haiku route (`agent-check.yml` lets the person
+  pick it with the model). `agent_run_report.py` records the level beside the run's turns and cost, so the routes are
+  compared level by level, under the same protocol, before a route's level changes.
+
 **Effort decisions:**
 
 | Date | Role | From | To | Tickets | Figures (`efficiency.py effort`) | Decision |
@@ -70,7 +76,8 @@ service grown by T1.26 and T1.47, used up the planner's 40 turns while still rea
 `docs/tickets/T1.30/`, where the session had been left, and found no script (L-77). The harness audit of 2026-12-09
 (`docs/tickets/HARNESS-AUDIT.md`, findings 1 and 3) found that the effort levels dated from the previous generation of
 models with no measurement on 5.5, that no report could compare two levels of one role (L-83), and that no agent but
-the planner was told its turn limit (L-82).
+the planner was told its turn limit (L-82), and that the CI agent routes set no effort level, running at whatever
+default Claude Code applies, with no record of it (L-84).
 
 **Check:** the token use per agent is logged in `PROGRESS.md` from the workflow's report. The tests of
 `tests/harness/workflows/` pass: the batched steps keep each exit code and skip a guarded step after a failure
@@ -85,4 +92,6 @@ retried once and never read as a verdict, in both workflows
 (`tests/harness/workflows/unreported/test_unreported_runner_steps.py`). Every agent is told the `maxTurns` of its
 file, once, and this page states the protocol that changes an effort level (`tests/harness/wiring/test_agent_definitions.py`);
 `efficiency.py effort` gives every role at every level its runs, tokens, turns, agents capped or unfinished and
-failed rounds (`tests/harness/efficiency/turns/test_efficiency_turns.py`).
+failed rounds (`tests/harness/efficiency/turns/test_efficiency_turns.py`). `agent.yml` requires the effort and passes
+it after the model, every caller sets its model's tier, and the run report records it
+(`tests/ci/workflows/agent/test_agent_effort.py`, `tests/ci/agent_run_report/test_agent_run_report.py`).
