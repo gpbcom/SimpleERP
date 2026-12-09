@@ -62,6 +62,12 @@ service and repository is built the way the `devops` service's are, as that page
   middlewares and the exception handlers, and `api/app.py`. `AppFactory.create()`, a `@classmethod` that
   takes no argument, reads `conf/app.yaml` in the working folder, configures logging from `conf/logger.yaml` and
   returns the `FastAPI` application.
+- **Every endpoint follows the FastAPI standard** ([D585](docs/specs/06-decisions/technical/d585-endpoints-follow-the-fastapi-standard.md)),
+  as `api/v1/devops_agent/devops_agent.py` does: a module-level `router = APIRouter(prefix=...)`, module-level decorated
+  `async def` endpoints, and the services through `Depends(get_<x>)` providers of `api/dependencies.py`, which read the
+  services `AppFactory` stores on `app.state`. A class that inherits from `ResourceRouter` is allowed **only** in
+  `api/v1/routers/`, just under `api/v1/`, and only when it cannot be converted into standard endpoints, the reason
+  in its docstring `Notes:`.
 - uvicorn serves it, in the image and on a laptop:
   `uvicorn --factory <service_pkg>.api.app:AppFactory.create --host <host> --port <port>`. The address and the
   port are uvicorn's options, never the service's configuration.
@@ -225,7 +231,8 @@ Python file of `backend/`, `plugins/` or `sdk/`, in `src/` or `tests/`, ends in 
 or the kind of class it holds. The folder names the layer and the kind. A router is `api/v1/<entity>/<entity>.py`, in
 the singular, or, in a folder grouped by domain
 ([D582](docs/specs/06-decisions/technical/d582-folders-grouped-by-domain.md)), `api/v1/<domain>/<entity>.py`, as
-`api/v1/request/status.py`. It holds its `router = APIRouter(...)` and the endpoints it decorates. The application is
+`api/v1/request/status.py`. It holds its `router = APIRouter(...)` and the endpoints it decorates, and no class (a
+`ResourceRouter` subclass is only in `api/v1/routers/`, D585). The application is
 `api/app.py`, holding `AppFactory`. A class keeps its own name and its suffix: `RunProblemHandler` is in
 `api/exception_handlers/run_problem.py`.
 

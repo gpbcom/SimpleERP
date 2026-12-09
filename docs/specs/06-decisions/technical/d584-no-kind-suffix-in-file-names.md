@@ -100,4 +100,4 @@ T1.31, T1.35), which are planned again on its layout.
 
 ---
 
-⬅️ [D583 Hyphens, not underscores, in values and file names](d583-hyphens-not-underscores-in-values-and-file-names.md) · ⬆️ [Up](README.md)
+⬅️ [D583 Hyphens, not underscores, in values and file names](d583-hyphens-not-underscores-in-values-and-file-names.md) · ⬆️ [Up](README.md) · ➡️ [D585 Every endpoint follows the FastAPI standard, and a router class lives in `api/v1/routers/`](d585-endpoints-follow-the-fastapi-standard.md)
