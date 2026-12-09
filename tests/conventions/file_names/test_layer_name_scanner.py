@@ -177,3 +177,26 @@ class TestLayerNameScanner:
         root = self.build_routers(tmp_path, "request/status.py", self.ROUTER_TEXT)
         expected = [f"{self.ROUTER_BASE}request/status.py: not api/v1/<entity>/<entity>.py"]
         assert LayerNameScanner(root, {}, {}).misnamed_routers() == expected
+
+    DEEP_AREAS: ClassVar[Dict[str, FrozenSet[str]]] = {
+        "backend/sales/src/erp_sales/api/v1": frozenset({"github", "agent"}),
+    }
+
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "github/user/ticket/ticket.py",
+            "github/user/feature.py",
+            "agent/devops_agent.py",
+            "github/vulnerability_case.py",
+        ],
+    )
+    def test_a_deep_router_of_a_domain_area_passes(self, tmp_path: Path, name: str) -> None:
+        root = self.build_routers(tmp_path, name, self.ROUTER_TEXT)
+        assert LayerNameScanner(root, {}, self.DEEP_AREAS).misnamed_routers() == []
+
+    @pytest.mark.parametrize("name", ["githubs/user/feature.py", "github/user/user_feature.py"])
+    def test_a_misnamed_deep_router_of_a_domain_area_is_reported(self, tmp_path: Path, name: str) -> None:
+        root = self.build_routers(tmp_path, name, self.ROUTER_TEXT)
+        expected = [f"{self.ROUTER_BASE}{name}: not api/v1/<entity>/<entity>.py"]
+        assert LayerNameScanner(root, {}, self.DEEP_AREAS).misnamed_routers() == expected

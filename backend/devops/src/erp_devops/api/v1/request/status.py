@@ -24,7 +24,7 @@ from erp_models.schema.requests.request.status_query.status_query import Request
 from erp_models.schema.responses.request.factory_offer.factory_offer import FactoryOffer
 from erp_models.schema.responses.request.status_item.status_item import RequestStatusItem
 
-router = APIRouter(prefix="/v1/request-statuses", tags=["Request statuses"])
+router = APIRouter(prefix="/v1/request-statuses", tags=["request-statuses"])
 
 
 @router.post(

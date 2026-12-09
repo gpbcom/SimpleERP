@@ -7,7 +7,7 @@ from typing import List
 import pytest
 
 from erp_devops.service.copy.masker import Masker
-from erp_devops.service.health_data_guard.utils.guard import HealthDataGuard
+from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog

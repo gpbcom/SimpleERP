@@ -2,8 +2,6 @@
 
 How code is written in SimpleERP. See `README.md` for what it does and how to use it.
 
-Follow these rules even where neighbours do not.
-
 ## Commands
 
 ```bash
@@ -64,9 +62,12 @@ service and repository is built the way the `devops` service's are, as that page
   returns the `FastAPI` application.
 - **Every endpoint follows the FastAPI standard**
   ([D585](docs/specs/06-decisions/technical/d585-endpoints-follow-the-fastapi-standard.md)), as
-  `api/v1/devops_agent/devops_agent.py`: a module-level `APIRouter`, decorated `async def` endpoints, and `Depends`
+  `api/v1/agent/devops_agent.py`: a module-level `APIRouter`, decorated `async def` endpoints, and `Depends`
   providers of `api/dependencies.py`. A `ResourceRouter` subclass is only in `api/v1/routers/`, when it cannot be
-  converted. `api/v1/` mirrors `service/`, and each endpoint has one kebab-case tag (D586).
+  converted, and `api/v1/resource.py` is its only other exception. `api/v1/` mirrors `service/` (D586):
+  `api/v1/<domain>/<entity>.py` serves `service/<domain>/<entity>.py`, and each endpoint has one kebab-case tag, set
+  once on `APIRouter(tags=[...])` (or on each decorator when a router serves two collections, as
+  `api/v1/agent/devops_agent.py` does).
 - uvicorn serves it, in the image and on a laptop:
   `uvicorn --factory <service_pkg>.api.app:AppFactory.create --host <host> --port <port>`. The address and the
   port are uvicorn's options, never the service's configuration.
@@ -183,7 +184,8 @@ the HTML report on failure; (5) publish the images tagged with the commit SHA, f
 
 `tests/conventions/` and the other tests fail on the rules listed in
 [the rules a test enforces](docs/technical/architecture/conventions.md), which holds every one with its test and its
-links.
+links. The router rules are enforced by `tests/conventions/routers/`, the tag rules by `tests/conventions/tags/` and
+the mirror of `service/` by `tests/conventions/api_mirror/`.
 
 ## File shape
 
@@ -222,11 +224,10 @@ rule and the folders about no entity.
 **No kind suffix in a file name** ([D584](docs/specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)): no
 Python file of `backend/`, `plugins/` or `sdk/`, in `src/` or `tests/`, ends in `_service`, `_repository`, `_store`,
 `_response`, `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, when that word names the layer
-or the kind of class it holds. The folder names the layer and the kind. A router is `api/v1/<entity>/<entity>.py`, in
-the singular, or, in a folder grouped by domain
-([D582](docs/specs/06-decisions/technical/d582-folders-grouped-by-domain.md)), `api/v1/<domain>/<entity>.py`, as
-`api/v1/request/status.py`. It holds its `router = APIRouter(...)` and the endpoints it decorates, and no class (a
-`ResourceRouter` subclass is only in `api/v1/routers/`, D585). The application is
+or the kind of class it holds. The folder names the layer and the kind. A router mirrors its service: it is
+`api/v1/<domain>/<entity>.py` for `service/<domain>/<entity>.py` (D586, and D582 for the domain folders), as
+`api/v1/spend/budget.py` serves `service/spend/budget.py`. It holds its `router = APIRouter(...)` and the endpoints it
+decorates, and no class (a `ResourceRouter` subclass is only in `api/v1/routers/`, D585). The application is
 `api/app.py`, holding `AppFactory`. A class keeps its own name and its suffix: `RunProblemHandler` is in
 `api/exception_handlers/run_problem.py`.
 
@@ -270,8 +271,6 @@ Every runnable class except the nodes subclasses `Runnable` or `AsyncRunnable`, 
 - Runnables are created by an abstract factory in their layer's `factories/` package, with concrete ones in its
   sub-folders: `JobFactory` in `service/factories/`, and `ImportJobFactory` in `service/factories/imports/`. Do not
   call a runnable's constructor in `src/` outside a factory.
-- The FastAPI application is not a runnable: `AppFactory` builds it and uvicorn runs it. A job that runs beside it is
-  initialised in the application's lifespan and closed when the lifespan ends.
 
 ## Imports
 
@@ -397,8 +396,7 @@ def __init__(self, config: DatabaseConfig, logger: Optional[Logger] = None) -> N
 - **The exempt kinds stay silent:** the Pydantic models and `models/` packages, `tests/`, one-line getters and
   predicates, constructors, abstract methods, data holders (dataclasses, `NamedTuple`, `TypedDict`, `Protocol`, enums,
   exceptions), and code that runs for every event, marked `- Runs for every event: <where its outcome is logged>.`
-- The harness logs to stderr at `ERP_HARNESS_LOG_LEVEL`, so that its stdout never changes.
-- `DEBUG` lines are written by default (the root level in `conf/logger.yaml` is `DEBUG`). Keep them short.
+- Keep `DEBUG` lines short.
 - **Never log a secret or a typed value.** If an error might quote one, log `type(error).__name__`.
 - `models` never logs. It raises.
 - Nothing in `src/` uses `print`: a service answers through its HTTP API and reports through its logs.

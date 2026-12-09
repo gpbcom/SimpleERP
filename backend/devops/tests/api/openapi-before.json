@@ -1224,7 +1224,7 @@
         },
         "summary": "List Runs",
         "tags": [
-          "Agent runs"
+          "agent-runs"
         ]
       },
       "post": {
@@ -1267,7 +1267,7 @@
         },
         "summary": "Record Run",
         "tags": [
-          "Agent runs"
+          "agent-runs"
         ]
       }
     },
@@ -1312,7 +1312,7 @@
         },
         "summary": "Authorise Read",
         "tags": [
-          "Agent runs"
+          "agent-runs"
         ]
       }
     },
@@ -1353,7 +1353,7 @@
         },
         "summary": "Get Run",
         "tags": [
-          "Agent runs"
+          "agent-runs"
         ]
       }
     },
@@ -1487,13 +1487,13 @@
         },
         "summary": "List the audit trail of the agents",
         "tags": [
-          "Audit"
+          "audit"
         ]
       }
     },
     "/v1/budget-notices": {
       "get": {
-        "description": "Answer ``GET /v1/budget-notices``: one page of notices, newest first.\n\nArgs:\n    page (int): The page, from the first.\n    size (int): How many notices a page holds at most.\n\nReturns:\n    Dict[str, JsonValue]: The items, the page, the size and the total.",
+        "description": "Answer ``GET /v1/budget-notices``: one page of notices, newest first.",
         "operationId": "notices_v1_budget_notices_get",
         "parameters": [
           {
@@ -1552,13 +1552,13 @@
         },
         "summary": "Page the notices to the maintainers, newest first.",
         "tags": [
-          "Budgets"
+          "budgets"
         ]
       }
     },
     "/v1/copies": {
       "post": {
-        "description": "Answer ``POST /v1/copies``: refresh the copy of a company for a run.\n\nArgs:\n    payload (Dict[str, JsonValue]): The body, validated here with ``RefreshRequest``.\n\nReturns:\n    JSONResponse: The summary with 200.\n\nRaises:\n    SECopyNotFoundError: If the company has no data to copy, answered 404 by the problem handler.\n    SECopyRefreshFailedError: If the copy could not be refreshed, answered 502 by the problem handler.\n\nNotes:\n    The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.",
+        "description": "Answer ``POST /v1/copies``: refresh the copy of a company for a run (D442, BR-F25-04, REQ-T09-07).",
         "operationId": "refresh_v1_copies_post",
         "requestBody": {
           "content": {
@@ -1597,13 +1597,13 @@
         },
         "summary": "Refresh the masked copy of a run.",
         "tags": [
-          "Copies"
+          "copies"
         ]
       }
     },
     "/v1/copies/{run_id}": {
       "get": {
-        "description": "Answer ``GET /v1/copies/{run_id}``: give the summary of a copy.\n\nArgs:\n    run_id (str): The run.\n\nReturns:\n    JSONResponse: The summary with 200.",
+        "description": "Answer ``GET /v1/copies/{run_id}``: give the summary of a copy.",
         "operationId": "status_v1_copies__run_id__get",
         "parameters": [
           {
@@ -1638,13 +1638,13 @@
         },
         "summary": "Give the state of a copy.",
         "tags": [
-          "Copies"
+          "copies"
         ]
       }
     },
     "/v1/copies/{run_id}/mcp-config": {
       "get": {
-        "description": "Answer ``GET /v1/copies/{run_id}/mcp-config``: give the file ``claude --mcp-config`` reads.\n\nArgs:\n    run_id (str): The run.\n    request (Request): The request, whose base address is the one of the MCP server.\n\nReturns:\n    JSONResponse: The configuration with 200.\n\nRaises:\n    SECopyReadRefusedError: If the copy is not ready, answered 409 by the problem handler.",
+        "description": "Answer ``GET /v1/copies/{run_id}/mcp-config``: give the file ``claude --mcp-config`` reads.",
         "operationId": "mcp_config_v1_copies__run_id__mcp_config_get",
         "parameters": [
           {
@@ -1679,13 +1679,13 @@
         },
         "summary": "Give the MCP configuration of a copy.",
         "tags": [
-          "Copies"
+          "copies"
         ]
       }
     },
     "/v1/costs/requests": {
       "get": {
-        "description": "Answer ``GET /v1/costs/requests``: one page of requests with their costs.\n\nArgs:\n    page (int): The page, from the first.\n    size (int): How many requests a page holds at most.\n\nReturns:\n    Dict[str, JsonValue]: The items, the page, the size and the total.",
+        "description": "Answer ``GET /v1/costs/requests``: one page of requests with their costs.",
         "operationId": "page_v1_costs_requests_get",
         "parameters": [
           {
@@ -1744,13 +1744,13 @@
         },
         "summary": "Page the costs of the requests.",
         "tags": [
-          "Costs"
+          "costs"
         ]
       }
     },
     "/v1/costs/requests/{request_id}": {
       "get": {
-        "description": "Answer ``GET /v1/costs/requests/{request_id}``: the costs of one request.\n\nArgs:\n    request_id (int): The request number.\n\nReturns:\n    Dict[str, JsonValue]: The total, the cost per kind and the cost of each run.",
+        "description": "Answer ``GET /v1/costs/requests/{request_id}``: the costs of one request.",
         "operationId": "request_costs_v1_costs_requests__request_id__get",
         "parameters": [
           {
@@ -1794,7 +1794,7 @@
         },
         "summary": "Give the costs of one request.",
         "tags": [
-          "Costs"
+          "costs"
         ]
       }
     },
@@ -1816,7 +1816,7 @@
         },
         "summary": "Health",
         "tags": [
-          "Health"
+          "health"
         ]
       }
     },
@@ -1952,7 +1952,7 @@
         },
         "summary": "List Requests",
         "tags": [
-          "Intake requests"
+          "intake-requests"
         ]
       },
       "post": {
@@ -1992,7 +1992,7 @@
         },
         "summary": "Submit",
         "tags": [
-          "Intake requests"
+          "intake-requests"
         ]
       }
     },
@@ -2035,7 +2035,7 @@
         },
         "summary": "Get Request",
         "tags": [
-          "Intake requests"
+          "intake-requests"
         ]
       }
     },
@@ -2135,7 +2135,7 @@
         },
         "summary": "List User Features",
         "tags": [
-          "User features"
+          "user-features"
         ]
       }
     },
@@ -2235,7 +2235,7 @@
         },
         "summary": "List User Tickets",
         "tags": [
-          "User tickets"
+          "user-tickets"
         ]
       }
     },
@@ -2257,7 +2257,7 @@
         },
         "summary": "Get Draft",
         "tags": [
-          "User tickets"
+          "user-tickets"
         ]
       }
     },
@@ -2301,13 +2301,13 @@
         },
         "summary": "Get User Ticket",
         "tags": [
-          "User tickets"
+          "user-tickets"
         ]
       }
     },
     "/v1/quality": {
       "get": {
-        "description": "Answer ``GET /v1/quality``: the key figures of a period, overall and per kind.\n\nArgs:\n    period_from (datetime): The start of the period, included.\n    period_to (datetime): The end of the period, excluded.\n\nReturns:\n    Dict[str, JsonValue]: The figures, the figures per kind, ``enough`` and its message.",
+        "description": "Give the key figures of a period, overall and per kind (UC-F25-19, S-F25-19).\n\nOnly the maintainer reads the quality. A date without a time zone is read as UTC.",
         "operationId": "report_v1_quality_get",
         "parameters": [
           {
@@ -2363,7 +2363,7 @@
         },
         "summary": "Give the quality of the agents' work.",
         "tags": [
-          "Quality"
+          "quality"
         ]
       }
     },
@@ -2483,7 +2483,7 @@
         },
         "summary": "Page the requests of the company with their status.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -2537,7 +2537,7 @@
         },
         "summary": "Record one GitHub event on a request.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -2603,7 +2603,7 @@
         },
         "summary": "Page the in-app notices of the company.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -2649,7 +2649,7 @@
         },
         "summary": "Give the status of one request of the company.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -2699,7 +2699,7 @@
         },
         "summary": "List the comments of the company on one of its requests.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       },
       "post": {
@@ -2758,7 +2758,7 @@
         },
         "summary": "Comment on one request of the company.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -2804,7 +2804,7 @@
         },
         "summary": "Give the feature-factory offer made to the company on one request.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       },
       "post": {
@@ -2846,7 +2846,7 @@
         },
         "summary": "Decline a need of one company and offer the feature factory.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -2907,7 +2907,7 @@
         },
         "summary": "Accept or decline the feature-factory offer.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -2968,7 +2968,7 @@
         },
         "summary": "Rate a shipped feature the company asked for.",
         "tags": [
-          "Request statuses"
+          "request-statuses"
         ]
       }
     },
@@ -3106,7 +3106,7 @@
         },
         "summary": "Page the votes of the company.",
         "tags": [
-          "Request votes"
+          "request-votes"
         ]
       },
       "post": {
@@ -3149,7 +3149,7 @@
         },
         "summary": "Vote on a declined request.",
         "tags": [
-          "Request votes"
+          "request-votes"
         ]
       }
     },
@@ -3215,7 +3215,7 @@
         },
         "summary": "Page the declined requests that stay public as votes.",
         "tags": [
-          "Request votes"
+          "request-votes"
         ]
       }
     },
@@ -3254,13 +3254,13 @@
         },
         "summary": "Withdraw the vote of the company on a declined request.",
         "tags": [
-          "Request votes"
+          "request-votes"
         ]
       }
     },
     "/v1/requests/{request_id}/budget": {
       "get": {
-        "description": "Answer ``GET /v1/requests/{request_id}/budget``: where a request stands against its budget.\n\nArgs:\n    request_id (int): The request number.\n\nReturns:\n    Dict[str, JsonValue]: The budget, the spend, the share and the state.",
+        "description": "Answer ``GET /v1/requests/{request_id}/budget``: where a request stands against its budget.",
         "operationId": "budget_v1_requests__request_id__budget_get",
         "parameters": [
           {
@@ -3304,11 +3304,11 @@
         },
         "summary": "Give where a request stands against its budget.",
         "tags": [
-          "Budgets"
+          "budgets"
         ]
       },
       "put": {
-        "description": "Answer ``PUT /v1/requests/{request_id}/budget``: set the budget of a request.\n\nArgs:\n    request (Request): The request being answered, which names the caller's role.\n    request_id (int): The request number.\n    payload (Dict[str, JsonValue]): The body, ``{\"amount_eur\": ...}``.\n\nReturns:\n    Dict[str, JsonValue]: The version of the budget kept.\n\nRaises:\n    SERequestBudgetInvalidAmountEur: If the amount is not a valid budget.",
+        "description": "Answer ``PUT /v1/requests/{request_id}/budget``: set the budget of a request.",
         "operationId": "set_budget_v1_requests__request_id__budget_put",
         "parameters": [
           {
@@ -3367,13 +3367,13 @@
         },
         "summary": "Set the budget of a request.",
         "tags": [
-          "Budgets"
+          "budgets"
         ]
       }
     },
     "/v1/requests/{request_id}/run-admission": {
       "get": {
-        "description": "Answer ``GET /v1/requests/{request_id}/run-admission``: may the next run start?\n\nArgs:\n    request_id (int): The request number.\n    kind (str): The kind of work the run would do.\n\nReturns:\n    Dict[str, JsonValue]: The decision, the turn limit of the kind and the status.",
+        "description": "Answer ``GET /v1/requests/{request_id}/run-admission``: may the next run start?",
         "operationId": "run_admission_v1_requests__request_id__run_admission_get",
         "parameters": [
           {
@@ -3429,13 +3429,13 @@
         },
         "summary": "Decide whether the next run of a request may start.",
         "tags": [
-          "Budgets"
+          "budgets"
         ]
       }
     },
     "/v1/vulnerability-cases": {
       "get": {
-        "description": "Answer ``GET /v1/vulnerability-cases``: one page of the cases.\n\nArgs:\n    view (Optional[str]): The saved view.\n    state (Optional[str]): Keep the cases in this state.\n    severity (Optional[str]): Keep the cases of this severity.\n    exploited (Optional[str]): Keep the cases that are, or are not, exploited: ``true`` or ``false``.\n    advisory (Optional[str]): Keep the case of this advisory.\n    cursor (Optional[str]): The cursor of the next page.\n    limit (int): How many cases a page holds at most.\n\nReturns:\n    Dict[str, JsonValue]: The page: the items, the next cursor, the total and the facets.\n\nRaises:\n    SEInvalidVulnerabilityCaseQueryException: If a parameter is not valid.",
+        "description": "Answer ``GET /v1/vulnerability-cases``: one page of the cases.",
         "operationId": "list_cases_v1_vulnerability_cases_get",
         "parameters": [
           {
@@ -3573,11 +3573,11 @@
         },
         "summary": "Page the vulnerability cases.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       },
       "post": {
-        "description": "Answer ``POST /v1/vulnerability-cases``: report one vulnerability case.\n\nArgs:\n    request (Request): The request, whose role header is the author.\n    payload (Dict[str, JsonValue]): The advisory, the severity and the exploitation.\n\nReturns:\n    Dict[str, JsonValue]: The case, with 201.\n\nRaises:\n    SEInvalidVulnerabilityCaseCreationException: If the body is not valid.\n    SEVulnerabilityCaseDuplicateError: If the advisory has a case already.\n    SEVulnerabilityCaseAdvisoryError: If GitHub does not answer or refuses.",
+        "description": "Answer ``POST /v1/vulnerability-cases``: report one vulnerability case.",
         "operationId": "create_case_v1_vulnerability_cases_post",
         "requestBody": {
           "content": {
@@ -3622,13 +3622,13 @@
         },
         "summary": "Report one vulnerability case.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     },
     "/v1/vulnerability-cases/{advisory}": {
       "get": {
-        "description": "Answer ``GET /v1/vulnerability-cases/{advisory}``: one case.\n\nArgs:\n    advisory (str): The advisory id.\n\nReturns:\n    Dict[str, JsonValue]: The case.\n\nRaises:\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.",
+        "description": "Answer ``GET /v1/vulnerability-cases/{advisory}``: one case.",
         "operationId": "case_v1_vulnerability_cases__advisory__get",
         "parameters": [
           {
@@ -3669,11 +3669,11 @@
         },
         "summary": "Give one vulnerability case.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       },
       "patch": {
-        "description": "Answer ``PATCH /v1/vulnerability-cases/{advisory}``: change one case.\n\nArgs:\n    request (Request): The request, whose role header is the author.\n    advisory (str): The advisory id.\n    payload (Dict[str, JsonValue]): The severity and the exploitation, each when it changes.\n\nReturns:\n    Dict[str, JsonValue]: The case.\n\nRaises:\n    SEInvalidVulnerabilityCaseChangeException: If the body is not valid.\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.\n    SEVulnerabilityCaseLockedError: If the case is closed or disclosed.",
+        "description": "Answer ``PATCH /v1/vulnerability-cases/{advisory}``: change one case.",
         "operationId": "change_v1_vulnerability_cases__advisory__patch",
         "parameters": [
           {
@@ -3729,13 +3729,13 @@
         },
         "summary": "Change the severity or the exploitation of one case.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     },
     "/v1/vulnerability-cases/{advisory}/closure": {
       "post": {
-        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/closure``: close one case.\n\nArgs:\n    request (Request): The request, whose role header is the author.\n    advisory (str): The advisory id.\n\nReturns:\n    Dict[str, JsonValue]: The closed case.\n\nRaises:\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.\n    SEVulnerabilityCaseTransitionError: If the case is not reported.\n    SEVulnerabilityCaseAdvisoryError: If GitHub does not answer or refuses.",
+        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/closure``: close one case.",
         "operationId": "close_v1_vulnerability_cases__advisory__closure_post",
         "parameters": [
           {
@@ -3776,13 +3776,13 @@
         },
         "summary": "Close one reported case.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     },
     "/v1/vulnerability-cases/{advisory}/confirmation": {
       "post": {
-        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/confirmation``: confirm one case.\n\nArgs:\n    request (Request): The request, whose role header is the author.\n    advisory (str): The advisory id.\n    payload (Dict[str, JsonValue]): The severity and the exploitation, each when it changes.\n\nReturns:\n    Dict[str, JsonValue]: The confirmed case.\n\nRaises:\n    SEInvalidVulnerabilityCaseChangeException: If the body is not valid.\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.\n    SEVulnerabilityCaseTransitionError: If the case is not reported.",
+        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/confirmation``: confirm one case.",
         "operationId": "confirm_v1_vulnerability_cases__advisory__confirmation_post",
         "parameters": [
           {
@@ -3838,13 +3838,13 @@
         },
         "summary": "Confirm one reported case.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     },
     "/v1/vulnerability-cases/{advisory}/disclosure": {
       "post": {
-        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/disclosure``: disclose one fixed case.\n\nArgs:\n    request (Request): The request, whose role header is the author.\n    advisory (str): The advisory id.\n\nReturns:\n    Dict[str, JsonValue]: The disclosed case.\n\nRaises:\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.\n    SEVulnerabilityCaseDisclosureBeforeFixError: If the case is not fixed.\n    SEVulnerabilityCaseAdvisoryError: If GitHub does not answer or refuses.",
+        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/disclosure``: disclose one fixed case.",
         "operationId": "disclose_v1_vulnerability_cases__advisory__disclosure_post",
         "parameters": [
           {
@@ -3885,13 +3885,13 @@
         },
         "summary": "Disclose one fixed case and publish its advisory.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     },
     "/v1/vulnerability-cases/{advisory}/fix": {
       "post": {
-        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/fix``: record the fix of one case.\n\nArgs:\n    request (Request): The request, whose role header is the author.\n    advisory (str): The advisory id.\n    payload (Dict[str, JsonValue]): The release, when it was made and the failing test.\n\nReturns:\n    Dict[str, JsonValue]: The fixed case.\n\nRaises:\n    SEInvalidVulnerabilityCaseFixException: If the body is not valid.\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.\n    SEVulnerabilityCaseTransitionError: If the case is not confirmed.",
+        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/fix``: record the fix of one case.",
         "operationId": "record_fix_v1_vulnerability_cases__advisory__fix_post",
         "parameters": [
           {
@@ -3947,13 +3947,13 @@
         },
         "summary": "Record the fix of one confirmed case.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     },
     "/v1/vulnerability-cases/{advisory}/history": {
       "get": {
-        "description": "Answer ``GET /v1/vulnerability-cases/{advisory}/history``: every version of one case.\n\nArgs:\n    advisory (str): The advisory id.\n\nReturns:\n    List[Dict[str, JsonValue]]: The versions, oldest first.\n\nRaises:\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.",
+        "description": "Answer ``GET /v1/vulnerability-cases/{advisory}/history``: every version of one case.",
         "operationId": "history_v1_vulnerability_cases__advisory__history_get",
         "parameters": [
           {
@@ -3997,13 +3997,13 @@
         },
         "summary": "Give every version of one vulnerability case.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     },
     "/v1/vulnerability-cases/{advisory}/reports/{deadline}": {
       "post": {
-        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/reports/{deadline}``: record a report as sent.\n\nArgs:\n    request (Request): The request, whose role header is the author.\n    advisory (str): The advisory id.\n    deadline (str): The report: ``early-warning``, ``notification`` or ``final-report``.\n\nReturns:\n    Dict[str, JsonValue]: The case.\n\nRaises:\n    RequestValidationError: If the deadline is unknown.\n    SEVulnerabilityCaseNotFoundError: If the advisory has no case.\n    SEVulnerabilityCaseReportNotDueError: If the report is not due, or sent already.",
+        "description": "Answer ``POST /v1/vulnerability-cases/{advisory}/reports/{deadline}``: record a report as sent.",
         "operationId": "send_report_v1_vulnerability_cases__advisory__reports__deadline__post",
         "parameters": [
           {
@@ -4053,7 +4053,7 @@
         },
         "summary": "Record one report of the CRA as sent.",
         "tags": [
-          "Vulnerability cases"
+          "vulnerability-cases"
         ]
       }
     }
@@ -4061,23 +4061,23 @@
   "tags": [
     {
       "description": "Whether the service is alive.",
-      "name": "Health"
+      "name": "health"
     },
     {
       "description": "The bug or feature requests of the customers (E-F25-01).",
-      "name": "Intake requests"
+      "name": "intake-requests"
     },
     {
       "description": "The USER features filed on GitHub (E-F25-02).",
-      "name": "User features"
+      "name": "user-features"
     },
     {
       "description": "The USER tickets filed on GitHub and their draft (E-F25-03).",
-      "name": "User tickets"
+      "name": "user-tickets"
     },
     {
       "description": "The runs of the agents and the reads they ask (BR-F25-11).",
-      "name": "Agent runs"
+      "name": "agent-runs"
     },
     {
       "description": "The rights of the agents (UC-F25-17).",
@@ -4085,35 +4085,35 @@
     },
     {
       "description": "The audit trail of the agents (UC-F25-17).",
-      "name": "Audit"
+      "name": "audit"
     },
     {
       "description": "The masked copies of a company for a run (D442, BR-F25-04).",
-      "name": "Copies"
+      "name": "copies"
     },
     {
       "description": "What the requests cost the agents (UC-F25-18).",
-      "name": "Costs"
+      "name": "costs"
     },
     {
       "description": "The budgets of the requests, run admission and notices (D398).",
-      "name": "Budgets"
+      "name": "budgets"
     },
     {
       "description": "The quality of the agents' work (UC-F25-19).",
-      "name": "Quality"
+      "name": "quality"
     },
     {
       "description": "Where the requests stand, their notices and the factory offer.",
-      "name": "Request statuses"
+      "name": "request-statuses"
     },
     {
       "description": "The declined requests that stay public as votes (UC-F25-24).",
-      "name": "Request votes"
+      "name": "request-votes"
     },
     {
       "description": "The vulnerability cases handled under the CRA (UC-F25-22).",
-      "name": "Vulnerability cases"
+      "name": "vulnerability-cases"
     }
   ]
 }

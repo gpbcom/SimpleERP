@@ -10,12 +10,16 @@ from erp_devops.api.app import AppFactory
 from erp_devops.api.dependencies import (
     get_audit_service,
     get_company,
+    get_copy_service,
+    get_cost_service,
     get_devops_agent_service,
     get_health_service,
     get_logger,
+    get_quality_service,
     get_request_service,
     get_user_feature_service,
     get_user_ticket_service,
+    get_vulnerability_case_service,
 )
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 
@@ -34,6 +38,10 @@ class TestDependencies:
             (get_user_feature_service, "user_feature_service"),
             (get_devops_agent_service, "devops_agent_service"),
             (get_audit_service, "audit_service"),
+            (get_copy_service, "copy_service"),
+            (get_cost_service, "cost_service"),
+            (get_quality_service, "quality_service"),
+            (get_vulnerability_case_service, "vulnerability_case_service"),
         ],
     )
     def test_each_provider_hands_out_what_the_factory_stored(
@@ -41,6 +49,27 @@ class TestDependencies:
     ) -> None:
         application = AppFactory(DevOpsConfig()).build()
         assert provider(self.a_request(application)) is getattr(application.state, name)
+
+    @pytest.mark.parametrize(
+        ("provider", "name"),
+        [
+            (get_copy_service, "copy_service"),
+            (get_cost_service, "cost_service"),
+            (get_quality_service, "quality_service"),
+            (get_vulnerability_case_service, "vulnerability_case_service"),
+        ],
+    )
+    def test_a_new_provider_hands_out_the_service_of_a_bare_state(
+        self, provider: Callable[[Request], JsonValue], name: str
+    ) -> None:
+        application = FastAPI()
+        sentinel = object()
+        setattr(application.state, name, sentinel)
+        assert provider(self.a_request(application)) is sentinel
+
+    @pytest.mark.parametrize("name", ["copy_service", "cost_service", "quality_service", "vulnerability_case_service"])
+    def test_the_factory_stores_the_new_services_on_the_state(self, name: str) -> None:
+        assert getattr(AppFactory(DevOpsConfig()).build().state, name) is not None
 
     def a_request_with_company(self, application: FastAPI, value: str) -> Request:
         headers = [(b"x-simpleerp-company", value.encode("utf-8"))]

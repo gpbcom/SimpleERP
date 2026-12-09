@@ -17,7 +17,7 @@ from erp_models.schema.requests.request.intake_submission.intake_submission impo
 from erp_models.schema.responses.request.intake_receipt.intake_receipt import IntakeReceipt
 from erp_models.schema.responses.request.item.item import RequestItem
 
-router = APIRouter(prefix="/v1/intake/requests", tags=["Intake requests"])
+router = APIRouter(prefix="/v1/intake/requests", tags=["intake-requests"])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=IntakeReceipt)

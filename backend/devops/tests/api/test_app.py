@@ -8,7 +8,7 @@ import subprocess
 import time
 from inspect import iscoroutinefunction
 from pathlib import Path
-from typing import ClassVar, List
+from typing import ClassVar, List, Tuple
 
 import httpx
 import pytest
@@ -22,13 +22,29 @@ from erp_devops.service.jobs.vulnerability_deadline_alert_job import Vulnerabili
 from erp_devops.service.platform.exceptions.configuration_errors import SEConfigurationInvalidError
 from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
 from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from tests.api.v1.devops_agent.helpers import a_run
+from tests.api.v1.agent.devops_agent.helpers import a_run
 
 
 class TestAppFactory:
     SERVICE_FOLDER: ClassVar[Path] = Path(__file__).resolve().parents[2]
     WAIT_S: ClassVar[float] = 40.0
     CANARY: ClassVar[str] = "canary-9d1c7e52-do-not-print"
+    TAG_DESCRIPTIONS: ClassVar[List[Tuple[str, str]]] = [
+        ("health", "Whether the service is alive."),
+        ("intake-requests", "The bug or feature requests of the customers (E-F25-01)."),
+        ("user-features", "The USER features filed on GitHub (E-F25-02)."),
+        ("user-tickets", "The USER tickets filed on GitHub and their draft (E-F25-03)."),
+        ("agent-runs", "The runs of the agents and the reads they ask (BR-F25-11)."),
+        ("agent-rights", "The rights of the agents (UC-F25-17)."),
+        ("audit", "The audit trail of the agents (UC-F25-17)."),
+        ("copies", "The masked copies of a company for a run (D442, BR-F25-04)."),
+        ("costs", "What the requests cost the agents (UC-F25-18)."),
+        ("budgets", "The budgets of the requests, run admission and notices (D398)."),
+        ("quality", "The quality of the agents' work (UC-F25-19)."),
+        ("request-statuses", "Where the requests stand, their notices and the factory offer."),
+        ("request-votes", "The declined requests that stay public as votes (UC-F25-24)."),
+        ("vulnerability-cases", "The vulnerability cases handled under the CRA (UC-F25-22)."),
+    ]
 
     def free_port(self) -> int:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -132,6 +148,12 @@ class TestAppFactory:
             "devops_agent_service",
             "audit_service",
             "budget_service",
+            "request_status_service",
+            "request_vote_service",
+            "copy_service",
+            "cost_service",
+            "quality_service",
+            "vulnerability_case_service",
         )
         for name in names:
             assert getattr(application.state, name) is not None
@@ -198,7 +220,17 @@ class TestAppFactory:
 
     def test_the_openapi_tags_include_the_vulnerability_cases(self) -> None:
         tags = {tag["name"]: tag["description"] for tag in self.built().openapi()["tags"]}
-        assert tags["Vulnerability cases"] == "The vulnerability cases handled under the CRA (UC-F25-22)."
+        assert tags["vulnerability-cases"] == "The vulnerability cases handled under the CRA (UC-F25-22)."
+
+    def test_the_openapi_tags_are_the_kebab_case_ones_in_order_and_every_operation_carries_one(self) -> None:
+        document = self.built().openapi()
+        assert [tag["name"] for tag in document["tags"]] == [name for name, _ in self.TAG_DESCRIPTIONS]
+        assert [(tag["name"], tag["description"]) for tag in document["tags"]] == self.TAG_DESCRIPTIONS
+        names = {tag["name"] for tag in document["tags"]}
+        for operations in document["paths"].values():
+            for operation in operations.values():
+                assert len(operation["tags"]) == 1
+                assert operation["tags"][0] in names
 
     def test_the_vulnerability_case_routes_answer_a_role_before_anything(self, client: TestClient) -> None:
         assert client.get("/v1/vulnerability-cases").status_code == 403

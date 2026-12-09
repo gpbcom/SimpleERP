@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
-from erp_devops.api.v1.copy.copy import CopiesRouter
+from erp_devops.api.v1.copy.copy import router
 from erp_devops.service.copy.copy import CopyService
 from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 
@@ -64,5 +64,6 @@ def copy_service(copies_config: CopiesConfig) -> CopyService:
 def client(copy_service: CopyService) -> TestClient:
     app = FastAPI()
     RunProblemHandler(ERROR_CODES).register(app)
-    app.include_router(CopiesRouter(copy_service).router)
+    app.state.copy_service = copy_service
+    app.include_router(router)
     return TestClient(app)

@@ -14,7 +14,8 @@ class LayerNameScanner:
     ``_handler``, ``_middleware``, ``_lifespan`` or ``_factory`` is reported, unless it is a key of the listed files,
     whose entity itself ends so. A file below ``api/v1/`` that holds a router is reported unless it is
     ``<entity>/<entity>.py`` with the entity in the singular, or, below an ``api/v1`` folder that is a domain area,
-    ``<domain>/<entity>.py`` with both in the singular and the file not repeating the folder's prefix.
+    ``<domain>/[<sub-domain>/...]<entity>.py`` with every folder and the file in the singular and the file not
+    repeating its folder's prefix (``api/v1/github/user/ticket/ticket.py``, ``api/v1/agent/devops_agent.py``).
     Only the ``src/`` and ``tests/`` folders of the packages found through ``package_folders`` are read. Each rule
     returns its offenders as texts, sorted, so that a test asserts the list is empty.
 
@@ -106,12 +107,15 @@ class LayerNameScanner:
 
     def _well_named(self, below: List[str], grouped: bool) -> bool:
         """Tell whether the parts of a router path below ``api/v1`` name it as the rule wants."""
-        if len(below) != 2 or self._singular(below[0]) != below[0]:
+        folders = below[:-1]
+        if not folders or any(self._singular(folder) != folder for folder in folders):
             return False
-        if below[1] == f"{below[0]}.py":
+        if not grouped and len(folders) != 1:
+            return False
+        if below[-1] == f"{folders[-1]}.py":
             return True
-        stem = below[1][: -len(".py")]
-        return grouped and self._singular(stem) == stem and not stem.startswith(f"{below[0]}_")
+        stem = below[-1][: -len(".py")]
+        return grouped and self._singular(stem) == stem and not stem.startswith(f"{folders[-1]}_")
 
     def _holds_router(self, path: Path) -> bool:
         """Tell whether a file has a module-level router assignment or router class."""

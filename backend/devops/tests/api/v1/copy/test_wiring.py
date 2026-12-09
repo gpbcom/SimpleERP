@@ -49,6 +49,17 @@ class TestCopiesWiring:
         assert "/v1/copies/{run_id}" in paths
         assert "/v1/copies/{run_id}/mcp-config" in paths
 
+    def test_the_copies_operations_carry_the_one_tag_copies(self, app_client: TestClient) -> None:
+        paths = app_client.get("/openapi.json").json()["paths"]
+        tags = [
+            operation["tags"]
+            for path, item in paths.items()
+            if path.startswith("/v1/copies")
+            for operation in item.values()
+        ]
+        assert tags
+        assert all(tag == ["copies"] for tag in tags)
+
     def test_a_seeded_company_is_refreshed_then_read_masked_through_mcp(
         self, app_client: TestClient, personal_values: List[str]
     ) -> None:

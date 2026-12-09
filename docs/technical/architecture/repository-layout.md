@@ -140,7 +140,7 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   `configuration/` and `catalogs/` sit under domain folders, which hold related entities and may hold sub-domain
   folders. A file is named after its entity without its folders' prefix (`request/triage.py`, not
   `request/request_triage.py`). An entity folder may hold its own `utils/` for a helper that is not a service class, as
-  `service/health_data_guard/utils/guard.py`. The target groups of `devops` are:
+  `service/platform/utils/guard.py`, the health-data check of the `platform` domain. The target groups of `devops` are:
 
   ```text
   backend/devops/src/erp_devops/
@@ -150,8 +150,7 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
       agent/         the DevOps agent, the evaluation set builder, the quality and the KPIs
       spend/         the budget and the cost
       copy/          the copy and its masker
-      health_data_guard/   the health-data check, in utils/guard.py
-      platform/      the audit, the logs, the health and the configuration
+      platform/      the audit, the logs, the health, the configuration and the health-data check (utils/guard.py)
       bases/ factories/ jobs/ runnables/ exceptions/   the folders about no entity
     storage/         the same domain groups, with the GitHub issues, advisories and installation tokens under github/
   erp_models/
@@ -166,9 +165,16 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   `openapi-before.json`). Python modules, packages and identifiers keep snake case. The tests are
   `tests/conventions/kebab_case/`.
 - **No kind suffix in a file name** ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)).
-  A router is `api/v1/<entity>/<entity>.py`, the application is `api/app.py` (`AppFactory`), and the handlers, the
-  middleware and the factories drop their kind word (`api/exception_handlers/run_problem.py`,
-  `factories/runnable.py`). The class keeps its name. The tests are `tests/conventions/file_names/`.
+  A router mirrors its service, `api/v1/<domain>/<entity>.py` for `service/<domain>/<entity>.py`, the application is
+  `api/app.py` (`AppFactory`), and the handlers, the middleware and the factories drop their kind word
+  (`api/exception_handlers/run_problem.py`, `factories/runnable.py`). The class keeps its name. The tests are
+  `tests/conventions/file_names/`.
+- **The API tree mirrors the services** ([D586](../../specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md)).
+  `api/v1/` follows the domains of `service/`: `api/v1/spend/budget.py` serves `service/spend/budget.py`. The only
+  exceptions are `api/v1/resource.py` and `api/v1/routers/`. Checked by `tests/conventions/api_mirror/`.
+- **Kebab-case router tags** (D586). Each endpoint has one tag in kebab case, set once on `APIRouter(tags=[...])`, and
+  `AppFactory.TAGS` names the same tags. Checked by `tests/conventions/tags/`, and the router classes by
+  `tests/conventions/routers/`.
 
   In a front end's `api/`, `components/`, `composables/`, `stores/`, `views/` and
   `locales/`, each file sits in an entity sub-folder or in `shared/`, and no two files of one app's `src/` share a name,

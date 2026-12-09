@@ -5,18 +5,15 @@ from datetime import datetime
 from typing import Dict, List
 
 import pytest
-from fastapi import APIRouter
 from fastapi.testclient import TestClient
 
-from erp_devops.api.v1.copy.copy import CopiesRouter
-from erp_devops.service.copy.copy import CopyService
+from erp_devops.api.v1.copy.copy import router
 
 
 class TestCopiesRouter:
-    def test_the_router_has_the_copies_prefix(self, copy_service: CopyService) -> None:
-        router = CopiesRouter(copy_service).router
-        assert isinstance(router, APIRouter)
+    def test_the_router_has_the_copies_prefix_and_tag(self) -> None:
         assert router.prefix == "/v1/copies"
+        assert router.tags == ["copies"]
 
     def test_a_refresh_of_the_seeded_company_answers_a_ready_summary(self, client: TestClient) -> None:
         response = client.post("/v1/copies", json={"run_id": "run-1", "company_id": "C-laptop-seeded"})

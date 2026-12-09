@@ -77,7 +77,6 @@ NO_ENTITY_FOLDERS: Dict[str, str] = {
     "backend/devops/tests/storage/bases": "The tests of the bases of the repositories are about no entity.",
     "backend/devops/src/erp_devops/service/runnables": "The runnables of the service are about no entity.",
     "backend/devops/tests/service/runnables": "The tests of the runnables of the service are about no entity.",
-    "backend/devops/src/erp_devops/service/health_data_guard": "The health-data check applies to every company.",
     "backend/devops/src/erp_devops/service/jobs": "The jobs of the service are about no entity.",
     "backend/devops/src/erp_devops/service/factories": "The concrete factories are about no entity.",
     "backend/devops/tests/service/jobs": "The tests of the jobs are about no entity.",
@@ -105,7 +104,6 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
                 "agent",
                 "spend",
                 "copy",
-                "health_data_guard",
                 "platform",
                 "bases",
                 "factories",
@@ -121,21 +119,7 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
         for area in ("backend/devops/src/erp_devops/storage", "backend/devops/tests/storage")
     },
     **{
-        area: frozenset(
-            {
-                "audit",
-                "budget",
-                "copy",
-                "cost",
-                "devops_agent",
-                "health",
-                "quality",
-                "request",
-                "user_feature",
-                "user_ticket",
-                "vulnerability_case",
-            }
-        )
+        area: frozenset({"github", "request", "agent", "spend", "copy", "platform"})
         for area in ("backend/devops/src/erp_devops/api/v1", "backend/devops/tests/api/v1")
     },
     **{
