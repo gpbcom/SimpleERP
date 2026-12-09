@@ -116,4 +116,4 @@ observability will be ready. The aim is also to have metrics by feature/endpoint
 
 ---
 
-⬅️ [D587 Every endpoint returns a Pydantic model](d587-endpoints-return-pydantic-models.md) · ⬆️ [Up](README.md)
+⬅️ [D588 `erp_models` is grouped by domain and entity, as the service layer, with one model per entity](d588-erp-models-grouped-by-entity.md) · ⬆️ [Up](README.md)
