@@ -78,6 +78,7 @@ happened, so that each problem is closed once and never met twice
 | [L-76](#l-76) | 2026-12-08 | The scribe cut the task graph it was asked to copy | 🟢 Closed |
 | [L-77](#l-77) | 2026-12-08 | A runner step ran in the folder its session was left in | 🟢 Closed |
 | [L-78](#l-78) | 2026-12-08 | finish promised a rebase on origin/develop that no code did | 🟢 Closed |
+| [L-79](#l-79) | 2026-12-09 | approve skipped the changed plan of a stopped ticket | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -850,3 +851,15 @@ happened, so that each problem is closed once and never met twice
   the remote commit read. A conflict on any other file changes nothing, and a second run does nothing.
 - **Test:** `tests/harness/ticket_tree/refresh/test_ticket_tree_refresh.py`
 - **Rule:** [TKT-5](../../.claude/rules/tickets.md#tkt-5)
+
+### <a id="l-79"></a>L-79: approve skipped the changed plan of a stopped ticket
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.35, 2026-12-09
+- **What happened:** After a TKT-19 stop, T1.35's plan was changed and set back to Awaiting approval. tickets.py approve
+  T1.35 printed nothing, exited 0 and approved nothing.
+- **Cause:** PlanApprovals.awaiting kept only rows in the planned state, and an open ticket whose run stopped shows as
+  stopped whatever its plan line says.
+- **Fix:** awaiting also keeps a stopped ticket whose plan_state is planned.
+- **Test:** `tests/harness/tickets/test_groups.py`
+- **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)

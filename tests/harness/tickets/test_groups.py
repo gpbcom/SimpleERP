@@ -167,6 +167,15 @@ class TestGroups:
             progress = (plan.parent / "PROGRESS.md").read_text(encoding="utf-8")
             assert "Plan approved by the person (group approval)" in progress
 
+    def test_approve_approves_the_changed_plan_of_a_stopped_ticket(self, tmp_path: Path) -> None:
+        main = make_repo(tmp_path)
+        plan = write_plan(main, NEXT, AWAITING)
+        open_ticket(main, NEXT)
+        result = run(main, "approve", NEXT)
+        assert result.returncode == 0, result.stderr
+        assert f"🟢 {NEXT}: plan approved" in result.stdout
+        assert APPROVED in plan.read_text(encoding="utf-8")
+
     def test_approve_leaves_a_plan_that_fails_its_check(self, tmp_path: Path) -> None:
         main = make_repo(tmp_path)
         plan = write_plan(main, NEXT, AWAITING)
