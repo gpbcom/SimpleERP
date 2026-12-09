@@ -30,7 +30,7 @@ class TestHealth:
         return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
 
     def test_the_route_is_tagged_health(self) -> None:
-        assert router.tags == ["Health"]
+        assert router.tags == ["health"]
 
     async def test_health_answers_ok_as_json(self) -> None:
         async with self.a_client() as client:

@@ -142,7 +142,9 @@ and `storage` all import. `api` never imports `storage`.
    read the services and the logger from `app.state`: `get_health_service`, `get_problem_service`,
    `get_contract_service` and `get_logger`. Only the endpoint of `api/v1/health/health.py` uses them, `get_health_service` and `get_logger` through `Depends`. No handler uses a provider, and nothing calls `get_problem_service` or `get_contract_service` yet.
 4. **Health.** The router of [`api/v1/health/health.py`](src/erp_platform/api/v1/health/health.py), with its own `/v1/health`
-   prefix and its `Health` tag, serves `GET /v1/health`. Its endpoint calls `get(None)` on the
+   prefix and its kebab-case `health` tag, serves `GET /v1/health`. It mirrors
+   [`service/health/health.py`](src/erp_platform/service/health/health.py), as
+   [D586](../../docs/specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md) requires. Its endpoint calls `get(None)` on the
    [`HealthService`](src/erp_platform/service/health/health.py), which answers a
    [`HealthStatus`](../models/src/erp_models/schema/health_status/health_status.py) of `{"status": "ok"}`.
 5. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem.py), registered once by the

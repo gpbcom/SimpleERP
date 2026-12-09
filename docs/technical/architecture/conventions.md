@@ -33,12 +33,21 @@ into `AGENT.md`, where the rule's section is.
 - A service or repository whose `Notes:` omit a command beyond the five operations, or an unsupported operation. See
   [Layout](../../../AGENT.md#layout).
 - A service or repository without a parametrised `test_unsupported_operations.py`. See [Layout](../../../AGENT.md#layout).
+- A router module of `api/v1/` that does not mirror its service module (`api/v1/<domain>/<entity>.py` for
+  `service/<domain>/<entity>.py`), or a router module that holds a class, or a `ResourceRouter` subclass outside
+  `api/v1/routers/`, or a `ResourceRouter` base without a subclass. Checked by `tests/conventions/api_mirror/` and
+  `tests/conventions/routers/`, which hold the scanners. See [File shape](../../../AGENT.md#file-shape) and
+  [D586](../../specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md).
+- An endpoint without one tag, or with two (its router's and its decorator's), or a tag not in kebab case, on a router,
+  a decorator or `AppFactory.TAGS`, or an endpoint tag missing from `AppFactory.TAGS`. Checked by `tests/conventions/tags/`,
+  which holds the tag scanner. See [Layout](../../../AGENT.md#layout) and
+  [D586](../../specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md).
 - A Python file of `backend/`, `plugins/` or `sdk/` whose name ends in `_service`, `_repository`, `_store`, `_response`,
   `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, but for the files listed in
   `tests/conventions/helpers.py`, named after an entity whose own name ends in that word. Checked by
   `tests/conventions/file_names/`, which also checks that `listed_paths_missing` names real files and that a router is
-  `api/v1/<entity>/<entity>.py`, or `api/v1/<domain>/<entity>.py` in a folder grouped by domain, as
-  `api/v1/request/status.py` ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md))
+  `api/v1/<domain>/<entity>.py`, as `api/v1/spend/budget.py`, for the domain folders of
+  [D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md)
   ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)). See
   [File shape](../../../AGENT.md#file-shape).
 - A class outside `src/models/` that logs and does not take `logger: Optional[Logger] = None` as its last constructor

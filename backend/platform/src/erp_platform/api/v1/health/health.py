@@ -12,7 +12,7 @@ from erp_models.schema.health_status.health_status import HealthStatus
 from erp_platform.api.dependencies import get_health_service, get_logger
 from erp_platform.service.health.health import HealthService
 
-router = APIRouter(prefix="/v1/health", tags=["Health"])
+router = APIRouter(prefix="/v1/health", tags=["health"])
 
 
 @router.get("", status_code=status.HTTP_200_OK, response_model=HealthStatus)

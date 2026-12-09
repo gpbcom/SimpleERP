@@ -8,8 +8,8 @@ import pytest
 
 from erp_devops.service.copy.exceptions.copy_errors import SECopyRefreshFailedError, SECopyRunBoundToAnotherCompanyError
 from erp_devops.service.copy.masker import Masker
-from erp_devops.service.health_data_guard.utils.guard import HealthDataGuard
 from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
+from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.schema.responses.copy.summary.enums import CopyState

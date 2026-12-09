@@ -9,14 +9,18 @@ from fastapi import HTTPException, Request, status
 
 # First-party imports
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
+from erp_devops.service.agent.quality import QualityService
+from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.github.user.feature import UserFeatureService
 from erp_devops.service.github.user.ticket.ticket import UserTicketService
+from erp_devops.service.github.vulnerability_case import VulnerabilityCaseService
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.service.platform.health import HealthService
 from erp_devops.service.request.request import RequestService
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.service.spend.budget import BudgetService
+from erp_devops.service.spend.cost import CostService
 
 
 def get_logger(request: Request) -> Logger:
@@ -190,4 +194,64 @@ def get_request_vote_service(request: Request) -> RequestVoteService:
     logger = get_logger(request)
     logger.debug("Resolved the %s of the application.", "request_vote_service")
     service: RequestVoteService = request.app.state.request_vote_service
+    return service
+
+
+def get_copy_service(request: Request) -> CopyService:
+    """Return the service that masks, copies and reads the copies.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        CopyService: The copy service of the application.
+    """
+    logger = get_logger(request)
+    logger.debug("Resolved the %s of the application.", "copy_service")
+    service: CopyService = request.app.state.copy_service
+    return service
+
+
+def get_cost_service(request: Request) -> CostService:
+    """Return the service that records and reads the costs.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        CostService: The cost service of the application.
+    """
+    logger = get_logger(request)
+    logger.debug("Resolved the %s of the application.", "cost_service")
+    service: CostService = request.app.state.cost_service
+    return service
+
+
+def get_quality_service(request: Request) -> QualityService:
+    """Return the service that measures the quality of the agents.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        QualityService: The quality service of the application.
+    """
+    logger = get_logger(request)
+    logger.debug("Resolved the %s of the application.", "quality_service")
+    service: QualityService = request.app.state.quality_service
+    return service
+
+
+def get_vulnerability_case_service(request: Request) -> VulnerabilityCaseService:
+    """Return the service that handles the vulnerability cases.
+
+    Args:
+        request (Request): The request being answered.
+
+    Returns:
+        VulnerabilityCaseService: The vulnerability case service of the application.
+    """
+    logger = get_logger(request)
+    logger.debug("Resolved the %s of the application.", "vulnerability_case_service")
+    service: VulnerabilityCaseService = request.app.state.vulnerability_case_service
     return service

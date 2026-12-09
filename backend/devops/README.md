@@ -335,14 +335,20 @@ flowchart TD
    where the `get_*` providers of [`api/dependencies.py`](src/erp_devops/api/dependencies.py) hand them to the endpoints
    through `Depends`. The same module holds `get_company`, which reads the `X-SimpleERP-Company` header for the request
    status and request vote routers and refuses a missing or blank one with 403. It registers the problem handlers of [`api/exception_handlers/`](src/erp_devops/api/exception_handlers/)
-   and includes the routers of [`api/v1/`](src/erp_devops/api/v1/), one folder per resource, each with its own `/v1` prefix.
-3. **Async routers.** Every endpoint is an `async def` that makes one `await` on its service and holds no rule. The
-   routers are [`health`](src/erp_devops/api/v1/health/health.py), the request routers of
-   [`api/v1/request/`](src/erp_devops/api/v1/request/) ([`request.py`](src/erp_devops/api/v1/request/request.py),
+   and includes the routers of [`api/v1/`](src/erp_devops/api/v1/), one module-level `APIRouter` per resource, each at the
+   path of its service (D586).
+3. **Async routers.** Every endpoint is an `async def` that makes one `await` on its service and holds no rule. Each
+   router is a module-level `APIRouter` whose endpoints take their services from the `Depends` providers of
+   [`api/dependencies.py`](src/erp_devops/api/dependencies.py). The routers are [`audit`](src/erp_devops/api/v1/platform/audit.py)
+   and [`health`](src/erp_devops/api/v1/platform/health.py) of `platform/`, [`budget`](src/erp_devops/api/v1/spend/budget.py)
+   and [`cost`](src/erp_devops/api/v1/spend/cost.py) of `spend/`, [`devops_agent`](src/erp_devops/api/v1/agent/devops_agent.py)
+   and [`quality`](src/erp_devops/api/v1/agent/quality.py) of `agent/`, [`copy`](src/erp_devops/api/v1/copy/copy.py), the request
+   routers of [`api/v1/request/`](src/erp_devops/api/v1/request/) ([`request.py`](src/erp_devops/api/v1/request/request.py),
    [`status.py`](src/erp_devops/api/v1/request/status.py) and [`vote.py`](src/erp_devops/api/v1/request/vote.py)),
-   [`user_feature.py`](src/erp_devops/api/v1/user_feature/user_feature.py),
-   [`user_tickets.py`](src/erp_devops/api/v1/user_ticket/user_ticket.py) and the agent, budget, copy, cost, quality and
-   audit routers. An `SE` error propagates out of the endpoint: the
+   [`feature.py`](src/erp_devops/api/v1/github/user/feature.py), [`ticket.py`](src/erp_devops/api/v1/github/user/ticket/ticket.py)
+   and [`vulnerability_case.py`](src/erp_devops/api/v1/github/vulnerability_case.py). Each router has one kebab-case tag
+   (D586), among `audit`, `agent-runs`, `agent-rights`, `quality`, `health`, `intake-requests`, `vulnerability-cases`,
+   `request-votes`, `user-features`, `user-tickets`, `request-statuses`, `costs`, `budgets` and `copies`. An `SE` error propagates out of the endpoint: the
    [`ProblemHandler`](src/erp_devops/api/exception_handlers/problem.py) and the
    [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read_problem.py), extended by the
    `OperationProblemHandler`, turn each one into its problem answer.
@@ -453,8 +459,8 @@ flowchart LR
 A run gets its copy in six steps, then reads it through five tools. The copy is built from the company's source file,
 never written to, and the agent reaches it only through the MCP server of this service. The code of the copies is in
 [`service/copy/`](src/erp_devops/service/copy/), [`service/jobs/`](src/erp_devops/service/jobs/),
-[`service/copy/`](src/erp_devops/service/copy/), [`service/health_data_guard/`](src/erp_devops/service/health_data_guard/),
-[`storage/copy/`](src/erp_devops/storage/copy/), [`storage/copy/`](src/erp_devops/storage/copy/) and
+[`service/copy/`](src/erp_devops/service/copy/), [`service/platform/utils/`](src/erp_devops/service/platform/utils/),
+[`storage/copy/`](src/erp_devops/storage/copy/) and
 [`api/copy_mcp_server/`](src/erp_devops/api/copy_mcp_server/).
 
 ```mermaid
@@ -480,7 +486,7 @@ flowchart LR
    then builds a [`CopyRefreshJobFactory`](src/erp_devops/service/factories/copy_refresh_job.py) for it.
 2. **The profile and the health-data check.** The job reads the company's profile from the
    [`CompanySourceRepository`](src/erp_devops/storage/copy/company_source.py), which reads one JSON file per company
-   from `source_dir`. [`HealthDataGuard.allows`](src/erp_devops/service/health_data_guard/utils/guard.py) refuses a company
+   from `source_dir`. [`HealthDataGuard.allows`](src/erp_devops/service/platform/utils/guard.py) refuses a company
    whose sectors are unknown, and a company with a health sector while the path is not certified (`hds_certified_path`). A
    refused company gets a `held-for-person` record, and its snapshot is never read
    ([`CopyRefreshJob`](src/erp_devops/service/jobs/copy_refresh_job.py)). Before any of this, the job reads the run's existing
@@ -553,7 +559,7 @@ flowchart LR
 7. **Run admission.** `GET /v1/requests/{request_id}/run-admission?kind=` calls `BudgetService.admit()`, which answers
    `stopped` when the state is `reached` and `allowed` otherwise, in a `RunAdmission`. The turn limit of the kind is its own
    entry of `turn_limits`, else `default_turn_limit`, else none.
-8. **Quality.** `GET /v1/quality?from=&to=` ([`quality.py`](src/erp_devops/api/v1/quality/quality.py)) calls
+8. **Quality.** `GET /v1/quality?from=&to=` ([`quality.py`](src/erp_devops/api/v1/agent/quality.py)) calls
    `QualityService.create()`. It keeps the runs that started from `from`, included, to `to`, excluded, groups them by
    repository and request, and gives each request one evaluation case. The
    [`KpiCalculator`](src/erp_devops/service/agent/kpi_calculator.py) then computes one figure per KPI, overall and per
@@ -611,7 +617,7 @@ is refused when it is not due or was already sent. A case that is not exploited 
 
 #### Routes and rights
 
-[`VulnerabilityCaseRouter`](src/erp_devops/api/v1/vulnerability_case/vulnerability_case.py) serves the ten routes under
+[`router`](src/erp_devops/api/v1/github/vulnerability_case.py) of the vulnerability cases serves the ten routes under
 `/v1/vulnerability-cases`. The role is read from the `X-SimpleERP-Role` header by the
 [role guard](src/erp_devops/api/role_guard.py).
 
@@ -871,18 +877,13 @@ devops/
 │   │   ├── mounted_app/              # MountedApp, the base of the applications mounted on the service
 │   │   ├── tool_runner/              # ToolRunner: one call of a tool, within the caller's roles, through the application
 │   │   ├── exception_handlers/       # problem.py, read_problem.py, run_problem.py, operation_problem.py: SE errors as problem+json
-│   │   └── v1/                       # The routers of version 1, one folder per resource
-│   │       ├── resource.py           # The shared router of the resources
-│   │       ├── health/               # health.py: GET /v1/health
-│   │       ├── audit/                # audit.py: GET /v1/audit
-│   │       ├── budget/               # budget.py: the budgets, run admission and the notices
+│   │   └── v1/                       # The routers of version 1, one folder per service path (D586), each module an APIRouter
+│   │       ├── agent/                # devops_agent.py: the runs, the reads and the rights of the agents; quality.py: GET /v1/quality
 │   │       ├── copy/                 # copy.py: POST /v1/copies, its summary and its mcp-config
-│   │       ├── cost/                 # cost.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
-│   │       ├── devops_agent/         # devops_agent.py: the runs, the reads and the rights of the agents
-│   │       ├── quality/              # quality.py: GET /v1/quality
+│   │       ├── github/               # vulnerability_case.py: the vulnerability cases; user/feature.py and user/ticket/ticket.py: the USER features and tickets
+│   │       ├── platform/             # audit.py: GET /v1/audit; health.py: GET /v1/health
 │   │       ├── request/              # request.py: the bug or feature requests and their triage; status.py: the statuses, the notices, the comments, the rating and the factory offer; vote.py: the public declined list and the votes of a company
-│   │       ├── user_feature/         # user_feature.py: the USER features
-│   │       └── user_ticket/          # user_ticket.py: the USER tickets and their draft
+│   │       └── spend/                # budget.py: the budgets, run admission and the notices; cost.py: GET /v1/costs/requests and /v1/costs/requests/{request_id}
 │   ├── service/                      # The business rules, one folder per entity or domain, each with its SE errors in exceptions/
 │   │   ├── bases/                    # BaseService, PagedService (with its list helpers), UserIssueService and AuditingService: the bases of the services
 │   │   ├── agent/                    # DevOpsAgentService, EvaluationSetBuilder, KpiCalculator and Quality
@@ -890,9 +891,8 @@ devops/
 │   │   ├── exceptions/               # read_errors.py: the read errors shared by the services
 │   │   ├── factories/                # RunnableFactory (abstract) and CopyRefreshJobFactory (concrete)
 │   │   ├── github/user/              # UserFeatureService and UserTicketService, with the ticket in ticket/
-│   │   ├── health_data_guard/        # utils/guard.py: refuses the copy of a health-data company that is not certified
 │   │   ├── jobs/                     # CopyRefreshJob: the company-bound refresh of a copy
-│   │   ├── platform/                 # AuditService, ConfigurationService, HealthService and LogService, with their exceptions/
+│   │   ├── platform/                 # AuditService, ConfigurationService, HealthService and LogService, with their exceptions/; utils/guard.py: HealthDataGuard, which refuses the copy of a health-data company that is not certified
 │   │   ├── request/                  # RequestService, with its triage and its intake and screenshot errors, RequestStatusService and RequestVoteService
 │   │   ├── runnables/                # Runnable, AsyncRunnable and BaseRunnable: initialize, run, close
 │   │   └── spend/                    # BudgetService and CostService, with their exceptions/

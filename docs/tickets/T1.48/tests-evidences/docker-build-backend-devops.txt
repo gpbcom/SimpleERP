@@ -1,0 +1,449 @@
+$ docker build --build-arg OS_PACKAGES_REFRESH=2917870-1796833826733867591 -f backend/devops/Dockerfile -t erp-checks-2917870-backend-devops:scan .
+(cwd ., on the ticket's own files only)
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.50kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.4s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/python:3.13-slim
+#4 ...
+
+#5 [internal] load metadata for ghcr.io/astral-sh/uv:latest
+#5 DONE 0.5s
+
+#4 [internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 1.0s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
+#7 resolve ghcr.io/astral-sh/uv:latest@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af 0.0s done
+#7 DONE 0.0s
+
+#8 [build  1/18] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#8 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#8 CACHED
+
+#9 [internal] load build context
+#9 transferring context: 16.34MB 0.2s done
+#9 DONE 0.2s
+
+#10 [build  2/18] COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+#10 CACHED
+
+#11 [build  3/18] WORKDIR /repo
+#11 CACHED
+
+#12 [build  4/18] COPY .python-version pyproject.toml uv.lock ./
+#12 CACHED
+
+#13 [build  5/18] COPY sdk/pyproject.toml sdk/
+#13 CACHED
+
+#14 [runtime 2/6] RUN echo "Refreshing the OS packages (2917870-1796833826733867591)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10002 --no-create-home devops
+#14 0.166 Refreshing the OS packages (2917870-1796833826733867591).
+#14 ...
+
+#15 [build  6/18] COPY backend/models/ backend/models/
+#15 DONE 0.1s
+
+#14 [runtime 2/6] RUN echo "Refreshing the OS packages (2917870-1796833826733867591)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10002 --no-create-home devops
+#14 0.258 Hit:1 http://deb.debian.org/debian trixie InRelease
+#14 0.274 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#14 0.286 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#14 0.300 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+#14 ...
+
+#16 [build  7/18] COPY backend/shared/config/pyproject.toml backend/shared/config/
+#16 DONE 0.1s
+
+#17 [build  8/18] COPY backend/shared/context/pyproject.toml backend/shared/context/
+#17 DONE 0.1s
+
+#18 [build  9/18] COPY backend/shared/country-rules/pyproject.toml backend/shared/country-rules/
+#18 DONE 0.1s
+
+#19 [build 10/18] COPY backend/shared/entities/pyproject.toml backend/shared/entities/
+#19 DONE 0.1s
+
+#14 [runtime 2/6] RUN echo "Refreshing the OS packages (2917870-1796833826733867591)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10002 --no-create-home devops
+#14 0.503 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#14 0.513 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [328 kB]
+#14 ...
+
+#20 [build 11/18] COPY backend/shared/lifecycle/pyproject.toml backend/shared/lifecycle/
+#20 DONE 0.1s
+
+#21 [build 12/18] COPY backend/shared/logging/pyproject.toml backend/shared/logging/
+#21 DONE 0.1s
+
+#22 [build 13/18] COPY backend/shared/metering/pyproject.toml backend/shared/metering/
+#22 DONE 0.1s
+
+#23 [build 14/18] COPY backend/shared/outbox/pyproject.toml backend/shared/outbox/
+#23 DONE 0.1s
+
+#14 [runtime 2/6] RUN echo "Refreshing the OS packages (2917870-1796833826733867591)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10002 --no-create-home devops
+#14 ...
+
+#24 [build 15/18] COPY backend/shared/testing/pyproject.toml backend/shared/testing/
+#24 DONE 0.1s
+
+#25 [build 16/18] COPY backend/platform/pyproject.toml backend/platform/
+#25 DONE 0.1s
+
+#26 [build 17/18] COPY backend/devops/ backend/devops/
+#26 DONE 0.1s
+
+#14 [runtime 2/6] RUN echo "Refreshing the OS packages (2917870-1796833826733867591)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10002 --no-create-home devops
+#14 1.050 Fetched 10.1 MB in 1s (12.1 MB/s)
+#14 1.050 Reading package lists...
+#14 1.489 Reading package lists...
+#14 1.997 Building dependency tree...#14 ...
+
+#27 [build 18/18] RUN uv sync --locked --no-dev --package devops --no-editable
+#27 0.339 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3.13
+#27 0.340 Creating virtual environment at: /opt/venv
+#27 0.355 Resolved 69 packages in 7ms
+#27 0.364    Building erp-models @ file:///repo/backend/models
+#27 0.365    Building devops @ file:///repo/backend/devops
+#27 0.421       Built devops @ file:///repo/backend/devops
+#27 0.455       Built erp-models @ file:///repo/backend/models
+#27 0.520 Downloading cryptography (4.5MiB)
+#27 0.520 Downloading pillow (6.8MiB)
+#27 0.520 Downloading pydantic-core (2.2MiB)
+#27 0.709  Downloaded pydantic-core
+#27 0.786  Downloaded cryptography
+#27 0.818  Downloaded pillow
+#27 0.818 Prepared 38 packages in 460ms
+#27 0.864 Installed 38 packages in 45ms
+#27 1.162 Bytecode compiled 1756 files in 298ms
+#27 1.162  + annotated-doc==0.0.7
+#27 1.162  + annotated-types==0.8.0
+#27 1.162  + anyio==4.16.0
+#27 1.162  + attrs==26.1.0
+#27 1.162  + certifi==2026.11.20
+#27 1.162  + cffi==2.1.1
+#27 1.162  + click==8.5.1
+#27 1.162  + colorlog==6.12.0
+#27 1.162  + cryptography==50.0.2
+#27 1.162  + devops==0.1.0 (from file:///repo/backend/devops)
+#27 1.162  + erp-models==0.1.0 (from file:///repo/backend/models)
+#27 1.162  + fastapi==0.165.1
+#27 1.162  + h11==0.16.0
+#27 1.162  + httpcore==1.0.9
+#27 1.162  + httpcore2==2.18.0
+#27 1.162  + httpx==0.29.0
+#27 1.162  + httpx2==2.18.0
+#27 1.162  + idna==3.20
+#27 1.162  + jsonschema==4.26.0
+#27 1.162  + jsonschema-specifications==2025.9.1
+#27 1.162  + mcp==2.3.0
+#27 1.162  + mcp-types==2.3.0
+#27 1.162  + opentelemetry-api==1.45.2
+#27 1.162  + pillow==13.0.0
+#27 1.162  + pycparser==3.12
+#27 1.162  + pydantic==2.14.4
+#27 1.162  + pydantic-core==2.50.5
+#27 1.162  + pyjwt==2.15.1
+#27 1.162  + python-multipart==0.0.34
+#27 1.162  + pyyaml==6.0.4
+#27 1.162  + referencing==0.37.0
+#27 1.162  + rpds-py==2026.9.1
+#27 1.162  + sse-starlette==3.7.1
+#27 1.162  + starlette==1.10.0
+#27 1.162  + truststore==0.10.5
+#27 1.162  + typing-extensions==4.16.0
+#27 1.162  + typing-inspection==0.4.5
+#27 1.162  + uvicorn==0.55.0
+#27 DONE 1.2s
+
+#14 [runtime 2/6] RUN echo "Refreshing the OS packages (2917870-1796833826733867591)."     && apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*     && python -m pip uninstall -y pip     && useradd --system --uid 10002 --no-create-home devops
+#14 1.997 Building dependency tree...
+#14 2.253 Reading state information...
+#14 2.295 Calculating upgrade...
+#14 2.518 The following packages will be upgraded:
+#14 2.518   libc-bin libc6 libssl3t64 libzstd1 login.defs openssl
+#14 2.518   openssl-provider-legacy passwd
+#14 2.567 8 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+#14 2.567 Need to get 9534 kB of archives.
+#14 2.567 After this operation, 16.4 kB of additional disk space will be used.
+#14 2.567 Get:1 http://deb.debian.org/debian-security trixie-security/main amd64 libc6 amd64 2.41-12+deb13u6 [2853 kB]
+#14 2.676 Get:2 http://deb.debian.org/debian-security trixie-security/main amd64 libc-bin amd64 2.41-12+deb13u6 [640 kB]
+#14 2.690 Get:3 http://deb.debian.org/debian-security trixie-security/main amd64 login.defs all 1:4.17.4-2+deb13u1 [186 kB]
+#14 2.691 Get:4 http://deb.debian.org/debian-security trixie-security/main amd64 passwd amd64 1:4.17.4-2+deb13u1 [1228 kB]
+#14 2.722 Get:5 http://deb.debian.org/debian-security trixie-security/main amd64 openssl-provider-legacy amd64 3.5.10-1~deb13u1 [326 kB]
+#14 2.729 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 libzstd1 amd64 1.5.7+dfsg-1+deb13u1 [304 kB]
+#14 2.733 Get:7 http://deb.debian.org/debian-security trixie-security/main amd64 libssl3t64 amd64 3.5.10-1~deb13u1 [2472 kB]
+#14 2.786 Get:8 http://deb.debian.org/debian-security trixie-security/main amd64 openssl amd64 3.5.10-1~deb13u1 [1524 kB]
+#14 2.908 debconf: unable to initialize frontend: Dialog
+#14 2.908 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#14 2.908 debconf: falling back to frontend: Readline
+#14 2.908 debconf: unable to initialize frontend: Readline
+#14 2.908 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 8.)
+#14 2.908 debconf: falling back to frontend: Teletype
+#14 2.913 debconf: unable to initialize frontend: Teletype
+#14 2.913 debconf: (This frontend requires a controlling tty.)
+#14 2.913 debconf: falling back to frontend: Noninteractive
+#14 3.330 Preconfiguring packages ...
+#14 3.376 Fetched 9534 kB in 0s (35.3 MB/s)
+#14 3.417 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 3.426 Preparing to unpack .../libc6_2.41-12+deb13u6_amd64.deb ...
+#14 3.494 debconf: unable to initialize frontend: Dialog
+#14 3.494 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#14 3.494 debconf: falling back to frontend: Readline
+#14 3.494 debconf: unable to initialize frontend: Readline
+#14 3.494 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#14 3.494 debconf: falling back to frontend: Teletype
+#14 3.498 debconf: unable to initialize frontend: Teletype
+#14 3.498 debconf: (This frontend requires a controlling tty.)
+#14 3.498 debconf: falling back to frontend: Noninteractive
+#14 3.537 Unpacking libc6:amd64 (2.41-12+deb13u6) over (2.41-12+deb13u5) ...
+#14 4.275 Setting up libc6:amd64 (2.41-12+deb13u6) ...
+#14 4.330 debconf: unable to initialize frontend: Dialog
+#14 4.330 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#14 4.330 debconf: falling back to frontend: Readline
+#14 4.330 debconf: unable to initialize frontend: Readline
+#14 4.330 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#14 4.330 debconf: falling back to frontend: Teletype
+#14 4.334 debconf: unable to initialize frontend: Teletype
+#14 4.334 debconf: (This frontend requires a controlling tty.)
+#14 4.334 debconf: falling back to frontend: Noninteractive
+#14 4.392 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 4.394 Preparing to unpack .../libc-bin_2.41-12+deb13u6_amd64.deb ...
+#14 4.408 Unpacking libc-bin (2.41-12+deb13u6) over (2.41-12+deb13u5) ...
+#14 4.528 Setting up libc-bin (2.41-12+deb13u6) ...
+#14 4.612 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 4.616 Preparing to unpack .../login.defs_1%3a4.17.4-2+deb13u1_all.deb ...
+#14 4.630 Unpacking login.defs (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+#14 4.675 Setting up login.defs (1:4.17.4-2+deb13u1) ...
+#14 4.732 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 4.736 Preparing to unpack .../passwd_1%3a4.17.4-2+deb13u1_amd64.deb ...
+#14 4.760 Unpacking passwd (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+#14 4.881 Setting up passwd (1:4.17.4-2+deb13u1) ...
+#14 4.958 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 4.960 Preparing to unpack .../openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb ...
+#14 4.974 Unpacking openssl-provider-legacy (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#14 5.021 Setting up openssl-provider-legacy (3.5.10-1~deb13u1) ...
+#14 5.064 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 5.068 Preparing to unpack .../libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb ...
+#14 5.087 Unpacking libzstd1:amd64 (1.5.7+dfsg-1+deb13u1) over (1.5.7+dfsg-1) ...
+#14 5.145 Setting up libzstd1:amd64 (1.5.7+dfsg-1+deb13u1) ...
+#14 5.192 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 5.193 Preparing to unpack .../libssl3t64_3.5.10-1~deb13u1_amd64.deb ...
+#14 5.207 Unpacking libssl3t64:amd64 (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#14 5.331 Setting up libssl3t64:amd64 (3.5.10-1~deb13u1) ...
+#14 5.372 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 5657 files and directories currently installed.)
+#14 5.375 Preparing to unpack .../openssl_3.5.10-1~deb13u1_amd64.deb ...
+#14 5.390 Unpacking openssl (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#14 5.467 Setting up openssl (3.5.10-1~deb13u1) ...
+#14 5.487 Processing triggers for libc-bin (2.41-12+deb13u6) ...
+#14 6.354 Found existing installation: pip 26.2.2
+#14 6.378 Uninstalling pip-26.2.2:
+#14 6.473   Successfully uninstalled pip-26.2.2
+#14 6.482 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#14 6.535 useradd warning: devops's uid 10002 is greater than SYS_UID_MAX 999
+#14 DONE 6.6s
+
+#28 [runtime 3/6] COPY --from=build /opt/venv /opt/venv
+#28 DONE 0.3s
+
+#29 [runtime 4/6] WORKDIR /app
+#29 DONE 0.1s
+
+#30 [runtime 5/6] COPY backend/devops/conf/ conf/
+#30 DONE 0.1s
+
+#31 [runtime 6/6] RUN mkdir -p logs && chown devops /app/logs
+#31 DONE 0.2s
+
+#32 exporting to image
+#32 exporting layers
+#32 exporting layers 2.1s done
+#32 exporting manifest sha256:9f3f1e24733e1b723e34de2c949ed9104ff4d9c657ca0572046699c1aca6c5d4 0.0s done
+#32 exporting config sha256:63b77ede9dba71e89a8ce3268052cee9bca59eacef7e08855000019f7aa12968 0.0s done
+#32 exporting attestation manifest sha256:c6e25f6e658a197d3d285e0d78bf7d97322e3e3c6d3e47ad4a35afbc078b1d15 0.0s done
+#32 exporting manifest list sha256:2f88142371c319c1ddcdd227437c79759e69102f0308446db13752b0288d6c4b 0.0s done
+#32 naming to docker.io/library/erp-checks-2917870-backend-devops:scan done
+#32 unpacking to docker.io/library/erp-checks-2917870-backend-devops:scan
+#32 unpacking to docker.io/library/erp-checks-2917870-backend-devops:scan 0.8s done
+#32 DONE 3.0s

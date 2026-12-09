@@ -25,9 +25,12 @@ class TestDomainLayout:
         return []
 
     def test_the_health_data_guard_is_in_its_utils_folder(self) -> None:
-        guard = self.SERVICE / "health_data_guard/utils/guard.py"
+        guard = self.SERVICE / "platform/utils/guard.py"
         assert guard.is_file()
         assert "HealthDataGuard" in self.class_names(guard)
+
+    def test_the_health_data_guard_folder_is_gone(self) -> None:
+        assert not (self.SERVICE / "health_data_guard").exists()
 
     def test_the_health_data_guard_has_left_its_old_file(self) -> None:
         assert not (self.SERVICE / "health_data_guard/health_data_guard.py").exists()

@@ -38,8 +38,8 @@ flowchart LR
 - The folders of `service/` and `storage/` are grouped by domain, and a file is named after its entity without its
   folders' prefix: `service/github/user/ticket/ticket.py` holds the USER ticket, and `service/request/triage.py` holds
   the triage of a request ([D582](../../specs/06-decisions/technical/d582-folders-grouped-by-domain.md)).
-- No file name ends in a kind word: `api/app.py` holds `AppFactory`, `api/v1/budget/budget.py` holds the router of the
-  budget, and `api/exception_handlers/run_problem.py` holds `RunProblemHandler`
+- No file name ends in a kind word: `api/app.py` holds `AppFactory`, `api/v1/spend/budget.py` holds the router of the
+  budget, which mirrors `service/spend/budget.py`, and `api/exception_handlers/run_problem.py` holds `RunProblemHandler`
   ([D584](../../specs/06-decisions/technical/d584-no-kind-suffix-in-file-names.md)).
 - Each entity folder holds nothing else but its `exceptions/`. `service/exceptions/` and `storage/exceptions/` hold the
   error families several entities share, and `service/factories/` and `service/jobs/` hold the runnables. A service

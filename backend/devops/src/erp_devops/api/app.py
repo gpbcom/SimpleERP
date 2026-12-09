@@ -17,19 +17,19 @@ from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
 from erp_devops.api.lifespan import AppLifespan
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
-from erp_devops.api.v1.audit.audit import router as audit_router
-from erp_devops.api.v1.budget.budget import BudgetsRouter
-from erp_devops.api.v1.copy.copy import CopiesRouter
-from erp_devops.api.v1.cost.cost import CostsRouter
-from erp_devops.api.v1.devops_agent.devops_agent import router as devops_agent_router
-from erp_devops.api.v1.health.health import router as health_router
-from erp_devops.api.v1.quality.quality import QualityRouter
+from erp_devops.api.v1.agent.devops_agent import router as devops_agent_router
+from erp_devops.api.v1.agent.quality import router as quality_router
+from erp_devops.api.v1.copy.copy import router as copies_router
+from erp_devops.api.v1.github.user.feature import router as user_features_router
+from erp_devops.api.v1.github.user.ticket.ticket import router as user_tickets_router
+from erp_devops.api.v1.github.vulnerability_case import router as vulnerability_cases_router
+from erp_devops.api.v1.platform.audit import router as audit_router
+from erp_devops.api.v1.platform.health import router as health_router
 from erp_devops.api.v1.request.request import router as requests_router
 from erp_devops.api.v1.request.status import router as status_router
 from erp_devops.api.v1.request.vote import router as vote_router
-from erp_devops.api.v1.user_feature.user_feature import router as user_features_router
-from erp_devops.api.v1.user_ticket.user_ticket import router as user_tickets_router
-from erp_devops.api.v1.vulnerability_case.vulnerability_case import VulnerabilityCaseRouter
+from erp_devops.api.v1.spend.budget import router as budgets_router
+from erp_devops.api.v1.spend.cost import router as costs_router
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.service.copy.copy import CopyService
@@ -74,6 +74,9 @@ class AppFactory:
           never listens.
         - The services are built once, here, and stored on ``app.state``: the providers of
           ``api/dependencies.py`` hand them to the endpoints of ``api/v1/``.
+        - The copy, cost, quality and vulnerability-case services are built once and stored on ``app.state`` too.
+          The copy service is shared with the copy MCP server, and the vulnerability-case service with the deadline
+          alert job. **No router class is built**: each module of ``api/v1/`` holds a module-level ``router``.
         - The status and vote services are stored on ``app.state`` like the others, the vote service built on the
           status service.
         - **The lifespan is set on the router after every router is included**, because ``include_router`` wraps it
@@ -98,20 +101,20 @@ class AppFactory:
     A2A_PATH: ClassVar[str] = "/a2a"
     SERVICE_ROOT: ClassVar[Path] = Path(__file__).resolve().parents[3]
     TAGS: ClassVar[List[Dict[str, str]]] = [
-        {"name": "Health", "description": "Whether the service is alive."},
-        {"name": "Intake requests", "description": "The bug or feature requests of the customers (E-F25-01)."},
-        {"name": "User features", "description": "The USER features filed on GitHub (E-F25-02)."},
-        {"name": "User tickets", "description": "The USER tickets filed on GitHub and their draft (E-F25-03)."},
-        {"name": "Agent runs", "description": "The runs of the agents and the reads they ask (BR-F25-11)."},
+        {"name": "health", "description": "Whether the service is alive."},
+        {"name": "intake-requests", "description": "The bug or feature requests of the customers (E-F25-01)."},
+        {"name": "user-features", "description": "The USER features filed on GitHub (E-F25-02)."},
+        {"name": "user-tickets", "description": "The USER tickets filed on GitHub and their draft (E-F25-03)."},
+        {"name": "agent-runs", "description": "The runs of the agents and the reads they ask (BR-F25-11)."},
         {"name": "agent-rights", "description": "The rights of the agents (UC-F25-17)."},
-        {"name": "Audit", "description": "The audit trail of the agents (UC-F25-17)."},
-        {"name": "Copies", "description": "The masked copies of a company for a run (D442, BR-F25-04)."},
-        {"name": "Costs", "description": "What the requests cost the agents (UC-F25-18)."},
-        {"name": "Budgets", "description": "The budgets of the requests, run admission and notices (D398)."},
-        {"name": "Quality", "description": "The quality of the agents' work (UC-F25-19)."},
-        {"name": "Request statuses", "description": "Where the requests stand, their notices and the factory offer."},
-        {"name": "Request votes", "description": "The declined requests that stay public as votes (UC-F25-24)."},
-        {"name": "Vulnerability cases", "description": "The vulnerability cases handled under the CRA (UC-F25-22)."},
+        {"name": "audit", "description": "The audit trail of the agents (UC-F25-17)."},
+        {"name": "copies", "description": "The masked copies of a company for a run (D442, BR-F25-04)."},
+        {"name": "costs", "description": "What the requests cost the agents (UC-F25-18)."},
+        {"name": "budgets", "description": "The budgets of the requests, run admission and notices (D398)."},
+        {"name": "quality", "description": "The quality of the agents' work (UC-F25-19)."},
+        {"name": "request-statuses", "description": "Where the requests stand, their notices and the factory offer."},
+        {"name": "request-votes", "description": "The declined requests that stay public as votes (UC-F25-24)."},
+        {"name": "vulnerability-cases", "description": "The vulnerability cases handled under the CRA (UC-F25-22)."},
     ]
 
     def __init__(self, config: DevOpsConfig, logger: Optional[Logger] = None) -> None:
@@ -210,6 +213,16 @@ class AppFactory:
         application.state.devops_agent_service = DevOpsAgentService(store)
         budget_service = BudgetService(self.config.budgets, store)
         application.state.budget_service = budget_service
+        application.state.copy_service = copy_service
+        application.state.cost_service = CostService(store)
+        application.state.quality_service = QualityService(self.config.quality, store)
+        application.state.vulnerability_case_service = cases
+        request_status = self.config.request_status.model_copy(
+            update={"notice_catalog_path": str(self._locate(Path(self.config.request_status.notice_catalog_path)))}
+        )
+        statuses = RequestStatusService(request_status, intake)
+        application.state.request_status_service = statuses
+        application.state.request_vote_service = RequestVoteService(request_status, intake, statuses=statuses)
         routers = (
             health_router,
             requests_router,
@@ -217,22 +230,16 @@ class AppFactory:
             user_tickets_router,
             devops_agent_router,
             audit_router,
+            copies_router,
+            costs_router,
+            budgets_router,
+            quality_router,
+            status_router,
+            vote_router,
+            vulnerability_cases_router,
         )
         for router in routers:
             application.include_router(router)
-        application.include_router(CopiesRouter(copy_service).router)
-        application.include_router(CostsRouter(CostService(store)).router)
-        application.include_router(BudgetsRouter(budget_service).router)
-        application.include_router(QualityRouter(QualityService(self.config.quality, store)).router)
-        request_status = self.config.request_status.model_copy(
-            update={"notice_catalog_path": str(self._locate(Path(self.config.request_status.notice_catalog_path)))}
-        )
-        statuses = RequestStatusService(request_status, intake)
-        application.state.request_status_service = statuses
-        application.state.request_vote_service = RequestVoteService(request_status, intake, statuses=statuses)
-        application.include_router(status_router)
-        application.include_router(vote_router)
-        application.include_router(VulnerabilityCaseRouter(cases).router)
         catalog = AssistantToolCatalog.load(sanitiser_path.parent / self.ASSISTANT_TOOLS_FILE)
         runner = ToolRunner(application, catalog)
         assistant_server = AssistantMcpServer(runner)
@@ -244,7 +251,7 @@ class AppFactory:
         self.logger.info(
             "Built the application with %d routers, the MCP server of the copies, the assistant MCP server and the "
             "A2A agent.",
-            len(routers) + 7,
+            len(routers),
         )
         return application
 

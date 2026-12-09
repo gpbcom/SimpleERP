@@ -20,7 +20,7 @@ from erp_models.schema.requests.request.vote_casting.vote_casting import VoteCas
 from erp_models.schema.requests.request.vote_query.vote_query import RequestVoteQuery
 from erp_models.schema.responses.request.vote_page.vote_page import RequestVotePage
 
-router = APIRouter(prefix="/v1/request-votes", tags=["Request votes"])
+router = APIRouter(prefix="/v1/request-votes", tags=["request-votes"])
 
 
 @router.get(

@@ -69,7 +69,7 @@ class AppFactory:
     LOGGER_PATH: ClassVar[str] = "conf/logger.yaml"
     ENV_PREFIX: ClassVar[str] = "erp"
     REFUSAL_CODES_FILE: ClassVar[str] = "refusal-codes.yaml"
-    TAGS: ClassVar[List[Dict[str, str]]] = [{"name": "Health", "description": "Whether the service is alive."}]
+    TAGS: ClassVar[List[Dict[str, str]]] = [{"name": "health", "description": "Whether the service is alive."}]
 
     def __init__(self, config: PlatformConfig, logger: Optional[Logger] = None) -> None:
         """Keep the configuration.

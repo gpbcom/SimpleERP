@@ -13,7 +13,7 @@ from erp_devops.service.bases.base import BaseService
 from erp_devops.service.copy.exceptions import SECopyNotFoundError, SECopyReadRefusedError
 from erp_devops.service.copy.masker import Masker
 from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
-from erp_devops.service.health_data_guard.utils.guard import HealthDataGuard
+from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.base.no_payload import NoPayload

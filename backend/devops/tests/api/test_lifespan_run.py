@@ -16,7 +16,7 @@ from erp_devops.service.copy.copy import CopyService
 from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
 from erp_models.schema.requests.github.vulnerability_case.change import VulnerabilityCaseChange
 from erp_models.schema.requests.github.vulnerability_case.creation import VulnerabilityCaseCreation
-from tests.api.v1.vulnerability_case.vulnerability_case.helpers import RecordingAdvisories, build_service
+from tests.api.v1.github.vulnerability_case.helpers import RecordingAdvisories, build_service
 from tests.service.jobs.recording_vulnerability_deadline_alert_job import RecordingJob
 
 

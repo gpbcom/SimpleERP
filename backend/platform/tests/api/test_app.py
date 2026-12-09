@@ -92,6 +92,16 @@ class TestAppFactory:
         assert all(path.startswith("/v1/") for path in paths)
         assert all(operation["tags"] for operations in paths.values() for operation in operations.values())
 
+    def test_the_application_has_one_kebab_case_tag(self) -> None:
+        assert AppFactory.TAGS == [{"name": "health", "description": "Whether the service is alive."}]
+
+    def test_every_operation_carries_exactly_the_tag_health(self) -> None:
+        paths = self.app().openapi()["paths"]
+        assert paths
+        assert all(
+            operation["tags"] == ["health"] for operations in paths.values() for operation in operations.values()
+        )
+
     def test_the_services_are_built_once_and_stored_on_the_state(self) -> None:
         application = self.app()
         assert application.state.logger is not None
