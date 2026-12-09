@@ -248,15 +248,25 @@ class TicketsCommand(HarnessCommand):
             refs (List[str]): The references of the group.
 
         Returns:
-            int: 0, or 1 when a plan failed its check and was left awaiting approval.
+            int: 0, or 1 when a plan failed its check, is still being written or does not exist yet.
+
+        Notes:
+            - Every ticket of the group not done gets one line: approved now, already approved, or why not (L-85).
         """
         self.logger.debug("Approve: main %s, %d refs.", main, len(refs))
         failed = 0
-        for ticket in self.approvals.awaiting(main, self.groups.resolve(main, refs)):
+        awaiting, others = self.approvals.split(main, self.groups.resolve(main, refs))
+        for ticket in awaiting:
             self._flush_notes()
             line = self.approvals.approve(main, ticket)
             failed += line.startswith("❌")
             print(line)
+        for row in others:
+            line = self.approvals.left_line(row)
+            if line:
+                self.logger.info("%s was not approved now: %s.", row.ticket, row.state)
+                failed += not line.startswith("✅")
+                print(line)
         self._flush_notes()
         return 1 if failed else 0
 

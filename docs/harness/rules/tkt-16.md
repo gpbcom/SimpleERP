@@ -13,6 +13,8 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   - every prerequisite of the ticket in `docs/specs/00-vision/roadmap/phases/gantt/ticket-graph.json` is **done**: merged on
     `origin/develop` (its `EXPLAIN.md` is there), or committed on `feature/tickets` (finished, its pull request open),
     since the shared branch already holds its code;
+  - no `ticket-plan` run is writing the ticket's plan again (L-86): the run rewrites `PLAN.md` only at its Write step,
+    so until it ends the old approved plan would start, and the new one still needs the person's approval (TKT-3);
   - no open ticket changes one of the same areas: **area lock**, which keeps two tickets of the same checkout from
     changing the same files. An area is a folder of the layout (`backend/services/<service>`, or `backend/<service>`
     holding a `Dockerfile` in the layout of D576, both found while the services move, `backend/shared/<lib>`,

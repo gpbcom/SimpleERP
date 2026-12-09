@@ -1006,6 +1006,11 @@
         "kind": "test",
         "path": "tests/harness/check_touched/runs/test_check_touched_worktree.py",
         "what": "the stop hook holds a heavy-work slot while its checks run"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/group/test_live_plan_runs.py",
+        "what": "the start rule refuses a ticket whose ticket-plan run writes its plan again (L-86)"
       }
     ],
     "TKT-17": [
@@ -1204,6 +1209,11 @@
         "kind": "test",
         "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_pilots.py",
         "what": "one pilot per kind of new area, the ticket that can start first; an area an earlier phase built needs none; a kind merged once is rehearsed"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/tickets/group/test_live_plan_runs.py",
+        "what": "approve says why for every ticket it leaves, approves once the plan run returned its last step, and a ticket planned again is plan being written, never startable, keeping the watch going (L-85, L-86)"
       }
     ],
     "TKT-21": [
