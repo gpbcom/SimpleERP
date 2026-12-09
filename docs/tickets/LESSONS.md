@@ -79,6 +79,7 @@ happened, so that each problem is closed once and never met twice
 | [L-77](#l-77) | 2026-12-08 | A runner step ran in the folder its session was left in | 🟢 Closed |
 | [L-78](#l-78) | 2026-12-08 | finish promised a rebase on origin/develop that no code did | 🟢 Closed |
 | [L-79](#l-79) | 2026-12-09 | approve skipped the changed plan of a stopped ticket | 🟢 Closed |
+| [L-80](#l-80) | 2026-12-09 | an unfinished agent was said to be most often out of context, when its maxTurns limit ends it the same way | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -863,3 +864,17 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** awaiting also keeps a stopped ticket whose plan_state is planned.
 - **Test:** `tests/harness/tickets/test_groups.py`
 - **Rule:** [TKT-20](../../.claude/rules/tickets.md#tkt-20)
+
+### <a id="l-80"></a>L-80: an unfinished agent was said to be most often out of context, when its maxTurns limit ends it the same way
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 3) read the L-62 retry prompt and stop of
+  ticket-run.js. Both said an agent that ended without its result was most often out of context. Every agent file sets
+  maxTurns, which ends a run the same way, and nothing measured which cause is the usual one.
+- **Cause:** L-62 was written from one T1.46 fixer that ran out of context. The text took that one cause for the likely
+  one, so a run stopped at its turn limit sent the person to split a task that only needed more turns.
+- **Fix:** The fixer's retry prompt says out of context or at its turn limit, and the stop says out of context or at its
+  maxTurns limit, its transcript saying which.
+- **Test:** `tests/harness/workflows/unfinished/test_unfinished_workers.py`
+- **Rule:** [TKT-11](../../.claude/rules/tickets.md#tkt-11)

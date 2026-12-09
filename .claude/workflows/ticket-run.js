@@ -297,8 +297,8 @@ function workerPrompt(t, extra) {
     `after each coherent batch of changes, not only at the end: it replaces your last hand-off, and an attempt that ends early keeps its work (L-62). ` +
     `Last, run it again after your last change, and report your decisions (choice, alternatives, trade-off, file:line) for IMPLEMENTATION.md.`
 }
-// L-62: a worker or a fixer whose agent ends without its structured result (out of context, after the runtime's nudge)
-// throws in the Workflow runtime, and the whole run failed with it. It is a task that did not finish: its result is
+// L-62: a worker or a fixer whose agent ends without its structured result (out of context, or at its maxTurns limit,
+// after the runtime's nudge, L-80) throws in the Workflow runtime, and the whole run failed with it. It is a task that did not finish: its result is
 // null, its note says so, and the retries take it as any other unfinished task, continuing from its last hand-off.
 const UNFINISHED = 'ended without its result'
 async function workerAgent(prompt, opts) {
@@ -618,7 +618,7 @@ async function finishFixers(groups, results, label) {
   log(`${label}: ${ids.join(', ')} ${UNFINISHED}, retried once from the last hand-off (L-62)`)
   note(`${label}: ${ids.join(', ')} ${UNFINISHED}, retried once from the last hand-off`, 'workers', '🔁')
   const again = await runFixers(groups.filter(g => ids.includes(g.task.id)), label,
-    `An earlier attempt of this fix ${UNFINISHED} (most often out of context): its work is carried into your worktree by start. ` +
+    `An earlier attempt of this fix ${UNFINISHED} (out of context or at its turn limit): its work is carried into your worktree by start. ` +
     'Finish it, re-checking rather than redoing it, and hand off after each coherent batch of changes.')
   for (const r of again.filter(x => !x.result)) {
     stalled.push({ task: r.task.id, label })
@@ -723,7 +723,7 @@ async function runFixers(groups, label, extra) {
 // last hand-off, which the next run continues from (TKT-11).
 function stalledOf(where, ids, others) {
   return {
-    stopped: `${where}: ${ids.join(', ')} ${UNFINISHED} on its retry too, its agent stopping before it reported (most often out of context)` +
+    stopped: `${where}: ${ids.join(', ')} ${UNFINISHED} on its retry too, its agent stopping before it reported (out of context or at its maxTurns limit; its transcript says which)` +
       (others.length ? `. Also ${others.join(', ')} not done after one retry` : '') + '.',
     next: `The work of ${ids.join(', ')} is kept in its last hand-off (python3 .claude/scripts/tickets/ticket_tree.py start --task <id> carries it into the next attempt). ` +
       `Run /ticket-run ${ID} again to continue it (TKT-11); if it runs out again, have the person split the task in ${HOME}/docs/tickets/${ID}/PLAN.md. ` +

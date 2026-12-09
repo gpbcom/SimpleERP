@@ -665,7 +665,7 @@
       {
         "kind": "workflow",
         "path": ".claude/workflows/ticket-run.js",
-        "what": "a worker or fixer whose agent ends without its result is a task not finished, retried once from its last hand-off; a retry that ends the same way stops the run with stopped and next, never an exception; every worker starts with --task and hands off after each coherent batch; mergeTasks sorts a fix task's tasks in plan order, so its FIX ID is stable (L-62)"
+        "what": "a worker or fixer whose agent ends without its result is a task not finished, retried once from its last hand-off; a retry that ends the same way stops the run with stopped and next, never an exception; the retry prompt and the stop name both causes, out of context or the maxTurns limit (L-80); every worker starts with --task and hands off after each coherent batch; mergeTasks sorts a fix task's tasks in plan order, so its FIX ID is stable (L-62)"
       },
       {
         "kind": "test",
@@ -675,7 +675,7 @@
       {
         "kind": "test",
         "path": "tests/harness/workflows/unfinished/test_unfinished_workers.py",
-        "what": "a wave worker or a fixer that ends without its result is retried once, in the same round for a fixer, and the run goes on; a second end stops the run with stopped and next before the next verifier; every worker starts with --task and hands off after each batch (L-62); the same owners named in another order make the same FIX ID"
+        "what": "a wave worker or a fixer that ends without its result is retried once, in the same round for a fixer, and the run goes on; a second end stops the run with stopped and next before the next verifier; the fixer's retry prompt and the stop name the turn limit beside the context (L-80); every worker starts with --task and hands off after each batch (L-62); the same owners named in another order make the same FIX ID"
       }
     ],
     "TKT-12": [
