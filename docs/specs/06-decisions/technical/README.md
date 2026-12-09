@@ -48,3 +48,4 @@ The decisions of this theme, in number order.
 | 📜 | D582 | [Folders grouped by domain in the service, storage and models layers](d582-folders-grouped-by-domain.md) | ✅ |
 | 📜 | D583 | [Hyphens, not underscores, in values and file names](d583-hyphens-not-underscores-in-values-and-file-names.md) | ✅ |
 | 📜 | D584 | [No kind suffix in file names, in every layer](d584-no-kind-suffix-in-file-names.md) | ✅ |
+| 📜 | D585 | [Every endpoint follows the FastAPI standard, and a router class lives in `api/v1/routers/`](d585-endpoints-follow-the-fastapi-standard.md) | ✅ |

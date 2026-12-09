@@ -62,6 +62,11 @@ service and repository is built the way the `devops` service's are, as that page
   middlewares and the exception handlers, and `api/app.py`. `AppFactory.create()`, a `@classmethod` that
   takes no argument, reads `conf/app.yaml` in the working folder, configures logging from `conf/logger.yaml` and
   returns the `FastAPI` application.
+- **Every endpoint follows the FastAPI standard**
+  ([D585](docs/specs/06-decisions/technical/d585-endpoints-follow-the-fastapi-standard.md)), as
+  `api/v1/devops_agent/devops_agent.py`: a module-level `APIRouter`, decorated `async def` endpoints, and `Depends`
+  providers of `api/dependencies.py`. A `ResourceRouter` subclass is only in `api/v1/routers/`, when it cannot be
+  converted.
 - uvicorn serves it, in the image and on a laptop:
   `uvicorn --factory <service_pkg>.api.app:AppFactory.create --host <host> --port <port>`. The address and the
   port are uvicorn's options, never the service's configuration.
@@ -177,13 +182,8 @@ the HTML report on failure; (5) publish the images tagged with the commit SHA, f
 ## Rules a test enforces
 
 `tests/conventions/` and the other tests fail on the rules listed in
-[the rules a test enforces](docs/technical/architecture/conventions.md), which holds every one with its links. Three of
-them judge the service packages and their entity folders: `tests/conventions/service_packages/` (only the layers
-`api`, `service`, `storage` and `utils`), `tests/conventions/service_entities/` (one entity per folder under `service/`
-and `storage/`), `tests/conventions/entity_folders/` (entity folders named in the singular, grouped by domain), and
-`tests/conventions/file_names/` (no kind suffix, and routers named `api/v1/<entity>/<entity>.py`, or `api/v1/<domain>/<entity>.py` in a folder
-grouped by domain). The values, codes and
-non-Python file names are checked by `tests/conventions/kebab_case/`, which judges them in kebab case (D583).
+[the rules a test enforces](docs/technical/architecture/conventions.md), which holds every one with its test and its
+links.
 
 ## File shape
 
@@ -225,7 +225,8 @@ Python file of `backend/`, `plugins/` or `sdk/`, in `src/` or `tests/`, ends in 
 or the kind of class it holds. The folder names the layer and the kind. A router is `api/v1/<entity>/<entity>.py`, in
 the singular, or, in a folder grouped by domain
 ([D582](docs/specs/06-decisions/technical/d582-folders-grouped-by-domain.md)), `api/v1/<domain>/<entity>.py`, as
-`api/v1/request/status.py`. It holds its `router = APIRouter(...)` and the endpoints it decorates. The application is
+`api/v1/request/status.py`. It holds its `router = APIRouter(...)` and the endpoints it decorates, and no class (a
+`ResourceRouter` subclass is only in `api/v1/routers/`, D585). The application is
 `api/app.py`, holding `AppFactory`. A class keeps its own name and its suffix: `RunProblemHandler` is in
 `api/exception_handlers/run_problem.py`.
 
