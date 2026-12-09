@@ -51,4 +51,5 @@ The decisions of this theme, in number order.
 | 📜 | D585 | [Every endpoint follows the FastAPI standard, and a router class lives in `api/v1/routers/`](d585-endpoints-follow-the-fastapi-standard.md) | ✅ |
 | 📜 | D586 | [Kebab-case router tags, and `api/v1/` mirrors `service/`](d586-kebab-case-tags-and-api-mirrors-service.md) | ✅ |
 | 📜 | D587 | [Every endpoint returns a Pydantic model](d587-endpoints-return-pydantic-models.md) | ✅ |
+| 📜 | D588 | [`erp_models` is grouped by domain and entity, as the service layer, with one model per entity](d588-erp-models-grouped-by-entity.md) | ✅ |
 | 📜 | D589 | [Every endpoint, service and repository entry, and every case, logs at INFO, with the request's context](d589-logs-trace-every-entry-and-case.md) | ✅ |
