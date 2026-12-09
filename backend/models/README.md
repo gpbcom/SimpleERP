@@ -69,14 +69,14 @@ service among them. Each folder's enums share one `enums.py`, and a model's exce
 | `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more`; `ListPage`, the offset page; `PageFilter`, the paging query | `erp_models.paging.cursor_page.cursor_page.CursorPage`, `erp_models.paging.list_page.list_page.ListPage`, `erp_models.paging.page_filter.page_filter.PageFilter` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
 | `idempotency` | `IdempotencyKey`, equal and hashable by value | `erp_models.idempotency.idempotency_key.idempotency_key.IdempotencyKey` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
 | `events` | `EventEnvelope`, frozen: event id, type, company, UTC instant and a JSON payload; `usage_event/`, the usage event of metering | `erp_models.events.event_envelope.event_envelope.EventEnvelope`, `erp_models.events.usage_event.usage_event.UsageEvent` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `copy/`, `country/`, `refusal/`, `request/` and `rule_version/`, the catalogues of their domain, each with its own model | `erp_models.catalogs.yaml_catalog`, [`catalogs/`](src/erp_models/catalogs/) | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `assistant/` (`AssistantTool`, `ToolEffect` and `AssistantToolCatalog`, the MCP tools and A2A skills of the assistant, D411, D412); `copy/`, `country/`, `refusal/`, `request/` and `rule_version/`, the catalogues of their domain, each with its own model | `erp_models.catalogs.yaml_catalog`, [`catalogs/`](src/erp_models/catalogs/) | [Configuration](../../docs/technical/architecture/configuration.md) |
 | `configuration` | One folder per section of a service's `conf/app.yaml`, such as `platform_config/`, `context_config/`, `country_rules_config/`, `agent/`, `copy/`, `github/`, `request/`, `spend/` and `platform/`, on `config_section/`, the base of every section | [`configuration/`](src/erp_models/configuration/), `erp_models.configuration.platform_config` | [Configuration](../../docs/technical/architecture/configuration.md) |
 | `context` | `RequestContext`, `UserContext`, `RecordRef` and `RightsDecision`, the context and rights a request carries, each in its own folder, and `enums.py` | `erp_models.context.request_context.request_context.RequestContext`, `erp_models.context.rights_decision.rights_decision.RightsDecision` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
 | `errors` | `ErrorCatalog` and `ErrorCodeEntry`, the catalogue of error codes | `erp_models.errors.error_catalog.error_catalog.ErrorCatalog`, `erp_models.errors.error_code_entry.error_code_entry.ErrorCodeEntry` | [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
 | `exceptions` | `SEException`, `SEError` and `SEInvalidModelException`, the bases of every `SE` exception, in `base_exceptions.py`; `errors/`, the error families the libraries raise, by domain (`access_errors.py`, `metering_errors.py`, `outbox_errors.py`, `configuration/`, `operations/`...) | `erp_models.exceptions.base_exceptions`, `erp_models.exceptions.errors` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
 | `records` | One folder per domain (`agent/`, `copy/`, `github/`, `platform/`, `request/`, `spend/`), each holding one folder per record with its `exceptions/` and, when it has enums, its `enums.py` | [`records/`](src/erp_models/records/) | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `schema` | The request and response schemas of the API, by domain: `requests/` (the inputs) and `responses/` (the outputs), each split into `agent/`, `copy/`, `github/`, `platform/` and `request/` (`responses/` also has `spend/`), and the resources `paid_call/`, `settlement/`, `budget_check/`, `reservation/`, `health_status/` and `problem/` | [`schema/`](src/erp_models/schema/) | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
-| `outputs` | `contract/`, the contract change and the contract report of the output contracts | `erp_models.outputs.contract.contract_report.ContractReport` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
+| `schema` | The request and response schemas of the API, by domain: `requests/` (the inputs) and `responses/` (the outputs), each split into `agent/`, `assistant/` (`requests/` only, with `tool_call/`), `copy/`, `github/`, `platform/` and `request/` (`responses/` also has `spend/`), and the resources `paid_call/`, `settlement/`, `budget_check/`, `reservation/`, `health_status/` and `problem/` | [`schema/`](src/erp_models/schema/) | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
+| `outputs` | `contract/`, the contract change and the contract report of the output contracts; `assistant_tool_outcome/`, the `AssistantToolOutcome` of a tool call and its `ToolOutcomeStatus` (BR-F3-34) | `erp_models.outputs.contract.contract_report.ContractReport` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
 | `testing` | `postgres/`, the connection and server configuration of a test database; `stand_in/`, the answers of a stand-in server; `synthetic/`, the catalogue, company and user of synthetic data | `erp_models.testing.postgres.postgres_connection.PostgresConnection`, `erp_models.testing.stand_in.stand_in_answer.StandInAnswer`, `erp_models.testing.synthetic.synthetic_company.SyntheticCompany` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
 
 ## 💼 Business logic
@@ -125,6 +125,15 @@ Shared models enforce, in one place, the rules a company cannot afford to see di
   list of declined requests is a `PublicRequest`, so the demand for a feature is counted in public
   ([BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md),
   [E-F25-14](../../docs/specs/02-functional/f25-devops-agents/data/e-f25-14-vote.md)).
+- **Every capability is reachable from the assistant, and a write waits for the person.** `AssistantTool` describes
+  one MCP tool and A2A skill: the endpoint it calls, the roles allowed to call it and its `ToolEffect` (`read`, `write`
+  or `irreversible`). `AssistantToolCatalog` lists the tools and the operations left out on purpose, and refuses an
+  operation that is both. An `AssistantToolCall` carries the caller's role, company and confirmation, and an
+  `AssistantToolOutcome` answers in plain words, with a `ToolOutcomeStatus` of `served`, `refused`,
+  `confirmation-needed`, `invalid` or `failed`
+  ([BR-F3-34](../../docs/specs/02-functional/f03-assistant/business-rules/br-f03-34-every-capability-is-reachable-from-the-assistant.md),
+  [D411 MCP server and client](../../docs/specs/06-decisions/technical/d411-mcp-server-and-client.md),
+  [D412 A2A agents](../../docs/specs/06-decisions/technical/d412-a2a-agents.md)).
 
 ## ⚙️ How it works
 
@@ -147,6 +156,10 @@ flowchart TD
     GithubAdvisoryChange -->|moves| GithubAdvisoryState
     VulnerabilityCaseItem -->|extends| VulnerabilityCase
     VulnerabilityCaseFix & VulnerabilityCaseChange & VulnerabilityCaseCreation -->|request bodies| VulnerabilityCase
+    AssistantToolCatalog -->|lists| AssistantTool
+    AssistantTool -->|effect| ToolEffect
+    AssistantToolCall -->|calls| AssistantTool
+    AssistantToolOutcome -->|answers| ToolOutcomeStatus
 ```
 
 1. **Base models.** [`ErpModel`](src/erp_models/base/erp_model.py) forbids unknown keys, and
@@ -315,7 +328,7 @@ backend/models/
 │   └── error-codes.yaml                 # The error-code catalogue: keys only
 ├── src/erp_models/
 │   ├── base/                            # ErpModel, FrozenErpModel, OpaqueId, NoPayload (no field, every key refused)
-│   ├── catalogs/                        # copy/, country/, refusal/, request/, rule_version/ and yaml_catalog/ (YamlCatalog)
+│   ├── catalogs/                        # assistant/ (AssistantTool, ToolEffect, AssistantToolCatalog), copy/, country/, refusal/, request/, rule_version/ and yaml_catalog/ (YamlCatalog)
 │   ├── configuration/                   # one folder per configuration section (platform_config/, agent/, copy/, github/, request/, spend/...), config_section/ (the base)
 │   ├── context/                         # request_context/, user_context/, record_ref/, rights_decision/ and enums.py
 │   ├── errors/                          # error_catalog/ (ErrorCatalog), error_code_entry/ (ErrorCodeEntry)
@@ -324,11 +337,11 @@ backend/models/
 │   ├── idempotency/                     # idempotency_key/ (IdempotencyKey)
 │   ├── ids/                             # record_id/ (RecordId), company_id/ (CompanyId)
 │   ├── money/                           # money/ (Money and its exceptions/)
-│   ├── outputs/                         # contract/ (ContractChange, ContractReport and their enums.py)
+│   ├── outputs/                         # contract/ (ContractChange, ContractReport and their enums.py), assistant_tool_outcome/ (AssistantToolOutcome, ToolOutcomeStatus)
 │   ├── paging/                          # cursor_page/ (CursorPage), list_page/ (ListPage), page_filter/ (PageFilter)
 │   ├── records/                         # one folder per domain: agent/, copy/, github/, platform/, request/, spend/, each with its entities' folders and exceptions/
 │   ├── schema/                          # budget_check/, health_status/, paid_call/, problem/, reservation/, settlement/
-│   │   ├── requests/                    # the request schemas, by domain: agent/, copy/, github/ (vulnerability_case/, read/), platform/, request/
+│   │   ├── requests/                    # the request schemas, by domain: agent/, assistant/ (tool_call/), copy/, github/ (vulnerability_case/, read/), platform/, request/
 │   │   └── responses/                   # the response schemas, by domain: agent/, copy/, github/, platform/, request/, spend/
 │   ├── testing/                         # postgres/ (connection and server config), stand_in/ (answers), synthetic/ (catalogue, company, user)
 │   └── times/                           # utc_timestamp/ (UtcTimestamp)
