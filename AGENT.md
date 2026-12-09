@@ -66,7 +66,7 @@ service and repository is built the way the `devops` service's are, as that page
   ([D585](docs/specs/06-decisions/technical/d585-endpoints-follow-the-fastapi-standard.md)), as
   `api/v1/devops_agent/devops_agent.py`: a module-level `APIRouter`, decorated `async def` endpoints, and `Depends`
   providers of `api/dependencies.py`. A `ResourceRouter` subclass is only in `api/v1/routers/`, when it cannot be
-  converted.
+  converted. `api/v1/` mirrors `service/`, and each endpoint has one kebab-case tag (D586).
 - uvicorn serves it, in the image and on a laptop:
   `uvicorn --factory <service_pkg>.api.app:AppFactory.create --host <host> --port <port>`. The address and the
   port are uvicorn's options, never the service's configuration.
