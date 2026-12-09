@@ -5,7 +5,7 @@ from typing import List, Optional
 import pytest
 
 from erp_devops.service.platform.utils.guard import HealthDataGuard
-from erp_models.records.copy.company_profile.company_profile import CompanyProfile
+from erp_models.records.copy.company.profile import CompanyProfile
 
 
 def a_profile(sectors: Optional[List[str]]) -> CompanyProfile:

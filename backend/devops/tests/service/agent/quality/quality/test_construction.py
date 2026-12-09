@@ -6,9 +6,9 @@ from pathlib import Path
 
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
+from erp_models.configuration.agent.quality import QualityConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 
 
 class TestQualityConstruction:

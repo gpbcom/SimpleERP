@@ -9,8 +9,8 @@ import pytest
 
 # First-party imports
 from erp_models.testing.postgres.exceptions import SEPostgresBinariesNotFoundError
-from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
-from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
+from erp_models.testing.postgres.server_config import PostgresServerConfig
+from erp_models.testing.synthetic.catalog import SyntheticCatalog
 from erp_testing.context.synthetic_company_context import SyntheticCompanyContext
 from erp_testing.factories.postgres.postgres_test_server import PostgresTestServerFactory
 from erp_testing.factories.stand_in.stand_in_server import StandInServerFactory

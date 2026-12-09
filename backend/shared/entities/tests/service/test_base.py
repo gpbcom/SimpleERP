@@ -11,7 +11,7 @@ from pydantic import JsonValue
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
-from erp_models.paging.cursor_page.cursor_page import CursorPage
+from erp_models.paging.cursor_page import CursorPage
 from tests.service.note import NoteService
 from tests.service.settings import SettingsService
 

@@ -8,8 +8,8 @@ from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.spend.budget import BudgetRepository
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.spend.budgets_config.budgets_config import BudgetsConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.spend.budgets import BudgetsConfig
 
 
 @pytest.fixture

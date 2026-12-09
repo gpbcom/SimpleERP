@@ -9,8 +9,8 @@ from typing import Dict, List, Optional, Tuple
 
 # First-party imports
 from backend.shared.metering.tests.stand_in.stand_in_metering import StandInMeteringHandler
-from erp_models.schema.paid_call.paid_call import PaidCall
-from erp_models.schema.settlement.settlement import Settlement
+from erp_models.schema.metering.paid_call import PaidCall
+from erp_models.schema.metering.settlement import Settlement
 
 
 class StandInMeteringServer:

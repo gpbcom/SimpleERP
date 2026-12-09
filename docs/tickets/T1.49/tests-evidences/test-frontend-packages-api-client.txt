@@ -1,0 +1,14 @@
+$ pnpm --filter ./frontend/packages/api-client run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/api-client@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-518800-mhrjk8b4/frontend/packages/api-client
+> vitest run
+
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-518800-mhrjk8b4/frontend/packages/api-client
+
+
+ Test Files  5 passed (5)
+      Tests  54 passed (54)
+   Start at  22:36:37
+   Duration  4.44s (tests 97%, transform 2%, import 1%)

@@ -4,11 +4,11 @@ from decimal import Decimal
 from typing import Callable, List
 
 from erp_metering.storage.usage_event.usage_event_writer import UsageEventWriter
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
-from erp_models.events.usage_event.usage_event import UsageEvent
-from erp_models.money.money.money import Money
-from erp_models.schema.paid_call.paid_call import PaidCall
-from erp_models.times.utc_timestamp.utc_timestamp import UtcTimestamp
+from erp_models.events.envelope import EventEnvelope
+from erp_models.events.usage import UsageEvent
+from erp_models.money.money import Money
+from erp_models.schema.metering.paid_call import PaidCall
+from erp_models.times.utc_timestamp import UtcTimestamp
 from erp_outbox.storage.sqlite.sqlite_outbox import SqliteOutboxStore
 
 

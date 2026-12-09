@@ -25,30 +25,29 @@ from erp_devops.storage.request.status import RequestStatusRepository
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload
-from erp_models.catalogs.request.notice_catalog.notice_catalog import RequestNoticeCatalog
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.records.request.comment.comment import RequestComment
+from erp_models.catalogs.request.notice import RequestNoticeCatalog
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.status import RequestStatusConfig
+from erp_models.paging.list_page import ListPage
+from erp_models.records.request.comment import RequestComment
 from erp_models.records.request.enums import RequestState
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
-from erp_models.records.request.intake_record.query import IntakeRecordQuery
+from erp_models.records.request.intake.query import IntakeRecordQuery
+from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.records.request.notice.notice import RequestNotice
-from erp_models.records.request.offer_choice.offer_choice import RequestOfferChoice
-from erp_models.records.request.rating.rating import RequestRating
+from erp_models.records.request.offer.choice import RequestOfferChoice
+from erp_models.records.request.rating import RequestRating
 from erp_models.records.request.status import RequestStatus
 from erp_models.records.request.webhook.webhook import RequestWebhook
 from erp_models.schema.requests.github.read.enums import ReadView
-from erp_models.schema.requests.request.comment_posting.comment_posting import CommentPosting
-from erp_models.schema.requests.request.github_event.enums import GithubEventAction, GithubStateReason
-from erp_models.schema.requests.request.github_event.github_event import GithubRequestEvent
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.request.offer_choosing.offer_choosing import OfferChoosing
-from erp_models.schema.requests.request.rating_giving.rating_giving import RatingGiving
-from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
-from erp_models.schema.responses.request.factory_offer.factory_offer import FactoryOffer
-from erp_models.schema.responses.request.status_item.status_item import RequestStatusItem
+from erp_models.schema.requests.request.intake.enums import GithubEventAction, GithubStateReason, IntakeRoute
+from erp_models.schema.requests.request.intake.github_event import GithubRequestEvent
+from erp_models.schema.requests.request.request.comment_posting import CommentPosting
+from erp_models.schema.requests.request.request.offer_choosing import OfferChoosing
+from erp_models.schema.requests.request.request.rating_giving import RatingGiving
+from erp_models.schema.requests.request.status.query import RequestStatusQuery
+from erp_models.schema.responses.request.request.factory_offer import FactoryOffer
+from erp_models.schema.responses.request.status.item import RequestStatusItem
 
 
 class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPayload, RequestStatusQuery]):

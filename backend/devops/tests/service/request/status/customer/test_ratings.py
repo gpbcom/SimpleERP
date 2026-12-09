@@ -10,7 +10,7 @@ from erp_devops.service.request.exceptions import SERequestStatusNotShippedError
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.records.request.enums import RequestState
-from erp_models.schema.requests.request.rating_giving.rating_giving import RatingGiving
+from erp_models.schema.requests.request.request.rating_giving import RatingGiving
 from tests.support.triage.fixed_clock import FixedClock
 
 

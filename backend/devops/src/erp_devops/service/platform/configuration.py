@@ -14,8 +14,8 @@ from erp_devops.service.platform.exceptions.configuration_errors import SEConfig
 from erp_devops.storage.platform.configuration import ConfigurationRepository
 from erp_devops.storage.platform.exceptions import SEConfigurationStorageError
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.paging.list_page import ListPage
 
 
 class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload, NoPayload]):

@@ -5,8 +5,8 @@ from inspect import iscoroutinefunction
 
 import pytest
 
-from erp_models.schema.health_status.enums import HealthState
-from erp_models.schema.health_status.health_status import HealthStatus
+from erp_models.schema.responses.platform.health.enums import HealthState
+from erp_models.schema.responses.platform.health.status import HealthStatus
 from erp_platform.service.health.health import HealthService
 
 

@@ -11,9 +11,9 @@ from erp_devops.service.request.exceptions import (
 )
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.triage.targets import TriageTargetsConfig
 from tests.service.request.request.helpers import (
     ADVISORIES_PATH,
     BUG_TEXT,

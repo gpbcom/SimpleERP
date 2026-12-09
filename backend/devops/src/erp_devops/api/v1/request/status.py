@@ -7,22 +7,23 @@ from typing import Annotated, Dict, List, Optional
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Path, Query, status
 from pydantic import JsonValue
-from starlette.responses import JSONResponse
 
 # First-party imports
 from erp_devops.api.dependencies import get_company, get_logger, get_request_status_service
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.request.status import RequestStatusService
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.records.request.comment.comment import RequestComment
-from erp_models.records.request.rating.rating import RequestRating
-from erp_models.schema.requests.request.comment_posting.comment_posting import CommentPosting
-from erp_models.schema.requests.request.github_event.github_event import GithubRequestEvent
-from erp_models.schema.requests.request.offer_choosing.offer_choosing import OfferChoosing
-from erp_models.schema.requests.request.rating_giving.rating_giving import RatingGiving
-from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
-from erp_models.schema.responses.request.factory_offer.factory_offer import FactoryOffer
-from erp_models.schema.responses.request.status_item.status_item import RequestStatusItem
+from erp_models.paging.list_page import ListPage
+from erp_models.records.request.comment import RequestComment
+from erp_models.records.request.notice.notice import RequestNotice
+from erp_models.records.request.rating import RequestRating
+from erp_models.records.request.status import RequestStatus
+from erp_models.schema.requests.request.intake.github_event import GithubRequestEvent
+from erp_models.schema.requests.request.request.comment_posting import CommentPosting
+from erp_models.schema.requests.request.request.offer_choosing import OfferChoosing
+from erp_models.schema.requests.request.request.rating_giving import RatingGiving
+from erp_models.schema.requests.request.status.query import RequestStatusQuery
+from erp_models.schema.responses.request.request.factory_offer import FactoryOffer
+from erp_models.schema.responses.request.status.item import RequestStatusItem
 
 router = APIRouter(prefix="/v1/request-statuses", tags=["request-statuses"])
 
@@ -36,7 +37,7 @@ async def record_event(
     payload: Annotated[Dict[str, JsonValue], Body(description="The GitHub event on a request.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> List[Dict[str, JsonValue]]:
+) -> List[RequestStatus]:
     """Answer ``POST /v1/request-statuses/github-events``: record one GitHub event on a request.
 
     \f
@@ -47,7 +48,7 @@ async def record_event(
         logger (Logger): Logger instance.
 
     Returns:
-        List[Dict[str, JsonValue]]: The status changes the event made.
+        List[RequestStatus]: The status changes the event made.
 
     Raises:
         SEInvalidGithubRequestEventException: If the event is not valid, answered 422 by the problem handler.
@@ -55,7 +56,7 @@ async def record_event(
     event = GithubRequestEvent.model_validate(payload)
     changes = await service.record(event)
     logger.info("Recorded an event of request %d with %d changes.", event.request or 0, len(changes))
-    return [change.model_dump(mode="json") for change in changes]
+    return changes
 
 
 @router.get(
@@ -190,7 +191,7 @@ async def offer_factory(
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> List[RequestNotice]:
     """Answer ``POST /v1/request-statuses/{request_id}/factory-offer``: offer the feature factory.
 
     \f
@@ -201,14 +202,14 @@ async def offer_factory(
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The notices that carry the offer, with 201.
+        List[RequestNotice]: The notices that carry the offer, with 201.
 
     Raises:
         SERequestStatusFactoryOfferRefusedError: If the request cannot be offered the factory, answered 409.
     """
     offered = await service.offer_factory(request_id)
     logger.info("Offered the feature factory on request %d with %d notices.", request_id, len(offered))
-    return JSONResponse([notice.model_dump(mode="json") for notice in offered], status_code=status.HTTP_201_CREATED)
+    return offered
 
 
 @router.get(

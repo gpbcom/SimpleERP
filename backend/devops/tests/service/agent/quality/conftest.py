@@ -8,8 +8,8 @@ from erp_devops.service.agent.evaluation_set_builder import EvaluationSetBuilder
 from erp_devops.service.agent.kpi_calculator import KpiCalculator
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
+from erp_models.configuration.agent.quality import QualityConfig
+from erp_models.configuration.platform.store import StoreConfig
 
 
 @pytest.fixture

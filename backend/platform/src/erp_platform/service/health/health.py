@@ -7,9 +7,9 @@ from typing import Optional
 # First-party imports
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
-from erp_models.paging.cursor_page.cursor_page import CursorPage
-from erp_models.schema.health_status.enums import HealthState
-from erp_models.schema.health_status.health_status import HealthStatus
+from erp_models.paging.cursor_page import CursorPage
+from erp_models.schema.responses.platform.health.enums import HealthState
+from erp_models.schema.responses.platform.health.status import HealthStatus
 
 
 class HealthService(BaseService[HealthStatus, None, NoPayload, NoPayload, NoPayload]):

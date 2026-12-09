@@ -4,8 +4,8 @@ from datetime import timedelta
 from typing import List
 
 from erp_devops.service.agent.evaluation_set_builder import EvaluationSetBuilder
-from erp_models.records.agent.devops_agent_run.enums import WorkKind
-from erp_models.records.agent.evaluation_case.evaluation_case import EvaluationCase
+from erp_models.records.agent.devops_agent.run.enums import WorkKind
+from erp_models.records.agent.evaluation_case import EvaluationCase
 from tests.service.agent.quality.helpers import REQUESTED_AT, STARTED_AT, a_run, hours_after_request
 
 

@@ -6,7 +6,7 @@ import pytest
 
 from erp_devops.service.spend.cost import CostService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
+from erp_models.configuration.platform.store import StoreConfig
 
 
 @pytest.fixture

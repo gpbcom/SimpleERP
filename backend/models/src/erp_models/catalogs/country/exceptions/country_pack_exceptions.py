@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from erp_models.catalogs.yaml_catalog.exceptions import SEYamlCatalogUnreadable
+from erp_models.catalogs.exceptions import SEYamlCatalogUnreadable
 from erp_models.exceptions import SEInvalidModelException
 
 

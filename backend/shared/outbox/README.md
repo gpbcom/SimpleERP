@@ -39,7 +39,7 @@
 ([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It knows how to store an event, read the events
 still to publish, publish them through an interface and mark them published. What an event means is decided by the
 service that writes it. It imports [`erp_lifecycle`](../lifecycle/README.md) and the shared
-[`erp_models`](../../models/src/erp_models/events/event_envelope/event_envelope.py) envelope, and no service.
+[`erp_models`](../../models/src/erp_models/events/envelope.py) envelope, and no service.
 
 | Delivers | Specification |
 | --- | --- |
@@ -81,7 +81,7 @@ flowchart LR
    [`SqliteOutboxStore.connect()`](src/erp_outbox/storage/sqlite/sqlite_outbox.py), which uses
    `autocommit=False`, so the caller owns the transaction.
 2. **Change and add.** It makes its change, then calls `add(connection, envelope)` in the same transaction. The
-   envelope is the [`EventEnvelope`](../../models/src/erp_models/events/event_envelope/event_envelope.py) of `erp_models`: an
+   envelope is the [`EventEnvelope`](../../models/src/erp_models/events/envelope.py) of `erp_models`: an
    `event_id`, an `event_type`, a `company_id`, an `occurred_at` in UTC and a JSON `payload` whose schema belongs to the
    event type.
 3. **Commit or roll back both.** `add` never commits or rolls back. A failed write, or an `event_id` already in the

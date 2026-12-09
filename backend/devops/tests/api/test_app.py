@@ -20,8 +20,8 @@ from erp_devops.api.app import AppFactory
 from erp_devops.api.lifespan import AppLifespan
 from erp_devops.service.jobs.vulnerability_deadline_alert_job import VulnerabilityDeadlineAlertJob
 from erp_devops.service.platform.exceptions.configuration_errors import SEConfigurationInvalidError
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.platform.store import StoreConfig
 from tests.api.v1.agent.devops_agent.helpers import a_run
 
 

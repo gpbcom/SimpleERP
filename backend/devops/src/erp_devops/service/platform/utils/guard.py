@@ -5,7 +5,7 @@ from logging import Logger, getLogger
 from typing import List, Optional
 
 # First-party imports
-from erp_models.records.copy.company_profile.company_profile import CompanyProfile
+from erp_models.records.copy.company.profile import CompanyProfile
 
 
 class HealthDataGuard:

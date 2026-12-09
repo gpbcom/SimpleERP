@@ -11,12 +11,12 @@ from fastapi import FastAPI
 from pydantic import JsonValue
 
 # First-party imports
+from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
 from erp_models.catalogs.assistant.tool.tool import AssistantTool
-from erp_models.catalogs.assistant.tool_catalog.tool_catalog import AssistantToolCatalog
-from erp_models.outputs.assistant_tool_outcome.assistant_tool_outcome import AssistantToolOutcome
-from erp_models.outputs.assistant_tool_outcome.enums import ToolOutcomeStatus
-from erp_models.schema.requests.assistant.tool_call.tool_call import AssistantToolCall
+from erp_models.outputs.assistant.enums import ToolOutcomeStatus
+from erp_models.outputs.assistant.tool_outcome import AssistantToolOutcome
+from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
 
 
 class ToolRunner:

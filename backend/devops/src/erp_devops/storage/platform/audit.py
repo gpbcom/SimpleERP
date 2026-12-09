@@ -14,9 +14,9 @@ from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.bases.json_lines import JsonLinesRepository
 from erp_devops.storage.platform.exceptions import SEAuditRecordUnreadableError
 from erp_models.base.no_payload import NoPayload
-from erp_models.records.platform.audit_entry.audit_entry import AuditEntry
-from erp_models.records.platform.audit_entry.exceptions import SEInvalidAuditEntryException
-from erp_models.schema.requests.platform.audit_query.audit_query import AuditQuery
+from erp_models.records.platform.audit.entry import AuditEntry
+from erp_models.records.platform.audit.exceptions import SEInvalidAuditEntryException
+from erp_models.schema.requests.platform.audit.query import AuditQuery
 
 
 class AuditRepository(

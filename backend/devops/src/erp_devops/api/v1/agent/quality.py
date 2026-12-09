@@ -3,16 +3,16 @@ from __future__ import annotations
 # Standard library imports
 from datetime import UTC, datetime
 from logging import Logger
-from typing import Annotated, Dict
+from typing import Annotated
 
 # Third-party imports
 from fastapi import APIRouter, Depends, Query
-from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.dependencies import get_logger, get_quality_service
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.agent.quality import QualityService
+from erp_models.schema.responses.agent.quality.summary import QualitySummary
 
 router = APIRouter(prefix="/v1/quality", tags=["quality"], dependencies=[Depends(RoleGuard((RoleGuard.MAINTAINER,)))])
 
@@ -23,7 +23,7 @@ async def report(
     period_to: Annotated[datetime, Query(alias="to", description="The end of the period, excluded.")],
     quality: Annotated[QualityService, Depends(get_quality_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> Dict[str, JsonValue]:
+) -> QualitySummary:
     """Give the key figures of a period, overall and per kind (UC-F25-19, S-F25-19).
 
     Only the maintainer reads the quality. A date without a time zone is read as UTC.
@@ -37,7 +37,7 @@ async def report(
         logger (Logger): Logger instance.
 
     Returns:
-        Dict[str, JsonValue]: The figures, the figures per kind, ``enough`` and its message.
+        QualitySummary: The figures, the figures per kind, ``enough`` and its message.
     """
     start = period_from
     end = period_to
@@ -48,13 +48,5 @@ async def report(
         logger.debug("Read the end of the period as UTC.")
         end = end.replace(tzinfo=UTC)
     result = await quality.report(start, end)
-    body = result.model_dump(mode="json")
     logger.info("Answered the quality report of a period.")
-    return {
-        "from": body["period_from"],
-        "to": body["period_to"],
-        "figures": body["overall"],
-        "kinds": body["per_kind"],
-        "enough": body["enough"],
-        "message": body["message"],
-    }
+    return QualitySummary.from_report(result)

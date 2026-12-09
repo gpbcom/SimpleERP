@@ -8,7 +8,7 @@ from typing import ClassVar, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
-from erp_models.records.agent.devops_agent_run.enums import ReadTarget
+from erp_models.records.agent.devops_agent.run.enums import ReadTarget
 from erp_models.schema.requests.github.read.exceptions import (
     SEReadRequestInvalidReference,
     SEReadRequestInvalidRepository,

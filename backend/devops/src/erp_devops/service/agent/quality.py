@@ -13,13 +13,13 @@ from erp_devops.service.agent.kpi_calculator import KpiCalculator
 from erp_devops.service.bases.base import BaseService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.agent.evaluation_case.evaluation_case import EvaluationCase
-from erp_models.schema.responses.agent.kind_quality.kind_quality import KindQuality
-from erp_models.schema.responses.agent.quality_report.quality_report import QualityReport
+from erp_models.configuration.agent.quality import QualityConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.paging.list_page import ListPage
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.agent.evaluation_case import EvaluationCase
+from erp_models.schema.responses.agent.quality.kind import KindQuality
+from erp_models.schema.responses.agent.quality.report import QualityReport
 
 
 class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPayload]):

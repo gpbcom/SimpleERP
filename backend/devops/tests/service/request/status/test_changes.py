@@ -16,7 +16,7 @@ from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel
 from erp_models.records.request.status import RequestStatus
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
 
 
 class TestChanges:

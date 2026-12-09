@@ -25,14 +25,14 @@ class TestCostServicePage:
         page = await cost_service.list((1, 2))
 
         assert (page.page, page.size, page.total) == (1, 2, 3)
-        assert [item.request for item in page.items] == [10, 20]
+        assert [item.request_id for item in page.items] == [10, 20]
         assert [item.total_eur for item in page.items] == [Decimal("5.00"), Decimal("2.00")]
 
     @pytest.mark.usefixtures("three_requests")
     async def test_the_last_page_holds_what_is_left(self, cost_service: CostService) -> None:
         page = await cost_service.list((2, 2))
 
-        assert [item.request for item in page.items] == [30]
+        assert [item.request_id for item in page.items] == [30]
         assert page.total == 3
 
     @pytest.mark.usefixtures("three_requests")

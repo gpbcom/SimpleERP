@@ -5,7 +5,7 @@ from contextvars import ContextVar, Token
 from typing import ClassVar, Optional
 
 # First-party imports
-from erp_models.context.request_context.request_context import RequestContext
+from erp_models.context.request import RequestContext
 
 
 class RequestContextStore:

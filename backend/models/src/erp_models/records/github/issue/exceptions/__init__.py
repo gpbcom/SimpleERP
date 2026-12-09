@@ -10,12 +10,18 @@ from erp_models.records.github.issue.exceptions.github_issue_query_exceptions im
     SEGithubIssueQueryInvalidLabel,
     SEInvalidGithubIssueQueryException,
 )
+from erp_models.records.github.issue.exceptions.github_sub_issue_link_exceptions import (
+    SEGithubSubIssueLinkInvalidSubIssueId,
+    SEInvalidGithubSubIssueLinkException,
+)
 
 __all__ = [
     "SEGithubIssueDraftInvalidBody",
     "SEGithubIssueDraftInvalidLabels",
     "SEGithubIssueDraftInvalidTitle",
     "SEGithubIssueQueryInvalidLabel",
+    "SEGithubSubIssueLinkInvalidSubIssueId",
     "SEInvalidGithubIssueDraftException",
     "SEInvalidGithubIssueQueryException",
+    "SEInvalidGithubSubIssueLinkException",
 ]

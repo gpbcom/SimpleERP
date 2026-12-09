@@ -15,7 +15,7 @@ from erp_devops.service.exceptions import (
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.records.request.enums import RequestKind, RequestState
-from erp_models.schema.requests.request.filter.filter import RequestFilter
+from erp_models.schema.requests.request.request.filter import RequestFilter
 from tests.service.request.request.helpers import ADVISORY_ID, SECURITY_TEXT, a_record
 
 

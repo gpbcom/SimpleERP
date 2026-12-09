@@ -6,10 +6,10 @@ from statistics import fmean, median
 from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
-from erp_models.records.agent.evaluation_case.evaluation_case import EvaluationCase
-from erp_models.schema.responses.agent.kpi_figure.kpi_figure import KpiFigure
-from erp_models.schema.responses.agent.quality_report.enums import KpiName
+from erp_models.configuration.agent.quality import QualityConfig
+from erp_models.records.agent.evaluation_case import EvaluationCase
+from erp_models.schema.responses.agent.quality.enums import KpiName
+from erp_models.schema.responses.agent.quality.kpi_figure import KpiFigure
 
 
 class KpiCalculator:

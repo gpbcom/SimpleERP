@@ -10,10 +10,10 @@ from typing import TYPE_CHECKING, Optional, Tuple, Union
 from uuid import uuid4
 
 # First-party imports
-from erp_models.schema.budget_check.budget_check import BudgetCheck
-from erp_models.schema.paid_call.paid_call import PaidCall
-from erp_models.schema.reservation.reservation import Reservation
-from erp_models.schema.settlement.settlement import Settlement
+from erp_models.schema.metering.budget_check import BudgetCheck
+from erp_models.schema.metering.paid_call import PaidCall
+from erp_models.schema.metering.reservation import Reservation
+from erp_models.schema.metering.settlement import Settlement
 
 if TYPE_CHECKING:
     from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer

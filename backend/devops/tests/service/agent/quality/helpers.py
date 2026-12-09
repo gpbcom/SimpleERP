@@ -5,11 +5,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import List, Optional
 
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.agent.devops_agent_run.enums import WorkKind
-from erp_models.records.agent.evaluation_case.evaluation_case import EvaluationCase
-from erp_models.schema.responses.agent.kpi_figure.kpi_figure import KpiFigure
-from erp_models.schema.responses.agent.quality_report.enums import KpiName
+from erp_models.records.agent.devops_agent.run.enums import WorkKind
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.agent.evaluation_case import EvaluationCase
+from erp_models.schema.responses.agent.quality.enums import KpiName
+from erp_models.schema.responses.agent.quality.kpi_figure import KpiFigure
 
 REPOSITORY = "acme/erp"
 REQUESTED_AT = datetime(2026, 11, 10, 9, 0, tzinfo=UTC)

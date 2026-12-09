@@ -11,10 +11,10 @@ from fastapi import APIRouter, Depends, Path, Query, status
 from erp_devops.api.dependencies import get_logger, get_user_ticket_service
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.github.user.ticket.ticket import UserTicketService
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.schema.requests.github.issue_filter.issue_filter import IssueFilter
-from erp_models.schema.responses.github.user.ticket.detail.detail import UserTicketDetail
-from erp_models.schema.responses.github.user.ticket.draft.draft import TicketDraft
+from erp_models.paging.list_page import ListPage
+from erp_models.schema.requests.github.issue.filter import IssueFilter
+from erp_models.schema.responses.github.user.ticket.detail import UserTicketDetail
+from erp_models.schema.responses.github.user.ticket.draft import TicketDraft
 
 router = APIRouter(prefix="/v1/intake/user-tickets", tags=["user-tickets"])
 
@@ -47,7 +47,8 @@ async def list_user_tickets(
         SEReadSourceRefusedError: When GitHub refuses the read, answered with a 502 problem.
 
     Notes:
-        The endpoint holds no business rule: the service raises the failures, and the problem handlers the application
+        The endpoint holds no business rule: the service raises the failures,
+        and the problem handlers the application
         factory registers answer them.
     """
     filters = request.filters

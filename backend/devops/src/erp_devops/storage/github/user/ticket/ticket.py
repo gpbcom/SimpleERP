@@ -14,12 +14,12 @@ from pydantic import BaseModel, JsonValue, ValidationError
 # First-party imports
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.exceptions import SEGithubNotAnsweringError, SEGithubRefusedError, SESecretUnreadableError
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.records.github.installation_token.exceptions import SEInvalidGithubInstallationTokenException
-from erp_models.records.github.installation_token.installation_token import GithubInstallationToken
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.records.github.exceptions import SEInvalidGithubInstallationTokenException
+from erp_models.records.github.installation_token import GithubInstallationToken
 from erp_models.records.github.issue.draft import GithubIssueDraft
 from erp_models.records.github.issue.query import GithubIssueQuery
-from erp_models.records.github.sub_issue_link.sub_issue_link import GithubSubIssueLink
+from erp_models.records.github.issue.sub_issue_link import GithubSubIssueLink
 from erp_models.schema.requests.github.read.exceptions import SEInvalidReadIssueException
 from erp_models.schema.requests.github.read.issue import ReadIssue
 

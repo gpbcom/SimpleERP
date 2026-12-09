@@ -5,16 +5,16 @@ import logging
 import pytest
 
 from erp_devops.service.platform.health import HealthService
-from erp_models.schema.responses.platform.service_health.enums import ServiceHealthState
-from erp_models.schema.responses.platform.service_health.service_health import ServiceHealth
+from erp_models.schema.responses.platform.health.enums import HealthState
+from erp_models.schema.responses.platform.health.status import HealthStatus
 
 
 class TestHealthService:
     async def test_the_get_answers_ok(self) -> None:
         health = await HealthService().get(None)
 
-        assert isinstance(health, ServiceHealth)
-        assert health.status == ServiceHealthState.OK
+        assert isinstance(health, HealthStatus)
+        assert health.status == HealthState.OK
 
     async def test_two_gets_give_equal_values(self) -> None:
         service = HealthService()

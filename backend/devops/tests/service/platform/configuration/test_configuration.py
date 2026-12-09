@@ -10,7 +10,7 @@ from erp_devops.service.platform.exceptions.configuration_errors import (
     SEConfigurationError,
     SEConfigurationInvalidError,
 )
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
 
 
 class TestConfigurationService:

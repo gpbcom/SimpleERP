@@ -12,8 +12,8 @@ from pydantic import ValidationError
 # First-party imports
 from erp_entities.storage.base import BaseRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
-from erp_models.errors.error_catalog.exceptions import SEInvalidErrorCatalogException
+from erp_models.errors.catalog import ErrorCatalog
+from erp_models.errors.exceptions import SEInvalidErrorCatalogException
 from erp_platform.storage.problem.exceptions import SEProblemCatalogUnreadableError
 
 

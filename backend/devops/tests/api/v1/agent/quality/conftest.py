@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
+from erp_models.configuration.agent.quality import QualityConfig
 from tests.api.v1.spend.cost.helpers import FEATURE_WORKFLOW, a_cost_run, build_client
 
 MIN_RUNS = 3

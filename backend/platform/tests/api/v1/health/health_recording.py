@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from erp_models.schema.health_status.health_status import HealthStatus
+from erp_models.schema.responses.platform.health.status import HealthStatus
 from erp_platform.service.health.health import HealthService
 
 

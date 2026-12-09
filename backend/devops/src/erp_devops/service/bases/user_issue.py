@@ -16,11 +16,11 @@ from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.records.github.issue.enums import UserFeatureLabel
 from erp_models.records.github.issue.query import GithubIssueQuery
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
-from erp_models.records.request.intake_record.query import IntakeRecordQuery
+from erp_models.records.request.intake.query import IntakeRecordQuery
+from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.schema.requests.github.read.enums import FeatureState, ReadView
 from erp_models.schema.requests.github.read.issue import ReadIssue
-from erp_models.schema.responses.github.user.feature.item.item import UserFeatureItem
+from erp_models.schema.responses.github.user.feature.item import UserFeatureItem
 
 
 class UserIssueService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](

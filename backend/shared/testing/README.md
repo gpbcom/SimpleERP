@@ -82,7 +82,7 @@ A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_p
 1. **`stand_in_server`.** A [`StandInServer`](src/erp_testing/stand_in/stand_in_server.py) is a `Runnable` built by its
    [factory](src/erp_testing/factories/stand_in/stand_in_server.py). It binds `127.0.0.1` on a free port and
    serves from a background thread, already serving when `initialize()` returns. A test registers a
-   [`StandInRoute`](../../models/src/erp_models/testing/stand_in/stand_in_route.py) with its real model, and sets an answer with
+   [`StandInRoute`](../../models/src/erp_models/testing/stand_in/route.py) with its real model, and sets an answer with
    `answer()`. The [`StandInHandler`](src/erp_testing/stand_in/stand_in.py) records each request and answers
    with the set answer, or, when none is set, with the valid empty value of the route's model (`[]` for a list route).
 2. **`postgres_server`.** A [`PostgresTestServer`](src/erp_testing/postgres/postgres_test_server.py) finds the
@@ -92,7 +92,7 @@ A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_p
    scoped, so one server serves every test. It trusts local connections and holds no password. When the binaries are
    missing it raises `SEPostgresBinariesNotFoundError`.
 3. **`synthetic_catalog`, `company_builder`, `user_builder`.** The
-   [`SyntheticCatalog`](../../models/src/erp_models/testing/synthetic/synthetic_catalog.py) loads
+   [`SyntheticCatalog`](../../models/src/erp_models/testing/synthetic/catalog.py) loads
    [`conf/catalogs/synthetic.yaml`](conf/catalogs/synthetic.yaml). The
    [`CompanyBuilder`](src/erp_testing/synthetic/company_builder.py) and
    [`UserBuilder`](src/erp_testing/synthetic/user_builder.py) draw from it with a generator seeded by the sector and the

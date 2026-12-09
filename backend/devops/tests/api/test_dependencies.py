@@ -21,7 +21,7 @@ from erp_devops.api.dependencies import (
     get_user_ticket_service,
     get_vulnerability_case_service,
 )
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
 
 
 class TestDependencies:

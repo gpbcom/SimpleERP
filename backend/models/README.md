@@ -54,30 +54,32 @@ the home of the devops service's models. It revises
 [D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md) and
 [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md), under which the closed
 devops service kept a `models/` package of its own. Every Pydantic model, enum and model exception is defined here,
-organised by kind and never by the package that uses it. With [D580](../../docs/specs/06-decisions/technical/d580-one-folder-per-entity.md),
-each folder is named after one entity, in the singular, and holds only its files: `money/money/` holds `Money` and
-`money/money/exceptions/` its exceptions. `importers.yaml` lists the packages that import each module, the devops
-service among them. Each folder's enums share one `enums.py`, and a model's exceptions one
+organised by kind and never by the package that uses it. With
+[D588](../../docs/specs/06-decisions/technical/d588-erp-models-grouped-by-entity.md), each kind is split by the domains
+of the devops service's `service/` layer, then by entity, and an entity's files are named without its prefix:
+`schema/responses/agent/quality/` holds `report.py` (`QualityReport`) and `summary.py` (`QualitySummary`), and a part
+used by one model only sits in a sub-folder of its whole (`records/agent/devops_agent/run/`). `importers.yaml` lists the
+packages that import each module, the devops service among them. Each folder's enums share one `enums.py`, and a model's exceptions one
 `exceptions/<model>_exceptions.py`.
 
 | Kind | Holds | Import path | Specification |
 | --- | --- | --- | --- |
 | `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, `OpaqueId`, the base of opaque texts, and `NoPayload`, the empty payload or query of an entity that takes none | `erp_models.base.erp_model.ErpModel`, `erp_models.base.frozen_erp_model.FrozenErpModel`, `erp_models.base.opaque_id.OpaqueId`, `erp_models.base.no_payload.NoPayload` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md), [D576 Repository layout](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) |
-| `ids` | `RecordId`, the id of a record, and `CompanyId`, the opaque id of a company, each in its own folder | `erp_models.ids.record_id.record_id.RecordId`, `erp_models.ids.company_id.company_id.CompanyId` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
-| `money` | `Money`, an exact `Decimal` with an ISO 4217 code, with `zero`, `add` and `total`, and its exceptions in `money/money/exceptions/` | `erp_models.money.money.money.Money`, `erp_models.money.money.exceptions` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
-| `times` | `UtcTimestamp`, an aware instant converted to UTC, naive times being refused | `erp_models.times.utc_timestamp.utc_timestamp.UtcTimestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more`; `ListPage`, the offset page; `PageFilter`, the paging query | `erp_models.paging.cursor_page.cursor_page.CursorPage`, `erp_models.paging.list_page.list_page.ListPage`, `erp_models.paging.page_filter.page_filter.PageFilter` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
-| `idempotency` | `IdempotencyKey`, equal and hashable by value | `erp_models.idempotency.idempotency_key.idempotency_key.IdempotencyKey` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
-| `events` | `EventEnvelope`, frozen: event id, type, company, UTC instant and a JSON payload; `usage_event/`, the usage event of metering | `erp_models.events.event_envelope.event_envelope.EventEnvelope`, `erp_models.events.usage_event.usage_event.UsageEvent` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `assistant/` (`AssistantTool`, `ToolEffect` and `AssistantToolCatalog`, the MCP tools and A2A skills of the assistant, D411, D412); `copy/`, `country/`, `refusal/`, `request/` and `rule_version/`, the catalogues of their domain, each with its own model | `erp_models.catalogs.yaml_catalog`, [`catalogs/`](src/erp_models/catalogs/) | [Configuration](../../docs/technical/architecture/configuration.md) |
-| `configuration` | One folder per section of a service's `conf/app.yaml`, such as `platform_config/`, `context_config/`, `country_rules_config/`, `agent/`, `copy/`, `github/`, `request/`, `spend/` and `platform/`, on `config_section/`, the base of every section | [`configuration/`](src/erp_models/configuration/), `erp_models.configuration.platform_config` | [Configuration](../../docs/technical/architecture/configuration.md) |
-| `context` | `RequestContext`, `UserContext`, `RecordRef` and `RightsDecision`, the context and rights a request carries, each in its own folder, and `enums.py` | `erp_models.context.request_context.request_context.RequestContext`, `erp_models.context.rights_decision.rights_decision.RightsDecision` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `errors` | `ErrorCatalog` and `ErrorCodeEntry`, the catalogue of error codes | `erp_models.errors.error_catalog.error_catalog.ErrorCatalog`, `erp_models.errors.error_code_entry.error_code_entry.ErrorCodeEntry` | [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
+| `ids` | `RecordId`, the id of a record, and `CompanyId`, the opaque id of a company, each in its own file | `erp_models.ids.record_id.RecordId`, `erp_models.ids.company_id.CompanyId` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
+| `money` | `Money`, an exact `Decimal` with an ISO 4217 code, with `zero`, `add` and `total`, and its exceptions in `money/exceptions/` | `erp_models.money.money.Money`, `erp_models.money.exceptions` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
+| `times` | `UtcTimestamp`, an aware instant converted to UTC, naive times being refused | `erp_models.times.utc_timestamp.UtcTimestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more`; `ListPage`, the offset page; `PageFilter`, the paging query | `erp_models.paging.cursor_page.CursorPage`, `erp_models.paging.list_page.ListPage`, `erp_models.paging.page_filter.PageFilter` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
+| `idempotency` | `IdempotencyKey`, equal and hashable by value | `erp_models.idempotency.key.IdempotencyKey` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
+| `events` | `EventEnvelope`, frozen: event id, type, company, UTC instant and a JSON payload; `usage.py`, the usage event of metering | `erp_models.events.envelope.EventEnvelope`, `erp_models.events.usage.UsageEvent` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `catalogs` | `YamlCatalog`, with `load(path)`, which reads a UTF-8 YAML mapping; `assistant/` (`AssistantTool`, `ToolEffect` and `AssistantToolCatalog`, the MCP tools and A2A skills of the assistant, D411, D412); `copy/`, `country/` (with `rule_version.py`), `refusal/` and `request/`, the catalogues of their domain, each with its own model | `erp_models.catalogs.yaml_catalog`, [`catalogs/`](src/erp_models/catalogs/) | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `configuration` | The sections of a service's `conf/app.yaml`, by domain: `context.py`, `country_rules.py`, and `agent/`, `copy/`, `github/`, `request/`, `spend/` and `platform/` (with `platform.py`), on `section.py`, the base of every section | [`configuration/`](src/erp_models/configuration/), `erp_models.configuration.platform` | [Configuration](../../docs/technical/architecture/configuration.md) |
+| `context` | `RequestContext`, `UserContext`, `RecordRef` and `RightsDecision`, the context and rights a request carries, each in its own file, and `enums.py` | `erp_models.context.request.RequestContext`, `erp_models.context.rights_decision.RightsDecision` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `errors` | `ErrorCatalog` and `ErrorCodeEntry`, the catalogue of error codes | `erp_models.errors.catalog.ErrorCatalog`, `erp_models.errors.code_entry.ErrorCodeEntry` | [D122 Error message standard](../../docs/specs/06-decisions/ux/d122-error-message-standard.md) |
 | `exceptions` | `SEException`, `SEError` and `SEInvalidModelException`, the bases of every `SE` exception, in `base_exceptions.py`; `errors/`, the error families the libraries raise, by domain (`access_errors.py`, `metering_errors.py`, `outbox_errors.py`, `configuration/`, `operations/`...) | `erp_models.exceptions.base_exceptions`, `erp_models.exceptions.errors` | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
-| `records` | One folder per domain (`agent/`, `copy/`, `github/`, `platform/`, `request/`, `spend/`), each holding one folder per record with its `exceptions/` and, when it has enums, its `enums.py` | [`records/`](src/erp_models/records/) | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
-| `schema` | The request and response schemas of the API, by domain: `requests/` (the inputs) and `responses/` (the outputs), each split into `agent/`, `assistant/` (`requests/` only, with `tool_call/`), `copy/`, `github/`, `platform/` and `request/` (`responses/` also has `spend/`), and the resources `paid_call/`, `settlement/`, `budget_check/`, `reservation/`, `health_status/` and `problem/` | [`schema/`](src/erp_models/schema/) | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
-| `outputs` | `contract/`, the contract change and the contract report of the output contracts; `assistant_tool_outcome/`, the `AssistantToolOutcome` of a tool call and its `ToolOutcomeStatus` (BR-F3-34) | `erp_models.outputs.contract.contract_report.ContractReport` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
-| `testing` | `postgres/`, the connection and server configuration of a test database; `stand_in/`, the answers of a stand-in server; `synthetic/`, the catalogue, company and user of synthetic data | `erp_models.testing.postgres.postgres_connection.PostgresConnection`, `erp_models.testing.stand_in.stand_in_answer.StandInAnswer`, `erp_models.testing.synthetic.synthetic_company.SyntheticCompany` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
+| `records` | One folder per domain (`agent/`, `copy/`, `github/`, `platform/`, `request/`, `spend/`), each holding its entities' files and folders, with their `exceptions/` and, when they have enums, their `enums.py` | [`records/`](src/erp_models/records/) | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
+| `schema` | The request and response schemas of the API, by domain: `requests/` (the inputs) and `responses/` (the outputs), each split into `agent/`, `assistant/` (`requests/` only, with `tool_call.py`), `copy/`, `github/`, `platform/` and `request/` (`responses/` also has `spend/`), and the resources `metering/` (`paid_call`, `settlement`, `budget_check`, `reservation`) and `problem/` | [`schema/`](src/erp_models/schema/) | [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md) |
+| `outputs` | `contract/`, the contract change and the contract report of the output contracts; `assistant/`, the `AssistantToolOutcome` of a tool call and its `ToolOutcomeStatus` (BR-F3-34) | `erp_models.outputs.contract.report.ContractReport` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
+| `testing` | `postgres/`, the connection and server configuration of a test database; `stand_in/`, the answers of a stand-in server; `synthetic/`, the catalogue, company and user of synthetic data | `erp_models.testing.postgres.connection.PostgresConnection`, `erp_models.testing.stand_in.answer.StandInAnswer`, `erp_models.testing.synthetic.company.SyntheticCompany` | [D438 Repository layout](../../docs/specs/06-decisions/technical/d438-repository-layout.md) |
 
 ## 💼 Business logic
 
@@ -168,14 +170,14 @@ flowchart TD
    connected node of the graph. [`NoPayload`](src/erp_models/base/no_payload.py) derives from it with no field, so an
    entity that takes no payload refuses every key it is sent.
 2. **Validators.** Every field has its own `@field_validator`, in mode `before`, that raises the field's own `SE`
-   exception, for example [`Money`](src/erp_models/money/money/money.py). `None` becomes the default, a `bool` is refused
+   exception, for example [`Money`](src/erp_models/money/money.py). `None` becomes the default, a `bool` is refused
    where a number is expected, and strings are stripped.
 3. **Exceptions.** A model's exceptions share one grouped file, `exceptions/<model>_exceptions.py`, opened by its base
    `SEInvalid<Model>Exception`, and an error family shares `exceptions/<domain>_errors.py`. The folder's `__init__.py`
-   re-exports them through a sorted `__all__`, so callers import from the package (`erp_models.money.money.exceptions`).
+   re-exports them through a sorted `__all__`, so callers import from the package (`erp_models.money.exceptions`).
    The layout follows [D576](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) and,
    by entity, [D580](../../docs/specs/06-decisions/technical/d580-one-folder-per-entity.md).
-4. **Catalogues.** [`YamlCatalog.load(path)`](src/erp_models/catalogs/yaml_catalog/yaml_catalog.py) reads a UTF-8 YAML
+4. **Catalogues.** [`YamlCatalog.load(path)`](src/erp_models/catalogs/yaml_catalog.py) reads a UTF-8 YAML
    mapping and raises the catalogue's `UNREADABLE` exception, so data stays out of Python code. The country and refusal
    catalogues of [`catalogs/`](src/erp_models/catalogs/) are read the same way.
 5. **Importers.** [`importers.yaml`](importers.yaml) maps each module of `erp_models` to the workspace packages that
@@ -195,13 +197,13 @@ kind, in its folder here, and imported by the devops service.
 | Record | `RequestNotice` | [`records/request/notice/`](src/erp_models/records/request/notice/) | One notice to a reporter, on a `NoticeChannel` (app or email) and of a `NoticeKind`, with its text and its AI disclosure (E-F25-09) |
 | Record | `RequestVote` | [`records/request/vote/`](src/erp_models/records/request/vote/) | One vote of a company on a declined request, with its `VoteState` (E-F25-14) |
 | Record | `RequestWebhook` | [`records/request/webhook/`](src/erp_models/records/request/webhook/) | One "request status changed" webhook, of a `WebhookEvent`, for the outbox of the company |
-| Configuration | `RequestStatusConfig` | [`configuration/request/status_config/`](src/erp_models/configuration/request/status_config/) | The `vote_threshold`, the `studied_label` and the paths of the statuses, notices, webhooks, votes and notice catalogue |
-| Catalogue | `RequestNoticeCatalog` | [`catalogs/request/notice_catalog/`](src/erp_models/catalogs/request/notice_catalog/) | The texts of [`request-notices.yaml`](../devops/conf/catalogs/request-notices.yaml), read with `YamlCatalog` |
-| Request schema | `GithubRequestEvent` | [`schema/requests/request/github_event/`](src/erp_models/schema/requests/request/github_event/) | One GitHub event on a request: its action, label, milestone, state reason and time |
-| Request schema | `RequestStatusQuery` | [`schema/requests/request/status_query/`](src/erp_models/schema/requests/request/status_query/) | The company, cursor and limit of a page of statuses |
-| Request schema | `VoteCasting` | [`schema/requests/request/vote_casting/`](src/erp_models/schema/requests/request/vote_casting/) | The body of a vote: the request only |
-| Response schema | `RequestStatusItem` | [`schema/responses/request/status_item/`](src/erp_models/schema/responses/request/status_item/) | The status of one request as the company reads it |
-| Response schema | `PublicRequest` | [`schema/responses/request/public_request/`](src/erp_models/schema/responses/request/public_request/) | One declined request on the public list, with its votes and whether the caller voted |
+| Configuration | `RequestStatusConfig` | [`configuration/request/`](src/erp_models/configuration/request/) | The `vote_threshold`, the `studied_label` and the paths of the statuses, notices, webhooks, votes and notice catalogue |
+| Catalogue | `RequestNoticeCatalog` | [`catalogs/request/`](src/erp_models/catalogs/request/) | The texts of [`request-notices.yaml`](../devops/conf/catalogs/request-notices.yaml), read with `YamlCatalog` |
+| Request schema | `GithubRequestEvent` | [`schema/requests/request/intake/`](src/erp_models/schema/requests/request/intake/) | One GitHub event on a request: its action, label, milestone, state reason and time |
+| Request schema | `RequestStatusQuery` | [`schema/requests/request/status/`](src/erp_models/schema/requests/request/status/) | The company, cursor and limit of a page of statuses |
+| Request schema | `VoteCasting` | [`schema/requests/request/vote/`](src/erp_models/schema/requests/request/vote/) | The body of a vote: the request only |
+| Response schema | `RequestStatusItem` | [`schema/responses/request/status/`](src/erp_models/schema/responses/request/status/) | The status of one request as the company reads it |
+| Response schema | `PublicRequest` | [`schema/responses/request/request/`](src/erp_models/schema/responses/request/request/) | One declined request on the public list, with its votes and whether the caller voted |
 
 Each of these folders holds its own `exceptions/` (`SEInvalid...Exception` and its field errors), and the enums of
 the notices, the webhooks, the votes and the GitHub events sit in their folder's `enums.py`.
@@ -216,18 +218,18 @@ devops service ([UC-F25-14](../../docs/specs/02-functional/f25-devops-agents/use
 
 | Kind | Model | Folder | What it holds |
 | --- | --- | --- | --- |
-| Record | `RequestComment` | [`records/request/comment/`](src/erp_models/records/request/comment/) | One comment a company left on one request, with its text, its author and its time (UC-F25-14) |
-| Record | `RequestRating` | [`records/request/rating/`](src/erp_models/records/request/rating/) | One company's rating of one shipped request, an integer from `RATING_MIN` to `RATING_MAX` (UC-F25-15) |
-| Record | `RequestOfferChoice` | [`records/request/offer_choice/`](src/erp_models/records/request/offer_choice/) | The owner's choice on the feature-factory offer of one request, with its `OfferChoice` (`ACCEPTED` or `DECLINED`) and its time (UC-F25-16, BR-F25-10) |
-| Request schema | `CommentPosting` | [`schema/requests/request/comment_posting/`](src/erp_models/schema/requests/request/comment_posting/) | The body of a comment: its text, stripped and of 1 to `TEXT_MAX` characters |
-| Request schema | `RatingGiving` | [`schema/requests/request/rating_giving/`](src/erp_models/schema/requests/request/rating_giving/) | The body of a rating: the rating alone |
-| Request schema | `OfferChoosing` | [`schema/requests/request/offer_choosing/`](src/erp_models/schema/requests/request/offer_choosing/) | The body that accepts or declines the offer: its `choice` alone |
-| Request schema | `RequestVoteQuery` | [`schema/requests/request/vote_query/`](src/erp_models/schema/requests/request/vote_query/) | The filters and paging of the company's votes (S-F25-L14): the saved `view`, the `state` and the `request` to keep, the `voter` (the `company` query parameter), the `cursor` and the `limit` |
-| Response schema | `FactoryOffer` | [`schema/responses/request/factory_offer/`](src/erp_models/schema/responses/request/factory_offer/) | The feature-factory offer as the owner reads it: its text, with the AI disclosed, its `factory_link` (none until F19 exists), and the `choice` and its time once made (UC-F25-16) |
-| Response schema | `RequestVotePage` | [`schema/responses/request/vote_page/`](src/erp_models/schema/responses/request/vote_page/) | One page of the company's votes (`ListPage`), with `new_this_month`, the count of votes cast this month (S-F25-L14) |
+| Record | `RequestComment` | [`records/request/comment.py`](src/erp_models/records/request/comment.py) | One comment a company left on one request, with its text, its author and its time (UC-F25-14) |
+| Record | `RequestRating` | [`records/request/rating.py`](src/erp_models/records/request/rating.py) | One company's rating of one shipped request, an integer from `RATING_MIN` to `RATING_MAX` (UC-F25-15) |
+| Record | `RequestOfferChoice` | [`records/request/offer/`](src/erp_models/records/request/offer/) | The owner's choice on the feature-factory offer of one request, with its `OfferChoice` (`ACCEPTED` or `DECLINED`) and its time (UC-F25-16, BR-F25-10) |
+| Request schema | `CommentPosting` | [`schema/requests/request/request/`](src/erp_models/schema/requests/request/request/) | The body of a comment: its text, stripped and of 1 to `TEXT_MAX` characters |
+| Request schema | `RatingGiving` | [`schema/requests/request/request/`](src/erp_models/schema/requests/request/request/) | The body of a rating: the rating alone |
+| Request schema | `OfferChoosing` | [`schema/requests/request/request/`](src/erp_models/schema/requests/request/request/) | The body that accepts or declines the offer: its `choice` alone |
+| Request schema | `RequestVoteQuery` | [`schema/requests/request/vote/`](src/erp_models/schema/requests/request/vote/) | The filters and paging of the company's votes (S-F25-L14): the saved `view`, the `state` and the `request` to keep, the `voter` (the `company` query parameter), the `cursor` and the `limit` |
+| Response schema | `FactoryOffer` | [`schema/responses/request/request/`](src/erp_models/schema/responses/request/request/) | The feature-factory offer as the owner reads it: its text, with the AI disclosed, its `factory_link` (none until F19 exists), and the `choice` and its time once made (UC-F25-16) |
+| Response schema | `RequestVotePage` | [`schema/responses/request/vote/`](src/erp_models/schema/responses/request/vote/) | One page of the company's votes (`ListPage`), with `new_this_month`, the count of votes cast this month (S-F25-L14) |
 | Request enum | `ReadView.OPEN_COUNTED` | [`schema/requests/github/read/enums.py`](src/erp_models/schema/requests/github/read/enums.py) | The saved view `open-counted` of the votes: the votes that are counted (S-F25-L14) |
 
-The enums of the offer choice sit in [`records/request/offer_choice/enums.py`](src/erp_models/records/request/offer_choice/enums.py),
+The enums of the offer choice sit in [`records/request/offer/enums.py`](src/erp_models/records/request/offer/enums.py),
 and each folder holds its own `exceptions/`.
 
 ### Vulnerability cases
@@ -253,7 +255,7 @@ stateDiagram-v2
 | Record | `VulnerabilityCase` | [`records/github/vulnerability_case/`](src/erp_models/records/github/vulnerability_case/) | One version of a case: its advisory, its `VulnerabilityCaseState`, its `VulnerabilitySeverity`, whether it is exploited, the times of its reporting and its fix, and who changed it. A fix needs a failing test, a disclosure needs a fix, and the reporting times only exist for an exploited vulnerability (BR-F25-08, BR-F25-15) |
 | Record | `VulnerabilityNotice` | [`records/github/vulnerability_case/`](src/erp_models/records/github/vulnerability_case/) | One notice of a case, of a `VulnerabilityNoticeKind` for a `VulnerabilityNoticeAudience`. A deadline notice carries its `VulnerabilityDeadline` (`disclosure`, `early-warning`, `final-report` or `notification`) and its due time (UC-F25-22) |
 | Record | `GithubAdvisoryChange` | [`records/github/advisory/change.py`](src/erp_models/records/github/advisory/change.py) | What the service sends to move a private advisory to another `GithubAdvisoryState` |
-| Configuration | `VulnerabilityCaseConfig` | [`configuration/github/vulnerability_case_config/`](src/erp_models/configuration/github/vulnerability_case_config/) | The `cases_path` and `notices_path` of the JSON lines files, the disclosure delay in days and the deadline alerts (BR-F25-15). It is the `vulnerability_cases` section of `DevOpsConfig`, next to the request status section |
+| Configuration | `VulnerabilityCaseConfig` | [`configuration/github/`](src/erp_models/configuration/github/) | The `cases_path` and `notices_path` of the JSON lines files, the disclosure delay in days and the deadline alerts (BR-F25-15). It is the `vulnerability_cases` section of `DevOpsConfig`, next to the request status section |
 | Request schema | `VulnerabilityCaseCreation` | [`schema/requests/github/vulnerability_case/creation.py`](src/erp_models/schema/requests/github/vulnerability_case/creation.py) | The body that opens a case: its advisory, severity, exploitation and author |
 | Request schema | `VulnerabilityCaseFix` | [`schema/requests/github/vulnerability_case/fix.py`](src/erp_models/schema/requests/github/vulnerability_case/fix.py) | The body that records a fix: its release, its release time and its failing test (BR-F25-08) |
 | Request schema | `VulnerabilityCaseChange` | [`schema/requests/github/vulnerability_case/change.py`](src/erp_models/schema/requests/github/vulnerability_case/change.py) | The body that changes the severity or the exploitation of a case, and no other field |
@@ -266,7 +268,7 @@ Each of these folders holds its own `exceptions/`, and the enums of a folder sit
 ### Exceptions and error codes
 
 Every error raised by a shared contract derives from one of three bases in
-[`erp_models.exceptions`](src/erp_models/exceptions/base_exceptions.py). Each class carries a stable `CODE`, which the
+[`exceptions/base_exceptions.py`](src/erp_models/exceptions/base_exceptions.py). Each class carries a stable `CODE`, which the
 API reports with the message, and each message text comes from a translation key.
 
 | Base | `CODE` | Parent of |
@@ -305,7 +307,7 @@ flowchart LR
     CAT -->|unknown code| ERR[SEErrorCatalogUnknownCode]
 ```
 
-- [`ErrorCatalog.load(path)`](src/erp_models/errors/error_catalog/error_catalog.py) reads the YAML as UTF-8 and
+- [`ErrorCatalog.load(path)`](src/erp_models/errors/catalog.py) reads the YAML as UTF-8 and
   validates it. A missing or malformed file raises `SEErrorCatalogUnreadable`.
 - `ErrorCatalog.resolve(code)` returns the entry of a known code. An unknown code, including an empty one or one in
   lower case, raises `SEErrorCatalogUnknownCode`, so no caller shows a code without an entry.
@@ -314,6 +316,37 @@ flowchart LR
 keys and its `reference`, and the exception that raises it, which sets `CODE` to the same value.
 [`test_error_codes_data.py`](tests/errors/error_codes_data/test_error_codes_data.py) loads the file and checks every entry, so
 an entry with a missing field fails the build.
+
+### Response models
+
+Every endpoint answers with a Pydantic model, so a response has the same schema in the OpenAPI document and in the code
+that reads it ([D587](../../docs/specs/06-decisions/technical/d587-endpoints-return-pydantic-models.md)). The response
+models live in `schema/responses/<domain>/<entity>/`, beside the request schemas of `schema/requests/`,
+so no service declares a response shape of its own.
+
+```mermaid
+flowchart LR
+    Endpoint["service endpoint"] -->|returns| Response["schema/responses/domain/"]
+    Response --> Spend["spend: BudgetVersion, BudgetStatus, RunAdmission"]
+    Response --> Notices["spend: BudgetNoticePage of the BudgetNotice record"]
+    Response --> Costs["spend: RequestCostsPage of RequestCosts, KindCost and the RunCost record"]
+    Response --> Agent["agent: QualitySummary"]
+    Response --> Request["request: RequestVoteReceipt"]
+```
+
+- **The spend answers** are `BudgetVersion`, `BudgetStatus` and `RunAdmission`, the budget and admission of one
+  request, with `BudgetNoticePage` of `BudgetNotice` records for the budget notices, and `RequestCostsPage`,
+  `RequestCosts`, `KindCost` and the `RunCost` record for the costs of a request and of its runs.
+- **One model per entity** (D588): the service builds these models and the endpoint returns them as they are, so their
+  fields carry the names the API answers (`request_id`, `kind`, `run_count`). `BudgetNotice` is stored as it is, so it
+  keeps the keys `request` and `notice_kind` in its file and answers `request_id` and `kind` through
+  `serialization_alias`.
+- **The agent answer** is `QualitySummary`, the summary of the quality reports of the agents.
+- **The request answer** is `RequestVoteReceipt`, which confirms one vote on a declined request
+  ([BR-F25-17](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)).
+
+Each of these models is frozen, refuses unknown keys and has its own exceptions, as every other model of this folder
+([repository layout](../../docs/technical/architecture/repository-layout.md)).
 
 ### StrEnum conventions
 
@@ -352,41 +385,42 @@ backend/models/
 │   └── error-codes.yaml                 # The error-code catalogue: keys only
 ├── src/erp_models/
 │   ├── base/                            # ErpModel, FrozenErpModel, OpaqueId, NoPayload (no field, every key refused)
-│   ├── catalogs/                        # assistant/ (AssistantTool, ToolEffect, AssistantToolCatalog), copy/, country/, refusal/, request/, rule_version/ and yaml_catalog/ (YamlCatalog)
-│   ├── configuration/                   # one folder per configuration section (platform_config/, agent/, copy/, github/, request/, spend/...), config_section/ (the base)
-│   ├── context/                         # request_context/, user_context/, record_ref/, rights_decision/ and enums.py
-│   ├── errors/                          # error_catalog/ (ErrorCatalog), error_code_entry/ (ErrorCodeEntry)
-│   ├── events/                          # event_envelope/ (EventEnvelope), usage_event/ (UsageEvent)
+│   ├── catalogs/                        # yaml_catalog.py (YamlCatalog); assistant/tool/ (AssistantTool, ToolEffect, AssistantToolCatalog), copy/masking/, country/, refusal/, request/
+│   ├── configuration/                   # section.py (the base), context.py, country_rules.py; agent/, copy/, github/, platform/, request/ (triage/), spend/
+│   ├── context/                         # request.py, user.py, record_ref.py, rights_decision.py and enums.py
+│   ├── errors/                          # catalog.py (ErrorCatalog), code_entry.py (ErrorCodeEntry)
+│   ├── events/                          # envelope.py (EventEnvelope), usage.py (UsageEvent)
 │   ├── exceptions/                      # base_exceptions.py (SEException, SEError, SEInvalidModelException), errors/ (the error families)
-│   ├── idempotency/                     # idempotency_key/ (IdempotencyKey)
-│   ├── ids/                             # record_id/ (RecordId), company_id/ (CompanyId)
-│   ├── money/                           # money/ (Money and its exceptions/)
-│   ├── outputs/                         # contract/ (ContractChange, ContractReport and their enums.py), assistant_tool_outcome/ (AssistantToolOutcome, ToolOutcomeStatus)
-│   ├── paging/                          # cursor_page/ (CursorPage), list_page/ (ListPage), page_filter/ (PageFilter)
-│   ├── records/                         # one folder per domain: agent/, copy/, github/, platform/, request/, spend/, each with its entities' folders and exceptions/
-│   ├── schema/                          # budget_check/, health_status/, paid_call/, problem/, reservation/, settlement/
-│   │   ├── requests/                    # the request schemas, by domain: agent/, assistant/ (tool_call/), copy/, github/ (vulnerability_case/, read/), platform/, request/
-│   │   └── responses/                   # the response schemas, by domain: agent/, copy/, github/, platform/, request/, spend/
+│   ├── idempotency/                     # key.py (IdempotencyKey)
+│   ├── ids/                             # record_id.py (RecordId), company_id.py (CompanyId)
+│   ├── money/                           # money.py (Money) and its exceptions/
+│   ├── outputs/                         # contract/ (ContractChange, ContractReport and their enums.py), assistant/ (AssistantToolOutcome, ToolOutcomeStatus)
+│   ├── paging/                          # cursor_page.py (CursorPage), list_page.py (ListPage), page_filter.py (PageFilter)
+│   ├── records/                         # by domain: agent/, copy/, github/, platform/, request/, spend/, then by entity, with their exceptions/
+│   ├── schema/                          # metering/ (budget_check, paid_call, reservation, settlement), problem/
+│   │   ├── requests/                    # the request schemas, by domain then entity: agent/devops_agent/, assistant/, copy/, github/, platform/audit/, request/
+│   │   └── responses/                   # the response schemas, by domain then entity: agent/quality/, copy/ (mcp/), github/, platform/ (audit/, health/), request/, spend/ (budget/, cost/)
 │   ├── testing/                         # postgres/ (connection and server config), stand_in/ (answers), synthetic/ (catalogue, company, user)
-│   └── times/                           # utc_timestamp/ (UtcTimestamp)
+│   └── times/                           # utc_timestamp.py (UtcTimestamp)
 └── tests/                               # Mirrors src/erp_models/, plus the StrEnum conventions
 ```
 
-Each entity folder holds its models, its `exceptions/` folder with one grouped file per model
-(`<model>_exceptions.py`) or error family (`<domain>_errors.py`), and its `enums.py` when it has enums. The folders of
-the kinds (`records/`, `schema/requests/`, `schema/responses/`, `configuration/`, `catalogs/`) hold one singular folder
-per entity; a kind folder itself is plural because it names a group.
+Each entity folder holds its models, named without the entity's prefix, its `exceptions/` folder with one grouped file
+per model (`<model>_exceptions.py`) or error family (`<domain>_errors.py`), and its `enums.py` when it has enums. The
+kinds (`records/`, `schema/requests/`, `schema/responses/`, `configuration/`, `catalogs/`, `outputs/`) are split by
+the domains of `service/`, then hold one singular folder per entity, a part used by one model in a sub-folder of its
+whole and a part several models share one level up; a kind folder itself is plural because it names a group (D588).
 
 ## 🚀 Usage
 
 ```python
-from erp_models.money.money.money import Money
+from erp_models.money.money import Money
 
 total = Money.total("EUR", [Money(amount="10.50", currency="EUR"), Money(amount="2.00", currency="EUR")])
 ```
 
 A service imports a model from its full path and an exception from its package, for example
-`from erp_models.money.money.exceptions import SEMoneyCurrencyMismatch`.
+`from erp_models.money.exceptions import SEMoneyCurrencyMismatch`.
 
 ## ✅ Testing
 

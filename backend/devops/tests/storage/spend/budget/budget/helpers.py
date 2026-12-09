@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from erp_models.records.spend.request_budget.request_budget import RequestBudget
+from erp_models.records.spend.budget.request import RequestBudget
 
 START = datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
 

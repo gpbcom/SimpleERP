@@ -10,8 +10,8 @@ from uuid import uuid4
 # First-party imports
 from erp_devops.service.bases.base import BaseService
 from erp_devops.storage.platform.audit import AuditRepository
-from erp_models.records.platform.audit_entry.audit_entry import AuditEntry
-from erp_models.records.platform.audit_entry.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.records.platform.audit.entry import AuditEntry
+from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 
 
 class AuditingService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](

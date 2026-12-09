@@ -21,16 +21,18 @@ from erp_devops.storage.request.exceptions import (
     SERequestWebhookRecordUnreadableError,
 )
 from erp_models.base.no_payload import NoPayload
-from erp_models.records.request.comment.comment import RequestComment
-from erp_models.records.request.comment.exceptions import SEInvalidRequestCommentException
-from erp_models.records.request.exceptions import SEInvalidRequestStatusException
+from erp_models.records.request.comment import RequestComment
+from erp_models.records.request.exceptions import (
+    SEInvalidRequestCommentException,
+    SEInvalidRequestRatingException,
+    SEInvalidRequestStatusException,
+)
 from erp_models.records.request.notice.enums import NoticeChannel
 from erp_models.records.request.notice.exceptions import SEInvalidRequestNoticeException
 from erp_models.records.request.notice.notice import RequestNotice
-from erp_models.records.request.offer_choice.exceptions import SEInvalidRequestOfferChoiceException
-from erp_models.records.request.offer_choice.offer_choice import RequestOfferChoice
-from erp_models.records.request.rating.exceptions import SEInvalidRequestRatingException
-from erp_models.records.request.rating.rating import RequestRating
+from erp_models.records.request.offer.choice import RequestOfferChoice
+from erp_models.records.request.offer.exceptions import SEInvalidRequestOfferChoiceException
+from erp_models.records.request.rating import RequestRating
 from erp_models.records.request.status import RequestStatus
 from erp_models.records.request.webhook.exceptions import SEInvalidRequestWebhookException
 from erp_models.records.request.webhook.webhook import RequestWebhook

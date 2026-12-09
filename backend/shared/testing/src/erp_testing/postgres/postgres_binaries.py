@@ -9,7 +9,7 @@ from typing import ClassVar, List, Optional, Tuple
 
 # First-party imports
 from erp_models.testing.postgres.exceptions import SEPostgresBinariesNotFoundError
-from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
+from erp_models.testing.postgres.server_config import PostgresServerConfig
 
 
 class PostgresBinaries:

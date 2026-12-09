@@ -5,7 +5,7 @@
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 346 nodes · 511 edges · 26 communities (4 shown, 22 thin omitted)
+- 346 nodes · 511 edges · 25 communities (5 shown, 20 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
@@ -16,11 +16,10 @@
 - log_colors
 - codes
 - ProblemRepository
+- ProblemService
 - ContractRepository
 - ProblemHandler
-- ProblemService
 - AppFactory
-- SEProblemUnknownCodeError
 - SEProblemCatalogUnreadableError
 - app.yaml
 
@@ -51,7 +50,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 22 thin omitted)
+## Communities (25 total, 20 thin omitted)
 
 ### Community 2 - "HealthService"
 Cohesion: 0.07
@@ -69,13 +68,17 @@ Nodes (28): class, datefmt, filters, format, formatter, level, log_colors, secon
 Cohesion: 0.07
 Nodes (26): codes, OPERATION-NOT-SUPPORTED-01, PLATFORM-INTERNAL-01, PLATFORM-METHOD-01, PLATFORM-REQUEST-01, PLATFORM-ROUTE-01, action, reference (+18 more)
 
+### Community 7 - "ProblemService"
+Cohesion: 0.11
+Nodes (3): SEProblemError, SEProblemUnknownCodeError, ProblemService
+
 ## Knowledge Gaps
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ContractService` connect `ContractService` to `app.py`, `AppFactory`, `HealthService`, `ContractRepository`?**
+- **Why does `ContractService` connect `ContractService` to `app.py`, `ContractRepository`, `AppFactory`, `HealthService`?**
   _High betweenness centrality (0.179) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `ContractService` (e.g. with `AppFactory` and `get_contract_service()`) actually correct?**
   _`ContractService` has 3 INFERRED edges - model-reasoned connections that need verification._

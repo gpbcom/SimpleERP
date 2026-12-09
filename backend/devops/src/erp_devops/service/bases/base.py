@@ -7,7 +7,7 @@ from typing import Optional
 
 # First-party imports
 from erp_devops.utils.entities.entity_operations import EntityOperations
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.paging.list_page import ListPage
 
 
 class BaseService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](

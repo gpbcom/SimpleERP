@@ -7,8 +7,8 @@ from typing import List, Optional
 import pytest
 
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.records.copy.read.enums import ReadOutcome
-from erp_models.records.copy.read.read import CopyRead
+from erp_models.records.copy.enums import ReadOutcome
+from erp_models.records.copy.read import CopyRead
 
 
 class TestCopyReads:

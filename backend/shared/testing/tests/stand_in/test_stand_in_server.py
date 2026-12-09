@@ -9,15 +9,15 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 import pytest
 
+from erp_models.testing.stand_in.answer import StandInAnswer
 from erp_models.testing.stand_in.enums import HttpMethod
 from erp_models.testing.stand_in.exceptions import (
     SEStandInServerNoEmptyValueError,
     SEStandInServerNotStartedError,
     SEStandInServerUnknownRouteError,
 )
-from erp_models.testing.stand_in.stand_in_answer import StandInAnswer
-from erp_models.testing.stand_in.stand_in_request import StandInRequest
-from erp_models.testing.stand_in.stand_in_route import StandInRoute
+from erp_models.testing.stand_in.request import StandInRequest
+from erp_models.testing.stand_in.route import StandInRoute
 from erp_testing.logs.log_capture import LogCapture
 from erp_testing.stand_in.stand_in_server import StandInServer
 

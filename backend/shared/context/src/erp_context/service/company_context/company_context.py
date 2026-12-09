@@ -8,7 +8,7 @@ from typing import Optional
 # First-party imports
 from erp_context.storage.request_context.request_context import RequestContextStore
 from erp_models.context.enums import RefusalReason
-from erp_models.context.request_context.request_context import RequestContext
+from erp_models.context.request import RequestContext
 from erp_models.exceptions.errors import SEAccessNoCompanyError
 
 

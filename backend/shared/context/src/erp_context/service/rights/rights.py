@@ -8,9 +8,9 @@ from typing import List, Optional
 from erp_context.service.policy.policy import Policy
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import PolicyEffect, RefusalReason
-from erp_models.context.record_ref.record_ref import RecordRef
-from erp_models.context.rights_decision.rights_decision import RightsDecision
-from erp_models.context.user_context.user_context import UserContext
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.rights_decision import RightsDecision
+from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessDeniedError
 
 

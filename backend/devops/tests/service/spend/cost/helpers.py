@@ -5,7 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import List
 
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 
 REPOSITORY = "acme/erp"
 FIRST_START = datetime(2026, 12, 1, 8, 0, tzinfo=UTC)

@@ -15,14 +15,14 @@ from erp_devops.storage.agent.exceptions import (
 )
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.records.agent.devops_agent_right.devops_agent_right import DevOpsAgentRight
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.agent.devops_agent_run.enums import ReadTarget, WriteKind
-from erp_models.records.platform.audit_entry.audit_entry import AuditEntry
-from erp_models.records.platform.audit_entry.enums import AuditDecision, AuditKind
-from erp_models.schema.requests.agent.right_change.enums import AgentPermission, RightAction
-from erp_models.schema.requests.agent.right_change.right_change import RightChange
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
+from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.platform.audit.entry import AuditEntry
+from erp_models.records.platform.audit.enums import AuditDecision, AuditKind
+from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission, RightAction
+from erp_models.schema.requests.agent.devops_agent.right_change import RightChange
 from erp_models.schema.requests.github.read.read import ReadRequest
 
 

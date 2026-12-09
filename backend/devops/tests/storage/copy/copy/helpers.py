@@ -5,8 +5,8 @@ from pathlib import Path
 from typing import Tuple
 
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.records.copy.masked_copy.masked_copy import MaskedCopy
-from erp_models.schema.responses.copy.summary.enums import CopyState
+from erp_models.records.copy.masked import MaskedCopy
+from erp_models.schema.responses.copy.enums import CopyState
 
 
 def a_repository(tmp_path: Path) -> CopyRepository:

@@ -8,7 +8,7 @@ import pytest
 
 from erp_country_rules.storage.country_pack.country_pack import CountryPackRepository
 from erp_models.catalogs.country.exceptions import SECountryPackUnreadable
-from erp_models.configuration.country_rules_config.country_rules_config import CountryRulesConfig
+from erp_models.configuration.country_rules import CountryRulesConfig
 from erp_models.exceptions.errors import SECountryPackNotFoundError
 
 

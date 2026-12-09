@@ -13,7 +13,7 @@ from erp_devops.service.exceptions import (
 )
 from erp_devops.service.github.user.ticket.ticket import UserTicketService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.schema.requests.github.issue_filter.issue_filter import IssueFilter
+from erp_models.schema.requests.github.issue.filter import IssueFilter
 from tests.service.github.user.ticket.ticket.helpers import (
     ADVISORY_ID,
     APPROVAL,

@@ -18,10 +18,10 @@ from erp_devops.storage.agent.exceptions import (
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.bases.json_lines import JsonLinesRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.records.agent.devops_agent_right.devops_agent_right import DevOpsAgentRight
-from erp_models.records.agent.devops_agent_right.exceptions import SEInvalidDevOpsAgentRightException
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.schema.requests.agent.right_change.enums import AgentPermission
+from erp_models.records.agent.devops_agent.exceptions import SEInvalidDevOpsAgentRightException
+from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
 
 
 class DevOpsAgentRepository(

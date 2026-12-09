@@ -18,11 +18,10 @@ from erp_devops.storage.spend.exceptions import (
     SEBudgetRequestRecordUnreadableError,
 )
 from erp_models.base.no_payload import NoPayload
-from erp_models.records.spend.budget_notice.budget_notice import BudgetNotice
-from erp_models.records.spend.budget_notice.enums import BudgetNoticeKind
-from erp_models.records.spend.budget_notice.exceptions import SEInvalidBudgetNoticeException
-from erp_models.records.spend.request_budget.exceptions import SEInvalidRequestBudgetException
-from erp_models.records.spend.request_budget.request_budget import RequestBudget
+from erp_models.records.spend.budget.enums import BudgetNoticeKind
+from erp_models.records.spend.budget.exceptions import SEInvalidBudgetNoticeException, SEInvalidRequestBudgetException
+from erp_models.records.spend.budget.notice import BudgetNotice
+from erp_models.records.spend.budget.request import RequestBudget
 
 
 class BudgetRepository(

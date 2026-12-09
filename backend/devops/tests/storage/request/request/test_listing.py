@@ -7,7 +7,7 @@ import pytest
 
 from erp_devops.storage.request.exceptions import SERequestIntakeRecordUnreadableError
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.records.request.intake_record.query import IntakeRecordQuery
+from erp_models.records.request.intake.query import IntakeRecordQuery
 from tests.storage.request.request.helpers import a_record
 
 

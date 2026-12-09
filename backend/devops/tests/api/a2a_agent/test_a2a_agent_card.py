@@ -5,7 +5,7 @@ from typing import Dict, List
 from pydantic import JsonValue
 from starlette.testclient import TestClient
 
-from erp_models.catalogs.assistant.tool_catalog.tool_catalog import AssistantToolCatalog
+from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
 from tests.api.a2a_agent.helpers import CATALOG_PATH
 
 

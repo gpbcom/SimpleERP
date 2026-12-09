@@ -10,12 +10,12 @@ from pydantic import JsonValue
 
 from erp_devops.api.app import AppFactory
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
-from erp_models.catalogs.assistant.tool_catalog.tool_catalog import AssistantToolCatalog
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.outputs.assistant_tool_outcome.assistant_tool_outcome import AssistantToolOutcome
-from erp_models.schema.requests.assistant.tool_call.tool_call import AssistantToolCall
+from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.outputs.assistant.tool_outcome import AssistantToolOutcome
+from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
 from tests.api.v1.request.status.seeder import RequestStatusSeeder
 
 

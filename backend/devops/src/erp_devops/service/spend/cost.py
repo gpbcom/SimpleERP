@@ -11,12 +11,12 @@ from erp_devops.service.bases.base import BaseService
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError, SECostRunUnknownError
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.spend.run_cost.run_cost import RunCost
-from erp_models.schema.responses.spend.kind_cost.kind_cost import KindCost
-from erp_models.schema.responses.spend.request_costs.request_costs import RequestCosts
-from erp_models.schema.responses.spend.request_costs_page.request_costs_page import RequestCostsPage
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.spend.cost.run import RunCost
+from erp_models.schema.responses.spend.cost.kind import KindCost
+from erp_models.schema.responses.spend.cost.page import RequestCostsPage
+from erp_models.schema.responses.spend.cost.request import RequestCosts
 
 
 class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int]]):
@@ -82,9 +82,7 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         """
         cost_eur = (run.cost_usd * self.EUR_PER_USD).quantize(self.PLACES, rounding=ROUND_HALF_UP)
         self.logger.debug("Converted run %s to its cost in euros.", run.run_id)
-        return RunCost(
-            run_id=run.run_id, request=run.request, work_kind=run.workflow, cost_eur=cost_eur, turns=run.turns
-        )
+        return RunCost(run_id=run.run_id, request_id=run.request, kind=run.workflow, cost_eur=cost_eur, turns=run.turns)
 
     def _build(self, request: int, runs: List[DevOpsAgentRun]) -> RequestCosts:
         """Build the costs of one request from its runs.
@@ -100,12 +98,12 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         amounts: Dict[str, Decimal] = {}
         counts: Dict[str, int] = {}
         for cost in run_costs:
-            amounts[cost.work_kind] = amounts.get(cost.work_kind, Decimal("0")) + cost.cost_eur
-            counts[cost.work_kind] = counts.get(cost.work_kind, 0) + 1
-        kinds = [KindCost(work_kind=kind, runs=counts[kind], cost_eur=amount) for kind, amount in amounts.items()]
+            amounts[cost.kind] = amounts.get(cost.kind, Decimal("0")) + cost.cost_eur
+            counts[cost.kind] = counts.get(cost.kind, 0) + 1
+        kinds = [KindCost(kind=kind, cost_eur=amount, run_count=counts[kind]) for kind, amount in amounts.items()]
         total = sum((cost.cost_eur for cost in run_costs), Decimal("0.00"))
         self.logger.debug("Built the costs of request %d from %d runs.", request, len(run_costs))
-        return RequestCosts(request=request, total_eur=total, kinds=kinds, runs=run_costs)
+        return RequestCosts(request_id=request, total_eur=total, kinds=kinds, runs=run_costs)
 
     def _latest(self, runs: List[DevOpsAgentRun]) -> float:
         """Give the start of the most recent run of a request.
@@ -208,11 +206,11 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         Raises:
             SECostRequestUnknownError: If ``request`` is not a request number.
         """
-        if request < RequestCosts.REQUEST_MIN:
+        if request < RequestCosts.REQUEST_ID_MIN:
             self.logger.error("Request %d is not a request number.", request)
             raise SECostRequestUnknownError(
                 f"Unknown request: {request!r}. "  # noqa: E501
-                f"Must be an integer of {RequestCosts.REQUEST_MIN} or more."
+                f"Must be an integer of {RequestCosts.REQUEST_ID_MIN} or more."
             )
         costs = self._build(request, await self.devops_agent_repository.list(request))
         self.logger.info("Costed request %d at %s EUR.", request, costs.total_eur)

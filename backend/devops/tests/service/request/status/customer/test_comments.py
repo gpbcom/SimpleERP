@@ -7,7 +7,7 @@ import pytest
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
-from erp_models.schema.requests.request.comment_posting.comment_posting import CommentPosting
+from erp_models.schema.requests.request.request.comment_posting import CommentPosting
 from tests.support.triage.fixed_clock import FixedClock
 
 

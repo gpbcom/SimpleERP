@@ -60,14 +60,13 @@ service and repository is built the way the `devops` service's are, as that page
   middlewares and the exception handlers, and `api/app.py`. `AppFactory.create()`, a `@classmethod` that
   takes no argument, reads `conf/app.yaml` in the working folder, configures logging from `conf/logger.yaml` and
   returns the `FastAPI` application.
-- **Every endpoint follows the FastAPI standard**
-  ([D585](docs/specs/06-decisions/technical/d585-endpoints-follow-the-fastapi-standard.md)), as
-  `api/v1/agent/devops_agent.py`: a module-level `APIRouter`, decorated `async def` endpoints, and `Depends`
-  providers of `api/dependencies.py`. A `ResourceRouter` subclass is only in `api/v1/routers/`, when it cannot be
-  converted, and `api/v1/resource.py` is its only other exception. `api/v1/` mirrors `service/` (D586):
-  `api/v1/<domain>/<entity>.py` serves `service/<domain>/<entity>.py`, and each endpoint has one kebab-case tag, set
-  once on `APIRouter(tags=[...])` (or on each decorator when a router serves two collections, as
-  `api/v1/agent/devops_agent.py` does).
+- **Every endpoint follows the FastAPI standard and returns a Pydantic model**
+  ([D585](docs/specs/06-decisions/technical/d585-endpoints-follow-the-fastapi-standard.md),
+  [D587](docs/specs/06-decisions/technical/d587-endpoints-return-pydantic-models.md)), as
+  `api/v1/agent/devops_agent.py`: a module-level `APIRouter`, decorated `async def` endpoints, `Depends` providers of
+  `api/dependencies.py`, one kebab-case tag each, and a return annotation naming a model of `erp_models` or a `List`
+  of one, never a dictionary or a `Response`. `api/v1/<domain>/<entity>.py` serves `service/<domain>/<entity>.py`
+  (D586). The exceptions are in [the rules a test enforces](docs/technical/architecture/conventions.md).
 - uvicorn serves it, in the image and on a laptop:
   `uvicorn --factory <service_pkg>.api.app:AppFactory.create --host <host> --port <port>`. The address and the
   port are uvicorn's options, never the service's configuration.
@@ -185,7 +184,7 @@ the HTML report on failure; (5) publish the images tagged with the commit SHA, f
 `tests/conventions/` and the other tests fail on the rules listed in
 [the rules a test enforces](docs/technical/architecture/conventions.md), which holds every one with its test and its
 links. The router rules are enforced by `tests/conventions/routers/`, the tag rules by `tests/conventions/tags/` and
-the mirror of `service/` by `tests/conventions/api_mirror/`.
+the mirror of `service/` by `tests/conventions/api_mirror/`, and the response models by `tests/conventions/responses/`.
 
 ## File shape
 
@@ -208,10 +207,10 @@ exceptions. This applies to `src/` and `tests/`, including `exceptions/` folders
 count towards the five. A folder's `enums.py` counts as one file.
 
 **One folder per entity** ([D580](docs/specs/06-decisions/technical/d580-one-folder-per-entity.md)): below each layer, a
-folder is named after one entity and holds only that entity's files, every file's name starting with the entity's name.
-A domain that mixes entities is split into sibling folders. The folders about no entity are listed in
-`tests/conventions/helpers.py`. A folder's entity is its name, so `request_budget/` holds the `request_budget` files,
-and entity folders are named in the singular.
+folder is named after one entity and holds only its files, named with its prefix but in `erp_models`, which drops it
+([D588](docs/specs/06-decisions/technical/d588-erp-models-grouped-by-entity.md)). A domain that mixes entities is split
+into sibling folders. The folders about no entity are listed in `tests/conventions/helpers.py`. Entity folders are
+named in the singular.
 
 **Folders grouped by domain** ([D582](docs/specs/06-decisions/technical/d582-folders-grouped-by-domain.md)): the folders
 of `service/`, `storage/` and the `erp_models` kinds `records/`, `schema/requests/`, `schema/responses/`,

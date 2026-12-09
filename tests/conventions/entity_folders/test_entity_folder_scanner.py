@@ -31,14 +31,17 @@ class TestEntityFolderScanner:
         (f"{SALES_SRC}/service/address/order.py", "address"),
         (f"{SALES_TESTS}/service/customers/test_order.py", "customers"),
         (f"{SALES_TESTS}/service/customers/exceptions/test_order_exceptions.py", "customers"),
-        ("backend/models/src/erp_models/ids/company_ids/order_id.py", "company_ids"),
-        ("backend/models/tests/ids/company_ids/test_order_id.py", "company_ids"),
         ("backend/shared/entities/src/erp_entities/service/orders/customer.py", "orders"),
         ("backend/shared/entities/tests/storage/orders/test_customer.py", "orders"),
         ("plugins/demo/src/demo/service/orders/customer.py", "orders"),
         ("plugins/demo/tests/service/orders/test_customer.py", "orders"),
         ("sdk/src/erp_sdk/api/v1/orders/customer.py", "orders"),
         ("sdk/tests/models/orders/test_customer.py", "orders"),
+    ]
+    SHARED_BREACHES: ClassVar[List[Tuple[str, str]]] = [
+        ("backend/models/src/erp_models/outputs/contract/contract_change.py", "contract_"),
+        ("backend/models/tests/outputs/contract/test_contract_change.py", "contract_"),
+        ("backend/models/src/erp_models/testing/postgres/server/postgres_connection.py", "postgres_"),
     ]
     CLEAN: ClassVar[List[str]] = [
         f"{SALES_SRC}/service/customer/customer.py",
@@ -63,7 +66,12 @@ class TestEntityFolderScanner:
         f"{SALES_TESTS}/service/customer/helpers.py",
         f"{SALES_TESTS}/service/customer/test_unsupported_operations.py",
         f"{SALES_TESTS}/service/test_anything.py",
-        "backend/models/src/erp_models/ids/company_id/company_id.py",
+        "backend/models/src/erp_models/ids/company_id.py",
+        "backend/models/src/erp_models/outputs/contract/change.py",
+        "backend/models/tests/outputs/contract/test_change.py",
+        "backend/models/src/erp_models/outputs/contract/exceptions/contract_change_exceptions.py",
+        "backend/models/src/erp_models/testing/postgres/postgres.py",
+        "backend/models/src/erp_models/ids/company_ids/order_id.py",
         "backend/models/src/erp_models/schema/requests/paid_call/paid_call_body.py",
         "backend/models/src/erp_models/schema/responses/health_status/health_status.py",
         "backend/models/tests/schema/responses/health_status/test_health_status.py",
@@ -96,6 +104,13 @@ class TestEntityFolderScanner:
     def test_a_file_that_is_not_of_its_folders_entity_is_reported(self, tmp_path: Path, path: str, entity: str) -> None:
         root = self.build(tmp_path, [path])
         assert EntityFolderScanner(root).mixed_entity_folders() == [f"{path}: not of {entity}"]
+
+    @pytest.mark.parametrize(("path", "prefix"), SHARED_BREACHES)
+    def test_a_shared_model_file_that_repeats_a_folders_prefix_is_reported(
+        self, tmp_path: Path, path: str, prefix: str
+    ) -> None:
+        root = self.build(tmp_path, [path])
+        assert EntityFolderScanner(root).mixed_entity_folders() == [f"{path}: repeats {prefix}"]
 
     @pytest.mark.parametrize("path", CLEAN)
     def test_a_file_of_its_folders_entity_or_outside_the_rule_passes(self, tmp_path: Path, path: str) -> None:

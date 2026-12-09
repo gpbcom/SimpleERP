@@ -10,7 +10,7 @@ from erp_devops.service.agent.exceptions import SEQualityInvalidPeriodError
 from erp_devops.service.spend.exceptions.budget_errors import SEBudgetRequestUnknownError
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError
 from erp_models.exceptions.errors import SEOperationNotSupportedError
-from erp_models.records.spend.request_budget.exceptions import SEInvalidRequestBudgetException
+from erp_models.records.spend.budget.exceptions import SEInvalidRequestBudgetException
 
 
 class OperationProblemHandler(ReadProblemHandler):

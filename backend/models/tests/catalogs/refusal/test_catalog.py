@@ -10,7 +10,7 @@ from pydantic import JsonValue, ValidationError
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.catalogs.refusal.code import RefusalCode
 from erp_models.catalogs.refusal.exceptions import SERefusalCatalogInvalidEntries, SERefusalCatalogUnreadable
-from erp_models.catalogs.yaml_catalog.yaml_catalog import YamlCatalog
+from erp_models.catalogs.yaml_catalog import YamlCatalog
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions import SEInvalidModelException
 

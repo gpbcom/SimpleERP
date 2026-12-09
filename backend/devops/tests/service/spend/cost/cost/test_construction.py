@@ -6,9 +6,9 @@ from pathlib import Path
 
 from erp_devops.service.spend.cost import CostService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.spend.run_cost.run_cost import RunCost
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.spend.cost.run import RunCost
 
 
 class TestCostConstruction:
@@ -37,4 +37,4 @@ class TestCostConstruction:
 
         assert isinstance(cost, RunCost)
         assert cost.run_id == "run-1"
-        assert cost.request == 313
+        assert cost.request_id == 313

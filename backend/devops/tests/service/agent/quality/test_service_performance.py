@@ -7,8 +7,8 @@ from time import perf_counter
 import pytest
 
 from erp_devops.service.agent.quality import QualityService
-from erp_models.records.agent.devops_agent_run.enums import WorkKind
-from erp_models.schema.responses.agent.quality_report.enums import KpiName
+from erp_models.records.agent.devops_agent.run.enums import WorkKind
+from erp_models.schema.responses.agent.quality.enums import KpiName
 from tests.service.agent.quality.helpers import PERIOD_FROM, PERIOD_TO, STARTED_AT, a_run, figure_of, write_runs
 
 

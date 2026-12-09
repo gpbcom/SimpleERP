@@ -4,7 +4,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 # First-party imports
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
+from erp_models.events.envelope import EventEnvelope
 
 
 class Publisher(ABC):

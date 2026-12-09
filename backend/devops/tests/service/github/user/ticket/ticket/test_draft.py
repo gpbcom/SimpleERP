@@ -6,13 +6,13 @@ import pytest
 
 from erp_devops.service.github.user.ticket.ticket import UserTicketService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.records.request.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.request.intake_submission.intake_submission import IntakeSubmission
-from erp_models.schema.responses.github.user.ticket.draft.draft import TicketDraft
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
+from erp_models.records.request.intake.record import IntakeRecord
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.submission import IntakeSubmission
+from erp_models.schema.responses.github.user.ticket.draft import TicketDraft
 
 
 def a_record(submission_id: str, kind: str = "bug", filed: bool = True, security: bool = False) -> IntakeRecord:

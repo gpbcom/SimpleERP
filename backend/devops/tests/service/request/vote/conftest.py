@@ -8,8 +8,8 @@ import pytest
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.storage.request.status import RequestStatusRepository
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.status import RequestStatusConfig
 from tests.service.request.vote.support.decliner import Decliner
 from tests.support.triage.fixed_clock import FixedClock
 

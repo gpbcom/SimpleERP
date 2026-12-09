@@ -107,7 +107,7 @@ class TestStalePlanPaths:
         [
             (
                 "backend/models/src/erp_models/records/**",
-                "backend/models/src/erp_models/records/request/bug_or_feature_request/bug_or_feature_request.py",
+                "backend/models/src/erp_models/records/request/intake/bug_or_feature_request.py",
             ),
             ("backend/devops/src/erp_devops/**", "backend/devops/src/erp_devops/service/bases"),
             ("backend/devops/src/erp_devops/*", "backend/devops/src/erp_devops/service/runnables"),

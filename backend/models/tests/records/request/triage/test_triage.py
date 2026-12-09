@@ -9,7 +9,7 @@ import pytest
 from pydantic import JsonValue, ValidationError
 
 # First-party imports
-from erp_models.configuration.request.triage_target.triage_target import TriageTarget
+from erp_models.configuration.request.triage.target import TriageTarget
 from erp_models.records.request.triage.enums import Severity, TriageStage, TriageState
 from erp_models.records.request.triage.exceptions import (
     SEInvalidTriageException,

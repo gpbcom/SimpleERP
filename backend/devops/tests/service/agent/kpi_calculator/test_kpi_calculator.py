@@ -5,8 +5,8 @@ from typing import List
 import pytest
 
 from erp_devops.service.agent.kpi_calculator import KpiCalculator
-from erp_models.records.agent.evaluation_case.evaluation_case import EvaluationCase
-from erp_models.schema.responses.agent.quality_report.enums import KpiName
+from erp_models.records.agent.evaluation_case import EvaluationCase
+from erp_models.schema.responses.agent.quality.enums import KpiName
 from tests.service.agent.quality.helpers import a_case, figure_of, hours_after_request
 
 

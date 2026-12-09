@@ -17,10 +17,10 @@ from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.copy.masker import Masker
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
-from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
-from erp_models.records.copy.company_snapshot.company_snapshot import CompanySnapshot
-from erp_models.records.copy.masked_copy.masked_copy import MaskedCopy
-from erp_models.schema.responses.copy.summary.enums import CopyState
+from erp_models.configuration.copy.copies import CopiesConfig
+from erp_models.records.copy.company.snapshot import CompanySnapshot
+from erp_models.records.copy.masked import MaskedCopy
+from erp_models.schema.responses.copy.enums import CopyState
 
 TESTS_DIR = Path(__file__).resolve().parents[2]
 FIXTURES_DIR = TESTS_DIR / "fixtures" / "companies"

@@ -9,10 +9,10 @@ from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.spend.budget import BudgetRepository
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.spend.budgets_config.budgets_config import BudgetsConfig
-from erp_models.records.platform.audit_entry.enums import ActorRole
-from erp_models.schema.responses.spend.run_admission.enums import AdmissionDecision
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.spend.budgets import BudgetsConfig
+from erp_models.records.platform.audit.enums import ActorRole
+from erp_models.schema.responses.spend.budget.enums import AdmissionDecision
 from tests.service.spend.budget.helpers import OTHER_WORKFLOW, REQUEST, WORKFLOW, a_run
 
 
@@ -28,8 +28,8 @@ class TestRunAdmission:
         admission = await budget_service.admit(REQUEST, WORKFLOW)
 
         assert admission.decision == AdmissionDecision.ALLOWED
-        assert admission.request == REQUEST
-        assert admission.work_kind == WORKFLOW
+        assert admission.request_id == REQUEST
+        assert admission.kind == WORKFLOW
 
     async def test_a_request_without_a_budget_is_allowed(self, budget_service: BudgetService) -> None:
         admission = await budget_service.admit(REQUEST, WORKFLOW)

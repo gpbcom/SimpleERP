@@ -42,6 +42,14 @@ into `AGENT.md`, where the rule's section is.
   a decorator or `AppFactory.TAGS`, or an endpoint tag missing from `AppFactory.TAGS`. Checked by `tests/conventions/tags/`,
   which holds the tag scanner. See [Layout](../../../AGENT.md#layout) and
   [D586](../../specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md).
+- An endpoint whose return annotation is not a Pydantic model of `erp_models` or a `List` of one (a dictionary, a
+  `JsonValue`, a `JSONResponse` or another `Response`), an endpoint whose body builds and returns a `JSONResponse(...)`,
+  or a `None` return without `status_code=204` on its decorator. Checked by `tests/conventions/responses/`, which holds
+  the response scanner. A fixed status code goes on the decorator, and one that depends on the outcome on an injected
+  `response: Response`, with the other codes in `responses=`. The A2A and MCP endpoints and the exception handlers are
+  out of the rule. See
+  [Layout](../../../AGENT.md#layout) and
+  [D587](../../specs/06-decisions/technical/d587-endpoints-return-pydantic-models.md).
 - A Python file of `backend/`, `plugins/` or `sdk/` whose name ends in `_service`, `_repository`, `_store`, `_response`,
   `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, but for the files listed in
   `tests/conventions/helpers.py`, named after an entity whose own name ends in that word. Checked by
@@ -75,6 +83,13 @@ into `AGENT.md`, where the rule's section is.
 - A `package.json` under `frontend/` whose package name is not in the `@simpleerp` scope, outside `node_modules`.
 - A back-end folder below a layer that holds a file whose name does not start with the folder's entity, and a listed
   folder of `tests/conventions/helpers.py` that names no folder. See [File shape](../../../AGENT.md#file-shape).
+- In `erp_models`, a file of an entity folder named with its entity's prefix: D588 supersedes D580's file-name clause
+  there, so `schema/responses/agent/quality/report.py` holds `QualityReport`, and
+  `schema/responses/agent/quality/quality_report.py` is reported as repeating `quality_`. The models are grouped by
+  kind, then by the domains of `service/`, then by entity, a part used by one model only in a sub-folder of its whole
+  and a part shared by several one level up; the files of an `exceptions/` folder keep their model's name. Checked by
+  `mixed_entity_folders` of `tests/conventions/entity_folders/`
+  ([D588](../../specs/06-decisions/technical/d588-erp-models-grouped-by-entity.md)).
 - A back-end folder of `service/`, `storage/` or `erp_models` that mixes entities, repeats its folders' prefix in a file
   name (`service/request/request_triage.py`), or lies outside the domain areas, the domain folders being listed in
   `tests/conventions/helpers.py`. Checked by `tests/conventions/entity_folders/`, whose rules are `mixed_entity_folders`,

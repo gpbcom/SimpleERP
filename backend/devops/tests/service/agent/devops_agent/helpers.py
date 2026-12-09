@@ -4,13 +4,13 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import List, Optional
 
-from erp_models.records.agent.devops_agent_read.devops_agent_read import DevOpsAgentRead
-from erp_models.records.agent.devops_agent_right.devops_agent_right import DevOpsAgentRight
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.agent.devops_agent_run.enums import ReadTarget, WriteKind
-from erp_models.records.agent.devops_agent_write.devops_agent_write import DevOpsAgentWrite
-from erp_models.records.platform.audit_entry.enums import ActorRole
-from erp_models.schema.requests.agent.right_change.enums import AgentPermission
+from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
+from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
+from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.agent.devops_agent.run.write import DevOpsAgentWrite
+from erp_models.records.platform.audit.enums import ActorRole
+from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
 
 REPOSITORY = "acme/erp"
 RUN_CUSTOMER = "customer-a"

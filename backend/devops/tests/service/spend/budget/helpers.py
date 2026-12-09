@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 
 REQUEST = 313
 OTHER_REQUEST = 400

@@ -4,8 +4,8 @@ from typing import List
 
 import pytest
 
-from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
-from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
+from erp_models.testing.synthetic.catalog import SyntheticCatalog
+from erp_models.testing.synthetic.company import SyntheticCompany
 from erp_testing.synthetic.company_builder import CompanyBuilder
 from erp_testing.synthetic.synthetic_builder import SyntheticBuilder
 from erp_testing.synthetic.user_builder import UserBuilder

@@ -5,7 +5,7 @@ from typing import Dict, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
-from erp_models.records.agent.devops_agent_run.enums import ReadTarget
+from erp_models.records.agent.devops_agent.run.enums import ReadTarget
 from erp_models.schema.requests.github.read.exceptions import (
     SEInvalidReadRequestException,
     SEReadRequestInvalidReference,

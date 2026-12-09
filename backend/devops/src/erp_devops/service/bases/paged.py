@@ -19,7 +19,7 @@ from erp_devops.service.exceptions import (
     SEReadInvalidViewError,
     SEReadNoViewError,
 )
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.paging.list_page import ListPage
 from erp_models.schema.requests.github.read.enums import ReadView
 
 
