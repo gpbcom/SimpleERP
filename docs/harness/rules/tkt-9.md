@@ -21,7 +21,7 @@ sources of each line are in [the progress report](../progress-report.md).
 | --- | --- |
 | 🧭 Milestone | 🏁 bar of the tickets done, the counts by state, each ticket not approved nor done on its line, `▶️ CAN START <ID>`, 📊 the weekly usage when `ERP_USAGE_CACHE` names its file |
 | ✋ Waiting tickets | Every approved ticket, with ⛓️ what it waits for and ✋ what holds it |
-| 👥 Live runs | Per live run: run id, elapsed, tokens; 📶 steps bar, 🧩 tasks bar; a table of every agent (✅ 🔄 ⛔ ❌, 🟢 🔵 🟣 model, time, tokens, result and blocked reasons); 💰 tokens by model |
+| 👥 Live runs | Per live run: run id, elapsed, tokens; 📶 steps bar, 🧩 tasks bar; a table of every agent (✅ 🔄 ⛔ ❌ 🧱, 🟢 🔵 🟣 model, time, tokens, result and blocked reasons; 🧱 and `🧱 capped at N turns` for an agent that ended without its result at its file's `maxTurns`, L-81); 💰 tokens by model |
 | 🌿 Worktrees, background branches and pull requests | The worktrees in use and left over, each background branch with its files, commits and last edit, the main checkout's uncommitted files, every open pull request with its labels and CI counts |
 | 🖥️ Machine | CPU and load, RAM, swap, Claude processes, containers, 💾 disk of `/` and `/tmp` |
 | ⏱️ Running for | Per running ticket: first `ticket-run`, runs, time worked (`progress.py timings`) |
@@ -65,4 +65,6 @@ of a worktree; when the usage line shows without `ERP_USAGE_CACHE`, or not with 
 being written, ✋ waiting for the person, and ⏸️ stopped for an open ticket whose run is not live, L-70). The
 conversation shows the whole report at least every 2 minutes for the whole run.
 `tests/harness/progress/stopped/test_stopped_run.py` fails when a run recorded with `progress.py stopped` is
-still live, or when recording it again changes its journal (L-72).
+still live, or when recording it again changes its journal (L-72). `tests/harness/progress/test_progress_turns.py`
+fails when an agent that ended without its result at its file's `maxTurns` is not shown 🧱 `capped at N turns`, or one
+below it is (L-81).

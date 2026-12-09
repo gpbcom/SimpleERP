@@ -78,6 +78,18 @@ class FactsFigures:
         """
         return "not known" if value is None else self.progress_format.span(value * 60)
 
+    def turns(self, median: JsonTypes.Value, largest: JsonTypes.Value) -> str:
+        """Return a median and a largest turn count as one cell, ``12 · 40``.
+
+        Args:
+            median (JsonTypes.Value): The median turns, ``None`` when no step recorded its turns.
+            largest (JsonTypes.Value): The largest turns, ``None`` when no step recorded its turns.
+
+        Returns:
+            str: The two counts, or ``not known``.
+        """
+        return "not known" if median is None or largest is None else f"{median} · {largest}"
+
     def total(self, rows: List[JsonTypes.Object], *path: str) -> int:
         """Return the sum over the tickets of the number at ``path`` of each one (a list counts its items).
 

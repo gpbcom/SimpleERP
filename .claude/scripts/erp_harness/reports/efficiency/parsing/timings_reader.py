@@ -8,12 +8,15 @@ from typing import ClassVar, Dict, List, Optional, Pattern, Tuple
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.parsing.progress_text import ProgressText
+from erp_harness.reports.progress.transcripts.agent_file import AgentFile
 
 
 class TimingsReader:
     """The timings block of a ``PROGRESS.md``, as written by ``progress.py timings`` (TKT-10).
 
     Attributes:
+        TOKEN_NAMES (Tuple[str, ...]): The short names of the token kinds, in the order of the table's cells.
+        RUN_HEADING (Pattern[str]): The heading of one run's section.
         progress (ProgressText): Reads the text of ``PROGRESS.md``.
         logger (Logger): Logger instance.
     """
@@ -80,23 +83,8 @@ class TimingsReader:
                 current["phases"].append(  # type: ignore
                     {"phase": row[0], "elapsed_s": self.progress.seconds(row[3]), "steps": int(row[4] or 0)}
                 )  # type: ignore
-            elif current is not None and len(row) == 10 and row[0] != "Step":
-                icon, _, label = row[0].partition(" ")
-                current["steps"].append(  # type: ignore
-                    {
-                        "icon": icon,
-                        "label": label,
-                        "model": row[1],
-                        "elapsed_s": self.progress.seconds(row[4]),
-                        "tokens": dict(
-                            zip(
-                                (*self.TOKEN_NAMES, "total"),
-                                (self.progress.tokens(cell) for cell in row[5:]),
-                                strict=False,
-                            )
-                        ),
-                    }
-                )
+            elif current is not None and len(row) in (10, 12) and row[0] != "Step":
+                current["steps"].append(self.step(row))  # type: ignore
 
         return {
             "found": bool(block.strip()),
@@ -110,6 +98,45 @@ class TimingsReader:
             "context_first_call": self.context_sizes(self.progress.measure(measures, "Context of a step's first call")),  # type: ignore
             "by_model": by_model,  # type: ignore
             "run_list": runs,  # type: ignore
+        }
+
+    def step(self, row: List[str]) -> JsonTypes.Object:
+        """Return one step of a run's table: its icon, label, model, effort, turns, ending, time and tokens.
+
+        Args:
+            row (List[str]): The cells of the step's row: ten before the effort and the turns were recorded, twelve
+                since.
+
+        Returns:
+            JsonTypes.Object: The step, its ``effort`` empty and its ``turns`` ``None`` in a ten-cell row.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``timings``.
+            - **A turns cell names how the step ended without its result** (``80 · 🧱 capped at 80 turns``, ``3 ·
+              ended without its result``, L-81): ``capped`` and ``unfinished`` come from it.
+        """
+        icon, _, label = row[0].partition(" ")
+        recorded = len(row) == 12
+        turns_cell = row[3] if recorded else ""
+        effort = row[2] if recorded and row[2] != "not known" else ""
+        count = re.match(r"\d+", turns_cell)
+        capped = "capped at" in turns_cell
+        return {
+            "icon": icon,
+            "label": label,
+            "model": row[1],
+            "effort": effort,
+            "turns": int(count.group(0)) if count else None,
+            "capped": capped,
+            "unfinished": capped or AgentFile.UNFINISHED in turns_cell,
+            "elapsed_s": self.progress.seconds(row[6] if recorded else row[4]),
+            "tokens": dict(
+                zip(
+                    (*self.TOKEN_NAMES, "total"),
+                    (self.progress.tokens(cell) for cell in row[7 if recorded else 5 :]),
+                    strict=False,
+                )
+            ),
         }
 
     def context_sizes(self, text: str) -> Optional[Dict[str, int]]:

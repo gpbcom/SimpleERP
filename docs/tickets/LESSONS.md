@@ -80,6 +80,9 @@ happened, so that each problem is closed once and never met twice
 | [L-78](#l-78) | 2026-12-08 | finish promised a rebase on origin/develop that no code did | 🟢 Closed |
 | [L-79](#l-79) | 2026-12-09 | approve skipped the changed plan of a stopped ticket | 🟢 Closed |
 | [L-80](#l-80) | 2026-12-09 | an unfinished agent was said to be most often out of context, when its maxTurns limit ends it the same way | 🟢 Closed |
+| [L-81](#l-81) | 2026-12-09 | an agent stopped at its maxTurns limit was reported as any agent that ended without its result, and no report counted turns | 🟢 Closed |
+| [L-82](#l-82) | 2026-12-09 | no agent was told its turn limit, so none could hand off its work before it | 🟢 Closed |
+| [L-83](#l-83) | 2026-12-09 | each role's effort level was carried over from the previous models, with no way to measure a change | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -878,3 +881,50 @@ happened, so that each problem is closed once and never met twice
   maxTurns limit, its transcript saying which.
 - **Test:** `tests/harness/workflows/unfinished/test_unfinished_workers.py`
 - **Rule:** [TKT-11](../../.claude/rules/tickets.md#tkt-11)
+
+### <a id="l-81"></a>L-81: an agent stopped at its maxTurns limit was reported as any agent that ended without its result, and no report counted turns
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 3) found that nothing in the harness read
+  maxTurns or counted an agent's turns. The watch showed every agent that ended without its result as failed, the
+  timings showed it as still running, and efficiency.py could not say how often a kind of agent reached its limit.
+- **Cause:** progress.py read each transcript's tokens and times, never its number of replies, and the journal's failed
+  event does not say why the agent stopped (L-62, L-80).
+- **Fix:** progress.py counts each agent's turns (its replies, each counted once) and reads its maxTurns from its file
+  in .claude/agents/. An agent that ended without its result at its limit shows 🧱 capped at N turns in the watch and the
+  timings, the rest ended without its result. Each step of the timings records its turns and effort level, and
+  efficiency.py collect gives each kind of agent and each ticket its median and largest turns and its agents capped
+  (tests/harness/efficiency/turns/test_efficiency_turns.py).
+- **Test:** `tests/harness/progress/test_progress_turns.py`
+- **Rule:** [TKT-10](../../.claude/rules/tickets.md#tkt-10)
+
+### <a id="l-82"></a>L-82: no agent was told its turn limit, so none could hand off its work before it
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 3) found that every agent file sets
+  maxTurns, from 4 for the runner to 80 for the workers, and that only the planner's prompt stated its own (L-75). An
+  agent that reaches its limit stops without its result, and its retry starts again from its last hand-off.
+- **Cause:** maxTurns was set in the frontmatter, which the agent does not see, and no check tied a stated limit to the
+  file's.
+- **Fix:** Every agent file ends with its own limit, you have at most N turns, and asks the agent to hand off its work
+  and return its result before it reaches it. A test checks that the number stated is the file's maxTurns.
+- **Test:** `tests/harness/wiring/test_agent_definitions.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)
+
+### <a id="l-83"></a>L-83: each role's effort level was carried over from the previous models, with no way to measure a change
+
+- **Status:** 🟢 Closed
+- **Seen:** harness audit, 2026-12-09
+- **What happened:** The harness audit (docs/tickets/HARNESS-AUDIT.md, finding 1) found that the effort levels of TKT-7
+  date from the previous generation of models, and that no measurement on the 5.5 models was recorded. The timings did
+  not record the level a step ran at, so no report could compare two levels of one role.
+- **Cause:** TKT-7 fixed each role's model and effort once, with no protocol to change them and no figure per level.
+- **Fix:** Each step of the timings records its effort level, from its transcript or else its agent file. efficiency.py
+  effort gives, for every role at every level, the runs, the median tokens and turns, the agents capped or unfinished
+  and the check or review rounds that failed. TKT-7 states the protocol: one role's level changed at a time on a
+  feature/harness-* branch, kept for a stated number of tickets, compared with efficiency.py effort and recorded, and no
+  level changed without that comparison (tests/harness/wiring/test_agent_definitions.py).
+- **Test:** `tests/harness/efficiency/turns/test_efficiency_turns.py`
+- **Rule:** [TKT-7](../../.claude/rules/tickets.md#tkt-7)

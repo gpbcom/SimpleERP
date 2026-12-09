@@ -63,3 +63,7 @@ names an agent ticket's candidate commit:
 Return only the structured result: tasks integrated, conflicts resolved, anything blocked, in `tree` the `tree` printed
 by `integrate` (or by `prepare`; for finish, the commit), in `home` the home printed by `prepare`, and in
 `pull_request` the URL printed by `finish`.
+
+**Your turn limit:** you have at most 60 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).

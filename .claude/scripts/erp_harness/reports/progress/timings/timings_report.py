@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import ClassVar, Dict, List, Optional
 
 # First-party imports
 from erp_harness.models.json_types import JsonTypes
@@ -11,6 +11,7 @@ from erp_harness.reports.progress.models.timings.timing_run import TimingRun
 from erp_harness.reports.progress.models.timings.timing_step import TimingStep
 from erp_harness.reports.progress.progress_format import ProgressFormat
 from erp_harness.reports.progress.progress_paths import ProgressPaths
+from erp_harness.reports.progress.transcripts.agent_file import AgentFile
 from erp_harness.reports.progress.transcripts.transcript_reader import TranscriptReader
 
 
@@ -18,21 +19,32 @@ class TimingsReport:
     """The timings of a ticket, measured from the transcripts of every workflow run that worked on it (TKT-10).
 
     Attributes:
+        ROUND_FAILED (str): The icon of a verifier whose checks failed, or of a reviewer that asked for changes.
         paths (ProgressPaths): Finds the runs of the ticket.
         reader (TranscriptReader): Reads the journals and the transcripts.
         formatter (ProgressFormat): Writes the figures.
+        agents (AgentFile): Reads each kind of agent's turn limit and effort level.
         logger (Logger): Logger instance.
 
     Notes:
-        The Markdown holds the overall time, the time agents worked, the time between runs, the tokens in total and
-        by model, then, per run, per phase and per step, the start, the end, the elapsed time and the tokens.
+        - The Markdown holds the overall time, the time agents worked, the time between runs, the tokens in total and
+          by model, then, per run, per phase and per step, the effort level, the turns, the start, the end, the elapsed
+          time and the tokens.
+        - **A step that ended without its result** (its journal's ``failed`` event, L-62) shows 🧱 and ``🧱 capped at
+          <turns> turns`` when its turns reach its file's ``maxTurns``, else ❌ and ``ended without its result``
+          (L-81). A verifier whose checks failed, and a reviewer that asked for changes, show 🔁.
+        - **A step's effort level** is the one its transcript records, else the one its agent file sets: TKT-7
+          compares the levels on these figures (``efficiency.py effort``).
     """
+
+    ROUND_FAILED: ClassVar[str] = "🔁"
 
     def __init__(
         self,
         paths: Optional[ProgressPaths] = None,
         reader: Optional[TranscriptReader] = None,
         formatter: Optional[ProgressFormat] = None,
+        agents: Optional[AgentFile] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the report.
@@ -41,16 +53,42 @@ class TimingsReport:
             paths (Optional[ProgressPaths]): Finds the runs. Defaults to a new one.
             reader (Optional[TranscriptReader]): Reads the transcripts. Defaults to a new one.
             formatter (Optional[ProgressFormat]): Writes the figures. Defaults to a new one.
+            agents (Optional[AgentFile]): Reads each kind of agent's turn limit and effort level. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
         self.reader = reader if reader else TranscriptReader(self.logger)
         self.paths = paths if paths else ProgressPaths(self.reader, logger=self.logger)
         self.formatter = formatter if formatter else ProgressFormat(self.logger)
+        self.agents = agents if agents else AgentFile(logger=self.logger)
 
     ############################
     # Internal Helpers Methods #
     ############################
+
+    def _icon(self, result: JsonTypes.Value, ending: str) -> str:
+        """Return the state icon of a step from its result, or from how it ended without one.
+
+        Args:
+            result (JsonTypes.Value): The result its journal holds, ``None`` without one.
+            ending (str): How it ended without its result, empty when it did not.
+
+        Returns:
+            str: 🧱 capped, ❌ failed, blocked or ended without its result, 🔁 a failed check or review round,
+                🔄 still running, else ✅.
+
+        Notes:
+            - Runs for every event: its outcome is logged one level up by ``_steps_of``.
+        """
+        if ending:
+            return "🧱" if ending != self.agents.UNFINISHED else "❌"
+        if result is None:
+            return "🔄"
+        if not isinstance(result, dict):
+            return "✅"
+        if result.get("status") in ("failed", "blocked"):
+            return "❌"
+        return self.ROUND_FAILED if result.get("passed") is False or result.get("verdict") == "changes" else "✅"
 
     def _steps_of(self, folder: Path) -> List[TimingStep]:
         """Measure each step a run's journal started.
@@ -63,18 +101,20 @@ class TimingsReport:
         """
         self.logger.debug("Measuring each step a run's journal started.")
         results: JsonTypes.Object = {}
+        failed: List[str] = []
         events = self.reader.read_jsonl(folder / "journal.jsonl")
         for event in events:
             if event.get("type") == "result":
                 results[str(event.get("key"))] = event.get("result")
+            elif event.get("type") == "failed":
+                failed.append(str(event.get("key")))
         steps: List[TimingStep] = []
         for event in events:
             if event.get("type") != "started":
                 continue
+            key = str(event.get("key"))
             window = self.reader.agent_window(folder, str(event.get("agentId", "")))
-            result = results.get(str(event.get("key")))
-            status = result.get("status") if isinstance(result, dict) else None
-            icon = "🔄" if result is None else ("❌" if status in ("failed", "blocked") else "✅")
+            ending = self.agents.ending(window.agent_type, window.turns) if key in failed else ""
             steps.append(
                 TimingStep(
                     str(event.get("label", "agent")),
@@ -83,8 +123,11 @@ class TimingsReport:
                     window.last,
                     window.used,
                     self.formatter.model_icon(window.model),
-                    icon,
+                    self._icon(results.get(key), ending),
                     window.first_context,
+                    window.turns,
+                    window.effort or self.agents.settings(window.agent_type).effort,
+                    ending,
                 )
             )
         return steps
@@ -153,7 +196,7 @@ class TimingsReport:
         return " · ".join(f"{value // 1000}k" for value in (sizes[0], middle, sizes[-1]))
 
     def _run_lines(self, number: int, run: TimingRun) -> List[str]:
-        """Return the section of one run: its phases, its tokens and its steps.
+        """Return the section of one run: its phases, its tokens and its steps, each with its effort and turns.
 
         Args:
             number (int): The number of the run.
@@ -191,14 +234,17 @@ class TimingsReport:
             f"Tokens of this run: {self._cells(run_tokens).replace(' | ', ' · ')}"
             " (input · output · cache write · cache read · total)",
             "",
-            "| Step | Model | Start | End | Elapsed | Input | Output | Cache write | Cache read | Total |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+            "| Step | Model | Effort | Turns | Start | End | Elapsed | Input | Output | Cache write | Cache read "
+            "| Total |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
         for step in sorted(run.steps, key=lambda each: each.first or 0):
             elapsed = (step.last - step.first) if step.first and step.last else None
+            turns = f"{step.turns} · {step.ending}" if step.ending else str(step.turns)
             lines.append(
-                f"| {step.icon} {step.label} | {step.model} | {fmt.clock(step.first)[11:]} | "
-                f"{fmt.clock(step.last)[11:]} | {fmt.span(elapsed)} | {self._cells(step.tokens)} |"
+                f"| {step.icon} {step.label} | {step.model} | {step.effort or 'not known'} | {turns} | "
+                f"{fmt.clock(step.first)[11:]} | {fmt.clock(step.last)[11:]} | {fmt.span(elapsed)} | "
+                f"{self._cells(step.tokens)} |"
             )
         return lines
 

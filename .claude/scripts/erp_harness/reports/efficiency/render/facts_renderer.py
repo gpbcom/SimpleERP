@@ -131,6 +131,33 @@ class FactsRenderer:
             out.append(f"| {kind} | {active} | {self.figures.k(spent)} | {self.figures.pct(spent, ticket_tokens)} |")
         return out
 
+    def effort_lines(self, rows: List[JsonTypes.Object]) -> List[str]:
+        """Return the table of every role at every effort level: runs, tokens, turns and endings (TKT-7).
+
+        Args:
+            rows (List[JsonTypes.Object]): The rows of ``PhaseCollector.efforts``.
+
+        Returns:
+            List[str]: The heading and the table, or a line saying no step was measured.
+        """
+        self.logger.debug("Returning the table of %d roles at their effort levels.", len(rows))
+        out = ["", "## Effort levels", ""]
+        if not rows:
+            return [*out, "No step measured: no ticket of these phases has timings."]
+        out += [
+            "| Role | Effort | Runs | Median tokens | Median turns | Largest turns | 🧱 Capped | Ended without result "
+            "| 🔁 Rounds failed |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        ]
+        for row in rows:
+            tokens = self.figures.k(int(row["median_tokens"])) if row["median_tokens"] is not None else "not known"  # type: ignore
+            turns = [str(row[name]) if row[name] is not None else "not known" for name in ("median_turns", "max_turns")]
+            out.append(
+                f"| {row['role']} | {row['effort']} | {row['runs']} | {tokens} | {turns[0]} | {turns[1]} | "
+                f"{row['capped']} | {row['unfinished']} | {row['rounds_failed']} |"
+            )
+        return out
+
     def render(self, facts: JsonTypes.Object) -> str:
         """Return the facts as Markdown tables, the data every number of the report comes from.
 
@@ -191,8 +218,8 @@ class FactsRenderer:
             "",
             "## Agent kinds",
             "",
-            "| Kind | Model | Steps | ❌ Failed | 🔁 Fixes | Agent time | Tokens | Share | Output | Cache hit | Smallest step |",  # noqa: E501
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+            "| Kind | Model | Steps | ❌ Failed | 🔁 Fixes | Agent time | Tokens | Share | Output | Cache hit | Smallest step | Turns (median · largest) | 🧱 Capped |",  # noqa: E501
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
         kinds: Dict[str, JsonTypes.Object] = facts["kinds"]  # type: ignore
         for name, bucket in sorted(kinds.items(), key=lambda item: -int(item[1]["tokens"].get("total", 0))):  # type: ignore
@@ -200,10 +227,12 @@ class FactsRenderer:
             out.append(
                 f"| {name} | {' '.join(bucket['models'])} | {bucket['steps']} | {bucket['failed']} | {bucket['fixes']} | "  # type: ignore  # noqa: E501
                 f"{self.progress_format.span(int(bucket['agent_s']))} | {self.figures.k(used.get('total', 0))} | {self.figures.pct(used.get('total', 0), total_tokens)} | "  # type: ignore  # noqa: E501
-                f"{self.figures.k(used.get('out', 0))} | {self.figures.cache_ratio(used)} | {self.figures.k(int(bucket['min_total']))} |"  # type: ignore  # noqa: E501
+                f"{self.figures.k(used.get('out', 0))} | {self.figures.cache_ratio(used)} | {self.figures.k(int(bucket['min_total']))} | "  # type: ignore  # noqa: E501
+                f"{self.figures.turns(bucket.get('median_turns'), bucket.get('max_turns'))} | {bucket.get('capped', 0)} |"  # type: ignore  # noqa: E501
             )
         steps = sum(int(bucket["steps"]) for bucket in kinds.values())  # type: ignore
-        out += ["", f"Steps in all: {steps}."]
+        out += ["", f"Steps in all: {steps}. Agents capped at their turn limit: {facts.get('capped', 0)}."]
+        out += self.effort_lines(facts.get("efforts", []))  # type: ignore
         out += [
             "",
             f"## Instruction files loaded into every session, on {facts['develop']}",

@@ -75,3 +75,7 @@ This applies only when the prompt names an agent ticket's candidate commit. You 
 - A finding that contradicts the contract or a decision goes to the maintainer (`repair.py escalate`).
 
 Return the graph through the structured output; write no file.
+
+**Your turn limit:** you have at most 80 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).

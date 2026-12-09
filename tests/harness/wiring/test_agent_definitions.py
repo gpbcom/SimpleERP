@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import json
 import re
-from typing import ClassVar, Dict, Tuple
+from typing import ClassVar, Dict, List, Tuple
 
 # Third-party imports
 import pytest
@@ -21,7 +21,7 @@ class TestAgentDefinitions:
     PLANNER_TURNS_MIN: ClassVar[int] = 80
 
     def tkt7_table(self) -> Dict[str, Dict[str, str]]:
-        section = read_text("docs/harness/rules/tkt-7.md")
+        section = read_text("docs/harness/rules/tkt-7.md").split("| Agent |", 1)[1].split("\n\n", 1)[0]
         table: Dict[str, Dict[str, str]] = {}
         for line in section.split("\n"):
             if not line.startswith("|"):
@@ -62,6 +62,28 @@ class TestAgentDefinitions:
         stop = re.search(r"Stop reading\s+by turn (\d+)", body)
         assert stop
         assert int(stop.group(1)) < limit
+
+    def test_every_agent_is_told_its_own_turn_limit(self) -> None:
+        wrong: Dict[str, Tuple[int, List[str]]] = {}
+        for path in agent_files():
+            limit = int(agent_frontmatter(path)["maxTurns"])
+            stated = re.findall(r"you have at most (\d+) turns", agent_body(path))
+            if stated != [str(limit)]:
+                wrong[path.stem] = (limit, stated)
+        assert wrong == {}, f"these agents are not told the maxTurns of their file, once: {wrong}"
+
+    def test_tkt_7_changes_an_effort_level_only_on_a_measured_comparison(self) -> None:
+        page = read_text("docs/harness/rules/tkt-7.md")
+        for phrase in (
+            "one role at a time",
+            "`feature/harness-*` branch",
+            "states the number of tickets the level is kept for",
+            "python3 .claude/scripts/reports/efficiency.py effort --phase P<n>",
+            "record the decision",
+            "no level changes without that comparison",
+            "**Effort decisions:**",
+        ):
+            assert phrase in page, phrase
 
     def test_every_kind_of_task_has_an_agent(self) -> None:
         for name in (*self.WORKERS, "reviewer"):

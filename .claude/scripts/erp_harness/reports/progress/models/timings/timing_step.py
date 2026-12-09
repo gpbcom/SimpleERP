@@ -18,6 +18,10 @@ class TimingStep:
         model (str): Its model with its icon.
         icon (str): Its state icon.
         context (int): The context of its first API call.
+        turns (int): Its API calls, each reply counted once.
+        effort (str): Its effort level, from its transcript or else its agent file, empty when neither names one.
+        ending (str): How it ended without its result (``🧱 capped at 80 turns``, or ``ended without its result``),
+            empty when it returned one or still runs.
     """
 
     label: str
@@ -28,3 +32,6 @@ class TimingStep:
     model: str
     icon: str
     context: int
+    turns: int = 0
+    effort: str = ""
+    ending: str = ""

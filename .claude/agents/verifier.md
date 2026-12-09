@@ -60,3 +60,7 @@ When the prompt asks for `python3 .claude/skills/ticket/scripts/check_ticket.py 
 run exactly that command from the repository root, and
 nothing else. Return `passed` as true only when it exits 0 and prints nothing, and return every printed line as a
 problem. Otherwise keep the checks.py procedure above.
+
+**Your turn limit:** you have at most 40 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).

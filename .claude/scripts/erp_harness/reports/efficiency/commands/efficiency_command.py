@@ -10,6 +10,7 @@ from typing import ClassVar, List, Optional, Pattern
 
 # First-party imports
 from erp_harness.commands.harness_command import HarnessCommand
+from erp_harness.models.json_types import JsonTypes
 from erp_harness.reports.efficiency.collect.phase_collector import PhaseCollector
 from erp_harness.reports.efficiency.render.facts_renderer import FactsRenderer
 from erp_harness.reports.phases.phase_numbers import PhaseNumbers
@@ -20,7 +21,7 @@ from erp_harness.tickets.tree.git.ticket_git import TicketGit
 
 
 class EfficiencyCommand(HarnessCommand):
-    """The command ``efficiency.py collect|check``: the facts of a finished phase and the check of its reports (TKT-30).
+    """The command ``efficiency.py collect|effort|check``: the facts of a phase, its effort levels, its reports' check.
 
     Attributes:
         USAGE (str): The usage of the command, which ``--help`` prints.
@@ -35,7 +36,8 @@ class EfficiencyCommand(HarnessCommand):
         logger (Logger): Logger instance.
 
     Notes:
-        ``collect`` prints the facts a harness-efficiency report is written from, as Markdown tables or JSON. ``check``
+        ``collect`` prints the facts a harness-efficiency report is written from, as Markdown tables or JSON. ``effort``
+        prints the runs of every role at every effort level over one or more phases (TKT-7, L-83). ``check``
         prints one line per problem of each report present and, for every done phase, a missing report, and exits 1 when
         it prints anything. The text of ``--help`` is ``USAGE``.
         - A phase is **done** when all its tickets are (``DoneTickets``, TKT-23): a done phase needs its report, and
@@ -49,6 +51,7 @@ class EfficiencyCommand(HarnessCommand):
 
 Usage, from the repository root:
     python3 .claude/scripts/reports/efficiency.py collect --phase P0 [--json] [--offline]
+    python3 .claude/scripts/reports/efficiency.py effort --phase P1 [--phase P2 ...] [--json]
     python3 .claude/scripts/reports/efficiency.py check [--phase P0]
 
 ``collect`` reads, for every ticket of the phase in the ticket graph, only what the repository holds:
@@ -65,6 +68,15 @@ It also reads what ``progress.py`` records besides the timings: the person's cod
 ``ended`` events, TKT-18), the context of each step's first call (the fixed context every step loads), and the
 coordinator's work of ``docs/tickets/HARNESS-WORK-P<n>.md`` (``progress.py coordinator --phase P<n> --write``); and,
 with ``gh``, whether a pull request was left to a person (its ``needs-person`` label, TKT-15).
+
+It also gives each kind of agent its turns (median and largest) and the agents capped at their ``maxTurns``, and
+each ticket the same, from the turns and effort levels the timings record (L-81).
+
+``effort`` prints, for every role at every effort level over the tickets of the phases given, the runs, the median
+tokens, the median and largest turns, the agents capped at their turn limit, those that ended without their result,
+and the check or review rounds that failed: the comparison TKT-7 makes before it changes a role's level (L-83). A
+step whose timings predate the measure counts under "not recorded". It reads only ``PROGRESS.md`` and the ticket
+graph.
 
 ``check`` prints one line per problem of each report present (a section missing or out of order, no lever, a lever
 with no priority, a placeholder left) and, for every **done** phase (all its tickets done, ``done_tickets()``,
@@ -146,7 +158,7 @@ machine's local time. Token figures are summed from the rounded values of ``PROG
     ############################
 
     def handle(self, argv: List[str]) -> int:
-        """Parse the command line and run ``collect`` or ``check``.
+        """Parse the command line and run ``collect``, ``effort`` or ``check``.
 
         Args:
             argv (List[str]): The arguments, without the program name.
@@ -154,7 +166,7 @@ machine's local time. Token figures are summed from the rounded values of ``PROG
         Returns:
             int: 0, or 1 when ``check`` finds a problem.
         """
-        self.logger.debug("Parsing the command line and run ``collect`` or ``check``.")
+        self.logger.debug("Parsing the command line and running collect, effort or check.")
         parser = argparse.ArgumentParser(
             description=self.USAGE.splitlines()[0],
             epilog=self.USAGE,
@@ -165,6 +177,9 @@ machine's local time. Token figures are summed from the rounded values of ``PROG
         gather.add_argument("--phase", required=True)
         gather.add_argument("--json", action="store_true")
         gather.add_argument("--offline", action="store_true")
+        levels = sub.add_parser("effort")
+        levels.add_argument("--phase", action="append", required=True)
+        levels.add_argument("--json", action="store_true")
         sub.add_parser("check").add_argument("--phase")
         args = parser.parse_args(argv)
         top = Path(self.git.command(Path.cwd(), "rev-parse", "--show-toplevel")[1])
@@ -175,6 +190,14 @@ machine's local time. Token figures are summed from the rounded values of ``PROG
                 if args.json
                 else self.renderer.render(facts)
             )
+            return 0
+        if args.command == "effort":
+            efforts = self.collector.efforts(top, [self._phase_number(phase) for phase in args.phase])
+            rows: List[JsonTypes.Object] = efforts["rows"]  # type: ignore
+            self.logger.info("Measured %d roles at their effort levels over %s.", len(rows), ", ".join(args.phase))
+            heading = f"Effort levels over {', '.join(args.phase)}: {len(efforts['tickets'])} tickets read."  # type: ignore
+            text = "\n".join([heading, *self.renderer.effort_lines(rows)])
+            print(json.dumps(efforts, ensure_ascii=False, indent=2) if args.json else text)
             return 0
         found = self._check(top, self._phase_number(args.phase) if args.phase else None)
         for problem in found:

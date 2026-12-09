@@ -58,3 +58,7 @@ date, no `{{...}}` placeholder is left, and every file and line is a link that r
 section of their template, and no template comment is left. `ticket_tree.py finish` refuses to commit otherwise.
 
 Return one line: the files you wrote and the number of decisions in `IMPLEMENTATION.md`.
+
+**Your turn limit:** you have at most 60 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).
