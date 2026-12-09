@@ -16,13 +16,14 @@ of the task left work (its pending hand-off under `.git/erp/<ID>/pending/<task>.
 `_`, and its worktree, which is handed off again first), `start` applies it on top of the ticket's work and prints it
 under `continued`; the worktree is removed once its work is carried. The new worker finishes that work, re-checking
 rather than redoing it, and its hand-off replaces the pending one, so that `integrate` applies it once. A hand-off
-already integrated or refused is never continued, and one that no longer applies is copied for the worker to read. A
-fix task made of several tasks lists them in plan order (`FIX-K03+K10`, other IDs after them by string), its agent the
-first one's, so that the same owners always make the same ID and a fresh run finds its hand-off. In
-`ticket-run.js`, a worker or a fixer whose agent ends without its result (the runtime throws) is a task not finished,
-never a failed run: a wave task gets the wave's one retry, a fixer one retry at once in the same round, each from its
-last hand-off, and a retry that ends the same way stops the run with `stopped` and `next`, before the next verifier or
-reviewer round.
+already integrated or refused is never continued, and one that no longer applies is copied for the worker to read. A fix
+task made of several tasks lists them in plan order (`FIX-K03+K10`, other IDs after them by string), its agent the first
+one's, so that the same owners always make the same ID and a fresh run finds its hand-off. In `ticket-run.js`, a worker
+or a fixer whose agent ends without its result (the runtime throws: out of context, or at the `maxTurns` limit of its
+agent file, L-80) is a task not finished, never a failed run: a wave task gets the wave's one retry, a fixer one retry
+at once in the same round, each from its last hand-off, and a retry that ends the same way stops the run with `stopped`
+and `next`, before the next verifier or reviewer round. The fixer's retry prompt and the stop name both causes, never
+one as the likely one: the stop sends the person to the agent's transcript, which says which.
 
 **Why:** a stop in wave 3 must not pay again for waves 1 and 2. And a stop for a plan change must be one the person
 needs to judge: on 2026-12-01 T1.40 and T1.42 each stopped for a new path under a folder its task already owned. On
