@@ -10,9 +10,9 @@ from typing import Optional, Union
 from erp_country_rules.storage.country_pack.country_pack import CountryPackRepository
 from erp_models.catalogs.country.pack import CountryPack
 from erp_models.catalogs.country.rule import CountryRule
-from erp_models.catalogs.rule_version.rule_version import RuleVersion
+from erp_models.catalogs.country.rule_version import RuleVersion
 from erp_models.exceptions.errors import SECountryRuleNotFoundError, SECountryRuleNotInForceError
-from erp_models.money.money.money import Money
+from erp_models.money.money import Money
 
 
 class CountryRules:

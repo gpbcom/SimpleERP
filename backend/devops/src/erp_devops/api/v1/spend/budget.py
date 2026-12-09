@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 from decimal import Decimal, InvalidOperation
 from logging import Logger
-from typing import Annotated, Dict, List
+from typing import Annotated, Dict
 
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Path, Query, Request
@@ -13,9 +13,13 @@ from pydantic import JsonValue
 from erp_devops.api.dependencies import get_budget_service, get_logger
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.spend.budget import BudgetService
-from erp_models.records.platform.audit_entry.enums import ActorRole
-from erp_models.records.spend.request_budget.exceptions import SERequestBudgetInvalidAmountEur
-from erp_models.records.spend.request_budget.request_budget import RequestBudget
+from erp_models.records.platform.audit.enums import ActorRole
+from erp_models.records.spend.budget.exceptions import SERequestBudgetInvalidAmountEur
+from erp_models.records.spend.budget.request import RequestBudget
+from erp_models.schema.responses.spend.budget.notice_page import BudgetNoticePage
+from erp_models.schema.responses.spend.budget.run_admission import RunAdmission
+from erp_models.schema.responses.spend.budget.status import BudgetStatus
+from erp_models.schema.responses.spend.budget.version import BudgetVersion
 
 router = APIRouter(prefix="/v1", tags=["budgets"])
 
@@ -31,7 +35,7 @@ async def set_budget(
     payload: Annotated[Dict[str, JsonValue], Body(description="The budget: its amount in euros.")],
     budgets: Annotated[BudgetService, Depends(get_budget_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> Dict[str, JsonValue]:
+) -> BudgetVersion:
     """Answer ``PUT /v1/requests/{request_id}/budget``: set the budget of a request.
 
     \f
@@ -44,7 +48,7 @@ async def set_budget(
         logger (Logger): Logger instance.
 
     Returns:
-        Dict[str, JsonValue]: The version of the budget kept.
+        BudgetVersion: The version of the budget kept.
 
     Raises:
         SERequestBudgetInvalidAmountEur: If the amount is not a valid budget, answered 422.
@@ -66,10 +70,8 @@ async def set_budget(
             "Must be a number of euros."
         ) from error
     saved = await budgets.set_budget(request_id, amount, role)
-    body = saved.model_dump(mode="json")
-    body["request_id"] = body.pop("request")
     logger.info("Set the budget of request %d as the role %s.", request_id, role.value)
-    return body
+    return BudgetVersion.from_budget(saved)
 
 
 @router.get(
@@ -81,7 +83,7 @@ async def budget(
     request_id: Annotated[int, Path(ge=RequestBudget.REQUEST_MIN, description="The request number.")],
     budgets: Annotated[BudgetService, Depends(get_budget_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> Dict[str, JsonValue]:
+) -> BudgetStatus:
     """Answer ``GET /v1/requests/{request_id}/budget``: where a request stands against its budget.
 
     \f
@@ -92,12 +94,10 @@ async def budget(
         logger (Logger): Logger instance.
 
     Returns:
-        Dict[str, JsonValue]: The budget, the spend, the share and the state.
+        BudgetStatus: The budget, the spend, the share and the state.
     """
-    body = (await budgets.status(request_id)).model_dump(mode="json")
-    body["request_id"] = body.pop("request")
     logger.info("Answered the budget of request %d.", request_id)
-    return body
+    return await budgets.status(request_id)
 
 
 @router.get(
@@ -112,7 +112,7 @@ async def run_admission(
     ],
     budgets: Annotated[BudgetService, Depends(get_budget_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> Dict[str, JsonValue]:
+) -> RunAdmission:
     """Answer ``GET /v1/requests/{request_id}/run-admission``: may the next run start?
 
     \f
@@ -124,19 +124,11 @@ async def run_admission(
         logger (Logger): Logger instance.
 
     Returns:
-        Dict[str, JsonValue]: The decision, the turn limit of the kind and the status.
+        RunAdmission: The decision, the turn limit of the kind and the status.
     """
     admission = await budgets.admit(request_id, kind)
-    status = admission.status.model_dump(mode="json")
-    status["request_id"] = status.pop("request")
     logger.info("Answered the run admission of request %d.", request_id)
-    return {
-        "request_id": admission.request,
-        "kind": admission.work_kind,
-        "decision": admission.decision.value,
-        "turn_limit": admission.turn_limit,
-        "status": status,
-    }
+    return admission
 
 
 @router.get(
@@ -149,7 +141,7 @@ async def notices(
     logger: Annotated[Logger, Depends(get_logger)],
     page: Annotated[int, Query(ge=1, description="The page, from the first.")] = 1,
     size: Annotated[int, Query(ge=1, le=200, description="How many notices a page holds.")] = 50,
-) -> Dict[str, JsonValue]:
+) -> BudgetNoticePage:
     """Answer ``GET /v1/budget-notices``: one page of notices, newest first.
 
     \f
@@ -161,15 +153,10 @@ async def notices(
         size (int): How many notices a page holds at most.
 
     Returns:
-        Dict[str, JsonValue]: The items, the page, the size and the total.
+        BudgetNoticePage: The items, the page, the size and the total.
     """
     every = await budgets.budget_repository.list_notices((0, BudgetService.NOTICES_LIMIT))
     start = (page - 1) * size
-    items: List[JsonValue] = []
-    for notice in every[start : start + size]:
-        body = notice.model_dump(mode="json")
-        body["request_id"] = body.pop("request")
-        body["kind"] = body.pop("notice_kind")
-        items.append(body)
+    items = every[start : start + size]
     logger.info("Answered a page of %d notices.", len(items))
-    return {"items": items, "page": page, "size": size, "total": len(every)}
+    return BudgetNoticePage(items=items, page=page, size=size, total=len(every))

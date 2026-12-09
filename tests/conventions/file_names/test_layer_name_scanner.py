@@ -51,6 +51,9 @@ class TestLayerNameScanner:
         "backend/sales/tests/conftest.py",
         "backend/sales/tests/service/helpers.py",
         "sdk/src/erp_sdk/client.py",
+        "backend/models/src/erp_models/context/request.py",
+        "backend/models/tests/context/test_request.py",
+        "backend/models/tests/configuration/platform/test_store.py",
     ]
     NEVER_READ: ClassVar[List[str]] = [
         "tests/conventions/entities/test_customer_service.py",

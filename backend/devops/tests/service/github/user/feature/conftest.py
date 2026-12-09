@@ -7,8 +7,8 @@ import pytest
 
 from erp_devops.service.github.user.feature import UserFeatureService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
 from tests.service.github.user.ticket.ticket.helpers import (
     TOKEN_PATH,
     a_github_config,

@@ -9,7 +9,7 @@ from pydantic import JsonValue
 from erp_devops.service.exceptions import SEReadInvalidCursorError, SEReadInvalidViewError
 from erp_devops.service.request.status import RequestStatusService
 from erp_models.records.request.enums import RequestState
-from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
+from erp_models.schema.requests.request.status.query import RequestStatusQuery
 from tests.service.request.status.seeding.seeding import make_change
 
 

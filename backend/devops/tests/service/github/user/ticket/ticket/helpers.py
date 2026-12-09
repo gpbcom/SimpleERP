@@ -8,12 +8,12 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from pydantic import JsonValue
 
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.records.request.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.request.intake_submission.intake_submission import IntakeSubmission
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
+from erp_models.records.request.intake.record import IntakeRecord
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.submission import IntakeSubmission
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer
 

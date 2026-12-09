@@ -10,8 +10,8 @@ from starlette.requests import Request
 # First-party imports
 from erp_context.api.problem.problem import ProblemResponse
 from erp_context.service.company_context.company_context import CompanyContextService
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
-from erp_models.errors.error_catalog.exceptions import SEErrorCatalogUnknownCode
+from erp_models.errors.catalog import ErrorCatalog
+from erp_models.errors.exceptions import SEErrorCatalogUnknownCode
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.schema.problem.problem import Problem
 

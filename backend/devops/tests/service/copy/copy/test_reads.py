@@ -13,8 +13,8 @@ from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
 from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
-from erp_models.records.copy.read.enums import ReadOutcome
+from erp_models.configuration.copy.copies import CopiesConfig
+from erp_models.records.copy.enums import ReadOutcome
 
 
 class TestCopyService:

@@ -353,7 +353,7 @@ flowchart TD
    [`ReadProblemHandler`](src/erp_devops/api/exception_handlers/read_problem.py), extended by the
    `OperationProblemHandler`, turn each one into its problem answer.
 4. **Health.** `GET /v1/health` calls [`HealthService.create()`](src/erp_devops/service/platform/health.py) and answers a
-   `ServiceHealth` model from `erp_models`.
+   `HealthStatus` model from `erp_models`, the one `platform` answers too.
 5. **Request to receipt.** `POST /v1/intake/requests` ([`request.py`](src/erp_devops/api/v1/request/request.py)) takes an
    `IntakeSubmission` and calls [`RequestService.create()`](src/erp_devops/service/request/request.py), which answers the
    `RequestItem` of the submission. The endpoint keeps only its `reference` and its `status`, and answers them as an
@@ -819,7 +819,7 @@ flowchart LR
    The facets of that screen are counted on the rows it shows.
 2. **Comments.** [`list_comments`](src/erp_devops/service/request/status.py) and
    [`add_comment`](src/erp_devops/service/request/status.py) read and keep a company's comments on one of its requests,
-   oldest first. A posting is checked by [`CommentPosting`](../models/src/erp_models/schema/requests/request/comment_posting/comment_posting.py)
+   oldest first. A posting is checked by [`CommentPosting`](../models/src/erp_models/schema/requests/request/request/comment_posting.py)
    (UC-F25-14).
 3. **Rating.** [`rate`](src/erp_devops/service/request/status.py) keeps the owner's rating of a shipped request, from 1
    to 5 (UC-F25-15). It reads the last status first and refuses a request that is not shipped. The route is
@@ -838,9 +838,9 @@ flowchart LR
    Each is limited to the roles of its route, and a write is confirmed by the person first.
 
 The records of this flow are shared with the other services: their models are in
-[`backend/models`](../models/README.md), with [`RequestComment`](../models/src/erp_models/records/request/comment/comment.py),
-[`RequestRating`](../models/src/erp_models/records/request/rating/rating.py) and
-[`RequestOfferChoice`](../models/src/erp_models/records/request/offer_choice/offer_choice.py).
+[`backend/models`](../models/README.md), with [`RequestComment`](../models/src/erp_models/records/request/comment.py),
+[`RequestRating`](../models/src/erp_models/records/request/rating.py) and
+[`RequestOfferChoice`](../models/src/erp_models/records/request/offer/choice.py).
 
 ## 🕸️ Code graph
 
@@ -921,6 +921,15 @@ uv run --package devops uvicorn --factory erp_devops.api.app:AppFactory.create -
 curl http://localhost:8000/v1/health
 ```
 
+Every endpoint returns a Pydantic model of [`erp_models`](../models/README.md), or a list of one, as
+[D587](../../docs/specs/06-decisions/technical/d587-endpoints-return-pydantic-models.md) requires: no endpoint returns a
+dictionary, a `JsonValue` or a `JSONResponse`. Each response schema is therefore typed in the OpenAPI document that the
+application serves at `/openapi.json`. A route that answers with no body, such as the withdrawal of a vote, returns
+`204 No Content` and nothing else. A route whose status depends on the outcome sets it on an injected response, and lists
+that other status with its model in its decorator's `responses=`: `POST /v1/agent-runs/reads` answers `200` with its
+audit entry when the read is allowed, and sets `403` on that same response when it is refused. The problem answers, such
+as `404` and `409`, come from the exception handlers, as `application/problem+json`.
+
 The agent routes answer under `/v1`:
 
 | Route | Does |
@@ -928,7 +937,7 @@ The agent routes answer under `/v1`:
 | `POST /v1/agent-runs` | Records one agent run, `201 Created` |
 | `GET /v1/agent-runs?request=` | Lists the runs of one request |
 | `GET /v1/agent-runs/{run_id}` | Gives one run |
-| `POST /v1/agent-runs/reads` | Asks for a read, decides it and audits it |
+| `POST /v1/agent-runs/reads` | Asks for a read, decides it and audits it: `200` when allowed, `403` when refused, with the audit entry |
 | `POST /v1/agent-rights` | Grants or revokes one right of the agents |
 | `GET /v1/agent-rights?repository=` | Lists the rights in force on one repository |
 | `GET /v1/audit` | Gives one page of the audit trail |
@@ -950,7 +959,7 @@ reads the statuses and the notices, and the votes are open to the owner and the 
 | `POST /v1/request-statuses/{request_id}/factory-offer` | Declines a need of one company and offers the feature factory, `201 Created` (maintainer) |
 | `GET /v1/request-votes/public` | Pages the declined requests that stay public as votes (owner, administrator) |
 | `POST /v1/request-votes` | Votes on a declined request, `201 Created` (owner, administrator) |
-| `DELETE /v1/request-votes/{request_id}` | Withdraws the vote of the company on a declined request, `204 No Content` (owner, administrator) |
+| `DELETE /v1/request-votes/{request_id}` | Withdraws the vote of the company on a declined request, `204 No Content` with no body (owner, administrator) |
 
 The masked copies answer under `/v1/copies`, and the MCP server of the copies is mounted at `/mcp`:
 

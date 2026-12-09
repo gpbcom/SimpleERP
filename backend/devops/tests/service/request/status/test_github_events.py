@@ -11,9 +11,8 @@ from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel
-from erp_models.schema.requests.request.github_event.enums import GithubEventAction, GithubStateReason
-from erp_models.schema.requests.request.github_event.github_event import GithubRequestEvent
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.enums import GithubEventAction, GithubStateReason, IntakeRoute
+from erp_models.schema.requests.request.intake.github_event import GithubRequestEvent
 
 
 class TestGithubEvents:

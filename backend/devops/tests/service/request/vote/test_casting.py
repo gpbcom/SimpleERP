@@ -7,7 +7,7 @@ from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.vote.enums import VoteState
-from erp_models.schema.requests.request.vote_casting.vote_casting import VoteCasting
+from erp_models.schema.requests.request.vote.casting import VoteCasting
 from tests.service.request.vote.conftest import NOW, Decliner
 
 

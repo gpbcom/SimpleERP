@@ -14,9 +14,9 @@ from erp_devops.storage.bases.exceptions.json_lines_file_errors import (
     SEJsonLinesFileUnreadableError,
     SEJsonLinesFileUnwritableError,
 )
-from erp_models.records.agent.devops_agent_right.devops_agent_right import DevOpsAgentRight
-from erp_models.records.platform.audit_entry.enums import ActorRole
-from erp_models.schema.requests.agent.right_change.enums import AgentPermission
+from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
+from erp_models.records.platform.audit.enums import ActorRole
+from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
 
 
 class TestDevOpsAgentRepositoryRightsFailures:

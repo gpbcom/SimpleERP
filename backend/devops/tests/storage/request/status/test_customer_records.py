@@ -11,10 +11,10 @@ from erp_devops.storage.request.exceptions import (
     SERequestRatingRecordUnreadableError,
 )
 from erp_devops.storage.request.status import RequestStatusRepository
-from erp_models.records.request.comment.comment import RequestComment
-from erp_models.records.request.offer_choice.enums import OfferChoice
-from erp_models.records.request.offer_choice.offer_choice import RequestOfferChoice
-from erp_models.records.request.rating.rating import RequestRating
+from erp_models.records.request.comment import RequestComment
+from erp_models.records.request.offer.choice import RequestOfferChoice
+from erp_models.records.request.offer.enums import OfferChoice
+from erp_models.records.request.rating import RequestRating
 
 
 class TestCustomerRecords:

@@ -14,10 +14,10 @@ from erp_models.exceptions.errors import (
     SEMeteringReservationRefusedError,
     SEMeteringServerUnavailableError,
 )
-from erp_models.schema.budget_check.budget_check import BudgetCheck
-from erp_models.schema.paid_call.paid_call import PaidCall
-from erp_models.schema.reservation.reservation import Reservation
-from erp_models.schema.settlement.settlement import Settlement
+from erp_models.schema.metering.budget_check import BudgetCheck
+from erp_models.schema.metering.paid_call import PaidCall
+from erp_models.schema.metering.reservation import Reservation
+from erp_models.schema.metering.settlement import Settlement
 
 
 class MeteringServerRepository:

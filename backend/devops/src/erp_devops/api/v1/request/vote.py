@@ -7,18 +7,18 @@ from typing import Annotated, Dict, Optional
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Path, Query, status
 from pydantic import JsonValue
-from starlette.responses import JSONResponse, Response
 
 # First-party imports
 from erp_devops.api.dependencies import get_company, get_logger, get_request_vote_service
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.request.vote import RequestVoteService
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
-from erp_models.schema.requests.request.vote_casting.exceptions import SEVoteCastingInvalidRequest
-from erp_models.schema.requests.request.vote_casting.vote_casting import VoteCasting
-from erp_models.schema.requests.request.vote_query.vote_query import RequestVoteQuery
-from erp_models.schema.responses.request.vote_page.vote_page import RequestVotePage
+from erp_models.paging.list_page import ListPage
+from erp_models.schema.requests.request.status.query import RequestStatusQuery
+from erp_models.schema.requests.request.vote.casting import VoteCasting
+from erp_models.schema.requests.request.vote.exceptions import SEVoteCastingInvalidRequest
+from erp_models.schema.requests.request.vote.query import RequestVoteQuery
+from erp_models.schema.responses.request.vote.page import RequestVotePage
+from erp_models.schema.responses.request.vote.receipt import RequestVoteReceipt
 
 router = APIRouter(prefix="/v1/request-votes", tags=["request-votes"])
 
@@ -125,7 +125,7 @@ async def cast(
     payload: Annotated[Dict[str, JsonValue], Body(description="The vote: the number of the declined request.")],
     votes: Annotated[RequestVoteService, Depends(get_request_vote_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> RequestVoteReceipt:
     """Answer ``POST /v1/request-votes``: vote on a declined request.
 
     \f
@@ -137,7 +137,7 @@ async def cast(
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The request, the state of the vote and when it was cast, with 201.
+        RequestVoteReceipt: The request, the state of the vote and when it was cast, with 201.
 
     Raises:
         SEVoteCastingInvalidRequest: If the body is not exactly a request number, answered 422.
@@ -153,14 +153,7 @@ async def cast(
         )
     vote = await votes.create(VoteCasting(request=raw, company=company))
     logger.info("Counted a vote on request %d.", vote.request)
-    return JSONResponse(
-        {
-            "request_id": vote.request,
-            "state": vote.state.value,
-            "voted_at": vote.model_dump(mode="json")["voted_at"],
-        },
-        status_code=status.HTTP_201_CREATED,
-    )
+    return RequestVoteReceipt.from_vote(vote)
 
 
 @router.delete(
@@ -174,7 +167,7 @@ async def withdraw(
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     votes: Annotated[RequestVoteService, Depends(get_request_vote_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> Response:
+) -> None:
     """Answer ``DELETE /v1/request-votes/{request_id}``: withdraw the vote of the company.
 
     \f
@@ -185,12 +178,8 @@ async def withdraw(
         votes (RequestVoteService): Withdraws the vote.
         logger (Logger): Logger instance.
 
-    Returns:
-        Response: An empty answer, with 204.
-
     Raises:
         SERequestVoteNotFoundError: If the company has no counted vote on the request, answered 404.
     """
     await votes.delete((request_id, company))
     logger.info("Withdrew a vote on request %d.", request_id)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)

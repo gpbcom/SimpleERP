@@ -2,18 +2,17 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger
-from typing import Annotated, Dict
+from typing import Annotated
 
 # Third-party imports
 from fastapi import APIRouter, Depends, Path, Query
-from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.dependencies import get_cost_service, get_logger
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.spend.cost import CostService
-from erp_models.schema.responses.spend.request_costs.request_costs import RequestCosts
-from erp_models.schema.responses.spend.request_costs_page.request_costs_page import RequestCostsPage
+from erp_models.schema.responses.spend.cost.page import RequestCostsPage
+from erp_models.schema.responses.spend.cost.request import RequestCosts
 
 router = APIRouter(
     prefix="/v1/costs",
@@ -35,7 +34,7 @@ async def page(
             description="How many requests a page holds.",
         ),
     ] = 50,
-) -> Dict[str, JsonValue]:
+) -> RequestCostsPage:
     """Answer ``GET /v1/costs/requests``: one page of requests with their costs.
 
     \f
@@ -47,44 +46,19 @@ async def page(
         size (int): How many requests a page holds at most.
 
     Returns:
-        Dict[str, JsonValue]: The items, the page, the size and the total.
+        RequestCostsPage: The items, the page, the size and the total.
     """
     result = await costs.list((page, size))
     logger.info("Answered a page of %d costs.", len(result.items))
-    return {
-        "items": [
-            {
-                "request_id": item.request,
-                "total_eur": str(item.total_eur),
-                "kinds": [
-                    {"kind": line.work_kind, "cost_eur": str(line.cost_eur), "run_count": line.runs}
-                    for line in item.kinds
-                ],
-                "runs": [
-                    {
-                        "run_id": run.run_id,
-                        "request_id": run.request,
-                        "kind": run.work_kind,
-                        "cost_eur": str(run.cost_eur),
-                        "turns": run.turns,
-                    }
-                    for run in item.runs
-                ],
-            }
-            for item in result.items
-        ],
-        "page": result.page,
-        "size": result.size,
-        "total": result.total,
-    }
+    return result
 
 
 @router.get("/requests/{request_id}", summary="Give the costs of one request.")
 async def request_costs(
-    request_id: Annotated[int, Path(ge=RequestCosts.REQUEST_MIN, description="The request number.")],
+    request_id: Annotated[int, Path(ge=RequestCosts.REQUEST_ID_MIN, description="The request number.")],
     costs: Annotated[CostService, Depends(get_cost_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> Dict[str, JsonValue]:
+) -> RequestCosts:
     """Answer ``GET /v1/costs/requests/{request_id}``: the costs of one request.
 
     \f
@@ -95,24 +69,8 @@ async def request_costs(
         logger (Logger): Logger instance.
 
     Returns:
-        Dict[str, JsonValue]: The total, the cost per kind and the cost of each run.
+        RequestCosts: The total, the cost per kind and the cost of each run.
     """
     found = await costs.request_costs(request_id)
     logger.info("Answered the costs of request %d.", request_id)
-    return {
-        "request_id": found.request,
-        "total_eur": str(found.total_eur),
-        "kinds": [
-            {"kind": line.work_kind, "cost_eur": str(line.cost_eur), "run_count": line.runs} for line in found.kinds
-        ],
-        "runs": [
-            {
-                "run_id": run.run_id,
-                "request_id": run.request,
-                "kind": run.work_kind,
-                "cost_eur": str(run.cost_eur),
-                "turns": run.turns,
-            }
-            for run in found.runs
-        ],
-    }
+    return found

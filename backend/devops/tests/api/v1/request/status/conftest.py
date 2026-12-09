@@ -8,9 +8,9 @@ from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
 from erp_devops.api.app import AppFactory
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.request.intake import IntakeConfig
 from tests.api.v1.request.status.seeder import RequestStatusSeeder
 
 

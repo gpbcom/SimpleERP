@@ -13,7 +13,7 @@ from erp_devops.api.app import AppFactory
 from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 from erp_devops.api.lifespan import AppLifespan
 from erp_devops.service.copy.copy import CopyService
-from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
+from erp_models.configuration.copy.copies import CopiesConfig
 from erp_models.schema.requests.github.vulnerability_case.change import VulnerabilityCaseChange
 from erp_models.schema.requests.github.vulnerability_case.creation import VulnerabilityCaseCreation
 from tests.api.v1.github.vulnerability_case.helpers import RecordingAdvisories, build_service

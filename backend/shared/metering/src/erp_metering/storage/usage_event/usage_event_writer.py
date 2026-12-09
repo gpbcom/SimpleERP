@@ -6,8 +6,8 @@ from logging import Logger, getLogger
 from typing import Optional
 
 # First-party imports
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
-from erp_models.events.usage_event.usage_event import UsageEvent
+from erp_models.events.envelope import EventEnvelope
+from erp_models.events.usage import UsageEvent
 from erp_models.exceptions.errors import SEMeteringUsageEventNotWrittenError, SEOutboxStoreError
 from erp_outbox.storage.outbox import OutboxStore
 

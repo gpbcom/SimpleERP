@@ -19,8 +19,8 @@ from starlette.types import ASGIApp
 from erp_devops.api.mcp_server.mcp_server import McpServer
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
-from erp_models.outputs.assistant_tool_outcome.enums import ToolOutcomeStatus
-from erp_models.schema.requests.assistant.tool_call.tool_call import AssistantToolCall
+from erp_models.outputs.assistant.enums import ToolOutcomeStatus
+from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
 
 
 class AssistantMcpServer(McpServer):

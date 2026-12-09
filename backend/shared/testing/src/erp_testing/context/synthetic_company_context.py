@@ -9,10 +9,10 @@ from typing import List, Optional, Type
 # First-party imports
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.context.request_context.request_context import RequestContext
-from erp_models.context.user_context.user_context import UserContext
-from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
-from erp_models.testing.synthetic.synthetic_user import SyntheticUser
+from erp_models.context.request import RequestContext
+from erp_models.context.user import UserContext
+from erp_models.testing.synthetic.company import SyntheticCompany
+from erp_models.testing.synthetic.user import SyntheticUser
 
 
 class SyntheticCompanyContext:

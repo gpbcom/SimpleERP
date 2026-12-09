@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import sqlite3
 
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.events.envelope import EventEnvelope
+from erp_models.ids.company_id import CompanyId
 from erp_outbox.storage.outbox import OutboxStore
 
 

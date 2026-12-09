@@ -88,7 +88,7 @@ flowchart LR
    `version` and `rules`, and refuses duplicate rule names. A [`CountryRule`](../../models/src/erp_models/catalogs/country/rule.py)
    refuses overlapping versions.
 4. **Find the rule.** An unknown name raises `SECountryRuleNotFoundError`.
-5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/rule_version/rule_version.py) has `valid_from`, an
+5. **Find the version.** A [`RuleVersion`](../../models/src/erp_models/catalogs/country/rule_version.py) has `valid_from`, an
    optional inclusive `valid_to` and a `value`. The one with `valid_from <= date <= valid_to` wins. When none does,
    `SECountryRuleNotInForceError` is raised.
 6. **Return the value,** a `Decimal` or an `erp_models` `Money`, and log which version answered.

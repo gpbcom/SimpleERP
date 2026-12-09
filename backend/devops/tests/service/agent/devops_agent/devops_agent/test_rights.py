@@ -9,12 +9,12 @@ from erp_devops.service.agent.exceptions import SEDevOpsAgentRightForbiddenError
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.platform.audit import AuditRepository
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.records.agent.devops_agent_right.devops_agent_right import DevOpsAgentRight
-from erp_models.records.platform.audit_entry.enums import ActorRole, AuditDecision, AuditKind
-from erp_models.schema.requests.agent.right_change.enums import AgentPermission, RightAction
-from erp_models.schema.requests.agent.right_change.right_change import RightChange
-from erp_models.schema.requests.platform.audit_query.audit_query import AuditQuery
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
+from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission, RightAction
+from erp_models.schema.requests.agent.devops_agent.right_change import RightChange
+from erp_models.schema.requests.platform.audit.query import AuditQuery
 
 REPO = "acme/erp"
 

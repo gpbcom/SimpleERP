@@ -8,13 +8,13 @@ import pytest
 
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.agent.devops_agent_run.enums import WorkKind
-from erp_models.schema.responses.agent.kind_quality.kind_quality import KindQuality
-from erp_models.schema.responses.agent.quality_report.enums import KpiName
-from erp_models.schema.responses.agent.quality_report.quality_report import QualityReport
+from erp_models.configuration.agent.quality import QualityConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.records.agent.devops_agent.run.enums import WorkKind
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.schema.responses.agent.quality.enums import KpiName
+from erp_models.schema.responses.agent.quality.kind import KindQuality
+from erp_models.schema.responses.agent.quality.report import QualityReport
 from tests.service.agent.quality.helpers import (
     PERIOD_FROM,
     PERIOD_TO,

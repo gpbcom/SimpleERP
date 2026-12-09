@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import ClassVar, Tuple
 
 from erp_devops.service.bases.paged import PagedService
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.paging.list_page import ListPage
 from erp_models.schema.requests.github.read.enums import ReadView
 
 

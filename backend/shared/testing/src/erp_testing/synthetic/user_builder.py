@@ -8,10 +8,10 @@ from random import Random
 from typing import ClassVar, Optional
 
 # First-party imports
-from erp_models.ids.record_id.record_id import RecordId
-from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
-from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
-from erp_models.testing.synthetic.synthetic_user import SyntheticUser
+from erp_models.ids.record_id import RecordId
+from erp_models.testing.synthetic.catalog import SyntheticCatalog
+from erp_models.testing.synthetic.company import SyntheticCompany
+from erp_models.testing.synthetic.user import SyntheticUser
 from erp_testing.synthetic.synthetic_builder import SyntheticBuilder
 
 

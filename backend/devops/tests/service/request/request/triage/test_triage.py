@@ -8,13 +8,13 @@ import pytest
 
 from erp_devops.service.request.exceptions import SERequestTriageTransitionError
 from erp_devops.service.request.request import RequestService
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
-from erp_models.records.request.reach.reach import Reach
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.triage.targets import TriageTargetsConfig
+from erp_models.records.request.reach import Reach
 from erp_models.records.request.triage.enums import Severity, TriageStage, TriageState
 from erp_models.records.request.triage.triage import Triage
-from erp_models.schema.requests.request.triage_creation.triage_creation import TriageCreation
+from erp_models.schema.requests.request.request.triage_creation import TriageCreation
 
 
 class TestRequestTriage:

@@ -14,11 +14,11 @@ from erp_context.service.policy.policy import Policy
 from erp_context.service.rights.rights import RightsService
 from erp_context.storage.request_context.request_context import RequestContextStore
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
-from erp_models.configuration.context_config.context_config import ContextConfig
-from erp_models.context.record_ref.record_ref import RecordRef
-from erp_models.context.user_context.user_context import UserContext
+from erp_models.configuration.context import ContextConfig
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessError
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.ids.company_id import CompanyId
 
 USER_ID = "user-9b2c"
 COMPANY_ID = "company-7f3a"

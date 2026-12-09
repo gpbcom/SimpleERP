@@ -8,8 +8,8 @@ from pydantic import JsonValue
 
 from erp_devops.service.exceptions import SEReadInvalidCursorError, SEReadInvalidViewError
 from erp_devops.service.request.vote import RequestVoteService
-from erp_models.schema.requests.request.vote_casting.vote_casting import VoteCasting
-from erp_models.schema.requests.request.vote_query.vote_query import RequestVoteQuery
+from erp_models.schema.requests.request.vote.casting import VoteCasting
+from erp_models.schema.requests.request.vote.query import RequestVoteQuery
 from tests.service.request.vote.conftest import Decliner
 from tests.support.triage.fixed_clock import FixedClock
 

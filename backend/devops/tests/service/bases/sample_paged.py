@@ -4,7 +4,7 @@ from logging import Logger
 from typing import ClassVar, Optional, Tuple
 
 from erp_devops.service.bases.paged import PagedService
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.paging.list_page import ListPage
 from erp_models.schema.requests.github.read.enums import ReadView
 
 

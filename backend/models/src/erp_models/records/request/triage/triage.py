@@ -8,7 +8,7 @@ from typing import ClassVar, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
-from erp_models.configuration.request.triage_target.triage_target import TriageTarget
+from erp_models.configuration.request.triage.target import TriageTarget
 from erp_models.records.request.triage.enums import Severity, TriageStage, TriageState
 from erp_models.records.request.triage.exceptions import (
     SETriageAcknowledgeAfterResolve,

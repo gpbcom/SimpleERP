@@ -14,16 +14,15 @@ from erp_devops.service.spend.exceptions.budget_errors import SEBudgetRequestUnk
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError
 from erp_devops.storage.spend.budget import BudgetRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.spend.budgets_config.budgets_config import BudgetsConfig
-from erp_models.records.platform.audit_entry.enums import ActorRole
-from erp_models.records.spend.budget_notice.budget_notice import BudgetNotice
-from erp_models.records.spend.budget_notice.enums import BudgetNoticeKind
-from erp_models.records.spend.request_budget.request_budget import RequestBudget
-from erp_models.schema.responses.spend.budget_status.budget_status import BudgetStatus
-from erp_models.schema.responses.spend.budget_status.enums import BudgetState
-from erp_models.schema.responses.spend.run_admission.enums import AdmissionDecision
-from erp_models.schema.responses.spend.run_admission.run_admission import RunAdmission
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.spend.budgets import BudgetsConfig
+from erp_models.records.platform.audit.enums import ActorRole
+from erp_models.records.spend.budget.enums import BudgetNoticeKind
+from erp_models.records.spend.budget.notice import BudgetNotice
+from erp_models.records.spend.budget.request import RequestBudget
+from erp_models.schema.responses.spend.budget.enums import AdmissionDecision, BudgetState
+from erp_models.schema.responses.spend.budget.run_admission import RunAdmission
+from erp_models.schema.responses.spend.budget.status import BudgetStatus
 
 
 class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, int]):
@@ -112,7 +111,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         """
         if budget is None:
             self.logger.debug("Request %d has no budget.", request)
-            return BudgetStatus(request=request, spent_eur=spent)
+            return BudgetStatus(request_id=request, spent_eur=spent)
         share = (spent * self.FULL_PCT / budget.amount_eur).quantize(self.SHARE_PLACES, rounding=ROUND_HALF_UP)
         reached = [threshold for threshold in self.config.warning_thresholds_pct if share >= threshold]
         state = BudgetState.WITHIN
@@ -122,7 +121,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             state = BudgetState.WARNED
         self.logger.debug("Request %d stands at %s%% of its budget.", request, share)
         return BudgetStatus(
-            request=request,
+            request_id=request,
             amount_eur=budget.amount_eur,
             spent_eur=spent,
             share_pct=share,
@@ -140,7 +139,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             threshold (int): The threshold crossed, in percent.
         """
         notice = BudgetNotice(
-            request=status.request,
+            request=status.request_id,
             notice_kind=kind,
             threshold_pct=threshold,
             spent_eur=status.spent_eur,
@@ -152,7 +151,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             await self.budget_repository.create_notice(notice)
             self.logger.warning(
                 "Notified the maintainers: request %d, %s at %d%%, %s of %s EUR.",
-                status.request,
+                status.request_id,
                 kind.value,
                 threshold,
                 status.spent_eur,
@@ -327,5 +326,5 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
                 decision = AdmissionDecision.ALLOWED
                 self.logger.info("Allowed the next %s run of request %d.", kind, request)
         return RunAdmission(
-            request=request, work_kind=kind, decision=decision, turn_limit=self._turn_limit(kind), status=status
+            request_id=request, kind=kind, decision=decision, turn_limit=self._turn_limit(kind), status=status
         )

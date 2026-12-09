@@ -10,6 +10,15 @@
         "title": "ActorRole",
         "type": "string"
       },
+      "AdmissionDecision": {
+        "description": "What the budget decides for an agent run (D398).\n\nAttributes:\n    ALLOWED (str): The run may start.\n    STOPPED (str): The run is stopped, because the budget is reached.",
+        "enum": [
+          "allowed",
+          "stopped"
+        ],
+        "title": "AdmissionDecision",
+        "type": "string"
+      },
       "AgentPermission": {
         "description": "A permission of the agents on a repository (UC-F25-17, BR-F25-04, BR-F25-05, D435).\n\nAttributes:\n    CONTENTS (str): The GitHub App permission to read and write the contents.\n    DEPLOY (str): Deploying, always refused by the service.\n    ISSUES (str): The GitHub App permission to read and write the issues.\n    MASKED_COPY_READ (str): The right to read the masked copy of a screenshot (BR-F25-04).\n    MERGE (str): Merging a pull request, always refused by the service.\n    PULL_REQUESTS (str): The GitHub App permission to read and write the pull requests.\n    REMOVE_APPROVAL_LABEL (str): Removing the approval label, always refused by the service.\n    SET_READY (str): Setting a pull request ready, always refused by the service.\n\nNotes:\n    **MERGE, DEPLOY, SET_READY and REMOVE_APPROVAL_LABEL can be asked for and are always refused by the\n    service** (BR-F25-05). The model accepts them so that the refusal can be audited.",
         "enum": [
@@ -172,6 +181,199 @@
         "title": "AuditPage",
         "type": "object"
       },
+      "BudgetNotice": {
+        "additionalProperties": false,
+        "description": "A notice raised to the maintainers when a request nears or reaches its budget (D398, UC-F25-18, D587).\n\nAttributes:\n    request (int): The number of the request.\n    notice_kind (BudgetNoticeKind): A warning or a budget reached.\n    threshold_pct (int): The threshold crossed, in percent.\n    spent_eur (Decimal): What the request had cost, in euros.\n    amount_eur (Decimal): The budget, in euros.\n    raised_at (datetime): When the notice was raised.\n    recipients (str): Who receives it, always the maintainers.\n    REQUEST_MIN (int): The lowest request number.\n    THRESHOLD_PCT_MIN (int): The lowest threshold.\n    THRESHOLD_PCT_MAX (int): The highest threshold.\n    SPENT_EUR_MIN (Decimal): The lowest spend.\n    AMOUNT_EUR_MIN (Decimal): The lowest budget, one cent.\n    RECIPIENTS_DEFAULT (str): The only recipients, the maintainers.\n\nNotes:\n    - **The stored lines keep the keys ``request`` and ``notice_kind``**: ``model_dump`` writes the field names,\n      and the API answers their serialisation aliases, ``request_id`` and ``kind`` (D587).",
+        "properties": {
+          "amount_eur": {
+            "description": "The budget, in euros.",
+            "title": "Amount Eur",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BudgetNoticeKind",
+            "description": "A warning or a budget reached."
+          },
+          "raised_at": {
+            "description": "When the notice was raised.",
+            "format": "date-time",
+            "title": "Raised At",
+            "type": "string"
+          },
+          "recipients": {
+            "default": "maintainers",
+            "description": "Who receives the notice.",
+            "title": "Recipients",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The number of the request.",
+            "title": "Request Id",
+            "type": "integer"
+          },
+          "spent_eur": {
+            "description": "What the request had cost, in euros.",
+            "title": "Spent Eur",
+            "type": "string"
+          },
+          "threshold_pct": {
+            "description": "The threshold crossed, in percent.",
+            "title": "Threshold Pct",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "kind",
+          "threshold_pct",
+          "spent_eur",
+          "amount_eur",
+          "raised_at"
+        ],
+        "title": "BudgetNotice",
+        "type": "object"
+      },
+      "BudgetNoticeKind": {
+        "description": "The kinds of notice raised on a budget (D398).\n\nAttributes:\n    REACHED (str): The budget is reached and the work stops.\n    WARNING (str): A warning threshold is crossed.",
+        "enum": [
+          "reached",
+          "warning"
+        ],
+        "title": "BudgetNoticeKind",
+        "type": "string"
+      },
+      "BudgetNoticePage": {
+        "additionalProperties": false,
+        "description": "One page of the notices raised on a budget (UC-F25-18: every list is paged, D587).\n\nAttributes:\n    items (List[BudgetNotice]): The notices of the page.\n    page (int): The number of the page, from ``PAGE_MIN``.\n    size (int): How many notices a page holds at most.\n    total (int): How many notices match, all pages together.\n    PAGE_MIN (int): The first page.\n    SIZE_MIN (int): The smallest page size.\n    TOTAL_MIN (int): The smallest total.",
+        "properties": {
+          "items": {
+            "description": "The notices of the page.",
+            "items": {
+              "$ref": "#/components/schemas/BudgetNotice"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "default": 1,
+            "description": "The number of the page, from the first.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "default": 50,
+            "description": "How many notices a page holds at most.",
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "default": 0,
+            "description": "How many notices match, all pages together.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "title": "BudgetNoticePage",
+        "type": "object"
+      },
+      "BudgetState": {
+        "description": "Where a request stands against its budget (D398).\n\nAttributes:\n    REACHED (str): The budget is reached.\n    WARNED (str): A warning threshold is crossed.\n    WITHIN (str): The spend is below every warning threshold.",
+        "enum": [
+          "reached",
+          "warned",
+          "within"
+        ],
+        "title": "BudgetState",
+        "type": "string"
+      },
+      "BudgetStatus": {
+        "additionalProperties": false,
+        "description": "Where one request stands against its budget, as the budget endpoints answer it (D398, UC-F25-18, D587).\n\nAttributes:\n    request_id (int): The number of the request.\n    amount_eur (Optional[Decimal]): The budget, in euros, or ``None`` when none is set.\n    spent_eur (Decimal): What the request has cost so far, in euros.\n    share_pct (Decimal): The share of the budget spent, in percent.\n    state (BudgetState): Whether the request is within its budget, warned or has reached it.\n    thresholds_reached (List[int]): The warning thresholds, in percent, already reached.\n    REQUEST_ID_MIN (int): The lowest request number.\n    AMOUNT_EUR_MIN (Decimal): The lowest budget, one cent.\n    SPENT_EUR_MIN (Decimal): The lowest spend.\n    SHARE_PCT_MIN (Decimal): The lowest share.\n    THRESHOLD_PCT_MIN (int): The lowest threshold.\n    THRESHOLD_PCT_MAX (int): The highest threshold.",
+        "properties": {
+          "amount_eur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The budget, in euros, or none when none is set.",
+            "title": "Amount Eur"
+          },
+          "request_id": {
+            "description": "The number of the request.",
+            "title": "Request Id",
+            "type": "integer"
+          },
+          "share_pct": {
+            "default": "0",
+            "description": "The share of the budget spent, in percent.",
+            "title": "Share Pct",
+            "type": "string"
+          },
+          "spent_eur": {
+            "description": "What the request has cost so far, in euros.",
+            "title": "Spent Eur",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BudgetState",
+            "default": "within",
+            "description": "Where the request stands against its budget."
+          },
+          "thresholds_reached": {
+            "description": "The warning thresholds, in percent, already reached.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Thresholds Reached",
+            "type": "array"
+          }
+        },
+        "required": [
+          "request_id",
+          "spent_eur"
+        ],
+        "title": "BudgetStatus",
+        "type": "object"
+      },
+      "BudgetVersion": {
+        "additionalProperties": false,
+        "description": "One version of the budget of a request, as the budget endpoints answer it (D398, D587).\n\nAttributes:\n    request_id (int): The number of the request the budget is set on.\n    amount_eur (Decimal): The budget, in euros.\n    set_by (str): The maintainer who set it, as a reference.\n    set_at (datetime): When it was set.\n    REQUEST_ID_MIN (int): The lowest request number.\n    AMOUNT_EUR_MIN (Decimal): The lowest budget, one cent.",
+        "properties": {
+          "amount_eur": {
+            "description": "The budget, in euros.",
+            "title": "Amount Eur",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The number of the request the budget is set on.",
+            "title": "Request Id",
+            "type": "integer"
+          },
+          "set_at": {
+            "description": "When the budget was set.",
+            "format": "date-time",
+            "title": "Set At",
+            "type": "string"
+          },
+          "set_by": {
+            "description": "The maintainer who set the budget, as a reference.",
+            "title": "Set By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "amount_eur",
+          "set_by",
+          "set_at"
+        ],
+        "title": "BudgetVersion",
+        "type": "object"
+      },
       "BugOrFeatureRequest": {
         "additionalProperties": false,
         "description": "A bug or a feature a customer sends to the maintainers (E-F25-01).\n\nAttributes:\n    company (str): The customer company that sends the request.\n    reporter (str): The person of that company who reports it.\n    kind (RequestKind): Whether it is a bug or a feature.\n    text (str): What the customer wrote.\n\nNotes:\n    - **It holds personal data, so no value of it is ever logged.**\n    - One user feature becomes one ticket (BR-F25-02).",
@@ -203,6 +405,84 @@
           "text"
         ],
         "title": "BugOrFeatureRequest",
+        "type": "object"
+      },
+      "CopyState": {
+        "description": "Where a masked copy stands (E-F25-07, BR-F25-04).\n\nAttributes:\n    FAILED (str): The refresh failed.\n    HELD_FOR_PERSON (str): The copy waits for a person to release it (BR-F25-13).\n    READY (str): The copy is built and can be read.\n    REFRESHING (str): The copy is being built.",
+        "enum": [
+          "failed",
+          "held-for-person",
+          "ready",
+          "refreshing"
+        ],
+        "title": "CopyState",
+        "type": "string"
+      },
+      "CopySummary": {
+        "additionalProperties": false,
+        "description": "What the API says of one masked copy: its run, company, state and last refresh, never its content (E-F25-07).\n\nAttributes:\n    run_id (str): The run the copy is built for.\n    company_id (str): The company the copy is of.\n    state (CopyState): Where the copy stands.\n    refreshed_at (datetime): When the copy was last refreshed.",
+        "properties": {
+          "company_id": {
+            "description": "The company the copy is of.",
+            "title": "Company Id",
+            "type": "string"
+          },
+          "refreshed_at": {
+            "description": "When the copy was last refreshed.",
+            "format": "date-time",
+            "title": "Refreshed At",
+            "type": "string"
+          },
+          "run_id": {
+            "description": "The run the copy is built for.",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CopyState",
+            "description": "Where the copy stands."
+          }
+        },
+        "required": [
+          "run_id",
+          "company_id",
+          "state",
+          "refreshed_at"
+        ],
+        "title": "CopySummary",
+        "type": "object"
+      },
+      "DevOpsAgentRead": {
+        "additionalProperties": false,
+        "description": "One read an agent made during a run, kept as a reference (E-F25-10, BR-F25-11, BR-F25-04).\n\nAttributes:\n    target (ReadTarget): What was read.\n    reference (str): The reference of what was read, such as a repository at a branch.\n    customer_ref (Optional[str]): The customer whose masked copy was read, only for a masked copy.\n    REFERENCE_MAX (int): The longest reference.\n    REFERENCE_PATTERN (str): The shape of a reference, one word with no space.\n    CUSTOMER_REF_MAX (int): The longest customer reference.\n    CUSTOMER_REF_PATTERN (str): The shape of a customer reference.\n\nNotes:\n    References only are kept, never content.\n    No field holds a customer's text, a file's text or a message, so that the record holds no customer data.",
+        "properties": {
+          "customer_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The customer whose masked copy was read, only for a masked copy.",
+            "title": "Customer Ref"
+          },
+          "reference": {
+            "description": "The reference of what was read, never its content.",
+            "title": "Reference",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/ReadTarget",
+            "description": "What was read."
+          }
+        },
+        "required": [
+          "target",
+          "reference"
+        ],
+        "title": "DevOpsAgentRead",
         "type": "object"
       },
       "DevOpsAgentRight": {
@@ -242,6 +522,231 @@
           "changed_at"
         ],
         "title": "DevOpsAgentRight",
+        "type": "object"
+      },
+      "DevOpsAgentRun": {
+        "additionalProperties": false,
+        "description": "The record of one agent run, metered and audited (E-F25-10, BR-F25-11, UC-F25-17).\n\nAttributes:\n    run_id (str): The identifier of the run.\n    repository (str): The repository the run worked on, as owner/name.\n    request (int): The number of the request the run served.\n    workflow (str): The workflow the run followed.\n    customer_ref (Optional[str]): The customer the run served, as a reference.\n    started_at (datetime): When the run started.\n    ended_at (datetime): When the run ended.\n    turns (int): How many turns the agent took.\n    input_tokens (int): The input tokens the run used.\n    output_tokens (int): The output tokens the run used.\n    cost_usd (Decimal): What the run cost, in US dollars.\n    reads (List[DevOpsAgentRead]): What the run read.\n    writes (List[DevOpsAgentWrite]): What the run wrote.\n    requested_at (Optional[datetime]): When the request was created.\n    user_ticket_at (Optional[datetime]): When the USER ticket was created.\n    released_at (Optional[datetime]): When the work was released.\n    approved_first_time (Optional[bool]): Whether the first draft pull request was approved.\n    first_candidate_passed (Optional[bool]): Whether the first candidate passed its checks.\n    revision (Optional[bool]): Whether this is a revision run.\n    candidates_rejected (int): How many candidate commits were rejected before the draft pull request.\n    spec_checks_run (int): How many specification checks ran (BR-F25-16).\n    spec_checks_passed (int): How many specification checks passed (BR-F25-16).\n    work_kind (Optional[WorkKind]): The kind of work the request asked for.\n    RUN_ID_MAX (int): The longest run identifier.\n    RUN_ID_PATTERN (str): The shape of a run identifier.\n    REPOSITORY_MAX (int): The longest repository.\n    REPOSITORY_PATTERN (str): The shape of a repository, owner/name.\n    REQUEST_MIN (int): The lowest request number.\n    WORKFLOW_MAX (int): The longest workflow name.\n    WORKFLOW_PATTERN (str): The shape of a workflow name.\n    CUSTOMER_REF_MAX (int): The longest customer reference.\n    CUSTOMER_REF_PATTERN (str): The shape of a customer reference.\n    TURNS_MIN (int): The fewest turns.\n    INPUT_TOKENS_MIN (int): The fewest input tokens.\n    OUTPUT_TOKENS_MIN (int): The fewest output tokens.\n    COST_USD_MIN (Decimal): The lowest cost.\n    CANDIDATES_REJECTED_MIN (int): The fewest rejected candidates.\n    SPEC_CHECKS_RUN_MIN (int): The fewest specification checks run.\n    SPEC_CHECKS_PASSED_MIN (int): The fewest specification checks passed.\n\nNotes:\n    References only are kept, never content.\n    No field holds a customer's text, a file's text or a message, so that the record holds no customer data.",
+        "properties": {
+          "approved_first_time": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the first draft pull request was approved.",
+            "title": "Approved First Time"
+          },
+          "candidates_rejected": {
+            "default": 0,
+            "description": "How many candidate commits were rejected before the draft pull request.",
+            "title": "Candidates Rejected",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "description": "What the run cost, in US dollars.",
+            "title": "Cost Usd",
+            "type": "string"
+          },
+          "customer_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The customer the run served, as a reference, never a name.",
+            "title": "Customer Ref"
+          },
+          "ended_at": {
+            "description": "When the run ended.",
+            "format": "date-time",
+            "title": "Ended At",
+            "type": "string"
+          },
+          "first_candidate_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the first candidate passed its checks.",
+            "title": "First Candidate Passed"
+          },
+          "input_tokens": {
+            "description": "The input tokens the run used.",
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "description": "The output tokens the run used.",
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "reads": {
+            "description": "What the run read, as references.",
+            "items": {
+              "$ref": "#/components/schemas/DevOpsAgentRead"
+            },
+            "title": "Reads",
+            "type": "array"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the work was released.",
+            "title": "Released At"
+          },
+          "repository": {
+            "description": "The repository the run worked on, as owner/name.",
+            "title": "Repository",
+            "type": "string"
+          },
+          "request": {
+            "description": "The number of the request the run served.",
+            "title": "Request",
+            "type": "integer"
+          },
+          "requested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the request was created.",
+            "title": "Requested At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether this is a revision run.",
+            "title": "Revision"
+          },
+          "run_id": {
+            "description": "The identifier of the run.",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "spec_checks_passed": {
+            "default": 0,
+            "description": "How many specification checks passed (BR-F25-16).",
+            "title": "Spec Checks Passed",
+            "type": "integer"
+          },
+          "spec_checks_run": {
+            "default": 0,
+            "description": "How many specification checks ran (BR-F25-16).",
+            "title": "Spec Checks Run",
+            "type": "integer"
+          },
+          "started_at": {
+            "description": "When the run started.",
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "turns": {
+            "description": "How many turns the agent took.",
+            "title": "Turns",
+            "type": "integer"
+          },
+          "user_ticket_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the USER ticket was created.",
+            "title": "User Ticket At"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of work the request asked for."
+          },
+          "workflow": {
+            "description": "The workflow the run followed.",
+            "title": "Workflow",
+            "type": "string"
+          },
+          "writes": {
+            "description": "What the run wrote, as references.",
+            "items": {
+              "$ref": "#/components/schemas/DevOpsAgentWrite"
+            },
+            "title": "Writes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "repository",
+          "request",
+          "workflow",
+          "started_at",
+          "ended_at",
+          "turns",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd"
+        ],
+        "title": "DevOpsAgentRun",
+        "type": "object"
+      },
+      "DevOpsAgentWrite": {
+        "additionalProperties": false,
+        "description": "One write an agent made during a run, kept as a reference (E-F25-10, BR-F25-11, BR-F25-05).\n\nAttributes:\n    kind (WriteKind): What was written.\n    reference (str): The reference of what was written, such as a pull request.\n    REFERENCE_MAX (int): The longest reference.\n    REFERENCE_PATTERN (str): The shape of a reference, one word with no space.\n\nNotes:\n    References only are kept, never content.\n    No field holds a customer's text, a file's text or a message, so that the record holds no customer data.\n    There is no merge kind, because an agent never merges or deploys (BR-F25-05).",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/WriteKind",
+            "description": "What was written."
+          },
+          "reference": {
+            "description": "The reference of what was written, never its content.",
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reference"
+        ],
+        "title": "DevOpsAgentWrite",
         "type": "object"
       },
       "FactoryOffer": {
@@ -330,6 +835,27 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HealthState": {
+        "description": "The states a health answer can report.\n\nAttributes:\n    OK (str): The service is up and answering.",
+        "enum": [
+          "ok"
+        ],
+        "title": "HealthState",
+        "type": "string"
+      },
+      "HealthStatus": {
+        "additionalProperties": false,
+        "description": "The body of the health answer.\n\nAttributes:\n    status (HealthState): The state of the service.",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/HealthState",
+            "default": "ok",
+            "description": "The state of the service."
+          }
+        },
+        "title": "HealthStatus",
+        "type": "object"
+      },
       "IntakeReceipt": {
         "additionalProperties": false,
         "description": "What the intake API answers once it has taken a submission in (E-F25-09, BR-F25-09).\n\nAttributes:\n    reference (str): The reference the customer quotes to follow the request.\n    status (RequestState): Where the request stands, always ``received`` at intake.\n\nNotes:\n    The customer is told in plain words, and nothing is studied yet when the receipt is made.",
@@ -406,6 +932,135 @@
         "type": "object"
       },
       "JsonValue": {},
+      "KindCost": {
+        "additionalProperties": false,
+        "description": "What the runs of one kind of work cost a request, in total, as the cost endpoints answer it (UC-F25-18, D587).\n\nAttributes:\n    KIND_MAX (int): The longest kind of work.\n    KIND_PATTERN (str): The shape of a kind of work, the one of ``RunCost``.\n    RUN_COUNT_MIN (int): The fewest runs.\n    COST_EUR_MIN (Decimal): The lowest cost.\n    COST_EUR_PLACES (int): The decimals of a cost.\n    kind (str): The kind of work.\n    cost_eur (Decimal): What the runs cost together, in euros, with two decimals.\n    run_count (int): How many runs did this kind of work.",
+        "properties": {
+          "cost_eur": {
+            "description": "What the runs cost together, in euros.",
+            "title": "Cost Eur",
+            "type": "string"
+          },
+          "kind": {
+            "description": "The kind of work.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "run_count": {
+            "description": "How many runs did this kind of work.",
+            "title": "Run Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "cost_eur",
+          "run_count"
+        ],
+        "title": "KindCost",
+        "type": "object"
+      },
+      "KindQuality": {
+        "additionalProperties": false,
+        "description": "The key figures of one kind of request, such as a bug or a feature (UC-F25-19).\n\nAttributes:\n    RUN_COUNT_MIN (int): The smallest run count.\n    kind (str): The kind of request.\n    run_count (int): How many runs the figures rest on.\n    figures (List[KpiFigure]): The key figures of this kind.\n    message (Optional[str]): Why the figures are not reliable, such as ``Not enough runs``, or ``None``.",
+        "properties": {
+          "figures": {
+            "description": "The key figures of this kind.",
+            "items": {
+              "$ref": "#/components/schemas/KpiFigure"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "kind": {
+            "description": "The kind of request.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the figures are not reliable, such as 'Not enough runs'.",
+            "title": "Message"
+          },
+          "run_count": {
+            "default": 0,
+            "description": "How many runs the figures rest on.",
+            "title": "Run Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "KindQuality",
+        "type": "object"
+      },
+      "KpiFigure": {
+        "additionalProperties": false,
+        "description": "One key figure of the quality report, with the size of the sample it rests on (UC-F25-19).\n\nAttributes:\n    UNITS (Tuple[str, ...]): The units a figure is written in.\n    SAMPLE_SIZE_MIN (int): The smallest sample size.\n    name (KpiName): Which key figure it is.\n    value (Optional[float]): The figure, or ``None`` when it could not be computed. A share is written as a\n        number of 100, so 71 stands for 71 percent.\n    unit (str): The unit of the value.\n    sample_size (int): How many runs the figure rests on.\n    enough (bool): Whether the sample is large enough for the figure to mean something.",
+        "properties": {
+          "enough": {
+            "default": false,
+            "description": "Whether the sample is large enough.",
+            "title": "Enough",
+            "type": "boolean"
+          },
+          "name": {
+            "$ref": "#/components/schemas/KpiName",
+            "description": "Which key figure it is."
+          },
+          "sample_size": {
+            "default": 0,
+            "description": "How many runs the figure rests on.",
+            "title": "Sample Size",
+            "type": "integer"
+          },
+          "unit": {
+            "description": "The unit of the value.",
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The figure, or None when it could not be computed.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "unit"
+        ],
+        "title": "KpiFigure",
+        "type": "object"
+      },
+      "KpiName": {
+        "description": "The key figures that measure the quality of the agents' work (UC-F25-19, BR-F25-16).\n\nAttributes:\n    APPROVAL_RATE (str): The share of requests approved the first time.\n    TIME_TO_TRIAGE (str): The time from the request to the user ticket.\n    TIME_TO_SHIP (str): The time from the request to the release.\n    REPAIR_CYCLES (str): The revision runs per ticket.\n    FIRST_PASS_VERIFICATION (str): The share of first candidates that passed verification.\n    SPEC_CHECK_PASS_RATE (str): The share of spec checks that passed.\n    REWORK (str): The share of candidate commits rejected.",
+        "enum": [
+          "approval-rate",
+          "time-to-triage",
+          "time-to-ship",
+          "repair-cycles",
+          "first-pass-verification",
+          "spec-check-pass-rate",
+          "rework"
+        ],
+        "title": "KpiName",
+        "type": "string"
+      },
       "ListPage": {
         "additionalProperties": false,
         "description": "One page of a list, the cursor page of the service with its total and facets.\n\nAttributes:\n    TOTAL_MIN (int): The smallest ``total``.\n    items (List[Dict[str, JsonValue]]): The rows of the page, one JSON object each.\n    next_cursor (Optional[str]): The opaque cursor of the next page, or null on the last page.\n    total (int): How many rows match the filters, whatever the page.\n    facets (Dict[str, Dict[str, int]]): For each facet, how many matching rows hold each value.\n\nNotes:\n    It rebuilds the ``items`` and ``next_cursor`` of a cursor page, never imported, because ``erp_models`` is\n    AGPL (D388).",
@@ -512,6 +1167,72 @@
         "title": "MaskedScreenshot",
         "type": "object"
       },
+      "McpConfig": {
+        "additionalProperties": false,
+        "description": "The file ``claude --mcp-config`` reads: the MCP servers a job may call (E-F25-07).\n\nAttributes:\n    mcp_servers (Dict[str, McpServerEntry]): The servers by name, written ``mcpServers`` in the JSON.\n\nNotes:\n    **Dump it with ``by_alias=True``**, or the key is not the one Claude reads.",
+        "properties": {
+          "mcpServers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/McpServerEntry"
+            },
+            "description": "The servers by name.",
+            "title": "Mcpservers",
+            "type": "object"
+          }
+        },
+        "title": "McpConfig",
+        "type": "object"
+      },
+      "McpServerEntry": {
+        "additionalProperties": false,
+        "description": "One MCP server of the file ``claude --mcp-config`` reads, here the one that serves a masked copy (E-F25-07).\n\nAttributes:\n    type (str): The transport of the server, always ``http``.\n    url (str): The address of the server, in ``http`` or ``https``.\n    headers (Dict[str, str]): The headers sent with each call.\n    TYPE_HTTP (str): The only transport allowed.\n    URL_SCHEMES (Tuple[str, ...]): The schemes an address may have.",
+        "properties": {
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The headers sent with each call.",
+            "title": "Headers",
+            "type": "object"
+          },
+          "type": {
+            "description": "The transport of the server, always http.",
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "description": "The address of the server, in http or https.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "url"
+        ],
+        "title": "McpServerEntry",
+        "type": "object"
+      },
+      "NoticeChannel": {
+        "description": "Where a notice reaches the person.\n\nAttributes:\n    APP (str): In the application.\n    EMAIL (str): By e-mail.",
+        "enum": [
+          "app",
+          "email"
+        ],
+        "title": "NoticeChannel",
+        "type": "string"
+      },
+      "NoticeKind": {
+        "description": "What a notice tells.\n\nAttributes:\n    FACTORY_OFFER (str): The offer to build it in the feature factory.\n    SHIPPED (str): The request is shipped.\n    STATUS_CHANGED (str): The status of the request changed.\n    STUDIED_AGAIN (str): The request is studied again.",
+        "enum": [
+          "factory-offer",
+          "shipped",
+          "status-changed",
+          "studied-again"
+        ],
+        "title": "NoticeKind",
+        "type": "string"
+      },
       "OfferChoice": {
         "description": "The owner's choice on the feature-factory offer (BR-F25-10).\n\nAttributes:\n    ACCEPTED (str): The owner accepts the offer.\n    DECLINED (str): The owner declines the offer.",
         "enum": [
@@ -519,6 +1240,74 @@
           "declined"
         ],
         "title": "OfferChoice",
+        "type": "string"
+      },
+      "QualitySummary": {
+        "additionalProperties": false,
+        "description": "The quality of the agents' work over a period, as an endpoint returns it.\n\nAttributes:\n    period_from (datetime): The start of the period, serialised as ``from``.\n    period_to (datetime): The end of the period, serialised as ``to``.\n    figures (List[KpiFigure]): The key figures over every kind.\n    kinds (List[KindQuality]): The key figures of each kind.\n    enough (bool): Whether the period holds enough runs.\n    message (Optional[str]): A note on the figures, when there is one.",
+        "properties": {
+          "enough": {
+            "default": false,
+            "description": "Whether the period holds enough runs.",
+            "title": "Enough",
+            "type": "boolean"
+          },
+          "figures": {
+            "description": "The key figures over every kind.",
+            "items": {
+              "$ref": "#/components/schemas/KpiFigure"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "from": {
+            "description": "The start of the period.",
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "kinds": {
+            "description": "The key figures of each kind.",
+            "items": {
+              "$ref": "#/components/schemas/KindQuality"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A note on the figures, when there is one.",
+            "title": "Message"
+          },
+          "to": {
+            "description": "The end of the period.",
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "QualitySummary",
+        "type": "object"
+      },
+      "ReadTarget": {
+        "description": "What an agent can read during a run (BR-F25-04, D435).\n\nAttributes:\n    MASKED_COPY (str): A masked copy of a customer's data, behind its own right.\n    REPOSITORY (str): The code of a repository.\n    SPECS (str): The specifications.",
+        "enum": [
+          "masked-copy",
+          "repository",
+          "specs"
+        ],
+        "title": "ReadTarget",
         "type": "string"
       },
       "RequestComment": {
@@ -554,6 +1343,78 @@
           "created_at"
         ],
         "title": "RequestComment",
+        "type": "object"
+      },
+      "RequestCosts": {
+        "additionalProperties": false,
+        "description": "What one request cost, per kind of work and per run, as the cost endpoints answer it (UC-F25-18, D587).\n\nAttributes:\n    REQUEST_ID_MIN (int): The lowest request number.\n    TOTAL_EUR_MIN (Decimal): The lowest total.\n    TOTAL_EUR_PLACES (int): The decimals of a total.\n    request_id (int): The number of the request.\n    total_eur (Decimal): What the request cost, in euros.\n    kinds (List[KindCost]): The cost per kind of work.\n    runs (List[RunCost]): The cost of each run.\n\nNotes:\n    **The total must equal the sum of the costs of the runs**, so that the figures of one request agree.",
+        "properties": {
+          "kinds": {
+            "description": "The cost of each kind of work.",
+            "items": {
+              "$ref": "#/components/schemas/KindCost"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "request_id": {
+            "description": "The request.",
+            "title": "Request Id",
+            "type": "integer"
+          },
+          "runs": {
+            "description": "The cost of each run.",
+            "items": {
+              "$ref": "#/components/schemas/RunCost"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "total_eur": {
+            "description": "What the request cost in total, in euros.",
+            "title": "Total Eur",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "total_eur"
+        ],
+        "title": "RequestCosts",
+        "type": "object"
+      },
+      "RequestCostsPage": {
+        "additionalProperties": false,
+        "description": "One page of the costs of the requests, as the cost endpoints answer it (UC-F25-18: every list is paged, D587).\n\nAttributes:\n    PAGE_MIN (int): The first page.\n    SIZE_MIN (int): The smallest page size.\n    SIZE_MAX (int): The largest page size.\n    TOTAL_MIN (int): The smallest total.\n    items (List[RequestCosts]): The costs of the page.\n    page (int): The number of the page, from ``PAGE_MIN``.\n    size (int): How many requests a page holds at most.\n    total (int): How many requests match, all pages together.",
+        "properties": {
+          "items": {
+            "description": "The costs of each request of the page.",
+            "items": {
+              "$ref": "#/components/schemas/RequestCosts"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "default": 1,
+            "description": "The page number, from 1.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "default": 50,
+            "description": "The page size.",
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "default": 0,
+            "description": "How many requests there are in total.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "title": "RequestCostsPage",
         "type": "object"
       },
       "RequestItem": {
@@ -659,6 +1520,110 @@
         "title": "RequestKind",
         "type": "string"
       },
+      "RequestNotice": {
+        "additionalProperties": false,
+        "description": "One notice to one recipient on one channel (BR-F25-09).\n\nAttributes:\n    REQUEST_MIN (int): The smallest request number.\n    TEXT_LENGTH_MAX (int): The longest text.\n    request (int): The number of the request.\n    company (str): The company told.\n    reporter (Optional[str]): The person told, None for a voting company.\n    channel (NoticeChannel): Where the notice reaches the person.\n    kind (NoticeKind): What the notice tells.\n    status (RequestState): The status the notice tells.\n    release (Optional[str]): The release that ships the request.\n    reason (Optional[str]): The reason, in plain words.\n    text (str): The plain words, the AI disclosure included.\n    ai_disclosed (bool): Whether the notice says an AI wrote it.\n    factory_link (Optional[str]): The link to the feature factory, None until it exists.\n    created_at (datetime): When the notice was made, timezone-aware.",
+        "properties": {
+          "ai_disclosed": {
+            "default": true,
+            "description": "Whether the notice says an AI wrote it.",
+            "title": "Ai Disclosed",
+            "type": "boolean"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/NoticeChannel",
+            "description": "Where the notice reaches the person."
+          },
+          "company": {
+            "description": "The company told.",
+            "title": "Company",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When the notice was made, timezone-aware.",
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "factory_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The link to the feature factory, None until it exists.",
+            "title": "Factory Link"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NoticeKind",
+            "description": "What the notice tells."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason, in plain words.",
+            "title": "Reason"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The release that ships the request.",
+            "title": "Release"
+          },
+          "reporter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person told, None for a voting company.",
+            "title": "Reporter"
+          },
+          "request": {
+            "description": "The number of the request.",
+            "title": "Request",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestState",
+            "description": "The status the notice tells."
+          },
+          "text": {
+            "description": "The plain words, the AI disclosure included.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request",
+          "company",
+          "channel",
+          "kind",
+          "status",
+          "text",
+          "created_at"
+        ],
+        "title": "RequestNotice",
+        "type": "object"
+      },
       "RequestRating": {
         "additionalProperties": false,
         "description": "One company's rating of one shipped request (UC-F25-15).\n\nAttributes:\n    REQUEST_MIN (int): The smallest request number.\n    RATING_MIN (int): The lowest rating.\n    RATING_MAX (int): The highest rating.\n    model_config (ConfigDict): Unknown keys are refused and the model is frozen.\n    request (int): The number of the request.\n    company (str): The rating company.\n    rating (int): The rating given.\n    rated_at (datetime): When the rating was given, timezone-aware.",
@@ -705,6 +1670,70 @@
         ],
         "title": "RequestState",
         "type": "string"
+      },
+      "RequestStatus": {
+        "additionalProperties": false,
+        "description": "What the customer is told about the progress of their request (E-F25-09).\n\nAttributes:\n    RELEASE_PATTERN (re.Pattern[str]): The shape of a release, ``digits.digits.digits``.\n    REQUEST_MIN (int): The smallest request number.\n    REASON_LENGTH_MAX (int): The longest reason.\n    TITLE_LENGTH_MAX (int): The longest title.\n    request (int): The number of the request.\n    status (RequestState): Where the request stands.\n    release (Optional[str]): The release that ships the request, once shipped.\n    reason (Optional[str]): The reason the request is declined, in plain words.\n    title (Optional[str]): The sanitised title of the user ticket.\n    changed_at (datetime): When the status last changed, timezone-aware.",
+        "properties": {
+          "changed_at": {
+            "description": "When the status last changed, timezone-aware.",
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason the request is declined, in plain words.",
+            "title": "Reason"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The release that ships the request, once shipped.",
+            "title": "Release"
+          },
+          "request": {
+            "description": "The number of the request.",
+            "title": "Request",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestState",
+            "description": "Where the request stands."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sanitised title of the user ticket.",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "request",
+          "status",
+          "changed_at"
+        ],
+        "title": "RequestStatus",
+        "type": "object"
       },
       "RequestStatusItem": {
         "additionalProperties": false,
@@ -835,26 +1864,117 @@
         "title": "RequestVotePage",
         "type": "object"
       },
-      "ServiceHealth": {
+      "RequestVoteReceipt": {
         "additionalProperties": false,
-        "description": "The body of the health answer of the service.\n\nAttributes:\n    model_config (ConfigDict): Unknown keys are refused and the model is frozen.\n    status (ServiceHealthState): The state the service reports.",
+        "description": "The receipt returned when a company votes for a request or withdraws its vote.\n\nAttributes:\n    REQUEST_ID_MIN (int): The smallest request number.\n    request_id (int): The number of the request.\n    state (VoteState): Whether the vote counts or is withdrawn.\n    voted_at (datetime): When the company voted.",
         "properties": {
-          "status": {
-            "$ref": "#/components/schemas/ServiceHealthState",
-            "default": "ok",
-            "description": "The state the service reports."
+          "request_id": {
+            "description": "The number of the request.",
+            "title": "Request Id",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/VoteState",
+            "description": "Whether the vote counts or is withdrawn."
+          },
+          "voted_at": {
+            "description": "When the company voted.",
+            "format": "date-time",
+            "title": "Voted At",
+            "type": "string"
           }
         },
-        "title": "ServiceHealth",
+        "required": [
+          "request_id",
+          "state",
+          "voted_at"
+        ],
+        "title": "RequestVoteReceipt",
         "type": "object"
       },
-      "ServiceHealthState": {
-        "description": "The states a service reports about itself.\n\nAttributes:\n    OK: The service is up and answers.",
-        "enum": [
-          "ok"
+      "RunAdmission": {
+        "additionalProperties": false,
+        "description": "The decision to admit or stop an agent run, as the budget endpoints answer it (D398, BR-F25-11, D587).\n\nAttributes:\n    request_id (int): The number of the request.\n    kind (str): The kind of work the run would do.\n    decision (AdmissionDecision): Whether the run is allowed or stopped.\n    turn_limit (Optional[int]): The turns the run may take, or ``None`` for no cap.\n    status (BudgetStatus): Where the request stands against its budget.\n    REQUEST_ID_MIN (int): The lowest request number.\n    KIND_MAX (int): The longest work kind.\n    KIND_PATTERN (str): The shape of a work kind.\n    TURN_LIMIT_MIN (int): The fewest turns.",
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/AdmissionDecision",
+            "description": "Whether the run is allowed or stopped."
+          },
+          "kind": {
+            "description": "The kind of work the run would do.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The number of the request.",
+            "title": "Request Id",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BudgetStatus",
+            "description": "Where the request stands against its budget."
+          },
+          "turn_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The turns the run may take, or none for no cap.",
+            "title": "Turn Limit"
+          }
+        },
+        "required": [
+          "request_id",
+          "kind",
+          "decision",
+          "status"
         ],
-        "title": "ServiceHealthState",
-        "type": "string"
+        "title": "RunAdmission",
+        "type": "object"
+      },
+      "RunCost": {
+        "additionalProperties": false,
+        "description": "What one agent run cost, as the cost endpoints answer it (UC-F25-18, BR-F25-11, E-F25-10, D587).\n\nAttributes:\n    RUN_ID_MAX (int): The longest run identifier.\n    RUN_ID_PATTERN (str): The shape of a run identifier, the one of ``DevOpsAgentRun``.\n    REQUEST_ID_MIN (int): The lowest request number.\n    KIND_MAX (int): The longest kind of work.\n    KIND_PATTERN (str): The shape of a kind of work, the one of the workflow of ``DevOpsAgentRun``.\n    COST_EUR_MIN (Decimal): The lowest cost.\n    COST_EUR_PLACES (int): The decimals of a cost.\n    TURNS_MIN (int): The fewest turns.\n    run_id (str): The identifier of the run.\n    request_id (int): The number of the request the run served.\n    kind (str): The kind of work the run did.\n    cost_eur (Decimal): What the run cost, in euros.\n    turns (int): How many turns the agent took.\n\nNotes:\n    - References and figures only are kept, never content.\n    - It is built from the agent runs and never stored, so its fields take the names the API answers.",
+        "properties": {
+          "cost_eur": {
+            "description": "What the run cost, in euros.",
+            "title": "Cost Eur",
+            "type": "string"
+          },
+          "kind": {
+            "description": "The kind of work.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The request the run served.",
+            "title": "Request Id",
+            "type": "integer"
+          },
+          "run_id": {
+            "description": "The run.",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "turns": {
+            "description": "How many turns the run took.",
+            "title": "Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "request_id",
+          "kind",
+          "cost_eur",
+          "turns"
+        ],
+        "title": "RunCost",
+        "type": "object"
       },
       "TicketDraft": {
         "additionalProperties": false,
@@ -1076,6 +2196,520 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VoteState": {
+        "description": "Whether a vote still counts (E-F25-14).\n\nAttributes:\n    COUNTED (str): The vote counts.\n    WITHDRAWN (str): The vote is withdrawn.",
+        "enum": [
+          "counted",
+          "withdrawn"
+        ],
+        "title": "VoteState",
+        "type": "string"
+      },
+      "VulnerabilityCase": {
+        "additionalProperties": false,
+        "description": "One version of a reported vulnerability handled in a private advisory (E-F25-12).\n\nAttributes:\n    FIX_PATTERN (str): The form of a release, three groups of digits separated by dots.\n    TIME_ERRORS (Dict[str, Type[SEInvalidVulnerabilityCaseException]]): The exception of each time field.\n    model_config (ConfigDict): Unknown keys are refused, defaults are validated and the case is frozen.\n    advisory (str): The GHSA id of the private advisory.\n    state (VulnerabilityCaseState): Where the case stands.\n    severity (VulnerabilitySeverity): How severe the vulnerability is.\n    exploited (bool): Whether the vulnerability is actively exploited.\n    reported_at (datetime): When the vulnerability was reported.\n    confirmed_at (Optional[datetime]): When it was confirmed.\n    exploited_at (Optional[datetime]): When the exploitation was known.\n    early_warning_sent_at (Optional[datetime]): When the early warning was sent.\n    notification_sent_at (Optional[datetime]): When the notification was sent.\n    final_report_sent_at (Optional[datetime]): When the final report was sent.\n    fix_released_at (Optional[datetime]): When the fix was released.\n    disclosed_at (Optional[datetime]): When the vulnerability became public.\n    closed_at (Optional[datetime]): When the case was closed.\n    fix (Optional[str]): The release that fixes the vulnerability.\n    failing_test (Optional[str]): The reference of the failing test the fix starts with (BR-F25-08).\n    changed_at (datetime): When this version was made.\n    changed_by (str): Who made this version.\n\nNotes:\n    - The reporting times only exist for an exploited vulnerability (BR-F25-15).\n    - A fix starts with a failing test, and a disclosure follows a fix.\n    - The clock that computes the deadlines is not part of this model.",
+        "properties": {
+          "advisory": {
+            "description": "The GHSA id of the private advisory.",
+            "title": "Advisory",
+            "type": "string"
+          },
+          "changed_at": {
+            "description": "When this version was made.",
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "description": "Who made this version.",
+            "title": "Changed By",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the case was closed.",
+            "title": "Closed At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was confirmed.",
+            "title": "Confirmed At"
+          },
+          "disclosed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the vulnerability became public.",
+            "title": "Disclosed At"
+          },
+          "early_warning_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the early warning was sent.",
+            "title": "Early Warning Sent At"
+          },
+          "exploited": {
+            "default": false,
+            "description": "Whether the vulnerability is actively exploited.",
+            "title": "Exploited",
+            "type": "boolean"
+          },
+          "exploited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the exploitation was known.",
+            "title": "Exploited At"
+          },
+          "failing_test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reference of the failing test the fix starts with.",
+            "title": "Failing Test"
+          },
+          "final_report_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the final report was sent.",
+            "title": "Final Report Sent At"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The release that fixes the vulnerability.",
+            "title": "Fix"
+          },
+          "fix_released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the fix was released.",
+            "title": "Fix Released At"
+          },
+          "notification_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the notification was sent.",
+            "title": "Notification Sent At"
+          },
+          "reported_at": {
+            "description": "When the vulnerability was reported.",
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/VulnerabilitySeverity",
+            "description": "How severe the vulnerability is."
+          },
+          "state": {
+            "$ref": "#/components/schemas/VulnerabilityCaseState",
+            "default": "reported",
+            "description": "Where the case stands."
+          }
+        },
+        "required": [
+          "advisory",
+          "severity",
+          "reported_at",
+          "changed_at",
+          "changed_by"
+        ],
+        "title": "VulnerabilityCase",
+        "type": "object"
+      },
+      "VulnerabilityCaseItem": {
+        "additionalProperties": false,
+        "description": "One vulnerability case with what the service computes for the list (S-F25-L12).\n\nAttributes:\n    MONTH_PATTERN (str): The form of a month, ``YYYY-MM``.\n    DUE_ERRORS (Dict[str, Type[SEInvalidVulnerabilityCaseException]]): The exception of each due time.\n    model_config (ConfigDict): Unknown keys are refused, defaults are validated and the item is frozen.\n    early_warning_due_at (Optional[datetime]): When the early warning falls due.\n    notification_due_at (Optional[datetime]): When the notification falls due.\n    final_report_due_at (Optional[datetime]): When the final report falls due.\n    disclosure_due_at (Optional[datetime]): When the disclosure falls due.\n    near (List[VulnerabilityDeadline]): The deadlines not met that are within the alert window.\n    passed (List[VulnerabilityDeadline]): The deadlines not met that have passed.\n    next_states (List[VulnerabilityCaseState]): The states the case can move to.\n    disclosed_month (Optional[str]): The month of ``disclosed_at``, as ``YYYY-MM``, for the KPI strip.\n\nNotes:\n    It inherits every field and rule of ``VulnerabilityCase``, so that they are written once.",
+        "properties": {
+          "advisory": {
+            "description": "The GHSA id of the private advisory.",
+            "title": "Advisory",
+            "type": "string"
+          },
+          "changed_at": {
+            "description": "When this version was made.",
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "description": "Who made this version.",
+            "title": "Changed By",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the case was closed.",
+            "title": "Closed At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was confirmed.",
+            "title": "Confirmed At"
+          },
+          "disclosed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the vulnerability became public.",
+            "title": "Disclosed At"
+          },
+          "disclosed_month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The month of the disclosure, as YYYY-MM.",
+            "title": "Disclosed Month"
+          },
+          "disclosure_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the disclosure falls due.",
+            "title": "Disclosure Due At"
+          },
+          "early_warning_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the early warning falls due.",
+            "title": "Early Warning Due At"
+          },
+          "early_warning_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the early warning was sent.",
+            "title": "Early Warning Sent At"
+          },
+          "exploited": {
+            "default": false,
+            "description": "Whether the vulnerability is actively exploited.",
+            "title": "Exploited",
+            "type": "boolean"
+          },
+          "exploited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the exploitation was known.",
+            "title": "Exploited At"
+          },
+          "failing_test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reference of the failing test the fix starts with.",
+            "title": "Failing Test"
+          },
+          "final_report_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the final report falls due.",
+            "title": "Final Report Due At"
+          },
+          "final_report_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the final report was sent.",
+            "title": "Final Report Sent At"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The release that fixes the vulnerability.",
+            "title": "Fix"
+          },
+          "fix_released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the fix was released.",
+            "title": "Fix Released At"
+          },
+          "near": {
+            "default": [],
+            "description": "The deadlines not met that are within the alert window.",
+            "items": {
+              "$ref": "#/components/schemas/VulnerabilityDeadline"
+            },
+            "title": "Near",
+            "type": "array"
+          },
+          "next_states": {
+            "default": [],
+            "description": "The states the case can move to.",
+            "items": {
+              "$ref": "#/components/schemas/VulnerabilityCaseState"
+            },
+            "title": "Next States",
+            "type": "array"
+          },
+          "notification_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the notification falls due.",
+            "title": "Notification Due At"
+          },
+          "notification_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the notification was sent.",
+            "title": "Notification Sent At"
+          },
+          "passed": {
+            "default": [],
+            "description": "The deadlines not met that have passed.",
+            "items": {
+              "$ref": "#/components/schemas/VulnerabilityDeadline"
+            },
+            "title": "Passed",
+            "type": "array"
+          },
+          "reported_at": {
+            "description": "When the vulnerability was reported.",
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/VulnerabilitySeverity",
+            "description": "How severe the vulnerability is."
+          },
+          "state": {
+            "$ref": "#/components/schemas/VulnerabilityCaseState",
+            "default": "reported",
+            "description": "Where the case stands."
+          }
+        },
+        "required": [
+          "advisory",
+          "severity",
+          "reported_at",
+          "changed_at",
+          "changed_by"
+        ],
+        "title": "VulnerabilityCaseItem",
+        "type": "object"
+      },
+      "VulnerabilityCaseState": {
+        "description": "Where a vulnerability case stands in its life.\n\nAttributes:\n    CLOSED (str): The case ended without a fix.\n    CONFIRMED (str): The maintainers confirmed the vulnerability.\n    DISCLOSED (str): The vulnerability was made public after its fix.\n    FIXED (str): A release fixes the vulnerability.\n    REPORTED (str): The vulnerability was reported and is not confirmed yet.",
+        "enum": [
+          "closed",
+          "confirmed",
+          "disclosed",
+          "fixed",
+          "reported"
+        ],
+        "title": "VulnerabilityCaseState",
+        "type": "string"
+      },
+      "VulnerabilityDeadline": {
+        "description": "A deadline of the handling of a vulnerability.\n\nAttributes:\n    DISCLOSURE (str): The deadline to disclose the vulnerability.\n    EARLY_WARNING (str): The deadline of the early warning.\n    FINAL_REPORT (str): The deadline of the final report.\n    NOTIFICATION (str): The deadline of the notification.",
+        "enum": [
+          "disclosure",
+          "early-warning",
+          "final-report",
+          "notification"
+        ],
+        "title": "VulnerabilityDeadline",
+        "type": "string"
+      },
+      "VulnerabilitySeverity": {
+        "description": "How severe a reported vulnerability is.\n\nAttributes:\n    CRITICAL (str): The most severe vulnerabilities.\n    HIGH (str): Severe vulnerabilities.\n    MEDIUM (str): Moderate vulnerabilities.\n    LOW (str): Minor vulnerabilities.",
+        "enum": [
+          "critical",
+          "high",
+          "medium",
+          "low"
+        ],
+        "title": "VulnerabilitySeverity",
+        "type": "string"
+      },
+      "WorkKind": {
+        "description": "The kind of work a request asks for (E-F25-01, UC-F25-19).\n\nAttributes:\n    BUG (str): A bug report.\n    FEATURE (str): A feature request.",
+        "enum": [
+          "bug",
+          "feature"
+        ],
+        "title": "WorkKind",
+        "type": "string"
+      },
+      "WriteKind": {
+        "description": "What an agent can write during a run (BR-F25-05).\n\nAttributes:\n    BRANCH (str): A branch.\n    COMMENT (str): A comment.\n    ISSUE (str): An issue.\n    PULL_REQUEST (str): A pull request.\n\nNotes:\n    There is no merge kind, because an agent never merges or deploys.",
+        "enum": [
+          "branch",
+          "comment",
+          "issue",
+          "pull-request"
+        ],
+        "title": "WriteKind",
+        "type": "string"
       }
     }
   },
@@ -1199,10 +2833,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    },
-                    "type": "object"
+                    "$ref": "#/components/schemas/DevOpsAgentRun"
                   },
                   "title": "Response List Runs V1 Agent Runs Get",
                   "type": "array"
@@ -1249,7 +2880,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DevOpsAgentRun"
+                }
               }
             },
             "description": "Successful Response"
@@ -1294,10 +2927,22 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEntry"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEntry"
+                }
+              }
+            },
+            "description": "The read is refused: its audit entry."
           },
           "422": {
             "content": {
@@ -1335,7 +2980,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DevOpsAgentRun"
+                }
               }
             },
             "description": "Successful Response"
@@ -1529,11 +3176,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Notices V1 Budget Notices Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/BudgetNoticePage"
                 }
               }
             },
@@ -1579,7 +3222,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/CopySummary"
+                }
               }
             },
             "description": "Successful Response"
@@ -1620,7 +3265,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/CopySummary"
+                }
               }
             },
             "description": "Successful Response"
@@ -1661,7 +3308,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/McpConfig"
+                }
               }
             },
             "description": "Successful Response"
@@ -1721,11 +3370,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Page V1 Costs Requests Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/RequestCostsPage"
                 }
               }
             },
@@ -1771,11 +3416,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Request Costs V1 Costs Requests  Request Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/RequestCosts"
                 }
               }
             },
@@ -1807,7 +3448,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServiceHealth"
+                  "$ref": "#/components/schemas/HealthStatus"
                 }
               }
             },
@@ -2340,11 +3981,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Report V1 Quality Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/QualitySummary"
                 }
               }
             },
@@ -2512,10 +4149,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    },
-                    "type": "object"
+                    "$ref": "#/components/schemas/RequestStatus"
                   },
                   "title": "Response Record Event V1 Request Statuses Github Events Post",
                   "type": "array"
@@ -2828,7 +4462,13 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RequestNotice"
+                  },
+                  "title": "Response Offer Factory V1 Request Statuses  Request Id  Factory Offer Post",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -3131,7 +4771,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RequestVoteReceipt"
+                }
               }
             },
             "description": "Successful Response"
@@ -3281,11 +4923,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Budget V1 Requests  Request Id  Budget Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/BudgetStatus"
                 }
               }
             },
@@ -3344,11 +4982,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Set Budget V1 Requests  Request Id  Budget Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/BudgetVersion"
                 }
               }
             },
@@ -3406,11 +5040,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Run Admission V1 Requests  Request Id  Run Admission Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/RunAdmission"
                 }
               }
             },
@@ -3550,11 +5180,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response List Cases V1 Vulnerability Cases Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/ListPage"
                 }
               }
             },
@@ -3599,11 +5225,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Create Case V1 Vulnerability Cases Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },
@@ -3646,11 +5268,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Case V1 Vulnerability Cases  Advisory  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },
@@ -3706,11 +5324,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Change V1 Vulnerability Cases  Advisory  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },
@@ -3753,11 +5367,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Close V1 Vulnerability Cases  Advisory  Closure Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },
@@ -3815,11 +5425,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Confirm V1 Vulnerability Cases  Advisory  Confirmation Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },
@@ -3862,11 +5468,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Disclose V1 Vulnerability Cases  Advisory  Disclosure Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },
@@ -3924,11 +5526,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Record Fix V1 Vulnerability Cases  Advisory  Fix Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },
@@ -3972,10 +5570,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": {
-                      "$ref": "#/components/schemas/JsonValue"
-                    },
-                    "type": "object"
+                    "$ref": "#/components/schemas/VulnerabilityCase"
                   },
                   "title": "Response History V1 Vulnerability Cases  Advisory  History Get",
                   "type": "array"
@@ -4030,11 +5625,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/JsonValue"
-                  },
-                  "title": "Response Send Report V1 Vulnerability Cases  Advisory  Reports  Deadline  Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/VulnerabilityCaseItem"
                 }
               }
             },

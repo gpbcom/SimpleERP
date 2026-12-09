@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
 from erp_devops.api.v1.copy.copy import router
 from erp_devops.service.copy.copy import CopyService
-from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
+from erp_models.configuration.copy.copies import CopiesConfig
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "companies"
 MASKING_CATALOG = Path(__file__).resolve().parents[4] / "conf" / "catalogs" / "masking.yaml"

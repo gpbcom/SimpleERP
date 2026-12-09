@@ -9,9 +9,9 @@ from fastapi.testclient import TestClient
 from pydantic import JsonValue
 
 from erp_devops.api.app import AppFactory
-from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
+from erp_models.configuration.copy.copies import CopiesConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.platform.store import StoreConfig
 
 
 class TestCopiesWiring:

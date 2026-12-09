@@ -19,10 +19,12 @@ from erp_devops.service.request.exceptions import (
     SERequestIntakeSendFailedError,
     SERequestScreenshotUnreadableError,
 )
-from erp_models.records.request.bug_or_feature_request.exceptions import SEInvalidBugOrFeatureRequestException
-from erp_models.records.request.mask_region.exceptions import SEInvalidMaskRegionException
-from erp_models.records.request.masked_screenshot.exceptions import SEInvalidMaskedScreenshotException
-from erp_models.schema.requests.request.intake_submission.exceptions import SEInvalidIntakeSubmissionException
+from erp_models.records.request.intake.exceptions import SEInvalidBugOrFeatureRequestException
+from erp_models.records.request.screenshot.exceptions import (
+    SEInvalidMaskedScreenshotException,
+    SEInvalidMaskRegionException,
+)
+from erp_models.schema.requests.request.intake.exceptions import SEInvalidIntakeSubmissionException
 
 
 class ProblemHandler:

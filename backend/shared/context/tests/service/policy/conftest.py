@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from erp_models.context.record_ref.record_ref import RecordRef
-from erp_models.context.user_context.user_context import UserContext
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user import UserContext
+from erp_models.ids.company_id import CompanyId
 
 
 @pytest.fixture

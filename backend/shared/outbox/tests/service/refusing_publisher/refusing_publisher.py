@@ -3,7 +3,7 @@ from __future__ import annotations
 from logging import Logger
 from typing import Optional
 
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
+from erp_models.events.envelope import EventEnvelope
 from erp_models.exceptions.errors import SEOutboxPublishError
 from erp_outbox.storage.recording_publisher.recording_publisher import RecordingPublisher
 

@@ -13,13 +13,13 @@ from erp_devops.service.bases.user_issue import UserIssueService
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.paging.list_page import ListPage
 from erp_models.records.github.issue.enums import UserFeatureLabel
-from erp_models.schema.requests.github.issue_filter.issue_filter import IssueFilter
+from erp_models.schema.requests.github.issue.filter import IssueFilter
 from erp_models.schema.requests.github.read.enums import ReadView
-from erp_models.schema.responses.github.user.feature.item.item import UserFeatureItem
+from erp_models.schema.responses.github.user.feature.item import UserFeatureItem
 
 
 class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPayload, IssueFilter]):

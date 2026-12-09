@@ -5,7 +5,7 @@ from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
-from erp_models.schema.requests.request.vote_casting.vote_casting import VoteCasting
+from erp_models.schema.requests.request.vote.casting import VoteCasting
 from tests.service.request.vote.conftest import THRESHOLD, Decliner
 
 

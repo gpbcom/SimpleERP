@@ -78,8 +78,8 @@ class LayerNameScanner:
         return sorted(set(found))
 
     def _suffix(self, relative: str) -> Optional[str]:
-        """Return the forbidden ending of a file name, or None when it has none."""
-        stem = relative.rsplit("/", 1)[-1][: -len(".py")]
+        """Return the forbidden ending of a file name, or None when it has none, a test file's ``test_`` left out."""
+        stem = relative.rsplit("/", 1)[-1][: -len(".py")].removeprefix("test_")
         return next((suffix for suffix in self.SUFFIXES if stem.endswith(suffix)), None)
 
     def _singular(self, name: str) -> str:

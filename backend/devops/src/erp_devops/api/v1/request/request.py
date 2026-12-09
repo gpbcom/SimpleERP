@@ -11,11 +11,11 @@ from fastapi import APIRouter, Depends, Query, status
 from erp_devops.api.dependencies import get_logger, get_request_service
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.request import RequestService
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.schema.requests.request.filter.filter import RequestFilter
-from erp_models.schema.requests.request.intake_submission.intake_submission import IntakeSubmission
-from erp_models.schema.responses.request.intake_receipt.intake_receipt import IntakeReceipt
-from erp_models.schema.responses.request.item.item import RequestItem
+from erp_models.paging.list_page import ListPage
+from erp_models.schema.requests.request.intake.submission import IntakeSubmission
+from erp_models.schema.requests.request.request.filter import RequestFilter
+from erp_models.schema.responses.request.request.intake_receipt import IntakeReceipt
+from erp_models.schema.responses.request.request.item import RequestItem
 
 router = APIRouter(prefix="/v1/intake/requests", tags=["intake-requests"])
 

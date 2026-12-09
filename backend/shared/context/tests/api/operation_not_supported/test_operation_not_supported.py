@@ -14,13 +14,13 @@ from erp_context.api.operation_not_supported.operation_not_supported import (
 from erp_context.api.problem.problem import ProblemResponse
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.context.request_context.request_context import RequestContext
-from erp_models.context.user_context.user_context import UserContext
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
-from erp_models.errors.error_catalog.exceptions import SEErrorCatalogUnknownCode
-from erp_models.errors.error_code_entry.error_code_entry import ErrorCodeEntry
+from erp_models.context.request import RequestContext
+from erp_models.context.user import UserContext
+from erp_models.errors.catalog import ErrorCatalog
+from erp_models.errors.code_entry import ErrorCodeEntry
+from erp_models.errors.exceptions import SEErrorCatalogUnknownCode
 from erp_models.exceptions.errors import SEOperationNotSupportedError
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.ids.company_id import CompanyId
 
 REQUEST_ID = "req-405-a1"
 SECRET_TEXT = "Bearer secret-token-405"

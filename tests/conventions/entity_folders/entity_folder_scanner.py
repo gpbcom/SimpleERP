@@ -29,6 +29,8 @@ class EntityFolderScanner:
     Notes:
         - A file below a domain area is judged by D582, not by D580.
         - A file belongs to an entity when its name starts with the entity's name.
+        - **In ``erp_models``, D588 turns this round**: a file of an entity folder is named without the entity's
+          prefix, so a file whose name repeats one of its folders followed by an underscore is reported instead.
         - A folder's entity is its own name (``request_budget/`` holds the ``request_budget`` files).
         - A folder named in the plural of its files' entity (``request_budgets/``) is reported.
         - Files directly in a layer folder are about no entity and pass.
@@ -139,6 +141,23 @@ class EntityFolderScanner:
         folder = self._relative(base.joinpath(*parts[: depth + 1]))
         return folder, path.name.removeprefix(self.TEST_PREFIX)
 
+    def _mixed(self, base: Path, shared: bool, path: Path, item: Tuple[str, str]) -> Optional[str]:
+        """Return why a judged file breaks its folder's rule, or None when it keeps it.
+
+        Notes:
+            - Outside ``erp_models`` (D580), a file's name starts with its entity folder's name.
+            - In ``erp_models`` (D588), a file's name repeats none of the folders between its kind and itself, but
+              in an ``exceptions`` folder, whose files are named after their model.
+        """
+        if not shared:
+            name = Path(item[0]).name
+            return None if item[1].startswith(name) else f"not of {name}"
+        folders = list(path.relative_to(base).parts[1:-1])
+        if self.STRUCTURAL_FOLDERS.intersection(folders):
+            return None
+        prefix = self._prefix(path.stem.removeprefix(self.TEST_PREFIX), folders)
+        return f"repeats {prefix}" if prefix else None
+
     def _walk(self) -> List[Tuple[str, str]]:
         """Return the entity folder and the stem of every judged file."""
         judged: List[Tuple[str, str]] = []
@@ -155,14 +174,20 @@ class EntityFolderScanner:
     ############################
 
     def mixed_entity_folders(self) -> List[str]:
-        """Return each file that is not of its folder's name, as ``path: not of <folder name>``."""
+        """Return each file that breaks its folder's rule, as ``path: not of <folder>`` or ``path: repeats <prefix>``.
+
+        Notes:
+            - ``not of`` is a file of another entity than its folder's (D580), ``repeats`` a file of ``erp_models``
+              named with one of its folders' prefixes (D588).
+        """
         found: Set[str] = set()
         for base, shared in self._bases():
             for path in base.rglob("*.py"):
                 if path.is_file() and not self._skipped(path):
                     item = self._judged(base, shared, path)
-                    if item and not item[1].startswith(Path(item[0]).name):
-                        found.add(f"{self._relative(path)}: not of {Path(item[0]).name}")
+                    problem = self._mixed(base, shared, path, item) if item else None
+                    if problem:
+                        found.add(f"{self._relative(path)}: {problem}")
         return sorted(found)
 
     def plural_entity_folders(self) -> List[str]:

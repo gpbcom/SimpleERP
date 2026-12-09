@@ -52,7 +52,7 @@ class TestDomainLayout:
         assert "draft" in self.method_names(path, "UserTicketService")
 
     def test_the_user_ticket_record_is_in_the_github_domain(self) -> None:
-        assert (self.RECORDS / "github/user/ticket/ticket.py").is_file()
+        assert (self.RECORDS / "github/user/ticket.py").is_file()
 
     @pytest.mark.parametrize("old", ["user_ticket", "user_feature"])
     def test_the_old_service_folders_are_gone(self, old: str) -> None:

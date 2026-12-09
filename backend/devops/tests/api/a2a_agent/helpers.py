@@ -11,10 +11,10 @@ from starlette.testclient import TestClient
 from erp_devops.api.a2a_agent.a2a_agent import A2aAgent
 from erp_devops.api.app import AppFactory
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
-from erp_models.catalogs.assistant.tool_catalog.tool_catalog import AssistantToolCatalog
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.request.intake import IntakeConfig
 
 CATALOG_PATH = Path(__file__).resolve().parents[3] / "conf" / "catalogs" / "assistant-tools.yaml"
 ROLE_HEADER = "X-SimpleERP-Role"

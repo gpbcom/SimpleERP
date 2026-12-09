@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 # First-party imports
-from erp_models.schema.health_status.health_status import HealthStatus
+from erp_models.schema.responses.platform.health.status import HealthStatus
 from erp_platform.api.dependencies import get_health_service, get_logger
 from erp_platform.service.health.health import HealthService
 

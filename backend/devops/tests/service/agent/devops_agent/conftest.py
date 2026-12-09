@@ -8,7 +8,7 @@ from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.platform.audit import AuditRepository
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
+from erp_models.configuration.platform.store import StoreConfig
 
 
 @pytest.fixture

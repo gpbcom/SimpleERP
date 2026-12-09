@@ -4,9 +4,9 @@ from typing import Optional
 
 from erp_devops.service.bases.auditing import AuditingService
 from erp_models.base.no_payload import NoPayload
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.records.platform.audit_entry.audit_entry import AuditEntry
-from erp_models.records.platform.audit_entry.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.paging.list_page import ListPage
+from erp_models.records.platform.audit.entry import AuditEntry
+from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 
 
 class SampleAuditingService(AuditingService[str, str, str, NoPayload, str]):

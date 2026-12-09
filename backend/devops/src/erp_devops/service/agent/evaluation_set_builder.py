@@ -5,8 +5,8 @@ from logging import Logger, getLogger
 from typing import Dict, List, Optional, Tuple
 
 # First-party imports
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.agent.evaluation_case.evaluation_case import EvaluationCase
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.agent.evaluation_case import EvaluationCase
 
 
 class EvaluationSetBuilder:

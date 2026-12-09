@@ -13,8 +13,8 @@ from erp_devops.service.request.exceptions import (
 )
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.catalogs.request.sanitiser_catalog.sanitiser_catalog import SanitiserCatalog
-from erp_models.records.request.mask_region.mask_region import MaskRegion
+from erp_models.catalogs.request.sanitiser import SanitiserCatalog
+from erp_models.records.request.screenshot.mask_region import MaskRegion
 from tests.service.request.request.helpers import (
     BLACK,
     CATALOGS,

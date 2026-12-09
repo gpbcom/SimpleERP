@@ -13,7 +13,7 @@ from erp_devops.service.exceptions import (
     SEReadSourceNotAnsweringError,
     SEReadSourceRefusedError,
 )
-from erp_models.paging.page_filter.exceptions.page_filter_exceptions import SEInvalidPageFilterException
+from erp_models.paging.exceptions.page_filter_exceptions import SEInvalidPageFilterException
 
 
 class ReadProblemHandler(ProblemHandler):

@@ -18,7 +18,7 @@ class TestCostService:
 
         cost = await cost_service.run_cost("run-1")
 
-        assert (cost.run_id, cost.request, cost.work_kind, cost.cost_eur, cost.turns) == (
+        assert (cost.run_id, cost.request_id, cost.kind, cost.cost_eur, cost.turns) == (
             "run-1",
             313,
             "triage-and-fix",
@@ -40,14 +40,14 @@ class TestCostService:
 
         costs = await cost_service.request_costs(313)
 
-        assert costs.request == 313
+        assert costs.request_id == 313
         assert costs.total_eur == Decimal("214.00")
-        assert {line.work_kind: line.cost_eur for line in costs.kinds} == {
+        assert {line.kind: line.cost_eur for line in costs.kinds} == {
             "triage": Decimal("30.30"),
             "build": Decimal("150.45"),
             "review": Decimal("33.25"),
         }
-        assert {line.work_kind: line.runs for line in costs.kinds} == {"triage": 2, "build": 2, "review": 1}
+        assert {line.kind: line.run_count for line in costs.kinds} == {"triage": 2, "build": 2, "review": 1}
         assert sum((line.cost_eur for line in costs.kinds), Decimal("0")) == costs.total_eur
         assert len(costs.runs) == 5
 

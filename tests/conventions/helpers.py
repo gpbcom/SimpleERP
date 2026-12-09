@@ -53,12 +53,12 @@ FORCED_ANNOTATIONS: FrozenSet[str] = frozenset(
 # ``_request`` (D579): each path, relative to the root in posix form, with the entity's class name. The rules that name
 # an entity file after its layer leave them alone.
 ENTITY_NAMED_FILES: Dict[str, str] = {
-    "backend/models/src/erp_models/records/request/bug_or_feature_request/bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
-    "backend/models/tests/records/request/bug_or_feature_request/test_bug_or_feature_request.py": "BugOrFeatureRequest",
-    "backend/models/src/erp_models/schema/responses/request/public_request/public_request.py": "PublicRequest",  # noqa: E501
-    "backend/models/tests/schema/responses/request/public_request/test_public_request.py": "PublicRequest",  # noqa: E501
-    "backend/models/src/erp_models/testing/stand_in/stand_in_request.py": "StandInRequest",
-    "backend/models/tests/testing/stand_in/test_stand_in_request.py": "StandInRequest",
+    "backend/models/src/erp_models/records/request/intake/bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
+    "backend/models/tests/records/request/intake/test_bug_or_feature_request.py": "BugOrFeatureRequest",
+    "backend/models/src/erp_models/schema/responses/request/request/public.py": "PublicRequest",  # noqa: E501
+    "backend/models/tests/schema/responses/request/request/test_public.py": "PublicRequest",  # noqa: E501
+    "backend/models/src/erp_models/testing/stand_in/request.py": "StandInRequest",
+    "backend/models/tests/testing/stand_in/test_request.py": "StandInRequest",
 }
 # The folders below a layer that are about no entity, each with the reason (D580): the entity-folder rule leaves their
 # files alone, and fails on a path here that names no folder. Each path is relative to the root, in posix form. The
@@ -143,16 +143,14 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
                 "spend",
                 "copy",
                 "platform",
-                "config_section",
-                "context_config",
-                "country_rules_config",
-                "platform_config",
+                "exceptions",
+                "section",
             }
         )
         for area in ("backend/models/src/erp_models/configuration", "backend/models/tests/configuration")
     },
     **{
-        area: frozenset({"assistant", "request", "copy", "country", "refusal", "rule_version", "yaml_catalog"})
+        area: frozenset({"assistant", "request", "copy", "country", "refusal", "exceptions", "yaml_catalog"})
         for area in ("backend/models/src/erp_models/catalogs", "backend/models/tests/catalogs")
     },
 }

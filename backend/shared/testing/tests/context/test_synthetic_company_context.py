@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.ids.company_id.company_id import CompanyId
-from erp_models.ids.record_id.record_id import RecordId
-from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
-from erp_models.testing.synthetic.synthetic_user import SyntheticUser
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.testing.synthetic.company import SyntheticCompany
+from erp_models.testing.synthetic.user import SyntheticUser
 from erp_testing.context.synthetic_company_context import SyntheticCompanyContext
 
 

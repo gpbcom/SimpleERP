@@ -10,12 +10,12 @@ from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.spend.budget import BudgetRepository
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.spend.budgets_config.budgets_config import BudgetsConfig
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.platform.audit_entry.enums import ActorRole
-from erp_models.schema.responses.spend.run_admission.enums import AdmissionDecision
-from erp_models.schema.responses.spend.run_admission.run_admission import RunAdmission
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.spend.budgets import BudgetsConfig
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.platform.audit.enums import ActorRole
+from erp_models.schema.responses.spend.budget.enums import AdmissionDecision
+from erp_models.schema.responses.spend.budget.run_admission import RunAdmission
 
 REQUEST = 313
 WORKFLOW = "triage-and-fix"
@@ -84,8 +84,8 @@ class TestBudgetAdmission:
 
         assert isinstance(admission, RunAdmission)
         assert admission.decision == AdmissionDecision.ALLOWED
-        assert admission.request == REQUEST
-        assert admission.work_kind == WORKFLOW
+        assert admission.request_id == REQUEST
+        assert admission.kind == WORKFLOW
 
     async def test_a_request_without_a_budget_is_allowed(self, service: BudgetService) -> None:
         admission = await service.admit(REQUEST, WORKFLOW)

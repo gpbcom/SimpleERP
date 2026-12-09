@@ -5,13 +5,13 @@ from pathlib import Path
 
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.records.request.bug_or_feature_request.bug_or_feature_request import BugOrFeatureRequest
+from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.records.request.enums import RequestKind, RequestState
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
+from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
+from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.records.request.status import RequestStatus
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.request.intake_submission.intake_submission import IntakeSubmission
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.submission import IntakeSubmission
 
 
 class Decliner:

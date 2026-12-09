@@ -8,9 +8,9 @@ from typing import Tuple
 import pytest
 
 from erp_devops.storage.spend.budget import BudgetRepository
-from erp_models.records.spend.budget_notice.budget_notice import BudgetNotice
-from erp_models.records.spend.budget_notice.enums import BudgetNoticeKind
-from erp_models.records.spend.request_budget.request_budget import RequestBudget
+from erp_models.records.spend.budget.enums import BudgetNoticeKind
+from erp_models.records.spend.budget.notice import BudgetNotice
+from erp_models.records.spend.budget.request import RequestBudget
 
 
 class TestBudgetNotices:

@@ -5,7 +5,7 @@ from logging import Logger, getLogger
 from typing import List, Optional
 
 # First-party imports
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
+from erp_models.events.envelope import EventEnvelope
 from erp_outbox.storage.publisher.publisher import Publisher
 
 

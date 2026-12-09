@@ -8,9 +8,9 @@ from pydantic import JsonValue
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.exceptions.budget_errors import SEBudgetError
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
-from erp_models.records.platform.audit_entry.enums import ActorRole
-from erp_models.records.spend.request_budget.exceptions import SERequestBudgetInvalidAmountEur
-from erp_models.schema.responses.spend.budget_status.enums import BudgetState
+from erp_models.records.platform.audit.enums import ActorRole
+from erp_models.records.spend.budget.exceptions import SERequestBudgetInvalidAmountEur
+from erp_models.schema.responses.spend.budget.enums import BudgetState
 from tests.service.spend.budget.helpers import REQUEST, UNKNOWN_REQUEST, a_run
 
 

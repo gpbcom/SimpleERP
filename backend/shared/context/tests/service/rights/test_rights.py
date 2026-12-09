@@ -9,8 +9,8 @@ from erp_context.service.policy.policy import Policy
 from erp_context.service.rights.rights import RightsService
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import RefusalReason
-from erp_models.context.record_ref.record_ref import RecordRef
-from erp_models.context.user_context.user_context import UserContext
+from erp_models.context.record_ref import RecordRef
+from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessDeniedError
 from tests.service.allow_action_policy.allow_action_policy import AllowActionPolicy
 from tests.service.deny_action_policy.deny_action_policy import DenyActionPolicy

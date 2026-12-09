@@ -20,12 +20,14 @@ from erp_devops.storage.copy.exceptions import (
     SECompanySourceUnreadableError,
     SECopyStorageUnreadableError,
 )
-from erp_models.records.copy.company_profile.company_profile import CompanyProfile
-from erp_models.records.copy.company_profile.exceptions import SEInvalidCompanyProfileException
-from erp_models.records.copy.company_snapshot.company_snapshot import CompanySnapshot
-from erp_models.records.copy.company_snapshot.exceptions import SEInvalidCompanySnapshotException
-from erp_models.records.copy.masked_copy.masked_copy import MaskedCopy
-from erp_models.schema.responses.copy.summary.enums import CopyState
+from erp_models.records.copy.company.exceptions import (
+    SEInvalidCompanyProfileException,
+    SEInvalidCompanySnapshotException,
+)
+from erp_models.records.copy.company.profile import CompanyProfile
+from erp_models.records.copy.company.snapshot import CompanySnapshot
+from erp_models.records.copy.masked import MaskedCopy
+from erp_models.schema.responses.copy.enums import CopyState
 
 
 class CopyRefreshJob(AsyncRunnable):

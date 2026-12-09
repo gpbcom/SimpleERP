@@ -14,7 +14,7 @@ from pydantic import JsonValue
 from erp_devops.service.bases.base import BaseService
 from erp_devops.service.platform.exceptions import SELoggingConfigInvalidError
 from erp_models.base.no_payload import NoPayload
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.paging.list_page import ListPage
 
 
 class LogService(BaseService[Dict[str, JsonValue], None, NoPayload, NoPayload, NoPayload]):

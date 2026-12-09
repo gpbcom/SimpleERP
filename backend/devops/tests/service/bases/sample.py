@@ -4,7 +4,7 @@ from logging import Logger, getLogger
 from typing import Dict, Optional
 
 from erp_devops.service.bases.base import BaseService
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.paging.list_page import ListPage
 
 
 class SampleService(BaseService[str, str, str, str, str]):

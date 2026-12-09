@@ -16,7 +16,7 @@ from erp_context.api.operation_not_supported.operation_not_supported import (
     OperationNotSupportedHandler,
 )
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
-from erp_models.configuration.platform_config.platform_config import PlatformConfig
+from erp_models.configuration.platform.platform import PlatformConfig
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.api.app import AppFactory

@@ -33,12 +33,12 @@ class TestTransitionRemoved:
         "OPEN_SERVICE_LAYERS",
     ]
     ENTITY_FILES: ClassVar[Dict[str, str]] = {
-        "backend/models/src/erp_models/records/request/bug_or_feature_request/bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
-        "backend/models/tests/records/request/bug_or_feature_request/test_bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
-        "backend/models/src/erp_models/schema/responses/request/public_request/public_request.py": "PublicRequest",  # noqa: E501
-        "backend/models/tests/schema/responses/request/public_request/test_public_request.py": "PublicRequest",  # noqa: E501
-        "backend/models/src/erp_models/testing/stand_in/stand_in_request.py": "StandInRequest",
-        "backend/models/tests/testing/stand_in/test_stand_in_request.py": "StandInRequest",
+        "backend/models/src/erp_models/records/request/intake/bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
+        "backend/models/tests/records/request/intake/test_bug_or_feature_request.py": "BugOrFeatureRequest",  # noqa: E501
+        "backend/models/src/erp_models/schema/responses/request/request/public.py": "PublicRequest",  # noqa: E501
+        "backend/models/tests/schema/responses/request/request/test_public.py": "PublicRequest",  # noqa: E501
+        "backend/models/src/erp_models/testing/stand_in/request.py": "StandInRequest",
+        "backend/models/tests/testing/stand_in/test_request.py": "StandInRequest",
     }
 
     def write(self, root: Path, files: List[str]) -> Path:

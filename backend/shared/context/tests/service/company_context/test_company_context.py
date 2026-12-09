@@ -9,10 +9,10 @@ import pytest
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.storage.request_context.request_context import RequestContextStore
 from erp_models.context.enums import RefusalReason
-from erp_models.context.request_context.request_context import RequestContext
-from erp_models.context.user_context.user_context import UserContext
+from erp_models.context.request import RequestContext
+from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessNoCompanyError
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.ids.company_id import CompanyId
 
 
 class TestCompanyContextService:

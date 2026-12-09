@@ -12,7 +12,7 @@ from erp_models.testing.postgres.exceptions import (
     SEPostgresTestServerNotStartedError,
     SEPostgresTestServerStartFailedError,
 )
-from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
+from erp_models.testing.postgres.server_config import PostgresServerConfig
 from erp_testing.postgres.postgres_binaries import PostgresBinaries
 from erp_testing.postgres.postgres_test_server import PostgresTestServer
 from tests.postgres.fake_postgres_binaries import FakePostgresBinaries

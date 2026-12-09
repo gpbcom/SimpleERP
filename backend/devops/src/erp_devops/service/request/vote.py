@@ -20,18 +20,18 @@ from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.status import RequestStatusConfig
+from erp_models.paging.list_page import ListPage
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.vote import RequestVote
 from erp_models.schema.requests.github.read.enums import ReadView
-from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
-from erp_models.schema.requests.request.vote_casting.vote_casting import VoteCasting
-from erp_models.schema.requests.request.vote_query.vote_query import RequestVoteQuery
-from erp_models.schema.responses.request.public_request.public_request import PublicRequest
-from erp_models.schema.responses.request.vote_page.vote_page import RequestVotePage
+from erp_models.schema.requests.request.status.query import RequestStatusQuery
+from erp_models.schema.requests.request.vote.casting import VoteCasting
+from erp_models.schema.requests.request.vote.query import RequestVoteQuery
+from erp_models.schema.responses.request.request.public import PublicRequest
+from erp_models.schema.responses.request.vote.page import RequestVotePage
 
 
 class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting, NoPayload, RequestStatusQuery]):

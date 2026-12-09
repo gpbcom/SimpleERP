@@ -8,8 +8,8 @@ from pydantic import JsonValue
 
 from erp_devops.service.exceptions import SEReadInvalidCursorError
 from erp_devops.service.request.vote import RequestVoteService
-from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
-from erp_models.schema.requests.request.vote_casting.vote_casting import VoteCasting
+from erp_models.schema.requests.request.status.query import RequestStatusQuery
+from erp_models.schema.requests.request.vote.casting import VoteCasting
 from tests.service.request.vote.conftest import OWNER_COMPANY, OWNER_REPORTER, REASON, TITLE, Decliner
 
 

@@ -9,10 +9,10 @@ from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.exceptions import SERequestStatusOfferChoiceMadeError
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
-from erp_models.catalogs.request.notice_catalog.notice_catalog import RequestNoticeCatalog
+from erp_models.catalogs.request.notice import RequestNoticeCatalog
 from erp_models.records.request.enums import RequestState
-from erp_models.records.request.offer_choice.enums import OfferChoice
-from erp_models.schema.requests.request.offer_choosing.offer_choosing import OfferChoosing
+from erp_models.records.request.offer.enums import OfferChoice
+from erp_models.schema.requests.request.request.offer_choosing import OfferChoosing
 from tests.support.triage.fixed_clock import FixedClock
 
 

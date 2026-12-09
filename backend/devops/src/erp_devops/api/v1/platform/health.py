@@ -11,16 +11,16 @@ from fastapi import APIRouter, Depends, status
 from erp_devops.api.dependencies import get_health_service, get_logger
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.platform.health import HealthService
-from erp_models.schema.responses.platform.service_health.service_health import ServiceHealth
+from erp_models.schema.responses.platform.health.status import HealthStatus
 
 router = APIRouter(prefix="/v1/health", tags=["health"])
 
 
-@router.get("", status_code=status.HTTP_200_OK, response_model=ServiceHealth)
+@router.get("", status_code=status.HTTP_200_OK, response_model=HealthStatus)
 async def health(
     service: Annotated[HealthService, Depends(get_health_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> ServiceHealth:
+) -> HealthStatus:
     """Answer ``GET /v1/health``.
 
     \f
@@ -30,7 +30,7 @@ async def health(
         logger (Logger): Logger instance.
 
     Returns:
-        ServiceHealth: The health of the service.
+        HealthStatus: The health of the service.
 
     Raises:
         SEReadNotFoundError: When the service answers nothing, which never happens.

@@ -6,7 +6,7 @@ from typing import Dict, List
 import pytest
 from pydantic import JsonValue
 
-from erp_models.outputs.contract.contract_change import ContractChange
+from erp_models.outputs.contract.change import ContractChange
 from erp_models.outputs.contract.enums import ContractChangeKind
 from erp_platform.service.contract.contract import ContractService
 from tests.service.contract.contract.helpers import (

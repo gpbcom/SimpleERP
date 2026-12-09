@@ -11,9 +11,9 @@ from fastapi import FastAPI
 
 from erp_devops.api.app import AppFactory
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.request.intake import IntakeConfig
 from tests.api.v1.request.request.helpers import APP_ID, CATALOGS, INSTALLATION_ID, TOKEN_BODY, TOKEN_PATH
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_server import StandInServer

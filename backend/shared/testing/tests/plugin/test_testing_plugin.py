@@ -6,13 +6,13 @@ import subprocess
 import urllib.request
 
 from erp_context.storage.request_context.request_context import RequestContextStore
-from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
+from erp_models.testing.postgres.server_config import PostgresServerConfig
+from erp_models.testing.stand_in.answer import StandInAnswer
 from erp_models.testing.stand_in.enums import HttpMethod
-from erp_models.testing.stand_in.stand_in_answer import StandInAnswer
-from erp_models.testing.stand_in.stand_in_route import StandInRoute
-from erp_models.testing.synthetic.synthetic_catalog import SyntheticCatalog
-from erp_models.testing.synthetic.synthetic_company import SyntheticCompany
-from erp_models.testing.synthetic.synthetic_user import SyntheticUser
+from erp_models.testing.stand_in.route import StandInRoute
+from erp_models.testing.synthetic.catalog import SyntheticCatalog
+from erp_models.testing.synthetic.company import SyntheticCompany
+from erp_models.testing.synthetic.user import SyntheticUser
 from erp_testing.context.synthetic_company_context import SyntheticCompanyContext
 from erp_testing.logs.log_capture import LogCapture
 from erp_testing.postgres.postgres_binaries import PostgresBinaries

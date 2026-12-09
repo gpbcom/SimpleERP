@@ -23,10 +23,10 @@ from erp_context.service.company_context.company_context import CompanyContextSe
 from erp_context.storage.request_context.request_context import RequestContextStore
 from erp_logging.setup.logging_setup import LoggingSetup
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
-from erp_models.configuration.context_config.context_config import ContextConfig
-from erp_models.configuration.platform_config.platform_config import PlatformConfig
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
-from erp_models.errors.error_catalog.exceptions import SEInvalidErrorCatalogException
+from erp_models.configuration.context import ContextConfig
+from erp_models.configuration.platform.platform import PlatformConfig
+from erp_models.errors.catalog import ErrorCatalog
+from erp_models.errors.exceptions import SEInvalidErrorCatalogException
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.api.exception_handlers.problem import ProblemHandler
 from erp_platform.api.v1.health.health import router as health_router

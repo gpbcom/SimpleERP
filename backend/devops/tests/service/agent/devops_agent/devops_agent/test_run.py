@@ -11,13 +11,13 @@ from erp_devops.service.agent.exceptions import (
 )
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
-from erp_models.records.agent.devops_agent_read.devops_agent_read import DevOpsAgentRead
-from erp_models.records.agent.devops_agent_run.enums import ReadTarget, WriteKind
-from erp_models.records.agent.devops_agent_write.devops_agent_write import DevOpsAgentWrite
-from erp_models.records.platform.audit_entry.audit_entry import AuditEntry
-from erp_models.records.platform.audit_entry.enums import AuditDecision, AuditKind
-from erp_models.schema.requests.agent.right_change.enums import AgentPermission
-from erp_models.schema.requests.platform.audit_query.audit_query import AuditQuery
+from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
+from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
+from erp_models.records.agent.devops_agent.run.write import DevOpsAgentWrite
+from erp_models.records.platform.audit.entry import AuditEntry
+from erp_models.records.platform.audit.enums import AuditDecision, AuditKind
+from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
+from erp_models.schema.requests.platform.audit.query import AuditQuery
 from tests.service.agent.devops_agent.helpers import (
     OTHER_CUSTOMER,
     REPOSITORY,

@@ -19,10 +19,10 @@ from erp_devops.storage.bases.exceptions.json_lines_file_errors import (
     SEJsonLinesFileUnreadableError,
     SEJsonLinesFileUnwritableError,
 )
-from erp_models.records.agent.devops_agent_read.devops_agent_read import DevOpsAgentRead
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.agent.devops_agent_run.enums import ReadTarget, WriteKind
-from erp_models.records.agent.devops_agent_write.devops_agent_write import DevOpsAgentWrite
+from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
+from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.agent.devops_agent.run.write import DevOpsAgentWrite
 
 
 def a_run(run_id: str = "run-1", request: int = 7, reads: Optional[List[DevOpsAgentRead]] = None) -> DevOpsAgentRun:

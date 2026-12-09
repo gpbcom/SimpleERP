@@ -7,9 +7,9 @@ from typing import ClassVar, List, Tuple
 import pytest
 
 from erp_devops.api.app import AppFactory
+from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
-from erp_models.catalogs.assistant.tool_catalog.tool_catalog import AssistantToolCatalog
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
 
 
 class TestCatalog:

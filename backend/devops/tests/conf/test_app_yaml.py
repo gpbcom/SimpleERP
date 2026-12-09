@@ -6,10 +6,10 @@ from typing import Dict
 import yaml
 from pydantic import JsonValue
 
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.configuration.spend.budgets_config.budgets_config import BudgetsConfig
+from erp_models.configuration.agent.quality import QualityConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.configuration.spend.budgets import BudgetsConfig
 
 
 class TestAppYaml:

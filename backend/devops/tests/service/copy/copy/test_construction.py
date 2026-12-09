@@ -10,9 +10,9 @@ from pydantic import JsonValue
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.copy.exceptions import SECopyReadRefusedError
 from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
-from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
+from erp_models.configuration.copy.copies import CopiesConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
-from erp_models.schema.responses.copy.summary.enums import CopyState
+from erp_models.schema.responses.copy.enums import CopyState
 
 COMPANY = "C-laptop-seeded"
 EMAIL = "jeanne.martin@example.fr"

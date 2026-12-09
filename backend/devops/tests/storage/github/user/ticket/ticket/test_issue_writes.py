@@ -3,7 +3,7 @@ from __future__ import annotations
 from json import loads
 
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
-from erp_models.records.github.sub_issue_link.sub_issue_link import GithubSubIssueLink
+from erp_models.records.github.issue.sub_issue_link import GithubSubIssueLink
 from tests.storage.github.user.ticket.ticket.helpers import (
     ADVISORIES_PATH,
     ISSUES_PATH,

@@ -7,12 +7,12 @@ from typing import Optional
 # First-party imports
 from erp_devops.service.bases.base import BaseService
 from erp_models.base.no_payload import NoPayload
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.schema.responses.platform.service_health.enums import ServiceHealthState
-from erp_models.schema.responses.platform.service_health.service_health import ServiceHealth
+from erp_models.paging.list_page import ListPage
+from erp_models.schema.responses.platform.health.enums import HealthState
+from erp_models.schema.responses.platform.health.status import HealthStatus
 
 
-class HealthService(BaseService[ServiceHealth, None, NoPayload, NoPayload, NoPayload]):
+class HealthService(BaseService[HealthStatus, None, NoPayload, NoPayload, NoPayload]):
     """Answer the health of the service.
 
     Attributes:
@@ -35,33 +35,33 @@ class HealthService(BaseService[ServiceHealth, None, NoPayload, NoPayload, NoPay
     # Publicly Exposed Methods #
     ############################
 
-    async def create(self, payload: NoPayload) -> ServiceHealth:
+    async def create(self, payload: NoPayload) -> HealthStatus:
         """Refuse the creation of a health.
 
         Args:
             payload (NoPayload): Nothing.
 
         Returns:
-            ServiceHealth: Never returned, the operation always raises.
+            HealthStatus: Never returned, the operation always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
         raise self._unsupported("create")
 
-    async def get(self, key: None) -> Optional[ServiceHealth]:
+    async def get(self, key: None) -> Optional[HealthStatus]:
         """Check the service.
 
         Args:
             key (None): There is a single health.
 
         Returns:
-            Optional[ServiceHealth]: The health, with the status ``OK``.
+            Optional[HealthStatus]: The health, with the status ``OK``.
         """
         self.logger.debug("Checking the health of the service.")
-        return ServiceHealth(status=ServiceHealthState.OK)
+        return HealthStatus(status=HealthState.OK)
 
-    async def update(self, key: None, change: NoPayload) -> ServiceHealth:
+    async def update(self, key: None, change: NoPayload) -> HealthStatus:
         """Refuse the change of a health.
 
         Args:
@@ -69,7 +69,7 @@ class HealthService(BaseService[ServiceHealth, None, NoPayload, NoPayload, NoPay
             change (NoPayload): Nothing.
 
         Returns:
-            ServiceHealth: Never returned, the operation always raises.
+            HealthStatus: Never returned, the operation always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.

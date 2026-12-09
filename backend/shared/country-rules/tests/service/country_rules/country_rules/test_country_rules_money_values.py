@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from erp_country_rules.service.country_rules.country_rules import CountryRules
-from erp_models.money.money.money import Money
+from erp_models.money.money import Money
 
 
 class TestMoneyValues:

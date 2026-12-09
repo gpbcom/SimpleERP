@@ -6,11 +6,11 @@ import pytest
 
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.triage.targets import TriageTargetsConfig
 from erp_models.records.request.enums import RequestState
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
 from tests.service.request.request.helpers import (
     ADVISORIES_PATH,
     ADVISORY_ID,

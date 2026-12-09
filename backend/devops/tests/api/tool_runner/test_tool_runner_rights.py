@@ -6,7 +6,7 @@ from typing import Dict, Optional
 import pytest
 from pydantic import JsonValue
 
-from erp_models.outputs.assistant_tool_outcome.enums import ToolOutcomeStatus
+from erp_models.outputs.assistant.enums import ToolOutcomeStatus
 from tests.api.tool_runner.helpers import ToolHarness
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from erp_devops.service.agent.kpi_calculator import KpiCalculator
-from erp_models.configuration.agent.quality_config.quality_config import QualityConfig
+from erp_models.configuration.agent.quality import QualityConfig
 
 
 @pytest.fixture

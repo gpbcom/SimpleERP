@@ -11,10 +11,10 @@ from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_devops.storage.request.vote import RequestVoteRepository
-from erp_models.catalogs.request.notice_catalog.notice_catalog import RequestNoticeCatalog
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.status_config.status_config import RequestStatusConfig
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
+from erp_models.catalogs.request.notice import RequestNoticeCatalog
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.status import RequestStatusConfig
+from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.records.request.status import RequestStatus
 from erp_models.records.request.vote.vote import RequestVote
 from tests.service.request.status.seeding.seeding import cast_vote, make_change, seed_record

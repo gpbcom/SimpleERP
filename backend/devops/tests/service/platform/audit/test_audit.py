@@ -8,9 +8,9 @@ import pytest
 
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.platform.audit import AuditRepository
-from erp_models.records.platform.audit_entry.enums import ActorRole, AuditDecision, AuditKind
-from erp_models.records.platform.audit_entry.exceptions import SEInvalidAuditEntryException
-from erp_models.schema.requests.platform.audit_query.audit_query import AuditQuery
+from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.records.platform.audit.exceptions import SEInvalidAuditEntryException
+from erp_models.schema.requests.platform.audit.query import AuditQuery
 
 
 class TestAuditService:

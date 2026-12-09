@@ -28,31 +28,31 @@ from erp_devops.storage.github.vulnerability.vulnerability import VulnerabilityR
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload
-from erp_models.catalogs.request.sanitiser_catalog.sanitiser_catalog import SanitiserCatalog
-from erp_models.catalogs.request.security_term_catalog.security_term_catalog import SecurityTermCatalog
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.configuration.request.triage_target.triage_target import TriageTarget
-from erp_models.configuration.request.triage_targets_config.triage_targets_config import TriageTargetsConfig
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.catalogs.request.sanitiser import SanitiserCatalog
+from erp_models.catalogs.request.security_term import SecurityTermCatalog
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.configuration.request.triage.target import TriageTarget
+from erp_models.configuration.request.triage.targets import TriageTargetsConfig
+from erp_models.paging.list_page import ListPage
 from erp_models.records.github.advisory.draft import GithubAdvisoryDraft
 from erp_models.records.github.issue.draft import GithubIssueDraft
 from erp_models.records.github.issue.enums import UserLabel
-from erp_models.records.github.sub_issue_link.sub_issue_link import GithubSubIssueLink
+from erp_models.records.github.issue.sub_issue_link import GithubSubIssueLink
 from erp_models.records.request.enums import RequestKind, RequestState
-from erp_models.records.request.intake_record.intake_record import IntakeRecord
-from erp_models.records.request.intake_record.query import IntakeRecordQuery
-from erp_models.records.request.masked_screenshot.masked_screenshot import MaskedScreenshot
-from erp_models.records.request.reach.reach import Reach
+from erp_models.records.request.intake.query import IntakeRecordQuery
+from erp_models.records.request.intake.record import IntakeRecord
+from erp_models.records.request.reach import Reach
+from erp_models.records.request.screenshot.masked import MaskedScreenshot
 from erp_models.records.request.triage.enums import Severity, TriageStage, TriageState
 from erp_models.records.request.triage.time_left import TriageTimeLeft
 from erp_models.records.request.triage.triage import Triage
 from erp_models.schema.requests.github.read.enums import ReadView
-from erp_models.schema.requests.request.filter.filter import RequestFilter
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.request.intake_submission.intake_submission import IntakeSubmission
-from erp_models.schema.requests.request.triage_creation.triage_creation import TriageCreation
-from erp_models.schema.responses.request.item.item import RequestItem
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.submission import IntakeSubmission
+from erp_models.schema.requests.request.request.filter import RequestFilter
+from erp_models.schema.requests.request.request.triage_creation import TriageCreation
+from erp_models.schema.responses.request.request.item import RequestItem
 
 
 class RequestService(PagedService[RequestItem, str, IntakeSubmission, NoPayload, RequestFilter]):

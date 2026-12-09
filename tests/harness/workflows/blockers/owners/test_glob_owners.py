@@ -48,6 +48,6 @@ class TestGlobOwners:
     def test_a_glob_owns_no_sibling_folder(self, tmp_path: Path) -> None:
         later = {"id": "K03", "title": "Schema", "agent": "implementer", "depends_on": ["K02"], "wave": 3}
         commands = plan_with({**later, "files": [f"{SCHEMA}/**"]})
-        sibling = "backend/models/src/erp_models/schema/responses/copy/summary/enums.py"
+        sibling = "backend/models/src/erp_models/schema/responses/copy/enums.py"
         ran = simulate(tmp_path, RUN, commands, {"implementer": blocked(sibling)})
         assert f"{sibling} blocks K02" in str(ran["result"]["stopped"])

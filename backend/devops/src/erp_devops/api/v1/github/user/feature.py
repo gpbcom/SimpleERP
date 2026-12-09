@@ -10,8 +10,8 @@ from fastapi import APIRouter, Depends, Query, status
 # First-party imports
 from erp_devops.api.dependencies import get_logger, get_user_feature_service
 from erp_devops.service.github.user.feature import UserFeatureService
-from erp_models.paging.list_page.list_page import ListPage
-from erp_models.schema.requests.github.issue_filter.issue_filter import IssueFilter
+from erp_models.paging.list_page import ListPage
+from erp_models.schema.requests.github.issue.filter import IssueFilter
 
 router = APIRouter(prefix="/v1/intake/user-features", tags=["user-features"])
 
@@ -44,7 +44,8 @@ async def list_user_features(
         SEReadSourceRefusedError: When GitHub refuses the read, answered with a 502 problem.
 
     Notes:
-        The endpoint holds no business rule: the service raises the failures, and the problem handlers the application
+        The endpoint holds no business rule: the service raises the failures,
+        and the problem handlers the application
         factory registers answer them.
     """
     filters = request.filters

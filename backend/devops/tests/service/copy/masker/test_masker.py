@@ -8,8 +8,8 @@ from pydantic import JsonValue
 
 from erp_devops.service.copy.masker import Masker
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
-from erp_models.records.copy.company_snapshot.company_snapshot import CompanySnapshot
-from erp_models.schema.responses.copy.summary.enums import CopyState
+from erp_models.records.copy.company.snapshot import CompanySnapshot
+from erp_models.schema.responses.copy.enums import CopyState
 
 TESTS_DIR = Path(__file__).resolve().parents[3]
 SEEDED = TESTS_DIR / "fixtures" / "companies" / "seeded-company.json"

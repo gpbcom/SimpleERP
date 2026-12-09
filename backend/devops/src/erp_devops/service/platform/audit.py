@@ -9,11 +9,11 @@ from typing import Optional
 from erp_devops.service.bases.auditing import AuditingService
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.store_config.store_config import StoreConfig
-from erp_models.records.platform.audit_entry.audit_entry import AuditEntry
-from erp_models.records.platform.audit_entry.enums import ActorRole, AuditDecision, AuditKind
-from erp_models.schema.requests.platform.audit_query.audit_query import AuditQuery
-from erp_models.schema.responses.platform.audit_page.audit_page import AuditPage
+from erp_models.configuration.platform.store import StoreConfig
+from erp_models.records.platform.audit.entry import AuditEntry
+from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
+from erp_models.schema.requests.platform.audit.query import AuditQuery
+from erp_models.schema.responses.platform.audit.page import AuditPage
 
 
 class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQuery]):

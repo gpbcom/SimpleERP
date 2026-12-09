@@ -12,8 +12,8 @@ from pydantic import JsonValue
 
 # First-party imports
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
-from erp_models.configuration.copy.copies_config.copies_config import CopiesConfig
-from erp_models.configuration.platform.devops_config.devops_config import DevOpsConfig
+from erp_models.configuration.copy.copies import CopiesConfig
+from erp_models.configuration.platform.devops import DevOpsConfig
 
 
 class TestCopiesConf:

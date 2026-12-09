@@ -8,11 +8,11 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from pydantic import JsonValue
 
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
+from erp_models.configuration.github.app import GithubAppConfig
 from erp_models.records.github.issue.draft import GithubIssueDraft
 from erp_models.records.github.issue.enums import UserLabel
 from erp_models.records.github.issue.query import GithubIssueQuery
-from erp_models.records.github.sub_issue_link.sub_issue_link import GithubSubIssueLink
+from erp_models.records.github.issue.sub_issue_link import GithubSubIssueLink
 from tests.support.stand_in.stand_in_answer import StandInAnswer
 from tests.support.stand_in.stand_in_call import StandInCall
 from tests.support.stand_in.stand_in_server import StandInServer

@@ -5,7 +5,7 @@ from typing import Optional
 
 from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
-from erp_models.paging.cursor_page.cursor_page import CursorPage
+from erp_models.paging.cursor_page import CursorPage
 
 
 class SettingsService(BaseService[str, None, NoPayload, str, NoPayload]):

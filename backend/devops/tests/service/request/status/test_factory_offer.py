@@ -12,10 +12,10 @@ from erp_devops.service.request.exceptions import (
 )
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
-from erp_models.catalogs.request.notice_catalog.notice_catalog import RequestNoticeCatalog
+from erp_models.catalogs.request.notice import RequestNoticeCatalog
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
 
 
 class TestFactoryOffer:

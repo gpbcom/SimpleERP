@@ -14,20 +14,20 @@ from erp_devops.storage.exceptions import SEGithubError
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.github.app_config.app_config import GithubAppConfig
-from erp_models.configuration.request.intake_config.intake_config import IntakeConfig
-from erp_models.paging.list_page.list_page import ListPage
+from erp_models.configuration.github.app import GithubAppConfig
+from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.paging.list_page import ListPage
 from erp_models.records.github.issue.enums import UserLabel, UserTicketLabel
 from erp_models.records.request.enums import RequestKind
-from erp_models.records.request.intake_record.query import IntakeRecordQuery
+from erp_models.records.request.intake.query import IntakeRecordQuery
 from erp_models.records.request.triage.enums import TriageState
-from erp_models.schema.requests.github.issue_filter.issue_filter import IssueFilter
+from erp_models.schema.requests.github.issue.filter import IssueFilter
 from erp_models.schema.requests.github.read.enums import ReadView, TicketState, TriageSeverity
-from erp_models.schema.responses.github.user.ticket.detail.detail import UserTicketDetail
-from erp_models.schema.responses.github.user.ticket.draft.draft import TicketDraft
-from erp_models.schema.responses.github.user.ticket.item.item import UserTicketItem
-from erp_models.schema.responses.request.triage_summary.exceptions import SEInvalidTriageSummaryException
-from erp_models.schema.responses.request.triage_summary.triage_summary import TriageSummary
+from erp_models.schema.responses.github.user.ticket.detail import UserTicketDetail
+from erp_models.schema.responses.github.user.ticket.draft import TicketDraft
+from erp_models.schema.responses.github.user.ticket.item import UserTicketItem
+from erp_models.schema.responses.request.request.exceptions import SEInvalidTriageSummaryException
+from erp_models.schema.responses.request.request.triage_summary import TriageSummary
 
 
 class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPayload, IssueFilter]):

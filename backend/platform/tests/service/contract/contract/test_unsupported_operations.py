@@ -6,8 +6,8 @@ import pytest
 
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
-from erp_models.outputs.contract.contract_report import ContractReport
-from erp_models.paging.cursor_page.cursor_page import CursorPage
+from erp_models.outputs.contract.report import ContractReport
+from erp_models.paging.cursor_page import CursorPage
 from erp_platform.service.contract.contract import ContractService
 
 

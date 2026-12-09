@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from erp_models.events.event_envelope.event_envelope import EventEnvelope
-from erp_models.ids.company_id.company_id import CompanyId
+from erp_models.events.envelope import EventEnvelope
+from erp_models.ids.company_id import CompanyId
 from erp_outbox.service.factories.relay import RelayFactory
 from erp_outbox.service.factories.sqlite.sqlite_relay import SqliteRelayFactory
 from erp_outbox.service.outbox_relay.outbox_relay import OutboxRelay

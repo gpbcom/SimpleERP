@@ -6,7 +6,7 @@ from typing import ClassVar
 
 import pytest
 
-from erp_models.errors.error_catalog.error_catalog import ErrorCatalog
+from erp_models.errors.catalog import ErrorCatalog
 from erp_models.exceptions import SEError, SEException, SEInvalidModelException
 
 

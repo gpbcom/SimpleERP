@@ -5,8 +5,7 @@ from logging import Logger
 from typing import Annotated, Dict, List
 
 # Third-party imports
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
 from pydantic import JsonValue, ValidationError
 
 # First-party imports
@@ -16,11 +15,12 @@ from erp_devops.service.agent.exceptions import SEDevOpsAgentRightForbiddenError
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.exceptions.budget_errors import SEBudgetError
-from erp_models.records.agent.devops_agent_right.devops_agent_right import DevOpsAgentRight
-from erp_models.records.agent.devops_agent_run.devops_agent_run import DevOpsAgentRun
-from erp_models.records.platform.audit_entry.enums import AuditDecision
-from erp_models.schema.requests.agent.right_change.exceptions import SEInvalidRightChangeException
-from erp_models.schema.requests.agent.right_change.right_change import RightChange
+from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
+from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
+from erp_models.records.platform.audit.entry import AuditEntry
+from erp_models.records.platform.audit.enums import AuditDecision
+from erp_models.schema.requests.agent.devops_agent.exceptions import SEInvalidRightChangeException
+from erp_models.schema.requests.agent.devops_agent.right_change import RightChange
 from erp_models.schema.requests.github.read.read import ReadRequest
 
 router = APIRouter(prefix="/v1")
@@ -32,7 +32,7 @@ async def record_run(
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     budgets: Annotated[BudgetService, Depends(get_budget_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> DevOpsAgentRun:
     """Answer ``POST /v1/agent-runs``: record one run (BR-F25-11, E-F25-10).
 
     \f
@@ -44,7 +44,7 @@ async def record_run(
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The run with 201.
+        DevOpsAgentRun: The run recorded, with 201.
 
     Raises:
         SEInvalidDevOpsAgentRunException: If the run is invalid, answered 422 by the problem handler.
@@ -63,7 +63,7 @@ async def record_run(
     except SEBudgetError:
         logger.warning("Could not evaluate the budget of the request of run %s.", recorded.run_id)
     logger.info("Recorded the run %s.", recorded.run_id)
-    return JSONResponse(status_code=status.HTTP_201_CREATED, content=recorded.model_dump(mode="json"))
+    return recorded
 
 
 @router.get("/agent-runs", tags=["agent-runs"])
@@ -71,7 +71,7 @@ async def list_runs(
     request: Annotated[int, Query(description="The request number.")],
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> List[Dict[str, JsonValue]]:
+) -> List[DevOpsAgentRun]:
     """Answer ``GET /v1/agent-runs?request=``: list the runs of one request.
 
     \f
@@ -82,30 +82,36 @@ async def list_runs(
         logger (Logger): Logger instance.
 
     Returns:
-        List[Dict[str, JsonValue]]: The runs in recorded order, empty when there are none.
+        List[DevOpsAgentRun]: The runs in recorded order, empty when there are none.
     """
     runs = await service.list(request)
     logger.info("Answered the list of %d runs of a request.", len(runs))
-    return [run.model_dump(mode="json") for run in runs]
+    return runs
 
 
-@router.post("/agent-runs/reads", tags=["agent-runs"])
+@router.post(
+    "/agent-runs/reads",
+    tags=["agent-runs"],
+    responses={403: {"model": AuditEntry, "description": "The read is refused: its audit entry."}},
+)
 async def authorise_read(
     payload: Annotated[Dict[str, JsonValue], Body(description="The read an agent asks to make.")],
+    response: Response,
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> AuditEntry:
     """Answer ``POST /v1/agent-runs/reads``: decide and audit one read (BR-F25-04, BR-F25-11).
 
     \f
 
     Args:
         payload (Dict[str, JsonValue]): The read asked, validated here with ``ReadRequest``.
+        response (Response): The response, whose status is set to 403 when the read is refused.
         service (DevOpsAgentService): Decides the read and audits it.
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The audit entry, with 200 when allowed or 403 when refused.
+        AuditEntry: The audit entry, with 200 when allowed or 403 when refused.
 
     Raises:
         SEInvalidReadRequestException: If the read is invalid, answered 422 by the problem handler.
@@ -115,7 +121,8 @@ async def authorise_read(
     code = status.HTTP_403_FORBIDDEN if entry.decision is AuditDecision.REFUSED else status.HTTP_200_OK
     logger.debug("Decided the read with the status %d.", code)
     logger.info("Authorised and audited one read.")
-    return JSONResponse(status_code=code, content=entry.model_dump(mode="json"))
+    response.status_code = code
+    return entry
 
 
 @router.get("/agent-runs/{run_id}", tags=["agent-runs"])
@@ -123,7 +130,7 @@ async def get_run(
     run_id: str,
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> DevOpsAgentRun:
     """Answer ``GET /v1/agent-runs/{run_id}``: give one run.
 
     \f
@@ -134,7 +141,7 @@ async def get_run(
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The run with 200.
+        DevOpsAgentRun: The run with 200.
 
     Raises:
         SEReadNotFoundError: If the run is unknown, answered 404 by the problem handler.
@@ -144,7 +151,7 @@ async def get_run(
         logger.error("Answered 404 for an unknown run.")
         raise SEReadNotFoundError(f"Run not found: {run_id!r}.")
     logger.info("Answered the run %s.", run_id)
-    return JSONResponse(status_code=status.HTTP_200_OK, content=run.model_dump(mode="json"))
+    return run
 
 
 @router.post("/agent-rights", tags=["agent-rights"], response_model=DevOpsAgentRight)

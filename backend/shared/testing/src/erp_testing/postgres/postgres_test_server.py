@@ -13,12 +13,12 @@ from typing import ClassVar, List, Optional
 
 # First-party imports
 from erp_lifecycle.runnables.runnable import Runnable
+from erp_models.testing.postgres.connection import PostgresConnection
 from erp_models.testing.postgres.exceptions import (
     SEPostgresTestServerNotStartedError,
     SEPostgresTestServerStartFailedError,
 )
-from erp_models.testing.postgres.postgres_connection import PostgresConnection
-from erp_models.testing.postgres.postgres_server_config import PostgresServerConfig
+from erp_models.testing.postgres.server_config import PostgresServerConfig
 from erp_testing.postgres.postgres_binaries import PostgresBinaries
 
 

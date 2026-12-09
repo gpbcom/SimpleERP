@@ -5,7 +5,7 @@ from typing import ClassVar, Dict, Set
 
 import httpx
 
-from erp_models.configuration.platform_config.platform_config import PlatformConfig
+from erp_models.configuration.platform.platform import PlatformConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_platform.api.app import AppFactory
 from erp_platform.service.health.health import HealthService

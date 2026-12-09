@@ -6,7 +6,6 @@ from typing import Annotated, Dict
 
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Request
-from fastapi.responses import JSONResponse
 from pydantic import JsonValue
 
 # First-party imports
@@ -17,11 +16,11 @@ from erp_devops.service.copy.exceptions import (
     SECopyReadRefusedError,
     SECopyRefreshFailedError,
 )
-from erp_models.configuration.agent.mcp_config.mcp_config import McpConfig
-from erp_models.configuration.agent.mcp_server_entry.mcp_server_entry import McpServerEntry
-from erp_models.schema.requests.copy.refresh.refresh import RefreshRequest
-from erp_models.schema.responses.copy.summary.enums import CopyState
-from erp_models.schema.responses.copy.summary.summary import CopySummary
+from erp_models.schema.requests.copy.refresh import RefreshRequest
+from erp_models.schema.responses.copy.enums import CopyState
+from erp_models.schema.responses.copy.mcp.config import McpConfig
+from erp_models.schema.responses.copy.mcp.server_entry import McpServerEntry
+from erp_models.schema.responses.copy.summary import CopySummary
 
 router = APIRouter(prefix="/v1/copies", tags=["copies"])
 
@@ -31,7 +30,7 @@ async def refresh(
     payload: Annotated[Dict[str, JsonValue], Body(description="The company and run to copy.")],
     copies: Annotated[CopyService, Depends(get_copy_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> CopySummary:
     """Answer ``POST /v1/copies``: refresh the copy of a company for a run (D442, BR-F25-04, REQ-T09-07).
 
     \f
@@ -42,7 +41,7 @@ async def refresh(
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The summary with 200.
+        CopySummary: The summary.
 
     Raises:
         SECopyNotFoundError: If the company has no data to copy, answered 404 by the problem handler.
@@ -71,7 +70,7 @@ async def refresh(
         refreshed_at=job.copy.refreshed_at,
     )
     logger.info("Answered the refresh of run %s as %s.", refresh_request.run_id, job.state.value)
-    return JSONResponse(content=summary.model_dump(mode="json"))
+    return summary
 
 
 @router.get("/{run_id}", summary="Give the state of a copy.")
@@ -79,7 +78,7 @@ async def status(
     run_id: str,
     copies: Annotated[CopyService, Depends(get_copy_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> CopySummary:
     """Answer ``GET /v1/copies/{run_id}``: give the summary of a copy.
 
     \f
@@ -90,23 +89,27 @@ async def status(
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The summary with 200.
+        CopySummary: The summary.
     """
     copy = await copies.copy_of(run_id)
     summary = CopySummary(
         run_id=copy.run_id, company_id=copy.company_id, state=copy.state, refreshed_at=copy.refreshed_at
     )
     logger.info("Answered the status of run %s.", run_id)
-    return JSONResponse(content=summary.model_dump(mode="json"))
+    return summary
 
 
-@router.get("/{run_id}/mcp-config", summary="Give the MCP configuration of a copy.")
+@router.get(
+    "/{run_id}/mcp-config",
+    summary="Give the MCP configuration of a copy.",
+    response_model_by_alias=True,
+)
 async def mcp_config(
     run_id: str,
     request: Request,
     copies: Annotated[CopyService, Depends(get_copy_service)],
     logger: Annotated[Logger, Depends(get_logger)],
-) -> JSONResponse:
+) -> McpConfig:
     """Answer ``GET /v1/copies/{run_id}/mcp-config``: give the file ``claude --mcp-config`` reads.
 
     \f
@@ -118,7 +121,7 @@ async def mcp_config(
         logger (Logger): Logger instance.
 
     Returns:
-        JSONResponse: The configuration with 200.
+        McpConfig: The configuration, serialised by alias as ``mcpServers``.
 
     Raises:
         SECopyReadRefusedError: If the copy is not ready, answered 409 by the problem handler.
@@ -134,4 +137,4 @@ async def mcp_config(
     )
     config = McpConfig(mcpServers={"simpleerp-copy": entry})
     logger.info("Answered the MCP configuration of run %s.", run_id)
-    return JSONResponse(content=config.model_dump(mode="json", by_alias=True))
+    return config

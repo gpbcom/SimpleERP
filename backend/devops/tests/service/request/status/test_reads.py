@@ -10,8 +10,8 @@ from pydantic import JsonValue
 from erp_devops.service.exceptions import SEReadInvalidCursorError, SEReadNotFoundError
 from erp_devops.service.request.status import RequestStatusService
 from erp_models.records.request.enums import RequestState
-from erp_models.schema.requests.request.intake_submission.enums import IntakeRoute
-from erp_models.schema.requests.request.status_query.status_query import RequestStatusQuery
+from erp_models.schema.requests.request.intake.enums import IntakeRoute
+from erp_models.schema.requests.request.status.query import RequestStatusQuery
 from tests.support.triage.fixed_clock import FixedClock
 
 
