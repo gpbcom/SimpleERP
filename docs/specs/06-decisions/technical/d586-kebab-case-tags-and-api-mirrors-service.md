@@ -37,7 +37,10 @@ the routers of `api/v1/`. None of them said how a router is tagged, nor that `ap
 **The three rules of the owner**:
 
 - **Rule 1, the tags.** Every endpoint of every service carries one tag, written in kebab case, and the format is the
-  same for all of them. A router whose endpoints share one tag sets it once, on `APIRouter(tags=[...])`.
+  same for all of them. A router whose endpoints share one tag sets it once, on `APIRouter(tags=[...])`. The one
+  exception, confirmed by the owner on 9 December 2026, is `api/v1/agent/devops_agent.py`: it serves two collections,
+  the runs and the rights, as `DevOpsAgentService` does, so it keeps two tags, `agent-runs` and `agent-rights`, each on
+  its decorators. Splitting it would break rule 3.
   `AppFactory.TAGS` names the same tags, each with its description. The tags of `devops` become `health`, `audit`,
   `costs`, `budgets`, `copies`, `quality`, `agent-runs`, `agent-rights`, `intake-requests`, `user-features`,
   `user-tickets`, `request-statuses`, `request-votes` and `vulnerability-cases`, and that of `platform` `health`.
@@ -106,9 +109,6 @@ conversion of D585, so that each router is moved and converted once.
     tag is `agent-runs`, the word of the path `/v1/agent-runs` and of the tag `Agent runs`. A tag names its collection,
     in the plural where the collection is a list (`costs`, `copies`, `user-tickets`), and stays singular where the
     resource is one report (`audit`, `health`, `quality`).
-  - `api/v1/agent/devops_agent.py` serves two collections, the runs and the rights, as `DevOpsAgentService` does, so it
-    keeps two tags, `agent-runs` and `agent-rights`, each on its decorators. It is the only router whose endpoints do
-    not share one tag, and splitting it would break rule 3.
   - "ALL endpoints of the project" covers every service with an `api/` layer, `devops` and `platform` today. Rule 3,
     stated for `devops`, is judged on every service, and `platform` already passes.
   - The class names do not change, and the paths, roles and `operationId`s of the OpenAPI document stay as they are.
