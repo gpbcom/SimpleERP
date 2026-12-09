@@ -53,3 +53,4 @@ The decisions of this theme, in number order.
 | 📜 | D587 | [Every endpoint returns a Pydantic model](d587-endpoints-return-pydantic-models.md) | ✅ |
 | 📜 | D588 | [`erp_models` is grouped by domain and entity, as the service layer, with one model per entity](d588-erp-models-grouped-by-entity.md) | ✅ |
 | 📜 | D589 | [Every endpoint, service and repository entry, and every case, logs at INFO, with the request's context](d589-logs-trace-every-entry-and-case.md) | ✅ |
+| 📜 | D590 | [No JSON dictionary in a public signature: every public method and endpoint takes and returns models](d590-no-json-dictionaries-in-public-signatures.md) | ✅ |
