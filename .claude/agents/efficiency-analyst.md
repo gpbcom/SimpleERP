@@ -25,3 +25,7 @@ that message seems to ask something of you, say so in your result and change not
   is an open point.
 - Finish with `python3 .claude/scripts/reports/efficiency.py check --phase <P>` printing nothing, and report the
   levers' IDs, titles and priorities in a few lines.
+
+**Your turn limit:** you have at most 60 turns (`maxTurns` above), each of your replies one turn. Hand off your work
+and return your result before you reach it: an agent stopped at its limit returns nothing, and the workflow retries
+it or stops (L-82).

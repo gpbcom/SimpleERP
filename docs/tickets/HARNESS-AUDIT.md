@@ -108,6 +108,10 @@ hit as its own stop reason. Three points are worth acting on:
 - **To measure:** for each role, effort against cost per completed task and the failure rate of the check rounds.
   The P0 efficiency report already gives tokens by kind of agent, so it is the baseline. No value is proposed before
   that measurement.
+- **Status:** the measurement is set up ([L-83](LESSONS.md#l-83)): each step of the timings records its effort level,
+  `efficiency.py effort` compares every role at every level, and TKT-7 states the protocol. The owner chose to measure
+  on live tickets, one role's level changed at a time, instead of the sweep of the fixed ticket set below, so no level
+  has changed yet. See [Improvements applied](#improvements-applied).
 
 ### 2. 🟣 CI agent routes set no effort level (High · measure)
 
@@ -135,8 +139,9 @@ hit as its own stop reason. Three points are worth acting on:
   - have `progress.py` label an agent whose transcript ends at its turn limit as "capped", apart from out of context;
   - stop asserting a cause the harness does not know, in the retry prompt and the stop message (diff below);
   - then test telling each agent its turn limit, as the next change.
-- **Status:** the third point is applied ([L-80](LESSONS.md#l-80)); the other three are open. See
-  [Improvements applied](#improvements-applied).
+- **Status:** all four points are applied: the retry prompt and the stop ([L-80](LESSONS.md#l-80)), the turns
+  measured and the capped label ([L-81](LESSONS.md#l-81)), and each agent told its limit ([L-82](LESSONS.md#l-82)).
+  See [Improvements applied](#improvements-applied).
 
 ### 4. ⚪ The runner copies command output by hand (Low · flag)
 
@@ -219,12 +224,16 @@ it, the rule page and its enforcers in `.claude/rules/enforcement.json`, and a l
 | Finding | Change | Test (fails without it) | Rule and lesson | Branch | Status |
 | --- | --- | --- | --- | --- | --- |
 | 3. Turn limits hidden and mislabelled | The retry prompt of a fixer and the stop after a second end name both causes, out of context or the turn limit, and send the person to the transcript (`ticket-run.js`, the proposed diff) | `tests/harness/workflows/unfinished/test_unfinished_workers.py`: `test_a_retried_fixer_is_told_its_attempt_may_have_hit_its_turn_limit`, `test_a_stop_after_a_second_end_names_the_turn_limit_and_the_transcript` | [TKT-11](../harness/rules/tkt-11.md), [L-80](LESSONS.md#l-80) | `feature/harness-turn-limit` | 🟢 Applied |
-| 3. Turn limits hidden and mislabelled | Measure turns per task, label a run that hits `maxTurns` "capped" in `progress.py`, then tell each agent its limit | | | | ⬜ Open |
-| 1. Effort per role carried over | Measure each role at two effort levels on the fixed ticket set | | | | ⬜ Open, needs the owner's approval (about 290M tokens) |
+| 3. Turn limits hidden and mislabelled | `progress.py` counts each agent's turns from its transcript and reads its `maxTurns` from its agent file: an agent that ended without its result at its limit shows `🧱 capped at N turns` in the watch and the timings, the rest `ended without its result`. Each step of the timings records its turns and effort level, and `efficiency.py collect` gives each kind of agent and each ticket its turns (median, largest) and agents capped | `tests/harness/progress/test_progress_turns.py` (6 tests), `tests/harness/efficiency/turns/test_efficiency_turns.py`: `test_collect_gives_each_kind_its_turns_and_its_agents_capped` | [TKT-9](../harness/rules/tkt-9.md), [TKT-10](../harness/rules/tkt-10.md), [TKT-30](../harness/rules/tkt-30.md), [L-81](LESSONS.md#l-81) | `feature/harness-turns-effort` | 🟢 Applied |
+| 3. Turn limits hidden and mislabelled | Every agent file ends with its own limit, "you have at most N turns", and asks the agent to hand off its work and return its result before it | `tests/harness/wiring/test_agent_definitions.py`: `test_every_agent_is_told_its_own_turn_limit` | [TKT-7](../harness/rules/tkt-7.md), [L-82](LESSONS.md#l-82) | `feature/harness-turns-effort` | 🟢 Applied |
+| 1. Effort per role carried over | Measured on live tickets, by the owner's choice: each step's effort level recorded in the timings, `efficiency.py effort` per role and level (runs, median tokens and turns, capped, unfinished, failed rounds), and the TKT-7 protocol (one role at a time on a `feature/harness-*` branch, for a stated number of tickets, compared and recorded in its table of effort decisions) | `tests/harness/efficiency/turns/test_efficiency_turns.py` (3 `effort` tests), `tests/harness/wiring/test_agent_definitions.py`: `test_tkt_7_changes_an_effort_level_only_on_a_measured_comparison` | [TKT-7](../harness/rules/tkt-7.md), [L-83](LESSONS.md#l-83) | `feature/harness-turns-effort` | 🟡 Tooling applied; every level kept until measured on live tickets |
 | 2. CI routes set no effort | Set and record an effort level per CI route, after measuring | | | | ⬜ Open |
 | 4. The runner copies command output | None: flagged only | | | | ⚪ Flag |
 | 5. CI limits not measured on 5.5 | None: flagged only | | | | ⚪ Flag |
 | 6. QA limits may be hidden from the agents | None: flagged only | | | | ⚪ Flag |
 
-- **Not measured:** the applied change alters only the text an agent and the person read. It changes no limit, effort
-  or model, so it costs nothing to run, and no measurement was owed before it.
+- **Not measured:** the applied changes alter only the text an agent and the person read and what the reports measure.
+  They change no limit, effort or model, so they cost nothing to run, and no measurement was owed before them.
+- **Effort, measured live:** the owner chose to measure each role's level on the tickets the roadmap runs anyway, one
+  role's level changed at a time under the TKT-7 protocol, instead of the sweep of about 290M tokens that
+  [How to test the changes](#how-to-test-the-changes) costs.

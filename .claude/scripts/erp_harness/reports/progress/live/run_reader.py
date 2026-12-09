@@ -15,6 +15,7 @@ from erp_harness.reports.progress.models.report.live_run import LiveRun
 from erp_harness.reports.progress.models.report.run_agent import RunAgent
 from erp_harness.reports.progress.progress_format import ProgressFormat
 from erp_harness.reports.progress.progress_paths import ProgressPaths
+from erp_harness.reports.progress.transcripts.agent_file import AgentFile
 from erp_harness.reports.progress.transcripts.transcript_reader import TranscriptReader
 
 
@@ -24,7 +25,8 @@ class RunReader:
     Attributes:
         RUNNING_TYPES (Tuple[str, ...]): The journal events that say the workflow still runs.
         AGENT_FAILED (str): The journal event of one agent that failed, with that agent's ``key``: not the run's end.
-        FAILED_RESULT (str): The result shown for an agent that failed.
+        FAILED_RESULT (str): The result shown for an agent that failed below its turn limit.
+        CAPPED_RESULT (str): The result shown for an agent that failed at its turn limit, with its label.
         QUIET_END_S (int): The seconds a journal stays quiet, with every agent returned, before the run counts as ended.
         FAILED_WORDS (Tuple[str, ...]): The words of an end event that make the run failed or stopped.
         TICKET_ID (re.Pattern[str]): A ticket ID in an agent's label.
@@ -32,9 +34,12 @@ class RunReader:
         paths (ProgressPaths): Finds the run's workflow script.
         reader (TranscriptReader): Reads the journal and the transcripts.
         formatter (ProgressFormat): Writes the models and the results.
+        agents (AgentFile): Reads each kind of agent's turn limit.
         logger (Logger): Logger instance.
 
     Notes:
+        - **An agent that failed at its ``maxTurns`` limit shows 🧱 and ``🧱 capped at <turns> turns``**, apart from
+          one that ran out of context (L-62, L-81): its transcript counts its turns, its file sets the limit.
         - **An agent's ``failed`` event is not the end of its run.** The workflow retries a worker that ends without
           its result (L-62), so T1.46's run went on after one fixer failed, but the report listed it as stopped and
           showed no live run for an hour (2026-12-04, TKT-9). Only an event of another type, or one naming no agent,
@@ -49,6 +54,7 @@ class RunReader:
     RUNNING_TYPES: ClassVar[Tuple[str, ...]] = ("launched", "started", "result")
     AGENT_FAILED: ClassVar[str] = "failed"
     FAILED_RESULT: ClassVar[str] = "failed: the workflow retries it or stops"
+    CAPPED_RESULT: ClassVar[str] = "{ending}: the workflow retries it or stops"
     QUIET_END_S: ClassVar[int] = 90
     FAILED_WORDS: ClassVar[Tuple[str, ...]] = ("fail", "error", "abort", "kill", "stop", "cancel")
     TICKET_ID: ClassVar[re.Pattern[str]] = re.compile(r"T\d{1,2}\.\d{2}")
@@ -59,6 +65,7 @@ class RunReader:
         paths: Optional[ProgressPaths] = None,
         reader: Optional[TranscriptReader] = None,
         formatter: Optional[ProgressFormat] = None,
+        agents: Optional[AgentFile] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the reader.
@@ -67,12 +74,14 @@ class RunReader:
             paths (Optional[ProgressPaths]): Finds the run's workflow script. Defaults to a new one.
             reader (Optional[TranscriptReader]): Reads the journal and the transcripts. Defaults to a new one.
             formatter (Optional[ProgressFormat]): Writes the models and the results. Defaults to a new one.
+            agents (Optional[AgentFile]): Reads each kind of agent's turn limit. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
         self.reader = reader if reader else TranscriptReader(self.logger)
         self.paths = paths if paths else ProgressPaths(self.reader, logger=self.logger)
         self.formatter = formatter if formatter else ProgressFormat(self.logger)
+        self.agents = agents if agents else AgentFile(logger=self.logger)
 
     ############################
     # Internal Helpers Methods #
@@ -207,10 +216,14 @@ class RunReader:
             icon = self.formatter.model_icon(stats.model)
             by_model[icon] = by_model.get(icon, 0) + stats.used
             blocked = self._blocked_reasons(agent.result) if agent.done else []
-            state = "❌" if agent.failed else ("⛔" if blocked else "✅") if agent.done else ("❌" if ended else "🔄")
+            capped = agent.failed and self.agents.is_capped(stats.agent_type, stats.turns)
+            state = ("🧱" if capped else "❌") if agent.failed else ("⛔" if blocked else "✅") if agent.done else "🔄"
+            state = "❌" if state == "🔄" and ended else state
             summary = self.formatter.summarise(agent.result) if agent.done else ""
             result = " · ".join([f"⛔ blocked by {reason}" for reason in blocked] + ([summary] if summary else []))
-            result = self.FAILED_RESULT if agent.failed else result
+            if agent.failed:
+                ending = self.agents.ending(stats.agent_type, stats.turns)
+                result = self.CAPPED_RESULT.format(ending=ending) if capped else self.FAILED_RESULT
             working = state == "🔄" and stats.started is not None
             duration = time.time() - float(stats.started or 0) if working else stats.duration
             rows.append(RunAgent(state, str(agent.label), str(agent.phase), icon, duration, stats.used, result))

@@ -523,6 +523,26 @@
         "kind": "test",
         "path": "tests/harness/workflows/test_batched_steps.py",
         "what": "a runner step without its own folder runs from the repository root, and nothing runs outside a repository (L-77)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "every agent is told its own turn limit, the maxTurns of its file, once, and to hand off its work before it (L-82)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/turns/test_efficiency_turns.py",
+        "what": "efficiency.py effort gives every role at every effort level its runs, median tokens, median and largest turns, agents capped or unfinished and check or review rounds that failed; a step written before the measure counts as not recorded (L-83)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/wiring/test_agent_definitions.py",
+        "what": "TKT-7 states the protocol that changes an effort level: one role at a time, on a feature/harness-* branch, for a stated number of tickets, compared with efficiency.py effort and recorded (L-83)"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/reports/efficiency.py",
+        "what": "effort compares every role at every effort level over the phases given, the figures TKT-7 changes a level on (L-83)"
       }
     ],
     "TKT-8": [
@@ -592,13 +612,18 @@
         "kind": "test",
         "path": "tests/harness/tickets/test_groups.py",
         "what": "a ticket-plan or ticket-run started by its script path counts as live: watch shows the plan being written and keeps going, and the ticket at its gate holds its area (L-74)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_turns.py",
+        "what": "the watch shows 🧱 capped at N turns for an agent that ended without its result at its file's maxTurns, and failed below it; an agent without a file is never capped (L-81)"
       }
     ],
     "TKT-10": [
       {
         "kind": "script",
         "path": ".claude/scripts/reports/progress.py",
-        "what": "timings and tokens written into PROGRESS.md"
+        "what": "timings and tokens written into PROGRESS.md, each step with its effort level (from its transcript, else its agent file) and its turns (L-81)"
       },
       {
         "kind": "workflow",
@@ -639,6 +664,11 @@
         "kind": "test",
         "path": "tests/harness/progress/records/test_progress_timings_file.py",
         "what": "progress.py timings --write --file writes the timings into the file given, never the main checkout's"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/test_progress_turns.py",
+        "what": "each step of the timings records its effort level and its turns; a step that ended without its result at its file's maxTurns shows 🧱 capped at N turns, below it ❌ ended without its result; a verifier whose checks failed or a reviewer that asked for changes shows 🔁 (L-81)"
       }
     ],
     "TKT-11": [
@@ -1568,7 +1598,7 @@
       {
         "kind": "script",
         "path": ".claude/scripts/reports/efficiency.py",
-        "what": "collect gathers a phase's facts from the repository (and GitHub when known); check prints every report with a section missing, out of order, without a lever, a lever without a priority or a placeholder left, and the missing report of every done phase"
+        "what": "collect gathers a phase's facts from the repository (and GitHub when known); check prints every report with a section missing, out of order, without a lever, a lever without a priority or a placeholder left, and the missing report of every done phase; collect gives each kind of agent its turns and its agents capped (L-81)"
       },
       {
         "kind": "script",
@@ -1629,6 +1659,11 @@
         "kind": "test",
         "path": "tests/harness/roadmap_gantt/test_roadmap_gantt_calibrate.py",
         "what": "calibrate sets the agent hours of each size from a finished phase: the median with enough tickets, else the phase's ratio (LV-P0-14)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/efficiency/turns/test_efficiency_turns.py",
+        "what": "collect gives each kind of agent and each ticket its median and largest turns and its agents capped at their maxTurns, from the turns the timings record (L-81)"
       }
     ],
     "TKT-31": [
