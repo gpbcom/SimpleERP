@@ -88,6 +88,7 @@ happened, so that each problem is closed once and never met twice
 | [L-86](#l-86) | 2026-12-09 | a ticket planned again showed as approved, and the watch ended during its planning | 🟢 Closed |
 | [L-87](#l-87) | 2026-12-10 | A service's image was never started outside its tests | 🟢 Closed |
 | [L-88](#l-88) | 2026-12-10 | Tasks that block each other were retried until the run stopped | 🟢 Closed |
+| [L-89](#l-89) | 2026-12-10 | A file at the repository root had no owner, and the run stopped for a plan change | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1012,4 +1013,17 @@ happened, so that each problem is closed once and never met twice
   The report shows a ⛔ deadlocked line for tasks that block each other, and ⚠️ for an agent whose transcript ended on
   its result that the journal has not recorded for 3 minutes.
 - **Test:** `tests/harness/workflows/blockers/cycles/test_blocked_cycles.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-89"></a>L-89: A file at the repository root had no owner, and the run stopped for a plan change
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53
+- **What happened:** On 2026-12-10 K47 was blocked by pyproject.toml, which K42 owned in the approved plan. The run said
+  no task of the plan owned it and stopped for a plan change.
+- **Cause:** pathsOf in ticket-run.js kept only names with a '/', so a file at the repository root (pyproject.toml,
+  uv.lock) never reached its owner.
+- **Fix:** pathsOf keeps a bare name that a task of the plan owns (isRootFileOfPlan); a root file no task owns still
+  stops the run.
+- **Test:** `tests/harness/workflows/blockers/owners/test_root_file_owners.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
