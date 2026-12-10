@@ -20,8 +20,9 @@
 > **Status:** built by [T0.11](../../../docs/tickets/T0.11/TICKET.md), the client only. The **metering server** that
 > holds the budgets and answers the four routes is not built here: the tests use a stand-in server. The budgets, their
 > thresholds and their screens belong to [F22](../../../docs/specs/02-functional/f22-unified-cost-management/README.md),
-> and the list of legal duties comes from the country pack, which this library never reads. T1.50 adds the `INFO`
-> log of each route and the `X-Request-ID` header, as [D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md).
+> and the list of legal duties comes from the country pack, which this library never reads. T1.54 moves the usage
+> events to the PostgreSQL outbox, as [D593](../../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md).
+> T1.50 adds the `INFO` log of each route and the `X-Request-ID` header, as [D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md).
 
 ## 📑 Table of contents
 
@@ -100,7 +101,10 @@ One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_c
    logged, and the call still returns its result and still writes its event.
 6. **Emit.** [`UsageEventWriter`](src/erp_metering/storage/usage_event/usage_event_writer.py) wraps the
    [`UsageEvent`](../../models/src/erp_models/events/usage.py) in an `EventEnvelope` of type `metering.usage` and adds
-   it to the [outbox](../outbox/README.md) in its own transaction. Only identifiers are logged, never the cost.
+   it to the [outbox](../outbox/README.md) in its own transaction, in the table `outbox_event` of the service's schema.
+   The write runs in a worker thread, so the event loop is never blocked. An event that cannot be written raises
+   [`SEMeteringUsageEventNotWrittenError`](../../models/src/erp_models/exceptions/errors/metering_errors.py). Only
+   identifiers are logged, never the cost.
 
 The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/metering_server/metering_server.py), an
 `httpx` client for the four routes. When a request is bound in the log context, its id goes to the metering server in
@@ -122,10 +126,9 @@ outcomes are logged, never a cost.
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the code of this folder, its tests left
 out: each node is a module, a class, a function or a method, each colour a community of code that works together, and
-a dashed edge a link graphify inferred rather than read. Its most connected nodes are `MeteringServerRepository`, `MeteringClient` and `UsageEventWriter`. Its other nodes are `PaidCall` and its exception base
-`SEInvalidPaidCallException`, `MeteringServerRepository`, `UsageEvent`, `MeteringClient`, `SEMeteringError`,
-`Settlement` and `UsageEventWriter`. Most of the graph is Pydantic models and their field exceptions. The
-[graph report](.graphify/GRAPH_REPORT.md) lists its communities.
+a dashed edge a link graphify inferred rather than read. Its most connected nodes are `MeteringServerRepository` (12 edges), `MeteringClient` (10 edges) and
+`UsageEventWriter` (8 edges). Most of the other nodes are methods of these three classes and the Pydantic models they
+use. The [graph report](.graphify/GRAPH_REPORT.md) lists its communities.
 
 ```bash
 python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/metering
@@ -167,8 +170,12 @@ the estimated cost and the `legal_duty` flag. The reservation and settlement ids
 ## ✅ Testing
 
 ```bash
-uv run --package erp-metering pytest backend/shared/metering/tests -n 2
+uv run --all-packages pytest backend/shared/metering/tests -n 2
 ```
+
+The outbox of the tests is a real PostgreSQL server. [`OutboxDatabase`](../outbox/tests/outbox_database/outbox_database.py)
+starts it with Docker, from the image pinned in [`infra/compose/compose.yaml`](../../../infra/compose/compose.yaml), and
+the tests fail when it cannot start.
 
 The tests run against a real HTTP server on `127.0.0.1` with its budget held in memory, in
 [`tests/stand_in/`](tests/stand_in/). The flows are in

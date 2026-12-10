@@ -83,8 +83,9 @@ logs. Its models (`PostgresServerConfig`, `PostgresConnection`, `StandInRoute`, 
 
 - `StandInServer` (`erp_testing.stand_in`): a local HTTP stand-in. A route with no configured answer answers a valid
   empty value of its real model, `[]` for a list (TEST-2).
-- `PostgresTestServer` (`erp_testing.postgres`): a PostgreSQL started once per session from the local PostgreSQL
-  binaries. The tests that need it are skipped, with the reason, where those binaries are missing.
+- `PostgresContainer` (`erp_testing.postgres`): a PostgreSQL started once per session with Docker, from the image that
+  `infra/compose/compose.yaml` pins, on a laptop as in the CI. The tests that need it fail, and are never skipped, when
+  Docker cannot start it.
 - `SyntheticCompanyContext` (`erp_testing.context`): a company context for a synthetic company and user, built on the
   context library of `backend/shared/context`.
 - `LogCapture` (`erp_testing.logs`): captures what a test's code logs, so that a test can assert on it.
@@ -106,7 +107,7 @@ def pytest_configure(config):
 ```mermaid
 flowchart LR
     stand_in_server["stand_in_server"] --> StandInServer["StandInServer"]
-    postgres_server["postgres_server"] --> PostgresTestServer["PostgresTestServer"]
+    postgres_server["postgres_server"] --> PostgresContainer["PostgresContainer"]
     synthetic_catalog["synthetic_catalog"] --> CompanyBuilder["CompanyBuilder"]
     company_builder["company_builder"] --> CompanyBuilder
     user_builder["user_builder"] --> UserBuilder["UserBuilder"]
