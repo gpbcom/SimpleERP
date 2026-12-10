@@ -1876,6 +1876,28 @@
         "path": ".claude/agents/reviewer.md",
         "what": "reads a harness change against AGENT.md, Harness code"
       }
+    ],
+    "TKT-34": [
+      {
+        "kind": "script",
+        "path": ".claude/skills/ticket/scripts/check_plan.py",
+        "what": "a plan that changes an image or a chart has a task that owns infra/compose/compose.yaml, or says why Compose needs no change, and no plan adds another Compose file"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/check_plan/test_check_plan_compose.py",
+        "what": "the Compose check of the plan"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/planner.md",
+        "what": "plans the Compose side of every image and chart the ticket changes"
+      },
+      {
+        "kind": "agent",
+        "path": ".claude/agents/reviewer.md",
+        "what": "the ticket's work starts with Compose, with the variables, users and secrets of its chart"
+      }
     ]
   }
 }

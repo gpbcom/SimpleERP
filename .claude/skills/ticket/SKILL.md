@@ -107,7 +107,7 @@ approved brief or check is approved again and recorded in 📝 Events before the
 | Script | Usage | What it checks |
 | --- | --- | --- |
 | `scripts/check_ticket.py` | `python3 .claude/skills/ticket/scripts/check_ticket.py <ID>` | `TICKET.md` against the template and `docs/specs/`: IDs, links, sections, screens (TKT-21) |
-| `scripts/check_plan.py` | `python3 .claude/skills/ticket/scripts/check_plan.py <ID> [--min-parallel N]` | The task graph of `PLAN.md`: ids, agents, dependencies, files, waves, the Playwright task of the screens (TKT-21) |
+| `scripts/check_plan.py` | `python3 .claude/skills/ticket/scripts/check_plan.py <ID> [--min-parallel N]` | The task graph of `PLAN.md`: ids, agents, dependencies, files, waves, the Playwright task of the screens (TKT-21), the Compose side of images and charts (TKT-34) |
 | `scripts/check_plan_paths.py` | `python3 .claude/skills/ticket/scripts/check_plan_paths.py <ID>` | At the run gate only: every path the approved plan reads as existing is in the tree or made by one of its tasks (TKT-3) |
 | `scripts/spec_ids.py` | `python3 .claude/skills/ticket/scripts/spec_ids.py <ID>...` | Prints the page of each specification ID, or `unknown` |
 | `.claude/scripts/tickets/checks.py` | `python3 .claude/scripts/tickets/checks.py --ticket <ID> [--base develop]` | Every applicable check of the code and the specifications, with the verdict in JSON |

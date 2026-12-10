@@ -63,6 +63,11 @@ by turn 70 and return the graph: a planner that runs out of turns returns nothin
   `frontend/<app>/e2e/`: one test per screen state the screen page and its HTML mock-ups
   (`docs/specs/04-ux/mockups/src/fNN-*/states/s-fNN-MM-*.html`) show. The `frontend-implementer` tasks depend on it.
   `check_plan.py` refuses a plan without it.
+- **Docker Compose (TKT-34, D595):** what the ticket delivers also runs locally. When a task changes a `Dockerfile` of
+  `backend/` or `frontend/`, or a chart of `infra/helm/charts/`, a task owns `infra/compose/compose.yaml`, the one Compose
+  file, and gives its profile the same variables, users and secrets, with its tests in `tests/infra/compose/`. When
+  Compose needs no change, write the assumption `No Compose change: <why>`. Never plan another Compose file or an
+  overlay: a new configuration is a profile. `check_plan.py` refuses a plan without it.
 - Record any assumption the specifications do not settle (TKT-8).
 
 ## In the agent team (FL-F25-08)

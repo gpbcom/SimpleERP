@@ -406,10 +406,7 @@ Every field has a `Field(description=...)` and a `@field_validator` raising its 
   made by hand are the model's validators, which FastAPI runs before the endpoint.
 - **A repository's record is a model of `records/<domain>/`** (D590), never a dictionary.
 - **A free-form JSON document is a named `RootModel`** (D590), whose `root` is the dictionary, with a `root`
-  description and a validator, and without `extra="forbid"`, which Pydantic refuses on a `RootModel`. The placements of
-  T1.51 are `configuration/raw.py`, `configuration/platform/logger.py`, `outputs/contract/document.py`,
-  `records/copy/company/source.py`, `schema/requests/assistant/tool_arguments.py`, and `schema/responses/agent/card.py`
-  and `schema/responses/agent/input_schema.py`.
+  description and a validator, and without `extra="forbid"`, which Pydantic refuses on a `RootModel`.
 
 ## Data and enums
 

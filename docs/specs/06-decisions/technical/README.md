@@ -58,3 +58,4 @@ The decisions of this theme, in number order.
 | 📜 | D592 | [The caller comes from a verified token, never from a header](d592-caller-from-a-verified-token-never-a-header.md) | ✅ |
 | 📜 | D593 | [Data is stored in PostgreSQL, never in files](d593-data-in-postgresql-never-in-files.md) | ✅ |
 | 📜 | D594 | [Every operation an entity supports has its route, and customer data can be deleted](d594-every-supported-operation-has-its-route.md) | ✅ |
+| 📜 | D595 | [Everything runs locally with Docker Compose, from one file with profiles](d595-everything-runs-locally-from-one-compose-file.md) | ✅ |

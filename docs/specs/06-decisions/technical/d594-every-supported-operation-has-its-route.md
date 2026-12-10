@@ -93,4 +93,5 @@ and API layers, and approving the ticket of the gaps and the fix of the budget n
 
 ---
 
-⬅️ [D593 Data is stored in PostgreSQL, never in files](d593-data-in-postgresql-never-in-files.md) · ⬆️ [Up](README.md)
+⬅️ [D593 Data is stored in PostgreSQL, never in files](d593-data-in-postgresql-never-in-files.md) · ⬆️ [Up](README.md) ·
+➡️ [D595 Everything runs locally with Docker Compose, from one file with profiles](d595-everything-runs-locally-from-one-compose-file.md)
