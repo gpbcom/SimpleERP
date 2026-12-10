@@ -17,9 +17,13 @@ connectors, and the legal pages, covering everything the benchmark offers
 
 ## Scope
 
-- **Website:** pages from blocks, themes, AI configurator and texts, forms, menus, content by visitor.
-- **Catalogue:** categories, variants, ribbons, filters, comparison, wishlist, cross-selling, stock and back-in-stock
-  alerts.
+- **Website:** the one website editor of SimpleERP, for self-hosted and hosted companies: pages from blocks, themes with
+  the blocks each defines, AI configurator and texts, forms, menus, pages built from the company's data, the contact and
+  legal pages, a blog fed by F5 posts, redirects, search basics, languages. In the hosted edition F18 reuses it through
+  the public API and adds only the domain, DNS, certificates, mailboxes, publication checks, backups and uptime
+  ([D599](../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2).
+- **Catalogue:** the shop's own tree of categories, apart from the stock categories, variants, ribbons, filters,
+  comparison, wishlist, cross-selling, stock and back-in-stock alerts.
 - **Prices:** pricelists by country, customer or currency, promotions and codes, loyalty, gift cards, e-wallet, B2B or
   B2C tax display.
 - **Checkout:** guest or account, addresses, delivery and pickup, terms, the order button, express checkout, payments

@@ -26,6 +26,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F2-L12 Spreadsheets](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l12-spreadsheets.md) | No-code configuration | All | UC-F2-12 |
 | [S-F2-L13 Documents](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l13-documents.md) | No-code configuration | Open: ToSort, ToValidate | UC-F2-13 |
 | [S-F2-L31 Bulk operations](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l31-bulk-operations.md) | No-code configuration | Mine: run by | UC-F2-32 |
+| [S-F2-L35 Document folders](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l35-document-folders.md) | No-code configuration | All | UC-F2-13, UC-F2-36 |
 | [S-F3-L01 Conversations](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l01-conversations.md) | Assistant | Mine: owner | UC-F3-01, UC-F3-08, UC-F15-01 |
 | [S-F3-L02 Assistant answers](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l02-assistant-answers.md) | Assistant | All | UC-F3-01, UC-F3-02, UC-F3-04, UC-F3-16 |
 | [S-F3-L04 Assistant change batches](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l04-assistant-change-batches.md) | Assistant | Mine: user | UC-F3-03 |
@@ -57,6 +58,8 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F6-L22 Formal notices](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l22-formal-notices.md) | Customers and sales | All | UC-F6-08 |
 | [S-F6-L24 Company identifiers](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l24-company-identifiers.md) | Customers and sales | All | UC-F6-28, UC-F6-30, UC-F8-38, UC-SC07-24 |
 | [S-F6-L26 Solvency reports](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l26-solvency-reports.md) | Customers and sales | All | UC-F6-30 |
+| [S-F6-L28 Reminder profiles](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l28-reminder-profiles.md) | Customers and sales | All | UC-F6-08 |
+| [S-F6-L29 Direct debit mandates](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l29-direct-debit-mandates.md) | Customers and sales | All | UC-F6-32, UC-F6-10, UC-F8-05 |
 | [S-F7-L01 Supplier records](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l01-supplier-records.md) | Purchasing and stock | All | UC-F7-18 |
 | [S-F7-L03 Purchase orders](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l03-purchase-orders.md) | Purchasing and stock | All | UC-F7-04 |
 | [S-F7-L05 Supplier invoices](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l05-supplier-invoices.md) | Purchasing and stock | All | UC-F7-04, UC-F7-24 |
@@ -66,6 +69,8 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F7-L18 Eco-contribution scales](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l18-eco-contribution-scales.md) | Purchasing and stock | All | UC-F7-22 |
 | [S-F7-L20 Emission factors](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l20-emission-factors.md) | Purchasing and stock | All | UC-F7-24, UC-F8-28 |
 | [S-F7-L24 Periodic counts](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l24-periodic-counts.md) | Purchasing and stock | All | UC-F7-27 |
+| [S-F7-L29 Stock moves](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l29-stock-moves.md) | Purchasing and stock | All | UC-F7-03 |
+| [S-F7-L30 Item categories](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l30-item-categories.md) | Purchasing and stock | All | UC-F7-09 |
 | [S-F8-L01 Accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l01-accounts.md) | Accounting | All | UC-F8-01, UC-F8-11 |
 | [S-F8-L02 Journals](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l02-journals.md) | Accounting | All | UC-F8-01, UC-F8-14 |
 | [S-F8-L03 Journal entries](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l03-journal-entries.md) | Accounting | All | UC-F8-02, UC-F8-14, UC-F8-03, UC-F8-11 and more |
@@ -103,6 +108,10 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F8-L40 Audit requests](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l40-audit-requests.md) | Accounting | All | UC-F8-36 |
 | [S-F8-L41 Leases](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l41-leases.md) | Accounting | All | UC-F8-37 |
 | [S-F8-L42 Peppol participants](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l42-peppol-participants.md) | Accounting | All | UC-F8-38 |
+| [S-F8-L44 Bank accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l44-bank-accounts.md) | Accounting | All | UC-F8-06, UC-F8-21, UC-F8-31 |
+| [S-F8-L45 Sharing consents](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l45-sharing-consents.md) | Accounting | All | UC-F8-41 |
+| [S-F8-L46 Received balances](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l46-received-balances.md) | Accounting | All | UC-F8-41 |
+| [S-F8-L47 Analytic accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l47-analytic-accounts.md) | Accounting | All | UC-F8-09, UC-F8-22 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | Mine: manager | UC-F3-08 |
 | [S-F9-L26 Rounds](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l26-rounds.md) | HR and projects | Mine: person | UC-SC04-11 |
 | [S-F10-L02 Till sessions](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l02-till-sessions.md) | Point of sale (plugin) | Open: Open, Closing, Posted | UC-F10-23 |
@@ -145,7 +154,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F19-L12 Feature refunds](../../../02-functional/f19-feature-factory/screens/00-lists/s-f19-l12-feature-refunds.md) | Feature factory (hosted edition) | All | UC-F19-19, UC-F19-22 |
 | [S-F19-L15 Factory postings](../../../02-functional/f19-feature-factory/screens/00-lists/s-f19-l15-factory-postings.md) | Feature factory (hosted edition) | All | UC-F19-15, UC-F19-16, UC-F19-25, UC-F19-26 |
 | [S-F19-L16 Feature defects](../../../02-functional/f19-feature-factory/screens/00-lists/s-f19-l16-feature-defects.md) | Feature factory (hosted edition) | All | UC-F19-22 |
-| [S-F20-L12 Support plans](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l12-support-plans.md) | Hosted support assistant (hosted edition) | All | UC-F20-24 |
+| [S-F20-L12 Hosted offers](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l12-support-plans.md) | Hosted support assistant (hosted edition) | All | UC-F20-24 |
 | [S-F20-L16 Service credits](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l16-service-credits.md) | Hosted support assistant (hosted edition) | All | UC-F20-24 |
 | [S-F21-L15 Opening balance checks](../../../02-functional/f21-onboarding-and-modules/screens/00-lists/s-f21-l15-opening-balance-checks.md) | Onboarding and module activation | All | UC-F21-22 |
 | [S-F21-L21 Parallel runs](../../../02-functional/f21-onboarding-and-modules/screens/00-lists/s-f21-l21-parallel-runs.md) | Onboarding and module activation | All | UC-F21-28 |

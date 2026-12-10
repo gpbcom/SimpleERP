@@ -17,6 +17,16 @@
 | A payment received or failed | accounting | at once |
 | A reminder or formal notice sent | accounting | daily digest |
 | A subscription to renew | sales person, customer | 30 days before |
+| A direct debit mandate to sign | customer | at once |
+| A direct debit rejected or a mandate suspended | accounting | at once |
+| A direct debit mandate to sign | customer | at once |
+| A direct debit rejected or a mandate suspended | accounting | at once |
+| A direct debit mandate to sign | customer | at once |
+| A direct debit rejected or a mandate suspended | accounting | at once |
+| A direct debit mandate to sign | customer | at once |
+| A direct debit rejected or a mandate suspended | accounting | at once |
+| A direct debit mandate to sign | customer | at once |
+| A direct debit rejected or a mandate suspended | accounting | at once |
 
 ## Channels
 

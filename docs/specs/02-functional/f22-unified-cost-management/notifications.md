@@ -14,7 +14,8 @@
 | A legal duty overran a budget | owner | at once |
 | Anomaly | administrator | at once (BR-F22-13) |
 | Invoice gap | accounting | on matching |
-| Hosted quota at 80 % | owner | once per month |
+| Hosted quota at 80 % (AI tokens, connector calls, scraped pages, storage) | owner | once per month and kind |
+| Hosted quota at 100 % (the same kinds) | owner | once per month and kind; storage is never refused (BR-F22-09) |
 
 ## Channels
 

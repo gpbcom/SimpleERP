@@ -10,6 +10,8 @@
 | Action | Owner (U13) | Administrator (U07) | Maintainer (U47) | Hosting engineer (U48) | DevOps agents |
 |---|---|---|---|---|---|
 | Report, request, follow | ✅ | ✅ | read | read | - |
+| Read the public roadmap, the changelog and the declined requests | ✅ | ✅ | ✅ | ✅ | - |
+| Vote on a declined request, follow a roadmap item | ✅ | ✅ | - | - | - |
 | File USER features and tickets | - | - | ✅ | ✅ | ✅ |
 | Read the customer's masked copy | - | - | - | ✅ | read-only, masked |
 | Branches, pull requests, issues | - | - | ✅ | - | ✅ |
@@ -27,6 +29,9 @@ engineer integrates and opens draft pull requests; no role merges, deploys, sets
 
 ## Record rules
 
+- Anyone reads the public roadmap, the changelog and the declined requests without signing in, since they hold no
+  customer data. Voting and following need a signed-in account
+  ([BR-F25-31](business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md), D599 point 5).
 - A customer sees only its own requests.
 - Agents never reach another customer's namespace (BR-F25-04).
 

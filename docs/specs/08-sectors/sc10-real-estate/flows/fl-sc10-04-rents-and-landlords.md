@@ -57,7 +57,7 @@ See each use case.
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-SC10-09 Rent call](../data/e-sc10-09-rent-call.md) | Recorded | 1 [S-SC10-08](../screens/04-rents-and-landlords/s-sc10-08-rents.md); 5 [S-SC10-14](../screens/04-rents-and-landlords/s-sc10-14-unpaid-rents.md) | Rent calls |
-| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 | [E-SC10-10 Charge settlement](../data/e-sc10-10-charge-settlement.md) | Active | 3 [S-SC10-11](../screens/04-rents-and-landlords/s-sc10-11-charges.md) | Charge settlements |
 | [E-SC10-11 Landlord statement](../data/e-sc10-11-landlord-statement.md) | Active | 4 [S-SC10-12](../screens/04-rents-and-landlords/s-sc10-12-landlord-statements.md) | Landlord statements |
 | [E-F8-17 Client money ledger](../../../02-functional/f08-accounting/data/e-f08-17-client-money-ledger.md) | Open, Closed | 4 [S-SC10-12](../screens/04-rents-and-landlords/s-sc10-12-landlord-statements.md) | Client money ledgers |

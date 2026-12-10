@@ -13,11 +13,11 @@
 - **Every signal is tagged** with the service, the company (as an opaque id) and the request; personal data and secrets
   are masked at collection ([observability design](../../technical/operations/observability.md)).
 - **Service level objectives with error budgets**, per user journey (sign-in, invoicing, till, assistant); alerts on the
-  symptoms users feel, routed to on-call; targets per hosted plan, for example 99.9 % monthly availability for
-  business plans ([D416](../06-decisions/technical/d416-observability-design.md),
-  [observability design](../../technical/operations/observability.md)). Every technical capability's operations page
-  names its logs, metrics and traces with SLOs, for example
-  [T2 Operations](../03-technical/t02-identity-and-access/operations.md) and
+  symptoms users feel, routed to on-call; the target of the hosted edition is 99.5 % available each month, planned
+  maintenance excluded ([Availability](availability.md), D599 point 10)
+  ([D416](../06-decisions/technical/d416-observability-design.md), [observability
+  design](../../technical/operations/observability.md)). Every technical capability's operations page names its logs,
+  metrics and traces with SLOs, for example [T2 Operations](../03-technical/t02-identity-and-access/operations.md) and
   [T7 Operations](../03-technical/t07-ai-providers-and-models/operations.md).
 - **What customers see** ([D416](../06-decisions/technical/d416-observability-design.md)): a public status page for the
   hosted edition ([UC-F20-10](../02-functional/f20-hosted-support-assistant/use-cases/03-incidents/uc-f20-10-handle-a-wide-incident-with-a-status-page.md),

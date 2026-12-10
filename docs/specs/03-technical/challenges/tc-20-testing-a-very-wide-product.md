@@ -7,7 +7,7 @@
 
 ## Challenge
 
-Prove that 21 capabilities, 16 sectors, 47 personas, 205 country rules, plugins and AI features work together, on the
+Prove that 25 capabilities, 20 sectors, 56 personas, 291 country rules, plugins and AI features work together, on the
 real images, before each release.
 
 ## Raised by

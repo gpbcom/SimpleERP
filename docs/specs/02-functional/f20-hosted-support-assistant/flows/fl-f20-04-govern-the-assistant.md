@@ -8,7 +8,7 @@
 
 ## Summary
 
-Covers UC-F20-16, UC-F20-17, UC-F20-18, UC-F20-19, UC-F20-20.
+Covers UC-F20-16, UC-F20-17, UC-F20-18, UC-F20-19, UC-F20-20, UC-F20-33.
 
 ## Personas
 
@@ -22,7 +22,8 @@ Covers UC-F20-16, UC-F20-17, UC-F20-18, UC-F20-19, UC-F20-20.
 flowchart LR
   A[Rights] --> B[Masking]
   B --> C[Quality]
-  C --> D[Plans and exports]
+  C --> D[Hosted offer and exports]
+  D --> E[New version of the offer]
 ```
 
 ## Sequence diagram
@@ -36,8 +37,9 @@ See each use case.
 | 1 | U07, U48 | [S-F20-16](../screens/04-govern-the-assistant/s-f20-16-quality.md) | [UC-F20-16](../use-cases/04-govern-the-assistant/uc-f20-16-rate-the-help-and-review-quality.md) | Rate the help and review quality |
 | 2 | U48 | [S-F20-17](../screens/04-govern-the-assistant/s-f20-17-assistant-rights.md) | [UC-F20-17](../use-cases/04-govern-the-assistant/uc-f20-17-control-and-audit-the-assistant-s-rights.md) | Control and audit the AI assistant's rights |
 | 3 | U48 | [S-F20-18](../screens/04-govern-the-assistant/s-f20-18-masking.md) | [UC-F20-18](../use-cases/04-govern-the-assistant/uc-f20-18-mask-personal-data-and-secrets.md) | Mask personal data and secrets |
-| 4 | U13 | [S-F20-19](../screens/04-govern-the-assistant/s-f20-19-support-plans.md) | [UC-F20-19](../use-cases/04-govern-the-assistant/uc-f20-19-choose-a-support-plan-and-see-its-times.md) | Choose a support plan and see its times |
+| 4 | U13 | [S-F20-19](../screens/04-govern-the-assistant/s-f20-19-support-plans.md) | [UC-F20-19](../use-cases/04-govern-the-assistant/uc-f20-19-choose-a-support-plan-and-see-its-times.md) | See the hosted offer and its times |
 | 5 | U07 | [S-F20-20](../screens/04-govern-the-assistant/s-f20-20-export.md) | [UC-F20-20](../use-cases/04-govern-the-assistant/uc-f20-20-export-a-support-conversation.md) | Export a support conversation |
+| 6 | U48 | [S-F20-33](../screens/04-govern-the-assistant/s-f20-33-offer-versions.md) | [UC-F20-33](../use-cases/04-govern-the-assistant/uc-f20-33-publish-a-new-version-of-the-hosted-offer.md) | Publish a new version of the hosted offer |
 
 ### Entities and screens
 
@@ -45,7 +47,7 @@ See each use case.
 |---|---|---|---|
 | [E-F20-11 Assistant policy](../data/e-f20-11-assistant-policy.md) | Active | 2 [S-F20-17](../screens/04-govern-the-assistant/s-f20-17-assistant-rights.md); 3 [S-F20-18](../screens/04-govern-the-assistant/s-f20-18-masking.md) | Assistant policies |
 | [E-F20-10 Rating](../data/e-f20-10-rating.md) | Active | 1 [S-F20-16](../screens/04-govern-the-assistant/s-f20-16-quality.md) | Ratings |
-| [E-F20-12 Support plan](../data/e-f20-12-support-plan.md) | Active | 4 [S-F20-19](../screens/04-govern-the-assistant/s-f20-19-support-plans.md) | Support plans |
+| [E-F20-12 Hosted offer](../data/e-f20-12-support-plan.md) | Announced, In force, Ended | 4 [S-F20-19](../screens/04-govern-the-assistant/s-f20-19-support-plans.md); 6 [S-F20-33](../screens/04-govern-the-assistant/s-f20-33-offer-versions.md) | Hosted offers |
 | [E-F20-18 Support conversation export](../data/e-f20-18-support-conversation-export.md) | Active | 5 [S-F20-20](../screens/04-govern-the-assistant/s-f20-20-export.md) | Support conversation exports |
 
 ## Errors
@@ -71,6 +73,9 @@ table; E rows are the error cases.
 | 5 | U07 | desktop | [light](../images/04-govern-the-assistant/u07-administrator/5-export-desktop-light.png) | [dark](../images/04-govern-the-assistant/u07-administrator/5-export-desktop-dark.png) |
 | E1 | U48 | desktop | [light](../images/04-govern-the-assistant/u48-hosting-engineer/e1-unmasked-desktop-light.png) | [dark](../images/04-govern-the-assistant/u48-hosting-engineer/e1-unmasked-desktop-dark.png) |
 | E1 | U48 | phone | [light](../images/04-govern-the-assistant/u48-hosting-engineer/e1-unmasked-phone-light.png) | [dark](../images/04-govern-the-assistant/u48-hosting-engineer/e1-unmasked-phone-dark.png) |
+| 6 | U48 | desktop | [light](../images/04-govern-the-assistant/u48-hosting-engineer/6-offer-versions-desktop-light.png) | [dark](../images/04-govern-the-assistant/u48-hosting-engineer/6-offer-versions-desktop-dark.png) |
+| 6 | U48 | phone | [light](../images/04-govern-the-assistant/u48-hosting-engineer/6-offer-versions-phone-light.png) | [dark](../images/04-govern-the-assistant/u48-hosting-engineer/6-offer-versions-phone-dark.png) |
+| E2 | U48 | desktop | [light](../images/04-govern-the-assistant/u48-hosting-engineer/e2-offer-versions-too-soon-desktop-light.png) | [dark](../images/04-govern-the-assistant/u48-hosting-engineer/e2-offer-versions-too-soon-desktop-dark.png) |
 
 ## Open questions
 

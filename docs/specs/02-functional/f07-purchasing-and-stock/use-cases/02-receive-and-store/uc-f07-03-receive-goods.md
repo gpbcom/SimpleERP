@@ -48,7 +48,7 @@ Warehouses and rules set (UC-F7-13).
 ## Alternative flows
 
 - 1a. 2 or 3 steps: input, quality, stock.
-- 2a. Partial receipt: the rest stays expected.
+- 2a. Partial receipt: the rest stays expected and the order is Partly received.
 - 4a. Cross-docking: straight to delivery.
 
 ## Error flows
@@ -68,6 +68,7 @@ Warehouses and rules set (UC-F7-13).
 - [E-F7-07 Location](../../data/e-f07-07-location.md)
 - [E-F7-10 Lot or serial](../../data/e-f07-10-lot-or-serial.md)
 - [E-F7-22 Delivery note](../../data/e-f07-22-delivery-note.md)
+- [E-F7-29 Stock move](../../data/e-f07-29-stock-move.md): created, one per line received
 
 ## Permissions
 

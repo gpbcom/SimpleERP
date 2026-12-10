@@ -56,7 +56,7 @@ Daily.
 ## Business rules
 
 - [BR-F20-02 Plain words first](../../business-rules/br-f20-02-plain-words-first.md)
-- [BR-F20-11 Response times per support plan](../../business-rules/br-f20-11-response-times-per-plan.md)
+- [BR-F20-11 Response times of the hosted offer](../../business-rules/br-f20-11-response-times-per-plan.md)
 
 ## Entities
 

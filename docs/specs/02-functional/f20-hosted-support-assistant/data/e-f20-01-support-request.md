@@ -13,7 +13,7 @@ A customer's problem.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| company, author, title, status, plan | records | yes | BR-F20-02 | open | Acme, admin, invoices fail, waiting for you | yes | no |
+| company, author, title, status, offer version | records | yes | BR-F20-02 | open | Acme, admin, invoices fail, waiting for you | yes | no |
 
 ## Relations
 

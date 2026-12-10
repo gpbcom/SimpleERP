@@ -14,6 +14,13 @@ dark mode (D120, D121). Errors follow the
 | Light | Dark |
 |---|---|
 | ![The customer disputes an invoice on the portal, light](2-customer-portal-phone-light.png) | ![The customer disputes an invoice on the portal, dark](2-customer-portal-phone-dark.png) |
+
+## 5 Direct debit mandates (phone)
+
+| Light | Dark |
+|---|---|
+| ![Direct debit mandates, light](5-direct-debit-mandates-phone-light.png) | ![Direct debit mandates, dark](5-direct-debit-mandates-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

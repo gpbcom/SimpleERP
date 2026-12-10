@@ -126,6 +126,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-21-targets-and-commissions-e-f06-19-commission-line-approved-phone, light](s-f06-21-targets-and-commissions-e-f06-19-commission-line-approved-phone-light.png) | ![s-f06-21-targets-and-commissions-e-f06-19-commission-line-approved-phone, dark](s-f06-21-targets-and-commissions-e-f06-19-commission-line-approved-phone-dark.png) |
 
+## s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-desktop, light](s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-desktop-light.png) | ![s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-desktop, dark](s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-desktop-dark.png) |
+
+## s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-phone, light](s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-phone-light.png) | ![s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-phone, dark](s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-phone-dark.png) |
+
 ## s-f06-21-targets-and-commissions-e-f06-19-commission-line-paid-desktop
 
 | Light | Dark |

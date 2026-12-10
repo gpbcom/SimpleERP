@@ -21,6 +21,13 @@ persona, in light and dark mode (D120, D121). Errors follow the
 | Light | Dark |
 |---|---|
 | ![Read financial reports, light](2-reports-desktop-light.png) | ![Read financial reports, dark](2-reports-desktop-dark.png) |
+
+## 4 Sharing (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Sharing, light](4-sharing-desktop-light.png) | ![Sharing, dark](4-sharing-desktop-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

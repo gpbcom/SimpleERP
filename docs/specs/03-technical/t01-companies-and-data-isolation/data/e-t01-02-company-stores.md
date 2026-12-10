@@ -7,19 +7,25 @@
 
 ## Purpose
 
-Where a company's data lives.
+Where a company's data lives: its database, its bucket (where every file of the company is, D597), its vector
+collection and its key. One row per company, one column per store.
 
 ## Fields
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| database, bucket, vector collection, key ids | records | yes | REQ-T01-01 | - | acme_db, acme, acme, k-12 | no | no |
+| company | company ([E-T01-01](e-t01-01-company.md)) | yes | one row per company | - | C-12 | no | no |
+| database | text | yes | REQ-T01-01; unique to the company, 1 to 63 characters, letters, digits and underscores | - | acme_db | no | no |
+| bucket | text | yes | REQ-T01-01, [D597](../../../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md); unique to the company: no other row has it, and every `s3_url` of the company names it | - | acme | no | no |
+| vector collection | text | yes | REQ-T01-01; unique to the company | - | acme | no | no |
+| key id | text | yes | names an entry of the secret store, never a secret | - | k-12 | no | no |
 
 The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+One per [E-T01-01 Company](e-t01-01-company.md). No two companies share a database, a bucket or a vector collection. A
+copied or restored company gets its own bucket, and the addresses of its files are rewritten in the same operation.
 
 ## Lifecycle
 

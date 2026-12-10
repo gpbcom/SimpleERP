@@ -78,7 +78,8 @@ Entity states shown (VD-15):
 | E-F6-18 Commission plan and target | Draft | Badge "Draft"; a new record starts here; next: Active (UC-F6-25); fields editable within the role | U02 | `u02-manager/s-f06-21-targets-and-commissions-e-f06-18-commission-plan-and-target-draft-{desktop,phone}-{light,dark}.png` |
 | E-F6-18 Commission plan and target | Active | Badge "Active"; next: Closed (UC-SC11-17); fields editable within the role | U02 | `u02-manager/s-f06-21-targets-and-commissions-e-f06-18-commission-plan-and-target-active-{desktop,phone}-{light,dark}.png` |
 | E-F6-18 Commission plan and target | Closed | Badge "Closed"; final: read-only, no next state; the history shows how it got here | U02 | `u02-manager/s-f06-21-targets-and-commissions-e-f06-18-commission-plan-and-target-closed-{desktop,phone}-{light,dark}.png` |
-| E-F6-19 Commission line | Approved | Badge "Approved"; a new record starts here; next: Paid (UC-F6-25); fields editable within the role | U02 | `u02-manager/s-f06-21-targets-and-commissions-e-f06-19-commission-line-approved-{desktop,phone}-{light,dark}.png` |
+| E-F6-19 Commission line | Computed | Badge "Computed"; a new record starts here; next: Approved (UC-F6-25); fields editable within the role | U02 | `u02-manager/s-f06-21-targets-and-commissions-e-f06-19-commission-line-computed-{desktop,phone}-{light,dark}.png` |
+| E-F6-19 Commission line | Approved | Badge "Approved"; next: Paid (UC-F6-25); fields editable within the role | U02 | `u02-manager/s-f06-21-targets-and-commissions-e-f06-19-commission-line-approved-{desktop,phone}-{light,dark}.png` |
 | E-F6-19 Commission line | Paid | Badge "Paid"; final: read-only, no next state; the history shows how it got here | U02 | `u02-manager/s-f06-21-targets-and-commissions-e-f06-19-commission-line-paid-{desktop,phone}-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces

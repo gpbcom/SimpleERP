@@ -21,7 +21,7 @@ Contacts become leads.
 
 ## Trigger
 
-The builder.
+The website editor of F11 ([S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md)).
 
 ## Frequency
 

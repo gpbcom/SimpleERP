@@ -9,7 +9,9 @@
 ## Statement
 
 A request declined (not planned, or offered to the feature factory) stays in the public list of requests, without any
-company or person name, where hosted customers can vote for it; a request passing 25 votes is studied again.
+company or person name, that anyone reads without signing in, and where signed-in owners and administrators of hosted
+companies can vote for it (one vote per company); a request passing 25 votes is studied again
+([BR-F25-31](br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
 
 ## Why
 
@@ -22,6 +24,8 @@ Customers see what others asked and weigh in (D482).
 | "Export payslips to Silae" declined, 3 votes | passes: public, anonymised |
 | Request showing the requester's company | fails: never |
 | 26 votes reached | passes: studied again by the agents |
+| A visitor with no account opens the list | passes: read, votes shown |
+| The same visitor presses Vote | fails: asked to sign in |
 
 ## Applies to
 

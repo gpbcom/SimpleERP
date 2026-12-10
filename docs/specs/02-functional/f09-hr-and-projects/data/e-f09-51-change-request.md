@@ -33,7 +33,7 @@ erDiagram
   CHANGE_REQUEST }o--o| QUOTE : "is billed by"
 ```
 
-- [E-F9-18 Project and task](e-f09-18-project-and-task.md)
+- [E-F9-18 Project](e-f09-18-project-and-task.md)
 - [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md)
 - [E-F6-03 Quote](../../f06-customers-and-sales/data/e-f06-03-quote.md)
 

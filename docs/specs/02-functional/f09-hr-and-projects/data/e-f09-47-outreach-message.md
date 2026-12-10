@@ -21,7 +21,7 @@ One message of an outreach sequence, sent to a prospect or received from them, w
 | text | text | yes | an approved template, filled in, for what SimpleERP sends | - | Is remote work possible two days a week? | yes | no |
 | planned at | date and time | for what SimpleERP sends | by day 60 | - | 2026-11-10 09:30 | no | no |
 | prepared at, expires at | date and time | in prepared mode, once the message falls due | expires 7 days after its task was created, unless HR clicked Send (D570) | - | 2026-11-10 09:30, 2026-11-17 09:30 | no | no |
-| task | project and task (E-F9-18) | in prepared mode, once the message falls due | the task in the sequence owner's task list, with Send; closed when the message is sent, expires or is cancelled (D570) | - | Send follow-up 1 to Julien R. | yes | no |
+| task | project task (E-F9-58) | in prepared mode, once the message falls due | the task in the sequence owner's task list, with Send; closed when the message is sent, expires or is cancelled (D570) | - | Send follow-up 1 to Julien R. | yes | no |
 | sent or received at | date and time | once sent or received | - | - | 2026-11-12 18:04 | no | no |
 | sent by | HR user or the sequence | once sent | the HR user's click in prepared mode, the sequence in automatic mode (D570) | - | Claire P. | yes | no |
 | provider message ID | text | once sent or received | unique, as Unipile returns it | - | as Unipile returns it | no | no |
@@ -41,7 +41,7 @@ erDiagram
 
 - [E-F9-46 Outreach sequence](e-f09-46-outreach-sequence.md)
 - [E-F9-45 Prospect](e-f09-45-prospect.md)
-- [E-F9-18 Project and task](e-f09-18-project-and-task.md): the task of a prepared message
+- [E-F9-58 Project task](e-f09-58-project-task.md): the task of a prepared message
 
 ## Lifecycle
 

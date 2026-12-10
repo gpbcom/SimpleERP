@@ -11,7 +11,7 @@ One file per screen, with its text wireframe.
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 🗂️ |  | [Views: Purchasing and stock menu](00-lists/README.md) | 27 pages |
+| 🗂️ |  | [Views: Purchasing and stock menu](00-lists/README.md) | 31 pages |
 | 🖥️ |  | [Screens: FL-F7-01 Procure](01-procure/README.md) | 4 pages |
 | 🖥️ |  | [Screens: FL-F7-02 Receive and store](02-receive-and-store/README.md) | 3 pages |
 | 🖥️ |  | [Screens: FL-F7-03 Replenish](03-replenish/README.md) | 3 pages |

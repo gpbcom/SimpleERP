@@ -9,6 +9,9 @@
 
 Covers UC-F18-18, UC-F18-20.
 
+> Since D599 (point 2) the steps whose use case is merged into F11 are done in the website editor of F11, which F18 reuses
+> through the public API; F18 keeps the domain, the publication checks, the backups and the other hosting steps.
+
 ## Personas
 
 - [U07 Administrator](../../../01-users/personas/u07-administrator.md)
@@ -41,7 +44,7 @@ See each use case.
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F18-01 Hosted website](../data/e-f18-01-hosted-website.md) | Live | Shown elsewhere: [S-F18-01 Site builder](../screens/01-build-the-site/s-f18-01-site-builder.md) | Hosted websites |
+| [E-F18-01 Hosted website](../data/e-f18-01-hosted-website.md) | Live | Shown elsewhere: [S-F11-01 Website editor, merged from S-F18-01](../screens/01-build-the-site/s-f18-01-site-builder.md) | Hosted websites |
 | [E-F18-11 Audience figure](../data/e-f18-11-audience-figure.md) | Recorded | 1 [S-F18-18](../screens/05-run-the-site/s-f18-18-audience.md) | Audience figures |
 | [E-F18-12 Uptime event](../data/e-f18-12-uptime-event.md) | Recorded | 2 [S-F18-20](../screens/05-run-the-site/s-f18-20-site-health.md) | Uptime events |
 | [E-F18-07 Domain](../data/e-f18-07-domain.md) | Active | 2 [S-F18-20](../screens/05-run-the-site/s-f18-20-site-health.md) | Domains |

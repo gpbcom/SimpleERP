@@ -54,42 +54,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f06-05-order-e-f06-04-order-done-phone, light](s-f06-05-order-e-f06-04-order-done-phone-light.png) | ![s-f06-05-order-e-f06-04-order-done-phone, dark](s-f06-05-order-e-f06-04-order-done-phone-dark.png) |
 
-## s-f06-06-invoice-e-f06-05-invoice-sent-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f06-06-invoice-e-f06-05-invoice-sent-desktop, light](s-f06-06-invoice-e-f06-05-invoice-sent-desktop-light.png) | ![s-f06-06-invoice-e-f06-05-invoice-sent-desktop, dark](s-f06-06-invoice-e-f06-05-invoice-sent-desktop-dark.png) |
-
-## s-f06-06-invoice-e-f06-05-invoice-sent-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f06-06-invoice-e-f06-05-invoice-sent-phone, light](s-f06-06-invoice-e-f06-05-invoice-sent-phone-light.png) | ![s-f06-06-invoice-e-f06-05-invoice-sent-phone, dark](s-f06-06-invoice-e-f06-05-invoice-sent-phone-dark.png) |
-
-## s-f06-06-invoice-e-f06-05-invoice-received-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f06-06-invoice-e-f06-05-invoice-received-desktop, light](s-f06-06-invoice-e-f06-05-invoice-received-desktop-light.png) | ![s-f06-06-invoice-e-f06-05-invoice-received-desktop, dark](s-f06-06-invoice-e-f06-05-invoice-received-desktop-dark.png) |
-
-## s-f06-06-invoice-e-f06-05-invoice-received-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f06-06-invoice-e-f06-05-invoice-received-phone, light](s-f06-06-invoice-e-f06-05-invoice-received-phone-light.png) | ![s-f06-06-invoice-e-f06-05-invoice-received-phone, dark](s-f06-06-invoice-e-f06-05-invoice-received-phone-dark.png) |
-
-## s-f06-06-invoice-e-f06-05-invoice-refused-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f06-06-invoice-e-f06-05-invoice-refused-desktop, light](s-f06-06-invoice-e-f06-05-invoice-refused-desktop-light.png) | ![s-f06-06-invoice-e-f06-05-invoice-refused-desktop, dark](s-f06-06-invoice-e-f06-05-invoice-refused-desktop-dark.png) |
-
-## s-f06-06-invoice-e-f06-05-invoice-refused-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f06-06-invoice-e-f06-05-invoice-refused-phone, light](s-f06-06-invoice-e-f06-05-invoice-refused-phone-light.png) | ![s-f06-06-invoice-e-f06-05-invoice-refused-phone, dark](s-f06-06-invoice-e-f06-05-invoice-refused-phone-dark.png) |
-
 ## s-f06-06-invoice-e-f06-05-invoice-paid-desktop
 
 | Light | Dark |

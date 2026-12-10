@@ -15,7 +15,7 @@ An announcement of planned maintenance with its window and effect.
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
 | title | text | yes | - | - | Database upgrade | no | no |
-| window | date and times | yes | at least the notice delay ahead | - | 2026-11-22 22:00 to 23:00 | no | no |
+| window | date and times | yes | at least 7 days ahead, on a Sunday from 2:00 to 6:00 Paris time (BR-F20-14) | - | 2026-11-22 02:00 to 03:00 | no | no |
 | effect | text | yes | - | - | service unavailable up to 10 minutes | no | no |
 | customers | list | yes | - | all | 340 | no | no |
 | status | choice | yes | planned, running, done, overrun | planned | done | no | no |
@@ -65,5 +65,5 @@ None.
 
 ---
 
-⬅️ [E-F20-12 Support plan](e-f20-12-support-plan.md) · ⬆️ [Up](README.md) ·
+⬅️ [E-F20-12 Hosted offer](e-f20-12-support-plan.md) · ⬆️ [Up](README.md) ·
 ➡️ [E-F20-14 Upgrade release note](e-f20-14-upgrade-release-note.md)

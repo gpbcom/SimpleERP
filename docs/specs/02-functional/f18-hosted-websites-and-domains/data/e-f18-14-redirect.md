@@ -3,57 +3,48 @@
 
 # 🗃️ E-F18-14 Redirect
 
-**Status:** ✅ specified
+**Status:** ✅ merged into E-F11-31 Redirect (D599)
 
 ## Purpose
 
-A permanent redirect from an address that existed to the page that replaces it.
+Merged into [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The redirect of an old address, with its kind, its hits and its state, for every website. Connecting an existing domain
+stays in F18 ([UC-F18-10](../use-cases/03-domain-and-dns/uc-f18-10-connect-an-existing-domain.md)).
 
 ## Fields
 
-| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
-|---|---|---|---|---|---|---|---|
-| from | path | yes | unique per site | - | /nos-services | no | no |
-| to | path or page | yes | not itself, no loop | home page | /services | no | no |
-| kind | choice | yes | moved, gone | moved | moved | no | no |
-| hits | number | no | counted | 0 | 112 | no | no |
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Relations
 
-```mermaid
-erDiagram
-  SITE ||--o{ REDIRECT : answers
-```
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> Active : UC-F18-10
-  Active --> Removed : owner removes it, UC-F18-22
-  Removed --> [*] : UC-F18-10
-```
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Indexes and search
 
-By from and to.
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Retention
 
-As long as the site.
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Audit
 
-Every creation and change, with who, when, the old and the new value.
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Import and export
 
-CSV import of an old site's addresses.
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Used by
 
-- [UC-F18-22 Redirect the old site's addresses](../use-cases/03-domain-and-dns/uc-f18-22-redirect-the-old-sites-addresses.md)
-- [UC-F18-10 Connect an existing domain](../use-cases/03-domain-and-dns/uc-f18-10-connect-an-existing-domain.md)
+As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Open questions
 

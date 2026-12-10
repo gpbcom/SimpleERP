@@ -77,4 +77,4 @@ None.
 
 ---
 
-⬅️ [E-F7-26 EDI message](e-f07-26-edi-message.md) · ⬆️ [Up](README.md)
+⬅️ [E-F7-26 EDI message](e-f07-26-edi-message.md) · ⬆️ [Up](README.md) · ➡️ [E-F7-28 Warehouse](e-f07-28-warehouse.md)

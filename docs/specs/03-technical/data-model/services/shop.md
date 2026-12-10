@@ -12,9 +12,9 @@ The online shop. Schema `shop`. How to read the columns:
 
 | Entity | Table | Kind | Database | Part of | Refers to | Note |
 |---|---|---|---|---|---|---|
-| [E-F11-01 Website](../../../02-functional/f11-online-shop/data/e-f11-01-website.md) | `website` | record | company | - | - | Distinct from [E-F18-01](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-01-hosted-website.md) hosted website: it holds the shop settings of a site |
-| [E-F11-02 Web page](../../../02-functional/f11-online-shop/data/e-f11-02-web-page.md) | `web_page` | record | company | - | `website` | - |
-| [E-F11-03 Online product](../../../02-functional/f11-online-shop/data/e-f11-03-online-product.md) | `online_product` | record | company | - | `stock.item`, `website` | - |
+| [E-F11-01 Website](../../../02-functional/f11-online-shop/data/e-f11-01-website.md) | `website` | record | company | - | `theme` | The one website of SimpleERP, for every edition. Absorbs [E-F18-01](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-01-hosted-website.md) and [E-F18-18](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-18-search-settings.md) (D599) |
+| [E-F11-02 Web page](../../../02-functional/f11-online-shop/data/e-f11-02-web-page.md) | `web_page` | record | company | - | `website` | Absorbs [E-F18-02](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-02-page.md) and [E-F18-13](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-13-blog-article.md) (D599); an article from an F5 post refers to `marketing.post` |
+| [E-F11-03 Online product](../../../02-functional/f11-online-shop/data/e-f11-03-online-product.md) | `online_product` | record | company | - | `stock.item`, `website` | Its shop categories are links to `shop_category`, apart from the stock categories |
 | [E-F11-04 Cart](../../../02-functional/f11-online-shop/data/e-f11-04-cart.md) | `cart` | record | company | - | `customer_account` | - |
 | [E-F11-05 Checkout](../../../02-functional/f11-online-shop/data/e-f11-05-checkout.md) | `checkout` | document | company | - | `sales.sales_order`, `delivery_method`, `legal_page` | - |
 | [E-F11-06 Payment provider](../../../02-functional/f11-online-shop/data/e-f11-06-payment-provider.md) | `payment_provider` | setting | company | - | `website`, `connectors.credential` | Key is a vault reference, never stored |
@@ -38,6 +38,11 @@ The online shop. Schema `shop`. How to read the columns:
 | [E-F11-24 Donation](../../../02-functional/f11-online-shop/data/e-f11-24-donation.md) | `donation` | record | company | - | `checkout`, `customer_account`, `accounting.dedicated_fund` | - |
 | [E-F11-25 Wishlist](../../../02-functional/f11-online-shop/data/e-f11-25-wishlist.md) | `wishlist` | record | company | - | `customer_account` | - |
 | [E-F11-27 Country price list](../../../02-functional/f11-online-shop/data/e-f11-27-country-price-list.md) | `country_price_list` | setting | company | - | `website`, `accounting.tax_rate`, `delivery_method` | - |
+| [E-F11-28 Theme](../../../02-functional/f11-online-shop/data/e-f11-28-theme.md) | `theme` | record | company | - | `website` | Absorbs [E-F18-03](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-03-identity.md) Identity (D599). The logo is a file of the company's bucket |
+| [E-F11-29 Theme block](../../../02-functional/f11-online-shop/data/e-f11-29-theme-block.md) | `theme_block` | line | company | `theme` | - | The blocks a page can use are those of its theme |
+| [E-F11-30 Menu](../../../02-functional/f11-online-shop/data/e-f11-30-menu.md) | `menu` | record | company | - | `website` | One row per entry: the website, the place and the language are shared by the entries of one menu |
+| [E-F11-31 Redirect](../../../02-functional/f11-online-shop/data/e-f11-31-redirect.md) | `redirect` | line | company | `website` | `web_page` | Absorbs [E-F18-14](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-14-redirect.md) (D599) |
+| [E-F11-32 Shop category](../../../02-functional/f11-online-shop/data/e-f11-32-shop-category.md) | `shop_category` | record | company | - | `website`, `shop_category` | The shop's own tree, apart from the stock categories; a category that holds products is not deleted (BR-F11-31) |
 
 ---
 

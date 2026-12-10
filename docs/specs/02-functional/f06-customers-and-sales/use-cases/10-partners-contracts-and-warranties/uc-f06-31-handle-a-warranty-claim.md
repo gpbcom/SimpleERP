@@ -181,4 +181,5 @@ None.
 
 ---
 
-⬅️ [UC-F6-30 Check a customer's solvency](uc-f06-30-check-a-customers-solvency.md) · ⬆️ [Up](README.md)
+⬅️ [UC-F6-30 Check a customer's solvency](uc-f06-30-check-a-customers-solvency.md) · ⬆️ [Up](README.md) ·
+➡️ [UC-F6-32 Take and keep direct debit mandates](../08-collect-and-settle/uc-f06-32-take-and-keep-direct-debit-mandates.md)

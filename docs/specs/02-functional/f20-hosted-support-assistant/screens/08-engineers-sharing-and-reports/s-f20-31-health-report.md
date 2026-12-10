@@ -25,7 +25,7 @@ Hosted support assistant › Health reports; the monthly email; the owner's home
 +---------------------------------------------------------------------------------------------+
 | Health report: October 2026                         Sent 2026-11-02     Month [Oct 2026 v]       |
 |---------------------------------------------------------------------------------------------|
-| Availability 99.92 % (target 99.9 %) OK      Incidents 1 (42 min)      Slowest report 3.1 s      |
+| Availability 99.92 % (promise 99.5 %) OK      Incidents 1 (42 min)      Slowest report 3.1 s      |
 | Backups: daily, last restore test 2026-10-20 OK       Storage 71 % of the quota                |
 | Support: 6 requests, first answer within target 6 of 6      Credits due: none                |
 | ADVICE: 1 Storage will be full in about 5 months.  2 The sales report is slow on Mondays.     |
@@ -66,7 +66,7 @@ Hosted support assistant › Health reports; the monthly email; the owner's home
 
 ## States
 
-- Normal: the month's figures against the plan's targets, with the advice.
+- Normal: the month's figures against the offer's targets, with the advice.
 - Empty: No report yet: the first one comes on the first working day of next month.
 - Loading: the headings and the table as placeholders; the values follow.
 - Error: the error message pattern ([D122](../../../../06-decisions/ux/d122-error-message-standard.md)); a held report

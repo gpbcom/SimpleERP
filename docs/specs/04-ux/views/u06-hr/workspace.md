@@ -61,7 +61,6 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F9-L11 Appraisals](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l11-appraisals.md) | HR and projects | All | UC-F9-11 |
 | [S-F9-L12 Certifications](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l12-certifications.md) | HR and projects | Needs attention | UC-F9-11, UC-F9-25, UC-F9-38, UC-F9-39 and more |
 | [S-F9-L13 Company vehicles](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l13-company-vehicles.md) | HR and projects | All | UC-F9-12 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Messages to send | UC-F9-41, D570 |
 | [S-F9-L19 Contract templates](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l19-contract-templates.md) | HR and projects | Needs attention | UC-F9-19 |
 | [S-F9-L20 Equality indexes](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l20-equality-indexes.md) | HR and projects | Needs attention | UC-F9-20 |
 | [S-F9-L21 Whistleblowing reports](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l21-whistleblowing-reports.md) | HR and projects | Open: Received, Acknowledged | UC-F9-24 |
@@ -81,6 +80,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F9-L47 Outreach messages](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l47-outreach-messages.md) | HR and projects | Needs attention | UC-F9-41, UC-F9-42 |
 | [S-F9-L49 Positions](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l49-positions.md) | HR and projects | Needs attention | UC-F9-44, UC-F9-45 |
 | [S-F9-L50 Succession plans](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l50-succession-plans.md) | HR and projects | Needs attention | UC-F9-45 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Messages to send | UC-F9-41, UC-F9-42 |
 | [S-F12-L17 Qualification requirements](../../../02-functional/f12-manufacturing/screens/00-lists/s-f12-l17-qualification-requirements.md) | Manufacturing (plugin) | All | UC-F12-22, UC-SC05-13 |
 | [S-F13-L02 Employee pay profiles](../../../02-functional/f13-payroll/screens/00-lists/s-f13-l02-employee-pay-profiles.md) | Payroll (plugin) | All | UC-F13-02, UC-F13-21, UC-F13-22 |
 | [S-F13-L03 Pay inputs](../../../02-functional/f13-payroll/screens/00-lists/s-f13-l03-pay-inputs.md) | Payroll (plugin) | Needs attention | UC-F13-03, UC-F13-14, UC-F13-33 |

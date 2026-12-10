@@ -168,4 +168,4 @@ None.
 ---
 
 ⬅️ [S-F20-L10 Ratings](s-f20-l10-ratings.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F20-L12 Support plans](s-f20-l12-support-plans.md)
+➡️ [S-F20-L12 Hosted offers](s-f20-l12-support-plans.md)

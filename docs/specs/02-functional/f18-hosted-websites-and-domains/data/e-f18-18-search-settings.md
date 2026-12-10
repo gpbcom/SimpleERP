@@ -4,56 +4,48 @@
 
 # 🗃️ E-F18-18 Search settings
 
-**Status:** ✅ specified
+**Status:** ✅ merged into E-F11-01 Website (D599)
 
 ## Purpose
 
-A site's sitemap, titles, descriptions and structured data settings.
+Merged into [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The sitemap, the titles, the descriptions, the structured data and the pages not indexed are fields of the website of
+F11 (BR-F11-33).
 
 ## Fields
 
-| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
-|---|---|---|---|---|---|---|---|
-| site | link | yes | a site | - | restaurant site | no | no |
-| titles, descriptions | text per page | yes | 60 and 160 characters | generated | Winter menu, Bistro Lyon | no | no |
-| structured data | list | yes | organisation, products, hours, job postings | all | organisation, hours | no | no |
-| not indexed | list | no | pages | - | /thank-you | no | no |
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Relations
 
-```mermaid
-erDiagram
-  SITE ||--|| SEARCH_SETTINGS : has
-```
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> Generated : UC-F18-26
-  Generated --> Edited : marketing edits a title, UC-F18-26
-  Edited --> Generated : regenerated at publication, UC-F18-26
-```
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Indexes and search
 
-By site.
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Retention
 
-As long as the site.
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Audit
 
-Every creation and change, with who, when, the old and the new value.
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Import and export
 
-CSV and JSON export through the API (T5); no bulk import.
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Used by
 
-- [UC-F18-26 Set the search-engine basics](../use-cases/06-content-and-search/uc-f18-26-set-the-search-engine-basics.md)
+As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Open questions
 

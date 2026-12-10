@@ -70,7 +70,7 @@ Confirmed by the owner, with a nineteenth use case (D290, D291).
 | 📝 |  | [Use cases: FL-F9-11 Capacity, rounds and partners](11-capacity-rounds-and-partners/README.md) | 4 pages |
 | 📝 |  | [Use cases: FL-F9-12 Schedule customer requests](12-schedule-customer-requests/README.md) | 5 pages |
 | 📝 |  | [Use cases: FL-F9-13 Keep employees' qualifications](13-keep-qualifications/README.md) | 2 pages |
-| 📝 |  | [Use cases: FL-F9-15](15-work-location-headcount-and-learning/README.md) | 5 pages |
+| 📝 |  | [Use cases: FL-F9-15](15-work-location-headcount-and-learning/README.md) | 7 pages |
 
 ---
 

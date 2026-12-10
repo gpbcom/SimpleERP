@@ -13,21 +13,44 @@ Money received or refunded.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| amount | money | yes | - | - | 4,150 EUR | no | no |
+| customer | customer record (E-F6-01) | yes | a customer of the company | - | Durand SA | no | no |
+| direction | received, refund | yes | a refund is a new row, never a change | received | received | no | no |
+| amount | money | yes | more than 0 | - | 4,150 EUR | no | no |
+| received on | date | yes | not in the future | today | 2026-11-12 | no | no |
 | method | card, wallet, SEPA debit, transfer, cheque, cash | yes | - | - | card | no | no |
 | provider reference | text | no | never a card number (BR-F6-02) | - | pi_3Q... | no | no |
-| invoices | invoices | no | matched | - | F-2026-0412 | no | no |
+| mandate | direct debit mandate (E-F6-29) | for a SEPA debit | an Active mandate of the customer (BR-F6-25) | - | RUM-2026-0881 | no | no |
+| bank line | bank line (E-F8-04) | no | the line that shows the money | - | VIR DURAND SA | no | no |
+| allocations | list of invoice and amount | no | each an issued invoice of the customer; the amounts do not exceed the payment | - | F-2026-0412, 4,150 EUR | no | no |
+| unallocated | amount | yes | the payment less its allocations | computed | 0 EUR | no | no |
+| state | Unmatched, Matched, Failed, Reversed | yes | the lifecycle below | Unmatched | Matched | no | no |
 
 ## Relations
 
-As its use cases.
+```mermaid
+erDiagram
+  CUSTOMER_RECORD ||--o{ CUSTOMER_PAYMENT : pays
+  CUSTOMER_PAYMENT ||--o{ PAYMENT_ALLOCATION : allocated_to
+  INVOICE ||--o{ PAYMENT_ALLOCATION : paid_by
+  DIRECT_DEBIT_MANDATE ||--o{ CUSTOMER_PAYMENT : debited_under
+  BANK_LINE ||--o| CUSTOMER_PAYMENT : shows
+```
+
+- [E-F6-01 Customer record](e-f06-01-customer-record.md) and [E-F6-05 Invoice](e-f06-05-invoice.md)
+- [E-F6-29 Direct debit mandate](e-f06-29-direct-debit-mandate.md)
+- [E-F8-04 Bank line](../../f08-accounting/data/e-f08-04-bank-line.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Matched : UC-F6-07
-  [*] --> Refused : UC-F6-09
+  [*] --> Unmatched : a provider status, a transfer or a bank line shows the money, UC-F6-07
+  [*] --> Matched : a refund row is allocated to its credit note, UC-F6-09
+  [*] --> Failed : the card is refused or the debit rejected before it is booked, UC-F6-07
+  Unmatched --> Matched : it is allocated to one or several invoices, UC-F6-07
+  Matched --> Reversed : the bank rejects the debit afterwards, UC-F8-05
+  Failed --> [*] : the customer is told, UC-F6-07
+  Reversed --> [*] : the invoices return to their balance, UC-F8-05
 ```
 
 ## Indexes and search

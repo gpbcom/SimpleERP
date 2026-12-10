@@ -10,6 +10,14 @@
   meeting recordings follow the meetings' retention rule (F4). See
   [D75](../06-decisions/f01-administration/d75-leavers-personal-data.md).
 
+- **The account of a leaver is reduced one year after the person left**
+  ([D599](../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 12,
+  [BR-F1-37](../02-functional/f01-administration/business-rules/br-f01-37-an-account-is-reduced-one-year-after-the-person-left.md)):
+  the e-mail, the preferences and the sign-in history are erased. Only the name stays, on the records the person signed,
+  for as long as the law keeps them. A reduced account cannot be reactivated.
+- **A deleted document stays 30 days in a bin,** then is erased; a GDPR erasure skips the bin, and a document of a legal
+  period (an issued invoice, a payslip) cannot be deleted before that period ends
+  ([D597](../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)).
 - Every entity is kept for the period of its kind, as the retention schedule below says
   ([D446](../06-decisions/security-and-compliance/d446-privacy-specified.md)).
 
@@ -28,6 +36,9 @@ A country rule, where it exists, sets the value; the defaults below apply where 
 | Call recordings, when switched on | Recordings, scorecards (F4, D449) | 6 months at most; analysis reports 1 year at most | [CR-FR-207](../10-country-packs/france/data-protection/cr-fr-207-call-recording-proportionate.md) |
 | Assistant conversations | Conversations (F3) | 12 months unused | [CR-FR-052](../10-country-packs/france/data-protection/cr-fr-052-storage-limitation.md) |
 | Health records | Patient records (SC09) | No period set by law for a private practice; 20 years after the last visit, as advised for health establishments | [CR-FR-131](../10-country-packs/france/health-practice/cr-fr-131-medical-record-access.md), [CR-FR-055](../10-country-packs/france/data-protection/cr-fr-055-health-data-hosting.md) |
+| Account of a leaver | E-mail, preferences, sign-in history (F1) | Until 1 year after the person left, then erased; the name stays on the records signed, as long as the law keeps them | D599 point 12, BR-F1-37 |
+| Deleted documents | The bin (F2) | 30 days, then erased; never for a record inside its legal period | D597 |
+| Provider sessions | Sessions of an IT provider's administrator (F1, T1) | As the audit trail: as long as the records they trace; the administrator's personal data separable | REQ-T01-03, REQ-T03-03 |
 | Audit trail | Audit entries (T3) | as long as the records they trace; personal data separable | REQ-T03-03 |
 | Logs, metrics and traces | Observability (T9) | 13 months | - |
 | Connector runs | Runs (T12) | 13 months | E-T12-04 |
@@ -37,6 +48,8 @@ A country rule, where it exists, sets the value; the defaults below apply where 
 ## Measures
 
 - Each entity's Retention section points to this schedule.
+- **Nightly job:** each night, per company, the accounts of leavers one year gone are reduced, and the bins past 30
+  days are emptied.
 - Deletion jobs run daily per company; what they deleted is counted in the audit trail, never the content.
 - A legal hold suspends deletion for the records it names, with its reason and end.
 

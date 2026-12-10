@@ -52,7 +52,7 @@ See each use case.
 | [E-F24-05 Calendar link](../data/e-f24-05-calendar-link.md) | Active | 3 [S-F24-05](../screens/02-office-suites/s-f24-05-groupware.md) | Calendar links |
 | [E-F4-10 Chat channel](../../f04-meetings/data/e-f04-10-chat-channel.md) | Active | Shown elsewhere: [S-F4-15 Chat](../../f04-meetings/screens/10-benchmark-additions/s-f04-15-chat.md) | Chat channels |
 | [E-F4-01 Meeting](../../f04-meetings/data/e-f04-01-meeting.md) | Planned, Live, Ended, Waiting for review, Checked | Shown elsewhere: [S-F4-01 Meeting](../../f04-meetings/screens/01-record-an-online-meeting/s-f04-01-meeting.md) | Meetings |
-| [E-F9-18 Project and task](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
+| [E-F9-18 Project](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) | New, Planned, Active, Delivered, Done | Shown elsewhere: [S-F9-17 Projects](../../f09-hr-and-projects/screens/06-plan-and-deliver-work/s-f09-17-projects.md) | Project and tasks |
 
 ## Errors
 

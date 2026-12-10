@@ -19,6 +19,8 @@
 | Appraisals | self | ✅ team | ✅ | - | - | - |
 | Shifts | see, swap | ✅ plan | ✅ | - | - | - |
 | Projects | tasks assigned | ✅ | tasks assigned, such as a prepared LinkedIn message (D570) | - | shared parts | - |
+| HR settings: time-off types, approval types, appraisal templates, recruitment stages (UC-F9-48) | choose from the visible values | choose from the visible values | ✅ | - | - | reads |
+| Steps of a project's tasks (UC-F9-49) | move their tasks | ✅ for the projects they manage | - | - | sees the names | - |
 | Fleet, lunch, visitors | request, order | approve | ✅ fleet | ✅ visitors | - | settings |
 
 ## Record rules
@@ -29,7 +31,7 @@
 - LinkedIn prospects and their messages only to the HR user who owns the search, and HR; the administrator sees the
   counts of the caps, never a profile or a message
   ([UC-F9-41](use-cases/02-recruit/uc-f09-41-run-a-linkedin-outreach-sequence.md)). The same holds for the task a
-  prepared message waits as ([E-F9-18](data/e-f09-18-project-and-task.md)).
+  prepared message waits as ([E-F9-58](data/e-f09-58-project-task.md)).
 
 ## Open questions
 

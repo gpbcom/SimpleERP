@@ -86,11 +86,16 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F7-L11 Stock counts](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l11-stock-counts.md) | Purchasing and stock | All | UC-F7-07, UC-F7-11 |
 | [S-F7-L17 Approved catalogues](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l17-approved-catalogues.md) | Purchasing and stock | Open: Active | UC-F7-20 |
 | [S-F7-L21 Demand forecasts](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l21-demand-forecasts.md) | Purchasing and stock | All | UC-F7-21 |
+| [S-F7-L28 Warehouses](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l28-warehouses.md) | Purchasing and stock | All | UC-F7-13 |
+| [S-F7-L29 Stock moves](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l29-stock-moves.md) | Purchasing and stock | All | UC-F7-07 |
+| [S-F7-L30 Item categories](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l30-item-categories.md) | Purchasing and stock | All | UC-F7-13 |
+| [S-F7-L31 Carriers](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l31-carriers.md) | Purchasing and stock | Needs attention | UC-F7-06 |
 | [S-F8-L08 Accounting budgets](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l08-accounting-budgets.md) | Accounting | All | UC-F8-09 |
 | [S-F8-L09 Expense claims](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l09-expense-claims.md) | Accounting | Needs attention | UC-F8-12 |
 | [S-F8-L16 Budget plans](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l16-budget-plans.md) | Accounting | All | UC-F8-19 |
 | [S-F8-L30 Analytic plans](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l30-analytic-plans.md) | Accounting | All | UC-F8-09 |
 | [S-F8-L43 Trips](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l43-trips.md) | Accounting | Needs attention | UC-F8-39 |
+| [S-F8-L47 Analytic accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l47-analytic-accounts.md) | Accounting | All | UC-F8-09 |
 | [S-F9-L01 Employee records](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l01-employee-records.md) | HR and projects | All | UC-F9-02, UC-F9-21, UC-F9-26, UC-F9-38 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | All | UC-F3-08 |
 | [S-F9-L04 Activity plans](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l04-activity-plans.md) | HR and projects | All | UC-F9-02 |
@@ -104,7 +109,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F9-L14 Approval requests](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l14-approval-requests.md) | HR and projects | All | UC-F9-13 |
 | [S-F9-L16 Shifts](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l16-shifts.md) | HR and projects | Needs attention | UC-F9-15 |
 | [S-F9-L17 Timesheet lines](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l17-timesheet-lines.md) | HR and projects | Needs attention | UC-F9-16 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-17, UC-F9-18, UC-F9-29, UC-F9-32 |
+| [S-F9-L18 Projects](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-17, UC-F9-18, UC-F9-29, UC-F9-32 |
 | [S-F9-L22 Training sessions](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l22-training-sessions.md) | HR and projects | Open: Planned, Held | UC-F9-25 |
 | [S-F9-L23 Work accidents](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l23-work-accidents.md) | HR and projects | Open: Active | UC-F9-26 |
 | [S-F9-L25 Resource allocations](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l25-resource-allocations.md) | HR and projects | Open: Planned | UC-F9-29 |
@@ -122,6 +127,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F9-L39 Lunch orders](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l39-lunch-orders.md) | HR and projects | All | UC-F9-13 |
 | [S-F9-L48 Work location days](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l48-work-location-days.md) | HR and projects | Needs attention | UC-F9-43 |
 | [S-F9-L50 Succession plans](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l50-succession-plans.md) | HR and projects | Needs attention | UC-F9-45 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Open | UC-F9-17, UC-F9-18, UC-F9-29, UC-F9-32 and more |
 | [S-F10-L01 Point of sales](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l01-point-of-sales.md) | Point of sale (plugin) | All | UC-F10-01, UC-F10-16, UC-F10-15 |
 | [S-F10-L02 Till sessions](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l02-till-sessions.md) | Point of sale (plugin) | Needs attention | UC-F10-01, UC-F10-20, UC-F10-28 |
 | [S-F10-L03 Point of sale orders](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l03-point-of-sale-orders.md) | Point of sale (plugin) | Needs attention | UC-F10-04, UC-F10-09, UC-F10-20, UC-F10-28 |

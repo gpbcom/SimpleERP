@@ -26,7 +26,7 @@ Support, Notices; the banner in SimpleERP.
 Maintenance notices                            [Plan maintenance] (engineer)
 -------------------------------------------------------------------------------
 Window                       Title               Effect                 State
-2026-11-22 22:00 to 23:00    Database upgrade    up to 10 min down      planned
+2026-11-22 02:00 to 03:00    Database upgrade    up to 10 min down      planned
 -------------------------------------------------------------------------------
 ```
 
@@ -65,7 +65,7 @@ Window                       Title               Effect                 State
 - Empty: "No maintenance planned".
 - Loading: the frame and titles show at once with placeholder rows for the notices; within 1 second (D408) the data
   replaces them, and a longer load shows a progress line saying what loads.
-- Error: a notice too late, refused.
+- Error: a notice less than 7 days ahead, or outside Sunday 2:00 to 6:00 Paris time, refused (BR-F20-14).
 - Read-only: customers read.
 - Offline: The banner last loaded stays visible. Nothing else is queued: D38 keeps only today's schedule, time and
   intervention records offline; a banner says the connection is lost and the actions come back with it.

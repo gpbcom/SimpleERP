@@ -37,10 +37,10 @@ F8 set up for the company.
 
 ## Main flow
 
-1. The accountant connects each bank on bank reconciliation
-   ([S-F8-06](../../screens/03-bank-and-collect/s-f08-06-bank-reconciliation.md)) through the bank aggregator, which
-   covers the main French banks (one named aggregator chosen at T12, with its list of French banks published),
-   or imports statement files.
+1. The accountant adds each bank account of the company (bank, IBAN, ledger account and journal) and connects it on bank
+   reconciliation ([S-F8-06](../../screens/03-bank-and-collect/s-f08-06-bank-reconciliation.md)) through the bank
+   aggregator, which covers the main French banks (one named aggregator chosen at T12, with its list of French banks
+   published), or imports statement files.
 2. New lines arrive daily; models and the AI match them
    ([BR-F8-03](../../business-rules/br-f08-03-every-bank-line-is-reconciled.md)).
 3. Remaining lines are matched or explained by hand.
@@ -63,6 +63,10 @@ F8 set up for the company.
 
 ## Entities
 
+- [E-F8-44 Bank account](../../data/e-f08-44-bank-account.md): created, connected, renewed, closed
+- [E-F8-44 Bank account](../../data/e-f08-44-bank-account.md): created, connected, renewed, closed
+- [E-F8-44 Bank account](../../data/e-f08-44-bank-account.md): created, connected, renewed, closed
+- [E-F8-44 Bank account](../../data/e-f08-44-bank-account.md): created, connected, renewed, closed
 - [E-F8-04 Bank line](../../data/e-f08-04-bank-line.md)
 - [E-F8-05 Reconciliation model](../../data/e-f08-05-reconciliation-model.md)
 

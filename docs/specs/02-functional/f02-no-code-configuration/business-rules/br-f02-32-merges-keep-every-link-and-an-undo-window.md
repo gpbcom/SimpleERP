@@ -49,4 +49,5 @@ None.
 ---
 
 ⬅️ [BR-F2-31 In-place translations ship as packs](br-f02-31-in-place-translations-ship-as-packs.md) ·
-⬆️ [Up](README.md)
+⬆️ [Up](README.md) ·
+➡️ [BR-F2-33 A file stays within the size limits](br-f02-33-a-file-stays-within-the-size-limits.md)

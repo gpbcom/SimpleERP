@@ -33,6 +33,19 @@ dark mode (D120, D121). Errors follow the
 | Light | Dark |
 |---|---|
 | ![Send for e-signature, light](3-e-signature-phone-light.png) | ![Send for e-signature, dark](3-e-signature-phone-dark.png) |
+
+## 36 Bin (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Bin, light](36-bin-desktop-light.png) | ![Bin, dark](36-bin-desktop-dark.png) |
+
+## 36 Bin (phone)
+
+| Light | Dark |
+|---|---|
+| ![Bin, light](36-bin-phone-light.png) | ![Bin, dark](36-bin-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

@@ -50,7 +50,7 @@ and act on many rentals at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Item | item | text | yes |
-| State | state | badge: Booked, PickedUp, Returned, Late | yes |
+| State | state | badge: Booked, Pickedup, Cancelled, Returned, Late | yes |
 | Period | period | date | yes |
 
 Secrets are never a column (VR-4).
@@ -60,7 +60,7 @@ Secrets are never a column (VR-4).
 | Facet | Values | Counted on |
 |---|---|---|
 | Item | each value | the visible rows (D488) |
-| State | Booked, PickedUp, Returned, Late | the visible rows (D488) |
+| State | Booked, Pickedup, Cancelled, Returned, Late | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

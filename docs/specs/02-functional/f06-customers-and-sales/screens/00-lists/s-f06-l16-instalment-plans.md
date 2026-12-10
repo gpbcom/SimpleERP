@@ -61,7 +61,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Proposed, Accepted, Done, Broken, Kept | the visible rows (D488) |
+| State | Proposed, Accepted, Kept, Broken | the visible rows (D488) |
 | Customer | each value | the visible rows (D488) |
 | Invoices | each value | the visible rows (D488) |
 | Status | Proposed, Accepted, Done, Broken, Kept | the visible rows (D488) |

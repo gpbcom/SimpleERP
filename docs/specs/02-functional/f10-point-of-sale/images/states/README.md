@@ -655,6 +655,12 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f10-27-store-reports-offline-phone, light](s-f10-27-store-reports-offline-phone-light.png) | ![s-f10-27-store-reports-offline-phone, dark](s-f10-27-store-reports-offline-phone-dark.png) |
 
+## s-f10-28-online-takeaway-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-28-online-takeaway-empty-desktop, light](s-f10-28-online-takeaway-empty-desktop-light.png) | ![s-f10-28-online-takeaway-empty-desktop, dark](s-f10-28-online-takeaway-empty-desktop-dark.png) |
+
 ## Entity states by persona
 
 - [U02 Manager](u02-manager/README.md)
@@ -675,17 +681,35 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f10-28-online-takeaway-empty-phone, light](s-f10-28-online-takeaway-empty-phone-light.png) | ![s-f10-28-online-takeaway-empty-phone, dark](s-f10-28-online-takeaway-empty-phone-dark.png) |
 
+## s-f10-28-online-takeaway-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-28-online-takeaway-loading-desktop, light](s-f10-28-online-takeaway-loading-desktop-light.png) | ![s-f10-28-online-takeaway-loading-desktop, dark](s-f10-28-online-takeaway-loading-desktop-dark.png) |
+
 ## s-f10-28-online-takeaway-loading-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f10-28-online-takeaway-loading-phone, light](s-f10-28-online-takeaway-loading-phone-light.png) | ![s-f10-28-online-takeaway-loading-phone, dark](s-f10-28-online-takeaway-loading-phone-dark.png) |
 
+## s-f10-28-online-takeaway-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-28-online-takeaway-read-only-desktop, light](s-f10-28-online-takeaway-read-only-desktop-light.png) | ![s-f10-28-online-takeaway-read-only-desktop, dark](s-f10-28-online-takeaway-read-only-desktop-dark.png) |
+
 ## s-f10-28-online-takeaway-read-only-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f10-28-online-takeaway-read-only-phone, light](s-f10-28-online-takeaway-read-only-phone-light.png) | ![s-f10-28-online-takeaway-read-only-phone, dark](s-f10-28-online-takeaway-read-only-phone-dark.png) |
+
+## s-f10-28-online-takeaway-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-28-online-takeaway-offline-desktop, light](s-f10-28-online-takeaway-offline-desktop-light.png) | ![s-f10-28-online-takeaway-offline-desktop, dark](s-f10-28-online-takeaway-offline-desktop-dark.png) |
 
 ## s-f10-28-online-takeaway-offline-phone
 
@@ -699,17 +723,41 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f10-29-tap-to-pay-empty-desktop, light](s-f10-29-tap-to-pay-empty-desktop-light.png) | ![s-f10-29-tap-to-pay-empty-desktop, dark](s-f10-29-tap-to-pay-empty-desktop-dark.png) |
 
+## s-f10-29-tap-to-pay-empty-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f10-29-tap-to-pay-empty-phone, light](s-f10-29-tap-to-pay-empty-phone-light.png) | ![s-f10-29-tap-to-pay-empty-phone, dark](s-f10-29-tap-to-pay-empty-phone-dark.png) |
+
 ## s-f10-29-tap-to-pay-loading-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f10-29-tap-to-pay-loading-desktop, light](s-f10-29-tap-to-pay-loading-desktop-light.png) | ![s-f10-29-tap-to-pay-loading-desktop, dark](s-f10-29-tap-to-pay-loading-desktop-dark.png) |
 
+## s-f10-29-tap-to-pay-loading-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f10-29-tap-to-pay-loading-phone, light](s-f10-29-tap-to-pay-loading-phone-light.png) | ![s-f10-29-tap-to-pay-loading-phone, dark](s-f10-29-tap-to-pay-loading-phone-dark.png) |
+
 ## s-f10-29-tap-to-pay-read-only-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f10-29-tap-to-pay-read-only-desktop, light](s-f10-29-tap-to-pay-read-only-desktop-light.png) | ![s-f10-29-tap-to-pay-read-only-desktop, dark](s-f10-29-tap-to-pay-read-only-desktop-dark.png) |
+
+## s-f10-29-tap-to-pay-read-only-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f10-29-tap-to-pay-read-only-phone, light](s-f10-29-tap-to-pay-read-only-phone-light.png) | ![s-f10-29-tap-to-pay-read-only-phone, dark](s-f10-29-tap-to-pay-read-only-phone-dark.png) |
+
+## s-f10-29-tap-to-pay-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-29-tap-to-pay-offline-desktop, light](s-f10-29-tap-to-pay-offline-desktop-light.png) | ![s-f10-29-tap-to-pay-offline-desktop, dark](s-f10-29-tap-to-pay-offline-desktop-dark.png) |
 
 ## s-f10-29-tap-to-pay-offline-phone
 
@@ -735,6 +783,12 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f10-30-shelf-labels-read-only-desktop, light](s-f10-30-shelf-labels-read-only-desktop-light.png) | ![s-f10-30-shelf-labels-read-only-desktop, dark](s-f10-30-shelf-labels-read-only-desktop-dark.png) |
 
+## s-f10-30-shelf-labels-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-30-shelf-labels-offline-desktop, light](s-f10-30-shelf-labels-offline-desktop-light.png) | ![s-f10-30-shelf-labels-offline-desktop, dark](s-f10-30-shelf-labels-offline-desktop-dark.png) |
+
 ## s-f10-30-shelf-labels-offline-phone
 
 | Light | Dark |
@@ -747,11 +801,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f10-31-layaway-empty-desktop, light](s-f10-31-layaway-empty-desktop-light.png) | ![s-f10-31-layaway-empty-desktop, dark](s-f10-31-layaway-empty-desktop-dark.png) |
 
+## s-f10-31-layaway-empty-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f10-31-layaway-empty-tablet, light](s-f10-31-layaway-empty-tablet-light.png) | ![s-f10-31-layaway-empty-tablet, dark](s-f10-31-layaway-empty-tablet-dark.png) |
+
 ## s-f10-31-layaway-loading-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f10-31-layaway-loading-desktop, light](s-f10-31-layaway-loading-desktop-light.png) | ![s-f10-31-layaway-loading-desktop, dark](s-f10-31-layaway-loading-desktop-dark.png) |
+
+## s-f10-31-layaway-loading-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f10-31-layaway-loading-tablet, light](s-f10-31-layaway-loading-tablet-light.png) | ![s-f10-31-layaway-loading-tablet, dark](s-f10-31-layaway-loading-tablet-dark.png) |
 
 ## s-f10-31-layaway-read-only-desktop
 
@@ -759,11 +825,29 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f10-31-layaway-read-only-desktop, light](s-f10-31-layaway-read-only-desktop-light.png) | ![s-f10-31-layaway-read-only-desktop, dark](s-f10-31-layaway-read-only-desktop-dark.png) |
 
+## s-f10-31-layaway-read-only-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f10-31-layaway-read-only-tablet, light](s-f10-31-layaway-read-only-tablet-light.png) | ![s-f10-31-layaway-read-only-tablet, dark](s-f10-31-layaway-read-only-tablet-dark.png) |
+
+## s-f10-31-layaway-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f10-31-layaway-offline-desktop, light](s-f10-31-layaway-offline-desktop-light.png) | ![s-f10-31-layaway-offline-desktop, dark](s-f10-31-layaway-offline-desktop-dark.png) |
+
 ## s-f10-31-layaway-offline-phone
 
 | Light | Dark |
 |---|---|
 | ![s-f10-31-layaway-offline-phone, light](s-f10-31-layaway-offline-phone-light.png) | ![s-f10-31-layaway-offline-phone, dark](s-f10-31-layaway-offline-phone-dark.png) |
+
+## s-f10-31-layaway-offline-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f10-31-layaway-offline-tablet, light](s-f10-31-layaway-offline-tablet-light.png) | ![s-f10-31-layaway-offline-tablet, dark](s-f10-31-layaway-offline-tablet-dark.png) |
 
 ---
 

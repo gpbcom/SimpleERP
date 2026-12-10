@@ -11,7 +11,7 @@ One file per screen, with its text wireframe.
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 🗂️ |  | [Views: HR and projects menu](00-lists/README.md) | 52 pages |
+| 🗂️ |  | [Views: HR and projects menu](00-lists/README.md) | 53 pages |
 | 🖥️ |  | [Screens: FL-F9-01 People](01-people/README.md) | 5 pages |
 | 🖥️ |  | [Screens: FL-F9-02 Recruit](02-recruit/README.md) | 7 pages |
 | 🖥️ |  | [Screens: FL-F9-03 Time](03-time/README.md) | 3 pages |
@@ -25,7 +25,7 @@ One file per screen, with its text wireframe.
 | 🖥️ |  | [Screens: FL-F9-11 Capacity, rounds and partners](11-capacity-rounds-and-partners/README.md) | 4 pages |
 | 🖥️ |  | [Screens: FL-F9-12 Schedule customer requests](12-schedule-customer-requests/README.md) | 5 pages |
 | 🖥️ |  | [Screens: FL-F9-13 Keep employees' qualifications](13-keep-qualifications/README.md) | 2 pages |
-| 🖥️ |  | [Screens: FL-F9-15](15-work-location-headcount-and-learning/README.md) | 5 pages |
+| 🖥️ |  | [Screens: FL-F9-15](15-work-location-headcount-and-learning/README.md) | 7 pages |
 
 ---
 

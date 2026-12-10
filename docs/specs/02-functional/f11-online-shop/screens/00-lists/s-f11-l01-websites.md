@@ -13,6 +13,7 @@
 | [U12 Marketing and communication](../../../../01-users/personas/u12-marketing.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
 | [U07 Administrator](../../../../01-users/personas/u07-administrator.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
 | [U46 Plugin publisher](../../../../01-users/personas/u46-plugin-publisher.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
+| [U13 Owner](../../../../01-users/personas/u13-owner.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
 
 ## Purpose
 
@@ -26,7 +27,7 @@ and act on many websites at once
 ## Entry points
 
 - **Menu:** Online shop (plugin) › Websites, in the capability's menu (D495).
-- **Workspaces:** 3 persona workspaces embed it, each on its persona's default saved view (D493): see Shown in.
+- **Workspaces:** 4 persona workspaces embed it, each on its persona's default saved view (D493): see Shown in.
 - **Global search:** typing "websites" offers this view.
 - **AI assistant:** "show the websites that need attention" opens it with the filter as editable chips (D486).
 
@@ -56,6 +57,7 @@ and act on many websites at once
 | Domain | domain | text | yes |
 | Checkout | checkout | label | yes |
 | Languages | languages | text | yes |
+| Publication | publication | badge: never published, live | yes |
 
 Secrets are never a column (VR-4).
 
@@ -67,6 +69,7 @@ Secrets are never a column (VR-4).
 | Domain | each value | the visible rows (D488) |
 | Languages | each value | the visible rows (D488) |
 | Checkout | account, guest, both | the visible rows (D488) |
+| Publication | never published, live | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 
@@ -123,6 +126,7 @@ None: no personal data and no secret among its fields.
 
 ## Row opens
 
+This list also serves the hosted websites of F18 (E-F18-01, merged into E-F11-01, and E-F18-18). 
 Open › goes to [S-F11-01 Website editor](../01-build-the-shop/s-f11-01-website-editor.md).
 
 The records also show on: [S-F11-16 SEO and languages](../01-build-the-shop/s-f11-16-seo-and-languages.md).
@@ -161,6 +165,8 @@ Drawn in step S8 (36k) from this page: one row per persona and device for each s
 | Listed, U07, view All | phone | ![Listed, U07, view All, light](../../images/lists/s-f11-l01-websites-u07-administrator-phone-light.png) | ![Listed, U07, view All, dark](../../images/lists/s-f11-l01-websites-u07-administrator-phone-dark.png) |
 | Listed, U46, view All | desktop | ![Listed, U46, view All, light](../../images/lists/s-f11-l01-websites-u46-plugin-publisher-desktop-light.png) | ![Listed, U46, view All, dark](../../images/lists/s-f11-l01-websites-u46-plugin-publisher-desktop-dark.png) |
 | Listed, U46, view All | phone | ![Listed, U46, view All, light](../../images/lists/s-f11-l01-websites-u46-plugin-publisher-phone-light.png) | ![Listed, U46, view All, dark](../../images/lists/s-f11-l01-websites-u46-plugin-publisher-phone-dark.png) |
+| Listed, U13, view All | desktop | ![Listed, U13, view All, light](../../images/lists/s-f11-l01-websites-u13-owner-desktop-light.png) | ![Listed, U13, view All, dark](../../images/lists/s-f11-l01-websites-u13-owner-desktop-dark.png) |
+| Listed, U13, view All | phone | ![Listed, U13, view All, light](../../images/lists/s-f11-l01-websites-u13-owner-phone-light.png) | ![Listed, U13, view All, dark](../../images/lists/s-f11-l01-websites-u13-owner-phone-dark.png) |
 
 ## Components
 
@@ -174,7 +180,7 @@ Drawn in step S8 (36k) from this page: one row per persona and device for each s
 | Where | Pages |
 |---|---|
 | Menu | [Online shop (plugin) › Websites](README.md) |
-| Workspaces | [U12](../../../../04-ux/views/u12-marketing/workspace.md), [U07](../../../../04-ux/views/u07-administrator/workspace.md), [U46](../../../../04-ux/views/u46-plugin-publisher/workspace.md) |
+| Workspaces | [U12](../../../../04-ux/views/u12-marketing/workspace.md), [U07](../../../../04-ux/views/u07-administrator/workspace.md), [U46](../../../../04-ux/views/u46-plugin-publisher/workspace.md), [U13](../../../../04-ux/views/u13-owner/workspace.md) |
 | Flows | [FL-F11-01](../../flows/fl-f11-01-build-the-shop.md) |
 
 ## Open questions

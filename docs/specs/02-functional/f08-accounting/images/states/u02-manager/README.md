@@ -90,6 +90,42 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone-dark.png) |
 
+## s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone-dark.png) |
+
 ## s-f08-38-business-travel-e-f08-43-trip-draft-desktop
 
 | Light | Dark |

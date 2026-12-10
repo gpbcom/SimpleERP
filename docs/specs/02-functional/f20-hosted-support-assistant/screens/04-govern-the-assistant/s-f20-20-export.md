@@ -89,5 +89,6 @@ None.
 
 ---
 
-⬅️ [S-F20-19 Support plans](s-f20-19-support-plans.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F20-21 Maintenance notices](../05-maintenance-and-releases/s-f20-21-maintenance-notices.md)
+⬅️ [S-F20-19 Hosted offers](s-f20-19-support-plans.md) · ⬆️ [Up](README.md) ·
+➡️ [S-F20-21 Maintenance notices](../05-maintenance-and-releases/s-f20-21-maintenance-notices.md) ·
+➡️ [S-F20-33 Offer versions](s-f20-33-offer-versions.md)

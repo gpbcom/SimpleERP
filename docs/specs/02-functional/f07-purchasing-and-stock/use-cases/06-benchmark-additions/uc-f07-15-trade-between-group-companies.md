@@ -30,7 +30,9 @@ Weekly in groups.
 
 ## Preconditions
 
-- Group companies set up in the same install.
+- Group companies set up in the same install, each with its own database; they reach each other through their APIs.
+- Each group company shares its balances with the parent company
+  ([UC-F8-41](../../../f08-accounting/use-cases/05-close-report-and-consolidate/uc-f08-41-share-the-balances-with-the-parent-company.md)).
 
 ## Postconditions
 
@@ -43,7 +45,7 @@ Weekly in groups.
 1. The buyer orders from the sister company ([S-F7-15](../../screens/06-benchmark-additions/s-f07-15-group-trade.md)).
 2. Its sales order is created at the transfer price.
 3. Delivery and invoices mirror on both sides.
-4. Accounting eliminates them in consolidation,
+4. Accounting eliminates them in the parent's consolidation, from the balances the companies share,
    [UC-F8-13](../../../f08-accounting/use-cases/05-close-report-and-consolidate/uc-f08-13-consolidate-the-group.md).
 
 ## Alternative flows

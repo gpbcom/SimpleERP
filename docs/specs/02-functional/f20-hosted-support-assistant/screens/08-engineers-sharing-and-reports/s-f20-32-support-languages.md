@@ -12,7 +12,7 @@
 
 ## Purpose
 
-Choose the support languages of the company and see that each has the plan's times.
+Choose the support languages of the company and see that each has the offer's times.
 
 ## Entry points
 
@@ -22,7 +22,7 @@ Hosted support assistant › Languages; Settings › Languages; a request answer
 
 ```text
 +---------------------------------------------------------------------------------------------+
-| Support languages               Plan: Business     Times: urgent 1 hour, others 1 working day  |
+| Support languages               Offer: version 3      Times: urgent 1 hour, others 1 working day  |
 |---------------------------------------------------------------------------------------------|
 | LANGUAGE   COVERED HOURS         CHOSEN   FIRST ANSWER   RESOLUTION    REQUESTS (30 DAYS)     |
 | French     Mon-Fri 8:00-19:00    [x]      1 h / 1 day    1 day         14                     |
@@ -49,7 +49,7 @@ Hosted support assistant › Languages; Settings › Languages; a request answer
 | Language | supported list | text | no | yes |
 | Covered hours | rota coverage | days and hours | no | yes |
 | Chosen | company support languages | yes, no | by the administrator | yes |
-| First answer and resolution | plan times | hours and days | no | yes |
+| First answer and resolution | the offer's times | hours and days | no | yes |
 | Requests over 30 days | counts by language | number | no | no |
 
 ## Actions
@@ -63,7 +63,7 @@ Hosted support assistant › Languages; Settings › Languages; a request answer
 
 ## States
 
-- Normal: the supported languages with their coverage, the plan's times and the company's choice.
+- Normal: the supported languages with their coverage, the offer's times and the company's choice.
 - Empty: Only French and English are supported for now, with Ask to be told.
 - Loading: the headings and the table as placeholders; the values follow.
 - Error: the error message pattern ([D122](../../../../06-decisions/ux/d122-error-message-standard.md)); a language with

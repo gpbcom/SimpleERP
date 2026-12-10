@@ -1,42 +1,42 @@
 🏠 [Specs](../../../README.md) › 🧩 [Functional capabilities](../../README.md) › 👥 [F9 HR and projects](../README.md) ›
-🗃️ [Data](README.md) › 🗃️ E-F9-18 Project and task
+🗃️ [Data](README.md) › 🗃️ E-F9-18 Project
 
-# 🗃️ E-F9-18 Project and task
+# 🗃️ E-F9-18 Project
 
 **Status:** ✅ specified
 
 ## Purpose
 
-A project and its tasks.
+A project: its manager, its steps, its milestones and its budget. Its file keeps the name `e-f09-18-project-and-task.md`
+so that no link breaks, but since the owner's interview of 2026-12-10
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 7) the entity is
+the project alone: its tasks are [E-F9-58 Project task](e-f09-58-project-task.md), and the steps they go through are
+[E-F9-57 Project step](e-f09-57-project-step.md).
 
 ## Fields
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| project | text | yes, except for a task an outreach sequence creates | - | - | Villeurbanne, 40 flats | no | yes |
-| tasks | list with stage, assignees, dependencies | yes | no loop | - | Wiring, floor 2 | no | yes |
+| name | text | yes | up to 120 characters | - | Villeurbanne, 40 flats | no | yes |
+| manager | user | yes | a user of the company; sets the project's steps ([UC-F9-49](../use-cases/15-work-location-headcount-and-learning/uc-f09-49-set-the-steps-of-a-projects-tasks.md)) | the user who creates it | Marc Durand | yes | no |
+| steps | ordered list of E-F9-57 | yes | at least 1 step that counts as open and 1 that counts as done | To do, In progress, Blocked, Done | To do, In progress, Blocked, Done | no | no |
+| tasks | list of E-F9-58 | no | the tasks of the project, with no dependency loop | - | Wiring, floor 2 | no | yes |
 | milestones | list | no | - | - | Electrics done | no | no |
 | budget | money | no | - | - | 120,000 | no | no |
-| worksheet | form, signature | no | for field tasks | - | Boiler check | maybe | no |
-
-### Task created by an outreach sequence
-
-In prepared mode, each LinkedIn message an outreach sequence must send waits as a task in the task list of the HR user
-who owns the sequence, outside any project, and the task carries Send
-([D570](../../../06-decisions/f09-hr-and-projects/d570-linkedin-sending-prepared-by-default.md),
-[UC-F9-41](../use-cases/02-recruit/uc-f09-41-run-a-linkedin-outreach-sequence.md)).
-
-| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
-|---|---|---|---|---|---|---|---|
-| prepared outreach message | outreach message (E-F9-47) | for a task an outreach sequence creates | one prepared message per task; the task shows its text and Send, which sends it through Unipile within the account's limits (BR-F9-41) | - | Follow-up 1 to Julien R., site manager | yes | no |
-| assignee | user | for a task an outreach sequence creates | the HR user who owns the sequence, or the one who took it over | the sequence's owner | Claire P. | yes | no |
-| due, expires at | date and time | for a task an outreach sequence creates | the message's prepared at and expires at, 7 days later (D570) | - | 2026-11-10 09:30, 2026-11-17 09:30 | no | no |
-| outcome | sent, expired, cancelled | once the task is closed | as the message's status | - | sent | no | no |
+| state | choice | yes | new, planned, active, delivered, done; the lifecycle below | new | active | no | no |
 
 ## Relations
 
-As its use cases. A task an outreach sequence creates carries one
-[E-F9-47 Outreach message](e-f09-47-outreach-message.md).
+```mermaid
+erDiagram
+  PROJECT ||--|{ PROJECT_STEP : "has"
+  PROJECT ||--o{ PROJECT_TASK : "has"
+  PROJECT ||--o{ TIMESHEET_LINE : "is worked on in"
+```
+
+- [E-F9-57 Project step](e-f09-57-project-step.md)
+- [E-F9-58 Project task](e-f09-58-project-task.md)
+- [E-F9-17 Timesheet line](e-f09-17-timesheet-line.md)
 
 ## Lifecycle
 
@@ -47,13 +47,7 @@ stateDiagram-v2
   Planned --> Active : UC-F9-31
   Active --> Delivered : UC-F9-17
   Delivered --> Done : UC-F9-17
-  [*] --> Active : an outreach message prepared, D570
-  Active --> Done : the message sent, expired or cancelled, D570
 ```
-
-A task an outreach sequence creates starts Active and closes as Done with its outcome: sent on HR's click, expired after
-7 days, or cancelled by a reply, a refusal or day 60
-([BR-F9-37](../business-rules/br-f09-37-outreach-stops-at-a-reply-a-refusal-or-day-60.md)).
 
 ## Indexes and search
 
@@ -62,9 +56,7 @@ By number, date, partner.
 ## Retention
 
 Kept for the period of its kind of record in the France country pack, not the accounting one. See
-[CR-FR-047 HR records retention](../../../10-country-packs/france/labour/cr-fr-047-hr-records-retention.md). A task an
-outreach sequence creates is erased with its message and its prospect
-([BR-F9-39](../business-rules/br-f09-39-prospects-kept-only-as-long-as-needed.md)).
+[CR-FR-047 HR records retention](../../../10-country-packs/france/labour/cr-fr-047-hr-records-retention.md).
 
 ## Audit
 
@@ -81,8 +73,8 @@ CSV, FEC where relevant.
 - [UC-F9-29 Plan capacity across projects](../use-cases/11-capacity-rounds-and-partners/uc-f09-29-plan-capacity-across-projects.md)
 - [UC-F9-31 Follow a project as a customer](../use-cases/11-capacity-rounds-and-partners/uc-f09-31-follow-a-project-as-a-customer.md)
 - [UC-F9-32 Work with subcontractors and freelancers on projects](../use-cases/11-capacity-rounds-and-partners/uc-f09-32-work-with-subcontractors-and-freelancers-on-projects.md)
-- [UC-F9-41 Run a LinkedIn outreach sequence](../use-cases/02-recruit/uc-f09-41-run-a-linkedin-outreach-sequence.md)
-- [UC-F9-42 Turn a positive reply into an applicant](../use-cases/02-recruit/uc-f09-42-turn-a-positive-reply-into-an-applicant.md)
+- [UC-F9-49 Set the steps of a project's
+  tasks](../use-cases/15-work-location-headcount-and-learning/uc-f09-49-set-the-steps-of-a-projects-tasks.md)
 
 ## Open questions
 

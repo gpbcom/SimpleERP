@@ -13,4 +13,4 @@ The images of this flow, one folder per persona, in light and dark mode (D120).
 |---|---|---|---|
 | 🖼️ |  | [FL-F20-04 Govern the AI assistant: U07 Administrator](u07-administrator/README.md) | 4 images |
 | 🖼️ |  | [FL-F20-04 Govern the AI assistant: U13 Owner](u13-owner/README.md) | 4 images |
-| 🖼️ |  | [FL-F20-04 Govern the AI assistant: U48 Hosting engineer](u48-hosting-engineer/README.md) | 16 images |
+| 🖼️ |  | [FL-F20-04 Govern the AI assistant: U48 Hosting engineer](u48-hosting-engineer/README.md) | 22 images |

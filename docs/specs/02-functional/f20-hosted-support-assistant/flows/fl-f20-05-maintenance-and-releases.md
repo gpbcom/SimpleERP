@@ -38,7 +38,7 @@ sequenceDiagram
   participant N as Notices
   actor A as Administrator
   actor U as Employee
-  E->>N: Maintenance 2026-11-22 22:00 to 23:00
+  E->>N: Maintenance 2026-11-22 02:00 to 03:00
   N-->>A: Notice 7 days ahead
   E->>N: Upgrade 1.4 with notes
   N-->>U: What is new, on sign-in

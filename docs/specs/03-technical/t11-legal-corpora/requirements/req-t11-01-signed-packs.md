@@ -33,7 +33,7 @@ Must
 
 ## Capabilities served
 
-All: F1 to F25 and the sectors SC01 to SC16.
+All: F1 to F25 and the sectors SC01 to SC20.
 
 ## Tests
 

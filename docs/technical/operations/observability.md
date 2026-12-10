@@ -54,8 +54,9 @@ incidents in the app; IT providers see their clients'; raw logs stay with operat
 (F20).
 
 **Service levels.** Service level objectives per user journey (sign-in, invoicing, till, assistant) with error budgets;
-alerts on symptoms users feel, routed to on-call ([DevOps](devops.md)); targets per hosted plan, for example 99.9 %
-monthly availability for business plans.
+alerts on symptoms users feel, routed to on-call ([DevOps](devops.md)); the hosted edition's target is 99.5 %
+available each month, planned maintenance left out
+([Availability](../../specs/05-non-functional/availability.md), D599).
 
 **AI.** Each AI call is traced with its model, prompt template version, tools used, tokens, cost, latency and outcome
 (inputs masked), linked to the user's request; quality scores from evaluations and user ratings sit on the same

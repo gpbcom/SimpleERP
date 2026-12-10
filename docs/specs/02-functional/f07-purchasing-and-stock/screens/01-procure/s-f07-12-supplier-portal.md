@@ -57,11 +57,13 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F7-03 Purchase order | Draft | Badge "Draft"; a new record starts here; next: Sent (UC-F7-02); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-draft-phone-{light,dark}.png` |
-| E-F7-03 Purchase order | Sent | Badge "Sent"; next: Confirmed (UC-F7-02); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-sent-phone-{light,dark}.png` |
-| E-F7-03 Purchase order | Confirmed | Badge "Confirmed"; next: Received (UC-F7-04); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-confirmed-phone-{light,dark}.png` |
+| E-F7-03 Purchase order | Draft | Badge "Draft"; a new record starts here; next: Sent or Cancelled (UC-F7-02); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-draft-phone-{light,dark}.png` |
+| E-F7-03 Purchase order | Sent | Badge "Sent"; next: Confirmed or Cancelled (UC-F7-02); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-sent-phone-{light,dark}.png` |
+| E-F7-03 Purchase order | Confirmed | Badge "Confirmed"; next: Partly received or Received or Cancelled (UC-F7-04, UC-F7-02); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-confirmed-phone-{light,dark}.png` |
+| E-F7-03 Purchase order | Partly received | Badge "Partly received"; next: Received (UC-F7-04); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-partly-received-phone-{light,dark}.png` |
 | E-F7-03 Purchase order | Received | Badge "Received"; next: Billed (UC-F7-01); fields editable within the role | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-received-phone-{light,dark}.png` |
 | E-F7-03 Purchase order | Billed | Badge "Billed"; final: read-only, no next state; the history shows how it got here | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-billed-phone-{light,dark}.png` |
+| E-F7-03 Purchase order | Cancelled | Badge "Cancelled"; final: read-only, no next state; the history shows how it got here | U10 | `u10-supplier/s-f07-12-supplier-portal-e-f07-03-purchase-order-cancelled-phone-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

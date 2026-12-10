@@ -42,7 +42,7 @@ See [UC-F1-06](../use-cases/04-edit-a-role/uc-f01-06-edit-a-role-and-its-record-
 |---|---|---|---|
 | [E-F1-06 Role](../data/e-f01-06-role.md) | Active | 1, 2, 3 [S-F1-06](../screens/04-edit-a-role/s-f01-06-role-editor.md) | Roles |
 | [E-F1-07 Record rule](../data/e-f01-07-record-rule.md) | Active | 1, 2, 3 [S-F1-06](../screens/04-edit-a-role/s-f01-06-role-editor.md) | Record rules |
-| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
+| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated, Reduced | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
 
 ## Errors
 

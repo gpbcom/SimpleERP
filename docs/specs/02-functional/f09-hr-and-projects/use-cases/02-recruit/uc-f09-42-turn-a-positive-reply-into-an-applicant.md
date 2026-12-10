@@ -51,7 +51,7 @@ A few times per sequence.
 3. The approved booking-link reply goes in the same LinkedIn thread with the job position's self-scheduling link
    ([UC-F9-06](uc-f09-06-run-the-applicant-pipeline.md)) and the privacy notice
    ([BR-F9-38](../../business-rules/br-f09-38-sourced-people-told-at-the-first-contact.md)): in prepared mode it waits
-   as a task in HR's task list ([E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md)) and HR sends it
+   as a task in HR's task list ([E-F9-58 Project task](../../data/e-f09-58-project-task.md)) and HR sends it
    with one click, with Send in the task or on
    [S-F9-39](../../screens/02-recruit/s-f09-39-prospect-conversations.md); on its own when the sequence started in
    automatic mode ([D570](../../../../06-decisions/f09-hr-and-projects/d570-linkedin-sending-prepared-by-default.md)).
@@ -97,7 +97,7 @@ A few times per sequence.
 - [E-F9-45 Prospect](../../data/e-f09-45-prospect.md): changed
 - [E-F9-47 Outreach message](../../data/e-f09-47-outreach-message.md): created
 - [E-F9-06 Job position](../../data/e-f09-06-job-position.md): read
-- [E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md): created, changed, in prepared mode
+- [E-F9-58 Project task](../../data/e-f09-58-project-task.md): created, changed, in prepared mode
 
 ## Permissions
 

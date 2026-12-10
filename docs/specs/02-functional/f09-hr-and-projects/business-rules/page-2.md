@@ -23,6 +23,8 @@
 | 📏 | BR-F9-44 | [Successor lists are seen by HR and the line](br-f09-44-successor-lists-are-seen-by-hr-and-the-line.md) | ✅ |
 | 📏 | BR-F9-45 | [A change request applies only once approved](br-f09-45-a-change-request-applies-only-once-approved.md) | ✅ |
 | 📏 | BR-F9-46 | [Certificates follow a passed assessment](br-f09-46-certificates-follow-a-passed-assessment.md) | ✅ |
+| 📏 | BR-F9-47 | [HR lists start with the country pack and hide used values](br-f09-47-hr-lists-start-with-the-country-pack-and-hide-used-values.md) | ✅ |
+| 📏 | BR-F9-48 | [A project has its own steps, each open or done](br-f09-48-a-project-has-its-own-steps-each-open-or-done.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

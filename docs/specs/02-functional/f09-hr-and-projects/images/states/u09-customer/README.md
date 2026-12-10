@@ -36,6 +36,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f09-17-projects-e-f09-18-project-and-task-done-phone, light](s-f09-17-projects-e-f09-18-project-and-task-done-phone-light.png) | ![s-f09-17-projects-e-f09-18-project-and-task-done-phone, dark](s-f09-17-projects-e-f09-18-project-and-task-done-phone-dark.png) |
 
+## s-f09-17-projects-e-f09-58-project-task-closed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-closed-phone, light](s-f09-17-projects-e-f09-58-project-task-closed-phone-light.png) | ![s-f09-17-projects-e-f09-58-project-task-closed-phone, dark](s-f09-17-projects-e-f09-58-project-task-closed-phone-dark.png) |
+
+## s-f09-17-projects-e-f09-58-project-task-open-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-open-phone, light](s-f09-17-projects-e-f09-58-project-task-open-phone-light.png) | ![s-f09-17-projects-e-f09-58-project-task-open-phone, dark](s-f09-17-projects-e-f09-58-project-task-open-phone-dark.png) |
+
 ## s-f09-28-customer-project-view-e-f09-18-project-and-task-new-phone
 
 | Light | Dark |
@@ -47,6 +59,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f09-28-customer-project-view-e-f09-18-project-and-task-planned-phone, light](s-f09-28-customer-project-view-e-f09-18-project-and-task-planned-phone-light.png) | ![s-f09-28-customer-project-view-e-f09-18-project-and-task-planned-phone, dark](s-f09-28-customer-project-view-e-f09-18-project-and-task-planned-phone-dark.png) |
+
+## s-f09-28-customer-project-view-e-f09-58-project-task-closed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-28-customer-project-view-e-f09-58-project-task-closed-phone, light](s-f09-28-customer-project-view-e-f09-58-project-task-closed-phone-light.png) | ![s-f09-28-customer-project-view-e-f09-58-project-task-closed-phone, dark](s-f09-28-customer-project-view-e-f09-58-project-task-closed-phone-dark.png) |
+
+## s-f09-28-customer-project-view-e-f09-58-project-task-open-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-28-customer-project-view-e-f09-58-project-task-open-phone, light](s-f09-28-customer-project-view-e-f09-58-project-task-open-phone-light.png) | ![s-f09-28-customer-project-view-e-f09-58-project-task-open-phone, dark](s-f09-28-customer-project-view-e-f09-58-project-task-open-phone-dark.png) |
 
 ## s-f09-43-project-risks-e-f09-51-change-request-draft-phone
 

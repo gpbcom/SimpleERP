@@ -36,6 +36,8 @@ capability's menu entry; admin lists under Administration
 | Customers and sales › Leads | [S-F6-L20 Leads](s-f06-l20-leads.md) | record list | U12, U03, U16, U09, U02 |
 | Customers and sales › Payment reminders | [S-F6-L21 Payment reminders](s-f06-l21-payment-reminders.md) | record list | U05, U03, U09 |
 | Customers and sales › Formal notices | [S-F6-L22 Formal notices](s-f06-l22-formal-notices.md) | record list | U05 |
+| Customers and sales › Reminder profiles | [S-F6-L28 Reminder profiles](s-f06-l28-reminder-profiles.md) | record list | U05, U13 |
+| Customers and sales › Direct debit mandates | [S-F6-L29 Direct debit mandates](s-f06-l29-direct-debit-mandates.md) | record list | U05, U03, U09 |
 
 ## Contents
 
@@ -68,6 +70,8 @@ capability's menu entry; admin lists under Administration
 | 🗂️ | S-F6-L25 | [Frame contracts](s-f06-l25-frame-contracts.md) | ✅ |
 | 🗂️ | S-F6-L26 | [Solvency reports](s-f06-l26-solvency-reports.md) | ✅ |
 | 🗂️ | S-F6-L27 | [Warranties](s-f06-l27-warranties.md) | ✅ |
+| 🗂️ | S-F6-L28 | [Reminder profiles](s-f06-l28-reminder-profiles.md) | ✅ |
+| 🗂️ | S-F6-L29 | [Direct debit mandates](s-f06-l29-direct-debit-mandates.md) | ✅ |
 
 ---
 

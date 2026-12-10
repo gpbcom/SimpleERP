@@ -14,22 +14,26 @@ An employee's membership of a health or provident scheme, or the exemption from 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
 | employee | link | yes | an employee with a pay profile | - | Sophie Bernard | yes | no |
-| scheme | link | yes | a scheme of the establishment | - | Health scheme, insurer Mutuelle A | no | no |
-| kind | choice | yes | health, provident | - | health | no | no |
+| scheme | link | yes | an [E-F13-32 Health or provident scheme](e-f13-32-health-or-provident-scheme.md) of the establishment, not stopped on the start date | - | Health scheme, all staff | no | no |
+| kind | choice | yes | health, provident; read from the scheme | the scheme's kind | health | no | no |
 | status | choice | yes | enrolled, exempted, ended | enrolled | exempted | no | no |
 | exemption reason | choice | if exempted | the country pack's list | - | covered by a spouse's scheme | yes | no |
 | proof | file | if exempted | PDF or image, 10 MB at most | - | attestation.pdf | yes | no |
 | from, to | dates | from yes | to after from | contract start | 2026-03-01 | no | no |
-| employee share, employer share | amounts | yes | sum is the scheme's price | from the scheme | 24.00, 36.00 EUR | no | no |
+| employee share, employer share | amounts | yes | sum is the scheme's price | the scheme's employee and employer shares | 24.00, 36.00 EUR | no | no |
 
 ## Relations
 
 ```mermaid
 erDiagram
   EMPLOYEE_PAY_PROFILE ||--o{ SCHEME_MEMBERSHIP : has
-  PAYROLL_ESTABLISHMENT ||--o{ SCHEME_MEMBERSHIP : offers
+  PAYROLL_ESTABLISHMENT ||--o{ HEALTH_OR_PROVIDENT_SCHEME : offers
+  HEALTH_OR_PROVIDENT_SCHEME ||--o{ SCHEME_MEMBERSHIP : "has members through"
   SCHEME_MEMBERSHIP ||--o{ PAYSLIP_LINE : produces
 ```
+
+- [E-F13-32 Health or provident scheme](e-f13-32-health-or-provident-scheme.md): the scheme the employee joins, with its
+  insurer and shares
 
 ## Lifecycle
 

@@ -59,7 +59,7 @@ see: to find, filter, total and act on many subscription contracts at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Customer | customer | text | yes |
-| State | state | badge: Active | yes |
+| State | state | badge: Draft, Active, Paused, Ended | yes |
 | Period | period | label | yes |
 | Lines | lines | text | yes |
 
@@ -69,7 +69,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Active | the visible rows (D488) |
+| State | Draft, Active, Paused, Ended | the visible rows (D488) |
 | Customer | each value | the visible rows (D488) |
 | Lines | each value | the visible rows (D488) |
 

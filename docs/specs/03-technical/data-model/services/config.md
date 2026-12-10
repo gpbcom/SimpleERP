@@ -24,7 +24,7 @@ Custom fields, record types, forms, workflows and translations. Schema `config`.
 | [E-F2-10 Configuration version](../../../02-functional/f02-no-code-configuration/data/e-f02-10-configuration-version.md) | `configuration_version` | entry | company | - | - | Every version is kept, only the superseded flag changes |
 | [E-F2-11 Configuration pack](../../../02-functional/f02-no-code-configuration/data/e-f02-11-configuration-pack.md) | `configuration_pack` | record | company | - | - | Sector packs are packs |
 | [E-F2-12 Spreadsheet](../../../02-functional/f02-no-code-configuration/data/e-f02-12-spreadsheet.md) | `spreadsheet` | record | company | - | - | - |
-| [E-F2-13 Document](../../../02-functional/f02-no-code-configuration/data/e-f02-13-document.md) | `stored_document` | record | company | - | - | The file is in object storage, the row holds folder, tags, state |
+| [E-F2-13 Document](../../../02-functional/f02-no-code-configuration/data/e-f02-13-document.md) | `stored_document` | record | company | - | `document_folder`, `identity.user_account` | The file is in the company's bucket (`s3_url`, size, hash), the row holds folder, tags, state, scan result and deleted at: the bin is this row with `deleted_at` filled, not a table |
 | [E-F2-14 Signature request](../../../02-functional/f02-no-code-configuration/data/e-f02-14-signature-request.md) | `signature_request` | document | company | - | `stored_document` | - |
 | [E-F2-16 Visual view](../../../02-functional/f02-no-code-configuration/data/e-f02-16-visual-view.md) | `visual_view` | record | company | - | `record_type` | - |
 | [E-F2-17 Bookable resource setting](../../../02-functional/f02-no-code-configuration/data/e-f02-17-bookable-resource-setting.md) | `bookable_resource_setting` | setting | company | - | `record_type` | - |
@@ -45,6 +45,8 @@ Custom fields, record types, forms, workflows and translations. Schema `config`.
 | [E-F2-32 Scheduled trigger](../../../02-functional/f02-no-code-configuration/data/e-f02-32-scheduled-trigger.md) | `scheduled_trigger` | line | company | `automation_rule` | - | - |
 | [E-F2-33 Translation entry](../../../02-functional/f02-no-code-configuration/data/e-f02-33-translation-entry.md) | `translation_entry` | record | company | - | `configuration_pack` | Owns the table over [E-T10-01](../../t10-translations-and-notifications/data/e-t10-01-translation-string.md) and [E-F2-23](../../../02-functional/f02-no-code-configuration/data/e-f02-23-translation.md) (fuller fields) |
 | [E-F2-34 Cleaning rule](../../../02-functional/f02-no-code-configuration/data/e-f02-34-cleaning-rule.md) | `cleaning_rule` | record | company | - | `record_type` | - |
+| [E-F2-35 Document folder](../../../02-functional/f02-no-code-configuration/data/e-f02-35-document-folder.md) | `document_folder` | record | company | - | `document_folder` | Parent is a self reference; access rights are child rows `document_folder_access` |
+| [E-F2-36 File setting](../../../02-functional/f02-no-code-configuration/data/e-f02-36-file-setting.md) | `file_setting` | setting | company | - | - | One per company: the size limits and the virus scan |
 | [E-T10-01 Translation string](../../t10-translations-and-notifications/data/e-t10-01-translation-string.md) | `config.translation_entry` | same | company | - | - | Same translated text per language |
 
 ---

@@ -42,18 +42,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f18-12-mail-records-e-f18-08-dns-record-recorded-desktop, light](s-f18-12-mail-records-e-f18-08-dns-record-recorded-desktop-light.png) | ![s-f18-12-mail-records-e-f18-08-dns-record-recorded-desktop, dark](s-f18-12-mail-records-e-f18-08-dns-record-recorded-desktop-dark.png) |
 
-## s-f18-22-redirects-e-f18-14-redirect-active-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-e-f18-14-redirect-active-desktop, light](s-f18-22-redirects-e-f18-14-redirect-active-desktop-light.png) | ![s-f18-22-redirects-e-f18-14-redirect-active-desktop, dark](s-f18-22-redirects-e-f18-14-redirect-active-desktop-dark.png) |
-
-## s-f18-22-redirects-e-f18-14-redirect-removed-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-e-f18-14-redirect-removed-desktop, light](s-f18-22-redirects-e-f18-14-redirect-removed-desktop-light.png) | ![s-f18-22-redirects-e-f18-14-redirect-removed-desktop, dark](s-f18-22-redirects-e-f18-14-redirect-removed-desktop-dark.png) |
-
 ## s-f18-23-mailboxes-e-f18-15-mailbox-active-desktop
 
 | Light | Dark |

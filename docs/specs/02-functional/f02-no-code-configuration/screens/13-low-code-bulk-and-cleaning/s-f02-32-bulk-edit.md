@@ -8,8 +8,8 @@
 
 ## Personas
 
-- - [U16 Office worker](../../../../01-users/personas/u16-office-worker.md): their lists.
-- - [U05 Accounting](../../../../01-users/personas/u05-accounting.md): accounting records.
+- [U16 Office worker](../../../../01-users/personas/u16-office-worker.md): their lists.
+- [U05 Accounting](../../../../01-users/personas/u05-accounting.md): accounting records.
 
 ## Purpose
 

@@ -38,6 +38,8 @@ The user is active.
 - Their open items belong to the colleague picked.
 - Their private AI assistant history is deleted (BR-F1-10).
 - A former-employee access to their payslips and HR papers is open (D74).
+- One year later, a nightly job reduces the account (BR-F1-37): the e-mail, the preferences and the sign-in history are
+  erased, and only the name stays on the records the person signed.
 
 ## Main flow
 
@@ -53,17 +55,23 @@ The user is active.
 
 - 2a. No open item: no hand-over step.
 - 4a. Last day taken from the linked HR record's end date.
-- Reactivation: the administrator reactivates a deactivated user; items handed over stay with the colleague.
+- Reactivation: within the year, the administrator reactivates a deactivated user; items handed over stay with the
+  colleague, and the year starts again at the next deactivation.
+- 6. One year after the deactivation, the nightly job reduces the account. A reduced account cannot be reactivated: to
+  bring the person back, the administrator invites them again (UC-F1-03), which creates a new account.
 
 ## Error flows
 
 - 3e. The colleague picked is deactivated or is the leaver: refused.
 - 5e. The leaver is the company's only administrator: refused until another administrator exists.
+- 6e. The administrator tries to reactivate a reduced account: refused, the page has no "Reactivate" action.
 
 ## Business rules
 
 - [BR-F1-01 Offboarding hand-over](../../business-rules/br-f01-01-offboarding-hand-over.md)
 - [BR-F1-10 A leaver's AI assistant history is deleted](../../business-rules/br-f01-10-leavers-assistant-history-deleted.md)
+- [BR-F1-37 An account is reduced one year after the person
+  left](../../business-rules/br-f01-37-an-account-is-reduced-one-year-after-the-person-left.md)
 
 ## Entities
 
@@ -78,10 +86,12 @@ The administrator role; the IT provider administrator (D53).
 
 - The leaver gets the former-employee access email at deactivation.
 - The colleague is told what they take over.
+- No notification at the reduction: the person's address is erased by then.
 
 ## Audit events
 
-Deactivation, each item handed over (from, to), the AI assistant history deletion, reactivation.
+Deactivation, each item handed over (from, to), the AI assistant history deletion, reactivation, and the reduction of
+the account (the date and the fields erased, never their content).
 
 ## AI involvement
 
@@ -114,6 +124,8 @@ sequenceDiagram
   I->>B: Move Luc's open items to Marie
   I->>R: Delete Luc's assistant history
   I->>I: Deactivate Luc, open former-employee access
+  Note over I: One year later, nightly job
+  I->>I: Reduce Luc's account: erase e-mail, preferences, sign-in history, keep the name
 ```
 
 ## Acceptance criteria
@@ -126,6 +138,11 @@ sequenceDiagram
 5. **Given** a deactivated user **when** they open the former-employee email link **then** they see their own payslips
    and HR papers only, read-only.
 6. **Given** any user **when** an administrator tries to delete them **then** it is refused.
+7. **Given** Luc was deactivated on 30 November 2026 **when** the nightly job runs on 30 November 2027 **then** his
+   e-mail, language, density and sign-in history are erased and his name stays on the quotes he signed.
+8. **Given** a reduced account **when** the administrator opens it **then** it is read-only and offers no
+   "Reactivate" action.
+9. **Given** a user reactivated after 8 months **when** they are deactivated again **then** a new year starts.
 
 ## Non-functional notes
 
@@ -138,7 +155,7 @@ The former-employee access works on a phone (D34).
 
 ## Related use cases
 
-UC-F1-04 Change a user's role or site; UC-F1-03 Invite a user.
+UC-F1-04 Change a user's role or site; UC-F1-03 Invite a user, which also brings a reduced person back.
 
 - [UC-F1-13 Provision users from the identity provider](../10-bring-users-in-at-scale/uc-f01-13-provision-users-from-the-identity-provider.md)
 

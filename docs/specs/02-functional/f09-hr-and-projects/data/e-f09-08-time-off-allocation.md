@@ -13,14 +13,17 @@ Days granted to an employee.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| type | time-off type | yes | - | - | Paid leave | no | no |
+| type | link to [E-F9-53 Time-off type](e-f09-53-time-off-type.md) | yes | a visible type that needs an allocation | - | Paid leave | no | no |
 | kind | regular, accrual | yes | - | regular | accrual | no | no |
 | days | number | yes | - | - | 25 | no | no |
 | validity | dates | no | - | - | 2026-06-01 to 2027-05-31 | no | no |
 
 ## Relations
 
-As its use cases.
+As its use cases, and:
+
+- [E-F9-53 Time-off type](e-f09-53-time-off-type.md): the list value this record uses; a hidden value stays on the
+  records that already use it
 
 ## Lifecycle
 

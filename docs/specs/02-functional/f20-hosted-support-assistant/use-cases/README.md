@@ -31,7 +31,7 @@ Confirmed by the owner (D394); the use cases of the gaps-and-improvements round:
 | U07, U48 | UC-F20-16 Rate the help and review quality |
 | U48 | UC-F20-17 Control and audit the AI assistant's rights |
 | U48 | UC-F20-18 Mask personal data and secrets |
-| U13 | UC-F20-19 Choose a support plan and see its times |
+| U13 | UC-F20-19 See the hosted offer and its times |
 | U07 | UC-F20-20 Export a support conversation |
 | U48, U07, U13 | UC-F20-21 Announce planned maintenance |
 | U07, U01 | UC-F20-22 Read the release notes of an upgrade |
@@ -41,6 +41,7 @@ Confirmed by the owner (D394); the use cases of the gaps-and-improvements round:
 | U13, U48 | UC-F20-26 Give the facts for a NIS2 notification |
 | U01 | UC-F20-27 Get help on a task from the phone |
 | U01 | UC-F20-28 Report something broken from the screen |
+| U48, U13, U07 | UC-F20-33 Publish a new version of the hosted offer |
 
 ## Contents
 
@@ -49,7 +50,7 @@ Confirmed by the owner (D394); the use cases of the gaps-and-improvements round:
 | 📝 |  | [Use cases: FL-F20-01 Talk it through](01-talk-it-through/README.md) | 5 pages |
 | 📝 |  | [Use cases: FL-F20-02 Diagnose and fix](02-diagnose-and-fix/README.md) | 6 pages |
 | 📝 |  | [Use cases: FL-F20-03 Incidents](03-incidents/README.md) | 4 pages |
-| 📝 |  | [Use cases: FL-F20-04 Govern the AI assistant](04-govern-the-assistant/README.md) | 5 pages |
+| 📝 |  | [Use cases: FL-F20-04 Govern the AI assistant](04-govern-the-assistant/README.md) | 6 pages |
 | 📝 |  | [Use cases: FL-F20-05 Maintenance and releases](05-maintenance-and-releases/README.md) | 2 pages |
 | 📝 |  | [Use cases: FL-F20-06 After an incident](06-after-an-incident/README.md) | 3 pages |
 | 📝 |  | [Use cases: FL-F20-07 Employees' help](07-employees-help/README.md) | 3 pages |

@@ -19,14 +19,14 @@ Employees, contracts, time and leave. Schema `hr`. How to read the columns:
 | [E-F9-04 Activity plan](../../../02-functional/f09-hr-and-projects/data/e-f09-04-activity-plan.md) | `activity_plan` | record | company | - | `department` | - |
 | [E-F9-05 HR duty](../../../02-functional/f09-hr-and-projects/data/e-f09-05-hr-duty.md) | `hr_duty` | record | company | - | `employee` | - |
 | [E-F9-06 Job position](../../../02-functional/f09-hr-and-projects/data/e-f09-06-job-position.md) | `job_position` | record | company | - | - | - |
-| [E-F9-07 Applicant](../../../02-functional/f09-hr-and-projects/data/e-f09-07-applicant.md) | `applicant` | record | company | - | `job_position` | - |
-| [E-F9-08 Time-off allocation](../../../02-functional/f09-hr-and-projects/data/e-f09-08-time-off-allocation.md) | `time_off_allocation` | record | company | - | `employee` | - |
-| [E-F9-09 Time-off request](../../../02-functional/f09-hr-and-projects/data/e-f09-09-time-off-request.md) | `time_off_request` | record | company | - | `employee` | - |
+| [E-F9-07 Applicant](../../../02-functional/f09-hr-and-projects/data/e-f09-07-applicant.md) | `applicant` | record | company | - | `job_position`, `recruitment_stage` | - |
+| [E-F9-08 Time-off allocation](../../../02-functional/f09-hr-and-projects/data/e-f09-08-time-off-allocation.md) | `time_off_allocation` | record | company | - | `employee`, `time_off_type` | - |
+| [E-F9-09 Time-off request](../../../02-functional/f09-hr-and-projects/data/e-f09-09-time-off-request.md) | `time_off_request` | record | company | - | `employee`, `time_off_type` | - |
 | [E-F9-10 Attendance](../../../02-functional/f09-hr-and-projects/data/e-f09-10-attendance.md) | `attendance` | record | company | - | `employee` | Check-out and overtime approval are written later, so a record rather than an entry |
-| [E-F9-11 Appraisal](../../../02-functional/f09-hr-and-projects/data/e-f09-11-appraisal.md) | `appraisal` | record | company | - | `employee` | - |
+| [E-F9-11 Appraisal](../../../02-functional/f09-hr-and-projects/data/e-f09-11-appraisal.md) | `appraisal` | record | company | - | `employee`, `appraisal_template` | - |
 | [E-F9-12 Qualification](../../../02-functional/f09-hr-and-projects/data/e-f09-12-certification.md) | `qualification` | record | company | - | `employee`, `qualification_type`, `attribute_reading` | - |
 | [E-F9-13 Company vehicle](../../../02-functional/f09-hr-and-projects/data/e-f09-13-company-vehicle.md) | `company_vehicle` | record | company | - | `employee` | - |
-| [E-F9-14 Approval request](../../../02-functional/f09-hr-and-projects/data/e-f09-14-approval-request.md) | `approval_request` | record | company | - | `employee` | - |
+| [E-F9-14 Approval request](../../../02-functional/f09-hr-and-projects/data/e-f09-14-approval-request.md) | `approval_request` | record | company | - | `employee`, `approval_type` | - |
 | [E-F9-15 Visitor](../../../02-functional/f09-hr-and-projects/data/e-f09-15-visitor.md) | `visitor` | record | company | - | `employee` | Only the check-out time is written later |
 | [E-F9-16 Shift](../../../02-functional/f09-hr-and-projects/data/e-f09-16-shift.md) | `shift` | record | company | - | `employee` | Resource may also be equipment ([E-F12-09](../../../02-functional/f12-manufacturing/data/e-f12-09-equipment.md)), a plugin: left out of refs |
 | [E-F9-19 Contract template](../../../02-functional/f09-hr-and-projects/data/e-f09-19-contract-template.md) | `contract_template` | record | company | - | `legal.clause` | - |
@@ -54,11 +54,15 @@ Employees, contracts, time and leave. Schema `hr`. How to read the columns:
 | [E-F9-44 Sourcing search](../../../02-functional/f09-hr-and-projects/data/e-f09-44-sourcing-search.md) | `sourcing_search` | record | company | - | `job_position`, `integrations.tool_connection` | - |
 | [E-F9-45 Prospect](../../../02-functional/f09-hr-and-projects/data/e-f09-45-prospect.md) | `prospect` | record | company | - | `sourcing_search`, `applicant` | - |
 | [E-F9-46 Outreach sequence](../../../02-functional/f09-hr-and-projects/data/e-f09-46-outreach-sequence.md) | `outreach_sequence` | record | company | - | `sourcing_search`, `integrations.tool_connection` | - |
-| [E-F9-47 Outreach message](../../../02-functional/f09-hr-and-projects/data/e-f09-47-outreach-message.md) | `outreach_message` | record | company | - | `outreach_sequence`, `prospect`, `projects.project` | Status moves from planned to sent: not an entry; task is the prepared-mode task of F9-18 |
+| [E-F9-47 Outreach message](../../../02-functional/f09-hr-and-projects/data/e-f09-47-outreach-message.md) | `outreach_message` | record | company | - | `outreach_sequence`, `prospect`, `projects.project_task` | Status moves from planned to sent: not an entry; task is the prepared-mode task of E-F9-58 |
 | [E-F9-48 Work location day](../../../02-functional/f09-hr-and-projects/data/e-f09-48-work-location-day.md) | `work_location_day` | record | company | - | `employee` | - |
 | [E-F9-49 Position](../../../02-functional/f09-hr-and-projects/data/e-f09-49-position.md) | `budgeted_position` | record | company | - | `department`, `job_offer`, `employee`, `accounting.budget_plan` | Named position in the page; renamed to avoid the SQL function name |
 | [E-F9-50 Succession plan](../../../02-functional/f09-hr-and-projects/data/e-f09-50-succession-plan.md) | `succession_plan` | record | company | - | `budgeted_position`, `employee` | - |
 | [E-F9-52 Online course](../../../02-functional/f09-hr-and-projects/data/e-f09-52-online-course.md) | `online_course` | record | company | - | - | Learners and results are child rows |
+| [E-F9-53 Time-off type](../../../02-functional/f09-hr-and-projects/data/e-f09-53-time-off-type.md) | `time_off_type` | setting | company | - | - | HR list starting with the country pack's values; hidden, never deleted once used (D599, BR-F9-47) |
+| [E-F9-54 Approval type](../../../02-functional/f09-hr-and-projects/data/e-f09-54-approval-type.md) | `approval_type` | setting | company | - | - | HR list; approvers and fields are child rows; hidden once used (D599) |
+| [E-F9-55 Appraisal template](../../../02-functional/f09-hr-and-projects/data/e-f09-55-appraisal-template.md) | `appraisal_template` | setting | company | - | - | HR list; questions are child rows; hidden once used (D599) |
+| [E-F9-56 Recruitment stage](../../../02-functional/f09-hr-and-projects/data/e-f09-56-recruitment-stage.md) | `recruitment_stage` | setting | company | - | - | HR list; hidden once used; one stage that ends the process stays visible (D599) |
 | [E-F12-26 Risk assessment](../../../02-functional/f12-manufacturing/data/e-f12-26-risk-assessment.md) | `risk_assessment` | record | company | - | `platform.company_site` | One company document shared with F9 ([E-F9-24](../../../02-functional/f09-hr-and-projects/data/e-f09-24-risk-assessment-line.md) lines): placed in hr, which both plugins can use |
 | [E-F18-06 Application](../../../02-functional/f18-hosted-websites-and-domains/data/e-f18-06-application.md) | `hr.applicant` | same | company | - | - | Application is the candidate with opening and channels; sits with the applicant |
 

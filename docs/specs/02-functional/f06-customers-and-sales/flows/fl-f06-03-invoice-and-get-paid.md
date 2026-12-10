@@ -45,10 +45,15 @@ See each use case.
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-F6-04 Order](../data/e-f06-04-order.md) | Open, In progress, Cancelled, Done | Shown elsewhere: [S-F6-05 Order](../screens/02-quote-to-order/s-f06-05-order.md) | Orders |
-| [E-F6-07 Subscription contract](../data/e-f06-07-subscription-contract.md) | Active | Shown elsewhere: [S-F6-09 Subscriptions](../screens/04-subscriptions/s-f06-09-subscriptions.md) | Subscription contracts |
-| [E-F6-05 Invoice](../data/e-f06-05-invoice.md) | Sent, Received, Paid | 1, 4 [S-F6-06](../screens/03-invoice-and-get-paid/s-f06-06-invoice.md); 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Invoices |
+| [E-F6-07 Subscription contract](../data/e-f06-07-subscription-contract.md) | Draft, Active, Paused, Ended | Shown elsewhere: [S-F6-09 Subscriptions](../screens/04-subscriptions/s-f06-09-subscriptions.md) | Subscription contracts |
+| [E-F6-05 Invoice](../data/e-f06-05-invoice.md) | Draft, Issued, Partly paid, Paid, Overdue | 1, 4 [S-F6-06](../screens/03-invoice-and-get-paid/s-f06-06-invoice.md); 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Invoices |
+| [E-F6-28 Reminder profile](../data/e-f06-28-reminder-profile.md) | Active, Archived | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Reminder profiles |
+| [E-F6-28 Reminder profile](../data/e-f06-28-reminder-profile.md) | Active, Archived | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Reminder profiles |
+| [E-F6-28 Reminder profile](../data/e-f06-28-reminder-profile.md) | Active, Archived | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Reminder profiles |
+| [E-F6-28 Reminder profile](../data/e-f06-28-reminder-profile.md) | Active, Archived | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Reminder profiles |
+| [E-F6-28 Reminder profile](../data/e-f06-28-reminder-profile.md) | Active, Archived | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Reminder profiles |
 | [E-F6-21 Payment reminder](../data/e-f06-21-payment-reminder.md) | Active | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Payment reminders |
-| [E-F6-22 Formal notice](../data/e-f06-22-formal-notice.md) | Active | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Formal notices |
+| [E-F6-22 Formal notice](../data/e-f06-22-formal-notice.md) | Sent, Handed over, Closed | 3 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Formal notices |
 
 ## Errors
 

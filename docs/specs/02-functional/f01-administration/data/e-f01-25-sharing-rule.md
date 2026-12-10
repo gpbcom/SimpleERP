@@ -10,6 +10,10 @@
 What one company shares with the others of its group: which record type, which fields, with whom and how
 ([D520](../../../06-decisions/f01-administration/d520-benchmark-gaps-f01-administration.md)).
 
+Each company has its own database ([D19](../../../06-decisions/foundations/d19-one-database-per-company.md)): the rule
+is kept by the owner company, which sends the shared fields through the API, and each company of the rule keeps them as
+read-only shared copies.
+
 ## Fields
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |

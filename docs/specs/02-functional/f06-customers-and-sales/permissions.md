@@ -15,6 +15,16 @@
 | Invoices, credit notes | read their own customers' invoices (UC-F6-24) | read their team's invoices (UC-F6-26) | ✅ | ✅ | ✅ | pay, download |
 | Reminders | - | - | ✅ | - | ✅ | - |
 | Subscriptions | ✅ | ✅ | ✅ | - | ✅ | manage own |
+| Direct debit mandates | create | - | ✅ create, suspend, revoke | - | read | sign, revoke their own |
+| Reminder profiles | - | - | ✅ | - | read | - |
+| Direct debit mandates | create | - | ✅ create, suspend, revoke | - | read | sign, revoke their own |
+| Reminder profiles | - | - | ✅ | - | read | - |
+| Direct debit mandates | create | - | ✅ create, suspend, revoke | - | read | sign, revoke their own |
+| Reminder profiles | - | - | ✅ | - | read | - |
+| Direct debit mandates | create | - | ✅ create, suspend, revoke | - | read | sign, revoke their own |
+| Reminder profiles | - | - | ✅ | - | read | - |
+| Direct debit mandates | create | - | ✅ create, suspend, revoke | - | read | sign, revoke their own |
+| Reminder profiles | - | - | ✅ | - | read | - |
 | Price lists, thresholds | - | ✅ | - | - | ✅ | - |
 
 ## Record rules

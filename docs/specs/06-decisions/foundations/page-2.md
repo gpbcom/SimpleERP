@@ -17,6 +17,7 @@
 | 📜 | D573 | [Which page wins when two specification pages disagree](d573-precedence-between-spec-pages.md) | ✅ |
 | 📜 | D574 | [Legal items no official source settles are reviewed by a lawyer before launch](d574-lawyer-review-before-launch.md) | ✅ |
 | 📜 | D575 | [The owner's answers of 2026-11-27 on the last open points](d575-answers-of-2026-11-27-on-the-last-open-points.md) | ✅ |
+| 📜 | D599 | [The owner's answers of 2026-12-10 on the remaining gaps](d599-answers-of-2026-12-10-on-the-remaining-gaps.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

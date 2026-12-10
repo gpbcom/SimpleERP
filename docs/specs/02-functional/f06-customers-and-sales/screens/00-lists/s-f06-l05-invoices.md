@@ -73,7 +73,7 @@ and act on many invoices at once
 |---|---|---|---|
 | Number | number | text | yes |
 | E-invoicing status | e-invoicing status | badge | yes |
-| State | state | badge: Sent, Received, Paid, Draft, Issued, PartlyPaid, Overdue, Refused | yes |
+| State | state | badge: Draft, Issued, Partlypaid, Paid, Overdue | yes |
 | Retention | retention | amount, right-aligned | yes |
 | Totals | totals | amount, right-aligned | yes |
 | Due date | due date | date | yes |
@@ -87,7 +87,7 @@ Secrets are never a column (VR-4).
 |---|---|---|
 | Kind | deposit, progress, final, credit note, subscription | the visible rows (D488) |
 | E-invoicing status | sent, received, refused, paid | the visible rows (D488) |
-| State | Sent, Received, Paid, Draft, Issued, PartlyPaid, Overdue, Refused | the visible rows (D488) |
+| State | Draft, Issued, Partlypaid, Paid, Overdue | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

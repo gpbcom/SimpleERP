@@ -52,7 +52,7 @@ See each use case.
 | [E-F11-08 Withdrawal request](../data/e-f11-08-withdrawal-request.md) | Received, Acknowledged, Returned, Refunded | 1, 2, 3 [S-F11-09](../screens/03-after-the-order/s-f11-09-withdrawal.md) | Withdrawal requests |
 | [E-F11-03 Online product](../data/e-f11-03-online-product.md) | Delivered | Shown elsewhere: [S-F11-13 Digital products](../screens/04-special-sales/s-f11-13-digital-products.md) | Online products |
 | [E-F2-13 Document](../../f02-no-code-configuration/data/e-f02-13-document.md) | To sort, To validate, Done | Shown elsewhere: [S-F2-13 Documents workspace](../../f02-no-code-configuration/screens/07-benchmark-additions/s-f02-13-documents-workspace.md) | Documents |
-| [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 
 ## Errors
 

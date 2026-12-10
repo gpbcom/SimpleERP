@@ -17,7 +17,7 @@ An asset and its depreciation.
 | value | money | yes | - | - | 32,000 EUR excl. VAT | no | no |
 | method | straight line, declining, declining then straight | yes | - | straight line | straight line | no | no |
 | duration | months | yes | - | - | 60 | no | no |
-| state | running, disposed, sold | yes | - | running | running | no | no |
+| state | running, disposed, sold | yes | disposed and sold are final | running | running | no | no |
 
 ## Relations
 
@@ -27,9 +27,9 @@ As its use cases.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Running : UC-F8-08
-  Running --> Disposed : UC-F8-08
-  Disposed --> Sold : UC-F8-08
+  [*] --> Running : the asset is put in service, UC-F8-08
+  Running --> Disposed : the asset is scrapped, UC-F8-08
+  Running --> Sold : the asset is sold and the gain or loss computed, UC-F8-08
 ```
 
 ## Indexes and search

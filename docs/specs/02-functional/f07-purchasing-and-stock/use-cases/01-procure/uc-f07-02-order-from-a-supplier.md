@@ -50,6 +50,7 @@ Warehouses and rules set (UC-F7-13).
 
 - 1a. Blanket orders with set prices and call-offs.
 - 1b. Dropship orders ([UC-F7-05](../03-replenish/uc-f07-05-replenish-stock.md)).
+- 1c. The buyer withdraws the order before any receipt: it becomes Cancelled and the supplier is told.
 
 ## Error flows
 

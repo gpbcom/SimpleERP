@@ -184,4 +184,4 @@ None.
 ---
 
 ⬅️ [S-F9-L16 Shifts](s-f09-l16-shifts.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F9-L18 Project and tasks](s-f09-l18-project-and-tasks.md)
+➡️ [S-F9-L18 Projects](s-f09-l18-project-and-tasks.md)

@@ -64,9 +64,10 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F6-09 Rental | Booked | Badge "Booked"; a new record starts here; next: Picked up (UC-F6-15); fields editable within the role | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-booked-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-booked-phone-{light,dark}.png` |
-| E-F6-09 Rental | Picked up | Badge "Picked up"; next: Returned (UC-F6-15); fields editable within the role | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-picked-up-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-picked-up-phone-{light,dark}.png` |
-| E-F6-09 Rental | Returned | Badge "Returned"; next: Late (UC-F6-15); fields editable within the role | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-returned-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-returned-phone-{light,dark}.png` |
+| E-F6-09 Rental | Booked | Badge "Booked"; a new record starts here; next: Picked up or Cancelled (UC-F6-15); fields editable within the role | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-booked-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-booked-phone-{light,dark}.png` |
+| E-F6-09 Rental | Picked up | Badge "Picked up"; next: Returned or Late (UC-F6-15, BR-F6-09); fields editable within the role | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-picked-up-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-picked-up-phone-{light,dark}.png` |
+| E-F6-09 Rental | Cancelled | Badge "Cancelled"; final: read-only, no next state; the history shows how it got here | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-cancelled-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-cancelled-phone-{light,dark}.png` |
+| E-F6-09 Rental | Returned | Badge "Returned"; final: read-only, no next state; the history shows how it got here | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-returned-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-returned-phone-{light,dark}.png` |
 | E-F6-09 Rental | Late | Badge "Late"; next: Returned (UC-F6-15); fields editable within the role | U03, U09 | `u03-sales/s-f06-13-rentals-e-f06-09-rental-late-{desktop,phone,tablet}-{light,dark}.png`, `u09-customer/s-f06-13-rentals-e-f06-09-rental-late-phone-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces

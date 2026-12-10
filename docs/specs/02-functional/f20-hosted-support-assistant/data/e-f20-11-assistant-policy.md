@@ -54,4 +54,4 @@ None.
 
 ---
 
-⬅️ [E-F20-10 Rating](e-f20-10-rating.md) · ⬆️ [Up](README.md) · ➡️ [E-F20-12 Support plan](e-f20-12-support-plan.md)
+⬅️ [E-F20-10 Rating](e-f20-10-rating.md) · ⬆️ [Up](README.md) · ➡️ [E-F20-12 Hosted offer](e-f20-12-support-plan.md)

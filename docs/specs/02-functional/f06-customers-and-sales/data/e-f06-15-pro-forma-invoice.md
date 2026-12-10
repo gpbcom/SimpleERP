@@ -13,7 +13,8 @@ A priced document before an invoice, with its own numbering.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| number | PF range | yes | own range | - | PF-2026-031 | no | - |
+| customer | customer record (E-F6-01) | yes | the customer of the source | - | Durand SA | no | - |
+| number | PF range | yes | own range, never the invoice sequence (BR-F6-15) | - | PF-2026-031 | no | - |
 | source | quote or order | yes | - | - | Q-218 | no | - |
 | lines and totals | as the source | yes | - | - | 8,400 EUR excl. VAT | no | - |
 | valid until | date | no | - | - | 2026-12-31 | no | - |
@@ -26,12 +27,12 @@ From a Quote or Order; never an accounting entry.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Issued : UC-F6-22
-  Issued --> Superseded : UC-F6-22
-  Superseded --> Expired : UC-F6-22
+  [*] --> Issued : accounting issues the pro-forma invoice, UC-F6-22
+  Issued --> Superseded : a new pro-forma replaces it, UC-F6-22
+  Issued --> Expired : the valid until date passes, UC-F6-22
 ```
 
-Issued, superseded, expired.
+Issued, superseded or expired.
 
 ## Indexes and search
 

@@ -53,4 +53,5 @@ None.
 
 ---
 
-⬅️ [BR-F6-22](br-f06-22-terms-above-the-limit-need-a-recent-solvency-check.md) · ⬆️ [Up](README.md)
+⬅️ [BR-F6-22](br-f06-22-terms-above-the-limit-need-a-recent-solvency-check.md) · ⬆️ [Up](README.md) ·
+➡️ [BR-F6-24 A sector contract that bills over time is a subscription contract](br-f06-24-a-sector-contract-that-bills-over-time-is-a-subscription-contract.md)

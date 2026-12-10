@@ -16,3 +16,5 @@ The screens of this flow.
 | 🖥️ | S-F9-42 | [Careers and succession](s-f09-42-careers-and-succession.md) | ✅ |
 | 🖥️ | S-F9-43 | [Project risks](s-f09-43-project-risks.md) | ✅ |
 | 🖥️ | S-F9-44 | [Online courses](s-f09-44-online-courses.md) | ✅ |
+| 🖥️ | S-F9-45 | [HR settings](s-f09-45-hr-settings.md) | ✅ |
+| 🖥️ | S-F9-46 | [Project steps](s-f09-46-project-steps.md) | ✅ |

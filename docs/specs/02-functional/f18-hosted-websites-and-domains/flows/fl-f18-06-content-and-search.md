@@ -12,6 +12,9 @@ The site keeps living after it is built: a blog fed by the posts written in F5, 
 its mandatory information, and the search-engine basics generated from the ERP's data, all through the private preview
 and the checks (D475).
 
+> Since D599 (point 2) the steps whose use case is merged into F11 are done in the website editor of F11, which F18 reuses
+> through the public API; F18 keeps the domain, the publication checks, the backups and the other hosting steps.
+
 ## Personas
 
 - [U12 Marketing and communication](../../../01-users/personas/u12-marketing.md)
@@ -35,7 +38,7 @@ flowchart LR
 sequenceDiagram
   actor M as Marketing
   participant F5 as Posts (F5)
-  participant SB as Site builder
+  participant SB as Website editor (F11)
   participant CK as Checks
   actor O as Owner
   F5-->>SB: Post Winter menu published
@@ -59,7 +62,7 @@ sequenceDiagram
 |---|---|---|---|
 | [E-F5-01 Post](../../f05-social-media/data/e-f05-01-post.md) | Published, Held | Shown elsewhere: [S-F5-01 Post composer](../../f05-social-media/screens/01-publish-a-post/s-f05-01-post-composer.md) | Posts |
 | [E-F18-13 Blog article](../data/e-f18-13-blog-article.md) | Preview | 1 [S-F18-21](../screens/06-content-and-search/s-f18-21-blog.md) | Blog articles |
-| [E-F18-01 Hosted website](../data/e-f18-01-hosted-website.md) | New, Live | Shown elsewhere: [S-F18-01 Site builder](../screens/01-build-the-site/s-f18-01-site-builder.md) | Hosted websites |
+| [E-F18-01 Hosted website](../data/e-f18-01-hosted-website.md) | New, Live | Shown elsewhere: [S-F11-01 Website editor, merged from S-F18-01](../screens/01-build-the-site/s-f18-01-site-builder.md) | Hosted websites |
 | [E-F18-17 Sector template](../data/e-f18-17-sector-template.md) | Published, Updated | 2 [S-F18-25](../screens/06-content-and-search/s-f18-25-sector-templates.md) | Sector templates |
 | [E-F18-02 Page](../data/e-f18-02-page.md) | Published, Live, Held | 2 [S-F18-25](../screens/06-content-and-search/s-f18-25-sector-templates.md) | Pages |
 | [E-F18-18 Search settings](../data/e-f18-18-search-settings.md) | Generated, Edited | 3 [S-F18-26](../screens/06-content-and-search/s-f18-26-search-basics.md) | Search settings |

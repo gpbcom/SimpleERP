@@ -11,7 +11,7 @@
 
 An administrator who needs a person on the phone books a call with a hosting engineer from the hosted support assistant:
 for a request the AI assistant could not close, or for a question that is easier said than typed. The slots offered are
-only those the support plan allows, in the language the administrator chooses, and the call is linked to the request and
+only those the hosted offer allows, in the language the administrator chooses, and the call is linked to the request and
 its full history.
 
 ## Personas
@@ -21,7 +21,7 @@ its full history.
 
 ## Goal
 
-The administrator talks to a person at a time the plan promises, who already knows the problem.
+The administrator talks to a person at a time the offer promises, who already knows the problem.
 
 ## Trigger
 
@@ -30,11 +30,11 @@ or the administrator opens the booking screen.
 
 ## Frequency
 
-One to three calls a month per company on a business plan; more during an incident.
+One to three calls a month per company, as the offer includes; more during an incident.
 
 ## Preconditions
 
-- The company has a support plan with calls ([E-F20-12 Support plan](../../data/e-f20-12-support-plan.md)).
+- The company has a hosted offer with calls ([E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md)).
 - The support request exists or the administrator describes the topic in a few words
   ([E-F20-01 Support request](../../data/e-f20-01-support-request.md)).
 
@@ -43,7 +43,7 @@ One to three calls a month per company on a business plan; more during an incide
 - **Succeeded:** the call is saved ([E-F20-19 Engineer call](../../data/e-f20-19-engineer-call.md)) with its slot, its
   language, its engineer and its link to the request; both sides get the invitation; after the call the engineer records
   a short summary on the request.
-- **Failed:** no call is booked; the screen says whether the plan's calls are used up or no slot is free before the
+- **Failed:** no call is booked; the screen says whether the offer's calls are used up or no slot is free before the
   promised time.
 
 ## Main flow
@@ -53,7 +53,7 @@ One to three calls a month per company on a business plan; more during an incide
    calls left this month and the service hours.
 2. The administrator picks the request or states the topic, the urgency and the language among those supported
    ([BR-F20-23](../../business-rules/br-f20-23-service-times-are-the-same-in-every-supported-language.md)).
-3. SimpleERP offers the first free slots inside the plan's hours and no later than the plan's target for that urgency
+3. SimpleERP offers the first free slots inside the offer's hours and no later than the offer's target for that urgency
    ([BR-F20-20](../../business-rules/br-f20-20-calls-follow-the-plans-times.md)).
 4. The administrator picks a slot and a way to talk (video or phone); the call is saved as Requested and the engineer on
    duty is notified.
@@ -62,7 +62,7 @@ One to three calls a month per company on a business plan; more during an incide
 
 ## Alternative flows
 
-- 3a. The call is urgent: the screen offers the next free time within the plan's urgent target and, if none, the
+- 3a. The call is urgent: the screen offers the next free time within the offer's urgent target and, if none, the
   engineer calls back at once ([UC-F20-08](../03-incidents/uc-f20-08-escalate-to-an-engineer.md)).
 - 4a. The administrator changes the slot at least one working hour before it: the call is moved with no charge to the
   month's count.
@@ -71,8 +71,8 @@ One to three calls a month per company on a business plan; more during an incide
 
 ## Error flows
 
-- 3e. The plan's calls are used up: the administrator may ask for an extra call at the plan's price or wait for the next
-  month.
+- 3e. The offer's calls are used up: the administrator may ask for an extra call at the offer's price or wait for the
+  next month.
 - 5e. The administrator does not come within 15 minutes: the call becomes Missed and counts in the month.
 - 5e. The engineer is ill: the call is moved to another engineer at the same time, or the administrator chooses another
   slot.
@@ -92,7 +92,7 @@ One to three calls a month per company on a business plan; more during an incide
 
 - [E-F20-19 Engineer call](../../data/e-f20-19-engineer-call.md): created, changed
 - [E-F20-01 Support request](../../data/e-f20-01-support-request.md): read, the request the call is about
-- [E-F20-12 Support plan](../../data/e-f20-12-support-plan.md): read, the plan's hours and calls
+- [E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md): read, the offer's hours and calls
 - [E-F20-04 Diagnosis](../../data/e-f20-04-diagnosis.md): read, the diagnosis shared with the engineer
 
 ## Permissions
@@ -135,7 +135,7 @@ See
 sequenceDiagram
   actor A as Administrator
   participant B as Engineer booking
-  participant P as Support plan
+  participant P as Hosted offer
   actor E as Hosting engineer
   A->>B: Book a call about request 4127, urgent, French
   B->>P: Hours and urgent target
@@ -148,12 +148,12 @@ sequenceDiagram
 
 ## Acceptance criteria
 
-1. **Given** a plan with working-day hours **when** the administrator asks for a Saturday slot **then** no Saturday slot
-   is offered.
+1. **Given** an offer with working-day hours **when** the administrator asks for a Saturday slot **then** no Saturday
+   slot is offered.
 2. **Given** an urgent request and a 1-hour target **when** slots are offered **then** the first slot is within the hour
    or the engineer calls back at once.
-3. **Given** a plan with 2 calls a month and 2 held **when** a third is asked **then** an extra call at the plan's price
-   or the next month is offered.
+3. **Given** an offer with 2 calls a month and 2 held **when** a third is asked **then** an extra call at the offer's
+   price or the next month is offered.
 4. **Given** an administrator who does not come in 15 minutes **when** the time passes **then** the call is Missed and
    counted.
 
@@ -163,7 +163,7 @@ The screen answers within 2 seconds for 10,000 records; every change is audited.
 
 ## Regulatory references
 
-The call is part of the support promised by the plan and its published times
+The call is part of the support promised by the offer and its published times
 ([BR-F20-11](../../business-rules/br-f20-11-response-times-per-plan.md)); recording of the call needs an announcement
 ([CR-FR-059](../../../../10-country-packs/france/ai-and-recording/cr-fr-059-recordings-are-announced.md)) and is off
 unless both sides agree. The engineer sees only the customer's own request and namespace readings.

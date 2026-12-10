@@ -64,7 +64,7 @@ find, filter, total and act on many customer records at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Name | name | text | yes |
-| State | state | badge: Accepted, Active | yes |
+| State | state | badge: Active, Archived | yes |
 | Price list | price list | amount, right-aligned | yes |
 | Kind | kind | label | yes |
 
@@ -74,7 +74,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Accepted, Active | the visible rows (D488) |
+| State | Active, Archived | the visible rows (D488) |
 | Kind | company, person | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).

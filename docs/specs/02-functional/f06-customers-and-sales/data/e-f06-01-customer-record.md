@@ -16,20 +16,36 @@ A company or person who buys, with its contacts.
 | name | text | yes | - | - | Durand SA | maybe | yes |
 | kind | company, person | yes | - | company | company | no | no |
 | SIREN | text | for French companies | 9 digits, checked | - | 552 100 554 | no | no |
-| contacts | people | no | - | - | J. Durand | yes | yes |
-| price list | price list | no | - | default | Trade | no | no |
-| reminder profile | profile | yes | - | standard | standard | no | no |
+| contacts | people | no | each a contact (E-F5-18) holding this customer | - | J. Durand | yes | yes |
+| price list | price list (E-F6-08) | no | - | default | Trade | no | no |
+| reminder profile | reminder profile (E-F6-28) | yes | an Active profile | the default profile | Standard | no | no |
+| state | Active, Archived | yes | the lifecycle below | Active | Active | no | no |
 
 ## Relations
 
-As its use cases.
+```mermaid
+erDiagram
+  CUSTOMER_RECORD }o--o| PRICE_LIST : buys_at
+  CUSTOMER_RECORD }o--|| REMINDER_PROFILE : reminded_by
+  CUSTOMER_RECORD ||--o{ QUOTE : receives
+  CUSTOMER_RECORD ||--o{ ORDER : places
+  CUSTOMER_RECORD ||--o{ INVOICE : is_invoiced
+  CUSTOMER_RECORD ||--o{ DIRECT_DEBIT_MANDATE : signs
+```
+
+- [E-F6-08 Sales price list](e-f06-08-sales-price-list.md)
+- [E-F6-28 Reminder profile](e-f06-28-reminder-profile.md)
+- [E-F6-03 Quote](e-f06-03-quote.md), [E-F6-04 Order](e-f06-04-order.md), [E-F6-05 Invoice](e-f06-05-invoice.md) and
+  [E-F6-06 Customer payment](e-f06-06-customer-payment.md): each holds its customer.
+- [E-F6-29 Direct debit mandate](e-f06-29-direct-debit-mandate.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Accepted : UC-F6-17
-  Accepted --> Active : UC-F6-11
+  [*] --> Active : the customer record is created, UC-F6-17
+  Active --> Archived : no sale is expected: the record is archived, never deleted, UC-F6-17
+  Archived --> Active : the customer buys again, UC-F6-17
 ```
 
 ## Indexes and search

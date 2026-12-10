@@ -43,6 +43,8 @@ capability's menu entry; admin lists under Administration
 | No-code configuration › Legal mentions | [S-F2-L27 Legal mentions](s-f02-l27-legal-mentions.md) | record list | U07, U16, U12 |
 | No-code configuration › Offline change queues | [S-F2-L28 Offline change queues](s-f02-l28-offline-change-queues.md) | record list | U14, U26, U30, U22 |
 | Administration › Workflow templates | [S-F2-L29 Workflow templates](s-f02-l29-workflow-templates.md) | admin list | U07 |
+| No-code configuration › Document folders | [S-F2-L35 Document folders](s-f02-l35-document-folders.md) | record list | U16, U05, U07 |
+| Administration › File settings | [S-F2-L36 File settings](s-f02-l36-file-settings.md) | admin list | U07 |
 
 ## Contents
 

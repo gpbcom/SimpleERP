@@ -26,7 +26,7 @@ capability's menu entry; admin lists under Administration
 | Hosted support assistant (hosted edition) › Breach records | [S-F20-L09 Breach records](s-f20-l09-breach-records.md) | record list | U48, U13 |
 | Hosted support assistant (hosted edition) › Ratings | [S-F20-L10 Ratings](s-f20-l10-ratings.md) | record list | U07, U48 |
 | Administration › Assistant policies | [S-F20-L11 Assistant policies](s-f20-l11-assistant-policies.md) | admin list | U48 |
-| Hosted support assistant (hosted edition) › Support plans | [S-F20-L12 Support plans](s-f20-l12-support-plans.md) | record list | U13, U05 |
+| Hosted support assistant (hosted edition) › Hosted offers | [S-F20-L12 Hosted offers](s-f20-l12-support-plans.md) | record list | U13, U05 |
 | Hosted support assistant (hosted edition) › Maintenance notices | [S-F20-L13 Maintenance notices](s-f20-l13-maintenance-notices.md) | record list | U48, U07, U13 |
 | Hosted support assistant (hosted edition) › Upgrade release notes | [S-F20-L14 Upgrade release notes](s-f20-l14-upgrade-release-notes.md) | record list | U07, U01 |
 | Hosted support assistant (hosted edition) › Incident reports | [S-F20-L15 Incident reports](s-f20-l15-incident-reports.md) | record list | U48, U13 |
@@ -49,7 +49,7 @@ capability's menu entry; admin lists under Administration
 | 🗂️ | S-F20-L09 | [Breach records](s-f20-l09-breach-records.md) | ✅ |
 | 🗂️ | S-F20-L10 | [Ratings](s-f20-l10-ratings.md) | ✅ |
 | 🗂️ | S-F20-L11 | [Assistant policies](s-f20-l11-assistant-policies.md) | ✅ |
-| 🗂️ | S-F20-L12 | [Support plans](s-f20-l12-support-plans.md) | ✅ |
+| 🗂️ | S-F20-L12 | [Hosted offers](s-f20-l12-support-plans.md) | ✅ |
 | 🗂️ | S-F20-L13 | [Maintenance notices](s-f20-l13-maintenance-notices.md) | ✅ |
 | 🗂️ | S-F20-L14 | [Upgrade release notes](s-f20-l14-upgrade-release-notes.md) | ✅ |
 | 🗂️ | S-F20-L15 | [Incident reports](s-f20-l15-incident-reports.md) | ✅ |

@@ -3,59 +3,48 @@
 
 # 🗃️ E-F18-13 Blog article
 
-**Status:** ✅ specified
+**Status:** ✅ merged into E-F11-02 Web page (D599)
 
 ## Purpose
 
-An article of the site's blog, created from an F5 post or written in the builder.
+Merged into [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+A blog article is a web page of F11 of kind article, with its F5 post, its AI label, its excerpt and its tags
+(BR-F11-34).
 
 ## Fields
 
-| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
-|---|---|---|---|---|---|---|---|
-| title | text | yes | - | from the post | Winter menu | no | no |
-| body, images | text, files | yes | - | from the post | text and 2 photos | no | yes |
-| post | link | no | an F5 post | - | post 418 | no | no |
-| AI label | yes or no | yes | from the post | from the post | yes | no | no |
-| published | date | when published | - | - | 2026-11-12 | no | no |
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Relations
 
-```mermaid
-erDiagram
-  POST ||--o| BLOG_ARTICLE : feeds
-  SITE ||--o{ BLOG_ARTICLE : holds
-```
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> Preview : UC-F18-21
-  Preview --> Live : site published, UC-F18-21
-  Live --> Removed : post deleted or unpublished, UC-F18-21
-  Removed --> [*] : UC-F18-21
-```
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Indexes and search
 
-By title, date and tag.
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Retention
 
-As long as the site; removed articles kept 1 year.
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Audit
 
-Every creation and change, with who, when, the old and the new value.
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Import and export
 
-CSV and JSON export through the API (T5); no bulk import.
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Used by
 
-- [UC-F18-21 Publish a blog fed by F5 posts](../use-cases/06-content-and-search/uc-f18-21-publish-a-blog-fed-by-f5-posts.md)
+As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Open questions
 

@@ -35,7 +35,7 @@ Risks, weekly on a running project; change requests, a few per project.
 ## Preconditions
 
 - The project exists with its scope, budget and dates
-  ([E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md)).
+  ([E-F9-18 Project](../../data/e-f09-18-project-and-task.md)).
 - The customer is known on the project
   ([E-F6-01 Customer record](../../../f06-customers-and-sales/data/e-f06-01-customer-record.md)).
 - The engagement manager may edit the project
@@ -89,7 +89,7 @@ Risks, weekly on a running project; change requests, a few per project.
 ## Entities
 
 - [E-F9-51 Change request](../../data/e-f09-51-change-request.md): created, submitted, approved, rejected, applied
-- [E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md): changed on approval
+- [E-F9-18 Project](../../data/e-f09-18-project-and-task.md): changed on approval
 - [E-F6-01 Customer record](../../../f06-customers-and-sales/data/e-f06-01-customer-record.md): read
 - [E-F6-03 Quote](../../../f06-customers-and-sales/data/e-f06-03-quote.md): created for a billed change
 

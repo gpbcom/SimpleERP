@@ -82,4 +82,5 @@ None.
 
 ---
 
-⬅️ [E-F8-42 Peppol participant](e-f08-42-peppol-participant.md) · ⬆️ [Up](README.md)
+⬅️ [E-F8-42 Peppol participant](e-f08-42-peppol-participant.md) · ⬆️ [Up](README.md) ·
+➡️ [E-F8-44 Bank account](e-f08-44-bank-account.md)

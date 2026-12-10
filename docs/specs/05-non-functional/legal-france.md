@@ -18,7 +18,15 @@ Every French rule SimpleERP enforces is a page of the [🇫🇷 France country p
 
 ## Measures
 
-⬜ To be specified.
+- **Each French rule is a page of the country pack with its date in force,** read by one rules library by the date of
+  the fact ([REQ-T11-02](../03-technical/t11-legal-corpora/requirements/req-t11-02-rules-library.md)).
+- **Each rule is tested per date in force**
+  ([REQ-T11-06](../03-technical/t11-legal-corpora/requirements/req-t11-06-tests-per-date.md)).
+- **A change of an article flags its rules,** and the fix ships as a pack update
+  ([REQ-T11-04](../03-technical/t11-legal-corpora/requirements/req-t11-04-change-flags.md)).
+- **E-invoicing:** the dates above are read in [Q8](../07-questions/q08-e-invoicing-dates.md) and the platforms in
+  [E-invoicing platforms](e-invoicing-platforms.md); issued invoices never change (BR-F6-07).
+- **SimpleERP states the limits of its legal help** in [Legal advice limits](legal-advice-limits.md).
 
 ## Country pack
 

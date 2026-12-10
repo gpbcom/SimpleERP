@@ -8,14 +8,15 @@
 
 ## Summary
 
-Anyone can read the public roadmap of the hosted product: the tickets the maintainers have accepted, grouped as Now,
-Next and Later, each in plain words with its module and its status. A customer on a phone sees what is coming and when
-it ships; a maintainer chooses the wording and the horizon of each item. Nothing that was not accepted, and nothing
-private, appears.
+Anyone can read the public roadmap of the hosted product, without signing in
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 5): the tickets
+the maintainers have accepted, grouped as Now, Next and Later, each in plain words with its module and its status. A
+customer on a phone sees what is coming and when it ships; a maintainer chooses the wording and the horizon of each
+item. Nothing that was not accepted, and nothing private, appears.
 
 ## Personas
 
-- [U09 Customer](../../../../01-users/personas/u09-customer.md), who reads the roadmap on a phone
+- [U09 Customer](../../../../01-users/personas/u09-customer.md), who reads the roadmap on a phone, signed in or not
 - [U47 SimpleERP maintainer](../../../../01-users/personas/u47-simpleerp-maintainer.md), who writes and publishes the
   items
 
@@ -51,11 +52,12 @@ Read daily by customers; changed a few times a week by maintainers.
    an item is proposed for the roadmap with the ticket's title.
 2. The maintainer rewrites the title in plain words, picks the module and the horizon (Now, Next, Later), and publishes
    the item ([BR-F25-18](../../business-rules/br-f25-18-the-roadmap-shows-accepted-tickets-only.md)).
-3. A customer opens the public roadmap
-   ([S-F25-25 Public roadmap](../../screens/07-roadmap-beta-and-credits/s-f25-25-public-roadmap.md)) on a phone and
-   filters by module.
-4. The customer opens an item and sees its status, the horizon and whether their own request is behind it
-   ([UC-F25-14](../05-tell-the-customer/uc-f25-14-follow-my-request-s-status.md)).
+3. A reader, with or without an account, opens the public roadmap ([S-F25-25 Public
+   roadmap](../../screens/07-roadmap-beta-and-credits/s-f25-25-public-roadmap.md)) on a phone and filters by module. No
+   sign-in is asked
+   ([BR-F25-31](../../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
+4. The reader opens an item and sees its status and its horizon. A signed-in customer also sees whether their own
+   request is behind it ([UC-F25-14](../05-tell-the-customer/uc-f25-14-follow-my-request-s-status.md)).
 5. When the work starts the item becomes In progress; when its release ships it becomes Shipped and appears in the
    changelog of the modules concerned ([UC-F25-28](uc-f25-28-follow-the-changelog-of-my-modules.md)).
 6. A maintainer may move an item to a later horizon with a reason shown on the item.
@@ -66,6 +68,7 @@ Read daily by customers; changed a few times a week by maintainers.
 - 4a. The customer is a hosted customer who has voted for declined requests
   ([UC-F25-24](../05-tell-the-customer/uc-f25-24-vote-on-declined-requests.md)): the roadmap shows only accepted items;
   declined ones stay on their own public list.
+- 3a. The reader is signed out and presses Follow: the screen asks them to sign in first, and keeps the item open.
 - 6a. An item is dropped: it is shown as Dropped with a reason for 90 days, then removed.
 
 ## Error flows
@@ -83,6 +86,8 @@ Read daily by customers; changed a few times a week by maintainers.
 - [BR-F25-18](../../business-rules/br-f25-18-the-roadmap-shows-accepted-tickets-only.md)
 - [BR-F25-07 Approval before Ready](../../business-rules/br-f25-07-approval-before-ready.md)
 - [BR-F25-12](../../business-rules/br-f25-12-security-reports-stay-private.md)
+- [BR-F25-31 Reading is public, voting and following need an
+  account](../../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)
 
 ## Entities
 
@@ -93,8 +98,9 @@ Read daily by customers; changed a few times a week by maintainers.
 
 ## Permissions
 
-The public reads the published items. Maintainers write, publish, move and drop items. Hosted customers may follow an
-item. The owner of a hosted company sees which items answer their company's requests.
+Anyone reads the published items, signed in or not: the roadmap holds no customer data. Maintainers write, publish, move
+and drop items. Following an item needs a signed-in account of a hosted company. The owner of a hosted company sees
+which items answer their company's requests.
 
 ## Notifications
 
@@ -112,8 +118,11 @@ The AI assistant may suggest the plain-words title of an item from its ticket; t
 
 ## API, MCP and A2A exposure
 
-The roadmap is read through a public read-only feed of the published items. Writing needs the maintainer's
-role. No A2A skill.
+The roadmap is read through a public read-only feed of the published items, which asks for no caller: it is one of the
+three read-only routes that
+[D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md) excepts from
+[D592](../../../../06-decisions/technical/d592-caller-from-a-verified-token-never-a-header.md). Writing needs the
+maintainer's role. No A2A skill.
 
 ## Screens
 
@@ -148,6 +157,10 @@ sequenceDiagram
 3. **Given** a vulnerability case not yet disclosed **when** a maintainer tries to publish it **then** it is refused.
 4. **Given** a customer on a phone **when** they open the roadmap **then** they see the items by module with status and
    horizon.
+5. **Given** a visitor who is not signed in **when** they open the roadmap **then** the items show with no sign-in page,
+   and the Follow button asks them to sign in.
+6. **Given** a signed-out request for the roadmap's feed **when** the feed answers **then** it holds only published
+   items, no reporter, no company and no private ticket.
 
 ## Non-functional notes
 

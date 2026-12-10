@@ -31,7 +31,7 @@ A few times a year.
 
 ## Preconditions
 
-- The window is outside customers' business hours.
+- The window is a Sunday from 2:00 to 6:00, Paris time, and at least 7 days ahead (BR-F20-14).
 
 ## Postconditions
 
@@ -48,12 +48,12 @@ A few times a year.
 
 ## Alternative flows
 
-- 1a. Urgent security fix: announced as urgent, shorter delay.
+- 1a. Urgent security fix: announced as urgent, shorter delay, outside the window; the time counts in the availability.
 
 ## Error flows
 
 - 4e. Overrun: the notice updates and the status page opens.
-- 2e. Delay too short: refused.
+- 2e. Delay shorter than 7 days, or window outside Sunday 2:00 to 6:00 Paris time: refused.
 - Any step: a service does not answer; the call is retried first (BR-F3-32), then the message follows the error pattern
   (D122) and what was typed stays on the screen.
 
@@ -100,16 +100,19 @@ sequenceDiagram
   actor E as Hosting engineer
   participant S as Maintenance notices
   actor A as Administrator
-  E->>S: 2026-11-22 22:00 to 23:00
+  E->>S: 2026-11-22 02:00 to 03:00
   S-->>A: Notice
-  E->>S: Done 22:40
+  E->>S: Done 02:40
 ```
 
 ## Acceptance criteria
 
 1. **Given** a window on 2026-11-22 planned on 2026-11-14 **when** saved **then** administrators and owners are told.
 2. **Given** a window 2 days ahead without security reason **when** saved **then** it is refused.
-3. **Given** an overrun to 23:30 **when** it happens **then** the notice updates.
+3. **Given** an overrun to 06:30 **when** it happens **then** the notice updates, and the time after 06:00 counts in the
+   month's availability.
+4. **Given** a window on Tuesday 2026-11-24 at 22:00 **when** saved **then** it is refused: only Sunday 2:00 to 6:00
+   (Paris) is allowed.
 
 ## Non-functional notes
 

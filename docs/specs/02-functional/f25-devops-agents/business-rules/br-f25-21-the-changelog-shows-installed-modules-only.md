@@ -9,7 +9,9 @@
 ## Statement
 
 The changelog shows an entry only for a module the company has installed; an entry for a module the company does not
-have is never shown, counted or summarised for that company.
+have is never shown, counted or summarised for that company. This is the signed-in view: the public changelog, read
+without signing in, belongs to no company and lists every module
+([BR-F25-31](br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
 
 ## Why
 
@@ -33,7 +35,7 @@ a customer-facing changelog ([D544](../../../06-decisions/f25-devops-agents/d544
 
 ## Exceptions
 
-None.
+The public changelog read by a signed-out reader lists every module, since it names no company.
 
 ## Configurable
 

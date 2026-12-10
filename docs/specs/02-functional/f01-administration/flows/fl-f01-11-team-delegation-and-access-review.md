@@ -47,7 +47,7 @@ flowchart TD
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated | 1 [S-F1-17](../screens/11-team-delegation-and-access-review/s-f01-17-my-team.md); 2 [S-F1-16](../screens/11-team-delegation-and-access-review/s-f01-16-delegation.md); 3, 4 [S-F1-18](../screens/11-team-delegation-and-access-review/s-f01-18-access-reviews.md) | Users |
+| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated, Reduced | 1 [S-F1-17](../screens/11-team-delegation-and-access-review/s-f01-17-my-team.md); 2 [S-F1-16](../screens/11-team-delegation-and-access-review/s-f01-16-delegation.md); 3, 4 [S-F1-18](../screens/11-team-delegation-and-access-review/s-f01-18-access-reviews.md) | Users |
 | [E-F9-14 Approval request](../../f09-hr-and-projects/data/e-f09-14-approval-request.md) | To approve, Approved, Refused | Shown elsewhere: [S-F9-13 Approvals and lunch](../../f09-hr-and-projects/screens/05-workplace-services/s-f09-13-approvals-and-lunch.md) | Approval requests |
 | [E-F1-13 Approval delegation](../data/e-f01-13-approval-delegation.md) | Planned, Active, Cancelled, Ended | 1 [S-F1-17](../screens/11-team-delegation-and-access-review/s-f01-17-my-team.md); 2 [S-F1-16](../screens/11-team-delegation-and-access-review/s-f01-16-delegation.md) | Approval delegations |
 | [E-F1-16 Access review campaign](../data/e-f01-16-access-review-campaign.md) | Open, Closed | 3, 4 [S-F1-18](../screens/11-team-delegation-and-access-review/s-f01-18-access-reviews.md) | Access review campaigns |

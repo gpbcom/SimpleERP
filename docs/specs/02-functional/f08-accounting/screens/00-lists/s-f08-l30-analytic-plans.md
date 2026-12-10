@@ -53,7 +53,7 @@ filter, total and act on many analytic plans at once
 | Analytic accounts | analytic accounts | text | yes |
 | Mandatory | mandatory | yes or no | yes |
 | Distribution models | distribution models | text | yes |
-| State | state | badge: Active | yes |
+| State | state | badge: Active, Archived | yes |
 
 Secrets are never a column (VR-4).
 
@@ -61,7 +61,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Active | the visible rows (D488) |
+| State | Active, Archived | the visible rows (D488) |
 | Mandatory | yes, no | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).

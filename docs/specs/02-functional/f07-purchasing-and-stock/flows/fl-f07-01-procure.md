@@ -47,11 +47,11 @@ See each use case.
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F7-02 Purchase request](../data/e-f07-02-purchase-request.md) | Draft, To approve, Refused, Approved, Ordered | 1 [S-F7-01](../screens/01-procure/s-f07-01-purchase-request.md) | Purchase requests |
+| [E-F7-02 Purchase request](../data/e-f07-02-purchase-request.md) | Draft, To approve, Approved, Refused, Ordered | 1 [S-F7-01](../screens/01-procure/s-f07-01-purchase-request.md) | Purchase requests |
 | [E-F8-08 Accounting budget](../../f08-accounting/data/e-f08-08-accounting-budget.md) | Active | Shown elsewhere: [S-F8-09 Analytics and budgets](../../f08-accounting/screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md) | Accounting budgets |
-| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Received, Billed | 1 [S-F7-01](../screens/01-procure/s-f07-01-purchase-request.md); 2 [S-F7-02](../screens/01-procure/s-f07-02-purchase-order.md); 3 [S-F7-04](../screens/01-procure/s-f07-04-supplier-invoice-matching.md); 4 [S-F7-12](../screens/01-procure/s-f07-12-supplier-portal.md) | Purchase orders |
+| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Partly received, Received, Billed, Cancelled | 1 [S-F7-01](../screens/01-procure/s-f07-01-purchase-request.md); 2 [S-F7-02](../screens/01-procure/s-f07-02-purchase-order.md); 3 [S-F7-04](../screens/01-procure/s-f07-04-supplier-invoice-matching.md); 4 [S-F7-12](../screens/01-procure/s-f07-12-supplier-portal.md) | Purchase orders |
 | [E-F1-17 Portal account](../../f01-administration/data/e-f01-17-portal-account.md) | Invited, Active, Blocked, Deactivated | Shown elsewhere: [S-F1-19 Portal accounts](../../f01-administration/screens/12-portal-accounts-and-integrations/s-f01-19-portal-accounts.md) | Portal accounts |
-| [E-F7-05 Supplier invoice](../data/e-f07-05-supplier-invoice.md) | Received, Matched, Held | 3 [S-F7-04](../screens/01-procure/s-f07-04-supplier-invoice-matching.md) | Supplier invoices |
+| [E-F7-05 Supplier invoice](../data/e-f07-05-supplier-invoice.md) | Received, Matched, Sent to accounting, Held | 3 [S-F7-04](../screens/01-procure/s-f07-04-supplier-invoice-matching.md) | Supplier invoices |
 
 ## Errors
 

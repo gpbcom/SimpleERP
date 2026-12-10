@@ -70,11 +70,11 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Invited, Active, Deactivated | the visible rows (D488) |
+| State | Invited, Active, Deactivated, Reduced | the visible rows (D488) |
 | Site | each value | the visible rows (D488) |
 | Manager | each person, the user first | the visible rows (D488) |
 | Language | each value | the visible rows (D488) |
-| Status | Invited, Active, Deactivated | the visible rows (D488) |
+| Status | Invited, Active, Deactivated, Reduced | the visible rows (D488) |
 | Density | each value | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).

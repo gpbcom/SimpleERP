@@ -319,6 +319,12 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f02-13-documents-offline-phone, light](s-f02-13-documents-offline-phone-light.png) | ![s-f02-13-documents-offline-phone, dark](s-f02-13-documents-offline-phone-dark.png) |
 
+## s-f02-13-documents-uploading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-uploading-desktop, light](s-f02-13-documents-uploading-desktop-light.png) | ![s-f02-13-documents-uploading-desktop, dark](s-f02-13-documents-uploading-desktop-dark.png) |
+
 ## s-f02-14-signature-requests-empty-desktop
 
 | Light | Dark |
@@ -864,6 +870,66 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 | Light | Dark |
 |---|---|
 | ![s-f02-35-data-cleaning-offline-desktop, light](s-f02-35-data-cleaning-offline-desktop-light.png) | ![s-f02-35-data-cleaning-offline-desktop, dark](s-f02-35-data-cleaning-offline-desktop-dark.png) |
+
+## s-f02-36-bin-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-empty-desktop, light](s-f02-36-bin-empty-desktop-light.png) | ![s-f02-36-bin-empty-desktop, dark](s-f02-36-bin-empty-desktop-dark.png) |
+
+## s-f02-36-bin-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-loading-desktop, light](s-f02-36-bin-loading-desktop-light.png) | ![s-f02-36-bin-loading-desktop, dark](s-f02-36-bin-loading-desktop-dark.png) |
+
+## s-f02-36-bin-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-read-only-desktop, light](s-f02-36-bin-read-only-desktop-light.png) | ![s-f02-36-bin-read-only-desktop, dark](s-f02-36-bin-read-only-desktop-dark.png) |
+
+## s-f02-36-bin-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-offline-desktop, light](s-f02-36-bin-offline-desktop-light.png) | ![s-f02-36-bin-offline-desktop, dark](s-f02-36-bin-offline-desktop-dark.png) |
+
+## s-f02-36-bin-error-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-error-desktop, light](s-f02-36-bin-error-desktop-light.png) | ![s-f02-36-bin-error-desktop, dark](s-f02-36-bin-error-desktop-dark.png) |
+
+## s-f02-37-file-settings-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-37-file-settings-empty-desktop, light](s-f02-37-file-settings-empty-desktop-light.png) | ![s-f02-37-file-settings-empty-desktop, dark](s-f02-37-file-settings-empty-desktop-dark.png) |
+
+## s-f02-37-file-settings-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-37-file-settings-loading-desktop, light](s-f02-37-file-settings-loading-desktop-light.png) | ![s-f02-37-file-settings-loading-desktop, dark](s-f02-37-file-settings-loading-desktop-dark.png) |
+
+## s-f02-37-file-settings-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-37-file-settings-read-only-desktop, light](s-f02-37-file-settings-read-only-desktop-light.png) | ![s-f02-37-file-settings-read-only-desktop, dark](s-f02-37-file-settings-read-only-desktop-dark.png) |
+
+## s-f02-37-file-settings-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-37-file-settings-offline-desktop, light](s-f02-37-file-settings-offline-desktop-light.png) | ![s-f02-37-file-settings-offline-desktop, dark](s-f02-37-file-settings-offline-desktop-dark.png) |
+
+## s-f02-37-file-settings-error-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-37-file-settings-error-desktop, light](s-f02-37-file-settings-error-desktop-light.png) | ![s-f02-37-file-settings-error-desktop, dark](s-f02-37-file-settings-error-desktop-dark.png) |
 
 ---
 

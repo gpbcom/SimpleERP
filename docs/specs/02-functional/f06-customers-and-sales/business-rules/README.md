@@ -34,6 +34,8 @@ One file per rule.
 | 📏 | BR-F6-21 | [Call-offs never exceed the balance without approval](br-f06-21-call-offs-never-exceed-the-balance-without-approval.md) | ✅ |
 | 📏 | BR-F6-22 | [Terms above the limit need a recent solvency check](br-f06-22-terms-above-the-limit-need-a-recent-solvency-check.md) | ✅ |
 | 📏 | BR-F6-23 | [The legal conformity guarantee applies first](br-f06-23-the-legal-conformity-guarantee-applies-first.md) | ✅ |
+| 📏 | BR-F6-24 | [A sector contract that bills over time is a subscription contract](br-f06-24-a-sector-contract-that-bills-over-time-is-a-subscription-contract.md) | ✅ |
+| 📏 | BR-F6-25 | [A debit needs an active mandate](br-f06-25-a-debit-needs-an-active-mandate.md) | ✅ |
 
 ---
 

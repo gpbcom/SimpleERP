@@ -13,24 +13,37 @@ A rental of an item for a period.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| item | product with serial | yes | BR-F6-09 | - | Scaffold S-12 | no | no |
-| period | dates | yes | - | - | 1 to 5 Dec | no | no |
-| state | booked, picked up, returned, late | yes | - | booked | returned | no | no |
+| renter | customer record (E-F6-01) | yes | a customer of the company | - | Maçonnerie Roux | no | no |
+| item | product with serial (E-F7-10) | yes | BR-F6-09 | - | Scaffold S-12 | no | no |
+| period | dates | yes | not overlapping another rental of the item (BR-F6-09) | - | 1 to 5 Dec | no | no |
+| price | amount excl. VAT | yes | the published rate of the price list for the period | computed | 240.00 EUR | no | no |
+| returned on | date | when Returned | not before the pick-up | - | 2026-12-05 | no | no |
+| order | order (E-F6-04) | no | an order of the same customer | - | O-2026-0090 | no | no |
+| state | Booked, Picked up, Returned, Late, Cancelled | yes | the lifecycle below | Booked | Returned | no | no |
 
 ## Relations
 
-As its use cases.
+```mermaid
+erDiagram
+  CUSTOMER_RECORD ||--o{ RENTAL : rents
+  LOT_OR_SERIAL ||--o{ RENTAL : rented_in
+  ORDER |o--o{ RENTAL : billed_with
+```
+
+- [E-F6-01 Customer record](e-f06-01-customer-record.md) and [E-F6-04 Order](e-f06-04-order.md)
+- [E-F7-10 Lot or serial](../../f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md): the rented serial.
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
   state "Picked up" as PickedUp
-  [*] --> Booked : UC-F6-15
-  Booked --> PickedUp : UC-F6-15
-  PickedUp --> Returned : UC-F6-15
-  Returned --> Late : UC-F6-15
-  Late --> Returned : UC-F6-15
+  [*] --> Booked : the rental is booked, UC-F6-15
+  Booked --> PickedUp : the item leaves, UC-F6-15
+  Booked --> Cancelled : cancelled before pick-up, UC-F6-15
+  PickedUp --> Returned : the item comes back in time, UC-F6-15
+  PickedUp --> Late : the end of the period passes without a return, BR-F6-09
+  Late --> Returned : the item comes back late and the extra days are billed, UC-F6-15
 ```
 
 ## Indexes and search

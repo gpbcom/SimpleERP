@@ -59,5 +59,5 @@ None.
 
 ---
 
-⬅️ [E-F9-18 Project and task](e-f09-18-project-and-task.md) · ⬆️ [Up](README.md) ·
+⬅️ [E-F9-18 Project](e-f09-18-project-and-task.md) · ⬆️ [Up](README.md) ·
 ➡️ [E-F9-20 Equality index](e-f09-20-equality-index.md)

@@ -42,12 +42,14 @@ Confirmed by the owner (D311).
 | [U09 Customer](../../../01-users/personas/u09-customer.md), [U03 Sales](../../../01-users/personas/u03-sales.md) | UC-F11-27 Request a quote or punch out from a buyer's system |
 | [U23 Store manager](../../../01-users/personas/u23-store-manager.md), [U15 Warehouse operator](../../../01-users/personas/u15-warehouse-operator.md), [U17 Cashier](../../../01-users/personas/u17-cashier.md) | UC-F11-28 Fulfil online orders from a store |
 | [U12 Marketing and communication](../../../01-users/personas/u12-marketing.md), [U13 Owner](../../../01-users/personas/u13-owner.md) | UC-F11-29 Read the funnel, customer value and return reasons |
+| [U12 Marketing and communication](../../../01-users/personas/u12-marketing.md), [U07 Administrator](../../../01-users/personas/u07-administrator.md) | UC-F11-34 Manage the themes and their blocks |
+| [U12 Marketing and communication](../../../01-users/personas/u12-marketing.md), [U07 Administrator](../../../01-users/personas/u07-administrator.md) | UC-F11-35 Manage the shop's categories |
 
 ## Contents
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 📝 |  | [Use cases: FL-F11-01 Build the shop](01-build-the-shop/README.md) | 4 pages |
+| 📝 |  | [Use cases: FL-F11-01 Build the shop](01-build-the-shop/README.md) | 6 pages |
 | 📝 |  | [Use cases: FL-F11-02 Shop and check out](02-shop-and-check-out/README.md) | 5 pages |
 | 📝 |  | [Use cases: FL-F11-03 After the order](03-after-the-order/README.md) | 2 pages |
 | 📝 |  | [Use cases: FL-F11-04 B2B, subscriptions, rentals and digital](04-special-sales/README.md) | 3 pages |

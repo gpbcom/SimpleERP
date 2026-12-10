@@ -56,7 +56,7 @@ sequenceDiagram
 |---|---|---|---|
 | [E-F20-07 Service incident](../data/e-f20-07-service-incident.md) | Active | 1 [S-F20-23](../screens/06-after-an-incident/s-f20-23-incident-report.md) | Service incidents |
 | [E-F20-15 Incident report](../data/e-f20-15-incident-report.md) | Draft, Approved, Sent | 1 [S-F20-23](../screens/06-after-an-incident/s-f20-23-incident-report.md) | Incident reports |
-| [E-F20-12 Support plan](../data/e-f20-12-support-plan.md) | Active | 2 [S-F20-24](../screens/06-after-an-incident/s-f20-24-service-credits.md) | Support plans |
+| [E-F20-12 Hosted offer](../data/e-f20-12-support-plan.md) | In force | 2 [S-F20-24](../screens/06-after-an-incident/s-f20-24-service-credits.md) | Hosted offers |
 | [E-F20-16 Service credit](../data/e-f20-16-service-credit.md) | Computed, Disputed | 2 [S-F20-24](../screens/06-after-an-incident/s-f20-24-service-credits.md) | Service credits |
 | [E-F19-09 Hosted invoice](../../f19-feature-factory/data/e-f19-09-hosted-invoice.md) | Active | Shown elsewhere: [S-F19-16 Invoices](../../f19-feature-factory/screens/05-bill-and-credit/s-f19-16-invoices.md) | Hosted invoices |
 | [E-F20-17 NIS2 fact sheet](../data/e-f20-17-nis2-fact-sheet.md) | Draft, Sent | 3 [S-F20-25](../screens/06-after-an-incident/s-f20-25-nis2-facts.md) | NIS2 fact sheets |

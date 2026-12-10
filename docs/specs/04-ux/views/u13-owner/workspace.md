@@ -95,6 +95,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F6-L18 Commission plan and targets](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l18-commission-plan-and-targets.md) | Customers and sales | Needs attention | UC-F6-25, UC-F6-26, UC-SC11-17 |
 | [S-F6-L19 Commission lines](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l19-commission-lines.md) | Customers and sales | Open: Approved | UC-F6-25 |
 | [S-F6-L20 Leads](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l20-leads.md) | Customers and sales | All | UC-F14-31 |
+| [S-F6-L28 Reminder profiles](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l28-reminder-profiles.md) | Customers and sales | All | UC-F6-08 |
 | [S-F7-L01 Supplier records](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l01-supplier-records.md) | Purchasing and stock | All | UC-F7-19 |
 | [S-F7-L05 Supplier invoices](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l05-supplier-invoices.md) | Purchasing and stock | All | UC-F7-24 |
 | [S-F7-L06 Items](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l06-items.md) | Purchasing and stock | All | UC-F7-11 |
@@ -119,17 +120,22 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F8-L30 Analytic plans](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l30-analytic-plans.md) | Accounting | All | UC-F8-09 |
 | [S-F8-L37 Cash forecasts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l37-cash-forecasts.md) | Accounting | Needs attention | UC-F8-33 |
 | [S-F8-L38 Payment orders](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l38-payment-orders.md) | Accounting | Needs attention | UC-F8-34 |
+| [S-F8-L44 Bank accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l44-bank-accounts.md) | Accounting | All | UC-F8-33, UC-F8-34 |
+| [S-F8-L45 Sharing consents](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l45-sharing-consents.md) | Accounting | Needs attention | UC-F8-41, UC-F8-13 |
+| [S-F8-L46 Received balances](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l46-received-balances.md) | Accounting | All | UC-F8-41, UC-F8-13 |
+| [S-F8-L47 Analytic accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l47-analytic-accounts.md) | Accounting | All | UC-F8-09 |
 | [S-F9-L01 Employee records](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l01-employee-records.md) | HR and projects | All | UC-F9-20, UC-F9-28 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | All | UC-F3-08 |
 | [S-F9-L05 HR duties](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l05-hr-duties.md) | HR and projects | Needs attention | UC-F9-22 |
 | [S-F9-L06 Job positions](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l06-job-positions.md) | HR and projects | All | UC-F9-44 |
 | [S-F9-L16 Shifts](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l16-shifts.md) | HR and projects | Needs attention | UC-SC18-08, UC-SC18-19 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-29 |
+| [S-F9-L18 Projects](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-29 |
 | [S-F9-L20 Equality indexes](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l20-equality-indexes.md) | HR and projects | Needs attention | UC-F9-20 |
 | [S-F9-L21 Whistleblowing reports](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l21-whistleblowing-reports.md) | HR and projects | Open: Received, Acknowledged | UC-F9-24 |
 | [S-F9-L24 Risk assessment lines](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l24-risk-assessment-lines.md) | HR and projects | All | UC-F9-27 |
 | [S-F9-L25 Resource allocations](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l25-resource-allocations.md) | HR and projects | Open: Planned | UC-F9-29 |
 | [S-F9-L49 Positions](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l49-positions.md) | HR and projects | Needs attention | UC-F9-44 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Open | UC-F9-29 |
 | [S-F10-L02 Till sessions](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l02-till-sessions.md) | Point of sale (plugin) | Needs attention | UC-F10-28 |
 | [S-F10-L03 Point of sale orders](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l03-point-of-sale-orders.md) | Point of sale (plugin) | Needs attention | UC-F10-28 |
 | [S-F10-L04 Till payments](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l04-till-payments.md) | Point of sale (plugin) | All | UC-F10-24 |
@@ -137,6 +143,8 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F10-L07 Till archives](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l07-till-archives.md) | Point of sale (plugin) | All | UC-F10-18 |
 | [S-F10-L15 Till event logs](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l15-till-event-logs.md) | Point of sale (plugin) | All | UC-F10-18 |
 | [S-F10-L18 Card settlements](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l18-card-settlements.md) | Point of sale (plugin) | All | UC-F10-24 |
+| [S-F11-L01 Websites](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l01-websites.md) | Online shop (plugin) | All | UC-F18-13, UC-F18-15 |
+| [S-F11-L02 Web pages](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l02-web-pages.md) | Online shop (plugin) | Needs attention | UC-F18-13, UC-F18-25 |
 | [S-F11-L05 Checkouts](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l05-checkouts.md) | Online shop (plugin) | All | UC-F11-29 |
 | [S-F11-L08 Withdrawal requests](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l08-withdrawal-requests.md) | Online shop (plugin) | All | UC-F11-29 |
 | [S-F11-L15 Tracker consents](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l15-tracker-consents.md) | Online shop (plugin) | All | UC-F11-17 |
@@ -195,8 +203,6 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F17-L18 Price suggestions](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l18-price-suggestions.md) | Competitive analysis | All | UC-F17-23 |
 | [S-F17-L19 Data cost lines](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l19-data-cost-lines.md) | Competitive analysis | All | UC-F17-22 |
 | [S-F17-L22 Watched pages](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l22-watched-pages.md) | Competitive analysis | Needs attention | UC-F17-27 |
-| [S-F18-L01 Hosted websites](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l01-hosted-websites.md) | Hosted websites and domains (hosted edition) | All | UC-F18-01, UC-F18-13, UC-F18-15 |
-| [S-F18-L02 Pages](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l02-pages.md) | Hosted websites and domains (hosted edition) | All | UC-F18-01, UC-F18-08, UC-F18-25 |
 | [S-F18-L07 Domains](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l07-domains.md) | Hosted websites and domains (hosted edition) | All | UC-F18-09 |
 | [S-F18-L10 Publication check reports](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l10-publication-check-reports.md) | Hosted websites and domains (hosted edition) | All | UC-F18-15 |
 | [S-F18-L17 Sector templates](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l17-sector-templates.md) | Hosted websites and domains (hosted edition) | All | UC-F18-25 |
@@ -221,7 +227,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F20-L02 Messages](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l02-messages.md) | Hosted support assistant (hosted edition) | All | UC-F20-09 |
 | [S-F20-L07 Service incidents](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l07-service-incidents.md) | Hosted support assistant (hosted edition) | All | UC-F20-15, UC-F20-23 |
 | [S-F20-L09 Breach records](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l09-breach-records.md) | Hosted support assistant (hosted edition) | All | UC-F20-15 |
-| [S-F20-L12 Support plans](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l12-support-plans.md) | Hosted support assistant (hosted edition) | All | UC-F20-19, UC-F20-24 |
+| [S-F20-L12 Hosted offers](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l12-support-plans.md) | Hosted support assistant (hosted edition) | All | UC-F20-19, UC-F20-24 |
 | [S-F20-L13 Maintenance notices](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l13-maintenance-notices.md) | Hosted support assistant (hosted edition) | Open: Planned, Running, Overrun | UC-F20-21 |
 | [S-F20-L15 Incident reports](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l15-incident-reports.md) | Hosted support assistant (hosted edition) | Needs attention | UC-F20-23 |
 | [S-F20-L16 Service credits](../../../02-functional/f20-hosted-support-assistant/screens/00-lists/s-f20-l16-service-credits.md) | Hosted support assistant (hosted edition) | Needs attention | UC-F20-19, UC-F20-24 |

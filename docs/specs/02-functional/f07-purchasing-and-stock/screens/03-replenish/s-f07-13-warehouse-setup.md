@@ -53,7 +53,9 @@ As its use case's main flow.
   intervention records work offline). The app shows that it is offline and reloads the screen when the network is back.
 
 Shown entities (VD-15): [E-F7-07 Location](../../data/e-f07-07-location.md),
-[E-F7-08 Route](../../data/e-f07-08-route.md), [E-F7-09 Reordering rule](../../data/e-f07-09-reordering-rule.md).
+[E-F7-08 Route](../../data/e-f07-08-route.md), [E-F7-09 Reordering rule](../../data/e-f07-09-reordering-rule.md),
+[E-F7-28 Warehouse](../../data/e-f07-28-warehouse.md),
+[E-F7-30 Item category](../../data/e-f07-30-item-category.md).
 
 Entity states shown (VD-15):
 
@@ -62,6 +64,10 @@ Entity states shown (VD-15):
 | E-F7-07 Location | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U07 | `u07-administrator/s-f07-13-warehouse-setup-e-f07-07-location-active-desktop-{light,dark}.png` |
 | E-F7-08 Route | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U02, U07 | `u02-manager/s-f07-13-warehouse-setup-e-f07-08-route-active-{desktop,phone}-{light,dark}.png`, `u07-administrator/s-f07-13-warehouse-setup-e-f07-08-route-active-desktop-{light,dark}.png` |
 | E-F7-09 Reordering rule | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U07 | `u07-administrator/s-f07-13-warehouse-setup-e-f07-09-reordering-rule-active-desktop-{light,dark}.png` |
+| E-F7-28 Warehouse | Active | Badge "Active"; a new record starts here; next: Archived (UC-F7-13); fields editable within the role | U07 | `u07-administrator/s-f07-13-warehouse-setup-e-f07-28-warehouse-active-desktop-{light,dark}.png` |
+| E-F7-28 Warehouse | Archived | Badge "Archived"; next: Active (UC-F7-13); fields editable within the role | U07 | `u07-administrator/s-f07-13-warehouse-setup-e-f07-28-warehouse-archived-desktop-{light,dark}.png` |
+| E-F7-30 Item category | Active | Badge "Active"; a new record starts here; next: Archived (UC-F7-13); fields editable within the role | U07 | `u07-administrator/s-f07-13-warehouse-setup-e-f07-30-item-category-active-desktop-{light,dark}.png` |
+| E-F7-30 Item category | Archived | Badge "Archived"; next: Active (UC-F7-13); fields editable within the role | U07 | `u07-administrator/s-f07-13-warehouse-setup-e-f07-30-item-category-archived-desktop-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

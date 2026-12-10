@@ -46,13 +46,13 @@ flowchart TD
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F6-01 Customer record](../data/e-f06-01-customer-record.md) | Accepted, Active | 1 [S-F6-15](../screens/06-accounts-and-credit/s-f06-15-account.md) | Customer records |
+| [E-F6-01 Customer record](../data/e-f06-01-customer-record.md) | Active, Archived | 1 [S-F6-15](../screens/06-accounts-and-credit/s-f06-15-account.md) | Customer records |
 | [E-F6-11 Timeline entry](../data/e-f06-11-timeline-entry.md) | Recorded | 1 [S-F6-15](../screens/06-accounts-and-credit/s-f06-15-account.md) | Timeline entries |
 | [E-F4-01 Meeting](../../f04-meetings/data/e-f04-01-meeting.md) | Planned, Live, Ended, Waiting for review, Checked | Shown elsewhere: [S-F4-01 Meeting](../../f04-meetings/screens/01-record-an-online-meeting/s-f04-01-meeting.md) | Meetings |
 | [E-F2-13 Document](../../f02-no-code-configuration/data/e-f02-13-document.md) | To sort, To validate, Done | Shown elsewhere: [S-F2-13 Documents workspace](../../f02-no-code-configuration/screens/07-benchmark-additions/s-f02-13-documents-workspace.md) | Documents |
 | [E-F6-12 Credit limit](../data/e-f06-12-credit-limit.md) | Active | 2, 4 [S-F6-16](../screens/06-accounts-and-credit/s-f06-16-credit-control.md); 3 [S-F6-05](../screens/02-quote-to-order/s-f06-05-order.md) | Credit limits |
 | [E-F6-04 Order](../data/e-f06-04-order.md) | Open | 2, 4 [S-F6-16](../screens/06-accounts-and-credit/s-f06-16-credit-control.md); 3 [S-F6-05](../screens/02-quote-to-order/s-f06-05-order.md) | Orders |
-| [E-F6-06 Customer payment](../data/e-f06-06-customer-payment.md) | Matched | Shown elsewhere: [S-F6-07 Payments and reconciliation](../screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../data/e-f06-06-customer-payment.md) | Unmatched, Matched, Failed, Reversed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 
 ## Errors
 

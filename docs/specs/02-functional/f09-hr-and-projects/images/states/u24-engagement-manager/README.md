@@ -30,6 +30,30 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f09-26-capacity-planning-e-f09-18-project-and-task-planned-phone, light](s-f09-26-capacity-planning-e-f09-18-project-and-task-planned-phone-light.png) | ![s-f09-26-capacity-planning-e-f09-18-project-and-task-planned-phone, dark](s-f09-26-capacity-planning-e-f09-18-project-and-task-planned-phone-dark.png) |
 
+## s-f09-26-capacity-planning-e-f09-58-project-task-closed-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-26-capacity-planning-e-f09-58-project-task-closed-desktop, light](s-f09-26-capacity-planning-e-f09-58-project-task-closed-desktop-light.png) | ![s-f09-26-capacity-planning-e-f09-58-project-task-closed-desktop, dark](s-f09-26-capacity-planning-e-f09-58-project-task-closed-desktop-dark.png) |
+
+## s-f09-26-capacity-planning-e-f09-58-project-task-closed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-26-capacity-planning-e-f09-58-project-task-closed-phone, light](s-f09-26-capacity-planning-e-f09-58-project-task-closed-phone-light.png) | ![s-f09-26-capacity-planning-e-f09-58-project-task-closed-phone, dark](s-f09-26-capacity-planning-e-f09-58-project-task-closed-phone-dark.png) |
+
+## s-f09-26-capacity-planning-e-f09-58-project-task-open-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-26-capacity-planning-e-f09-58-project-task-open-desktop, light](s-f09-26-capacity-planning-e-f09-58-project-task-open-desktop-light.png) | ![s-f09-26-capacity-planning-e-f09-58-project-task-open-desktop, dark](s-f09-26-capacity-planning-e-f09-58-project-task-open-desktop-dark.png) |
+
+## s-f09-26-capacity-planning-e-f09-58-project-task-open-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-26-capacity-planning-e-f09-58-project-task-open-phone, light](s-f09-26-capacity-planning-e-f09-58-project-task-open-phone-light.png) | ![s-f09-26-capacity-planning-e-f09-58-project-task-open-phone, dark](s-f09-26-capacity-planning-e-f09-58-project-task-open-phone-dark.png) |
+
 ## s-f09-43-project-risks-e-f09-51-change-request-draft-desktop
 
 | Light | Dark |
@@ -101,6 +125,42 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f09-43-project-risks-e-f09-51-change-request-withdrawn-phone, light](s-f09-43-project-risks-e-f09-51-change-request-withdrawn-phone-light.png) | ![s-f09-43-project-risks-e-f09-51-change-request-withdrawn-phone, dark](s-f09-43-project-risks-e-f09-51-change-request-withdrawn-phone-dark.png) |
+
+## s-f09-46-project-steps-e-f09-57-project-step-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-e-f09-57-project-step-active-desktop, light](s-f09-46-project-steps-e-f09-57-project-step-active-desktop-light.png) | ![s-f09-46-project-steps-e-f09-57-project-step-active-desktop, dark](s-f09-46-project-steps-e-f09-57-project-step-active-desktop-dark.png) |
+
+## s-f09-46-project-steps-e-f09-57-project-step-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-e-f09-57-project-step-active-phone, light](s-f09-46-project-steps-e-f09-57-project-step-active-phone-light.png) | ![s-f09-46-project-steps-e-f09-57-project-step-active-phone, dark](s-f09-46-project-steps-e-f09-57-project-step-active-phone-dark.png) |
+
+## s-f09-46-project-steps-e-f09-58-project-task-closed-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-e-f09-58-project-task-closed-desktop, light](s-f09-46-project-steps-e-f09-58-project-task-closed-desktop-light.png) | ![s-f09-46-project-steps-e-f09-58-project-task-closed-desktop, dark](s-f09-46-project-steps-e-f09-58-project-task-closed-desktop-dark.png) |
+
+## s-f09-46-project-steps-e-f09-58-project-task-closed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-e-f09-58-project-task-closed-phone, light](s-f09-46-project-steps-e-f09-58-project-task-closed-phone-light.png) | ![s-f09-46-project-steps-e-f09-58-project-task-closed-phone, dark](s-f09-46-project-steps-e-f09-58-project-task-closed-phone-dark.png) |
+
+## s-f09-46-project-steps-e-f09-58-project-task-open-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-e-f09-58-project-task-open-desktop, light](s-f09-46-project-steps-e-f09-58-project-task-open-desktop-light.png) | ![s-f09-46-project-steps-e-f09-58-project-task-open-desktop, dark](s-f09-46-project-steps-e-f09-58-project-task-open-desktop-dark.png) |
+
+## s-f09-46-project-steps-e-f09-58-project-task-open-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-e-f09-58-project-task-open-phone, light](s-f09-46-project-steps-e-f09-58-project-task-open-phone-light.png) | ![s-f09-46-project-steps-e-f09-58-project-task-open-phone, dark](s-f09-46-project-steps-e-f09-58-project-task-open-phone-dark.png) |
 
 ---
 

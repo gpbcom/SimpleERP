@@ -15,13 +15,16 @@ A candidate for a job.
 |---|---|---|---|---|---|---|---|
 | name, contact | text | yes | - | - | Karim B. | yes | no |
 | job | job position | yes | - | - | Site manager | no | no |
-| stage | stage | yes | - | new | interview | no | no |
+| stage | link to [E-F9-56 Recruitment stage](e-f09-56-recruitment-stage.md) | yes | a visible stage | the first stage | Interview | no | no |
 | source | board, referral, sourcing, site | yes | - | - | LinkedIn | no | no |
 | kept until | date | yes | BR-F9-11 | +2 years | 2028-11-10 | no | no |
 
 ## Relations
 
-As its use cases.
+As its use cases, and:
+
+- [E-F9-56 Recruitment stage](e-f09-56-recruitment-stage.md): the list value this record uses; a hidden value stays on
+  the records that already use it
 
 ## Lifecycle
 

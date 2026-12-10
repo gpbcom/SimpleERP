@@ -180,17 +180,47 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-13-consolidation-e-f08-11-consolidation-group-active-desktop, light](s-f08-13-consolidation-e-f08-11-consolidation-group-active-desktop-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-active-desktop, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-active-desktop-dark.png) |
 
+## s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop, light](s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop, light](s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop, light](s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop-light.png) | ![s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop, dark](s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-46-received-balance-received-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-46-received-balance-received-desktop, light](s-f08-13-consolidation-e-f08-46-received-balance-received-desktop-light.png) | ![s-f08-13-consolidation-e-f08-46-received-balance-received-desktop, dark](s-f08-13-consolidation-e-f08-46-received-balance-received-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop, light](s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop-light.png) | ![s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop, dark](s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop-dark.png) |
+
 ## s-f08-15-books-e-f08-13-book-closed-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f08-15-books-e-f08-13-book-closed-desktop, light](s-f08-15-books-e-f08-13-book-closed-desktop-light.png) | ![s-f08-15-books-e-f08-13-book-closed-desktop, dark](s-f08-15-books-e-f08-13-book-closed-desktop-dark.png) |
 
-## s-f08-15-books-e-f08-13-book-refused-desktop
+## s-f08-15-books-e-f08-13-book-open-desktop
 
 | Light | Dark |
 |---|---|
-| ![s-f08-15-books-e-f08-13-book-refused-desktop, light](s-f08-15-books-e-f08-13-book-refused-desktop-light.png) | ![s-f08-15-books-e-f08-13-book-refused-desktop, dark](s-f08-15-books-e-f08-13-book-refused-desktop-dark.png) |
+| ![s-f08-15-books-e-f08-13-book-open-desktop, light](s-f08-15-books-e-f08-13-book-open-desktop-light.png) | ![s-f08-15-books-e-f08-13-book-open-desktop, dark](s-f08-15-books-e-f08-13-book-open-desktop-dark.png) |
 
 ## s-f08-24-corporate-tax-e-f08-21-corporate-tax-computation-draft-desktop
 

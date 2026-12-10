@@ -28,7 +28,7 @@ Must
 
 ## Capabilities served
 
-Every AI feature of F1 to F25 and the sectors SC01 to SC16, one per AI feature setting (E-F1-09).
+Every AI feature of F1 to F25 and the sectors SC01 to SC20, one per AI feature setting (E-F1-09).
 
 ## Tests
 

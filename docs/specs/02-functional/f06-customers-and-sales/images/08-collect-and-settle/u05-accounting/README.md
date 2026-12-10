@@ -27,11 +27,18 @@ dark mode (D120, D121). Errors follow the
 |---|---|
 | ![Send the monthly statement of account, light](4-pro-forma-and-statements-desktop-light.png) | ![Send the monthly statement of account, dark](4-pro-forma-and-statements-desktop-dark.png) |
 
+## 5 Direct debit mandates (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Direct debit mandates, light](5-direct-debit-mandates-desktop-light.png) | ![Direct debit mandates, dark](5-direct-debit-mandates-desktop-dark.png) |
+
 ## E1 Error: Instalments not summing to the balance (desktop)
 
 | Light | Dark |
 |---|---|
 | ![Error: Instalments not summing to the balance, light](e1-instalments-and-disputes-refused-desktop-light.png) | ![Error: Instalments not summing to the balance, dark](e1-instalments-and-disputes-refused-desktop-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

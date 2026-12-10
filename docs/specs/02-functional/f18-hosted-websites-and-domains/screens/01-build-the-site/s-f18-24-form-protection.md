@@ -16,7 +16,7 @@ Review messages held as spam and set each form's limits.
 
 ## Entry points
 
-Site builder, Forms, Spam; the daily held-messages notice.
+Website editor, Forms, Spam; the daily held-messages notice.
 
 ## Wireframe
 

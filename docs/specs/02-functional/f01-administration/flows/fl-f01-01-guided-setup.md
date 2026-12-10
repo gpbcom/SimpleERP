@@ -63,7 +63,7 @@ See [UC-F1-01](../use-cases/01-guided-setup/uc-f01-01-set-up-a-new-company.md#se
 | [E-F1-01 Company](../data/e-f01-01-company.md) | In setup, Active | 1, 2, 3, 4, 5, 6, 7 [S-F1-01](../screens/01-guided-setup/s-f01-01-setup-wizard.md) | Companies |
 | [E-F1-02 Company site](../data/e-f01-02-company-site.md) | Open, Closed | 1, 2, 3, 4, 5, 6, 7 [S-F1-01](../screens/01-guided-setup/s-f01-01-setup-wizard.md) | Company sites |
 | [E-F2-11 Configuration pack](../../f02-no-code-configuration/data/e-f02-11-configuration-pack.md) | Published | Shown elsewhere: [S-F2-11 Packs](../../f02-no-code-configuration/screens/06-share-a-configuration/s-f02-11-packs.md) | Configuration packs |
-| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
+| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated, Reduced | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
 | [E-F1-04 Invitation](../data/e-f01-04-invitation.md) | Sent, Accepted, Expired, Cancelled, Not delivered | Shown elsewhere: [S-SC12-05 Invitations](../../../08-sectors/sc12-education-and-training/screens/02-enrol-and-fund/s-sc12-05-invitations.md) | Invitations |
 | [E-F1-10 Single sign-on setting](../data/e-f01-10-single-sign-on-setting.md) | On | Shown elsewhere: [S-F1-09 Single sign-on](../screens/07-set-up-single-sign-on/s-f01-09-single-sign-on.md) | Single sign-on settings |
 | [E-F21-07 Import job](../../f21-onboarding-and-modules/data/e-f21-07-import-job.md) | Active | Shown elsewhere: [S-F21-09 Import](../../f21-onboarding-and-modules/screens/03-team-and-data/s-f21-09-import.md) | Import jobs |

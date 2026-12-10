@@ -56,7 +56,7 @@ See each use case.
 | [E-F5-12 Event ticket](../../../02-functional/f05-social-media/data/e-f05-12-event-ticket.md) | Sold | 1 [S-SC16-05](../screens/02-ticketing/s-sc16-05-ticketing.md) | Event tickets |
 | [E-F5-11 Ticket type and seat map](../../../02-functional/f05-social-media/data/e-f05-11-ticket-type-and-seat-map.md) | Draft, Closed | Shown elsewhere: [S-F5-18 Ticket scan](../../../02-functional/f05-social-media/screens/07-events-and-ticketing/s-f05-18-ticket-scan.md) | Ticket type and seat maps |
 | [E-SC16-07 Ticket order](../data/e-sc16-07-ticket-order.md) | Paid, Refunded, Exchanged | 1 [S-SC16-05](../screens/02-ticketing/s-sc16-05-ticketing.md); 4 [S-SC16-17](../screens/02-ticketing/s-sc16-17-refunds.md) | Ticket orders |
-| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 
 ## Errors
 

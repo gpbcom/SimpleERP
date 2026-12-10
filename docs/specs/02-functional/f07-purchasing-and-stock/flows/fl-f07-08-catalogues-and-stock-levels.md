@@ -48,7 +48,7 @@ flowchart TD
 | [E-F7-06 Item](../data/e-f07-06-item.md) | Active | 3 [S-F7-21](../screens/03-replenish/s-f07-21-stock-levels.md) | Items |
 | [E-F7-17 Approved catalogue](../data/e-f07-17-approved-catalogue.md) | Active, Closed | 1, 2 [S-F7-20](../screens/08-catalogues-and-stock-levels/s-f07-20-buy.md) | Approved catalogues |
 | [E-F7-15 Supplier contract](../data/e-f07-15-supplier-contract.md) | Draft, Active, Renewed, Ended | Shown elsewhere: [S-F7-18 Supplier contracts](../screens/07-supplier-agreements-and-performance/s-f07-18-supplier-contracts.md) | Supplier contracts |
-| [E-F7-02 Purchase request](../data/e-f07-02-purchase-request.md) | Draft, To approve, Approved | 1, 2 [S-F7-20](../screens/08-catalogues-and-stock-levels/s-f07-20-buy.md) | Purchase requests |
+| [E-F7-02 Purchase request](../data/e-f07-02-purchase-request.md) | Draft, To approve, Approved, Refused, Ordered | 1, 2 [S-F7-20](../screens/08-catalogues-and-stock-levels/s-f07-20-buy.md) | Purchase requests |
 | [E-F7-09 Reordering rule](../data/e-f07-09-reordering-rule.md) | Active | 3 [S-F7-21](../screens/03-replenish/s-f07-21-stock-levels.md) | Reordering rules |
 | [E-F7-21 Demand forecast](../data/e-f07-21-demand-forecast.md) | Active | 3 [S-F7-21](../screens/03-replenish/s-f07-21-stock-levels.md) | Demand forecasts |
 | [E-SC15-06 Purchase proposal](../../../08-sectors/sc15-wholesale-and-distribution/data/e-sc15-06-purchase-proposal.md) | Active | Shown elsewhere: [S-SC15-07 Drop-shipping](../../../08-sectors/sc15-wholesale-and-distribution/screens/02-orders/s-sc15-07-drop-shipping.md) | Purchase proposals |

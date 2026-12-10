@@ -11,6 +11,7 @@
 - [U07 Administrator](../../../../01-users/personas/u07-administrator.md): every entry of the installed modules, with
   the actions.
 - [U01 Employee](../../../../01-users/personas/u01-employee.md): the entries that touch their screens, on a phone.
+- [U09 Customer](../../../../01-users/personas/u09-customer.md): the public changelog of every module, signed out.
 
 ## Purpose
 
@@ -18,7 +19,8 @@ Show what changed in each release for the installed modules, in plain words.
 
 ## Entry points
 
-Settings › What changed; the release banner; the AI assistant.
+Settings › What changed; the release banner; the AI assistant; the public changelog page of the product, with no
+sign-in.
 
 ## Wireframe
 
@@ -72,6 +74,9 @@ Settings › What changed; the release banner; the AI assistant.
 - Error: the error message pattern ([D122](../../../../06-decisions/ux/d122-error-message-standard.md)); a release not
   yet written is named, with its date.
 - Read-only: the record in a locked state: values shown, no action offered.
+- Signed out: every module and release, newest first, with no installed filter, no action flag and no Mark as read; a
+  line offers "Sign in to see your modules"
+  ([BR-F25-31](../../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
 - Offline: The last changelog read is shown with its date; marking as read waits for the network.
 
 Shown entities (VD-15): none; no flow's Entities and screens table names an entity on this screen.

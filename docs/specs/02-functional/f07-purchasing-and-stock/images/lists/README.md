@@ -296,6 +296,50 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f07-l27-slotting-proposals-u15-warehouse-operator-desktop, light](s-f07-l27-slotting-proposals-u15-warehouse-operator-desktop-light.png) | ![s-f07-l27-slotting-proposals-u15-warehouse-operator-desktop, dark](s-f07-l27-slotting-proposals-u15-warehouse-operator-desktop-dark.png) |
 | ![s-f07-l27-slotting-proposals-u15-warehouse-operator-phone, light](s-f07-l27-slotting-proposals-u15-warehouse-operator-phone-light.png) | ![s-f07-l27-slotting-proposals-u15-warehouse-operator-phone, dark](s-f07-l27-slotting-proposals-u15-warehouse-operator-phone-dark.png) |
 
+## S-F7-L28 Warehouses
+
+| Light | Dark |
+|---|---|
+| ![s-f07-l28-warehouses-u07-administrator-desktop, light](s-f07-l28-warehouses-u07-administrator-desktop-light.png) | ![s-f07-l28-warehouses-u07-administrator-desktop, dark](s-f07-l28-warehouses-u07-administrator-desktop-dark.png) |
+| ![s-f07-l28-warehouses-u07-administrator-phone, light](s-f07-l28-warehouses-u07-administrator-phone-light.png) | ![s-f07-l28-warehouses-u07-administrator-phone, dark](s-f07-l28-warehouses-u07-administrator-phone-dark.png) |
+| ![s-f07-l28-warehouses-u02-manager-desktop, light](s-f07-l28-warehouses-u02-manager-desktop-light.png) | ![s-f07-l28-warehouses-u02-manager-desktop, dark](s-f07-l28-warehouses-u02-manager-desktop-dark.png) |
+| ![s-f07-l28-warehouses-u02-manager-phone, light](s-f07-l28-warehouses-u02-manager-phone-light.png) | ![s-f07-l28-warehouses-u02-manager-phone, dark](s-f07-l28-warehouses-u02-manager-phone-dark.png) |
+| ![s-f07-l28-warehouses-u15-warehouse-operator-desktop, light](s-f07-l28-warehouses-u15-warehouse-operator-desktop-light.png) | ![s-f07-l28-warehouses-u15-warehouse-operator-desktop, dark](s-f07-l28-warehouses-u15-warehouse-operator-desktop-dark.png) |
+| ![s-f07-l28-warehouses-u15-warehouse-operator-phone, light](s-f07-l28-warehouses-u15-warehouse-operator-phone-light.png) | ![s-f07-l28-warehouses-u15-warehouse-operator-phone, dark](s-f07-l28-warehouses-u15-warehouse-operator-phone-dark.png) |
+
+## S-F7-L29 Stock moves
+
+| Light | Dark |
+|---|---|
+| ![s-f07-l29-stock-moves-u15-warehouse-operator-desktop, light](s-f07-l29-stock-moves-u15-warehouse-operator-desktop-light.png) | ![s-f07-l29-stock-moves-u15-warehouse-operator-desktop, dark](s-f07-l29-stock-moves-u15-warehouse-operator-desktop-dark.png) |
+| ![s-f07-l29-stock-moves-u15-warehouse-operator-phone, light](s-f07-l29-stock-moves-u15-warehouse-operator-phone-light.png) | ![s-f07-l29-stock-moves-u15-warehouse-operator-phone, dark](s-f07-l29-stock-moves-u15-warehouse-operator-phone-dark.png) |
+| ![s-f07-l29-stock-moves-u02-manager-desktop, light](s-f07-l29-stock-moves-u02-manager-desktop-light.png) | ![s-f07-l29-stock-moves-u02-manager-desktop, dark](s-f07-l29-stock-moves-u02-manager-desktop-dark.png) |
+| ![s-f07-l29-stock-moves-u02-manager-phone, light](s-f07-l29-stock-moves-u02-manager-phone-light.png) | ![s-f07-l29-stock-moves-u02-manager-phone, dark](s-f07-l29-stock-moves-u02-manager-phone-dark.png) |
+| ![s-f07-l29-stock-moves-u05-accounting-desktop, light](s-f07-l29-stock-moves-u05-accounting-desktop-light.png) | ![s-f07-l29-stock-moves-u05-accounting-desktop, dark](s-f07-l29-stock-moves-u05-accounting-desktop-dark.png) |
+| ![s-f07-l29-stock-moves-u05-accounting-phone, light](s-f07-l29-stock-moves-u05-accounting-phone-light.png) | ![s-f07-l29-stock-moves-u05-accounting-phone, dark](s-f07-l29-stock-moves-u05-accounting-phone-dark.png) |
+
+## S-F7-L30 Item categories
+
+| Light | Dark |
+|---|---|
+| ![s-f07-l30-item-categories-u07-administrator-desktop, light](s-f07-l30-item-categories-u07-administrator-desktop-light.png) | ![s-f07-l30-item-categories-u07-administrator-desktop, dark](s-f07-l30-item-categories-u07-administrator-desktop-dark.png) |
+| ![s-f07-l30-item-categories-u07-administrator-phone, light](s-f07-l30-item-categories-u07-administrator-phone-light.png) | ![s-f07-l30-item-categories-u07-administrator-phone, dark](s-f07-l30-item-categories-u07-administrator-phone-dark.png) |
+| ![s-f07-l30-item-categories-u02-manager-desktop, light](s-f07-l30-item-categories-u02-manager-desktop-light.png) | ![s-f07-l30-item-categories-u02-manager-desktop, dark](s-f07-l30-item-categories-u02-manager-desktop-dark.png) |
+| ![s-f07-l30-item-categories-u02-manager-phone, light](s-f07-l30-item-categories-u02-manager-phone-light.png) | ![s-f07-l30-item-categories-u02-manager-phone, dark](s-f07-l30-item-categories-u02-manager-phone-dark.png) |
+| ![s-f07-l30-item-categories-u05-accounting-desktop, light](s-f07-l30-item-categories-u05-accounting-desktop-light.png) | ![s-f07-l30-item-categories-u05-accounting-desktop, dark](s-f07-l30-item-categories-u05-accounting-desktop-dark.png) |
+| ![s-f07-l30-item-categories-u05-accounting-phone, light](s-f07-l30-item-categories-u05-accounting-phone-light.png) | ![s-f07-l30-item-categories-u05-accounting-phone, dark](s-f07-l30-item-categories-u05-accounting-phone-dark.png) |
+
+## S-F7-L31 Carriers
+
+| Light | Dark |
+|---|---|
+| ![s-f07-l31-carriers-u07-administrator-desktop, light](s-f07-l31-carriers-u07-administrator-desktop-light.png) | ![s-f07-l31-carriers-u07-administrator-desktop, dark](s-f07-l31-carriers-u07-administrator-desktop-dark.png) |
+| ![s-f07-l31-carriers-u07-administrator-phone, light](s-f07-l31-carriers-u07-administrator-phone-light.png) | ![s-f07-l31-carriers-u07-administrator-phone, dark](s-f07-l31-carriers-u07-administrator-phone-dark.png) |
+| ![s-f07-l31-carriers-u15-warehouse-operator-desktop, light](s-f07-l31-carriers-u15-warehouse-operator-desktop-light.png) | ![s-f07-l31-carriers-u15-warehouse-operator-desktop, dark](s-f07-l31-carriers-u15-warehouse-operator-desktop-dark.png) |
+| ![s-f07-l31-carriers-u15-warehouse-operator-phone, light](s-f07-l31-carriers-u15-warehouse-operator-phone-light.png) | ![s-f07-l31-carriers-u15-warehouse-operator-phone, dark](s-f07-l31-carriers-u15-warehouse-operator-phone-dark.png) |
+| ![s-f07-l31-carriers-u02-manager-desktop, light](s-f07-l31-carriers-u02-manager-desktop-light.png) | ![s-f07-l31-carriers-u02-manager-desktop, dark](s-f07-l31-carriers-u02-manager-desktop-dark.png) |
+| ![s-f07-l31-carriers-u02-manager-phone, light](s-f07-l31-carriers-u02-manager-phone-light.png) | ![s-f07-l31-carriers-u02-manager-phone, dark](s-f07-l31-carriers-u02-manager-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

@@ -49,7 +49,7 @@ Once per company; resumed as often as needed until done.
 3. **Money:** they choose the currency, the fiscal year start and the VAT regime.
 4. **Sites:** the head office comes from step 2; they add the other sites with address, hours, whether it holds stock,
    and its manager ([D36](../../../../06-decisions/f07-purchasing-and-stock/d36-what-a-location-holds.md)).
-5. **Sector pack:** they pick one of the eight sector packs, or none.
+5. **Sector pack:** they pick one of the 20 sector packs (SC01 to SC20), or none.
 6. **Users:** they invite users by email, or turn single sign-on on
    ([D55](../../../../06-decisions/technical/d55-user-onboarding.md)).
 7. **Data import:** they import spreadsheet templates, the FEC of the previous software, or another ERP's data, or

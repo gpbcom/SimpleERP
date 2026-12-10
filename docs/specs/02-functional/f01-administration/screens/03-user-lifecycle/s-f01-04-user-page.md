@@ -68,7 +68,7 @@ As [E-F1-03 User](../../data/e-f01-03-user.md#fields), plus "Applies" (at once o
 - Empty: never: a user page always has its user.
 - Loading: placeholders in the layout of the wireframe; actions are disabled until the record has loaded.
 - Error: last administrator, manager is the user (UC-F1-04 error flows).
-- Read-only: a deactivated user, except "Reactivate".
+- Read-only: a deactivated user, except "Reactivate"; a reduced user, with no action at all (BR-F1-37).
 - Offline: Not available offline: a back-office screen on live, shared data (D38: only today's schedule, time and
   intervention records work offline). The app shows that it is offline and reloads the screen when the network is back.
 - Planned changes: shown until their date.
@@ -80,6 +80,8 @@ Entity states shown (VD-15):
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
 | E-F1-03 User | Active | Badge "Active"; next: Deactivated (UC-F1-05); fields editable within the role | U07 | `u07-administrator/s-f01-04-user-page-e-f01-03-user-active-desktop-{light,dark}.png` |
+| E-F1-03 User | Deactivated | Badge "Deactivated"; read-only but "Reactivate"; next: Active (UC-F1-05) or Reduced after one year (BR-F1-37) | U07 | `u07-administrator/s-f01-04-user-page-e-f01-03-user-deactivated-desktop-{light,dark}.png` |
+| E-F1-03 User | Reduced | Badge "Reduced"; the e-mail, language, density and sign-in history show as erased; no action; a final state | U07 | `u07-administrator/s-f01-04-user-page-e-f01-03-user-reduced-desktop-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

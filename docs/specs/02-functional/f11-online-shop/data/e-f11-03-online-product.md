@@ -14,7 +14,8 @@ A product as sold online.
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
 | product | product | yes | - | - | Kettle K2 | no | no |
-| categories, ribbons | lists | no | - | - | Kitchen, New | no | no |
+| shop categories | list of [E-F11-32 Shop category](e-f11-32-shop-category.md) | no | categories of the product's websites, not the stock categories | - | Kitchen | no | no |
+| ribbons | list | no | - | - | New | no | no |
 | websites | list | yes | - | all | shop.acme.fr | no | no |
 | selling on order | yes, no | yes | BR-F11-06 | no | no | no | no |
 | kind | goods, subscription, rental, digital | yes | - | goods | goods | no | no |

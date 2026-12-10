@@ -57,13 +57,17 @@ the API. [T2.89](../../00-vision/roadmap/phases/03-p2-platform-core.md#t2-89) ap
   ([REQ-T02-05](../../03-technical/t02-identity-and-access/requirements/req-t02-05-service-accounts.md)).
 - **The P1 tickets do not change**: T1.29, T1.30 and T1.31 keep today's headers, and T2.89 waits for them so that it
   covers their routes too.
+- **Completed by [D599](../foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 5**: three read-only
+  routes (the roadmap, the changelog and the declined requests) need no caller.
 - Rules out: a role, a company or a user believed because a header says so, and a public address for the `devops`
   service before T2.89 is merged.
 - **Assumptions**, the most conservative option where the owner did not say (TKT-8):
   - **The public roadmap asks for a caller too.**
     [UC-F25-25](../../02-functional/f25-devops-agents/use-cases/07-roadmap-beta-and-credits/uc-f25-25-read-the-public-roadmap.md)
     says that anyone can read it, and the rule above excepts health only. Until the owner opens that one read, anyone
-    means anyone signed in.
+    means anyone signed in. **Opened on 2026-12-10** by
+    [D599](../foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 5: the roadmap, the changelog and
+    the declined requests are read without signing in, and a vote still asks for a caller.
   - **The OpenAPI document and the A2A agent card ask for a caller**, for the same reason.
   - **`X-SimpleERP-Run` names a run, not a caller.** It is still read, but only once the token is verified, and only
     from an agent's service account.

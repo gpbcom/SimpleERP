@@ -12,6 +12,12 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f11-01-website-editor-e-f11-02-web-page-draft-desktop, light](s-f11-01-website-editor-e-f11-02-web-page-draft-desktop-light.png) | ![s-f11-01-website-editor-e-f11-02-web-page-draft-desktop, dark](s-f11-01-website-editor-e-f11-02-web-page-draft-desktop-dark.png) |
 
+## s-f11-01-website-editor-e-f11-02-web-page-held-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-01-website-editor-e-f11-02-web-page-held-desktop, light](s-f11-01-website-editor-e-f11-02-web-page-held-desktop-light.png) | ![s-f11-01-website-editor-e-f11-02-web-page-held-desktop, dark](s-f11-01-website-editor-e-f11-02-web-page-held-desktop-dark.png) |
+
 ## s-f11-01-website-editor-e-f11-02-web-page-published-desktop
 
 | Light | Dark |
@@ -41,6 +47,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f11-19-legal-pages-e-f11-14-legal-page-active-desktop, light](s-f11-19-legal-pages-e-f11-14-legal-page-active-desktop-light.png) | ![s-f11-19-legal-pages-e-f11-14-legal-page-active-desktop, dark](s-f11-19-legal-pages-e-f11-14-legal-page-active-desktop-dark.png) |
+
+## s-f11-33-themes-e-f11-28-theme-draft-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-33-themes-e-f11-28-theme-draft-desktop, light](s-f11-33-themes-e-f11-28-theme-draft-desktop-light.png) | ![s-f11-33-themes-e-f11-28-theme-draft-desktop, dark](s-f11-33-themes-e-f11-28-theme-draft-desktop-dark.png) |
+
+## s-f11-34-shop-categories-e-f11-32-shop-category-visible-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f11-34-shop-categories-e-f11-32-shop-category-visible-desktop, light](s-f11-34-shop-categories-e-f11-32-shop-category-visible-desktop-light.png) | ![s-f11-34-shop-categories-e-f11-32-shop-category-visible-desktop, dark](s-f11-34-shop-categories-e-f11-32-shop-category-visible-desktop-dark.png) |
 
 ---
 

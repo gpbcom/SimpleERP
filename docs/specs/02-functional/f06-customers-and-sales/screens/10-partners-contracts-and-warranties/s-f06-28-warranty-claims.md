@@ -119,4 +119,4 @@ None.
 ---
 
 ⬅️ [S-F6-27 Solvency check](s-f06-27-solvency-check.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F6-L01 Customer records](../00-lists/s-f06-l01-customer-records.md)
+➡️ [S-F6-29 Direct debit mandates](../08-collect-and-settle/s-f06-29-direct-debit-mandates.md)

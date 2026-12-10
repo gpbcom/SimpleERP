@@ -84,6 +84,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f01-04-user-page-e-f01-03-user-active-desktop, light](s-f01-04-user-page-e-f01-03-user-active-desktop-light.png) | ![s-f01-04-user-page-e-f01-03-user-active-desktop, dark](s-f01-04-user-page-e-f01-03-user-active-desktop-dark.png) |
 
+## s-f01-04-user-page-e-f01-03-user-deactivated-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f01-04-user-page-e-f01-03-user-deactivated-desktop, light](s-f01-04-user-page-e-f01-03-user-deactivated-desktop-light.png) | ![s-f01-04-user-page-e-f01-03-user-deactivated-desktop, dark](s-f01-04-user-page-e-f01-03-user-deactivated-desktop-dark.png) |
+
+## s-f01-04-user-page-e-f01-03-user-reduced-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f01-04-user-page-e-f01-03-user-reduced-desktop, light](s-f01-04-user-page-e-f01-03-user-reduced-desktop-light.png) | ![s-f01-04-user-page-e-f01-03-user-reduced-desktop, dark](s-f01-04-user-page-e-f01-03-user-reduced-desktop-dark.png) |
+
 ## s-f01-05-offboarding-e-f01-06-role-active-desktop
 
 | Light | Dark |

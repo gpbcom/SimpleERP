@@ -48,10 +48,17 @@ The legal values this page relies on, from the France country pack (D293):
 - [CR-FR-057 Human oversight of high-risk AI](../10-country-packs/france/ai-and-recording/cr-fr-057-human-oversight.md)
 - [CR-FR-206 Staff committee consulted before monitoring tools](../10-country-packs/france/labour/cr-fr-206-cse-consulted-on-monitoring.md)
 
+- **Every AI feature has an evaluation set that gates its releases**
+  ([REQ-T07-05](../03-technical/t07-ai-providers-and-models/requirements/req-t07-05-evaluation-sets.md)).
+- **Every AI call is traced** with its model, prompt version, tools, cost and outcome, and AI actions are in the audit
+  trail ([Observability](observability.md)).
+- **No decision about a person on a score alone:** a test of each high-risk feature checks that a person validates
+  every score before it has an effect (BR-F4-21, BR-F9-36).
+
 ## Open questions
 
-⬜ To be specified.
+- The dates from which the high-risk duties of the EU AI Act apply are read at build time, as the Requirement says.
 
 ---
 
-⬅️ [Accessibility](accessibility.md) · ⬆️ [Up](README.md) · ➡️ [Meeting recording](meeting-recording.md)
+⬅️ [Browsers and devices](browsers-and-devices.md) · ⬆️ [Up](README.md) · ➡️ [Meeting recording](meeting-recording.md)

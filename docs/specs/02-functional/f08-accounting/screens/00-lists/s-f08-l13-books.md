@@ -51,7 +51,7 @@ act on many books at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Framework | framework | label | yes |
-| State | state | badge: Closed, Refused | yes |
+| State | state | badge: Open, Closed | yes |
 
 Secrets are never a column (VR-4).
 
@@ -59,7 +59,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Closed, Refused | the visible rows (D488) |
+| State | Open, Closed | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

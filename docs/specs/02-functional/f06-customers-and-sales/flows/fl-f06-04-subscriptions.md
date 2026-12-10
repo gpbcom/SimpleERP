@@ -52,10 +52,10 @@ See each use case.
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Sent, Accepted | 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md) | Quotes |
-| [E-F6-07 Subscription contract](../data/e-f06-07-subscription-contract.md) | Active | 1, 5 [S-F6-09](../screens/04-subscriptions/s-f06-09-subscriptions.md); 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md) | Subscription contracts |
-| [E-F6-05 Invoice](../data/e-f06-05-invoice.md) | Sent, Received, Paid, Draft, Issued | 2 [S-F6-06](../screens/03-invoice-and-get-paid/s-f06-06-invoice.md); 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md); 4 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Invoices |
-| [E-F6-06 Customer payment](../data/e-f06-06-customer-payment.md) | Matched, Refused | 2 [S-F6-06](../screens/03-invoice-and-get-paid/s-f06-06-invoice.md) | Customer payments |
+| [E-F6-03 Quote](../data/e-f06-03-quote.md) | Draft, To approve, Sent, Accepted, Refused, Expired, Superseded | 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md) | Quotes |
+| [E-F6-07 Subscription contract](../data/e-f06-07-subscription-contract.md) | Draft, Active, Paused, Ended | 1, 5 [S-F6-09](../screens/04-subscriptions/s-f06-09-subscriptions.md); 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md) | Subscription contracts |
+| [E-F6-05 Invoice](../data/e-f06-05-invoice.md) | Draft, Issued, Partly paid, Paid, Overdue | 2 [S-F6-06](../screens/03-invoice-and-get-paid/s-f06-06-invoice.md); 3 [S-F6-04](../screens/02-quote-to-order/s-f06-04-customer-portal.md); 4 [S-F6-08](../screens/03-invoice-and-get-paid/s-f06-08-reminders.md) | Invoices |
+| [E-F6-06 Customer payment](../data/e-f06-06-customer-payment.md) | Unmatched, Matched, Failed, Reversed | 2 [S-F6-06](../screens/03-invoice-and-get-paid/s-f06-06-invoice.md) | Customer payments |
 
 ## Errors
 

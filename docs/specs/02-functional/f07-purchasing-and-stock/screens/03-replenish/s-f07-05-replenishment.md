@@ -61,11 +61,13 @@ Entity states shown (VD-15):
 |---|---|---|---|---|
 | E-F7-09 Reordering rule | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-09-reordering-rule-active-desktop-{light,dark}.png` |
 | E-F7-21 Demand forecast | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-21-demand-forecast-active-desktop-{light,dark}.png` |
-| E-F7-03 Purchase order | Draft | Badge "Draft"; a new record starts here; next: Sent (UC-F7-02); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-draft-desktop-{light,dark}.png` |
-| E-F7-03 Purchase order | Sent | Badge "Sent"; next: Confirmed (UC-F7-02); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-sent-desktop-{light,dark}.png` |
-| E-F7-03 Purchase order | Confirmed | Badge "Confirmed"; next: Received (UC-F7-04); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-confirmed-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Draft | Badge "Draft"; a new record starts here; next: Sent or Cancelled (UC-F7-02); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-draft-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Sent | Badge "Sent"; next: Confirmed or Cancelled (UC-F7-02); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-sent-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Confirmed | Badge "Confirmed"; next: Partly received or Received or Cancelled (UC-F7-04, UC-F7-02); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-confirmed-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Partly received | Badge "Partly received"; next: Received (UC-F7-04); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-partly-received-desktop-{light,dark}.png` |
 | E-F7-03 Purchase order | Received | Badge "Received"; next: Billed (UC-F7-01); fields editable within the role | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-received-desktop-{light,dark}.png` |
 | E-F7-03 Purchase order | Billed | Badge "Billed"; final: read-only, no next state; the history shows how it got here | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-billed-desktop-{light,dark}.png` |
+| E-F7-03 Purchase order | Cancelled | Badge "Cancelled"; final: read-only, no next state; the history shows how it got here | U04 | `u04-purchasing/s-f07-05-replenishment-e-f07-03-purchase-order-cancelled-desktop-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

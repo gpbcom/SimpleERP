@@ -48,7 +48,8 @@ Real estate › Memberships; the room calendar; the member's phone app.
 | Label | Data | Format | Editable | Required |
 |---|---|---|---|---|
 | Member | E-SC10-20 member | customer link | yes while Pending | yes |
-| Plan and fee | E-SC10-20 plan, monthly fee | choice and amount | yes while Pending | yes |
+| Plan | E-SC10-20 plan | choice | yes while Pending | yes |
+| Monthly fee | E-F6-07 fee of the subscription contract | amount | yes while Pending | yes |
 | Credits | E-SC10-20 credit hours | number | yes while Pending | yes |
 | Credits used | E-SC10-20 used hours | number | no | no |
 | Extra hours | E-SC10-20 extra hours | number | no | no |

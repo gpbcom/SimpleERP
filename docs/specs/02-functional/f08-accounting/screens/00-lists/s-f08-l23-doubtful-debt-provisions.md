@@ -60,7 +60,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Set, Reversed, WrittenOff | the visible rows (D488) |
+| State | Set, Reversed, Writtenoff | the visible rows (D488) |
 | Invoice | each value | the visible rows (D488) |
 | Status | Set, Reversed, WrittenOff | the visible rows (D488) |
 

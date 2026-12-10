@@ -102,6 +102,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-12-expenses-e-f08-09-expense-claim-approved-phone, light](s-f08-12-expenses-e-f08-09-expense-claim-approved-phone-light.png) | ![s-f08-12-expenses-e-f08-09-expense-claim-approved-phone, dark](s-f08-12-expenses-e-f08-09-expense-claim-approved-phone-dark.png) |
 
+## s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop, light](s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop-light.png) | ![s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop, dark](s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop-dark.png) |
+
+## s-f08-12-expenses-e-f08-09-expense-claim-refused-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-12-expenses-e-f08-09-expense-claim-refused-phone, light](s-f08-12-expenses-e-f08-09-expense-claim-refused-phone-light.png) | ![s-f08-12-expenses-e-f08-09-expense-claim-refused-phone, dark](s-f08-12-expenses-e-f08-09-expense-claim-refused-phone-dark.png) |
+
 ## s-f08-12-expenses-e-f08-09-expense-claim-reimbursed-desktop
 
 | Light | Dark |

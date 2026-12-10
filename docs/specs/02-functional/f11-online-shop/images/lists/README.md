@@ -13,6 +13,8 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f11-l01-websites-u12-marketing-phone, light](s-f11-l01-websites-u12-marketing-phone-light.png) | ![s-f11-l01-websites-u12-marketing-phone, dark](s-f11-l01-websites-u12-marketing-phone-dark.png) |
 | ![s-f11-l01-websites-u07-administrator-desktop, light](s-f11-l01-websites-u07-administrator-desktop-light.png) | ![s-f11-l01-websites-u07-administrator-desktop, dark](s-f11-l01-websites-u07-administrator-desktop-dark.png) |
 | ![s-f11-l01-websites-u07-administrator-phone, light](s-f11-l01-websites-u07-administrator-phone-light.png) | ![s-f11-l01-websites-u07-administrator-phone, dark](s-f11-l01-websites-u07-administrator-phone-dark.png) |
+| ![s-f11-l01-websites-u13-owner-desktop, light](s-f11-l01-websites-u13-owner-desktop-light.png) | ![s-f11-l01-websites-u13-owner-desktop, dark](s-f11-l01-websites-u13-owner-desktop-dark.png) |
+| ![s-f11-l01-websites-u13-owner-phone, light](s-f11-l01-websites-u13-owner-phone-light.png) | ![s-f11-l01-websites-u13-owner-phone, dark](s-f11-l01-websites-u13-owner-phone-dark.png) |
 
 ## S-F11-L02 Web pages
 
@@ -22,6 +24,8 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f11-l02-web-pages-u12-marketing-phone, light](s-f11-l02-web-pages-u12-marketing-phone-light.png) | ![s-f11-l02-web-pages-u12-marketing-phone, dark](s-f11-l02-web-pages-u12-marketing-phone-dark.png) |
 | ![s-f11-l02-web-pages-u07-administrator-desktop, light](s-f11-l02-web-pages-u07-administrator-desktop-light.png) | ![s-f11-l02-web-pages-u07-administrator-desktop, dark](s-f11-l02-web-pages-u07-administrator-desktop-dark.png) |
 | ![s-f11-l02-web-pages-u07-administrator-phone, light](s-f11-l02-web-pages-u07-administrator-phone-light.png) | ![s-f11-l02-web-pages-u07-administrator-phone, dark](s-f11-l02-web-pages-u07-administrator-phone-dark.png) |
+| ![s-f11-l02-web-pages-u13-owner-desktop, light](s-f11-l02-web-pages-u13-owner-desktop-light.png) | ![s-f11-l02-web-pages-u13-owner-desktop, dark](s-f11-l02-web-pages-u13-owner-desktop-dark.png) |
+| ![s-f11-l02-web-pages-u13-owner-phone, light](s-f11-l02-web-pages-u13-owner-phone-light.png) | ![s-f11-l02-web-pages-u13-owner-phone, dark](s-f11-l02-web-pages-u13-owner-phone-dark.png) |
 
 ## S-F11-L03 Online products
 
@@ -259,6 +263,51 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f11-l27-country-price-lists-u12-marketing-phone, light](s-f11-l27-country-price-lists-u12-marketing-phone-light.png) | ![s-f11-l27-country-price-lists-u12-marketing-phone, dark](s-f11-l27-country-price-lists-u12-marketing-phone-dark.png) |
 | ![s-f11-l27-country-price-lists-u09-customer-desktop, light](s-f11-l27-country-price-lists-u09-customer-desktop-light.png) | ![s-f11-l27-country-price-lists-u09-customer-desktop, dark](s-f11-l27-country-price-lists-u09-customer-desktop-dark.png) |
 | ![s-f11-l27-country-price-lists-u09-customer-phone, light](s-f11-l27-country-price-lists-u09-customer-phone-light.png) | ![s-f11-l27-country-price-lists-u09-customer-phone, dark](s-f11-l27-country-price-lists-u09-customer-phone-dark.png) |
+
+## S-F11-L28 Themes
+
+| Light | Dark |
+|---|---|
+| ![s-f11-l28-themes-u12-marketing-desktop, light](s-f11-l28-themes-u12-marketing-desktop-light.png) | ![s-f11-l28-themes-u12-marketing-desktop, dark](s-f11-l28-themes-u12-marketing-desktop-dark.png) |
+| ![s-f11-l28-themes-u12-marketing-phone, light](s-f11-l28-themes-u12-marketing-phone-light.png) | ![s-f11-l28-themes-u12-marketing-phone, dark](s-f11-l28-themes-u12-marketing-phone-dark.png) |
+| ![s-f11-l28-themes-u07-administrator-desktop, light](s-f11-l28-themes-u07-administrator-desktop-light.png) | ![s-f11-l28-themes-u07-administrator-desktop, dark](s-f11-l28-themes-u07-administrator-desktop-dark.png) |
+| ![s-f11-l28-themes-u07-administrator-phone, light](s-f11-l28-themes-u07-administrator-phone-light.png) | ![s-f11-l28-themes-u07-administrator-phone, dark](s-f11-l28-themes-u07-administrator-phone-dark.png) |
+
+## S-F11-L29 Theme blocks
+
+| Light | Dark |
+|---|---|
+| ![s-f11-l29-theme-blocks-u12-marketing-desktop, light](s-f11-l29-theme-blocks-u12-marketing-desktop-light.png) | ![s-f11-l29-theme-blocks-u12-marketing-desktop, dark](s-f11-l29-theme-blocks-u12-marketing-desktop-dark.png) |
+| ![s-f11-l29-theme-blocks-u12-marketing-phone, light](s-f11-l29-theme-blocks-u12-marketing-phone-light.png) | ![s-f11-l29-theme-blocks-u12-marketing-phone, dark](s-f11-l29-theme-blocks-u12-marketing-phone-dark.png) |
+| ![s-f11-l29-theme-blocks-u07-administrator-desktop, light](s-f11-l29-theme-blocks-u07-administrator-desktop-light.png) | ![s-f11-l29-theme-blocks-u07-administrator-desktop, dark](s-f11-l29-theme-blocks-u07-administrator-desktop-dark.png) |
+| ![s-f11-l29-theme-blocks-u07-administrator-phone, light](s-f11-l29-theme-blocks-u07-administrator-phone-light.png) | ![s-f11-l29-theme-blocks-u07-administrator-phone, dark](s-f11-l29-theme-blocks-u07-administrator-phone-dark.png) |
+
+## S-F11-L30 Menus
+
+| Light | Dark |
+|---|---|
+| ![s-f11-l30-menus-u12-marketing-desktop, light](s-f11-l30-menus-u12-marketing-desktop-light.png) | ![s-f11-l30-menus-u12-marketing-desktop, dark](s-f11-l30-menus-u12-marketing-desktop-dark.png) |
+| ![s-f11-l30-menus-u12-marketing-phone, light](s-f11-l30-menus-u12-marketing-phone-light.png) | ![s-f11-l30-menus-u12-marketing-phone, dark](s-f11-l30-menus-u12-marketing-phone-dark.png) |
+| ![s-f11-l30-menus-u07-administrator-desktop, light](s-f11-l30-menus-u07-administrator-desktop-light.png) | ![s-f11-l30-menus-u07-administrator-desktop, dark](s-f11-l30-menus-u07-administrator-desktop-dark.png) |
+| ![s-f11-l30-menus-u07-administrator-phone, light](s-f11-l30-menus-u07-administrator-phone-light.png) | ![s-f11-l30-menus-u07-administrator-phone, dark](s-f11-l30-menus-u07-administrator-phone-dark.png) |
+
+## S-F11-L31 Redirects
+
+| Light | Dark |
+|---|---|
+| ![s-f11-l31-redirects-u12-marketing-desktop, light](s-f11-l31-redirects-u12-marketing-desktop-light.png) | ![s-f11-l31-redirects-u12-marketing-desktop, dark](s-f11-l31-redirects-u12-marketing-desktop-dark.png) |
+| ![s-f11-l31-redirects-u12-marketing-phone, light](s-f11-l31-redirects-u12-marketing-phone-light.png) | ![s-f11-l31-redirects-u12-marketing-phone, dark](s-f11-l31-redirects-u12-marketing-phone-dark.png) |
+| ![s-f11-l31-redirects-u07-administrator-desktop, light](s-f11-l31-redirects-u07-administrator-desktop-light.png) | ![s-f11-l31-redirects-u07-administrator-desktop, dark](s-f11-l31-redirects-u07-administrator-desktop-dark.png) |
+| ![s-f11-l31-redirects-u07-administrator-phone, light](s-f11-l31-redirects-u07-administrator-phone-light.png) | ![s-f11-l31-redirects-u07-administrator-phone, dark](s-f11-l31-redirects-u07-administrator-phone-dark.png) |
+
+## S-F11-L32 Shop categories
+
+| Light | Dark |
+|---|---|
+| ![s-f11-l32-shop-categories-u12-marketing-desktop, light](s-f11-l32-shop-categories-u12-marketing-desktop-light.png) | ![s-f11-l32-shop-categories-u12-marketing-desktop, dark](s-f11-l32-shop-categories-u12-marketing-desktop-dark.png) |
+| ![s-f11-l32-shop-categories-u12-marketing-phone, light](s-f11-l32-shop-categories-u12-marketing-phone-light.png) | ![s-f11-l32-shop-categories-u12-marketing-phone, dark](s-f11-l32-shop-categories-u12-marketing-phone-dark.png) |
+| ![s-f11-l32-shop-categories-u07-administrator-desktop, light](s-f11-l32-shop-categories-u07-administrator-desktop-light.png) | ![s-f11-l32-shop-categories-u07-administrator-desktop, dark](s-f11-l32-shop-categories-u07-administrator-desktop-dark.png) |
+| ![s-f11-l32-shop-categories-u07-administrator-phone, light](s-f11-l32-shop-categories-u07-administrator-phone-light.png) | ![s-f11-l32-shop-categories-u07-administrator-phone, dark](s-f11-l32-shop-categories-u07-administrator-phone-dark.png) |
 
 ---
 

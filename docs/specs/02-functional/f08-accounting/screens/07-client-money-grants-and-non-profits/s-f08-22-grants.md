@@ -75,8 +75,8 @@ Entity states shown (VD-15):
 |---|---|---|---|---|
 | E-F8-18 Grant | Granted | Badge "Granted"; a new record starts here; next: Received (UC-SC12-19); fields editable within the role | U31 | `u31-treasurer/s-f08-22-grants-e-f08-18-grant-granted-{desktop,phone}-{light,dark}.png` |
 | E-F8-18 Grant | Received | Badge "Received"; next: Closed (UC-F8-22); fields editable within the role | U31 | `u31-treasurer/s-f08-22-grants-e-f08-18-grant-received-{desktop,phone}-{light,dark}.png` |
-| E-F8-07 Fixed asset | Running | Badge "Running"; a new record starts here; next: Disposed (UC-F8-08); fields editable within the role | U31 | `u31-treasurer/s-f08-22-grants-e-f08-07-fixed-asset-running-{desktop,phone}-{light,dark}.png` |
-| E-F8-07 Fixed asset | Disposed | Badge "Disposed"; next: Sold (UC-F8-08); fields editable within the role | U31 | `u31-treasurer/s-f08-22-grants-e-f08-07-fixed-asset-disposed-{desktop,phone}-{light,dark}.png` |
+| E-F8-07 Fixed asset | Running | Badge "Running"; a new record starts here; next: Disposed or Sold (UC-F8-08); fields editable within the role | U31 | `u31-treasurer/s-f08-22-grants-e-f08-07-fixed-asset-running-{desktop,phone}-{light,dark}.png` |
+| E-F8-07 Fixed asset | Disposed | Badge "Disposed"; final: read-only, no next state; the history shows how it got here | U31 | `u31-treasurer/s-f08-22-grants-e-f08-07-fixed-asset-disposed-{desktop,phone}-{light,dark}.png` |
 | E-F8-07 Fixed asset | Sold | Badge "Sold"; final: read-only, no next state; the history shows how it got here | U31 | `u31-treasurer/s-f08-22-grants-e-f08-07-fixed-asset-sold-{desktop,phone}-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces

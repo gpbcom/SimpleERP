@@ -22,9 +22,17 @@
 - Restore tests: monthly in the hosted edition and on IT providers' platforms, at installation when self-hosted.
 - The retention of backups is in [Data retention](data-retention.md).
 
+- **Files are backed up with the database** of their company: the bucket of the company
+  ([D597](../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)) is in the same backup and the same
+  restore as its database, so that an address in a table never points to a missing file.
+- **Test:** a restore completes within 4 hours, and one company restored leaves the others untouched
+  ([REQ-T09-04](../03-technical/t09-install-backups-and-updates/requirements/req-t09-04-backups-targets.md)).
+- **A copied or restored company gets its own bucket**, and its addresses are rewritten in the same operation
+  ([D597](../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)).
+
 ## Open questions
 
-⬜ To be specified.
+None.
 
 ---
 

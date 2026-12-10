@@ -48,4 +48,5 @@ None.
 ---
 
 ⬅️ [BR-F9-45 A change request applies only once approved](br-f09-45-a-change-request-applies-only-once-approved.md) ·
-⬆️ [Up](README.md)
+⬆️ [Up](README.md) ·
+➡️ [BR-F9-47 HR lists start with the country pack and hide used values](br-f09-47-hr-lists-start-with-the-country-pack-and-hide-used-values.md)

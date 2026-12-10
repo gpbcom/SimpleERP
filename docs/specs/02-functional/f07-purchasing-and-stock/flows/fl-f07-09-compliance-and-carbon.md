@@ -47,11 +47,11 @@ flowchart TD
 |---|---|---|---|
 | [E-F7-06 Item](../data/e-f07-06-item.md) | Active | 1 [S-F7-22](../screens/09-compliance-and-carbon/s-f07-22-eco-contributions.md) | Items |
 | [E-F7-18 Eco-contribution scale](../data/e-f07-18-eco-contribution-scale.md) | Active | 1 [S-F7-22](../screens/09-compliance-and-carbon/s-f07-22-eco-contributions.md) | Eco-contribution scales |
-| [E-F6-05 Invoice](../../f06-customers-and-sales/data/e-f06-05-invoice.md) | Refused | Shown elsewhere: [S-F6-06 Invoice](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-06-invoice.md) | Invoices |
+| [E-F6-05 Invoice](../../f06-customers-and-sales/data/e-f06-05-invoice.md) | Draft, Issued, Partly paid, Paid, Overdue | Shown elsewhere: [S-F6-06 Invoice](../../f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-06-invoice.md) | Invoices |
 | [E-F7-19 Safety data sheet](../data/e-f07-19-safety-data-sheet.md) | Active, Superseded | 2 [S-F7-23](../screens/02-receive-and-store/s-f07-23-dangerous-goods.md) | Safety data sheets |
-| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Sent, Received, Lost, Reserved, Flagged | Shown elsewhere: [S-F10-25 Store stock and transfers](../../f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
+| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Planned, In progress, Done, In transit, Lost, Cancelled | Shown elsewhere: [S-F10-25 Store stock and transfers](../../f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
 | [E-F7-07 Location](../data/e-f07-07-location.md) | Active | 2 [S-F7-23](../screens/02-receive-and-store/s-f07-23-dangerous-goods.md) | Locations |
-| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Received, Billed | Shown elsewhere: [S-F7-02 Purchase order](../screens/01-procure/s-f07-02-purchase-order.md) | Purchase orders |
+| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Partly received, Received, Billed, Cancelled | Shown elsewhere: [S-F7-02 Purchase order](../screens/01-procure/s-f07-02-purchase-order.md) | Purchase orders |
 | [E-F7-20 Emission factor](../data/e-f07-20-emission-factor.md) | Recorded | 3 [S-F7-24](../screens/09-compliance-and-carbon/s-f07-24-purchase-carbon.md) | Emission factors |
 
 ## Errors

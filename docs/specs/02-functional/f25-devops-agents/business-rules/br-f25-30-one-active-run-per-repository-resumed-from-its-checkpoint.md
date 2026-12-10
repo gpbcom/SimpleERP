@@ -54,4 +54,5 @@ None.
 
 ---
 
-⬅️ [BR-F25-29](br-f25-29-a-draft-pull-request-carries-its-evidence-and-screenshots.md) · ⬆️ [Up](README.md)
+⬅️ [BR-F25-29](br-f25-29-a-draft-pull-request-carries-its-evidence-and-screenshots.md) · ⬆️ [Up](README.md) ·
+➡️ [BR-F25-31 Reading is public, voting and following need an account](br-f25-31-reading-is-public-voting-and-following-need-an-account.md)

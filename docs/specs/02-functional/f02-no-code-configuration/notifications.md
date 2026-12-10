@@ -16,6 +16,10 @@
 | A new record type available | the users of the roles ticked | UC-F2-04 |
 | A pack imported | the configurators | UC-F2-11 |
 | A rule paused because its author lost a right | its author | BR-F2-12 |
+| An infected file, or a scan that failed | the administrators | UC-F2-36, BR-F2-34 |
+| A deleted document will be erased in 3 days | its owner | UC-F2-37 |
+| An erasure of the Bin that failed three times | the administrators | UC-F2-37 |
+| Storage at 80 % and 100 % of the amount included (hosted edition) | the administrators | UC-F2-38, D599 |
 
 ## Channels
 
