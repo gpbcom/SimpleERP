@@ -85,4 +85,5 @@ the API. [T2.89](../../00-vision/roadmap/phases/03-p2-platform-core.md#t2-89) ap
 
 ---
 
-⬅️ [D591 Every identifier is typed with its opaque id, never held as plain text](d591-identifiers-are-typed-never-plain-text.md) · ⬆️ [Up](README.md)
+⬅️ [D591 Every identifier is typed with its opaque id, never held as plain text](d591-identifiers-are-typed-never-plain-text.md) · ⬆️ [Up](README.md) ·
+➡️ [D593 Data is stored in PostgreSQL, never in files](d593-data-in-postgresql-never-in-files.md)
