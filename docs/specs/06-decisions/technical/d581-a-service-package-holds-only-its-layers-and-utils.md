@@ -98,7 +98,7 @@ service layer. The rules:
   | `models/` | `erp_models`, by kind | The owner's choice: one models library for every component |
   | `entities/services/` | `service/` | `BaseService` and `AuditingService` are the bases of the services: no service outside the service layer. The copy itself stays (D578) |
   | `entities/repositories/` | `storage/` | `BaseRepository` is the base of the repositories, used by `storage/` only |
-  | `entities/entity_operations.py` | `utils/entities/` | `EntityOperations`, the abstract base of `BaseService` and `BaseRepository`: two layers use it, and `storage/` may not import `service/` |
+  | `entities/entity_operations.py` | `utils/entities/` | `EntityOperations`, the abstract base of `BaseService` and `BaseRepository`: two layers use it, and `storage/` may not import `service/`. The file is `utils/entities/operations.py` since 10 December 2026 ([D582](d582-folders-grouped-by-domain.md)) |
   | `wiring/` | Dissolved into `service/` | Its two classes build services: `CopyService` and `BudgetService` build their repositories, and the services they need, from their configuration, and `api/` builds the services, as in `backend/platform` |
   | `quality/` | `service/` | Only `service/quality/` imports it |
   | `lifecycle/` | `service/` | Its copy-refresh job and factories are runnables, which D576 puts in `service/factories/` and `service/jobs/`, with the `Runnable` bases they use. `api/` reaches the job's factory through `CopyService` |
@@ -154,6 +154,10 @@ the top of a service package. An entity folder may hold a `utils/` sub-folder fo
 class (`service/health_data_guard/health_data_guard.py` moves to `service/health_data_guard/utils/guard.py`), and the
 folders of each layer are grouped by domain. Applied by
 [T1.47](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-47).
+
+Revised by [D602](d602-repositories-have-five-operations-only.md) on 10 December 2026: a repository has no named method
+beside the five operations. Its other records are typed options of these operations. Applied by
+[T1.76](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-76). The services keep their named methods.
 
 ## Consequences
 

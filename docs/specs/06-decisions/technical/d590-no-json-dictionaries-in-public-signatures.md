@@ -82,6 +82,10 @@ Dict[str, JsonValue] of EVERY publicly exposed methods AND FastAPI endpoint. Pla
 Pydantic models if needed." A new ticket applies it:
 [T1.51](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-51).
 
+**Widened by the owner on 10 December 2026**: no plain dictionary in a public method, whatever its types. The owner
+named `Dict[str, str]` as an example of what to remove.
+[T1.53](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-53) applies it.
+
 ## Consequences
 
 - **Extends [D587](d587-endpoints-return-pydantic-models.md)** from the endpoints' answers to their request bodies and
@@ -114,7 +118,12 @@ Pydantic models if needed." A new ticket applies it:
   are updated by T1.51**, not with this decision, as for D587 and D589.
 - **T1.50 waits for T1.51**, so that its `INFO` logs wrap the final signatures, and T1.29, T1.30 and T1.31, which wait
   for T1.50, come after T1.51 too.
-- Rules out: a public method or an endpoint that takes or returns a dictionary of `JsonValue`, an endpoint that reads
+- **Since 10 December 2026, a dictionary of any type is refused the same way.** Seven public methods and fields of
+  `devops` and its models still had one: `VulnerabilityCaseService.deadlines`, `RequestService.rank`, and the `filters` of
+  `PageFilter`, `IssueFilter`, `RequestFilter`, `RequestStatusQuery` and `RequestVoteQuery`. T1.53 gives each one a
+  model, and widens the test of `tests/conventions/signatures/` and `AGENT.md`. The typed options of a repository
+  ([D602](d602-repositories-have-five-operations-only.md)) are named arguments, not a dictionary.
+- Rules out: a public method or an endpoint that takes or returns a plain dictionary, an endpoint that reads
   its body as a dictionary and checks its keys by hand, and a repository or service typed on a dictionary.
 - **Assumptions**, the most conservative option where the owner did not say (TKT-8):
   - **Private methods are not covered**: a method whose name starts with `_` may still take or return a dictionary,
@@ -125,7 +134,8 @@ Pydantic models if needed." A new ticket applies it:
     validation, as `AGENT.md`'s Pydantic models states, and the `root` of a `RootModel` holds its free-form document.
   - **The rule covers the `src/` folders**, as the scan does. The tests' helpers are not covered.
   - **The rule names `Dict[str, JsonValue]`** and the spellings of the same type: `Mapping[str, JsonValue]` and a
-    type alias of either. A dictionary of a precise type, such as `Dict[str, str]`, is not covered.
+    type alias of either. Since 10 December 2026, it also covers a dictionary of any other type, such as
+    `Dict[str, str]` or `Dict[int, Decimal]`.
   - **No kind of `erp_models` is named for a protocol document**, neither in `AGENT.md` nor in D588. No new kind is
     created: each document goes in the kind of the way it travels. The A2A agent card and the JSON Schema of a tool's
     arguments, which a service answers, are in `schema/responses/<domain>/`. The MCP tool arguments, which a service
