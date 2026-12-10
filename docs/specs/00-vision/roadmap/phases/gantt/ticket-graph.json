@@ -539,7 +539,7 @@
     "T1.20",
     "T1.46",
     "T1.47",
-    "T1.53"
+    "T1.55"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -757,6 +757,14 @@
    "external": [],
    "area": "backend/shared/outbox, backend/shared/metering",
    "size": "M"
+  },
+  "T1.55": {
+   "deps": [
+    "T1.53"
+   ],
+   "external": [],
+   "area": "backend/devops, backend/models, docs",
+   "size": "L"
   },
   "T2.01": {
    "deps": [

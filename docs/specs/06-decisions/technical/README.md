@@ -57,3 +57,4 @@ The decisions of this theme, in number order.
 | 📜 | D591 | [Every identifier is typed with its opaque id, never held as plain text](d591-identifiers-are-typed-never-plain-text.md) | ✅ |
 | 📜 | D592 | [The caller comes from a verified token, never from a header](d592-caller-from-a-verified-token-never-a-header.md) | ✅ |
 | 📜 | D593 | [Data is stored in PostgreSQL, never in files](d593-data-in-postgresql-never-in-files.md) | ✅ |
+| 📜 | D594 | [Every operation an entity supports has its route, and customer data can be deleted](d594-every-supported-operation-has-its-route.md) | ✅ |
