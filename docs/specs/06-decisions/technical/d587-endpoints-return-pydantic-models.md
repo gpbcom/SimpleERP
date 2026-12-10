@@ -97,7 +97,7 @@ no `JSONResponse` either: only Pydantic models. The owner chose that a new ticke
   - "All FastAPI endpoint" means every route of the services' `api/v1/` and every other route a service's FastAPI
     application declares with a decorator. The A2A and MCP endpoints (`api/a2a_agent/`, the `*_mcp_server/` modules)
     answer in the JSON-RPC envelope their protocol and its SDK write: they are out of the rule, and the conventions
-    test names them. The owner can extend the rule to them.
+    test names them. The owner can extend the rule to them. [D600](d600-one-layout-for-the-api-layer.md) groups them in `api/ai/`.
   - An existing model of `erp_models` that already is the whole answer (a record of `records/`) is returned as it is,
     rather than copied into `schema/responses/`.
 

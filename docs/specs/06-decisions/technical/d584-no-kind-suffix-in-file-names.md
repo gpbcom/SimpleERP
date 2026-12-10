@@ -52,6 +52,7 @@ The owner asked that the `_router` suffix go, and that the files be named the sa
   `company_context/company_context_middleware.py` holds `CompanyContextMiddleware` as `company_context/company_context.py`;
   `factories/runnable_factory.py` holds `RunnableFactory` as `factories/runnable.py`, and
   `factories/sqlite/sqlite_relay_factory.py` holds `SqliteRelayFactory` as `factories/sqlite/sqlite_relay.py`.
+  [D600](d600-one-layout-for-the-api-layer.md) shortens the first two again, to `exception_handlers/run.py` and `middlewares/company.py`.
 - **The application factory**: `api/app_factory.py` becomes `api/app.py`, still holding `AppFactory`, and every image
   serves `uvicorn --factory <service_pkg>.api.app:AppFactory.create`.
 - **The rest of D579 holds**: class names keep their suffix, an entity whose own name ends in the word keeps it (listed
