@@ -28,6 +28,9 @@ and [REQ-T11-02](../../specs/03-technical/t11-legal-corpora/requirements/req-t11
 
 ## Target design (specified in GH-2, not built yet)
 
+Each service of the roadmap, what it holds, the tickets that build it and the stores that keep its state are in
+[The back-end services](services.md).
+
 **Language and framework (D406).** Python 3.13 with uv, Pydantic models and the api → service → storage layers
 (`AGENT.md`); FastAPI for the HTTP services.
 

@@ -38,4 +38,4 @@ the month in which it reaches each installation, and the promoter's credit stops
 
 ---
 
-⬅️ [Q20 Which roadmap option orders V1](q20-which-roadmap-option-orders-v1.md) · ⬆️ [Up](README.md)
+⬅️ [Q20 Which roadmap option orders V1](q20-which-roadmap-option-orders-v1.md) · ⬆️ [Up](README.md) · ➡️ [Q22 Where the planning and calculation workers run](q22-where-the-planning-and-calculation-workers-run.md)
