@@ -1202,6 +1202,11 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/owners/test_root_file_owners.py",
         "what": "a file at the repository root that blocks a worker (pyproject.toml, uv.lock) goes to the task of the plan that owns it, and stops the run for a plan change only when no task owns it (L-89)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/unstarted/test_unstarted_owners.py",
+        "what": "a fixer's blocking file whose owner has not done its own work (a later wave) is never sent to that owner, whose fix would mark it integrated, and the fixer counts as done (L-90)"
       }
     ],
     "TKT-20": [

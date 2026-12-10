@@ -612,10 +612,28 @@ function groupFixes(items) {
 // TKT-19 (gap 18): a fixer of a verify or review round is blocked like a wave's task, by a file another task owns (T1.19:
 // K05 blocked three rounds in a row by K01's stale test). Each such file goes, in the same round, to its owner, and the
 // blocked fixer is retried once with its original items. A file no task of the plan owns is not sent (L-44).
+// L-90: a file whose owner's wave has not started is missing, not wrong (L-37), and is never sent to that owner.
 function blockersOf(fixed) {
-  return fixed.filter(r => r.result && r.result.status === 'blocked').flatMap(r => (r.result.blocked_by || [])
+  const sent = fixed.filter(r => r.result && r.result.status === 'blocked').flatMap(r => (r.result.blocked_by || [])
     .map(b => ({ file: b.file, check: 'blocked', detail: `${b.problem} (reported by ${r.task.id}, which it blocks)`, by: r.task }))
     .filter(b => ownersOf(b).every(o => Number.isInteger(o.wave) && !o.files.some(f => r.task.files.includes(f)))))
+  const unstarted = sent.filter(b => ownersOf(b).some(o => !startedTasks.has(o.id)))
+  if (unstarted.length) log(`${unstarted.length} blocking file(s) not sent, their owner's wave has not started (L-90): ${unstarted.map(b => b.file).join(', ')}`)
+  return sent.filter(b => !unstarted.includes(b))
+}
+// L-90: on T1.53 (2026-12-10) wave 10's fix round sent backend/devops/Dockerfile, which blocked K01's fixer, to K43, a
+// task of a later wave whose own work had not run. K43's fix hand-off was integrated, so ticket_tree.py status listed
+// K43 as integrated, every later run skipped its wave (TKT-11), and its chart and Compose changes were never made: two
+// 27-minute verifier rounds then failed on K14's tests, sent back to K14, which had nothing to change. A fixer blocked
+// only by files of tasks whose wave has not started did its work (L-37): it counts as done, and its hand-off is
+// integrated. Those tasks write the files in their own wave.
+function unstartedOnly(r, label) {
+  const b = (r.result && r.result.status === 'blocked' && r.result.blocked_by) || []
+  const owners = b.map(x => ownersOf({ file: x.file }))
+  if (!b.length || !owners.every(o => o.length > 0 && o.every(t => Number.isInteger(t.wave) && !startedTasks.has(t.id)))) return r
+  log(`${label}: ${r.task.id} blocked only by files of tasks whose wave has not started (${b.map(x => x.file).join(', ')}), counted as done (L-90)`)
+  note(`${label}: ${r.task.id} blocked only by files of waves still to run, counted as done`, 'workers', '✅')
+  return { task: r.task, result: { ...r.result, status: 'done' } }
 }
 // L-62: the fixers that ended without their result, retried once at once, each continuing from its last hand-off; a
 // retry that ends without its result too holds the run (stalled), which stops before the next verifier or reviewer round.
@@ -670,7 +688,7 @@ async function fixOwnFiles(own, label) {
 async function fixRound(items, label) {
   const groups = groupFixes(items)
   log(`${label}: ${items.length} problem(s) sent to ${groups.length} fixer(s): ${groups.map(g => g.task.id).join(', ')}`)
-  const first = await finishFixers(groups, await runFixers(groups, label), label)
+  const first = (await finishFixers(groups, await runFixers(groups, label), label)).map(r => unstartedOnly(r, label))
   const ownBlocked = first.filter(selfBlocked)
   const results = first.filter(r => !ownBlocked.includes(r))
   const handed = results.filter(r => !r.direct)
@@ -854,6 +872,8 @@ if (!Array.isArray(outline) || !outline.length || !integratedState) {
 // TKT-7: plan.py outline groups each task's files by folder ({ "dir/": ["name"] }) to stay under the runner's limit.
 const tasks = outline.map(t => ({ ...t, files: Array.isArray(t.files) ? t.files : Object.entries(t.files || {}).flatMap(([dir, names]) => names.map(n => dir + n)) }))
 const alreadyDone = new Set(Array.isArray(integratedState.integrated) ? integratedState.integrated : [])
+// L-90: the tasks whose own work has run: those already integrated, then the tasks of each wave once it starts.
+const startedTasks = new Set(alreadyDone)
 // TKT-12, LV-P0-07: the blocking findings the last review of an earlier run left open, and the tree it reviewed.
 const reviewState = gate.review.exit_code === 0 ? jsonOf(gate.review.output) : null
 const openReview = reviewState && Array.isArray(reviewState.blocking) && reviewState.blocking.length
@@ -917,6 +937,7 @@ function unownedBlockers(r) {
 for (let w = 1; w <= waveCount; w++) {
   const waveTasks = tasks.filter(t => t.wave === w && !alreadyDone.has(t.id))
   if (!waveTasks.length) { log(`Wave ${w}/${waveCount}: nothing left`); continue }
+  waveTasks.forEach(t => startedTasks.add(t.id))
   log(`Wave ${w}/${waveCount}: ${waveTasks.length} tasks`)
   let results = (await runTasks(waveTasks, 'Waves')).map(r => laterOnly(r, w))
   const unowned = results.flatMap(unownedBlockers)
@@ -1013,6 +1034,7 @@ for (let w = 1; w <= waveCount; w++) {
 }
 
 phase('Verify')
+tasks.forEach(t => startedTasks.add(t.id))
 let verdict = null
 for (let round = 0; round <= MAX_FIX_ROUNDS; round++) {
   verdict = await agent(verifyPrompt(), { agentType: 'verifier', schema: VERDICT, phase: 'Verify', label: `verifier round ${round + 1}` })

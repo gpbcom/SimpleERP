@@ -89,6 +89,7 @@ happened, so that each problem is closed once and never met twice
 | [L-87](#l-87) | 2026-12-10 | A service's image was never started outside its tests | 🟢 Closed |
 | [L-88](#l-88) | 2026-12-10 | Tasks that block each other were retried until the run stopped | 🟢 Closed |
 | [L-89](#l-89) | 2026-12-10 | A file at the repository root had no owner, and the run stopped for a plan change | 🟢 Closed |
+| [L-90](#l-90) | 2026-12-10 | A fix of a task whose own work had not run marked it integrated, and its wave never ran | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1026,4 +1027,20 @@ happened, so that each problem is closed once and never met twice
 - **Fix:** pathsOf keeps a bare name that a task of the plan owns (isRootFileOfPlan); a root file no task owns still
   stops the run.
 - **Test:** `tests/harness/workflows/blockers/owners/test_root_file_owners.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-90"></a>L-90: A fix of a task whose own work had not run marked it integrated, and its wave never ran
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53
+- **What happened:** On 2026-12-10 wave 10's fix round sent backend/devops/Dockerfile, which blocked K01's fixer, to
+  K43, a task of a later wave. K43's fix was integrated, ticket_tree.py status listed K43 as integrated, every later run
+  skipped its wave, and its chart and Compose changes were never made. Two 27-minute verifier rounds then failed on
+  K14's tests, sent back to K14, which had nothing to change.
+- **Cause:** blockersOf in ticket-run.js sent a fixer's blocking file to its owner whatever its wave, while the wave
+  loop already sends only files of earlier waves (L-37): a file a later wave writes is missing, not wrong.
+- **Fix:** blockersOf sends no file whose owner has not done its own work (ownWorkDone), and a fixer blocked only by
+  such files counts as done (unstartedOnly), so its hand-off is integrated and the owner writes the files in its own
+  wave.
+- **Test:** `tests/harness/workflows/blockers/unstarted/test_unstarted_owners.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
