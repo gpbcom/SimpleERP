@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import ClassVar, List, Optional
 
 # First-party imports
+from erp_harness.reports.progress.live.blocked_cycles import BlockedCycles
 from erp_harness.reports.progress.live.run_reader import RunReader
 from erp_harness.reports.progress.models.report.live_run import LiveRun
 from erp_harness.reports.progress.progress_format import ProgressFormat
@@ -26,6 +27,7 @@ class RunsSection:
         ledger (TicketLedger): Finds a ticket's plan and its integrated tasks.
         bars (ProgressBars): The bars.
         formatter (ProgressFormat): Writes the times and the tokens.
+        cycles (BlockedCycles): Finds the tasks of a run that block each other.
         logger (Logger): Logger instance.
 
     Notes:
@@ -35,6 +37,9 @@ class RunsSection:
           seconds. **A run stopped on purpose** (an end event that says it failed, was stopped or killed) **is not
           listed**, and one that ended normally only for ``RECENT_END_S``.
         - The run a ``progress.py watch --run`` follows is always listed, so its last report shows how it ended.
+        - **Tasks that block each other show a ⛔ deadlocked line** (L-88), and an agent that returned but that its
+          workflow has not recorded a ⚠️ line, so that neither waits for the person to read six ⛔ rows or a 🔄 that
+          no longer works.
     """
 
     RECENT_END_S: ClassVar[int] = 5 * 60
@@ -50,6 +55,7 @@ class RunsSection:
         ledger: Optional[TicketLedger] = None,
         bars: Optional[ProgressBars] = None,
         formatter: Optional[ProgressFormat] = None,
+        cycles: Optional[BlockedCycles] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the section.
@@ -60,6 +66,7 @@ class RunsSection:
             ledger (Optional[TicketLedger]): Finds a ticket's plan and state. Defaults to a new one.
             bars (Optional[ProgressBars]): The bars. Defaults to new ones.
             formatter (Optional[ProgressFormat]): Writes the figures. Defaults to a new one.
+            cycles (Optional[BlockedCycles]): Finds the tasks that block each other. Defaults to a new one.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
@@ -68,6 +75,7 @@ class RunsSection:
         self.ledger = ledger if ledger else TicketLedger(logger=self.logger)
         self.bars = bars if bars else ProgressBars(self.logger)
         self.formatter = formatter if formatter else ProgressFormat(self.logger)
+        self.cycles = cycles if cycles else BlockedCycles()
 
     ############################
     # Internal Helpers Methods #
@@ -89,6 +97,30 @@ class RunsSection:
         if not run.ended:
             return True
         return not run.failed and now - run.last_change <= self.RECENT_END_S
+
+    def _alarm_lines(self, main: Path, run: LiveRun) -> List[str]:
+        """Return the lines of what holds a run with no way out: tasks that block each other, results not recorded.
+
+        Args:
+            main (Path): The main checkout.
+            run (LiveRun): The run.
+
+        Returns:
+            List[str]: One ⛔ line per cycle of tasks and one ⚠️ line per agent whose result was not recorded.
+        """
+        lines: List[str] = []
+        if len(run.tickets) == 1 and any(agent.blocked_files for agent in run.agents):
+            for cycle in self.cycles.cycles(main, run.tickets[0], run.agents):
+                lines.append(
+                    f"- ⛔ deadlocked: {' ⇄ '.join(cycle)} block each other, each waiting on a file of the other: "
+                    "the run merges them into one fixer (L-88), or stops for the person to change the plan"
+                )
+        for agent in run.agents:
+            if agent.state == "⚠️":
+                lines.append(f"- ⚠️ {agent.label}: {agent.result.removeprefix('⚠️ ')}: the run may be stuck")
+        if lines:
+            self.logger.warning("The run %s is held: %d alarms.", run.run_id, len(lines))
+        return lines
 
     def _run_lines(self, main: Path, run: LiveRun) -> List[str]:
         """Return the part of one run: its heading, its bars, its agents and its tokens by model.
@@ -122,7 +154,9 @@ class RunsSection:
         done = sum(1 for agent in run.agents if agent.state == "✅")
         working = sum(1 for agent in run.agents if agent.state == "🔄")
         blocked = sum(1 for agent in run.agents if agent.state == "⛔")
-        lines += [f"- 👥 Agents: ✅ {done} done · 🔄 {working} working · ⛔ {blocked} blocked", "", *self.TABLE_HEAD]
+        lines.append(f"- 👥 Agents: ✅ {done} done · 🔄 {working} working · ⛔ {blocked} blocked")
+        lines += self._alarm_lines(main, run)
+        lines += ["", *self.TABLE_HEAD]
         for agent in run.agents:
             lines.append(
                 f"| {agent.state} | {fmt.cell(agent.label)} | {agent.model} | {fmt.short(agent.duration_s)} | "

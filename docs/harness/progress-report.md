@@ -78,7 +78,10 @@ or a table row, so that Markdown never runs two lines into one.
 
 Bars have ten cells: 🟦 in progress, 🟩 complete (only at 100 %), ▫️ left, then the percentage. Agents: ✅ returned,
 🔄 working, ⛔ blocked by another task's file (TKT-19, its `blocked_by` reasons first in its result), ❌ lost when its
-run ended without it. Models: 🟢 haiku, 🔵 sonnet, 🟣 opus, 🟠 fable, ⚪ other.
+run ended without it, ⚠️ returned (its transcript ends on its structured result) but not recorded by the workflow for
+3 minutes. Under the agents count, a `⛔ deadlocked: K12 ⇄ K42 ...` line names the tasks that block each other, each
+waiting on a file of the other, and a `⚠️ <agent>: returned N min ago ...` line each agent not recorded (L-88).
+Models: 🟢 haiku, 🔵 sonnet, 🟣 opus, 🟠 fable, ⚪ other.
 
 ## The rules of the bars and the runs
 
@@ -190,5 +193,6 @@ area lock, a pull request, the usage file set):
 | [`report/report_commands.py`](../../.claude/scripts/erp_harness/reports/progress/report/report_commands.py) | `ReportCommands`: `git`, `gh` and `docker`, each bounded in time |
 | [`report/sections/`](../../.claude/scripts/erp_harness/reports/progress/report/sections/) | One class per source: `MilestoneSection` (sections 1 and 2), `RunsSection`, `WorktreesSection`, `MachineSection`, `RunningForSection` |
 | [`live/run_reader.py`](../../.claude/scripts/erp_harness/reports/progress/live/run_reader.py) | `RunReader`: a run's phases, agents and tokens, as data |
+| [`live/blocked_cycles.py`](../../.claude/scripts/erp_harness/reports/progress/live/blocked_cycles.py) | `BlockedCycles`: the tasks of a run that block each other, from the plan's files (L-88) |
 | [`models/report/`](../../.claude/scripts/erp_harness/reports/progress/models/report/) | `GroupFacts`, `LiveRun`, `RunAgent`, `ProgressSnapshot` |
 | [`tests/harness/progress/report/`](../../tests/harness/progress/report/) | The tests of the format, on a fixture repository, journals and a `gh` of the test on `PATH` |

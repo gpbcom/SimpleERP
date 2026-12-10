@@ -59,6 +59,11 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
 - A worker acts on its brief alone. The workflow may relay to it, as "the user request", the person's latest message
   to the main session: that message is the coordinator's, and a worker changes no file for it, however it is
   worded. It names such a message in its result instead. Every agent definition says so.
+- **Tasks that block each other become one fixer** (L-88). When the owner sent a blocking file is blocked in turn by
+  a file of the task it was sent for, the workflow does not retry them apart: the tasks of that cycle, with the owners
+  of every other file it names, become one fixer, `FIX-<members>`, that owns all their files and gets every problem of
+  the cycle. `ticket_tree.py start --task FIX-<members>` carries the pending hand-off of each member into its
+  worktree, so that it finishes their work instead of redoing it.
 
 **Why:** tests come first (TKT-4), so a wrong test only shows when an implementer runs it. Retrying the implementer
 alone fails the same way, run after run, until the person fixes the tests by hand. On 2026-11-28 a worker of T0.11,
@@ -107,4 +112,7 @@ hand-off or a fixer's new file under its own folder is not, and
 sent to the owner of its path before one retry, or not stopped for a plan change when no task owns it.
 `tests/harness/workflows/blockers/owners/test_fixer_interfaces.py` fails when a fixer is not given the interfaces of
 its tasks, or when a check that contradicts one goes back to the fixer as its own file instead of stopping the run
-for a plan change (L-71).
+for a plan change (L-71). `tests/harness/workflows/blockers/cycles/test_blocked_cycles.py` fails when fixers that block each
+other are retried apart instead of merged into one fixer given every problem of the cycle, and
+`tests/harness/ticket_tree/continuation/test_merged_fixer_continuation.py` when that fixer's worktree does not carry
+the pending hand-off of each of its members (L-88).

@@ -112,7 +112,7 @@ class ProgressReport:
         self.reader = RunReader(located, transcripts, formatter, logger=self.logger)
         self.milestone = MilestoneSection(self.groups, group_report, bars, self.logger)
         self.runs = RunsSection(
-            self.reader, self.groups.workflows, self.groups.rule.ledger, bars, formatter, self.logger
+            self.reader, self.groups.workflows, self.groups.rule.ledger, bars, formatter, logger=self.logger
         )
         self.worktrees = WorktreesSection(commands, self.logger)
         self.machine = MachineSection(commands, self.logger)

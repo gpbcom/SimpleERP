@@ -87,6 +87,7 @@ happened, so that each problem is closed once and never met twice
 | [L-85](#l-85) | 2026-12-09 | tickets.py approve printed nothing right after a plan was written | 🟢 Closed |
 | [L-86](#l-86) | 2026-12-09 | a ticket planned again showed as approved, and the watch ended during its planning | 🟢 Closed |
 | [L-87](#l-87) | 2026-12-10 | A service's image was never started outside its tests | 🟢 Closed |
+| [L-88](#l-88) | 2026-12-10 | Tasks that block each other were retried until the run stopped | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -994,3 +995,21 @@ happened, so that each problem is closed once and never met twice
   an image or a chart without its Compose side, or the reason it needs none.
 - **Test:** `tests/harness/check_plan/test_check_plan_compose.py`
 - **Rule:** [TKT-34](../../.claude/rules/tickets.md#tkt-34)
+
+### <a id="l-88"></a>L-88: Tasks that block each other were retried until the run stopped
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53, runs 2 to 5 (2026-12-10)
+- **What happened:** K42 was blocked by the test seeds of K12 and K13, whose fixers were blocked by K42's api/app.py,
+  which only K42's blocked hand-off repaired. Four runs over five hours stopped with "Wave 9: K42 not done after one
+  retry". The report showed six ⛔ rows and no word of the loop, and once a K42 that had returned as 🔄 working for five
+  minutes.
+- **Cause:** Each fix round sent each blocking file to its owner and retried the blocked task once: nothing looked for
+  an owner blocked back by the task it was sent for. The report read each agent alone, and took the journal's word for
+  an agent still working.
+- **Fix:** ticket-run.js merges the tasks of such a cycle, and the owners of every other file it names, into one fixer
+  owning all their files (FIX-<members>), whose worktree carries each member's pending hand-off (ticket_tree.py start).
+  The report shows a ⛔ deadlocked line for tasks that block each other, and ⚠️ for an agent whose transcript ended on
+  its result that the journal has not recorded for 3 minutes.
+- **Test:** `tests/harness/workflows/blockers/cycles/test_blocked_cycles.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)

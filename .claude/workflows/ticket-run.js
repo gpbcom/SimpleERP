@@ -564,14 +564,18 @@ function taskOrder(a, b) {
 // L-34 e: one finding owned by several tasks is ONE fix task owning the union of their files (the agent of its first
 // task in plan order), and fix groups that share a file are merged, so that two fixers never change the same file in one
 // round.
+// L-88: a fix task merged again (a cycle of blocked fixers, one of them already a merge) lists the plan tasks it is made
+// of, never FIX-FIX-K12+K13+K42, so that start --task finds the pending hand-offs of its members.
 function mergeTasks(list) {
-  const uniq = list.filter((t, i) => list.findIndex(x => x.id === t.id) === i).sort(taskOrder)
+  const flat = list.flatMap(t => t.members || [t])
+  const uniq = flat.filter((t, i) => flat.findIndex(x => x.id === t.id) === i).sort(taskOrder)
   if (uniq.length === 1) return uniq[0]
   return {
     id: `FIX-${uniq.map(t => t.id).join('+')}`, title: `Fix for ${uniq.map(t => t.id).join(' and ')}`, agent: uniq[0].agent,
     files: [...new Set(uniq.flatMap(t => t.files))],
     brief: `You own the files of the tasks ${uniq.map(t => t.id).join(' and ')}: fix the problems below in them.`, done_when: 'the verifier passes',
     interfaces: uniq.flatMap(interfacesOf),
+    members: uniq,
   }
 }
 // L-71: what the plan pins of the tasks a fixer works for, "<id>: <interface>", which no fix may undo.
@@ -680,7 +684,10 @@ async function fixRound(items, label) {
   collect(ownedHanded)
   await integrate(ownedHanded, label)
   holdUnowned(ownedHanded, label)
-  const retry = groups.filter(g => blocked.includes(g.task))
+  const cycle = cycleOf(groups.filter(g => blocked.includes(g.task)), ownerGroups, owned)
+  if (cycle) await fixCycle(cycle, label)
+  const retry = groups.filter(g => blocked.includes(g.task) && !(cycle && cycle.groups.includes(g)))
+  if (!retry.length) return
   log(`${label}: retrying ${retry.length} blocked fixer(s) once`)
   const again = (await runFixers(retry, label)).filter(r => !r.direct)
   for (const r of again.filter(x => !x.result)) {
@@ -690,6 +697,41 @@ async function fixRound(items, label) {
   collect(again)
   await integrate(again, label)
   holdUnowned(again, label)
+}
+// L-88: fixers that block each other. On T1.53 (2026-12-10) K42 was blocked by the test seeds of K12 and K13, whose
+// fixers were blocked by K42's api/app.py, which only K42's blocked hand-off repaired: each round sent each file to its
+// owner, every owner was blocked by the other's file, and four runs over five hours stopped "not done after one retry".
+// When an owner's fixer is blocked by a file of a fixer it was sent for, the tasks of that cycle, and the owners of
+// every other file the cycle names, become ONE fixer owning all their files, given every problem at once. Its worktree
+// carries the pending hand-offs of its members (ticket_tree.py start --task FIX-<members>).
+function blockedFiles(r) {
+  return (r && r.result && r.result.status === 'blocked' && r.result.blocked_by) || []
+}
+function sharesTask(a, b) {
+  return a.id === b.id || a.files.some(f => b.files.includes(f))
+}
+function cycleOf(blockedGroups, ownerGroups, owned) {
+  const closing = owned.filter(r => blockedFiles(r).some(b => ownersOf(b).some(o => blockedGroups.some(g => sharesTask(g.task, o)))))
+  if (!closing.length) return null
+  const groups = blockedGroups.filter(g => closing.some(r => blockedFiles(r).some(b => ownersOf(b).some(o => sharesTask(g.task, o)))))
+  const owners = ownerGroups.filter(g => closing.some(r => r.task === g.task))
+  const named = closing.flatMap(r => blockedFiles(r).map(b => ({
+    file: b.file, check: 'a file that stops another task', detail: `${b.problem} (reported by ${r.task.id}, which it blocks)`,
+  })))
+  const others = named.flatMap(ownersOf).filter(o => Number.isInteger(o.wave))
+  return { groups, task: mergeTasks([...groups.map(g => g.task), ...owners.map(g => g.task), ...others]), items: [...groups.flatMap(g => g.items), ...owners.flatMap(g => g.items), ...named] }
+}
+async function fixCycle(cycle, label) {
+  const ids = (cycle.task.members || [cycle.task]).map(t => t.id)
+  log(`${label}: ${ids.join(', ')} block each other; one fixer ${cycle.task.id} owns all their files (L-88)`)
+  note(`${label}: ${ids.join(', ')} block each other, merged into ${cycle.task.id}`, 'workers', '🔁')
+  const group = { task: cycle.task, items: cycle.items }
+  const merged = (await finishFixers([group], await runFixers([group], label,
+    'The tasks you are made of blocked each other, each needing a file of the other: you own all their files now, so fix every problem below yourself ' +
+    'and never name one of these files in blocked_by (L-88). The pending work of each of them is carried into your worktree by start.'), label)).filter(r => !r.direct)
+  collect(merged)
+  await integrate(merged, label)
+  holdUnowned(merged, label)
 }
 // TKT-19 (2026-12-01): a fix that needs a new path under the task's own folders (T1.40's entity_operations.py beside
 // K09's base classes, T1.42's K01 tests moved to a new modules/ sub-folder) no longer stops for a plan change.
