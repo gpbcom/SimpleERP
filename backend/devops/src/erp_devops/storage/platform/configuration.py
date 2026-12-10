@@ -14,9 +14,10 @@ from pydantic import JsonValue
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.platform.exceptions import SEConfigurationFileUnreadableError
 from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.raw import RawConfiguration
 
 
-class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPayload, NoPayload, NoPayload]):
+class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, NoPayload, NoPayload]):
     """Read one YAML configuration file of the service.
 
     Attributes:
@@ -84,35 +85,37 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
     # Publicly Exposed Methods #
     ############################
 
-    async def create(self, payload: NoPayload) -> Dict[str, JsonValue]:
+    async def create(self, payload: NoPayload) -> RawConfiguration:
         """Refuse: a configuration file is not created here.
 
         Args:
             payload (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned, the call always raises.
+            RawConfiguration: Never returned, the call always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
         raise self._unsupported("create")
 
-    async def read(self, key: None) -> Optional[Dict[str, JsonValue]]:
+    async def read(self, key: None) -> Optional[RawConfiguration]:
         """Read the file as a YAML mapping.
 
         Args:
             key (None): Unused, there is one file.
 
         Returns:
-            Optional[Dict[str, JsonValue]]: The mapping, empty when the document is empty.
+            Optional[RawConfiguration]: The document, with an empty root when the file is empty.
 
         Raises:
             SEConfigurationFileUnreadableError: If the file is missing, is not valid YAML or is not a mapping.
         """
-        return await asyncio.to_thread(self._read_file)
+        document = await asyncio.to_thread(self._read_file)
+        self.logger.debug("Read the configuration file.")
+        return RawConfiguration(document)
 
-    async def update(self, key: None, change: NoPayload) -> Dict[str, JsonValue]:
+    async def update(self, key: None, change: NoPayload) -> RawConfiguration:
         """Refuse: a configuration file is not changed here.
 
         Args:
@@ -120,7 +123,7 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
             change (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned, the call always raises.
+            RawConfiguration: Never returned, the call always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
@@ -138,14 +141,14 @@ class ConfigurationRepository(BaseRepository[Dict[str, JsonValue], None, NoPaylo
         """
         raise self._unsupported("delete")
 
-    async def list(self, query: NoPayload) -> List[Dict[str, JsonValue]]:
+    async def list(self, query: NoPayload) -> List[RawConfiguration]:
         """Refuse: there is one file, nothing to list.
 
         Args:
             query (NoPayload): Nothing.
 
         Returns:
-            List[Dict[str, JsonValue]]: Never returned, the call always raises.
+            List[RawConfiguration]: Never returned, the call always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.

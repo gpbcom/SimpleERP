@@ -46,6 +46,13 @@ class TestCopiesRouter:
     def test_a_bad_refresh_body_is_refused_with_422(self, client: TestClient, body: Dict[str, str]) -> None:
         assert client.post("/v1/copies", json=body).status_code == 422
 
+    def test_a_refresh_without_a_company_is_refused_with_the_problem_naming_it(self, client: TestClient) -> None:
+        response = client.post("/v1/copies", json={"run_id": "run-1"})
+        assert response.status_code == 422
+        assert response.headers["content-type"].startswith("application/problem+json")
+        assert response.json()["code"] == "DEVOPS-REQUEST-01"
+        assert response.json()["fields"] == ["company_id"]
+
     def test_a_refresh_again_for_the_same_run_answers_a_ready_summary(self, client: TestClient) -> None:
         body = {"run_id": "run-1", "company_id": "C-laptop-seeded"}
         client.post("/v1/copies", json=body)

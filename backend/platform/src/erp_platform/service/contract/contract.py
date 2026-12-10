@@ -13,6 +13,7 @@ from erp_entities.service.base import BaseService
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOpenApiDocumentUnreadableError
 from erp_models.outputs.contract.change import ContractChange
+from erp_models.outputs.contract.document import OpenApiDocument
 from erp_models.outputs.contract.enums import ContractChangeKind
 from erp_models.outputs.contract.report import ContractReport
 from erp_models.paging.cursor_page import CursorPage
@@ -327,14 +328,14 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
 
     async def check(
         self,
-        generated: Dict[str, JsonValue],
+        generated: OpenApiDocument,
         document_path: Path,
         baseline_path: Optional[Path],
     ) -> ContractReport:
         """Check the committed document against the live one and the baseline.
 
         Args:
-            generated (Dict[str, JsonValue]): The document the application generates now.
+            generated (OpenApiDocument): The document the application generates now.
             document_path (Path): The committed document.
             baseline_path (Optional[Path]): The baseline to look for breaking changes against, if any.
 
@@ -363,7 +364,7 @@ class ContractService(BaseService[ContractReport, None, NoPayload, NoPayload, No
                     "Unreadable OpenAPI document. "  # noqa: E501
                     "The repository returned nothing."
                 )
-            breaking_changes = self._compare(baseline, committed)
+            breaking_changes = self._compare(baseline.root, committed.root)
         if stale:
             self.logger.warning("The committed OpenAPI document %s is stale.", document_path)
         if breaking_changes:

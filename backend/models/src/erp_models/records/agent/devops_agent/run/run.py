@@ -44,6 +44,8 @@ class DevOpsAgentRun(BaseModel):
     """The record of one agent run, metered and audited (E-F25-10, BR-F25-11, UC-F25-17).
 
     Attributes:
+        model_config (ConfigDict): Unknown keys are refused, the record is frozen and its JSON schema is the
+            serialization one, also when the record is a request body.
         run_id (str): The identifier of the run.
         repository (str): The repository the run worked on, as owner/name.
         request (int): The number of the request the run served.
@@ -89,7 +91,7 @@ class DevOpsAgentRun(BaseModel):
         No field holds a customer's text, a file's text or a message, so that the record holds no customer data.
     """
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, json_schema_mode_override="serialization")
 
     RUN_ID_MAX: ClassVar[int] = 128
     RUN_ID_PATTERN: ClassVar[str] = r"[A-Za-z0-9._:-]+"

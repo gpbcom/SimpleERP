@@ -2,11 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger
-from typing import Annotated, Dict
+from typing import Annotated
 
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Request
-from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.dependencies import get_copy_service, get_logger
@@ -27,7 +26,7 @@ router = APIRouter(prefix="/v1/copies", tags=["copies"])
 
 @router.post("", summary="Refresh the masked copy of a run.")
 async def refresh(
-    payload: Annotated[Dict[str, JsonValue], Body(description="The company and run to copy.")],
+    payload: Annotated[RefreshRequest, Body(description="The company and run to copy.")],
     copies: Annotated[CopyService, Depends(get_copy_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> CopySummary:
@@ -36,7 +35,7 @@ async def refresh(
     \f
 
     Args:
-        payload (Dict[str, JsonValue]): The body, validated here with ``RefreshRequest``.
+        payload (RefreshRequest): The body, validated by FastAPI before the endpoint runs.
         copies (CopyService): Refreshes, reads and audits the copies.
         logger (Logger): Logger instance.
 
@@ -46,11 +45,8 @@ async def refresh(
     Raises:
         SECopyNotFoundError: If the company has no data to copy, answered 404 by the problem handler.
         SECopyRefreshFailedError: If the copy could not be refreshed, answered 502 by the problem handler.
-
-    Notes:
-        The body is validated inside the endpoint, so that a model exception is a 422 and never a 500.
     """
-    refresh_request = RefreshRequest.model_validate(payload)
+    refresh_request = payload
     job = copies.refresh_factory(refresh_request.run_id, refresh_request.company_id).create()
     try:
         await job.execute()

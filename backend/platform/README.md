@@ -52,7 +52,7 @@ Its `service/` layer holds three services, one per entity, on [`BaseService`](..
 [`HealthService`](src/erp_platform/service/health/health.py), which answers the health check, and
 [`ProblemService`](src/erp_platform/service/problem/problem.py), which builds the problem bodies. Its `storage/`
 layer holds two repositories on `BaseRepository`: [`ContractRepository`](src/erp_platform/storage/contract/contract.py)
-reads the committed OpenAPI document, and [`ProblemRepository`](src/erp_platform/storage/problem/problem.py)
+reads the committed OpenAPI document as an `OpenApiDocument`, and [`ProblemRepository`](src/erp_platform/storage/problem/problem.py)
 reads the error-code catalogue. Each of them answers only the operations it supports, and any other is refused as an
 unsupported operation.
 
@@ -157,8 +157,10 @@ and `storage` all import. `api` never imports `storage`.
    is raised, and the factory has registered the `OperationNotSupportedHandler` of `erp_context` for it. That handler
    answers 405 in problem+json with the `OPERATION-NOT-SUPPORTED-01` entry of
    [`error-codes.yaml`](conf/catalogs/error-codes.yaml).
-7. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract.py) reads the committed
-   document through the [`ContractRepository`](src/erp_platform/storage/contract/contract.py), says it is
+7. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract.py) takes the live document as an
+   [`OpenApiDocument`](../models/src/erp_models/outputs/contract/document.py), a `RootModel` of `erp_models` (D590, so no
+   JSON dictionary crosses the signature), reads the committed document through the
+   [`ContractRepository`](src/erp_platform/storage/contract/contract.py), says it is
    stale when it differs from the live one by JSON equality, and, given a baseline, compares the two with its private
    comparison methods (operations, parameters, schemas and properties) to find the breaking changes. It returns a
    [`ContractReport`](../models/src/erp_models/outputs/contract/report.py) of

@@ -1,25 +1,28 @@
 # Graph Report - platform
 
 ## Corpus Check
-- 29 files · ~5,230 words
+- 29 files · ~5,217 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 346 nodes · 511 edges · 25 communities (5 shown, 20 thin omitted)
+- 348 nodes · 512 edges · 27 communities (4 shown, 23 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
+- app.py
 - ContractService
-- HealthService
 - file
 - log_colors
 - codes
 - ProblemRepository
-- ProblemService
 - ContractRepository
 - ProblemHandler
+- ProblemService
+- HealthService
+- get_health
 - AppFactory
+- SEProblemUnknownCodeError
 - SEProblemCatalogUnreadableError
 - app.yaml
 
@@ -50,45 +53,41 @@
 ## Import Cycles
 - None detected.
 
-## Communities (25 total, 20 thin omitted)
+## Communities (27 total, 23 thin omitted)
 
-### Community 2 - "HealthService"
-Cohesion: 0.07
-Nodes (6): get_contract_service(), get_health_service(), get_logger(), get_problem_service(), get_health(), HealthService
-
-### Community 3 - "file"
+### Community 2 - "file"
 Cohesion: 0.06
 Nodes (30): level, service, disable_existing_loggers, backupCount, class, encoding, filename, filters (+22 more)
 
-### Community 4 - "log_colors"
+### Community 3 - "log_colors"
 Cohesion: 0.09
 Nodes (28): class, datefmt, filters, format, formatter, level, log_colors, secondary_log_colors (+20 more)
 
-### Community 5 - "codes"
+### Community 4 - "codes"
 Cohesion: 0.07
 Nodes (26): codes, OPERATION-NOT-SUPPORTED-01, PLATFORM-INTERNAL-01, PLATFORM-METHOD-01, PLATFORM-REQUEST-01, PLATFORM-ROUTE-01, action, reference (+18 more)
 
-### Community 7 - "ProblemService"
-Cohesion: 0.11
-Nodes (3): SEProblemError, SEProblemUnknownCodeError, ProblemService
+### Community 10 - "get_health"
+Cohesion: 0.14
+Nodes (4): get_contract_service(), get_logger(), get_problem_service(), get_health()
 
 ## Knowledge Gaps
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ContractService` connect `ContractService` to `app.py`, `ContractRepository`, `AppFactory`, `HealthService`?**
-  _High betweenness centrality (0.179) - this node is a cross-community bridge._
+- **Why does `ContractService` connect `ContractService` to `app.py`, `get_health`, `AppFactory`, `ContractRepository`?**
+  _High betweenness centrality (0.182) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `ContractService` (e.g. with `AppFactory` and `get_contract_service()`) actually correct?**
   _`ContractService` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `app.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.08536585365853659 - nodes in this community are weakly interconnected._
-- **Why does `ProblemService` connect `ProblemService` to `app.py`, `HealthService`, `ProblemRepository`, `ProblemHandler`, `AppFactory`?**
+  _Cohesion score 0.08686868686868687 - nodes in this community are weakly interconnected._
+- **Why does `ProblemService` connect `ProblemService` to `app.py`, `ProblemRepository`, `ProblemHandler`, `get_health`, `AppFactory`?**
   _High betweenness centrality (0.123) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `ProblemService` (e.g. with `AppFactory` and `get_problem_service()`) actually correct?**
   _`ProblemService` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `ContractService` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `HealthService` connect `HealthService` to `app.py`, `AppFactory`?**
+  _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
+- **Why does `HealthService` connect `HealthService` to `app.py`, `get_health`, `AppFactory`?**
   _High betweenness centrality (0.080) - this node is a cross-community bridge._

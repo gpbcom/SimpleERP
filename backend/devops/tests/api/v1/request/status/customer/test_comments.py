@@ -57,6 +57,25 @@ class TestRequestStatusComments:
         open_request(41)
         assert is_problem(client.post(self.COMMENTS, json=body, headers=self.ACME), 422)
 
+    @pytest.mark.parametrize(
+        ("body", "field"),
+        [
+            ({}, "text"),
+            ({"text": "   "}, "text"),
+            ({"text": 7}, "text"),
+            ({"text": "secret words", "extra": 1}, "extra"),
+        ],
+    )
+    def test_a_bad_body_names_its_fields_and_never_what_was_sent(
+        self, client: TestClient, open_request: Callable[[int], None], body: Dict[str, JsonValue], field: str
+    ) -> None:
+        open_request(41)
+        response = client.post(self.COMMENTS, json=body, headers=self.ACME)
+        assert is_problem(response, 422)
+        assert response.json()["code"] == "DEVOPS-REQUEST-01"
+        assert response.json()["fields"] == [field]
+        assert "secret words" not in response.text
+
     @pytest.mark.parametrize("role", ["maintainer", "hosting-engineer", "stranger", ""])
     def test_a_role_that_may_not_comment_is_refused_with_403(self, client: TestClient, role: str) -> None:
         headers = {"X-SimpleERP-Role": role, "X-SimpleERP-Company": "Acme"}

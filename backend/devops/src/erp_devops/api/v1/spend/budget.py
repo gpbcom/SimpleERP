@@ -1,21 +1,19 @@
 from __future__ import annotations
 
 # Standard library imports
-from decimal import Decimal, InvalidOperation
 from logging import Logger
-from typing import Annotated, Dict
+from typing import Annotated
 
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Path, Query, Request
-from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.dependencies import get_budget_service, get_logger
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.spend.budget import BudgetService
 from erp_models.records.platform.audit.enums import ActorRole
-from erp_models.records.spend.budget.exceptions import SERequestBudgetInvalidAmountEur
 from erp_models.records.spend.budget.request import RequestBudget
+from erp_models.schema.requests.spend.budget.setting import BudgetSetting
 from erp_models.schema.responses.spend.budget.notice_page import BudgetNoticePage
 from erp_models.schema.responses.spend.budget.run_admission import RunAdmission
 from erp_models.schema.responses.spend.budget.status import BudgetStatus
@@ -32,7 +30,7 @@ router = APIRouter(prefix="/v1", tags=["budgets"])
 async def set_budget(
     request: Request,
     request_id: Annotated[int, Path(ge=RequestBudget.REQUEST_MIN, description="The request number.")],
-    payload: Annotated[Dict[str, JsonValue], Body(description="The budget: its amount in euros.")],
+    payload: Annotated[BudgetSetting, Body(description="The budget: its amount in euros.")],
     budgets: Annotated[BudgetService, Depends(get_budget_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> BudgetVersion:
@@ -43,33 +41,15 @@ async def set_budget(
     Args:
         request (Request): The request being answered, which names the caller's role.
         request_id (int): The request number.
-        payload (Dict[str, JsonValue]): The body, ``{"amount_eur": ...}``.
+        payload (BudgetSetting): The body, validated by FastAPI before the endpoint runs.
         budgets (BudgetService): Sets the budget.
         logger (Logger): Logger instance.
 
     Returns:
         BudgetVersion: The version of the budget kept.
-
-    Raises:
-        SERequestBudgetInvalidAmountEur: If the amount is not a valid budget, answered 422.
     """
     role = ActorRole(request.headers[RoleGuard.HEADER])
-    raw = payload.get("amount_eur")
-    if sorted(payload) != ["amount_eur"] or isinstance(raw, bool) or not isinstance(raw, (str, int)):
-        logger.error("Refused a budget body that is not an amount.")
-        raise SERequestBudgetInvalidAmountEur(
-            f"Invalid amount_eur: {raw!r}. "  # noqa: E501
-            "Must be the only key of the body, a number of euros."
-        )
-    try:
-        amount = Decimal(str(raw).strip())
-    except InvalidOperation as error:
-        logger.error("Refused a budget that is not a number.")
-        raise SERequestBudgetInvalidAmountEur(
-            f"Invalid amount_eur: {raw!r}. "  # noqa: E501
-            "Must be a number of euros."
-        ) from error
-    saved = await budgets.set_budget(request_id, amount, role)
+    saved = await budgets.set_budget(request_id, payload.amount_eur, role)
     logger.info("Set the budget of request %d as the role %s.", request_id, role.value)
     return BudgetVersion.from_budget(saved)
 

@@ -81,7 +81,7 @@ def is_problem(response: httpx.Response, status: int) -> bool:
     return (
         response.status_code == status
         and response.headers["content-type"].startswith("application/problem+json")
-        and sorted(body) == PROBLEM_KEYS
+        and sorted(key for key in body if key != "fields") == PROBLEM_KEYS
         and body["status"] == status
         and str(body["code"]).startswith("DEVOPS-")
     )

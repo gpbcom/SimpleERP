@@ -7,6 +7,10 @@ from erp_models.configuration.platform.exceptions.devops_config_exceptions impor
     SEDevOpsConfigInvalidVulnerabilityCases,
     SEInvalidDevOpsConfigException,
 )
+from erp_models.configuration.platform.exceptions.logger_configuration_exceptions import (
+    SEInvalidLoggerConfigurationException,
+    SELoggerConfigurationInvalidRoot,
+)
 from erp_models.configuration.platform.exceptions.platform_config_exceptions import (
     SEInvalidPlatformConfigException,
     SEPlatformConfigInvalidErrorCodesPath,
@@ -25,8 +29,10 @@ __all__ = [
     "SEDevOpsConfigInvalidTriageTargets",
     "SEDevOpsConfigInvalidVulnerabilityCases",
     "SEInvalidDevOpsConfigException",
+    "SEInvalidLoggerConfigurationException",
     "SEInvalidPlatformConfigException",
     "SEInvalidStoreConfigException",
+    "SELoggerConfigurationInvalidRoot",
     "SEPlatformConfigInvalidErrorCodesPath",
     "SEPlatformConfigInvalidPublicPaths",
     "SEStoreConfigInvalidAuditPath",

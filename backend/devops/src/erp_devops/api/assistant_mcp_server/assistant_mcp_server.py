@@ -4,7 +4,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from contextvars import ContextVar
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Mapping, Optional, Sequence
+from typing import ClassVar, List, Mapping, Optional, Sequence
 
 # Third-party imports
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
@@ -12,7 +12,6 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, ContentBlock, ListToolsResult, TextContent, Tool, ToolAnnotations
-from pydantic import JsonValue
 from starlette.types import ASGIApp
 
 # First-party imports
@@ -20,6 +19,7 @@ from erp_devops.api.mcp_server.mcp_server import McpServer
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
 from erp_models.outputs.assistant.enums import ToolOutcomeStatus
+from erp_models.schema.requests.assistant.tool_arguments import McpToolArguments
 from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
 
 
@@ -116,7 +116,7 @@ class AssistantMcpServer(McpServer):
             Tool(
                 name=tool.name,
                 description=self.runner.description(tool),
-                input_schema=self.runner.input_schema(tool),
+                input_schema=self.runner.input_schema(tool).root,
                 annotations=ToolAnnotations(
                     read_only_hint=tool.effect is ToolEffect.READ,
                     destructive_hint=tool.effect is ToolEffect.IRREVERSIBLE,
@@ -127,12 +127,12 @@ class AssistantMcpServer(McpServer):
         self.logger.info("Listed %d tools for the role %s.", len(tools), role)
         return tools
 
-    async def call_tool(self, name: str, arguments: Dict[str, JsonValue]) -> Sequence[ContentBlock]:
+    async def call_tool(self, name: str, arguments: McpToolArguments) -> Sequence[ContentBlock]:
         """Run one tool through the runner, with the role and the company of the request.
 
         Args:
             name (str): The tool called.
-            arguments (Dict[str, JsonValue]): The arguments of the call.
+            arguments (McpToolArguments): The arguments of the call.
 
         Returns:
             Sequence[ContentBlock]: The outcome as JSON text, when it is served or awaits the confirmation.
@@ -142,7 +142,7 @@ class AssistantMcpServer(McpServer):
         """
         call = AssistantToolCall(
             tool=name,
-            arguments=arguments,
+            arguments=arguments.root,
             role=self._header(ToolRunner.ROLE_HEADER),
             company=self._header(ToolRunner.COMPANY_HEADER),
         )
@@ -176,7 +176,7 @@ class AssistantMcpServer(McpServer):
                 return ListToolsResult(tools=await self.list_tools())
             params = ctx.params or {}
             raw = params.get("arguments")
-            arguments: Dict[str, JsonValue] = dict(raw) if isinstance(raw, dict) else {}
+            arguments = McpToolArguments(dict(raw) if isinstance(raw, dict) else {})
             try:
                 content = await self.call_tool(str(params.get("name", "")), arguments)
             except ToolError as error:

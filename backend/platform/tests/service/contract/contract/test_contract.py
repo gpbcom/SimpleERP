@@ -4,20 +4,20 @@ import inspect
 import json
 import logging
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
 import pytest
-from pydantic import JsonValue
 
 from erp_models.exceptions.errors import SEOpenApiDocumentUnreadableError
+from erp_models.outputs.contract.document import OpenApiDocument
 from erp_models.outputs.contract.enums import ContractChangeKind
 from erp_platform.service.contract.contract import ContractService
 from erp_platform.storage.contract.contract import ContractRepository
 
 
 class TestContractService:
-    def write(self, path: Path, document: Dict[str, JsonValue], indent: Optional[int] = 2) -> Path:
-        path.write_text(json.dumps(document, indent=indent), encoding="utf-8")
+    def write(self, path: Path, document: OpenApiDocument, indent: Optional[int] = 2) -> Path:
+        path.write_text(json.dumps(document.root, indent=indent), encoding="utf-8")
         return path
 
     def test_the_default_contracts_is_a_contract_repository(self) -> None:
@@ -35,7 +35,7 @@ class TestContractService:
         assert list(inspect.signature(ContractService.__init__).parameters)[-1] == "logger"
 
     async def test_an_up_to_date_document_without_baseline_passes(
-        self, service: ContractService, generated: Dict[str, JsonValue], tmp_path: Path
+        self, service: ContractService, generated: OpenApiDocument, tmp_path: Path
     ) -> None:
         report = await service.check(generated, self.write(tmp_path / "openapi.json", generated), None)
         assert report.stale is False
@@ -45,8 +45,8 @@ class TestContractService:
     async def test_a_stale_document_fails(
         self,
         service: ContractService,
-        generated: Dict[str, JsonValue],
-        without_version_property: Dict[str, JsonValue],
+        generated: OpenApiDocument,
+        without_version_property: OpenApiDocument,
         tmp_path: Path,
     ) -> None:
         report = await service.check(generated, self.write(tmp_path / "openapi.json", without_version_property), None)
@@ -56,8 +56,8 @@ class TestContractService:
     async def test_a_removed_property_is_one_breaking_change_and_fails(
         self,
         service: ContractService,
-        generated: Dict[str, JsonValue],
-        without_version_property: Dict[str, JsonValue],
+        generated: OpenApiDocument,
+        without_version_property: OpenApiDocument,
         tmp_path: Path,
     ) -> None:
         committed = self.write(tmp_path / "openapi.json", without_version_property)
@@ -70,8 +70,8 @@ class TestContractService:
     async def test_an_added_property_passes(
         self,
         service: ContractService,
-        generated: Dict[str, JsonValue],
-        without_version_property: Dict[str, JsonValue],
+        generated: OpenApiDocument,
+        without_version_property: OpenApiDocument,
         tmp_path: Path,
     ) -> None:
         committed = self.write(tmp_path / "openapi.json", generated)
@@ -82,27 +82,27 @@ class TestContractService:
 
     @pytest.mark.parametrize("indent", [None, 1, 4])
     async def test_formatting_does_not_make_a_document_stale(
-        self, service: ContractService, generated: Dict[str, JsonValue], tmp_path: Path, indent: Optional[int]
+        self, service: ContractService, generated: OpenApiDocument, tmp_path: Path, indent: Optional[int]
     ) -> None:
         report = await service.check(generated, self.write(tmp_path / "openapi.json", generated, indent), None)
         assert report.stale is False
         assert report.passed is True
 
     async def test_a_missing_document_is_refused(
-        self, service: ContractService, generated: Dict[str, JsonValue], tmp_path: Path
+        self, service: ContractService, generated: OpenApiDocument, tmp_path: Path
     ) -> None:
         with pytest.raises(SEOpenApiDocumentUnreadableError):
             await service.check(generated, tmp_path / "missing.json", None)
 
     async def test_a_missing_baseline_is_refused(
-        self, service: ContractService, generated: Dict[str, JsonValue], tmp_path: Path
+        self, service: ContractService, generated: OpenApiDocument, tmp_path: Path
     ) -> None:
         committed = self.write(tmp_path / "openapi.json", generated)
         with pytest.raises(SEOpenApiDocumentUnreadableError):
             await service.check(generated, committed, tmp_path / "missing.json")
 
     async def test_an_unreadable_document_is_refused(
-        self, service: ContractService, generated: Dict[str, JsonValue], tmp_path: Path
+        self, service: ContractService, generated: OpenApiDocument, tmp_path: Path
     ) -> None:
         broken = tmp_path / "openapi.json"
         broken.write_text("{not json", encoding="utf-8")

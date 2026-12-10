@@ -3,10 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from datetime import UTC, datetime
 from logging import Logger
-from typing import ClassVar, Dict, Optional
+from typing import ClassVar, Optional
 
 # Third-party imports
-from pydantic import JsonValue, ValidationError
+from pydantic import ValidationError
 
 # First-party imports
 from erp_devops.service.copy.exceptions.copy_errors import SECopyRefreshFailedError, SECopyRunBoundToAnotherCompanyError
@@ -26,6 +26,7 @@ from erp_models.records.copy.company.exceptions import (
 )
 from erp_models.records.copy.company.profile import CompanyProfile
 from erp_models.records.copy.company.snapshot import CompanySnapshot
+from erp_models.records.copy.company.source import CompanySource
 from erp_models.records.copy.masked import MaskedCopy
 from erp_models.schema.responses.copy.enums import CopyState
 
@@ -91,11 +92,11 @@ class CopyRefreshJob(AsyncRunnable):
     # Internal Helpers Methods #
     ############################
 
-    def _profile_of(self, content: Optional[Dict[str, JsonValue]]) -> CompanyProfile:
+    def _profile_of(self, content: Optional[CompanySource]) -> CompanyProfile:
         """Read the identity of a company from its source: its country and sectors.
 
         Args:
-            content (Optional[Dict[str, JsonValue]]): The company's source.
+            content (Optional[CompanySource]): The company's source.
 
         Returns:
             CompanyProfile: The company's profile.
@@ -103,7 +104,7 @@ class CopyRefreshJob(AsyncRunnable):
         Raises:
             SECompanySourceUnreadableError: When the source is missing or its identity is not valid.
         """
-        source = content if content is not None else {}
+        source = content.root if content is not None else {}
         try:
             profile = CompanyProfile.model_validate(
                 {
@@ -118,11 +119,11 @@ class CopyRefreshJob(AsyncRunnable):
         self.logger.info("Read the profile of company %s.", self.company_id)
         return profile
 
-    def _snapshot_of(self, content: Optional[Dict[str, JsonValue]]) -> CompanySnapshot:
+    def _snapshot_of(self, content: Optional[CompanySource]) -> CompanySnapshot:
         """Read all the data of a company from its source, before masking.
 
         Args:
-            content (Optional[Dict[str, JsonValue]]): The company's source.
+            content (Optional[CompanySource]): The company's source.
 
         Returns:
             CompanySnapshot: The company's data.
@@ -131,7 +132,7 @@ class CopyRefreshJob(AsyncRunnable):
             SECompanySourceUnreadableError: When the source is missing or its data is not valid.
         """
         try:
-            snapshot = CompanySnapshot.model_validate(content if content is not None else {})
+            snapshot = CompanySnapshot.model_validate(content.root if content is not None else {})
         except (ValidationError, SEInvalidCompanySnapshotException) as error:
             self.logger.error("The snapshot of company %s is invalid.", self.company_id)
             raise SECompanySourceUnreadableError(f"The snapshot of company {self.company_id!r} is invalid.") from error

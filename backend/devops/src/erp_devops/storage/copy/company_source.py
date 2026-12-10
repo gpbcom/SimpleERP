@@ -14,9 +14,10 @@ from pydantic import JsonValue
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.copy.exceptions import SECompanySourceNotFoundError, SECompanySourceUnreadableError
 from erp_models.base.no_payload import NoPayload
+from erp_models.records.copy.company.source import CompanySource
 
 
-class CompanySourceRepository(BaseRepository[Dict[str, JsonValue], str, NoPayload, NoPayload, NoPayload]):
+class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPayload, NoPayload]):
     """Read the live data of a company, the source of its masked copy (D442, BR-F25-04).
 
     Attributes:
@@ -79,36 +80,38 @@ class CompanySourceRepository(BaseRepository[Dict[str, JsonValue], str, NoPayloa
     # Publicly Exposed Methods #
     ############################
 
-    async def create(self, payload: NoPayload) -> Dict[str, JsonValue]:
+    async def create(self, payload: NoPayload) -> CompanySource:
         """Refuse: the live data is read-only.
 
         Args:
             payload (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned, the call always raises.
+            CompanySource: Never returned, the call always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
         raise self._unsupported("create")
 
-    async def read(self, key: str) -> Optional[Dict[str, JsonValue]]:
+    async def read(self, key: str) -> Optional[CompanySource]:
         """Read the live data of a company.
 
         Args:
             key (str): The company.
 
         Returns:
-            Optional[Dict[str, JsonValue]]: The company's data, never ``None`` since a missing file raises.
+            Optional[CompanySource]: The company's data, never ``None`` since a missing file raises.
 
         Raises:
             SECompanySourceNotFoundError: When the company has no file.
             SECompanySourceUnreadableError: When the file is not a JSON object.
         """
-        return await asyncio.to_thread(self._load, key)
+        content = await asyncio.to_thread(self._load, key)
+        self.logger.debug("Read the live data of company %s.", key)
+        return CompanySource(content)
 
-    async def update(self, key: str, change: NoPayload) -> Dict[str, JsonValue]:
+    async def update(self, key: str, change: NoPayload) -> CompanySource:
         """Refuse: the live data is read-only.
 
         Args:
@@ -116,7 +119,7 @@ class CompanySourceRepository(BaseRepository[Dict[str, JsonValue], str, NoPayloa
             change (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned, the call always raises.
+            CompanySource: Never returned, the call always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
@@ -134,14 +137,14 @@ class CompanySourceRepository(BaseRepository[Dict[str, JsonValue], str, NoPayloa
         """
         raise self._unsupported("delete")
 
-    async def list(self, query: NoPayload) -> List[Dict[str, JsonValue]]:
+    async def list(self, query: NoPayload) -> List[CompanySource]:
         """Refuse: the companies are not listed.
 
         Args:
             query (NoPayload): Nothing.
 
         Returns:
-            List[Dict[str, JsonValue]]: Never returned, the call always raises.
+            List[CompanySource]: Never returned, the call always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.

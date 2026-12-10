@@ -62,6 +62,13 @@ must keep them to SimpleERP. Only the cost, budget and quality routes check a ca
 `X-SimpleERP-Role` header ([D452](../../docs/specs/06-decisions/ux/d452-repository-maintainer-and-hosting-engineer.md)).
 It never answers a request with more than the receipt of the submission: the reference and the status a customer sees.
 
+**Typed contracts ([D590](../../docs/specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md)).**
+Every endpoint takes a typed request body, whose model in [`erp_models`](../models/README.md) holds its own checks. A
+body that a model refuses is answered `422` with the problem `DEVOPS-REQUEST-01`, which names the fields at fault on
+every route and never the values sent, so that a customer's text is not echoed back. The MCP servers, the A2A card,
+the tool runner, the configuration and company-source repositories and `LogService` take and return models of
+`erp_models` too, and no public signature of the service carries a JSON dictionary.
+
 It is staged in this repository under `backend/devops` because the ticket graph names it there. Its code is the closed
 hosted service of [D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md), and it belongs in a
 separate private repository, outside this one, as the

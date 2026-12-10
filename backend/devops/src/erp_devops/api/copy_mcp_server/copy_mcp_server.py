@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from contextlib import AbstractAsyncContextManager
 from logging import Logger, getLogger
-from typing import ClassVar, Dict, List, Mapping, NoReturn, Optional, Sequence
+from typing import ClassVar, List, Mapping, NoReturn, Optional, Sequence
 
 # Third-party imports
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
@@ -12,7 +12,6 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, ContentBlock, TextContent, ToolAnnotations
-from pydantic import JsonValue
 from starlette.types import ASGIApp
 
 # First-party imports
@@ -20,6 +19,7 @@ from erp_devops.api.mcp_server.mcp_server import McpServer
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.copy.exceptions import SECopyReadRefusedError
 from erp_models.records.copy.enums import CopyTool
+from erp_models.schema.requests.assistant.tool_arguments import McpToolArguments
 
 
 class CopyMcpServer(McpServer):
@@ -160,12 +160,12 @@ class CopyMcpServer(McpServer):
         """
         return self.mcp.session_manager.run()
 
-    async def call_tool(self, name: str, arguments: Dict[str, JsonValue]) -> Sequence[ContentBlock]:
+    async def call_tool(self, name: str, arguments: McpToolArguments) -> Sequence[ContentBlock]:
         """Run one tool through the SDK server and return its content.
 
         Args:
             name (str): The tool called.
-            arguments (Dict[str, JsonValue]): The arguments of the call.
+            arguments (McpToolArguments): The arguments of the call.
 
         Returns:
             Sequence[ContentBlock]: The content of the answer.
@@ -173,7 +173,7 @@ class CopyMcpServer(McpServer):
         Raises:
             ToolError: When the tool is unknown, its arguments are invalid or the read is refused.
         """
-        result = await self.mcp.call_tool(name, dict(arguments))
+        result = await self.mcp.call_tool(name, dict(arguments.root))
         if not isinstance(result, CallToolResult):
             self.logger.error("The tool %s asked for more input.", name)
             raise ToolError(f"Refused: {name!r} asked for more input.")

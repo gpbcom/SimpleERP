@@ -98,6 +98,19 @@ class TestDevOpsAgentRunRouter:
         assert body["fields"] == [field]
         assert "the customer said hello" not in response.text
 
+    @pytest.mark.parametrize(
+        ("body", "field"),
+        [({**a_run(), "unknown": 1}, "unknown"), ({k: v for k, v in a_run().items() if k != "run_id"}, "run_id")],
+    )
+    def test_an_unknown_or_missing_key_is_refused_with_the_problem_naming_it(
+        self, client: TestClient, body: Dict[str, JsonValue], field: str
+    ) -> None:
+        response = client.post("/v1/agent-runs", json=body)
+        assert response.status_code == 422
+        assert response.headers["content-type"].startswith("application/problem+json")
+        assert response.json()["code"] == "DEVOPS-REQUEST-01"
+        assert response.json()["fields"] == [field]
+
     def test_an_invalid_run_is_not_recorded(self, client: TestClient) -> None:
         client.post("/v1/agent-runs", json={**a_run(), "content": "free text"})
         assert client.get("/v1/agent-runs/run-0001").status_code == 404

@@ -127,7 +127,7 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
         for area in ("backend/models/src/erp_models/records", "backend/models/tests/records")
     },
     **{
-        area: frozenset({"assistant", "github", "request", "agent", "copy", "platform"})
+        area: frozenset({"assistant", "github", "request", "agent", "spend", "copy", "platform"})
         for area in ("backend/models/src/erp_models/schema/requests", "backend/models/tests/schema/requests")
     },
     **{

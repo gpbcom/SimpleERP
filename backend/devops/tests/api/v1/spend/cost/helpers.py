@@ -54,5 +54,5 @@ def is_problem(response_status: int, content_type: str, body: Dict[str, JsonValu
     return (
         response_status == expected
         and content_type.split(";")[0] == "application/problem+json"
-        and sorted(body) == PROBLEM_KEYS
+        and sorted(key for key in body if key != "fields") == PROBLEM_KEYS
     )

@@ -63,6 +63,25 @@ class TestDevOpsAgentRightsRouter:
     def test_an_invalid_change_is_refused_with_422(self, client: TestClient, change: Dict[str, str]) -> None:
         assert client.post("/v1/agent-rights", json={**a_right_change("issues"), **change}).status_code == 422
 
+    @pytest.mark.parametrize(
+        ("change", "field"),
+        [
+            ({"actor": "agent"}, "actor"),
+            ({"action": "delete"}, "action"),
+            ({"permission": "everything"}, "permission"),
+            ({"repository": "nope"}, "repository"),
+            ({"extra": "key"}, "extra"),
+        ],
+    )
+    def test_an_invalid_change_is_answered_with_the_request_problem_naming_the_field(
+        self, client: TestClient, change: Dict[str, str], field: str
+    ) -> None:
+        response = client.post("/v1/agent-rights", json={**a_right_change("issues"), **change})
+        assert response.status_code == 422
+        assert response.headers["content-type"].startswith("application/problem+json")
+        assert response.json()["code"] == "DEVOPS-REQUEST-01"
+        assert response.json()["fields"] == [field]
+
     def test_a_revoke_is_shown_by_the_list(self, client: TestClient) -> None:
         client.post("/v1/agent-rights", json=a_right_change("issues"))
         client.post("/v1/agent-rights", json=a_right_change("issues", "revoke", "hosting-engineer"))

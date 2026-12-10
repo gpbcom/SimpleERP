@@ -15,6 +15,10 @@ from erp_models.configuration.exceptions.country_rules_config_exceptions import 
     SECountryRulesConfigInvalidPacksDir,
     SEInvalidCountryRulesConfigException,
 )
+from erp_models.configuration.exceptions.raw_configuration_exceptions import (
+    SEInvalidRawConfigurationException,
+    SERawConfigurationInvalidRoot,
+)
 
 __all__ = [
     "SEConfigSectionInvalidKey",
@@ -26,4 +30,6 @@ __all__ = [
     "SEInvalidConfigSectionException",
     "SEInvalidContextConfigException",
     "SEInvalidCountryRulesConfigException",
+    "SEInvalidRawConfigurationException",
+    "SERawConfigurationInvalidRoot",
 ]

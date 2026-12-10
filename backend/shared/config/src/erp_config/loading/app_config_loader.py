@@ -14,6 +14,7 @@ from erp_config.loading.environment_overrides import EnvironmentOverrides
 from erp_models.configuration.exceptions.config_section_exceptions import (
     SEInvalidConfigSectionException,
 )
+from erp_models.configuration.raw import RawConfiguration
 from erp_models.configuration.section import ConfigSection
 from erp_models.exceptions.errors import (
     SEAppConfigInvalidError,
@@ -147,8 +148,8 @@ class AppConfigLoader[T: ConfigSection]:
         """
         data = self._read_file()
         self._check_defaults(self.model, data, "")
-        merged = self.overrides.apply(data)
-        config = self._validate(merged)
+        merged = self.overrides.apply(RawConfiguration(data))
+        config = self._validate(merged.root)
         self.logger.info(
             "Read the %s configuration from %s with %d overrides.",
             self.model.__name__,

@@ -10,6 +10,7 @@ from typing import Optional
 import pytest
 
 from erp_models.exceptions.errors import SEOpenApiDocumentError, SEOpenApiDocumentUnreadableError
+from erp_models.outputs.contract.document import OpenApiDocument
 from erp_platform.storage.contract.contract import ContractRepository
 
 
@@ -40,7 +41,7 @@ class TestContractRepository:
         path = tmp_path / "openapi.json"
         path.write_text(json.dumps(document), encoding="utf-8")
 
-        assert await ContractRepository().read(path) == document
+        assert await ContractRepository().read(path) == OpenApiDocument(document)
 
     async def test_non_ascii_text_is_kept(self, tmp_path: Path) -> None:
         summary = "Facturation été €"
@@ -50,7 +51,7 @@ class TestContractRepository:
         document = await ContractRepository().read(path)
 
         assert document is not None
-        assert document["info"] == {"summary": summary}
+        assert document.root["info"] == {"summary": summary}
 
     async def test_the_key_order_of_the_file_is_kept(self, tmp_path: Path) -> None:
         path = tmp_path / "openapi.json"
@@ -59,7 +60,7 @@ class TestContractRepository:
         document = await ContractRepository().read(path)
 
         assert document is not None
-        assert list(document) == ["zeta", "alpha", "mid"]
+        assert list(document.root) == ["zeta", "alpha", "mid"]
 
     async def test_a_missing_file_is_refused(self, tmp_path: Path) -> None:
         with pytest.raises(SEOpenApiDocumentUnreadableError):

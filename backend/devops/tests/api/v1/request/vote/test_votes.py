@@ -118,6 +118,19 @@ class TestRequestVotes:
     ) -> None:
         assert client.post(self.VOTES, json=body, headers=self.voter(1)).status_code == 422
 
+    @pytest.mark.parametrize(
+        "body",
+        [{}, {"request_id": 0}, {"request_id": True}, {"request_id": "forty-one"}, {"request_id": 41, "extra": 1}],
+    )
+    def test_a_refused_vote_body_is_answered_with_the_problem_naming_the_field(
+        self, client: TestClient, body: Dict[str, JsonValue]
+    ) -> None:
+        response = client.post(self.VOTES, json=body, headers=self.voter(1))
+        assert response.status_code == 422
+        assert response.headers["content-type"].startswith("application/problem+json")
+        assert response.json()["code"] == "DEVOPS-REQUEST-01"
+        assert response.json()["fields"] == (["extra"] if "extra" in body else ["request_id"])
+
     def test_a_bad_withdrawal_number_is_answered_422(self, client: TestClient) -> None:
         assert client.delete(f"{self.VOTES}/0", headers=self.voter(1)).status_code == 422
 

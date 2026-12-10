@@ -2,11 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger
-from typing import Annotated, Dict, List
+from typing import Annotated, List
 
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
-from pydantic import JsonValue, ValidationError
 
 # First-party imports
 from erp_devops.api.dependencies import get_budget_service, get_devops_agent_service, get_logger
@@ -19,7 +18,6 @@ from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import AuditDecision
-from erp_models.schema.requests.agent.devops_agent.exceptions import SEInvalidRightChangeException
 from erp_models.schema.requests.agent.devops_agent.right_change import RightChange
 from erp_models.schema.requests.github.read.read import ReadRequest
 
@@ -28,7 +26,7 @@ router = APIRouter(prefix="/v1")
 
 @router.post("/agent-runs", tags=["agent-runs"], status_code=status.HTTP_201_CREATED)
 async def record_run(
-    payload: Annotated[Dict[str, JsonValue], Body(description="The record of one agent run.")],
+    payload: Annotated[DevOpsAgentRun, Body(description="The record of one agent run.")],
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     budgets: Annotated[BudgetService, Depends(get_budget_service)],
     logger: Annotated[Logger, Depends(get_logger)],
@@ -38,7 +36,7 @@ async def record_run(
     \f
 
     Args:
-        payload (Dict[str, JsonValue]): The run, validated here with ``DevOpsAgentRun``.
+        payload (DevOpsAgentRun): The run, validated by FastAPI before the endpoint runs.
         service (DevOpsAgentService): Records the run and audits it.
         budgets (BudgetService): Evaluates the budget of the run's request once the run is stored.
         logger (Logger): Logger instance.
@@ -47,17 +45,15 @@ async def record_run(
         DevOpsAgentRun: The run recorded, with 201.
 
     Raises:
-        SEInvalidDevOpsAgentRunException: If the run is invalid, answered 422 by the problem handler.
         SEDevOpsAgentRunDuplicateError: If the run is already recorded, answered 409 by the problem handler.
 
     Notes:
-        - The body is validated inside the endpoint, so that a model exception is a 422 and never a 500: the
-          registered problem handler answers it, naming the fields at fault.
+        - FastAPI validates the body, and the registered problem handler answers a refusal with 422, naming the
+          fields at fault.
         - **The budget is evaluated only after the record is stored**, so the maintainers are told at once (D398), and
           a refused record raises no notice. A failure of the evaluation never undoes the record.
     """
-    run = DevOpsAgentRun.model_validate(payload)
-    recorded = await service.create(run)
+    recorded = await service.create(payload)
     try:
         await budgets.evaluate(recorded.request)
     except SEBudgetError:
@@ -95,7 +91,7 @@ async def list_runs(
     responses={403: {"model": AuditEntry, "description": "The read is refused: its audit entry."}},
 )
 async def authorise_read(
-    payload: Annotated[Dict[str, JsonValue], Body(description="The read an agent asks to make.")],
+    payload: Annotated[ReadRequest, Body(description="The read an agent asks to make.")],
     response: Response,
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     logger: Annotated[Logger, Depends(get_logger)],
@@ -105,19 +101,15 @@ async def authorise_read(
     \f
 
     Args:
-        payload (Dict[str, JsonValue]): The read asked, validated here with ``ReadRequest``.
+        payload (ReadRequest): The read asked, validated by FastAPI before the endpoint runs.
         response (Response): The response, whose status is set to 403 when the read is refused.
         service (DevOpsAgentService): Decides the read and audits it.
         logger (Logger): Logger instance.
 
     Returns:
         AuditEntry: The audit entry, with 200 when allowed or 403 when refused.
-
-    Raises:
-        SEInvalidReadRequestException: If the read is invalid, answered 422 by the problem handler.
     """
-    read = ReadRequest.model_validate(payload)
-    entry = await service.authorise(read)
+    entry = await service.authorise(payload)
     code = status.HTTP_403_FORBIDDEN if entry.decision is AuditDecision.REFUSED else status.HTTP_200_OK
     logger.debug("Decided the read with the status %d.", code)
     logger.info("Authorised and audited one read.")
@@ -156,7 +148,7 @@ async def get_run(
 
 @router.post("/agent-rights", tags=["agent-rights"], response_model=DevOpsAgentRight)
 async def change_right(
-    body: Annotated[Dict[str, JsonValue], Body()],
+    body: Annotated[RightChange, Body()],
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> DevOpsAgentRight:
@@ -165,7 +157,7 @@ async def change_right(
     \f
 
     Args:
-        body (Dict[str, JsonValue]): The change asked.
+        body (RightChange): The change asked, validated by FastAPI before the endpoint runs.
         service (DevOpsAgentService): Saves the change and audits it.
         logger (Logger): Logger instance.
 
@@ -173,24 +165,17 @@ async def change_right(
         DevOpsAgentRight: The right saved.
 
     Raises:
-        HTTPException: 422 for an invalid body, 403 for a grant that BR-F25-05 forbids.
+        HTTPException: 403 for a grant that BR-F25-05 forbids.
 
     Notes:
         - No business rule is here: the service refuses and audits a forbidden grant (BR-F25-05).
-        - The body is validated in the endpoint, so that the SE exceptions of the model, which Pydantic lets through,
-          are answered with 422 like a ``ValidationError``.
     """
     try:
-        change = RightChange.model_validate(body)
-    except (ValidationError, SEInvalidRightChangeException) as error:
-        logger.error("Refused an invalid rights request: %s.", type(error).__name__)
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=type(error).__name__) from error
-    try:
-        saved = await service.change_right(change)
+        saved = await service.change_right(body)
     except SEDevOpsAgentRightForbiddenError as error:
-        logger.error("Refused a forbidden grant on %s.", change.repository)
+        logger.error("Refused a forbidden grant on %s.", body.repository)
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=type(error).__name__) from error
-    logger.info("Saved a change of right on %s.", change.repository)
+    logger.info("Saved a change of right on %s.", body.repository)
     return saved
 
 

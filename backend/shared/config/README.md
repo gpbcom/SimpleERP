@@ -78,9 +78,13 @@ flowchart LR
    cannot be read, or is not a mapping, raises `SEAppConfigUnreadableError`.
 3. **Check the defaults.** It walks the model and its nested sections, and refuses any field the file does not write
    (`SEAppConfigMissingDefaultError`).
-4. **Apply the overrides.** [`EnvironmentOverrides.apply`](src/erp_config/loading/environment_overrides.py) works on a
-   deep copy. It takes each variable that starts with the prefix and `__`, splits the rest into path segments in lower
-   case, and parses the value as YAML, so `8080` is a number. An absent path raises `SEAppConfigUnknownOverrideError`.
+4. **Apply the overrides.** [`EnvironmentOverrides.apply`](src/erp_config/loading/environment_overrides.py) takes a
+   `RawConfiguration` of [`erp_models`](../../models/src/erp_models/configuration/raw.py) and returns a new one. It
+   works on a deep copy of the data, so the model it is given stays unchanged. Each variable that starts with the prefix
+   and `__` is split into path segments in lower case, and its value is parsed as YAML, so `8080` is a number. An absent
+   path raises `SEAppConfigUnknownOverrideError`. The public signatures use `RawConfiguration` rather than a JSON
+   dictionary, as [D590](../../../docs/specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md)
+   states.
 5. **Validate.** The merged data goes through the model. A mismatch raises `SEAppConfigInvalidError`, and a section
    that refuses a value raises its own exception unchanged.
 6. **Guard the `_key` fields.** A `model_validator` of `ConfigSection` accepts a `_key` value only if it is `None` or

@@ -8,6 +8,10 @@ from erp_models.schema.requests.assistant.exceptions.assistant_tool_call_excepti
     SEAssistantToolCallInvalidTool,
     SEInvalidAssistantToolCallException,
 )
+from erp_models.schema.requests.assistant.exceptions.mcp_tool_arguments_exceptions import (
+    SEInvalidMcpToolArgumentsException,
+    SEMcpToolArgumentsInvalidRoot,
+)
 
 __all__ = [
     "SEAssistantToolCallInvalidArguments",
@@ -16,4 +20,6 @@ __all__ = [
     "SEAssistantToolCallInvalidRole",
     "SEAssistantToolCallInvalidTool",
     "SEInvalidAssistantToolCallException",
+    "SEInvalidMcpToolArgumentsException",
+    "SEMcpToolArgumentsInvalidRoot",
 ]
