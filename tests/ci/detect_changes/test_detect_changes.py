@@ -137,6 +137,19 @@ class TestDetectChanges:
     @pytest.mark.parametrize(
         "path",
         [
+            "docs/specs/03-technical/data-model/devops-database.md",
+            "docs/specs/03-technical/data-model/services/sales.md",
+            "docs/specs/02-functional/f06-customers-and-sales/data/e-f06-01-customer.md",
+            "docs/specs/03-technical/t03-audit-trail/data/e-t03-01-audit-entry.md",
+            "docs/specs/08-sectors/sc01-construction/data/e-sc01-02-quote-lot.md",
+        ],
+    )
+    def test_the_data_model_and_the_entity_pages_run_only_the_repository_tests(self, tmp_path: Path, path: str) -> None:
+        assert detect(tmp_path, [path]) == {**nothing(), REPOSITORY_KEY: "true"}
+
+    @pytest.mark.parametrize(
+        "path",
+        [
             "docs/specs/02-functional/f06-customers-and-sales/README.md",
             "README.md",
             "AGENT.md",

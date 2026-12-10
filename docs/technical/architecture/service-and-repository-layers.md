@@ -60,7 +60,9 @@ flowchart LR
   takes each repository it uses as a constructor parameter, named after its entity. When none is given, the service
   builds its own repository in the constructor, the conservative reading of D581 over "never builds one itself".
 - Every `<Entity>Repository` implements `create`, `read`, `update`, `delete` and `list`, as `async` methods. It has no
-  other public method. Its `list` returns every matching record in order, and the service builds the page.
+  other public method. Its `list` returns one page, which the database filters, sorts and cuts
+  ([D593](../../specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). Until T1.53 converts them, the
+  repositories of `devops` return every matching record, and the service builds the page.
 - Every `<Entity>Service` implements `create`, `get`, `update`, `delete` and `list`, as `async` methods. `get` returns the
   resource or `None`, which the router answers 404. A single resource is read with `get(None)`.
 - Blocking work sits in private sync helpers, called through `asyncio.to_thread`. Sync methods are declared before the

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
+from pathlib import PurePosixPath
 from typing import ClassVar, Dict, FrozenSet, List, Optional, Set, Tuple
 
 # First-party imports
@@ -25,6 +26,7 @@ class ChangeSelector:
         SHARED_PREFIXES (Tuple[str, ...]): The folders whose change selects everything that exists.
         SHARED_FILES (FrozenSet[str]): The files whose change selects everything that exists.
         REPOSITORY_PREFIXES (Tuple[str, ...]): The folders whose change makes the repository tests run.
+        ENTITY_PAGES (str): The pattern of the entity pages, whose change makes the repository tests run.
         FRONTEND_MIRRORS (Dict[str, str]): The back-end catalogues a front-end project's tests read, with that project.
         GRAPH_FOLDER (str): The folder of a README's code graph, which the ``graphs`` job checks.
         discovery (ChangeDiscovery): The folders CI can check.
@@ -50,6 +52,8 @@ class ChangeSelector:
           and image, so that the api-client's stale check runs on a regenerated document.
         - A changed path under ``bruno/<name>/`` selects the service ``<name>`` when it exists, in either layout.
         - Any changed path under ``infra/terraform/`` selects every Terraform folder, because the modules are shared.
+        - **A changed page of the data model, or of an entity, runs the repository tests**: ``tests/conventions/``
+          checks that each entity has its table (D596), and no other page of ``docs/`` selects anything.
         - **A changed path under ``qa/`` runs the repository tests only**: the QA fleet is a separate uv project that
           ``qa-ci.yml`` checks (D-16 of ``qa/docs/SIMPLEERP-QA-FLEET.md``), but ``tests/conventions/`` and the README
           check read its files too, so a change there must not break them unseen.
@@ -94,7 +98,15 @@ class ChangeSelector:
             ".github/workflows/helm.yml",
         }
     )
-    REPOSITORY_PREFIXES: ClassVar[Tuple[str, ...]] = ("tests/", ".claude/", ".githooks/", ".github/", "qa/")
+    REPOSITORY_PREFIXES: ClassVar[Tuple[str, ...]] = (
+        "tests/",
+        ".claude/",
+        ".githooks/",
+        ".github/",
+        "qa/",
+        "docs/specs/03-technical/data-model/",
+    )
+    ENTITY_PAGES: ClassVar[str] = "docs/specs/*/*/data/*.md"
     FRONTEND_MIRRORS: ClassVar[Dict[str, str]] = {
         "backend/models/conf/catalogs/error-codes.yaml": "frontend/packages/i18n",
         "backend/platform/conf/catalogs/error-codes.yaml": "frontend/packages/i18n",
@@ -330,6 +342,7 @@ class ChangeSelector:
                 if folder:
                     selected.add(folder)
             repository = repository or path.startswith((*self.REPOSITORY_PREFIXES, f"{discovery.TERRAFORM}/"))
+            repository = repository or PurePosixPath(path).match(self.ENTITY_PAGES)
         if not everything and not repository and self._stale_importers(paths):
             self.logger.info("%s does not match the imports: the repository tests run.", ModelImporters.FILE)
             repository = True

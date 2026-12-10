@@ -65,6 +65,7 @@ topic is written in the
 | 🏛️ | T11 | [Legal corpora](t11-legal-corpora/README.md) | ✅ |
 | 🕸️ | T12 | [Connectors and scrapers](t12-connectors-and-scrapers/README.md) | ✅ |
 | 🗺️ | T13 | [Maps and geodata](t13-maps-and-geodata/README.md) | ✅ |
+| 🗃️ |  | [Data model](data-model/README.md) | ✅ |
 
 ---
 

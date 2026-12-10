@@ -83,4 +83,5 @@ switch configuration." The owner confirmed that it is a decision to keep and to 
 
 ---
 
-⬅️ [D594 Every operation an entity supports has its route, and customer data can be deleted](d594-every-supported-operation-has-its-route.md) · ⬆️ [Up](README.md)
+⬅️ [D594 Every operation an entity supports has its route, and customer data can be deleted](d594-every-supported-operation-has-its-route.md) · ⬆️ [Up](README.md) ·
+➡️ [D596 One data model, written in the specifications and enforced by the repositories](d596-one-data-model-enforced-by-the-repositories.md)

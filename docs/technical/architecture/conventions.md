@@ -108,6 +108,14 @@ into `AGENT.md`, where the rule's section is.
   `snake_enum_values`, `snake_catalog_entries`, `snake_message_keys` and `snake_file_names`
   ([D583](../../specs/06-decisions/technical/d583-hyphens-not-underscores-in-values-and-file-names.md)). See
   [Data and enums](../../../AGENT.md#data-and-enums) and [Naming](../../../AGENT.md#naming).
+- A data model that does not hold together, in `docs/specs/03-technical/data-model/`: an entity page without its table,
+  or with two; a row whose kind, database and parent do not fit; an `entry` or a `computed` row whose entity changes
+  state; a link to a table that does not exist or of another sector, a foreign key to another database, or a link from a
+  shared database that does not name the company; a table of a shared database that does not name the company of its
+  rows; an `entry`, a history or an audit table that the service may change or delete; a key or an index on a column
+  that does not exist; a foreign key without an index; an index that names no query. Checked by
+  `tests/conventions/data_model/`
+  ([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
 - A back-end folder named in the plural of the entity its files start with, such as `service/customers/` for
   `customer.py`. An entity folder is in the singular, as `service/customer/` holds `customer.py`
   ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)). Checked by

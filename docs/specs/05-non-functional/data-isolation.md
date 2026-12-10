@@ -12,7 +12,10 @@ up, restored, moved or deleted on its own, which a GDPR erasure request needs. S
 
 ## Measures
 
-⬜ To be specified.
+In the databases, the rules of [Isolation](../03-technical/data-model/README.md#isolation)
+([D596](../06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
+
+⬜ The rest is to be specified.
 
 ## Country pack
 

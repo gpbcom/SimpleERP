@@ -104,6 +104,8 @@ queries.
 
 - [D409 Storage choices](d409-storage-choices.md): PostgreSQL for every company database.
 - [D408 Performance targets and resource profiles](d408-performance-and-profiles.md): the targets of the queries.
+- [D596 One data model, written in the specifications and enforced by the repositories](d596-one-data-model-enforced-by-the-repositories.md): the tables
+  themselves.
 - [BR-F25-04](../../02-functional/f25-devops-agents/business-rules/br-f25-04-read-only-on-production.md):
   production is read-only, with its personal data masked.
 - [D388 Hosted edition: closed services around the open core](../vision/d388-hosted-edition-open-core.md): why the
