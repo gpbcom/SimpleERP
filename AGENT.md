@@ -318,7 +318,7 @@ Every class and method in `src/` has a Google-style docstring, private ones incl
 - List every attribute under `Attributes:`, constants included.
 - `Args:` lists every parameter but `self` and `cls`. `Returns:` (or `Yields:`) goes with every function that returns a
   value, and `Raises:` with every one whose body raises. This holds for `backend/`, `plugins/`, `sdk/` and the harness,
-  and is checked by `tests/conventions/docstrings/completeness/`.
+  and is checked by `tests/conventions/docstrings/completeness/`; the tests follow it too ([Tests](#tests)).
 - An endpoint's docstring is its OpenAPI description, then a line holding only `\f`, then its Google sections. No other
   docstring holds `\f`.
 - Write ``` ``double_backticks`` ``` around code.
@@ -425,7 +425,11 @@ Every field has a `Field(description=...)` and a `@field_validator` raising its 
 - When a source file needs several test classes, give it a folder of its name (`tests/service/customers/customer/`),
   whose `helpers.py` and `conftest.py` are imported by full path.
 - Scripts that tests run as child processes load their helpers by path, so keep them in place.
-- Name tests as sentences: `test_a_customer_without_a_name_is_refused`. No docstrings, banners or import comments.
+- Name tests as sentences: `test_a_customer_without_a_name_is_refused`. No banners or import comments.
+- **Every class, function and method of a test file has its docstring**, tests, fixtures and helpers alike, under the
+  rules of [Docstrings and comments](#docstrings-and-comments): a test's summary says what it checks (`Check that ...`),
+  with its `Args:`. The older files wait in `tests/conventions/docstrings/backlog/backlog.txt`, which only shrinks: a
+  documented, renamed or deleted file loses its line, and no file is added.
 - Assert the specific exception with `pytest.raises`, and use `pytest.mark.parametrize` for cases of one behaviour.
 - Async tests need no marker, because `asyncio_mode` is `auto`.
 - Prefer real things to mocks: `unittest.mock` is not used.
