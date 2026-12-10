@@ -2,7 +2,7 @@
 
 # ❓ Q22 Where the planning and calculation workers run
 
-**Status:** 🟡 open
+**Status:** ✅ answered
 
 ## Question
 
@@ -36,7 +36,9 @@ The owner of SimpleERP.
 
 ## Answer
 
-Open.
+The owner, 2026-12-10: option A, a `backend/planning` service runs the planning workers, the calculations and
+the scheduling engine; the shared libraries keep only what holds no business rule
+([D606](../06-decisions/technical/d606-a-planning-service-for-planning-calculation-and-scheduling.md)).
 
 ---
 

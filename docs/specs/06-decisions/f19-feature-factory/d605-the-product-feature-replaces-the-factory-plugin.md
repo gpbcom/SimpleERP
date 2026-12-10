@@ -57,4 +57,5 @@ The owner, on 2026-12-10, answering Q21 ("Go for A").
 ---
 
 ⬅️ [D604 A customer's need goes to the product or to the factory](../f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md) ·
-⬆️ [Up](README.md)
+⬆️ [Up](README.md) ·
+➡️ [D606 A planning service for planning, calculation and scheduling](../technical/d606-a-planning-service-for-planning-calculation-and-scheduling.md)

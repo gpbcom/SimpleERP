@@ -66,3 +66,4 @@ The decisions of this theme, in number order.
 | 📜 | D601 | [One storage library, `common-storage-lib`, and no JSON in PostgreSQL](d601-common-storage-lib-and-no-json-in-postgresql.md) | ✅ |
 | 📜 | D602 | [A repository has only `create`, `read`, `update`, `delete` and `list`](d602-repositories-have-five-operations-only.md) | ✅ |
 | 📜 | D603 | [The tests run the same way locally and in the CI](d603-tests-run-the-same-way-locally-and-in-the-ci.md) | ✅ |
+| 📜 | D606 | [A planning service for planning, calculation and scheduling](d606-a-planning-service-for-planning-calculation-and-scheduling.md) | ✅ |

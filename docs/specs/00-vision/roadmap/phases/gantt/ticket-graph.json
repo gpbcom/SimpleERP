@@ -1463,7 +1463,7 @@
     "T2.25"
    ],
    "external": [],
-   "area": "backend/shared/planning, backend/shared/rules, infra/helm",
+   "area": "backend/planning, infra/compose, infra/helm",
    "size": "L"
   },
   "T2.72": {
@@ -1616,7 +1616,7 @@
     "T2.71"
    ],
    "external": [],
-   "area": "backend/maps, backend/shared/planning",
+   "area": "backend/planning",
    "size": "L"
   },
   "T2.89": {
