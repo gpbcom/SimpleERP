@@ -803,7 +803,8 @@
     "T0.19",
     "T0.23",
     "T0.24",
-    "T0.25"
+    "T0.25",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/platform, backend/models, frontend/backoffice",
@@ -818,7 +819,8 @@
     "T0.19",
     "T0.23",
     "T0.24",
-    "T0.25"
+    "T0.25",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/identity, infra/compose, infra/helm, frontend/backoffice",
@@ -830,7 +832,8 @@
     "T0.12",
     "T0.13",
     "T0.23",
-    "T0.24"
+    "T0.24",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/shared/policies, backend/models, frontend/backoffice",
@@ -842,7 +845,8 @@
     "T0.12",
     "T0.13",
     "T0.20",
-    "T0.24"
+    "T0.24",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/audit, backend/shared/audit, frontend/backoffice",
@@ -857,7 +861,8 @@
     "T0.19",
     "T0.20",
     "T0.24",
-    "T0.25"
+    "T0.25",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/gateway, infra/compose, infra/helm",
@@ -869,7 +874,8 @@
     "T0.12",
     "T0.13",
     "T0.20",
-    "T0.24"
+    "T0.24",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/shared/api, backend/models, frontend/backoffice",
@@ -881,7 +887,8 @@
     "T0.12",
     "T0.13",
     "T0.20",
-    "T0.24"
+    "T0.24",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/legal, packs/countries/fr, frontend/backoffice",
@@ -906,7 +913,8 @@
     "T0.19",
     "T0.23",
     "T0.24",
-    "T0.25"
+    "T0.25",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/ai, infra/compose, infra/helm, frontend/backoffice",
@@ -918,7 +926,8 @@
     "T0.12",
     "T0.13",
     "T0.23",
-    "T0.24"
+    "T0.24",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/connectors, backend/models, frontend/backoffice",
@@ -930,7 +939,8 @@
     "T0.19",
     "T0.23",
     "T0.24",
-    "T0.25"
+    "T0.25",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/maps, infra/compose, infra/helm, frontend/packages/ui",
@@ -1027,7 +1037,8 @@
     "T0.12",
     "T0.13",
     "T0.23",
-    "T0.24"
+    "T0.24",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/notifications, backend/shared/i18n, frontend/backoffice",

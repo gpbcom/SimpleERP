@@ -9,6 +9,8 @@
 
 **Paths and code rules ([D576](../../../06-decisions/technical/d576-repository-layout-after-mega-trends.md)).** The ticket rows of this page and the ticket graph name each service by today's folder, `backend/services/<service>`: T1.37 moves the services to `backend/<service>/` and rewrites these paths, here and in the graph, in its own pull request. Every ticket of this phase follows D576: its models, enums and model exceptions in `erp_models`, by kind, one `enums.py` per folder and one exceptions file per model, and one `<Entity>Service` and one `<Entity>Repository` per entity, on `BaseService` and `BaseRepository` of `erp-entities`.
 
+**The service layout comes first.** Every ticket of this phase that builds or changes a back-end service or library waits for [T1.75](02-p1-devops-agents.md), and through it for T1.76 and T1.57, so that the new services are built once, on `common-storage-lib` ([D601](../../../06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)), with five operations per repository ([D602](../../../06-decisions/technical/d602-repositories-have-five-operations-only.md)) and one layout for the `api` layer ([D600](../../../06-decisions/technical/d600-one-layout-for-the-api-layer.md)). The ticket graph names T1.75 as a prerequisite of the first such tickets (T2.01 to T2.07, T2.09 to T2.11 and T2.22), and every other one follows from them.
+
 ## <a id="goal"></a>🎯 Goal
 
 At the end of P0 the repository has its layout, the shared models and libraries, the laptop profile, the Helm and Terraform skeletons and the back-office shell; at the end of P1 the DevOps agents turn specification tickets into pull requests. Nothing yet stores a company, signs a user in or calls a model. At the end of P2:
