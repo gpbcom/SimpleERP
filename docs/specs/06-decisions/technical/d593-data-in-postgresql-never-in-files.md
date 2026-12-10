@@ -72,6 +72,8 @@ queries.
 ## Consequences
 
 - **Completes [D409](d409-storage-choices.md)** for the closed service and the shared libraries.
+- **Completed by [D601](d601-common-storage-lib-and-no-json-in-postgresql.md) on 2026-12-10**: the tables, the engine,
+  the settings and the migrations are declared once, in `common-storage-lib`, and no JSON is stored in PostgreSQL.
 - **Three tickets, cut to run beside others** under the start rule (TKT-16):
 
   | Ticket | Delivers | Runs beside |

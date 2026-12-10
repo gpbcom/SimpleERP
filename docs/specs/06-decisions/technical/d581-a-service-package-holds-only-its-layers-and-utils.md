@@ -168,7 +168,8 @@ folders of each layer are grouped by domain. Applied by
   of the services in `service/`, the base of the repositories in `storage/`, and their common abstract base in
   `utils/entities/`.
 - **The AGPL boundary test** of `backend/devops/tests/boundary/` lets `devops` import `erp_models` and still refuses
-  every other AGPL package and every copied source. `devops`'s `pyproject.toml` depends on `erp-models`.
+  every other AGPL package and every copied source. `devops`'s `pyproject.toml` depends on `erp-models`. Since
+  [D601](d601-common-storage-lib-and-no-json-in-postgresql.md), it may also import `common-storage-lib`.
 - **A test of `tests/conventions/`** fails on any folder of a service package other than `api`, `service`, `storage`
   and `utils` (`__pycache__` left out), and passes on the repository. It finds the services by their `Dockerfile`, so
   a new service needs no change to it (`AGENT.md`, "Mono-repo").

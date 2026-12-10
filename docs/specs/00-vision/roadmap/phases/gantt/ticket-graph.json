@@ -529,7 +529,8 @@
     "T1.46",
     "T1.47",
     "T1.53",
-    "T1.75"
+    "T1.75",
+    "T1.57"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -550,7 +551,8 @@
    "deps": [
     "T1.28",
     "T1.53",
-    "T1.75"
+    "T1.75",
+    "T1.57"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -593,20 +595,6 @@
    ],
    "external": [],
    "area": "frontend/devops",
-   "size": "M"
-  },
-  "T1.36": {
-   "deps": [
-    "T1.15",
-    "T1.19",
-    "T1.22",
-    "T1.23",
-    "T1.44",
-    "T1.45",
-    "T1.46"
-   ],
-   "external": [],
-   "area": "docs",
    "size": "M"
   },
   "T1.37": {
@@ -762,7 +750,8 @@
   },
   "T1.55": {
    "deps": [
-    "T1.75"
+    "T1.75",
+    "T1.57"
    ],
    "external": [],
    "area": "backend/devops, backend/models, docs",
@@ -775,6 +764,15 @@
    "external": [],
    "area": "backend/devops, backend/models, infra/compose, infra/helm, docs",
    "size": "M"
+  },
+  "T1.57": {
+   "deps": [
+    "T1.53",
+    "T1.54"
+   ],
+   "external": [],
+   "area": "backend/shared/common-storage-lib, backend/shared/outbox, backend/shared/metering, backend/devops, backend/models, tests/conventions, infra/compose, infra/helm, docs, AGENT.md",
+   "size": "L"
   },
   "T1.75": {
    "deps": [
@@ -1620,6 +1618,21 @@
    "external": [],
    "area": "backend/gateway, backend/devops, backend/models, frontend/devops, infra/helm",
    "size": "L"
+  },
+  "T2.90": {
+   "deps": [
+    "T1.15",
+    "T1.19",
+    "T1.22",
+    "T1.23",
+    "T1.44",
+    "T1.45",
+    "T1.46",
+    "T2.72"
+   ],
+   "external": [],
+   "area": "docs",
+   "size": "M"
   },
   "T3.01": {
    "deps": [

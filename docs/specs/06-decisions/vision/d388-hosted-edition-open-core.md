@@ -45,6 +45,10 @@ Revised by [D581](../technical/d581-a-service-package-holds-only-its-layers-and-
 `devops` service's models move into the open models library `erp_models`, under its licence, and `devops` imports it.
 The rest of this decision stands.
 
+Revised by [D601](../technical/d601-common-storage-lib-and-no-json-in-postgresql.md) on 2026-12-10: the closed services
+also import the open library `common-storage-lib`, which holds their tables under its licence. The lawyer reviews this
+link too. The rest of this decision stands.
+
 ## Related
 
 - [Licence](../../00-vision/business/licence.md)

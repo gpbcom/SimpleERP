@@ -51,6 +51,8 @@ optimized."
 
 ## Consequences
 
+- **Completed by [D601](d601-common-storage-lib-and-no-json-in-postgresql.md) on 2026-12-10**: the SQLAlchemy tables and
+  the migrations are in `common-storage-lib`, with one adapter per table, and no column holds JSON.
 - **Completes [D409](d409-storage-choices.md) and [D593](d593-data-in-postgresql-never-in-files.md)**: which tables,
   and how they are checked.
 - **The catalogue is checked now** by `tests/conventions/data_model/`, which the CI also runs when only an entity page

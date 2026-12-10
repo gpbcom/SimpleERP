@@ -129,6 +129,10 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   (D576).
 - What several business domains share is a library under `backend/shared/`, imported by the services; a service never
   imports another service. The one-service-per-entity and one-repository-per-entity rules do not apply to the libraries.
+- **The tables are in one library, `common-storage-lib`** (`backend/shared/common-storage-lib/`, specified, not built yet:
+  [T1.57](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)), between the `storage` layer of every service
+  and `erp_models`. It holds the tables, the database settings, the migrations and the adapters, and the closed `devops`
+  service may import it ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
 - **One folder per entity, in the back end and the front ends** ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)).
   Below each layer of a package (below each kind folder of `erp_models`), a folder is named after one entity and holds
   only that entity's files, each file's name starting with the entity's name. A folder's entity is its name made singular, and an entity folder is
