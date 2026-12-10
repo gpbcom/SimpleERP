@@ -441,8 +441,13 @@ function agentFor(f) {
 }
 // The paths named in a finding's file field, which may list several: "a/b.yaml:4 (also :9) and c/d.tpl:3, e/f".
 // Bare file names ("service.yaml") are left out: they belong to the path before them, whose owner is already found.
+// L-89: a bare name that a task of the plan owns is a file at the repository root ("pyproject.toml", "uv.lock") and
+// is kept. T1.53's K47 was blocked by pyproject.toml, which K42 owned; dropped, it had no owner and stopped the run.
 function pathsOf(item) {
-  return String(item.file || '').split(/[\s,;()]+/).map(normalise).filter(f => f.includes('/'))
+  return String(item.file || '').split(/[\s,;()]+/).map(normalise).filter(f => f.includes('/') || isRootFileOfPlan(f))
+}
+function isRootFileOfPlan(f) {
+  return namesAFile(f) && tasks.some(t => t.files.includes(f))
 }
 // Every task that owns the finding: the owners of each path it names, plus the tasks the reviewer names in its rule
 // ("Owners: K21 and K22"). A finding that spans two tasks goes to both, each fixing its own files; sending it to the

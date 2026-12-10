@@ -1197,6 +1197,11 @@
         "kind": "test",
         "path": "tests/harness/ticket_tree/continuation/test_merged_fixer_continuation.py",
         "what": "ticket_tree.py start --task FIX-<members> carries the pending hand-off of each member into the merged fixer's worktree (L-88)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/owners/test_root_file_owners.py",
+        "what": "a file at the repository root that blocks a worker (pyproject.toml, uv.lock) goes to the task of the plan that owns it, and stops the run for a plan change only when no task owns it (L-89)"
       }
     ],
     "TKT-20": [
