@@ -10,12 +10,15 @@
 
 A request declined (not planned, or offered to the feature factory) stays in the public list of requests, without any
 company or person name, that anyone reads without signing in, and where signed-in owners and administrators of hosted
-companies can vote for it (one vote per company); a request passing 25 votes is studied again
-([BR-F25-31](br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
+companies can vote for it (one vote per company); a request passing 25 votes is studied again as a product request: the
+maintainers plan it or decline it again with a public reason, and it is never offered to the feature factory again
+([BR-F25-31](br-f25-31-reading-is-public-voting-and-following-need-an-account.md),
+[D604](../../../06-decisions/f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md)).
 
 ## Why
 
-Customers see what others asked and weigh in (D482).
+Customers see what others asked and weigh in (D482). Votes from many companies show that a need offered to the
+factory as one company's is everyone's, so it comes back to the product (D604, BR-F25-10).
 
 ## Examples
 
@@ -24,6 +27,8 @@ Customers see what others asked and weigh in (D482).
 | "Export payslips to Silae" declined, 3 votes | passes: public, anonymised |
 | Request showing the requester's company | fails: never |
 | 26 votes reached | passes: studied again by the agents |
+| 26 votes on a request first offered to the factory | passes: studied again as a product request, no factory offer |
+| Studied again and declined again | passes: stays public with the new reason, votes kept |
 | A visitor with no account opens the list | passes: read, votes shown |
 | The same visitor presses Vote | fails: asked to sign in |
 
@@ -31,6 +36,7 @@ Customers see what others asked and weigh in (D482).
 
 - [UC-F25-24 Vote on declined requests](../use-cases/05-tell-the-customer/uc-f25-24-vote-on-declined-requests.md)
 - [UC-F25-12 Approve or refuse agents' tickets](../use-cases/04-approve-and-govern/uc-f25-12-approve-or-refuse-agents-tickets.md)
+- [UC-F25-16 Offer the feature factory for a custom need](../use-cases/05-tell-the-customer/uc-f25-16-offer-the-feature-factory-for-a-custom-need.md)
 - [UC-F25-20 Ask the AI assistant about my requests](../use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md)
 
 ## Exceptions

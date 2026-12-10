@@ -48,4 +48,5 @@ None.
 
 ---
 
-⬅️ [BR-F19-22](br-f19-22-pledges-are-charged-only-when-the-goal-is-met.md) · ⬆️ [Up](README.md)
+⬅️ [BR-F19-22](br-f19-22-pledges-are-charged-only-when-the-goal-is-met.md) · ⬆️ [Up](README.md) ·
+➡️ [BR-F19-24](br-f19-24-a-factory-feature-joins-the-product-only-through-a-product-request.md)

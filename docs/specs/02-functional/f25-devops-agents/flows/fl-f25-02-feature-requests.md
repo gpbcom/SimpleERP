@@ -10,8 +10,12 @@
 A customer's feature request becomes a USER feature (FL-F25-01); the agents study the specs and the code it touches
 (UC-F25-05), draft the spec changes as a pull request (UC-F25-06), which passes the spec checks for invented facts and
 contradictions with the decisions before any maintainer reads it (UC-F25-23), then create the SPECS feature and its
-tickets with the approval label (UC-F25-07); a request useful to one customer only is offered as a feature-factory
-feature instead (UC-F25-16), and a declined one stays public as a vote (UC-F25-24).
+tickets with the approval label (UC-F25-07). Before that, the request is routed by the test of BR-F25-10
+([D604](../../../06-decisions/f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md)): it
+stays with the product unless one company asked for it, a plugin on the public API can deliver it and it serves that
+company's own way of working; then, once a maintainer confirms, it is offered as a feature-factory feature instead
+(UC-F25-16). A declined request, or a factory offer refused, stays public as a vote (UC-F25-24), and one that passes the
+vote threshold comes back here as a product request (BR-F25-17).
 
 ## Personas
 
@@ -22,9 +26,14 @@ feature instead (UC-F25-16), and a declined one stays public as a vote (UC-F25-2
 
 ```mermaid
 flowchart LR
-  A[Study specs and code] --> B[Spec pull request]
+  R{Factory test of BR-F25-10} -->|product| A[Study specs and code]
+  R -->|one company, a plugin, its own way, confirmed| UUCF2516[Offer the feature factory]
+  UUCF2516 -->|refused| UUCF2524[Vote on declined requests]
+  UUCF2524 -->|past the threshold| A
+  A --> B[Spec pull request]
   B --> C[SPECS feature and tickets]
   C -.-> UUCF2523[Check the agent's spec pull request]
+  C -->|declined| UUCF2524
 ```
 
 ## Sequence diagram

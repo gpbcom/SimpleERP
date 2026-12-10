@@ -64,4 +64,5 @@ had asked the same day for the missing docstrings of the tests.
 ---
 
 ⬅️ [D602 A repository has only `create`, `read`, `update`, `delete` and `list`](d602-repositories-have-five-operations-only.md) ·
-⬆️ [Up](README.md)
+⬆️ [Up](README.md) ·
+➡️ [D604 A customer's need goes to the product or to the factory](../f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md)
