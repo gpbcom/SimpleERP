@@ -21,3 +21,4 @@ The decisions of this theme, in number order.
 | 📜 | D482 | [F25 DevOps agents (hosted edition): gaps and improvements](d482-f25-gaps-and-improvements.md) | ✅ |
 | 📜 | D544 | [Benchmark gaps of F25 DevOps agents](d544-benchmark-gaps-f25-devops-agents.md) | ✅ |
 | 📜 | D567 | [The agent team: roles, contract, worktrees, one-commit verification](d567-the-agent-team-roles-contract-worktrees-one-commit-verification.md) | ✅ |
+| 📜 | D604 | [A customer's need goes to the product or to the factory](d604-a-customer-need-goes-to-the-product-or-to-the-factory.md) | ✅ |

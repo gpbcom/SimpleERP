@@ -16,6 +16,14 @@ requests), and maintainers approve ([D432](../../06-decisions/f25-devops-agents/
 [D434](../../06-decisions/f25-devops-agents/d434-maintainer-approval-label.md)). A closed hosted service around the open
 product ([D388](../../06-decisions/vision/d388-hosted-edition-open-core.md)).
 
+Each feature request is routed first: it goes to the open product, free and for every installation, unless one
+company asked for it, a plugin on the public API can deliver it and it serves that company's own way of working; then,
+once a maintainer confirms, the feature factory (F19) is offered with its price, and a refused offer stays public as a
+vote that can bring it back to the product
+([D604](../../06-decisions/f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md),
+[BR-F25-10](business-rules/br-f25-10-custom-needs-go-to-the-factory.md),
+[BR-F25-17](business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)).
+
 ## Scope
 
 - **Intake:** reports and requests from the app and the support assistant, USER features and tickets, duplicates.

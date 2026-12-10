@@ -31,13 +31,13 @@ D1 to D30: taken by the owner on 2026-11-10.
 | 🎧 |  | [Decisions: F16 Customer support agents](f16-customer-support-agents/README.md) | 12 pages |
 | 🔭 |  | [Decisions: F17 Competitive analysis](f17-competitive-analysis/README.md) | 5 pages |
 | 🌐 |  | [Decisions: F18 Hosted websites and domains (hosted edition)](f18-hosted-websites-and-domains/README.md) | 5 pages |
-| 🏭 |  | [Decisions: F19 Feature factory (hosted edition)](f19-feature-factory/README.md) | 5 pages |
+| 🏭 |  | [Decisions: F19 Feature factory (hosted edition)](f19-feature-factory/README.md) | 6 pages |
 | 🛟 |  | [Decisions: F20 Hosted support assistant (hosted edition)](f20-hosted-support-assistant/README.md) | 4 pages |
 | 🧭 |  | [Decisions: F21 Onboarding and module activation](f21-onboarding-and-modules/README.md) | 4 pages |
 | 💸 |  | [Decisions: F22 Unified platform cost management](f22-unified-cost-management/README.md) | 6 pages |
 | 🔮 |  | [Decisions: F23 What-if simulation and impact](f23-what-if-simulation/README.md) | 6 pages |
 | 🔌 |  | [Decisions: F24 Integrations hub](f24-integrations-hub/README.md) | 7 pages |
-| 🤖 |  | [Decisions: F25 DevOps agents (hosted edition)](f25-devops-agents/README.md) | 11 pages |
+| 🤖 |  | [Decisions: F25 DevOps agents (hosted edition)](f25-devops-agents/README.md) | 12 pages |
 | 🧭 |  | [Decisions: Foundations](foundations/README.md) | 41 pages |
 | 🏭 |  | [Decisions: Sectors](sectors/README.md) | 73 pages |
 | 🛡️ |  | [Decisions: Security and compliance](security-and-compliance/README.md) | 5 pages |

@@ -30,6 +30,7 @@ One file per question. IDs never change. Answered questions keep their ID, and t
 | ❓ | Q18 | [LinkedIn automation and its user agreement](q18-linkedin-automation-and-its-user-agreement.md) | ✅ |
 | ❓ | Q19 | [Which LinkedIn search sourcing uses](q19-which-linkedin-search-sourcing-uses.md) | ✅ |
 | ❓ | Q20 | [Which roadmap option orders V1](q20-which-roadmap-option-orders-v1.md) | ✅ |
+| ❓ | Q21 | [A factory feature the product takes up](q21-a-factory-feature-the-product-takes-up.md) | ✅ |
 
 ---
 
