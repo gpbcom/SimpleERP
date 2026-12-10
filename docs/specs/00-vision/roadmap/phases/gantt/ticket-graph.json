@@ -528,7 +528,7 @@
     "T1.40",
     "T1.46",
     "T1.47",
-    "T1.50"
+    "T1.53"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -539,7 +539,7 @@
     "T1.20",
     "T1.46",
     "T1.47",
-    "T1.50"
+    "T1.53"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -548,7 +548,7 @@
   "T1.31": {
    "deps": [
     "T1.28",
-    "T1.50"
+    "T1.53"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -731,6 +731,31 @@
    ],
    "external": [],
    "area": "backend/devops, backend/platform, backend/shared, backend/models, tests/conventions, docs, AGENT.md",
+   "size": "M"
+  },
+  "T1.52": {
+   "deps": [
+    "T1.20"
+   ],
+   "external": [],
+   "area": "infra/helm, tests/infra",
+   "size": "M"
+  },
+  "T1.53": {
+   "deps": [
+    "T1.50",
+    "T1.52"
+   ],
+   "external": [],
+   "area": "backend/devops, backend/models, infra/helm, tests/conventions, docs, AGENT.md",
+   "size": "L"
+  },
+  "T1.54": {
+   "deps": [
+    "T1.50"
+   ],
+   "external": [],
+   "area": "backend/shared/outbox, backend/shared/metering",
    "size": "M"
   },
   "T2.01": {
@@ -1556,6 +1581,18 @@
    ],
    "external": [],
    "area": "backend/maps, backend/shared/planning",
+   "size": "L"
+  },
+  "T2.89": {
+   "deps": [
+    "T1.29",
+    "T1.30",
+    "T1.31",
+    "T2.05",
+    "T2.13"
+   ],
+   "external": [],
+   "area": "backend/gateway, backend/devops, backend/models, frontend/devops, infra/helm",
    "size": "L"
   },
   "T3.01": {

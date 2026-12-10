@@ -21,11 +21,18 @@ A scan of `backend/`, `plugins/` and `sdk/` on `origin/develop`, on 10 December 
 | A user's id | `UserContext.user_id` (`erp_models/context/user.py`), `PaidCall.user_id` (`erp_models/schema/metering/paid_call.py`), the `user_id` parameter of `CompanyContextMiddleware._refuse` (`erp_context/api/company_context/company_context.py`) | 3 |
 | A request's id | `RequestContext.request_id` (`erp_models/context/request.py`), the `request_id` parameters of `CompanyContextMiddleware._refuse` and `ProblemBuilder.build` (`erp_context/api/`) | 3 |
 | The customer a DevOps agent run serves (F25) | `DevOpsAgentRun.customer_ref`, `DevOpsAgentRead.customer_ref` (`erp_models/records/agent/devops_agent/run/`), `ReadRequest.run_customer_ref` and `ReadRequest.target_customer_ref` (`erp_models/schema/requests/github/read/read.py`), and the `run_customer_ref` and `target_customer_ref` parameters of `DevOpsAgentService` (`erp_devops/service/agent/devops_agent.py`) | 6 |
-| **Total** | | **13** |
+| A company's id | `company` (40 sites in 19 files), `company_id` (20 in 11), `voter` (2) and `companies` (2), in `erp_devops` and the `erp_models` records, requests and responses it uses | 64 |
+| A DevOps agent run's id | `run_id`, in 20 files of `erp_devops` and `erp_models` | 27 |
+| Another record's id | `reservation_id` (6), `submission_id` (4) and `entry_id` (1) | 11 |
+| **Total** | | **115** |
 
 None of these was a deliberate choice: the brief of T0.09 wrote `Optional[str]` for `RecordRef.record_id`, and T1.12
 made `customer_ref` a one-word `str` that it trusts to be an opaque id. No `UserId` and no `RequestId` type exists.
 **T1.50 recounts the sites on its own base** before it plans.
+
+**Corrected on 10 December 2026.** The first version of this page listed only the first 13 sites, and said that an
+opaque id is already serialised as its text. It is not: `OpaqueId` is a model with one `value` field, so
+`RecordId(value="C-12")` is written `{"value": "C-12"}`, and the plain text `"C-12"` is refused when read.
 
 ## Options
 
@@ -46,14 +53,18 @@ made `customer_ref` a one-word `str` that it trusts to be an opaque id. No `User
   `INVALID_VALUE` exception in `ids/exceptions/` and its `Test<Model>` with the six tests of `AGENT.md`, as `RecordId`.
 - **The F25 customer is a `RecordId`.** `customer_ref`, `run_customer_ref` and `target_customer_ref` are typed
   `Optional[RecordId]`; their names stay.
-- **The HTTP contract does not change**: an opaque id is serialised as its text, so every field name, value and
-  status code of `openapi.json` stays.
+- **Every site of the table is converted**, the 115 of them. A run, a reservation, a submission and an audit entry are
+  records, so their ids are `RecordId`; a `voter` and the items of `companies` are `CompanyId`.
+- **`OpaqueId` reads and writes plain text.** It is written as its text, it is read from a text, and its JSON schema is
+  a plain string. `RecordId(value="C-12")` still builds one, and the `{"value": "C-12"}` form is still read.
+- **The HTTP contract does not change**: with that form, every field name, value and status code of the OpenAPI
+  documents stays.
 
 ## Decided by
 
 The owner, on 9 December 2026, during phase P1, asking why `RecordRef.record_id` is not a `RecordId` and whether
 `DevOpsAgentRun.customer_ref` is an id, then, on 10 December 2026, approving the fix for these ids and the two new
-types. [T1.50](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-50) applies it, since it already changes the
+types, then, the same day, approving the correction of this page and the conversion of every site. [T1.50](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-50) applies it, since it already changes the
 request context of `erp_context` and `erp_logging`.
 
 ## Consequences
@@ -62,6 +73,9 @@ request context of `erp_context` and `erp_logging`.
   id and the company that the logs carry are typed ids, never a text taken from a client.
 - **The validation of a request id stays in the middleware**: D589's request-context middleware keeps only an incoming
   `X-Request-ID` it accepts, else makes a new one, then builds the `RequestId`.
+- **The models that already hold an opaque id are written differently**: `EventEnvelope`, `RecordRef`, `UserContext` and
+  `PaidCall` write their ids as text, no longer as `{"value": ...}`.
+- **The checks of each field stay**: a `run_id` that names a file or a path keeps the validation it has today.
 - **`backend/models/importers.yaml` is regenerated**, and the tests of every changed model and caller are updated.
 - **`AGENT.md`'s Naming and [the conventions page](../../../technical/architecture/conventions.md) are updated by
   T1.50**, not with this decision.
@@ -73,7 +87,9 @@ request context of `erp_context` and `erp_logging`.
     so the reviewer checks the rule.
   - **The harness is not covered**: `.claude/` and `.github/` use no Pydantic, as `AGENT.md`'s Harness code states.
   - **Ids of other systems stay text**: a GitHub login, an issue number or a provider's own id is not one of
-    SimpleERP's identifiers.
+    SimpleERP's identifiers. GitHub's `ghsa_id` and `advisory_id` stay text too, and so does the `user` of a
+    database configuration. The `request_id` of the request votes, budgets and costs is a request number, an `int`, and
+    stays one.
 
 ## Related
 
@@ -88,4 +104,5 @@ request context of `erp_context` and `erp_logging`.
 
 ---
 
-⬅️ [D590 No JSON dictionary in a public signature: every public method and endpoint takes and returns models](d590-no-json-dictionaries-in-public-signatures.md) · ⬆️ [Up](README.md)
+⬅️ [D590 No JSON dictionary in a public signature: every public method and endpoint takes and returns models](d590-no-json-dictionaries-in-public-signatures.md) · ⬆️ [Up](README.md) ·
+➡️ [D592 The caller comes from a verified token, never from a header](d592-caller-from-a-verified-token-never-a-header.md)
