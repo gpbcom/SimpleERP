@@ -15,7 +15,7 @@ A client's balance on a segregated account, with every movement.
 |---|---|---|---|---|---|---|---|
 | client | customer | yes | - | - | Landlord Blanc | yes | - |
 | matter or mandate | record | no | - | - | Mandate 2024-118 | no | - |
-| account | segregated bank account | yes | declared as client money | - | Client account | no | - |
+| account | bank account (E-F8-44) of the kind client money | yes | declared as client money | - | Client account | no | - |
 | balance | amount | yes | 0 or more | 0 | 742 EUR | no | - |
 
 ## Relations

@@ -8,8 +8,10 @@
 
 ## Summary
 
-Owners and administrators of hosted companies browse the public list of declined requests, anonymised, and vote; a
-request passing the threshold is studied again.
+Anyone reads the public list of declined requests, anonymised, without signing in
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 5). Voting
+needs a signed-in account: owners and administrators of hosted companies vote, one vote per company; a request passing
+the threshold is studied again.
 
 ## Personas
 
@@ -30,7 +32,8 @@ Occasional.
 
 ## Preconditions
 
-- Hosted company.
+- Reading: none, no account is needed.
+- Voting: a signed-in owner or administrator of a hosted company.
 
 ## Postconditions
 
@@ -39,24 +42,29 @@ Occasional.
 
 ## Main flow
 
-1. The owner opens Public requests (S-F25-24).
+1. The reader opens Public requests (S-F25-24), signed in or not.
 2. They read declined requests with reasons and vote counts.
-3. They vote (one vote per company).
+3. A signed-in owner or administrator votes (one vote per company, BR-F25-31).
 4. Past the threshold, the request is studied again (BR-F25-17).
 
 ## Alternative flows
 
 - 3a. Withdraw a vote.
+- 3b. The reader is signed out and presses Vote: the sign-in page opens, and after signing in the screen returns to the
+  same request.
 
 ## Error flows
 
 - 3e. Second vote of the same company: refused.
+- 3f. A signed-in employee who is neither owner nor administrator presses Vote: refused, the list stays readable.
 - Any step: a service does not answer; the call is retried first (BR-F3-32), then the message follows the error pattern
   (D122) and what was typed stays on the screen.
 
 ## Business rules
 
 - [BR-F25-17 Declined requests stay public as votes](../../business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)
+- [BR-F25-31 Reading is public, voting and following need an
+  account](../../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)
 
 ## Entities
 
@@ -65,7 +73,8 @@ Occasional.
 
 ## Permissions
 
-Owners and administrators of hosted companies.
+Anyone reads the list, signed in or not. Voting and withdrawing a vote need a signed-in owner or administrator of a
+hosted company.
 
 ## Notifications
 
@@ -108,6 +117,10 @@ sequenceDiagram
 1. **Given** a declined request **when** listed **then** no company or person name shows.
 2. **Given** a second vote of the same company **when** cast **then** refused.
 3. **Given** 26 votes with a threshold of 25 **when** reached **then** studied again.
+4. **Given** a visitor who is not signed in **when** they open Public requests **then** the list shows with its votes
+   and the Vote button leads to the sign-in page.
+5. **Given** a signed-in administrator of Acme **when** they vote for "Kanban for purchases" **then** the count goes
+   from 9 to 10 and no company name shows.
 
 ## Non-functional notes
 

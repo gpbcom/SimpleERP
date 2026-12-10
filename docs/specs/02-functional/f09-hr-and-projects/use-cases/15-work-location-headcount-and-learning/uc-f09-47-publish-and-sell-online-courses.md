@@ -181,4 +181,5 @@ None.
 ---
 
 ⬅️ [UC-F9-46 Log project risks and change requests](uc-f09-46-log-project-risks-and-change-requests.md) ·
-⬆️ [Up](README.md)
+⬆️ [Up](README.md) ·
+➡️ [UC-F9-48 Manage the HR lists](uc-f09-48-manage-the-hr-lists.md)

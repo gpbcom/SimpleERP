@@ -6,114 +6,6 @@
 
 The screens showing each entity state this persona sees, light and dark (VD-15, D120).
 
-## s-f18-01-site-builder-e-f18-01-hosted-website-new-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-01-hosted-website-new-desktop, light](s-f18-01-site-builder-e-f18-01-hosted-website-new-desktop-light.png) | ![s-f18-01-site-builder-e-f18-01-hosted-website-new-desktop, dark](s-f18-01-site-builder-e-f18-01-hosted-website-new-desktop-dark.png) |
-
-## s-f18-01-site-builder-e-f18-01-hosted-website-new-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-01-hosted-website-new-phone, light](s-f18-01-site-builder-e-f18-01-hosted-website-new-phone-light.png) | ![s-f18-01-site-builder-e-f18-01-hosted-website-new-phone, dark](s-f18-01-site-builder-e-f18-01-hosted-website-new-phone-dark.png) |
-
-## s-f18-01-site-builder-e-f18-01-hosted-website-live-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-01-hosted-website-live-desktop, light](s-f18-01-site-builder-e-f18-01-hosted-website-live-desktop-light.png) | ![s-f18-01-site-builder-e-f18-01-hosted-website-live-desktop, dark](s-f18-01-site-builder-e-f18-01-hosted-website-live-desktop-dark.png) |
-
-## s-f18-01-site-builder-e-f18-01-hosted-website-live-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-01-hosted-website-live-phone, light](s-f18-01-site-builder-e-f18-01-hosted-website-live-phone-light.png) | ![s-f18-01-site-builder-e-f18-01-hosted-website-live-phone, dark](s-f18-01-site-builder-e-f18-01-hosted-website-live-phone-dark.png) |
-
-## s-f18-01-site-builder-e-f18-02-page-published-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-02-page-published-desktop, light](s-f18-01-site-builder-e-f18-02-page-published-desktop-light.png) | ![s-f18-01-site-builder-e-f18-02-page-published-desktop, dark](s-f18-01-site-builder-e-f18-02-page-published-desktop-dark.png) |
-
-## s-f18-01-site-builder-e-f18-02-page-published-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-02-page-published-phone, light](s-f18-01-site-builder-e-f18-02-page-published-phone-light.png) | ![s-f18-01-site-builder-e-f18-02-page-published-phone, dark](s-f18-01-site-builder-e-f18-02-page-published-phone-dark.png) |
-
-## s-f18-01-site-builder-e-f18-02-page-live-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-02-page-live-desktop, light](s-f18-01-site-builder-e-f18-02-page-live-desktop-light.png) | ![s-f18-01-site-builder-e-f18-02-page-live-desktop, dark](s-f18-01-site-builder-e-f18-02-page-live-desktop-dark.png) |
-
-## s-f18-01-site-builder-e-f18-02-page-live-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-02-page-live-phone, light](s-f18-01-site-builder-e-f18-02-page-live-phone-light.png) | ![s-f18-01-site-builder-e-f18-02-page-live-phone, dark](s-f18-01-site-builder-e-f18-02-page-live-phone-dark.png) |
-
-## s-f18-01-site-builder-e-f18-02-page-held-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-02-page-held-desktop, light](s-f18-01-site-builder-e-f18-02-page-held-desktop-light.png) | ![s-f18-01-site-builder-e-f18-02-page-held-desktop, dark](s-f18-01-site-builder-e-f18-02-page-held-desktop-dark.png) |
-
-## s-f18-01-site-builder-e-f18-02-page-held-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-e-f18-02-page-held-phone, light](s-f18-01-site-builder-e-f18-02-page-held-phone-light.png) | ![s-f18-01-site-builder-e-f18-02-page-held-phone, dark](s-f18-01-site-builder-e-f18-02-page-held-phone-dark.png) |
-
-## s-f18-02-identity-e-f18-03-identity-active-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-02-identity-e-f18-03-identity-active-desktop, light](s-f18-02-identity-e-f18-03-identity-active-desktop-light.png) | ![s-f18-02-identity-e-f18-03-identity-active-desktop, dark](s-f18-02-identity-e-f18-03-identity-active-desktop-dark.png) |
-
-## s-f18-02-identity-e-f18-03-identity-active-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-02-identity-e-f18-03-identity-active-phone, light](s-f18-02-identity-e-f18-03-identity-active-phone-light.png) | ![s-f18-02-identity-e-f18-03-identity-active-phone, dark](s-f18-02-identity-e-f18-03-identity-active-phone-dark.png) |
-
-## s-f18-03-pages-e-f18-02-page-published-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-e-f18-02-page-published-desktop, light](s-f18-03-pages-e-f18-02-page-published-desktop-light.png) | ![s-f18-03-pages-e-f18-02-page-published-desktop, dark](s-f18-03-pages-e-f18-02-page-published-desktop-dark.png) |
-
-## s-f18-03-pages-e-f18-02-page-published-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-e-f18-02-page-published-phone, light](s-f18-03-pages-e-f18-02-page-published-phone-light.png) | ![s-f18-03-pages-e-f18-02-page-published-phone, dark](s-f18-03-pages-e-f18-02-page-published-phone-dark.png) |
-
-## s-f18-03-pages-e-f18-02-page-live-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-e-f18-02-page-live-desktop, light](s-f18-03-pages-e-f18-02-page-live-desktop-light.png) | ![s-f18-03-pages-e-f18-02-page-live-desktop, dark](s-f18-03-pages-e-f18-02-page-live-desktop-dark.png) |
-
-## s-f18-03-pages-e-f18-02-page-live-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-e-f18-02-page-live-phone, light](s-f18-03-pages-e-f18-02-page-live-phone-light.png) | ![s-f18-03-pages-e-f18-02-page-live-phone, dark](s-f18-03-pages-e-f18-02-page-live-phone-dark.png) |
-
-## s-f18-03-pages-e-f18-02-page-held-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-e-f18-02-page-held-desktop, light](s-f18-03-pages-e-f18-02-page-held-desktop-light.png) | ![s-f18-03-pages-e-f18-02-page-held-desktop, dark](s-f18-03-pages-e-f18-02-page-held-desktop-dark.png) |
-
-## s-f18-03-pages-e-f18-02-page-held-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-e-f18-02-page-held-phone, light](s-f18-03-pages-e-f18-02-page-held-phone-light.png) | ![s-f18-03-pages-e-f18-02-page-held-phone, dark](s-f18-03-pages-e-f18-02-page-held-phone-dark.png) |
-
 ## s-f18-04-contact-page-e-f18-02-page-published-desktop
 
 | Light | Dark |
@@ -210,78 +102,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f18-04-contact-page-e-f18-16-spam-hold-released-phone, light](s-f18-04-contact-page-e-f18-16-spam-hold-released-phone-light.png) | ![s-f18-04-contact-page-e-f18-16-spam-hold-released-phone, dark](s-f18-04-contact-page-e-f18-16-spam-hold-released-phone-dark.png) |
 
-## s-f18-17-languages-e-f18-02-page-published-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-e-f18-02-page-published-desktop, light](s-f18-17-languages-e-f18-02-page-published-desktop-light.png) | ![s-f18-17-languages-e-f18-02-page-published-desktop, dark](s-f18-17-languages-e-f18-02-page-published-desktop-dark.png) |
-
-## s-f18-17-languages-e-f18-02-page-published-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-e-f18-02-page-published-phone, light](s-f18-17-languages-e-f18-02-page-published-phone-light.png) | ![s-f18-17-languages-e-f18-02-page-published-phone, dark](s-f18-17-languages-e-f18-02-page-published-phone-dark.png) |
-
-## s-f18-17-languages-e-f18-02-page-live-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-e-f18-02-page-live-desktop, light](s-f18-17-languages-e-f18-02-page-live-desktop-light.png) | ![s-f18-17-languages-e-f18-02-page-live-desktop, dark](s-f18-17-languages-e-f18-02-page-live-desktop-dark.png) |
-
-## s-f18-17-languages-e-f18-02-page-live-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-e-f18-02-page-live-phone, light](s-f18-17-languages-e-f18-02-page-live-phone-light.png) | ![s-f18-17-languages-e-f18-02-page-live-phone, dark](s-f18-17-languages-e-f18-02-page-live-phone-dark.png) |
-
-## s-f18-17-languages-e-f18-02-page-held-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-e-f18-02-page-held-desktop, light](s-f18-17-languages-e-f18-02-page-held-desktop-light.png) | ![s-f18-17-languages-e-f18-02-page-held-desktop, dark](s-f18-17-languages-e-f18-02-page-held-desktop-dark.png) |
-
-## s-f18-17-languages-e-f18-02-page-held-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-e-f18-02-page-held-phone, light](s-f18-17-languages-e-f18-02-page-held-phone-light.png) | ![s-f18-17-languages-e-f18-02-page-held-phone, dark](s-f18-17-languages-e-f18-02-page-held-phone-dark.png) |
-
-## s-f18-19-shop-link-e-f18-02-page-published-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-e-f18-02-page-published-desktop, light](s-f18-19-shop-link-e-f18-02-page-published-desktop-light.png) | ![s-f18-19-shop-link-e-f18-02-page-published-desktop, dark](s-f18-19-shop-link-e-f18-02-page-published-desktop-dark.png) |
-
-## s-f18-19-shop-link-e-f18-02-page-published-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-e-f18-02-page-published-phone, light](s-f18-19-shop-link-e-f18-02-page-published-phone-light.png) | ![s-f18-19-shop-link-e-f18-02-page-published-phone, dark](s-f18-19-shop-link-e-f18-02-page-published-phone-dark.png) |
-
-## s-f18-19-shop-link-e-f18-02-page-live-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-e-f18-02-page-live-desktop, light](s-f18-19-shop-link-e-f18-02-page-live-desktop-light.png) | ![s-f18-19-shop-link-e-f18-02-page-live-desktop, dark](s-f18-19-shop-link-e-f18-02-page-live-desktop-dark.png) |
-
-## s-f18-19-shop-link-e-f18-02-page-live-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-e-f18-02-page-live-phone, light](s-f18-19-shop-link-e-f18-02-page-live-phone-light.png) | ![s-f18-19-shop-link-e-f18-02-page-live-phone, dark](s-f18-19-shop-link-e-f18-02-page-live-phone-dark.png) |
-
-## s-f18-19-shop-link-e-f18-02-page-held-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-e-f18-02-page-held-desktop, light](s-f18-19-shop-link-e-f18-02-page-held-desktop-light.png) | ![s-f18-19-shop-link-e-f18-02-page-held-desktop, dark](s-f18-19-shop-link-e-f18-02-page-held-desktop-dark.png) |
-
-## s-f18-19-shop-link-e-f18-02-page-held-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-e-f18-02-page-held-phone, light](s-f18-19-shop-link-e-f18-02-page-held-phone-light.png) | ![s-f18-19-shop-link-e-f18-02-page-held-phone, dark](s-f18-19-shop-link-e-f18-02-page-held-phone-dark.png) |
-
 ## s-f18-24-form-protection-e-f18-04-contact-message-sent-desktop
 
 | Light | Dark |
@@ -341,30 +161,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f18-24-form-protection-e-f18-16-spam-hold-released-phone, light](s-f18-24-form-protection-e-f18-16-spam-hold-released-phone-light.png) | ![s-f18-24-form-protection-e-f18-16-spam-hold-released-phone, dark](s-f18-24-form-protection-e-f18-16-spam-hold-released-phone-dark.png) |
-
-## s-f18-22-redirects-e-f18-14-redirect-active-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-e-f18-14-redirect-active-desktop, light](s-f18-22-redirects-e-f18-14-redirect-active-desktop-light.png) | ![s-f18-22-redirects-e-f18-14-redirect-active-desktop, dark](s-f18-22-redirects-e-f18-14-redirect-active-desktop-dark.png) |
-
-## s-f18-22-redirects-e-f18-14-redirect-active-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-e-f18-14-redirect-active-phone, light](s-f18-22-redirects-e-f18-14-redirect-active-phone-light.png) | ![s-f18-22-redirects-e-f18-14-redirect-active-phone, dark](s-f18-22-redirects-e-f18-14-redirect-active-phone-dark.png) |
-
-## s-f18-22-redirects-e-f18-14-redirect-removed-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-e-f18-14-redirect-removed-desktop, light](s-f18-22-redirects-e-f18-14-redirect-removed-desktop-light.png) | ![s-f18-22-redirects-e-f18-14-redirect-removed-desktop, dark](s-f18-22-redirects-e-f18-14-redirect-removed-desktop-dark.png) |
-
-## s-f18-22-redirects-e-f18-14-redirect-removed-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-e-f18-14-redirect-removed-phone, light](s-f18-22-redirects-e-f18-14-redirect-removed-phone-light.png) | ![s-f18-22-redirects-e-f18-14-redirect-removed-phone, dark](s-f18-22-redirects-e-f18-14-redirect-removed-phone-dark.png) |
 
 ## s-f18-13-preview-e-f18-01-hosted-website-new-desktop
 
@@ -438,18 +234,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f18-18-audience-e-f18-11-audience-figure-recorded-phone, light](s-f18-18-audience-e-f18-11-audience-figure-recorded-phone-light.png) | ![s-f18-18-audience-e-f18-11-audience-figure-recorded-phone, dark](s-f18-18-audience-e-f18-11-audience-figure-recorded-phone-dark.png) |
 
-## s-f18-21-blog-e-f18-13-blog-article-preview-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-21-blog-e-f18-13-blog-article-preview-desktop, light](s-f18-21-blog-e-f18-13-blog-article-preview-desktop-light.png) | ![s-f18-21-blog-e-f18-13-blog-article-preview-desktop, dark](s-f18-21-blog-e-f18-13-blog-article-preview-desktop-dark.png) |
-
-## s-f18-21-blog-e-f18-13-blog-article-preview-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-21-blog-e-f18-13-blog-article-preview-phone, light](s-f18-21-blog-e-f18-13-blog-article-preview-phone-light.png) | ![s-f18-21-blog-e-f18-13-blog-article-preview-phone, dark](s-f18-21-blog-e-f18-13-blog-article-preview-phone-dark.png) |
-
 ## s-f18-25-sector-templates-e-f18-17-sector-template-published-desktop
 
 | Light | Dark |
@@ -509,30 +293,6 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f18-25-sector-templates-e-f18-02-page-held-phone, light](s-f18-25-sector-templates-e-f18-02-page-held-phone-light.png) | ![s-f18-25-sector-templates-e-f18-02-page-held-phone, dark](s-f18-25-sector-templates-e-f18-02-page-held-phone-dark.png) |
-
-## s-f18-26-search-basics-e-f18-18-search-settings-generated-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-e-f18-18-search-settings-generated-desktop, light](s-f18-26-search-basics-e-f18-18-search-settings-generated-desktop-light.png) | ![s-f18-26-search-basics-e-f18-18-search-settings-generated-desktop, dark](s-f18-26-search-basics-e-f18-18-search-settings-generated-desktop-dark.png) |
-
-## s-f18-26-search-basics-e-f18-18-search-settings-generated-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-e-f18-18-search-settings-generated-phone, light](s-f18-26-search-basics-e-f18-18-search-settings-generated-phone-light.png) | ![s-f18-26-search-basics-e-f18-18-search-settings-generated-phone, dark](s-f18-26-search-basics-e-f18-18-search-settings-generated-phone-dark.png) |
-
-## s-f18-26-search-basics-e-f18-18-search-settings-edited-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-e-f18-18-search-settings-edited-desktop, light](s-f18-26-search-basics-e-f18-18-search-settings-edited-desktop-light.png) | ![s-f18-26-search-basics-e-f18-18-search-settings-edited-desktop, dark](s-f18-26-search-basics-e-f18-18-search-settings-edited-desktop-dark.png) |
-
-## s-f18-26-search-basics-e-f18-18-search-settings-edited-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-e-f18-18-search-settings-edited-phone, light](s-f18-26-search-basics-e-f18-18-search-settings-edited-phone-light.png) | ![s-f18-26-search-basics-e-f18-18-search-settings-edited-phone, dark](s-f18-26-search-basics-e-f18-18-search-settings-edited-phone-dark.png) |
 
 ## s-f18-28-page-ab-test-e-f18-20-page-test-draft-desktop
 

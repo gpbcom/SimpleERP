@@ -19,7 +19,7 @@ One file per screen, with its text wireframe.
 | 🖥️ |  | [Screens: FL-F6-05 Benchmark additions](05-benchmark-additions/README.md) | 4 pages |
 | 🖥️ |  | [Screens: FL-F6-06 Accounts and credit](06-accounts-and-credit/README.md) | 2 pages |
 | 🖥️ |  | [Screens: FL-F6-07 Special invoicing](07-special-invoicing/README.md) | 3 pages |
-| 🖥️ |  | [Screens: FL-F6-08 Collect and settle](08-collect-and-settle/README.md) | 1 pages |
+| 🖥️ |  | [Screens: FL-F6-08 Collect and settle](08-collect-and-settle/README.md) | 2 pages |
 | 🖥️ |  | [Screens: FL-F6-09 Sell on the road and steer sales](09-sell-on-the-road-and-steer-sales/README.md) | 3 pages |
 | 🖥️ |  | [Screens: FL-F6-10 Partners, frame contracts and warranties](10-partners-contracts-and-warranties/README.md) | 5 pages |
 

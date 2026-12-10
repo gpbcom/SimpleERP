@@ -33,7 +33,8 @@ At each hire; for the home-care example company (SC04), about 6 a month.
 
 ## Preconditions
 
-- The company's schemes, insurers and shares are set in payroll set-up (UC-F13-01).
+- The company's schemes, with their insurers and shares
+  ([E-F13-32](../../data/e-f13-32-health-or-provident-scheme.md)), are set in payroll set-up (UC-F13-01).
 - The employee has a pay profile (UC-F13-02).
 
 ## Postconditions
@@ -78,6 +79,7 @@ At each hire; for the home-care example company (SC04), about 6 a month.
 ## Entities
 
 - [E-F13-17 Scheme membership](../../data/e-f13-17-scheme-membership.md)
+- [E-F13-32 Health or provident scheme](../../data/e-f13-32-health-or-provident-scheme.md): read, its insurer and shares
 - [E-F13-02 Employee pay profile](../../data/e-f13-02-employee-pay-profile.md)
 
 ## Permissions

@@ -64,8 +64,8 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F6-L11 Timeline entries](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l11-timeline-entries.md) | Customers and sales | All | UC-F18-29 |
 | [S-F6-L20 Leads](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l20-leads.md) | Customers and sales | All | UC-F5-05, UC-F5-13, UC-F5-19 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | Mine: manager | UC-F3-08 |
-| [S-F11-L01 Websites](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l01-websites.md) | Online shop (plugin) | All | UC-F11-01, UC-F11-16 |
-| [S-F11-L02 Web pages](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l02-web-pages.md) | Online shop (plugin) | All | UC-F11-01, UC-F11-16 |
+| [S-F11-L01 Websites](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l01-websites.md) | Online shop (plugin) | All | UC-F11-01, UC-F11-16, UC-F18-13, UC-F18-16 |
+| [S-F11-L02 Web pages](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l02-web-pages.md) | Online shop (plugin) | All | UC-F11-01, UC-F11-16, UC-F18-04, UC-F18-25 |
 | [S-F11-L03 Online products](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l03-online-products.md) | Online shop (plugin) | All | UC-F11-02, UC-F11-12, UC-F11-20, UC-F11-23 and more |
 | [S-F11-L04 Carts](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l04-carts.md) | Online shop (plugin) | Mine: owner | UC-F11-20 |
 | [S-F11-L05 Checkouts](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l05-checkouts.md) | Online shop (plugin) | All | UC-F11-21, UC-F11-29 |
@@ -83,6 +83,11 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F11-L21 Pre-order and reservations](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l21-pre-order-and-reservations.md) | Online shop (plugin) | Open: Open, Shipped, Released | UC-F11-26 |
 | [S-F11-L24 Donations](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l24-donations.md) | Online shop (plugin) | Mine: donor | UC-F11-30 |
 | [S-F11-L27 Country price lists](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l27-country-price-lists.md) | Online shop (plugin) | Mine: website | UC-F11-33 |
+| [S-F11-L28 Themes](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l28-themes.md) | Online shop (plugin) | All | UC-F11-34, UC-F11-01 |
+| [S-F11-L29 Theme blocks](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l29-theme-blocks.md) | Online shop (plugin) | All | UC-F11-34, UC-F11-01 |
+| [S-F11-L30 Menus](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l30-menus.md) | Online shop (plugin) | All | UC-F11-01 |
+| [S-F11-L31 Redirects](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l31-redirects.md) | Online shop (plugin) | All | UC-F11-16 |
+| [S-F11-L32 Shop categories](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l32-shop-categories.md) | Online shop (plugin) | All | UC-F11-35, UC-F11-02 |
 | [S-F14-L25 Themes](../../../02-functional/f14-plugin-store/screens/00-lists/s-f14-l25-themes.md) | Plugin store | All | UC-F14-32 |
 | [S-F17-L01 Competitors](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l01-competitors.md) | Competitive analysis | All | UC-F17-01, UC-F17-02 |
 | [S-F17-L02 Company facts](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l02-company-facts.md) | Competitive analysis | All | UC-F17-02 |
@@ -99,17 +104,11 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F17-L21 Ad records](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l21-ad-records.md) | Competitive analysis | All | UC-F17-26 |
 | [S-F17-L22 Watched pages](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l22-watched-pages.md) | Competitive analysis | All | UC-F17-27 |
 | [S-F17-L23 Keywords](../../../02-functional/f17-competitive-analysis/screens/00-lists/s-f17-l23-keywords.md) | Competitive analysis | All | UC-F17-28 |
-| [S-F18-L01 Hosted websites](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l01-hosted-websites.md) | Hosted websites and domains (hosted edition) | All | UC-F18-01, UC-F18-13, UC-F18-16 |
-| [S-F18-L02 Pages](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l02-pages.md) | Hosted websites and domains (hosted edition) | All | UC-F18-01, UC-F18-03, UC-F18-04, UC-F18-17 and more |
-| [S-F18-L03 Identities](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l03-identities.md) | Hosted websites and domains (hosted edition) | All | UC-F18-02 |
 | [S-F18-L04 Contact messages](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l04-contact-messages.md) | Hosted websites and domains (hosted edition) | Open: Sent, Held | UC-F18-04, UC-F18-24 |
 | [S-F18-L10 Publication check reports](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l10-publication-check-reports.md) | Hosted websites and domains (hosted edition) | All | UC-F18-14 |
 | [S-F18-L11 Audience figures](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l11-audience-figures.md) | Hosted websites and domains (hosted edition) | All | UC-F18-18 |
-| [S-F18-L13 Blog articles](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l13-blog-articles.md) | Hosted websites and domains (hosted edition) | All | UC-F18-21 |
-| [S-F18-L14 Redirects](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l14-redirects.md) | Hosted websites and domains (hosted edition) | All | UC-F18-22 |
 | [S-F18-L16 Spam holds](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l16-spam-holds.md) | Hosted websites and domains (hosted edition) | Open: Held, Released | UC-F18-04, UC-F18-24 |
 | [S-F18-L17 Sector templates](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l17-sector-templates.md) | Hosted websites and domains (hosted edition) | All | UC-F18-25 |
-| [S-F18-L18 Search settings](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l18-search-settings.md) | Hosted websites and domains (hosted edition) | All | UC-F18-26 |
 | [S-F18-L20 Page tests](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l20-page-tests.md) | Hosted websites and domains (hosted edition) | All | UC-F18-28 |
 | [S-F18-L21 Visits](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l21-visits.md) | Hosted websites and domains (hosted edition) | All | UC-F18-29 |
 | [S-F18-L22 Accessibility statements](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l22-accessibility-statements.md) | Hosted websites and domains (hosted edition) | All | UC-F18-30 |

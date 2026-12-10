@@ -16,7 +16,7 @@ A provision on an invoice at risk.
 | invoice | invoice | yes | unpaid | - | INV-2026-0911 | no | - |
 | rate and amount | percent, amount | yes | - | - | 50 %, 1,000 EUR | no | - |
 | reason | age, dispute, procedure | yes | - | - | 200 days | no | - |
-| status | set, reversed, written off | yes | - | set | set | no | - |
+| status | set, reversed, written off | yes | reversed and written off are final | set | set | - |
 
 ## Relations
 
@@ -27,9 +27,9 @@ On one Invoice; posted as Journal entries.
 ```mermaid
 stateDiagram-v2
   state "Written off" as WrittenOff
-  [*] --> Set : UC-F8-26
-  Set --> Reversed : UC-F8-26
-  Reversed --> WrittenOff : UC-F8-26
+  [*] --> Set : the provision is set on an unpaid invoice, UC-F8-26
+  Set --> Reversed : the invoice is paid or the risk ends, UC-F8-26
+  Set --> WrittenOff : the debt is declared lost, UC-F8-26
 ```
 
 Set, reversed or written off.

@@ -4,33 +4,38 @@
 
 # 📏 BR-F18-06 Visual identity applied consistently
 
-**Status:** ✅ specified
+**Status:** ✅ merged into BR-F11-30 A page uses only the blocks of its theme (D599)
 
 ## Statement
 
-Logo, colours, fonts and tone come from the company's identity; contrast below WCAG AA is refused.
+Merged into [BR-F11-30 A page uses only the blocks of its
+theme](../../f11-online-shop/business-rules/br-f11-30-a-page-uses-only-the-blocks-of-its-theme.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The identity is applied to every page and a contrast below WCAG AA is refused; the rule also says that a page uses only
+the blocks of its theme.
 
 ## Why
 
-See [D385](../../../06-decisions/f18-hosted-websites-and-domains/d385-hosted-websites-coverage.md).
+As [BR-F11-30](../../f11-online-shop/business-rules/br-f11-30-a-page-uses-only-the-blocks-of-its-theme.md).
 
 ## Examples
 
-| Case | Result |
-|---|---|
-| Light grey text | Darkened, user told |
+As [BR-F11-30](../../f11-online-shop/business-rules/br-f11-30-a-page-uses-only-the-blocks-of-its-theme.md).
 
 ## Applies to
 
-Every F18 use case concerned.
+- [BR-F11-30 A page uses only the blocks of its
+  theme](../../f11-online-shop/business-rules/br-f11-30-a-page-uses-only-the-blocks-of-its-theme.md)
 
 ## Exceptions
 
-None.
+As [BR-F11-30](../../f11-online-shop/business-rules/br-f11-30-a-page-uses-only-the-blocks-of-its-theme.md).
 
 ## Configurable
 
-The identity.
+As [BR-F11-30](../../f11-online-shop/business-rules/br-f11-30-a-page-uses-only-the-blocks-of-its-theme.md).
 
 ## Open questions
 

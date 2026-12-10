@@ -702,6 +702,7 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 | Light | Dark |
 |---|---|
 | ![s-f09-29-subcontractors-offline-phone, light](s-f09-29-subcontractors-offline-phone-light.png) | ![s-f09-29-subcontractors-offline-phone, dark](s-f09-29-subcontractors-offline-phone-dark.png) |
+
 ## s-f09-37-linkedin-sourcing-search-empty-desktop
 
 | Light | Dark |
@@ -967,17 +968,41 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f09-40-work-location-empty-desktop, light](s-f09-40-work-location-empty-desktop-light.png) | ![s-f09-40-work-location-empty-desktop, dark](s-f09-40-work-location-empty-desktop-dark.png) |
 
+## s-f09-40-work-location-empty-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-40-work-location-empty-phone, light](s-f09-40-work-location-empty-phone-light.png) | ![s-f09-40-work-location-empty-phone, dark](s-f09-40-work-location-empty-phone-dark.png) |
+
 ## s-f09-40-work-location-loading-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f09-40-work-location-loading-desktop, light](s-f09-40-work-location-loading-desktop-light.png) | ![s-f09-40-work-location-loading-desktop, dark](s-f09-40-work-location-loading-desktop-dark.png) |
 
+## s-f09-40-work-location-loading-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-40-work-location-loading-phone, light](s-f09-40-work-location-loading-phone-light.png) | ![s-f09-40-work-location-loading-phone, dark](s-f09-40-work-location-loading-phone-dark.png) |
+
 ## s-f09-40-work-location-read-only-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f09-40-work-location-read-only-desktop, light](s-f09-40-work-location-read-only-desktop-light.png) | ![s-f09-40-work-location-read-only-desktop, dark](s-f09-40-work-location-read-only-desktop-dark.png) |
+
+## s-f09-40-work-location-read-only-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-40-work-location-read-only-phone, light](s-f09-40-work-location-read-only-phone-light.png) | ![s-f09-40-work-location-read-only-phone, dark](s-f09-40-work-location-read-only-phone-dark.png) |
+
+## s-f09-40-work-location-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-40-work-location-offline-desktop, light](s-f09-40-work-location-offline-desktop-light.png) | ![s-f09-40-work-location-offline-desktop, dark](s-f09-40-work-location-offline-desktop-dark.png) |
 
 ## s-f09-40-work-location-offline-phone
 
@@ -1039,17 +1064,41 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f09-43-project-risks-empty-desktop, light](s-f09-43-project-risks-empty-desktop-light.png) | ![s-f09-43-project-risks-empty-desktop, dark](s-f09-43-project-risks-empty-desktop-dark.png) |
 
+## s-f09-43-project-risks-empty-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-43-project-risks-empty-phone, light](s-f09-43-project-risks-empty-phone-light.png) | ![s-f09-43-project-risks-empty-phone, dark](s-f09-43-project-risks-empty-phone-dark.png) |
+
 ## s-f09-43-project-risks-loading-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f09-43-project-risks-loading-desktop, light](s-f09-43-project-risks-loading-desktop-light.png) | ![s-f09-43-project-risks-loading-desktop, dark](s-f09-43-project-risks-loading-desktop-dark.png) |
 
+## s-f09-43-project-risks-loading-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-43-project-risks-loading-phone, light](s-f09-43-project-risks-loading-phone-light.png) | ![s-f09-43-project-risks-loading-phone, dark](s-f09-43-project-risks-loading-phone-dark.png) |
+
 ## s-f09-43-project-risks-read-only-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f09-43-project-risks-read-only-desktop, light](s-f09-43-project-risks-read-only-desktop-light.png) | ![s-f09-43-project-risks-read-only-desktop, dark](s-f09-43-project-risks-read-only-desktop-dark.png) |
+
+## s-f09-43-project-risks-read-only-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-43-project-risks-read-only-phone, light](s-f09-43-project-risks-read-only-phone-light.png) | ![s-f09-43-project-risks-read-only-phone, dark](s-f09-43-project-risks-read-only-phone-dark.png) |
+
+## s-f09-43-project-risks-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-43-project-risks-offline-desktop, light](s-f09-43-project-risks-offline-desktop-light.png) | ![s-f09-43-project-risks-offline-desktop, dark](s-f09-43-project-risks-offline-desktop-dark.png) |
 
 ## s-f09-43-project-risks-offline-phone
 
@@ -1063,11 +1112,23 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f09-44-online-courses-empty-desktop, light](s-f09-44-online-courses-empty-desktop-light.png) | ![s-f09-44-online-courses-empty-desktop, dark](s-f09-44-online-courses-empty-desktop-dark.png) |
 
+## s-f09-44-online-courses-empty-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-44-online-courses-empty-phone, light](s-f09-44-online-courses-empty-phone-light.png) | ![s-f09-44-online-courses-empty-phone, dark](s-f09-44-online-courses-empty-phone-dark.png) |
+
 ## s-f09-44-online-courses-loading-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f09-44-online-courses-loading-desktop, light](s-f09-44-online-courses-loading-desktop-light.png) | ![s-f09-44-online-courses-loading-desktop, dark](s-f09-44-online-courses-loading-desktop-dark.png) |
+
+## s-f09-44-online-courses-loading-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-44-online-courses-loading-phone, light](s-f09-44-online-courses-loading-phone-light.png) | ![s-f09-44-online-courses-loading-phone, dark](s-f09-44-online-courses-loading-phone-dark.png) |
 
 ## s-f09-44-online-courses-read-only-desktop
 
@@ -1075,11 +1136,95 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f09-44-online-courses-read-only-desktop, light](s-f09-44-online-courses-read-only-desktop-light.png) | ![s-f09-44-online-courses-read-only-desktop, dark](s-f09-44-online-courses-read-only-desktop-dark.png) |
 
+## s-f09-44-online-courses-read-only-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-44-online-courses-read-only-phone, light](s-f09-44-online-courses-read-only-phone-light.png) | ![s-f09-44-online-courses-read-only-phone, dark](s-f09-44-online-courses-read-only-phone-dark.png) |
+
 ## s-f09-44-online-courses-offline-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f09-44-online-courses-offline-desktop, light](s-f09-44-online-courses-offline-desktop-light.png) | ![s-f09-44-online-courses-offline-desktop, dark](s-f09-44-online-courses-offline-desktop-dark.png) |
+
+## s-f09-44-online-courses-offline-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-44-online-courses-offline-phone, light](s-f09-44-online-courses-offline-phone-light.png) | ![s-f09-44-online-courses-offline-phone, dark](s-f09-44-online-courses-offline-phone-dark.png) |
+
+## s-f09-45-hr-settings-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-empty-desktop, light](s-f09-45-hr-settings-empty-desktop-light.png) | ![s-f09-45-hr-settings-empty-desktop, dark](s-f09-45-hr-settings-empty-desktop-dark.png) |
+
+## s-f09-45-hr-settings-empty-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-empty-phone, light](s-f09-45-hr-settings-empty-phone-light.png) | ![s-f09-45-hr-settings-empty-phone, dark](s-f09-45-hr-settings-empty-phone-dark.png) |
+
+## s-f09-45-hr-settings-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-loading-desktop, light](s-f09-45-hr-settings-loading-desktop-light.png) | ![s-f09-45-hr-settings-loading-desktop, dark](s-f09-45-hr-settings-loading-desktop-dark.png) |
+
+## s-f09-45-hr-settings-loading-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-loading-phone, light](s-f09-45-hr-settings-loading-phone-light.png) | ![s-f09-45-hr-settings-loading-phone, dark](s-f09-45-hr-settings-loading-phone-dark.png) |
+
+## s-f09-45-hr-settings-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-read-only-desktop, light](s-f09-45-hr-settings-read-only-desktop-light.png) | ![s-f09-45-hr-settings-read-only-desktop, dark](s-f09-45-hr-settings-read-only-desktop-dark.png) |
+
+## s-f09-45-hr-settings-read-only-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-read-only-phone, light](s-f09-45-hr-settings-read-only-phone-light.png) | ![s-f09-45-hr-settings-read-only-phone, dark](s-f09-45-hr-settings-read-only-phone-dark.png) |
+
+## s-f09-45-hr-settings-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-offline-desktop, light](s-f09-45-hr-settings-offline-desktop-light.png) | ![s-f09-45-hr-settings-offline-desktop, dark](s-f09-45-hr-settings-offline-desktop-dark.png) |
+
+## s-f09-45-hr-settings-offline-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-45-hr-settings-offline-phone, light](s-f09-45-hr-settings-offline-phone-light.png) | ![s-f09-45-hr-settings-offline-phone, dark](s-f09-45-hr-settings-offline-phone-dark.png) |
+
+## s-f09-46-project-steps-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-empty-desktop, light](s-f09-46-project-steps-empty-desktop-light.png) | ![s-f09-46-project-steps-empty-desktop, dark](s-f09-46-project-steps-empty-desktop-dark.png) |
+
+## s-f09-46-project-steps-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-loading-desktop, light](s-f09-46-project-steps-loading-desktop-light.png) | ![s-f09-46-project-steps-loading-desktop, dark](s-f09-46-project-steps-loading-desktop-dark.png) |
+
+## s-f09-46-project-steps-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-read-only-desktop, light](s-f09-46-project-steps-read-only-desktop-light.png) | ![s-f09-46-project-steps-read-only-desktop, dark](s-f09-46-project-steps-read-only-desktop-dark.png) |
+
+## s-f09-46-project-steps-offline-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-46-project-steps-offline-desktop, light](s-f09-46-project-steps-offline-desktop-light.png) | ![s-f09-46-project-steps-offline-desktop, dark](s-f09-46-project-steps-offline-desktop-dark.png) |
 
 ---
 

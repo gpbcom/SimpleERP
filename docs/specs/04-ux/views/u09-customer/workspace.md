@@ -64,17 +64,19 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F6-L21 Payment reminders](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l21-payment-reminders.md) | Customers and sales | All | UC-F6-24 |
 | [S-F6-L25 Frame contracts](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l25-frame-contracts.md) | Customers and sales | All | UC-F6-29 |
 | [S-F6-L27 Warranties](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l27-warranties.md) | Customers and sales | All | UC-F6-31, UC-SC19-18 |
+| [S-F6-L29 Direct debit mandates](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l29-direct-debit-mandates.md) | Customers and sales | All | UC-F6-32, UC-F6-10 |
 | [S-F7-L03 Purchase orders](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l03-purchase-orders.md) | Purchasing and stock | All | UC-SC02-17 |
 | [S-F7-L14 Repair orders](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l14-repair-orders.md) | Purchasing and stock | Open: ToDo, InRepair, Invoiced | UC-F7-17 |
 | [S-F8-L18 Grants](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l18-grants.md) | Accounting | Open: Granted, Received | UC-SC12-19 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | Mine: manager | D519, VC-8 |
 | [S-F9-L09 Time-off requests](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l09-time-off-requests.md) | HR and projects | Open: ToApprove, Approved, Refused | UC-F9-35 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-17, UC-F9-31 |
+| [S-F9-L18 Projects](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-17, UC-F9-31 |
 | [S-F9-L26 Rounds](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l26-rounds.md) | HR and projects | Mine: person | UC-F9-35, UC-F16-17 |
 | [S-F9-L28 Assignment proposals](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l28-assignment-proposals.md) | HR and projects | Mine: chosen | UC-F9-35 |
 | [S-F9-L32 Live positions](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l32-live-positions.md) | HR and projects | Mine: employee | UC-F16-17 |
 | [S-F9-L51 Change requests](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l51-change-requests.md) | HR and projects | Mine: project | UC-F9-46 |
 | [S-F9-L52 Online courses](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l52-online-courses.md) | HR and projects | Mine: learner | UC-F9-47 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Open | UC-F9-17, UC-F9-31 |
 | [S-F10-L03 Point of sale orders](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l03-point-of-sale-orders.md) | Point of sale (plugin) | Mine: customer | UC-F10-05, UC-F10-11, UC-F10-12, UC-F10-13 and more |
 | [S-F10-L04 Till payments](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l04-till-payments.md) | Point of sale (plugin) | All | UC-F10-11, UC-F10-13 |
 | [S-F10-L05 Receipts](../../../02-functional/f10-point-of-sale/screens/00-lists/s-f10-l05-receipts.md) | Point of sale (plugin) | All | UC-F10-05 |
@@ -111,7 +113,6 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F16-L13 Forum posts](../../../02-functional/f16-customer-support-agents/screens/00-lists/s-f16-l13-forum-posts.md) | Customer support agents | All | UC-F16-18 |
 | [S-F16-L14 Chat sessions](../../../02-functional/f16-customer-support-agents/screens/00-lists/s-f16-l14-chat-sessions.md) | Customer support agents | All | UC-F16-19 |
 | [S-F16-L16 Support contracts](../../../02-functional/f16-customer-support-agents/screens/00-lists/s-f16-l16-support-contracts.md) | Customer support agents | All | UC-F16-22 |
-| [S-F18-L02 Pages](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l02-pages.md) | Hosted websites and domains (hosted edition) | All | UC-F18-04 |
 | [S-F18-L04 Contact messages](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l04-contact-messages.md) | Hosted websites and domains (hosted edition) | Open: Sent, Held | UC-F18-04, UC-F18-24 |
 | [S-F18-L16 Spam holds](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l16-spam-holds.md) | Hosted websites and domains (hosted edition) | Open: Held, Released | UC-F18-04, UC-F18-24 |
 | [S-F18-L23 Page audiences](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l23-page-audiences.md) | Hosted websites and domains (hosted edition) | All | UC-F18-31 |

@@ -47,7 +47,9 @@ F9 set up for the company.
 
 ## Alternative flows
 
-- 1a. Approval types defined by configurators.
+- 1a. Approval types are defined by HR, on the HR settings screen, from the country pack's values and its own
+  ([UC-F9-48](../15-work-location-headcount-and-learning/uc-f09-48-manage-the-hr-lists.md),
+  [E-F9-54 Approval type](../../data/e-f09-54-approval-type.md)).
 
 ## Error flows
 
@@ -60,6 +62,8 @@ F9 set up for the company.
 ## Entities
 
 - [E-F9-14 Approval request](../../data/e-f09-14-approval-request.md)
+- [E-F9-54 Approval type](../../data/e-f09-54-approval-type.md): read, managed by HR
+  ([UC-F9-48](../15-work-location-headcount-and-learning/uc-f09-48-manage-the-hr-lists.md))
 - [E-F9-39 Lunch order](../../data/e-f09-39-lunch-order.md)
 
 ## Permissions

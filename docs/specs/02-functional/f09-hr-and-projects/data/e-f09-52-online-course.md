@@ -76,4 +76,5 @@ None.
 
 ---
 
-⬅️ [E-F9-51 Change request](e-f09-51-change-request.md) · ⬆️ [Up](README.md)
+⬅️ [E-F9-51 Change request](e-f09-51-change-request.md) · ⬆️ [Up](README.md) ·
+➡️ [E-F9-53 Time-off type](e-f09-53-time-off-type.md)

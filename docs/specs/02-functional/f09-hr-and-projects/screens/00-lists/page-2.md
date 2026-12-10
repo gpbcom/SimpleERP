@@ -30,6 +30,7 @@
 | 🗂️ | S-F9-L50 | [Succession plans](s-f09-l50-succession-plans.md) | ✅ |
 | 🗂️ | S-F9-L51 | [Change requests](s-f09-l51-change-requests.md) | ✅ |
 | 🗂️ | S-F9-L52 | [Online courses](s-f09-l52-online-courses.md) | ✅ |
+| 🗂️ | S-F9-L53 | [Project tasks](s-f09-l53-project-tasks.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

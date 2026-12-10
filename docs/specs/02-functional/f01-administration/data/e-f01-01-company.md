@@ -22,7 +22,7 @@ A client company using SimpleERP, with its own database (D19).
 | currency | list | yes | ISO 4217 | EUR | EUR | no | - |
 | fiscal year start | date | yes | - | 1 January | 1 January | no | - |
 | VAT regime | list | yes | French regimes | - | normal monthly | no | - |
-| sector pack | list | yes | one of eight, or none | - | construction | no | - |
+| sector pack | list | yes | one of the 20 sectors, or none (SC01 to SC20) | - | construction | no | - |
 | setup step | number | yes | 1 to 7, then done | 1 | 4 | no | - |
 
 ## Relations
@@ -43,8 +43,10 @@ The same item as [E-T01-01 Company](../../../03-technical/t01-companies-and-data
 stateDiagram-v2
   [*] --> InSetup : created, UC-F1-01
   InSetup --> InSetup : step done, UC-F1-01
-  InSetup --> Active : seventh step done, UC-F1-23
-  Active --> [*] : UC-F1-01
+  InSetup --> Active : the administrator finishes the seventh step, UC-F1-01
+  Active --> ReadOnly : the owner closes the company after the full export, UC-F1-23
+  ReadOnly --> Active : the owner reopens within 30 days, UC-F1-23
+  ReadOnly --> [*] : 30 days pass, the company is closed, UC-F1-23
 ```
 
 ## Indexes and search
@@ -53,7 +55,14 @@ One company per database; found by name and SIREN on the provider's platform.
 
 ## Retention
 
-⬜ To be specified with T1.
+- **While the company uses SimpleERP,** its record stays with its database (D19).
+- **After the owner closes it,** the company is read-only for 30 days, then closed; what the law requires (accounting 10
+  years, payroll, tills) is kept for its period in a sealed archive, and everything else is deleted
+  ([BR-F1-30](../business-rules/br-f01-30-a-closed-company-keeps-only-what-the-law-requires.md),
+  [UC-F1-23](../use-cases/14-close-a-company/uc-f01-23-close-a-company-and-export-all-its-data.md),
+  [Data retention](../../../05-non-functional/data-retention.md)).
+- **Its bucket and its backups** follow the same periods
+  ([D597](../../../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)).
 
 ## Audit
 

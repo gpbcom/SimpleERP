@@ -46,8 +46,8 @@ flowchart TD
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-F7-15 Supplier contract](../data/e-f07-15-supplier-contract.md) | Draft, Active, Renewed, Ended | 1 [S-F7-18](../screens/07-supplier-agreements-and-performance/s-f07-18-supplier-contracts.md); 2 [S-F7-02](../screens/01-procure/s-f07-02-purchase-order.md) | Supplier contracts |
-| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Received, Billed | 2 [S-F7-02](../screens/01-procure/s-f07-02-purchase-order.md) | Purchase orders |
-| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Sent, Received, Lost, Reserved, Flagged | Shown elsewhere: [S-F10-25 Store stock and transfers](../../f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
+| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Partly received, Received, Billed, Cancelled | 2 [S-F7-02](../screens/01-procure/s-f07-02-purchase-order.md) | Purchase orders |
+| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Planned, In progress, Done, In transit, Lost, Cancelled | Shown elsewhere: [S-F10-25 Store stock and transfers](../../f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
 | [E-F7-05 Supplier invoice](../data/e-f07-05-supplier-invoice.md) | Received, Matched, Sent to accounting, Held | Shown elsewhere: [S-F7-04 Supplier invoice matching](../screens/01-procure/s-f07-04-supplier-invoice-matching.md) | Supplier invoices |
 | [E-F12-07 Quality control point](../../f12-manufacturing/data/e-f12-07-quality-control-point.md) | Active | Shown elsewhere: [S-F12-07 Quality checks](../../f12-manufacturing/screens/04-quality-and-maintenance/s-f12-07-quality-checks.md) | Quality control points |
 | [E-F7-16 Supplier score](../data/e-f07-16-supplier-score.md) | Recorded | 3, 4 [S-F7-19](../screens/07-supplier-agreements-and-performance/s-f07-19-supplier-performance.md) | Supplier scores |

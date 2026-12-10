@@ -49,29 +49,34 @@ A few times a quarter; at budget time.
 1. Accounting opens the group scenario screen
    ([S-F23-27](../../screens/08-budgets-rolling-group-and-valuation/s-f23-27-group-scenario.md)) and picks a scenario
    and a group.
-2. SimpleERP runs the scenario on a copy for each company, with that company's rules and currency
+2. SimpleERP runs the scenario in each company, on a copy in that company's own database, with its rules and currency
    ([BR-F23-03](../../business-rules/br-f23-03-runs-on-a-copy.md),
    [BR-F23-04](../../business-rules/br-f23-04-same-rules-as-the-erp.md)).
-3. It lists the flows between companies of the group (sales, loans, dividends) and mirrors them
+3. Each subsidiary that shares its balances
+   ([BR-F8-33](../../../f08-accounting/business-rules/br-f08-33-only-balances-are-shared-with-the-parent-with-consent.md))
+   sends the balances of its run, never its entries, to the parent company, where the group run is kept.
+4. It lists the flows between companies of the group (sales, loans, dividends) and mirrors them
    ([BR-F8-07](../../../f08-accounting/business-rules/br-f08-07-intercompany-mirrored-and-eliminated.md)).
-4. It eliminates the mirrored flows and shows the consolidated sales, margin and cash.
-5. Accounting reads per company and for the group, and opens an elimination to see the two entries behind it.
-6. Accounting compares the group run with the baseline of the group or another scenario
+5. It eliminates the mirrored flows and shows the consolidated sales, margin and cash.
+6. Accounting reads per company and for the group, and opens an elimination to see the two balances behind it.
+7. Accounting compares the group run with the baseline of the group or another scenario
    ([UC-F23-15](../04-decide/uc-f23-15-compare-scenarios-side-by-side.md)).
 
 ## Alternative flows
 
 - 2a. A company of the group has no baseline: it is listed as missing and left out of the total, which says so.
-- 3a. The flow is in a foreign currency: it is translated as the consolidation does
+- 3a. A subsidiary has not accepted to share its balances, or has stopped: it is listed as not shared and left out of
+  the total, which says so.
+- 4a. The flow is in a foreign currency: it is translated as the consolidation does
   [UC-F8-13](../../../f08-accounting/use-cases/05-close-report-and-consolidate/uc-f08-13-consolidate-the-group.md).
-- 5a. The accountant of the group reads the run, within the rights of their access.
+- 6a. The accountant of the group reads the run, within the rights of their access.
 
 ## Error flows
 
-- 3e. A flow has no mirror in the other company: it is listed as unmatched and left out of the elimination, with the
+- 4e. A flow has no mirror in the other company: it is listed as unmatched and left out of the elimination, with the
   amount and the two companies
   ([BR-F23-20](../../business-rules/br-f23-20-group-scenarios-eliminate-intercompany-flows.md)).
-- 4e. The eliminations do not balance: the run stops and shows the difference.
+- 5e. The eliminations do not balance: the run stops and shows the difference.
 - Any step: a service does not answer; the call is retried first
   ([BR-F3-32](../../../f03-assistant/business-rules/br-f03-32-retry-before-an-error.md)), then the message follows the
   error pattern ([D122](../../../../06-decisions/ux/d122-error-message-standard.md)) and what the user typed stays on

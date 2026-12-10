@@ -45,7 +45,7 @@
 | 📚 RAG | Answers built from the company's records and documents, found in the vector store |
 | 🖼️ Screen (S) | One screen, with its states and mockups |
 | 🛡️ SecNumCloud | The French security qualification of cloud offers |
-| 🏷️ Sector pack | Configuration and plugins that adapt SimpleERP to a company type (SC01 to SC16) |
+| 🏷️ Sector pack | Configuration and plugins that adapt SimpleERP to a company type (SC01 to SC20) |
 | 🏠 Self-hosted | Run on the operator's own servers, the AI included |
 | 🛠️ SimpleERP maintainer | A maintainer of the repository who reviews, approves and merges pull requests, the agents' included (U47, D452) |
 | 🧭 Use case (UC) | One thing a persona does, with its steps, errors and acceptance criteria |

@@ -34,7 +34,7 @@ The owner may keep a leaver's address as a forward for 90 days.
 
 ## Configurable
 
-Mailbox size per plan.
+Mailbox size, set by the hosted offer.
 
 ## Open questions
 

@@ -52,7 +52,7 @@ filter, total and act on many expense claims at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Employee | employee | person's name | yes |
-| State | state | badge: Draft, Submitted, Approved, Reimbursed, Refused | yes |
+| State | state | badge: Draft, Submitted, Approved, Refused, Reimbursed | yes |
 | Receipt | receipt | file name | no |
 | Amount | amount | amount, right-aligned | yes |
 | Category | category | text | yes |
@@ -66,7 +66,7 @@ Secrets are never a column (VR-4).
 | Employee | each person, the user first | the visible rows (D488) |
 | Category | each value | the visible rows (D488) |
 | Receipt | each value | the visible rows (D488) |
-| State | Draft, Submitted, Approved, Reimbursed, Refused | the visible rows (D488) |
+| State | Draft, Submitted, Approved, Refused, Reimbursed | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

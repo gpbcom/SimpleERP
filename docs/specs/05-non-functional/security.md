@@ -46,6 +46,17 @@
 - Software bill of materials, vulnerability management, penetration tests before each major release,
   hardening guides per profile.
 - The technical design of these profiles is interviewed at step 19f (Security).
+- **Files** ([D597](../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)):
+  - **Every file is scanned for viruses, and nobody can open it before.** An infected file is blocked and the
+    administrator is told.
+  - The scan needs 1 to 2 GB of memory on the server; the laptop profile may turn it off.
+  - A file is served only through a link that expires quickly, given after the rights of the person are checked; its
+    address is never public.
+  - The largest file is 100 MB, and 5 GB for meeting recordings, videos, CAD files and imports, sent in parts so that
+    a cut connection resumes; the administrator can lower both.
+  - A deleted document stays 30 days in a bin, then is erased; a GDPR erasure skips the bin.
+- **Test:** a test file with the EICAR signature is blocked and reported at each release; the security tests of
+  [D426](../06-decisions/technical/d426-testing-strategy.md) run on the real images.
 
 ## Country pack
 
@@ -55,7 +66,7 @@ The legal values this page relies on, from the France country pack (D293):
 
 ## Open questions
 
-⬜ To be specified.
+None.
 
 ---
 

@@ -24,6 +24,30 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f07-13-warehouse-setup-e-f07-09-reordering-rule-active-desktop, light](s-f07-13-warehouse-setup-e-f07-09-reordering-rule-active-desktop-light.png) | ![s-f07-13-warehouse-setup-e-f07-09-reordering-rule-active-desktop, dark](s-f07-13-warehouse-setup-e-f07-09-reordering-rule-active-desktop-dark.png) |
 
+## s-f07-13-warehouse-setup-e-f07-28-warehouse-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-13-warehouse-setup-e-f07-28-warehouse-active-desktop, light](s-f07-13-warehouse-setup-e-f07-28-warehouse-active-desktop-light.png) | ![s-f07-13-warehouse-setup-e-f07-28-warehouse-active-desktop, dark](s-f07-13-warehouse-setup-e-f07-28-warehouse-active-desktop-dark.png) |
+
+## s-f07-13-warehouse-setup-e-f07-28-warehouse-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-13-warehouse-setup-e-f07-28-warehouse-archived-desktop, light](s-f07-13-warehouse-setup-e-f07-28-warehouse-archived-desktop-light.png) | ![s-f07-13-warehouse-setup-e-f07-28-warehouse-archived-desktop, dark](s-f07-13-warehouse-setup-e-f07-28-warehouse-archived-desktop-dark.png) |
+
+## s-f07-13-warehouse-setup-e-f07-30-item-category-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-13-warehouse-setup-e-f07-30-item-category-active-desktop, light](s-f07-13-warehouse-setup-e-f07-30-item-category-active-desktop-light.png) | ![s-f07-13-warehouse-setup-e-f07-30-item-category-active-desktop, dark](s-f07-13-warehouse-setup-e-f07-30-item-category-active-desktop-dark.png) |
+
+## s-f07-13-warehouse-setup-e-f07-30-item-category-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-13-warehouse-setup-e-f07-30-item-category-archived-desktop, light](s-f07-13-warehouse-setup-e-f07-30-item-category-archived-desktop-light.png) | ![s-f07-13-warehouse-setup-e-f07-30-item-category-archived-desktop, dark](s-f07-13-warehouse-setup-e-f07-30-item-category-archived-desktop-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

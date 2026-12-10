@@ -22,7 +22,7 @@ One file per entity.
 | 🗃️ | E-F20-09 | [Breach record](e-f20-09-breach-record.md) | ✅ |
 | 🗃️ | E-F20-10 | [Rating](e-f20-10-rating.md) | ✅ |
 | 🗃️ | E-F20-11 | [Assistant policy](e-f20-11-assistant-policy.md) | ✅ |
-| 🗃️ | E-F20-12 | [Support plan](e-f20-12-support-plan.md) | ✅ |
+| 🗃️ | E-F20-12 | [Hosted offer](e-f20-12-support-plan.md) | ✅ |
 | 🗃️ | E-F20-13 | [Maintenance notice](e-f20-13-maintenance-notice.md) | ✅ |
 | 🗃️ | E-F20-14 | [Upgrade release note](e-f20-14-upgrade-release-note.md) | ✅ |
 | 🗃️ | E-F20-15 | [Incident report](e-f20-15-incident-report.md) | ✅ |

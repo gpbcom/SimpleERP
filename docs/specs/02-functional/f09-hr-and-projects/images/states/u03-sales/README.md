@@ -96,6 +96,42 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f09-17-projects-e-f09-18-project-and-task-done-tablet, light](s-f09-17-projects-e-f09-18-project-and-task-done-tablet-light.png) | ![s-f09-17-projects-e-f09-18-project-and-task-done-tablet, dark](s-f09-17-projects-e-f09-18-project-and-task-done-tablet-dark.png) |
 
+## s-f09-17-projects-e-f09-58-project-task-closed-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-closed-desktop, light](s-f09-17-projects-e-f09-58-project-task-closed-desktop-light.png) | ![s-f09-17-projects-e-f09-58-project-task-closed-desktop, dark](s-f09-17-projects-e-f09-58-project-task-closed-desktop-dark.png) |
+
+## s-f09-17-projects-e-f09-58-project-task-closed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-closed-phone, light](s-f09-17-projects-e-f09-58-project-task-closed-phone-light.png) | ![s-f09-17-projects-e-f09-58-project-task-closed-phone, dark](s-f09-17-projects-e-f09-58-project-task-closed-phone-dark.png) |
+
+## s-f09-17-projects-e-f09-58-project-task-closed-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-closed-tablet, light](s-f09-17-projects-e-f09-58-project-task-closed-tablet-light.png) | ![s-f09-17-projects-e-f09-58-project-task-closed-tablet, dark](s-f09-17-projects-e-f09-58-project-task-closed-tablet-dark.png) |
+
+## s-f09-17-projects-e-f09-58-project-task-open-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-open-desktop, light](s-f09-17-projects-e-f09-58-project-task-open-desktop-light.png) | ![s-f09-17-projects-e-f09-58-project-task-open-desktop, dark](s-f09-17-projects-e-f09-58-project-task-open-desktop-dark.png) |
+
+## s-f09-17-projects-e-f09-58-project-task-open-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-open-phone, light](s-f09-17-projects-e-f09-58-project-task-open-phone-light.png) | ![s-f09-17-projects-e-f09-58-project-task-open-phone, dark](s-f09-17-projects-e-f09-58-project-task-open-phone-dark.png) |
+
+## s-f09-17-projects-e-f09-58-project-task-open-tablet
+
+| Light | Dark |
+|---|---|
+| ![s-f09-17-projects-e-f09-58-project-task-open-tablet, light](s-f09-17-projects-e-f09-58-project-task-open-tablet-light.png) | ![s-f09-17-projects-e-f09-58-project-task-open-tablet, dark](s-f09-17-projects-e-f09-58-project-task-open-tablet-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

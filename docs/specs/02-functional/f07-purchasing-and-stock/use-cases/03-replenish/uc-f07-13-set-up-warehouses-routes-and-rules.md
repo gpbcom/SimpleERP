@@ -38,7 +38,8 @@ Warehouses and rules set (UC-F7-13).
 
 ## Main flow
 
-1. The administrator creates warehouses, locations and storage categories with capacities on warehouse setup
+1. The administrator creates warehouses ([E-F7-28](../../data/e-f07-28-warehouse.md)), locations, item categories
+   ([E-F7-30](../../data/e-f07-30-item-category.md)) and storage categories with capacities on warehouse setup
    ([S-F7-13](../../screens/03-replenish/s-f07-13-warehouse-setup.md)).
 2. They choose receipt and delivery steps and routes (buy, make-to-order, dropship, cross-dock, resupply).
 3. Managers set putaway, removal and reservation strategies.
@@ -61,6 +62,9 @@ Warehouses and rules set (UC-F7-13).
 - [E-F7-07 Location](../../data/e-f07-07-location.md)
 - [E-F7-08 Route](../../data/e-f07-08-route.md)
 - [E-F7-09 Reordering rule](../../data/e-f07-09-reordering-rule.md)
+- [E-F7-28 Warehouse](../../data/e-f07-28-warehouse.md): created, changed, archived
+- [E-F7-30 Item category](../../data/e-f07-30-item-category.md): created, changed, archived; the costing method and the
+  valuation mode
 
 ## Permissions
 

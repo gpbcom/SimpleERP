@@ -13,4 +13,4 @@ The images of this flow, one folder per persona, in light and dark mode (D120).
 |---|---|---|---|
 | 🖼️ |  | [FL-F11-01 Build the shop: U03 Sales](u03-sales/README.md) | 6 images |
 | 🖼️ |  | [FL-F11-01 Build the shop: U07 Administrator](u07-administrator/README.md) | 4 images |
-| 🖼️ |  | [FL-F11-01 Build the shop: U12 Marketing and communication](u12-marketing/README.md) | 20 images |
+| 🖼️ |  | [FL-F11-01 Build the shop: U12 Marketing and communication](u12-marketing/README.md) | 32 images |

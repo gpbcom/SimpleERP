@@ -60,7 +60,7 @@ See each use case.
 | [E-F6-10 Rate plan and meter](../../../02-functional/f06-customers-and-sales/data/e-f06-10-rate-plan-and-meter.md) | Active | Shown elsewhere: [S-F6-14 Usage billing](../../../02-functional/f06-customers-and-sales/screens/05-benchmark-additions/s-f06-14-usage-billing.md) | Rate plan and meters |
 | [E-SC14-02 Customer usage record](../data/e-sc14-02-customer-usage-record.md) | Recorded | 2 [S-SC14-02](../screens/01-subscriptions-and-billing/s-sc14-02-usage.md); 4 [S-SC14-15](../screens/01-subscriptions-and-billing/s-sc14-15-eu-vat.md) | Customer usage records |
 | [E-F8-14 Revenue schedule](../../../02-functional/f08-accounting/data/e-f08-14-revenue-schedule.md) | Active | 3 [S-SC14-03](../screens/01-subscriptions-and-billing/s-sc14-03-revenue.md) | Revenue schedules |
-| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 | [E-SC14-14 Dunning case](../data/e-sc14-14-dunning-case.md) | Active | 5 [S-SC14-16](../screens/01-subscriptions-and-billing/s-sc14-16-dunning.md) | Dunning cases |
 
 ## Errors

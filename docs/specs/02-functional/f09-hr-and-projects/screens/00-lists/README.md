@@ -31,7 +31,8 @@ capability's menu entry; admin lists under Administration
 | HR and projects › Visitors | [S-F9-L15 Visitors](s-f09-l15-visitors.md) | record list | U16 |
 | HR and projects › Shifts | [S-F9-L16 Shifts](s-f09-l16-shifts.md) | record list | U26, U30, U02, U14, U25, U29, U42 |
 | HR and projects › Timesheet lines | [S-F9-L17 Timesheet lines](s-f09-l17-timesheet-lines.md) | record list | U01, U14, U02 |
-| HR and projects › Project and tasks | [S-F9-L18 Project and tasks](s-f09-l18-project-and-tasks.md) | record list | U02, U24, U09, U03, U14, U13, U10 |
+| HR and projects › Projects | [S-F9-L18 Projects](s-f09-l18-project-and-tasks.md) | record list | U02, U24, U09, U03, U14, U13, U10 |
+| HR and projects › Project tasks | [S-F9-L53 Project tasks](s-f09-l53-project-tasks.md) | record list | U02, U24, U09, U03, U14, U13, U10, U06 |
 | Administration › Contract templates | [S-F9-L19 Contract templates](s-f09-l19-contract-templates.md) | admin list | U06 |
 | HR and projects › Equality indexes | [S-F9-L20 Equality indexes](s-f09-l20-equality-indexes.md) | record list | U06, U13, U45, U01 |
 | HR and projects › Whistleblowing reports | [S-F9-L21 Whistleblowing reports](s-f09-l21-whistleblowing-reports.md) | record list | U01, U06, U13 |
@@ -83,7 +84,7 @@ capability's menu entry; admin lists under Administration
 | 🗂️ | S-F9-L15 | [Visitors](s-f09-l15-visitors.md) | ✅ |
 | 🗂️ | S-F9-L16 | [Shifts](s-f09-l16-shifts.md) | ✅ |
 | 🗂️ | S-F9-L17 | [Timesheet lines](s-f09-l17-timesheet-lines.md) | ✅ |
-| 🗂️ | S-F9-L18 | [Project and tasks](s-f09-l18-project-and-tasks.md) | ✅ |
+| 🗂️ | S-F9-L18 | [Projects](s-f09-l18-project-and-tasks.md) | ✅ |
 | 🗂️ | S-F9-L19 | [Contract templates](s-f09-l19-contract-templates.md) | ✅ |
 | 🗂️ | S-F9-L20 | [Equality indexes](s-f09-l20-equality-indexes.md) | ✅ |
 | 🗂️ | S-F9-L21 | [Whistleblowing reports](s-f09-l21-whistleblowing-reports.md) | ✅ |

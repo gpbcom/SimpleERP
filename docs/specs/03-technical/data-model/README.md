@@ -88,7 +88,7 @@ whom it was added.
 | Duration, size | An integer with its unit in the name: `delay_days`, `width_px` |
 | Short list of plain values, always read whole | An array |
 | Free-form document | `jsonb`, with a constraint that it is an object |
-| File | Its key in the object storage, its size and its hash |
+| File | Its address, its size and its hash: see [Files](#files) |
 
 A column is never empty unless the entity page says the field is optional. Every database is created in UTF-8 with the
 built-in locale `C.UTF-8`: ids and codes sort the same everywhere, and accented letters change case as they should. A
@@ -134,6 +134,30 @@ PostgreSQL cannot store, from T1.53 on.
 - **A shared database that names a record of a company also names the company**: an id alone does not say in which
   database to look.
 - **A sector never needs the tables of another sector**: a company may have one without the other.
+
+### Files
+
+A file is in the S3 bucket of its company, never in a table nor on the disk of a service
+([D597](../../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)). The table of an artifact that is kept
+(a video, a recording, a written text, an invoice, a quote) has three more columns:
+
+| Column | Type | Holds |
+|---|---|---|
+| `s3_url` | `text` | The address of the file, `s3://<bucket>/<key>`, 2,048 characters at most |
+| `file_size_bytes` | `bigint` | Its size |
+| `file_sha256` | `text` | Its hash, to prove that the file has not changed |
+
+- **The three are filled together, or empty**: they are empty until the file exists and has passed its virus scan
+  ([BR-F2-34](../../02-functional/f02-no-code-configuration/business-rules/br-f02-34-no-file-is-opened-before-it-is-scanned.md)).
+  They can still be filled once on a document that is already frozen, since its PDF is made after it is issued.
+- **The database refuses a file of another company.** Each transaction names the bucket of its company, read from
+  [E-T01-02 Company stores](../t01-companies-and-data-isolation/data/e-t01-02-company-stores.md), where a bucket belongs
+  to one company only. An address in another bucket, or a transaction that names no bucket, is refused.
+- **Several files for one record are rows of a child table**, one file per row.
+- **What companies share** (a plugin package, a country pack) is in the shared bucket, with the same check.
+- **The address is not a link that opens the file.** The service checks the rights, then gives a link that expires
+  ([BR-F2-36](../../02-functional/f02-no-code-configuration/business-rules/br-f02-36-a-file-stays-in-the-bucket-of-its-company.md)).
+- **A copied or restored company has its own bucket**: the same operation copies the files and rewrites the addresses.
 
 ### Speed and scale
 

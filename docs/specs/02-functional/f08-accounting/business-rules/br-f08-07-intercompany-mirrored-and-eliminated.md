@@ -8,7 +8,15 @@
 ## Statement
 
 An invoice between two companies of the group creates the mirror bill in the other company; at consolidation,
-intercompany balances, sales and purchases are eliminated, and differences listed.
+intercompany balances, sales and purchases are eliminated, and differences listed. The parent eliminates from the
+balances its subsidiaries share, each intercompany balance with its counterparty company, never from their entries
+([BR-F8-33](br-f08-33-only-balances-are-shared-with-the-parent-with-consent.md)). The parent eliminates from the
+balances its subsidiaries share, each intercompany balance with its counterparty company, never from their entries
+([BR-F8-33](br-f08-33-only-balances-are-shared-with-the-parent-with-consent.md)). The parent eliminates from the
+balances its subsidiaries share, each intercompany balance with its counterparty company, never from their entries
+([BR-F8-33](br-f08-33-only-balances-are-shared-with-the-parent-with-consent.md)). The parent eliminates from the
+balances its subsidiaries share, each intercompany balance with its counterparty company, never from their entries
+([BR-F8-33](br-f08-33-only-balances-are-shared-with-the-parent-with-consent.md)).
 
 ## Why
 

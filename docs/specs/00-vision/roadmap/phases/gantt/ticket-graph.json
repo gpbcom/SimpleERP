@@ -766,6 +766,14 @@
    "area": "backend/devops, backend/models, docs",
    "size": "L"
   },
+  "T1.56": {
+   "deps": [
+    "T1.55"
+   ],
+   "external": [],
+   "area": "backend/devops, backend/models, infra/compose, infra/helm, docs",
+   "size": "M"
+  },
   "T2.01": {
    "deps": [
     "T0.08",
@@ -2213,7 +2221,8 @@
     "T2.85",
     "T2.86",
     "T2.87",
-    "T3.17"
+    "T3.17",
+    "T3.96"
    ],
    "external": [],
    "area": "backend/config,backend/ai,frontend/backoffice",
@@ -3698,7 +3707,8 @@
   "T6.33": {
    "deps": [
     "T6.08",
-    "T6.20"
+    "T6.20",
+    "T6.37"
    ],
    "external": [],
    "area": "backend/accounting,frontend/backoffice",
@@ -3915,7 +3925,8 @@
     "T3.88",
     "T3.89",
     "T7.02",
-    "T7.13"
+    "T7.13",
+    "T7.89"
    ],
    "external": [],
    "area": "backend/hr, backend/models, frontend/backoffice",
@@ -3969,7 +3980,8 @@
   },
   "T7.21": {
    "deps": [
-    "T7.05"
+    "T7.05",
+    "T7.89"
    ],
    "external": [],
    "area": "backend/hr, backend/models, frontend/backoffice",
@@ -4103,7 +4115,8 @@
     "T3.72",
     "T3.84",
     "T7.01",
-    "T7.05"
+    "T7.05",
+    "T7.89"
    ],
    "external": [],
    "area": "backend/hr, backend/models, frontend/backoffice, frontend/mobile",
@@ -4179,7 +4192,8 @@
     "T3.63",
     "T3.72",
     "T3.84",
-    "T7.05"
+    "T7.05",
+    "T7.89"
    ],
    "external": [],
    "area": "backend/hr, backend/models, frontend/backoffice",
@@ -7015,11 +7029,12 @@
   "T11.02": {
    "deps": [
     "T4.48",
+    "T8.74",
     "T11.01"
    ],
    "external": [],
    "area": "hosted/websites",
-   "size": "L"
+   "size": "M"
   },
   "T11.03": {
    "deps": [
@@ -7111,14 +7126,6 @@
    "external": [],
    "area": "hosted/factory",
    "size": "L"
-  },
-  "T11.11": {
-   "deps": [
-    "T11.02"
-   ],
-   "external": [],
-   "area": "hosted/websites",
-   "size": "M"
   },
   "T11.12": {
    "deps": [
@@ -7303,7 +7310,7 @@
   },
   "T11.26": {
    "deps": [
-    "T11.11",
+    "T11.02",
     "T11.15"
    ],
    "external": [],
@@ -7319,16 +7326,7 @@
     "T9.26",
     "T9.27",
     "T9.28",
-    "T11.11",
-    "T11.15"
-   ],
-   "external": [],
-   "area": "hosted/websites",
-   "size": "M"
-  },
-  "T11.28": {
-   "deps": [
-    "T11.11",
+    "T11.02",
     "T11.15"
    ],
    "external": [],
@@ -7516,6 +7514,49 @@
    "external": [],
    "area": "hosted/support-assistant",
    "size": "M"
+  },
+  "T3.96": {
+   "deps": [
+    "T2.01",
+    "T2.08",
+    "T3.17"
+   ],
+   "external": [],
+   "area": "backend/config,backend/shared,infra/compose,frontend/backoffice",
+   "size": "L"
+  },
+  "T6.37": {
+   "deps": [
+    "T6.08"
+   ],
+   "external": [],
+   "area": "backend/accounting,frontend/backoffice",
+   "size": "M"
+  },
+  "T7.89": {
+   "deps": [
+    "T7.01",
+    "T7.05"
+   ],
+   "external": [],
+   "area": "backend/hr, backend/models, frontend/backoffice",
+   "size": "M"
+  },
+  "T8.73": {
+   "deps": [
+    "T8.20"
+   ],
+   "external": [],
+   "area": "plugins/shop,frontend/portals/shop",
+   "size": "L"
+  },
+  "T8.74": {
+   "deps": [
+    "T8.73"
+   ],
+   "external": [],
+   "area": "plugins/shop,frontend/portals/shop",
+   "size": "L"
   }
  }
 }

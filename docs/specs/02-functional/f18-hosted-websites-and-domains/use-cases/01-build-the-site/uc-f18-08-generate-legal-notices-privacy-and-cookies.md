@@ -4,127 +4,110 @@
 
 # 📝 UC-F18-08 Generate legal notices, privacy and cookies
 
-**Status:** ✅ specified
+**Status:** ✅ merged into UC-F11-19 Publish the legal pages (D599)
 
 ## Summary
 
-The owner generates legal notices, privacy and cookie pages and the consent banner from the company's data and the
-country pack.
+Merged into [UC-F11-19 Publish the legal
+pages](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md)
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+Legal notices, privacy and cookie pages and the consent banner come from the country pack for every website. F11 gained
+the regeneration after a law change and the request for a missing legal identifier.
 
 ## Personas
 
-- [U13 Owner](../../../../01-users/personas/u13-owner.md)
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Goal
 
-A lawful site.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Trigger
 
-The builder; a law change.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Frequency
 
-Rare.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Preconditions
 
-- Company identity.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Postconditions
 
-- Success: pages live.
-- Failure: missing data.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Main flow
 
-1. The owner opens Legal pages (S-F18-08).
-2. SimpleERP generates them (BR-F18-01).
-3. The owner reviews.
-4. They are published with the site.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Alternative flows
 
-- 2a. A law change: pages regenerated.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Error flows
 
-- 2e. Missing identifier: asked.
-- Any step: a service does not answer; the call is retried first (BR-F3-32), then the message follows the error pattern
-  (D122) and what was typed stays on the screen.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Business rules
 
-- [BR-F18-01 Sites follow the country pack](../../business-rules/br-f18-01-sites-follow-the-country-pack.md)
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Entities
 
-- [E-F18-02 Page](../../data/e-f18-02-page.md)
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Permissions
 
-Owner.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Notifications
 
-- The owner on a law change.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Audit events
 
-Generations.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## AI involvement
 
-None.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## API, MCP and A2A exposure
 
-Through T5 and T6 with the caller's rights (BR-F3-34).
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Screens
 
-- [S-F18-08 Legal pages](../../screens/01-build-the-site/s-f18-08-legal-pages.md)
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Flowchart
 
-See [FL-F18-01 Build the site](../../flows/fl-f18-01-build-the-site.md#flowchart).
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Sequence diagram
 
-```mermaid
-sequenceDiagram
-  actor O as Owner
-  participant S as Legal pages
-  O->>S: Generate
-  S-->>O: Notices, privacy, cookies
-```
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Acceptance criteria
 
-1. **Given** the company's SIREN **when** generated **then** legal notices show it.
-2. **Given** no SIREN **when** generated **then** it is asked.
-3. **Given** a law change **when** flagged **then** pages are regenerated.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Non-functional notes
 
-D408's targets ([Performance](../../../../05-non-functional/performance.md)): 95 % of screens within 1 second; lists
-paged on the server, the first page within 1 second; reports within 5 seconds or in the background.
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Regulatory references
 
-Website rules of the France country pack:
-[CR-FR-069 Website legal notices](../../../../10-country-packs/france/consumer/cr-fr-069-website-legal-notices.md),
-[CR-FR-070 Consent before cookies and trackers](../../../../10-country-packs/france/data-protection/cr-fr-070-cookie-consent.md),
-[CR-FR-072 Accessible online shops](../../../../10-country-packs/france/consumer/cr-fr-072-web-accessibility-eaa.md),
-[CR-FR-194 Rules for job offers](../../../../10-country-packs/france/labour/cr-fr-194-job-offer-rules.md),
-[CR-FR-195 Candidates' personal data](../../../../10-country-packs/france/data-protection/cr-fr-195-candidate-data.md),
-[CR-FR-197 Who may hold a .fr domain](../../../../10-country-packs/france/digital/cr-fr-197-fr-domain-eligibility.md),
-[CR-FR-058 AI in recruitment and work is high-risk](../../../../10-country-packs/france/ai-and-recording/cr-fr-058-high-risk-ai-in-employment.md),
-[CR-FR-063 Consent for email and SMS marketing](../../../../10-country-packs/france/consumer/cr-fr-063-electronic-marketing-consent.md).
+As [UC-F11-19](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md).
 
 ## Related use cases
 
-- [UC-F18-24 Protect forms against spam](uc-f18-24-protect-forms-against-spam.md)
+- [UC-F11-19 Publish the legal
+  pages](../../../f11-online-shop/use-cases/06-channels-and-legal/uc-f11-19-publish-the-legal-pages.md)
 
 ## Open questions
 

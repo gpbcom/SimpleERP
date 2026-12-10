@@ -13,7 +13,7 @@
 
 ## Purpose
 
-See the hosted quota and units billed.
+See the hosted quota of each metered usage, storage included, and the units billed.
 
 ## Entry points
 
@@ -44,7 +44,8 @@ As its use case's main flow.
 
 ## States
 
-- Normal: quota used and units billed.
+- Normal: one line per kind (AI tokens, connector calls, scraped pages, storage in GB) with included, used, level and
+  units billed; at 100 % of the storage a line says that files are still accepted.
 - Empty: "Within the quota".
 - Loading: the frame and titles show at once with placeholder rows for the quota; within 1 second (D408) the data
   replaces them, and a longer load shows a progress line saying what loads.

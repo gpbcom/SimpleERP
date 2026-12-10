@@ -179,4 +179,5 @@ None.
 
 ---
 
-⬅️ [S-F11-L26 Gift cards](s-f11-l26-online-gift-cards.md) · ⬆️ [Up](README.md)
+⬅️ [S-F11-L26 Gift cards](s-f11-l26-online-gift-cards.md) · ⬆️ [Up](README.md) ·
+➡️ [S-F11-L28 Themes](s-f11-l28-themes.md)

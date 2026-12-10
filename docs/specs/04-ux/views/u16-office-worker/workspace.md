@@ -31,6 +31,7 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F2-L27 Legal mentions](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l27-legal-mentions.md) | No-code configuration | All | UC-F2-05 |
 | [S-F2-L31 Bulk operations](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l31-bulk-operations.md) | No-code configuration | Mine: run by | UC-F2-32 |
 | [S-F2-L34 Cleaning rules](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l34-cleaning-rules.md) | No-code configuration | Mine: none, the rules belong to the company | UC-F2-35 |
+| [S-F2-L35 Document folders](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l35-document-folders.md) | No-code configuration | All | UC-F2-13, UC-F2-36 |
 | [S-F3-L01 Conversations](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l01-conversations.md) | Assistant | Mine: owner | UC-F3-01, UC-F3-08 |
 | [S-F3-L02 Assistant answers](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l02-assistant-answers.md) | Assistant | All | UC-F3-01, UC-F3-02, UC-F3-04 |
 | [S-F3-L04 Assistant change batches](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l04-assistant-change-batches.md) | Assistant | Mine: user | UC-F3-03 |

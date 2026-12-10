@@ -61,8 +61,8 @@ See each use case.
 | [E-SC09-10 Shared cost](../data/e-sc09-10-shared-cost.md) | Active | 2 [S-SC09-13](../screens/05-practice-organisation/s-sc09-13-cost-sharing.md); 4 [S-SC09-15](../screens/05-practice-organisation/s-sc09-15-practice-accounts.md) | Shared costs |
 | [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) | Active | Shown elsewhere: [S-F7-21 Stock levels](../../../02-functional/f07-purchasing-and-stock/screens/03-replenish/s-f07-21-stock-levels.md) | Items |
 | [E-SC09-11 Sterilisation cycle](../data/e-sc09-11-sterilisation-cycle.md) | Active | 3 [S-SC09-14](../screens/05-practice-organisation/s-sc09-14-sterilisation.md) | Sterilisation cycles |
-| [E-F8-13 Book](../../../02-functional/f08-accounting/data/e-f08-13-book.md) | Refused | Shown elsewhere: [S-F8-15 Books](../../../02-functional/f08-accounting/screens/06-benchmark-additions/s-f08-15-books.md) | Books |
-| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F8-13 Book](../../../02-functional/f08-accounting/data/e-f08-13-book.md) | Open, Closed | Shown elsewhere: [S-F8-15 Books](../../../02-functional/f08-accounting/screens/06-benchmark-additions/s-f08-15-books.md) | Books |
+| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 | [E-SC09-12 Locum agreement](../data/e-sc09-12-locum-agreement.md) | Active | 5 [S-SC09-16](../screens/05-practice-organisation/s-sc09-16-locums.md) | Locum agreements |
 
 ## Errors

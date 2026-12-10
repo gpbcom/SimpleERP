@@ -10,6 +10,9 @@
 
 Covers UC-F18-13, UC-F18-14, UC-F18-15, UC-F18-16.
 
+> Since D599 (point 2) the steps whose use case is merged into F11 are done in the website editor of F11, which F18 reuses
+> through the public API; F18 keeps the domain, the publication checks, the backups and the other hosting steps.
+
 ## Personas
 
 - [U12 Marketing](../../../01-users/personas/u12-marketing.md)

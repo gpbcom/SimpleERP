@@ -78,9 +78,11 @@ Entity states shown (VD-15):
 | E-F6-18 Commission plan and target | Draft | Badge "Draft"; a new record starts here; next: Active (UC-F6-25); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-18-commission-plan-and-target-draft-{desktop,phone}-{light,dark}.png` |
 | E-F6-18 Commission plan and target | Active | Badge "Active"; next: Closed (UC-SC11-17); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-18-commission-plan-and-target-active-{desktop,phone}-{light,dark}.png` |
 | E-F6-18 Commission plan and target | Closed | Badge "Closed"; final: read-only, no next state; the history shows how it got here | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-18-commission-plan-and-target-closed-{desktop,phone}-{light,dark}.png` |
-| E-F6-05 Invoice | Sent | Badge "Sent"; a new record starts here; next: Received or Refused (UC-F6-06); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-sent-{desktop,phone}-{light,dark}.png` |
-| E-F6-05 Invoice | Received | Badge "Received"; next: Paid or Refused (UC-F6-06); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-received-{desktop,phone}-{light,dark}.png` |
-| E-F6-05 Invoice | Paid | Badge "Paid"; next: Draft or Refused (BR-F6-07, UC-F6-06); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-paid-{desktop,phone}-{light,dark}.png` |
+| E-F6-05 Invoice | Draft | Badge "Draft"; a new record starts here; next: Issued (BR-F6-07, UC-F6-06); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-draft-{desktop,phone}-{light,dark}.png` |
+| E-F6-05 Invoice | Issued | Badge "Issued"; next: Partly paid or Paid or Overdue (UC-F6-07, UC-F6-09, UC-F6-08); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-issued-{desktop,phone}-{light,dark}.png` |
+| E-F6-05 Invoice | Partly paid | Badge "Partly paid"; next: Paid or Overdue (UC-F6-07, UC-F6-08); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-partly-paid-{desktop,phone}-{light,dark}.png` |
+| E-F6-05 Invoice | Paid | Badge "Paid"; final: read-only, no next state; the history shows how it got here | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-paid-{desktop,phone}-{light,dark}.png` |
+| E-F6-05 Invoice | Overdue | Badge "Overdue"; next: Partly paid or Paid (UC-F6-07); fields editable within the role | U13 | `u13-owner/s-f06-22-sales-reports-e-f06-05-invoice-overdue-{desktop,phone}-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

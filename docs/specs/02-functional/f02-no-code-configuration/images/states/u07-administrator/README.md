@@ -252,6 +252,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f02-11-packs-e-f02-26-configuration-draft-discarded-desktop, light](s-f02-11-packs-e-f02-26-configuration-draft-discarded-desktop-light.png) | ![s-f02-11-packs-e-f02-26-configuration-draft-discarded-desktop, dark](s-f02-11-packs-e-f02-26-configuration-draft-discarded-desktop-dark.png) |
 
+## s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop, light](s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop, dark](s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop-dark.png) |
+
+## s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop, light](s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop, dark](s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop-dark.png) |
+
 ## s-f02-13-documents-workspace-e-f02-13-document-to-sort-desktop
 
 | Light | Dark |
@@ -677,6 +689,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-desktop, light](s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-desktop-light.png) | ![s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-desktop, dark](s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-desktop-dark.png) |
+
+## s-f02-36-bin-e-f02-13-document-in-the-bin-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-e-f02-13-document-in-the-bin-desktop, light](s-f02-36-bin-e-f02-13-document-in-the-bin-desktop-light.png) | ![s-f02-36-bin-e-f02-13-document-in-the-bin-desktop, dark](s-f02-36-bin-e-f02-13-document-in-the-bin-desktop-dark.png) |
+
+## s-f02-37-file-settings-e-f02-36-file-setting-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-37-file-settings-e-f02-36-file-setting-active-desktop, light](s-f02-37-file-settings-e-f02-36-file-setting-active-desktop-light.png) | ![s-f02-37-file-settings-e-f02-36-file-setting-active-desktop, dark](s-f02-37-file-settings-e-f02-36-file-setting-active-desktop-dark.png) |
 
 ---
 

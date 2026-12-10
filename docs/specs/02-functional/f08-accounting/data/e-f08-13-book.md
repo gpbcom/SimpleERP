@@ -15,6 +15,11 @@ An accounting book of a company.
 |---|---|---|---|---|---|---|---|
 | framework | French GAAP, IFRS, management | yes | CR-FR-064 | French GAAP | IFRS | no | no |
 | adjustments | entries | no | BR-F8-10 | - | IFRS 16 | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
+| state | Open, Closed | yes | the lifecycle below | Open | Open | no | no |
 
 ## Relations
 
@@ -24,8 +29,8 @@ As its use cases.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Closed : UC-F8-15
-  Closed --> Refused : UC-F8-15
+  [*] --> Open : accounting adds the book, UC-F8-15
+  Open --> Closed : the book is closed and refuses entries, UC-F8-15
 ```
 
 ## Indexes and search

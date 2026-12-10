@@ -16,7 +16,7 @@ A remittance slip: a group of cheques or LCR given to one bank account, with the
 |---|---|---|---|---|---|---|---|
 | number | text | yes | unique | generated | RS-2026-044 | no | no |
 | type | cheque deposit or LCR | yes | one of the two | cheque deposit | cheque deposit | no | no |
-| bank account | bank account | yes | an account of the company | - | BNP-1 | no | no |
+| bank account | bank account (E-F8-44) | yes | an account of the company that is not Closed | - | BNP-1 | no | no |
 | items | list of number, drawer, bank, amount, due date | yes | at least one | - | 12 cheques | no | no |
 | total | amount with currency | yes | sum of the items | computed | 8,640 EUR | no | no |
 | remitted on | date | no | not in the future | - | 2026-11-12 | no | no |

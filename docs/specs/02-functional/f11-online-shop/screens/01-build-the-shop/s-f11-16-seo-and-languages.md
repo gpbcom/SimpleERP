@@ -13,7 +13,10 @@
 
 ## Purpose
 
-Manage SEO, languages and several websites.
+Manage SEO, languages and several websites, for every edition
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): the
+generated titles, descriptions, sitemap and structured data per page, the redirects of an old site's addresses, the
+languages and their translations. It absorbs S-F18-17 Languages, S-F18-22 Redirects and S-F18-26 Search basics.
 
 ## Entry points
 
@@ -91,4 +94,5 @@ None.
 ---
 
 ⬅️ [S-F11-15 Reviews](../05-grow-the-shop/s-f11-15-reviews.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F11-17 Shop analytics report](../05-grow-the-shop/s-f11-17-shop-analytics-report.md)
+➡️ [S-F11-17 Shop analytics report](../05-grow-the-shop/s-f11-17-shop-analytics-report.md) ·
+➡️ [S-F11-33 Themes](s-f11-33-themes.md)

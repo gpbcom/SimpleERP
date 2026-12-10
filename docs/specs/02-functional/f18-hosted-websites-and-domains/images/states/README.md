@@ -7,78 +7,6 @@
 
 The Empty, Loading, Read-only and Offline state of each screen, light and dark (D457, D120).
 
-## s-f18-01-site-builder-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-empty-desktop, light](s-f18-01-site-builder-empty-desktop-light.png) | ![s-f18-01-site-builder-empty-desktop, dark](s-f18-01-site-builder-empty-desktop-dark.png) |
-
-## s-f18-01-site-builder-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-loading-desktop, light](s-f18-01-site-builder-loading-desktop-light.png) | ![s-f18-01-site-builder-loading-desktop, dark](s-f18-01-site-builder-loading-desktop-dark.png) |
-
-## s-f18-01-site-builder-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-read-only-desktop, light](s-f18-01-site-builder-read-only-desktop-light.png) | ![s-f18-01-site-builder-read-only-desktop, dark](s-f18-01-site-builder-read-only-desktop-dark.png) |
-
-## s-f18-01-site-builder-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-01-site-builder-offline-phone, light](s-f18-01-site-builder-offline-phone-light.png) | ![s-f18-01-site-builder-offline-phone, dark](s-f18-01-site-builder-offline-phone-dark.png) |
-
-## s-f18-02-identity-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-02-identity-empty-desktop, light](s-f18-02-identity-empty-desktop-light.png) | ![s-f18-02-identity-empty-desktop, dark](s-f18-02-identity-empty-desktop-dark.png) |
-
-## s-f18-02-identity-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-02-identity-loading-desktop, light](s-f18-02-identity-loading-desktop-light.png) | ![s-f18-02-identity-loading-desktop, dark](s-f18-02-identity-loading-desktop-dark.png) |
-
-## s-f18-02-identity-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-02-identity-read-only-desktop, light](s-f18-02-identity-read-only-desktop-light.png) | ![s-f18-02-identity-read-only-desktop, dark](s-f18-02-identity-read-only-desktop-dark.png) |
-
-## s-f18-02-identity-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-02-identity-offline-phone, light](s-f18-02-identity-offline-phone-light.png) | ![s-f18-02-identity-offline-phone, dark](s-f18-02-identity-offline-phone-dark.png) |
-
-## s-f18-03-pages-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-empty-desktop, light](s-f18-03-pages-empty-desktop-light.png) | ![s-f18-03-pages-empty-desktop, dark](s-f18-03-pages-empty-desktop-dark.png) |
-
-## s-f18-03-pages-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-loading-desktop, light](s-f18-03-pages-loading-desktop-light.png) | ![s-f18-03-pages-loading-desktop, dark](s-f18-03-pages-loading-desktop-dark.png) |
-
-## s-f18-03-pages-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-read-only-desktop, light](s-f18-03-pages-read-only-desktop-light.png) | ![s-f18-03-pages-read-only-desktop, dark](s-f18-03-pages-read-only-desktop-dark.png) |
-
-## s-f18-03-pages-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-03-pages-offline-phone, light](s-f18-03-pages-offline-phone-light.png) | ![s-f18-03-pages-offline-phone, dark](s-f18-03-pages-offline-phone-dark.png) |
-
 ## s-f18-04-contact-page-empty-desktop
 
 | Light | Dark |
@@ -102,78 +30,6 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 | Light | Dark |
 |---|---|
 | ![s-f18-04-contact-page-offline-phone, light](s-f18-04-contact-page-offline-phone-light.png) | ![s-f18-04-contact-page-offline-phone, dark](s-f18-04-contact-page-offline-phone-dark.png) |
-
-## s-f18-08-legal-pages-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-08-legal-pages-empty-desktop, light](s-f18-08-legal-pages-empty-desktop-light.png) | ![s-f18-08-legal-pages-empty-desktop, dark](s-f18-08-legal-pages-empty-desktop-dark.png) |
-
-## s-f18-08-legal-pages-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-08-legal-pages-loading-desktop, light](s-f18-08-legal-pages-loading-desktop-light.png) | ![s-f18-08-legal-pages-loading-desktop, dark](s-f18-08-legal-pages-loading-desktop-dark.png) |
-
-## s-f18-08-legal-pages-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-08-legal-pages-read-only-desktop, light](s-f18-08-legal-pages-read-only-desktop-light.png) | ![s-f18-08-legal-pages-read-only-desktop, dark](s-f18-08-legal-pages-read-only-desktop-dark.png) |
-
-## s-f18-08-legal-pages-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-08-legal-pages-offline-phone, light](s-f18-08-legal-pages-offline-phone-light.png) | ![s-f18-08-legal-pages-offline-phone, dark](s-f18-08-legal-pages-offline-phone-dark.png) |
-
-## s-f18-17-languages-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-empty-desktop, light](s-f18-17-languages-empty-desktop-light.png) | ![s-f18-17-languages-empty-desktop, dark](s-f18-17-languages-empty-desktop-dark.png) |
-
-## s-f18-17-languages-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-loading-desktop, light](s-f18-17-languages-loading-desktop-light.png) | ![s-f18-17-languages-loading-desktop, dark](s-f18-17-languages-loading-desktop-dark.png) |
-
-## s-f18-17-languages-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-read-only-desktop, light](s-f18-17-languages-read-only-desktop-light.png) | ![s-f18-17-languages-read-only-desktop, dark](s-f18-17-languages-read-only-desktop-dark.png) |
-
-## s-f18-17-languages-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-17-languages-offline-phone, light](s-f18-17-languages-offline-phone-light.png) | ![s-f18-17-languages-offline-phone, dark](s-f18-17-languages-offline-phone-dark.png) |
-
-## s-f18-19-shop-link-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-empty-desktop, light](s-f18-19-shop-link-empty-desktop-light.png) | ![s-f18-19-shop-link-empty-desktop, dark](s-f18-19-shop-link-empty-desktop-dark.png) |
-
-## s-f18-19-shop-link-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-loading-desktop, light](s-f18-19-shop-link-loading-desktop-light.png) | ![s-f18-19-shop-link-loading-desktop, dark](s-f18-19-shop-link-loading-desktop-dark.png) |
-
-## s-f18-19-shop-link-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-read-only-desktop, light](s-f18-19-shop-link-read-only-desktop-light.png) | ![s-f18-19-shop-link-read-only-desktop, dark](s-f18-19-shop-link-read-only-desktop-dark.png) |
-
-## s-f18-19-shop-link-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-19-shop-link-offline-phone, light](s-f18-19-shop-link-offline-phone-light.png) | ![s-f18-19-shop-link-offline-phone, dark](s-f18-19-shop-link-offline-phone-dark.png) |
 
 ## s-f18-24-form-protection-empty-desktop
 
@@ -367,30 +223,6 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f18-12-mail-records-offline-desktop, light](s-f18-12-mail-records-offline-desktop-light.png) | ![s-f18-12-mail-records-offline-desktop, dark](s-f18-12-mail-records-offline-desktop-dark.png) |
 
-## s-f18-22-redirects-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-empty-desktop, light](s-f18-22-redirects-empty-desktop-light.png) | ![s-f18-22-redirects-empty-desktop, dark](s-f18-22-redirects-empty-desktop-dark.png) |
-
-## s-f18-22-redirects-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-loading-desktop, light](s-f18-22-redirects-loading-desktop-light.png) | ![s-f18-22-redirects-loading-desktop, dark](s-f18-22-redirects-loading-desktop-dark.png) |
-
-## s-f18-22-redirects-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-read-only-desktop, light](s-f18-22-redirects-read-only-desktop-light.png) | ![s-f18-22-redirects-read-only-desktop, dark](s-f18-22-redirects-read-only-desktop-dark.png) |
-
-## s-f18-22-redirects-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-22-redirects-offline-phone, light](s-f18-22-redirects-offline-phone-light.png) | ![s-f18-22-redirects-offline-phone, dark](s-f18-22-redirects-offline-phone-dark.png) |
-
 ## s-f18-23-mailboxes-empty-desktop
 
 | Light | Dark |
@@ -583,30 +415,6 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f18-27-backups-offline-phone, light](s-f18-27-backups-offline-phone-light.png) | ![s-f18-27-backups-offline-phone, dark](s-f18-27-backups-offline-phone-dark.png) |
 
-## s-f18-21-blog-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-21-blog-empty-desktop, light](s-f18-21-blog-empty-desktop-light.png) | ![s-f18-21-blog-empty-desktop, dark](s-f18-21-blog-empty-desktop-dark.png) |
-
-## s-f18-21-blog-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-21-blog-loading-desktop, light](s-f18-21-blog-loading-desktop-light.png) | ![s-f18-21-blog-loading-desktop, dark](s-f18-21-blog-loading-desktop-dark.png) |
-
-## s-f18-21-blog-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-21-blog-read-only-desktop, light](s-f18-21-blog-read-only-desktop-light.png) | ![s-f18-21-blog-read-only-desktop, dark](s-f18-21-blog-read-only-desktop-dark.png) |
-
-## s-f18-21-blog-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-21-blog-offline-phone, light](s-f18-21-blog-offline-phone-light.png) | ![s-f18-21-blog-offline-phone, dark](s-f18-21-blog-offline-phone-dark.png) |
-
 ## s-f18-25-sector-templates-empty-desktop
 
 | Light | Dark |
@@ -630,30 +438,6 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 | Light | Dark |
 |---|---|
 | ![s-f18-25-sector-templates-offline-phone, light](s-f18-25-sector-templates-offline-phone-light.png) | ![s-f18-25-sector-templates-offline-phone, dark](s-f18-25-sector-templates-offline-phone-dark.png) |
-
-## s-f18-26-search-basics-empty-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-empty-desktop, light](s-f18-26-search-basics-empty-desktop-light.png) | ![s-f18-26-search-basics-empty-desktop, dark](s-f18-26-search-basics-empty-desktop-dark.png) |
-
-## s-f18-26-search-basics-loading-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-loading-desktop, light](s-f18-26-search-basics-loading-desktop-light.png) | ![s-f18-26-search-basics-loading-desktop, dark](s-f18-26-search-basics-loading-desktop-dark.png) |
-
-## s-f18-26-search-basics-read-only-desktop
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-read-only-desktop, light](s-f18-26-search-basics-read-only-desktop-light.png) | ![s-f18-26-search-basics-read-only-desktop, dark](s-f18-26-search-basics-read-only-desktop-dark.png) |
-
-## s-f18-26-search-basics-offline-phone
-
-| Light | Dark |
-|---|---|
-| ![s-f18-26-search-basics-offline-phone, light](s-f18-26-search-basics-offline-phone-light.png) | ![s-f18-26-search-basics-offline-phone, dark](s-f18-26-search-basics-offline-phone-dark.png) |
 
 ## Entity states by persona
 

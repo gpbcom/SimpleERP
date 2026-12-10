@@ -20,7 +20,7 @@ the call is one way of treating it.
 | topic | text | yes | at most 200 characters | - | Invoices do not post | no | no |
 | urgency | urgent, normal | yes | one of the two | normal | urgent | no | no |
 | language | language | yes | a supported language | - | French | no | no |
-| slot | date, time and length | yes | inside the plan's hours | - | 2026-11-14 14:30, 30 min | no | no |
+| slot | date, time and length | yes | inside the offer's hours | - | 2026-11-14 14:30, 30 min | no | no |
 | way | video, phone | yes | one of the two | video | video | no | no |
 | requested by | user | yes | an administrator of the company | - | Claire P. | yes | no |
 | engineer | hosting engineer | no | set at the confirmation | - | Mehdi K. | yes | no |
@@ -37,7 +37,7 @@ erDiagram
 ```
 
 - [E-F20-01 Support request](e-f20-01-support-request.md)
-- [E-F20-12 Support plan](e-f20-12-support-plan.md)
+- [E-F20-12 Hosted offer](e-f20-12-support-plan.md)
 - [E-F20-04 Diagnosis](e-f20-04-diagnosis.md)
 
 ## Lifecycle

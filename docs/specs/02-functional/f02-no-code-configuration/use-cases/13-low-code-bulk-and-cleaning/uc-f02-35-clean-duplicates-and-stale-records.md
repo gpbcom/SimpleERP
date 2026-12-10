@@ -177,4 +177,5 @@ None.
 
 ---
 
-⬅️ [UC-F2-34 Translate the screens in place](uc-f02-34-translate-the-screens-in-place.md) · ⬆️ [Up](README.md)
+⬅️ [UC-F2-34 Translate the screens in place](uc-f02-34-translate-the-screens-in-place.md) · ⬆️ [Up](README.md) ·
+➡️ [UC-F2-36 Add and open a file](../07-benchmark-additions/uc-f02-36-add-and-open-a-file.md)

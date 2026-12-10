@@ -62,6 +62,7 @@ Warehouses and rules set (UC-F7-13).
 
 - [E-F7-11 Stock count](../../data/e-f07-11-stock-count.md)
 - [E-F7-07 Location](../../data/e-f07-07-location.md)
+- [E-F7-29 Stock move](../../data/e-f07-29-stock-move.md): created, the correction of a counted difference
 
 ## Permissions
 

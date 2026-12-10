@@ -8,8 +8,8 @@
 
 ## Personas
 
-- - [U07 Administrator](../../../../01-users/personas/u07-administrator.md): the scripts of their company.
-- - [U11 IT provider administrator](../../../../01-users/personas/u11-provider-admin.md): the scripts of the client
+- [U07 Administrator](../../../../01-users/personas/u07-administrator.md): the scripts of their company.
+- [U11 IT provider administrator](../../../../01-users/personas/u11-provider-admin.md): the scripts of the client
   companies they support.
 
 ## Purpose

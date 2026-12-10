@@ -20,7 +20,7 @@ sources · ℹ️ context only · ⬜ not specified yet
 
 | ID | Criterion | SimpleERP | Odoo | ERPNext | Dolibarr | Ximi |
 |---|---|---|---|---|---|---|
-| A01 | Category and scope | 📐 Full ERP suite + meetings, social media, support agents, legal assistant, 16 sectors | ✅ All-in-one business suite, ~50 official apps (claim) | ✅ Open-source ERP (accounting, stock, manufacturing, CRM) on Frappe framework | ✅ Modular open-source ERP & CRM for SMEs, freelancers, associations | ✅ Vertical ERP for home services: SAP, SAAD, SSIAD, SPASAD, senior residences |
+| A01 | Category and scope | 📐 Full ERP suite + meetings, social media, support agents, legal assistant, 20 sectors | ✅ All-in-one business suite, ~50 official apps (claim) | ✅ Open-source ERP (accounting, stock, manufacturing, CRM) on Frappe framework | ✅ Modular open-source ERP & CRM for SMEs, freelancers, associations | ✅ Vertical ERP for home services: SAP, SAAD, SSIAD, SPASAD, senior residences |
 | A02 | Licence | 📐 AGPL-3.0, core and plugins, no paid edition | 🟡 Open core: Community LGPLv3; Enterprise under a proprietary licence | ✅ ERPNext GPL-3.0, "no paywalls"; Frappe framework MIT; Helpdesk AGPL-3.0 | ✅ GPL-3.0, fully open source | ❌ Proprietary SaaS |
 | A03 | Self-hosting possible | 📐 Fully self-hosted, AI included; no graphics card needed | ✅ Community self-hosted; Enterprise on-premise only on Custom plan 💰 | ✅ Free self-hosting with official install scripts | ✅ On-premise, VPS, Docker, Windows/Mac/Linux packages | ❌ Cloud-only offer (100% web, hosted in France) |
 | A04 | Managed cloud offer; where data is hosted | 📐 Managed hosting in the EU only (publisher); IT providers host too | ✅ Odoo Online; region choice (Europe…); backups replicated Europe+Canada, not restrictable | ✅ Frappe Cloud (AWS/OCI); Frankfurt (EU), London, Zurich listed | 💰 Partner DoliCloud, "hosted in Europe" | ✅ SaaS hosted in France on HDS-certified hosting |
@@ -94,7 +94,7 @@ sources · ℹ️ context only · ⬜ not specified yet
 | D23 | Helpdesk | 📐 Own customer service and outside helpdesks, every channel, knowledge base | 💰 Helpdesk Ent.; Odoo 20 AI similar-ticket answer suggestions | ✅ Frappe Helpdesk: email, telephony, knowledge base, SLA, portal | ✅ Ticket and knowledge-management modules, email collector | 🟡 Request/complaint tracking with assignment; no helpdesk |
 | D24 | AI support agents answering customers and resolving tickets in back offices | 📐 AI agents resolving requests end to end, intents automated once proven accurate | 💰 AI agent on Live Chat (generates leads); no back-office resolution | ❌ No AI support agent found | 🟡 v24 AI tools in ticket reply editor; no autonomous agent | ❌ Out of scope |
 | D25 | Legal | 📐 Legal assistant on country law and sector standards, proactive warnings | ❌ None found | ❌ None found | ❌ None found | ❌ Out of scope |
-| D26 | Sector editions offered | 📐 16 sector packs (SC01 to SC16) | ✅ ~100 industry packages (law firm, 3PL, cleaning…); no home care | ✅ Manufacturing, retail, education, healthcare, non-profit, services | 🔍 No sector editions found | ✅ Editions per structure (firm, association, network, franchise) and activity |
+| D26 | Sector editions offered | 📐 20 sector packs (SC01 to SC20) | ✅ ~100 industry packages (law firm, 3PL, cleaning…); no home care | ✅ Manufacturing, retail, education, healthcare, non-profit, services | 🔍 No sector editions found | ✅ Editions per structure (firm, association, network, franchise) and activity |
 
 ### 🏠 Home care
 

@@ -690,6 +690,30 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f06-28-warranty-claims-offline-phone, light](s-f06-28-warranty-claims-offline-phone-light.png) | ![s-f06-28-warranty-claims-offline-phone, dark](s-f06-28-warranty-claims-offline-phone-dark.png) |
 
+## s-f06-29-direct-debit-mandates-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-empty-desktop, light](s-f06-29-direct-debit-mandates-empty-desktop-light.png) | ![s-f06-29-direct-debit-mandates-empty-desktop, dark](s-f06-29-direct-debit-mandates-empty-desktop-dark.png) |
+
+## s-f06-29-direct-debit-mandates-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-loading-desktop, light](s-f06-29-direct-debit-mandates-loading-desktop-light.png) | ![s-f06-29-direct-debit-mandates-loading-desktop, dark](s-f06-29-direct-debit-mandates-loading-desktop-dark.png) |
+
+## s-f06-29-direct-debit-mandates-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-read-only-desktop, light](s-f06-29-direct-debit-mandates-read-only-desktop-light.png) | ![s-f06-29-direct-debit-mandates-read-only-desktop, dark](s-f06-29-direct-debit-mandates-read-only-desktop-dark.png) |
+
+## s-f06-29-direct-debit-mandates-offline-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f06-29-direct-debit-mandates-offline-phone, light](s-f06-29-direct-debit-mandates-offline-phone-light.png) | ![s-f06-29-direct-debit-mandates-offline-phone, dark](s-f06-29-direct-debit-mandates-offline-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

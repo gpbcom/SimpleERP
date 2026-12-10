@@ -53,7 +53,7 @@ See each use case.
 | [E-SC13-09 Direct sale](../data/e-sc13-09-direct-sale.md) | Active | 1 [S-SC13-10](../screens/04-sales-and-certification/s-sc13-10-direct-sales.md) | Direct sales |
 | [E-SC13-04 Lot](../data/e-sc13-04-lot.md) | Blocked, Refused | Shown elsewhere: [S-SC13-04 Harvests](../screens/01-crops/s-sc13-04-harvests.md) | Lots |
 | [E-SC13-10 Cooperative statement](../data/e-sc13-10-cooperative-statement.md) | Active | 2 [S-SC13-11](../screens/04-sales-and-certification/s-sc13-11-cooperative.md) | Cooperative statements |
-| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 | [E-SC13-11 Organic record](../data/e-sc13-11-organic-record.md) | Recorded | 3 [S-SC13-12](../screens/04-sales-and-certification/s-sc13-12-organic.md) | Organic records |
 | [E-F9-12 Qualification](../../../02-functional/f09-hr-and-projects/data/e-f09-12-certification.md) | To verify, Verified, Rejected, Expired | Shown elsewhere: [S-F9-35 Employee qualifications](../../../02-functional/f09-hr-and-projects/screens/13-keep-qualifications/s-f09-35-employee-qualifications.md) | Certifications |
 

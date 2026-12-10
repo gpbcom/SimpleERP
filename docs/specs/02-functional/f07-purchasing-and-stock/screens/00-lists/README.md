@@ -36,6 +36,10 @@ capability's menu entry; admin lists under Administration
 | Purchasing and stock › Emission factors | [S-F7-L20 Emission factors](s-f07-l20-emission-factors.md) | record list | U13, U05, U04 |
 | Purchasing and stock › Demand forecasts | [S-F7-L21 Demand forecasts](s-f07-l21-demand-forecasts.md) | record list | U04, U21, U02 |
 | Purchasing and stock › Delivery notes | [S-F7-L22 Delivery notes](s-f07-l22-delivery-notes.md) | record list | U15 |
+| Purchasing and stock › Warehouses | [S-F7-L28 Warehouses](s-f07-l28-warehouses.md) | record list | U07, U02, U15 |
+| Purchasing and stock › Stock moves | [S-F7-L29 Stock moves](s-f07-l29-stock-moves.md) | record list | U15, U02, U05 |
+| Purchasing and stock › Item categories | [S-F7-L30 Item categories](s-f07-l30-item-categories.md) | record list | U07, U02, U05 |
+| Purchasing and stock › Carriers | [S-F7-L31 Carriers](s-f07-l31-carriers.md) | record list | U07, U15, U02 |
 
 ## Contents
 
@@ -68,6 +72,10 @@ capability's menu entry; admin lists under Administration
 | 🗂️ | S-F7-L25 | [Packaging deposits](s-f07-l25-packaging-deposits.md) | ✅ |
 | 🗂️ | S-F7-L26 | [EDI messages](s-f07-l26-edi-messages.md) | ✅ |
 | 🗂️ | S-F7-L27 | [Slotting proposals](s-f07-l27-slotting-proposals.md) | ✅ |
+| 🗂️ | S-F7-L28 | [Warehouses](s-f07-l28-warehouses.md) | ✅ |
+| 🗂️ | S-F7-L29 | [Stock moves](s-f07-l29-stock-moves.md) | ✅ |
+| 🗂️ | S-F7-L30 | [Item categories](s-f07-l30-item-categories.md) | ✅ |
+| 🗂️ | S-F7-L31 | [Carriers](s-f07-l31-carriers.md) | ✅ |
 
 ---
 

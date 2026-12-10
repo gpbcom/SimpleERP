@@ -47,7 +47,8 @@ See each use case.
 | [E-F8-12 Filing partner](../data/e-f08-12-filing-partner.md) | Active | 1 [S-F8-07](../screens/04-tax-assets-and-analytics/s-f08-07-vat-returns.md) | Filing partners |
 | [E-F8-10 Fiscal period](../data/e-f08-10-fiscal-period.md) | Active | Shown elsewhere: [S-F8-01 Books setup](../screens/01-set-up-and-post/s-f08-01-books-setup.md) | Fiscal periods |
 | [E-F8-07 Fixed asset](../data/e-f08-07-fixed-asset.md) | Running, Disposed, Sold | 2 [S-F8-08](../screens/04-tax-assets-and-analytics/s-f08-08-fixed-assets.md) | Fixed assets |
-| [E-F8-30 Analytic plan](../data/e-f08-30-analytic-plan.md) | Active | 3 [S-F8-09](../screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md) | Analytic plans |
+| [E-F8-30 Analytic plan](../data/e-f08-30-analytic-plan.md) | Active, Archived | 3 [S-F8-09](../screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md) | Analytic plans |
+| [E-F8-47 Analytic account](../data/e-f08-47-analytic-account.md) | Active, Archived | 3 [S-F8-09](../screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md) | Analytic accounts |
 | [E-F8-08 Accounting budget](../data/e-f08-08-accounting-budget.md) | Active | 3 [S-F8-09](../screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md) | Accounting budgets |
 
 ## Errors

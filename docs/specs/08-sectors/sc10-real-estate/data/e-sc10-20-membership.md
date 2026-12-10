@@ -7,9 +7,14 @@
 
 ## Purpose
 
-A member's subscription to the coworking space: plan, monthly fee, room-hour credits and the hours used
-([D554](../../../06-decisions/sectors/d554-benchmark-gaps-sc10-real-estate.md)). It is not a lease
-([E-SC10-07 Lease](e-sc10-07-lease.md)): it has no rent index, no deposit return and no notice period beyond the plan's.
+A member's place in the coworking space: plan, room-hour credits and the hours used
+([D554](../../../06-decisions/sectors/d554-benchmark-gaps-sc10-real-estate.md)). Creating it creates a subscription
+contract ([E-F6-07](../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md)), which holds
+the monthly fee, the billing and the invoices
+([BR-F6-24](../../../02-functional/f06-customers-and-sales/business-rules/br-f06-24-a-sector-contract-that-bills-over-time-is-a-subscription-contract.md),
+[D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md)). The hours above the
+credit are sent to that contract as metered usage. It is not a lease ([E-SC10-07 Lease](e-sc10-07-lease.md)): it has no
+rent index, no deposit return and no notice period beyond the plan's.
 
 ## Fields
 
@@ -17,7 +22,7 @@ A member's subscription to the coworking space: plan, monthly fee, room-hour cre
 |---|---|---|---|---|---|---|---|
 | member | customer (E-F6-01) | yes | a customer of the company | - | Studio Nova | yes | no |
 | plan | choice | yes | a plan of the space | - | Flexible | no | no |
-| monthly fee | amount | yes | 0 or more | from the plan | 120.00 EUR | no | no |
+| subscription contract | subscription contract (E-F6-07) | yes | created with the membership | - | SUB-2026-0007 | no | no |
 | credit hours | number | yes | 0 or more | from the plan | 6 | no | no |
 | used hours | number | yes | 0 or more | 0 | 2 | no | no |
 | extra hours | number | yes | 0 or more | 0 | 1 | no | no |
@@ -31,11 +36,12 @@ A member's subscription to the coworking space: plan, monthly fee, room-hour cre
 ```mermaid
 erDiagram
   MEMBERSHIP }o--|| CUSTOMER : held by
-  MEMBERSHIP ||--o{ INVOICE : billed by
+  MEMBERSHIP ||--|| SUBSCRIPTION_CONTRACT : billed through
 ```
 
 - [E-SC10-02 Property listing](e-sc10-02-property-listing.md)
 - [E-F6-01](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
+- [E-F6-07 Subscription contract](../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md)
 - [E-F6-05 Invoice](../../../02-functional/f06-customers-and-sales/data/e-f06-05-invoice.md)
 
 ## Lifecycle
@@ -43,7 +49,7 @@ erDiagram
 ```mermaid
 stateDiagram-v2
   [*] --> Pending : the manager creates the membership, UC-SC10-24
-  Pending --> Active : the first fee is paid, UC-SC10-24
+  Pending --> Active : the first invoice of the contract is paid, UC-SC10-24
   Active --> Paused : the member pauses the plan, UC-SC10-24
   Paused --> Active : the plan resumes, UC-SC10-24
   Active --> Ended : the member leaves, UC-SC10-24

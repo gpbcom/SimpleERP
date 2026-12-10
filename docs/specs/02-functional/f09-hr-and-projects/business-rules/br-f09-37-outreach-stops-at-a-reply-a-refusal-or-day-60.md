@@ -47,7 +47,7 @@ expires after 7 days, so that a sequence ends for every prospect even when HR se
 - [E-F9-46 Outreach sequence](../data/e-f09-46-outreach-sequence.md)
 - [E-F9-47 Outreach message](../data/e-f09-47-outreach-message.md)
 - [E-F9-45 Prospect](../data/e-f09-45-prospect.md)
-- [E-F9-18 Project and task](../data/e-f09-18-project-and-task.md)
+- [E-F9-58 Project task](../data/e-f09-58-project-task.md)
 
 ## Exceptions
 

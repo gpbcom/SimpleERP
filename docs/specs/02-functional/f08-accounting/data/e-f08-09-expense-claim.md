@@ -27,13 +27,11 @@ As its use cases.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Draft : UC-F8-12
-  Draft --> Submitted : UC-F8-12
-  Submitted --> Approved : UC-F8-12
-  Approved --> Reimbursed : UC-F8-12
-  Draft --> Refused : UC-F8-12
-  Submitted --> Refused : UC-F8-12
-  Approved --> Refused : UC-F8-12
+  [*] --> Draft : the employee captures the receipt, UC-F8-12
+  Draft --> Submitted : the employee submits the claim, UC-F8-12
+  Submitted --> Approved : the manager approves, BR-F8-05
+  Submitted --> Refused : the manager refuses or the receipt is missing, BR-F8-05
+  Approved --> Reimbursed : accounting reimburses or posts the card spend, UC-F8-12
 ```
 
 ## Indexes and search

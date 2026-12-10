@@ -36,7 +36,7 @@ filter, total and act on many company stores at once
 | [count]   [chart: count by state]                                                                            |
 | [View: All v] [* Describe what you want to see...] [Filter] [Chart] [Export] [Ask about this list]           |
 | FACETS            | (chips)                                                  n of N results                  |
-| state             | [ ] DATABASE   STATE                                                                     |
+| state             | [ ] DATABASE   BUCKET   STATE                                                            |
 | Related records   |                                                                                          |
 | Counts, totals, facets and the chart use only the records you may see.                                       |
 +--------------------------------------------------------------------------------------------------------------+
@@ -47,6 +47,7 @@ filter, total and act on many company stores at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Database | database | link to the record | yes |
+| Bucket | bucket | text | yes |
 | State | state | badge: Active | yes |
 
 Secrets are never a column (VR-4).
@@ -61,7 +62,8 @@ Eligible for: None: these records are neither people who can be scheduled nor wo
 
 ## Related-record filters
 
-None: company stores link to no other record type in their fields.
+- Company stores of a chosen company, or of the companies that match a filter.
+- From the other side: the companies that have company stores, or none.
 
 ## KPI strip
 

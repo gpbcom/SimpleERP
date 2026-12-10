@@ -48,7 +48,7 @@ Lucas Martin     ?             ?                to set up    2026-09-01   [Enrol
 | Label | Data | Format | Editable | Required |
 |---|---|---|---|---|
 | Employee | E-F13-17 employee | name | no | yes |
-| Scheme | E-F13-17 scheme | name and insurer | yes | yes |
+| Scheme | E-F13-17 scheme, a link to E-F13-32 | name and insurer | yes | yes |
 | Status | E-F13-17 status | enrolled, exempted, ended | yes | yes |
 | Exemption reason | E-F13-17 exemption reason | list of the country pack | yes | if exempted |
 | Proof | E-F13-17 proof | file | yes (HR, payroll) | if exempted |

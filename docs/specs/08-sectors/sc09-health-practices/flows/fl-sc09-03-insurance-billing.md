@@ -50,7 +50,7 @@ See each use case.
 |---|---|---|---|
 | [E-SC09-01 Appointment](../data/e-sc09-01-appointment.md) | Booked, Confirmed, Cancelled, Done, No-show | Shown elsewhere: [S-SC09-01 Agenda](../screens/01-appointments/s-sc09-01-agenda.md) | Appointments |
 | [E-SC09-13 Certified module](../data/e-sc09-13-certified-module.md) | Approved | Shown elsewhere: [S-SC09-19 Certifications](../screens/06-compliance-and-certification/s-sc09-19-certifications.md) | Certified modules |
-| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Matched, Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Matched, Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 | [E-SC09-06 Insurer return](../data/e-sc09-06-insurer-return.md) | Matched | 2 [S-SC09-07](../screens/03-insurance-billing/s-sc09-07-returns.md) | Insurer returns |
 | [E-SC09-02 Patient](../data/e-sc09-02-patient.md) | Active | Shown elsewhere: [S-SC09-03 Patient file](../screens/02-patient-file-and-care/s-sc09-03-patient-file.md) | Patients |
 | [E-SC09-07 Patient invoice](../data/e-sc09-07-patient-invoice.md) | Active | 3 [S-SC09-08](../screens/03-insurance-billing/s-sc09-08-patient-billing.md) | Patient invoices |

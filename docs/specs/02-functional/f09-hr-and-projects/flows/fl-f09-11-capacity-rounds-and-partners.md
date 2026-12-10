@@ -50,7 +50,8 @@ flowchart TD
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F9-18 Project and task](../data/e-f09-18-project-and-task.md) | New, Planned | 1 [S-F9-26](../screens/11-capacity-rounds-and-partners/s-f09-26-capacity-planning.md); 3 [S-F9-28](../screens/11-capacity-rounds-and-partners/s-f09-28-customer-project-view.md); 4 [S-F9-29](../screens/11-capacity-rounds-and-partners/s-f09-29-subcontractors.md) | Project and tasks |
+| [E-F9-58 Project task](../data/e-f09-58-project-task.md) | Open, Closed | 1 [S-F9-26](../screens/11-capacity-rounds-and-partners/s-f09-26-capacity-planning.md) | Project tasks |
+| [E-F9-18 Project](../data/e-f09-18-project-and-task.md) | New, Planned | 1 [S-F9-26](../screens/11-capacity-rounds-and-partners/s-f09-26-capacity-planning.md); 3 [S-F9-28](../screens/11-capacity-rounds-and-partners/s-f09-28-customer-project-view.md); 4 [S-F9-29](../screens/11-capacity-rounds-and-partners/s-f09-29-subcontractors.md) | Project and tasks |
 | [E-F9-26 Round](../data/e-f09-26-round.md) | Draft, Published | 2 [S-F9-27](../screens/11-capacity-rounds-and-partners/s-f09-27-rounds.md) | Rounds |
 | [E-F13-03 Pay input](../../f13-payroll/data/e-f13-03-pay-input.md) | Open, Complete, Late, Closed | Shown elsewhere: [S-F13-03 Pay inputs](../../f13-payroll/screens/02-monthly-pay-run/s-f13-03-pay-inputs.md) | Pay inputs |
 | [E-F9-12 Qualification](../data/e-f09-12-certification.md) | To verify, Verified, Rejected, Expired | 2 [S-F9-27](../screens/11-capacity-rounds-and-partners/s-f09-27-rounds.md) | Certifications |

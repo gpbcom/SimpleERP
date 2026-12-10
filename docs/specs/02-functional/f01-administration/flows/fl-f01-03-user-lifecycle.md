@@ -28,7 +28,8 @@ flowchart TD
   C --> U
   U --> Q[Deactivate and hand over: UC-F1-05]
   Q --> Z[Deactivated]
-  Z --> RA[Reactivate] --> U
+  Z --> RA[Reactivate within the year] --> U
+  Z --> RD[One year later: nightly job reduces the account, BR-F1-37] --> Y[Reduced, read-only]
 ```
 
 ## Sequence diagram
@@ -52,7 +53,7 @@ See [UC-F1-03](../use-cases/03-user-lifecycle/uc-f01-03-invite-a-user.md#sequenc
 | [E-F1-06 Role](../data/e-f01-06-role.md) | Active | 5 [S-F1-05](../screens/03-user-lifecycle/s-f01-05-offboarding.md) | Roles |
 | [E-F1-02 Company site](../data/e-f01-02-company-site.md) | Open, Closed | 5 [S-F1-05](../screens/03-user-lifecycle/s-f01-05-offboarding.md) | Company sites |
 | [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md) | Active | Shown elsewhere: [S-F9-01 Employee](../../f09-hr-and-projects/screens/01-people/s-f09-01-employee.md) | Employee records |
-| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated | 1, 2, 3 [S-F1-03](../screens/03-user-lifecycle/s-f01-03-users.md); 4 [S-F1-04](../screens/03-user-lifecycle/s-f01-04-user-page.md); 5 [S-F1-05](../screens/03-user-lifecycle/s-f01-05-offboarding.md) | Users |
+| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated, Reduced | 1, 2, 3 [S-F1-03](../screens/03-user-lifecycle/s-f01-03-users.md); 4 [S-F1-04](../screens/03-user-lifecycle/s-f01-04-user-page.md); 5 [S-F1-05](../screens/03-user-lifecycle/s-f01-05-offboarding.md) | Users |
 | [E-F1-04 Invitation](../data/e-f01-04-invitation.md) | Sent, Accepted, Expired | 1, 2, 3 [S-F1-03](../screens/03-user-lifecycle/s-f01-03-users.md) | Invitations |
 
 ## Errors

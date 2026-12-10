@@ -37,6 +37,11 @@ capability's menu entry; admin lists under Administration
 | Online shop (plugin) › Pre-order and reservations | [S-F11-L21 Pre-order and reservations](s-f11-l21-pre-order-and-reservations.md) | record list | U09, U12 |
 | Online shop (plugin) › Punch-out sessions | [S-F11-L22 Punch-out sessions](s-f11-l22-punch-out-sessions.md) | record list | U09, U03 |
 | Online shop (plugin) › Store fulfilments | [S-F11-L23 Store fulfilments](s-f11-l23-store-fulfilments.md) | record list | U23, U15, U17 |
+| Online shop (plugin) › Themes | [S-F11-L28 Themes](s-f11-l28-themes.md) | record list | U12, U07 |
+| Online shop (plugin) › Theme blocks | [S-F11-L29 Theme blocks](s-f11-l29-theme-blocks.md) | record list | U12, U07 |
+| Online shop (plugin) › Menus | [S-F11-L30 Menus](s-f11-l30-menus.md) | record list | U12, U07 |
+| Online shop (plugin) › Redirects | [S-F11-L31 Redirects](s-f11-l31-redirects.md) | record list | U12, U07 |
+| Online shop (plugin) › Shop categories | [S-F11-L32 Shop categories](s-f11-l32-shop-categories.md) | record list | U12, U07 |
 
 ## Contents
 
@@ -69,6 +74,11 @@ capability's menu entry; admin lists under Administration
 | 🗂️ | S-F11-L25 | [Wishlists](s-f11-l25-wishlists.md) | ✅ |
 | 🗂️ | S-F11-L26 | [Gift cards](s-f11-l26-online-gift-cards.md) | ✅ |
 | 🗂️ | S-F11-L27 | [Country price lists](s-f11-l27-country-price-lists.md) | ✅ |
+| 🗂️ | S-F11-L28 | [Themes](s-f11-l28-themes.md) | ✅ |
+| 🗂️ | S-F11-L29 | [Theme blocks](s-f11-l29-theme-blocks.md) | ✅ |
+| 🗂️ | S-F11-L30 | [Menus](s-f11-l30-menus.md) | ✅ |
+| 🗂️ | S-F11-L31 | [Redirects](s-f11-l31-redirects.md) | ✅ |
+| 🗂️ | S-F11-L32 | [Shop categories](s-f11-l32-shop-categories.md) | ✅ |
 
 ---
 

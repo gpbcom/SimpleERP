@@ -8,9 +8,9 @@
 
 ## Summary
 
-A coworking space sells memberships (a desk, a flexible seat, a private office) with a monthly fee and credits of
-meeting-room hours. Members book rooms and desks on the phone; SimpleERP counts the credits used, bills the hours above
-the credits, and shows the manager the occupancy.
+A coworking space sells memberships (a desk, a flexible seat, a private office) with a subscription contract (monthly
+fee) and credits of meeting-room hours. Members book rooms and desks on the phone; SimpleERP counts the credits used,
+bills the hours above the credits, and shows the manager the occupancy.
 
 ## Personas
 
@@ -47,20 +47,24 @@ Dozens of bookings a day; one invoice per member per month.
 
 1. The property manager opens the coworking screen
    ([S-SC10-24](../../screens/07-short-stays-commercial-and-coworking/s-sc10-24-coworking.md)) and creates the
-   membership: member, plan, monthly fee, monthly credits and start date.
+   membership: member, plan, monthly credits and start date. SimpleERP creates its subscription contract
+   ([E-F6-07](../../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md)) with the plan's
+   monthly fee
+   ([BR-F6-24](../../../../02-functional/f06-customers-and-sales/business-rules/br-f06-24-a-sector-contract-that-bills-over-time-is-a-subscription-contract.md)).
 2. The member books a meeting room on the phone; the screen shows the free slots and the credits left.
 3. SimpleERP checks the booking against the credits
    ([BR-SC10-19](../../business-rules/br-sc10-19-rooms-are-booked-within-the-memberships-credits.md)) and takes the
    hours from them.
 4. When the credits are used up, the member may book more and agrees to pay the extra hours at the room's price.
-5. At the month end, SimpleERP issues the invoice with the fee and the extra hours
+5. At the month end, the contract bills the fee, and SimpleERP sends the extra hours to it as metered usage, on the
+   invoice
    [UC-F6-06](../../../../02-functional/f06-customers-and-sales/use-cases/03-invoice-and-get-paid/uc-f06-06-invoice-deposits-progress-and-final.md).
 6. The manager sees the occupancy of rooms and desks and the members who use few credits.
 
 ## Alternative flows
 
 - 3a. A booking is cancelled in time: the credits are returned; cancelled late, they are kept.
-- 1a. The member pauses the plan for a month: the membership is Paused and no fee is billed.
+- 1a. The member pauses the plan for a month: the membership and its contract are Paused and no fee is billed.
 - 5a. Unused credits at the month end: they expire or carry over as the plan says.
 
 ## Error flows

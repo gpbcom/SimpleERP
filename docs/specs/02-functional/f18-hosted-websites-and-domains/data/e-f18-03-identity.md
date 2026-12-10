@@ -3,49 +3,48 @@
 
 # 🗃️ E-F18-03 Identity
 
-**Status:** ✅ specified
+**Status:** ✅ merged into E-F11-28 Theme (D599)
 
 ## Purpose
 
-Logo, colours, fonts, tone.
+Merged into [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The logo, colours, fonts and tone are the fields of the theme of F11, with the contrast rule (BR-F11-30). The blocks a
+page may use are the blocks of the theme ([E-F11-29](../../f11-online-shop/data/e-f11-29-theme-block.md)).
 
 ## Fields
 
-| Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
-|---|---|---|---|---|---|---|---|
-| logo, colours, fonts, tone | records | yes | BR-F18-06 | - | logo.svg, #0B5, Inter, friendly | no | no |
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Relations
 
-As its use cases.
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> Active : UC-F18-02
-```
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Indexes and search
 
-By number, date, partner.
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Retention
 
-Kept for the period of its kind of record in the country pack (D293), or else its kind's default in the
-[retention schedule](../../../05-non-functional/data-retention.md).
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Audit
 
-Every change.
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Import and export
 
-CSV, FEC where relevant.
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Used by
 
-- [UC-F18-02](../use-cases/01-build-the-site/uc-f18-02-apply-the-visual-identity.md)
+As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Open questions
 

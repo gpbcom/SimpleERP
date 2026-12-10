@@ -8,7 +8,7 @@
 
 ## Personas
 
-- - [U07 Administrator](../../../../01-users/personas/u07-administrator.md): the rules of their company.
+- [U07 Administrator](../../../../01-users/personas/u07-administrator.md): the rules of their company.
 
 ## Purpose
 

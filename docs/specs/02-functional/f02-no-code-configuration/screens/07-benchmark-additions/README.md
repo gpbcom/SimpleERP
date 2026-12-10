@@ -16,3 +16,5 @@ The screens of this flow.
 | 🖥️ | S-F2-14 | [Signature requests](s-f02-14-signature-requests.md) | ✅ |
 | 🖥️ | S-F2-15 | [Build assistant](s-f02-15-build-assistant.md) | ✅ |
 | 🖥️ | S-F2-16 | [Sandbox](s-f02-16-sandbox.md) | ✅ |
+| 🖥️ | S-F2-36 | [Bin](s-f02-36-bin.md) | ✅ |
+| 🖥️ | S-F2-37 | [File settings](s-f02-37-file-settings.md) | ✅ |

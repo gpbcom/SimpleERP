@@ -110,7 +110,7 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f20-l11-assistant-policies-u48-hosting-engineer-desktop, light](s-f20-l11-assistant-policies-u48-hosting-engineer-desktop-light.png) | ![s-f20-l11-assistant-policies-u48-hosting-engineer-desktop, dark](s-f20-l11-assistant-policies-u48-hosting-engineer-desktop-dark.png) |
 | ![s-f20-l11-assistant-policies-u48-hosting-engineer-phone, light](s-f20-l11-assistant-policies-u48-hosting-engineer-phone-light.png) | ![s-f20-l11-assistant-policies-u48-hosting-engineer-phone, dark](s-f20-l11-assistant-policies-u48-hosting-engineer-phone-dark.png) |
 
-## S-F20-L12 Support plans
+## S-F20-L12 Hosted offers
 
 | Light | Dark |
 |---|---|

@@ -7,7 +7,9 @@
 
 ## Purpose
 
-A hosted customer's vote on a public request.
+A hosted customer's vote on a public request. Reading the requests needs no account, but a vote is cast by a signed-in
+owner or administrator
+([BR-F25-31](../business-rules/br-f25-31-reading-is-public-voting-and-following-need-an-account.md)).
 
 ## Fields
 

@@ -42,6 +42,54 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-01-books-setup-e-f08-10-fiscal-period-active-desktop, light](s-f08-01-books-setup-e-f08-10-fiscal-period-active-desktop-light.png) | ![s-f08-01-books-setup-e-f08-10-fiscal-period-active-desktop, dark](s-f08-01-books-setup-e-f08-10-fiscal-period-active-desktop-dark.png) |
 
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-phone, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-phone-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-phone, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-phone-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-phone, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-phone-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-phone, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-phone-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-phone, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-phone-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-phone, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-phone-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-phone, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-phone-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-phone, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

@@ -4,87 +4,55 @@
 
 # 🖥️ S-F18-19 Shop link
 
-**Status:** ✅ specified
+**Status:** ✅ merged into S-F11-01 Website editor (D599)
 
 ## Personas
 
-- [U12 Marketing](../../../../01-users/personas/u12-marketing.md)
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Purpose
 
-Connect the online shop.
+Merged into [S-F11-01 Website editor](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md)
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The shop link in a menu is a menu entry of the website editor.
 
 ## Entry points
 
-Hosted websites and domains in the menu; the AI assistant (BR-F3-34).
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Wireframe
 
-See the images in the flow page (D120).
-
-**Example images** (as drawn in its flow, light and dark, D120):
-
-| Shows | Device | Light | Dark |
-|---|---|---|---|
-| FL-F18-01 step 7, U12 | desktop | ![FL-F18-01 step 7, U12, light](../../images/01-build-the-site/u12-marketing/7-shop-desktop-light.png) | ![FL-F18-01 step 7, U12, dark](../../images/01-build-the-site/u12-marketing/7-shop-desktop-dark.png) |
-| FL-F18-01 step 7, U12 | phone | ![FL-F18-01 step 7, U12, light](../../images/01-build-the-site/u12-marketing/7-shop-phone-light.png) | ![FL-F18-01 step 7, U12, dark](../../images/01-build-the-site/u12-marketing/7-shop-phone-dark.png) |
-| Empty | desktop | ![Empty, light](../../images/states/s-f18-19-shop-link-empty-desktop-light.png) | ![Empty, dark](../../images/states/s-f18-19-shop-link-empty-desktop-dark.png) |
-| Loading | desktop | ![Loading, light](../../images/states/s-f18-19-shop-link-loading-desktop-light.png) | ![Loading, dark](../../images/states/s-f18-19-shop-link-loading-desktop-dark.png) |
-| Read-only | desktop | ![Read-only, light](../../images/states/s-f18-19-shop-link-read-only-desktop-light.png) | ![Read-only, dark](../../images/states/s-f18-19-shop-link-read-only-desktop-dark.png) |
-| Offline | phone | ![Offline, light](../../images/states/s-f18-19-shop-link-offline-phone-light.png) | ![Offline, dark](../../images/states/s-f18-19-shop-link-offline-phone-dark.png) |
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Fields and columns
 
-As its entities.
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Actions
 
-As its use case's main flow.
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## States
 
-- Normal: the shop link and its place in the menu.
-- Empty: "No shop": F11 is not on.
-- Loading: the frame and titles show at once with placeholder rows for the link; within 1 second (D408) the data
-  replaces them, and a longer load shows a progress line saying what loads.
-- Error: the error message pattern (D122).
-- Read-only: the shop itself is managed in F11.
-- Offline: not available offline: set online. D38 keeps only today's schedule, time and intervention records offline. A
-  banner says the connection is lost; what is on screen stays visible, every action is disabled and nothing is queued
-  until the connection is back.
-
-Shown entities (VD-15): [E-F18-02 Page](../../data/e-f18-02-page.md).
-
-Entity states shown (VD-15):
-
-| Entity | State | What changes | Personas | Images |
-|---|---|---|---|---|
-| E-F18-02 Page | Published | Badge "Published"; a new record starts here; next: Live (UC-F18-08); fields editable within the role | U12 | `u12-marketing/s-f18-19-shop-link-e-f18-02-page-published-{desktop,phone}-{light,dark}.png` |
-| E-F18-02 Page | Live | Badge "Live"; next: Held (UC-F18-25); fields editable within the role | U12 | `u12-marketing/s-f18-19-shop-link-e-f18-02-page-live-{desktop,phone}-{light,dark}.png` |
-| E-F18-02 Page | Held | Badge "Held"; next: Live (UC-F18-08); fields editable within the role | U12 | `u12-marketing/s-f18-19-shop-link-e-f18-02-page-held-{desktop,phone}-{light,dark}.png` |
-
-State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
-list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each
-entity's Lifecycle (step 36j): the badge is the state's name, the next states are its transitions, and a final state is
-read-only.
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Responsive behaviour
 
-Desktop; approvals and receipts also on the phone.
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Accessibility
 
-Labelled controls; amounts and states as text.
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Components
 
-- [C-03 Data table](../../../../04-ux/design-system/components/c-03-data-table.md)
-- [C-02 Form field](../../../../04-ux/design-system/components/c-02-form-field.md)
-- [C-10 Empty state](../../../../04-ux/design-system/components/c-10-empty-state.md)
+As [S-F11-01](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md).
 
 ## Shown in
 
-- [FL-F18-01 Build the site](../../flows/fl-f18-01-build-the-site.md)
+- [S-F11-01 Website editor](../../../f11-online-shop/screens/01-build-the-shop/s-f11-01-website-editor.md)
 
 ## Open questions
 

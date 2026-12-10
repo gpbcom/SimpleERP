@@ -4,40 +4,38 @@
 
 # 📏 BR-F18-01 Sites follow the country pack
 
-**Status:** ✅ specified
+**Status:** ✅ merged into BR-F11-01 The shop follows the country pack (D599)
 
 ## Statement
 
-Every legal page and limit of a site (legal notices, cookie consent, accessibility, job offers, candidates' data, domain
-eligibility, marketing consent) comes from the country pack; in France:
-[CR-FR-069 Website legal notices](../../../10-country-packs/france/consumer/cr-fr-069-website-legal-notices.md),
-[CR-FR-070 Consent before cookies and trackers](../../../10-country-packs/france/data-protection/cr-fr-070-cookie-consent.md),
-[CR-FR-072 Accessible online shops](../../../10-country-packs/france/consumer/cr-fr-072-web-accessibility-eaa.md),
-[CR-FR-194 Rules for job offers](../../../10-country-packs/france/labour/cr-fr-194-job-offer-rules.md),
-[CR-FR-195 Candidates' personal data](../../../10-country-packs/france/data-protection/cr-fr-195-candidate-data.md),
-[CR-FR-197 Who may hold a .fr domain](../../../10-country-packs/france/digital/cr-fr-197-fr-domain-eligibility.md).
+Merged into [BR-F11-01 The shop follows the country
+pack](../../f11-online-shop/business-rules/br-f11-01-shop-follows-the-country-pack.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The legal pages and limits of a site, accessibility, job offers, candidates' data, domain eligibility and marketing
+consent come from the country pack, as the rule of F11 now says for every website.
 
 ## Why
 
-See [D385](../../../06-decisions/f18-hosted-websites-and-domains/d385-hosted-websites-coverage.md).
+As [BR-F11-01](../../f11-online-shop/business-rules/br-f11-01-shop-follows-the-country-pack.md).
 
 ## Examples
 
-| Case | Result |
-|---|---|
-| Legal notices missing | Publication blocked |
+As [BR-F11-01](../../f11-online-shop/business-rules/br-f11-01-shop-follows-the-country-pack.md).
 
 ## Applies to
 
-Every F18 use case concerned.
+- [BR-F11-01 The shop follows the country
+  pack](../../f11-online-shop/business-rules/br-f11-01-shop-follows-the-country-pack.md)
 
 ## Exceptions
 
-None.
+As [BR-F11-01](../../f11-online-shop/business-rules/br-f11-01-shop-follows-the-country-pack.md).
 
 ## Configurable
 
-No.
+As [BR-F11-01](../../f11-online-shop/business-rules/br-f11-01-shop-follows-the-country-pack.md).
 
 ## Open questions
 

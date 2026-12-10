@@ -36,6 +36,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f07-12-supplier-portal-e-f07-03-purchase-order-billed-phone, light](s-f07-12-supplier-portal-e-f07-03-purchase-order-billed-phone-light.png) | ![s-f07-12-supplier-portal-e-f07-03-purchase-order-billed-phone, dark](s-f07-12-supplier-portal-e-f07-03-purchase-order-billed-phone-dark.png) |
 
+## s-f07-12-supplier-portal-e-f07-03-purchase-order-cancelled-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f07-12-supplier-portal-e-f07-03-purchase-order-cancelled-phone, light](s-f07-12-supplier-portal-e-f07-03-purchase-order-cancelled-phone-light.png) | ![s-f07-12-supplier-portal-e-f07-03-purchase-order-cancelled-phone, dark](s-f07-12-supplier-portal-e-f07-03-purchase-order-cancelled-phone-dark.png) |
+
+## s-f07-12-supplier-portal-e-f07-03-purchase-order-partly-received-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f07-12-supplier-portal-e-f07-03-purchase-order-partly-received-phone, light](s-f07-12-supplier-portal-e-f07-03-purchase-order-partly-received-phone-light.png) | ![s-f07-12-supplier-portal-e-f07-03-purchase-order-partly-received-phone, dark](s-f07-12-supplier-portal-e-f07-03-purchase-order-partly-received-phone-dark.png) |
+
 ## s-f07-14-tenders-e-f07-13-call-for-tenders-recorded-phone
 
 | Light | Dark |

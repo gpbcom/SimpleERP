@@ -48,7 +48,7 @@ flowchart TD
 | [E-F10-19 Clienteling profile](../data/e-f10-19-clienteling-profile.md) | Active | 1 [S-F10-24](../screens/10-clienteling-transfers-and-tax-free/s-f10-24-clienteling.md) | Clienteling profiles |
 | [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) | Active | Shown elsewhere: [S-F7-21 Stock levels](../../f07-purchasing-and-stock/screens/03-replenish/s-f07-21-stock-levels.md) | Items |
 | [E-F1-02 Company site](../../f01-administration/data/e-f01-02-company-site.md) | Open | Shown elsewhere: [S-F1-02 Sites](../../f01-administration/screens/02-manage-sites/s-f01-02-sites.md) | Company sites |
-| [E-F7-04 Transfer](../../f07-purchasing-and-stock/data/e-f07-04-transfer.md) | Sent, Received, Lost | 2, 3 [S-F10-25](../screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
+| [E-F7-04 Transfer](../../f07-purchasing-and-stock/data/e-f07-04-transfer.md) | In transit, Done, Lost | 2, 3 [S-F10-25](../screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
 | [E-F10-03 Point of sale order](../data/e-f10-03-point-of-sale-order.md) | Draft, Paid, Invoiced, Refunded | 2, 3 [S-F10-25](../screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Point of sale orders |
 | [E-F10-20 Tax-free form](../data/e-f10-20-tax-free-form.md) | Issued, Validated, Refunded, Expired | 4 [S-F10-26](../screens/10-clienteling-transfers-and-tax-free/s-f10-26-tax-free.md) | Tax-free forms |
 

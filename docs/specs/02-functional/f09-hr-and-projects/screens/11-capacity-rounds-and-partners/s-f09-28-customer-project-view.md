@@ -44,7 +44,7 @@ The customer portal › Projects.
 
 | Label | Data | Editable |
 |---|---|---|
-| Progress, milestones, shared tasks | E-F9-18 | validation |
+| Progress, milestones, shared tasks | E-F9-18, E-F9-58 | validation |
 
 ## Actions
 
@@ -63,14 +63,17 @@ The customer portal › Projects.
 - Offline: Not available offline: a portal page served live
   ([D407](../../../../06-decisions/technical/d407-front-end.md)).
 
-Shown entities (VD-15): [E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md).
+Shown entities (VD-15): [E-F9-18 Project](../../data/e-f09-18-project-and-task.md),
+[E-F9-58 Project task](../../data/e-f09-58-project-task.md).
 
 Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F9-18 Project and task | New | Badge "New"; a new record starts here; next: Planned (UC-F9-18); fields editable within the role | U09 | `u09-customer/s-f09-28-customer-project-view-e-f09-18-project-and-task-new-phone-{light,dark}.png` |
-| E-F9-18 Project and task | Planned | Badge "Planned"; next: Active (UC-F9-31); fields editable within the role | U09 | `u09-customer/s-f09-28-customer-project-view-e-f09-18-project-and-task-planned-phone-{light,dark}.png` |
+| E-F9-18 Project | New | Badge "New"; a new record starts here; next: Planned (UC-F9-18); fields editable within the role | U09 | `u09-customer/s-f09-28-customer-project-view-e-f09-18-project-and-task-new-phone-{light,dark}.png` |
+| E-F9-18 Project | Planned | Badge "Planned"; next: Active (UC-F9-31); fields editable within the role | U09 | `u09-customer/s-f09-28-customer-project-view-e-f09-18-project-and-task-planned-phone-{light,dark}.png` |
+| E-F9-58 Project task | Open | Badge "Open"; its step counts as open; next: Closed when moved to a step that counts as done (UC-F9-17); fields editable within the role | U09 | `u09-customer/s-f09-28-customer-project-view-e-f09-58-project-task-open-phone-{light,dark}.png` |
+| E-F9-58 Project task | Closed | Badge "Closed"; its step counts as done; next: Open when moved back (UC-F9-17); fields editable within the role | U09 | `u09-customer/s-f09-28-customer-project-view-e-f09-58-project-task-closed-phone-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

@@ -40,4 +40,4 @@ None.
 ---
 
 ⬅️ [BR-F20-09 The customer knows it is an AI](br-f20-09-ai-disclosed.md) · ⬆️ [Up](README.md) ·
-➡️ [BR-F20-11 Response times per support plan](br-f20-11-response-times-per-plan.md)
+➡️ [BR-F20-11 Response times of the hosted offer](br-f20-11-response-times-per-plan.md)

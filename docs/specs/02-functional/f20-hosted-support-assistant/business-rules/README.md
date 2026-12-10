@@ -21,7 +21,7 @@ One file per rule.
 | 📏 | BR-F20-08 | [Escalate when unsure](br-f20-08-escalate-when-unsure.md) | ✅ |
 | 📏 | BR-F20-09 | [The customer knows it is an AI](br-f20-09-ai-disclosed.md) | ✅ |
 | 📏 | BR-F20-10 | [Breaches handled by the book](br-f20-10-breaches-handled-by-the-book.md) | ✅ |
-| 📏 | BR-F20-11 | [Response times per support plan](br-f20-11-response-times-per-plan.md) | ✅ |
+| 📏 | BR-F20-11 | [Response times of the hosted offer](br-f20-11-response-times-per-plan.md) | ✅ |
 | 📏 | BR-F20-12 | [Conversations kept and exportable](br-f20-12-conversations-kept-and-exportable.md) | ✅ |
 | 📏 | BR-F20-13 | [Health data out of the models' reach](br-f20-13-health-data-out-of-reach.md) | ✅ |
 | 📏 | BR-F20-14 | [Maintenance announced ahead](br-f20-14-maintenance-announced-ahead.md) | ✅ |
@@ -30,10 +30,11 @@ One file per rule.
 | 📏 | BR-F20-17 | [Service credits for missed targets](br-f20-17-service-credits-for-missed-targets.md) | ✅ |
 | 📏 | BR-F20-18 | [Support in French or English](br-f20-18-support-in-french-or-english.md) | ✅ |
 | 📏 | BR-F20-19 | [NIS2 facts on time](br-f20-19-nis2-facts-on-time.md) | ✅ |
-| 📏 | BR-F20-20 | [Calls follow the plan's times](br-f20-20-calls-follow-the-plans-times.md) | ✅ |
+| 📏 | BR-F20-20 | [Calls follow the offer's times](br-f20-20-calls-follow-the-plans-times.md) | ✅ |
 | 📏 | BR-F20-21 | [Access ends at its time limit and is audited](br-f20-21-access-ends-at-its-time-limit-and-is-audited.md) | ✅ |
 | 📏 | BR-F20-22 | [Reports contain no personal data](br-f20-22-reports-contain-no-personal-data.md) | ✅ |
 | 📏 | BR-F20-23 | [Service times are the same in every supported language](br-f20-23-service-times-are-the-same-in-every-supported-language.md) | ✅ |
+| 📏 | BR-F20-24 | [A new version of the offer applies after its notice](br-f20-24-a-new-version-of-the-offer-applies-after-its-notice.md) | ✅ |
 
 ---
 

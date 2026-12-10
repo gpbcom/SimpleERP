@@ -39,9 +39,9 @@ capability's menu entry; admin lists under Administration
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 🗂️ | S-F18-L01 | [Hosted websites](s-f18-l01-hosted-websites.md) | ✅ |
-| 🗂️ | S-F18-L02 | [Pages](s-f18-l02-pages.md) | ✅ |
-| 🗂️ | S-F18-L03 | [Identities](s-f18-l03-identities.md) | ✅ |
+| 🗂️ | S-F18-L01 | [Hosted websites](s-f18-l01-hosted-websites.md) | ✅ merged into S-F11-L01 (D599) |
+| 🗂️ | S-F18-L02 | [Pages](s-f18-l02-pages.md) | ✅ merged into S-F11-L02 (D599) |
+| 🗂️ | S-F18-L03 | [Identities](s-f18-l03-identities.md) | ✅ merged into S-F11-L28 (D599) |
 | 🗂️ | S-F18-L04 | [Contact messages](s-f18-l04-contact-messages.md) | ✅ |
 | 🗂️ | S-F18-L05 | [Job postings](s-f18-l05-job-postings.md) | ✅ |
 | 🗂️ | S-F18-L06 | [Applications](s-f18-l06-applications.md) | ✅ |
@@ -51,12 +51,12 @@ capability's menu entry; admin lists under Administration
 | 🗂️ | S-F18-L10 | [Publication check reports](s-f18-l10-publication-check-reports.md) | ✅ |
 | 🗂️ | S-F18-L11 | [Audience figures](s-f18-l11-audience-figures.md) | ✅ |
 | 🗂️ | S-F18-L12 | [Uptime events](s-f18-l12-uptime-events.md) | ✅ |
-| 🗂️ | S-F18-L13 | [Blog articles](s-f18-l13-blog-articles.md) | ✅ |
-| 🗂️ | S-F18-L14 | [Redirects](s-f18-l14-redirects.md) | ✅ |
+| 🗂️ | S-F18-L13 | [Blog articles](s-f18-l13-blog-articles.md) | ✅ merged into S-F11-L02 (D599) |
+| 🗂️ | S-F18-L14 | [Redirects](s-f18-l14-redirects.md) | ✅ merged into S-F11-L31 (D599) |
 | 🗂️ | S-F18-L15 | [Mailboxes](s-f18-l15-mailboxes.md) | ✅ |
 | 🗂️ | S-F18-L16 | [Spam holds](s-f18-l16-spam-holds.md) | ✅ |
 | 🗂️ | S-F18-L17 | [Sector templates](s-f18-l17-sector-templates.md) | ✅ |
-| 🗂️ | S-F18-L18 | [Search settings](s-f18-l18-search-settings.md) | ✅ |
+| 🗂️ | S-F18-L18 | [Search settings](s-f18-l18-search-settings.md) | ✅ merged into S-F11-L01 (D599) |
 | 🗂️ | S-F18-L19 | [Site backups](s-f18-l19-site-backups.md) | ✅ |
 | 🗂️ | S-F18-L20 | [Page tests](s-f18-l20-page-tests.md) | ✅ |
 | 🗂️ | S-F18-L21 | [Visits](s-f18-l21-visits.md) | ✅ |

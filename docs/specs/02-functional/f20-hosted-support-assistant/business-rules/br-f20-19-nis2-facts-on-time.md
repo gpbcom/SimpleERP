@@ -49,4 +49,4 @@ None.
 ---
 
 ⬅️ [BR-F20-18 Support in French or English](br-f20-18-support-in-french-or-english.md) · ⬆️ [Up](README.md) ·
-➡️ [BR-F20-20 Calls follow the plan's times](br-f20-20-calls-follow-the-plans-times.md)
+➡️ [BR-F20-20 Calls follow the offer's times](br-f20-20-calls-follow-the-plans-times.md)

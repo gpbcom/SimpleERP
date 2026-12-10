@@ -27,6 +27,9 @@ email templates, and workflows. See [D94](../../06-decisions/f02-no-code-configu
   ([D97](../../06-decisions/f02-no-code-configuration/d97-draft-preview-publish.md)).
 - **Benchmark additions (D300):** live spreadsheets and dashboards, a documents workspace, e-signature requests,
   building with plain language, a sandbox copy of the company.
+- **Files ([D597](../../06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md)):** every file is in the S3
+  bucket of its company and opens by a short-lived link; 100 MB for a document and 5 GB for media, sent in parts; every
+  file is scanned before anyone opens it; a deleted document stays 30 days in a bin; the administrator sets the limits.
 - **Gaps and improvements round ([D459](../../06-decisions/f02-no-code-configuration/d459-f02-gaps-and-improvements.md),
   2026-11-12):** kanban, calendar, map, Gantt and timeline views; the shared booking engine (any record type can be
   booked, [D457](../../06-decisions/sectors/d457-gaps-and-improvements-round.md)); portals for any record type and

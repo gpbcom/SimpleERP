@@ -5,33 +5,6 @@
 
 Each aggregated list view, for every persona that can open it, on a desktop and a phone, light and dark (D490, D120).
 
-## S-F18-L01 Hosted websites
-
-| Light | Dark |
-|---|---|
-| ![s-f18-l01-hosted-websites-u13-owner-desktop, light](s-f18-l01-hosted-websites-u13-owner-desktop-light.png) | ![s-f18-l01-hosted-websites-u13-owner-desktop, dark](s-f18-l01-hosted-websites-u13-owner-desktop-dark.png) |
-| ![s-f18-l01-hosted-websites-u13-owner-phone, light](s-f18-l01-hosted-websites-u13-owner-phone-light.png) | ![s-f18-l01-hosted-websites-u13-owner-phone, dark](s-f18-l01-hosted-websites-u13-owner-phone-dark.png) |
-| ![s-f18-l01-hosted-websites-u12-marketing-desktop, light](s-f18-l01-hosted-websites-u12-marketing-desktop-light.png) | ![s-f18-l01-hosted-websites-u12-marketing-desktop, dark](s-f18-l01-hosted-websites-u12-marketing-desktop-dark.png) |
-| ![s-f18-l01-hosted-websites-u12-marketing-phone, light](s-f18-l01-hosted-websites-u12-marketing-phone-light.png) | ![s-f18-l01-hosted-websites-u12-marketing-phone, dark](s-f18-l01-hosted-websites-u12-marketing-phone-dark.png) |
-
-## S-F18-L02 Pages
-
-| Light | Dark |
-|---|---|
-| ![s-f18-l02-pages-u12-marketing-desktop, light](s-f18-l02-pages-u12-marketing-desktop-light.png) | ![s-f18-l02-pages-u12-marketing-desktop, dark](s-f18-l02-pages-u12-marketing-desktop-dark.png) |
-| ![s-f18-l02-pages-u12-marketing-phone, light](s-f18-l02-pages-u12-marketing-phone-light.png) | ![s-f18-l02-pages-u12-marketing-phone, dark](s-f18-l02-pages-u12-marketing-phone-dark.png) |
-| ![s-f18-l02-pages-u13-owner-desktop, light](s-f18-l02-pages-u13-owner-desktop-light.png) | ![s-f18-l02-pages-u13-owner-desktop, dark](s-f18-l02-pages-u13-owner-desktop-dark.png) |
-| ![s-f18-l02-pages-u13-owner-phone, light](s-f18-l02-pages-u13-owner-phone-light.png) | ![s-f18-l02-pages-u13-owner-phone, dark](s-f18-l02-pages-u13-owner-phone-dark.png) |
-| ![s-f18-l02-pages-u09-customer-desktop, light](s-f18-l02-pages-u09-customer-desktop-light.png) | ![s-f18-l02-pages-u09-customer-desktop, dark](s-f18-l02-pages-u09-customer-desktop-dark.png) |
-| ![s-f18-l02-pages-u09-customer-phone, light](s-f18-l02-pages-u09-customer-phone-light.png) | ![s-f18-l02-pages-u09-customer-phone, dark](s-f18-l02-pages-u09-customer-phone-dark.png) |
-
-## S-F18-L03 Identities
-
-| Light | Dark |
-|---|---|
-| ![s-f18-l03-identities-u12-marketing-desktop, light](s-f18-l03-identities-u12-marketing-desktop-light.png) | ![s-f18-l03-identities-u12-marketing-desktop, dark](s-f18-l03-identities-u12-marketing-desktop-dark.png) |
-| ![s-f18-l03-identities-u12-marketing-phone, light](s-f18-l03-identities-u12-marketing-phone-light.png) | ![s-f18-l03-identities-u12-marketing-phone, dark](s-f18-l03-identities-u12-marketing-phone-dark.png) |
-
 ## S-F18-L04 Contact messages
 
 | Light | Dark |
@@ -111,22 +84,6 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f18-l12-uptime-events-u07-administrator-desktop, light](s-f18-l12-uptime-events-u07-administrator-desktop-light.png) | ![s-f18-l12-uptime-events-u07-administrator-desktop, dark](s-f18-l12-uptime-events-u07-administrator-desktop-dark.png) |
 | ![s-f18-l12-uptime-events-u07-administrator-phone, light](s-f18-l12-uptime-events-u07-administrator-phone-light.png) | ![s-f18-l12-uptime-events-u07-administrator-phone, dark](s-f18-l12-uptime-events-u07-administrator-phone-dark.png) |
 
-## S-F18-L13 Blog articles
-
-| Light | Dark |
-|---|---|
-| ![s-f18-l13-blog-articles-u12-marketing-desktop, light](s-f18-l13-blog-articles-u12-marketing-desktop-light.png) | ![s-f18-l13-blog-articles-u12-marketing-desktop, dark](s-f18-l13-blog-articles-u12-marketing-desktop-dark.png) |
-| ![s-f18-l13-blog-articles-u12-marketing-phone, light](s-f18-l13-blog-articles-u12-marketing-phone-light.png) | ![s-f18-l13-blog-articles-u12-marketing-phone, dark](s-f18-l13-blog-articles-u12-marketing-phone-dark.png) |
-
-## S-F18-L14 Redirects
-
-| Light | Dark |
-|---|---|
-| ![s-f18-l14-redirects-u07-administrator-desktop, light](s-f18-l14-redirects-u07-administrator-desktop-light.png) | ![s-f18-l14-redirects-u07-administrator-desktop, dark](s-f18-l14-redirects-u07-administrator-desktop-dark.png) |
-| ![s-f18-l14-redirects-u07-administrator-phone, light](s-f18-l14-redirects-u07-administrator-phone-light.png) | ![s-f18-l14-redirects-u07-administrator-phone, dark](s-f18-l14-redirects-u07-administrator-phone-dark.png) |
-| ![s-f18-l14-redirects-u12-marketing-desktop, light](s-f18-l14-redirects-u12-marketing-desktop-light.png) | ![s-f18-l14-redirects-u12-marketing-desktop, dark](s-f18-l14-redirects-u12-marketing-desktop-dark.png) |
-| ![s-f18-l14-redirects-u12-marketing-phone, light](s-f18-l14-redirects-u12-marketing-phone-light.png) | ![s-f18-l14-redirects-u12-marketing-phone, dark](s-f18-l14-redirects-u12-marketing-phone-dark.png) |
-
 ## S-F18-L15 Mailboxes
 
 | Light | Dark |
@@ -153,13 +110,6 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f18-l17-sector-templates-u13-owner-phone, light](s-f18-l17-sector-templates-u13-owner-phone-light.png) | ![s-f18-l17-sector-templates-u13-owner-phone, dark](s-f18-l17-sector-templates-u13-owner-phone-dark.png) |
 | ![s-f18-l17-sector-templates-u12-marketing-desktop, light](s-f18-l17-sector-templates-u12-marketing-desktop-light.png) | ![s-f18-l17-sector-templates-u12-marketing-desktop, dark](s-f18-l17-sector-templates-u12-marketing-desktop-dark.png) |
 | ![s-f18-l17-sector-templates-u12-marketing-phone, light](s-f18-l17-sector-templates-u12-marketing-phone-light.png) | ![s-f18-l17-sector-templates-u12-marketing-phone, dark](s-f18-l17-sector-templates-u12-marketing-phone-dark.png) |
-
-## S-F18-L18 Search settings
-
-| Light | Dark |
-|---|---|
-| ![s-f18-l18-search-settings-u12-marketing-desktop, light](s-f18-l18-search-settings-u12-marketing-desktop-light.png) | ![s-f18-l18-search-settings-u12-marketing-desktop, dark](s-f18-l18-search-settings-u12-marketing-desktop-dark.png) |
-| ![s-f18-l18-search-settings-u12-marketing-phone, light](s-f18-l18-search-settings-u12-marketing-phone-light.png) | ![s-f18-l18-search-settings-u12-marketing-phone, dark](s-f18-l18-search-settings-u12-marketing-phone-dark.png) |
 
 ## S-F18-L19 Site backups
 

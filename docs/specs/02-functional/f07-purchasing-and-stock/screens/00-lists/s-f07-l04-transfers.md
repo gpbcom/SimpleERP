@@ -54,7 +54,7 @@ total and act on many transfers at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Kind | kind | label | yes |
-| State | state | badge: Sent, Received, Reserved, Flagged, Lost | yes |
+| State | state | badge: Planned, Inprogress, Done, Intransit, Lost, Cancelled | yes |
 
 Secrets are never a column (VR-4).
 
@@ -62,7 +62,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Sent, Received, Reserved, Flagged, Lost | the visible rows (D488) |
+| State | Planned, Inprogress, Done, Intransit, Lost, Cancelled | the visible rows (D488) |
 | Kind | receipt, internal, delivery, return | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).

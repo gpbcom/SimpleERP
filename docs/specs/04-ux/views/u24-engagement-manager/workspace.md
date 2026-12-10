@@ -29,10 +29,11 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F6-L03 Quotes](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l03-quotes.md) | Customers and sales | Needs attention | D519, VC-14 |
 | [S-F9-L02 Contracts](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l02-contracts.md) | HR and projects | Open: Draft, Running | UC-SC03-16 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | All | D519, VC-8 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-29, UC-F9-31, UC-F9-32 |
+| [S-F9-L18 Projects](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-29, UC-F9-31, UC-F9-32 |
 | [S-F9-L25 Resource allocations](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l25-resource-allocations.md) | HR and projects | Open: Planned | UC-F9-29 |
 | [S-F9-L27 Subcontractor assignments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l27-subcontractor-assignments.md) | HR and projects | Open: Proposed, Active | UC-F9-32 |
 | [S-F9-L51 Change requests](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l51-change-requests.md) | HR and projects | Mine: project | UC-F9-46 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Open | UC-F9-29, UC-F9-31, UC-F9-32, UC-F9-49 |
 | [S-SC03-L01 Engagements](../../../08-sectors/sc03-services/screens/00-lists/s-sc03-l01-engagements.md) | Services | Open: PreSales, Running | UC-SC03-01, UC-SC03-15, UC-SC03-10 |
 | [S-SC03-L02 Statement of works](../../../08-sectors/sc03-services/screens/00-lists/s-sc03-l02-statement-of-works.md) | Services | All | UC-SC03-01 |
 | [S-SC03-L03 Rate cards](../../../08-sectors/sc03-services/screens/00-lists/s-sc03-l03-rate-cards.md) | Services | All | UC-SC03-02 |

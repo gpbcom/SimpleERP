@@ -11,6 +11,6 @@ The images of this flow, one folder per persona, in light and dark mode (D120).
 
 | | ID | Page | Status |
 |---|---|---|---|
-| 🖼️ |  | [FL-F8-05 Close, report and consolidate: U05 Accounting](u05-accounting/README.md) | 4 images |
+| 🖼️ |  | [FL-F8-05 Close, report and consolidate: U05 Accounting](u05-accounting/README.md) | 6 images |
 | 🖼️ |  | [FL-F8-05 Close, report and consolidate: U08 External accountant](u08-external-accountant/README.md) | 8 images |
 | 🖼️ |  | [FL-F8-05 Close, report and consolidate: U13 Owner](u13-owner/README.md) | 8 images |

@@ -52,7 +52,7 @@ filter, total and act on many memberships at once
 |---|---|---|---|
 | Member | member | text | yes |
 | Plan | plan | text | yes |
-| Monthly fee | monthly fee | amount with currency | yes |
+| Monthly fee | E-F6-07 fee | amount with currency | yes |
 | Credit hours | credit hours | number | yes |
 | Used hours | used hours | number | yes |
 | State | state | badge: Pending, Active, Paused, Ended | yes |

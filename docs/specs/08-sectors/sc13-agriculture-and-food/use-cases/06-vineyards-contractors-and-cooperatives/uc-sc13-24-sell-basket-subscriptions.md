@@ -52,7 +52,10 @@ One contract per member and season, a pick-up every week, dozens to hundreds of 
 1. The farmer opens the baskets screen
    ([S-SC13-24](../../screens/06-vineyards-contractors-and-cooperatives/s-sc13-24-baskets.md)) and sees the contracts of
    the season.
-2. A member signs the season contract on the phone: basket size, pick-up point and the instalments
+2. A member signs the season contract on the phone: basket size and pick-up point. SimpleERP creates the subscription
+   contract ([E-F6-07](../../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md)) with
+   the season's fixed price and its dated instalments
+   ([BR-F6-24](../../../../02-functional/f06-customers-and-sales/business-rules/br-f06-24-a-sector-contract-that-bills-over-time-is-a-subscription-contract.md)),
    [UC-F6-10](../../../../02-functional/f06-customers-and-sales/use-cases/04-subscriptions/uc-f06-10-manage-subscriptions.md).
 3. Each week the farmer plans the baskets from the harvest: the content is set and the number of baskets of each size is
    counted from the Active contracts.
@@ -87,8 +90,8 @@ One contract per member and season, a pick-up every week, dozens to hundreds of 
 
 - [E-SC13-20 Basket subscription](../../data/e-sc13-20-basket-subscription.md): created, changed, ended
 - [E-SC13-02 Crop plan](../../data/e-sc13-02-crop-plan.md): read, the season's crop plan
-- [E-F6-07](../../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md): read, the
-  recurring contract the instalments follow
+- [E-F6-07](../../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md): created, the
+  contract that holds the season price and the instalments
 - [E-F6-06](../../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md): created, the payment
   of each instalment
 

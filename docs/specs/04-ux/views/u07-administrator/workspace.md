@@ -76,6 +76,8 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F2-L32 Scheduled triggers](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l32-scheduled-triggers.md) | No-code configuration | Needs attention | UC-F2-33 |
 | [S-F2-L33 Translation entries](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l33-translation-entries.md) | No-code configuration | Needs attention | UC-F2-34 |
 | [S-F2-L34 Cleaning rules](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l34-cleaning-rules.md) | No-code configuration | Needs attention | UC-F2-35 |
+| [S-F2-L35 Document folders](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l35-document-folders.md) | No-code configuration | All | UC-F2-13, UC-F2-36 |
+| [S-F2-L36 File settings](../../../02-functional/f02-no-code-configuration/screens/00-lists/s-f02-l36-file-settings.md) | No-code configuration | All | UC-F2-38, UC-F2-36 |
 | [S-F3-L01 Conversations](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l01-conversations.md) | Assistant | Open: Private, Shared | UC-F3-01, UC-F3-08, UC-F15-01 |
 | [S-F3-L02 Assistant answers](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l02-assistant-answers.md) | Assistant | All | UC-F3-01, UC-F3-02, UC-F3-04, UC-F3-15 |
 | [S-F3-L03 Suggested questions](../../../02-functional/f03-assistant/screens/00-lists/s-f03-l03-suggested-questions.md) | Assistant | Needs attention | UC-F3-02 |
@@ -115,12 +117,16 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F7-L07 Locations](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l07-locations.md) | Purchasing and stock | All | UC-F7-13 |
 | [S-F7-L08 Routes](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l08-routes.md) | Purchasing and stock | All | UC-F7-13 |
 | [S-F7-L09 Reordering rules](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l09-reordering-rules.md) | Purchasing and stock | All | UC-F7-13 |
+| [S-F7-L28 Warehouses](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l28-warehouses.md) | Purchasing and stock | All | UC-F7-13 |
+| [S-F7-L30 Item categories](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l30-item-categories.md) | Purchasing and stock | All | UC-F7-13 |
+| [S-F7-L31 Carriers](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l31-carriers.md) | Purchasing and stock | All | UC-F7-06 |
 | [S-F8-L01 Accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l01-accounts.md) | Accounting | All | UC-F8-01 |
 | [S-F8-L02 Journals](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l02-journals.md) | Accounting | All | UC-F8-01 |
 | [S-F8-L10 Fiscal periods](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l10-fiscal-periods.md) | Accounting | All | UC-F8-01 |
 | [S-F8-L27 FEC files](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l27-fec-files.md) | Accounting | All | UC-F1-23, UC-F8-01 |
 | [S-F8-L29 Entry annotations](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l29-entry-annotations.md) | Accounting | All | UC-F8-01 |
 | [S-F8-L33 Tax rates](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l33-tax-rates.md) | Accounting | All | UC-F8-01 |
+| [S-F8-L45 Sharing consents](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l45-sharing-consents.md) | Accounting | All | UC-F8-41 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | All | UC-F3-08 |
 | [S-F9-L06 Job positions](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l06-job-positions.md) | HR and projects | All | UC-F9-40 |
 | [S-F9-L13 Company vehicles](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l13-company-vehicles.md) | HR and projects | All | UC-F9-12 |
@@ -140,6 +146,11 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F11-L06 Payment providers](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l06-payment-providers.md) | Online shop (plugin) | All | D519, VC-15 |
 | [S-F11-L13 Channel listings](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l13-channel-listings.md) | Online shop (plugin) | All | UC-F11-18 |
 | [S-F11-L14 Legal pages](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l14-legal-pages.md) | Online shop (plugin) | All | UC-F11-19 |
+| [S-F11-L28 Themes](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l28-themes.md) | Online shop (plugin) | Needs attention | UC-F11-34, UC-F11-01 |
+| [S-F11-L29 Theme blocks](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l29-theme-blocks.md) | Online shop (plugin) | Needs attention | UC-F11-34, UC-F11-01 |
+| [S-F11-L30 Menus](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l30-menus.md) | Online shop (plugin) | Needs attention | UC-F11-01 |
+| [S-F11-L31 Redirects](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l31-redirects.md) | Online shop (plugin) | Needs attention | UC-F11-16, UC-F18-10 |
+| [S-F11-L32 Shop categories](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l32-shop-categories.md) | Online shop (plugin) | Needs attention | UC-F11-35 |
 | [S-F12-L02 Work centres](../../../02-functional/f12-manufacturing/screens/00-lists/s-f12-l02-work-centres.md) | Manufacturing (plugin) | All | UC-F12-14 |
 | [S-F12-L13 Machine signals](../../../02-functional/f12-manufacturing/screens/00-lists/s-f12-l13-machine-signals.md) | Manufacturing (plugin) | All | UC-F12-14 |
 | [S-F12-L14 Product compliance files](../../../02-functional/f12-manufacturing/screens/00-lists/s-f12-l14-product-compliance-files.md) | Manufacturing (plugin) | All | UC-F12-16 |
@@ -180,7 +191,6 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F18-L09 TLS certificates](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l09-tls-certificates.md) | Hosted websites and domains (hosted edition) | All | UC-F18-11, UC-F18-20 |
 | [S-F18-L10 Publication check reports](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l10-publication-check-reports.md) | Hosted websites and domains (hosted edition) | All | UC-F18-30 |
 | [S-F18-L12 Uptime events](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l12-uptime-events.md) | Hosted websites and domains (hosted edition) | All | UC-F18-20 |
-| [S-F18-L14 Redirects](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l14-redirects.md) | Hosted websites and domains (hosted edition) | All | UC-F18-10, UC-F18-22 |
 | [S-F18-L15 Mailboxes](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l15-mailboxes.md) | Hosted websites and domains (hosted edition) | Open: Active, Forwarding | UC-F18-23 |
 | [S-F18-L22 Accessibility statements](../../../02-functional/f18-hosted-websites-and-domains/screens/00-lists/s-f18-l22-accessibility-statements.md) | Hosted websites and domains (hosted edition) | Needs attention | UC-F18-30 |
 | [S-F19-L01 Feature requests](../../../02-functional/f19-feature-factory/screens/00-lists/s-f19-l01-feature-requests.md) | Feature factory (hosted edition) | All | UC-F19-01 |

@@ -47,7 +47,8 @@ F8 set up for the company.
 
 ## Alternative flows
 
-- 1a. Direct debits collected on their due date.
+- 1a. Direct debits collected on their due date, only under an Active mandate
+  ([BR-F6-25](../../../f06-customers-and-sales/business-rules/br-f06-25-a-debit-needs-an-active-mandate.md)).
 
 ## Error flows
 
@@ -60,6 +61,18 @@ F8 set up for the company.
 ## Entities
 
 - [E-F8-04 Bank line](../../data/e-f08-04-bank-line.md)
+- [E-F6-29 Direct debit mandate](../../../f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md): read, a debit
+  needs an Active one
+- [E-F6-29 Direct debit mandate](../../../f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md): read, a debit
+  needs an Active one
+- [E-F6-29 Direct debit mandate](../../../f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md): read, a debit
+  needs an Active one
+- [E-F6-29 Direct debit mandate](../../../f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md): read, a debit
+  needs an Active one
+- [E-F6-29 Direct debit mandate](../../../f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md): read, a debit
+  needs an Active one
+- [E-F6-29 Direct debit mandate](../../../f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md): read, a debit
+  needs an Active one
 
 ## Permissions
 

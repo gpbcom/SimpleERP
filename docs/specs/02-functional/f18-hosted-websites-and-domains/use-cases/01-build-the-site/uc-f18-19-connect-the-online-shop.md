@@ -4,126 +4,110 @@
 
 # 📝 UC-F18-19 Connect the online shop
 
-**Status:** ✅ specified
+**Status:** ✅ merged into UC-F11-01 Build and design the website (D599)
 
 ## Summary
 
-Marketing connects F11's shop to the site's menu.
+Merged into [UC-F11-01 Build and design the
+website](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md)
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The shop and the website are now one website: the shop link in a menu and a product block on the home page are step 5 of
+UC-F11-01.
 
 ## Personas
 
-- [U12 Marketing](../../../../01-users/personas/u12-marketing.md)
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Goal
 
-Shop reachable from the site.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Trigger
 
-F11 on.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Frequency
 
-Once.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Preconditions
 
-- F11 on.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Postconditions
 
-- Success: linked.
-- Failure: none.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Main flow
 
-1. Marketing opens Shop link (S-F18-19).
-2. They enable it.
-3. They choose the menu place.
-4. They publish.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Alternative flows
 
-- 3a. A product block on the home page.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Error flows
 
-- 2e. F11 off: not offered.
-- Any step: a service does not answer; the call is retried first (BR-F3-32), then the message follows the error pattern
-  (D122) and what was typed stays on the screen.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Business rules
 
-- [BR-F18-02 Built from the ERP's data](../../business-rules/br-f18-02-built-from-erp-data.md)
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Entities
 
-- [E-F18-02 Page](../../data/e-f18-02-page.md)
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Permissions
 
-Marketing.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Notifications
 
-- None.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Audit events
 
-Link changes.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## AI involvement
 
-None.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## API, MCP and A2A exposure
 
-Through T5 and T6 with the caller's rights (BR-F3-34).
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Screens
 
-- [S-F18-19 Shop link](../../screens/01-build-the-site/s-f18-19-shop-link.md)
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Flowchart
 
-See [FL-F18-01 Build the site](../../flows/fl-f18-01-build-the-site.md#flowchart).
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Sequence diagram
 
-```mermaid
-sequenceDiagram
-  actor M as Marketing
-  participant S as Shop link
-  M->>S: Enable
-  S-->>M: Linked
-```
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Acceptance criteria
 
-1. **Given** F11 on **when** enabled **then** the menu shows Shop.
-2. **Given** F11 off **when** opened **then** not offered.
-3. **Given** published **when** live **then** the link works.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Non-functional notes
 
-D408's targets ([Performance](../../../../05-non-functional/performance.md)): 95 % of screens within 1 second; lists
-paged on the server, the first page within 1 second; reports within 5 seconds or in the background.
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Regulatory references
 
-Website rules of the France country pack:
-[CR-FR-069 Website legal notices](../../../../10-country-packs/france/consumer/cr-fr-069-website-legal-notices.md),
-[CR-FR-070 Consent before cookies and trackers](../../../../10-country-packs/france/data-protection/cr-fr-070-cookie-consent.md),
-[CR-FR-072 Accessible online shops](../../../../10-country-packs/france/consumer/cr-fr-072-web-accessibility-eaa.md),
-[CR-FR-194 Rules for job offers](../../../../10-country-packs/france/labour/cr-fr-194-job-offer-rules.md),
-[CR-FR-195 Candidates' personal data](../../../../10-country-packs/france/data-protection/cr-fr-195-candidate-data.md),
-[CR-FR-197 Who may hold a .fr domain](../../../../10-country-packs/france/digital/cr-fr-197-fr-domain-eligibility.md),
-[CR-FR-058 AI in recruitment and work is high-risk](../../../../10-country-packs/france/ai-and-recording/cr-fr-058-high-risk-ai-in-employment.md),
-[CR-FR-063 Consent for email and SMS marketing](../../../../10-country-packs/france/consumer/cr-fr-063-electronic-marketing-consent.md).
+As [UC-F11-01](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md).
 
 ## Related use cases
 
-- [UC-F18-01 Build the site with the guide](uc-f18-01-build-the-site-with-the-guide.md)
+- [UC-F11-01 Build and design the
+  website](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-01-build-and-design-the-website.md)
 
 ## Open questions
 

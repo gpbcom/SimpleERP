@@ -50,7 +50,7 @@ erDiagram
   FIELD_WORKSHEET |o--o| INVOICE : "prefills"
 ```
 
-- [E-F9-18 Project and task](e-f09-18-project-and-task.md): the field task, whose worksheet is a form with a signature.
+- [E-F9-58 Project task](e-f09-58-project-task.md): the field task, whose worksheet is a form with a signature.
 - [E-F9-01 Employee record](e-f09-01-employee-record.md): the field worker.
 - [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md): who signs.
 - [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md): the parts used.

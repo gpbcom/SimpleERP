@@ -955,6 +955,30 @@ The Empty, Loading, Read-only and Offline state of each screen, light and dark (
 |---|---|
 | ![s-f08-39-cash-basis-books-offline-desktop, light](s-f08-39-cash-basis-books-offline-desktop-light.png) | ![s-f08-39-cash-basis-books-offline-desktop, dark](s-f08-39-cash-basis-books-offline-desktop-dark.png) |
 
+## s-f08-40-sharing-with-the-group-empty-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-empty-desktop, light](s-f08-40-sharing-with-the-group-empty-desktop-light.png) | ![s-f08-40-sharing-with-the-group-empty-desktop, dark](s-f08-40-sharing-with-the-group-empty-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-loading-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-loading-desktop, light](s-f08-40-sharing-with-the-group-loading-desktop-light.png) | ![s-f08-40-sharing-with-the-group-loading-desktop, dark](s-f08-40-sharing-with-the-group-loading-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-read-only-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-read-only-desktop, light](s-f08-40-sharing-with-the-group-read-only-desktop-light.png) | ![s-f08-40-sharing-with-the-group-read-only-desktop, dark](s-f08-40-sharing-with-the-group-read-only-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-offline-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-offline-phone, light](s-f08-40-sharing-with-the-group-offline-phone-light.png) | ![s-f08-40-sharing-with-the-group-offline-phone, dark](s-f08-40-sharing-with-the-group-offline-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

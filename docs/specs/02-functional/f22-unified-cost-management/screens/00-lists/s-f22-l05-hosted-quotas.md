@@ -38,7 +38,7 @@ filter, total and act on many hosted quotas at once
 | [count]   [chart: count by state]                                                                            |
 | [View: All v] [* Describe what you want to see...] [Filter] [Chart] [Export] [Ask about this list]           |
 | FACETS            | (chips)                                                  n of N results                  |
-| state             | [ ] PLAN   STATE   KIND                                                                  |
+| state             | [ ] OFFER   STATE   KIND                                                                  |
 | kind              | [ ] ...                                                  Open >                          |
 | Related records   |                                                                                          |
 | Counts, totals, facets and the chart use only the records you may see.                                       |
@@ -49,9 +49,11 @@ filter, total and act on many hosted quotas at once
 
 | Label | Field | Format | Sortable |
 |---|---|---|---|
-| Plan | plan | link to the record | yes |
+| Offer version | offer version | link to the record | yes |
 | State | state | badge: Active | yes |
-| Kind | kind | link to the record | yes |
+| Kind | kind | choice: AI tokens, connector calls, scraped pages, storage | yes |
+| Level | level | badge: within, warned at 80 %, reached at 100 % | yes |
+| Used of included | used units, included units | number | yes |
 
 Secrets are never a column (VR-4).
 
@@ -60,7 +62,8 @@ Secrets are never a column (VR-4).
 | Facet | Values | Counted on |
 |---|---|---|
 | State | Active | the visible rows (D488) |
-| Kind | each linked kind | the visible rows (D488) |
+| Kind | AI tokens, connector calls, scraped pages, storage | the visible rows (D488) |
+| Level | within, warned at 80 %, reached at 100 % | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

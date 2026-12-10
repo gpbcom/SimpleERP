@@ -28,7 +28,7 @@ One file per entity.
 | 🗃️ | E-F9-15 | [Visitor](e-f09-15-visitor.md) | ✅ |
 | 🗃️ | E-F9-16 | [Shift](e-f09-16-shift.md) | ✅ |
 | 🗃️ | E-F9-17 | [Timesheet line](e-f09-17-timesheet-line.md) | ✅ |
-| 🗃️ | E-F9-18 | [Project and task](e-f09-18-project-and-task.md) | ✅ |
+| 🗃️ | E-F9-18 | [Project](e-f09-18-project-and-task.md) | ✅ |
 | 🗃️ | E-F9-19 | [Contract template](e-f09-19-contract-template.md) | ✅ |
 | 🗃️ | E-F9-20 | [Equality index](e-f09-20-equality-index.md) | ✅ |
 | 🗃️ | E-F9-21 | [Whistleblowing report](e-f09-21-whistleblowing-report.md) | ✅ |

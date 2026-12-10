@@ -169,5 +169,5 @@ None.
 
 ---
 
-⬅️ [S-F9-L18 Project and tasks](s-f09-l18-project-and-tasks.md) · ⬆️ [Up](README.md) ·
+⬅️ [S-F9-L18 Projects](s-f09-l18-project-and-tasks.md) · ⬆️ [Up](README.md) ·
 ➡️ [S-F9-L20 Equality indexes](s-f09-l20-equality-indexes.md)

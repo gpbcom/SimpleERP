@@ -17,7 +17,7 @@ What the paid services cost, and who pays. Schema `billing`. How to read the col
 | [E-F22-02 Metered call record](../../../02-functional/f22-unified-cost-management/data/e-f22-02-metered-call-record.md) | `metered_call` | entry | company | - | `paid_provider`, `credit_pack` | - |
 | [E-F22-03 Provider price list](../../../02-functional/f22-unified-cost-management/data/e-f22-03-provider-price-list.md) | `provider_price` | record | company | - | `paid_provider` | - |
 | [E-F22-04 Paid provider](../../../02-functional/f22-unified-cost-management/data/e-f22-04-paid-provider.md) | `paid_provider` | record | company | - | - | - |
-| [E-F22-05 Hosted quota](../../../02-functional/f22-unified-cost-management/data/e-f22-05-hosted-quota.md) | `hosted_quota` | setting | company | - | - | - |
+| [E-F22-05 Hosted quota](../../../02-functional/f22-unified-cost-management/data/e-f22-05-hosted-quota.md) | `hosted_quota` | record | company | - | - | One row per company, kind (AI tokens, connector calls, scraped pages, storage) and month; holds the offer version of [E-F20-12](../../../02-functional/f20-hosted-support-assistant/data/e-f20-12-support-plan.md) by number only, since the offer is not in the company database (D599) |
 | [E-F22-06 Cost budget](../../../02-functional/f22-unified-cost-management/data/e-f22-06-cost-budget.md) | `cost_budget` | setting | company | - | - | Target is level-dependent (module, feature, project) |
 | [E-F22-07 Cost alert](../../../02-functional/f22-unified-cost-management/data/e-f22-07-cost-alert.md) | `cost_alert` | entry | company | - | `cost_budget` | - |
 | [E-F22-08 Budget approval](../../../02-functional/f22-unified-cost-management/data/e-f22-08-budget-approval.md) | `budget_approval` | entry | company | - | `cost_budget` | - |

@@ -47,7 +47,7 @@ See [UC-F1-09](../use-cases/07-set-up-single-sign-on/uc-f01-09-set-up-single-sig
 | [E-F1-10 Single sign-on setting](../data/e-f01-10-single-sign-on-setting.md) | Off, Tested, On | 1, 2, 3 [S-F1-09](../screens/07-set-up-single-sign-on/s-f01-09-single-sign-on.md) | Single sign-on settings |
 | [E-F1-06 Role](../data/e-f01-06-role.md) | Active | Shown elsewhere: [S-F1-06 Role editor](../screens/04-edit-a-role/s-f01-06-role-editor.md) | Roles |
 | [E-F1-02 Company site](../data/e-f01-02-company-site.md) | Open, Closed | Shown elsewhere: [S-F1-02 Sites](../screens/02-manage-sites/s-f01-02-sites.md) | Company sites |
-| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
+| [E-F1-03 User](../data/e-f01-03-user.md) | Invited, Active, Deactivated, Reduced | Shown elsewhere: [S-F1-03 Users](../screens/03-user-lifecycle/s-f01-03-users.md) | Users |
 
 ## Errors
 

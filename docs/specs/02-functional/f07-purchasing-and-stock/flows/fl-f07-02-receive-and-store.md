@@ -49,9 +49,9 @@ See each use case.
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Sent, Received, Lost, Reserved, Flagged | 1, 2 [S-F7-03](../screens/02-receive-and-store/s-f07-03-receipt.md) | Transfers |
+| [E-F7-04 Transfer](../data/e-f07-04-transfer.md) | Planned, In progress, Done, In transit, Lost, Cancelled | 1, 2 [S-F7-03](../screens/02-receive-and-store/s-f07-03-receipt.md) | Transfers |
 | [E-F7-22 Delivery note](../data/e-f07-22-delivery-note.md) | Active | 1, 2 [S-F7-03](../screens/02-receive-and-store/s-f07-03-receipt.md) | Delivery notes |
-| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Received, Billed | Shown elsewhere: [S-F7-02 Purchase order](../screens/01-procure/s-f07-02-purchase-order.md) | Purchase orders |
+| [E-F7-03 Purchase order](../data/e-f07-03-purchase-order.md) | Draft, Sent, Confirmed, Partly received, Received, Billed, Cancelled | Shown elsewhere: [S-F7-02 Purchase order](../screens/01-procure/s-f07-02-purchase-order.md) | Purchase orders |
 | [E-F7-10 Lot or serial](../data/e-f07-10-lot-or-serial.md) | Active | 1, 2 [S-F7-03](../screens/02-receive-and-store/s-f07-03-receipt.md) | Lot or serials |
 | [E-F7-19 Safety data sheet](../data/e-f07-19-safety-data-sheet.md) | Active, Superseded | 1, 2 [S-F7-03](../screens/02-receive-and-store/s-f07-03-receipt.md); 3 [S-F7-23](../screens/02-receive-and-store/s-f07-23-dangerous-goods.md) | Safety data sheets |
 | [E-F12-07 Quality control point](../../f12-manufacturing/data/e-f12-07-quality-control-point.md) | Active | Shown elsewhere: [S-F12-07 Quality checks](../../f12-manufacturing/screens/04-quality-and-maintenance/s-f12-07-quality-checks.md) | Quality control points |

@@ -342,6 +342,26 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f06-l27-warranties-u27-quality-manager-desktop, light](s-f06-l27-warranties-u27-quality-manager-desktop-light.png) | ![s-f06-l27-warranties-u27-quality-manager-desktop, dark](s-f06-l27-warranties-u27-quality-manager-desktop-dark.png) |
 | ![s-f06-l27-warranties-u27-quality-manager-phone, light](s-f06-l27-warranties-u27-quality-manager-phone-light.png) | ![s-f06-l27-warranties-u27-quality-manager-phone, dark](s-f06-l27-warranties-u27-quality-manager-phone-dark.png) |
 
+## S-F6-L28 Reminder profiles
+
+| Light | Dark |
+|---|---|
+| ![s-f06-l28-reminder-profiles-u05-accounting-desktop, light](s-f06-l28-reminder-profiles-u05-accounting-desktop-light.png) | ![s-f06-l28-reminder-profiles-u05-accounting-desktop, dark](s-f06-l28-reminder-profiles-u05-accounting-desktop-dark.png) |
+| ![s-f06-l28-reminder-profiles-u05-accounting-phone, light](s-f06-l28-reminder-profiles-u05-accounting-phone-light.png) | ![s-f06-l28-reminder-profiles-u05-accounting-phone, dark](s-f06-l28-reminder-profiles-u05-accounting-phone-dark.png) |
+| ![s-f06-l28-reminder-profiles-u13-owner-desktop, light](s-f06-l28-reminder-profiles-u13-owner-desktop-light.png) | ![s-f06-l28-reminder-profiles-u13-owner-desktop, dark](s-f06-l28-reminder-profiles-u13-owner-desktop-dark.png) |
+| ![s-f06-l28-reminder-profiles-u13-owner-phone, light](s-f06-l28-reminder-profiles-u13-owner-phone-light.png) | ![s-f06-l28-reminder-profiles-u13-owner-phone, dark](s-f06-l28-reminder-profiles-u13-owner-phone-dark.png) |
+
+## S-F6-L29 Direct debit mandates
+
+| Light | Dark |
+|---|---|
+| ![s-f06-l29-direct-debit-mandates-u05-accounting-desktop, light](s-f06-l29-direct-debit-mandates-u05-accounting-desktop-light.png) | ![s-f06-l29-direct-debit-mandates-u05-accounting-desktop, dark](s-f06-l29-direct-debit-mandates-u05-accounting-desktop-dark.png) |
+| ![s-f06-l29-direct-debit-mandates-u05-accounting-phone, light](s-f06-l29-direct-debit-mandates-u05-accounting-phone-light.png) | ![s-f06-l29-direct-debit-mandates-u05-accounting-phone, dark](s-f06-l29-direct-debit-mandates-u05-accounting-phone-dark.png) |
+| ![s-f06-l29-direct-debit-mandates-u03-sales-desktop, light](s-f06-l29-direct-debit-mandates-u03-sales-desktop-light.png) | ![s-f06-l29-direct-debit-mandates-u03-sales-desktop, dark](s-f06-l29-direct-debit-mandates-u03-sales-desktop-dark.png) |
+| ![s-f06-l29-direct-debit-mandates-u03-sales-phone, light](s-f06-l29-direct-debit-mandates-u03-sales-phone-light.png) | ![s-f06-l29-direct-debit-mandates-u03-sales-phone, dark](s-f06-l29-direct-debit-mandates-u03-sales-phone-dark.png) |
+| ![s-f06-l29-direct-debit-mandates-u09-customer-desktop, light](s-f06-l29-direct-debit-mandates-u09-customer-desktop-light.png) | ![s-f06-l29-direct-debit-mandates-u09-customer-desktop, dark](s-f06-l29-direct-debit-mandates-u09-customer-desktop-dark.png) |
+| ![s-f06-l29-direct-debit-mandates-u09-customer-phone, light](s-f06-l29-direct-debit-mandates-u09-customer-phone-light.png) | ![s-f06-l29-direct-debit-mandates-u09-customer-phone, dark](s-f06-l29-direct-debit-mandates-u09-customer-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

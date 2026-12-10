@@ -9,8 +9,8 @@
 
 A prepaid pack of units of one kind of paid usage, with its balance, its expiry and its automatic top-up rule
 ([D541](../../../06-decisions/f22-unified-cost-management/d541-benchmark-gaps-f22-unified-cost-management.md)). It
-differs from the hosted quota ([E-F22-05 Hosted quota](e-f22-05-hosted-quota.md)): the quota is the plan's monthly
-allowance and is never bought, while a pack is bought, drawn down and expires.
+differs from the hosted quota ([E-F22-05 Hosted quota](e-f22-05-hosted-quota.md)): the quota is the hosted offer's
+monthly allowance and is never bought, while a pack is bought, drawn down and expires.
 
 ## Fields
 

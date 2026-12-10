@@ -39,8 +39,9 @@ F9 set up for the company.
 
 ## Main flow
 
-1. Employees log time with timers or the grid on timesheets ([S-F9-16](../../screens/03-time/s-f09-16-timesheets.md));
-   drafts from their own activity if they turned it on
+1. Employees log time, each line with the day worked, the project, the task and the hours
+   ([E-F9-17](../../data/e-f09-17-timesheet-line.md)), with timers or the grid on timesheets
+   ([S-F9-16](../../screens/03-time/s-f09-16-timesheets.md)); drafts from their own activity if they turned it on
    ([BR-F9-07](../../business-rules/br-f09-07-activity-drafts-stay-private.md)).
 2. Reminders go to those who have not logged.
 3. Managers validate; validated weeks lock
@@ -53,6 +54,7 @@ F9 set up for the company.
 
 ## Error flows
 
+- 1e. A line for a day in the future, or for a task of another project: refused.
 - 3e. A week over contract hours: flagged.
 
 ## Business rules

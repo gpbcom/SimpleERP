@@ -56,7 +56,7 @@ find, filter, total and act on many purchase requests at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Items | items | text | yes |
-| State | state | badge: Draft, ToApprove, Approved, Ordered, Refused | yes |
+| State | state | badge: Draft, Toapprove, Approved, Refused, Ordered | yes |
 | Project or department | project or department | link to the record | yes |
 | Amount | amount | amount, right-aligned | yes |
 
@@ -68,7 +68,7 @@ Secrets are never a column (VR-4).
 |---|---|---|
 | Items | each value | the visible rows (D488) |
 | Project or department | each linked project or department | the visible rows (D488) |
-| State | Draft, ToApprove, Approved, Ordered, Refused | the visible rows (D488) |
+| State | Draft, Toapprove, Approved, Refused, Ordered | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

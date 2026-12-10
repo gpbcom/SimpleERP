@@ -493,9 +493,10 @@ Sector folder: [SC16](../08-sectors/sc16-events-and-culture/README.md).
 - Re-evaluate if EU case law after C-588/21 P or the free-access policy for harmonised standards evolves (watch
   CEN-CENELEC and Commission announcements).
 
-**Recommended**: ship A for all 16 sectors, design B with the safeguards above as an opt-in, and keep C as a
-business-development track. Refresh cadence: Légifrance and EUR-Lex daily; ISO Open Data daily; curated standards
-register monthly; scheme documents (IFS, BRCGS, GlobalG.A.P., Qualiopi guide, ADR biennial) checked at each new version.
+**Recommended**: ship A for every sector surveyed above (SC01 to SC16; SC17 to SC20 are not surveyed in this page yet),
+design B with the safeguards above as an opt-in, and keep C as a business-development track. Refresh cadence: Légifrance
+and EUR-Lex daily; ISO Open Data daily; curated standards register monthly; scheme documents (IFS, BRCGS, GlobalG.A.P.,
+Qualiopi guide, ADR biennial) checked at each new version.
 
 
 ### 20. Other EU countries

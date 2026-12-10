@@ -22,9 +22,12 @@ The targets of [D408](../06-decisions/technical/d408-performance-and-profiles.md
 k6 load tests per release against these targets on the three reference sizes, the laptop profile included, on seeded
 data (D426).
 
+- **The AI target** is measured with the local model of the reference profile (D408).
+- **In production,** the service level objectives of [Observability](observability.md) watch the same targets.
+
 ## Open questions
 
-⬜ To be specified.
+None.
 
 ---
 

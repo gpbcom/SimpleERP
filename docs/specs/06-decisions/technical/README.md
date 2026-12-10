@@ -60,3 +60,5 @@ The decisions of this theme, in number order.
 | 📜 | D594 | [Every operation an entity supports has its route, and customer data can be deleted](d594-every-supported-operation-has-its-route.md) | ✅ |
 | 📜 | D595 | [Everything runs locally with Docker Compose, from one file with profiles](d595-everything-runs-locally-from-one-compose-file.md) | ✅ |
 | 📜 | D596 | [One data model, written in the specifications and enforced by the repositories](d596-one-data-model-enforced-by-the-repositories.md) | ✅ |
+| 📜 | D597 | [Every file is in the S3 bucket of its company](d597-files-in-the-company-s-s3-bucket.md) | ✅ |
+| 📜 | D598 | [Every table with its columns, keys and indexes](d598-every-table-with-its-columns-keys-and-indexes.md) | ✅ |

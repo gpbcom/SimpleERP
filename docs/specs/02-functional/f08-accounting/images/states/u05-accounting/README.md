@@ -174,6 +174,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-04-supplier-payments-e-f08-28-payment-run-refused-desktop, light](s-f08-04-supplier-payments-e-f08-28-payment-run-refused-desktop-light.png) | ![s-f08-04-supplier-payments-e-f08-28-payment-run-refused-desktop, dark](s-f08-04-supplier-payments-e-f08-28-payment-run-refused-desktop-dark.png) |
 
+## s-f08-05-customer-payments-e-f08-04-bank-line-in-suspense-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-05-customer-payments-e-f08-04-bank-line-in-suspense-desktop, light](s-f08-05-customer-payments-e-f08-04-bank-line-in-suspense-desktop-light.png) | ![s-f08-05-customer-payments-e-f08-04-bank-line-in-suspense-desktop, dark](s-f08-05-customer-payments-e-f08-04-bank-line-in-suspense-desktop-dark.png) |
+
+## s-f08-05-customer-payments-e-f08-04-bank-line-reconciled-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-05-customer-payments-e-f08-04-bank-line-reconciled-desktop, light](s-f08-05-customer-payments-e-f08-04-bank-line-reconciled-desktop-light.png) | ![s-f08-05-customer-payments-e-f08-04-bank-line-reconciled-desktop, dark](s-f08-05-customer-payments-e-f08-04-bank-line-reconciled-desktop-dark.png) |
+
 ## s-f08-12-expenses-e-f08-09-expense-claim-draft-desktop
 
 | Light | Dark |
@@ -227,6 +239,30 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f08-06-bank-reconciliation-e-f08-05-reconciliation-model-active-desktop, light](s-f08-06-bank-reconciliation-e-f08-05-reconciliation-model-active-desktop-light.png) | ![s-f08-06-bank-reconciliation-e-f08-05-reconciliation-model-active-desktop, dark](s-f08-06-bank-reconciliation-e-f08-05-reconciliation-model-active-desktop-dark.png) |
+
+## s-f08-06-bank-reconciliation-e-f08-44-bank-account-closed-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-closed-desktop, light](s-f08-06-bank-reconciliation-e-f08-44-bank-account-closed-desktop-light.png) | ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-closed-desktop, dark](s-f08-06-bank-reconciliation-e-f08-44-bank-account-closed-desktop-dark.png) |
+
+## s-f08-06-bank-reconciliation-e-f08-44-bank-account-connected-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-connected-desktop, light](s-f08-06-bank-reconciliation-e-f08-44-bank-account-connected-desktop-light.png) | ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-connected-desktop, dark](s-f08-06-bank-reconciliation-e-f08-44-bank-account-connected-desktop-dark.png) |
+
+## s-f08-06-bank-reconciliation-e-f08-44-bank-account-consent-expired-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-consent-expired-desktop, light](s-f08-06-bank-reconciliation-e-f08-44-bank-account-consent-expired-desktop-light.png) | ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-consent-expired-desktop, dark](s-f08-06-bank-reconciliation-e-f08-44-bank-account-consent-expired-desktop-dark.png) |
+
+## s-f08-06-bank-reconciliation-e-f08-44-bank-account-pending-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-pending-desktop, light](s-f08-06-bank-reconciliation-e-f08-44-bank-account-pending-desktop-light.png) | ![s-f08-06-bank-reconciliation-e-f08-44-bank-account-pending-desktop, dark](s-f08-06-bank-reconciliation-e-f08-44-bank-account-pending-desktop-dark.png) |
 
 ## s-f08-07-vat-returns-e-f08-06-tax-return-prepared-desktop
 
@@ -288,6 +324,24 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-desktop, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-desktop-dark.png) |
 
+## s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop-dark.png) |
+
 ## s-f08-10-closing-e-f08-31-closing-checklist-active-desktop
 
 | Light | Dark |
@@ -330,17 +384,23 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-11-financial-reports-e-f08-03-journal-entry-reversed-desktop, light](s-f08-11-financial-reports-e-f08-03-journal-entry-reversed-desktop-light.png) | ![s-f08-11-financial-reports-e-f08-03-journal-entry-reversed-desktop, dark](s-f08-11-financial-reports-e-f08-03-journal-entry-reversed-desktop-dark.png) |
 
+## s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop, light](s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop-light.png) | ![s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop, dark](s-f08-12-expenses-e-f08-09-expense-claim-refused-desktop-dark.png) |
+
 ## s-f08-15-books-e-f08-13-book-closed-desktop
 
 | Light | Dark |
 |---|---|
 | ![s-f08-15-books-e-f08-13-book-closed-desktop, light](s-f08-15-books-e-f08-13-book-closed-desktop-light.png) | ![s-f08-15-books-e-f08-13-book-closed-desktop, dark](s-f08-15-books-e-f08-13-book-closed-desktop-dark.png) |
 
-## s-f08-15-books-e-f08-13-book-refused-desktop
+## s-f08-15-books-e-f08-13-book-open-desktop
 
 | Light | Dark |
 |---|---|
-| ![s-f08-15-books-e-f08-13-book-refused-desktop, light](s-f08-15-books-e-f08-13-book-refused-desktop-light.png) | ![s-f08-15-books-e-f08-13-book-refused-desktop, dark](s-f08-15-books-e-f08-13-book-refused-desktop-dark.png) |
+| ![s-f08-15-books-e-f08-13-book-open-desktop, light](s-f08-15-books-e-f08-13-book-open-desktop-light.png) | ![s-f08-15-books-e-f08-13-book-open-desktop, dark](s-f08-15-books-e-f08-13-book-open-desktop-dark.png) |
 
 ## s-f08-16-revenue-schedules-e-f08-14-revenue-schedule-active-desktop
 
@@ -569,6 +629,30 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f08-37-peppol-e-f08-42-peppol-participant-deregistered-desktop, light](s-f08-37-peppol-e-f08-42-peppol-participant-deregistered-desktop-light.png) | ![s-f08-37-peppol-e-f08-42-peppol-participant-deregistered-desktop, dark](s-f08-37-peppol-e-f08-42-peppol-participant-deregistered-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop-dark.png) |
 
 ---
 

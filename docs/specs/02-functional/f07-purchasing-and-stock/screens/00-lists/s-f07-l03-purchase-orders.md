@@ -61,7 +61,7 @@ filter, total and act on many purchase orders at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Number | number | text | yes |
-| State | state | badge: Draft, Sent, Confirmed, Received, Billed | yes |
+| State | state | badge: Draft, Sent, Confirmed, Partlyreceived, Received, Billed, Cancelled | yes |
 | Supplier | supplier | text | yes |
 | Expected date | expected date | date | yes |
 | Lines | lines | text | yes |
@@ -76,7 +76,7 @@ Secrets are never a column (VR-4).
 | Supplier | each value | the visible rows (D488) |
 | Lines | each value | the visible rows (D488) |
 | Kind | standard, blanket, dropship | the visible rows (D488) |
-| State | Draft, Sent, Confirmed, Received, Billed | the visible rows (D488) |
+| State | Draft, Sent, Confirmed, Partlyreceived, Received, Billed, Cancelled | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

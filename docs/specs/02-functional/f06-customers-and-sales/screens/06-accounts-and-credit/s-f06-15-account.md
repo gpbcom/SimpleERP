@@ -81,8 +81,8 @@ Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
-| E-F6-01 Customer record | Accepted | Badge "Accepted"; a new record starts here; next: Active (UC-F6-11); fields editable within the role | U03 | `u03-sales/s-f06-15-account-e-f06-01-customer-record-accepted-{desktop,phone,tablet}-{light,dark}.png` |
-| E-F6-01 Customer record | Active | Badge "Active"; final: read-only, no next state; the history shows how it got here | U03 | `u03-sales/s-f06-15-account-e-f06-01-customer-record-active-{desktop,phone,tablet}-{light,dark}.png` |
+| E-F6-01 Customer record | Active | Badge "Active"; a new record starts here; next: Archived (UC-F6-17); fields editable within the role | U03 | `u03-sales/s-f06-15-account-e-f06-01-customer-record-active-{desktop,phone,tablet}-{light,dark}.png` |
+| E-F6-01 Customer record | Archived | Badge "Archived"; next: Active (UC-F6-17); fields editable within the role | U03 | `u03-sales/s-f06-15-account-e-f06-01-customer-record-archived-{desktop,phone,tablet}-{light,dark}.png` |
 | E-F6-11 Timeline entry | Recorded | Badge "Recorded"; a new record starts here; no other state; fields editable within the role | U03 | `u03-sales/s-f06-15-account-e-f06-11-timeline-entry-recorded-{desktop,phone,tablet}-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces

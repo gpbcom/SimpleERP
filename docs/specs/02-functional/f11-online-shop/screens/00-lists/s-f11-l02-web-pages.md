@@ -12,6 +12,7 @@
 |---|---|---|
 | [U12 Marketing and communication](../../../../01-users/personas/u12-marketing.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
 | [U07 Administrator](../../../../01-users/personas/u07-administrator.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
+| [U13 Owner](../../../../01-users/personas/u13-owner.md) | the records their roles' record rules allow (T2) | columns, facets and actions as their roles' field rules allow (D488) |
 
 ## Purpose
 
@@ -25,7 +26,7 @@ total and act on many web pages at once
 ## Entry points
 
 - **Menu:** Online shop (plugin) › Web pages, in the capability's menu (D495).
-- **Workspaces:** 2 persona workspaces embed it, each on its persona's default saved view (D493): see Shown in.
+- **Workspaces:** 3 persona workspaces embed it, each on its persona's default saved view (D493): see Shown in.
 - **Global search:** typing "web pages" offers this view.
 - **AI assistant:** "show the web pages that need attention" opens it with the filter as editable chips (D486).
 
@@ -49,7 +50,9 @@ total and act on many web pages at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Title | title | text | yes |
-| State | state | badge: Draft, Published | yes |
+| State | state | badge: Draft, Published, Held | yes |
+| Kind | kind | badge: page, article | yes |
+| Language | language | text | yes |
 | Blocks | blocks | text | yes |
 
 Secrets are never a column (VR-4).
@@ -59,7 +62,9 @@ Secrets are never a column (VR-4).
 | Facet | Values | Counted on |
 |---|---|---|
 | Blocks | each value | the visible rows (D488) |
-| State | Draft, Published | the visible rows (D488) |
+| State | Draft, Published, Held | the visible rows (D488) |
+| Kind | page, article | the visible rows (D488) |
+| Language | each value | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 
@@ -70,7 +75,7 @@ None: web pages link to no other record type in their fields.
 ## KPI strip
 
 - Count of the visible rows.
-- Needs attention: count in the state Draft.
+- Needs attention: count in the state Draft or Held.
 
 Recomputed on the filtered visible rows (D487, C-16).
 
@@ -116,6 +121,7 @@ None: no personal data and no secret among its fields.
 
 ## Row opens
 
+This list also serves the pages and blog articles of F18 (E-F18-02 and E-F18-13, merged into E-F11-02). 
 Open › goes to [S-F11-01 Website editor](../01-build-the-shop/s-f11-01-website-editor.md).
 
 The records also show on: [S-F11-16 SEO and languages](../01-build-the-shop/s-f11-16-seo-and-languages.md).
@@ -152,6 +158,8 @@ Drawn in step S8 (36k) from this page: one row per persona and device for each s
 | Listed, U12, view All | phone | ![Listed, U12, view All, light](../../images/lists/s-f11-l02-web-pages-u12-marketing-phone-light.png) | ![Listed, U12, view All, dark](../../images/lists/s-f11-l02-web-pages-u12-marketing-phone-dark.png) |
 | Listed, U07, view Needs attention | desktop | ![Listed, U07, view Needs attention, light](../../images/lists/s-f11-l02-web-pages-u07-administrator-desktop-light.png) | ![Listed, U07, view Needs attention, dark](../../images/lists/s-f11-l02-web-pages-u07-administrator-desktop-dark.png) |
 | Listed, U07, view Needs attention | phone | ![Listed, U07, view Needs attention, light](../../images/lists/s-f11-l02-web-pages-u07-administrator-phone-light.png) | ![Listed, U07, view Needs attention, dark](../../images/lists/s-f11-l02-web-pages-u07-administrator-phone-dark.png) |
+| Listed, U13, view Needs attention | desktop | ![Listed, U13, view Needs attention, light](../../images/lists/s-f11-l02-web-pages-u13-owner-desktop-light.png) | ![Listed, U13, view Needs attention, dark](../../images/lists/s-f11-l02-web-pages-u13-owner-desktop-dark.png) |
+| Listed, U13, view Needs attention | phone | ![Listed, U13, view Needs attention, light](../../images/lists/s-f11-l02-web-pages-u13-owner-phone-light.png) | ![Listed, U13, view Needs attention, dark](../../images/lists/s-f11-l02-web-pages-u13-owner-phone-dark.png) |
 
 ## Components
 
@@ -165,7 +173,7 @@ Drawn in step S8 (36k) from this page: one row per persona and device for each s
 | Where | Pages |
 |---|---|
 | Menu | [Online shop (plugin) › Web pages](README.md) |
-| Workspaces | [U12](../../../../04-ux/views/u12-marketing/workspace.md), [U07](../../../../04-ux/views/u07-administrator/workspace.md) |
+| Workspaces | [U12](../../../../04-ux/views/u12-marketing/workspace.md), [U07](../../../../04-ux/views/u07-administrator/workspace.md), [U13](../../../../04-ux/views/u13-owner/workspace.md) |
 | Flows | [FL-F11-01](../../flows/fl-f11-01-build-the-shop.md) |
 
 ## Open questions

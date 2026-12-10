@@ -9,6 +9,9 @@
 
 Covers UC-F18-09, UC-F18-10, UC-F18-11, UC-F18-12.
 
+> Since D599 (point 2) the steps whose use case is merged into F11 are done in the website editor of F11, which F18 reuses
+> through the public API; F18 keeps the domain, the publication checks, the backups and the other hosting steps.
+
 ## Personas
 
 - [U07 Administrator](../../../01-users/personas/u07-administrator.md)

@@ -14,6 +14,8 @@
 | Incident | customers concerned | at once, then updates |
 | Proactive alert | administrator | at once |
 | Breach | owner (controller) | at once (BR-F20-10) |
+| New version of the hosted offer | owner, administrators | when published and 7 days before it applies, at least 30 days ahead (BR-F20-24) |
+| Planned maintenance | owner, administrators | 7 days ahead, Sunday 2:00 to 6:00 Paris time (BR-F20-14) |
 
 ## Channels
 

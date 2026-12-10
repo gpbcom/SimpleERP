@@ -15,7 +15,7 @@ Requests, resolution times, fixes approved, incidents, ratings.
 |---|---|
 | Solved without an engineer | Share of requests |
 | Time to fix | Report to verified fix |
-| Targets met | Per support plan |
+| Targets met | Per hosted offer |
 
 ## Exports
 

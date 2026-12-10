@@ -196,5 +196,5 @@ None.
 
 ---
 
-⬅️ [S-F2-35 Data cleaning](../13-low-code-bulk-and-cleaning/s-f02-35-data-cleaning.md) · ⬆️ [Up](README.md) ·
+⬅️ [S-F2-37 File settings](../07-benchmark-additions/s-f02-37-file-settings.md) · ⬆️ [Up](README.md) ·
 ➡️ [S-F2-L02 Status and transitions](s-f02-l02-status-and-transitions.md)

@@ -16,7 +16,7 @@ A mailbox or a shared address on the company's domain.
 | address | email | yes | on the domain, unique | - | marie@restaurant.example | yes | no |
 | owner | link | yes | a user or role members | - | Marie | yes | no |
 | kind | choice | yes | personal, shared, forward | personal | shared | no | no |
-| size | number | yes | per plan | 10 GB | 10 GB | no | no |
+| size | number | yes | as the hosted offer sets | 10 GB | 10 GB | no | no |
 | status | choice | yes | active, closed | active | active | no | no |
 
 ## Relations

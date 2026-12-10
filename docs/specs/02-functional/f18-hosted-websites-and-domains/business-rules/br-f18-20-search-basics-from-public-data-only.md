@@ -4,38 +4,37 @@
 
 # 📏 BR-F18-20 Search basics from public data only
 
-**Status:** ✅ specified
+**Status:** ✅ merged into BR-F11-33 Search basics come from public data only (D599)
 
 ## Statement
 
-The sitemap, page titles, descriptions and structured data (organisation, products, opening hours, job postings) are
-generated from the ERP's public data and regenerated at each publication; nothing private reaches them.
+Merged into [BR-F11-33 Search basics come from public data
+only](../../f11-online-shop/business-rules/br-f11-33-search-basics-come-from-public-data-only.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The sitemap, titles, descriptions and structured data come from public data only.
 
 ## Why
 
-Sites must be found (D475) and built from the ERP's data (BR-F18-02).
+As [BR-F11-33](../../f11-online-shop/business-rules/br-f11-33-search-basics-come-from-public-data-only.md).
 
 ## Examples
 
-| Case | Result |
-|---|---|
-| Opening hours of the restaurant in its structured data | passes |
-| Job posting with salary range published in F9 | passes |
-| Internal cost price in structured data | fails: never included |
+As [BR-F11-33](../../f11-online-shop/business-rules/br-f11-33-search-basics-come-from-public-data-only.md).
 
 ## Applies to
 
-- [UC-F18-21 Publish a blog fed by F5 posts](../use-cases/06-content-and-search/uc-f18-21-publish-a-blog-fed-by-f5-posts.md)
-- [UC-F18-26 Set the search-engine basics](../use-cases/06-content-and-search/uc-f18-26-set-the-search-engine-basics.md)
-- [UC-F18-14 Run the automatic checks](../use-cases/04-test-and-publish/uc-f18-14-run-the-automatic-checks.md)
+- [BR-F11-33 Search basics come from public data
+  only](../../f11-online-shop/business-rules/br-f11-33-search-basics-come-from-public-data-only.md)
 
 ## Exceptions
 
-Pages marked "not indexed" are left out of the sitemap.
+As [BR-F11-33](../../f11-online-shop/business-rules/br-f11-33-search-basics-come-from-public-data-only.md).
 
 ## Configurable
 
-Marketing edits titles and descriptions per page.
+As [BR-F11-33](../../f11-online-shop/business-rules/br-f11-33-search-basics-come-from-public-data-only.md).
 
 ## Open questions
 

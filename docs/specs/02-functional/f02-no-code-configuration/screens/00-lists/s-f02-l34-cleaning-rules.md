@@ -179,4 +179,5 @@ None.
 
 ---
 
-⬅️ [S-F2-L33 Translation entries](s-f02-l33-translation-entries.md) · ⬆️ [Up](README.md)
+⬅️ [S-F2-L33 Translation entries](s-f02-l33-translation-entries.md) · ⬆️ [Up](README.md) ·
+➡️ [S-F2-L35 Document folders](s-f02-l35-document-folders.md)

@@ -13,14 +13,17 @@ A request needing approval.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| type | approval type | yes | - | - | Remote day | no | no |
+| type | link to [E-F9-54 Approval type](e-f09-54-approval-type.md) | yes | a visible type | - | Remote day | no | no |
 | requester | employee | yes | - | - | Léa Moreau | no | no |
-| approvers | users | yes | - | - | Marc Durand | no | no |
+| approvers | users | yes | start from the approvers of the type, in its order | the type's approvers | Marc Durand | no | no |
 | state | to approve, approved, refused | yes | - | to approve | approved | no | no |
 
 ## Relations
 
-As its use cases.
+As its use cases, and:
+
+- [E-F9-54 Approval type](e-f09-54-approval-type.md): the list value this record uses; a hidden value stays on the
+  records that already use it
 
 ## Lifecycle
 

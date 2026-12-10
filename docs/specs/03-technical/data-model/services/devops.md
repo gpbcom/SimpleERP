@@ -25,7 +25,7 @@ Customer requests, agent runs and vulnerability cases. Schema `devops`. How to r
 | [E-F25-11 Triage](../../../02-functional/f25-devops-agents/data/e-f25-11-triage.md) | `triage` | record | devops | - | `user_ticket` | Its stage and whether it is late are two columns |
 | [E-F25-12 Vulnerability case](../../../02-functional/f25-devops-agents/data/e-f25-12-vulnerability-case.md) | `vulnerability_case` | record | devops | - | - | Its key is the private advisory |
 | [E-F25-13 Spec check report](../../../02-functional/f25-devops-agents/data/e-f25-13-spec-check-report.md) | - | external | - | - | - | Check run of the GitHub pull request |
-| [E-F25-14 Vote](../../../02-functional/f25-devops-agents/data/e-f25-14-vote.md) | `request_vote` | record | devops | - | `user_ticket` | One row per company and request |
+| [E-F25-14 Vote](../../../02-functional/f25-devops-agents/data/e-f25-14-vote.md) | `request_vote` | record | devops | - | `user_ticket` | One row per company and request; cast by a signed-in account whose id is checked, not stored (D599) |
 | [E-F25-15 SPECS feature](../../../02-functional/f25-devops-agents/data/e-f25-15-specs-feature.md) | - | external | - | - | - | GitHub issue |
 | [E-F25-16 Roadmap item](../../../02-functional/f25-devops-agents/data/e-f25-16-roadmap-item.md) | `roadmap_item` | record | devops | - | `user_ticket` | - |
 | [E-F25-17 Beta enrolment](../../../02-functional/f25-devops-agents/data/e-f25-17-beta-enrolment.md) | `beta_enrolment` | record | devops | - | - | - |

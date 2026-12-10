@@ -13,7 +13,7 @@ A location in purchasing and stock.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| warehouse | warehouse | yes | - | - | Lyon | no | no |
+| warehouse | warehouse (E-F7-28) | yes | an Active warehouse | - | Lyon | no | no |
 | path | text | yes | unique | - | Lyon/A/03/2 | no | no |
 | storage category | category | no | capacity | - | Heavy pallets, 1,000 kg | no | no |
 | removal strategy | FIFO, LIFO, FEFO, closest, least packages | no | - | FIFO | FEFO | no | no |
@@ -21,7 +21,12 @@ A location in purchasing and stock.
 
 ## Relations
 
-As its use cases.
+```mermaid
+erDiagram
+  LOCATION }o--|| WAREHOUSE : inside
+```
+
+- [E-F7-28 Warehouse](e-f07-28-warehouse.md)
 
 ## Lifecycle
 

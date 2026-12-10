@@ -65,7 +65,7 @@ act on many quotes at once
 | Label | Field | Format | Sortable |
 |---|---|---|---|
 | Number | number | text | yes |
-| State | state | badge: Draft, ToApprove, Sent, Accepted, Refused, Expired | yes |
+| State | state | badge: Draft, Toapprove, Sent, Accepted, Refused, Expired, Superseded | yes |
 | Totals | totals | amount, right-aligned | yes |
 | Valid until | valid until | date | yes |
 | Version | version | number, right-aligned | yes |
@@ -76,7 +76,7 @@ Secrets are never a column (VR-4).
 
 | Facet | Values | Counted on |
 |---|---|---|
-| State | Draft, ToApprove, Sent, Accepted, Refused, Expired | the visible rows (D488) |
+| State | Draft, Toapprove, Sent, Accepted, Refused, Expired, Superseded | the visible rows (D488) |
 
 Eligible for: None: these records are neither people who can be scheduled nor work to schedule (D511).
 

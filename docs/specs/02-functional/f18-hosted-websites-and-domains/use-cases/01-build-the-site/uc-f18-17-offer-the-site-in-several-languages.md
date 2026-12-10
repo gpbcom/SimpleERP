@@ -4,126 +4,109 @@
 
 # 📝 UC-F18-17 Offer the site in several languages
 
-**Status:** ✅ specified
+**Status:** ✅ merged into UC-F11-16 Manage SEO, languages and several websites (D599)
 
 ## Summary
 
-Marketing offers the site in several languages through T10, reviews translations and publishes.
+Merged into [UC-F11-16 Manage SEO, languages and several
+websites](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md)
+([D599](../../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+The choice of languages, the translations through T10 and the mark on a machine translation are step 4 of UC-F11-16.
 
 ## Personas
 
-- [U12 Marketing](../../../../01-users/personas/u12-marketing.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Goal
 
-Visitors in their language.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Trigger
 
-A language added.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Frequency
 
-Rare.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Preconditions
 
-- Site exists.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Postconditions
 
-- Success: languages live.
-- Failure: draft.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Main flow
 
-1. Marketing opens Languages (S-F18-17).
-2. They choose languages.
-3. Pages are translated.
-4. They review and publish.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Alternative flows
 
-- 3a. Machine translation marked.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Error flows
 
-- 3e. Missing translation: original shown.
-- Any step: a service does not answer; the call is retried first (BR-F3-32), then the message follows the error pattern
-  (D122) and what was typed stays on the screen.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Business rules
 
-- [BR-F18-01 Sites follow the country pack](../../business-rules/br-f18-01-sites-follow-the-country-pack.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Entities
 
-- [E-F18-02 Page](../../data/e-f18-02-page.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Permissions
 
-Marketing.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Notifications
 
-- None.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Audit events
 
-Languages.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## AI involvement
 
-Translation.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## API, MCP and A2A exposure
 
-Through T5 and T6 with the caller's rights (BR-F3-34).
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Screens
 
-- [S-F18-17 Languages](../../screens/01-build-the-site/s-f18-17-languages.md)
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Flowchart
 
-See [FL-F18-01 Build the site](../../flows/fl-f18-01-build-the-site.md#flowchart).
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Sequence diagram
 
-```mermaid
-sequenceDiagram
-  actor M as Marketing
-  participant S as Languages
-  M->>S: English
-  S-->>M: Translated
-```
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Acceptance criteria
 
-1. **Given** English added **when** translated **then** pages exist.
-2. **Given** a missing text **when** shown **then** original.
-3. **Given** published **when** live **then** switcher shows.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Non-functional notes
 
-D408's targets ([Performance](../../../../05-non-functional/performance.md)): 95 % of screens within 1 second; lists
-paged on the server, the first page within 1 second; reports within 5 seconds or in the background.
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Regulatory references
 
-Website rules of the France country pack:
-[CR-FR-069 Website legal notices](../../../../10-country-packs/france/consumer/cr-fr-069-website-legal-notices.md),
-[CR-FR-070 Consent before cookies and trackers](../../../../10-country-packs/france/data-protection/cr-fr-070-cookie-consent.md),
-[CR-FR-072 Accessible online shops](../../../../10-country-packs/france/consumer/cr-fr-072-web-accessibility-eaa.md),
-[CR-FR-194 Rules for job offers](../../../../10-country-packs/france/labour/cr-fr-194-job-offer-rules.md),
-[CR-FR-195 Candidates' personal data](../../../../10-country-packs/france/data-protection/cr-fr-195-candidate-data.md),
-[CR-FR-197 Who may hold a .fr domain](../../../../10-country-packs/france/digital/cr-fr-197-fr-domain-eligibility.md),
-[CR-FR-058 AI in recruitment and work is high-risk](../../../../10-country-packs/france/ai-and-recording/cr-fr-058-high-risk-ai-in-employment.md),
-[CR-FR-063 Consent for email and SMS marketing](../../../../10-country-packs/france/consumer/cr-fr-063-electronic-marketing-consent.md).
+As [UC-F11-16](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md).
 
 ## Related use cases
 
-- [UC-F18-03 Generate pages from the ERP's data](uc-f18-03-generate-pages-from-the-erp-s-data.md)
+- [UC-F11-16 Manage SEO, languages and several
+  websites](../../../f11-online-shop/use-cases/01-build-the-shop/uc-f11-16-manage-seo-languages-and-several-websites.md)
 
 ## Open questions
 

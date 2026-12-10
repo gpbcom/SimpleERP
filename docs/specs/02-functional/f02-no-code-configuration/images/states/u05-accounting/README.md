@@ -12,6 +12,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f02-12-spreadsheet-e-f02-12-spreadsheet-active-desktop, light](s-f02-12-spreadsheet-e-f02-12-spreadsheet-active-desktop-light.png) | ![s-f02-12-spreadsheet-e-f02-12-spreadsheet-active-desktop, dark](s-f02-12-spreadsheet-e-f02-12-spreadsheet-active-desktop-dark.png) |
 
+## s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop, light](s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop, dark](s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop-dark.png) |
+
+## s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop, light](s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop, dark](s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop-dark.png) |
+
 ## s-f02-13-documents-workspace-e-f02-13-document-to-sort-desktop
 
 | Light | Dark |
@@ -71,6 +83,12 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f02-32-bulk-edit-e-f02-31-bulk-operation-expired-desktop, light](s-f02-32-bulk-edit-e-f02-31-bulk-operation-expired-desktop-light.png) | ![s-f02-32-bulk-edit-e-f02-31-bulk-operation-expired-desktop, dark](s-f02-32-bulk-edit-e-f02-31-bulk-operation-expired-desktop-dark.png) |
+
+## s-f02-36-bin-e-f02-13-document-in-the-bin-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-e-f02-13-document-in-the-bin-desktop, light](s-f02-36-bin-e-f02-13-document-in-the-bin-desktop-light.png) | ![s-f02-36-bin-e-f02-13-document-in-the-bin-desktop, dark](s-f02-36-bin-e-f02-13-document-in-the-bin-desktop-dark.png) |
 
 ---
 

@@ -30,8 +30,8 @@ The same item as
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Live : provider enters, UC-F1-11
-  Live --> Closed : leaves or 30 min idle, UC-F1-11
+  [*] --> Live : the provider's administrator enters the client company, UC-F1-11
+  Live --> Closed : the administrator leaves, or 30 minutes pass idle, UC-F1-11
 ```
 
 ## Indexes and search
@@ -40,7 +40,13 @@ By date.
 
 ## Retention
 
-⬜ To be specified with T3.
+- **A session is an audit record:** it is kept as long as the records it traces, as the country pack says
+  ([REQ-T03-03](../../../03-technical/t03-audit-trail/requirements/req-t03-03-retention-and-erasure.md),
+  [Data retention](../../../05-non-functional/data-retention.md), line "Audit trail").
+- **The provider user's personal data is separable:** an erasure of the provider's administrator leaves the session and
+  the chain of the audit trail whole.
+- **The client company keeps its sessions** after the provider leaves, and receives them in its export
+  ([BR-F1-31](../business-rules/br-f01-31-exports-are-complete-and-in-open-formats.md)).
 
 ## Audit
 

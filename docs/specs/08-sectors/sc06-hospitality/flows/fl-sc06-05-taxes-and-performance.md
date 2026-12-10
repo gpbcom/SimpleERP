@@ -51,7 +51,7 @@ See each use case.
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
-| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Matched, Refused | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
+| [E-F6-06 Customer payment](../../../02-functional/f06-customers-and-sales/data/e-f06-06-customer-payment.md) | Matched, Failed | Shown elsewhere: [S-F6-07 Payments and reconciliation](../../../02-functional/f06-customers-and-sales/screens/03-invoice-and-get-paid/s-f06-07-payments-and-reconciliation.md) | Customer payments |
 | [E-SC06-11 Tourist tax line](../data/e-sc06-11-tourist-tax-line.md) | Recorded | 1 [S-SC06-12](../screens/05-taxes-and-performance/s-sc06-12-tourist-tax.md) | Tourist tax lines |
 | [E-SC06-12 Meal voucher payment](../data/e-sc06-12-meal-voucher-payment.md) | Active | 2 [S-SC06-13](../screens/05-taxes-and-performance/s-sc06-13-meal-vouchers.md) | Meal voucher payments |
 | [E-SC06-07 Rate plan](../data/e-sc06-07-rate-plan.md) | Active | 3 [S-SC06-14](../screens/05-taxes-and-performance/s-sc06-14-performance.md) | Rate plans |

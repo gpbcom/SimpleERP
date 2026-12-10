@@ -38,10 +38,10 @@ D1 to D30: taken by the owner on 2026-11-10.
 | 🔮 |  | [Decisions: F23 What-if simulation and impact](f23-what-if-simulation/README.md) | 6 pages |
 | 🔌 |  | [Decisions: F24 Integrations hub](f24-integrations-hub/README.md) | 7 pages |
 | 🤖 |  | [Decisions: F25 DevOps agents (hosted edition)](f25-devops-agents/README.md) | 11 pages |
-| 🧭 |  | [Decisions: Foundations](foundations/README.md) | 40 pages |
+| 🧭 |  | [Decisions: Foundations](foundations/README.md) | 41 pages |
 | 🏭 |  | [Decisions: Sectors](sectors/README.md) | 73 pages |
 | 🛡️ |  | [Decisions: Security and compliance](security-and-compliance/README.md) | 5 pages |
-| ⚙️ |  | [Decisions: Technical](technical/README.md) | 30 pages |
+| ⚙️ |  | [Decisions: Technical](technical/README.md) | 52 pages |
 
 Pages: **1** · [2](page-2.md)
 

@@ -43,6 +43,9 @@ Confirmed by the owner; each has its own file.
 | [U07 Administrator](../../../01-users/personas/u07-administrator.md) | UC-F2-28 Translate custom labels and statuses |
 | [U07 Administrator](../../../01-users/personas/u07-administrator.md), [U02 Manager](../../../01-users/personas/u02-manager.md), [U13 Owner](../../../01-users/personas/u13-owner.md) | UC-F2-29 Set up an approval chain |
 | [U07 Administrator](../../../01-users/personas/u07-administrator.md) | UC-F2-30 Set up a request type |
+| [U16 Office worker](../../../01-users/personas/u16-office-worker.md), [U05 Accounting](../../../01-users/personas/u05-accounting.md), [U07 Administrator](../../../01-users/personas/u07-administrator.md) | UC-F2-36 Add and open a file |
+| [U16 Office worker](../../../01-users/personas/u16-office-worker.md), [U05 Accounting](../../../01-users/personas/u05-accounting.md), [U07 Administrator](../../../01-users/personas/u07-administrator.md) | UC-F2-37 Delete a document and restore it from the bin |
+| [U07 Administrator](../../../01-users/personas/u07-administrator.md) | UC-F2-38 Set the file limits and the scan |
 
 ## Contents
 
@@ -54,7 +57,7 @@ Confirmed by the owner; each has its own file.
 | 📝 |  | [Use cases: FL-F2-04 Design a visual workflow](04-design-a-visual-workflow/README.md) | 1 pages |
 | 📝 |  | [Use cases: FL-F2-05 Publish and roll back](05-publish-and-roll-back/README.md) | 2 pages |
 | 📝 |  | [Use cases: FL-F2-06 Share a configuration](06-share-a-configuration/README.md) | 1 pages |
-| 📝 |  | [Use cases: FL-F2-07 Benchmark additions](07-benchmark-additions/README.md) | 5 pages |
+| 📝 |  | [Use cases: FL-F2-07 Benchmark additions](07-benchmark-additions/README.md) | 8 pages |
 | 📝 |  | [Use cases: FL-F2-08 Views and bookings](08-views-and-bookings/README.md) | 3 pages |
 | 📝 |  | [Use cases: FL-F2-09 Portals and offline forms](09-portals-and-offline-forms/README.md) | 3 pages |
 | 📝 |  | [Use cases: FL-F2-10 Change safely](10-change-safely/README.md) | 4 pages |

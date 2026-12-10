@@ -89,7 +89,7 @@ Example images of the empty, loading, read-only and offline states, drawn in the
   work offline). The app shows that it is offline and reloads the screen when the network is back.
 
 Shown entities (VD-15): [E-F9-51 Change request](../../data/e-f09-51-change-request.md),
-[E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md),
+[E-F9-18 Project](../../data/e-f09-18-project-and-task.md),
 [E-F6-01 Customer record](../../../f06-customers-and-sales/data/e-f06-01-customer-record.md),
 [E-F6-03 Quote](../../../f06-customers-and-sales/data/e-f06-03-quote.md).
 

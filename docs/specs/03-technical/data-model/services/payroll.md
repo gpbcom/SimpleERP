@@ -28,7 +28,7 @@ Payslips, pay runs and declarations. Schema `payroll`. How to read the columns:
 | [E-F13-14 End-of-contract file](../../../02-functional/f13-payroll/data/e-f13-14-end-of-contract-file.md) | `end_of_contract_file` | document | company | - | `hr.employee` | - |
 | [E-F13-15 Yearly payroll report](../../../02-functional/f13-payroll/data/e-f13-15-yearly-payroll-report.md) | `yearly_payroll_report` | document | company | - | - | - |
 | [E-F13-16 Rate set](../../../02-functional/f13-payroll/data/e-f13-16-rate-set.md) | `payroll_rate_set` | reference | installation | - | - | Rates and ceilings from the country pack |
-| [E-F13-17 Scheme membership](../../../02-functional/f13-payroll/data/e-f13-17-scheme-membership.md) | `scheme_membership` | record | company | - | `pay_profile`, `payroll_establishment` | The scheme itself has no page |
+| [E-F13-17 Scheme membership](../../../02-functional/f13-payroll/data/e-f13-17-scheme-membership.md) | `scheme_membership` | record | company | - | `pay_profile`, `health_or_provident_scheme` | The scheme is [E-F13-32](../../../02-functional/f13-payroll/data/e-f13-32-health-or-provident-scheme.md) |
 | [E-F13-18 Special pay regime](../../../02-functional/f13-payroll/data/e-f13-18-special-pay-regime.md) | `special_pay_regime` | record | company | - | `pay_profile` | - |
 | [E-F13-19 Garnishment](../../../02-functional/f13-payroll/data/e-f13-19-garnishment.md) | `garnishment` | record | company | - | `pay_profile` | - |
 | [E-F13-20 Pay advance](../../../02-functional/f13-payroll/data/e-f13-20-pay-advance.md) | `pay_advance` | record | company | - | `pay_profile`, `payslip` | - |
@@ -42,6 +42,7 @@ Payslips, pay runs and declarations. Schema `payroll`. How to read the columns:
 | [E-F13-29 Days package](../../../02-functional/f13-payroll/data/e-f13-29-days-package.md) | `days_package` | record | company | - | `hr.employee` | - |
 | [E-F13-30 Payroll handover](../../../02-functional/f13-payroll/data/e-f13-30-payroll-handover.md) | `payroll_handover` | record | company | - | `payroll_establishment`, `integrations.tool_connection` | - |
 | [E-F13-31 Delegation hours](../../../02-functional/f13-payroll/data/e-f13-31-delegation-hours.md) | `delegation_hours` | record | company | - | `hr.employee` | - |
+| [E-F13-32 Health or provident scheme](../../../02-functional/f13-payroll/data/e-f13-32-health-or-provident-scheme.md) | `health_or_provident_scheme` | record | company | - | `payroll_establishment` | Its memberships link to it; stopped, never deleted once it has members |
 
 ---
 

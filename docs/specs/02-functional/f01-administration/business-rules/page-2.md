@@ -13,6 +13,7 @@
 | 📏 | BR-F1-34 | [Purges are logged and never touch legal records](br-f01-34-purges-are-logged-and-never-touch-legal-records.md) | ✅ |
 | 📏 | BR-F1-35 | [Shared records keep one owner company](br-f01-35-shared-records-keep-one-owner-company.md) | ✅ |
 | 📏 | BR-F1-36 | [Acting as a user needs consent and is audited](br-f01-36-acting-as-a-user-needs-consent-and-is-audited.md) | ✅ |
+| 📏 | BR-F1-37 | [An account is reduced one year after the person left](br-f01-37-an-account-is-reduced-one-year-after-the-person-left.md) | ✅ |
 
 Pages: [1](README.md) · **2**
 

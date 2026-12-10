@@ -7,7 +7,8 @@
 
 ## Summary
 
-The benchmark additions of D300: UC-F2-12, UC-F2-13, UC-F2-14, UC-F2-15, UC-F2-16. Each step stands on its own.
+The benchmark additions of D300: UC-F2-12, UC-F2-13, UC-F2-14, UC-F2-15, UC-F2-16, and the files of the documents
+workspace (D597): UC-F2-36, UC-F2-37, UC-F2-38. Each step stands on its own.
 
 ## Personas
 
@@ -28,10 +29,16 @@ flowchart LR
   U14[Send documents for e-signature]
   U15[Build with plain language]
   U16[Try a change in a sandbox]
+  U36[Add and open a file]
+  U37[Delete a document and restore it from the bin]
+  U38[Set the file limits and the scan]
   U12 -.-> U13
   U13 -.-> U14
   U14 -.-> U15
   U15 -.-> U16
+  U13 -.-> U36
+  U36 -.-> U37
+  U38 -.-> U36
 ```
 
 ## Sequence diagram
@@ -47,13 +54,18 @@ See each use case.
 | 3 | U16, U03, U06 | [S-F2-14](../screens/07-benchmark-additions/s-f02-14-signature-requests.md) | [UC-F2-14](../use-cases/07-benchmark-additions/uc-f02-14-send-documents-for-e-signature.md) | Send documents for e-signature |
 | 4 | U07, U02 | [S-F2-15](../screens/07-benchmark-additions/s-f02-15-build-assistant.md) | [UC-F2-15](../use-cases/07-benchmark-additions/uc-f02-15-build-with-plain-language.md) | Build with plain language |
 | 5 | U07, U02 | [S-F2-16](../screens/07-benchmark-additions/s-f02-16-sandbox.md) | [UC-F2-16](../use-cases/07-benchmark-additions/uc-f02-16-try-a-change-in-a-sandbox.md) | Try a change in a sandbox |
+| 6 | U16, U05, U07 | [S-F2-13](../screens/07-benchmark-additions/s-f02-13-documents-workspace.md) | [UC-F2-36](../use-cases/07-benchmark-additions/uc-f02-36-add-and-open-a-file.md) | Add and open a file |
+| 7 | U16, U05, U07 | [S-F2-36](../screens/07-benchmark-additions/s-f02-36-bin.md) | [UC-F2-37](../use-cases/07-benchmark-additions/uc-f02-37-delete-a-document-and-restore-it-from-the-bin.md) | Delete a document and restore it from the bin |
+| 8 | U07 | [S-F2-37](../screens/07-benchmark-additions/s-f02-37-file-settings.md) | [UC-F2-38](../use-cases/07-benchmark-additions/uc-f02-38-set-the-file-limits-and-the-scan.md) | Set the file limits and the scan |
 
 ### Entities and screens
 
 | Entity | States in this flow | Shown at step and screen | Aggregated view |
 |---|---|---|---|
 | [E-F2-12 Spreadsheet](../data/e-f02-12-spreadsheet.md) | Active | 1 [S-F2-12](../screens/07-benchmark-additions/s-f02-12-spreadsheet.md) | Spreadsheets |
-| [E-F2-13 Document](../data/e-f02-13-document.md) | To sort, To validate, Done | 2 [S-F2-13](../screens/07-benchmark-additions/s-f02-13-documents-workspace.md) | Documents |
+| [E-F2-13 Document](../data/e-f02-13-document.md) | To sort, To validate, Done, Being checked, Blocked, In the bin | 2 and 6 [S-F2-13](../screens/07-benchmark-additions/s-f02-13-documents-workspace.md); 7 [S-F2-36](../screens/07-benchmark-additions/s-f02-36-bin.md) | Documents |
+| [E-F2-35 Document folder](../data/e-f02-35-document-folder.md) | Active, Archived | 2 [S-F2-13](../screens/07-benchmark-additions/s-f02-13-documents-workspace.md) | Document folders |
+| [E-F2-36 File setting](../data/e-f02-36-file-setting.md) | Active | 8 [S-F2-37](../screens/07-benchmark-additions/s-f02-37-file-settings.md) | File settings |
 | [E-F2-14 Signature request](../data/e-f02-14-signature-request.md) | Sent, Signed, Refused, Expired | 3 [S-F2-14](../screens/07-benchmark-additions/s-f02-14-signature-requests.md) | Signature requests |
 | [E-F2-15 Sandbox](../data/e-f02-15-sandbox.md) | Active | 4 [S-F2-15](../screens/07-benchmark-additions/s-f02-15-build-assistant.md); 5 [S-F2-16](../screens/07-benchmark-additions/s-f02-16-sandbox.md) | Sandboxes |
 

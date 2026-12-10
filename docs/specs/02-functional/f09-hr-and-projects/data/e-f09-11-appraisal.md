@@ -14,13 +14,16 @@ An appraisal and its goals.
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
 | employee | employee | yes | - | - | Paul Martin | yes | no |
-| template | template | yes | - | - | Yearly review | no | no |
+| template | link to [E-F9-55 Appraisal template](e-f09-55-appraisal-template.md) | yes | a visible template | - | Yearly review | no | no |
 | kinds | self, manager, 360 | yes | - | - | self, manager | no | no |
 | goals | list | no | - | - | B2 habilitation | no | no |
 
 ## Relations
 
-As its use cases.
+As its use cases, and:
+
+- [E-F9-55 Appraisal template](e-f09-55-appraisal-template.md): the list value this record uses; a hidden value stays on
+  the records that already use it
 
 ## Lifecycle
 

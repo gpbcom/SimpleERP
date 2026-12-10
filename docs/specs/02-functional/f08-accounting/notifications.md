@@ -17,6 +17,14 @@
 | A question from the accountant | accounting | at once |
 | An expense to approve | manager, accounting | at once |
 | A budget overspent | budget owner | at once |
+| A parent company invites a subsidiary to share its balances | the subsidiary's administrator | at once |
+| A subsidiary accepted, declined or stopped sharing | accountant of the parent | at once |
+| A subsidiary has not sent a closed month | accountant of the parent | 5 days after the closing |
+| A sending of balances failed | the subsidiary's administrator | at once |
+| A parent company invites a subsidiary to share its balances | the subsidiary's administrator | at once |
+| A subsidiary accepted, declined or stopped sharing | accountant of the parent | at once |
+| A subsidiary has not sent a closed month | accountant of the parent | 5 days after the closing |
+| A sending of balances failed | the subsidiary's administrator | at once |
 
 ## Channels
 

@@ -102,6 +102,42 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-active-phone-dark.png) |
 
+## s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone, light](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone, dark](s-f08-09-analytics-and-budgets-e-f08-30-analytic-plan-archived-phone-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-active-phone-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-desktop-dark.png) |
+
+## s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone, light](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone-light.png) | ![s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone, dark](s-f08-09-analytics-and-budgets-e-f08-47-analytic-account-archived-phone-dark.png) |
+
 ## s-f08-11-financial-reports-e-f08-03-journal-entry-draft-desktop
 
 | Light | Dark |
@@ -149,6 +185,48 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f08-13-consolidation-e-f08-11-consolidation-group-active-phone, light](s-f08-13-consolidation-e-f08-11-consolidation-group-active-phone-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-active-phone, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-active-phone-dark.png) |
+
+## s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop, light](s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-closed-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-11-consolidation-group-closed-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-11-consolidation-group-closed-phone, light](s-f08-13-consolidation-e-f08-11-consolidation-group-closed-phone-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-closed-phone, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-closed-phone-dark.png) |
+
+## s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop, light](s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-draft-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-11-consolidation-group-draft-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-11-consolidation-group-draft-phone, light](s-f08-13-consolidation-e-f08-11-consolidation-group-draft-phone-light.png) | ![s-f08-13-consolidation-e-f08-11-consolidation-group-draft-phone, dark](s-f08-13-consolidation-e-f08-11-consolidation-group-draft-phone-dark.png) |
+
+## s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop, light](s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop-light.png) | ![s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop, dark](s-f08-13-consolidation-e-f08-46-received-balance-consolidated-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-46-received-balance-received-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-46-received-balance-received-desktop, light](s-f08-13-consolidation-e-f08-46-received-balance-received-desktop-light.png) | ![s-f08-13-consolidation-e-f08-46-received-balance-received-desktop, dark](s-f08-13-consolidation-e-f08-46-received-balance-received-desktop-dark.png) |
+
+## s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop, light](s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop-light.png) | ![s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop, dark](s-f08-13-consolidation-e-f08-46-received-balance-superseded-desktop-dark.png) |
 
 ## s-f08-25-annual-accounts-e-f08-22-annual-accounts-file-draft-desktop
 
@@ -341,6 +419,30 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f08-33-payment-initiation-e-f08-38-payment-order-cancelled-desktop, light](s-f08-33-payment-initiation-e-f08-38-payment-order-cancelled-desktop-light.png) | ![s-f08-33-payment-initiation-e-f08-38-payment-order-cancelled-desktop, dark](s-f08-33-payment-initiation-e-f08-38-payment-order-cancelled-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-active-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-declined-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-invited-desktop-dark.png) |
+
+## s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop, light](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop-light.png) | ![s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop, dark](s-f08-40-sharing-with-the-group-e-f08-45-sharing-consent-stopped-desktop-dark.png) |
 
 ---
 

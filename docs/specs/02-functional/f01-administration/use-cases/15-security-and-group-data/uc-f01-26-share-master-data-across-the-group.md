@@ -9,9 +9,9 @@
 ## Summary
 
 In a group of companies, one company owns a master record (a customer, a supplier, a product, an account) and the others
-read or use it without copying it. The administrator sets a sharing rule: which record type, which fields, which
-companies and whether they may only read or also use the record in their own documents. Only the owner company changes
-the record.
+read or use it without keeping a record of their own. The administrator sets a sharing rule: which record type, which
+fields, which companies and whether they may only read or also use the record in their own documents. Only the owner
+company changes the record.
 
 ## Personas
 
@@ -35,6 +35,8 @@ Set up once per record type, reviewed when the group changes.
 - The group has at least two companies on the same installation ([E-F1-01 Company](../../data/e-f01-01-company.md)).
 - Each company has its own users, roles and data, isolated by default
   ([data isolation](../../../../05-non-functional/data-isolation.md)).
+- Each company has its own database ([D19](../../../../06-decisions/foundations/d19-one-database-per-company.md)): the
+  shared fields reach the other companies through the API, never by a query on two databases.
 - The administrator has the right in the owner company and the owner approves
   ([BR-F1-35](../../business-rules/br-f01-35-shared-records-keep-one-owner-company.md)).
 
@@ -54,23 +56,26 @@ Set up once per record type, reviewed when the group changes.
    propose changes.
 4. The preview shows how many records are shared and how many match records the other companies already hold.
 5. The owner approves the rule; it becomes active.
-6. A user of another company opens a customer: the shared fields show with a Shared by mark and the owner company's
+6. The owner company's service sends the shared fields to each company that accepted the rule, then every later change.
+   Each company stores them as a read-only shared copy in its own database, which names its owner company.
+7. A user of another company opens a customer: the shared fields show with a Shared by mark and the owner company's
    name; the user adds their own private fields and uses the customer in quotes and invoices.
-7. A user of another company proposes a change to a shared field; it goes to the owner company's administrator.
+8. A user of another company proposes a change to a shared field; it goes to the owner company's administrator.
 
 ## Alternative flows
 
 - 4a. Matches are found: the administrator chooses to link each matching record to the shared one or to leave them
   apart, after which they are merged with the cleaning tool, see
   [UC-F2-35](../../../f02-no-code-configuration/use-cases/13-low-code-bulk-and-cleaning/uc-f02-35-clean-duplicates-and-stale-records.md).
-- 6a. The rule is paused: the other companies keep a read-only view of what they used; no new record is shared.
-- 7a. The owner company accepts, refuses or edits the proposal; the proposer is told.
+- 7a. The rule is paused: the other companies keep a read-only view of what they used; no new record is shared.
+- 8a. The owner company accepts, refuses or edits the proposal; the proposer is told.
 
 ## Error flows
 
 - 3e. A company of the rule belongs to another group or another installation: refused, sharing stays inside one group.
 - 5e. The owner has not approved: the rule stays a draft.
-- 6e. A shared record is deleted by the owner: it is archived
+- 6e. A company does not answer: the sending is retried, then its shared copies show the time of their last update.
+- 7e. A shared record is deleted by the owner: it is archived
   ([BR-F2-01](../../../f02-no-code-configuration/business-rules/br-f02-01-archive-never-delete.md)) and the other
   companies keep their documents that used it, with a read-only copy of what they used.
 - Any step: a service does not answer; the call is retried first

@@ -58,7 +58,7 @@ See each use case.
 | [E-F8-08 Accounting budget](../../../02-functional/f08-accounting/data/e-f08-08-accounting-budget.md) | Active | Shown elsewhere: [S-F8-09 Analytics and budgets](../../../02-functional/f08-accounting/screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md) | Accounting budgets |
 | [E-SC10-14 Call for funds](../data/e-sc10-14-call-for-funds.md) | Recorded | 2 [S-SC10-16](../screens/05-co-ownership/s-sc10-16-budget-and-calls.md) | Call for funds |
 | [E-SC10-15 Works fund](../data/e-sc10-15-works-fund.md) | Active | 3 [S-SC10-17](../screens/05-co-ownership/s-sc10-17-works-fund.md) | Works funds |
-| [E-F8-13 Book](../../../02-functional/f08-accounting/data/e-f08-13-book.md) | Refused | Shown elsewhere: [S-F8-15 Books](../../../02-functional/f08-accounting/screens/06-benchmark-additions/s-f08-15-books.md) | Books |
+| [E-F8-13 Book](../../../02-functional/f08-accounting/data/e-f08-13-book.md) | Open, Closed | Shown elsewhere: [S-F8-15 Books](../../../02-functional/f08-accounting/screens/06-benchmark-additions/s-f08-15-books.md) | Books |
 
 ## Errors
 

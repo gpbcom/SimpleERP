@@ -47,6 +47,8 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F8-L31 Closing checklists](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l31-closing-checklists.md) | Accounting | All | UC-F8-10 |
 | [S-F8-L33 Tax rates](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l33-tax-rates.md) | Accounting | All | UC-F8-01 |
 | [S-F8-L41 Leases](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l41-leases.md) | Accounting | Needs attention | UC-F8-37 |
+| [S-F8-L44 Bank accounts](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l44-bank-accounts.md) | Accounting | All | UC-F8-06 |
+| [S-F8-L46 Received balances](../../../02-functional/f08-accounting/screens/00-lists/s-f08-l46-received-balances.md) | Accounting | All | UC-F8-41, UC-F8-13 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | All | D519, VC-8 |
 | [S-F13-L07 Payslips](../../../02-functional/f13-payroll/screens/00-lists/s-f13-l07-payslips.md) | Payroll (plugin) | All | UC-F13-37 |
 | [S-F13-L12 Payroll entries](../../../02-functional/f13-payroll/screens/00-lists/s-f13-l12-payroll-entries.md) | Payroll (plugin) | All | UC-F13-37 |

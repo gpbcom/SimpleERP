@@ -61,7 +61,7 @@ Invite (panel)
 | Roles | E-F1-03 roles | administrator |
 | Site, manager | E-F1-03 site, manager | administrator |
 | Language | E-F1-03 language | administrator, the user |
-| Status | invited, active, deactivated | through actions |
+| Status | invited, active, deactivated, reduced | through actions; reduced by the nightly job (BR-F1-37) |
 
 ## Actions
 

@@ -70,10 +70,12 @@ persona's default saved view. The default is the view's "Mine" for a persona who
 | [S-F6-L24 Company identifiers](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l24-company-identifiers.md) | Customers and sales | All | UC-F6-28, UC-F6-30 |
 | [S-F6-L25 Frame contracts](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l25-frame-contracts.md) | Customers and sales | All | UC-F6-29 |
 | [S-F6-L26 Solvency reports](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l26-solvency-reports.md) | Customers and sales | All | UC-F6-30 |
+| [S-F6-L29 Direct debit mandates](../../../02-functional/f06-customers-and-sales/screens/00-lists/s-f06-l29-direct-debit-mandates.md) | Customers and sales | All | UC-F6-32, UC-F6-10 |
 | [S-F7-L10 Lot or serials](../../../02-functional/f07-purchasing-and-stock/screens/00-lists/s-f07-l10-lot-or-serials.md) | Purchasing and stock | All | UC-SC14-22, UC-SC15-23 |
 | [S-F9-L03 Departments](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l03-departments.md) | HR and projects | Mine: manager | UC-F3-08 |
-| [S-F9-L18 Project and tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-17 |
+| [S-F9-L18 Projects](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l18-project-and-tasks.md) | HR and projects | Open: New, Planned, Active | UC-F9-17 |
 | [S-F9-L26 Rounds](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l26-rounds.md) | HR and projects | Mine: person | UC-SC15-14 |
+| [S-F9-L53 Project tasks](../../../02-functional/f09-hr-and-projects/screens/00-lists/s-f09-l53-project-tasks.md) | HR and projects | Open | UC-F9-17 |
 | [S-F11-L03 Online products](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l03-online-products.md) | Online shop (plugin) | All | UC-F11-20 |
 | [S-F11-L04 Carts](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l04-carts.md) | Online shop (plugin) | Mine: owner | UC-F11-20 |
 | [S-F11-L05 Checkouts](../../../02-functional/f11-online-shop/screens/00-lists/s-f11-l05-checkouts.md) | Online shop (plugin) | All | UC-F11-08 |

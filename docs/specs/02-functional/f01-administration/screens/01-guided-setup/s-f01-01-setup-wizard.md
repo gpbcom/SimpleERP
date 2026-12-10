@@ -61,7 +61,7 @@ The first sign-in to a new company, and every sign-in until the setup is done.
 | 1 Identity | SIREN, name, legal form, VAT number, address, logo |
 | 2 Money | Currency, fiscal year start, VAT regime |
 | 3 Sites | Per site: name, address, hours, holds stock, manager |
-| 4 Sector pack | One of eight packs, or none |
+| 4 Sector pack | One of the 20 sector packs, or none |
 | 5 Users | Email invitations with role and site, or single sign-on settings |
 | 6 Import | Source (template, FEC, other ERP), file, result |
 | 7 Done | Checklist |

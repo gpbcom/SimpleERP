@@ -383,6 +383,24 @@ Each aggregated list view, for every persona that can open it, on a desktop and 
 | ![s-f02-l34-cleaning-rules-u16-office-worker-desktop, light](s-f02-l34-cleaning-rules-u16-office-worker-desktop-light.png) | ![s-f02-l34-cleaning-rules-u16-office-worker-desktop, dark](s-f02-l34-cleaning-rules-u16-office-worker-desktop-dark.png) |
 | ![s-f02-l34-cleaning-rules-u16-office-worker-phone, light](s-f02-l34-cleaning-rules-u16-office-worker-phone-light.png) | ![s-f02-l34-cleaning-rules-u16-office-worker-phone, dark](s-f02-l34-cleaning-rules-u16-office-worker-phone-dark.png) |
 
+## S-F2-L35 Document folders
+
+| Light | Dark |
+|---|---|
+| ![s-f02-l35-document-folders-u16-office-worker-desktop, light](s-f02-l35-document-folders-u16-office-worker-desktop-light.png) | ![s-f02-l35-document-folders-u16-office-worker-desktop, dark](s-f02-l35-document-folders-u16-office-worker-desktop-dark.png) |
+| ![s-f02-l35-document-folders-u16-office-worker-phone, light](s-f02-l35-document-folders-u16-office-worker-phone-light.png) | ![s-f02-l35-document-folders-u16-office-worker-phone, dark](s-f02-l35-document-folders-u16-office-worker-phone-dark.png) |
+| ![s-f02-l35-document-folders-u05-accounting-desktop, light](s-f02-l35-document-folders-u05-accounting-desktop-light.png) | ![s-f02-l35-document-folders-u05-accounting-desktop, dark](s-f02-l35-document-folders-u05-accounting-desktop-dark.png) |
+| ![s-f02-l35-document-folders-u05-accounting-phone, light](s-f02-l35-document-folders-u05-accounting-phone-light.png) | ![s-f02-l35-document-folders-u05-accounting-phone, dark](s-f02-l35-document-folders-u05-accounting-phone-dark.png) |
+| ![s-f02-l35-document-folders-u07-administrator-desktop, light](s-f02-l35-document-folders-u07-administrator-desktop-light.png) | ![s-f02-l35-document-folders-u07-administrator-desktop, dark](s-f02-l35-document-folders-u07-administrator-desktop-dark.png) |
+| ![s-f02-l35-document-folders-u07-administrator-phone, light](s-f02-l35-document-folders-u07-administrator-phone-light.png) | ![s-f02-l35-document-folders-u07-administrator-phone, dark](s-f02-l35-document-folders-u07-administrator-phone-dark.png) |
+
+## S-F2-L36 File settings
+
+| Light | Dark |
+|---|---|
+| ![s-f02-l36-file-settings-u07-administrator-desktop, light](s-f02-l36-file-settings-u07-administrator-desktop-light.png) | ![s-f02-l36-file-settings-u07-administrator-desktop, dark](s-f02-l36-file-settings-u07-administrator-desktop-dark.png) |
+| ![s-f02-l36-file-settings-u07-administrator-phone, light](s-f02-l36-file-settings-u07-administrator-phone-light.png) | ![s-f02-l36-file-settings-u07-administrator-phone, dark](s-f02-l36-file-settings-u07-administrator-phone-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

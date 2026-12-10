@@ -8,8 +8,8 @@
 
 ## Personas
 
-- - [U07 Administrator](../../../../01-users/personas/u07-administrator.md): the cleaning rules.
-- - [U16 Office worker](../../../../01-users/personas/u16-office-worker.md): review of the proposals.
+- [U07 Administrator](../../../../01-users/personas/u07-administrator.md): the cleaning rules.
+- [U16 Office worker](../../../../01-users/personas/u16-office-worker.md): review of the proposals.
 
 ## Purpose
 
@@ -116,4 +116,4 @@ None.
 ---
 
 ⬅️ [S-F2-34 Translation mode](s-f02-34-translation-mode.md) · ⬆️ [Up](README.md) ·
-➡️ [S-F2-L01 Custom fields](../00-lists/s-f02-l01-custom-fields.md)
+➡️ [S-F2-36 Bin](../07-benchmark-additions/s-f02-36-bin.md)

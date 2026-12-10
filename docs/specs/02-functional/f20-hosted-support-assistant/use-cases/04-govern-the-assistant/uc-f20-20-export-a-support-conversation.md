@@ -133,6 +133,7 @@ None.
 
 ---
 
-⬅️ [UC-F20-19 Choose a support plan and see its times](uc-f20-19-choose-a-support-plan-and-see-its-times.md) ·
+⬅️ [UC-F20-19 See the hosted offer and its times](uc-f20-19-choose-a-support-plan-and-see-its-times.md) ·
 ⬆️ [Up](README.md) ·
-➡️ [UC-F20-21 Announce planned maintenance](../05-maintenance-and-releases/uc-f20-21-announce-planned-maintenance.md)
+➡️ [UC-F20-21 Announce planned maintenance](../05-maintenance-and-releases/uc-f20-21-announce-planned-maintenance.md) ·
+➡️ [UC-F20-33 Publish a new version of the hosted offer](uc-f20-33-publish-a-new-version-of-the-hosted-offer.md)

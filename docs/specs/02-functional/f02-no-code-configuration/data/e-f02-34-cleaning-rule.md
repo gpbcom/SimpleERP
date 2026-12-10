@@ -76,4 +76,5 @@ None.
 
 ---
 
-⬅️ [E-F2-33 Translation entry](e-f02-33-translation-entry.md) · ⬆️ [Up](README.md)
+⬅️ [E-F2-33 Translation entry](e-f02-33-translation-entry.md) · ⬆️ [Up](page-2.md) ·
+➡️ [E-F2-35 Document folder](e-f02-35-document-folder.md)

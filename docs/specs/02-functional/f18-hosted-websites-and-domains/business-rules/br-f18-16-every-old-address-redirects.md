@@ -4,39 +4,37 @@
 
 # 📏 BR-F18-16 Every old address redirects
 
-**Status:** ✅ specified
+**Status:** ✅ merged into BR-F11-32 Every address that existed redirects (D599)
 
 ## Statement
 
-When a site replaces an older one, or a page moves, every address that existed is redirected permanently to its new page
-or the closest one; no address that existed answers "not found" after publication.
+Merged into [BR-F11-32 Every address that existed
+redirects](../../f11-online-shop/business-rules/br-f11-32-every-address-that-existed-redirects.md)
+([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10-on-the-remaining-gaps.md), point 2): one website
+editor, in F11, serves self-hosted and hosted companies, and F18 keeps only what hosting brings.
+
+No address that existed answers "not found" after publication, and a redirect never loops.
 
 ## Why
 
-Search ranking and links are kept when a site is replaced (D475).
+As [BR-F11-32](../../f11-online-shop/business-rules/br-f11-32-every-address-that-existed-redirects.md).
 
 ## Examples
 
-| Case | Result |
-|---|---|
-| Old /nos-services redirected to /services | passes |
-| Old address with no match redirected to the home page and flagged | passes |
-| Old address answering not found after publication | fails: the check fails |
-| Redirect loop | fails: refused |
+As [BR-F11-32](../../f11-online-shop/business-rules/br-f11-32-every-address-that-existed-redirects.md).
 
 ## Applies to
 
-- [UC-F18-22 Redirect the old site's addresses](../use-cases/03-domain-and-dns/uc-f18-22-redirect-the-old-sites-addresses.md)
-- [UC-F18-10 Connect an existing domain](../use-cases/03-domain-and-dns/uc-f18-10-connect-an-existing-domain.md)
-- [UC-F18-14 Run the automatic checks](../use-cases/04-test-and-publish/uc-f18-14-run-the-automatic-checks.md)
+- [BR-F11-32 Every address that existed
+  redirects](../../f11-online-shop/business-rules/br-f11-32-every-address-that-existed-redirects.md)
 
 ## Exceptions
 
-Addresses the owner marks "gone" answer "gone" on purpose.
+As [BR-F11-32](../../f11-online-shop/business-rules/br-f11-32-every-address-that-existed-redirects.md).
 
 ## Configurable
 
-Marketing maps the addresses; the default target is the home page.
+As [BR-F11-32](../../f11-online-shop/business-rules/br-f11-32-every-address-that-existed-redirects.md).
 
 ## Open questions
 

@@ -18,6 +18,30 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f02-06-document-template-editor-e-f02-06-document-template-draft-phone, light](s-f02-06-document-template-editor-e-f02-06-document-template-draft-phone-light.png) | ![s-f02-06-document-template-editor-e-f02-06-document-template-draft-phone, dark](s-f02-06-document-template-editor-e-f02-06-document-template-draft-phone-dark.png) |
 
+## s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop, light](s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop, dark](s-f02-13-documents-workspace-e-f02-13-document-being-checked-desktop-dark.png) |
+
+## s-f02-13-documents-workspace-e-f02-13-document-being-checked-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-phone, light](s-f02-13-documents-workspace-e-f02-13-document-being-checked-phone-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-being-checked-phone, dark](s-f02-13-documents-workspace-e-f02-13-document-being-checked-phone-dark.png) |
+
+## s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop, light](s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop, dark](s-f02-13-documents-workspace-e-f02-13-document-blocked-desktop-dark.png) |
+
+## s-f02-13-documents-workspace-e-f02-13-document-blocked-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f02-13-documents-workspace-e-f02-13-document-blocked-phone, light](s-f02-13-documents-workspace-e-f02-13-document-blocked-phone-light.png) | ![s-f02-13-documents-workspace-e-f02-13-document-blocked-phone, dark](s-f02-13-documents-workspace-e-f02-13-document-blocked-phone-dark.png) |
+
 ## s-f02-13-documents-workspace-e-f02-13-document-to-sort-desktop
 
 | Light | Dark |
@@ -221,6 +245,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-phone, light](s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-phone-light.png) | ![s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-phone, dark](s-f02-35-data-cleaning-e-f02-34-cleaning-rule-paused-phone-dark.png) |
+
+## s-f02-36-bin-e-f02-13-document-in-the-bin-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-e-f02-13-document-in-the-bin-desktop, light](s-f02-36-bin-e-f02-13-document-in-the-bin-desktop-light.png) | ![s-f02-36-bin-e-f02-13-document-in-the-bin-desktop, dark](s-f02-36-bin-e-f02-13-document-in-the-bin-desktop-dark.png) |
+
+## s-f02-36-bin-e-f02-13-document-in-the-bin-phone
+
+| Light | Dark |
+|---|---|
+| ![s-f02-36-bin-e-f02-13-document-in-the-bin-phone, light](s-f02-36-bin-e-f02-13-document-in-the-bin-phone-light.png) | ![s-f02-36-bin-e-f02-13-document-in-the-bin-phone, dark](s-f02-36-bin-e-f02-13-document-in-the-bin-phone-dark.png) |
 
 ---
 

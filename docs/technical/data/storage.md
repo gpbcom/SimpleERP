@@ -19,10 +19,18 @@ a managed PostgreSQL of a European cloud in the hosted edition.
 definitions, with indexes generated for the fields users filter on; new custom record types as tables created by the
 configuration service through migrations.
 
-**Files (TC-16).** S3-compatible object storage, one bucket per company with lifecycle rules per kind of file
-(recordings, media, documents, legal archive), encrypted per company; self-hosted with an S3-compatible server (for
-example Garage or MinIO), or a European cloud's object storage in the hosted edition; health data on a certified profile
-only.
+**Files (TC-16, D597).** S3-compatible object storage, one bucket per company, encrypted per company, and one shared
+bucket for what companies share (the plugin packages). Every installation has an S3 server, the laptop included, where
+it is Garage; the hosted edition may use a European cloud's object storage; health data on a certified profile only.
+No file is kept on the disk of a service. The table that represents a file holds its address, `s3_url`, with its size
+and hash, and the database refuses an address in another company's bucket; the address is never public, the service
+gives a link that expires quickly once it has checked the person's rights. The largest file is 100 MB, and 5 GB for
+meeting recordings, videos, CAD files and imports, sent in parts so that a cut connection resumes; the administrator can
+lower both. Every file is scanned for viruses before anyone can open it (the laptop profile may turn the scan off). A
+deleted document stays 30 days in a bin, then is erased; a GDPR erasure skips the bin, and a legal document is not
+deleted before its legal period ends. The hosted edition meters the storage (D599, point 3). See
+[D597](../../specs/06-decisions/technical/d597-files-in-the-company-s-s3-bucket.md) and
+[Files](../../specs/03-technical/data-model/README.md#files).
 
 **Vectors (T8).** Milvus standalone on every profile, the laptop included (the owner's choice); a collection per company
 and one shared, read-only collection for the law.

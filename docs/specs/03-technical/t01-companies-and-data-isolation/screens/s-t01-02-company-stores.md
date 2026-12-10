@@ -30,7 +30,11 @@ and the changes its state allows. It is the page the rows of
 +--------------------------------------------------------------------------+
 | < Company stores   acme_db                                      [Active] |
 |--------------------------------------------------------------------------|
-| database, bucket, vect acme_db, acme, acme, k-12                         |
+| Company            C-12 Acme                                             |
+| Database           acme_db                                               |
+| Bucket             acme   (unique to this company)                       |
+| Vector collection  acme                                                  |
+| Key id             k-12                                                  |
 |--------------------------------------------------------------------------|
 | History: every change, by whom and when                                  |
 |--------------------------------------------------------------------------|

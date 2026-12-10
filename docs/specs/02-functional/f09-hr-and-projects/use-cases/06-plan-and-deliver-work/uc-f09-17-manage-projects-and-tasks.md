@@ -40,7 +40,9 @@ F9 set up for the company.
 ## Main flow
 
 1. A project starts from a template or a sale ([S-F9-17](../../screens/06-plan-and-deliver-work/s-f09-17-projects.md));
-   tasks in stages with dependencies.
+   tasks ([E-F9-58](../../data/e-f09-58-project-task.md)) in the project's steps, with dependencies. The project
+   starts with To do, In progress, Blocked and Done, and its manager sets the steps
+   ([UC-F9-49](../15-work-location-headcount-and-learning/uc-f09-49-set-the-steps-of-a-projects-tasks.md)).
 2. Views: kanban, list, Gantt, planning,
    [UC-F2-17](../../../f02-no-code-configuration/use-cases/08-views-and-bookings/uc-f02-17-add-a-kanban-calendar-map-gantt-or-timeline-view.md);
    capacity is checked ([UC-F9-29](../11-capacity-rounds-and-partners/uc-f09-29-plan-capacity-across-projects.md)).
@@ -56,6 +58,7 @@ F9 set up for the company.
 ## Error flows
 
 - 1e. A dependency loop: refused.
+- 1f. A task moved to a step of another project: refused.
 
 ## Business rules
 
@@ -63,7 +66,9 @@ F9 set up for the company.
 
 ## Entities
 
-- [E-F9-18 Project and task](../../data/e-f09-18-project-and-task.md)
+- [E-F9-18 Project](../../data/e-f09-18-project-and-task.md)
+- [E-F9-58 Project task](../../data/e-f09-58-project-task.md): created, moved between steps, assigned, closed
+- [E-F9-57 Project step](../../data/e-f09-57-project-step.md): read
 
 ## Permissions
 
@@ -112,6 +117,10 @@ sequenceDiagram
 1. **Given** a project of 120 hours sold 14,400 EUR **when** 80 hours are logged **then** profitability updates.
 2. **Given** task A depending on B and B on A **when** it is saved **then** it is refused.
 3. **Given** a milestone validated **when** it is validated **then** its invoice follows.
+4. **Given** a task in To do **when** a team member moves it to Done **then** it is Closed and counts as done in the
+   reports.
+5. **Given** a task with a parent task and a due date **when** it is saved **then** its parent is a task of the same
+   project, and a due date before the planned start is refused.
 
 ## Non-functional notes
 
@@ -126,6 +135,9 @@ None.
 See the flows.
 
 - [UC-F4-27 Keep meeting actions in step with tasks](../../../f04-meetings/use-cases/13-outside-people-and-follow-up/uc-f04-27-keep-meeting-actions-in-step-with-tasks.md)
+
+- [UC-F9-49 Set the steps of a project's
+  tasks](../15-work-location-headcount-and-learning/uc-f09-49-set-the-steps-of-a-projects-tasks.md)
 
 - [UC-F9-29 Plan capacity across projects](../11-capacity-rounds-and-partners/uc-f09-29-plan-capacity-across-projects.md)
 

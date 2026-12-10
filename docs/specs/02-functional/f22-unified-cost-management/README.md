@@ -11,7 +11,7 @@ Build step: 2. Platform.
 Every paid usage of the platform in one place (AI, paid connectors and data providers, scraping, subscriptions,
 feature-factory features, the hosting): metered where it happens, budgeted with warnings and a stop that never blocks a
 legal duty, estimated before large runs, forecast, allocated and matched with suppliers' invoices; in the hosted
-edition, an included quota then units at a published price list
+edition, an included quota (AI, connectors, scraping and the GB of files) then units at a published price list
 ([D397](../../06-decisions/f22-unified-cost-management/d397-cost-management-coverage.md),
 [D398](../../06-decisions/f22-unified-cost-management/d398-budgets-warn-then-stop.md),
 [D399](../../06-decisions/f22-unified-cost-management/d399-hosted-usage-billing.md)).
@@ -22,7 +22,8 @@ edition, an included quota then units at a published price list
 - **Set up:** providers and prices, own keys or the hosted quota.
 - **Control:** budgets, warnings, the stop, approvals, estimates, live cost with a Stop button, anomalies.
 - **Account:** allocation, invoice matching, forecasts, reports.
-- **Bill:** the hosted quota and units, IT providers' re-billing, the hosting's own costs.
+- **Bill:** the hosted quota (AI, connectors, scraping and storage) and units, IT providers' re-billing, the hosting's
+  own costs.
 - **Currencies, compute and savings:** foreign-currency prices, self-hosted compute cost, savings recommendations, more
   KPIs, re-billing rules and client statements for IT providers (D479).
 

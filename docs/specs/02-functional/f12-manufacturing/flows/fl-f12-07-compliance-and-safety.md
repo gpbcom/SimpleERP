@@ -44,7 +44,7 @@ See each use case.
 | [E-F12-14 Product compliance file](../data/e-f12-14-product-compliance-file.md) | Complete, Incomplete | 1 [S-F12-16](../screens/07-compliance-and-safety/s-f12-16-compliance-file.md) | Product compliance files |
 | [E-F12-26 Risk assessment](../data/e-f12-26-risk-assessment.md) | Active | 2 [S-F12-17](../screens/07-compliance-and-safety/s-f12-17-safety-registers.md) | Risk assessments |
 | [E-F12-27 Safety register](../data/e-f12-27-safety-register.md) | Active | 2 [S-F12-17](../screens/07-compliance-and-safety/s-f12-17-safety-registers.md) | Safety registers |
-| [E-F7-04 Transfer](../../f07-purchasing-and-stock/data/e-f07-04-transfer.md) | Sent, Received, Lost, Reserved, Flagged | Shown elsewhere: [S-F10-25 Store stock and transfers](../../f10-point-of-sale/screens/10-clienteling-transfers-and-tax-free/s-f10-25-store-stock-and-transfers.md) | Transfers |
+| [E-F7-04 Transfer](../../f07-purchasing-and-stock/data/e-f07-04-transfer.md) | In progress, Done | Shown elsewhere: [S-F7-06 Pick, pack and ship](../../f07-purchasing-and-stock/screens/04-pick-pack-and-ship/s-f07-06-pick-pack-and-ship.md) | Transfers |
 | [E-F12-15 Waste register line](../data/e-f12-15-waste-register-line.md) | Recorded | 3 [S-F12-18](../screens/07-compliance-and-safety/s-f12-18-waste-register.md) | Waste register lines |
 
 ## Errors

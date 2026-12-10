@@ -13,13 +13,16 @@ A request for time off.
 
 | Name | Type | Required | Validation | Default | Example | Personal data | Custom fields |
 |---|---|---|---|---|---|---|---|
-| type | time-off type | yes | - | - | Paid leave | no | no |
+| type | link to [E-F9-53 Time-off type](e-f09-53-time-off-type.md) | yes | a visible type | - | Paid leave | no | no |
 | dates | range | yes | not on blackout days | - | 21 Dec to 3 Jan | no | no |
 | state | to approve, approved, refused, cancelled | yes | BR-F9-05 | to approve | approved | no | no |
 
 ## Relations
 
-As its use cases.
+As its use cases, and:
+
+- [E-F9-53 Time-off type](e-f09-53-time-off-type.md): the list value this record uses; a hidden value stays on the
+  records that already use it
 
 ## Lifecycle
 

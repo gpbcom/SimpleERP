@@ -36,6 +36,8 @@ Clarified on 2026-11-12 after the review (R16, the owner's yes): Milvus is optio
 Completed by [D593](d593-data-in-postgresql-never-in-files.md) on 2026-12-10: no service stores its data in files, and the
 closed `devops` service has its own PostgreSQL database. Completed the same day by
 [D596](d596-one-data-model-enforced-by-the-repositories.md): the tables and their rules.
+Completed the same day by [D597](d597-files-in-the-company-s-s3-bucket.md): the address of a file, its limits, the virus
+scan and the bin, with an S3 server (Garage on the laptop) in every installation.
 
 ## Related
 

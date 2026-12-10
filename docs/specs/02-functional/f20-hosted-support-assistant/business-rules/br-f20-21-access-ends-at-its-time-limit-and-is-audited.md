@@ -51,5 +51,5 @@ None.
 
 ---
 
-⬅️ [BR-F20-20 Calls follow the plan's times](br-f20-20-calls-follow-the-plans-times.md) · ⬆️ [Up](README.md) ·
+⬅️ [BR-F20-20 Calls follow the offer's times](br-f20-20-calls-follow-the-plans-times.md) · ⬆️ [Up](README.md) ·
 ➡️ [BR-F20-22 Reports contain no personal data](br-f20-22-reports-contain-no-personal-data.md)

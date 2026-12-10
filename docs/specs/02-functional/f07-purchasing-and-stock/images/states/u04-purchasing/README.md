@@ -36,6 +36,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 |---|---|
 | ![s-f07-02-purchase-order-e-f07-03-purchase-order-billed-desktop, light](s-f07-02-purchase-order-e-f07-03-purchase-order-billed-desktop-light.png) | ![s-f07-02-purchase-order-e-f07-03-purchase-order-billed-desktop, dark](s-f07-02-purchase-order-e-f07-03-purchase-order-billed-desktop-dark.png) |
 
+## s-f07-02-purchase-order-e-f07-03-purchase-order-cancelled-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-02-purchase-order-e-f07-03-purchase-order-cancelled-desktop, light](s-f07-02-purchase-order-e-f07-03-purchase-order-cancelled-desktop-light.png) | ![s-f07-02-purchase-order-e-f07-03-purchase-order-cancelled-desktop, dark](s-f07-02-purchase-order-e-f07-03-purchase-order-cancelled-desktop-dark.png) |
+
+## s-f07-02-purchase-order-e-f07-03-purchase-order-partly-received-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-02-purchase-order-e-f07-03-purchase-order-partly-received-desktop, light](s-f07-02-purchase-order-e-f07-03-purchase-order-partly-received-desktop-light.png) | ![s-f07-02-purchase-order-e-f07-03-purchase-order-partly-received-desktop, dark](s-f07-02-purchase-order-e-f07-03-purchase-order-partly-received-desktop-dark.png) |
+
 ## s-f07-02-purchase-order-e-f07-15-supplier-contract-draft-desktop
 
 | Light | Dark |
@@ -107,6 +119,18 @@ The screens showing each entity state this persona sees, light and dark (VD-15, 
 | Light | Dark |
 |---|---|
 | ![s-f07-05-replenishment-e-f07-03-purchase-order-billed-desktop, light](s-f07-05-replenishment-e-f07-03-purchase-order-billed-desktop-light.png) | ![s-f07-05-replenishment-e-f07-03-purchase-order-billed-desktop, dark](s-f07-05-replenishment-e-f07-03-purchase-order-billed-desktop-dark.png) |
+
+## s-f07-05-replenishment-e-f07-03-purchase-order-cancelled-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-05-replenishment-e-f07-03-purchase-order-cancelled-desktop, light](s-f07-05-replenishment-e-f07-03-purchase-order-cancelled-desktop-light.png) | ![s-f07-05-replenishment-e-f07-03-purchase-order-cancelled-desktop, dark](s-f07-05-replenishment-e-f07-03-purchase-order-cancelled-desktop-dark.png) |
+
+## s-f07-05-replenishment-e-f07-03-purchase-order-partly-received-desktop
+
+| Light | Dark |
+|---|---|
+| ![s-f07-05-replenishment-e-f07-03-purchase-order-partly-received-desktop, light](s-f07-05-replenishment-e-f07-03-purchase-order-partly-received-desktop-light.png) | ![s-f07-05-replenishment-e-f07-03-purchase-order-partly-received-desktop, dark](s-f07-05-replenishment-e-f07-03-purchase-order-partly-received-desktop-dark.png) |
 
 ## s-f07-21-stock-levels-e-f07-06-item-active-desktop
 

@@ -82,4 +82,5 @@ optimized."
 
 ---
 
-⬅️ [D595 Everything runs locally with Docker Compose, from one file with profiles](d595-everything-runs-locally-from-one-compose-file.md) · ⬆️ [Up](README.md)
+⬅️ [D595 Everything runs locally with Docker Compose, from one file with profiles](d595-everything-runs-locally-from-one-compose-file.md) · ⬆️ [Up](README.md) ·
+➡️ [D597 Every file is in the S3 bucket of its company](d597-files-in-the-company-s-s3-bucket.md)

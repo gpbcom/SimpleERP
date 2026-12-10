@@ -52,7 +52,7 @@ see: to find, filter, total and act on many basket subscriptions at once
 | Season | season | text | yes |
 | Size | size | text | yes |
 | Pick-up point | pick-up point | text | yes |
-| Price | price | amount with currency | yes |
+| Price | E-F6-07 price | amount with currency | yes |
 | State | state | badge: Pending, Active, Paused, Ended | yes |
 
 Secrets are never a column (VR-4).

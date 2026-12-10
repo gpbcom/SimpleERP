@@ -43,9 +43,9 @@ As its use case's main flow.
 
 ## States
 
-- Normal: the company's establishments, contribution accounts, collective agreements and pay calendar, each with its
-  completeness.
-- Empty: "Payroll is not set up": a first-time panel lists the four steps and opens the first.
+- Normal: the company's establishments, contribution accounts, collective agreements, health and provident schemes and
+  pay calendar, each with its completeness.
+- Empty: "Payroll is not set up": a first-time panel lists the five steps and opens the first.
 - Loading: the frame and titles show at once with placeholder rows for the establishments and agreements; within 1
   second (D408) the data replaces them, and a longer load shows a progress line saying what loads.
 - Error: the error message pattern (D122).
@@ -54,13 +54,16 @@ As its use case's main flow.
   intervention records offline. A banner says the connection is lost; what is on screen stays visible, every action is
   disabled and nothing is queued until the connection is back.
 
-Shown entities (VD-15): [E-F13-01 Payroll establishment](../../data/e-f13-01-payroll-establishment.md).
+Shown entities (VD-15): [E-F13-01 Payroll establishment](../../data/e-f13-01-payroll-establishment.md),
+[E-F13-32 Health or provident scheme](../../data/e-f13-32-health-or-provident-scheme.md).
 
 Entity states shown (VD-15):
 
 | Entity | State | What changes | Personas | Images |
 |---|---|---|---|---|
 | E-F13-01 Payroll establishment | Active | Badge "Active"; a new record starts here; no other state; fields editable within the role | U07, U45 | `u07-administrator/s-f13-01-payroll-set-up-e-f13-01-payroll-establishment-active-desktop-{light,dark}.png`, `u45-payroll-officer/s-f13-01-payroll-set-up-e-f13-01-payroll-establishment-active-desktop-{light,dark}.png` |
+| E-F13-32 Health or provident scheme | Active | Badge "Active"; a new record starts here; next: Stopped (UC-F13-01); fields editable within the role | U07, U45 | `u07-administrator/s-f13-01-payroll-set-up-e-f13-32-health-or-provident-scheme-active-desktop-{light,dark}.png`, `u45-payroll-officer/s-f13-01-payroll-set-up-e-f13-32-health-or-provident-scheme-active-desktop-{light,dark}.png` |
+| E-F13-32 Health or provident scheme | Stopped | Badge "Stopped"; final: read-only, no next state; the history shows how it got here | U07, U45 | `u07-administrator/s-f13-01-payroll-set-up-e-f13-32-health-or-provident-scheme-stopped-desktop-{light,dark}.png`, `u45-payroll-officer/s-f13-01-payroll-set-up-e-f13-32-health-or-provident-scheme-stopped-desktop-{light,dark}.png` |
 
 State images: each name is a file under the capability's `images/states/` folder, one per device and theme the braces
 list; step S8 (36k) draws them, and a system state has none. Rows without a hand-written text are derived from each

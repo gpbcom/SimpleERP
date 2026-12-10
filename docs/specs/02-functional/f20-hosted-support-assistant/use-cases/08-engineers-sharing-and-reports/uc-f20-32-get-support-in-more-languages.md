@@ -11,7 +11,7 @@
 
 The administrator chooses the support languages of the company among the languages the hosted support assistant supports
 beyond French and English, and sees the same response and resolution times for each. A language is offered only when the
-engineers' rota covers it during the plan's hours; the AI assistant and the engineers then answer in it.
+engineers' rota covers it during the offer's hours; the AI assistant and the engineers then answer in it.
 
 ## Personas
 
@@ -31,13 +31,13 @@ Once at set-up, then when the team changes.
 
 ## Preconditions
 
-- The company has a support plan with its times ([E-F20-12 Support plan](../../data/e-f20-12-support-plan.md)).
+- The company has a hosted offer with its times ([E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md)).
 - The company's languages are set ([E-F21-16](../../../f21-onboarding-and-modules/data/e-f21-16-language-setting.md)).
 
 ## Postconditions
 
 - **Succeeded:** the company's support languages are saved; each user is answered in their own language when it is
-  listed; the times shown for each language equal the plan's.
+  listed; the times shown for each language equal the offer's.
 - **Failed:** the language is not added; the screen says the rota does not cover it and keeps English with a note.
 
 ## Main flow
@@ -46,7 +46,7 @@ Once at set-up, then when the team changes.
    ([S-F20-32](../../screens/08-engineers-sharing-and-reports/s-f20-32-support-languages.md)), which lists the languages
    the support team covers, with the hours each is covered.
 2. The administrator ticks the languages the company wants; the screen shows, for each, the first answer and resolution
-   times, which are the plan's
+   times, which are the offer's
    ([BR-F20-23](../../business-rules/br-f20-23-service-times-are-the-same-in-every-supported-language.md)).
 3. SimpleERP saves the choice; the AI assistant and the engineers answer each user in the user's own language when it
    is listed ([BR-F20-18](../../business-rules/br-f20-18-support-in-french-or-english.md)).
@@ -61,13 +61,13 @@ Once at set-up, then when the team changes.
   ask to be told when it is.
 - 4a. A user's language differs from the company's: the user's own language setting wins
   [BR-F21-15](../../../f21-onboarding-and-modules/business-rules/br-f21-15-languages-per-company-and-per-user.md).
-- 6a. Times are missed in one language: the credit rules of the plan apply as for any request
+- 6a. Times are missed in one language: the credit rules of the offer apply as for any request
   ([UC-F20-24](../06-after-an-incident/uc-f20-24-credit-missed-service-level-targets.md)).
 
 ## Error flows
 
-- 4e. No engineer who speaks the language is on duty at the plan's hour: the request goes to the nearest engineer with a
-  translated reading marked as translated, within the same time.
+- 4e. No engineer who speaks the language is on duty at the offer's hour: the request goes to the nearest engineer with
+  a translated reading marked as translated, within the same time.
 - 5e. The AI assistant is unsure of the language: it asks the user which language to use.
 - 2e. A language leaves the supported list: the companies that chose it are told in advance and fall back to English
   with a note.
@@ -85,7 +85,7 @@ Once at set-up, then when the team changes.
 
 ## Entities
 
-- [E-F20-12 Support plan](../../data/e-f20-12-support-plan.md): read, the plan's times
+- [E-F20-12 Hosted offer](../../data/e-f20-12-support-plan.md): read, the offer's times
 - [E-F20-01 Support request](../../data/e-f20-01-support-request.md): read, the language of each request
 - [E-F21-16](../../../f21-onboarding-and-modules/data/e-f21-16-language-setting.md): read, the language settings
 
@@ -129,10 +129,10 @@ See
 sequenceDiagram
   actor A as Administrator
   participant L as Support languages
-  participant P as Support plan
+  participant P as Hosted offer
   actor U as User
   A->>L: Add German and Spanish
-  L->>P: Times of the plan
+  L->>P: Times of the offer
   P-->>L: 1 hour urgent, 1 working day
   L-->>A: Same times in every language
   U->>L: Writes in German
@@ -141,7 +141,7 @@ sequenceDiagram
 
 ## Acceptance criteria
 
-1. **Given** a company that adds German **when** the screen is saved **then** the times shown for German are the plan's
+1. **Given** a company that adds German **when** the screen is saved **then** the times shown for German are the offer's
    times.
 2. **Given** a user who writes in a listed language **when** they send a message **then** the AI assistant answers in
    it.

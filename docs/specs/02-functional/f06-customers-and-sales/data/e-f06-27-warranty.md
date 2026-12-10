@@ -80,4 +80,5 @@ None.
 
 ---
 
-⬅️ [E-F6-26 Solvency report](e-f06-26-solvency-report.md) · ⬆️ [Up](README.md)
+⬅️ [E-F6-26 Solvency report](e-f06-26-solvency-report.md) · ⬆️ [Up](README.md) ·
+➡️ [E-F6-28 Reminder profile](e-f06-28-reminder-profile.md)

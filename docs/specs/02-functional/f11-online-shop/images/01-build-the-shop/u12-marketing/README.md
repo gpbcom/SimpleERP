@@ -57,6 +57,30 @@ mode (D120, D121). Errors follow the
 |---|---|
 | ![SEO, languages and several websites, light](4-seo-languages-phone-light.png) | ![SEO, languages and several websites, dark](4-seo-languages-phone-dark.png) |
 
+## 5 Themes (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Themes, light](5-themes-desktop-light.png) | ![Themes, dark](5-themes-desktop-dark.png) |
+
+## 5 Themes (phone)
+
+| Light | Dark |
+|---|---|
+| ![Themes, light](5-themes-phone-light.png) | ![Themes, dark](5-themes-phone-dark.png) |
+
+## 6 Shop categories (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Shop categories, light](6-shop-categories-desktop-light.png) | ![Shop categories, dark](6-shop-categories-desktop-dark.png) |
+
+## 6 Shop categories (phone)
+
+| Light | Dark |
+|---|---|
+| ![Shop categories, light](6-shop-categories-phone-light.png) | ![Shop categories, dark](6-shop-categories-phone-dark.png) |
+
 ## E1 Error: a reduction with no reference price (desktop)
 
 | Light | Dark |
@@ -68,6 +92,19 @@ mode (D120, D121). Errors follow the
 | Light | Dark |
 |---|---|
 | ![Error: a reduction with no reference price, light](e1-reduction-without-reference-phone-light.png) | ![Error: a reduction with no reference price, dark](e1-reduction-without-reference-phone-dark.png) |
+
+## E1 Themes low contrast (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Themes low contrast, light](e1-themes-low-contrast-desktop-light.png) | ![Themes low contrast, dark](e1-themes-low-contrast-desktop-dark.png) |
+
+## E2 Shop categories holds products (desktop)
+
+| Light | Dark |
+|---|---|
+| ![Shop categories holds products, light](e2-shop-categories-holds-products-desktop-light.png) | ![Shop categories holds products, dark](e2-shop-categories-holds-products-desktop-dark.png) |
+
 ---
 
 ⬆️ [Up](../README.md)

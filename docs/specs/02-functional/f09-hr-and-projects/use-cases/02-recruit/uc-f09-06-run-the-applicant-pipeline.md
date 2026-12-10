@@ -62,6 +62,8 @@ F9 set up for the company.
 ## Entities
 
 - [E-F9-07 Applicant](../../data/e-f09-07-applicant.md)
+- [E-F9-56 Recruitment stage](../../data/e-f09-56-recruitment-stage.md): read, managed by HR
+  ([UC-F9-48](../15-work-location-headcount-and-learning/uc-f09-48-manage-the-hr-lists.md))
 
 ## Permissions
 

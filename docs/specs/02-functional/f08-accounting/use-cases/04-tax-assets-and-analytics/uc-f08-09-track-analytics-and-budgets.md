@@ -39,7 +39,8 @@ F8 set up for the company.
 
 ## Main flow
 
-1. Analytic plans distribute each line by hand or by models on analytics and budgets
+1. The accountant or a manager creates the analytic accounts of a plan, each with a code, a name and a parent, and
+   analytic plans distribute each line by hand or by models on analytics and budgets
    ([S-F8-09](../../screens/04-tax-assets-and-analytics/s-f08-09-analytics-and-budgets.md)).
 2. Budgets per plan and account, with revisions.
 3. Budget versus actual shows achieved, committed and forecast; overspends alert.
@@ -63,6 +64,14 @@ F8 set up for the company.
 
 - [E-F8-08 Accounting budget](../../data/e-f08-08-accounting-budget.md)
 - [E-F8-30 Analytic plan](../../data/e-f08-30-analytic-plan.md)
+- [E-F8-47 Analytic account](../../data/e-f08-47-analytic-account.md): created, changed, archived; the code, the name
+  and the parent of each
+- [E-F8-47 Analytic account](../../data/e-f08-47-analytic-account.md): created, changed, archived; the code, the name
+  and the parent of each
+- [E-F8-47 Analytic account](../../data/e-f08-47-analytic-account.md): created, changed, archived; the code, the name
+  and the parent of each
+- [E-F8-47 Analytic account](../../data/e-f08-47-analytic-account.md): created, changed, archived; the code, the name
+  and the parent of each
 
 ## Permissions
 
