@@ -7,6 +7,7 @@ from typing import ClassVar, Dict, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.request.status.exceptions import (
     SERequestStatusQueryInvalidCompany,
     SERequestStatusQueryInvalidCursor,
@@ -24,7 +25,7 @@ class RequestStatusQuery(BaseModel):
         model_config (ConfigDict): Unknown keys are refused and the model is frozen.
         LIMIT_MIN (int): The smallest page size.
         LIMIT_MAX (int): The largest page size.
-        company (str): The caller's company.
+        company (CompanyId): The caller's company.
         cursor (Optional[str]): The opaque cursor of the next page.
         limit (int): The page size.
         view (Optional[str]): The named view of the list.
@@ -38,7 +39,7 @@ class RequestStatusQuery(BaseModel):
     LIMIT_MIN: ClassVar[int] = 1
     LIMIT_MAX: ClassVar[int] = 50
 
-    company: str = Field(description="The caller's company.")
+    company: CompanyId = Field(description="The caller's company.")
     cursor: Optional[str] = Field(default=None, description="The opaque cursor of the next page.")
     limit: int = Field(default=50, description="The page size.")
     view: Optional[str] = Field(default=None, description="The named view of the list.")
@@ -62,12 +63,13 @@ class RequestStatusQuery(BaseModel):
         Raises:
             SERequestStatusQueryInvalidCompany: When it is not a text that is not empty.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestStatusQueryInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a text that is not empty."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("cursor", mode="before")
     def validate_cursor(cls, value: JsonValue) -> JsonValue:

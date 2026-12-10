@@ -6,6 +6,8 @@ from pathlib import Path
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind, RequestState
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.intake.record import IntakeRecord
@@ -35,9 +37,9 @@ class Decliner:
 
     async def __call__(self, request: int) -> RequestStatus:
         submission = IntakeSubmission(
-            submission_id=f"sub-{request}",
+            submission_id=RecordId(value=f"sub-{request}"),
             request=BugOrFeatureRequest(
-                company=self.company, reporter=self.reporter, kind=RequestKind.FEATURE, text=self.title
+                company=CompanyId(value=self.company), reporter=self.reporter, kind=RequestKind.FEATURE, text=self.title
             ),
         )
         record = IntakeRecord(submission=submission, route=IntakeRoute.PUBLIC_ISSUE, ticket_number=request, filed=True)

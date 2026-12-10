@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import asyncio
-from logging import Logger
+from logging import Logger, getLogger
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -18,6 +18,7 @@ from erp_devops.storage.agent.exceptions import (
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.bases.json_lines import JsonLinesRepository
 from erp_models.base.no_payload import NoPayload
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.exceptions import SEInvalidDevOpsAgentRightException
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
@@ -25,8 +26,8 @@ from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
 
 
 class DevOpsAgentRepository(
-    JsonLinesRepository[DevOpsAgentRun, str, DevOpsAgentRun, NoPayload, Optional[int]],
-    BaseRepository[DevOpsAgentRun, str, DevOpsAgentRun, NoPayload, Optional[int]],
+    JsonLinesRepository[DevOpsAgentRun, RecordId, DevOpsAgentRun, NoPayload, Optional[int]],
+    BaseRepository[DevOpsAgentRun, RecordId, DevOpsAgentRun, NoPayload, Optional[int]],
 ):
     """Keep one record per agent run, and the history of the rights of the agents (E-F25-10, BR-F25-11, UC-F25-17).
 
@@ -61,6 +62,7 @@ class DevOpsAgentRepository(
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(runs_path, logger)
+        self.logger = logger if logger else getLogger(__name__)
         self.rights_path = rights_path
 
     ############################
@@ -190,18 +192,19 @@ class DevOpsAgentRepository(
             SEDevOpsAgentRunAlreadyStoredError: If a run of the same run id is already stored.
             SEDevOpsAgentRunRecordUnreadableError: If a stored line is not a valid run.
         """
+        self.logger.info("Start storing the agent run %s.", payload.run_id)
         if await self.read(payload.run_id) is not None:
             self.logger.error("Agent run %s is already stored.", payload.run_id)
-            raise SEDevOpsAgentRunAlreadyStoredError(f"Agent run {payload.run_id!r} is already stored.")
+            raise SEDevOpsAgentRunAlreadyStoredError(f"Agent run {payload.run_id.value!r} is already stored.")
         await asyncio.to_thread(self._append, payload.model_dump_json())
         self.logger.info("Stored agent run %s.", payload.run_id)
         return payload
 
-    async def read(self, key: str) -> Optional[DevOpsAgentRun]:
+    async def read(self, key: RecordId) -> Optional[DevOpsAgentRun]:
         """Find one run by its run id.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
 
         Returns:
             Optional[DevOpsAgentRun]: The run, or ``None`` when there is none.
@@ -209,17 +212,18 @@ class DevOpsAgentRepository(
         Raises:
             SEDevOpsAgentRunRecordUnreadableError: If a stored line is not a valid run.
         """
+        self.logger.info("Start reading the agent run %s.", key)
         for run in await self._all_runs():
             if run.run_id == key:
                 return run
         self.logger.debug("No agent run %s.", key)
         return None
 
-    async def update(self, key: str, change: NoPayload) -> DevOpsAgentRun:
+    async def update(self, key: RecordId, change: NoPayload) -> DevOpsAgentRun:
         """Refuse the change of a run: a run is recorded once.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
             change (NoPayload): Nothing.
 
         Returns:
@@ -228,17 +232,19 @@ class DevOpsAgentRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the update of the agent run %s.", key)
         raise self._unsupported("update")
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: RecordId) -> None:
         """Refuse the deletion of a run: the records stay for the audit.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the deletion of the agent run %s.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: Optional[int]) -> List[DevOpsAgentRun]:
@@ -253,6 +259,7 @@ class DevOpsAgentRepository(
         Raises:
             SEDevOpsAgentRunRecordUnreadableError: If a stored line is not a valid run.
         """
+        self.logger.info("Start listing the agent runs of the request %s.", query)
         every = await self._all_runs()
         if query is None:
             self.logger.debug("Found %d agent runs.", len(every))
@@ -273,6 +280,7 @@ class DevOpsAgentRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
+        self.logger.info("Start saving the right %s of %s.", right.permission.value, right.repository)
         await asyncio.to_thread(self._append, right.model_dump_json(), self.rights_path)
         self.logger.info("Saved the right %s of %s.", right.permission.value, right.repository)
         return right
@@ -289,6 +297,7 @@ class DevOpsAgentRepository(
         Raises:
             SEDevOpsAgentRightRecordUnreadableError: If a line is not a valid right.
         """
+        self.logger.info("Start reading the right of a permission of a repository.")
         repository, permission = key
         found = self._last_per_permission(await self._all_rights(), repository).get(permission)
         if found is None:
@@ -307,6 +316,7 @@ class DevOpsAgentRepository(
         Raises:
             SEDevOpsAgentRightRecordUnreadableError: If a line is not a valid right.
         """
+        self.logger.info("Start listing the rights of %s.", repository)
         last = self._last_per_permission(await self._all_rights(), repository)
         rights = sorted(last.values(), key=self._permission_value)
         self.logger.debug("Found %d rights for %s.", len(rights), repository)

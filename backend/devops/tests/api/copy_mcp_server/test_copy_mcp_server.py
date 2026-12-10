@@ -8,6 +8,8 @@ from pydantic import JsonValue
 from starlette.testclient import TestClient
 
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import ReadOutcome
 from tests.api.copy_mcp_server.helpers import (
     FORBIDDEN_VALUES,
@@ -77,11 +79,11 @@ class TestCopyMcpServer:
         self, client: TestClient, audit: CopyRepository, tool: str
     ) -> None:
         call_tool(client, tool, {"company_id": READY_COMPANY})
-        reads = asyncio.run(audit.list_copy_reads(READY_RUN))
+        reads = asyncio.run(audit.list_copy_reads(RecordId(value=READY_RUN)))
         assert len(reads) == 1
         assert reads[0].outcome == ReadOutcome.SERVED
         assert reads[0].tool == tool
-        assert reads[0].company_id == READY_COMPANY
+        assert reads[0].company_id == CompanyId(value=READY_COMPANY)
 
     @pytest.mark.parametrize("tool", ["write_record", "delete_copy", "exec"])
     def test_a_write_tool_is_refused_and_audited_by_name(
@@ -89,7 +91,7 @@ class TestCopyMcpServer:
     ) -> None:
         response = call_tool(client, tool, {"company_id": READY_COMPANY})
         assert is_refused(response)
-        reads = asyncio.run(audit.list_copy_reads(READY_RUN))
+        reads = asyncio.run(audit.list_copy_reads(RecordId(value=READY_RUN)))
         assert len(reads) == 1
         assert reads[0].outcome == ReadOutcome.REFUSED
         assert reads[0].tool == tool
@@ -101,9 +103,9 @@ class TestCopyMcpServer:
     def test_another_company_is_refused_and_audited(self, client: TestClient, audit: CopyRepository) -> None:
         response = call_tool(client, "copy_logs", {"company_id": OTHER_COMPANY})
         assert is_refused(response)
-        reads = asyncio.run(audit.list_copy_reads(READY_RUN))
+        reads = asyncio.run(audit.list_copy_reads(RecordId(value=READY_RUN)))
         assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
-        assert reads[0].company_id == OTHER_COMPANY
+        assert reads[0].company_id == CompanyId(value=OTHER_COMPANY)
 
     def test_a_refusal_names_no_personal_value(self, client: TestClient, audit: CopyRepository) -> None:
         response = call_tool(client, "copy_logs", {"company_id": OTHER_COMPANY})
@@ -126,5 +128,17 @@ class TestCopyMcpServer:
     def test_the_run_of_a_held_health_company_is_refused(self, client: TestClient, audit: CopyRepository) -> None:
         response = call_tool(client, "copy_logs", {"company_id": HELD_COMPANY}, run=HELD_RUN)
         assert is_refused(response)
-        reads = asyncio.run(audit.list_copy_reads(HELD_RUN))
+        reads = asyncio.run(audit.list_copy_reads(RecordId(value=HELD_RUN)))
         assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
+
+    def test_an_unknown_tool_without_a_company_is_audited_with_the_company_unknown(
+        self, client: TestClient, audit: CopyRepository
+    ) -> None:
+        response = call_tool(client, "write_record", {})
+        assert is_refused(response)
+        reads = asyncio.run(audit.list_copy_reads(RecordId(value=READY_RUN)))
+        assert [read.outcome for read in reads] == [ReadOutcome.REFUSED]
+        assert reads[0].company_id == CompanyId(value="unknown")
+
+    def test_a_blank_run_header_is_refused(self, client: TestClient) -> None:
+        assert is_refused(call_tool(client, "copy_logs", {"company_id": READY_COMPANY}, run="  "))

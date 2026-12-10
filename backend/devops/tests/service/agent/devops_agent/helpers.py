@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import List, Optional
 
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
 from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
@@ -13,19 +14,19 @@ from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission
 
 REPOSITORY = "acme/erp"
-RUN_CUSTOMER = "customer-a"
-OTHER_CUSTOMER = "customer-b"
+RUN_CUSTOMER = RecordId(value="customer-a")
+OTHER_CUSTOMER = RecordId(value="customer-b")
 
 
 def a_run(
     run_id: str = "run-0001",
     reads: Optional[List[DevOpsAgentRead]] = None,
     writes: Optional[List[DevOpsAgentWrite]] = None,
-    customer_ref: Optional[str] = None,
+    customer_ref: Optional[RecordId] = None,
     request: int = 313,
 ) -> DevOpsAgentRun:
     return DevOpsAgentRun(
-        run_id=run_id,
+        run_id=RecordId(value=run_id),
         repository=REPOSITORY,
         request=request,
         workflow="triage-and-fix",

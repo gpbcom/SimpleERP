@@ -7,6 +7,7 @@ from typing import Callable, Optional
 import pytest
 
 from erp_devops.storage.request.status import RequestStatusRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.comment import RequestComment
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
@@ -77,7 +78,9 @@ def customer_repository(
 def build_comment(
     request: int = 7, company: str = "company-secret-1", minute: int = 0, text: str = "Any news?"
 ) -> RequestComment:
-    return RequestComment(request=request, company=company, text=text, created_at=START + timedelta(minutes=minute))
+    return RequestComment(
+        request=request, company=CompanyId(value=company), text=text, created_at=START + timedelta(minutes=minute)
+    )
 
 
 @pytest.fixture
@@ -88,7 +91,9 @@ def a_comment() -> Callable[..., RequestComment]:
 def build_rating(
     request: int = 7, company: str = "company-secret-1", minute: int = 0, rating: int = 4
 ) -> RequestRating:
-    return RequestRating(request=request, company=company, rating=rating, rated_at=START + timedelta(minutes=minute))
+    return RequestRating(
+        request=request, company=CompanyId(value=company), rating=rating, rated_at=START + timedelta(minutes=minute)
+    )
 
 
 @pytest.fixture
@@ -103,7 +108,7 @@ def build_offer_choice(
     choice: OfferChoice = OfferChoice.ACCEPTED,
 ) -> RequestOfferChoice:
     return RequestOfferChoice(
-        request=request, company=company, choice=choice, chosen_at=START + timedelta(minutes=minute)
+        request=request, company=CompanyId(value=company), choice=choice, chosen_at=START + timedelta(minutes=minute)
     )
 
 
@@ -143,7 +148,7 @@ def build_notice(
 ) -> RequestNotice:
     return RequestNotice(
         request=request,
-        company=company,
+        company=CompanyId(value=company),
         reporter="reporter-secret-1",
         channel=channel,
         kind=NoticeKind.STATUS_CHANGED,
@@ -165,7 +170,7 @@ def a_notice() -> Callable[..., RequestNotice]:
 def build_webhook(request: int = 7, company: str = "company-secret-1", minute: int = 0) -> RequestWebhook:
     return RequestWebhook(
         request=request,
-        company=company,
+        company=CompanyId(value=company),
         status=RequestState.PLANNED,
         release=None,
         reason=None,

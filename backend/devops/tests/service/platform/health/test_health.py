@@ -30,3 +30,10 @@ class TestHealthService:
         records = [record for record in caplog.records if record.name == "tests.devops_health_service"]
         assert records
         assert all(record.levelno in (logging.DEBUG, logging.INFO) for record in records)
+
+    async def test_the_first_record_of_the_get_is_an_info_start_line(self, caplog: pytest.LogCaptureFixture) -> None:
+        with caplog.at_level(logging.DEBUG):
+            await HealthService().get(None)
+
+        assert caplog.records[0].levelno == logging.INFO
+        assert caplog.records[0].getMessage().startswith("Start ")

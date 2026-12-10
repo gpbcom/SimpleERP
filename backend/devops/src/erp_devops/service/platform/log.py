@@ -92,7 +92,7 @@ class LogService(BaseService[LoggerConfiguration, None, NoPayload, NoPayload, No
         Raises:
             SELoggingConfigInvalidError: If the file cannot be read or the logging module refuses it.
         """
-        self.logger.debug("Configuring the logs from %s.", self.path)
+        self.logger.info("Start configuring the logs from %s.", self.path)
         try:
             mapping = self._read_mapping()
             self._create_log_folders(mapping)
@@ -114,6 +114,7 @@ class LogService(BaseService[LoggerConfiguration, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation create of the logger configuration.")
         raise self._unsupported("create")
 
     async def get(self, key: None) -> Optional[LoggerConfiguration]:
@@ -128,6 +129,7 @@ class LogService(BaseService[LoggerConfiguration, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation get of the logger configuration.")
         raise self._unsupported("get")
 
     async def update(self, key: None, change: NoPayload) -> LoggerConfiguration:
@@ -143,6 +145,7 @@ class LogService(BaseService[LoggerConfiguration, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation update of the logger configuration.")
         raise self._unsupported("update")
 
     async def delete(self, key: None) -> None:
@@ -154,6 +157,7 @@ class LogService(BaseService[LoggerConfiguration, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation delete of the logger configuration.")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> ListPage:
@@ -168,4 +172,5 @@ class LogService(BaseService[LoggerConfiguration, None, NoPayload, NoPayload, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation list of the logger configuration.")
         raise self._unsupported("list")

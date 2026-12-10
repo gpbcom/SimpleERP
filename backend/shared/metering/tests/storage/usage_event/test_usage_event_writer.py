@@ -6,6 +6,7 @@ from typing import Callable, List
 from erp_metering.storage.usage_event.usage_event_writer import UsageEventWriter
 from erp_models.events.envelope import EventEnvelope
 from erp_models.events.usage import UsageEvent
+from erp_models.ids.record_id import RecordId
 from erp_models.money.money import Money
 from erp_models.schema.metering.paid_call import PaidCall
 from erp_models.times.utc_timestamp import UtcTimestamp
@@ -16,7 +17,7 @@ class TestUsageEventWriter:
     def a_usage_event(self, paid_call: PaidCall, reservation_id: str = "R-1") -> UsageEvent:
         return UsageEvent(
             call=paid_call,
-            reservation_id=reservation_id,
+            reservation_id=RecordId(value=reservation_id),
             actual_cost=Money(amount=Decimal("9.50"), currency="EUR"),
             over_budget=False,
             settled_at=UtcTimestamp.now(),

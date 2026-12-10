@@ -48,6 +48,7 @@ async def page(
     Returns:
         RequestCostsPage: The items, the page, the size and the total.
     """
+    logger.info("Start answering page %d of costs.", page)
     result = await costs.list((page, size))
     logger.info("Answered a page of %d costs.", len(result.items))
     return result
@@ -71,6 +72,7 @@ async def request_costs(
     Returns:
         RequestCosts: The total, the cost per kind and the cost of each run.
     """
+    logger.info("Start answering the costs of request %d.", request_id)
     found = await costs.request_costs(request_id)
     logger.info("Answered the costs of request %d.", request_id)
     return found

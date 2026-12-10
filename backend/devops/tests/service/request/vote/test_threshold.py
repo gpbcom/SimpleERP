@@ -3,6 +3,7 @@ from __future__ import annotations
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.storage.request.status import RequestStatusRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.schema.requests.request.vote.casting import VoteCasting
@@ -12,7 +13,7 @@ from tests.service.request.vote.conftest import THRESHOLD, Decliner
 class TestThreshold:
     async def vote(self, service: RequestVoteService, request: int, count: int) -> None:
         for number in range(1, count + 1):
-            await service.create(VoteCasting(request=request, company=f"Voter {number:02d}"))
+            await service.create(VoteCasting(request=request, company=CompanyId(value=f"Voter {number:02d}")))
 
     async def state_of(self, statuses: RequestStatusService, request: int) -> RequestState:
         last = await statuses.get(request)
@@ -48,7 +49,7 @@ class TestThreshold:
         await self.vote(service, 101, THRESHOLD + 1)
 
         for company in ("Voter 01", f"Voter {THRESHOLD + 1}"):
-            found = await notices.list_notices(company, NoticeChannel.APP)
+            found = await notices.list_notices(CompanyId(value=company), NoticeChannel.APP)
             assert [notice.kind for notice in found] == [NoticeKind.STUDIED_AGAIN]
 
     async def test_votes_on_another_request_are_not_added_up(
@@ -58,7 +59,7 @@ class TestThreshold:
         await decline(102)
 
         await self.vote(service, 101, THRESHOLD)
-        await service.create(VoteCasting(request=102, company="Voter 01"))
+        await service.create(VoteCasting(request=102, company=CompanyId(value="Voter 01")))
 
         assert await self.state_of(statuses, 101) == RequestState.DECLINED
         assert await self.state_of(statuses, 102) == RequestState.DECLINED

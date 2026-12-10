@@ -69,6 +69,21 @@ every route and never the values sent, so that a customer's text is not echoed b
 the tool runner, the configuration and company-source repositories and `LogService` take and return models of
 `erp_models` too, and no public signature of the service carries a JSON dictionary.
 
+**Typed identifiers ([D591](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).**
+A request, a company, a record and a user are named by the opaque identifiers of `erp_models`: `RequestId`,
+`CompanyId`, `RecordId` and `UserId`, never a plain text. The providers of
+[`api/dependencies.py`](src/erp_devops/api/dependencies.py) that build them are `get_company`, `get_run_id`,
+`get_reference` and `get_voter`, and each refuses an identifier that its model refuses.
+
+**Request context and logs ([D589](../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)).**
+Every HTTP request carries an `X-Request-ID`, and each line the service logs for it names that identifier, so one
+request can be followed from its first line to its last in `logs/devops.jsonl`. The steps are in
+[Request context and logs](#request-context-and-logs), under How it works.
+
+**Database packages ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).**
+[`pyproject.toml`](pyproject.toml) names `sqlalchemy[asyncio]`, `alembic` and `psycopg[binary]`, added for T1.53. No
+module of `src/` imports them yet: the records are still written to the `.jsonl` files of the configuration.
+
 It is staged in this repository under `backend/devops` because the ticket graph names it there. Its code is the closed
 hosted service of [D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md), and it belongs in a
 separate private repository, outside this one, as the
@@ -738,6 +753,51 @@ and the use case of a customer asking about their requests is
 [UC-F25-20](../../docs/specs/02-functional/f25-devops-agents/use-cases/05-tell-the-customer/uc-f25-20-ask-the-assistant-about-my-requests.md).
 The design of both doors is in [MCP](../../docs/technical/interfaces/mcp.md) and [A2A](../../docs/technical/interfaces/a2a.md).
 
+### Request context and logs
+
+Each HTTP request is bound to a request context, and each line the service logs carries it. The context and the
+JSON formatter are written in this package, and not in the shared logging library, because the closed service links
+no AGPL library but `erp_models` (D388).
+
+```mermaid
+flowchart LR
+    caller[Caller or assistant tool] -->|X-Request-ID| MW[RequestContextMiddleware]
+    MW --> CTX[(LogContext: company, request, feature, endpoint)]
+    MW --> APP[Route, service and repository]
+    APP --> LOG[logger, INFO per case]
+    CTX --> F[LogContextFilter]
+    F --> FMT[JsonLinesFormatter]
+    FMT --> JL[(logs/devops.jsonl)]
+    F --> CON[console and logs/devops.log]
+```
+
+1. **Request identifier.** [`RequestContextMiddleware`](src/erp_devops/api/request_context/request_context.py)
+   keeps the `X-Request-ID` of the caller when it matches the accepted pattern, and otherwise makes a new one. A
+   refused header is never logged.
+2. **Company, feature and endpoint.** The same middleware reads the `X-SimpleERP-Company` header, and finds the
+   route of the request to name its feature (its first tag) and its endpoint.
+   [`LogContext`](src/erp_devops/utils/log_context/log_context.py) binds the four tags to the task that answers, in a
+   `ContextVar`, so two requests running at once never see each other's tags.
+3. **The answer.** The application receives a copy of the request whose only `X-Request-ID` is the bound
+   identifier, and the response carries the same header. The tool runner of the assistant
+   ([`tool_runner.py`](src/erp_devops/api/tool_runner/tool_runner.py)) sends the bound identifier in the
+   `X-Request-ID` header of each call it makes in-process, so the lines of a tool call share the request of the
+   chat turn that asked for it.
+4. **Every line.** [`LogContextFilter`](src/erp_devops/utils/log_context/log_context_filter.py) puts `service`,
+   `company`, `request`, `feature` and `endpoint` on each record, and
+   [`JsonLinesFormatter`](src/erp_devops/utils/json_lines_formatter/json_lines_formatter.py) writes the time, the level,
+   the logger, the message, those five fields and any exception, as one JSON line.
+5. **The files.** [`conf/logger.yaml`](conf/logger.yaml) writes the JSON lines to `logs/devops.jsonl`, beside the
+   coloured console and `logs/devops.log`. Both files rotate at 5 MB and keep five backups.
+6. **Following one request.** Every entry point logs a `Start` line at `INFO` before it does its work, and every case
+   a service decides logs at `INFO` (D589). To follow a request, filter the file on its identifier:
+
+   ```bash
+   jq 'select(.request == "<request id>")' logs/devops.jsonl
+   ```
+
+   A line outside a request has `-` in its `company`, `request`, `feature` and `endpoint` fields.
+
 ### Lifecycle
 
 The runnables of the closed service are in [`service/runnables/`](src/erp_devops/service/runnables/), apart from the AGPL
@@ -792,8 +852,9 @@ flowchart LR
    UC-F25-16). The offer writes a declined status change, then one offer notice per reporter and per channel. The
    request is not built here.
 5. **Votes.** The declined requests are listed publicly, anonymised. A company votes on a request through
-   [`RequestVoteService`](src/erp_devops/service/request/vote.py). When the counted votes pass `vote_threshold`, the request
-   is studied again and its reporters and voters are told (E-F25-14, BR-F25-17, UC-F25-24).
+   [`RequestVoteService`](src/erp_devops/service/request/vote.py). When the counted votes pass `vote_threshold` (25 by default),
+   a declined request, already public, is studied again: the vote that passes it calls
+   `RequestStatusService.study_again`, and its reporters and voters are told (BR-F25-17, E-F25-14, UC-F25-24).
 
 The rules that the routes apply to these records are in [Usage](#-usage).
 
@@ -877,6 +938,7 @@ devops/
 │   │   ├── lifespan.py               # AppLifespan: starts and stops the runnables and the MCP session manager
 │   │   ├── dependencies.py           # The get_* providers, which read the services from app.state, and get_company
 │   │   ├── role_guard.py             # The role check of the cost, budget and quality routes (X-SimpleERP-Role)
+│   │   ├── request_context/          # RequestContextMiddleware: the X-Request-ID, company, feature and endpoint of each request
 │   │   ├── a2a_agent/                # A2aAgent: the agent card and the message/send method at /a2a
 │   │   ├── assistant_mcp_server/     # AssistantMcpServer: every catalogued action as an MCP tool at /assistant/mcp
 │   │   ├── copy_mcp_server/          # CopyMcpServer, the five read-only tools of a copy
@@ -914,6 +976,8 @@ devops/
 │   │   └── spend/                    # BudgetRepository, with its notice and request errors
 │   └── utils/                        # Shared helpers of the layers, with no business rule
 │       ├── clock/                    # clock.py: Clock, the given clock or the system time in UTC
+│       ├── json_lines_formatter/     # JsonLinesFormatter: one record as one JSON line of logs/devops.jsonl
+│       ├── log_context/              # LogContext and LogContextFilter: the tags of the request being answered
 │       └── entities/                 # entity_operations.py: create, update, delete, list and _unsupported()
 └── tests/                            # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
@@ -1018,18 +1082,19 @@ request studied, and the four files the statuses, notices, webhooks and votes ar
 at [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml), whose texts are the plain words of the
 notices and whose `ai_disclosure` is the sentence that says an AI wrote them.
 
-**Logging.** The service logs to the coloured console and to `logs/devops.log`, which rotates at 5 MB and keeps five
-backups. The root level is `DEBUG`, so every level is written by default, and `asyncio` is kept at `WARNING`. The levels
+**Logging.** The service logs to the coloured console, to `logs/devops.log` and, as one JSON line per record, to
+`logs/devops.jsonl`. The two files rotate at 5 MB and keep five backups each. The root level is `DEBUG`, so every level is written by default, and `asyncio` is kept at `WARNING`. The levels
 mean:
 
 | Level | What it holds |
 | --- | --- |
 | `DEBUG` | Decisions and small steps, such as a file read or a route chosen |
-| `INFO` | What was actually done: each endpoint leaves one line when it answers or records, and the start and the stop of the service |
+| `INFO` | What was actually done: each entry point starts with a `Start` line, each case leaves one line, and the start and the stop of the service are logged |
 | `WARNING` | A degraded result the service recovers from, such as a budget notice stored and logged |
 | `ERROR` | A failure, written just before it is raised |
 
-Each request leaves one `INFO` line from its endpoint, and no secret is logged: where an error might quote one, the log
+Each request leaves its `Start` line from its endpoint, and every line carries the request identifier (see
+[Request context and logs](#request-context-and-logs)). No secret is logged: where an error might quote one, the log
 names only its type. The GitHub App key and the other secrets never reach a line of the log.
 
 The `triage_targets` section of [`conf/app.yaml`](conf/app.yaml) sets the target times of each severity (BR-F25-14). Each
@@ -1123,6 +1188,10 @@ The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source 
 - [D411 MCP server and client](../../docs/specs/06-decisions/technical/d411-mcp-server-and-client.md) and
   [D412 A2A agents](../../docs/specs/06-decisions/technical/d412-a2a-agents.md), with the [MCP](../../docs/technical/interfaces/mcp.md)
   and [A2A](../../docs/technical/interfaces/a2a.md) interface pages.
+- [D589 Logs trace every entry and case](../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md),
+  [D591 Identifiers are typed, never plain text](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)
+  and [D593 Data in PostgreSQL, never in files](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md).
+- [BR-F25-17 Declined requests stay public as votes](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md).
 - [T1.40 ticket](../../docs/tickets/T1.40/TICKET.md), which moved the layers to one service and one repository per entity.
 
 <p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · closed hosted service, not AGPL-3.0</sub></p>

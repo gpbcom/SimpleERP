@@ -121,6 +121,7 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         Raises:
             SEQualityInvalidPeriodError: If the period ends before it starts.
         """
+        self.logger.info("Start reporting the quality from %s to %s.", period_from, period_to)
         if period_to < period_from:
             self.logger.error("The period %s to %s ends before it starts.", period_from, period_to)
             raise SEQualityInvalidPeriodError(
@@ -160,6 +161,7 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation create.")
         raise self._unsupported("create")
 
     async def get(self, key: None) -> Optional[QualityReport]:
@@ -174,6 +176,7 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation get.")
         raise self._unsupported("get")
 
     async def update(self, key: None, change: NoPayload) -> QualityReport:
@@ -189,6 +192,7 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation update.")
         raise self._unsupported("update")
 
     async def delete(self, key: None) -> None:
@@ -200,6 +204,7 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation delete.")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> ListPage:
@@ -214,4 +219,5 @@ class QualityService(BaseService[QualityReport, None, NoPayload, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation list.")
         raise self._unsupported("list")

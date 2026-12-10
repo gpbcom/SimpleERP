@@ -8,6 +8,7 @@ from typing import ClassVar, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.records.request.notice.exceptions import (
@@ -34,7 +35,7 @@ class RequestNotice(BaseModel):
         REQUEST_MIN (int): The smallest request number.
         TEXT_LENGTH_MAX (int): The longest text.
         request (int): The number of the request.
-        company (str): The company told.
+        company (CompanyId): The company told.
         reporter (Optional[str]): The person told, None for a voting company.
         channel (NoticeChannel): Where the notice reaches the person.
         kind (NoticeKind): What the notice tells.
@@ -53,7 +54,7 @@ class RequestNotice(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     request: int = Field(description="The number of the request.")
-    company: str = Field(description="The company told.")
+    company: CompanyId = Field(description="The company told.")
     reporter: Optional[str] = Field(default=None, description="The person told, None for a voting company.")
     channel: NoticeChannel = Field(description="Where the notice reaches the person.")
     kind: NoticeKind = Field(description="What the notice tells.")
@@ -104,12 +105,13 @@ class RequestNotice(BaseModel):
         Raises:
             SERequestNoticeInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestNoticeInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("reporter", mode="before")
     def validate_reporter(cls, value: JsonValue) -> JsonValue:

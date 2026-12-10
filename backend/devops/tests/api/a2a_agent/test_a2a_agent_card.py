@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import logging
 from typing import Dict, List
 
+import pytest
 from fastapi import FastAPI
 from pydantic import JsonValue
 from starlette.testclient import TestClient
@@ -10,7 +12,7 @@ from erp_devops.api.a2a_agent.a2a_agent import A2aAgent
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
 from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
 from erp_models.schema.responses.agent.card import A2aAgentCard
-from tests.api.a2a_agent.helpers import CATALOG_PATH
+from tests.api.a2a_agent.helpers import CATALOG_PATH, records_of
 
 
 class TestA2aAgentCard:
@@ -53,3 +55,14 @@ class TestA2aAgentCard:
         skills = card.root["skills"]
         assert isinstance(skills, list)
         assert len(skills) == len(catalog.tools)
+
+    def test_the_card_is_served_after_a_start_record_at_info(
+        self, client: TestClient, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        with caplog.at_level(logging.DEBUG):
+            caplog.clear()
+            client.get(self.PATH)
+        records = records_of(caplog)
+        assert records
+        assert records[0].levelno == logging.INFO
+        assert records[0].getMessage().startswith("Start ")

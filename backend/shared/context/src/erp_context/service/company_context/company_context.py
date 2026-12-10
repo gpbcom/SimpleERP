@@ -22,7 +22,7 @@ class CompanyContextService:
     Notes:
         - The api layer binds the context, and the service layer reads it with ``current``.
         - **Logs hold the company id and the request id only, never the user's token.**
-        - ``peek`` is a one-line predicate, so it stays silent.
+        - Every public method logs ``Start ...`` at ``INFO`` first, with ids only.
     """
 
     def __init__(self, store: RequestContextStore, logger: Optional[Logger] = None) -> None:
@@ -48,9 +48,9 @@ class CompanyContextService:
         Returns:
             Token[Optional[RequestContext]]: The token that ``release`` needs.
         """
-        self.logger.debug(
-            "Binding the context of company %s for request %s.",
-            context.user.company_id.value,
+        self.logger.info(
+            "Start binding the context of company %s for request %s.",
+            context.user.company_id,
             context.request_id,
         )
         return self.store.set(context)
@@ -61,7 +61,7 @@ class CompanyContextService:
         Args:
             token (Token[Optional[RequestContext]]): The token returned by ``bind``.
         """
-        self.logger.debug("Releasing the bound context.")
+        self.logger.info("Start releasing the bound context.")
         self.store.reset(token)
 
     def peek(self) -> Optional[RequestContext]:
@@ -70,6 +70,7 @@ class CompanyContextService:
         Returns:
             Optional[RequestContext]: The bound context, or ``None`` when nothing is bound.
         """
+        self.logger.info("Start reading the bound context if any.")
         return self.store.get()
 
     def current(self) -> RequestContext:
@@ -81,6 +82,7 @@ class CompanyContextService:
         Raises:
             SEAccessNoCompanyError: When nothing is bound.
         """
+        self.logger.info("Start reading the bound context.")
         context = self.store.get()
         if context is None:
             self.logger.error("No company context is bound to the running request.")

@@ -14,10 +14,11 @@ from pydantic import JsonValue
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.copy.exceptions import SECompanySourceNotFoundError, SECompanySourceUnreadableError
 from erp_models.base.no_payload import NoPayload
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.copy.company.source import CompanySource
 
 
-class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPayload, NoPayload]):
+class CompanySourceRepository(BaseRepository[CompanySource, CompanyId, NoPayload, NoPayload, NoPayload]):
     """Read the live data of a company, the source of its masked copy (D442, BR-F25-04).
 
     Attributes:
@@ -48,11 +49,11 @@ class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPa
     # Internal Helpers Methods #
     ############################
 
-    def _load(self, company_id: str) -> Dict[str, JsonValue]:
+    def _load(self, company_id: CompanyId) -> Dict[str, JsonValue]:
         """Read the JSON object of a company's live file, blocking.
 
         Args:
-            company_id (str): The company.
+            company_id (CompanyId): The company.
 
         Returns:
             Dict[str, JsonValue]: The file's content.
@@ -61,19 +62,19 @@ class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPa
             SECompanySourceNotFoundError: When the company has no file.
             SECompanySourceUnreadableError: When the file is not a JSON object.
         """
-        path = self.source_dir / f"{company_id}.json"
-        if Path(company_id).name != company_id or not path.is_file():
-            self.logger.error("No source file for company %s.", company_id)
-            raise SECompanySourceNotFoundError(f"No source file for company {company_id!r}.")
+        path = self.source_dir / f"{company_id.value}.json"
+        if Path(company_id.value).name != company_id.value or not path.is_file():
+            self.logger.error("No source file for the company asked for.")
+            raise SECompanySourceNotFoundError(f"No source file for company {company_id.value!r}.")
         try:
             content = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
-            self.logger.error("Cannot read the source of company %s: %s.", company_id, type(error).__name__)
-            raise SECompanySourceUnreadableError(f"Cannot read the source of company {company_id!r}.") from error
+            self.logger.error("Cannot read the source of a company: %s.", type(error).__name__)
+            raise SECompanySourceUnreadableError(f"Cannot read the source of company {company_id.value!r}.") from error
         if not isinstance(content, dict):
-            self.logger.error("The source of company %s is not a JSON object.", company_id)
-            raise SECompanySourceUnreadableError(f"The source of company {company_id!r} is not a JSON object.")
-        self.logger.info("Read the source file of company %s.", company_id)
+            self.logger.error("The source of a company is not a JSON object.")
+            raise SECompanySourceUnreadableError(f"The source of company {company_id.value!r} is not a JSON object.")
+        self.logger.info("Read the source file of a company.")
         return content
 
     ############################
@@ -92,13 +93,14 @@ class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start creating a company source.")
         raise self._unsupported("create")
 
-    async def read(self, key: str) -> Optional[CompanySource]:
+    async def read(self, key: CompanyId) -> Optional[CompanySource]:
         """Read the live data of a company.
 
         Args:
-            key (str): The company.
+            key (CompanyId): The company.
 
         Returns:
             Optional[CompanySource]: The company's data, never ``None`` since a missing file raises.
@@ -107,15 +109,16 @@ class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPa
             SECompanySourceNotFoundError: When the company has no file.
             SECompanySourceUnreadableError: When the file is not a JSON object.
         """
+        self.logger.info("Start reading the live data of a company.")
         content = await asyncio.to_thread(self._load, key)
-        self.logger.debug("Read the live data of company %s.", key)
+        self.logger.debug("Read the live data of a company.")
         return CompanySource(content)
 
-    async def update(self, key: str, change: NoPayload) -> CompanySource:
+    async def update(self, key: CompanyId, change: NoPayload) -> CompanySource:
         """Refuse: the live data is read-only.
 
         Args:
-            key (str): The company.
+            key (CompanyId): The company.
             change (NoPayload): Nothing.
 
         Returns:
@@ -124,17 +127,19 @@ class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating the live data of a company.")
         raise self._unsupported("update")
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: CompanyId) -> None:
         """Refuse: the live data is read-only.
 
         Args:
-            key (str): The company.
+            key (CompanyId): The company.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting the live data of a company.")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> List[CompanySource]:
@@ -149,4 +154,5 @@ class CompanySourceRepository(BaseRepository[CompanySource, str, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start listing the company sources.")
         raise self._unsupported("list")

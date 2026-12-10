@@ -4,6 +4,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestKind
 from erp_models.records.request.intake.exceptions import (
     SEBugOrFeatureRequestInvalidCompany,
@@ -17,7 +18,7 @@ class BugOrFeatureRequest(BaseModel):
     """A bug or a feature a customer sends to the maintainers (E-F25-01).
 
     Attributes:
-        company (str): The customer company that sends the request.
+        company (CompanyId): The customer company that sends the request.
         reporter (str): The person of that company who reports it.
         kind (RequestKind): Whether it is a bug or a feature.
         text (str): What the customer wrote.
@@ -29,7 +30,7 @@ class BugOrFeatureRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    company: str = Field(description="The customer company that sends the request.")
+    company: CompanyId = Field(description="The customer company that sends the request.")
     reporter: str = Field(description="The person of that company who reports it.")
     kind: RequestKind = Field(description="Whether the request is a bug or a feature.")
     text: str = Field(description="What the customer wrote.")
@@ -51,12 +52,13 @@ class BugOrFeatureRequest(BaseModel):
         Raises:
             SEBugOrFeatureRequestInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SEBugOrFeatureRequestInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("reporter", mode="before")
     def validate_reporter(cls, value: JsonValue) -> JsonValue:

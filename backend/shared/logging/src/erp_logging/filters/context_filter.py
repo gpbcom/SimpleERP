@@ -10,7 +10,7 @@ from erp_models.exceptions.errors import SELoggingConfigInvalidError
 
 
 class ContextFilter(Filter):
-    """Tag every log record with the service, the company and the request.
+    """Tag every log record with the service, the company, the request, the feature and the endpoint.
 
     Attributes:
         UNSET (str): The value written when the company or the request is not bound.
@@ -20,7 +20,7 @@ class ContextFilter(Filter):
     Notes:
         - **The filter is attached to the handlers, not to the loggers**, so that every propagated record is tagged,
           including those of child loggers and of third-party libraries.
-        - The company is an opaque id and is written as given.
+        - The company and the request are written as their text.
         - ``filter`` is silent because it runs for every event.
     """
 
@@ -64,6 +64,10 @@ class ContextFilter(Filter):
             - Runs for every event: its outcome is logged once, by the configuration that attaches the filter.
         """
         record.service = self.service
-        record.company = LogContext.company() or self.UNSET
-        record.request = LogContext.request() or self.UNSET
+        company = LogContext.company()
+        request = LogContext.request()
+        record.company = str(company) if company else self.UNSET
+        record.request = str(request) if request else self.UNSET
+        record.feature = LogContext.feature() or self.UNSET
+        record.endpoint = LogContext.endpoint() or self.UNSET
         return True

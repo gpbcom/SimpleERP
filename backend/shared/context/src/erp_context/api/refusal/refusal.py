@@ -55,6 +55,7 @@ class RefusalHandler:
         Returns:
             ProblemResponse: The problem+json response, with the status of the catalogue entry.
         """
+        self.logger.info("Start answering a refused request with the reason %s.", error.reason)
         current = self.context.peek()
         problem = self.builder.build(error, current.request_id if current else None)
         self.logger.info("Answered a refused request with the code %s.", problem.code)

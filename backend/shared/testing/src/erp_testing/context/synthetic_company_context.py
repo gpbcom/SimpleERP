@@ -11,6 +11,7 @@ from erp_context.service.company_context.company_context import CompanyContextSe
 from erp_context.storage.request_context.request_context import RequestContextStore
 from erp_models.context.request import RequestContext
 from erp_models.context.user import UserContext
+from erp_models.ids.request_id import RequestId
 from erp_models.testing.synthetic.company import SyntheticCompany
 from erp_models.testing.synthetic.user import SyntheticUser
 
@@ -59,8 +60,8 @@ class SyntheticCompanyContext:
         """
         self.logger.debug("Building the context of company %s.", self.company.id.value)
         return RequestContext(
-            user=UserContext(user_id=self.user.id.value, company_id=self.company.id),
-            request_id=f"synthetic-{self.company.id.value}",
+            user=UserContext(user_id=self.user.id, company_id=self.company.id),
+            request_id=RequestId(value=f"synthetic-{self.company.id.value}"),
         )
 
     def __enter__(self) -> SyntheticCompanyContext:

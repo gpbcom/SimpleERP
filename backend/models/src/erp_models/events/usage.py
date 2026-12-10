@@ -16,6 +16,7 @@ from erp_models.events.exceptions import (
     SEUsageEventInvalidReservationId,
     SEUsageEventInvalidSettledAt,
 )
+from erp_models.ids.record_id import RecordId
 from erp_models.money.exceptions import SEInvalidMoneyException
 from erp_models.money.money import Money
 from erp_models.schema.metering.exceptions.paid_call_exceptions import SEInvalidPaidCallException
@@ -30,7 +31,7 @@ class UsageEvent(FrozenErpModel):
     Attributes:
         EVENT_TYPE (ClassVar[str]): The type of the event on the bus.
         call (PaidCall): The call that was made.
-        reservation_id (Optional[str]): The reservation the call was made under, if any.
+        reservation_id (Optional[RecordId]): The reservation the call was made under, if any.
         actual_cost (Money): What the call really cost, never negative.
         over_budget (bool): Whether the cost went over the budget, as a legal-duty call may (BR-F22-06).
         settled_at (UtcTimestamp): When the call was settled, in UTC.
@@ -39,7 +40,7 @@ class UsageEvent(FrozenErpModel):
     EVENT_TYPE: ClassVar[str] = "metering.usage"
 
     call: PaidCall = Field(description="The paid call that was made.")
-    reservation_id: Optional[str] = Field(default=None, description="The reservation of the call, if any.")
+    reservation_id: Optional[RecordId] = Field(default=None, description="The reservation of the call, if any.")
     actual_cost: Money = Field(description="What the call really cost, never negative.")
     over_budget: bool = Field(default=False, description="Whether the cost went over the budget.")
     settled_at: UtcTimestamp = Field(description="When the call was settled, in UTC.")
@@ -73,11 +74,11 @@ class UsageEvent(FrozenErpModel):
         )
 
     @field_validator("reservation_id", mode="before")
-    def validate_reservation_id(cls, value: JsonValue) -> JsonValue:
+    def validate_reservation_id(cls, value: Union[JsonValue, RecordId]) -> JsonValue:
         """Validate ``reservation_id``.
 
         Args:
-            value (JsonValue): The raw input.
+            value (Union[JsonValue, RecordId]): The raw input, a text, a mapping or an id.
 
         Returns:
             JsonValue: The text, stripped, or ``None``.
@@ -87,12 +88,13 @@ class UsageEvent(FrozenErpModel):
         """
         if value is None:
             return None
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SEUsageEventInvalidReservationId(
                 f"Invalid reservation_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("actual_cost", mode="before")
     def validate_actual_cost(cls, value: Union[JsonValue, Money]) -> Money:

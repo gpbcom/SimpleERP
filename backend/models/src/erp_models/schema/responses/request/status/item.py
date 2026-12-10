@@ -8,6 +8,7 @@ from typing import ClassVar, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind, RequestState
 from erp_models.records.request.status import RequestStatus
 from erp_models.schema.responses.request.status.exceptions import (
@@ -27,7 +28,7 @@ class RequestStatusItem(BaseModel):
     Attributes:
         model_config (ConfigDict): Unknown keys are refused and the model is frozen.
         REQUEST_MIN (int): The smallest USER ticket number.
-        reference (str): The submission identifier.
+        reference (RecordId): The submission identifier.
         request (Optional[int]): The USER ticket number, None until it is filed.
         kind (RequestKind): Whether it is a bug or a feature.
         status (RequestState): Where the request stands.
@@ -40,7 +41,7 @@ class RequestStatusItem(BaseModel):
 
     REQUEST_MIN: ClassVar[int] = 1
 
-    reference: str = Field(description="The submission identifier.")
+    reference: RecordId = Field(description="The submission identifier.")
     request: Optional[int] = Field(default=None, description="The USER ticket number, None until it is filed.")
     kind: RequestKind = Field(description="Whether it is a bug or a feature.")
     status: RequestState = Field(description="Where the request stands.")
@@ -65,12 +66,13 @@ class RequestStatusItem(BaseModel):
         Raises:
             SERequestStatusItemInvalidReference: When it is not a text that is not empty.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestStatusItemInvalidReference(
                 f"Invalid reference: {value!r}. "  # noqa: E501
                 "Must be a text that is not empty."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("request", mode="before")
     def validate_request(cls, value: JsonValue) -> JsonValue:

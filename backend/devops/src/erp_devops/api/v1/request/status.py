@@ -11,6 +11,7 @@ from fastapi import APIRouter, Body, Depends, Path, Query, status
 from erp_devops.api.dependencies import get_company, get_logger, get_request_status_service
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.request.status import RequestStatusService
+from erp_models.ids.company_id import CompanyId
 from erp_models.paging.list_page import ListPage
 from erp_models.records.request.comment import RequestComment
 from erp_models.records.request.notice.notice import RequestNotice
@@ -49,6 +50,7 @@ async def record_event(
     Returns:
         List[RequestStatus]: The status changes the event made.
     """
+    logger.info("Start recording one GitHub event on a request.")
     changes = await service.record(payload)
     logger.info("Recorded an event of request %d with %d changes.", payload.request or 0, len(changes))
     return changes
@@ -60,7 +62,7 @@ async def record_event(
     summary="Page the in-app notices of the company.",
 )
 async def notices(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
     cursor: Annotated[Optional[str], Query(description="The cursor of the next page.")] = None,
@@ -78,7 +80,7 @@ async def notices(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         service (RequestStatusService): Reads the notices.
         logger (Logger): Logger instance.
         cursor (Optional[str]): The cursor of the next page.
@@ -87,6 +89,7 @@ async def notices(
     Returns:
         ListPage: The notices, newest first.
     """
+    logger.info("Start listing one page of notices.")
     query = RequestStatusQuery(company=company, cursor=cursor, limit=limit)
     page = await service.list_notices(query)
     logger.info("Answered a page of %d notices.", len(page.items))
@@ -99,7 +102,7 @@ async def notices(
     summary="Page the requests of the company with their status.",
 )
 async def statuses(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
     cursor: Annotated[Optional[str], Query(description="The cursor of the next page.")] = None,
@@ -120,7 +123,7 @@ async def statuses(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         service (RequestStatusService): Lists the requests.
         logger (Logger): Logger instance.
         cursor (Optional[str]): The cursor of the next page.
@@ -135,6 +138,7 @@ async def statuses(
     Raises:
         SEReadInvalidViewError: If the view is not one the list names, answered 422 by the problem handler.
     """
+    logger.info("Start listing one page of request statuses.")
     query = RequestStatusQuery(
         company=company, cursor=cursor, limit=limit, view=view, state=state, status=status_filter
     )
@@ -150,7 +154,7 @@ async def statuses(
     summary="Give the status of one request of the company.",
 )
 async def get_status(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
@@ -160,7 +164,7 @@ async def get_status(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
         service (RequestStatusService): Reads the status.
         logger (Logger): Logger instance.
@@ -171,6 +175,7 @@ async def get_status(
     Raises:
         SEReadNotFoundError: If the request is unknown or another company's, answered 404 by the problem handler.
     """
+    logger.info("Start reading the status of request %d.", request_id)
     item = await service.get_own(company, request_id)
     logger.info("Answered the status of request %d.", request_id)
     return item
@@ -202,6 +207,7 @@ async def offer_factory(
     Raises:
         SERequestStatusFactoryOfferRefusedError: If the request cannot be offered the factory, answered 409.
     """
+    logger.info("Start offering the feature factory on request %d.", request_id)
     offered = await service.offer_factory(request_id)
     logger.info("Offered the feature factory on request %d with %d notices.", request_id, len(offered))
     return offered
@@ -213,7 +219,7 @@ async def offer_factory(
     summary="Give the feature-factory offer made to the company on one request.",
 )
 async def factory_offer(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
@@ -223,7 +229,7 @@ async def factory_offer(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
         service (RequestStatusService): Reads the offer.
         logger (Logger): Logger instance.
@@ -234,6 +240,7 @@ async def factory_offer(
     Raises:
         SEReadNotFoundError: If no offer was made to the company on the request, answered 404.
     """
+    logger.info("Start reading the factory offer of request %d.", request_id)
     offer = await service.get_factory_offer(company, request_id)
     logger.info("Answered the factory offer of request %d.", request_id)
     return offer
@@ -246,7 +253,7 @@ async def factory_offer(
     summary="Accept or decline the feature-factory offer.",
 )
 async def choose_factory_offer(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     payload: Annotated[OfferChoosing, Body(description="The choice: accepted or declined.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
@@ -257,7 +264,7 @@ async def choose_factory_offer(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
         payload (OfferChoosing): The choice, validated by FastAPI before the endpoint runs.
         service (RequestStatusService): Stores the choice.
@@ -269,6 +276,7 @@ async def choose_factory_offer(
     Raises:
         SERequestStatusOfferChoiceMadeError: If the company already chose, answered 409.
     """
+    logger.info("Start choosing on the factory offer of request %d.", request_id)
     offer = await service.choose_factory_offer(company, request_id, payload)
     logger.info("Stored the choice on the factory offer of request %d.", request_id)
     return offer
@@ -280,7 +288,7 @@ async def choose_factory_offer(
     summary="List the comments of the company on one of its requests.",
 )
 async def list_comments(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
@@ -290,7 +298,7 @@ async def list_comments(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
         service (RequestStatusService): Reads the comments.
         logger (Logger): Logger instance.
@@ -301,6 +309,7 @@ async def list_comments(
     Raises:
         SEReadNotFoundError: If the request is unknown or another company's, answered 404.
     """
+    logger.info("Start listing the comments of request %d.", request_id)
     comments = await service.list_comments(company, request_id)
     logger.info("Answered %d comments of request %d.", len(comments), request_id)
     return comments
@@ -313,7 +322,7 @@ async def list_comments(
     summary="Comment on one request of the company.",
 )
 async def add_comment(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     payload: Annotated[CommentPosting, Body(description="The comment: its text.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
@@ -324,7 +333,7 @@ async def add_comment(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
         payload (CommentPosting): The comment, validated by FastAPI before the endpoint runs.
         service (RequestStatusService): Stores the comment.
@@ -336,6 +345,7 @@ async def add_comment(
     Raises:
         SEReadNotFoundError: If the request is unknown or another company's, answered 404.
     """
+    logger.info("Start adding a comment on request %d.", request_id)
     comment = await service.add_comment(company, request_id, payload)
     logger.info("Stored a comment on request %d.", request_id)
     return comment
@@ -347,7 +357,7 @@ async def add_comment(
     summary="Rate a shipped feature the company asked for.",
 )
 async def rate(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     payload: Annotated[RatingGiving, Body(description="The rating, from 1 to 5.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
@@ -358,7 +368,7 @@ async def rate(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
         payload (RatingGiving): The rating, validated by FastAPI before the endpoint runs.
         service (RequestStatusService): Stores the rating.
@@ -370,6 +380,7 @@ async def rate(
     Raises:
         SERequestStatusNotShippedError: If the request is not shipped, answered 409.
     """
+    logger.info("Start rating request %d.", request_id)
     rating = await service.rate(company, request_id, payload)
     logger.info("Stored a rating on request %d.", request_id)
     return rating

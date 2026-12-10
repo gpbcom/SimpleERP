@@ -3,7 +3,7 @@ from __future__ import annotations
 # Standard library imports
 import asyncio
 from datetime import datetime
-from logging import Logger
+from logging import Logger, getLogger
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -15,14 +15,15 @@ from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.bases.json_lines import JsonLinesRepository
 from erp_devops.storage.request.exceptions import SERequestVoteRecordUnreadableError
 from erp_models.base.no_payload import NoPayload
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.exceptions import SEInvalidRequestVoteException
 from erp_models.records.request.vote.vote import RequestVote
 
 
 class RequestVoteRepository(
-    JsonLinesRepository[RequestVote, Tuple[int, str], RequestVote, NoPayload, int],
-    BaseRepository[RequestVote, Tuple[int, str], RequestVote, NoPayload, int],
+    JsonLinesRepository[RequestVote, Tuple[int, CompanyId], RequestVote, NoPayload, int],
+    BaseRepository[RequestVote, Tuple[int, CompanyId], RequestVote, NoPayload, int],
 ):
     """Keep the votes of the companies on the requests, and their withdrawals (E-F25-14).
 
@@ -49,6 +50,7 @@ class RequestVoteRepository(
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(votes_path, logger)
+        self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
@@ -113,16 +115,16 @@ class RequestVoteRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending a vote line for request %d.", payload.request)
+        self.logger.info("Start appending a vote line for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json())
         self.logger.info("Appended a %s vote line for request %d.", payload.state.value, payload.request)
         return payload
 
-    async def read(self, key: Tuple[int, str]) -> Optional[RequestVote]:
+    async def read(self, key: Tuple[int, CompanyId]) -> Optional[RequestVote]:
         """Find the last line of one company on one request.
 
         Args:
-            key (Tuple[int, str]): The request number and the company.
+            key (Tuple[int, CompanyId]): The request number and the company.
 
         Returns:
             Optional[RequestVote]: The last line, counted or withdrawn, or ``None`` when there is none.
@@ -130,6 +132,7 @@ class RequestVoteRepository(
         Raises:
             SERequestVoteRecordUnreadableError: If a stored line is not a valid vote.
         """
+        self.logger.info("Start reading the last vote line of request %d.", key[0])
         found: Optional[RequestVote] = None
         for vote in await self._all_votes():
             if (vote.request, vote.company) == key:
@@ -138,11 +141,11 @@ class RequestVoteRepository(
             self.logger.debug("No vote line for request %d.", key[0])
         return found
 
-    async def update(self, key: Tuple[int, str], change: NoPayload) -> RequestVote:
+    async def update(self, key: Tuple[int, CompanyId], change: NoPayload) -> RequestVote:
         """Refuse the change of a vote: a new line is appended instead.
 
         Args:
-            key (Tuple[int, str]): The request number and the company.
+            key (Tuple[int, CompanyId]): The request number and the company.
             change (NoPayload): Nothing.
 
         Returns:
@@ -151,17 +154,19 @@ class RequestVoteRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating a vote line of request %d.", key[0])
         raise self._unsupported("update")
 
-    async def delete(self, key: Tuple[int, str]) -> None:
+    async def delete(self, key: Tuple[int, CompanyId]) -> None:
         """Refuse the deletion of a vote: a withdrawal is a ``WITHDRAWN`` line.
 
         Args:
-            key (Tuple[int, str]): The request number and the company.
+            key (Tuple[int, CompanyId]): The request number and the company.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting a vote line of request %d.", key[0])
         raise self._unsupported("delete")
 
     async def list(self, query: int) -> List[RequestVote]:
@@ -176,20 +181,21 @@ class RequestVoteRepository(
         Raises:
             SERequestVoteRecordUnreadableError: If a stored line is not a valid vote.
         """
+        self.logger.info("Start listing the counted votes of request %d.", query)
         last: Dict[str, RequestVote] = {}
         for vote in await self._all_votes():
             if vote.request == query:
-                last[vote.company] = vote
+                last[vote.company.value] = vote
         counted = [vote for vote in last.values() if vote.state == VoteState.COUNTED]
         counted.sort(key=self._voted_at)
         self.logger.debug("Found %d counted votes for request %d.", len(counted), query)
         return counted
 
-    async def list_lines(self, company: str) -> List[RequestVote]:
+    async def list_lines(self, company: CompanyId) -> List[RequestVote]:
         """List the last line of one company on each request, counted or withdrawn.
 
         Args:
-            company (str): The company.
+            company (CompanyId): The company.
 
         Returns:
             List[RequestVote]: The last lines, in the order they were written, empty when there are none.
@@ -197,6 +203,7 @@ class RequestVoteRepository(
         Raises:
             SERequestVoteRecordUnreadableError: If a stored line is not a valid vote.
         """
+        self.logger.info("Start listing the vote lines of one company.")
         last: Dict[int, RequestVote] = {}
         for vote in await self._all_votes():
             if vote.company == company:

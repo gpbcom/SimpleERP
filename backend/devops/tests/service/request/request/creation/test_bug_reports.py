@@ -4,6 +4,7 @@ from time import monotonic
 
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind, RequestState
 from erp_models.schema.requests.request.intake.enums import IntakeRoute
 from tests.service.request.request.helpers import (
@@ -59,7 +60,7 @@ class TestBugReports:
     ) -> None:
         item = await service.create(a_submission("sub-0044"))
 
-        assert item.reference == "sub-0044"
+        assert str(item.reference) == "sub-0044"
         assert item.status == RequestState.RECEIVED
         assert item.kind == RequestKind.BUG
         assert item.private is False
@@ -67,14 +68,14 @@ class TestBugReports:
     async def test_the_request_returned_is_the_one_get_shows(self, service: RequestService) -> None:
         item = await service.create(a_submission("sub-0047"))
 
-        assert await service.get("sub-0047") == item
+        assert await service.get(RecordId(value="sub-0047")) == item
 
     async def test_the_record_is_saved_filed_on_the_public_route(
         self, service: RequestService, requests: RequestRepository
     ) -> None:
         await service.create(a_submission("sub-0045"))
 
-        record = await requests.read("sub-0045")
+        record = await requests.read(RecordId(value="sub-0045"))
         assert record is not None
         assert record.route == IntakeRoute.PUBLIC_ISSUE
         assert record.filed is True

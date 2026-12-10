@@ -20,7 +20,8 @@
 > **Status:** built by [T0.11](../../../docs/tickets/T0.11/TICKET.md), the client only. The **metering server** that
 > holds the budgets and answers the four routes is not built here: the tests use a stand-in server. The budgets, their
 > thresholds and their screens belong to [F22](../../../docs/specs/02-functional/f22-unified-cost-management/README.md),
-> and the list of legal duties comes from the country pack, which this library never reads.
+> and the list of legal duties comes from the country pack, which this library never reads. T1.50 adds the `INFO`
+> log of each route and the `X-Request-ID` header, as [D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md).
 
 ## 📑 Table of contents
 
@@ -37,8 +38,8 @@
 
 `erp_metering` sits in `backend/shared/`, the service kit of
 [D438](../../../docs/specs/06-decisions/technical/d438-repository-layout.md), with no business rule of its own
-([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports `erp_models` and
-[`erp_outbox`](../outbox/README.md), and no service. Its public models are no longer in the library: they live in the shared models of [`erp_models`](../../models/README.md) (D576), so that every service and plugin reads the same contract. A service wraps each paid call (an AI model, a connector, a
+([D406](../../../docs/specs/06-decisions/technical/d406-back-end.md)). It imports `erp_logging` for the request
+context, `erp_models` and [`erp_outbox`](../outbox/README.md), and no service. Its public models are no longer in the library: they live in the shared models of [`erp_models`](../../models/README.md) (D576), so that every service and plugin reads the same contract. A service wraps each paid call (an AI model, a connector, a
 hosted service) in `MeteringClient.call`.
 
 | Delivers | Specification |
@@ -102,7 +103,11 @@ One call of [`MeteringClient.call`](src/erp_metering/service/metering/metering_c
    it to the [outbox](../outbox/README.md) in its own transaction. Only identifiers are logged, never the cost.
 
 The HTTP side is the [`MeteringServerRepository`](src/erp_metering/storage/metering_server/metering_server.py), an
-`httpx` client for the four routes.
+`httpx` client for the four routes. When a request is bound in the log context, its id goes to the metering server in
+the `X-Request-ID` header, so one call can be traced across both servers ([D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)).
+Every route logs an `INFO` line when it starts (`Start checking a budget...`, `Start reserving...`, `Start settling...`,
+`Start releasing...`) and another when it succeeds, and the client logs the outcome of each paid call. Only ids and
+outcomes are logged, never a cost.
 
 | Method and path | Use |
 | --- | --- |
@@ -130,7 +135,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/metering
 
 ```text
 backend/shared/metering/
-├── pyproject.toml                        # The uv package erp-metering (erp-models, erp-outbox, httpx)
+├── pyproject.toml                        # The uv package erp-metering (erp-logging, erp-models, erp-outbox, httpx, pydantic, sqlalchemy)
 ├── src/erp_metering/
 │   ├── service/
 │   │   └── metering/                     # MeteringClient, the flow of one paid call
@@ -147,8 +152,9 @@ paid_call = PaidCall(company_id=company_id, module="assistant", feature="summary
 result = await client.call(paid_call, work)  # work returns (result, real cost)
 ```
 
-`PaidCall` carries the company, the module, the feature, an optional connector and user, the estimated cost and the
-`legal_duty` flag.
+`PaidCall` carries the company (a `CompanyId`), the module, the feature, an optional connector and user (a `UserId`),
+the estimated cost and the `legal_duty` flag. The reservation and settlement ids are `RecordId` values, typed in
+`erp_models` ([D591](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
 
 | Failure | What the client does |
 | --- | --- |
@@ -167,7 +173,8 @@ uv run --package erp-metering pytest backend/shared/metering/tests -n 2
 The tests run against a real HTTP server on `127.0.0.1` with its budget held in memory, in
 [`tests/stand_in/`](tests/stand_in/). The flows are in
 [`tests/service/metering/metering_client/`](tests/service/metering/metering_client/): settled, failed, stopped at the
-budget and unavailable server.
+budget and unavailable server. The [`tests/storage/metering_server/`](tests/storage/metering_server/) tests check the
+route logs and the forwarded `X-Request-ID` header.
 
 ## 📖 Related documentation
 

@@ -9,6 +9,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.spend.cost.exceptions import (
     SERunCostInvalidCostEur,
     SERunCostInvalidKind,
@@ -30,7 +31,7 @@ class RunCost(BaseModel):
         COST_EUR_MIN (Decimal): The lowest cost.
         COST_EUR_PLACES (int): The decimals of a cost.
         TURNS_MIN (int): The fewest turns.
-        run_id (str): The identifier of the run.
+        run_id (RecordId): The identifier of the run.
         request_id (int): The number of the request the run served.
         kind (str): The kind of work the run did.
         cost_eur (Decimal): What the run cost, in euros.
@@ -52,7 +53,7 @@ class RunCost(BaseModel):
     COST_EUR_PLACES: ClassVar[int] = 2
     TURNS_MIN: ClassVar[int] = 0
 
-    run_id: str = Field(description="The run.")
+    run_id: RecordId = Field(description="The run.")
     request_id: int = Field(description="The request the run served.")
     kind: str = Field(description="The kind of work.")
     cost_eur: Decimal = Field(description="What the run cost, in euros.")
@@ -75,16 +76,17 @@ class RunCost(BaseModel):
         Raises:
             SERunCostInvalidRunId: When it is not a run identifier without space.
         """
+        text = RecordId.text_of(value)
         if (
-            not isinstance(value, str)
-            or len(value.strip()) > cls.RUN_ID_MAX
-            or re.fullmatch(cls.RUN_ID_PATTERN, value.strip()) is None
+            not isinstance(text, str)
+            or len(text.strip()) > cls.RUN_ID_MAX
+            or re.fullmatch(cls.RUN_ID_PATTERN, text.strip()) is None
         ):
             raise SERunCostInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 f"Must be a run identifier without space of at most {cls.RUN_ID_MAX} characters."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("request_id", mode="before")
     def validate_request_id(cls, value: JsonValue) -> JsonValue:

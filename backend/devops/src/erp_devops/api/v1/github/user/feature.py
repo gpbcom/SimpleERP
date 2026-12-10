@@ -48,6 +48,7 @@ async def list_user_features(
         and the problem handlers the application
         factory registers answer them.
     """
+    logger.info("Start listing the USER features.")
     filters = request.filters
     logger.debug("Listing the USER features with %d filters.", len(filters))
     page = await service.list(request)

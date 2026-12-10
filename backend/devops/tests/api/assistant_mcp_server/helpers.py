@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import json
 from contextlib import asynccontextmanager
+from logging import LogRecord
 from pathlib import Path
 from typing import AsyncIterator, Dict, List, Optional
 
+import pytest
 from fastapi import FastAPI
 from httpx import Response
 from pydantic import JsonValue
@@ -125,3 +127,9 @@ def send_event(application: FastAPI, action: str, request: int, **fields: JsonVa
 def decline(application: FastAPI, request: int) -> None:
     send_event(application, "opened", request)
     send_event(application, "closed", request, state_reason="not_planned", reason="Too specific")
+
+
+def records_of(caplog: pytest.LogCaptureFixture) -> List[LogRecord]:
+    return [
+        record for record in caplog.records if record.name == "erp_devops.api.assistant_mcp_server.assistant_mcp_server"
+    ]

@@ -13,6 +13,7 @@ from erp_models.exceptions.errors import (
     SEMeteringReservationRefusedError,
     SEMeteringServerUnavailableError,
 )
+from erp_models.ids.record_id import RecordId
 from erp_models.money.money import Money
 from erp_models.schema.metering.budget_check import BudgetCheck
 from erp_models.schema.metering.paid_call import PaidCall
@@ -55,8 +56,8 @@ class TestMeteringServerRepository:
         metering_server.remaining = Decimal("50.00")
         call = paid_call_factory(amount=Decimal("10.00"))
         reservation = await repository.reserve(call)
-        assert reservation.reservation_id in metering_server.reservations
-        assert metering_server.reservations[reservation.reservation_id] == call
+        assert str(reservation.reservation_id) in metering_server.reservations
+        assert metering_server.reservations[str(reservation.reservation_id)] == call
         assert metering_server.requests == [("POST", "/v1/reservations")]
 
     async def test_a_reservation_over_budget_without_a_legal_duty_is_refused(
@@ -78,7 +79,7 @@ class TestMeteringServerRepository:
     ) -> None:
         metering_server.remaining = Decimal("0")
         reservation = await repository.reserve(paid_call_factory(amount=Decimal("10.00"), legal_duty=True))
-        assert reservation.reservation_id in metering_server.reservations
+        assert str(reservation.reservation_id) in metering_server.reservations
 
     async def test_a_settlement_is_recorded_by_the_server(
         self,
@@ -98,7 +99,9 @@ class TestMeteringServerRepository:
     async def test_a_settlement_of_an_unknown_reservation_is_unavailable(
         self, repository: MeteringServerRepository
     ) -> None:
-        settlement = Settlement(reservation_id="unknown", actual_cost=Money(amount=Decimal("1.00"), currency="EUR"))
+        settlement = Settlement(
+            reservation_id=RecordId(value="unknown"), actual_cost=Money(amount=Decimal("1.00"), currency="EUR")
+        )
         with pytest.raises(SEMeteringServerUnavailableError):
             await repository.settle(settlement)
 
@@ -106,7 +109,7 @@ class TestMeteringServerRepository:
         self, repository: MeteringServerRepository
     ) -> None:
         with pytest.raises(SEMeteringServerUnavailableError):
-            await repository.release("unknown")
+            await repository.release(RecordId(value="unknown"))
 
     async def test_a_release_is_recorded_by_the_server(
         self,
@@ -117,7 +120,7 @@ class TestMeteringServerRepository:
         metering_server.remaining = Decimal("50.00")
         reservation = await repository.reserve(paid_call_factory(amount=Decimal("10.00")))
         await repository.release(reservation.reservation_id)
-        assert metering_server.released == [reservation.reservation_id]
+        assert metering_server.released == [str(reservation.reservation_id)]
 
     @pytest.mark.parametrize("method", ["check_budget", "reserve", "settle", "release"])
     async def test_an_unavailable_server_makes_every_method_fail(
@@ -129,12 +132,14 @@ class TestMeteringServerRepository:
     ) -> None:
         metering_server.available = False
         call = paid_call_factory()
-        settlement = Settlement(reservation_id="r1", actual_cost=Money(amount=Decimal("1.00"), currency="EUR"))
+        settlement = Settlement(
+            reservation_id=RecordId(value="r1"), actual_cost=Money(amount=Decimal("1.00"), currency="EUR")
+        )
         operations: Dict[str, Callable[[], Awaitable[Union[BudgetCheck, Reservation, Settlement, None]]]] = {
             "check_budget": lambda: repository.check_budget(call),
             "reserve": lambda: repository.reserve(call),
             "settle": lambda: repository.settle(settlement),
-            "release": lambda: repository.release("r1"),
+            "release": lambda: repository.release(RecordId(value="r1")),
         }
         with pytest.raises(SEMeteringServerUnavailableError):
             await operations[method]()

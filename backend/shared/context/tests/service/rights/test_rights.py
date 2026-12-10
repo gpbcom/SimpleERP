@@ -8,7 +8,7 @@ import pytest
 from erp_context.service.policy.policy import Policy
 from erp_context.service.rights.rights import RightsService
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
-from erp_models.context.enums import RefusalReason
+from erp_models.context.enums import PolicyEffect, RefusalReason
 from erp_models.context.record_ref import RecordRef
 from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessDeniedError
@@ -106,7 +106,7 @@ class TestRightsService:
         assert len(warnings) == 1
         text = warnings[0].getMessage()
         code = catalog.code_for(reason).code
-        for expected in (code, str(reason), user.user_id, user.company_id.value, "read", "invoice"):
+        for expected in (code, str(reason), str(user.user_id), user.company_id.value, "read", "invoice"):
             assert expected in text
 
     def test_a_refusal_for_another_company_is_logged_with_its_code(
@@ -149,4 +149,62 @@ class TestRightsService:
         text = " ".join(r.getMessage() for r in caplog.records)
         assert "rec-42" in text
         for forbidden in ("RecordRef(", "UserContext(", "record_id=", "model_dump"):
+            assert forbidden not in text
+
+    @pytest.mark.parametrize("method", ["decide", "allowed", "enforce"])
+    def test_the_first_record_of_each_public_method_is_an_info_that_starts_with_start(
+        self,
+        method: str,
+        user: UserContext,
+        record: RecordRef,
+        catalog: RefusalCatalog,
+        logger: logging.Logger,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        service = self.service([AllowActionPolicy("read")], catalog, logger)
+        with caplog.at_level(logging.DEBUG, logger=logger.name):
+            getattr(service, method)(user, "read", record)
+        first = caplog.records[0]
+        assert first.levelno == logging.INFO
+        assert first.getMessage().startswith("Start ")
+
+    @pytest.mark.parametrize(
+        ("policies", "effect"),
+        [
+            ([DenyActionPolicy("read")], PolicyEffect.DENY),
+            ([AllowActionPolicy("read")], PolicyEffect.ALLOW),
+            ([AllowActionPolicy("write")], PolicyEffect.ABSTAIN),
+        ],
+    )
+    def test_each_vote_of_a_policy_logs_one_info_line_that_names_its_branch(
+        self,
+        policies: List[Policy],
+        effect: PolicyEffect,
+        user: UserContext,
+        record: RecordRef,
+        catalog: RefusalCatalog,
+        logger: logging.Logger,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        with caplog.at_level(logging.DEBUG, logger=logger.name):
+            self.service(policies, catalog, logger).decide(user, "read", record)
+        votes = [
+            r.getMessage()
+            for r in caplog.records[1:]
+            if r.levelno == logging.INFO and str(effect) in r.getMessage().lower()
+        ]
+        assert len(votes) == 1
+
+    def test_a_log_line_holds_ids_only(
+        self,
+        user: UserContext,
+        record: RecordRef,
+        catalog: RefusalCatalog,
+        logger: logging.Logger,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        with caplog.at_level(logging.DEBUG, logger=logger.name):
+            self.service([DenyActionPolicy("read")], catalog, logger).decide(user, "read", record)
+        text = " ".join(r.getMessage() for r in caplog.records)
+        for forbidden in ("UserId(", "CompanyId(", "RecordId(", "value="):
             assert forbidden not in text

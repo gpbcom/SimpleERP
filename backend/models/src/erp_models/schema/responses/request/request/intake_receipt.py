@@ -4,6 +4,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestState
 from erp_models.schema.responses.request.request.exceptions import (
     SEIntakeReceiptInvalidReference,
@@ -15,7 +16,7 @@ class IntakeReceipt(BaseModel):
     """What the intake API answers once it has taken a submission in (E-F25-09, BR-F25-09).
 
     Attributes:
-        reference (str): The reference the customer quotes to follow the request.
+        reference (RecordId): The reference the customer quotes to follow the request.
         status (RequestState): Where the request stands, always ``received`` at intake.
 
     Notes:
@@ -24,7 +25,7 @@ class IntakeReceipt(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    reference: str = Field(description="The reference the customer quotes to follow the request.")
+    reference: RecordId = Field(description="The reference the customer quotes to follow the request.")
     status: RequestState = Field(description="Where the request stands, always received at intake.")
 
     ##############
@@ -44,12 +45,13 @@ class IntakeReceipt(BaseModel):
         Raises:
             SEIntakeReceiptInvalidReference: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SEIntakeReceiptInvalidReference(
                 f"Invalid reference: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("status", mode="before")
     def validate_status(cls, value: JsonValue) -> JsonValue:

@@ -13,12 +13,14 @@ from erp_models.context.request import RequestContext
 from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessNoCompanyError
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.request_id import RequestId
+from erp_models.ids.user_id import UserId
 
 
 class TestCompanyContextService:
     def a_context(self, company: str = "C-1") -> RequestContext:
-        user = UserContext(user_id="U-1", company_id=CompanyId(value=company))
-        return RequestContext(user=user, request_id="R-1")
+        user = UserContext(user_id=UserId(value="U-1"), company_id=CompanyId(value=company))
+        return RequestContext(user=user, request_id=RequestId(value="R-1"))
 
     def test_a_bound_context_is_read_through_the_store_peek_and_current(
         self,
@@ -55,6 +57,32 @@ class TestCompanyContextService:
         with caplog.at_level(logging.DEBUG), pytest.raises(SEAccessNoCompanyError):
             service.current()
         assert any(record.levelno in (logging.WARNING, logging.ERROR) for record in caplog.records)
+
+    @pytest.mark.parametrize("method", ["bind", "release", "peek", "current"])
+    def test_the_first_record_of_each_public_method_is_an_info_that_starts_with_start(
+        self, method: str, store: RequestContextStore, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        logger = logging.getLogger("tests.company-context")
+        service = CompanyContextService(store, logger)
+        token = service.bind(self.a_context("C-1")) if method in ("release", "peek", "current") else None
+        caplog.clear()
+        with caplog.at_level(logging.DEBUG, logger=logger.name):
+            match method:
+                case "bind":
+                    token = service.bind(self.a_context("C-1"))
+                case "release":
+                    assert token is not None
+                    service.release(token)
+                    token = None
+                case "peek":
+                    service.peek()
+                case _:
+                    service.current()
+        if token is not None:
+            service.release(token)
+        first = caplog.records[0]
+        assert first.levelno == logging.INFO
+        assert first.getMessage().startswith("Start ")
 
     async def bind_and_read(self, service: CompanyContextService, context: RequestContext) -> Optional[CompanyId]:
         service.bind(context)

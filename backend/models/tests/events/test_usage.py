@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Dict
+from typing import Dict, Union
 
 import pytest
 from pydantic import JsonValue, ValidationError
@@ -16,6 +16,7 @@ from erp_models.events.exceptions import (
 )
 from erp_models.events.usage import UsageEvent
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.money.money import Money
 from erp_models.schema.metering.paid_call import PaidCall
 from erp_models.times.utc_timestamp import UtcTimestamp
@@ -63,7 +64,7 @@ class TestUsageEvent:
         )
 
         assert event.call == self.a_call()
-        assert event.reservation_id == "R-1"
+        assert event.reservation_id == RecordId(value="R-1")
         assert event.actual_cost == Money(amount="1.20", currency="EUR")
         assert event.over_budget is True
         assert event.settled_at == self.a_settled_at()
@@ -147,3 +148,28 @@ class TestUsageEvent:
         )
 
         assert UsageEvent.model_validate_json(event.model_dump_json()) == event
+
+    @pytest.mark.parametrize("value", ["R-1", {"value": "R-1"}, RecordId(value="R-1")])
+    def test_the_reservation_id_is_read_from_a_text_a_mapping_or_an_instance(
+        self, value: Union[JsonValue, RecordId]
+    ) -> None:
+        data = self.valid_data()
+        data["reservation_id"] = value
+
+        event = UsageEvent.model_validate(data)
+
+        assert isinstance(event.reservation_id, RecordId)
+        assert event.reservation_id == RecordId(value="R-1")
+
+    def test_the_reservation_id_is_written_as_its_text(self) -> None:
+        data = self.valid_data()
+        data["reservation_id"] = "R-1"
+
+        assert UsageEvent.model_validate(data).model_dump(mode="json")["reservation_id"] == "R-1"
+
+    def test_an_id_of_another_kind_is_refused(self) -> None:
+        data = self.valid_data()
+        data["reservation_id"] = CompanyId(value="R-1")
+
+        with pytest.raises(SEUsageEventInvalidReservationId):
+            UsageEvent.model_validate(data)

@@ -8,6 +8,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.offer.enums import OfferChoice
 from erp_models.records.request.offer.exceptions import (
     SERequestOfferChoiceInvalidChoice,
@@ -24,7 +25,7 @@ class RequestOfferChoice(BaseModel):
         model_config (ConfigDict): Unknown keys are refused and the model is frozen.
         REQUEST_MIN (int): The smallest request number.
         request (int): The number of the request.
-        company (str): The company that chose.
+        company (CompanyId): The company that chose.
         choice (OfferChoice): Whether the offer is accepted or declined.
         chosen_at (datetime): When the company chose, timezone-aware.
     """
@@ -34,7 +35,7 @@ class RequestOfferChoice(BaseModel):
     REQUEST_MIN: ClassVar[int] = 1
 
     request: int = Field(description="The number of the request.")
-    company: str = Field(description="The company that chose.")
+    company: CompanyId = Field(description="The company that chose.")
     choice: OfferChoice = Field(description="Whether the offer is accepted or declined.")
     chosen_at: datetime = Field(description="When the company chose, timezone-aware.")
 
@@ -75,12 +76,13 @@ class RequestOfferChoice(BaseModel):
         Raises:
             SERequestOfferChoiceInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestOfferChoiceInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("choice", mode="before")
     def validate_choice(cls, value: JsonValue) -> JsonValue:

@@ -12,6 +12,7 @@ from pydantic import JsonValue
 # First-party imports
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
 from erp_models.catalogs.copy.masking.rules import MaskingRules
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.company.snapshot import CompanySnapshot
 from erp_models.records.copy.masked import MaskedCopy
 from erp_models.schema.responses.copy.enums import CopyState
@@ -161,19 +162,19 @@ class Masker:
     # Publicly Exposed Methods #
     ############################
 
-    def mask(self, snapshot: CompanySnapshot, run_id: str, refreshed_at: datetime) -> MaskedCopy:
+    def mask(self, snapshot: CompanySnapshot, run_id: RecordId, refreshed_at: datetime) -> MaskedCopy:
         """Mask a company's snapshot into a ready copy.
 
         Args:
             snapshot (CompanySnapshot): The data read from production, left untouched.
-            run_id (str): The run the copy serves.
+            run_id (RecordId): The run the copy serves.
             refreshed_at (datetime): When the copy is made.
 
         Returns:
             MaskedCopy: The ready copy, with its fields, values and patterns masked.
         """
         rules = self.catalog.rules_for(snapshot.country)
-        self.logger.debug("Masking company %s with the rules of %s.", snapshot.company_id, snapshot.country)
+        self.logger.debug("Masking a company with the rules of %s.", snapshot.country)
         records: Dict[str, JsonValue] = {}
         for name, rows in snapshot.records.items():
             records[name] = [dict(row) for row in rows]
@@ -194,7 +195,7 @@ class Masker:
                 **(masked if isinstance(masked, dict) else {}),
             }
         )
-        self.logger.info("Masked the copy of company %s for run %s.", snapshot.company_id, run_id)
+        self.logger.info("Masked the copy of run %s.", run_id)
         return copy
 
     def mask_value(self, country: str, value: JsonValue) -> JsonValue:

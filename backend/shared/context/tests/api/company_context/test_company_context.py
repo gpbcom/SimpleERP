@@ -130,3 +130,13 @@ class TestCompanyContextMiddleware:
         assert "GET" in line
         assert PROTECTED_PATH in line
         assert "U-7" in line
+        assert "UserId(" not in line
+
+    def test_a_refused_header_value_is_never_logged(self, client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+        caplog.set_level(logging.DEBUG)
+        client.get(
+            PROTECTED_PATH, headers={USER_HEADER: "U-7", COMPANY_HEADER: INVALID_COMPANY, "Authorization": SECRET}
+        )
+        logs = "\n".join(record.getMessage() for record in caplog.records)
+        assert SECRET not in logs
+        assert "s3cr3t" not in logs

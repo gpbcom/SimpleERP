@@ -6,15 +6,18 @@ license = "LicenseRef-Proprietary"
 requires-python = ">=3.13,<3.14"
 # Third-party packages and erp-models only: closed code links no other AGPL library of the workspace (D388, D581).
 dependencies = [
+    "alembic>=1.14",
     "colorlog>=6.12.0",
     "erp-models",
     "fastapi>=0.115",
     "httpx>=0.27",
     "mcp>=2.3,<3",
     "pillow>=10.0",
+    "psycopg[binary]>=3.2",
     "pydantic>=2.9",
     "pyjwt[crypto]>=2.8",
     "pyyaml>=6.0",
+    "sqlalchemy[asyncio]>=2.0",
     "uvicorn>=0.30",
 ]
 

@@ -9,6 +9,8 @@ from typing import ClassVar, Dict, List, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.exceptions import (
     SEMaskedCopyContentNotReady,
     SEMaskedCopyInvalidCompanyId,
@@ -28,8 +30,8 @@ class MaskedCopy(BaseModel):
     """The masked copy of one company that an agent reads for a run (E-F25-07, BR-F25-04, BR-F25-13).
 
     Attributes:
-        run_id (str): The run the copy serves.
-        company_id (str): The company the copy reproduces.
+        run_id (RecordId): The run the copy serves.
+        company_id (CompanyId): The company the copy reproduces.
         country (str): The company's country, as a two-letter code.
         state (CopyState): Where the copy stands.
         refreshed_at (datetime): When the copy was last refreshed.
@@ -47,8 +49,8 @@ class MaskedCopy(BaseModel):
 
     COUNTRY_PATTERN: ClassVar[str] = r"[A-Z]{2}"
 
-    run_id: str = Field(description="The run the copy serves.")
-    company_id: str = Field(description="The company the copy reproduces.")
+    run_id: RecordId = Field(description="The run the copy serves.")
+    company_id: CompanyId = Field(description="The company the copy reproduces.")
     country: str = Field(description="The company's country, as a two-letter code.")
     state: CopyState = Field(description="Where the copy stands.")
     refreshed_at: datetime = Field(description="When the copy was last refreshed.")
@@ -76,12 +78,13 @@ class MaskedCopy(BaseModel):
         Raises:
             SEMaskedCopyInvalidRunId: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SEMaskedCopyInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("company_id", mode="before")
     def validate_company_id(cls, value: JsonValue) -> JsonValue:
@@ -96,12 +99,13 @@ class MaskedCopy(BaseModel):
         Raises:
             SEMaskedCopyInvalidCompanyId: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SEMaskedCopyInvalidCompanyId(
                 f"Invalid company_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("country", mode="before")
     def validate_country(cls, value: JsonValue) -> JsonValue:

@@ -35,6 +35,7 @@ async def health(
     Raises:
         SEReadNotFoundError: When the service answers nothing, which never happens.
     """
+    logger.info("Start answering the health of the service.")
     result = await service.get(None)
     if result is None:
         logger.error("The service answered no health.")

@@ -28,6 +28,7 @@ from erp_models.base.no_payload import NoPayload
 from erp_models.catalogs.request.notice import RequestNoticeCatalog
 from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.configuration.request.status import RequestStatusConfig
+from erp_models.ids.company_id import CompanyId
 from erp_models.paging.list_page import ListPage
 from erp_models.records.request.comment import RequestComment
 from erp_models.records.request.enums import RequestState
@@ -205,7 +206,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
     def _notice(
         self,
         status: RequestStatus,
-        company: str,
+        company: CompanyId,
         reporter: Optional[str],
         channel: NoticeChannel,
         kind: NoticeKind,
@@ -215,7 +216,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
 
         Args:
             status (RequestStatus): The change told.
-            company (str): The company told.
+            company (CompanyId): The company told.
             reporter (Optional[str]): The person told, ``None`` for a voting company.
             channel (NoticeChannel): Where the notice reaches the person.
             kind (NoticeKind): What the notice tells.
@@ -301,11 +302,11 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         name = milestone[1:] if milestone.startswith("v") else milestone
         return name if RequestStatus.RELEASE_PATTERN.fullmatch(name) else None
 
-    async def _owned(self, company: str, request: int) -> IntakeRecord:
+    async def _owned(self, company: CompanyId, request: int) -> IntakeRecord:
         """Find the record of a request that a company reported.
 
         Args:
-            company (str): The company that asks.
+            company (CompanyId): The company that asks.
             request (int): The request number.
 
         Returns:
@@ -325,11 +326,11 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         self.logger.error("Request %d is not one the company reported.", request)
         raise SEReadNotFoundError("The request does not exist.")
 
-    async def _offer_notice(self, company: str, request: int) -> RequestNotice:
+    async def _offer_notice(self, company: CompanyId, request: int) -> RequestNotice:
         """Find the newest app notice of a factory offer on a request.
 
         Args:
-            company (str): The company that asks.
+            company (CompanyId): The company that asks.
             request (int): The request number.
 
         Returns:
@@ -358,16 +359,16 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         self.logger.debug("Found %d public reporters for request %d.", len(found), request)
         return found
 
-    async def _voting_companies(self, request: int) -> List[str]:
+    async def _voting_companies(self, request: int) -> List[CompanyId]:
         """List the companies with a counted vote on a request.
 
         Args:
             request (int): The request number.
 
         Returns:
-            List[str]: The distinct companies, in the order of their votes.
+            List[CompanyId]: The distinct companies, in the order of their votes.
         """
-        companies: List[str] = []
+        companies: List[CompanyId] = []
         for vote in await self.votes.list(request):
             if vote.company not in companies:
                 companies.append(vote.company)
@@ -399,9 +400,9 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         for record in reporters:
             company = record.submission.request.company
             reporter = record.submission.request.reporter
-            if (company, reporter) in told:
+            if (company.value, reporter) in told:
                 continue
-            told.add((company, reporter))
+            told.add((company.value, reporter))
             for channel in self.CHANNELS:
                 notice = self._notice(stored, company, reporter, channel, kind, text)
                 if not keep_reason:
@@ -420,7 +421,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         kind = NoticeKind.SHIPPED if stored.status is RequestState.SHIPPED else NoticeKind.STATUS_CHANGED
         text = self.catalog.text(stored.status.value, stored.release, stored.reason)
         notices = await self._notify_reporters(stored, reporters, kind, text)
-        companies: List[str] = []
+        companies: List[CompanyId] = []
         for record in reporters:
             company = record.submission.request.company
             if company not in companies:
@@ -450,16 +451,20 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         """
         match stored.status:
             case RequestState.SHIPPED:
+                self.logger.info("Telling the voters of request %d that it shipped.", stored.request)
                 kind = NoticeKind.SHIPPED
                 text = self.catalog.text("shipped", stored.release)
             case RequestState.STUDIED if last is not None and last.status is RequestState.DECLINED:
+                self.logger.info("Telling the voters of request %d that it is studied again.", stored.request)
                 kind = NoticeKind.STUDIED_AGAIN
                 text = self.catalog.text("studied-again")
             case _:
-                self.logger.debug("The voters of request %d are not told.", stored.request)
+                self.logger.info(
+                    "The voters of request %d are not told of the status %s.", stored.request, stored.status.value
+                )
                 return
-        owners = {record.submission.request.company for record in reporters}
-        voters = [company for company in await self._voting_companies(stored.request) if company not in owners]
+        owners = {record.submission.request.company.value for record in reporters}
+        voters = [company for company in await self._voting_companies(stored.request) if company.value not in owners]
         for company in voters:
             for channel in self.CHANNELS:
                 await self.statuses.create_notice(self._notice(stored, company, None, channel, kind, text))
@@ -534,6 +539,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             SERequestStatusUnknownRequestError: If no public reporter filed the request.
             SERequestStatusTransitionError: If the table does not allow the change.
         """
+        self.logger.info("Start recording a status change of request %d.", payload.request)
         reporters = await self._reporters(payload.request)
         if not reporters:
             self.logger.error("Request %d has no public reporter.", payload.request)
@@ -575,20 +581,25 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SERequestStatusReasonMissingError: If an issue is closed as not planned without a reason.
         """
+        self.logger.info("Start recording one GitHub event.")
         status: Optional[RequestState] = None
         release: Optional[str] = None
         reason: Optional[str] = None
         match event.action:
             case GithubEventAction.OPENED:
+                self.logger.info("Recording an opened event.")
                 status = RequestState.RECEIVED
             case GithubEventAction.LABELED:
+                self.logger.info("Recording a labeled event.")
                 if event.label == self.config.studied_label:
                     status = RequestState.STUDIED
             case GithubEventAction.MILESTONED:
+                self.logger.info("Recording a milestoned event.")
                 release = self._release_of(event.milestone)
                 if release is not None:
                     status = RequestState.PLANNED
             case GithubEventAction.CLOSED:
+                self.logger.info("Recording a closed event.")
                 if event.state_reason is GithubStateReason.NOT_PLANNED:
                     if event.reason is None:
                         self.logger.error("An issue was closed as not planned without a reason.")
@@ -599,6 +610,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
                     status = RequestState.DECLINED
                     reason = event.reason
             case GithubEventAction.PUBLISHED:
+                self.logger.info("Recording a published event.")
                 return await self._ship(event)
         if status is None or event.request is None:
             self.logger.debug("The %s event gives no change.", event.action.value)
@@ -630,6 +642,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Notes:
             - Offering the factory for a request that already is declined writes nothing and returns an empty list.
         """
+        self.logger.info("Start offering the feature factory on request %d.", request)
         reporters = await self._reporters(request)
         if not reporters:
             self.logger.error("Request %d has no public reporter.", request)
@@ -641,8 +654,8 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         if last is not None and last.status is RequestState.DECLINED:
             self.logger.info("Request %d already is declined, so the factory is not offered again.", request)
             return []
-        companies = {record.submission.request.company for record in reporters}
-        companies.update(await self._voting_companies(request))
+        companies = {record.submission.request.company.value for record in reporters}
+        companies.update(company.value for company in await self._voting_companies(request))
         if len(companies) > 1:
             self.logger.error("Request %d is needed by %d companies.", request, len(companies))
             raise SERequestStatusFactoryOfferRefusedError(
@@ -673,7 +686,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Returns:
             RequestStatus: The change stored.
         """
-        self.logger.debug("Studying request %d again.", request)
+        self.logger.info("Start studying request %d again.", request)
         return await self.create(
             RequestStatus(request=request, status=RequestState.STUDIED, changed_at=self.clock.now())
         )
@@ -687,14 +700,14 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Returns:
             Optional[RequestStatus]: The last change, or ``None`` when there is none.
         """
-        self.logger.debug("Read the last status of request %s.", key)
+        self.logger.info("Start reading the last status of request %d.", key)
         return await self.statuses.read(key)
 
-    async def get_own(self, company: str, request: int) -> RequestStatusItem:
+    async def get_own(self, company: CompanyId, request: int) -> RequestStatusItem:
         """Give the status of a request that a company reported.
 
         Args:
-            company (str): The company that asks.
+            company (CompanyId): The company that asks.
             request (int): The request number.
 
         Returns:
@@ -704,6 +717,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             SEReadNotFoundError: If the company reported no such request, which is also the answer for another
                 company's request.
         """
+        self.logger.info("Start reading the status of request %d of one company.", request)
         record = await self._owned(company, request)
         self.logger.info("Read the status of request %d.", request)
         return self._item(record, await self.statuses.read(request))
@@ -726,6 +740,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
               the change of the status, newest first, the unchanged requests last.
             - Each row holds ``state``, equal to ``status``.
         """
+        self.logger.info("Start listing the requests of one company.")
         offset = self._offset_of(query.cursor)
         view = self._view_of(query.view)
         records = await self.requests.list(IntakeRecordQuery(recently_changed_first=True))
@@ -758,6 +773,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SEReadInvalidCursorError: If the cursor is not one the service gave.
         """
+        self.logger.info("Start listing the notices of one company.")
         offset = self._offset_of(query.cursor)
         notices = await self.statuses.list_notices(query.company, NoticeChannel.APP)
         rows = [notice.model_dump(mode="json") for notice in notices[offset : offset + query.limit]]
@@ -770,15 +786,16 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Returns:
             List[RequestStatus]: The last changes that are declined.
         """
+        self.logger.info("Start listing the declined requests.")
         declined = [status for status in await self.statuses.list_latest() if status.status is RequestState.DECLINED]
         self.logger.info("Found %d declined requests.", len(declined))
         return declined
 
-    async def list_comments(self, company: str, request: int) -> List[RequestComment]:
+    async def list_comments(self, company: CompanyId, request: int) -> List[RequestComment]:
         """List the comments of a company on a request it reported, oldest first.
 
         Args:
-            company (str): The company that asks.
+            company (CompanyId): The company that asks.
             request (int): The request number.
 
         Returns:
@@ -787,16 +804,17 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SEReadNotFoundError: If the company did not report the request.
         """
+        self.logger.info("Start listing the comments on request %d.", request)
         await self._owned(company, request)
         comments = await self.statuses.list_comments(request, company)
         self.logger.info("Listed %d comments on request %d.", len(comments), request)
         return comments
 
-    async def add_comment(self, company: str, request: int, posting: CommentPosting) -> RequestComment:
+    async def add_comment(self, company: CompanyId, request: int, posting: CommentPosting) -> RequestComment:
         """Keep a comment of a company on a request it reported.
 
         Args:
-            company (str): The company that comments.
+            company (CompanyId): The company that comments.
             request (int): The request number.
             posting (CommentPosting): The text of the comment.
 
@@ -806,6 +824,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SEReadNotFoundError: If the company did not report the request.
         """
+        self.logger.info("Start adding a comment on request %d.", request)
         await self._owned(company, request)
         comment = await self.statuses.create_comment(
             RequestComment(request=request, company=company, text=posting.text, created_at=self.clock.now())
@@ -813,11 +832,11 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         self.logger.info("Kept a comment on request %d.", request)
         return comment
 
-    async def rate(self, company: str, request: int, giving: RatingGiving) -> RequestRating:
+    async def rate(self, company: CompanyId, request: int, giving: RatingGiving) -> RequestRating:
         """Keep the rating of a company on a shipped request it reported, the last rating winning.
 
         Args:
-            company (str): The company that rates.
+            company (CompanyId): The company that rates.
             request (int): The request number.
             giving (RatingGiving): The rating.
 
@@ -828,6 +847,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
             SEReadNotFoundError: If the company did not report the request.
             SERequestStatusNotShippedError: If the last status of the request is not shipped.
         """
+        self.logger.info("Start rating request %d.", request)
         await self._owned(company, request)
         last = await self.statuses.read(request)
         if last is None or last.status is not RequestState.SHIPPED:
@@ -842,11 +862,11 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         self.logger.info("Kept a rating on request %d.", request)
         return rating
 
-    async def get_factory_offer(self, company: str, request: int) -> FactoryOffer:
+    async def get_factory_offer(self, company: CompanyId, request: int) -> FactoryOffer:
         """Give the feature factory offer a company was told for a request, with its choice.
 
         Args:
-            company (str): The company that asks.
+            company (CompanyId): The company that asks.
             request (int): The request number.
 
         Returns:
@@ -855,16 +875,17 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SEReadNotFoundError: If the company has no such offer, another company's included.
         """
+        self.logger.info("Start reading the factory offer of request %d.", request)
         notice = await self._offer_notice(company, request)
         choice = await self.statuses.read_offer_choice(request, company)
         self.logger.info("Read the factory offer of request %d.", request)
         return self._offer_of(notice, choice)
 
-    async def choose_factory_offer(self, company: str, request: int, choosing: OfferChoosing) -> FactoryOffer:
+    async def choose_factory_offer(self, company: CompanyId, request: int, choosing: OfferChoosing) -> FactoryOffer:
         """Record the choice of a company on the feature factory offer, once.
 
         Args:
-            company (str): The company that chooses.
+            company (CompanyId): The company that chooses.
             request (int): The request number.
             choosing (OfferChoosing): Whether the offer is accepted or declined.
 
@@ -878,6 +899,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Notes:
             - **The choice changes no status and writes no F19 link**: F19 is P11.
         """
+        self.logger.info("Start choosing on the factory offer of request %d.", request)
         notice = await self._offer_notice(company, request)
         if await self.statuses.read_offer_choice(request, company) is not None:
             self.logger.error("The offer of request %d already has a choice.", request)
@@ -904,6 +926,7 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating the status of request %d.", key)
         raise self._unsupported("update")
 
     async def delete(self, key: int) -> None:
@@ -915,4 +938,5 @@ class RequestStatusService(PagedService[RequestStatus, int, RequestStatus, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting the status of request %d.", key)
         raise self._unsupported("delete")

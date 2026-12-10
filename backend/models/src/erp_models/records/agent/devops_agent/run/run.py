@@ -10,6 +10,7 @@ from typing import ClassVar, List, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import WorkKind
 from erp_models.records.agent.devops_agent.run.exceptions import (
     SEDevOpsAgentRunInvalidApprovedFirstTime,
@@ -46,11 +47,11 @@ class DevOpsAgentRun(BaseModel):
     Attributes:
         model_config (ConfigDict): Unknown keys are refused, the record is frozen and its JSON schema is the
             serialization one, also when the record is a request body.
-        run_id (str): The identifier of the run.
+        run_id (RecordId): The identifier of the run.
         repository (str): The repository the run worked on, as owner/name.
         request (int): The number of the request the run served.
         workflow (str): The workflow the run followed.
-        customer_ref (Optional[str]): The customer the run served, as a reference.
+        customer_ref (Optional[RecordId]): The customer the run served, as a reference.
         started_at (datetime): When the run started.
         ended_at (datetime): When the run ended.
         turns (int): How many turns the agent took.
@@ -110,11 +111,11 @@ class DevOpsAgentRun(BaseModel):
     SPEC_CHECKS_RUN_MIN: ClassVar[int] = 0
     SPEC_CHECKS_PASSED_MIN: ClassVar[int] = 0
 
-    run_id: str = Field(description="The identifier of the run.")
+    run_id: RecordId = Field(description="The identifier of the run.")
     repository: str = Field(description="The repository the run worked on, as owner/name.")
     request: int = Field(description="The number of the request the run served.")
     workflow: str = Field(description="The workflow the run followed.")
-    customer_ref: Optional[str] = Field(
+    customer_ref: Optional[RecordId] = Field(
         default=None, description="The customer the run served, as a reference, never a name."
     )
     started_at: datetime = Field(description="When the run started.")
@@ -159,16 +160,17 @@ class DevOpsAgentRun(BaseModel):
         Raises:
             SEDevOpsAgentRunInvalidRunId: When it is not a run identifier without space.
         """
+        text = RecordId.text_of(value)
         if (
-            not isinstance(value, str)
-            or len(value.strip()) > cls.RUN_ID_MAX
-            or re.fullmatch(cls.RUN_ID_PATTERN, value.strip()) is None
+            not isinstance(text, str)
+            or len(text.strip()) > cls.RUN_ID_MAX
+            or re.fullmatch(cls.RUN_ID_PATTERN, text.strip()) is None
         ):
             raise SEDevOpsAgentRunInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 f"Must be a run identifier without space of at most {cls.RUN_ID_MAX} characters."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("repository", mode="before")
     def validate_repository(cls, value: JsonValue) -> JsonValue:
@@ -251,18 +253,19 @@ class DevOpsAgentRun(BaseModel):
         Raises:
             SEDevOpsAgentRunInvalidCustomerRef: When it is not a reference without space.
         """
+        text = RecordId.text_of(value)
         if value is None:
             return None
         if (
-            not isinstance(value, str)
-            or len(value.strip()) > cls.CUSTOMER_REF_MAX
-            or re.fullmatch(cls.CUSTOMER_REF_PATTERN, value.strip()) is None
+            not isinstance(text, str)
+            or len(text.strip()) > cls.CUSTOMER_REF_MAX
+            or re.fullmatch(cls.CUSTOMER_REF_PATTERN, text.strip()) is None
         ):
             raise SEDevOpsAgentRunInvalidCustomerRef(
                 f"Invalid customer_ref: {value!r}. "  # noqa: E501
                 f"Must be a reference without space of at most {cls.CUSTOMER_REF_MAX} characters."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("started_at", mode="before")
     def validate_started_at(cls, value: JsonValue) -> datetime:

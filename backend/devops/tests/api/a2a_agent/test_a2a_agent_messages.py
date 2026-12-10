@@ -1,16 +1,21 @@
 from __future__ import annotations
 
+import logging
 from typing import Callable, Dict
 
+import pytest
 from pydantic import JsonValue
 from starlette.testclient import TestClient
 
 from tests.api.a2a_agent.helpers import (
     ACME,
+    COMPANY_HEADER,
+    ROLE_HEADER,
     ask,
     decline_request,
     message,
     open_request,
+    records_of,
     state_of,
     votes_of,
 )
@@ -81,3 +86,29 @@ class TestA2aAgentMessages:
         task = ask(client, "request-vote-cast", {"body": {"request_id": 41}}, confirmed=True)
         assert state_of(task) == "completed"
         assert votes_of(backend, 41) == 1
+
+    def test_a_message_is_served_after_a_start_record_at_info(
+        self, client: TestClient, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        with caplog.at_level(logging.DEBUG):
+            caplog.clear()
+            ask(client, "request-status-list")
+        records = records_of(caplog)
+        assert records
+        assert records[0].levelno == logging.INFO
+        assert records[0].getMessage().startswith("Start ")
+
+    def test_neither_the_company_nor_the_arguments_are_logged(
+        self, client: TestClient, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        with caplog.at_level(logging.DEBUG):
+            caplog.clear()
+            ask(client, "request-status-get", {"request_id": 987654})
+        text = " ".join(record.getMessage() for record in records_of(caplog))
+        assert "Acme" not in text
+        assert "987654" not in text
+
+    def test_a_blank_company_header_is_the_same_as_no_header(self, client: TestClient) -> None:
+        blank = ask(client, "request-status-list", headers={ROLE_HEADER: "owner", COMPANY_HEADER: "   "})
+        absent = ask(client, "request-status-list", headers={ROLE_HEADER: "owner"})
+        assert state_of(blank) == state_of(absent)

@@ -8,6 +8,7 @@ from typing import ClassVar, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget
 from erp_models.schema.requests.github.read.exceptions import (
     SEReadRequestInvalidReference,
@@ -24,13 +25,13 @@ class ReadRequest(BaseModel):
     """A request to read something, which the access guard decides and audits (E-F25-10, BR-F25-04, BR-F25-11).
 
     Attributes:
-        run_id (str): The identifier of the run that asks.
+        run_id (RecordId): The identifier of the run that asks.
         repository (str): The repository the run works on, as owner/name.
         request (int): The number of the request the run serves.
-        run_customer_ref (Optional[str]): The customer the run serves.
+        run_customer_ref (Optional[RecordId]): The customer the run serves.
         target (ReadTarget): What the run asks to read.
         reference (str): The reference of what is asked.
-        target_customer_ref (Optional[str]): The customer whose masked copy is asked.
+        target_customer_ref (Optional[RecordId]): The customer whose masked copy is asked.
         RUN_ID_MAX (int): The longest run identifier.
         RUN_ID_PATTERN (str): The shape of a run identifier.
         REPOSITORY_MAX (int): The longest repository.
@@ -63,13 +64,15 @@ class ReadRequest(BaseModel):
     TARGET_CUSTOMER_REF_MAX: ClassVar[int] = 128
     TARGET_CUSTOMER_REF_PATTERN: ClassVar[str] = r"\S+"
 
-    run_id: str = Field(description="The identifier of the run that asks.")
+    run_id: RecordId = Field(description="The identifier of the run that asks.")
     repository: str = Field(description="The repository the run works on, as owner/name.")
     request: int = Field(description="The number of the request the run serves.")
-    run_customer_ref: Optional[str] = Field(default=None, description="The customer the run serves, as a reference.")
+    run_customer_ref: Optional[RecordId] = Field(
+        default=None, description="The customer the run serves, as a reference."
+    )
     target: ReadTarget = Field(description="What the run asks to read.")
     reference: str = Field(description="The reference of what is asked, never its content.")
-    target_customer_ref: Optional[str] = Field(
+    target_customer_ref: Optional[RecordId] = Field(
         default=None, description="The customer whose masked copy is asked, only for a masked copy."
     )
 
@@ -90,16 +93,17 @@ class ReadRequest(BaseModel):
         Raises:
             SEReadRequestInvalidRunId: When it is not a run identifier without space.
         """
+        text = RecordId.text_of(value)
         if (
-            not isinstance(value, str)
-            or len(value.strip()) > cls.RUN_ID_MAX
-            or re.fullmatch(cls.RUN_ID_PATTERN, value.strip()) is None
+            not isinstance(text, str)
+            or len(text.strip()) > cls.RUN_ID_MAX
+            or re.fullmatch(cls.RUN_ID_PATTERN, text.strip()) is None
         ):
             raise SEReadRequestInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 f"Must be a run identifier without space of at most {cls.RUN_ID_MAX} characters."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("repository", mode="before")
     def validate_repository(cls, value: JsonValue) -> JsonValue:
@@ -158,18 +162,19 @@ class ReadRequest(BaseModel):
         Raises:
             SEReadRequestInvalidRunCustomerRef: When it is not a reference without space.
         """
+        text = RecordId.text_of(value)
         if value is None:
             return None
         if (
-            not isinstance(value, str)
-            or len(value.strip()) > cls.RUN_CUSTOMER_REF_MAX
-            or re.fullmatch(cls.RUN_CUSTOMER_REF_PATTERN, value.strip()) is None
+            not isinstance(text, str)
+            or len(text.strip()) > cls.RUN_CUSTOMER_REF_MAX
+            or re.fullmatch(cls.RUN_CUSTOMER_REF_PATTERN, text.strip()) is None
         ):
             raise SEReadRequestInvalidRunCustomerRef(
                 f"Invalid run_customer_ref: {value!r}. "  # noqa: E501
                 f"Must be a reference without space of at most {cls.RUN_CUSTOMER_REF_MAX} characters."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("target", mode="before")
     def validate_target(cls, value: JsonValue) -> JsonValue:
@@ -230,18 +235,19 @@ class ReadRequest(BaseModel):
         Raises:
             SEReadRequestInvalidTargetCustomerRef: When it is not a reference without space.
         """
+        text = RecordId.text_of(value)
         if value is None:
             return None
         if (
-            not isinstance(value, str)
-            or len(value.strip()) > cls.TARGET_CUSTOMER_REF_MAX
-            or re.fullmatch(cls.TARGET_CUSTOMER_REF_PATTERN, value.strip()) is None
+            not isinstance(text, str)
+            or len(text.strip()) > cls.TARGET_CUSTOMER_REF_MAX
+            or re.fullmatch(cls.TARGET_CUSTOMER_REF_PATTERN, text.strip()) is None
         ):
             raise SEReadRequestInvalidTargetCustomerRef(
                 f"Invalid target_customer_ref: {value!r}. "  # noqa: E501
                 f"Must be a reference without space of at most {cls.TARGET_CUSTOMER_REF_MAX} characters."
             )
-        return value.strip()
+        return text.strip()
 
     ####################
     # Model validators #

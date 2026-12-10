@@ -54,6 +54,6 @@ class TestFeatureRequests:
     ) -> None:
         item = await service.create(a_submission("sub-0050", kind=RequestKind.FEATURE))
 
-        assert item.reference == "sub-0050"
+        assert str(item.reference) == "sub-0050"
         assert item.status == RequestState.RECEIVED
         assert item.kind == RequestKind.FEATURE

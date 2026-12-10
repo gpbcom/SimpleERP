@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Optional, Tuple, Union
 from uuid import uuid4
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.schema.metering.budget_check import BudgetCheck
 from erp_models.schema.metering.paid_call import PaidCall
 from erp_models.schema.metering.reservation import Reservation
@@ -50,6 +51,7 @@ class StandInMeteringHandler(BaseHTTPRequestHandler):
         """Record the request and return the route name and the reservation id, if any."""
         with self.owner.lock:
             self.owner.requests.append((method, self.path))
+            self.owner.request_ids.append(self.headers.get("X-Request-ID"))
         if not self.owner.available:
             return "unavailable", None
         parts = self.path.strip("/").split("/")
@@ -65,6 +67,7 @@ class StandInMeteringHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         body = self.read_body()
+        self.owner.bodies.append(body.decode("utf-8"))
         name, reservation_id = self.route("POST")
         if name == "unavailable":
             self.reply(503, json.dumps({"detail": "unavailable"}))
@@ -104,7 +107,7 @@ class StandInMeteringHandler(BaseHTTPRequestHandler):
         if refused:
             self.reply(409, json.dumps({"detail": "budget exhausted"}))
         else:
-            self.reply(201, Reservation(reservation_id=reservation_id).model_dump_json())
+            self.reply(201, Reservation(reservation_id=RecordId(value=reservation_id)).model_dump_json())
 
     def settle(self, reservation_id: str, settlement: Settlement) -> None:
         with self.owner.lock:

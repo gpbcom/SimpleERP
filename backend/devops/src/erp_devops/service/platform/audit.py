@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-from logging import Logger
+from logging import Logger, getLogger
 from pathlib import Path
 from typing import Optional
 
@@ -10,13 +10,14 @@ from erp_devops.service.bases.auditing import AuditingService
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.platform.store import StoreConfig
+from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 from erp_models.schema.requests.platform.audit.query import AuditQuery
 from erp_models.schema.responses.platform.audit.page import AuditPage
 
 
-class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQuery]):
+class AuditService(AuditingService[AuditEntry, RecordId, NoPayload, NoPayload, AuditQuery]):
     """Record and query the audit trail of the agents (BR-F25-11, UC-F25-17).
 
     Attributes:
@@ -49,6 +50,7 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
         """
         audits = audits if audits else AuditRepository(Path(store.audit_path))
         super().__init__(audits, logger)
+        self.logger = logger if logger else getLogger(__name__)
         self.store = store
 
     ############################
@@ -59,7 +61,7 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
         self,
         kind: AuditKind,
         decision: AuditDecision,
-        run_id: Optional[str] = None,
+        run_id: Optional[RecordId] = None,
         request: Optional[int] = None,
         repository: Optional[str] = None,
         subject: Optional[str] = None,
@@ -70,7 +72,7 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
         Args:
             kind (AuditKind): What happened.
             decision (AuditDecision): Whether the action was carried out.
-            run_id (Optional[str]): The agent run concerned.
+            run_id (Optional[RecordId]): The agent run concerned.
             request (Optional[int]): The number of the request concerned.
             repository (Optional[str]): The repository concerned, as ``owner/name``.
             subject (Optional[str]): What was read, written or changed.
@@ -82,22 +84,25 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
         Raises:
             SEInvalidAuditEntryException: If the entry lacks what its kind needs, in which case nothing is stored.
         """
+        self.logger.info(
+            "Start recording an audit entry of kind %s, decision %s, run %s.", kind.value, decision.value, run_id
+        )
         entry = await self._record(kind, decision, run_id, request, repository, subject, actor)
         self.logger.info("Recorded an audit entry of kind %s, decision %s, run %s.", kind.value, decision.value, run_id)
         if decision == AuditDecision.REFUSED:
             self.logger.warning("An action of kind %s was refused for run %s.", kind.value, run_id)
         return entry
 
-    async def get(self, key: str) -> Optional[AuditEntry]:
+    async def get(self, key: RecordId) -> Optional[AuditEntry]:
         """Give one entry.
 
         Args:
-            key (str): The identifier of the entry.
+            key (RecordId): The identifier of the entry.
 
         Returns:
             Optional[AuditEntry]: The entry, or ``None`` when there is none.
         """
-        self.logger.debug("Reading an audit entry.")
+        self.logger.info("Start reading the audit entry %s.", key)
         return await self.audit.read(key)
 
     async def create(self, payload: NoPayload) -> AuditEntry:
@@ -112,13 +117,14 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the creation of an audit entry.")
         raise self._unsupported("create")
 
-    async def update(self, key: str, change: NoPayload) -> AuditEntry:
+    async def update(self, key: RecordId, change: NoPayload) -> AuditEntry:
         """Refuse the change of an entry: the trail is append-only.
 
         Args:
-            key (str): The identifier of the entry.
+            key (RecordId): The identifier of the entry.
             change (NoPayload): Nothing.
 
         Returns:
@@ -127,17 +133,19 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the update of the audit entry %s.", key)
         raise self._unsupported("update")
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: RecordId) -> None:
         """Refuse the deletion of an entry: the trail is append-only.
 
         Args:
-            key (str): The identifier of the entry.
+            key (RecordId): The identifier of the entry.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the deletion of the audit entry %s.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: AuditQuery) -> AuditPage:  # type: ignore[override]
@@ -149,7 +157,7 @@ class AuditService(AuditingService[AuditEntry, str, NoPayload, NoPayload, AuditQ
         Returns:
             AuditPage: The entries that match, oldest first, with the total of the matches.
         """
-        self.logger.debug("Listing the audit trail.")
+        self.logger.info("Start listing the audit trail.")
         matches = await self.audit.list(query)
         page = AuditPage(
             entries=matches[query.offset : query.offset + query.limit],

@@ -8,6 +8,7 @@ from typing import ClassVar, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.status import RequestStatus
 from erp_models.records.request.webhook.enums import WebhookEvent
@@ -29,7 +30,7 @@ class RequestWebhook(BaseModel):
         REQUEST_MIN (int): The smallest request number.
         event (WebhookEvent): What the webhook tells.
         request (int): The number of the request.
-        company (str): The reporting company.
+        company (CompanyId): The reporting company.
         status (RequestState): The new status.
         release (Optional[str]): The release that ships the request.
         reason (Optional[str]): The reason, in plain words.
@@ -42,7 +43,7 @@ class RequestWebhook(BaseModel):
 
     event: WebhookEvent = Field(default=WebhookEvent.REQUEST_STATUS_CHANGED, description="What the webhook tells.")
     request: int = Field(description="The number of the request.")
-    company: str = Field(description="The reporting company.")
+    company: CompanyId = Field(description="The reporting company.")
     status: RequestState = Field(description="The new status.")
     release: Optional[str] = Field(default=None, description="The release that ships the request.")
     reason: Optional[str] = Field(default=None, description="The reason, in plain words.")
@@ -109,12 +110,13 @@ class RequestWebhook(BaseModel):
         Raises:
             SERequestWebhookInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestWebhookInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("status", mode="before")
     def validate_status(cls, value: JsonValue) -> JsonValue:

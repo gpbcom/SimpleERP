@@ -7,6 +7,7 @@ from typing import Dict, Optional
 from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.paging.exceptions.page_filter_exceptions import (
     SERequestFilterInvalidCompany,
     SERequestFilterInvalidKind,
@@ -19,7 +20,7 @@ class RequestFilter(PageFilter):
     """The query parameters of the list of bug or feature requests (S-F25-L01, E-F25-01).
 
     Attributes:
-        company (Optional[str]): Keep the requests of this company.
+        company (Optional[CompanyId]): Keep the requests of this company.
         kind (Optional[str]): Keep the requests of this kind.
         state (Optional[str]): Keep the requests in this lifecycle state, such as ``Active``.
 
@@ -29,7 +30,7 @@ class RequestFilter(PageFilter):
         - **No filter value is logged**: a filter may quote a company.
     """
 
-    company: Optional[str] = Field(default=None, description="Keep the requests of this company.")
+    company: Optional[CompanyId] = Field(default=None, description="Keep the requests of this company.")
     kind: Optional[str] = Field(default=None, description="Keep the requests of this kind.")
     state: Optional[str] = Field(default=None, description="Keep the requests in this lifecycle state, such as Active.")
 
@@ -50,7 +51,8 @@ class RequestFilter(PageFilter):
         Raises:
             SERequestFilterInvalidCompany: When it is not a text.
         """
-        return cls._checked_text("company", value, SERequestFilterInvalidCompany)
+        text = CompanyId.text_of(value)
+        return cls._checked_text("company", text, SERequestFilterInvalidCompany)
 
     @field_validator("kind", mode="before")
     def validate_kind(cls, value: JsonValue) -> JsonValue:
@@ -93,5 +95,9 @@ class RequestFilter(PageFilter):
         Returns:
             Dict[str, str]: The ``company``, ``kind`` and ``state`` filters that were sent, in that order.
         """
-        sent = (("company", self.company), ("kind", self.kind), ("state", self.state))
+        sent = (
+            ("company", self.company.value if self.company is not None else None),
+            ("kind", self.kind),
+            ("state", self.state),
+        )
         return {name: value for name, value in sent if value is not None}

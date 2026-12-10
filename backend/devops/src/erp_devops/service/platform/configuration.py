@@ -65,6 +65,7 @@ class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation create of the configuration.")
         raise self._unsupported("create")
 
     async def get(self, key: None) -> Optional[DevOpsConfig]:
@@ -79,7 +80,7 @@ class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload,
         Raises:
             SEConfigurationInvalidError: If the file cannot be read or does not validate.
         """
-        self.logger.debug("Loading the configuration from %s.", self.path)
+        self.logger.info("Start reading the configuration from %s.", self.path)
         try:
             raw = await self.configurations.read(None)
             config = DevOpsConfig.model_validate(raw.root if raw is not None else {})
@@ -102,6 +103,7 @@ class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation update of the configuration.")
         raise self._unsupported("update")
 
     async def delete(self, key: None) -> None:
@@ -113,6 +115,7 @@ class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation delete of the configuration.")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> ListPage:
@@ -127,4 +130,5 @@ class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation list of the configuration.")
         raise self._unsupported("list")

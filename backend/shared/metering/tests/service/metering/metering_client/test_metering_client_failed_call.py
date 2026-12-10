@@ -140,4 +140,5 @@ class TestFailedCall:
         events = outbox_events()
         assert len(events) == 1
         event = UsageEvent.model_validate(events[0].payload)
-        assert event.reservation_id in metering_server.reservations
+        assert event.reservation_id is not None
+        assert str(event.reservation_id) in metering_server.reservations

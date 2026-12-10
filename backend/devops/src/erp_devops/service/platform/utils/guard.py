@@ -47,12 +47,13 @@ class HealthDataGuard:
             bool: ``False`` when its sectors are unknown, or when it has a health sector and the path is not
                 certified, ``True`` otherwise.
         """
+        self.logger.info("Start checking whether a company may be copied.")
         if profile.sectors is None:
-            self.logger.warning("Company %s has unknown sectors, so it goes to a person.", profile.company_id)
+            self.logger.warning("A company has unknown sectors, so it goes to a person.")
             return False
-        self.logger.debug("Checking the sectors of company %s.", profile.company_id)
+        self.logger.debug("Checking the sectors of the company.")
         if any(sector in self.health_sectors for sector in profile.sectors) and not self.hds_certified_path:
-            self.logger.warning("Company %s has a health sector, so it goes to a person.", profile.company_id)
+            self.logger.warning("A company has a health sector, so it goes to a person.")
             return False
-        self.logger.info("Company %s may be copied.", profile.company_id)
+        self.logger.info("A company may be copied.")
         return True

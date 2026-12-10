@@ -11,6 +11,7 @@ from erp_devops.storage.bases.exceptions.json_lines_file_errors import (
 )
 from erp_devops.storage.request.exceptions import SERequestVoteRecordUnreadableError
 from erp_devops.storage.request.vote import RequestVoteRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.vote import RequestVote
 from tests.support.logs.log_capture import LogCapture
 
@@ -33,7 +34,7 @@ class TestRequestVoteFailures:
         votes_path.write_text("not json\n", encoding="utf-8")
 
         with pytest.raises(SERequestVoteRecordUnreadableError):
-            await repository.read((7, "company-secret-1"))
+            await repository.read((7, CompanyId(value="company-secret-1")))
 
     async def test_a_folder_at_the_votes_path_makes_the_read_refused(
         self, repository: RequestVoteRepository, votes_path: Path
@@ -58,7 +59,7 @@ class TestRequestVoteFailures:
         votes_path.write_text("not json with company-secret-1\n", encoding="utf-8")
 
         with LogCapture() as capture, pytest.raises(SERequestVoteRecordUnreadableError):
-            await repository.read((7, "company-secret-1"))
+            await repository.read((7, CompanyId(value="company-secret-1")))
 
         assert capture.lines
         assert not capture.contains("company-secret")

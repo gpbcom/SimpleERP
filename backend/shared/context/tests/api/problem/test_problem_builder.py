@@ -6,6 +6,7 @@ from erp_context.api.problem.problem_builder import ProblemBuilder
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.context.enums import RefusalReason
 from erp_models.exceptions.errors import SEAccessError
+from erp_models.ids.request_id import RequestId
 from tests.api.company_context.helpers import load_catalog
 
 
@@ -19,7 +20,7 @@ class TestProblemBuilder:
         self, catalog: RefusalCatalog, reason: RefusalReason
     ) -> None:
         entry = catalog.code_for(reason)
-        problem = ProblemBuilder(catalog).build(SEAccessError(reason, "A refusal."), "req-1")
+        problem = ProblemBuilder(catalog).build(SEAccessError(reason, "A refusal."), RequestId(value="req-1"))
         assert problem.title == entry.title_key
         assert problem.detail == entry.why_key
         assert problem.code == entry.code
@@ -28,7 +29,9 @@ class TestProblemBuilder:
         assert problem.status == entry.status
 
     def test_the_instance_is_the_request_id(self, catalog: RefusalCatalog) -> None:
-        problem = ProblemBuilder(catalog).build(SEAccessError(RefusalReason.NO_COMPANY, "A refusal."), "req-42")
+        problem = ProblemBuilder(catalog).build(
+            SEAccessError(RefusalReason.NO_COMPANY, "A refusal."), RequestId(value="req-42")
+        )
         assert problem.instance == "req-42"
 
     def test_a_missing_request_id_leaves_no_instance(self, catalog: RefusalCatalog) -> None:
@@ -36,10 +39,12 @@ class TestProblemBuilder:
         assert problem.instance is None
 
     def test_the_type_is_about_blank(self, catalog: RefusalCatalog) -> None:
-        problem = ProblemBuilder(catalog).build(SEAccessError(RefusalReason.NO_USER, "A refusal."), "req-1")
+        problem = ProblemBuilder(catalog).build(
+            SEAccessError(RefusalReason.NO_USER, "A refusal."), RequestId(value="req-1")
+        )
         assert problem.type == "about:blank"
 
     def test_the_error_message_never_reaches_the_problem(self, catalog: RefusalCatalog) -> None:
         error = SEAccessError(RefusalReason.NO_COMPANY, "Bearer s3cr3t-token-value was refused.")
-        problem = ProblemBuilder(catalog).build(error, "req-1")
+        problem = ProblemBuilder(catalog).build(error, RequestId(value="req-1"))
         assert "s3cr3t" not in problem.model_dump_json()

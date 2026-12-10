@@ -8,9 +8,10 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Body, Depends, Path, Query, status
 
 # First-party imports
-from erp_devops.api.dependencies import get_company, get_logger, get_request_vote_service
+from erp_devops.api.dependencies import get_company, get_logger, get_request_vote_service, get_voter
 from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.request.vote import RequestVoteService
+from erp_models.ids.company_id import CompanyId
 from erp_models.paging.list_page import ListPage
 from erp_models.schema.requests.request.status.query import RequestStatusQuery
 from erp_models.schema.requests.request.vote.ballot import VoteBallot
@@ -28,7 +29,7 @@ router = APIRouter(prefix="/v1/request-votes", tags=["request-votes"])
     summary="Page the votes of the company.",
 )
 async def company_votes(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     votes: Annotated[RequestVoteService, Depends(get_request_vote_service)],
     logger: Annotated[Logger, Depends(get_logger)],
     cursor: Annotated[Optional[str], Query(description="The cursor of the next page.")] = None,
@@ -43,14 +44,14 @@ async def company_votes(
     view: Annotated[Optional[str], Query(description="The saved view: all, open-counted or recently-changed.")] = None,
     state: Annotated[Optional[str], Query(description="The vote state to keep.")] = None,
     request: Annotated[Optional[str], Query(description="The request number to keep.")] = None,
-    voter: Annotated[Optional[str], Query(alias="company", description="The voting company to keep.")] = None,
+    voter: Annotated[Optional[CompanyId], Depends(get_voter)] = None,
 ) -> RequestVotePage:
     """Answer ``GET /v1/request-votes``: one page of the vote lines of the company (S-F25-L14).
 
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         votes (RequestVoteService): Lists the vote lines.
         logger (Logger): Logger instance.
         cursor (Optional[str]): The cursor of the next page.
@@ -58,7 +59,7 @@ async def company_votes(
         view (Optional[str]): The saved view of the list.
         state (Optional[str]): The vote state to keep.
         request (Optional[str]): The request number to keep.
-        voter (Optional[str]): The voting company to keep, the ``company`` query parameter.
+        voter (Optional[CompanyId]): The voting company to keep, the ``company`` query parameter.
 
     Returns:
         RequestVotePage: The lines of the company of the caller only, with the facets.
@@ -66,6 +67,7 @@ async def company_votes(
     Raises:
         SEInvalidRequestVoteQueryException: If a filter is not valid, answered 422 by the problem handler.
     """
+    logger.info("Start listing one page of vote lines.")
     query = RequestVoteQuery(
         company=company, cursor=cursor, limit=limit, view=view, state=state, request=request, voter=voter
     )
@@ -80,7 +82,7 @@ async def company_votes(
     summary="Page the declined requests that stay public as votes.",
 )
 async def public(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     votes: Annotated[RequestVoteService, Depends(get_request_vote_service)],
     logger: Annotated[Logger, Depends(get_logger)],
     cursor: Annotated[Optional[str], Query(description="The cursor of the next page.")] = None,
@@ -98,7 +100,7 @@ async def public(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         votes (RequestVoteService): Lists the declined requests.
         logger (Logger): Logger instance.
         cursor (Optional[str]): The cursor of the next page.
@@ -107,6 +109,7 @@ async def public(
     Returns:
         ListPage: The public requests, with no company and no person.
     """
+    logger.info("Start listing one page of declined requests.")
     query = RequestStatusQuery(company=company, cursor=cursor, limit=limit)
     page = await votes.list(query)
     logger.info("Answered a page of %d declined requests.", len(page.items))
@@ -120,7 +123,7 @@ async def public(
     summary="Vote on a declined request.",
 )
 async def cast(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     payload: Annotated[VoteBallot, Body(description="The vote: the number of the declined request.")],
     votes: Annotated[RequestVoteService, Depends(get_request_vote_service)],
     logger: Annotated[Logger, Depends(get_logger)],
@@ -130,7 +133,7 @@ async def cast(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         payload (VoteBallot): The body, validated by FastAPI before the endpoint runs.
         votes (RequestVoteService): Counts the vote.
         logger (Logger): Logger instance.
@@ -142,6 +145,7 @@ async def cast(
         SERequestVoteNotPublicError: If the request is not a declined one, answered 409.
         SERequestVoteDuplicateError: If the company already voted on it, answered 409.
     """
+    logger.info("Start casting one vote.")
     vote = await votes.create(VoteCasting(request=payload.request_id, company=company))
     logger.info("Counted a vote on request %d.", vote.request)
     return RequestVoteReceipt.from_vote(vote)
@@ -154,7 +158,7 @@ async def cast(
     summary="Withdraw the vote of the company on a declined request.",
 )
 async def withdraw(
-    company: Annotated[str, Depends(get_company)],
+    company: Annotated[CompanyId, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
     votes: Annotated[RequestVoteService, Depends(get_request_vote_service)],
     logger: Annotated[Logger, Depends(get_logger)],
@@ -164,7 +168,7 @@ async def withdraw(
     \f
 
     Args:
-        company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
+        company (CompanyId): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
         votes (RequestVoteService): Withdraws the vote.
         logger (Logger): Logger instance.
@@ -172,5 +176,6 @@ async def withdraw(
     Raises:
         SERequestVoteNotFoundError: If the company has no counted vote on the request, answered 404.
     """
+    logger.info("Start withdrawing one vote on request %d.", request_id)
     await votes.delete((request_id, company))
     logger.info("Withdrew a vote on request %d.", request_id)

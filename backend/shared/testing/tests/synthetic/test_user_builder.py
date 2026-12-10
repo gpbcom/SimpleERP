@@ -4,6 +4,7 @@ from typing import List
 
 import pytest
 
+from erp_models.ids.user_id import UserId
 from erp_models.testing.synthetic.catalog import SyntheticCatalog
 from erp_models.testing.synthetic.company import SyntheticCompany
 from erp_testing.synthetic.company_builder import CompanyBuilder
@@ -54,6 +55,10 @@ class TestUserBuilder:
         builder = UserBuilder(catalog, a_company(catalog))
         ids: List[str] = [str(builder.build().id) for _ in range(20)]
         assert len(set(ids)) == 20
+
+    def test_the_id_is_a_user_id(self) -> None:
+        catalog = small_catalog()
+        assert isinstance(UserBuilder(catalog, a_company(catalog)).build().id, UserId)
 
     def test_the_company_id_is_the_companys_id(self) -> None:
         catalog = small_catalog()

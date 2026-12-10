@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from typing import Union
+
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.schema.metering.exceptions.reservation_exceptions import (
     SEInvalidReservationException,
     SEReservationInvalidReservationId,
@@ -16,7 +20,7 @@ class TestReservation:
             Reservation.model_validate({})
 
     def test_full_valid_construction(self) -> None:
-        assert Reservation(reservation_id="  res-1  ").reservation_id == "res-1"
+        assert Reservation(reservation_id="  res-1  ").reservation_id == RecordId(value="res-1")
 
     def test_none_becomes_the_default(self) -> None:
         with pytest.raises(SEReservationInvalidReservationId):
@@ -43,3 +47,23 @@ class TestReservation:
         reservation = Reservation(reservation_id="res-1")
         with pytest.raises(ValidationError):
             reservation.reservation_id = "res-2"
+
+    @pytest.mark.parametrize("value", ["res-1", {"value": "res-1"}, RecordId(value="res-1")])
+    def test_the_reservation_id_is_read_from_a_text_a_mapping_or_an_instance(
+        self, value: Union[JsonValue, RecordId]
+    ) -> None:
+        reservation = Reservation.model_validate({"reservation_id": value})
+
+        assert isinstance(reservation.reservation_id, RecordId)
+        assert reservation.reservation_id == RecordId(value="res-1")
+
+    def test_the_reservation_id_is_written_as_its_text(self) -> None:
+        reservation = Reservation(reservation_id="res-1")
+
+        assert reservation.model_dump() == {"reservation_id": "res-1"}
+        assert reservation.model_dump(mode="json") == {"reservation_id": "res-1"}
+        assert reservation.model_dump_json() == '{"reservation_id":"res-1"}'
+
+    def test_an_id_of_another_kind_is_refused(self) -> None:
+        with pytest.raises(SEReservationInvalidReservationId):
+            Reservation.model_validate({"reservation_id": CompanyId(value="res-1")})

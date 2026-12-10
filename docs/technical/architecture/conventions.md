@@ -26,7 +26,9 @@ into `AGENT.md`, where the rule's section is.
   [Layout](../../../AGENT.md#layout).
 - A service with `read`, or a repository with `get`. See [Layout](../../../AGENT.md#layout).
 - An `_unsupported` helper that raises instead of returning the error, or an unsupported operation whose body is not
-  `raise self._unsupported("<operation>")`. See [Layout](../../../AGENT.md#layout).
+  `raise self._unsupported("<operation>")`, with at most its one `INFO` log `Start <operation> ...` before it. The
+  log comes first, so an unsupported call is traced too. See [Layout](../../../AGENT.md#layout) and
+  [Logging](../../../AGENT.md#logging).
 - A service or repository without `__init__`, or whose last constructor parameter is not `logger: Optional[Logger] = None`.
   See [Layout](../../../AGENT.md#layout).
 - A service that builds a repository it cannot be given, or names it `repository`. See [Layout](../../../AGENT.md#layout).
@@ -70,7 +72,21 @@ into `AGENT.md`, where the rule's section is.
 - A call that builds a class with a logger argument, positional or keyword, in the scanned services (`backend/devops/src`
   for now): each class makes its own logger. Checked by `tests/conventions/logger_passing/`. See
   [Logging](../../../AGENT.md#logging).
-- An endpoint of an `api/` layer with no `INFO` log. See [Logging](../../../AGENT.md#logging).
+- An endpoint of an `api/` layer, or a public method of a `<Entity>Service` or `<Entity>Repository`, whose first
+  statement is not an `INFO` log `Start <operation> ...`. Checked by `tests/conventions/logs/entry_logs/`, which holds
+  the entry scanner. An unsupported operation's body may start with that one `INFO` log before its `raise`. See
+  [Logging](../../../AGENT.md#logging) and
+  [D589](../../specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md).
+- A `case` block of a `match` with no `INFO` log naming its branch, outside code marked `- Runs for every event`.
+  Checked by `tests/conventions/logs/case_logs/`. See [Logging](../../../AGENT.md#logging) and
+  [D589](../../specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md).
+- A service's `conf/logger.yaml` without the JSON-lines file handler or the context filter. Checked by
+  `tests/conventions/logs/logger_files/`. See [Logging](../../../AGENT.md#logging) and
+  [D589](../../specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md).
+- An identifier of a company, a record, a user or a request held as a `str`, where D591 asks for a `CompanyId`,
+  `RecordId`, `UserId` or `RequestId`. No test checks this rule: the reviewer does. See
+  [Naming](../../../AGENT.md#naming) and
+  [D591](../../specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md).
 - A `raise` with no `ERROR` log before it in its block. See [Logging](../../../AGENT.md#logging).
 - A function of more than one statement that logs nothing, the exempt kinds left out. See
   [Logging](../../../AGENT.md#logging).

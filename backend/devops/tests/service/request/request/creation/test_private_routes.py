@@ -9,6 +9,7 @@ from erp_devops.storage.request.request import RequestRepository
 from erp_models.configuration.github.app import GithubAppConfig
 from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.configuration.request.triage.targets import TriageTargetsConfig
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestState
 from erp_models.schema.requests.request.intake.enums import IntakeRoute
 from tests.service.request.request.helpers import (
@@ -46,7 +47,7 @@ class TestPrivateRoutes:
 
         assert len(posts_to(github_server, ADVISORIES_PATH)) == 1
         assert posts_to(github_server, ISSUES_PATH) == []
-        record = await requests.read("sub-0060")
+        record = await requests.read(RecordId(value="sub-0060"))
         assert record is not None
         assert record.route == IntakeRoute.PRIVATE_ADVISORY
         assert record.advisory_id == ADVISORY_ID
@@ -58,7 +59,7 @@ class TestPrivateRoutes:
         item = await service.create(a_submission("sub-0063", security=True))
 
         assert (item.private, item.text, item.issue) == (True, None, None)
-        assert await service.get("sub-0063") == item
+        assert await service.get(RecordId(value="sub-0063")) == item
 
     async def test_an_ordinary_report_is_a_public_issue_and_no_advisory(
         self, service: RequestService, github_server: StandInServer, requests: RequestRepository
@@ -66,7 +67,7 @@ class TestPrivateRoutes:
         await service.create(a_submission("sub-0064", text="The total is shown in the wrong colour"))
 
         assert posts_to(github_server, ADVISORIES_PATH) == []
-        record = await requests.read("sub-0064")
+        record = await requests.read(RecordId(value="sub-0064"))
         assert record is not None
         assert record.route == IntakeRoute.PUBLIC_ISSUE
 
@@ -76,7 +77,7 @@ class TestPrivateRoutes:
         item = await service.create(a_submission("sub-0061", company_sectors=["SC09"]))
 
         assert github_server.requests == []
-        record = await requests.read("sub-0061")
+        record = await requests.read(RecordId(value="sub-0061"))
         assert record is not None
         assert record.route == IntakeRoute.PERSON
         assert record.filed is True
@@ -88,7 +89,7 @@ class TestPrivateRoutes:
         await service.create(a_submission("sub-0062", text=SECURITY_TEXT, security=True, company_sectors=["SC09"]))
 
         assert github_server.requests == []
-        record = await requests.read("sub-0062")
+        record = await requests.read(RecordId(value="sub-0062"))
         assert record is not None
         assert record.route == IntakeRoute.PERSON
 
@@ -97,7 +98,7 @@ class TestPrivateRoutes:
     ) -> None:
         await service.create(a_submission("sub-0065", company_sectors=["SC01"]))
 
-        record = await requests.read("sub-0065")
+        record = await requests.read(RecordId(value="sub-0065"))
         assert record is not None
         assert record.route == IntakeRoute.PUBLIC_ISSUE
 
@@ -118,7 +119,7 @@ class TestPrivateRoutes:
 
         await service.create(a_submission("sub-0066", security=security, company_sectors=["SC09"]))
 
-        record = await requests.read("sub-0066")
+        record = await requests.read(RecordId(value="sub-0066"))
         assert record is not None
         assert record.route == route
 
@@ -131,8 +132,8 @@ class TestPrivateRoutes:
         await service.create(a_submission("sub-0067", company_sectors=["SC12"]))
         await service.create(a_submission("sub-0068", company_sectors=["SC09"]))
 
-        left = await requests.read("sub-0067")
-        filed = await requests.read("sub-0068")
+        left = await requests.read(RecordId(value="sub-0067"))
+        filed = await requests.read(RecordId(value="sub-0068"))
         assert left is not None
         assert filed is not None
         assert left.route == IntakeRoute.PERSON

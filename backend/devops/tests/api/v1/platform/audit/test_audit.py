@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from typing import Dict
 
 import pytest
@@ -96,3 +97,18 @@ class TestAuditRouter:
         client.post("/v1/agent-runs", json=a_run())
         keys = {key for entry in client.get("/v1/audit").json()["entries"] for key in entry}
         assert keys <= {"entry_id", "at", "kind", "decision", "repository", "request", "run_id", "subject", "actor"}
+
+    def test_the_endpoint_logs_an_info_start_line(self, client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+        with caplog.at_level(logging.DEBUG):
+            client.get("/v1/audit")
+
+        assert any(
+            record.levelno == logging.INFO and record.getMessage().startswith("Start ") for record in caplog.records
+        )
+
+    def test_a_run_filter_is_taken_as_a_record_id_and_an_unknown_run_lists_nothing(self, client: TestClient) -> None:
+        client.post("/v1/agent-runs", json=a_run())
+
+        page = client.get("/v1/audit", params={"run_id": "run-9999"}).json()
+
+        assert page["total"] == 0

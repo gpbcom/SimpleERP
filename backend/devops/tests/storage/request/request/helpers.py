@@ -3,6 +3,8 @@ from __future__ import annotations
 import base64
 from typing import List, Optional
 
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.records.request.screenshot.masked import MaskedScreenshot
@@ -23,8 +25,8 @@ def a_record(
     """Build a stored record of a public request, with a screenshot unless told not to."""
     screenshot = MaskedScreenshot(png_base64=base64.b64encode(PNG_BYTES).decode("ascii")) if with_screenshot else None
     submission = IntakeSubmission(
-        submission_id=submission_id,
-        request=BugOrFeatureRequest(company="Acme", reporter="Ada", kind="bug", text=text),
+        submission_id=RecordId(value=submission_id),
+        request=BugOrFeatureRequest(company=CompanyId(value="Acme"), reporter="Ada", kind="bug", text=text),
         examples=EXAMPLES if examples is None else examples,
         security=False,
         company_sectors=["SC09"],

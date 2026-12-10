@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Callable
 
 from erp_devops.storage.request.status import RequestStatusRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.notice.enums import NoticeChannel
 from erp_models.records.request.notice.notice import RequestNotice
 from erp_models.records.request.webhook.webhook import RequestWebhook
@@ -23,12 +24,12 @@ class TestRequestNoticesAndWebhooks:
         await repository.create_notice(a_notice(channel=NoticeChannel.EMAIL, minute=5))
         await repository.create_notice(a_notice(minute=1))
 
-        notices = await repository.list_notices("company-secret-1", NoticeChannel.APP)
+        notices = await repository.list_notices(CompanyId(value="company-secret-1"), NoticeChannel.APP)
 
         assert [notice.created_at.minute for notice in notices] == [3, 1, 0]
 
     async def test_a_company_without_notice_gets_an_empty_list(self, repository: RequestStatusRepository) -> None:
-        assert await repository.list_notices("company-secret-1", NoticeChannel.EMAIL) == []
+        assert await repository.list_notices(CompanyId(value="company-secret-1"), NoticeChannel.EMAIL) == []
 
     async def test_a_new_webhook_is_returned_as_given(
         self, repository: RequestStatusRepository, a_webhook: Callable[..., RequestWebhook]

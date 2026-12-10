@@ -29,7 +29,7 @@ class RequestStatusConfig(BaseModel):
         SUFFIX (str): The ending every store path must have, as the files are JSON lines.
         CATALOG_SUFFIX (str): The ending the notice catalogue path must have.
         model_config (ConfigDict): Unknown keys are refused, defaults are validated and the model is frozen.
-        vote_threshold (int): The votes after which a declined request is made public.
+        vote_threshold (int): The votes past which a declined request, already public, is studied again.
         studied_label (str): The GitHub label that marks a request studied.
         statuses_path (str): The file the request statuses are written to.
         notices_path (str): The file the notices are written to.
@@ -51,7 +51,9 @@ class RequestStatusConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid", validate_default=True, frozen=True)
 
-    vote_threshold: int = Field(default=25, description="The votes after which a declined request is made public.")
+    vote_threshold: int = Field(
+        default=25, description="The votes past which a declined request, already public, is studied again."
+    )
     studied_label: str = Field(default="studied", description="The GitHub label that marks a request studied.")
     statuses_path: str = Field(
         default="data/request-statuses.jsonl", description="The file the statuses are written to."

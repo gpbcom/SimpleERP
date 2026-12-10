@@ -8,6 +8,7 @@ from erp_devops.service.github.user.ticket.ticket import UserTicketService
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.configuration.github.app import GithubAppConfig
 from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.schema.requests.request.intake.enums import IntakeRoute
@@ -51,6 +52,7 @@ class TestUserTicketDraft:
         draft = await service.draft()
 
         assert isinstance(draft, TicketDraft)
+        assert isinstance(draft.reference, RecordId)
         assert draft.model_dump(mode="json") == {
             "reference": "sub-0002",
             "component_label": "USER-FEATURE-REQUEST",
@@ -77,4 +79,5 @@ class TestUserTicketDraft:
         draft = await service.draft()
 
         assert draft is not None
-        assert draft.reference == "sub-0002"
+        assert draft.reference == RecordId(value="sub-0002")
+        assert str(draft.reference) == "sub-0002"

@@ -8,6 +8,8 @@ from typing import Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.schema.responses.copy.enums import CopyState
 from erp_models.schema.responses.copy.exceptions import (
     SECopySummaryInvalidCompanyId,
@@ -21,16 +23,16 @@ class CopySummary(BaseModel):
     """What the API says of one masked copy: its run, company, state and last refresh, never its content (E-F25-07).
 
     Attributes:
-        run_id (str): The run the copy is built for.
-        company_id (str): The company the copy is of.
+        run_id (RecordId): The run the copy is built for.
+        company_id (CompanyId): The company the copy is of.
         state (CopyState): Where the copy stands.
         refreshed_at (datetime): When the copy was last refreshed.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    run_id: str = Field(description="The run the copy is built for.")
-    company_id: str = Field(description="The company the copy is of.")
+    run_id: RecordId = Field(description="The run the copy is built for.")
+    company_id: CompanyId = Field(description="The company the copy is of.")
     state: CopyState = Field(description="Where the copy stands.")
     refreshed_at: datetime = Field(description="When the copy was last refreshed.")
 
@@ -51,12 +53,13 @@ class CopySummary(BaseModel):
         Raises:
             SECopySummaryInvalidRunId: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SECopySummaryInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("company_id", mode="before")
     def validate_company_id(cls, value: JsonValue) -> JsonValue:
@@ -71,12 +74,13 @@ class CopySummary(BaseModel):
         Raises:
             SECopySummaryInvalidCompanyId: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SECopySummaryInvalidCompanyId(
                 f"Invalid company_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("state", mode="before")
     def validate_state(cls, value: JsonValue) -> JsonValue:

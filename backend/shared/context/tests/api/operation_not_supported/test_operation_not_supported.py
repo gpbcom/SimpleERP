@@ -21,6 +21,8 @@ from erp_models.errors.code_entry import ErrorCodeEntry
 from erp_models.errors.exceptions import SEErrorCatalogUnknownCode
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.request_id import RequestId
+from erp_models.ids.user_id import UserId
 
 REQUEST_ID = "req-405-a1"
 SECRET_TEXT = "Bearer secret-token-405"
@@ -50,8 +52,8 @@ class TestOperationNotSupportedHandler:
 
     @pytest.fixture
     def bound(self, context: CompanyContextService) -> Iterator[str]:
-        user = UserContext(user_id="user-405", company_id=CompanyId(value="company-405"))
-        token = context.bind(RequestContext(user=user, request_id=REQUEST_ID))
+        user = UserContext(user_id=UserId(value="user-405"), company_id=CompanyId(value="company-405"))
+        token = context.bind(RequestContext(user=user, request_id=RequestId(value=REQUEST_ID)))
         yield REQUEST_ID
         context.release(token)
 

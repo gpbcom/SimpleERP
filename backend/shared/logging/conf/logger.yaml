@@ -10,7 +10,7 @@ filters:
 formatters:
   console:
     "()": colorlog.ColoredFormatter
-    format: &format "%(asctime)s.%(msecs)03d - %(log_color)s%(levelname)s%(reset)s - %(cyan)s%(name)s%(reset)s - %(service)s - %(company)s - %(request)s - %(processName)s:%(process)d - %(threadName)s:%(thread)d - %(taskName)s - %(cyan)s%(filename)s:%(lineno)d%(reset)s - %(funcName)s - %(message_log_color)s%(message)s"
+    format: &format "%(asctime)s.%(msecs)03d - %(log_color)s%(levelname)s%(reset)s - %(cyan)s%(name)s%(reset)s - %(service)s - %(company)s - %(request)s - %(feature)s - %(endpoint)s - %(processName)s:%(process)d - %(threadName)s:%(thread)d - %(taskName)s - %(cyan)s%(filename)s:%(lineno)d%(reset)s - %(funcName)s - %(message_log_color)s%(message)s"
     datefmt: &datefmt "%Y-%m-%dT%H:%M:%S"
     # Colour is left out when the output is piped, so that a program reading it gets plain text.
     stream: ext://sys.stdout

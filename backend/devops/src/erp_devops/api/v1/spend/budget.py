@@ -48,6 +48,7 @@ async def set_budget(
     Returns:
         BudgetVersion: The version of the budget kept.
     """
+    logger.info("Start setting the budget of request %d.", request_id)
     role = ActorRole(request.headers[RoleGuard.HEADER])
     saved = await budgets.set_budget(request_id, payload.amount_eur, role)
     logger.info("Set the budget of request %d as the role %s.", request_id, role.value)
@@ -76,6 +77,7 @@ async def budget(
     Returns:
         BudgetStatus: The budget, the spend, the share and the state.
     """
+    logger.info("Start answering the budget of request %d.", request_id)
     logger.info("Answered the budget of request %d.", request_id)
     return await budgets.status(request_id)
 
@@ -106,6 +108,7 @@ async def run_admission(
     Returns:
         RunAdmission: The decision, the turn limit of the kind and the status.
     """
+    logger.info("Start answering the run admission of request %d.", request_id)
     admission = await budgets.admit(request_id, kind)
     logger.info("Answered the run admission of request %d.", request_id)
     return admission
@@ -135,6 +138,7 @@ async def notices(
     Returns:
         BudgetNoticePage: The items, the page, the size and the total.
     """
+    logger.info("Start answering a page of notices.")
     every = await budgets.budget_repository.list_notices((0, BudgetService.NOTICES_LIMIT))
     start = (page - 1) * size
     items = every[start : start + size]

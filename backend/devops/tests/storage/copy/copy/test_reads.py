@@ -7,6 +7,8 @@ from typing import List, Optional
 import pytest
 
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import ReadOutcome
 from erp_models.records.copy.read import CopyRead
 
@@ -16,8 +18,8 @@ class TestCopyReads:
         self, run_id: str = "run-1", minute: int = 0, tool: str = "copy_logs", refused: bool = False
     ) -> CopyRead:
         return CopyRead(
-            run_id=run_id,
-            company_id="C-laptop-seeded",
+            run_id=RecordId(value=run_id),
+            company_id=CompanyId(value="C-laptop-seeded"),
             tool=tool,
             outcome=ReadOutcome.REFUSED if refused else ReadOutcome.SERVED,
             read_at=datetime(2027, 3, 1, 10, minute, tzinfo=UTC),
@@ -64,10 +66,15 @@ class TestCopyReads:
 
     @pytest.mark.parametrize(
         ("run_id", "expected"),
-        [("run-1", [0, 2]), ("run-2", [1]), ("run-3", []), (None, [0, 1, 2])],
+        [
+            (RecordId(value="run-1"), [0, 2]),
+            (RecordId(value="run-2"), [1]),
+            (RecordId(value="run-3"), []),
+            (None, [0, 1, 2]),
+        ],
     )
     async def test_the_reads_are_filtered_by_run(
-        self, tmp_path: Path, run_id: Optional[str], expected: List[int]
+        self, tmp_path: Path, run_id: Optional[RecordId], expected: List[int]
     ) -> None:
         repository = self.a_repository(tmp_path)
         await repository.create_copy_read(self.a_read("run-1", minute=0))
@@ -80,7 +87,7 @@ class TestCopyReads:
         repository = self.a_repository(tmp_path)
         await repository.create_copy_read(self.a_read("run-1"))
 
-        assert await repository.read_copy_read("run-9") is None
+        assert await repository.read_copy_read(RecordId(value="run-9")) is None
 
     async def test_a_run_read_is_found_by_its_run(self, tmp_path: Path) -> None:
         repository = self.a_repository(tmp_path)
@@ -88,7 +95,7 @@ class TestCopyReads:
         await repository.create_copy_read(first)
         await repository.create_copy_read(self.a_read("run-2", minute=1))
 
-        assert await repository.read_copy_read("run-1") == first
+        assert await repository.read_copy_read(RecordId(value="run-1")) == first
 
     async def test_the_audit_folder_is_created_when_missing(self, tmp_path: Path) -> None:
         await self.a_repository(tmp_path, "deep/audit.jsonl").create_copy_read(self.a_read())

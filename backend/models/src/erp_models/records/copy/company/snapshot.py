@@ -8,6 +8,7 @@ from typing import ClassVar, Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.copy.company.exceptions import (
     SECompanySnapshotInvalidCompanyId,
     SECompanySnapshotInvalidCountry,
@@ -23,7 +24,7 @@ class CompanySnapshot(BaseModel):
     """The data of one company as read from production, before it is masked (E-F25-07, BR-F25-04, BR-F25-13).
 
     Attributes:
-        company_id (str): The company, as a reference.
+        company_id (CompanyId): The company, as a reference.
         country (str): The company's country, as a two-letter code.
         sectors (Optional[List[str]]): The company's sectors, or ``None`` when they are unknown.
         records (Dict[str, List[Dict[str, JsonValue]]]): The masked records, by entity type.
@@ -42,7 +43,7 @@ class CompanySnapshot(BaseModel):
     COUNTRY_PATTERN: ClassVar[str] = r"[A-Z]{2}"
     SECTOR_PATTERN: ClassVar[str] = r"SC\d{2}"
 
-    company_id: str = Field(description="The company, as a reference.")
+    company_id: CompanyId = Field(description="The company, as a reference.")
     country: str = Field(description="The company's country, as a two-letter code.")
     sectors: Optional[List[str]] = Field(
         default=None, description="The company's sectors, or None when they are unknown."
@@ -71,12 +72,13 @@ class CompanySnapshot(BaseModel):
         Raises:
             SECompanySnapshotInvalidCompanyId: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SECompanySnapshotInvalidCompanyId(
                 f"Invalid company_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("country", mode="before")
     def validate_country(cls, value: JsonValue) -> JsonValue:

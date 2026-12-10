@@ -14,6 +14,7 @@ from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
 from erp_models.configuration.platform.devops import DevOpsConfig
 from erp_models.configuration.platform.store import StoreConfig
 from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.ids.company_id import CompanyId
 from erp_models.outputs.assistant.tool_outcome import AssistantToolOutcome
 from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
 from tests.api.v1.request.status.seeder import RequestStatusSeeder
@@ -96,5 +97,11 @@ class ToolHarness:
         company: Optional[str] = "Acme",
         confirmed: bool = False,
     ) -> AssistantToolOutcome:
-        call = AssistantToolCall(tool=tool, arguments=arguments or {}, role=role, company=company, confirmed=confirmed)
+        call = AssistantToolCall(
+            tool=tool,
+            arguments=arguments or {},
+            role=role,
+            company=CompanyId(value=company) if company is not None else None,
+            confirmed=confirmed,
+        )
         return await self.runner.invoke(call)

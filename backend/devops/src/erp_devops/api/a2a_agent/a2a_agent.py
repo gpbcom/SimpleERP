@@ -16,6 +16,7 @@ from starlette.types import ASGIApp
 # First-party imports
 from erp_devops.api.mounted_app.mounted_app import MountedApp
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
+from erp_models.ids.company_id import CompanyId
 from erp_models.outputs.assistant.enums import ToolOutcomeStatus
 from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
 from erp_models.schema.responses.agent.card import A2aAgentCard
@@ -159,11 +160,12 @@ class A2aAgent(MountedApp):
         if confirmed is not None and not isinstance(confirmed, bool):
             self.logger.warning("The confirmation of the data part is not a boolean.")
             return None
+        company = request.headers.get(ToolRunner.COMPANY_HEADER)
         return AssistantToolCall(
             tool=skill,
             arguments=arguments or {},
             role=request.headers.get(ToolRunner.ROLE_HEADER),
-            company=request.headers.get(ToolRunner.COMPANY_HEADER),
+            company=CompanyId(value=company.strip()) if company is not None and company.strip() else None,
             confirmed=confirmed or False,
         )
 
@@ -221,6 +223,7 @@ class A2aAgent(MountedApp):
         Returns:
             JSONResponse: The card.
         """
+        self.logger.info("Start serving the %s.", "agent card")
         base = str(request.base_url).rstrip("/")
         mount = str(request.scope.get("root_path", "")).removeprefix(str(request.scope.get("app_root_path", "")))
         card = self.card(f"{base}{mount}/")
@@ -236,6 +239,7 @@ class A2aAgent(MountedApp):
         Returns:
             JSONResponse: The JSON-RPC answer, always with HTTP status 200.
         """
+        self.logger.info("Start serving the %s method.", self.SEND_METHOD)
         try:
             body = await request.json()
         except ValueError:

@@ -12,6 +12,7 @@ from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_devops.storage.spend.budget import BudgetRepository
 from erp_models.configuration.platform.store import StoreConfig
 from erp_models.configuration.spend.budgets import BudgetsConfig
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.schema.responses.spend.budget.enums import AdmissionDecision
@@ -23,7 +24,7 @@ WORKFLOW = "triage-and-fix"
 
 def a_run(run_id: str, cost: str) -> DevOpsAgentRun:
     return DevOpsAgentRun(
-        run_id=run_id,
+        run_id=RecordId(value=run_id),
         repository="acme/erp",
         request=REQUEST,
         workflow=WORKFLOW,

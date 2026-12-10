@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import asyncio
-from logging import Logger
+from logging import Logger, getLogger
 from pathlib import Path
 from typing import ClassVar, Dict, List, Optional, Tuple
 
@@ -21,6 +21,7 @@ from erp_devops.storage.request.exceptions import (
     SERequestWebhookRecordUnreadableError,
 )
 from erp_models.base.no_payload import NoPayload
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.comment import RequestComment
 from erp_models.records.request.exceptions import (
     SEInvalidRequestCommentException,
@@ -100,6 +101,7 @@ class RequestStatusRepository(
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(statuses_path, logger)
+        self.logger = logger if logger else getLogger(__name__)
         self.notices_path = notices_path
         self.webhooks_path = webhooks_path
         self.comments_path = comments_path if comments_path else statuses_path.with_name(self.COMMENTS_FILE)
@@ -353,7 +355,7 @@ class RequestStatusRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending a status change for request %d.", payload.request)
+        self.logger.info("Start appending a status change for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json())
         self.logger.info("Appended a status change for request %d.", payload.request)
         return payload
@@ -370,6 +372,7 @@ class RequestStatusRepository(
         Raises:
             SERequestStatusRecordUnreadableError: If a stored line is not a valid status.
         """
+        self.logger.info("Start reading the last status of request %d.", key)
         changes = await self.list(key)
         if not changes:
             self.logger.debug("No status for request %d.", key)
@@ -389,6 +392,7 @@ class RequestStatusRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating the status of request %d.", key)
         raise self._unsupported("update")
 
     async def delete(self, key: int) -> None:
@@ -400,6 +404,7 @@ class RequestStatusRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting the status of request %d.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: int) -> List[RequestStatus]:
@@ -414,6 +419,7 @@ class RequestStatusRepository(
         Raises:
             SERequestStatusRecordUnreadableError: If a stored line is not a valid status.
         """
+        self.logger.info("Start listing the status changes of request %d.", query)
         changes = [status for status in await self._all_statuses() if status.request == query]
         self.logger.debug("Found %d status changes for request %d.", len(changes), query)
         return changes
@@ -427,6 +433,7 @@ class RequestStatusRepository(
         Raises:
             SERequestStatusRecordUnreadableError: If a stored line is not a valid status.
         """
+        self.logger.info("Start listing the latest status of each request.")
         latest: Dict[int, RequestStatus] = {}
         for status in await self._all_statuses():
             latest[status.request] = status
@@ -446,16 +453,16 @@ class RequestStatusRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending a notice for request %d.", payload.request)
+        self.logger.info("Start appending a notice for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json(), self.notices_path)
         self.logger.info("Appended a %s notice for request %d.", payload.kind.value, payload.request)
         return payload
 
-    async def list_notices(self, company: str, channel: NoticeChannel) -> List[RequestNotice]:
+    async def list_notices(self, company: CompanyId, channel: NoticeChannel) -> List[RequestNotice]:
         """List the notices of one company on one channel, newest first.
 
         Args:
-            company (str): The company.
+            company (CompanyId): The company.
             channel (NoticeChannel): The channel.
 
         Returns:
@@ -464,6 +471,7 @@ class RequestStatusRepository(
         Raises:
             SERequestNoticeRecordUnreadableError: If a stored line is not a valid notice.
         """
+        self.logger.info("Start listing the notices of one company on the %s channel.", channel.value)
         stored = [
             item
             for item in enumerate(await self._all_notices())
@@ -485,7 +493,7 @@ class RequestStatusRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending a webhook for request %d.", payload.request)
+        self.logger.info("Start appending a webhook for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json(), self.webhooks_path)
         self.logger.info("Appended a webhook for request %d.", payload.request)
         return payload
@@ -502,6 +510,7 @@ class RequestStatusRepository(
         Raises:
             SERequestWebhookRecordUnreadableError: If a stored line is not a valid webhook.
         """
+        self.logger.info("Start listing the webhooks of request %d.", request)
         webhooks = [webhook for webhook in await self._all_webhooks() if webhook.request == request]
         webhooks.sort(key=self._occurred_at)
         self.logger.debug("Found %d webhooks for request %d.", len(webhooks), request)
@@ -519,17 +528,17 @@ class RequestStatusRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending a comment for request %d.", payload.request)
+        self.logger.info("Start appending a comment for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json(), self.comments_path)
         self.logger.info("Appended a comment for request %d.", payload.request)
         return payload
 
-    async def list_comments(self, request: int, company: str) -> List[RequestComment]:
+    async def list_comments(self, request: int, company: CompanyId) -> List[RequestComment]:
         """List the comments of one company on one request, oldest first.
 
         Args:
             request (int): The request number.
-            company (str): The company.
+            company (CompanyId): The company.
 
         Returns:
             List[RequestComment]: The comments, empty when there are none.
@@ -537,6 +546,7 @@ class RequestStatusRepository(
         Raises:
             SERequestCommentRecordUnreadableError: If a stored line is not a valid comment.
         """
+        self.logger.info("Start listing the comments of request %d.", request)
         comments = [
             comment
             for comment in await self._all_comments()
@@ -557,17 +567,17 @@ class RequestStatusRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending a rating for request %d.", payload.request)
+        self.logger.info("Start appending a rating for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json(), self.ratings_path)
         self.logger.info("Appended a rating for request %d.", payload.request)
         return payload
 
-    async def read_rating(self, request: int, company: str) -> Optional[RequestRating]:
+    async def read_rating(self, request: int, company: CompanyId) -> Optional[RequestRating]:
         """Find the last rating of one company on one request.
 
         Args:
             request (int): The request number.
-            company (str): The company.
+            company (CompanyId): The company.
 
         Returns:
             Optional[RequestRating]: The last rating, or ``None`` when there is none.
@@ -575,6 +585,7 @@ class RequestStatusRepository(
         Raises:
             SERequestRatingRecordUnreadableError: If a stored line is not a valid rating.
         """
+        self.logger.info("Start reading the rating of request %d.", request)
         found: Optional[RequestRating] = None
         for rating in await self._all_ratings():
             if rating.request == request and rating.company == company:
@@ -595,17 +606,17 @@ class RequestStatusRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending a offer choice for request %d.", payload.request)
+        self.logger.info("Start appending an offer choice for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json(), self.offer_choices_path)
         self.logger.info("Appended a offer choice for request %d.", payload.request)
         return payload
 
-    async def read_offer_choice(self, request: int, company: str) -> Optional[RequestOfferChoice]:
+    async def read_offer_choice(self, request: int, company: CompanyId) -> Optional[RequestOfferChoice]:
         """Find the first offer choice of one company on one request.
 
         Args:
             request (int): The request number.
-            company (str): The company.
+            company (CompanyId): The company.
 
         Returns:
             Optional[RequestOfferChoice]: The first choice, or ``None`` when there is none.
@@ -613,6 +624,7 @@ class RequestStatusRepository(
         Raises:
             SERequestOfferChoiceRecordUnreadableError: If a stored line is not a valid offer choice.
         """
+        self.logger.info("Start reading the offer choice of request %d.", request)
         for choice in await self._all_offer_choices():
             if choice.request == request and choice.company == company:
                 return choice

@@ -16,6 +16,8 @@ from erp_devops.api.assistant_mcp_server.assistant_mcp_server import AssistantMc
 from erp_devops.api.copy_mcp_server.copy_mcp_server import CopyMcpServer
 from erp_devops.api.exception_handlers.run_problem import RunProblemHandler
 from erp_devops.api.lifespan import AppLifespan
+from erp_devops.api.request_context.request_context import RequestContextMiddleware
+from erp_devops.api.request_context.request_context_error import RequestContextErrorHandler
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
 from erp_devops.api.v1.agent.devops_agent import router as devops_agent_router
 from erp_devops.api.v1.agent.quality import router as quality_router
@@ -79,6 +81,8 @@ class AppFactory:
           alert job. **No router class is built**: each module of ``api/v1/`` holds a module-level ``router``.
         - The status and vote services are stored on ``app.state`` like the others, the vote service built on the
           status service.
+        - **The request context middleware is mounted with ``application.add_middleware``**: it gives each request its
+          identifier, company, feature and endpoint for the logs.
         - **The lifespan is set on the router after every router is included**, because ``include_router`` wraps it
           in a merged lifespan, so that ``app.router.lifespan_context`` is the ``AppLifespan`` itself.
         - **One ``ToolRunner`` over the application serves the assistant MCP server and the A2A agent**, mounted at
@@ -240,6 +244,8 @@ class AppFactory:
         )
         for router in routers:
             application.include_router(router)
+        application.add_middleware(RequestContextMiddleware)
+        application.add_exception_handler(Exception, RequestContextErrorHandler())
         catalog = AssistantToolCatalog.load(sanitiser_path.parent / self.ASSISTANT_TOOLS_FILE)
         runner = ToolRunner(application, catalog)
         assistant_server = AssistantMcpServer(runner)

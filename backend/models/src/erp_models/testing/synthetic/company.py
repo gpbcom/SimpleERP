@@ -38,24 +38,25 @@ class SyntheticCompany(FrozenErpModel):
     sector: str = Field(description="The sector code, such as sc01.")
 
     @field_validator("id", mode="before")
-    def validate_id(cls, value: Union[JsonValue, CompanyId]) -> Union[JsonValue, CompanyId]:
+    def validate_id(cls, value: Union[JsonValue, CompanyId]) -> JsonValue:
         """Validate ``id``.
 
         Args:
-            value (Union[JsonValue, CompanyId]): The raw input.
+            value (Union[JsonValue, CompanyId]): The raw input, a text, a mapping or an id.
 
         Returns:
-            Union[JsonValue, CompanyId]: The identifier, unchanged.
+            JsonValue: The text, stripped.
 
         Raises:
-            SESyntheticCompanyInvalidId: When it is neither a ``CompanyId`` nor its mapping.
+            SESyntheticCompanyInvalidId: When it is not a text, or is empty.
         """
-        if not isinstance(value, (CompanyId, dict)):
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SESyntheticCompanyInvalidId(
                 f"Invalid id: {value!r}. "  # noqa: E501
-                "Must be a CompanyId."
+                "Must be a non-empty text."
             )
-        return value
+        return text.strip()
 
     @field_validator("name", mode="before")
     def validate_name(cls, value: JsonValue) -> JsonValue:

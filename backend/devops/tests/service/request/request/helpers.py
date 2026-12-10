@@ -9,6 +9,8 @@ from zlib import compress, crc32
 
 from pydantic import JsonValue
 
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.intake.record import IntakeRecord
@@ -85,8 +87,8 @@ def a_submission(
 ) -> IntakeSubmission:
     """A submission of the customer Acme SARL."""
     return IntakeSubmission(
-        submission_id=submission_id,
-        request=BugOrFeatureRequest(company=COMPANY, reporter=REPORTER, kind=kind, text=text),
+        submission_id=RecordId(value=submission_id),
+        request=BugOrFeatureRequest(company=CompanyId(value=COMPANY), reporter=REPORTER, kind=kind, text=text),
         examples=examples or [],
         security=security,
         company_sectors=company_sectors or [],
@@ -103,8 +105,8 @@ def a_record(
 ) -> IntakeRecord:
     """A stored record, public or a private security report."""
     text = SECURITY_TEXT if security else "The total is wrong."
-    request = BugOrFeatureRequest(company=company, reporter="Ada", kind=kind, text=text)
-    submission = IntakeSubmission(submission_id=submission_id, request=request, security=security)
+    request = BugOrFeatureRequest(company=CompanyId(value=company), reporter="Ada", kind=kind, text=text)
+    submission = IntakeSubmission(submission_id=RecordId(value=submission_id), request=request, security=security)
     return IntakeRecord(
         submission=submission,
         route=IntakeRoute.PRIVATE_ADVISORY if security else IntakeRoute.PUBLIC_ISSUE,

@@ -9,6 +9,7 @@ from pydantic import JsonValue
 
 from erp_devops.service.exceptions import SEReadInvalidCursorError, SEReadNotFoundError
 from erp_devops.service.request.status import RequestStatusService
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.schema.requests.request.intake.enums import IntakeRoute
 from erp_models.schema.requests.request.status.query import RequestStatusQuery
@@ -33,7 +34,7 @@ class TestReads:
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
         await service.create(change(102, RequestState.STUDIED))
 
-        page = await service.list(RequestStatusQuery(company="Acme SARL"))
+        page = await service.list(RequestStatusQuery(company=CompanyId(value="Acme SARL")))
 
         assert page.total == 2
         assert page.next_cursor is None
@@ -66,7 +67,7 @@ class TestReads:
         await seed("sub-0001", 101)
         await service.create(change(101, RequestState.DECLINED, reason="Out of scope."))
 
-        page = await service.list(RequestStatusQuery(company="Acme SARL"))
+        page = await service.list(RequestStatusQuery(company=CompanyId(value="Acme SARL")))
 
         assert self.column(page.items, "status") == ["declined"]
         assert self.column(page.items, "reason") == ["Out of scope."]
@@ -78,7 +79,7 @@ class TestReads:
         await seed("sub-0002", 102, modified=1_700_000_300)
         await seed("sub-0003", 103, modified=1_700_000_200)
 
-        page = await service.list(RequestStatusQuery(company="Acme SARL"))
+        page = await service.list(RequestStatusQuery(company=CompanyId(value="Acme SARL")))
 
         assert self.column(page.items, "reference") == ["sub-0002", "sub-0003", "sub-0001"]
 
@@ -89,7 +90,7 @@ class TestReads:
         await seed("sub-0001", 101)
         await seed("sub-0002", 102, route=route)
 
-        page = await service.list(RequestStatusQuery(company="Acme SARL"))
+        page = await service.list(RequestStatusQuery(company=CompanyId(value="Acme SARL")))
 
         assert self.column(page.items, "reference") == ["sub-0001"]
         assert page.total == 1
@@ -100,9 +101,13 @@ class TestReads:
         for number in range(1, 6):
             await seed(f"sub-{number:04d}", 100 + number, modified=1_700_000_000 + number)
 
-        first = await service.list(RequestStatusQuery(company="Acme SARL", limit=2))
-        second = await service.list(RequestStatusQuery(company="Acme SARL", limit=2, cursor=first.next_cursor))
-        third = await service.list(RequestStatusQuery(company="Acme SARL", limit=2, cursor=second.next_cursor))
+        first = await service.list(RequestStatusQuery(company=CompanyId(value="Acme SARL"), limit=2))
+        second = await service.list(
+            RequestStatusQuery(company=CompanyId(value="Acme SARL"), limit=2, cursor=first.next_cursor)
+        )
+        third = await service.list(
+            RequestStatusQuery(company=CompanyId(value="Acme SARL"), limit=2, cursor=second.next_cursor)
+        )
 
         assert first.next_cursor == b64encode(b"o2").decode("ascii")
         assert second.next_cursor == b64encode(b"o4").decode("ascii")
@@ -119,7 +124,7 @@ class TestReads:
         await seed("sub-0001", 101)
         await seed("sub-0002", 102)
 
-        page = await service.list(RequestStatusQuery(company="Acme SARL", limit=2))
+        page = await service.list(RequestStatusQuery(company=CompanyId(value="Acme SARL"), limit=2))
 
         assert page.next_cursor is None
 
@@ -131,12 +136,14 @@ class TestReads:
         self, service: RequestStatusService, raw: bytes
     ) -> None:
         with pytest.raises(SEReadInvalidCursorError):
-            await service.list(RequestStatusQuery(company="Acme SARL", cursor=b64encode(raw).decode("ascii")))
+            await service.list(
+                RequestStatusQuery(company=CompanyId(value="Acme SARL"), cursor=b64encode(raw).decode("ascii"))
+            )
 
     @pytest.mark.parametrize("cursor", ["not base 64 !", "@@@@"])
     async def test_a_cursor_that_is_not_base_64_is_refused(self, service: RequestStatusService, cursor: str) -> None:
         with pytest.raises(SEReadInvalidCursorError):
-            await service.list(RequestStatusQuery(company="Acme SARL", cursor=cursor))
+            await service.list(RequestStatusQuery(company=CompanyId(value="Acme SARL"), cursor=cursor))
 
     async def test_a_customer_reads_the_status_of_its_own_request(
         self, service: RequestStatusService, seed: Callable, change: Callable
@@ -144,9 +151,9 @@ class TestReads:
         await seed("sub-0001", 101)
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
 
-        item = await service.get_own("Acme SARL", 101)
+        item = await service.get_own(CompanyId(value="Acme SARL"), 101)
 
-        assert (item.reference, item.request, item.status, item.release) == (
+        assert (str(item.reference), item.request, item.status, item.release) == (
             "sub-0001",
             101,
             RequestState.PLANNED,
@@ -158,7 +165,7 @@ class TestReads:
     ) -> None:
         await seed("sub-0001", 101)
 
-        item = await service.get_own("Acme SARL", 101)
+        item = await service.get_own(CompanyId(value="Acme SARL"), 101)
 
         assert item.status is RequestState.RECEIVED
         assert item.changed_at is None
@@ -170,7 +177,7 @@ class TestReads:
         await seed("sub-0001", 101)
 
         with pytest.raises(SEReadNotFoundError):
-            await service.get_own(company, number)
+            await service.get_own(CompanyId(value=company), number)
 
     @pytest.mark.parametrize("route", [IntakeRoute.PRIVATE_ADVISORY, IntakeRoute.PERSON])
     async def test_a_request_of_a_private_route_is_not_found(
@@ -179,7 +186,7 @@ class TestReads:
         await seed("sub-0001", 101, route=route)
 
         with pytest.raises(SEReadNotFoundError):
-            await service.get_own("Acme SARL", 101)
+            await service.get_own(CompanyId(value="Acme SARL"), 101)
 
     async def test_the_app_notices_of_a_company_come_newest_first(
         self, service: RequestStatusService, seed: Callable, change: Callable, clock: FixedClock, now: datetime
@@ -192,7 +199,7 @@ class TestReads:
         await service.create(change(102, RequestState.STUDIED))
         await service.create(change(103, RequestState.STUDIED))
 
-        page = await service.list_notices(RequestStatusQuery(company="Acme SARL"))
+        page = await service.list_notices(RequestStatusQuery(company=CompanyId(value="Acme SARL")))
 
         assert page.total == 2
         assert self.column(page.items, "request") == [102, 101]
@@ -206,8 +213,10 @@ class TestReads:
             await seed(f"sub-{number:04d}", 100 + number)
             await service.create(change(100 + number, RequestState.STUDIED))
 
-        first = await service.list_notices(RequestStatusQuery(company="Acme SARL", limit=2))
-        second = await service.list_notices(RequestStatusQuery(company="Acme SARL", limit=2, cursor=first.next_cursor))
+        first = await service.list_notices(RequestStatusQuery(company=CompanyId(value="Acme SARL"), limit=2))
+        second = await service.list_notices(
+            RequestStatusQuery(company=CompanyId(value="Acme SARL"), limit=2, cursor=first.next_cursor)
+        )
 
         assert (len(first.items), first.next_cursor == b64encode(b"o2").decode("ascii")) == (2, True)
         assert len(second.items) == 1
@@ -216,4 +225,4 @@ class TestReads:
 
     async def test_a_bad_cursor_on_the_notices_is_refused(self, service: RequestStatusService) -> None:
         with pytest.raises(SEReadInvalidCursorError):
-            await service.list_notices(RequestStatusQuery(company="Acme SARL", cursor="@@@@"))
+            await service.list_notices(RequestStatusQuery(company=CompanyId(value="Acme SARL"), cursor="@@@@"))

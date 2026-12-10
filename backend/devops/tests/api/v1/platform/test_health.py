@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 import httpx
 import pytest
 from fastapi import FastAPI
@@ -41,3 +43,12 @@ class TestHealth:
         async with self.client() as client:
             reply = await client.request(verb, "/v1/health")
         assert reply.status_code == 405
+
+    async def test_get_health_logs_an_info_start_line(self, caplog: pytest.LogCaptureFixture) -> None:
+        with caplog.at_level(logging.DEBUG):
+            async with self.client() as client:
+                await client.get("/v1/health")
+
+        assert any(
+            record.levelno == logging.INFO and record.getMessage().startswith("Start ") for record in caplog.records
+        )

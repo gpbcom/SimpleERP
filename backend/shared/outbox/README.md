@@ -19,7 +19,9 @@
 > [!NOTE]
 > **Status:** built by [T0.10](../../../docs/tickets/T0.10/TICKET.md). It holds a SQLite store, one relay pass and a
 > recording publisher for tests. The event bus is chosen in P2, a PostgreSQL store is not built, and the audit writer that will use the outbox is not built. The [metering
-> client](../metering/README.md) is its first user.
+> client](../metering/README.md) is its first user. T1.50 changes no store: the three database packages of
+> [D593](../../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md) (`alembic`, `psycopg`
+> and `sqlalchemy`) are listed in `pyproject.toml` for T1.54, and the store is still SQLite.
 
 ## 📑 Table of contents
 
@@ -88,7 +90,9 @@ flowchart LR
    table, raises [`SEOutboxStoreError`](../../models/src/erp_models/exceptions/errors/outbox_errors.py).
 
 The table keeps the write order in `sequence`, the unique `event_id`, the envelope as JSON, and `published_at`, empty
-until the event is published.
+until the event is published. The `event_id` column holds the id as plain text, the value of its typed `RecordId`
+([D591](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)). An envelope stored
+with a plain-text id in the older form is still read, because the envelope validator accepts a text and types it.
 
 **Relaying.** [`OutboxRelay`](src/erp_outbox/service/outbox_relay/outbox_relay.py) is a `Runnable` of
 [`erp_lifecycle`](../lifecycle/README.md), built by a
@@ -130,7 +134,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/shared/outbox
 
 ```text
 backend/shared/outbox/
-├── pyproject.toml                          # The uv package erp-outbox (erp-lifecycle, erp-models)
+├── pyproject.toml                          # The uv package erp-outbox (erp-lifecycle, erp-models; alembic, psycopg and sqlalchemy, not used yet)
 ├── src/erp_outbox/
 │   ├── service/
 │   │   ├── factories/                      # RelayFactory, and sqlite/SqliteRelayFactory
@@ -164,7 +168,7 @@ SqliteRelayFactory(Path("outbox.db"), RecordingPublisher()).create().execute()
 | `SEOutboxStoreError` | The store cannot be opened, prepared, written or read, or an event cannot be marked |
 | `SEOutboxPublishError` | The publisher refuses an event |
 
-Not built yet: the event bus (P2), a PostgreSQL store, the scheduling of the passes, and any retry, backoff or ordering
+Not built yet: the event bus (P2), a PostgreSQL store (T1.54, which will use the three database packages), the scheduling of the passes, and any retry, backoff or ordering
 rule beyond the single pass.
 
 ## ✅ Testing

@@ -7,6 +7,7 @@ from typing import List
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.github.issue.enums import UserTicketLabel
 from erp_models.schema.responses.github.user.ticket.exceptions import (
     SETicketDraftInvalidComponentLabel,
@@ -20,7 +21,7 @@ class TicketDraft(BaseModel):
     """The draft of the USER ticket S-F25-03 opens for the next waiting request (UC-F25-03).
 
     Attributes:
-        reference (str): The reference of the waiting request.
+        reference (RecordId): The reference of the waiting request.
         component_label (UserTicketLabel): The component label of the ticket to file.
         labels (List[str]): Every label the ticket gets, at least one.
         reporter (str): The person who reported it.
@@ -31,7 +32,7 @@ class TicketDraft(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    reference: str = Field(description="The reference of the waiting request.")
+    reference: RecordId = Field(description="The reference of the waiting request.")
     component_label: UserTicketLabel = Field(description="The component label of the ticket to file.")
     labels: List[str] = Field(description="Every label the ticket gets, at least one.")
     reporter: str = Field(description="The person who reported it.")
@@ -53,12 +54,13 @@ class TicketDraft(BaseModel):
         Raises:
             SETicketDraftInvalidReference: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SETicketDraftInvalidReference(
                 f"Invalid reference: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("component_label", mode="before")
     def validate_component_label(cls, value: JsonValue) -> JsonValue:

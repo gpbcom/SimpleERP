@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List
+from typing import List, Optional
 
 import pytest
 
@@ -11,6 +11,7 @@ from erp_devops.service.agent.exceptions import (
 )
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
 from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
 from erp_models.records.agent.devops_agent.run.write import DevOpsAgentWrite
@@ -45,7 +46,7 @@ class TestDevOpsAgentService:
         recorded = await run_service.create(run)
 
         assert recorded == run
-        assert await run_service.get("run-0001") == run
+        assert await run_service.get(RecordId(value="run-0001")) == run
         assert await run_service.list(313) == [run]
 
     async def test_recording_the_same_run_twice_is_refused(self, run_service: DevOpsAgentService) -> None:
@@ -68,7 +69,7 @@ class TestDevOpsAgentService:
         assert (await audit_service.list(AuditQuery())).total == total
 
     async def test_getting_an_unknown_run_gives_none(self, run_service: DevOpsAgentService) -> None:
-        assert await run_service.get("run-unknown") is None
+        assert await run_service.get(RecordId(value="run-unknown")) is None
 
     async def test_runs_are_listed_by_request_in_recorded_order(self, run_service: DevOpsAgentService) -> None:
         first = await run_service.create(a_run(run_id="run-1", request=313))
@@ -96,7 +97,7 @@ class TestDevOpsAgentService:
             AuditKind.WRITE,
         ]
         recorded = entries[0]
-        assert recorded.run_id == "run-0001"
+        assert recorded.run_id == RecordId(value="run-0001")
         assert recorded.request == 313
         assert recorded.repository == REPOSITORY
         assert recorded.subject == "triage-and-fix"
@@ -110,7 +111,7 @@ class TestDevOpsAgentService:
 
         reads = await self.entries(audit_service, AuditKind.READ)
         assert [entry.subject for entry in reads] == [read.reference for read in run.reads]
-        assert all(entry.run_id == "run-0001" for entry in reads)
+        assert all(entry.run_id == RecordId(value="run-0001") for entry in reads)
         assert all(entry.decision is AuditDecision.ALLOWED for entry in reads)
 
     @pytest.mark.parametrize("target", [ReadTarget.REPOSITORY, ReadTarget.SPECS])
@@ -284,5 +285,28 @@ class TestDevOpsAgentService:
         for entry in entries:
             assert set(entry.model_dump()) == set(AuditEntry.model_fields)
             assert entry.subject in references
-            assert entry.run_id == "run-0001"
+            assert entry.run_id == RecordId(value="run-0001")
             assert entry.repository in (None, REPOSITORY)
+
+    @pytest.mark.parametrize(
+        ("run_customer", "target_customer", "decision"),
+        [
+            (RUN_CUSTOMER, RUN_CUSTOMER, AuditDecision.ALLOWED),
+            (RUN_CUSTOMER, OTHER_CUSTOMER, AuditDecision.REFUSED),
+            (None, RUN_CUSTOMER, AuditDecision.REFUSED),
+            (RUN_CUSTOMER, None, AuditDecision.REFUSED),
+        ],
+    )
+    async def test_a_masked_copy_read_is_decided_on_the_customer_references_as_record_ids(
+        self,
+        run_service: DevOpsAgentService,
+        devops_agent_repository: DevOpsAgentRepository,
+        run_customer: Optional[RecordId],
+        target_customer: Optional[RecordId],
+        decision: AuditDecision,
+    ) -> None:
+        await devops_agent_repository.create_right(a_right(AgentPermission.MASKED_COPY_READ))
+
+        decided = await run_service.decide_read(REPOSITORY, run_customer, ReadTarget.MASKED_COPY, target_customer)
+
+        assert decided is decision

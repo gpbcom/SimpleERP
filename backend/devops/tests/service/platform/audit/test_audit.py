@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 from typing import List
@@ -8,6 +9,7 @@ import pytest
 
 from erp_devops.service.platform.audit import AuditService
 from erp_devops.storage.platform.audit import AuditRepository
+from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 from erp_models.records.platform.audit.exceptions import SEInvalidAuditEntryException
 from erp_models.schema.requests.platform.audit.query import AuditQuery
@@ -15,11 +17,15 @@ from erp_models.schema.requests.platform.audit.query import AuditQuery
 
 class TestAuditService:
     async def test_a_recorded_entry_has_a_fresh_uuid_hex_identifier(self, audit_service: AuditService) -> None:
-        first = await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-1", subject="README.md")
-        second = await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-1", subject="README.md")
+        first = await audit_service.record(
+            AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="README.md"
+        )
+        second = await audit_service.record(
+            AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="README.md"
+        )
 
-        assert re.fullmatch(r"[0-9a-f]{32}", first.entry_id)
-        assert re.fullmatch(r"[0-9a-f]{32}", second.entry_id)
+        assert re.fullmatch(r"[0-9a-f]{32}", first.entry_id.value)
+        assert re.fullmatch(r"[0-9a-f]{32}", second.entry_id.value)
         assert first.entry_id != second.entry_id
 
     async def test_a_recorded_entry_is_stamped_with_an_aware_utc_time_close_to_now(
@@ -27,7 +33,9 @@ class TestAuditService:
     ) -> None:
         before = datetime.now(UTC)
 
-        entry = await audit_service.record(AuditKind.WRITE, AuditDecision.ALLOWED, run_id="run-1", subject="pr-1")
+        entry = await audit_service.record(
+            AuditKind.WRITE, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="pr-1"
+        )
 
         after = datetime.now(UTC)
         assert entry.at.utcoffset() == timedelta(0)
@@ -54,7 +62,9 @@ class TestAuditService:
     async def test_a_recorded_entry_is_appended_to_the_repository(
         self, audit_service: AuditService, audit_repository: AuditRepository
     ) -> None:
-        entry = await audit_service.record(AuditKind.READ, AuditDecision.REFUSED, run_id="run-1", subject="masked-1")
+        entry = await audit_service.record(
+            AuditKind.READ, AuditDecision.REFUSED, run_id=RecordId(value="run-1"), subject="masked-1"
+        )
 
         assert (await audit_repository.list(AuditQuery())) == [entry]
 
@@ -68,7 +78,9 @@ class TestAuditService:
 
     async def test_a_query_with_no_filter_returns_every_entry_oldest_first(self, audit_service: AuditService) -> None:
         recorded = [
-            await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-1", subject=f"file-{index}")
+            await audit_service.record(
+                AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject=f"file-{index}"
+            )
             for index in range(3)
         ]
 
@@ -78,9 +90,15 @@ class TestAuditService:
         assert page.total == 3
 
     async def test_a_query_by_kind_returns_only_that_kind(self, audit_service: AuditService) -> None:
-        await audit_service.record(AuditKind.RUN_RECORDED, AuditDecision.ALLOWED, run_id="run-1", subject="workflow")
-        read = await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-1", subject="README.md")
-        await audit_service.record(AuditKind.WRITE, AuditDecision.ALLOWED, run_id="run-1", subject="pr-1")
+        await audit_service.record(
+            AuditKind.RUN_RECORDED, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="workflow"
+        )
+        read = await audit_service.record(
+            AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="README.md"
+        )
+        await audit_service.record(
+            AuditKind.WRITE, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="pr-1"
+        )
 
         page = await audit_service.list(AuditQuery(kind=AuditKind.READ))
 
@@ -88,18 +106,26 @@ class TestAuditService:
         assert page.total == 1
 
     async def test_a_query_by_kind_returns_the_reads_that_were_refused_too(self, audit_service: AuditService) -> None:
-        allowed = await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-1", subject="README.md")
-        refused = await audit_service.record(AuditKind.READ, AuditDecision.REFUSED, run_id="run-1", subject="masked-1")
+        allowed = await audit_service.record(
+            AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="README.md"
+        )
+        refused = await audit_service.record(
+            AuditKind.READ, AuditDecision.REFUSED, run_id=RecordId(value="run-1"), subject="masked-1"
+        )
 
         page = await audit_service.list(AuditQuery(kind=AuditKind.READ))
 
         assert page.entries == [allowed, refused]
 
     async def test_a_query_by_run_returns_only_the_entries_of_that_run(self, audit_service: AuditService) -> None:
-        await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-1", subject="README.md")
-        mine = await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-2", subject="README.md")
+        await audit_service.record(
+            AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="README.md"
+        )
+        mine = await audit_service.record(
+            AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-2"), subject="README.md"
+        )
 
-        assert (await audit_service.list(AuditQuery(run_id="run-2"))).entries == [mine]
+        assert (await audit_service.list(AuditQuery(run_id=RecordId(value="run-2")))).entries == [mine]
 
     @pytest.mark.parametrize(
         ("offset", "limit", "expected"),
@@ -109,7 +135,9 @@ class TestAuditService:
         self, audit_service: AuditService, offset: int, limit: int, expected: List[int]
     ) -> None:
         recorded = [
-            await audit_service.record(AuditKind.READ, AuditDecision.ALLOWED, run_id="run-1", subject=f"file-{index}")
+            await audit_service.record(
+                AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject=f"file-{index}"
+            )
             for index in range(10)
         ]
 
@@ -119,3 +147,21 @@ class TestAuditService:
         assert page.total == 10
         assert page.offset == offset
         assert page.limit == limit
+
+    @pytest.mark.parametrize("operation", ["record", "get", "list"])
+    async def test_the_first_record_of_each_public_method_is_an_info_start_line(
+        self, caplog: pytest.LogCaptureFixture, audit_service: AuditService, operation: str
+    ) -> None:
+        with caplog.at_level(logging.DEBUG):
+            match operation:
+                case "record":
+                    await audit_service.record(
+                        AuditKind.READ, AuditDecision.ALLOWED, run_id=RecordId(value="run-1"), subject="README.md"
+                    )
+                case "get":
+                    await audit_service.get(RecordId(value="0" * 32))
+                case _:
+                    await audit_service.list(AuditQuery())
+
+        assert caplog.records[0].levelno == logging.INFO
+        assert caplog.records[0].getMessage().startswith("Start ")

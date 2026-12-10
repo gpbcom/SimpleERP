@@ -7,6 +7,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.request.vote.exceptions import (
     SEVoteCastingInvalidCompany,
     SEVoteCastingInvalidRequest,
@@ -20,7 +21,7 @@ class VoteCasting(BaseModel):
         model_config (ConfigDict): Unknown keys are refused and the model is frozen.
         REQUEST_MIN (int): The smallest issue number.
         request (int): The issue number of the declined request.
-        company (str): The voting company, from the caller's context.
+        company (CompanyId): The voting company, from the caller's context.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -28,7 +29,7 @@ class VoteCasting(BaseModel):
     REQUEST_MIN: ClassVar[int] = 1
 
     request: int = Field(description="The issue number of the declined request.")
-    company: str = Field(description="The voting company, from the caller's context.")
+    company: CompanyId = Field(description="The voting company, from the caller's context.")
 
     ##############
     # Validators #
@@ -67,9 +68,10 @@ class VoteCasting(BaseModel):
         Raises:
             SEVoteCastingInvalidCompany: When it is not a text that is not empty.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SEVoteCastingInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a text that is not empty."
             )
-        return value.strip()
+        return text.strip()

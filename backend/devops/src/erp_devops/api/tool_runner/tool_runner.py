@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from pydantic import JsonValue
 
 # First-party imports
+from erp_devops.utils.log_context.log_context import LogContext
 from erp_models.catalogs.assistant.tool.catalog import AssistantToolCatalog
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
 from erp_models.catalogs.assistant.tool.tool import AssistantTool
@@ -26,6 +27,7 @@ class ToolRunner:
     Attributes:
         ROLE_HEADER (ClassVar[str]): The header that carries the caller's role.
         COMPANY_HEADER (ClassVar[str]): The header that carries the caller's company.
+        REQUEST_HEADER (ClassVar[str]): The header that carries the request id the inner call keeps.
         BASE_URL (ClassVar[str]): The base address of the in-process application.
         BODY_ARGUMENT (ClassVar[str]): The argument that holds the JSON request body.
         CONFIRMED_ARGUMENT (ClassVar[str]): The argument that confirms a write.
@@ -44,6 +46,7 @@ class ToolRunner:
 
     ROLE_HEADER: ClassVar[str] = "X-SimpleERP-Role"
     COMPANY_HEADER: ClassVar[str] = "X-SimpleERP-Company"
+    REQUEST_HEADER: ClassVar[str] = "X-Request-ID"
     BASE_URL: ClassVar[str] = "http://devops"
     BODY_ARGUMENT: ClassVar[str] = "body"
     CONFIRMED_ARGUMENT: ClassVar[str] = "confirmed"
@@ -379,7 +382,10 @@ class ToolRunner:
         path, query = self._target(tool, call)
         headers = {self.ROLE_HEADER: str(call.role)}
         if call.company is not None:
-            headers[self.COMPANY_HEADER] = call.company
+            headers[self.COMPANY_HEADER] = str(call.company)
+        bound = LogContext.request()
+        if bound is not None:
+            headers[self.REQUEST_HEADER] = str(bound)
         transport = httpx.ASGITransport(app=self.application, raise_app_exceptions=False)
         try:
             async with httpx.AsyncClient(transport=transport, base_url=self.BASE_URL) as client:

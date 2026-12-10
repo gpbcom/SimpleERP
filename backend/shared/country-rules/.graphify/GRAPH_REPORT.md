@@ -1,7 +1,7 @@
 # Graph Report - country-rules
 
 ## Corpus Check
-- 7 files · ~829 words
+- 7 files · ~834 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

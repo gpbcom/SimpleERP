@@ -15,6 +15,7 @@ from erp_devops.storage.request.exceptions import (
     SERequestWebhookRecordUnreadableError,
 )
 from erp_devops.storage.request.status import RequestStatusRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.notice.enums import NoticeChannel
 from erp_models.records.request.status import RequestStatus
 from tests.support.logs.log_capture import LogCapture
@@ -46,7 +47,7 @@ class TestRequestStatusFailures:
         notices_path.write_text('{"request": 7}\n', encoding="utf-8")
 
         with pytest.raises(SERequestNoticeRecordUnreadableError):
-            await repository.list_notices("company-secret-1", NoticeChannel.APP)
+            await repository.list_notices(CompanyId(value="company-secret-1"), NoticeChannel.APP)
 
     async def test_a_damaged_webhook_line_is_refused(
         self, repository: RequestStatusRepository, webhooks_path: Path
@@ -80,7 +81,7 @@ class TestRequestStatusFailures:
         notices_path.write_text("not json with company-secret-1 reporter-secret-1\n", encoding="utf-8")
 
         with LogCapture() as capture, pytest.raises(SERequestNoticeRecordUnreadableError):
-            await repository.list_notices("company-secret-1", NoticeChannel.APP)
+            await repository.list_notices(CompanyId(value="company-secret-1"), NoticeChannel.APP)
 
         assert capture.lines
         assert not capture.contains("company-secret")

@@ -8,6 +8,7 @@ import pytest
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.ids.company_id import CompanyId
 
 
 class TestUnsupportedOperations:
@@ -19,8 +20,8 @@ class TestUnsupportedOperations:
         repository = CompanySourceRepository(tmp_path / "source", logger)
         calls = {
             "create": repository.create(NoPayload()),
-            "update": repository.update("C-1", NoPayload()),
-            "delete": repository.delete("C-1"),
+            "update": repository.update(CompanyId(value="C-1"), NoPayload()),
+            "delete": repository.delete(CompanyId(value="C-1")),
             "list": repository.list(NoPayload()),
         }
         for other, call in calls.items():

@@ -14,6 +14,7 @@ from erp_devops.storage.request.request import RequestRepository
 from erp_models.configuration.github.app import GithubAppConfig
 from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.configuration.request.triage.targets import TriageTargetsConfig
+from erp_models.ids.record_id import RecordId
 from tests.service.request.request.helpers import (
     ADVISORIES_PATH,
     BUG_TEXT,
@@ -92,7 +93,7 @@ class TestFailedSends:
         with pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission("sub-0070"))
 
-        record = await requests.read("sub-0070")
+        record = await requests.read(RecordId(value="sub-0070"))
         assert record is not None
         assert record.submission.request.text == BUG_TEXT
         assert record.filed is False
@@ -105,7 +106,7 @@ class TestFailedSends:
         with pytest.raises(SERequestIntakeRefusedError):
             await service.create(a_submission("sub-0074"))
 
-        assert await requests.read("sub-0074") is not None
+        assert await requests.read(RecordId(value="sub-0074")) is not None
 
     async def test_a_refusal_is_not_retried(self, service: RequestService, github_server: StandInServer) -> None:
         github_server.answer("POST", ISSUES_PATH, REFUSED)
@@ -137,7 +138,7 @@ class TestFailedSends:
         await service.create(a_submission("sub-0071"))
 
         assert len(posts_to(github_server, ISSUES_PATH)) - failed_posts == 2
-        record = await requests.read("sub-0071")
+        record = await requests.read(RecordId(value="sub-0071"))
         assert record is not None
         assert record.filed is True
 
@@ -153,7 +154,7 @@ class TestFailedSends:
         await service.create(a_submission("sub-0072"))
 
         assert len(posts_to(github_server, ISSUES_PATH)) == 2
-        record = await requests.read("sub-0072")
+        record = await requests.read(RecordId(value="sub-0072"))
         assert record is not None
         assert record.sub_issue_linked is True
         assert record.filed is True

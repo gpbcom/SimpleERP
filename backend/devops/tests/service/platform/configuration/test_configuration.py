@@ -71,3 +71,15 @@ class TestConfigurationService:
 
         assert any(record.levelno == logging.ERROR for record in caplog.records)
         assert "canary-91c2" not in caplog.text
+
+    async def test_the_first_record_of_the_get_is_an_info_start_line(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        path = tmp_path / "app.yaml"
+        path.write_text("{}\n", encoding="utf-8")
+
+        with caplog.at_level(logging.DEBUG):
+            await ConfigurationService(path).get(None)
+
+        assert caplog.records[0].levelno == logging.INFO
+        assert caplog.records[0].getMessage().startswith("Start ")

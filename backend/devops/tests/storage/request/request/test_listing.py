@@ -7,6 +7,7 @@ import pytest
 
 from erp_devops.storage.request.exceptions import SERequestIntakeRecordUnreadableError
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.intake.query import IntakeRecordQuery
 from tests.storage.request.request.helpers import a_record
 
@@ -25,7 +26,7 @@ class TestListing:
 
         listed = await repository.list(IntakeRecordQuery())
 
-        assert [record.submission.submission_id for record in listed] == ["sub-0001", "sub-0002", "sub-0003"]
+        assert [str(record.submission.submission_id) for record in listed] == ["sub-0001", "sub-0002", "sub-0003"]
         assert listed[0] == a_record("sub-0001")
 
     async def test_the_last_written_record_comes_first_when_asked(self, tmp_path: Path) -> None:
@@ -37,12 +38,12 @@ class TestListing:
 
         listed = await repository.list(IntakeRecordQuery(recently_changed_first=True))
 
-        assert [record.submission.submission_id for record in listed] == ["sub-0001", "sub-0003", "sub-0002"]
+        assert [str(record.submission.submission_id) for record in listed] == ["sub-0001", "sub-0003", "sub-0002"]
 
     async def test_a_record_updated_again_is_listed_once(self, tmp_path: Path) -> None:
         repository = RequestRepository(tmp_path)
         await repository.create(a_record("sub-0001"))
-        await repository.update("sub-0001", a_record("sub-0001", text="Changed."))
+        await repository.update(RecordId(value="sub-0001"), a_record("sub-0001", text="Changed."))
 
         listed = await repository.list(IntakeRecordQuery())
 
@@ -56,7 +57,7 @@ class TestListing:
 
         listed = await repository.list(IntakeRecordQuery())
 
-        assert [record.submission.submission_id for record in listed] == ["sub-0001"]
+        assert [str(record.submission.submission_id) for record in listed] == ["sub-0001"]
 
     @pytest.mark.parametrize("recently_changed_first", [False, True])
     async def test_a_file_that_is_not_a_record_stops_the_listing(

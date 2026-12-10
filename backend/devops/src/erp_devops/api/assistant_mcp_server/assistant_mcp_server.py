@@ -18,6 +18,7 @@ from starlette.types import ASGIApp
 from erp_devops.api.mcp_server.mcp_server import McpServer
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
+from erp_models.ids.company_id import CompanyId
 from erp_models.outputs.assistant.enums import ToolOutcomeStatus
 from erp_models.schema.requests.assistant.tool_arguments import McpToolArguments
 from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
@@ -111,6 +112,7 @@ class AssistantMcpServer(McpServer):
         Returns:
             List[Tool]: One tool per catalogue entry of the role of the request, none without a role.
         """
+        self.logger.info("Start listing the %s.", "tools")
         role = self._header(ToolRunner.ROLE_HEADER)
         tools = [
             Tool(
@@ -140,11 +142,13 @@ class AssistantMcpServer(McpServer):
         Raises:
             ToolError: When the call is refused, invalid or failed, with the outcome as JSON text.
         """
+        self.logger.info("Start call of tool %s.", name if self.runner.catalog.tool(name) is not None else "-")
+        company = self._header(ToolRunner.COMPANY_HEADER)
         call = AssistantToolCall(
             tool=name,
             arguments=arguments.root,
             role=self._header(ToolRunner.ROLE_HEADER),
-            company=self._header(ToolRunner.COMPANY_HEADER),
+            company=CompanyId(value=company) if company is not None else None,
         )
         outcome = await self.runner.invoke(call)
         text = outcome.model_dump_json()

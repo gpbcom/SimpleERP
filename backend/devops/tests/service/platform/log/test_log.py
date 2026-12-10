@@ -92,3 +92,16 @@ class TestLogService:
             LogService(tmp_path / "absent.yaml").configure()
 
         assert raised.value.__cause__ is not None
+
+    def test_the_first_record_of_the_configure_is_an_info_start_line(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        path = tmp_path / "logger.yaml"
+        self.write_logger_file(path, "logs/devops.log")
+
+        with caplog.at_level(logging.DEBUG):
+            LogService(path).configure()
+
+        assert caplog.records[0].getMessage().startswith("Start ")
+        assert caplog.records[0].levelno == logging.INFO

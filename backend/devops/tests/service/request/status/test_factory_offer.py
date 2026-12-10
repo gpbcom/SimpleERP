@@ -13,6 +13,7 @@ from erp_devops.service.request.exceptions import (
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.catalogs.request.notice import RequestNoticeCatalog
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.schema.requests.request.intake.enums import IntakeRoute
@@ -52,13 +53,13 @@ class TestFactoryOffer:
         for notice in notices:
             assert notice.kind is NoticeKind.FACTORY_OFFER
             assert notice.request == 101
-            assert notice.company == "Acme SARL"
+            assert str(notice.company) == "Acme SARL"
             assert notice.reporter == "Ada"
             assert notice.text == catalog.text("factory-offer")
             assert notice.factory_link is None
             assert notice.ai_disclosed is True
             assert notice.created_at == now
-        stored = await statuses.list_notices("Acme SARL", NoticeChannel.APP)
+        stored = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP)
         assert [item for item in stored if item.kind is NoticeKind.FACTORY_OFFER] == [
             item for item in notices if item.channel is NoticeChannel.APP
         ]
@@ -83,7 +84,7 @@ class TestFactoryOffer:
             await service.offer_factory(101)
 
         assert await statuses.list(101) == []
-        assert await statuses.list_notices("Acme SARL", NoticeChannel.APP) == []
+        assert await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP) == []
         assert await statuses.list_webhooks(101) == []
 
     async def test_a_request_with_a_voting_company_other_than_its_reporter_is_refused(
@@ -133,5 +134,5 @@ class TestFactoryOffer:
         assert len(first) == 2
         assert second == []
         assert len(await statuses.list(101)) == 1
-        stored = await statuses.list_notices("Acme SARL", NoticeChannel.APP)
+        stored = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP)
         assert len([item for item in stored if item.kind is NoticeKind.FACTORY_OFFER]) == 1

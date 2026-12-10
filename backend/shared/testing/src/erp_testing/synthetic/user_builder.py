@@ -8,7 +8,7 @@ from random import Random
 from typing import ClassVar, Optional
 
 # First-party imports
-from erp_models.ids.record_id import RecordId
+from erp_models.ids.user_id import UserId
 from erp_models.testing.synthetic.catalog import SyntheticCatalog
 from erp_models.testing.synthetic.company import SyntheticCompany
 from erp_models.testing.synthetic.user import SyntheticUser
@@ -83,7 +83,7 @@ class UserBuilder(SyntheticBuilder[SyntheticUser]):
         Returns:
             SyntheticUser: The user, with a generated identifier, name and address.
         """
-        user_id = RecordId(value=f"{self.ID_PREFIX}{self.random.getrandbits(self.ID_BITS):016x}")
+        user_id = UserId(value=f"{self.ID_PREFIX}{self.random.getrandbits(self.ID_BITS):016x}")
         first_name = self.random.choice(self.catalog.first_names)
         last_name = self.random.choice(self.catalog.last_names)
         self.built_count += 1

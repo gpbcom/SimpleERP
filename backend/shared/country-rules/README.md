@@ -93,8 +93,9 @@ flowchart LR
    `SECountryRuleNotInForceError` is raised.
 6. **Return the value,** a `Decimal` or an `erp_models` `Money`, and log which version answered.
 
-**Logging.** The pack reader logs each pack it loads at `INFO`, and each refusal (an unknown rule, a date with no
-version in force, an unreadable file) at `ERROR` just before it raises. A value is logged at `DEBUG` only, by version.
+**Logging.** The pack reader logs `Start reading the country pack` at `INFO` before it reads a file, then each pack it
+loads at `INFO`, and each refusal (an unknown rule, a date with no version in force, an unreadable file) at `ERROR`
+just before it raises. A value is logged at `DEBUG` only, by version.
 
 ## 🕸️ Code graph
 

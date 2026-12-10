@@ -5,11 +5,12 @@ from typing import List, Optional
 import pytest
 
 from erp_devops.service.platform.utils.guard import HealthDataGuard
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.copy.company.profile import CompanyProfile
 
 
 def a_profile(sectors: Optional[List[str]]) -> CompanyProfile:
-    return CompanyProfile(company_id="C-1", country="FR", sectors=sectors)
+    return CompanyProfile(company_id=CompanyId(value="C-1"), country="FR", sectors=sectors)
 
 
 class TestHealthDataGuard:

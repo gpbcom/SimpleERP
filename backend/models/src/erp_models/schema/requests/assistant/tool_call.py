@@ -8,6 +8,7 @@ from pydantic import Field, JsonValue, field_validator
 
 # First-party imports
 from erp_models.base.frozen_erp_model import FrozenErpModel
+from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.assistant.exceptions import (
     SEAssistantToolCallInvalidArguments,
     SEAssistantToolCallInvalidCompany,
@@ -24,14 +25,14 @@ class AssistantToolCall(FrozenErpModel):
         tool (str): The name of the tool or skill to call.
         arguments (Dict[str, JsonValue]): The arguments of the call, by name.
         role (Optional[str]): The caller's role, from the caller's context.
-        company (Optional[str]): The caller's company, from the caller's context.
+        company (Optional[CompanyId]): The caller's company, from the caller's context.
         confirmed (bool): Whether the person confirmed the call, which a write needs.
     """
 
     tool: str = Field(description="The name of the tool or skill to call.")
     arguments: Dict[str, JsonValue] = Field(default_factory=dict, description="The arguments of the call, by name.")
     role: Optional[str] = Field(default=None, description="The caller's role, from the caller's context.")
-    company: Optional[str] = Field(default=None, description="The caller's company, from the caller's context.")
+    company: Optional[CompanyId] = Field(default=None, description="The caller's company, from the caller's context.")
     confirmed: bool = Field(default=False, description="Whether the person confirmed the call.")
 
     ##############
@@ -115,14 +116,15 @@ class AssistantToolCall(FrozenErpModel):
         Raises:
             SEAssistantToolCallInvalidCompany: When it is neither ``None`` nor a text.
         """
+        text = CompanyId.text_of(value)
         if value is None:
             return None
-        if not isinstance(value, str):
+        if not isinstance(text, str):
             raise SEAssistantToolCallInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a text or None."
             )
-        return value.strip() or None
+        return text.strip() or None
 
     @field_validator("confirmed", mode="before")
     def validate_confirmed(cls, value: JsonValue) -> JsonValue:

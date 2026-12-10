@@ -8,6 +8,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.exceptions import (
     SERequestCommentInvalidCompany,
     SERequestCommentInvalidCreatedAt,
@@ -24,7 +25,7 @@ class RequestComment(BaseModel):
         TEXT_MAX (int): The most characters a comment holds.
         model_config (ConfigDict): Unknown keys are refused and the model is frozen.
         request (int): The number of the request.
-        company (str): The commenting company.
+        company (CompanyId): The commenting company.
         text (str): The comment.
         created_at (datetime): When the comment was left, timezone-aware.
     """
@@ -35,7 +36,7 @@ class RequestComment(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     request: int = Field(description="The number of the request.")
-    company: str = Field(description="The commenting company.")
+    company: CompanyId = Field(description="The commenting company.")
     text: str = Field(description="The comment.")
     created_at: datetime = Field(description="When the comment was left, timezone-aware.")
 
@@ -76,12 +77,13 @@ class RequestComment(BaseModel):
         Raises:
             SERequestCommentInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestCommentInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("text", mode="before")
     def validate_text(cls, value: JsonValue) -> JsonValue:

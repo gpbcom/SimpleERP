@@ -5,6 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import List
 
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 
 REPOSITORY = "acme/erp"
@@ -20,7 +21,7 @@ def a_costed_run(
     turns: int = 18,
 ) -> DevOpsAgentRun:
     return DevOpsAgentRun(
-        run_id=run_id,
+        run_id=RecordId(value=run_id),
         repository=REPOSITORY,
         request=request,
         workflow=workflow,

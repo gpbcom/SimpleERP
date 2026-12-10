@@ -8,6 +8,8 @@ from pydantic import JsonValue
 
 from erp_devops.service.copy.masker import Masker
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.company.snapshot import CompanySnapshot
 from erp_models.schema.responses.copy.enums import CopyState
 
@@ -62,20 +64,20 @@ def a_snapshot(country: str = "FR") -> CompanySnapshot:
 
 class TestMasker:
     def test_a_masked_copy_is_ready_and_carries_the_run_and_the_company(self) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot(), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot(), RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.state == CopyState.READY
-        assert copy.run_id == "RUN-1"
-        assert copy.company_id == "C-laptop-seeded"
+        assert copy.run_id == RecordId(value="RUN-1")
+        assert copy.company_id == CompanyId(value="C-laptop-seeded")
         assert copy.country == "FR"
         assert copy.refreshed_at == REFRESHED_AT
 
     @pytest.mark.parametrize("value", PERSONAL_AND_SECRET_VALUES)
     def test_no_personal_or_secret_value_survives_in_the_serialised_copy(self, value: str) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot(), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot(), RecordId(value="RUN-1"), REFRESHED_AT)
         assert value not in copy.model_dump_json()
 
     def test_ids_amounts_and_metrics_are_kept(self) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot("DE"), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot("DE"), RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.records["customers"][0]["id"] == "CU-1"
         assert copy.records["users"][0]["id"] == "U-1"
         assert copy.records["customers"][0]["balance"] == 1250.5
@@ -84,7 +86,7 @@ class TestMasker:
         assert copy.events[0]["kind"] == "invoice.failed"
 
     def test_a_field_named_in_the_rules_becomes_the_mask(self) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot(), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot(), RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.records["customers"][0]["name"] == "***"
         assert copy.records["customers"][0]["email"] == "***"
         assert copy.records["users"][0]["api_key"] == "***"
@@ -96,36 +98,36 @@ class TestMasker:
                 "events": [{"kind": "k", "payload": {"Password": "hunter2"}}],
             }
         )
-        copy = Masker(a_catalog()).mask(snapshot, "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(snapshot, RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.records["orders"][0]["buyer"] == {"contacts": [{"EMAIL": "***", "Id": "K-1"}]}
         assert copy.events[0]["payload"] == {"Password": "***"}
 
     def test_a_value_of_a_masked_field_is_replaced_wherever_it_appears_in_a_string(self) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot(), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot(), RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.events[0]["detail"] == "Customer ***, IBAN ***"
 
     def test_a_text_pattern_is_replaced_in_logs(self) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot(), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot(), RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.logs[0].endswith("invoice INV-42 failed for ***")
         assert copy.logs[1].endswith("Authorization: ***")
 
     def test_a_french_company_has_its_balance_masked(self) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot("FR"), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot("FR"), RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.records["customers"][0]["balance"] == "***"
 
     def test_a_company_of_another_country_falls_back_to_the_default_rules(self) -> None:
-        copy = Masker(a_catalog()).mask(a_snapshot("DE"), "RUN-1", REFRESHED_AT)
+        copy = Masker(a_catalog()).mask(a_snapshot("DE"), RecordId(value="RUN-1"), REFRESHED_AT)
         assert copy.records["customers"][0]["balance"] == 1250.5
         assert copy.records["customers"][0]["name"] == "***"
 
     def test_the_snapshot_given_is_left_untouched(self) -> None:
         snapshot = a_snapshot()
-        Masker(a_catalog()).mask(snapshot, "RUN-1", REFRESHED_AT)
+        Masker(a_catalog()).mask(snapshot, RecordId(value="RUN-1"), REFRESHED_AT)
         assert snapshot.records["customers"][0]["name"] == "Jeanne Martin"
 
     def test_the_real_catalogue_masks_the_seeded_company(self) -> None:
         catalog = MaskingCatalog.load(REAL_CATALOG)
-        copy = Masker(catalog).mask(a_snapshot(), "RUN-1", REFRESHED_AT)
+        copy = Masker(catalog).mask(a_snapshot(), RecordId(value="RUN-1"), REFRESHED_AT)
         dumped = copy.model_dump_json()
         for value in PERSONAL_AND_SECRET_VALUES:
             assert value not in dumped
@@ -151,8 +153,8 @@ class TestMasker:
         assert masker.mask_value("DE", {"balance": 10}) == {"balance": 10}
 
     def test_an_empty_snapshot_gives_an_empty_ready_copy(self) -> None:
-        snapshot = CompanySnapshot(company_id="C-1", country="FR", sectors=[])
-        copy = Masker(a_catalog()).mask(snapshot, "RUN-2", REFRESHED_AT)
+        snapshot = CompanySnapshot(company_id=CompanyId(value="C-1"), country="FR", sectors=[])
+        copy = Masker(a_catalog()).mask(snapshot, RecordId(value="RUN-2"), REFRESHED_AT)
         assert copy.state == CopyState.READY
         assert copy.records == {}
         assert copy.logs == []

@@ -21,6 +21,8 @@ from erp_context.api.operation_not_supported.operation_not_supported import (
 from erp_context.api.problem.problem_builder import ProblemBuilder
 from erp_context.service.company_context.company_context import CompanyContextService
 from erp_context.storage.request_context.request_context import RequestContextStore
+from erp_logging.middlewares.request_context import RequestContextMiddleware
+from erp_logging.middlewares.request_context_error import RequestContextErrorHandler
 from erp_logging.setup.logging_setup import LoggingSetup
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.configuration.context import ContextConfig
@@ -60,6 +62,12 @@ class AppFactory:
           It shares one ``CompanyContextService`` with the middleware.
         - **A request without a company is refused by the ``erp_context`` middleware**, with its own problem+json
           code. The paths of ``config.public_paths`` are left out through the middleware's own ``public_paths``.
+        - **``RequestContextMiddleware`` of ``erp_logging`` is the outermost middleware**, added after the company
+          one: it binds the request id, the company, the feature and the endpoint to every log record of the request,
+          and its ``ContextConfig`` is built once and shared for the company header.
+        - **An unexpected failure keeps its request id**: ``ServerErrorMiddleware`` runs outside the request middleware,
+          so the ``Exception`` handler of the problem handler is wrapped by ``RequestContextErrorHandler``, which
+          binds the tags again and adds ``X-Request-ID``.
         - The refusal catalogue is read beside the error catalogue when it is there, else from the folder of the
           ``erp_context`` library in the source tree.
     """
@@ -118,7 +126,8 @@ class AppFactory:
         app.state.health_service = HealthService(self.logger)
         app.state.problem_service = ProblemService(Path(self.config.error_codes_path), logger=self.logger)
         app.include_router(health_router)
-        ProblemHandler(app.state.problem_service, self.logger).register(app)
+        problem_handler = ProblemHandler(app.state.problem_service, self.logger)
+        problem_handler.register(app)
         context = CompanyContextService(RequestContextStore(), self.logger)
         try:
             errors = ErrorCatalog.load(Path(self.config.error_codes_path))
@@ -130,13 +139,20 @@ class AppFactory:
             cast(ExceptionHandler, OperationNotSupportedHandler(errors, context, self.logger)),
         )
         catalog = RefusalCatalog.load(self._refusal_codes_path())
+        context_config = ContextConfig(public_paths=self.config.public_paths)
         app.add_middleware(
             CompanyContextMiddleware,
-            config=ContextConfig(public_paths=self.config.public_paths),
+            config=context_config,
             context=context,
             builder=ProblemBuilder(catalog, self.logger),
             logger=self.logger,
         )
+        app.add_middleware(
+            RequestContextMiddleware,
+            company_header=context_config.company_header,
+            logger=self.logger,
+        )
+        app.add_exception_handler(Exception, RequestContextErrorHandler(problem_handler.handle_unexpected))
         self.logger.info("Built the platform application with %d public paths.", len(self.config.public_paths))
         return app
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 import asyncio
-from logging import Logger
+from logging import Logger, getLogger
 from pathlib import Path
 from typing import List, Optional
 
@@ -14,14 +14,15 @@ from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.bases.json_lines import JsonLinesRepository
 from erp_devops.storage.platform.exceptions import SEAuditRecordUnreadableError
 from erp_models.base.no_payload import NoPayload
+from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.exceptions import SEInvalidAuditEntryException
 from erp_models.schema.requests.platform.audit.query import AuditQuery
 
 
 class AuditRepository(
-    JsonLinesRepository[AuditEntry, str, AuditEntry, NoPayload, AuditQuery],
-    BaseRepository[AuditEntry, str, AuditEntry, NoPayload, AuditQuery],
+    JsonLinesRepository[AuditEntry, RecordId, AuditEntry, NoPayload, AuditQuery],
+    BaseRepository[AuditEntry, RecordId, AuditEntry, NoPayload, AuditQuery],
 ):
     """Keep the audit trail, append-only, one JSON line per entry (BR-F25-11, UC-F25-17).
 
@@ -46,6 +47,7 @@ class AuditRepository(
             logger (Optional[Logger]): Logger instance.
         """
         super().__init__(path, logger)
+        self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
@@ -142,16 +144,16 @@ class AuditRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
-        self.logger.debug("Appending an audit entry of kind %s.", payload.kind.value)
+        self.logger.info("Start appending an audit entry of kind %s.", payload.kind.value)
         await asyncio.to_thread(self._append, payload.model_dump_json())
         self.logger.info("Appended an audit entry of kind %s.", payload.kind.value)
         return payload
 
-    async def read(self, key: str) -> Optional[AuditEntry]:
+    async def read(self, key: RecordId) -> Optional[AuditEntry]:
         """Find one entry by its identifier.
 
         Args:
-            key (str): The identifier of the entry.
+            key (RecordId): The identifier of the entry.
 
         Returns:
             Optional[AuditEntry]: The entry, or ``None`` when there is none.
@@ -160,17 +162,18 @@ class AuditRepository(
             SEAuditRecordUnreadableError: If a stored line is not a valid audit entry.
             SEJsonLinesFileUnreadableError: If the file cannot be read.
         """
+        self.logger.info("Start reading the audit entry %s.", key)
         for entry in await self._all():
             if entry.entry_id == key:
                 return entry
         self.logger.debug("No audit entry with this identifier.")
         return None
 
-    async def update(self, key: str, change: NoPayload) -> AuditEntry:
+    async def update(self, key: RecordId, change: NoPayload) -> AuditEntry:
         """Refuse the change of an entry: the trail is append-only.
 
         Args:
-            key (str): The identifier of the entry.
+            key (RecordId): The identifier of the entry.
             change (NoPayload): Nothing.
 
         Returns:
@@ -179,17 +182,19 @@ class AuditRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the update of the audit entry %s.", key)
         raise self._unsupported("update")
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: RecordId) -> None:
         """Refuse the deletion of an entry: the trail is append-only.
 
         Args:
-            key (str): The identifier of the entry.
+            key (RecordId): The identifier of the entry.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the deletion of the audit entry %s.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: AuditQuery) -> List[AuditEntry]:
@@ -205,6 +210,7 @@ class AuditRepository(
             SEAuditRecordUnreadableError: If a stored line is not a valid audit entry.
             SEJsonLinesFileUnreadableError: If the file cannot be read.
         """
+        self.logger.info("Start listing the audit entries.")
         matches = sorted((entry for entry in await self._all() if self._matches(entry, query)), key=self._moment)
         self.logger.debug("Listed %d audit entries.", len(matches))
         return matches

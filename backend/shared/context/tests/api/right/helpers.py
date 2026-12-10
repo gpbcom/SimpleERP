@@ -19,6 +19,8 @@ from erp_models.context.record_ref import RecordRef
 from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessError
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.ids.user_id import UserId
 
 USER_ID = "user-9b2c"
 COMPANY_ID = "company-7f3a"
@@ -35,12 +37,12 @@ def load_catalog() -> RefusalCatalog:
 
 def a_user(company: str = COMPANY_ID) -> UserContext:
     """Build the user of the requests."""
-    return UserContext(user_id=USER_ID, company_id=CompanyId(value=company))
+    return UserContext(user_id=UserId(value=USER_ID), company_id=CompanyId(value=company))
 
 
 def a_record(company: str = COMPANY_ID, record_type: str = "invoice", record_id: str = "R-1") -> RecordRef:
     """Build a record reference of a company."""
-    return RecordRef(record_type=record_type, company_id=CompanyId(value=company), record_id=record_id)
+    return RecordRef(record_type=record_type, company_id=CompanyId(value=company), record_id=RecordId(value=record_id))
 
 
 def request_headers() -> Dict[str, str]:

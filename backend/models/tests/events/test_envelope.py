@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from typing import Dict
+from typing import Dict, Union
 
 import pytest
 from pydantic import JsonValue, ValidationError
@@ -133,3 +133,30 @@ class TestEventEnvelope:
         )
 
         assert EventEnvelope.model_validate_json(envelope.model_dump_json()) == envelope
+
+    @pytest.mark.parametrize("value", ["E-1", {"value": "E-1"}, RecordId(value="E-1")])
+    def test_the_event_id_is_read_from_a_text_a_mapping_or_an_instance(self, value: Union[JsonValue, RecordId]) -> None:
+        envelope = EventEnvelope.model_validate(
+            {"event_id": value, "event_type": "audit.entry.appended", "company_id": "C-12"}
+        )
+
+        assert isinstance(envelope.event_id, RecordId)
+        assert envelope.event_id == RecordId(value="E-1")
+        assert envelope.company_id == CompanyId(value="C-12")
+
+    def test_the_ids_are_written_as_their_text(self) -> None:
+        envelope = EventEnvelope(
+            event_id=RecordId(value="E-1"), event_type="audit.entry.appended", company_id=CompanyId(value="C-12")
+        )
+        dumped = envelope.model_dump(mode="json")
+
+        assert dumped["event_id"] == "E-1"
+        assert dumped["company_id"] == "C-12"
+
+    def test_an_id_of_another_kind_is_refused(self) -> None:
+        with pytest.raises(SEEventEnvelopeInvalidCompanyId):
+            EventEnvelope.model_validate({"event_type": "audit.entry.appended", "company_id": RecordId(value="C-12")})
+        with pytest.raises(SEEventEnvelopeInvalidEventId):
+            EventEnvelope.model_validate(
+                {"event_id": CompanyId(value="E-1"), "event_type": "audit.entry.appended", "company_id": "C-12"}
+            )
