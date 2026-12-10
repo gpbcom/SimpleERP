@@ -42,7 +42,7 @@ The state lives in the stores beside the services:
 
 P2 builds the thirteen technical capabilities T1 to T13
 ([P2 Platform core](../../specs/00-vision/roadmap/phases/03-p2-platform-core.md),
-[D16](../../specs/06-decisions/foundations/d16-platform-first.md)): ten services are new, and `platform` and
+[D16](../../specs/06-decisions/foundations/d16-platform-first.md)): eleven services are new, and `platform` and
 `devops` already exist.
 
 | Service | State | Capability and epic | P2 tickets |
@@ -58,6 +58,7 @@ P2 builds the thirteen technical capabilities T1 to T13
 | [`legal`](#legal) | 🆕 new | [T11 Legal corpora](../../specs/03-technical/t11-legal-corpora/README.md), E2.11 | 3 |
 | [`notifications`](#notifications) | 🆕 new | [T10 Translations and notifications](../../specs/03-technical/t10-translations-and-notifications/README.md), E2.10 | 3 |
 | [`rag`](#rag) | 🆕 new | [T8 RAG platform](../../specs/03-technical/t08-rag-platform/README.md), E2.8 | 3 |
+| [`planning`](#planning) | 🆕 new | [T4 Plugin runtime](../../specs/03-technical/t04-plugin-runtime/README.md), E2.4; [T13 Maps and geodata](../../specs/03-technical/t13-maps-and-geodata/README.md), E2.13 | 2 |
 | [`devops`](#devops) | ✅ exists | [T2 Identity and access](../../specs/03-technical/t02-identity-and-access/README.md), E2.2 | 1 |
 
 ### <a id="connectors"></a>`connectors`
@@ -115,7 +116,8 @@ Maps, geodata and scheduling, all on the company's own servers.
   travel times; T2.46 areas, outlines, floor plans and the C-18 Plan component.
 - T2.57 map queries within the user's permissions, through `backend/shared/policies`; T2.69 live positions within the
   law, with its device side in `frontend/mobile`.
-- T2.88 the scheduling engine, with `backend/shared/planning` (see [Open questions](#open-questions)).
+- Travel times and distances for the scheduling engine of [`planning`](#planning) (T2.34), and no scheduling rule
+  ([D606](../../specs/06-decisions/technical/d606-a-planning-service-for-planning-calculation-and-scheduling.md)).
 
 ### <a id="ai"></a>`ai`
 
@@ -176,6 +178,17 @@ Search that follows changes and rights.
 - T2.29 the Milvus collections and the indexer; T2.39 hybrid search with rights at query time; T2.63 index rebuilds
   and retrieval quality.
 
+### <a id="planning"></a>`planning`
+
+Planning, calculation and scheduling, the business rules that the shared libraries may not hold
+([D606](../../specs/06-decisions/technical/d606-a-planning-service-for-planning-calculation-and-scheduling.md)).
+
+- T2.71 the planning and calculation workers: plans on a constraint solver run on the durable workflow engine with a
+  time limit, the best plan so far, progress and a Stop button; payroll, tax and surcharge calculations as versioned
+  modules exact to the cent, explained line by line, reading their values from `backend/shared/rules`.
+- T2.88 the scheduling engine: people missing a required attribute excluded, the others ranked by weights, the best
+  proposed with its reasons, the automatic mode, re-planning after a change; travel times come from `maps`.
+
 ### <a id="devops"></a>`devops`
 
 The DevOps agents of F25, built in P1, closed to the hosted edition. In P2, T2.89 makes it take the user, the company
@@ -193,8 +206,7 @@ They hold no business rules and are loaded by the services (`AGENT.md`, "Mono-re
 | `backend/shared/sync` | T2.41 | The server side of the offline sync protocol |
 | `backend/shared/company-context` | T2.12, T2.30 | The company context and the isolation of the copies |
 | `backend/shared/audit` | T2.04 | The audit writing side |
-| `backend/shared/rules` | T2.15, T2.71 | The rules library read by the date of the fact |
-| `backend/shared/planning` | T2.71, T2.88 | The planning workers and the scheduling core |
+| `backend/shared/rules` | T2.15 | The rules library read by the date of the fact |
 | `backend/shared/metering` | T2.18 | The metering of every paid call |
 | `backend/shared/ai-client` | T2.19 | The provider-neutral model client |
 | `backend/shared/vault` | T2.21 | The OpenBao client |
@@ -220,12 +232,11 @@ Each of them follows the same rules: stateless, its state in the stores above, i
 
 ## <a id="open-questions"></a>Open questions
 
-- [Q22](../../specs/07-questions/q22-where-the-planning-and-calculation-workers-run.md): T2.71 and T2.88 put the
-  planning workers, the payroll, tax and surcharge calculations and the scheduling core in `backend/shared/`, which
-  holds no business rules.
+None. [Q22](../../specs/07-questions/q22-where-the-planning-and-calculation-workers-run.md), where the planning and
+calculation workers run, is answered by [D606](../../specs/06-decisions/technical/d606-a-planning-service-for-planning-calculation-and-scheduling.md).
 
 ---
 
 ⬆️ [Architecture](README.md)
 
-Last reviewed: 2026-12-10 (P2 roadmap, D405)
+Last reviewed: 2026-12-10 (P2 roadmap, D405, D606)

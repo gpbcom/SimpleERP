@@ -31,7 +31,7 @@ One file per question. IDs never change. Answered questions keep their ID, and t
 | ❓ | Q19 | [Which LinkedIn search sourcing uses](q19-which-linkedin-search-sourcing-uses.md) | ✅ |
 | ❓ | Q20 | [Which roadmap option orders V1](q20-which-roadmap-option-orders-v1.md) | ✅ |
 | ❓ | Q21 | [A factory feature the product takes up](q21-a-factory-feature-the-product-takes-up.md) | ✅ |
-| ❓ | Q22 | [Where the planning and calculation workers run](q22-where-the-planning-and-calculation-workers-run.md) | 🟡 |
+| ❓ | Q22 | [Where the planning and calculation workers run](q22-where-the-planning-and-calculation-workers-run.md) | ✅ |
 
 ---
 

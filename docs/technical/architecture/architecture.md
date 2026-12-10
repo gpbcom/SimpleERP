@@ -62,6 +62,7 @@ The Claude Code harness is plain Python scripts and hooks in `.claude/` (no pack
   and online shop, support;
 - an AI service (assistant, RAG, models, through the AI gateway of [AI operations](../operations/ai-operations.md));
 - a connectors and scraping worker, a simulation worker, a metering service;
+- a planning service for planning, calculation and scheduling ([D606](../../specs/06-decisions/technical/d606-a-planning-service-for-planning-calculation-and-scheduling.md));
 - plugins in the plugin runtime.
 
 The services of the roadmap, what each one holds and where its state lives are in
