@@ -39,6 +39,9 @@ closed `devops` service has its own PostgreSQL database. Completed the same day 
 Completed the same day by [D597](d597-files-in-the-company-s-s3-bucket.md): the address of a file, its limits, the virus
 scan and the bin, with an S3 server (Garage on the laptop) in every installation.
 
+Revised by [D601](d601-common-storage-lib-and-no-json-in-postgresql.md) on 2026-12-10: no JSON is stored in PostgreSQL, so the custom fields are typed rows, no longer
+JSONB. The rest of this decision stands.
+
 ## Related
 
 - [Storage choices](../../../technical/data/storage.md)

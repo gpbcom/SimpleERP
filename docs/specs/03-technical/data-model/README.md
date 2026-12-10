@@ -45,7 +45,12 @@ activates its module or its sector, so a company holds only the tables it uses.
 ### One home for each thing
 
 - **One entity, one table.** When two pages describe the same thing, one owns the table and the other is `same`.
-- **A list of records is a child table**, never a JSON column: the lines of an invoice, the contacts of a customer.
+- **A list of records is a child table**: the lines of an invoice, the contacts of a customer.
+- **No JSON is stored**, in any column ([D601](../../06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+  The tables of T1.53 and T1.54 still have five such columns, which
+  [T1.57](../../00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57) removes.
+- **The tables are declared once, in `common-storage-lib`**, from T1.57 on, with one adapter each that converts its rows
+  to the model and back.
 - **Inside a schema, a link is a foreign key. Across schemas, it is the id only**, checked through the API of the
   service that owns it. Nothing is copied from another service, except what a document must keep as it was (the
   customer's name and address on an issued invoice).
@@ -73,7 +78,9 @@ Every `record`, `document` and `setting` of a company database has these columns
 | `created_at`, `created_by` | `timestamptz`, `uuid` | When and by whom |
 | `changed_at`, `changed_by` | `timestamptz`, `uuid` | The last change |
 | `version` | `integer` | Goes up at each change: a change made on an old version is refused |
-| `custom` | `jsonb` | The custom fields, where the entity allows them |
+
+The custom fields are not a column: each value is one typed row of `custom_field_value`, in the schema of its record
+([D601](../../06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
 
 A `line` has the key, the company and the position in its parent. An `entry` has the key, the company, and when and by
 whom it was added.
@@ -87,7 +94,8 @@ whom it was added.
 | Moment, day | `timestamptz` in UTC, `date` |
 | Duration, size | An integer with its unit in the name: `delay_days`, `width_px` |
 | Short list of plain values, always read whole | An array |
-| Free-form document | `jsonb`, with a constraint that it is an object |
+| Text in several languages | A translation table: the language, the text |
+| Free-form document | A child table with one typed row per value: its path, its type, its value. Never `json` or `jsonb` |
 | File | Its address, its size and its hash: see [Files](#files) |
 
 A column is never empty unless the entity page says the field is optional. Every database is created in UTF-8 with the
@@ -171,7 +179,7 @@ The targets are 250 users at once and a million documents for a company
 - **A total that a screen shows is kept, not added up**: the stock of an item and the balance of an account change in
   the transaction of each movement.
 - **A wide or rare column is in a table apart** (an image, a long document), so that a list does not read it.
-- **The custom fields people filter on get their index** from the configuration service, one per field.
+- **The custom fields are found through the index of their typed value**: the field, then the value.
 - **Search by words** uses a full-text index of PostgreSQL, in the service that owns the data.
 - **A table is split by month** when it only grows and is expected to pass 50 million rows, or when its retention
   deletes it month by month: then a month is dropped at once. The date is then part of its primary key and of each

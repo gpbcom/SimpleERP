@@ -40,6 +40,8 @@ recommendations on the 44 questions that no page answered, and approved the mode
 
 ## Consequences
 
+- **Completed by [D601](d601-common-storage-lib-and-no-json-in-postgresql.md) on 2026-12-10**: the model has no JSON
+  column.
 - **Completes [D596](d596-one-data-model-enforced-by-the-repositories.md)**: a ticket no longer writes its columns from
   nothing. It starts from the table of the model, and changes the model first when it needs something else.
 - **The DevOps database keeps its own page**, which

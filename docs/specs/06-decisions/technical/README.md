@@ -63,3 +63,4 @@ The decisions of this theme, in number order.
 | 📜 | D597 | [Every file is in the S3 bucket of its company](d597-files-in-the-company-s-s3-bucket.md) | ✅ |
 | 📜 | D598 | [Every table with its columns, keys and indexes](d598-every-table-with-its-columns-keys-and-indexes.md) | ✅ |
 | 📜 | D600 | [One layout for the `api` layer](d600-one-layout-for-the-api-layer.md) | ✅ |
+| 📜 | D601 | [One storage library, `common-storage-lib`, and no JSON in PostgreSQL](d601-common-storage-lib-and-no-json-in-postgresql.md) | ✅ |

@@ -32,8 +32,8 @@ listens to its events.
 
 **Entities.** The entities specified per capability (the `data/` pages of `docs/specs/02-functional/`) map to tables of
 their domain service. Every record carries its id, its company (also guarded by row-level security), its creation and
-change times and authors (for the audit trail, T3), and a JSONB column for custom fields defined by typed field
-definitions (TC-03).
+change times and authors (for the audit trail, T3). Its custom fields, defined by typed field definitions (TC-03), are one
+typed row per value, and no column holds JSON ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
 
 **Legal records (TC-05).** Posted entries, invoices and till data are append-only and hash-chained per company (and per
 till); personal data that may need erasure is kept in separate tables referenced by id, so that erasing it leaves the

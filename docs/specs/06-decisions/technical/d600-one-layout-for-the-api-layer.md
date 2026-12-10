@@ -117,4 +117,5 @@ The rules are applied by [T1.75](../../00-vision/roadmap/phases/02-p1-devops-age
 
 ---
 
-⬅️ [D598 Every table with its columns, keys and indexes](d598-every-table-with-its-columns-keys-and-indexes.md) · ⬆️ [Up](README.md)
+⬅️ [D598 Every table with its columns, keys and indexes](d598-every-table-with-its-columns-keys-and-indexes.md) · ⬆️ [Up](README.md) ·
+➡️ [D601 One storage library, `common-storage-lib`, and no JSON in PostgreSQL](d601-common-storage-lib-and-no-json-in-postgresql.md)
