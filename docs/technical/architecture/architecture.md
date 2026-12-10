@@ -64,6 +64,9 @@ The Claude Code harness is plain Python scripts and hooks in `.claude/` (no pack
 - a connectors and scraping worker, a simulation worker, a metering service;
 - plugins in the plugin runtime.
 
+The services of the roadmap, what each one holds and where its state lives are in
+[The back-end services](services.md).
+
 **Tenancy (TC-01).** One set of services per cluster serves many companies; each company has its own PostgreSQL database
 (D19), object-storage bucket and vector collection; the company context is checked at the gateway, in each service and
 in storage. A dedicated namespace or cluster only for plans that need it (health data, large companies).
