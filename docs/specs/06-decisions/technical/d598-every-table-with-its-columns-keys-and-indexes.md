@@ -59,4 +59,4 @@ recommendations on the 44 questions that no page answered, and approved the mode
 
 ---
 
-⬅️ [D597 Every file is in the S3 bucket of its company](d597-files-in-the-company-s-s3-bucket.md) · ⬆️ [Up](README.md)
+⬅️ [D597 Every file is in the S3 bucket of its company](d597-files-in-the-company-s-s3-bucket.md) · ⬆️ [Up](README.md) · ➡️ [D600 One layout for the `api` layer](d600-one-layout-for-the-api-layer.md)

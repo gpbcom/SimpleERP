@@ -86,6 +86,8 @@ the API. [T2.89](../../00-vision/roadmap/phases/03-p2-platform-core.md#t2-89) ap
 - [I-T05-01 API gateway](../../03-technical/t05-api-and-webhooks/interfaces/i-t05-01-api-gateway.md) and
   [I-T02-01 OpenID Connect and OAuth 2](../../03-technical/t02-identity-and-access/interfaces/i-t02-01-openid-connect-and-oauth-2.md)
 - [P2 Platform core](../../00-vision/roadmap/phases/03-p2-platform-core.md), epic E2.2
+- [D600 One layout for the `api` layer](d600-one-layout-for-the-api-layer.md): moves `RoleGuard` to
+  `erp_devops/api/middlewares/role.py`.
 
 ---
 

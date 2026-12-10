@@ -528,7 +528,8 @@
     "T1.40",
     "T1.46",
     "T1.47",
-    "T1.53"
+    "T1.53",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -548,7 +549,8 @@
   "T1.31": {
    "deps": [
     "T1.28",
-    "T1.53"
+    "T1.53",
+    "T1.75"
    ],
    "external": [],
    "area": "backend/devops, frontend/devops",
@@ -760,7 +762,7 @@
   },
   "T1.55": {
    "deps": [
-    "T1.53"
+    "T1.75"
    ],
    "external": [],
    "area": "backend/devops, backend/models, docs",
@@ -772,6 +774,14 @@
    ],
    "external": [],
    "area": "backend/devops, backend/models, infra/compose, infra/helm, docs",
+   "size": "M"
+  },
+  "T1.75": {
+   "deps": [
+    "T1.53"
+   ],
+   "external": [],
+   "area": "backend/devops, backend/platform, backend/shared/context, backend/shared/logging, tests/conventions, docs, AGENT.md",
    "size": "M"
   },
   "T2.01": {
