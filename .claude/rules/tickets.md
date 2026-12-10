@@ -109,3 +109,6 @@ change; `.claude/rules/enforcement.json` names each rule's enforcers (TKT-22).
   harness's Python follows every rule of `AGENT.md`: classes in `erp_harness` and `erp_ci`, command files that only
   run a `HarnessCommand`, no module docstring and a docstring on every definition; `tests/conventions/` judges every
   file but the backlog of `pyproject.toml`, and the backlog too for the docstrings.
+- <a id="tkt-34"></a>[**TKT-34**](../../docs/harness/rules/tkt-34.md) **Everything runs locally with Docker Compose.**
+  What a ticket delivers also runs with the one Compose file, `infra/compose/compose.yaml`, whose profiles switch the
+  configuration (D595).

@@ -86,6 +86,7 @@ happened, so that each problem is closed once and never met twice
 | [L-84](#l-84) | 2026-12-09 | the CI agent routes set no effort level, and no run report said which one ran | 🟢 Closed |
 | [L-85](#l-85) | 2026-12-09 | tickets.py approve printed nothing right after a plan was written | 🟢 Closed |
 | [L-86](#l-86) | 2026-12-09 | a ticket planned again showed as approved, and the watch ended during its planning | 🟢 Closed |
+| [L-87](#l-87) | 2026-12-10 | A service's image was never started outside its tests | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -981,3 +982,15 @@ happened, so that each problem is closed once and never met twice
   end, then approve the new plan.
 - **Test:** `tests/harness/tickets/group/test_live_plan_runs.py`
 - **Rule:** [TKT-16](../../.claude/rules/tickets.md#tkt-16)
+
+### <a id="l-87"></a>L-87: A service's image was never started outside its tests
+
+- **Status:** 🟢 Closed
+- **Seen:** The owner's code review of T1.52
+- **What happened:** The devops image answered 500 to every write: its user could not create /app/data. Its chart was
+  the only way to run it.
+- **Cause:** No rule asked for a Compose stack, and no test or check started the image, so nothing ran it from T1.06 on.
+- **Fix:** D595: what a ticket delivers also runs with the one Compose file. check_plan.py refuses a plan that changes
+  an image or a chart without its Compose side, or the reason it needs none.
+- **Test:** `tests/harness/check_plan/test_check_plan_compose.py`
+- **Rule:** [TKT-34](../../.claude/rules/tickets.md#tkt-34)
