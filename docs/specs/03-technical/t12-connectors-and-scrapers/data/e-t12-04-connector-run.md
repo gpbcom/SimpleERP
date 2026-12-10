@@ -22,7 +22,10 @@ One execution of a connector action (REQ-T12-10).
 
 ## Relations
 
-See T12's architecture.
+Its table is [`connectors.connector_run`](../../data-model/tables/connectors.md#connectorsconnector_run).
+
+- **Refers to:**
+  [E-F24-09 Connector action](../../../02-functional/f24-integrations-hub/data/e-f24-09-connector-action.md) (optional)
 
 ## Lifecycle
 

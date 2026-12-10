@@ -17,14 +17,23 @@ Each step's state.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`onboarding.onboarding_progress`](../../../03-technical/data-model/tables/onboarding.md#onboardingonboarding_progress).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional),
+  [E-F21-18 Module guide](e-f21-18-module-guide.md) (optional)
+- **Referred to by:** [E-F21-20 Cutover plan](e-f21-20-cutover-plan.md),
+  [E-F21-19 Expert session](e-f21-19-expert-session.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Done : UC-F21-11
-  [*] --> Closed : BR-F21-06
+  state "To do" as ToDo
+  [*] --> ToDo : UC-F21-11
+  ToDo --> Done : UC-F21-11
+  ToDo --> Closed : BR-F21-06
+  Done --> Closed : BR-F21-06
 ```
 
 ## Indexes and search

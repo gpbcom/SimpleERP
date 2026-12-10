@@ -19,6 +19,9 @@ A campaign's budget and spend per channel.
 
 ## Relations
 
+Its table is
+[`marketing.campaign_budget`](../../../03-technical/data-model/tables/marketing.md#marketingcampaign_budget).
+
 Belongs to a Campaign (E-F5-05); spend may link supplier bills (F8).
 
 ## Lifecycle

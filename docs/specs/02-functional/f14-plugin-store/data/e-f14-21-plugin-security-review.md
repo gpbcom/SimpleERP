@@ -40,6 +40,9 @@ outside calls, the secrets check and the decision are what
 
 ## Relations
 
+Its table is
+[`store.plugin_security_review`](../../../03-technical/data-model/tables/store.md#storeplugin_security_review).
+
 ```mermaid
 erDiagram
   PLUGIN_VERSION ||--o{ PLUGIN_SECURITY_REVIEW : reviewed_by

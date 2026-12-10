@@ -36,6 +36,8 @@ their label).
 
 ## Relations
 
+It has no table: GitHub issue.
+
 ```mermaid
 erDiagram
   AGENT_PULL_REQUEST ||--o| SPECS_FEATURE : approved_into

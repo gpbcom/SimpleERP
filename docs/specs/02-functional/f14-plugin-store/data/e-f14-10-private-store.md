@@ -17,7 +17,11 @@ An IT provider's store.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.private_store`](../../../03-technical/data-model/tables/store.md#storeprivate_store).
+
+- **Refers to:** [E-F1-01 Company](../../f01-administration/data/e-f01-01-company.md) (optional),
+  [E-F14-01 Store listing](e-f14-01-store-listing.md) (optional)
+- **Lists it holds:** client, plugin
 
 ## Lifecycle
 

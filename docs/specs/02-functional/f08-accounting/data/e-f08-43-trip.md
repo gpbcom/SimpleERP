@@ -27,6 +27,8 @@ A business trip: its purpose, legs, cost, policy check and approval
 
 ## Relations
 
+Its table is [`accounting.trip`](../../../03-technical/data-model/tables/accounting.md#accountingtrip).
+
 ```mermaid
 erDiagram
   TRIP }o--|| EMPLOYEE : taken_by

@@ -28,6 +28,8 @@ The owner of a quantity of an item in a location, when it is not only the compan
 
 ## Relations
 
+Its table is [`stock.stock_owner`](../../../03-technical/data-model/tables/stock.md#stockstock_owner).
+
 ```mermaid
 erDiagram
   STOCK_OWNER }o--|| ITEM : concerns

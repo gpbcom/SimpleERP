@@ -23,6 +23,8 @@ A location of a company: the head office or another site (D32, D36).
 
 ## Relations
 
+Its table is [`platform.company_site`](../../../03-technical/data-model/tables/platform.md#platformcompany_site).
+
 See [E-F1-01 Company](e-f01-01-company.md#relations).
 
 ## Lifecycle

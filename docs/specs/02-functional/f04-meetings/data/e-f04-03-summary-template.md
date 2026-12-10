@@ -19,6 +19,9 @@ The sections of a summary for a meeting kind (D224).
 
 ## Relations
 
+Its table is
+[`meetings.summary_template`](../../../03-technical/data-model/tables/meetings.md#meetingssummary_template).
+
 Used by meetings of its kind; part of configuration packs (UC-F2-11).
 
 ## Lifecycle

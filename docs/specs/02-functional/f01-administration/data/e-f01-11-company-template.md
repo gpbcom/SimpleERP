@@ -19,6 +19,9 @@ One of the provider's companies used as a model for new clients (D88).
 
 ## Relations
 
+Its table is
+[`platform.company_template`](../../../03-technical/data-model/tables/platform.md#platformcompany_template).
+
 A template is a company of the provider marked as template.
 
 ## Lifecycle

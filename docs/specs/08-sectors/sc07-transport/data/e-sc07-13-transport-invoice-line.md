@@ -18,7 +18,10 @@ A billed item.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`sales.transport_invoice_line`](../../../03-technical/data-model/tables/sales.md#salestransport_invoice_line).
+
+- **Refers to:** [E-SC07-01 Transport order](e-sc07-01-transport-order.md)
 
 ## Lifecycle
 

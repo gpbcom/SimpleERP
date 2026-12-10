@@ -18,7 +18,9 @@ A search for conflicts.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.conflict_check`](../../../03-technical/data-model/tables/sc11.md#sc11conflict_check).
+
+- **Refers to:** [E-SC11-05 Matter](e-sc11-05-matter.md)
 
 ## Lifecycle
 

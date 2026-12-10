@@ -22,6 +22,9 @@ An announcement of planned maintenance with its window and effect.
 
 ## Relations
 
+Its table is
+[`support_assistant.maintenance_notice`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantmaintenance_notice).
+
 ```mermaid
 erDiagram
   MAINTENANCE_NOTICE }o--o{ COMPANY : concerns

@@ -21,6 +21,9 @@ A subcontractor or freelancer on a project with scope, price and documents.
 
 ## Relations
 
+Its table is
+[`projects.subcontractor_assignment`](../../../03-technical/data-model/tables/projects.md#projectssubcontractor_assignment).
+
 On a Project (E-F9-18); invoices matched in F7.
 
 ## Lifecycle

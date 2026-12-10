@@ -19,6 +19,9 @@ A year's sustainability figures with their sources.
 
 ## Relations
 
+Its table is
+[`accounting.sustainability_report`](../../../03-technical/data-model/tables/accounting.md#accountingsustainability_report).
+
 Reads Emission factors (E-F7-20), bills and HR records.
 
 ## Lifecycle

@@ -26,6 +26,9 @@ request, the roadmap item is what everyone sees of an accepted ticket.
 
 ## Relations
 
+Its table is `devops.roadmap_item`, which the ticket that builds it adds to
+[the DevOps database](../../../03-technical/data-model/devops-database.md).
+
 ```mermaid
 erDiagram
   ROADMAP_ITEM }o--|| USER_TICKET : from

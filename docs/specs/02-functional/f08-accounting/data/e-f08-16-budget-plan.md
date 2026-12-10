@@ -18,7 +18,11 @@ A budget plan or forecast scenario.
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.budget_plan`](../../../03-technical/data-model/tables/accounting.md#accountingbudget_plan).
+
+- **Lists it holds:** driver
+- **Referred to by:** [E-F9-49 Position](../../f09-hr-and-projects/data/e-f09-49-position.md),
+  [E-F23-15 Budget contribution](../../f23-what-if-simulation/data/e-f23-15-budget-contribution.md)
 
 ## Lifecycle
 

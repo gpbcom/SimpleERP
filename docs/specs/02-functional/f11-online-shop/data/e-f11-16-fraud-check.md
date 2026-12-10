@@ -21,6 +21,8 @@ An order's fraud score, signals and decision.
 
 ## Relations
 
+Its table is [`shop.fraud_check`](../../../03-technical/data-model/tables/shop.md#shopfraud_check).
+
 On a Checkout (E-F11-05).
 
 ## Lifecycle

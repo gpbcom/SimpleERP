@@ -19,7 +19,10 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`identity.single_sign_on_setting`](../../data-model/tables/identity.md#identitysingle_sign_on_setting).
+
+- **Refers to:** [E-F1-06 Role](../../../02-functional/f01-administration/data/e-f01-06-role.md),
+  [E-F1-02 Company site](../../../02-functional/f01-administration/data/e-f01-02-company-site.md)
 
 ## Lifecycle
 

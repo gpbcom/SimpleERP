@@ -35,6 +35,9 @@ blocks the checklist and is listed (error flow 1e), and the external accountant 
 
 ## Relations
 
+Its table is
+[`accounting.closing_checklist`](../../../03-technical/data-model/tables/accounting.md#accountingclosing_checklist).
+
 ```mermaid
 erDiagram
   CLOSING_CHECKLIST }o--|| FISCAL_PERIOD : closes

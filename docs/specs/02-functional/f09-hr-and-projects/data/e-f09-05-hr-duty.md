@@ -20,7 +20,9 @@ A legal HR duty and its due date.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.hr_duty`](../../../03-technical/data-model/tables/hr.md#hrhr_duty).
+
+- **Refers to:** [E-F9-01 Employee record](e-f09-01-employee-record.md) (optional)
 
 ## Lifecycle
 

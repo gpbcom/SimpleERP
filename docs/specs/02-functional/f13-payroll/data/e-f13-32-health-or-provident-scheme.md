@@ -28,6 +28,9 @@ of its own and no longer a name written on each membership. An employee joins it
 
 ## Relations
 
+Its table is
+[`payroll.health_or_provident_scheme`](../../../03-technical/data-model/tables/payroll.md#payrollhealth_or_provident_scheme).
+
 ```mermaid
 erDiagram
   PAYROLL_ESTABLISHMENT ||--o{ HEALTH_OR_PROVIDENT_SCHEME : offers

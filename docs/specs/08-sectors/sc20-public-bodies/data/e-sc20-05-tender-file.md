@@ -30,6 +30,8 @@ is the buyer's side of the tender a builder follows
 
 ## Relations
 
+Its table is [`sc20.tender_file`](../../../03-technical/data-model/tables/sc20.md#sc20tender_file).
+
 ```mermaid
 erDiagram
   TENDER_FILE ||--o{ BID : "receives"

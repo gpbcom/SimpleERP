@@ -19,7 +19,9 @@ A field filled by the AI.
 
 ## Relations
 
-As its use cases.
+Its table is [`ai.ai_field`](../../../03-technical/data-model/tables/ai.md#aiai_field).
+
+- **Refers to:** [E-F2-05 Record type](../../f02-no-code-configuration/data/e-f02-05-record-type.md)
 
 ## Lifecycle
 

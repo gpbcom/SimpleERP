@@ -20,6 +20,9 @@ A provision on an invoice at risk.
 
 ## Relations
 
+Its table is
+[`accounting.doubtful_debt_provision`](../../../03-technical/data-model/tables/accounting.md#accountingdoubtful_debt_provision).
+
 On one Invoice; posted as Journal entries.
 
 ## Lifecycle

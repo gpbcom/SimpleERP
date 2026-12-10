@@ -19,7 +19,13 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`plugins.module`](../../data-model/tables/plugins.md#pluginsmodule).
+
+- **Referred to by:** [E-F25-16 Roadmap item](../../../02-functional/f25-devops-agents/data/e-f25-16-roadmap-item.md),
+  [E-T06-01 Tool](../../t06-mcp-and-a2a-gateway/data/e-t06-01-tool.md),
+  [E-F21-20 Cutover plan](../../../02-functional/f21-onboarding-and-modules/data/e-f21-20-cutover-plan.md),
+  [E-F21-05 Module dependency](../../../02-functional/f21-onboarding-and-modules/data/e-f21-05-module-dependency.md),
+  [E-SC09-13 Certified module](../../../08-sectors/sc09-health-practices/data/e-sc09-13-certified-module.md)
 
 ## Lifecycle
 

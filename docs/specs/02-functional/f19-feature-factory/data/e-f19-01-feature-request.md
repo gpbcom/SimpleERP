@@ -17,7 +17,17 @@ A need described to the chatbot.
 
 ## Relations
 
-As its use cases.
+Its table is [`factory.feature_request`](../../../03-technical/data-model/tables/factory.md#factoryfeature_request).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
+- **Referred to by:** [E-F24-16 Connector request](../../f24-integrations-hub/data/e-f24-16-connector-request.md),
+  [E-F19-17 Catalogue change](e-f19-17-catalogue-change.md),
+  [E-F19-11 Delivery commitment](e-f19-11-delivery-commitment.md),
+  [E-F19-07 Feature promotion](e-f19-07-feature-promotion.md),
+  [E-F19-02 Feature specification](e-f19-02-feature-specification.md),
+  [E-F19-03 Feature subscription](e-f19-03-feature-subscription.md),
+  [E-F19-10 Feature withdrawal](e-f19-10-feature-withdrawal.md), [E-F19-18 Funding pledge](e-f19-18-funding-pledge.md),
+  [E-F19-04 Generated plugin version](e-f19-04-generated-plugin-version.md)
 
 ## Lifecycle
 

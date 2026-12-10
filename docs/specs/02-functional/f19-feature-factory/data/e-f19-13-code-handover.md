@@ -21,6 +21,8 @@ The source of a generated feature made available to its customer, with its licen
 
 ## Relations
 
+Its table is [`factory.code_handover`](../../../03-technical/data-model/tables/factory.md#factorycode_handover).
+
 ```mermaid
 erDiagram
   GENERATED_PLUGIN_VERSION ||--o{ CODE_HANDOVER : handed_over_as

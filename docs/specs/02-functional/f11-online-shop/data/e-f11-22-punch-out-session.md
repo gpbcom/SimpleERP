@@ -20,6 +20,8 @@ A buyer's session from their purchasing system.
 
 ## Relations
 
+Its table is [`shop.punchout_session`](../../../03-technical/data-model/tables/shop.md#shoppunchout_session).
+
 Returns a cart; the order comes back as an F6 order.
 
 ## Lifecycle

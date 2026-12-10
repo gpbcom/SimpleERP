@@ -23,6 +23,9 @@ choice to be paid or to invest.
 
 ## Relations
 
+Its table is
+[`payroll.profit_sharing_year`](../../../03-technical/data-model/tables/payroll.md#payrollprofit_sharing_year).
+
 ```mermaid
 erDiagram
   PROFIT_SHARING_YEAR ||--o{ PAYSLIP_LINE : pays

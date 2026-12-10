@@ -20,6 +20,8 @@ A user's rating of one answer (D186).
 
 ## Relations
 
+Its table is [`ai.answer_feedback`](../../../03-technical/data-model/tables/ai.md#aianswer_feedback).
+
 About one [assistant answer](e-f03-02-assistant-answer.md); may concern a [knowledge item](e-f03-09-knowledge-item.md).
 
 ## Lifecycle

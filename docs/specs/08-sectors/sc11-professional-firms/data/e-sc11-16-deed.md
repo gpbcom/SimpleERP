@@ -30,6 +30,8 @@ leads to, with the funds held for it ([E-SC11-08 Trust movement](e-sc11-08-trust
 
 ## Relations
 
+Its table is [`sc11.deed`](../../../03-technical/data-model/tables/sc11.md#sc11deed).
+
 ```mermaid
 erDiagram
   DEED }o--|| MATTER : of

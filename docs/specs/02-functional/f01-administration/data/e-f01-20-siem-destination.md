@@ -20,6 +20,8 @@ Where the audit trail is streamed: the company's security tool.
 
 ## Relations
 
+Its table is [`audit.siem_destination`](../../../03-technical/data-model/tables/audit.md#auditsiem_destination).
+
 One per company; reads the audit trail (T3).
 
 ## Lifecycle

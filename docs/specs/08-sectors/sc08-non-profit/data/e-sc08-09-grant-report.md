@@ -18,7 +18,9 @@ A report to a funder.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.grant_report`](../../../03-technical/data-model/tables/sc08.md#sc08grant_report).
+
+- **Refers to:** [E-F8-18 Grant](../../../02-functional/f08-accounting/data/e-f08-18-grant.md)
 
 ## Lifecycle
 

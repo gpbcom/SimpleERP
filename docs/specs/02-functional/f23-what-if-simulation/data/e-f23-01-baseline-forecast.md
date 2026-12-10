@@ -17,7 +17,10 @@ The current forecast.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.baseline_forecast`](../../../03-technical/data-model/tables/simulation.md#simulationbaseline_forecast).
+
+It refers to no other entity.
 
 ## Lifecycle
 

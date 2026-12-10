@@ -29,6 +29,8 @@ the configured product ([E-SC05-03 Configuration rule](e-sc05-03-configuration-r
 
 ## Relations
 
+Its table is [`sc05.proof`](../../../03-technical/data-model/tables/sc05.md#sc05proof).
+
 ```mermaid
 erDiagram
   PROOF }o--|| ORDER_LINE : is for

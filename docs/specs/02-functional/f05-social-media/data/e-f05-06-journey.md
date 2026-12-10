@@ -18,7 +18,11 @@ A marketing automation journey.
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.journey`](../../../03-technical/data-model/tables/marketing.md#marketingjourney).
+
+- **Refers to:** [E-F5-09 Contact segment](e-f05-09-contact-segment.md) (optional),
+  [E-F5-19 Trigger event](e-f05-19-trigger-event.md) (optional)
+- **Lists it holds:** step
 
 ## Lifecycle
 

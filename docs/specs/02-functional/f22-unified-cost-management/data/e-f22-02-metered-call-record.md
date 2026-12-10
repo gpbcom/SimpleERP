@@ -17,7 +17,11 @@ One metered paid call.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.metered_call`](../../../03-technical/data-model/tables/billing.md#billingmetered_call).
+
+- **Refers to:** [E-F22-04 Paid provider](e-f22-04-paid-provider.md),
+  [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md), [E-F22-19 Credit pack](e-f22-19-credit-pack.md)
+  (optional)
 
 ## Lifecycle
 

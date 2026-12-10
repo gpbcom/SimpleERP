@@ -30,6 +30,8 @@ clause; the revision it produces is a line of the progress bill ([E-SC01-06 Prog
 
 ## Relations
 
+Its table is [`sc01.revision_formula`](../../../03-technical/data-model/tables/sc01.md#sc01revision_formula).
+
 ```mermaid
 erDiagram
   REVISION_FORMULA ||--o{ PROGRESS_BILL : "revises"

@@ -26,6 +26,8 @@ One translated text of a screen in one language, with its review state and the p
 
 ## Relations
 
+Its table is [`config.translation_entry`](../../../03-technical/data-model/tables/config.md#configtranslation_entry).
+
 ```mermaid
 erDiagram
   LANGUAGE_PACK ||--o{ TRANSLATION_ENTRY : holds

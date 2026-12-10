@@ -27,6 +27,8 @@ the project alone: its tasks are [E-F9-58 Project task](e-f09-58-project-task.md
 
 ## Relations
 
+Its table is [`projects.project`](../../../03-technical/data-model/tables/projects.md#projectsproject).
+
 ```mermaid
 erDiagram
   PROJECT ||--|{ PROJECT_STEP : "has"

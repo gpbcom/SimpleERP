@@ -31,6 +31,8 @@ identity and the sales; the consent itself is recorded in the shared consent rec
 
 ## Relations
 
+Its table is [`sc17.client_file`](../../../03-technical/data-model/tables/sc17.md#sc17client_file).
+
 ```mermaid
 erDiagram
   CLIENT_FILE ||--|| CUSTOMER : about

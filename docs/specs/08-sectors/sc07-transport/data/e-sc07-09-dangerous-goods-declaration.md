@@ -17,13 +17,17 @@ Dangerous goods in a load.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`sc07.dangerous_goods_declaration`](../../../03-technical/data-model/tables/sc07.md#sc07dangerous_goods_declaration).
+
+- **Refers to:** [E-SC07-01 Transport order](e-sc07-01-transport-order.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : BR-SC07-09
+  [*] --> Draft : BR-SC07-09
+  Draft --> Issued : the load is checked, BR-SC07-09
 ```
 
 ## Indexes and search

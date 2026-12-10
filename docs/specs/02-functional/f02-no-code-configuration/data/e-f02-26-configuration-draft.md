@@ -38,6 +38,9 @@ and [BR-F2-22](../business-rules/br-f02-22-a-change-that-breaks-something-is-not
 
 ## Relations
 
+Its table is
+[`config.configuration_draft`](../../../03-technical/data-model/tables/config.md#configconfiguration_draft).
+
 Changes configuration items such as [custom fields](e-f02-01-custom-field.md) and
 [statuses and transitions](e-f02-02-status-and-transition.md); may come from a
 [configuration pack](e-f02-11-configuration-pack.md); once published it becomes a

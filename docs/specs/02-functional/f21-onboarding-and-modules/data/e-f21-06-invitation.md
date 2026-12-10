@@ -20,6 +20,8 @@ As
 
 ## Relations
 
+Its table is [`identity.invitation`](../../../03-technical/data-model/tables/identity.md#identityinvitation).
+
 As [E-F1-04](../../f01-administration/data/e-f01-04-invitation.md).
 
 ## Lifecycle

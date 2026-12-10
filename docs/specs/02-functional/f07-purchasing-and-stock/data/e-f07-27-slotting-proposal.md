@@ -26,6 +26,8 @@ A proposal to move an item to a better storage location, with its reason and exp
 
 ## Relations
 
+Its table is [`stock.slotting_proposal`](../../../03-technical/data-model/tables/stock.md#stockslotting_proposal).
+
 ```mermaid
 erDiagram
   SLOTTING_PROPOSAL }o--|| ITEM : "moves"

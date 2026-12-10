@@ -31,6 +31,8 @@ employment.
 
 ## Relations
 
+Its table is [`sc08.integration_pathway`](../../../03-technical/data-model/tables/sc08.md#sc08integration_pathway).
+
 ```mermaid
 erDiagram
   INTEGRATION_PATHWAY ||--|| EMPLOYEE_RECORD : follows

@@ -27,6 +27,8 @@ Money received or refunded.
 
 ## Relations
 
+Its table is [`sales.customer_payment`](../../../03-technical/data-model/tables/sales.md#salescustomer_payment).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD ||--o{ CUSTOMER_PAYMENT : pays

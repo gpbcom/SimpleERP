@@ -22,7 +22,12 @@ A warning shown on an action (BR-F15-07).
 
 ## Relations
 
-Used by UC-F15-01.
+Its table is [`legal.legal_warning`](../../../03-technical/data-model/tables/legal.md#legallegal_warning).
+
+- **Refers to:** [E-T11-02 Country rule](../../../03-technical/t11-legal-corpora/data/e-t11-02-country-rule.md),
+  [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional),
+  [E-F15-11 Warning trigger](e-f15-11-warning-trigger.md) (optional)
+- **Lists it holds:** shown to
 
 ## Lifecycle
 

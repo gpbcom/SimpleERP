@@ -21,6 +21,8 @@ Money paid to an employee before the pay date out of the pay already earned, rec
 
 ## Relations
 
+Its table is [`payroll.pay_advance`](../../../03-technical/data-model/tables/payroll.md#payrollpay_advance).
+
 ```mermaid
 erDiagram
   EMPLOYEE_PAY_PROFILE ||--o{ PAY_ADVANCE : asks

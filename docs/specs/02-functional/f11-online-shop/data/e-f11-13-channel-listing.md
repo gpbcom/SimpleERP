@@ -19,7 +19,10 @@ A product listed on a marketplace or shop platform.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.channel_listing`](../../../03-technical/data-model/tables/shop.md#shopchannel_listing).
+
+- **Refers to:** [E-T12-01 Connector](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-01-connector.md),
+  [E-F11-03 Online product](e-f11-03-online-product.md)
 
 ## Lifecycle
 

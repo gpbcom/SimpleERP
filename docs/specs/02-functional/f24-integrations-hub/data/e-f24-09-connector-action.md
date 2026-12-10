@@ -17,7 +17,12 @@ An action exposed as an AI assistant tool.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`connectors.connector_action`](../../../03-technical/data-model/tables/connectors.md#connectorsconnector_action).
+
+- **Referred to by:**
+  [E-T12-04 Connector run](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-04-connector-run.md),
+  [E-F16-02 Intent](../../f16-customer-support-agents/data/e-f16-02-intent.md)
 
 ## Lifecycle
 

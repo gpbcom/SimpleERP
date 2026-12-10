@@ -27,6 +27,8 @@ A client company using SimpleERP, with its own database (D19).
 
 ## Relations
 
+Its table is [`platform.company`](../../../03-technical/data-model/tables/platform.md#platformcompany).
+
 ```mermaid
 erDiagram
   COMPANY ||--|{ SITE : has

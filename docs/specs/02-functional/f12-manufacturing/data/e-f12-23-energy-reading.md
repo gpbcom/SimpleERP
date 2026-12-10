@@ -20,6 +20,9 @@ Energy used by a work centre in a period and its allocation.
 
 ## Relations
 
+Its table is
+[`manufacturing.energy_reading`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingenergy_reading).
+
 Allocated to Work orders.
 
 ## Lifecycle

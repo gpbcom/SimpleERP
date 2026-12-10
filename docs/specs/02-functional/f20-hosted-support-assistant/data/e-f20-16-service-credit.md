@@ -21,6 +21,9 @@ A credit for a month whose targets were missed.
 
 ## Relations
 
+Its table is
+[`support_assistant.service_credit`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantservice_credit).
+
 ```mermaid
 erDiagram
   COMPANY ||--o{ SERVICE_CREDIT : receives

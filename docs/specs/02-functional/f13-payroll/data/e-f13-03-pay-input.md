@@ -17,7 +17,9 @@ A time, leave or expense input.
 
 ## Relations
 
-As its use cases.
+Its table is [`payroll.pay_input`](../../../03-technical/data-model/tables/payroll.md#payrollpay_input).
+
+- **Refers to:** [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md)
 
 ## Lifecycle
 

@@ -21,6 +21,8 @@ As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Relations
 
+Its table is [`shop.web_page`](../../../03-technical/data-model/tables/shop.md#shopweb_page).
+
 As [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md).
 
 ## Lifecycle

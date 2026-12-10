@@ -18,7 +18,9 @@ The F12 setup of a production type.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.production_setup`](../../../03-technical/data-model/tables/sc05.md#sc05production_setup).
+
+- **Refers to:** [E-F1-02 Company site](../../../02-functional/f01-administration/data/e-f01-02-company-site.md)
 
 ## Lifecycle
 

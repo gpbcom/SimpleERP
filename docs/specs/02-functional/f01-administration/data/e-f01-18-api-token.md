@@ -21,6 +21,8 @@ A token of a service account or a user, with scopes and an end date.
 
 ## Relations
 
+Its table is [`identity.api_token`](../../../03-technical/data-model/tables/identity.md#identityapi_token).
+
 One service account has several tokens.
 
 ## Lifecycle

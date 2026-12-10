@@ -18,7 +18,13 @@ An employee's pay elements.
 
 ## Relations
 
-As its use cases.
+Its table is [`payroll.pay_profile`](../../../03-technical/data-model/tables/payroll.md#payrollpay_profile).
+
+- **Refers to:** [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md)
+- **Referred to by:** [E-F13-26 Employee benefit](e-f13-26-employee-benefit.md),
+  [E-F13-19 Garnishment](e-f13-19-garnishment.md), [E-F13-22 Leave pay valuation](e-f13-22-leave-pay-valuation.md),
+  [E-F13-20 Pay advance](e-f13-20-pay-advance.md), [E-F13-17 Scheme membership](e-f13-17-scheme-membership.md),
+  [E-F13-18 Special pay regime](e-f13-18-special-pay-regime.md)
 
 ## Lifecycle
 

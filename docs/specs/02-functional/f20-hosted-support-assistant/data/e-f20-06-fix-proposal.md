@@ -17,7 +17,11 @@ A proposed fix and its approval.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.fix_proposal`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantfix_proposal).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md),
+  [E-F20-01 Support request](e-f20-01-support-request.md)
 
 ## Lifecycle
 

@@ -36,6 +36,8 @@ hour before or on demand, the recurring meeting's agenda),
 
 ## Relations
 
+Its table is [`meetings.prep_brief`](../../../03-technical/data-model/tables/meetings.md#meetingsprep_brief).
+
 Kept with one [meeting](e-f04-01-meeting.md) and its linked records; lists its [action items](e-f04-04-action-item.md)
 and, for a recurring meeting, its [agenda](e-f04-22-meeting-agenda.md); the participants' times are compared on their
 [employee calendars](e-f04-26-employee-calendar.md). Each reader's brief holds only what they may see

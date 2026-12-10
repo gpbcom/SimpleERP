@@ -41,6 +41,8 @@ days late, last step, next). The sequence itself is the reminder profile of the
 
 ## Relations
 
+Its table is [`sales.payment_reminder`](../../../03-technical/data-model/tables/sales.md#salespayment_reminder).
+
 ```mermaid
 erDiagram
   INVOICE ||--o{ PAYMENT_REMINDER : reminded_by

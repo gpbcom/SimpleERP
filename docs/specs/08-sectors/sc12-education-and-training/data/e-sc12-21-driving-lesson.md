@@ -29,6 +29,8 @@ instructor's authorisation, and it counts towards the hours the exam needs.
 
 ## Relations
 
+Its table is [`sc12.driving_lesson`](../../../03-technical/data-model/tables/sc12.md#sc12driving_lesson).
+
 ```mermaid
 erDiagram
   DRIVING_LESSON }o--|| TRAINER_PROFILE : given by

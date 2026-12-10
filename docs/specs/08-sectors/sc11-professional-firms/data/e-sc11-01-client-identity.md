@@ -18,7 +18,13 @@ A client's identity and risk.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.client_identity`](../../../03-technical/data-model/tables/sc11.md#sc11client_identity).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
+- **Lists it holds:** document
+- **Referred to by:** [E-SC11-02 Beneficial owner](e-sc11-02-beneficial-owner.md), [E-SC11-16 Deed](e-sc11-16-deed.md),
+  [E-SC11-18 Service act](e-sc11-18-service-act.md)
 
 ## Lifecycle
 

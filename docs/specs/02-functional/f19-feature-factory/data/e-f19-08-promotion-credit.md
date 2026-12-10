@@ -17,7 +17,9 @@ The monthly 50 % credit.
 
 ## Relations
 
-As its use cases.
+Its table is [`factory.promotion_credit`](../../../03-technical/data-model/tables/factory.md#factorypromotion_credit).
+
+- **Refers to:** [E-F19-07 Feature promotion](e-f19-07-feature-promotion.md) (optional)
 
 ## Lifecycle
 

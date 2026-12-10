@@ -21,7 +21,16 @@ What a product is made of.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.bill_of_materials`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingbill_of_materials).
+
+- **Refers to:** [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F2-01 Custom field](../../f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional)
+- **Lists it holds:** line
+- **Referred to by:** [E-F12-30 CAD document](e-f12-30-cad-document.md),
+  [E-F12-11 Engineering change](e-f12-11-engineering-change.md), [E-F12-19 FMEA line](e-f12-19-fmea-line.md),
+  [E-F12-04 Manufacturing order](e-f12-04-manufacturing-order.md),
+  [E-SC05-04 Engineered design](../../../08-sectors/sc05-manufacturing/data/e-sc05-04-engineered-design.md)
 
 ## Lifecycle
 

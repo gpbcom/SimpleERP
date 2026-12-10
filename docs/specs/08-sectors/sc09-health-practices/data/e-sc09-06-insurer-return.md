@@ -18,7 +18,11 @@ A payment or rejection from an insurer.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.insurer_return`](../../../03-technical/data-model/tables/sc09.md#sc09insurer_return).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-SC09-05 Care sheet](e-sc09-05-care-sheet.md)
 
 ## Lifecycle
 
@@ -27,6 +31,8 @@ stateDiagram-v2
   [*] --> Matched : UC-SC09-07
   [*] --> Reconciled : UC-SC09-07
 ```
+
+No column holds this state: a return is matched by `care_sheet_id`, and `result` says how it ended.
 
 ## Indexes and search
 

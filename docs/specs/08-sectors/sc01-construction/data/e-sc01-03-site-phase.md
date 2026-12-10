@@ -19,7 +19,15 @@ A planned phase of a site.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc01.site_phase`](../../../03-technical/data-model/tables/sc01.md#sc01site_phase).
+
+- **Refers to:** [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md),
+  [E-F2-18 Resource booking](../../../02-functional/f02-no-code-configuration/data/e-f02-18-resource-booking.md)
+  (optional), [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
+  (optional),
+  [E-F9-27 Subcontractor assignment](../../../02-functional/f09-hr-and-projects/data/e-f09-27-subcontractor-assignment.md)
+  (optional)
+- **Lists it holds:** crew, equipment, subcontractor
 
 ## Lifecycle
 

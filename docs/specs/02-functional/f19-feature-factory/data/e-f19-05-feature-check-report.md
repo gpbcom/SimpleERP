@@ -17,7 +17,10 @@ Automatic check results.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`factory.feature_check_report`](../../../03-technical/data-model/tables/factory.md#factoryfeature_check_report).
+
+- **Refers to:** [E-F19-04 Generated plugin version](e-f19-04-generated-plugin-version.md)
 
 ## Lifecycle
 

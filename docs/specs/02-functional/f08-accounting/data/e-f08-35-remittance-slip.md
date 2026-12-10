@@ -27,6 +27,9 @@ A remittance slip: a group of cheques or LCR given to one bank account, with the
 
 ## Relations
 
+Its table is
+[`accounting.remittance_slip`](../../../03-technical/data-model/tables/accounting.md#accountingremittance_slip).
+
 ```mermaid
 erDiagram
   REMITTANCE_SLIP ||--o{ CUSTOMER_PAYMENT : groups

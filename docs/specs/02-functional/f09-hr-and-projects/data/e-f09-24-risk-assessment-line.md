@@ -21,6 +21,8 @@ A risk of a work unit with its rating and prevention actions.
 
 ## Relations
 
+Its table is [`hr.risk_assessment_line`](../../../03-technical/data-model/tables/hr.md#hrrisk_assessment_line).
+
 One line of the company's single risk assessment document (DUERP), which lists every work unit in one document and is
 versioned as a whole (Code du travail R4121-1,
 [CR-FR-076](../../../10-country-packs/france/labour/cr-fr-076-occupational-risk-assessment.md)); linked to Work

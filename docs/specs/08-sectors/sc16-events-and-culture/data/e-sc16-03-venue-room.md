@@ -22,7 +22,9 @@ declaration of its delivery and installation, without which no ticket is sold
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.venue_room`](../../../03-technical/data-model/tables/sc16.md#sc16venue_room).
+
+- **Referred to by:** [E-SC16-14 Safety file](e-sc16-14-safety-file.md), [E-SC16-20 Screening](e-sc16-20-screening.md)
 
 ## Lifecycle
 

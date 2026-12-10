@@ -17,7 +17,9 @@ A provider's prices and their dates.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.provider_price`](../../../03-technical/data-model/tables/billing.md#billingprovider_price).
+
+- **Refers to:** [E-F22-04 Paid provider](e-f22-04-paid-provider.md)
 
 ## Lifecycle
 

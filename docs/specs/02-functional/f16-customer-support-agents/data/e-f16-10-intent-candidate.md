@@ -21,6 +21,8 @@ A group of past requests the discovery found alike, proposed as a new intent.
 
 ## Relations
 
+Its table is [`support.intent_candidate`](../../../03-technical/data-model/tables/support.md#supportintent_candidate).
+
 ```mermaid
 erDiagram
   INTENT_CANDIDATE |o--o| INTENT : becomes

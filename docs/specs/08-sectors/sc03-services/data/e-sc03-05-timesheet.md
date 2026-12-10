@@ -19,7 +19,11 @@ A week of time.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc03.timesheet`](../../../03-technical/data-model/tables/sc03.md#sc03timesheet).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-SC03-02 Statement of work](e-sc03-02-statement-of-work.md) (optional)
+- **Lists it holds:** line
 
 ## Lifecycle
 

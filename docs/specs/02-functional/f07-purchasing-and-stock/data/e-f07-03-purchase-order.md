@@ -32,6 +32,9 @@ A purchase order in purchasing and stock.
 
 ## Relations
 
+Its table is
+[`purchasing.purchase_order`](../../../03-technical/data-model/tables/purchasing.md#purchasingpurchase_order).
+
 ```mermaid
 erDiagram
   PURCHASE_ORDER }o--|| SUPPLIER_RECORD : placed_with

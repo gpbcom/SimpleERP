@@ -21,6 +21,8 @@ A pre-order with its date and payment, or a back-in-stock reservation.
 
 ## Relations
 
+Its table is [`shop.preorder`](../../../03-technical/data-model/tables/shop.md#shoppreorder).
+
 Becomes a Checkout or an order.
 
 ## Lifecycle

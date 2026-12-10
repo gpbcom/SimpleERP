@@ -17,7 +17,9 @@ An import and its checks.
 
 ## Relations
 
-As its use cases.
+Its table is [`onboarding.import_job`](../../../03-technical/data-model/tables/onboarding.md#onboardingimport_job).
+
+- **Refers to:** [E-F21-14 Migration source](e-f21-14-migration-source.md) (optional)
 
 ## Lifecycle
 

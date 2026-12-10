@@ -31,6 +31,8 @@ A home or lot sold off-plan: its programme, price, buyer, deed and schedule of c
 
 ## Relations
 
+Its table is [`sc01.off_plan_lot`](../../../03-technical/data-model/tables/sc01.md#sc01off_plan_lot).
+
 ```mermaid
 erDiagram
   OFF_PLAN_LOT }o--|| CONSTRUCTION_SITE : "belongs to"

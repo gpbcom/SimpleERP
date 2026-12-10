@@ -30,6 +30,8 @@ package: this one is a recurring pledge that follows a subscription
 
 ## Relations
 
+Its table is [`sc14.sponsorship`](../../../03-technical/data-model/tables/sc14.md#sc14sponsorship).
+
 ```mermaid
 erDiagram
   SPONSORSHIP }o--|| CUSTOMER : is pledged by

@@ -27,6 +27,8 @@ A solvency report on a customer: provider, score, recommended limit and validity
 
 ## Relations
 
+Its table is [`sales.solvency_report`](../../../03-technical/data-model/tables/sales.md#salessolvency_report).
+
 ```mermaid
 erDiagram
   CUSTOMER ||--o{ SOLVENCY_REPORT : has

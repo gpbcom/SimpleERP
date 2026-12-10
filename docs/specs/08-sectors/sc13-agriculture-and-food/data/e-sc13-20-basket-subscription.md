@@ -32,6 +32,8 @@ The baskets follow the harvest, so the weeks, absences and swaps stay here.
 
 ## Relations
 
+Its table is [`sc13.basket_subscription`](../../../03-technical/data-model/tables/sc13.md#sc13basket_subscription).
+
 ```mermaid
 erDiagram
   BASKET_SUBSCRIPTION }o--|| CUSTOMER : is held by

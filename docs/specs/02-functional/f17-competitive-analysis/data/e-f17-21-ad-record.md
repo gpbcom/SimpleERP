@@ -31,6 +31,8 @@ article or post.
 
 ## Relations
 
+Its table is [`competition.ad_record`](../../../03-technical/data-model/tables/competition.md#competitionad_record).
+
 ```mermaid
 erDiagram
   AD_RECORD }o--|| COMPETITOR : belongs_to

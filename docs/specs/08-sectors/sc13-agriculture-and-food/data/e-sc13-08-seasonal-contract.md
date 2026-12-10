@@ -17,7 +17,10 @@ A seasonal worker's contract.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.employment_contract`](../../../03-technical/data-model/tables/hr.md#hremployment_contract).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
+  (optional)
 
 ## Lifecycle
 

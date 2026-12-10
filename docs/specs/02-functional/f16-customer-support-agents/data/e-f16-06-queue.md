@@ -20,6 +20,8 @@ A list of requests for people, with the rule that assigns them.
 
 ## Relations
 
+Its table is [`support.queue`](../../../03-technical/data-model/tables/support.md#supportqueue).
+
 ```mermaid
 erDiagram
   QUEUE ||--o{ CUSTOMER_REQUEST : holds

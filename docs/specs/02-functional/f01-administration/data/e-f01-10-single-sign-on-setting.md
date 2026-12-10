@@ -23,6 +23,9 @@ How a company's users sign in through its identity provider (D85 to D87).
 
 ## Relations
 
+Its table is
+[`identity.single_sign_on_setting`](../../../03-technical/data-model/tables/identity.md#identitysingle_sign_on_setting).
+
 One per company.
 
 ## Lifecycle

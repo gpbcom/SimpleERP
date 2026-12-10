@@ -40,6 +40,8 @@ here. The consent per channel lives in [E-F5-10](e-f05-10-consent-and-suppressio
 
 ## Relations
 
+Its table is [`marketing.contact`](../../../03-technical/data-model/tables/marketing.md#marketingcontact).
+
 ```mermaid
 erDiagram
   CONTACT }o--o| CUSTOMER_RECORD : works_for

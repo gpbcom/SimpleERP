@@ -21,7 +21,9 @@ A company account on a network (UC-F5-07).
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.social_account`](../../../03-technical/data-model/tables/marketing.md#marketingsocial_account).
+
+- **Referred to by:** [E-F5-03 Automatic post rule](e-f05-03-automatic-post-rule.md), [E-F5-01 Post](e-f05-01-post.md)
 
 ## Lifecycle
 

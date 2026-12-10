@@ -23,6 +23,8 @@ renames, adds and orders, and each step counts as open or as done so that report
 
 ## Relations
 
+Its table is [`projects.project_step`](../../../03-technical/data-model/tables/projects.md#projectsproject_step).
+
 ```mermaid
 erDiagram
   PROJECT ||--|{ PROJECT_STEP : "has"

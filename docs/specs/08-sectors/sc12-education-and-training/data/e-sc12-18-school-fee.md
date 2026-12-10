@@ -17,7 +17,9 @@ A fee or instalment.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.school_fee`](../../../03-technical/data-model/tables/sc12.md#sc12school_fee).
+
+- **Refers to:** [E-SC12-14 Student](e-sc12-14-student.md)
 
 ## Lifecycle
 

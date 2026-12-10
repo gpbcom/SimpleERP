@@ -19,7 +19,11 @@ A request for time off.
 
 ## Relations
 
-As its use cases, and:
+Its table is [`hr.time_off_request`](../../../03-technical/data-model/tables/hr.md#hrtime_off_request).
+
+- **Refers to:** [E-F9-53 Time-off type](e-f09-53-time-off-type.md),
+  [E-F9-01 Employee record](e-f09-01-employee-record.md) (optional)
+- **Referred to by:** [E-F13-22 Leave pay valuation](../../f13-payroll/data/e-f13-22-leave-pay-valuation.md)
 
 - [E-F9-53 Time-off type](e-f09-53-time-off-type.md): the list value this record uses; a hidden value stays on the
   records that already use it

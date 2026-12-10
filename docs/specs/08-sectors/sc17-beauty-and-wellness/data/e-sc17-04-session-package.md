@@ -30,6 +30,8 @@ differs by counting sessions of one service
 
 ## Relations
 
+Its table is [`sc17.session_package`](../../../03-technical/data-model/tables/sc17.md#sc17session_package).
+
 ```mermaid
 erDiagram
   SESSION_PACKAGE }o--|| CUSTOMER : bought by

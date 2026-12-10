@@ -19,7 +19,13 @@ A residential lease.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.lease`](../../../03-technical/data-model/tables/sc10.md#sc10lease).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-SC10-02 Property listing](e-sc10-02-property-listing.md)
+- **Referred to by:** [E-SC10-10 Charge settlement](e-sc10-10-charge-settlement.md),
+  [E-SC10-08 Deposit](e-sc10-08-deposit.md), [E-SC10-09 Rent call](e-sc10-09-rent-call.md)
 
 ## Lifecycle
 

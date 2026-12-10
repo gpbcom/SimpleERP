@@ -27,6 +27,8 @@ link ([D524](../../../06-decisions/f05-social-media/d524-benchmark-gaps-f05-soci
 
 ## Relations
 
+Its table is [`marketing.marketing_card`](../../../03-technical/data-model/tables/marketing.md#marketingmarketing_card).
+
 ```mermaid
 erDiagram
   MARKETING_CARD }o--|| BRAND_ASSET : uses

@@ -25,6 +25,8 @@ The locations of [E-F7-07](e-f07-07-location.md) belong to one warehouse, the st
 
 ## Relations
 
+Its table is [`stock.warehouse`](../../../03-technical/data-model/tables/stock.md#stockwarehouse).
+
 ```mermaid
 erDiagram
   WAREHOUSE ||--o{ LOCATION : holds

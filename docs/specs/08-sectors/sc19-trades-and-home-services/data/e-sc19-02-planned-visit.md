@@ -28,6 +28,8 @@ the round does not know and joins a round only once confirmed.
 
 ## Relations
 
+Its table is [`sc19.planned_visit`](../../../03-technical/data-model/tables/sc19.md#sc19planned_visit).
+
 ```mermaid
 erDiagram
   PLANNED_VISIT }o--|| MAINTENANCE_CONTRACT : "belongs to"

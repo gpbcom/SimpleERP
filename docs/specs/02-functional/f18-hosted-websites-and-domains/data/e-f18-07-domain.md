@@ -17,7 +17,9 @@ A domain held or connected.
 
 ## Relations
 
-As its use cases.
+Its table is [`websites.domain`](../../../03-technical/data-model/tables/websites.md#websitesdomain).
+
+- **Referred to by:** [E-F18-15 Mailbox](e-f18-15-mailbox.md), [E-F18-09 TLS certificate](e-f18-09-tls-certificate.md)
 
 ## Lifecycle
 

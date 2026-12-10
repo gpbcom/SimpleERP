@@ -20,6 +20,8 @@ A sign that a request or customer may be abusing refunds, attached to the reques
 
 ## Relations
 
+Its table is [`support.fraud_signal`](../../../03-technical/data-model/tables/support.md#supportfraud_signal).
+
 ```mermaid
 erDiagram
   CUSTOMER_REQUEST ||--o{ FRAUD_SIGNAL : raises
@@ -35,6 +37,8 @@ stateDiagram-v2
   Cleared --> [*] : UC-F16-15
   Confirmed --> [*] : UC-F16-15
 ```
+
+No column holds this state: it is read from `decision`, which is empty until a person decides.
 
 ## Indexes and search
 

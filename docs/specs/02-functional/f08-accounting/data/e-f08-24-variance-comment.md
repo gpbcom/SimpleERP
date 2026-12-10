@@ -20,6 +20,9 @@ A comment explaining an account's variance for a month.
 
 ## Relations
 
+Its table is
+[`accounting.variance_comment`](../../../03-technical/data-model/tables/accounting.md#accountingvariance_comment).
+
 Per Account and Fiscal period.
 
 ## Lifecycle

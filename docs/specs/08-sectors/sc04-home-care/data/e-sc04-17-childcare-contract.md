@@ -31,6 +31,8 @@ visit is a visit ([E-SC04-04 Visit](e-sc04-04-visit.md)).
 
 ## Relations
 
+Its table is [`sc04.childcare_contract`](../../../03-technical/data-model/tables/sc04.md#sc04childcare_contract).
+
 ```mermaid
 erDiagram
   CHILDCARE_CONTRACT }o--|| CARE_RECIPIENT : looks after

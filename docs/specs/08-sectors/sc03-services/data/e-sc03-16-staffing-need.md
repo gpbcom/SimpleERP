@@ -38,6 +38,8 @@ engineer, Acme"; the needs show on [S-SC03-03 Staffing](../screens/02-staff-and-
 
 ## Relations
 
+Its table is [`sc03.staffing_need`](../../../03-technical/data-model/tables/sc03.md#sc03staffing_need).
+
 ```mermaid
 erDiagram
   STAFFING_NEED }o--|| ENGAGEMENT : needed by

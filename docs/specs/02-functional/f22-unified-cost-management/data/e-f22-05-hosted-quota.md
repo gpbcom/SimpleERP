@@ -28,6 +28,8 @@ calls, the scraped pages and the GB of files stored
 
 ## Relations
 
+Its table is [`billing.hosted_quota`](../../../03-technical/data-model/tables/billing.md#billinghosted_quota).
+
 ```mermaid
 erDiagram
   COMPANY ||--o{ HOSTED_QUOTA : has

@@ -29,6 +29,9 @@ connection of that company, not an entry of the catalogue unless it passes the c
 
 ## Relations
 
+Its table is
+[`connectors.connector_draft`](../../../03-technical/data-model/tables/connectors.md#connectorsconnector_draft).
+
 ```mermaid
 erDiagram
   CONNECTOR_DRAFT }o--o| CONNECTOR : not_in_catalogue

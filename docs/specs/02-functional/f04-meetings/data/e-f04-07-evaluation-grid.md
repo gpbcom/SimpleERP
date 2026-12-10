@@ -22,6 +22,8 @@ An interview's criteria, scores and match score (D234, BR-F4-21).
 
 ## Relations
 
+Its table is [`meetings.evaluation_grid`](../../../03-technical/data-model/tables/meetings.md#meetingsevaluation_grid).
+
 Belongs to its meeting or owner.
 
 ## Lifecycle

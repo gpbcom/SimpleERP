@@ -26,6 +26,8 @@ job ([E-F24-06 Sync job](e-f24-06-sync-job.md)): the firm sync is the standing a
 
 ## Relations
 
+Its table is [`integrations.firm_sync`](../../../03-technical/data-model/tables/integrations.md#integrationsfirm_sync).
+
 ```mermaid
 erDiagram
   FIRM_SYNC ||--o{ SYNC_JOB : runs

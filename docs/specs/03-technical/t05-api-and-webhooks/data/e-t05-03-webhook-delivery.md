@@ -19,7 +19,10 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`gateway.webhook_delivery`](../../data-model/tables/gateway.md#gatewaywebhook_delivery).
+
+- **Refers to:**
+  [E-F24-13 Webhook subscription](../../../02-functional/f24-integrations-hub/data/e-f24-13-webhook-subscription.md)
 
 ## Lifecycle
 

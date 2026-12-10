@@ -18,7 +18,11 @@ A deal brought by a partner; its commission is a line of the shared commissions
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.partner_deal`](../../../03-technical/data-model/tables/sc14.md#sc14partner_deal).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-F6-23 Partner](../../../02-functional/f06-customers-and-sales/data/e-f06-23-partner.md)
 
 ## Lifecycle
 

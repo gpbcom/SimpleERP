@@ -21,6 +21,9 @@ The written report sent to customers after an incident.
 
 ## Relations
 
+Its table is
+[`support_assistant.incident_report`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantincident_report).
+
 ```mermaid
 erDiagram
   INCIDENT ||--o| INCIDENT_REPORT : reported_by

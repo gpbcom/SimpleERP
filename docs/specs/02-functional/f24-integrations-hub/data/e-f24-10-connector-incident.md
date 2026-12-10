@@ -17,7 +17,10 @@ An outside API change or failure.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`connectors.connector_incident`](../../../03-technical/data-model/tables/connectors.md#connectorsconnector_incident).
+
+- **Refers to:** [E-T12-01 Connector](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-01-connector.md)
 
 ## Lifecycle
 

@@ -17,7 +17,11 @@ A customer's IT asset under contract.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.managed_asset`](../../../03-technical/data-model/tables/sc14.md#sc14managed_asset).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-F6-07 Subscription contract](../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md)
 
 ## Lifecycle
 

@@ -20,6 +20,9 @@ A dated review of users' rights by their managers, with one line per right.
 
 ## Relations
 
+Its table is
+[`admin.access_review_campaign`](../../../03-technical/data-model/tables/admin.md#adminaccess_review_campaign).
+
 Lines refer to Users and Roles; reviewers are their managers.
 
 ## Lifecycle

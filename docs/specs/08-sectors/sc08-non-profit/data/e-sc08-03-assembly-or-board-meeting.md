@@ -19,7 +19,10 @@ A meeting and its decisions.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.assembly_meeting`](../../../03-technical/data-model/tables/sc08.md#sc08assembly_meeting).
+
+- **Refers to:** [E-SC08-01 Member](e-sc08-01-member.md) (optional)
+- **Lists it holds:** attendance, minute, vote
 
 ## Lifecycle
 

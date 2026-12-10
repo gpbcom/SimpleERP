@@ -22,6 +22,8 @@ The support a paid plan includes and the publisher's measured record.
 
 ## Relations
 
+Its table is [`store.support_terms`](../../../03-technical/data-model/tables/store.md#storesupport_terms).
+
 ```mermaid
 erDiagram
   PLAN ||--|| SUPPORT_TERMS : states
@@ -36,6 +38,8 @@ stateDiagram-v2
   Published --> Changed : new terms, buyers told, UC-F14-27
   Changed --> Published : UC-F14-27
 ```
+
+No column holds this state: changed terms replace the former ones, and the audit trail keeps both.
 
 ## Indexes and search
 

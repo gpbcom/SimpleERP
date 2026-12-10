@@ -22,6 +22,8 @@ A kind of record: core, from a plugin, or created in F2 (D94, D111).
 
 ## Relations
 
+Its table is [`config.record_type`](../../../03-technical/data-model/tables/config.md#configrecord_type).
+
 A record type has custom fields (E-F2-01), statuses (E-F2-02), layouts (E-F2-03) and list views (E-F2-04).
 
 ## Lifecycle

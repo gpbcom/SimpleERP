@@ -17,7 +17,19 @@ A bar or shop till at the event.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.point_of_sale`](../../../03-technical/data-model/tables/pos.md#pospoint_of_sale).
+
+- **Refers to:**
+  [E-F6-08 Sales price list](../../../02-functional/f06-customers-and-sales/data/e-f06-08-sales-price-list.md)
+  (optional), [E-F7-30 Item category](../../../02-functional/f07-purchasing-and-stock/data/e-f07-30-item-category.md)
+  (optional)
+- **Lists it holds:** category, pricelist
+- **Referred to by:**
+  [E-F10-03 Point of sale order](../../../02-functional/f10-point-of-sale/data/e-f10-03-point-of-sale-order.md),
+  [E-F10-21 Table QR code](../../../02-functional/f10-point-of-sale/data/e-f10-21-table-qr-code.md),
+  [E-F10-22 Takeaway order](../../../02-functional/f10-point-of-sale/data/e-f10-22-takeaway-order.md),
+  [E-F10-02 Till session](../../../02-functional/f10-point-of-sale/data/e-f10-02-till-session.md),
+  [E-SC17-01 Cabin](../../sc17-beauty-and-wellness/data/e-sc17-01-cabin.md)
 
 ## Lifecycle
 

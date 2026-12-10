@@ -26,6 +26,8 @@ One electronic label on a shelf: its product, position, the price it shows and w
 
 ## Relations
 
+Its table is [`pos.shelf_label`](../../../03-technical/data-model/tables/pos.md#posshelf_label).
+
 ```mermaid
 erDiagram
   SHELF_LABEL }o--o| ITEM : "shows the price of"

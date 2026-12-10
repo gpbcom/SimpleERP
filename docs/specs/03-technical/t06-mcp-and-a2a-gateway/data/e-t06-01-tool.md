@@ -19,7 +19,12 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`gateway.tool`](../../data-model/tables/gateway.md#gatewaytool).
+
+- **Refers to:** [E-T04-01 Module](../../t04-plugin-runtime/data/e-t04-01-module.md)
+- **Referred to by:**
+  [E-F1-08 Agent connection](../../../02-functional/f01-administration/data/e-f01-08-agent-connection.md),
+  [E-T06-04 Tool call record](e-t06-04-tool-call-record.md)
 
 ## Lifecycle
 

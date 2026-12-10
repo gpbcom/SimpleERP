@@ -17,7 +17,9 @@ A provider invoice against metered costs.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.invoice_match`](../../../03-technical/data-model/tables/billing.md#billinginvoice_match).
+
+- **Refers to:** [E-F7-05 Supplier invoice](../../f07-purchasing-and-stock/data/e-f07-05-supplier-invoice.md)
 
 ## Lifecycle
 

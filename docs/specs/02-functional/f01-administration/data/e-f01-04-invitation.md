@@ -41,6 +41,8 @@ it holds waits for the owner's confirmation.
 
 ## Relations
 
+Its table is [`identity.invitation`](../../../03-technical/data-model/tables/identity.md#identityinvitation).
+
 An accepted invitation creates one User.
 
 ## Lifecycle

@@ -19,7 +19,10 @@ A journal of entries.
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.journal`](../../../03-technical/data-model/tables/accounting.md#accountingjournal).
+
+- **Referred to by:** [E-F8-44 Bank account](e-f08-44-bank-account.md),
+  [E-F8-39 Entry template](e-f08-39-entry-template.md), [E-F8-03 Journal entry](e-f08-03-journal-entry.md)
 
 ## Lifecycle
 

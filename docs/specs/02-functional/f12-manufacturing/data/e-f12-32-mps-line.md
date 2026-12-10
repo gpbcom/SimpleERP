@@ -28,6 +28,8 @@ its quantities from the plan line of the same product and period
 
 ## Relations
 
+Its table is [`manufacturing.mps_line`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingmps_line).
+
 ```mermaid
 erDiagram
   MPS_LINE }o--|| ITEM : "plans"

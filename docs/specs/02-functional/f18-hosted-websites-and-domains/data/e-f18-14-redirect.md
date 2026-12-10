@@ -20,6 +20,8 @@ As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Relations
 
+Its table is [`shop.redirect`](../../../03-technical/data-model/tables/shop.md#shopredirect).
+
 As [E-F11-31 Redirect](../../f11-online-shop/data/e-f11-31-redirect.md).
 
 ## Lifecycle

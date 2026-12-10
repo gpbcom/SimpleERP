@@ -27,6 +27,8 @@ is the act voted and the dates that make it enforceable.
 
 ## Relations
 
+Its table is [`sc20.deliberation`](../../../03-technical/data-model/tables/sc20.md#sc20deliberation).
+
 ```mermaid
 erDiagram
   DELIBERATION ||--o| COUNCIL_DECISION : is published as

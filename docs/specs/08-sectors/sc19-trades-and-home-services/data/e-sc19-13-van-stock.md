@@ -30,6 +30,8 @@ load, and it is counted at each reload, not at each round.
 
 ## Relations
 
+Its table is [`sc19.van_stock`](../../../03-technical/data-model/tables/sc19.md#sc19van_stock).
+
 ```mermaid
 erDiagram
   VAN_STOCK }o--|| LOCATION : is held in

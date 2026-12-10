@@ -26,6 +26,8 @@ A course taken online, with its modules, price, assessment and the results of it
 
 ## Relations
 
+Its table is [`hr.online_course`](../../../03-technical/data-model/tables/hr.md#hronline_course).
+
 ```mermaid
 erDiagram
   ONLINE_COURSE ||--o{ ENROLMENT : "has"

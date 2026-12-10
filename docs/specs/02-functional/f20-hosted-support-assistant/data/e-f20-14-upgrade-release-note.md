@@ -21,6 +21,9 @@ The plain-words notes of an upgrade, by capability and role.
 
 ## Relations
 
+Its table is
+[`support_assistant.release_note`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantrelease_note).
+
 ```mermaid
 erDiagram
   RELEASE_NOTE }o--o{ COMPANY : shown_to

@@ -22,6 +22,8 @@ What a user asked the ERP to do that it cannot do yet (D168).
 
 ## Relations
 
+Its table is [`ai.configuration_request`](../../../03-technical/data-model/tables/ai.md#aiconfiguration_request).
+
 Links to the configuration change that answered it (F2).
 
 ## Lifecycle

@@ -44,6 +44,8 @@ Two details:
 
 ## Relations
 
+Its table is [`support.work_request`](../../../03-technical/data-model/tables/support.md#supportwork_request).
+
 ```mermaid
 erDiagram
   CUSTOMER ||--o{ WORK_REQUEST : asks

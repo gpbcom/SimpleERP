@@ -30,6 +30,8 @@ terms, and its shop is a store of the network ([E-SC02-01 Store](e-sc02-01-store
 
 ## Relations
 
+Its table is [`sc02.franchisee`](../../../03-technical/data-model/tables/sc02.md#sc02franchisee).
+
 ```mermaid
 erDiagram
   FRANCHISEE ||--o| STORE : runs

@@ -35,6 +35,8 @@ commit of the branch it describes.
 
 ## Relations
 
+It has no table: written by the workflows of the CI, beside the run.
+
 ```mermaid
 erDiagram
   RUN_CHECKPOINT ||--|| AGENT_RUN : saves

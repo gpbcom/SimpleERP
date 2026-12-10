@@ -42,6 +42,8 @@ An offer to a customer, versioned, accepted or signed.
 
 ## Relations
 
+Its table is [`sales.quote`](../../../03-technical/data-model/tables/sales.md#salesquote).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD ||--o{ QUOTE : receives

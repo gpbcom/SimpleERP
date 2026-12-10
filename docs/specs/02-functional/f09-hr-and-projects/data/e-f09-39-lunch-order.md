@@ -36,6 +36,8 @@ name.
 
 ## Relations
 
+Its table is [`hr.lunch_order`](../../../03-technical/data-model/tables/hr.md#hrlunch_order).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ LUNCH_ORDER : "places"

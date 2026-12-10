@@ -22,6 +22,9 @@ What makes a record type bookable: hours, slots, capacity, buffer and booking ru
 
 ## Relations
 
+Its table is
+[`config.bookable_resource_setting`](../../../03-technical/data-model/tables/config.md#configbookable_resource_setting).
+
 One per bookable Record type; its records are the resources; Bookings point to them.
 
 ## Lifecycle

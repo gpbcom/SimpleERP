@@ -24,6 +24,8 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
+Its table is [`platform.company_store`](../../data-model/tables/platform.md#platformcompany_store).
+
 One per [E-T01-01 Company](e-t01-01-company.md). No two companies share a database, a bucket or a vector collection. A
 copied or restored company gets its own bucket, and the addresses of its files are rewritten in the same operation.
 

@@ -17,14 +17,18 @@ A rider requirement.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.rider_item`](../../../03-technical/data-model/tables/sc16.md#sc16rider_item).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Checked : UC-SC16-03
-  Checked --> Done : BR-SC16-07
+  state "To do" as ToDo
+  [*] --> ToDo : the rider is turned into tasks, BR-SC16-07
+  ToDo --> Done : UC-SC16-03
+  Done --> Checked : checked before the show, BR-SC16-07
 ```
 
 ## Indexes and search

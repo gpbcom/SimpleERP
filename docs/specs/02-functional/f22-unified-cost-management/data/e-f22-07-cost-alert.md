@@ -17,7 +17,9 @@ A warning, stop or anomaly.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.cost_alert`](../../../03-technical/data-model/tables/billing.md#billingcost_alert).
+
+- **Refers to:** [E-F22-06 Cost budget](e-f22-06-cost-budget.md)
 
 ## Lifecycle
 

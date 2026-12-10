@@ -28,6 +28,8 @@ the mode kiosk ([UC-F9-10](../use-cases/03-time/uc-f09-10-record-attendance-and-
 
 ## Relations
 
+Its table is [`hr.attendance_kiosk`](../../../03-technical/data-model/tables/hr.md#hrattendance_kiosk).
+
 ```mermaid
 erDiagram
   COMPANY_SITE ||--o{ ATTENDANCE_KIOSK : "has"

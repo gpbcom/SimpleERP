@@ -21,6 +21,8 @@ A commission earned or reversed on an invoice for a rep.
 
 ## Relations
 
+Its table is [`sales.commission_line`](../../../03-technical/data-model/tables/sales.md#salescommission_line).
+
 From a Commission plan; approved statements become pay inputs (F13).
 
 ## Lifecycle

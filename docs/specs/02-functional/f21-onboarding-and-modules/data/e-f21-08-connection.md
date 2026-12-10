@@ -20,6 +20,9 @@ As
 
 ## Relations
 
+Its table is
+[`integrations.tool_connection`](../../../03-technical/data-model/tables/integrations.md#integrationstool_connection).
+
 As [E-F24-02](../../f24-integrations-hub/data/e-f24-02-tool-connection.md).
 
 ## Lifecycle

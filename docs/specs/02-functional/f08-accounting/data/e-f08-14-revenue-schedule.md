@@ -30,7 +30,11 @@ here ([D516](../../../06-decisions/foundations/d516-naming-rules-and-the-seven-c
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.revenue_schedule`](../../../03-technical/data-model/tables/accounting.md#accountingrevenue_schedule).
+
+- **Refers to:** [E-F6-07 Subscription contract](../../f06-customers-and-sales/data/e-f06-07-subscription-contract.md)
+- **Lists it holds:** obligation
 
 ## Lifecycle
 

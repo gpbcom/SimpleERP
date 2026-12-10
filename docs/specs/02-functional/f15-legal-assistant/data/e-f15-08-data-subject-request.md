@@ -22,6 +22,8 @@ A person's request for access to or erasure of their personal data, with the ide
 
 ## Relations
 
+Its table is [`legal.data_subject_request`](../../../03-technical/data-model/tables/legal.md#legaldata_subject_request).
+
 ```mermaid
 erDiagram
   DATA_SUBJECT_REQUEST }o--o{ RECORD_TYPE : covers

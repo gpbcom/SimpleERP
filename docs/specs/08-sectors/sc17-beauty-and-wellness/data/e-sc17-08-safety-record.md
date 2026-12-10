@@ -30,6 +30,8 @@ information and the recall that purchasing and stock do not hold
 
 ## Relations
 
+Its table is [`sc17.safety_record`](../../../03-technical/data-model/tables/sc17.md#sc17safety_record).
+
 ```mermaid
 erDiagram
   SAFETY_RECORD }o--|| ITEM : about

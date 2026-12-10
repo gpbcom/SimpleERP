@@ -31,6 +31,8 @@ One date of a tour at one venue, with its contract terms, its figures and its se
 
 ## Relations
 
+Its table is [`sc16.tour_date`](../../../03-technical/data-model/tables/sc16.md#sc16tour_date).
+
 ```mermaid
 erDiagram
   TOUR_DATE }o--|| SHOW : is played in

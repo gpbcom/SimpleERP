@@ -23,7 +23,11 @@ multi-payer invoicing,
 
 ## Relations
 
-As its use cases.
+Its table is [`sc04.care_funding`](../../../03-technical/data-model/tables/sc04.md#sc04care_funding).
+
+- **Refers to:**
+  [E-F6-14 Funder agreement](../../../02-functional/f06-customers-and-sales/data/e-f06-14-funder-agreement.md),
+  [E-SC04-01 Care recipient](e-sc04-01-care-recipient.md)
 
 ## Lifecycle
 

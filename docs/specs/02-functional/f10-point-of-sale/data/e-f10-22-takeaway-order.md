@@ -26,6 +26,8 @@ An order placed online to be collected at a pickup slot, from its placing to its
 
 ## Relations
 
+Its table is [`pos.takeaway_order`](../../../03-technical/data-model/tables/pos.md#postakeaway_order).
+
 ```mermaid
 erDiagram
   TAKEAWAY_ORDER }o--|| POINT_OF_SALE : "is collected at"

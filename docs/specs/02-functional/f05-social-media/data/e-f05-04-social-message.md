@@ -21,7 +21,11 @@ A comment, mention or message in the inbox (BR-F5-05).
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.social_message`](../../../03-technical/data-model/tables/marketing.md#marketingsocial_message).
+
+- **Refers to:** [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional)
+- **Referred to by:** [E-F5-24 Brand mention](e-f05-24-brand-mention.md),
+  [E-F6-20 Lead](../../f06-customers-and-sales/data/e-f06-20-lead.md)
 
 ## Lifecycle
 

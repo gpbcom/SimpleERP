@@ -20,13 +20,18 @@ The month-end value of open orders.
 
 ## Relations
 
+Its table is
+[`manufacturing.wip_valuation`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingwip_valuation).
+
 Values Manufacturing orders; posts to F8.
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-F12-27
+  [*] --> Draft : the open orders are valued, UC-F12-27
+  Draft --> Posted : the entries are posted, UC-F12-27
+  Posted --> Reversed : reversed the next month, UC-F12-27
 ```
 
 Computed, posted, reversed.

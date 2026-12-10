@@ -34,6 +34,8 @@ rule mock-up ({job.title}, {job.city}, {job.link}).
 
 ## Relations
 
+Its table is [`marketing.trigger_event`](../../../03-technical/data-model/tables/marketing.md#marketingtrigger_event).
+
 ```mermaid
 erDiagram
   AUTOMATIC_POST_RULE }o--|| TRIGGER_EVENT : starts_on

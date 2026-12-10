@@ -37,6 +37,9 @@ next date of each check stay on the equipment, and an overdue check is flagged
 
 ## Relations
 
+Its table is
+[`manufacturing.safety_register`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingsafety_register).
+
 ```mermaid
 erDiagram
   SAFETY_REGISTER }o--o| COMPANY_SITE : "is kept for"

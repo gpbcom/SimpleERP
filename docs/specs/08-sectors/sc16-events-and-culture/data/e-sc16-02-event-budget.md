@@ -17,7 +17,9 @@ Budget and actuals.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.event_budget`](../../../03-technical/data-model/tables/sc16.md#sc16event_budget).
+
+- **Refers to:** [E-SC16-01 Show](e-sc16-01-show.md)
 
 ## Lifecycle
 

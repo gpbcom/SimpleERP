@@ -20,6 +20,8 @@ A daily copy of a site that can be restored to its preview.
 
 ## Relations
 
+It has no table: daily site copy in object storage.
+
 ```mermaid
 erDiagram
   SITE ||--o{ SITE_BACKUP : saved_as

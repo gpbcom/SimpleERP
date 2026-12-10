@@ -29,6 +29,8 @@ keep a link to it.
 
 ## Relations
 
+Its table is [`sc03.tender_answer`](../../../03-technical/data-model/tables/sc03.md#sc03tender_answer).
+
 ```mermaid
 erDiagram
   ANSWER }o--|| USER : owned by

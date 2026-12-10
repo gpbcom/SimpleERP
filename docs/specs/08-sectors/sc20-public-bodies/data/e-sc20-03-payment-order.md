@@ -28,6 +28,8 @@ executes: this one is signed by an authorising officer and sent to the public ac
 
 ## Relations
 
+Its table is [`sc20.payment_order`](../../../03-technical/data-model/tables/sc20.md#sc20payment_order).
+
 ```mermaid
 erDiagram
   PAYMENT_ORDER }o--o| COMMITMENT : follows

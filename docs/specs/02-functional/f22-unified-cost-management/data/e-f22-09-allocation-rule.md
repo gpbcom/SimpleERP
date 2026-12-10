@@ -17,7 +17,13 @@ How costs are charged.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.allocation_rule`](../../../03-technical/data-model/tables/billing.md#billingallocation_rule).
+
+- **Refers to:** [E-F8-01 Account](../../f08-accounting/data/e-f08-01-account.md) (optional),
+  [E-F9-03 Department](../../f09-hr-and-projects/data/e-f09-03-department.md) (optional),
+  [E-F9-18 Project](../../f09-hr-and-projects/data/e-f09-18-project-and-task.md) (optional),
+  [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional)
+- **Referred to by:** [E-F22-20 SaaS subscription](e-f22-20-saas-subscription.md)
 
 ## Lifecycle
 

@@ -29,6 +29,8 @@ A posting: an employee working in another country for a limited time, with its p
 
 ## Relations
 
+Its table is [`payroll.employee_posting`](../../../03-technical/data-model/tables/payroll.md#payrollemployee_posting).
+
 ```mermaid
 erDiagram
   POSTING }o--|| EMPLOYEE_PAY_PROFILE : pays

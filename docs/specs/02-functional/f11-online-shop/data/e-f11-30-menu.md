@@ -24,6 +24,8 @@ and the blog are entries like any other.
 
 ## Relations
 
+Its table is [`shop.menu`](../../../03-technical/data-model/tables/shop.md#shopmenu).
+
 ```mermaid
 erDiagram
   WEBSITE ||--o{ MENU : has

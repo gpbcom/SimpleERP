@@ -19,7 +19,13 @@ Planned production of a product per period.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.master_plan_line`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingmaster_plan_line).
+
+- **Refers to:** [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F12-04 Manufacturing order](e-f12-04-manufacturing-order.md) (optional)
+- **Lists it holds:** proposal
+- **Referred to by:** [E-F12-32 MPS line](e-f12-32-mps-line.md)
 
 ## Lifecycle
 

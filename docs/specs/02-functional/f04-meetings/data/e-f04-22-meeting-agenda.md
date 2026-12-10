@@ -34,6 +34,8 @@ brief), [BR-F4-16](../business-rules/br-f04-16-recurring-meetings-get-their-next
 
 ## Relations
 
+Its table is [`meetings.meeting_agenda`](../../../03-technical/data-model/tables/meetings.md#meetingsmeeting_agenda).
+
 Belongs to one [meeting](e-f04-01-meeting.md), which always has one (BR-F4-31); a recurring meeting's agenda lists the
 previous occurrence's open [action items](e-f04-04-action-item.md) and joins its
 [prep brief](e-f04-24-meeting-prep-brief.md); read by the meeting time analysis

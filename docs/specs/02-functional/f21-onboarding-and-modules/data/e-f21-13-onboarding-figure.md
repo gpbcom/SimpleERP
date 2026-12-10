@@ -17,7 +17,10 @@ Time to first invoice and drop-offs.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`onboarding.onboarding_figure`](../../../03-technical/data-model/tables/onboarding.md#onboardingonboarding_figure).
+
+It refers to no other entity.
 
 ## Lifecycle
 

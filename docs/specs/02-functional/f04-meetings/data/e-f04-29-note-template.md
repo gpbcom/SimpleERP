@@ -25,6 +25,8 @@ The named fields the notes of one kind of meeting must hold, and where confirmed
 
 ## Relations
 
+Its table is [`meetings.note_template`](../../../03-technical/data-model/tables/meetings.md#meetingsnote_template).
+
 ```mermaid
 erDiagram
   NOTE_TEMPLATE ||--o{ MEETING_NOTES : shapes

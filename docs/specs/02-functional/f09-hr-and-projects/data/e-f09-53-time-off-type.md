@@ -27,6 +27,8 @@ HR lists that HR manages on one settings screen
 
 ## Relations
 
+Its table is [`hr.time_off_type`](../../../03-technical/data-model/tables/hr.md#hrtime_off_type).
+
 ```mermaid
 erDiagram
   TIME_OFF_TYPE ||--o{ TIME_OFF_ALLOCATION : "is granted as"

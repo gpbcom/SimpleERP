@@ -28,6 +28,8 @@ the quote lots ([E-SC01-02 Quote lot](e-sc01-02-quote-lot.md)), which keep the l
 
 ## Relations
 
+Its table is [`sc01.bim_import`](../../../03-technical/data-model/tables/sc01.md#sc01bim_import).
+
 ```mermaid
 erDiagram
   BIM_IMPORT }o--|| QUOTE : feeds

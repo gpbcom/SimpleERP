@@ -20,7 +20,13 @@ the seat and the scan's time and gate.
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.event_ticket`](../../../03-technical/data-model/tables/marketing.md#marketingevent_ticket).
+
+- **Refers to:** [E-F5-18 Contact](../../../02-functional/f05-social-media/data/e-f05-18-contact.md) (optional),
+  [E-F5-11 Ticket type and seat map](../../../02-functional/f05-social-media/data/e-f05-11-ticket-type-and-seat-map.md)
+  (optional), [E-F6-04 Order](../../../02-functional/f06-customers-and-sales/data/e-f06-04-order.md) (optional)
+- **Referred to by:** [E-SC16-19 Cashless account](e-sc16-19-cashless-account.md),
+  [E-SC18-14 Tournament](../../sc18-sports-and-fitness/data/e-sc18-14-tournament.md)
 
 ## Lifecycle
 

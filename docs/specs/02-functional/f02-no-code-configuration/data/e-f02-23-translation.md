@@ -19,6 +19,8 @@ A custom label, help text, status, value or message in one language.
 
 ## Relations
 
+Its table is [`config.translation_entry`](../../../03-technical/data-model/tables/config.md#configtranslation_entry).
+
 Many per configuration item.
 
 ## Lifecycle

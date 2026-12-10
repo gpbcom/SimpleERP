@@ -18,7 +18,9 @@ A survey or live poll.
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.survey`](../../../03-technical/data-model/tables/marketing.md#marketingsurvey).
+
+- **Lists it holds:** question
 
 ## Lifecycle
 

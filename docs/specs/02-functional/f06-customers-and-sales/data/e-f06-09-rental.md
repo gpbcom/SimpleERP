@@ -23,6 +23,8 @@ A rental of an item for a period.
 
 ## Relations
 
+Its table is [`sales.rental`](../../../03-technical/data-model/tables/sales.md#salesrental).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD ||--o{ RENTAL : rents

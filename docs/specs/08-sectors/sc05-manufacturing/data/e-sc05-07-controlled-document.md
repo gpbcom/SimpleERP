@@ -19,7 +19,9 @@ A procedure, instruction or form.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.controlled_document`](../../../03-technical/data-model/tables/sc05.md#sc05controlled_document).
+
+It refers to no other entity.
 
 ## Lifecycle
 

@@ -27,6 +27,8 @@ plan: this one is voted by an assembly and caps commitments.
 
 ## Relations
 
+Its table is [`sc20.budget`](../../../03-technical/data-model/tables/sc20.md#sc20budget).
+
 ```mermaid
 erDiagram
   BUDGET ||--o{ COMMITMENT : caps

@@ -17,13 +17,17 @@ One run of a scenario.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.simulation_run`](../../../03-technical/data-model/tables/simulation.md#simulationsimulation_run).
+
+- **Refers to:** [E-F23-02 Scenario](e-f23-02-scenario.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
   [*] --> Done : UC-F23-05
+  [*] --> Stopped : stopped before its end, UC-F23-05
 ```
 
 ## Indexes and search

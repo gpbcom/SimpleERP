@@ -31,6 +31,8 @@ by hand or read by the AI from a document; an AI reading counts only once HR has
 
 ## Relations
 
+Its table is [`hr.degree`](../../../03-technical/data-model/tables/hr.md#hrdegree).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ DEGREE : holds

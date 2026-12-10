@@ -38,6 +38,9 @@ November", T-881 and T-889.
 
 ## Relations
 
+Its table is
+[`sc07.transport_co2_statement`](../../../03-technical/data-model/tables/sc07.md#sc07transport_co2_statement).
+
 ```mermaid
 erDiagram
   TRANSPORT_CO2_STATEMENT }o--|| CUSTOMER_RECORD : informs

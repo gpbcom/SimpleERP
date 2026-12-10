@@ -19,7 +19,10 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`connectors.sync_state`](../../data-model/tables/connectors.md#connectorssync_state).
+
+- **Refers to:**
+  [E-F24-02 Tool connection](../../../02-functional/f24-integrations-hub/data/e-f24-02-tool-connection.md)
 
 ## Lifecycle
 

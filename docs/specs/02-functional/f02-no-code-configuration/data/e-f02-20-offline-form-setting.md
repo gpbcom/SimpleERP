@@ -20,6 +20,9 @@ What a phone keeps of a record type offline, and how it syncs.
 
 ## Relations
 
+Its table is
+[`config.offline_form_setting`](../../../03-technical/data-model/tables/config.md#configoffline_form_setting).
+
 One per record type; phones keep a local queue per user.
 
 ## Lifecycle

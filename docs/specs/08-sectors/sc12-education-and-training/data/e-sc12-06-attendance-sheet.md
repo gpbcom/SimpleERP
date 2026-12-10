@@ -18,7 +18,11 @@ Signatures per half-day.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.attendance_sheet`](../../../03-technical/data-model/tables/sc12.md#sc12attendance_sheet).
+
+- **Refers to:** [E-SC12-02 Course session](e-sc12-02-course-session.md), [E-SC12-03 Enrolment](e-sc12-03-enrolment.md)
+  (optional)
+- **Lists it holds:** signature
 
 ## Lifecycle
 

@@ -17,7 +17,9 @@ An opening posted on a channel.
 
 ## Relations
 
-As its use cases.
+Its table is [`websites.job_posting`](../../../03-technical/data-model/tables/websites.md#websitesjob_posting).
+
+- **Refers to:** [E-F9-06 Job position](../../f09-hr-and-projects/data/e-f09-06-job-position.md)
 
 ## Lifecycle
 

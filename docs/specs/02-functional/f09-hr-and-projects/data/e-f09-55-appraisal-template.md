@@ -23,6 +23,8 @@ The form of an appraisal, with its questions and how often it runs, such as the 
 
 ## Relations
 
+Its table is [`hr.appraisal_template`](../../../03-technical/data-model/tables/hr.md#hrappraisal_template).
+
 ```mermaid
 erDiagram
   APPRAISAL_TEMPLATE ||--o{ APPRAISAL : "is the form of"

@@ -22,6 +22,9 @@ The old tool a company comes from, the files exported from it and the mapping us
 
 ## Relations
 
+Its table is
+[`onboarding.migration_source`](../../../03-technical/data-model/tables/onboarding.md#onboardingmigration_source).
+
 ```mermaid
 erDiagram
   MIGRATION_SOURCE ||--o{ IMPORT_JOB : runs

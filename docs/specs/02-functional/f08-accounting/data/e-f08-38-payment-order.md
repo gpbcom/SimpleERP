@@ -27,6 +27,9 @@ One payment to a supplier prepared in SimpleERP: the bill, the amount, the IBAN,
 
 ## Relations
 
+Its table is
+[`accounting.payment_order`](../../../03-technical/data-model/tables/accounting.md#accountingpayment_order).
+
 ```mermaid
 erDiagram
   PAYMENT_ORDER }o--|| SUPPLIER : pays

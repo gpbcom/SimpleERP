@@ -26,6 +26,8 @@ One employee's declared work location for one day, with its validation and the a
 
 ## Relations
 
+Its table is [`hr.work_location_day`](../../../03-technical/data-model/tables/hr.md#hrwork_location_day).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ WORK_LOCATION_DAY : "declares"

@@ -17,7 +17,10 @@ Contributions paid to a collector.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`payroll.contribution_payment`](../../../03-technical/data-model/tables/payroll.md#payrollcontribution_payment).
+
+It refers to no other entity.
 
 ## Lifecycle
 

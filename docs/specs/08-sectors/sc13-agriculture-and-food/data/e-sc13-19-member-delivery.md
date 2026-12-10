@@ -32,6 +32,8 @@ a period.
 
 ## Relations
 
+Its table is [`sc13.member_delivery`](../../../03-technical/data-model/tables/sc13.md#sc13member_delivery).
+
 ```mermaid
 erDiagram
   MEMBER_DELIVERY }o--|| SUPPLIER : is made by

@@ -30,6 +30,8 @@ course or certificate.
 
 ## Relations
 
+Its table is [`sc12.childcare_place`](../../../03-technical/data-model/tables/sc12.md#sc12childcare_place).
+
 ```mermaid
 erDiagram
   CHILDCARE_PLACE }o--|| CUSTOMER : booked by

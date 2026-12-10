@@ -19,7 +19,15 @@ A person or body member of the association.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.member`](../../../03-technical/data-model/tables/sc08.md#sc08member).
+
+- **Refers to:** [E-F5-18 Contact](../../../02-functional/f05-social-media/data/e-f05-18-contact.md),
+  [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional),
+  [E-F5-10 Consent and suppression record](../../../02-functional/f05-social-media/data/e-f05-10-consent-and-suppression-record.md)
+  (optional)
+- **Lists it holds:** consent
+- **Referred to by:** [E-SC08-03 Assembly or board meeting](e-sc08-03-assembly-or-board-meeting.md),
+  [E-SC08-02 Dues payment](e-sc08-02-dues-payment.md), [E-SC08-16 Grant application](e-sc08-16-grant-application.md)
 
 ## Lifecycle
 

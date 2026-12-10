@@ -20,6 +20,9 @@ Items employees may order directly, or a supplier's punch-out connection.
 
 ## Relations
 
+Its table is
+[`purchasing.approved_catalogue`](../../../03-technical/data-model/tables/purchasing.md#purchasingapproved_catalogue).
+
 Linked to a Supplier contract; carts become Purchase requests.
 
 ## Lifecycle

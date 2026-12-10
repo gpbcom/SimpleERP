@@ -21,6 +21,8 @@ A set of changes the AI assistant made after one confirmation (D157 to D160).
 
 ## Relations
 
+Its table is [`ai.change_batch`](../../../03-technical/data-model/tables/ai.md#aichange_batch).
+
 Belongs to one [conversation](e-f03-01-conversation.md); its changes appear in each record's history.
 
 ## Lifecycle

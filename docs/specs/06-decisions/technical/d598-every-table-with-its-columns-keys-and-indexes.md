@@ -23,8 +23,10 @@ page assumed without naming them.
 **The whole model is written now**, in an interactive page that shows each table with its columns, keys, indexes and
 links:
 
-- **It is generated**, from the entity pages, the catalogue of D596 and the answers to the gaps. Nobody edits the page
-  by hand: a change is made in its sources, then the page is generated again.
+- **It is generated**, from the entity pages, the catalogue of D596 and the answers to the gaps, then written as one
+  page per schema in [the tables](../../03-technical/data-model/tables/README.md) and as the
+  [interactive page](../../03-technical/data-model/data-model.html). From then on, the table pages are the source: a
+  ticket changes the page of its table, and the interactive page is drawn again from the table pages.
 - **Each gap has its answer**: from the specifications when they give it, from the rules of the data model when the
   question is technical, and from the owner otherwise.
 - **What goes beyond the specifications is marked as proposed** on the page, and stays so until the ticket that builds
@@ -40,6 +42,9 @@ recommendations on the 44 questions that no page answered, and approved the mode
 
 ## Consequences
 
+- **The lifecycle of every entity page draws the states of its table**, and a state that no column holds says where it
+  is read. A document sent back to be corrected changes again, and what a later step writes on a frozen document or on
+  its lines (a quantity received, a signature, a return of an authority) is named column by column.
 - **Completed by [D601](d601-common-storage-lib-and-no-json-in-postgresql.md) on 2026-12-10**: the model has no JSON
   column.
 - **Completes [D596](d596-one-data-model-enforced-by-the-repositories.md)**: a ticket no longer writes its columns from

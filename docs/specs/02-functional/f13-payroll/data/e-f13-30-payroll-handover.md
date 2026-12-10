@@ -28,6 +28,8 @@ One month's handover of pay inputs to an outside payroll firm and what the firm 
 
 ## Relations
 
+Its table is [`payroll.payroll_handover`](../../../03-technical/data-model/tables/payroll.md#payrollpayroll_handover).
+
 ```mermaid
 erDiagram
   PAYROLL_HANDOVER }o--|| PAYROLL_ESTABLISHMENT : belongs_to

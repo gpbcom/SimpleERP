@@ -20,6 +20,9 @@ As
 
 ## Relations
 
+Its table is
+[`accounting.dedicated_fund`](../../../03-technical/data-model/tables/accounting.md#accountingdedicated_fund).
+
 As [E-F8-19](../../../02-functional/f08-accounting/data/e-f08-19-dedicated-fund.md).
 
 ## Lifecycle

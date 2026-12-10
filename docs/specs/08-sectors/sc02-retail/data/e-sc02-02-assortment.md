@@ -19,7 +19,12 @@ The products a store sells.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc02.assortment`](../../../03-technical/data-model/tables/sc02.md#sc02assortment).
+
+- **Refers to:** [E-F1-02 Company site](../../../02-functional/f01-administration/data/e-f01-02-company-site.md),
+  [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional),
+  [E-F7-30 Item category](../../../02-functional/f07-purchasing-and-stock/data/e-f07-30-item-category.md) (optional)
+- **Lists it holds:** entry
 
 ## Lifecycle
 

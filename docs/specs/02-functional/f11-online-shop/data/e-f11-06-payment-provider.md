@@ -19,7 +19,10 @@ A payment provider of a website.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.payment_provider`](../../../03-technical/data-model/tables/shop.md#shoppayment_provider).
+
+- **Refers to:** [E-T12-02 Credential](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-02-credential.md)
+  (optional), [E-F11-01 Website](e-f11-01-website.md) (optional)
 
 ## Lifecycle
 

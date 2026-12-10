@@ -21,6 +21,9 @@ The logo shown for an integration, with its variants and the terms that allow it
 
 ## Relations
 
+Its table is
+[`connectors.integration_icon`](../../../03-technical/data-model/tables/connectors.md#connectorsintegration_icon).
+
 ```mermaid
 erDiagram
   CONNECTOR ||--o| INTEGRATION_ICON : shown_with

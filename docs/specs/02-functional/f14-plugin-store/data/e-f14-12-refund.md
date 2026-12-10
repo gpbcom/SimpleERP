@@ -17,13 +17,19 @@ A refund or dispute.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.refund`](../../../03-technical/data-model/tables/store.md#storerefund).
+
+- **Refers to:** [E-F14-05 Plugin licence](e-f14-05-plugin-licence.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-F14-17
+  state "Partly refunded" as PartlyRefunded
+  [*] --> Requested : the owner asks for it, UC-F14-17
+  Requested --> Refunded : refunded in full, UC-F14-17
+  Requested --> PartlyRefunded : refunded in part, UC-F14-17
+  Requested --> Refused : refused with its reasons, UC-F14-17
 ```
 
 ## Indexes and search

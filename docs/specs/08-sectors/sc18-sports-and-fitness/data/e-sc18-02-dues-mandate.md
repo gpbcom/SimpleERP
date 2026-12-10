@@ -26,6 +26,8 @@ it produces are customer payments
 
 ## Relations
 
+Its table is [`sc18.dues_mandate`](../../../03-technical/data-model/tables/sc18.md#sc18dues_mandate).
+
 ```mermaid
 erDiagram
   DUES_MANDATE }o--|| CLUB_MEMBERSHIP : pays

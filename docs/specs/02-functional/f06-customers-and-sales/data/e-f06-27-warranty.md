@@ -28,6 +28,8 @@ The warranty of a delivered item and the claims made on it: the two guarantees, 
 
 ## Relations
 
+Its table is [`sales.warranty`](../../../03-technical/data-model/tables/sales.md#saleswarranty).
+
 ```mermaid
 erDiagram
   ORDER_LINE ||--o| WARRANTY : covered_by

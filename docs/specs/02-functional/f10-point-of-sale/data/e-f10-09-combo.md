@@ -19,7 +19,10 @@ A set of choices sold at a fixed price.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.combo`](../../../03-technical/data-model/tables/pos.md#poscombo).
+
+- **Lists it holds:** group
+- **Referred to by:** [`pos.combo_group_choice`](../../../03-technical/data-model/tables/pos.md#poscombo_group_choice)
 
 ## Lifecycle
 

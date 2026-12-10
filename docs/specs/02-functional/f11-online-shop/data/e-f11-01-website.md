@@ -33,7 +33,18 @@ It absorbs E-F18-01 Hosted website and E-F18-18 Search settings
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.website`](../../../03-technical/data-model/tables/shop.md#shopwebsite).
+
+- **Refers to:** [E-F11-28 Theme](e-f11-28-theme.md)
+- **Referred to by:** [E-F11-27 Country price list](e-f11-27-country-price-list.md), [E-F11-30 Menu](e-f11-30-menu.md),
+  [E-F11-03 Online product](e-f11-03-online-product.md), [E-F11-06 Payment provider](e-f11-06-payment-provider.md),
+  [E-F11-32 Shop category](e-f11-32-shop-category.md), [E-F11-28 Theme](e-f11-28-theme.md),
+  [E-F11-02 Web page](e-f11-02-web-page.md),
+  [E-F18-22 Accessibility statement](../../f18-hosted-websites-and-domains/data/e-f18-22-accessibility-statement.md),
+  [E-F18-11 Audience figure](../../f18-hosted-websites-and-domains/data/e-f18-11-audience-figure.md),
+  [E-F18-10 Publication check report](../../f18-hosted-websites-and-domains/data/e-f18-10-publication-check-report.md),
+  [E-F18-21 Visit](../../f18-hosted-websites-and-domains/data/e-f18-21-visit.md),
+  [E-F18-12 Uptime event](../../f18-hosted-websites-and-domains/data/e-f18-12-uptime-event.md)
 
 ## Lifecycle
 

@@ -19,6 +19,9 @@ A message template submitted to WhatsApp for sending outside the 24-hour window.
 
 ## Relations
 
+Its table is
+[`marketing.whatsapp_template`](../../../03-technical/data-model/tables/marketing.md#marketingwhatsapp_template).
+
 Used by rules and campaigns; conversations are Social messages (E-F5-04).
 
 ## Lifecycle

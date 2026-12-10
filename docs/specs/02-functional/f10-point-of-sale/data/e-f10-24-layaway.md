@@ -26,6 +26,8 @@ A parked sale or a set of items held for a customer against a deposit
 
 ## Relations
 
+Its table is [`pos.layaway`](../../../03-technical/data-model/tables/pos.md#poslayaway).
+
 ```mermaid
 erDiagram
   LAYAWAY }o--o| CUSTOMER : "is held for"

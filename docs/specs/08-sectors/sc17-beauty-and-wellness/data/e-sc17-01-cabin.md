@@ -28,6 +28,8 @@ setting ([D561](../../../06-decisions/sectors/d561-benchmark-gaps-sc17-beauty-an
 
 ## Relations
 
+Its table is [`sc17.cabin`](../../../03-technical/data-model/tables/sc17.md#sc17cabin).
+
 ```mermaid
 erDiagram
   CABIN }o--|| POINT_OF_SALE : in

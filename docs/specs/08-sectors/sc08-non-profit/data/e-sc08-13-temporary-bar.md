@@ -18,7 +18,10 @@ A bar at an event.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.temporary_bar`](../../../03-technical/data-model/tables/sc08.md#sc08temporary_bar).
+
+- **Refers to:** [E-F2-13 Document](../../../02-functional/f02-no-code-configuration/data/e-f02-13-document.md),
+  [E-F5-07 Registration event](../../../02-functional/f05-social-media/data/e-f05-07-registration-event.md)
 
 ## Lifecycle
 

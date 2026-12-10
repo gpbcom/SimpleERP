@@ -19,7 +19,10 @@ The agreed help.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc04.care_plan`](../../../03-technical/data-model/tables/sc04.md#sc04care_plan).
+
+- **Refers to:** [E-SC04-01 Care recipient](e-sc04-01-care-recipient.md)
+- **Lists it holds:** task
 
 ## Lifecycle
 

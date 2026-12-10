@@ -24,6 +24,8 @@ An employee's membership of a health or provident scheme, or the exemption from 
 
 ## Relations
 
+Its table is [`payroll.scheme_membership`](../../../03-technical/data-model/tables/payroll.md#payrollscheme_membership).
+
 ```mermaid
 erDiagram
   EMPLOYEE_PAY_PROFILE ||--o{ SCHEME_MEMBERSHIP : has

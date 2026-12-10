@@ -21,7 +21,19 @@ A basket and its lines, from any channel.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.pos_order`](../../../03-technical/data-model/tables/pos.md#pospos_order).
+
+- **Refers to:** [E-F10-01 Point of sale](e-f10-01-point-of-sale.md) (optional),
+  [E-F10-02 Till session](e-f10-02-till-session.md) (optional),
+  [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional),
+  [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** line
+- **Referred to by:** [E-F10-16 Age check](e-f10-16-age-check.md), [E-F10-24 Layaway](e-f10-24-layaway.md),
+  [E-F10-13 Preparation ticket](e-f10-13-preparation-ticket.md), [E-F10-05 Receipt](e-f10-05-receipt.md),
+  [E-F10-22 Takeaway order](e-f10-22-takeaway-order.md), [E-F10-04 Till payment](e-f10-04-till-payment.md),
+  [E-SC17-04 Session package](../../../08-sectors/sc17-beauty-and-wellness/data/e-sc17-04-session-package.md),
+  [E-SC17-10 Tip](../../../08-sectors/sc17-beauty-and-wellness/data/e-sc17-10-tip.md),
+  [E-SC18-10 Coaching package](../../../08-sectors/sc18-sports-and-fitness/data/e-sc18-10-coaching-package.md)
 
 ## Lifecycle
 

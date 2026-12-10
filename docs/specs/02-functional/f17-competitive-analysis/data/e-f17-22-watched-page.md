@@ -30,6 +30,9 @@ text that may change.
 
 ## Relations
 
+Its table is
+[`competition.watched_page`](../../../03-technical/data-model/tables/competition.md#competitionwatched_page).
+
 ```mermaid
 erDiagram
   WATCHED_PAGE }o--|| COMPETITOR : follows

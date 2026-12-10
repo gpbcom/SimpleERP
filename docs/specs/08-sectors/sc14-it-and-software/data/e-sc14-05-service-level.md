@@ -17,7 +17,10 @@ A contract's response and resolution times.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.service_level`](../../../03-technical/data-model/tables/sc14.md#sc14service_level).
+
+- **Refers to:**
+  [E-F6-07 Subscription contract](../../../02-functional/f06-customers-and-sales/data/e-f06-07-subscription-contract.md)
 
 ## Lifecycle
 

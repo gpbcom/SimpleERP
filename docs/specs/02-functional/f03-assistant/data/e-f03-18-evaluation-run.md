@@ -20,6 +20,8 @@ One run of the evaluation set, with its scores and what triggered it.
 
 ## Relations
 
+Its table is [`ai.evaluation_run`](../../../03-technical/data-model/tables/ai.md#aievaluation_run).
+
 Scores Evaluation questions; linked to the AI feature setting changed (E-F1-09).
 
 ## Lifecycle

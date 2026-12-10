@@ -17,7 +17,11 @@ One synced change or error.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`integrations.sync_log_entry`](../../../03-technical/data-model/tables/integrations.md#integrationssync_log_entry).
+
+- **Refers to:** [E-F2-05 Record type](../../f02-no-code-configuration/data/e-f02-05-record-type.md),
+  [E-F24-06 Sync job](e-f24-06-sync-job.md)
 
 ## Lifecycle
 

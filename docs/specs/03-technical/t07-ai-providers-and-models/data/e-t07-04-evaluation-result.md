@@ -19,7 +19,13 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`ai.evaluation_run`](../../data-model/tables/ai.md#aievaluation_run).
+
+- **Refers to:**
+  [E-F1-09 AI feature setting](../../../02-functional/f01-administration/data/e-f01-09-ai-feature-setting.md)
+  (optional), [E-F3-17 Evaluation question](../../../02-functional/f03-assistant/data/e-f03-17-evaluation-question.md)
+  (optional)
+- **Lists it holds:** result
 
 ## Lifecycle
 

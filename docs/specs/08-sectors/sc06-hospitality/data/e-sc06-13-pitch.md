@@ -28,6 +28,8 @@ room is for a hotel ([E-SC06-06 Hotel room](e-sc06-06-hotel-room.md)), with its 
 
 ## Relations
 
+Its table is [`sc06.campsite_pitch`](../../../03-technical/data-model/tables/sc06.md#sc06campsite_pitch).
+
 ```mermaid
 erDiagram
   PITCH }o--|| RATE_PLAN : is priced by

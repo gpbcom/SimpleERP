@@ -22,7 +22,16 @@ A product as sold online.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.online_product`](../../../03-technical/data-model/tables/shop.md#shoponline_product).
+
+- **Refers to:** [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F11-32 Shop category](e-f11-32-shop-category.md) (optional), [E-F11-01 Website](e-f11-01-website.md) (optional)
+- **Lists it holds:** shop category, website
+- **Referred to by:** [E-F11-13 Channel listing](e-f11-13-channel-listing.md),
+  [E-F11-21 Pre-order and reservation](e-f11-21-pre-order-and-reservation.md),
+  [E-F11-18 Product content](e-f11-18-product-content.md), [E-F11-10 Product review](e-f11-10-product-review.md),
+  [E-F11-20 Product safety information](e-f11-20-product-safety-information.md),
+  [E-F11-22 Punch-out session](e-f11-22-punch-out-session.md), [E-F11-25 Wishlist](e-f11-25-wishlist.md)
 
 ## Lifecycle
 

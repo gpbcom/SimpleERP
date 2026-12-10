@@ -29,6 +29,8 @@ of the purchase.
 
 ## Relations
 
+Its table is [`sc02.second_hand_purchase`](../../../03-technical/data-model/tables/sc02.md#sc02second_hand_purchase).
+
 ```mermaid
 erDiagram
   SECOND_HAND_PURCHASE ||--|| ITEM : puts in stock

@@ -22,6 +22,8 @@ A item in purchasing and stock.
 
 ## Relations
 
+Its table is [`stock.item`](../../../03-technical/data-model/tables/stock.md#stockitem).
+
 ```mermaid
 erDiagram
   ITEM }o--|| ITEM_CATEGORY : grouped_in

@@ -19,7 +19,10 @@ A dish on a menu.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.menu_dish`](../../../03-technical/data-model/tables/sc06.md#sc06menu_dish).
+
+- **Refers to:** [E-F12-25 Recipe](../../../02-functional/f12-manufacturing/data/e-f12-25-recipe.md)
+- **Referred to by:** [E-SC06-14 Catering order](e-sc06-14-catering-order.md)
 
 ## Lifecycle
 

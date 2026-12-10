@@ -41,6 +41,8 @@ eligible: under 18" or "not eligible: licence expired", never the birth date or 
 
 ## Relations
 
+Its table is [`hr.assignment_proposal`](../../../03-technical/data-model/tables/hr.md#hrassignment_proposal).
+
 ```mermaid
 erDiagram
   WORK_REQUEST ||--o{ ASSIGNMENT_PROPOSAL : gets

@@ -30,6 +30,8 @@ read-only shared copies.
 
 ## Relations
 
+Its table is [`admin.sharing_rule`](../../../03-technical/data-model/tables/admin.md#adminsharing_rule).
+
 ```mermaid
 erDiagram
   COMPANY ||--o{ SHARING_RULE : owns

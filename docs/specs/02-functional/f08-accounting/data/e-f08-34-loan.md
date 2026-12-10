@@ -28,6 +28,8 @@ A loan or borrowing of the company: its terms, its repayment schedule and its ba
 
 ## Relations
 
+Its table is [`accounting.loan`](../../../03-technical/data-model/tables/accounting.md#accountingloan).
+
 ```mermaid
 erDiagram
   LOAN ||--o{ BANK_LINE : paid_by

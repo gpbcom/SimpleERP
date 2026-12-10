@@ -17,7 +17,10 @@ A crop on a plot for a season.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.crop_plan`](../../../03-technical/data-model/tables/sc13.md#sc13crop_plan).
+
+- **Refers to:** [E-SC13-01 Plot](e-sc13-01-plot.md)
+- **Referred to by:** [E-SC13-20 Basket subscription](e-sc13-20-basket-subscription.md)
 
 ## Lifecycle
 

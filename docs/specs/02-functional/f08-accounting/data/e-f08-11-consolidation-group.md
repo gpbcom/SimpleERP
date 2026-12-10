@@ -53,6 +53,9 @@ A member is a row of the group; the subsidiary's own consent is in its database
 
 ## Relations
 
+Its table is
+[`accounting.consolidation_group`](../../../03-technical/data-model/tables/accounting.md#accountingconsolidation_group).
+
 ```mermaid
 erDiagram
   CONSOLIDATION_GROUP ||--|{ MEMBER : holds

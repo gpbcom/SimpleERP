@@ -17,7 +17,11 @@ A post and its person.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.shift`](../../../03-technical/data-model/tables/hr.md#hrshift).
+
+- **Refers to:** [E-F1-06 Role](../../../02-functional/f01-administration/data/e-f01-06-role.md),
+  [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md) (optional),
+  [E-F12-09 Equipment](../../../02-functional/f12-manufacturing/data/e-f12-09-equipment.md) (optional)
 
 ## Lifecycle
 

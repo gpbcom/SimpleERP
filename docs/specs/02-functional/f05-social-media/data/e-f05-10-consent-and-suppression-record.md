@@ -25,6 +25,8 @@ device, which [BR-F5-21](../business-rules/br-f05-21-push-needs-the-devices-opt-
 
 ## Relations
 
+Its table is [`marketing.consent_record`](../../../03-technical/data-model/tables/marketing.md#marketingconsent_record).
+
 One per contact and channel, and one per device for push.
 
 ## Lifecycle

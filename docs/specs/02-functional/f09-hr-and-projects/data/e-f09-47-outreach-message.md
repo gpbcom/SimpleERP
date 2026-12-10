@@ -32,6 +32,8 @@ One message of an outreach sequence, sent to a prospect or received from them, w
 
 ## Relations
 
+Its table is [`hr.outreach_message`](../../../03-technical/data-model/tables/hr.md#hroutreach_message).
+
 ```mermaid
 erDiagram
   OUTREACH_SEQUENCE ||--o{ OUTREACH_MESSAGE : sends

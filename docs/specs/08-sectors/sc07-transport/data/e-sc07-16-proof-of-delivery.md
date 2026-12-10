@@ -45,6 +45,8 @@ Reservation: 1 box damaged (photo)".
 
 ## Relations
 
+Its table is [`sc07.proof_of_delivery`](../../../03-technical/data-model/tables/sc07.md#sc07proof_of_delivery).
+
 ```mermaid
 erDiagram
   PROOF_OF_DELIVERY }o--o| STOP : closes

@@ -18,15 +18,20 @@ A cleaning or check of a room.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.housekeeping_task`](../../../03-technical/data-model/tables/sc06.md#sc06housekeeping_task).
+
+- **Refers to:** [E-SC06-06 Hotel room](e-sc06-06-hotel-room.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Clean : UC-SC06-10
-  Clean --> Inspect : UC-SC06-10
+  state "To do" as ToDo
+  [*] --> ToDo : a room to clean or to inspect, UC-SC06-10
+  ToDo --> Done : UC-SC06-10
 ```
+
+Cleaning and inspecting are two kinds of task, not two states: the inspection of a room follows its cleaning.
 
 ## Indexes and search
 

@@ -32,6 +32,9 @@ fund"). A dedicated fund as the association follows it per purpose; the fund its
 
 ## Relations
 
+Its table is
+[`accounting.dedicated_fund`](../../../03-technical/data-model/tables/accounting.md#accountingdedicated_fund).
+
 Moved at year end; used by expenses of its purpose.
 
 ## Lifecycle

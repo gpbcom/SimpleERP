@@ -19,7 +19,9 @@ A visitor's consent choices.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.tracker_consent`](../../../03-technical/data-model/tables/shop.md#shoptracker_consent).
+
+- **Lists it holds:** choice
 
 ## Lifecycle
 

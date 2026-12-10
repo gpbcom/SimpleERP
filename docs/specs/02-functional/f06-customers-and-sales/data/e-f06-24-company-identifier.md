@@ -26,6 +26,8 @@ One identifier of a company, with its scheme, its check and its uses
 
 ## Relations
 
+Its table is [`sales.company_identifier`](../../../03-technical/data-model/tables/sales.md#salescompany_identifier).
+
 ```mermaid
 erDiagram
   COMPANY ||--o{ COMPANY_IDENTIFIER : has

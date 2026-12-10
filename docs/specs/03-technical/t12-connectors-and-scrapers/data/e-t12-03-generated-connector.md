@@ -21,7 +21,10 @@ A connector or scraper produced by the factory, with its evidence (REQ-T12-06).
 
 ## Relations
 
-See T12's architecture.
+Its table is [`connectors.generated_connector`](../../data-model/tables/connectors.md#connectorsgenerated_connector).
+
+- **Refers to:** [E-T12-01 Connector](e-t12-01-connector.md) (optional)
+- **Lists it holds:** test
 
 ## Lifecycle
 

@@ -44,6 +44,8 @@ to send, and its assignee, its due date and its step are set as below. These fie
 
 ## Relations
 
+Its table is [`projects.project_task`](../../../03-technical/data-model/tables/projects.md#projectsproject_task).
+
 ```mermaid
 erDiagram
   PROJECT ||--o{ PROJECT_TASK : "has"

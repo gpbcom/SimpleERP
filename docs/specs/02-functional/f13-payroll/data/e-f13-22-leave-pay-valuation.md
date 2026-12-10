@@ -22,6 +22,9 @@ The comparison, for paid leave taken, of maintained pay and one tenth of the ref
 
 ## Relations
 
+Its table is
+[`payroll.leave_pay_valuation`](../../../03-technical/data-model/tables/payroll.md#payrollleave_pay_valuation).
+
 ```mermaid
 erDiagram
   EMPLOYEE_PAY_PROFILE ||--o{ LEAVE_PAY_VALUATION : has

@@ -27,6 +27,8 @@ A clause of the company's library: its approved wording, its variants and where 
 
 ## Relations
 
+Its table is [`legal.clause`](../../../03-technical/data-model/tables/legal.md#legalclause).
+
 ```mermaid
 erDiagram
   CLAUSE }o--o{ CONTRACT_RECORD : used_in

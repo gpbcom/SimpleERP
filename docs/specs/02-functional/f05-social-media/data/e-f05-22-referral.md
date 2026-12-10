@@ -26,6 +26,8 @@ A referral: who recommended, who was recommended, the order it produced and the 
 
 ## Relations
 
+Its table is [`marketing.referral`](../../../03-technical/data-model/tables/marketing.md#marketingreferral).
+
 ```mermaid
 erDiagram
   CUSTOMER ||--o{ REFERRAL : recommends

@@ -20,6 +20,8 @@ As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Relations
 
+Its table is [`shop.theme`](../../../03-technical/data-model/tables/shop.md#shoptheme).
+
 As [E-F11-28 Theme](../../f11-online-shop/data/e-f11-28-theme.md).
 
 ## Lifecycle

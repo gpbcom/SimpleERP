@@ -27,6 +27,9 @@ One request of the statutory auditor to the company: what is asked, the answer a
 
 ## Relations
 
+Its table is
+[`accounting.audit_request`](../../../03-technical/data-model/tables/accounting.md#accountingaudit_request).
+
 ```mermaid
 erDiagram
   AUDIT_REQUEST }o--|| AUDITOR : raised_by

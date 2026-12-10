@@ -30,6 +30,8 @@ An order of glasses or lenses made to a prescription: the correction, the quote,
 
 ## Relations
 
+Its table is [`sc09.eyewear_order`](../../../03-technical/data-model/tables/sc09.md#sc09eyewear_order).
+
 ```mermaid
 erDiagram
   EYEWEAR_ORDER }o--|| PATIENT : made for

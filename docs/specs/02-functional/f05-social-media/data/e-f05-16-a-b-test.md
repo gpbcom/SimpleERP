@@ -21,6 +21,8 @@ Variants of a message, the measure, the test share and the winner.
 
 ## Relations
 
+Its table is [`marketing.ab_test`](../../../03-technical/data-model/tables/marketing.md#marketingab_test).
+
 Belongs to one Campaign or Post.
 
 ## Lifecycle

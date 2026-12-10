@@ -42,6 +42,8 @@ Reserving the stock for a customer is not a state: it is set on the lines.
 
 ## Relations
 
+Its table is [`stock.transfer`](../../../03-technical/data-model/tables/stock.md#stocktransfer).
+
 ```mermaid
 erDiagram
   TRANSFER }o--|| LOCATION : from

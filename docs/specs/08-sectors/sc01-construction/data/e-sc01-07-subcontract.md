@@ -19,7 +19,13 @@ A subcontract on a site.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`projects.subcontractor_assignment`](../../../03-technical/data-model/tables/projects.md#projectssubcontractor_assignment).
+
+- **Refers to:** [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md),
+  [E-F7-01 Supplier record](../../../02-functional/f07-purchasing-and-stock/data/e-f07-01-supplier-record.md)
+- **Lists it holds:** document
+- **Referred to by:** [E-SC01-03 Site phase](e-sc01-03-site-phase.md)
 
 ## Lifecycle
 

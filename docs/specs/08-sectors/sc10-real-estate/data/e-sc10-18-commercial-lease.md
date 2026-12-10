@@ -32,6 +32,8 @@ three-year periods, the tenant's break dates and an index chosen by the activity
 
 ## Relations
 
+Its table is [`sc10.commercial_lease`](../../../03-technical/data-model/tables/sc10.md#sc10commercial_lease).
+
 ```mermaid
 erDiagram
   COMMERCIAL_LEASE }o--|| PROPERTY_LISTING : of

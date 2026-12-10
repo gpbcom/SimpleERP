@@ -22,6 +22,8 @@ A release's progress through the beta channel and the stages of its general roll
 
 ## Relations
 
+Its table is [`store.rollout`](../../../03-technical/data-model/tables/store.md#storerollout).
+
 ```mermaid
 erDiagram
   PLUGIN_VERSION ||--o{ ROLLOUT : rolled_by

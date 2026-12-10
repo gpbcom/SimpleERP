@@ -17,7 +17,9 @@ A company's costs for a month.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.cost_period`](../../../03-technical/data-model/tables/billing.md#billingcost_period).
+
+It refers to no other entity.
 
 ## Lifecycle
 

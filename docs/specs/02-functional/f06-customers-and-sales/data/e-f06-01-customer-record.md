@@ -23,6 +23,8 @@ A company or person who buys, with its contacts.
 
 ## Relations
 
+Its table is [`sales.customer`](../../../03-technical/data-model/tables/sales.md#salescustomer).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD }o--o| PRICE_LIST : buys_at

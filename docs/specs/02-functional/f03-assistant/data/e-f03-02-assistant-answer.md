@@ -21,6 +21,8 @@ One answer of the AI assistant, with what it used (D149 to D152).
 
 ## Relations
 
+Its table is [`ai.assistant_answer`](../../../03-technical/data-model/tables/ai.md#aiassistant_answer).
+
 Belongs to one [conversation](e-f03-01-conversation.md).
 
 ## Lifecycle

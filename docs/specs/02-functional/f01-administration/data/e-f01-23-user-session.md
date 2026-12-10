@@ -29,6 +29,8 @@ One signed-in browser, app or phone of a user, with what the user and the admini
 
 ## Relations
 
+Its table is [`identity.user_session`](../../../03-technical/data-model/tables/identity.md#identityuser_session).
+
 ```mermaid
 erDiagram
   USER ||--o{ USER_SESSION : "signs in on"

@@ -24,6 +24,8 @@ providers of D440, shown read-only.
 
 ## Relations
 
+Its table is [`ai.ai_feature_setting`](../../../03-technical/data-model/tables/ai.md#aiai_feature_setting).
+
 One per feature and company.
 
 The same item as

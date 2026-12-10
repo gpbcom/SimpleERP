@@ -18,7 +18,11 @@ A unit, case or pallet label.
 
 ## Relations
 
-As its use cases.
+Its table is [`config.document_template`](../../../03-technical/data-model/tables/config.md#configdocument_template).
+
+- **Referred to by:**
+  [E-F15-03 Document check](../../../02-functional/f15-legal-assistant/data/e-f15-03-document-check.md),
+  [E-SC15-14 Pallet](../../sc15-wholesale-and-distribution/data/e-sc15-14-pallet.md)
 
 ## Lifecycle
 

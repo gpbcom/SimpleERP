@@ -28,6 +28,8 @@ rule applied to it ([D561](../../../06-decisions/sectors/d561-benchmark-gaps-sc1
 
 ## Relations
 
+Its table is [`sc17.booking_deposit`](../../../03-technical/data-model/tables/sc17.md#sc17booking_deposit).
+
 ```mermaid
 erDiagram
   BOOKING_DEPOSIT ||--|| SALON_BOOKING : guarantees

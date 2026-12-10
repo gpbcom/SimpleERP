@@ -30,6 +30,8 @@ A block of rooms held for a group or seminar, with its rate, option and cut-off 
 
 ## Relations
 
+Its table is [`sc06.group_booking`](../../../03-technical/data-model/tables/sc06.md#sc06group_booking).
+
 ```mermaid
 erDiagram
   GROUP_BOOKING ||--o{ ROOM_RESERVATION : names

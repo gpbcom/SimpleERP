@@ -28,6 +28,9 @@ A template of an entry that repeats: its lines, its schedule, its mode and its e
 
 ## Relations
 
+Its table is
+[`accounting.entry_template`](../../../03-technical/data-model/tables/accounting.md#accountingentry_template).
+
 ```mermaid
 erDiagram
   ENTRY_TEMPLATE ||--o{ JOURNAL_ENTRY : creates

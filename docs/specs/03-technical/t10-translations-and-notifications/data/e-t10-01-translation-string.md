@@ -19,7 +19,11 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`config.translation_entry`](../../data-model/tables/config.md#configtranslation_entry).
+
+- **Refers to:**
+  [E-F2-11 Configuration pack](../../../02-functional/f02-no-code-configuration/data/e-f02-11-configuration-pack.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
 
 ## Lifecycle
 

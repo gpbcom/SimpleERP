@@ -29,6 +29,8 @@ The messages a sourcing search sends: its steps and their days, its templates, H
 
 ## Relations
 
+Its table is [`hr.outreach_sequence`](../../../03-technical/data-model/tables/hr.md#hroutreach_sequence).
+
 ```mermaid
 erDiagram
   SOURCING_SEARCH ||--o| OUTREACH_SEQUENCE : "is contacted by"

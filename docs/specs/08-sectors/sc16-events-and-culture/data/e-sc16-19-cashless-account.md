@@ -31,6 +31,8 @@ visitor's money for the duration of an event.
 
 ## Relations
 
+Its table is [`sc16.cashless_account`](../../../03-technical/data-model/tables/sc16.md#sc16cashless_account).
+
 ```mermaid
 erDiagram
   CASHLESS_ACCOUNT }o--|| SHOW : "belongs to"

@@ -38,6 +38,8 @@ The public store locator (F11) and the customer's arrival time are the exception
 
 ## Relations
 
+Its table is [`maps.map_layer`](../../data-model/tables/maps.md#mapsmap_layer).
+
 ```mermaid
 erDiagram
   MAP_LAYER }o--o| RECORD_TYPE : shows

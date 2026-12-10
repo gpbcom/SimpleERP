@@ -20,6 +20,9 @@ Transcription accuracy per language, model and period.
 
 ## Relations
 
+Its table is
+[`meetings.accuracy_measure`](../../../03-technical/data-model/tables/meetings.md#meetingsaccuracy_measure).
+
 Computed from Transcripts and their corrections.
 
 ## Lifecycle

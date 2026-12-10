@@ -27,6 +27,8 @@ person: the household contract is a service contract and keeps the eligibility o
 
 ## Relations
 
+Its table is [`sc19.household_contract`](../../../03-technical/data-model/tables/sc19.md#sc19household_contract).
+
 ```mermaid
 erDiagram
   HOUSEHOLD_CONTRACT }o--|| CUSTOMER : is for

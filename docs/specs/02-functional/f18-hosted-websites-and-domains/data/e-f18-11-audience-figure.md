@@ -18,7 +18,10 @@ Consented audience and search figures.
 
 ## Relations
 
-As its use cases.
+Its table is [`websites.audience_figure`](../../../03-technical/data-model/tables/websites.md#websitesaudience_figure).
+
+- **Refers to:** [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md)
+- **Lists it holds:** top page
 
 ## Lifecycle
 

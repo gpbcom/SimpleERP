@@ -18,7 +18,9 @@ A TLS certificate.
 
 ## Relations
 
-As its use cases.
+Its table is [`websites.tls_certificate`](../../../03-technical/data-model/tables/websites.md#websitestls_certificate).
+
+- **Refers to:** [E-F18-07 Domain](e-f18-07-domain.md)
 
 ## Lifecycle
 

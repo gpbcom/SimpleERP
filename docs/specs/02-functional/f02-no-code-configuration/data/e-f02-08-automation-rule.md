@@ -23,6 +23,8 @@ A "when, if, then" rule and its rule account (D125 to D127).
 
 ## Relations
 
+Its table is [`config.automation_rule`](../../../03-technical/data-model/tables/config.md#configautomation_rule).
+
 A rule has many runs, each with its outcome.
 
 ## Lifecycle

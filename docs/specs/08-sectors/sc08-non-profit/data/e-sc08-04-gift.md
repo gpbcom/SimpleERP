@@ -18,7 +18,10 @@ A donation.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.gift`](../../../03-technical/data-model/tables/sc08.md#sc08gift).
+
+- **Refers to:** [E-F5-18 Contact](../../../02-functional/f05-social-media/data/e-f05-18-contact.md),
+  [E-SC08-05 Fundraising campaign](e-sc08-05-fundraising-campaign.md) (optional)
 
 ## Lifecycle
 

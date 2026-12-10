@@ -17,7 +17,9 @@ A change above a threshold.
 
 ## Relations
 
-As its use cases.
+Its table is [`competition.alert`](../../../03-technical/data-model/tables/competition.md#competitionalert).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md)
 
 ## Lifecycle
 

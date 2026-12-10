@@ -21,6 +21,8 @@ An accident at work or on the way, its declaration and leave.
 
 ## Relations
 
+Its table is [`hr.work_accident`](../../../03-technical/data-model/tables/hr.md#hrwork_accident).
+
 Linked to a Risk assessment line.
 
 ## Lifecycle

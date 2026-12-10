@@ -30,7 +30,14 @@ E-F18-02 Page and E-F18-13 Blog article, so that one editor serves self-hosted a
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.web_page`](../../../03-technical/data-model/tables/shop.md#shopweb_page).
+
+- **Refers to:** [E-F11-01 Website](e-f11-01-website.md), [E-F5-01 Post](../../f05-social-media/data/e-f05-01-post.md)
+  (optional), [E-F11-29 Theme block](e-f11-29-theme-block.md) (optional)
+- **Lists it holds:** block, image
+- **Referred to by:** [E-F11-30 Menu](e-f11-30-menu.md), [E-F11-31 Redirect](e-f11-31-redirect.md),
+  [E-F18-23 Page audience](../../f18-hosted-websites-and-domains/data/e-f18-23-page-audience.md),
+  [E-F18-20 Page test](../../f18-hosted-websites-and-domains/data/e-f18-20-page-test.md)
 
 ## Lifecycle
 

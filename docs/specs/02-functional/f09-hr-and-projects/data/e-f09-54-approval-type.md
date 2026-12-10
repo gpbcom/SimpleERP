@@ -24,6 +24,8 @@ fields the requester fills. HR defines it, not a configurator
 
 ## Relations
 
+Its table is [`hr.approval_type`](../../../03-technical/data-model/tables/hr.md#hrapproval_type).
+
 ```mermaid
 erDiagram
   APPROVAL_TYPE ||--o{ APPROVAL_REQUEST : "is requested as"

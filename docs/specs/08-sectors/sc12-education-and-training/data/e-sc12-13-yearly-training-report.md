@@ -17,7 +17,10 @@ The yearly provider report.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`sc12.yearly_training_report`](../../../03-technical/data-model/tables/sc12.md#sc12yearly_training_report).
+
+- **Lists it holds:** figure
 
 ## Lifecycle
 

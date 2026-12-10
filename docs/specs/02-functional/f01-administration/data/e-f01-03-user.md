@@ -28,6 +28,8 @@ A person who signs in to a company: an employee, or an outside user (accountant,
 
 ## Relations
 
+Its table is [`identity.user_account`](../../../03-technical/data-model/tables/identity.md#identityuser_account).
+
 See [E-F1-01 Company](e-f01-01-company.md#relations).
 
 ## Lifecycle

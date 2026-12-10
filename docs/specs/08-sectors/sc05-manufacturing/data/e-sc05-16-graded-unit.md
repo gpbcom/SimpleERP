@@ -30,6 +30,8 @@ refurbishing record the grade needs.
 
 ## Relations
 
+Its table is [`sc05.graded_unit`](../../../03-technical/data-model/tables/sc05.md#sc05graded_unit).
+
 ```mermaid
 erDiagram
   GRADED_UNIT }o--|| ITEM : is a

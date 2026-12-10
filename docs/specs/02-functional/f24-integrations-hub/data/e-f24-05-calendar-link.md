@@ -17,7 +17,11 @@ A synchronised calendar or address book.
 
 ## Relations
 
-As its use cases.
+Its table is [`meetings.calendar_sync`](../../../03-technical/data-model/tables/meetings.md#meetingscalendar_sync).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md),
+  [E-F3-07 Personal connection](../../f03-assistant/data/e-f03-07-personal-connection.md) (optional)
+- **Referred to by:** [E-F4-26 Employee calendar](../../f04-meetings/data/e-f04-26-employee-calendar.md)
 
 ## Lifecycle
 

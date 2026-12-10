@@ -22,6 +22,8 @@ Time spent on a task on a given day.
 
 ## Relations
 
+Its table is [`projects.timesheet_line`](../../../03-technical/data-model/tables/projects.md#projectstimesheet_line).
+
 ```mermaid
 erDiagram
   EMPLOYEE_RECORD ||--o{ TIMESHEET_LINE : "logs"

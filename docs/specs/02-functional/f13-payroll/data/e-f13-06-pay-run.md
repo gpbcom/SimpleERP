@@ -18,13 +18,25 @@ A period's pay run.
 
 ## Relations
 
-As its use cases.
+Its table is [`payroll.pay_run`](../../../03-technical/data-model/tables/payroll.md#payrollpay_run).
+
+- **Refers to:** [E-F13-01 Payroll establishment](e-f13-01-payroll-establishment.md),
+  [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md) (optional)
+- **Lists it holds:** anomaly
+- **Referred to by:** [E-F13-08 Pay transfer](e-f13-08-pay-transfer.md),
+  [E-F13-24 Payroll cost allocation](e-f13-24-payroll-cost-allocation.md),
+  [E-F13-12 Payroll entry](e-f13-12-payroll-entry.md), [E-F13-07 Payslip](e-f13-07-payslip.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Recorded : UC-F13-07
+  state "To approve" as ToApprove
+  [*] --> Draft : the run is computed, UC-F13-04
+  Draft --> ToApprove : the payroll officer clears the anomalies and approves, UC-F13-07
+  ToApprove --> Approved : the owner approves as second approver, UC-F13-07
+  ToApprove --> Draft : an anomaly is left open, UC-F13-07
+  Approved --> Paid : the transfers are sent and the run is locked, BR-F13-10
 ```
 
 ## Indexes and search

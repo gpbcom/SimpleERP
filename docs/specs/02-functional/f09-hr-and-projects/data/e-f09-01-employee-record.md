@@ -36,6 +36,8 @@ qualifications are records of their own (below); scheduling uses the attributes 
 
 ## Relations
 
+Its table is [`hr.employee`](../../../03-technical/data-model/tables/hr.md#hremployee).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ CONTRACT : has

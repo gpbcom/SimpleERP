@@ -29,6 +29,8 @@ contract and its earnings; the client's own identity is in [E-SC11-01 Client ide
 
 ## Relations
 
+Its table is [`sc11.insurance_policy`](../../../03-technical/data-model/tables/sc11.md#sc11insurance_policy).
+
 ```mermaid
 erDiagram
   POLICY }o--|| CUSTOMER : held by

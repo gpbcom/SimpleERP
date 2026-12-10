@@ -17,7 +17,13 @@ A pupil of a private school.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.student`](../../../03-technical/data-model/tables/sc12.md#sc12student).
+
+- **Refers to:** [E-SC12-15 Class](e-sc12-15-class.md),
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional)
+- **Lists it holds:** parent
+- **Referred to by:** [E-SC12-16 Grade](e-sc12-16-grade.md), [E-SC12-23 Meal booking](e-sc12-23-meal-booking.md),
+  [E-SC12-17 Pupil absence](e-sc12-17-pupil-absence.md), [E-SC12-18 School fee](e-sc12-18-school-fee.md)
 
 ## Lifecycle
 

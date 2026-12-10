@@ -17,6 +17,8 @@ As [E-F4-17](e-f04-17-meeting-summary.md#merged-in-e-f4-23-meeting-notes).
 
 ## Relations
 
+Its table is [`meetings.meeting_summary`](../../../03-technical/data-model/tables/meetings.md#meetingsmeeting_summary).
+
 As [E-F4-17](e-f04-17-meeting-summary.md).
 
 ## Lifecycle

@@ -21,6 +21,8 @@ The severity, priority and target times of a USER ticket.
 
 ## Relations
 
+Its table is [`devops.triage`](../../../03-technical/data-model/devops-database.md#devopstriage).
+
 ```mermaid
 erDiagram
   USER_TICKET ||--|| TRIAGE : triaged_by

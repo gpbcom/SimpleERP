@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`platform.restore_point`](../../data-model/tables/platform.md#platformrestore_point).
+
+- **Referred to by:** [E-F20-08 Restore](../../../02-functional/f20-hosted-support-assistant/data/e-f20-08-restore.md)
 
 ## Lifecycle
 

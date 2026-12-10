@@ -31,6 +31,8 @@ posts, emails and messages, not the pages of the site.
 
 ## Relations
 
+Its table is [`websites.page_test`](../../../03-technical/data-model/tables/websites.md#websitespage_test).
+
 ```mermaid
 erDiagram
   PAGE_TEST }o--|| PAGE : tests

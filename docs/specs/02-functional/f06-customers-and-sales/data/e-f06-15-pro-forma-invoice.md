@@ -21,6 +21,8 @@ A priced document before an invoice, with its own numbering.
 
 ## Relations
 
+Its table is [`sales.pro_forma_invoice`](../../../03-technical/data-model/tables/sales.md#salespro_forma_invoice).
+
 From a Quote or Order; never an accounting entry.
 
 ## Lifecycle

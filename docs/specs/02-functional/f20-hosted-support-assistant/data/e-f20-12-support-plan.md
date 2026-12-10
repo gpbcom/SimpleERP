@@ -39,6 +39,9 @@ keeps the old word "plan" so that links stay valid.
 
 ## Relations
 
+Its table is
+[`support_assistant.hosted_offer`](../../../03-technical/data-model/tables/support-assistant.md#support_assistanthosted_offer).
+
 ```mermaid
 erDiagram
   HOSTED_OFFER ||--o{ HOSTED_QUOTA : "sets the included units of"

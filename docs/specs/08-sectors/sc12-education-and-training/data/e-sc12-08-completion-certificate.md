@@ -17,7 +17,10 @@ A completion certificate.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`sc12.completion_certificate`](../../../03-technical/data-model/tables/sc12.md#sc12completion_certificate).
+
+- **Refers to:** [E-SC12-03 Enrolment](e-sc12-03-enrolment.md)
 
 ## Lifecycle
 

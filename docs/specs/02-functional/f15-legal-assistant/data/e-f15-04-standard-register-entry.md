@@ -24,6 +24,9 @@ One copyrighted standard in the register (D207), never its text.
 
 ## Relations
 
+Its table is
+[`legal.standard_register_entry`](../../../03-technical/data-model/tables/legal.md#legalstandard_register_entry).
+
 Linked to the articles that cite it, and to sectors.
 
 ## Lifecycle
@@ -37,6 +40,8 @@ Pulled daily from ISO Open Data and legal texts (D205); curated entries reviewed
 
 Never the standard's text: the pulls read open sources only
 ([D448](../../../06-decisions/f15-legal-assistant/d448-law-texts-and-signed-rule-packs.md)).
+
+No column holds this state: the text `edition_and_status` repeats the one the source gives.
 
 ## Indexes and search
 

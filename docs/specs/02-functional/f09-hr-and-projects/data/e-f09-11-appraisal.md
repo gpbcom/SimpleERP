@@ -20,7 +20,12 @@ An appraisal and its goals.
 
 ## Relations
 
-As its use cases, and:
+Its table is [`hr.appraisal`](../../../03-technical/data-model/tables/hr.md#hrappraisal).
+
+- **Refers to:** [E-F9-55 Appraisal template](e-f09-55-appraisal-template.md),
+  [E-F9-01 Employee record](e-f09-01-employee-record.md),
+  [E-F23-11 Goal](../../f23-what-if-simulation/data/e-f23-11-goal.md) (optional)
+- **Lists it holds:** goal
 
 - [E-F9-55 Appraisal template](e-f09-55-appraisal-template.md): the list value this record uses; a hidden value stays on
   the records that already use it

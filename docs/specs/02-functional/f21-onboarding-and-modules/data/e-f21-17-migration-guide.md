@@ -33,6 +33,9 @@ files)").
 
 ## Relations
 
+Its table is
+[`onboarding.migration_guide`](../../../03-technical/data-model/tables/onboarding.md#onboardingmigration_guide).
+
 ```mermaid
 erDiagram
   MIGRATION_GUIDE ||--o{ MIGRATION_SOURCE : guides

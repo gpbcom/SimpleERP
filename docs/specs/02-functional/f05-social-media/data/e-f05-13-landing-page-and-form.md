@@ -20,6 +20,8 @@ A published page with its form, field mapping and consent texts.
 
 ## Relations
 
+Its table is [`marketing.landing_page`](../../../03-technical/data-model/tables/marketing.md#marketinglanding_page).
+
 Creates Leads (F6) and Consent records.
 
 ## Lifecycle

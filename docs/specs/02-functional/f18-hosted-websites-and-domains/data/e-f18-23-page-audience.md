@@ -27,6 +27,8 @@ differs from the page ([E-F18-02 Page](e-f18-02-page.md)), which holds the conte
 
 ## Relations
 
+Its table is [`websites.page_audience`](../../../03-technical/data-model/tables/websites.md#websitespage_audience).
+
 ```mermaid
 erDiagram
   PAGE_AUDIENCE ||--|| PAGE : restricts

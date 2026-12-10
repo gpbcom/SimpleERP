@@ -32,6 +32,8 @@ required steps first, optional ones skipped, resumed when left),
 
 ## Relations
 
+Its table is [`onboarding.module_guide`](../../../03-technical/data-model/tables/onboarding.md#onboardingmodule_guide).
+
 ```mermaid
 erDiagram
   MODULE_ACTIVATION ||--o| MODULE_GUIDE : opens

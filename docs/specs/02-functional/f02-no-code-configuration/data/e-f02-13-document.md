@@ -39,6 +39,8 @@ and the tags stay as they were, so a restore only empties "deleted at" and "dele
 
 ## Relations
 
+Its table is [`config.stored_document`](../../../03-technical/data-model/tables/config.md#configstored_document).
+
 ```mermaid
 erDiagram
   FOLDER ||--o{ DOCUMENT : holds
@@ -74,6 +76,8 @@ stateDiagram-v2
 The scan result runs beside the state: none, then queued, scanning, then clean, infected or failed
 ([UC-F2-36](../use-cases/07-benchmark-additions/uc-f02-36-add-and-open-a-file.md)); a failed scan is retried. An
 infected document can only be deleted. A document whose "kept until" date is in the future cannot go to the bin.
+
+The bin is no value of the state: a document is in the bin once `deleted_at` is filled.
 
 ## Indexes and search
 

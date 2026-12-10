@@ -21,6 +21,9 @@ The date the factory commits to deliver a feature for try-out, and its delays.
 
 ## Relations
 
+Its table is
+[`factory.delivery_commitment`](../../../03-technical/data-model/tables/factory.md#factorydelivery_commitment).
+
 ```mermaid
 erDiagram
   FEATURE_REQUEST ||--|| DELIVERY_COMMITMENT : has

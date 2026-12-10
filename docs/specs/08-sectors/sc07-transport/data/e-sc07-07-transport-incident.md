@@ -18,7 +18,10 @@ Damage, delay or refusal.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.transport_incident`](../../../03-technical/data-model/tables/sc07.md#sc07transport_incident).
+
+- **Refers to:** [E-SC07-06 Stop](e-sc07-06-stop.md)
+- **Lists it holds:** photo
 
 ## Lifecycle
 

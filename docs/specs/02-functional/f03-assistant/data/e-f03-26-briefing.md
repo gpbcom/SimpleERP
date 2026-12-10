@@ -26,6 +26,8 @@ The daily briefing of one user for one day: its sections, its items, its deliver
 
 ## Relations
 
+Its table is [`ai.briefing`](../../../03-technical/data-model/tables/ai.md#aibriefing).
+
 ```mermaid
 erDiagram
   USER ||--o{ BRIEFING : reads

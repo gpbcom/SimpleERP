@@ -18,14 +18,19 @@ A receipt for a gift.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.tax_receipt`](../../../03-technical/data-model/tables/sc08.md#sc08tax_receipt).
+
+- **Refers to:** [E-F5-18 Contact](../../../02-functional/f05-social-media/data/e-f05-18-contact.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Sent : UC-SC08-06
-  Sent --> Issued : UC-SC08-06
+  [*] --> Draft : generated on the official model, UC-SC08-06
+  Draft --> Issued : checked and numbered, UC-SC08-06
+  Issued --> Sent : sent to the donor, UC-SC08-06
+  Issued --> Cancelled : replaced by another receipt, UC-SC08-06
+  Sent --> Cancelled : replaced by another receipt, UC-SC08-06
 ```
 
 ## Indexes and search

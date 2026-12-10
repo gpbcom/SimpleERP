@@ -21,6 +21,8 @@ An outside speaker's objection or erasure request and its handling.
 
 ## Relations
 
+Its table is [`meetings.speaker_request`](../../../03-technical/data-model/tables/meetings.md#meetingsspeaker_request).
+
 Points to Meetings.
 
 ## Lifecycle

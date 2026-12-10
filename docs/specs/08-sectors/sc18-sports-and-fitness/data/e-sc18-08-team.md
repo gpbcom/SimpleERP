@@ -28,6 +28,8 @@ from their licences ([E-SC18-06 Licence](e-sc18-06-licence.md)) and certificates
 
 ## Relations
 
+Its table is [`sc18.sports_team`](../../../03-technical/data-model/tables/sc18.md#sc18sports_team).
+
 ```mermaid
 erDiagram
   TEAM }o--o{ LICENCE : fields

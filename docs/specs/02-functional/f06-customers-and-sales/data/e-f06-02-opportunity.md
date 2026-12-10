@@ -21,7 +21,14 @@ A possible sale in the pipeline.
 
 ## Relations
 
-As its use cases.
+Its table is [`sales.opportunity`](../../../03-technical/data-model/tables/sales.md#salesopportunity).
+
+- **Refers to:** [E-F6-01 Customer record](e-f06-01-customer-record.md),
+  [`sales.opportunity_stage`](../../../03-technical/data-model/tables/sales.md#salesopportunity_stage),
+  [E-F2-01 Custom field](../../f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional),
+  [E-F6-23 Partner](e-f06-23-partner.md) (optional)
+- **Referred to by:** [E-F17-12 Win-loss record](../../f17-competitive-analysis/data/e-f17-12-win-loss-record.md),
+  [E-F6-20 Lead](e-f06-20-lead.md), [E-F6-03 Quote](e-f06-03-quote.md)
 
 ## Lifecycle
 

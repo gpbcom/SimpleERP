@@ -20,6 +20,8 @@ A theme found across checked meetings, with its count and quoted passages.
 
 ## Relations
 
+Its table is [`meetings.call_topic`](../../../03-technical/data-model/tables/meetings.md#meetingscall_topic).
+
 Points to Meetings and their Transcripts.
 
 ## Lifecycle

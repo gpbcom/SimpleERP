@@ -23,7 +23,14 @@ The metadata of a secret held in the vault; the secret itself never leaves the v
 
 ## Relations
 
-See T12's architecture.
+Its table is [`connectors.credential`](../../data-model/tables/connectors.md#connectorscredential).
+
+- **Refers to:** [E-T12-01 Connector](e-t12-01-connector.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md)
+- **Referred to by:**
+  [E-F24-18 Export pipeline](../../../02-functional/f24-integrations-hub/data/e-f24-18-export-pipeline.md),
+  [E-F24-02 Tool connection](../../../02-functional/f24-integrations-hub/data/e-f24-02-tool-connection.md),
+  [E-F11-06 Payment provider](../../../02-functional/f11-online-shop/data/e-f11-06-payment-provider.md)
 
 ## Lifecycle
 

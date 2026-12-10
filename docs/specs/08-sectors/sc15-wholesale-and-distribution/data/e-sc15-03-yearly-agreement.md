@@ -18,7 +18,9 @@ The supplier–distributor agreement.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.yearly_agreement`](../../../03-technical/data-model/tables/sc15.md#sc15yearly_agreement).
+
+It refers to no other entity.
 
 ## Lifecycle
 

@@ -23,7 +23,13 @@ A kind of request with its procedure and mode.
 
 ## Relations
 
-As its use cases.
+Its table is [`support.intent`](../../../03-technical/data-model/tables/support.md#supportintent).
+
+- **Refers to:** [E-F24-09 Connector action](../../f24-integrations-hub/data/e-f24-09-connector-action.md) (optional)
+- **Lists it holds:** allowed action, limit, procedure version
+- **Referred to by:** [E-F16-01 Customer request](e-f16-01-customer-request.md),
+  [E-F16-09 Help-centre article](e-f16-09-help-centre-article.md),
+  [E-F16-10 Intent candidate](e-f16-10-intent-candidate.md), [E-F16-07 Macro](e-f16-07-macro.md)
 
 ## Lifecycle
 

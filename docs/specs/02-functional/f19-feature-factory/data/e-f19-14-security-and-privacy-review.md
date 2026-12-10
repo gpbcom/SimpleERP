@@ -23,6 +23,8 @@ The maintainer's review of a generated feature's security and of the personal da
 
 ## Relations
 
+Its table is [`factory.security_review`](../../../03-technical/data-model/tables/factory.md#factorysecurity_review).
+
 ```mermaid
 erDiagram
   GENERATED_PLUGIN_VERSION ||--|| SECURITY_AND_PRIVACY_REVIEW : reviewed_by

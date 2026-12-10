@@ -17,7 +17,11 @@ A market share estimate.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`competition.market_estimate`](../../../03-technical/data-model/tables/competition.md#competitionmarket_estimate).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md) (optional)
+- **Lists it holds:** share
 
 ## Lifecycle
 

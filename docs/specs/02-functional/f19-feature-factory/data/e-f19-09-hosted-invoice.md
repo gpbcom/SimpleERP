@@ -17,7 +17,14 @@ An invoice or credit note of the hosting.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.usage_invoice`](../../../03-technical/data-model/tables/billing.md#billingusage_invoice).
+
+- **Refers to:** [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md)
+- **Referred to by:**
+  [E-F22-18 Client usage statement](../../f22-unified-cost-management/data/e-f22-18-client-usage-statement.md),
+  [E-F19-15 Factory posting](e-f19-15-factory-posting.md), [E-F19-12 Feature refund](e-f19-12-feature-refund.md),
+  [E-F19-18 Funding pledge](e-f19-18-funding-pledge.md),
+  [E-F20-16 Service credit](../../f20-hosted-support-assistant/data/e-f20-16-service-credit.md)
 
 ## Lifecycle
 

@@ -36,6 +36,9 @@ the published list is read-only).
 
 ## Relations
 
+Its table is
+[`connectors.connector_catalogue_review`](../../../03-technical/data-model/tables/connectors.md#connectorsconnector_catalogue_review).
+
 ```mermaid
 erDiagram
   CONNECTOR_CATALOGUE_REVIEW }o--o{ CONNECTOR : reviews

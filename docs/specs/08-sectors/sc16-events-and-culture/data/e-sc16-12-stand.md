@@ -17,7 +17,10 @@ An exhibitor's stand.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc16.stand`](../../../03-technical/data-model/tables/sc16.md#sc16stand).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 
 ## Lifecycle
 

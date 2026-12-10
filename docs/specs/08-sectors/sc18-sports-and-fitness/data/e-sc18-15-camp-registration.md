@@ -29,6 +29,8 @@ health data about a minor, kept private and for a short time.
 
 ## Relations
 
+Its table is [`sc18.camp_registration`](../../../03-technical/data-model/tables/sc18.md#sc18camp_registration).
+
 ```mermaid
 erDiagram
   CAMP_REGISTRATION }o--|| CUSTOMER : made by

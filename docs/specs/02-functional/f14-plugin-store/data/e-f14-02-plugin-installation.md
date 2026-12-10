@@ -18,7 +18,14 @@ A plugin installed in a company.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`plugins.plugin_installation`](../../../03-technical/data-model/tables/plugins.md#pluginsplugin_installation).
+
+- **Refers to:** [E-F14-01 Store listing](e-f14-01-store-listing.md),
+  [E-F1-01 Company](../../f01-administration/data/e-f01-01-company.md) (optional),
+  [E-F14-03 Plugin version](e-f14-03-plugin-version.md) (optional), [E-F14-17 Rollout](e-f14-17-rollout.md) (optional),
+  [E-F14-23 Trial](e-f14-23-trial.md) (optional)
+- **Referred to by:** [E-F21-18 Module guide](../../f21-onboarding-and-modules/data/e-f21-18-module-guide.md)
 
 The same item as
 [E-T04-03 Plugin installation](../../../03-technical/t04-plugin-runtime/data/e-t04-03-plugin-installation.md)

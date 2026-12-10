@@ -31,6 +31,8 @@ follows the expected stock through the day and blocks the next load until it is 
 
 ## Relations
 
+Its table is [`sc15.van_stock`](../../../03-technical/data-model/tables/sc15.md#sc15van_stock).
+
 ```mermaid
 erDiagram
   VAN_STOCK }o--|| LOCATION : is held in

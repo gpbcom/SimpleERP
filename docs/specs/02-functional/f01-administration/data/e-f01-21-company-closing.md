@@ -22,6 +22,8 @@ The request to close a company or leave the hosted edition, its export and its d
 
 ## Relations
 
+Its table is [`platform.company_closing`](../../../03-technical/data-model/tables/platform.md#platformcompany_closing).
+
 One per Company (E-F1-01).
 
 ## Lifecycle

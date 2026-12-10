@@ -31,6 +31,8 @@ rent index.
 
 ## Relations
 
+Its table is [`sc10.stay`](../../../03-technical/data-model/tables/sc10.md#sc10stay).
+
 ```mermaid
 erDiagram
   STAY }o--|| PROPERTY_LISTING : at

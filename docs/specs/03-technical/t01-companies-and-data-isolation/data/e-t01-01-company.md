@@ -19,7 +19,22 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`platform.company`](../../data-model/tables/platform.md#platformcompany).
+
+- **Referred to by:**
+  [E-F8-11 Consolidation group](../../../02-functional/f08-accounting/data/e-f08-11-consolidation-group.md),
+  [E-F8-45 Sharing consent](../../../02-functional/f08-accounting/data/e-f08-45-sharing-consent.md),
+  [E-F1-22 Record of processing activities](../../../02-functional/f01-administration/data/e-f01-22-record-of-processing-activities.md),
+  [E-F1-25 Sharing rule](../../../02-functional/f01-administration/data/e-f01-25-sharing-rule.md),
+  [E-F22-05 Hosted quota](../../../02-functional/f22-unified-cost-management/data/e-f22-05-hosted-quota.md),
+  [E-F22-17 Re-billing rule](../../../02-functional/f22-unified-cost-management/data/e-f22-17-re-billing-rule.md),
+  [E-F15-17 Funding round](../../../02-functional/f15-legal-assistant/data/e-f15-17-funding-round.md),
+  [E-F15-20 IP right](../../../02-functional/f15-legal-assistant/data/e-f15-20-ip-right.md),
+  [E-F21-12 Provider set-up](../../../02-functional/f21-onboarding-and-modules/data/e-f21-12-provider-set-up.md),
+  [E-F1-12 Provider session](../../../02-functional/f01-administration/data/e-f01-12-provider-session.md),
+  [E-F14-02 Plugin installation](../../../02-functional/f14-plugin-store/data/e-f14-02-plugin-installation.md),
+  [E-F14-10 Private store](../../../02-functional/f14-plugin-store/data/e-f14-10-private-store.md) and 1 others, shown
+  on the [interactive page](../../data-model/data-model.html)
 
 The same item as [E-F1-01 Company](../../../02-functional/f01-administration/data/e-f01-01-company.md)
 ([D516](../../../06-decisions/foundations/d516-naming-rules-and-the-seven-classes-of-names.md), rule 4).

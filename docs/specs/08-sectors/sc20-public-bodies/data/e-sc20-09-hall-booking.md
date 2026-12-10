@@ -29,6 +29,8 @@ the council, the class of user and the deposit that a plain booking has not.
 
 ## Relations
 
+Its table is [`sc20.hall_booking`](../../../03-technical/data-model/tables/sc20.md#sc20hall_booking).
+
 ```mermaid
 erDiagram
   HALL_BOOKING }o--|| RESOURCE_BOOKING : is a

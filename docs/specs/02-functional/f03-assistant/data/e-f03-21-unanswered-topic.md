@@ -20,6 +20,8 @@ Questions the AI assistant could not answer, grouped by topic, without who asked
 
 ## Relations
 
+Its table is [`ai.unanswered_topic`](../../../03-technical/data-model/tables/ai.md#aiunanswered_topic).
+
 May lead to a Knowledge proposal (E-F3-11).
 
 ## Lifecycle

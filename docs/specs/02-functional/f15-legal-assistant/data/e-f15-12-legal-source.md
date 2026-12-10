@@ -43,6 +43,8 @@ schedule, the last pull, the changes and the rules flagged are what
 
 ## Relations
 
+Its table is [`legal.legal_source`](../../../03-technical/data-model/tables/legal.md#legallegal_source).
+
 ```mermaid
 erDiagram
   LAW_PACK ||--o{ LEGAL_SOURCE : reads

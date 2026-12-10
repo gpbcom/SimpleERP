@@ -21,7 +21,11 @@ An employee expense.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.expense_claim`](../../../03-technical/data-model/tables/accounting.md#accountingexpense_claim).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md), [E-F8-43 Trip](e-f08-43-trip.md)
+  (optional)
 
 ## Lifecycle
 

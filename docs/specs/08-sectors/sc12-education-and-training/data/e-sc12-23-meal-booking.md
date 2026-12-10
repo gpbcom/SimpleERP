@@ -28,6 +28,8 @@ the pupil's absence ([E-SC12-17 Pupil absence](e-sc12-17-pupil-absence.md)) may 
 
 ## Relations
 
+Its table is [`sc12.meal_booking`](../../../03-technical/data-model/tables/sc12.md#sc12meal_booking).
+
 ```mermaid
 erDiagram
   MEAL_BOOKING }o--|| STUDENT : for

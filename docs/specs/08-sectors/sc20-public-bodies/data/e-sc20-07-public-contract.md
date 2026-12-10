@@ -29,6 +29,8 @@ and carries the legal payment term.
 
 ## Relations
 
+Its table is [`sc20.public_contract`](../../../03-technical/data-model/tables/sc20.md#sc20public_contract).
+
 ```mermaid
 erDiagram
   PUBLIC_CONTRACT ||--|| TENDER_FILE : results from

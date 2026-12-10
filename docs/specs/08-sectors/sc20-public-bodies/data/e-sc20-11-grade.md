@@ -26,6 +26,8 @@ post, the grade is the statutory rank that sets the pay.
 
 ## Relations
 
+Its table is [`sc20.staff_grade`](../../../03-technical/data-model/tables/sc20.md#sc20staff_grade).
+
 ```mermaid
 erDiagram
   GRADE ||--o{ EMPLOYEE_RECORD : ranks

@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`gateway.agent_card`](../../data-model/tables/gateway.md#gatewayagent_card).
+
+It refers to no other entity.
 
 ## Lifecycle
 

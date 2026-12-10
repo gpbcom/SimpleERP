@@ -22,6 +22,8 @@ A group of knowledge items with a default audience, editors and, maybe, a synced
 
 ## Relations
 
+Its table is [`ai.knowledge_folder`](../../../03-technical/data-model/tables/ai.md#aiknowledge_folder).
+
 Holds [items](e-f03-09-knowledge-item.md) and folders.
 
 ## Lifecycle

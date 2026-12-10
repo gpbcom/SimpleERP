@@ -28,6 +28,8 @@ A right of the company's own intellectual property, with its dates and its state
 
 ## Relations
 
+Its table is [`legal.ip_right`](../../../03-technical/data-model/tables/legal.md#legalip_right).
+
 ```mermaid
 erDiagram
   IP_RIGHT }o--|| COMPANY : held_by

@@ -28,6 +28,8 @@ A post of the community forum: a question, an answer or a comment, with its stat
 
 ## Relations
 
+Its table is [`support.forum_post`](../../../03-technical/data-model/tables/support.md#supportforum_post).
+
 ```mermaid
 erDiagram
   FORUM_POST ||--o{ FORUM_POST : answered_by

@@ -18,7 +18,9 @@ A component in the bill of materials.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.component`](../../../03-technical/data-model/tables/sc14.md#sc14component).
+
+- **Lists it holds:** vulnerability
 
 ## Lifecycle
 

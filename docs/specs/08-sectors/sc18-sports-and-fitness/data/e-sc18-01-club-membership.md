@@ -32,6 +32,8 @@ subscription ([D562](../../../06-decisions/sectors/d562-benchmark-gaps-sc18-spor
 
 ## Relations
 
+Its table is [`sc18.club_membership`](../../../03-technical/data-model/tables/sc18.md#sc18club_membership).
+
 ```mermaid
 erDiagram
   CLUB_MEMBERSHIP ||--|| SUBSCRIPTION_CONTRACT : billed by

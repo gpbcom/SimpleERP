@@ -31,6 +31,8 @@ qualification: it is a status on the employee (E-F9-01).
 
 ## Relations
 
+Its table is [`hr.qualification`](../../../03-technical/data-model/tables/hr.md#hrqualification).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ QUALIFICATION : holds

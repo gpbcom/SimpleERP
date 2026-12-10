@@ -50,6 +50,8 @@ the record of the meeting. The structured notes a note template asks for are the
 
 ## Relations
 
+Its table is [`meetings.meeting_summary`](../../../03-technical/data-model/tables/meetings.md#meetingsmeeting_summary).
+
 Belongs to one [meeting](e-f04-01-meeting.md); follows one [summary template](e-f04-03-summary-template.md) and, when
 its team has one for the meeting kind, one [note template](e-f04-29-note-template.md); its actions are
 [action items](e-f04-04-action-item.md), and the outside people's actions go to its meeting's

@@ -21,6 +21,9 @@ The facts a customer under NIS2 needs for its own notification.
 
 ## Relations
 
+Its table is
+[`support_assistant.nis2_fact_sheet`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantnis2_fact_sheet).
+
 ```mermaid
 erDiagram
   INCIDENT ||--o{ NIS2_FACT_SHEET : informs

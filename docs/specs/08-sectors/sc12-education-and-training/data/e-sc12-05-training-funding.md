@@ -20,7 +20,11 @@ A learner's funding decision; the funder's agreement with its share and cap is t
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.training_funding`](../../../03-technical/data-model/tables/sc12.md#sc12training_funding).
+
+- **Refers to:**
+  [E-F6-14 Funder agreement](../../../02-functional/f06-customers-and-sales/data/e-f06-14-funder-agreement.md),
+  [E-SC12-03 Enrolment](e-sc12-03-enrolment.md)
 
 ## Lifecycle
 

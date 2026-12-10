@@ -18,7 +18,9 @@ An incident or vulnerability report.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.security_report`](../../../03-technical/data-model/tables/sc14.md#sc14security_report).
+
+It refers to no other entity.
 
 ## Lifecycle
 

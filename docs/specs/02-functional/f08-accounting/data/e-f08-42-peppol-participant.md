@@ -26,6 +26,9 @@ The company's own registration on Peppol and the directory entries of its counte
 
 ## Relations
 
+Its table is
+[`accounting.peppol_participant`](../../../03-technical/data-model/tables/accounting.md#accountingpeppol_participant).
+
 ```mermaid
 erDiagram
   PEPPOL_PARTICIPANT }o--|| COMPANY : identifies

@@ -17,7 +17,10 @@ A yearly payroll report.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`payroll.yearly_payroll_report`](../../../03-technical/data-model/tables/payroll.md#payrollyearly_payroll_report).
+
+It refers to no other entity.
 
 ## Lifecycle
 

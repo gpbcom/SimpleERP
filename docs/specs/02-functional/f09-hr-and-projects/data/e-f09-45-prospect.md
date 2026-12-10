@@ -31,6 +31,8 @@ criteria use, their score and its reason, and where they are in the outreach
 
 ## Relations
 
+Its table is [`hr.prospect`](../../../03-technical/data-model/tables/hr.md#hrprospect).
+
 ```mermaid
 erDiagram
   SOURCING_SEARCH ||--o{ PROSPECT : finds

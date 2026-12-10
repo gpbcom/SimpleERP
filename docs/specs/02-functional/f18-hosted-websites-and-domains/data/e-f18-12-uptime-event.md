@@ -17,7 +17,9 @@ Downtime and renewal events.
 
 ## Relations
 
-As its use cases.
+Its table is [`websites.uptime_event`](../../../03-technical/data-model/tables/websites.md#websitesuptime_event).
+
+- **Refers to:** [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md)
 
 ## Lifecycle
 

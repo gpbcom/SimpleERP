@@ -32,6 +32,8 @@ technical uncertainty and the evidence file, and it may group several planning p
 
 ## Relations
 
+Its table is [`sc14.rd_project`](../../../03-technical/data-model/tables/sc14.md#sc14rd_project).
+
 ```mermaid
 erDiagram
   R_D_PROJECT }o--|| PROJECT : is planned in

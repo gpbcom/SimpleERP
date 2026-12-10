@@ -26,6 +26,9 @@ An outside MCP server or A2A agent the company's AI assistants may use (D6, D79)
 
 ## Relations
 
+Its table is
+[`gateway.outside_connection`](../../../03-technical/data-model/tables/gateway.md#gatewayoutside_connection).
+
 A connection is a row of every role's matrix (D80).
 
 ## Lifecycle

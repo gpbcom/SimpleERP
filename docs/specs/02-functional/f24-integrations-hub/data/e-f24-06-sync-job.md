@@ -17,7 +17,12 @@ A sync or import run.
 
 ## Relations
 
-As its use cases.
+Its table is [`integrations.sync_job`](../../../03-technical/data-model/tables/integrations.md#integrationssync_job).
+
+- **Refers to:** [E-F24-02 Tool connection](e-f24-02-tool-connection.md),
+  [E-F24-18 Export pipeline](e-f24-18-export-pipeline.md) (optional), [E-F24-19 Firm sync](e-f24-19-firm-sync.md)
+  (optional)
+- **Referred to by:** [E-F24-08 Sync log entry](e-f24-08-sync-log-entry.md)
 
 ## Lifecycle
 

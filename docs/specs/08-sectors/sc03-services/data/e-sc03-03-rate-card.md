@@ -18,7 +18,10 @@ Rates by role.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc03.rate_card`](../../../03-technical/data-model/tables/sc03.md#sc03rate_card).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional)
 
 ## Lifecycle
 

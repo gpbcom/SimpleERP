@@ -43,6 +43,8 @@ for MegaMart, SSCC 3 761234 500000012 3, 42 cases · lot mix".
 
 ## Relations
 
+Its table is [`sc15.pallet`](../../../03-technical/data-model/tables/sc15.md#sc15pallet).
+
 ```mermaid
 erDiagram
   PALLET }o--o| CUSTOMER_RECORD : ships to

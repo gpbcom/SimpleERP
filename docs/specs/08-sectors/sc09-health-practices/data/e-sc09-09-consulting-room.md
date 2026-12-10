@@ -18,7 +18,9 @@ A consulting room and its equipment, bookable through the shared booking engine'
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.consulting_room`](../../../03-technical/data-model/tables/sc09.md#sc09consulting_room).
+
+- **Lists it holds:** equipment
 
 ## Lifecycle
 

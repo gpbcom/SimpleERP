@@ -28,6 +28,8 @@ A book title sold under the fixed price: its ISBN, publisher, publisher's price 
 
 ## Relations
 
+Its table is [`sc02.book_title`](../../../03-technical/data-model/tables/sc02.md#sc02book_title).
+
 ```mermaid
 erDiagram
   BOOK_TITLE ||--|| ITEM : extends

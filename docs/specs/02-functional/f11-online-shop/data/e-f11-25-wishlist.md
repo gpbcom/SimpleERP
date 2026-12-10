@@ -24,6 +24,8 @@ A list of products a shopper likes, private unless they share it
 
 ## Relations
 
+Its table is [`shop.wishlist`](../../../03-technical/data-model/tables/shop.md#shopwishlist).
+
 ```mermaid
 erDiagram
   CUSTOMER_ACCOUNT ||--o{ WISHLIST : "keeps"

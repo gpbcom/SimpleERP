@@ -33,6 +33,8 @@ steps 1 and 2, error 1e); the acceptance comes first (its precondition). The tit
 
 ## Relations
 
+Its table is [`sc01.as_built_file`](../../../03-technical/data-model/tables/sc01.md#sc01as_built_file).
+
 ```mermaid
 erDiagram
   AS_BUILT_FILE }o--|| CONSTRUCTION_SITE : documents

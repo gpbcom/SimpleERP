@@ -36,6 +36,9 @@ message whose words are set per language, the in-person confirmation),
 
 ## Relations
 
+Its table is
+[`meetings.recording_notice`](../../../03-technical/data-model/tables/meetings.md#meetingsrecording_notice).
+
 Posted or played at the start of each recorded [meeting](e-f04-01-meeting.md) or call; the bot's name, "SimpleERP recorder"
 ([BR-F4-01](../business-rules/br-f04-01-every-recording-is-announced.md)), is held by the
 [meeting recording setting](e-f04-25-meeting-recording-setting.md). The time it was posted shows on the

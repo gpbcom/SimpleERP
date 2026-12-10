@@ -30,6 +30,8 @@ certificate that the cutting needs.
 
 ## Relations
 
+Its table is [`stock.lot`](../../../03-technical/data-model/tables/stock.md#stocklot).
+
 ```mermaid
 erDiagram
   REMNANT }o--|| LOT : was cut from

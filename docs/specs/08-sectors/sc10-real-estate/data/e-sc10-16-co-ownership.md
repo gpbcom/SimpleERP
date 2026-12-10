@@ -19,7 +19,11 @@ A building in co-ownership.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.co_ownership`](../../../03-technical/data-model/tables/sc10.md#sc10co_ownership).
+
+- **Lists it holds:** lot
+- **Referred to by:** [E-SC10-14 Call for funds](e-sc10-14-call-for-funds.md),
+  [E-SC10-13 Co-owners' assembly](e-sc10-13-co-owners-assembly.md), [E-SC10-15 Works fund](e-sc10-15-works-fund.md)
 
 ## Lifecycle
 

@@ -36,6 +36,8 @@ hold only what is special to them and link to this entity, so that a mandate has
 
 ## Relations
 
+Its table is [`sales.direct_debit_mandate`](../../../03-technical/data-model/tables/sales.md#salesdirect_debit_mandate).
+
 ```mermaid
 erDiagram
   DIRECT_DEBIT_MANDATE }o--|| CUSTOMER_RECORD : signed_by

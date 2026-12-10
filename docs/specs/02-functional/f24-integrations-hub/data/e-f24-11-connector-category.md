@@ -19,6 +19,9 @@ A category of the catalogue with its fallback icon.
 
 ## Relations
 
+Its table is
+[`connectors.connector_category`](../../../03-technical/data-model/tables/connectors.md#connectorsconnector_category).
+
 ```mermaid
 erDiagram
   CONNECTOR_CATEGORY ||--o{ CONNECTOR : groups

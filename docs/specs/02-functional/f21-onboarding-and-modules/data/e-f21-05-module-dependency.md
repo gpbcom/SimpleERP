@@ -17,7 +17,9 @@ What a module needs.
 
 ## Relations
 
-As its use cases.
+Its table is [`plugins.module_dependency`](../../../03-technical/data-model/tables/plugins.md#pluginsmodule_dependency).
+
+- **Refers to:** [E-T04-01 Module](../../../03-technical/t04-plugin-runtime/data/e-t04-01-module.md)
 
 ## Lifecycle
 

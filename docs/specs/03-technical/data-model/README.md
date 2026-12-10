@@ -13,8 +13,11 @@ thing is for its users. These pages say which table holds it.
 | [The DevOps database](devops-database.md) | The first database to be built: every table with its columns, keys and indexes |
 | [Tables by service](services/README.md) | Every entity of F1 to F25 and T1 to T13, with its table, its kind and its links |
 | [Tables by sector](sectors/README.md) | The same for the sectors SC01 to SC20 |
+| [The tables, schema by schema](tables/README.md) | Every other table, with its columns, keys, indexes and what is frozen |
+| [Interactive page](data-model.html) | The same tables with the links between them, to download and open in a browser |
 
-The columns of a table are written when its ticket is planned, on the page of its database, as the DevOps database does.
+Every table has its columns ([D598](../../06-decisions/technical/d598-every-table-with-its-columns-keys-and-indexes.md)).
+A ticket that needs another column, key or index changes the page of its table first.
 
 ## Databases
 
@@ -79,7 +82,7 @@ Every `record`, `document` and `setting` of a company database has these columns
 | `changed_at`, `changed_by` | `timestamptz`, `uuid` | The last change |
 | `version` | `integer` | Goes up at each change: a change made on an old version is refused |
 
-The custom fields are not a column: each value is one typed row of `custom_field_value`, in the schema of its record
+The custom fields are not a column: each value is one typed row of `<table>_custom_field_value`, beside its record
 ([D601](../../06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
 
 A `line` has the key, the company and the position in its parent. An `entry` has the key, the company, and when and by
@@ -108,8 +111,8 @@ PostgreSQL cannot store, from T1.53 on.
 | Kind | Its rows | What the database enforces |
 |---|---|---|
 | `record` | Are kept up to date | The common columns |
-| `document` | Are drafted, then frozen | Once issued, a trigger refuses any change but its later states (sent, paid). A correction is a new document |
-| `line` | Belong to one parent | A foreign key that deletes them with the parent, and the parent's freeze |
+| `document` | Are drafted, then frozen | Once issued, a trigger refuses any change but its later states (sent, paid) and the columns its page names (the amount paid, the signature). A correction is a new document, but for the states a document is sent back in to be corrected (returned, rejected, held) |
+| `line` | Belong to one parent | A foreign key that deletes them with the parent, and the parent's freeze. A later step may still fill the columns its page names (the quantity received, the signature) or add a line that records it (a return of an authority) |
 | `entry` | Say what happened | The service may add and read them, never change or delete them |
 | `setting` | Say how the company works | A unique constraint on what the setting is about |
 | `reference` | Come with the product or a pack | Read-only, with the version of the pack. Never in a company database |

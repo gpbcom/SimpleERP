@@ -28,6 +28,8 @@ member, the credit used and the attendance.
 
 ## Relations
 
+Its table is [`sc18.class_booking`](../../../03-technical/data-model/tables/sc18.md#sc18class_booking).
+
 ```mermaid
 erDiagram
   CLASS_BOOKING }o--|| SPORTS_CLASS : "for"

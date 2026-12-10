@@ -22,7 +22,14 @@ The result of checking a document against the law (BR-F15-08).
 
 ## Relations
 
-Used by UC-F15-01.
+Its table is [`legal.document_check`](../../../03-technical/data-model/tables/legal.md#legaldocument_check).
+
+- **Refers to:** [E-F15-01 Law pack](e-f15-01-law-pack.md),
+  [E-F2-06 Document template](../../f02-no-code-configuration/data/e-f02-06-document-template.md) (optional),
+  [E-F2-13 Document](../../f02-no-code-configuration/data/e-f02-13-document.md) (optional),
+  [E-F15-18 Clause](e-f15-18-clause.md) (optional), [E-F15-06 Contract record](e-f15-06-contract-record.md) (optional)
+- **Lists it holds:** clause, found
+- **Referred to by:** [E-F11-14 Legal page](../../f11-online-shop/data/e-f11-14-legal-page.md)
 
 ## Lifecycle
 

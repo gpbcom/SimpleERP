@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`platform.server_installation`](../../data-model/tables/platform.md#platformserver_installation).
+
+It refers to no other entity.
 
 ## Lifecycle
 

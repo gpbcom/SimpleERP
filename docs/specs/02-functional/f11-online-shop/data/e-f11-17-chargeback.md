@@ -20,6 +20,8 @@ A disputed card payment and its evidence.
 
 ## Relations
 
+Its table is [`shop.chargeback`](../../../03-technical/data-model/tables/shop.md#shopchargeback).
+
 On a payment of an order.
 
 ## Lifecycle

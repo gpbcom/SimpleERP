@@ -20,7 +20,11 @@ A defect found and its handling.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.non_conformity`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingnon_conformity).
+
+- **Refers to:** [E-F12-04 Manufacturing order](e-f12-04-manufacturing-order.md),
+  [E-F7-10 Lot or serial](../../f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md)
 
 ## Lifecycle
 

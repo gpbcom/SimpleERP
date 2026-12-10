@@ -40,6 +40,8 @@ the limit; fixed defects are read-only).
 
 ## Relations
 
+Its table is [`factory.feature_defect`](../../../03-technical/data-model/tables/factory.md#factoryfeature_defect).
+
 ```mermaid
 erDiagram
   FEATURE_SUBSCRIPTION ||--o{ FEATURE_DEFECT : has

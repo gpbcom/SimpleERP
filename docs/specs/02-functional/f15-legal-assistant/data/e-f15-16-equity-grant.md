@@ -29,6 +29,8 @@ A grant of equity to a beneficiary under an approved plan, with its vesting and 
 
 ## Relations
 
+Its table is [`legal.equity_grant`](../../../03-technical/data-model/tables/legal.md#legalequity_grant).
+
 ```mermaid
 erDiagram
   EQUITY_GRANT }o--|| CORPORATE_DECISION : "under"

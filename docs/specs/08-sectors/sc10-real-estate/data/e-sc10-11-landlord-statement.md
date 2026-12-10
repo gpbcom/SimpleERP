@@ -18,7 +18,10 @@ What is paid to a landlord.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.landlord_statement`](../../../03-technical/data-model/tables/sc10.md#sc10landlord_statement).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 
 ## Lifecycle
 

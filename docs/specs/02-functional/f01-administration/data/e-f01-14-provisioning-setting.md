@@ -20,6 +20,9 @@ The company's automatic provisioning (SCIM): token, group mappings and status.
 
 ## Relations
 
+Its table is
+[`identity.provisioning_setting`](../../../03-technical/data-model/tables/identity.md#identityprovisioning_setting).
+
 One per company, beside its Single sign-on setting (E-F1-10).
 
 ## Lifecycle

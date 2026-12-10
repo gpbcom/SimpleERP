@@ -34,6 +34,8 @@ shared [E-F8-18 Grant](../../../02-functional/f08-accounting/data/e-f08-18-grant
 
 ## Relations
 
+Its table is [`accounting.grant_award`](../../../03-technical/data-model/tables/accounting.md#accountinggrant_award).
+
 Tagged on expenses and Fixed assets; reported to the funder.
 
 ## Lifecycle
