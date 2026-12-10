@@ -5,7 +5,7 @@ from typing import List
 
 import pytest
 
-from tests.infra.compose.helpers import COMPOSE_DIR, docker_calls, profile_settings, run_script, stand_in_machine
+from tests.infra.compose.helpers import COMPOSE_DIR, docker_calls, profiles_of, run_script, stand_in_machine
 
 
 class TestInstall:
@@ -27,12 +27,8 @@ class TestInstall:
         ups = self.up_calls(tmp_path)
         assert len(ups) == 1
         up = ups[0]
-        overlay = (COMPOSE_DIR / profile_settings()["LAPTOP_COMPOSE_FILE"]).resolve()
-        base = (COMPOSE_DIR / "compose.yaml").resolve()
-        assert overlay.exists()
-        assert base.exists()
         for call in self.compose_calls(tmp_path):
-            assert self.files_of(call) == [base, overlay]
+            assert self.files_of(call) == [(COMPOSE_DIR / "compose.yaml").resolve()]
         assert "--detach" in up
         assert "--wait" in up
         assert "Installed the laptop profile with the AI off." in result.stdout
@@ -44,9 +40,7 @@ class TestInstall:
         result = run_script("install.sh", args, env)
 
         assert result.returncode == 0, result.stderr
-        up = self.up_calls(tmp_path)[0]
-        assert "--profile" not in up
-        assert "ai" not in up
+        assert profiles_of(self.up_calls(tmp_path)[0]) == ["laptop"]
 
     def test_with_the_ai_on_the_ai_profile_is_installed(self, tmp_path: Path) -> None:
         env = stand_in_machine(tmp_path)
@@ -54,8 +48,7 @@ class TestInstall:
         result = run_script("install.sh", ["--ai", "on"], env)
 
         assert result.returncode == 0, result.stderr
-        up = self.up_calls(tmp_path)[0]
-        assert up[up.index("--profile") + 1] == "ai"
+        assert profiles_of(self.up_calls(tmp_path)[0]) == ["laptop", "ai"]
         assert "Installed the laptop profile with the AI on." in result.stdout
 
     def test_a_machine_too_small_is_told_so(self, tmp_path: Path) -> None:

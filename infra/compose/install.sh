@@ -2,6 +2,7 @@
 # Install the laptop profile, after checking that the machine fits it (REQ-T09-03, D408).
 #
 # Usage: install.sh [--ai on|off]
+# It starts the profile `laptop` of compose.yaml.
 # With the AI off (the default) the profile `ai` is not passed to Compose, so Milvus is not installed (REQ-T08-01, D22).
 # Exit 0: installed. Exit 64: bad usage, before any docker call. Otherwise: the code of check-machine.sh when the
 # machine does not fit, or the code of `docker compose` when the profile did not start.
@@ -29,10 +30,7 @@ if ((check_code != 0)); then
   exit "${check_code}"
 fi
 
-# shellcheck source=laptop-profile.env
-source "${HERE}/laptop-profile.env"
-
-compose=(docker compose -f "${HERE}/${BASE_COMPOSE_FILE}" -f "${HERE}/${LAPTOP_COMPOSE_FILE}")
+compose=(docker compose -f "${HERE}/compose.yaml" --profile laptop)
 if [[ "${ai}" == "on" ]]; then
   compose+=(--profile ai)
 fi

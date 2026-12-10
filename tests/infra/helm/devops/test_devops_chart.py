@@ -3,7 +3,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 from pathlib import Path
-from typing import ClassVar, List
+from typing import ClassVar, Dict, List
 
 import pytest
 import yaml
@@ -18,7 +18,16 @@ class TestDevopsChart:
     TAG: ClassVar[str] = "abc1234"
     IMAGE: ClassVar[str] = "ghcr.io/gpbcom/simpleerp-devops:abc1234"
     NAME: ClassVar[str] = "simpleerp-devops"
+    DATABASE: ClassVar[str] = "simpleerp-devops-database"
     RIGHTS: ClassVar[List[str]] = ["Role", "RoleBinding", "ClusterRole", "ClusterRoleBinding", "Secret"]
+    COUNTS: ClassVar[Dict[str, int]] = {
+        "Deployment": 1,
+        "StatefulSet": 1,
+        "Service": 2,
+        "ServiceAccount": 1,
+        "NetworkPolicy": 2,
+        "ConfigMap": 1,
+    }
 
     def render(self, path: Path, *options: str) -> List[JsonTypes.Object]:
         result = subprocess.run(
@@ -36,8 +45,15 @@ class TestDevopsChart:
     def of_kind(self, documents: List[JsonTypes.Object], kind: str) -> List[JsonTypes.Object]:
         return [document for document in documents if document["kind"] == kind]
 
+    def named(self, documents: List[JsonTypes.Object], kind: str, name: str) -> JsonTypes.Object:
+        return next(
+            document
+            for document in self.of_kind(documents, kind)
+            if document["metadata"]["name"] == name  # type: ignore[index]
+        )
+
     def pod(self, documents: List[JsonTypes.Object]) -> JsonTypes.Object:
-        return self.of_kind(documents, "Deployment")[0]["spec"]["template"]["spec"]  # type: ignore[index,return-value]
+        return self.named(documents, "Deployment", self.NAME)["spec"]["template"]["spec"]  # type: ignore[index,return-value]
 
     def volume(self, documents: List[JsonTypes.Object], name: str) -> JsonTypes.Object:
         volumes = self.pod(documents)["volumes"]
@@ -48,20 +64,21 @@ class TestDevopsChart:
         return next(mount for mount in mounts if mount["name"] == name)
 
     def policy(self, documents: List[JsonTypes.Object]) -> JsonTypes.Object:
-        return self.of_kind(documents, "NetworkPolicy")[0]["spec"]  # type: ignore[return-value]
+        return self.named(documents, "NetworkPolicy", self.NAME)["spec"]  # type: ignore[return-value]
 
-    @pytest.mark.parametrize("kind", ["Deployment", "Service", "ServiceAccount", "NetworkPolicy"])
-    def test_the_chart_renders_exactly_one_of_each_resource(self, kind: str) -> None:
-        documents = self.alone()
-        assert len(self.of_kind(documents, kind)) == 1
-        assert len(documents) == 4
+    @pytest.mark.parametrize("kind", sorted(COUNTS))
+    def test_the_chart_renders_the_exact_number_of_each_resource(self, kind: str) -> None:
+        assert len(self.of_kind(self.alone(), kind)) == self.COUNTS[kind]
+
+    def test_the_chart_renders_eight_resources_in_all(self) -> None:
+        assert len(self.alone()) == 8
 
     def test_the_image_carries_the_commit_tag(self) -> None:
         assert self.pod(self.alone())["containers"][0]["image"] == self.IMAGE  # type: ignore[index]
 
     @pytest.mark.parametrize("kind", ["Deployment", "Service"])
     def test_the_deployment_and_the_service_are_named_simpleerp_devops(self, kind: str) -> None:
-        resource = self.of_kind(self.alone(), kind)[0]
+        resource = self.named(self.alone(), kind, self.NAME)
         assert resource["metadata"]["name"] == self.NAME  # type: ignore[index]
 
     @pytest.mark.parametrize("kind", RIGHTS)
@@ -95,7 +112,7 @@ class TestDevopsChart:
     def test_the_network_policy_selects_the_pod_for_ingress_and_egress(self) -> None:
         documents = self.alone()
         spec = self.policy(documents)
-        labels = self.of_kind(documents, "Deployment")[0]["spec"]["template"]["metadata"]["labels"]  # type: ignore[index]
+        labels = self.named(documents, "Deployment", self.NAME)["spec"]["template"]["metadata"]["labels"]  # type: ignore[index]
         assert spec["policyTypes"] == ["Ingress", "Egress"]
         selector = spec["podSelector"]["matchLabels"]  # type: ignore[index]
         assert selector
@@ -115,18 +132,20 @@ class TestDevopsChart:
         peer = self.policy(documents)["ingress"][0]["from"][0]  # type: ignore[index]
         assert peer["namespaceSelector"]["matchLabels"] == {"kubernetes.io/metadata.name": "agents"}
 
-    def test_egress_goes_only_to_dns(self) -> None:
+    def test_egress_goes_only_to_dns_and_the_database_port(self) -> None:
         rules = self.policy(self.alone())["egress"]
         ports = [(port["protocol"], int(port["port"])) for rule in rules for port in rule["ports"]]  # type: ignore[attr-defined]
-        assert sorted(ports) == [("TCP", 53), ("UDP", 53)]
+        assert sorted(ports) == [("TCP", 53), ("TCP", 5432), ("UDP", 53)]
 
     def test_the_umbrella_renders_no_devops_resource_by_default(self) -> None:
         documents = self.render(self.HELM, "--set", f"global.image.tag={self.TAG}")
         names = [str(document["metadata"]["name"]) for document in documents]  # type: ignore[index]
-        assert self.NAME not in names
+        assert [name for name in names if name.startswith(self.NAME)] == []
 
     def test_the_umbrella_renders_the_devops_resources_when_enabled(self) -> None:
         documents = self.render(self.HELM, "--set", f"global.image.tag={self.TAG}", "--set", "devops.enabled=true")
         for kind in ["Deployment", "Service", "ServiceAccount", "NetworkPolicy"]:
             assert len(self.of_kind(documents, kind)) >= 1
         assert self.NAME in [str(d["metadata"]["name"]) for d in self.of_kind(documents, "Deployment")]  # type: ignore[index]
+        names = [str(d["metadata"]["name"]) for d in self.of_kind(documents, "StatefulSet")]  # type: ignore[index]
+        assert self.DATABASE in names

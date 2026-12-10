@@ -33,15 +33,15 @@ while (($# > 0)); do
   esac
 done
 
-compose_files=(-f "${HERE}/${BASE_COMPOSE_FILE}" -f "${HERE}/${LAPTOP_COMPOSE_FILE}")
+compose=(docker compose -f "${HERE}/compose.yaml" --profile laptop)
 
 stop_stack() {
-  docker compose "${compose_files[@]}" down >/dev/null 2>&1 || true
+  "${compose[@]}" down >/dev/null 2>&1 || true
 }
 trap stop_stack EXIT
 
 up_code=0
-docker compose "${compose_files[@]}" up --detach --wait >&2 || up_code=$?
+"${compose[@]}" up --detach --wait >&2 || up_code=$?
 if ((up_code != 0)); then
   echo "The laptop profile did not start." >&2
   exit "${up_code}"
@@ -49,7 +49,9 @@ fi
 
 sleep "${rest_s}"
 
-mapfile -t ids < <(docker compose "${compose_files[@]}" ps --quiet)
+# `ps` alone also lists the containers of the other profiles, such as a running devops stack.
+mapfile -t services < <("${compose[@]}" config --services)
+mapfile -t ids < <("${compose[@]}" ps --quiet "${services[@]}")
 usage_lines="$(docker stats --no-stream --format '{{.Name}}\t{{.MemUsage}}' "${ids[@]}")"
 
 echo "Memory at rest of the laptop profile on $(date -u +%F), ${rest_s} s after start, AI off:"

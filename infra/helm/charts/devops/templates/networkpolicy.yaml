@@ -26,4 +26,18 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
+    - to:
+        {{- if .Values.database.host }}
+        {{- if not .Values.database.peers }}
+        {{- fail "Set database.peers when database.host is set. The network policy lets the service reach no other address." }}
+        {{- end }}
+        {{- toYaml .Values.database.peers | nindent 8 }}
+        {{- else }}
+        - podSelector:
+            matchLabels:
+              {{- include "devops.databaseSelectorLabels" . | nindent 14 }}
+        {{- end }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.database.port }}
 {{- end }}

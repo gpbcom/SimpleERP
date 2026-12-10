@@ -38,7 +38,30 @@ class TestDevopsValues:
         "probe.path": "/v1/health",
         "source.claimName": "",
         "networkPolicy.runnersNamespace": "runners",
+        "database.host": "",
+        "database.peers": [],
+        "database.port": 5432,
+        "database.name": "devops",
+        "database.users.owner": "devops-owner",
+        "database.users.service": "devops-service",
+        "database.users.loader": "devops-loader",
+        "database.secretName": "devops-database",
+        "database.image": "postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+        "database.storage.size": "10Gi",
+        "database.storage.className": "",
+        "database.resources": {},
+        "database.podSecurityContext": {
+            "runAsNonRoot": True,
+            "runAsUser": 70,
+            "runAsGroup": 70,
+            "fsGroup": 70,
+            "seccompProfile": {"type": "RuntimeDefault"},
+        },
+        "database.securityContext": {"allowPrivilegeEscalation": False, "capabilities": {"drop": ["ALL"]}},
     }
+    ALLOWED_SECRET_PATH: ClassVar[str] = "database.secretName"
+    OBJECT_NAME: ClassVar[re.Pattern[str]] = re.compile(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?")
+    DIGEST: ClassVar[re.Pattern[str]] = re.compile(r"@sha256:[0-9a-f]{64}$")
     VALUES_REFERENCE: ClassVar[re.Pattern[str]] = re.compile(
         r"\.Values\.([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)"
     )
@@ -102,7 +125,26 @@ class TestDevopsValues:
 
     def test_no_key_names_a_secret(self) -> None:
         paths = self.walk(self.load(self.CHART / "values.yaml"))
-        assert [path for path in paths if self.SECRET_KEY.search(path.split(".")[-1])] == []
+        offenders = [
+            path for path in paths if self.SECRET_KEY.search(path.split(".")[-1]) and path != self.ALLOWED_SECRET_PATH
+        ]
+        assert offenders == []
+
+    def test_the_secret_name_is_a_valid_kubernetes_object_name(self) -> None:
+        found, value = self.lookup(self.load(self.CHART / "values.yaml"), self.ALLOWED_SECRET_PATH)
+        assert found
+        assert isinstance(value, str)
+        assert len(value) <= 253
+        assert self.OBJECT_NAME.fullmatch(value)
+
+    def test_the_database_image_is_the_compose_one_pinned_by_digest(self) -> None:
+        compose = self.load(self.ROOT / "infra" / "compose" / "compose.yaml")
+        compose_image = compose["services"]["postgres"]["image"]  # type: ignore[index]
+        found, image = self.lookup(self.load(self.CHART / "values.yaml"), "database.image")
+        assert found
+        assert image == compose_image
+        assert isinstance(image, str)
+        assert self.DIGEST.search(image)
 
     def test_every_value_a_template_reads_is_written_out(self) -> None:
         values = self.load(self.CHART / "values.yaml")
