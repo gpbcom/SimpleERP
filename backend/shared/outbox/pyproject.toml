@@ -5,7 +5,13 @@ description = "The event outbox every SimpleERP service shares: events stored wi
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.13,<3.14"
-dependencies = ["erp-lifecycle", "erp-models"]
+dependencies = [
+    "alembic>=1.14",
+    "erp-lifecycle",
+    "erp-models",
+    "psycopg[binary]>=3.2",
+    "sqlalchemy>=2.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.12.21,<0.14"]

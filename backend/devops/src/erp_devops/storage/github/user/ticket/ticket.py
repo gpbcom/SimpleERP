@@ -428,6 +428,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
                 not valid.
             SESecretUnreadableError: If the private key cannot be read.
         """
+        self.logger.info("Start creating an issue.")
         labels: List[JsonValue] = [str(label.value) for label in payload.labels]
         response = await self._post(
             self._repo_path("issues"), {"title": payload.title, "body": payload.body, "labels": labels}
@@ -451,6 +452,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
                 not valid.
             SESecretUnreadableError: If the private key cannot be read.
         """
+        self.logger.info("Start reading the issue %d.", key)
         response = await self._get(self._repo_path(f"issues/{key}"), {})
         if response.status_code == 404:
             self.logger.debug("GitHub does not know the issue %d.", key)
@@ -476,6 +478,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
                 not valid.
             SESecretUnreadableError: If the private key cannot be read.
         """
+        self.logger.info("Start linking a sub-issue to the issue %d.", key)
         response = await self._post(self._repo_path(f"issues/{key}/sub_issues"), {"sub_issue_id": change.sub_issue_id})
         parent = self._issue_of(response)
         self.logger.info("Linked a sub-issue to the issue %d.", key)
@@ -490,6 +493,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start delete of the issue %d, which is not supported.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: GithubIssueQuery) -> List[ReadIssue]:
@@ -507,6 +511,7 @@ class UserTicketRepository(BaseRepository[ReadIssue, int, GithubIssueDraft, Gith
                 not valid.
             SESecretUnreadableError: If the private key cannot be read.
         """
+        self.logger.info("Start listing the issues of a label.")
         search = f'repo:{self.config.owner}/{self.config.repository} is:issue label:"{query.label}"'
         issues: List[ReadIssue] = []
         for page in range(1, self.SEARCH_PAGE_MAX + 1):

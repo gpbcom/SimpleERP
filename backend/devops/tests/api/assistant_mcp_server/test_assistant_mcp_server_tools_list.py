@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from typing import Dict, Set
+import logging
+from typing import Dict, List, Set
 
 import pytest
 from pydantic import JsonValue
 from starlette.testclient import TestClient
 
-from tests.api.assistant_mcp_server.helpers import list_tools
+from tests.api.assistant_mcp_server.helpers import list_tools, records_of
 
 READ_TOOLS = {
     "budget-get",
@@ -27,6 +28,19 @@ READ_TOOLS = {
 class TestToolsList:
     def names(self, client: TestClient, role: str) -> Set[str]:
         return {tool["name"] for tool in list_tools(client, role)}
+
+    def id_properties(self, node: JsonValue) -> List[Dict[str, JsonValue]]:
+        found: List[Dict[str, JsonValue]] = []
+        if isinstance(node, dict):
+            properties = node.get("properties")
+            if isinstance(properties, dict):
+                found += [value for key, value in properties.items() if key.endswith("_id") and isinstance(value, dict)]
+            for value in node.values():
+                found += self.id_properties(value)
+        elif isinstance(node, list):
+            for value in node:
+                found += self.id_properties(value)
+        return found
 
     @pytest.mark.parametrize("role", ["owner", "administrator"])
     def test_a_customer_role_sees_the_request_tools_it_may_use(self, client: TestClient, role: str) -> None:
@@ -64,3 +78,23 @@ class TestToolsList:
         tools = {tool["name"]: tool for tool in list_tools(client, "owner")}
         assert "confirmed" in tools["request-vote-cast"]["inputSchema"]["properties"]
         assert "confirmed" not in tools["request-status-get"]["inputSchema"]["properties"]
+
+    def test_the_list_starts_with_a_record_at_info(self, client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+        with caplog.at_level(logging.DEBUG):
+            caplog.clear()
+            list_tools(client, "owner", "Acme")
+        records = records_of(caplog)
+        assert records
+        assert records[0].levelno == logging.INFO
+        assert records[0].getMessage().startswith("Start ")
+
+    def test_a_blank_company_header_lists_what_no_header_lists(self, client: TestClient) -> None:
+        blank = {tool["name"] for tool in list_tools(client, "owner", "   ")}
+        assert blank == self.names(client, "owner")
+
+    def test_the_input_schemas_keep_plain_strings_for_the_ids(self, client: TestClient) -> None:
+        properties = [prop for tool in list_tools(client, "owner") for prop in self.id_properties(tool["inputSchema"])]
+        assert properties
+        for prop in properties:
+            assert prop.get("type") in {"string", "integer"}
+            assert "$ref" not in prop

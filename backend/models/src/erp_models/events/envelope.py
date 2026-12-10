@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import Dict, cast
+from typing import Dict, Union, cast
 from uuid import uuid4
 
 # Third-party imports
@@ -17,8 +17,6 @@ from erp_models.events.exceptions import (
     SEEventEnvelopeInvalidPayload,
 )
 from erp_models.ids.company_id import CompanyId
-from erp_models.ids.exceptions.company_id_exceptions import SECompanyIdInvalidValue
-from erp_models.ids.exceptions.record_id_exceptions import SERecordIdInvalidValue
 from erp_models.ids.record_id import RecordId
 from erp_models.times.exceptions import SEUtcTimestampInvalidInstant
 from erp_models.times.utc_timestamp import UtcTimestamp
@@ -50,34 +48,27 @@ class EventEnvelope(FrozenErpModel):
     payload: Dict[str, JsonValue] = Field(default_factory=dict, description="What happened, a JSON object.")
 
     @field_validator("event_id", mode="before")
-    def validate_event_id(cls, value: JsonValue) -> JsonValue:
+    def validate_event_id(cls, value: Union[JsonValue, RecordId]) -> JsonValue:
         """Validate ``event_id``.
 
         Args:
-            value (JsonValue): The raw input.
+            value (Union[JsonValue, RecordId]): The raw input, a text, a mapping or an id.
 
         Returns:
-            JsonValue: The identifier, or the default when None.
+            JsonValue: The text, stripped, or the default for ``None``.
 
         Raises:
-            SEEventEnvelopeInvalidEventId: When it is not a record identifier.
+            SEEventEnvelopeInvalidEventId: When it is not a text, or is empty.
         """
         if value is None:
             return cls.model_fields["event_id"].get_default(call_default_factory=True)
-        if isinstance(value, RecordId):
-            return cast(JsonValue, value)
-        if isinstance(value, dict):
-            try:
-                return cast(JsonValue, RecordId.model_validate(value))
-            except (SERecordIdInvalidValue, ValidationError) as error:
-                raise SEEventEnvelopeInvalidEventId(
-                    f"Invalid event_id: {value!r}. "  # noqa: E501
-                    "Must hold a non-empty text."
-                ) from error
-        raise SEEventEnvelopeInvalidEventId(
-            f"Invalid event_id: {value!r}. "  # noqa: E501
-            "Must be a record identifier."
-        )
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
+            raise SEEventEnvelopeInvalidEventId(
+                f"Invalid event_id: {value!r}. "  # noqa: E501
+                "Must be a non-empty text."
+            )
+        return text.strip()
 
     @field_validator("event_type", mode="before")
     def validate_event_type(cls, value: JsonValue) -> JsonValue:
@@ -100,32 +91,25 @@ class EventEnvelope(FrozenErpModel):
         return value.strip()
 
     @field_validator("company_id", mode="before")
-    def validate_company_id(cls, value: JsonValue) -> JsonValue:
+    def validate_company_id(cls, value: Union[JsonValue, CompanyId]) -> JsonValue:
         """Validate ``company_id``.
 
         Args:
-            value (JsonValue): The raw input.
+            value (Union[JsonValue, CompanyId]): The raw input, a text, a mapping or an id.
 
         Returns:
-            JsonValue: The company identifier.
+            JsonValue: The text, stripped.
 
         Raises:
-            SEEventEnvelopeInvalidCompanyId: When it is not a company identifier.
+            SEEventEnvelopeInvalidCompanyId: When it is not a text, or is empty.
         """
-        if isinstance(value, CompanyId):
-            return cast(JsonValue, value)
-        if isinstance(value, dict):
-            try:
-                return cast(JsonValue, CompanyId.model_validate(value))
-            except (SECompanyIdInvalidValue, ValidationError) as error:
-                raise SEEventEnvelopeInvalidCompanyId(
-                    f"Invalid company_id: {value!r}. "  # noqa: E501
-                    "Must hold a non-empty text."
-                ) from error
-        raise SEEventEnvelopeInvalidCompanyId(
-            f"Invalid company_id: {value!r}. "  # noqa: E501
-            "Must be a company identifier."
-        )
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
+            raise SEEventEnvelopeInvalidCompanyId(
+                f"Invalid company_id: {value!r}. "  # noqa: E501
+                "Must be a non-empty text."
+            )
+        return text.strip()
 
     @field_validator("occurred_at", mode="before")
     def validate_occurred_at(cls, value: JsonValue) -> JsonValue:

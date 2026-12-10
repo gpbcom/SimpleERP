@@ -22,6 +22,7 @@ from erp_devops.utils.clock.clock import Clock
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.configuration.request.status import RequestStatusConfig
+from erp_models.ids.company_id import CompanyId
 from erp_models.paging.list_page import ListPage
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.vote.enums import VoteState
@@ -34,7 +35,7 @@ from erp_models.schema.responses.request.request.public import PublicRequest
 from erp_models.schema.responses.request.vote.page import RequestVotePage
 
 
-class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting, NoPayload, RequestStatusQuery]):
+class RequestVoteService(PagedService[RequestVote, Tuple[int, CompanyId], VoteCasting, NoPayload, RequestStatusQuery]):
     """Count one vote per company on the declined requests, which stay public as votes (BR-F25-17).
 
     Attributes:
@@ -101,7 +102,7 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting,
         return {
             "request": vote.request,
             "state": vote.state.value,
-            "company": vote.company,
+            "company": vote.company.value,
             "date": vote.voted_at.astimezone(UTC).date().isoformat(),
         }
 
@@ -134,6 +135,7 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting,
             SERequestVoteNotPublicError: If the request is unknown or not declined.
             SERequestVoteDuplicateError: If the company already has a counted vote on it.
         """
+        self.logger.info("Start counting a vote on request %d.", payload.request)
         last = await self.statuses.get(payload.request)
         if last is None or last.status is not RequestState.DECLINED:
             self.logger.error("Request %d is not a declined request.", payload.request)
@@ -159,25 +161,26 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting,
             await self.statuses.study_again(payload.request)
         return vote
 
-    async def get(self, key: Tuple[int, str]) -> Optional[RequestVote]:
+    async def get(self, key: Tuple[int, CompanyId]) -> Optional[RequestVote]:
         """Read the counted vote of a company on a request.
 
         Args:
-            key (Tuple[int, str]): The request number and the company.
+            key (Tuple[int, CompanyId]): The request number and the company.
 
         Returns:
             Optional[RequestVote]: The counted vote, or ``None`` when there is none or it was withdrawn.
         """
+        self.logger.info("Start reading a vote on request %d.", key[0])
         vote = await self.votes.read(key)
         found = vote if vote is not None and vote.state is VoteState.COUNTED else None
         self.logger.debug("Read the vote on request %d, found: %s.", key[0], found is not None)
         return found
 
-    async def update(self, key: Tuple[int, str], change: NoPayload) -> RequestVote:
+    async def update(self, key: Tuple[int, CompanyId], change: NoPayload) -> RequestVote:
         """Refuse the change of a vote: it is withdrawn and cast again instead.
 
         Args:
-            key (Tuple[int, str]): The request number and the company.
+            key (Tuple[int, CompanyId]): The request number and the company.
             change (NoPayload): Nothing.
 
         Returns:
@@ -186,17 +189,19 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating a vote on request %d.", key[0])
         raise self._unsupported("update")
 
-    async def delete(self, key: Tuple[int, str]) -> None:
+    async def delete(self, key: Tuple[int, CompanyId]) -> None:
         """Withdraw the vote of a company, by appending it again as withdrawn.
 
         Args:
-            key (Tuple[int, str]): The request number and the company.
+            key (Tuple[int, CompanyId]): The request number and the company.
 
         Raises:
             SERequestVoteNotFoundError: If the company has no counted vote on the request.
         """
+        self.logger.info("Start withdrawing a vote on request %d.", key[0])
         if await self.get(key) is None:
             self.logger.error("No counted vote to withdraw on request %d.", key[0])
             raise SERequestVoteNotFoundError(
@@ -220,6 +225,7 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting,
         Raises:
             SEReadInvalidCursorError: If the cursor is not one the service gave.
         """
+        self.logger.info("Start listing the declined requests with their votes.")
         offset = self._offset_of(query.cursor)
         declined = await self.statuses.list_declined()
         rows: List[Dict[str, JsonValue]] = []
@@ -256,6 +262,7 @@ class RequestVoteService(PagedService[RequestVote, Tuple[int, str], VoteCasting,
               ``recently-changed`` lists the newest first.
             - The facets and ``new_this_month`` count the filtered rows, whatever the page.
         """
+        self.logger.info("Start listing the vote lines of one company.")
         offset = self._offset_of(query.cursor)
         view = self._view_of(query.view)
         lines = sorted(await self.votes.list_lines(query.company), key=lambda line: line.voted_at)

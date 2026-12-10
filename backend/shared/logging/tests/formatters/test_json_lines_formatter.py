@@ -55,12 +55,31 @@ class TestJsonLinesFormatter:
         data = json.loads(JsonLinesFormatter().format(record))
         assert data["message"] == "Created customer in 12 ms."
 
-    def test_the_tag_attributes_are_written(self) -> None:
-        record = make_record(extras={"service": "customers", "company": "c-123", "request": "r-456"})
-        data = json.loads(JsonLinesFormatter().format(record))
-        assert (data["service"], data["company"], data["request"]) == ("customers", "c-123", "r-456")
+    def test_the_fields_are_those_of_the_reference_in_order(self) -> None:
+        assert JsonLinesFormatter.FIELDS == (
+            "time",
+            "level",
+            "logger",
+            "message",
+            "service",
+            "company",
+            "request",
+            "feature",
+            "endpoint",
+        )
 
-    @pytest.mark.parametrize("name", ["service", "company", "request"])
+    def test_the_tag_attributes_are_written(self) -> None:
+        extras = {
+            "service": "customers",
+            "company": "c-123",
+            "request": "r-456",
+            "feature": "customers",
+            "endpoint": "list-customers",
+        }
+        data = json.loads(JsonLinesFormatter().format(make_record(extras=extras)))
+        assert {name: data[name] for name in extras} == extras
+
+    @pytest.mark.parametrize("name", ["service", "company", "request", "feature", "endpoint"])
     def test_a_missing_tag_attribute_is_a_dash(self, name: str) -> None:
         data = json.loads(JsonLinesFormatter().format(make_record()))
         assert data[name] == "-"

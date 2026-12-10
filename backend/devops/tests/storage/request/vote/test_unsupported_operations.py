@@ -8,6 +8,7 @@ import pytest
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.ids.company_id import CompanyId
 
 
 class TestRequestVoteUnsupportedOperations:
@@ -17,7 +18,7 @@ class TestRequestVoteUnsupportedOperations:
     ) -> None:
         logger = logging.getLogger("tests.request_vote_repository")
         repository = RequestVoteRepository(tmp_path / "votes.jsonl", logger)
-        key = (7, "company-1")
+        key = (7, CompanyId(value="company-1"))
         calls = {
             "update": repository.update(key, NoPayload()),
             "delete": repository.delete(key),

@@ -8,12 +8,13 @@ from typing import Annotated, List
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
 
 # First-party imports
-from erp_devops.api.dependencies import get_budget_service, get_devops_agent_service, get_logger
+from erp_devops.api.dependencies import get_budget_service, get_devops_agent_service, get_logger, get_run_id
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.exceptions import SEDevOpsAgentRightForbiddenError
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.exceptions.budget_errors import SEBudgetError
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 from erp_models.records.platform.audit.entry import AuditEntry
@@ -53,6 +54,7 @@ async def record_run(
         - **The budget is evaluated only after the record is stored**, so the maintainers are told at once (D398), and
           a refused record raises no notice. A failure of the evaluation never undoes the record.
     """
+    logger.info("Start recording the agent run %s.", payload.run_id)
     recorded = await service.create(payload)
     try:
         await budgets.evaluate(recorded.request)
@@ -80,6 +82,7 @@ async def list_runs(
     Returns:
         List[DevOpsAgentRun]: The runs in recorded order, empty when there are none.
     """
+    logger.info("Start listing the agent runs of the request %d.", request)
     runs = await service.list(request)
     logger.info("Answered the list of %d runs of a request.", len(runs))
     return runs
@@ -109,6 +112,7 @@ async def authorise_read(
     Returns:
         AuditEntry: The audit entry, with 200 when allowed or 403 when refused.
     """
+    logger.info("Start authorising a read of the run %s.", payload.run_id)
     entry = await service.authorise(payload)
     code = status.HTTP_403_FORBIDDEN if entry.decision is AuditDecision.REFUSED else status.HTTP_200_OK
     logger.debug("Decided the read with the status %d.", code)
@@ -119,7 +123,7 @@ async def authorise_read(
 
 @router.get("/agent-runs/{run_id}", tags=["agent-runs"])
 async def get_run(
-    run_id: str,
+    run_id: Annotated[RecordId, Depends(get_run_id)],
     service: Annotated[DevOpsAgentService, Depends(get_devops_agent_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> DevOpsAgentRun:
@@ -128,7 +132,7 @@ async def get_run(
     \f
 
     Args:
-        run_id (str): The run identifier.
+        run_id (RecordId): The run identifier.
         service (DevOpsAgentService): Reads the run.
         logger (Logger): Logger instance.
 
@@ -138,10 +142,11 @@ async def get_run(
     Raises:
         SEReadNotFoundError: If the run is unknown, answered 404 by the problem handler.
     """
+    logger.info("Start reading the agent run %s.", run_id)
     run = await service.get(run_id)
     if run is None:
         logger.error("Answered 404 for an unknown run.")
-        raise SEReadNotFoundError(f"Run not found: {run_id!r}.")
+        raise SEReadNotFoundError(f"Run not found: {run_id.value!r}.")
     logger.info("Answered the run %s.", run_id)
     return run
 
@@ -170,6 +175,7 @@ async def change_right(
     Notes:
         - No business rule is here: the service refuses and audits a forbidden grant (BR-F25-05).
     """
+    logger.info("Start changing a right on %s.", body.repository)
     try:
         saved = await service.change_right(body)
     except SEDevOpsAgentRightForbiddenError as error:
@@ -200,6 +206,7 @@ async def list_rights(
     Raises:
         HTTPException: 422 when the repository is not written ``owner/name``.
     """
+    logger.info("Start listing the rights of one repository.")
     if not RightChange.REPOSITORY_PATTERN.fullmatch(repository):
         logger.error("Refused an invalid rights request: %s.", ValueError.__name__)
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=ValueError.__name__)

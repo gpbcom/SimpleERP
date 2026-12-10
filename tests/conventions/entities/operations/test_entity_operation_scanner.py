@@ -43,10 +43,46 @@ class TestEntityOperationScanner:
         '    async def update(self) -> None:\n        raise SEOperationNotSupportedError("update")\n'
     )
     NO_RAISE: ClassVar[str] = '    async def update(self) -> None:\n        self._unsupported("update")\n'
-    EXTRA_STATEMENT: ClassVar[str] = (
+    LOGGED_BODY: ClassVar[str] = (
         "    async def update(self) -> None:\n"
         '        self.logger.info("Updating.")\n'
         '        raise self._unsupported("update")\n'
+    )
+    DOCUMENTED_LOGGED_BODY: ClassVar[str] = (
+        "    async def update(self) -> None:\n"
+        '        """Update one customer."""\n'
+        '        self.logger.info("Updating.")\n'
+        '        raise self._unsupported("update")\n'
+    )
+    EXTRA_STATEMENT: ClassVar[str] = (
+        '    async def update(self) -> None:\n        self.count = 1\n        raise self._unsupported("update")\n'
+    )
+    EXTRA_STATEMENT_AFTER_LOG: ClassVar[str] = (
+        "    async def update(self) -> None:\n"
+        '        self.logger.info("Updating.")\n'
+        "        self.count = 1\n"
+        '        raise self._unsupported("update")\n'
+    )
+    TWO_LOGS: ClassVar[str] = (
+        "    async def update(self) -> None:\n"
+        '        self.logger.info("Updating.")\n'
+        '        self.logger.info("Updating again.")\n'
+        '        raise self._unsupported("update")\n'
+    )
+    DEBUG_LOG: ClassVar[str] = (
+        "    async def update(self) -> None:\n"
+        '        self.logger.debug("Updating.")\n'
+        '        raise self._unsupported("update")\n'
+    )
+    LOG_AFTER_RAISE: ClassVar[str] = (
+        "    async def update(self) -> None:\n"
+        '        raise self._unsupported("update")\n'
+        '        self.logger.info("Updating.")\n'
+    )
+    LOGGED_OTHER_NAME: ClassVar[str] = (
+        "    async def update(self) -> None:\n"
+        '        self.logger.info("Updating.")\n'
+        '        raise self._unsupported("delete")\n'
     )
     OTHER_NAME: ClassVar[str] = '    async def update(self) -> None:\n        raise self._unsupported("delete")\n'
     OLD_HELPER: ClassVar[str] = '    async def update(self) -> None:\n        raise self._not_supported("update")\n'
@@ -83,7 +119,16 @@ class TestEntityOperationScanner:
         ("unsupported_bodies", "repository", GOOD_BODY, 0),
         ("unsupported_bodies", "service", DIRECT_RAISE, 1),
         ("unsupported_bodies", "service", NO_RAISE, 1),
+        ("unsupported_bodies", "service", LOGGED_BODY, 0),
+        ("unsupported_bodies", "service", DOCUMENTED_LOGGED_BODY, 0),
+        ("unsupported_bodies", "repository", LOGGED_BODY, 0),
+        ("unsupported_bodies", "shared_service_base", LOGGED_BODY, 0),
         ("unsupported_bodies", "service", EXTRA_STATEMENT, 1),
+        ("unsupported_bodies", "service", EXTRA_STATEMENT_AFTER_LOG, 1),
+        ("unsupported_bodies", "service", TWO_LOGS, 1),
+        ("unsupported_bodies", "service", DEBUG_LOG, 1),
+        ("unsupported_bodies", "service", LOG_AFTER_RAISE, 1),
+        ("unsupported_bodies", "service", LOGGED_OTHER_NAME, 1),
         ("unsupported_bodies", "service", OTHER_NAME, 1),
         ("unsupported_bodies", "service", OLD_HELPER, 1),
         ("unsupported_bodies", "service", OLD_HELPER_ELSEWHERE, 1),

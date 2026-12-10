@@ -10,6 +10,7 @@ import pytest
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.catalogs.request.notice import RequestNoticeCatalog
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
 from erp_models.records.request.notice.notice import RequestNotice
@@ -40,7 +41,7 @@ class TestNotices:
     async def notices_of(self, statuses: RequestStatusRepository, company: str) -> List[RequestNotice]:
         found: List[RequestNotice] = []
         for channel in (NoticeChannel.APP, NoticeChannel.EMAIL):
-            found.extend(await statuses.list_notices(company, channel))
+            found.extend(await statuses.list_notices(CompanyId(value=company), channel))
         return found
 
     async def test_a_status_change_notifies_the_reporter_in_the_app_and_by_email_in_plain_words(
@@ -57,7 +58,7 @@ class TestNotices:
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
 
         for channel in (NoticeChannel.APP, NoticeChannel.EMAIL):
-            [notice] = await statuses.list_notices("Acme SARL", channel)
+            [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), channel)
             assert notice.request == 101
             assert notice.reporter == "Ada"
             assert notice.kind is NoticeKind.STATUS_CHANGED
@@ -74,7 +75,7 @@ class TestNotices:
 
         await service.create(change(101, RequestState.PLANNED, release="1.2.0"))
 
-        [notice] = await statuses.list_notices("Acme SARL", NoticeChannel.APP)
+        [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP)
         assert "1.2.0" in notice.text
 
     async def test_a_declined_request_shows_its_reason_in_the_notice(
@@ -89,7 +90,7 @@ class TestNotices:
 
         await service.create(change(101, RequestState.DECLINED, reason="Out of scope."))
 
-        [notice] = await statuses.list_notices("Acme SARL", NoticeChannel.EMAIL)
+        [notice] = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.EMAIL)
         assert notice.reason == "Out of scope."
         assert notice.text == catalog.text("declined", None, "Out of scope.")
         assert "Out of scope." in notice.text
@@ -138,7 +139,7 @@ class TestNotices:
         await service.create(change(101, RequestState.STUDIED))
 
         assert await self.notices_of(statuses, "Beta SA") == []
-        assert [item.company for item in await statuses.list_webhooks(101)] == ["Acme SARL"]
+        assert [str(item.company) for item in await statuses.list_webhooks(101)] == ["Acme SARL"]
 
     async def test_a_status_change_writes_one_webhook_for_each_reporting_company(
         self,
@@ -155,7 +156,7 @@ class TestNotices:
         await service.create(change(101, RequestState.DECLINED, reason="Out of scope."))
 
         webhooks = await statuses.list_webhooks(101)
-        assert sorted(item.company for item in webhooks) == ["Acme SARL", "Beta SA"]
+        assert sorted(str(item.company) for item in webhooks) == ["Acme SARL", "Beta SA"]
         for webhook in webhooks:
             assert webhook.event is WebhookEvent.REQUEST_STATUS_CHANGED
             assert webhook.request == 101

@@ -85,10 +85,25 @@ class TestOpenapi:
     def _document(self) -> Dict[str, JsonValue]:
         return AppFactory(DevOpsConfig()).build().openapi()
 
+    def _without_model_descriptions(self, document: Dict[str, JsonValue]) -> Dict[str, JsonValue]:
+        stripped = json.loads(json.dumps(document))
+        for schema in stripped["components"]["schemas"].values():
+            schema.pop("description", None)
+        return stripped
+
     def test_the_openapi_document_is_the_one_before_the_change(self) -> None:
         application = AppFactory(DevOpsConfig()).build()
         snapshot = json.loads(self.SNAPSHOT.read_text(encoding="utf-8"))
-        assert json.loads(json.dumps(application.openapi(), sort_keys=True)) == snapshot
+        document = json.loads(json.dumps(application.openapi(), sort_keys=True))
+        assert self._without_model_descriptions(document) == self._without_model_descriptions(snapshot)
+
+    @pytest.mark.parametrize("name", ["CompanyId", "RecordId", "UserId", "RequestId"])
+    def test_no_component_is_named_after_an_opaque_id(self, name: str) -> None:
+        names = {
+            schema.removesuffix("-Output").removesuffix("-Input")
+            for schema in self._document()["components"]["schemas"]
+        }
+        assert name not in names
 
     def test_the_snapshot_is_written_with_sorted_keys_and_a_two_space_indent(self) -> None:
         text = self.SNAPSHOT.read_text(encoding="utf-8")

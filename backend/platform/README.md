@@ -107,21 +107,24 @@ The codes and their message keys are in [`conf/catalogs/error-codes.yaml`](conf/
 
 ```mermaid
 flowchart TD
+    client[Client request] --> RCM[RequestContextMiddleware, erp_logging, outermost]
+    RCM -->|binds request id, company, feature, endpoint| CCM[CompanyContextMiddleware, erp_context]
+    CCM -->|refuses a request without a company| PB[ProblemBuilder, problem+json]
+    CCM --> R[FastAPI router, api/v1/]
+    R --> HR[api/v1/health/health.py, GET /v1/health]
+    HR -->|Depends get_health_service| HS[HealthService]
+    HS -.->|returns| HSM[HealthStatus, erp_models]
     uvicorn[uvicorn --factory] --> AF[AppFactory.create]
     AF -->|reads| CONF[conf/app.yaml and logger.yaml]
     AF -->|validates into| PC[PlatformConfig, erp_models]
     AF --> AB[AppFactory.build]
-    AB --> HR[api/v1/health/health.py, GET /v1/health]
     AB --> PH[ProblemHandler]
     AB --> OH[OperationNotSupportedHandler, erp_context]
-    AB --> MW[CompanyContextMiddleware, erp_context]
-    HR -->|Depends get_health_service| HS[HealthService]
     PH -->|built with app.state.problem_service| PS[ProblemService]
     PS --> PR[ProblemRepository]
     PR --> YAML[(error-codes.yaml)]
     CS[ContractService] --> CR[ContractRepository]
     CR --> JSON[(openapi.json)]
-    HS -.->|returns| HSM[HealthStatus, erp_models]
     PS -.->|returns| PDM[ProblemDetails, erp_models]
     CS -.->|returns| CRM[ContractReport, erp_models]
 ```
@@ -136,28 +139,39 @@ and `storage` all import. `api` never imports `storage`.
    An invalid configuration raises its own exception before the application exists, so uvicorn exits without serving.
 2. **Build.** [`AppFactory.build`](src/erp_platform/api/app.py) creates the `FastAPI` application, builds the
    three services and stores them on `app.state`, includes the router of [`api/v1/`](src/erp_platform/api/v1/),
-   registers the problem handler and the 405 handler of an unsupported operation, and adds the company-context
-   middleware with the configured public paths.
-3. **Providers.** [`api/dependencies.py`](src/erp_platform/api/dependencies.py) holds the `get_<x>` providers that
+   registers the problem handler and the 405 handler of an unsupported operation, then adds the company-context
+   middleware and, last, the request-context middleware, so that it is the outermost.
+3. **Request context.** [`RequestContextMiddleware`](../shared/logging/src/erp_logging/middlewares/request_context.py)
+   of `erp_logging` reads the `X-Request-ID` header of the request, or makes a new id when the header is missing or
+   not accepted. It binds that one id, with the company, the feature and the endpoint, to every log record of the
+   request ([D589](../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)). The same id is
+   passed inwards, so the company middleware and the endpoint see the one request id, and it is written back as the
+   `X-Request-ID` header of the response.
+4. **Company.** The [`CompanyContextMiddleware`](../shared/context/src/erp_context/api/company_context/company_context.py)
+   of `erp_context` refuses a request that names no company, except on the paths of `public_paths`, and binds the
+   company for the endpoint. Its refusal is answered in problem+json by the `ProblemBuilder`.
+5. **Providers.** [`api/dependencies.py`](src/erp_platform/api/dependencies.py) holds the `get_<x>` providers that
    read the services and the logger from `app.state`: `get_health_service`, `get_problem_service`,
    `get_contract_service` and `get_logger`. Only the endpoint of `api/v1/health/health.py` uses them, `get_health_service` and `get_logger` through `Depends`. No handler uses a provider, and nothing calls `get_problem_service` or `get_contract_service` yet.
-4. **Health.** The router of [`api/v1/health/health.py`](src/erp_platform/api/v1/health/health.py), with its own `/v1/health`
+6. **Health.** The router of [`api/v1/health/health.py`](src/erp_platform/api/v1/health/health.py), with its own `/v1/health`
    prefix and its kebab-case `health` tag, serves `GET /v1/health`. It mirrors
    [`service/health/health.py`](src/erp_platform/service/health/health.py), as
-   [D586](../../docs/specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md) requires. Its endpoint calls `get(None)` on the
+   [D586](../../docs/specs/06-decisions/technical/d586-kebab-case-tags-and-api-mirrors-service.md) requires. Its endpoint logs
+   `Start GET /v1/health.` at `INFO` (line 37), calls `get(None)` on the
    [`HealthService`](src/erp_platform/service/health/health.py), which answers a
-   [`HealthStatus`](../models/src/erp_models/schema/responses/platform/health/status.py) of `{"status": "ok"}`.
-5. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem.py), registered once by the
+   [`HealthStatus`](../models/src/erp_models/schema/responses/platform/health/status.py) of `{"status": "ok"}`, and logs
+   the answer at `INFO` (line 42).
+7. **Errors.** [`ProblemHandler`](src/erp_platform/api/exception_handlers/problem.py), registered once by the
    factory, turns an unknown path, a wrong method, an invalid request or any other failure into a
    [`ProblemDetails`](../models/src/erp_models/schema/problem/details.py), built by `problem` on the
    [`ProblemService`](src/erp_platform/service/problem/problem.py) from a code. The code is looked up in the
    catalogue read by the [`ProblemRepository`](src/erp_platform/storage/problem/problem.py), and an unknown
    code raises `SEProblemUnknownCodeError`.
-6. **Unsupported operations.** When an entity is asked for an operation it does not support, `SEOperationNotSupportedError`
+8. **Unsupported operations.** When an entity is asked for an operation it does not support, `SEOperationNotSupportedError`
    is raised, and the factory has registered the `OperationNotSupportedHandler` of `erp_context` for it. That handler
    answers 405 in problem+json with the `OPERATION-NOT-SUPPORTED-01` entry of
    [`error-codes.yaml`](conf/catalogs/error-codes.yaml).
-7. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract.py) takes the live document as an
+9. **Contract.** [`ContractService.check`](src/erp_platform/service/contract/contract.py) takes the live document as an
    [`OpenApiDocument`](../models/src/erp_models/outputs/contract/document.py), a `RootModel` of `erp_models` (D590, so no
    JSON dictionary crosses the signature), reads the committed document through the
    [`ContractRepository`](src/erp_platform/storage/contract/contract.py), says it is
@@ -165,13 +179,40 @@ and `storage` all import. `api` never imports `storage`.
    comparison methods (operations, parameters, schemas and properties) to find the breaking changes. It returns a
    [`ContractReport`](../models/src/erp_models/outputs/contract/report.py) of
    [`ContractChange`](../models/src/erp_models/outputs/contract/change.py) entries.
-8. **Committed document.** There is no `export` in the service. The script
-   [`.github/scripts/api/export_openapi.py`](../../.github/scripts/api/export_openapi.py) writes
-   [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
+10. **Committed document.** There is no `export` in the service. The script
+    [`.github/scripts/api/export_openapi.py`](../../.github/scripts/api/export_openapi.py) writes
+    [`openapi.json`](openapi.json) from `app.openapi()`, and the tests of `tests/contracts/` fail when it is stale.
 
-**Logs.** Each class takes its logger in its constructor, or falls back to `getLogger(__name__)`: the endpoint logs at
-`INFO` what it answered, every method logs its decisions at `DEBUG`, and each failure is logged at `ERROR` just before
-it is raised or answered, with the error type name and never a secret.
+### Logging
+
+Every entry is logged at `INFO` ([D589](../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)):
+each endpoint, service and repository method starts with a `Start ...` line, and each case of a `match` logs what it
+decided. Each class takes its logger in its constructor, or falls back to `getLogger(__name__)`. Identifiers are typed
+opaque ids, never plain text ([D591](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)),
+so a log line shows the id, not a free-form string.
+
+| Where | Line of the `Start` log | Level |
+| --- | --- | --- |
+| Endpoint [`get_health`](src/erp_platform/api/v1/health/health.py) | 37 | `INFO` |
+| Service [`HealthService.get`](src/erp_platform/service/health/health.py) | 62 | `INFO` |
+| Service [`ContractService.get`](src/erp_platform/service/contract/contract.py) | 288 | `INFO` |
+| Service [`ProblemService.problem`](src/erp_platform/service/problem/problem.py) | 145 | `INFO` |
+| Repository [`ContractRepository.read`](src/erp_platform/storage/contract/contract.py) | 88 | `INFO` |
+| Repository [`ProblemRepository.read`](src/erp_platform/storage/problem/problem.py) | 84 | `INFO` |
+
+Every log line carries the same tags, written by the `ContextFilter` of `erp_logging`: the `service` (`platform`), the
+`company`, the `request` (the request id), the `feature` and the `endpoint`. A line outside a request shows the unset
+value for the company, the request, the feature and the endpoint. The records go to three handlers, set by
+[`conf/logger.yaml`](conf/logger.yaml):
+
+| Handler | File | Format |
+| --- | --- | --- |
+| `console` | standard output | coloured, for a person at a terminal |
+| `file` | `logs/platform.log` | coloured text, rotated at 10 MiB, 5 backups |
+| `json` | `logs/platform.jsonl` | one JSON object per record, for a collector, rotated at 10 MiB, 5 backups |
+
+The `logs/` folder is created in the working folder. A secret is never logged: an unexpected failure is reported by its
+type name only.
 
 ## 🕸️ Code graph
 
@@ -196,10 +237,12 @@ backend/platform/
 ├── Dockerfile                    # Multi-stage image, built from the repository root
 ├── pyproject.toml                # The uv package platform (module erp_platform)
 ├── openapi.json                  # The committed OpenAPI document, written by export_openapi.py
+├── .graphify/                    # The code graph (graph.svg) and its report, drawn by readmes.py
 ├── conf/
 │   ├── app.yaml                  # Every default of the configuration
 │   ├── logger.yaml               # Coloured console and rotating file in logs/
 │   └── catalogs/error-codes.yaml # The error-code catalogue
+├── logs/                         # Written at run time: platform.log and platform.jsonl, not committed
 ├── src/erp_platform/
 │   ├── api/                      # The application, its providers and its handlers
 │   │   ├── app.py               # AppFactory: create() and build() the FastAPI application

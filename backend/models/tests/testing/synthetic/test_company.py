@@ -7,6 +7,7 @@ from pydantic import JsonValue, ValidationError
 
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.testing.synthetic.company import SyntheticCompany
 from erp_models.testing.synthetic.exceptions import (
     SEInvalidSyntheticCompanyException,
@@ -95,6 +96,23 @@ class TestSyntheticCompany:
     def test_round_trip(self) -> None:
         company = SyntheticCompany(**self.valid())  # type: ignore[arg-type]
 
-        assert company.model_dump(mode="json") == {"id": {"value": "C-1"}, "name": "Acme", "sector": "sc01"}
+        assert company.model_dump(mode="json") == {"id": "C-1", "name": "Acme", "sector": "sc01"}
         assert SyntheticCompany.model_validate(company.model_dump(mode="json")) == company
         assert SyntheticCompany.model_validate_json(company.model_dump_json()) == company
+
+    @pytest.mark.parametrize("value", ["C-1", {"value": "C-1"}, CompanyId(value="C-1")])
+    def test_the_id_is_read_from_a_text_a_mapping_or_an_instance(self, value: Union[JsonValue, CompanyId]) -> None:
+        values = self.valid()
+        values["id"] = value
+
+        company = SyntheticCompany(**values)  # type: ignore[arg-type]
+
+        assert isinstance(company.id, CompanyId)
+        assert company.id == CompanyId(value="C-1")
+
+    def test_an_id_of_another_kind_is_refused(self) -> None:
+        values = self.valid()
+        values["id"] = RecordId(value="C-1")
+
+        with pytest.raises(SESyntheticCompanyInvalidId):
+            SyntheticCompany(**values)  # type: ignore[arg-type]

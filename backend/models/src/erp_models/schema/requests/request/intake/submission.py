@@ -8,6 +8,7 @@ from typing import ClassVar, List, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.screenshot.masked import MaskedScreenshot
 from erp_models.schema.requests.request.intake.exceptions import (
@@ -24,7 +25,7 @@ class IntakeSubmission(BaseModel):
     Attributes:
         SUBMISSION_ID_PATTERN (re.Pattern[str]): Letters, digits and ``-``, one to 64 characters.
         SECTOR_PATTERN (re.Pattern[str]): The shape of a sector code, ``SC`` and two digits.
-        submission_id (str): The identifier the app gives the submission, which names its stored file.
+        submission_id (RecordId): The identifier the app gives the submission, which names its stored file.
         request (BugOrFeatureRequest): The bug or feature itself (E-F25-01).
         examples (List[str]): Examples the customer gives of what they expect.
         security (bool): Whether the customer marks it as a security report.
@@ -41,7 +42,7 @@ class IntakeSubmission(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    submission_id: str = Field(description="The identifier of the submission, which names its stored file.")
+    submission_id: RecordId = Field(description="The identifier of the submission, which names its stored file.")
     request: BugOrFeatureRequest = Field(description="The bug or feature the customer reports.")
     examples: List[str] = Field(default_factory=list, description="Examples of what the customer expects.")
     security: bool = Field(default=False, description="Whether the customer marks it as a security report.")
@@ -65,12 +66,13 @@ class IntakeSubmission(BaseModel):
         Raises:
             SEIntakeSubmissionInvalidSubmissionId: When it is not one to 64 letters, digits or ``-``.
         """
-        if not isinstance(value, str) or not cls.SUBMISSION_ID_PATTERN.fullmatch(value.strip()):
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not cls.SUBMISSION_ID_PATTERN.fullmatch(text.strip()):
             raise SEIntakeSubmissionInvalidSubmissionId(
                 f"Invalid submission_id: {value!r}. "  # noqa: E501
                 "Must be one to 64 letters, digits or hyphens."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("examples", mode="before")
     def validate_examples(cls, value: JsonValue) -> JsonValue:

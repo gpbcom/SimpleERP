@@ -20,6 +20,8 @@ class StandInMeteringServer:
         self.remaining = remaining
         self.available = True
         self.requests: List[Tuple[str, str]] = []
+        self.request_ids: List[Optional[str]] = []
+        self.bodies: List[str] = []
         self.reservations: Dict[str, PaidCall] = {}
         self.settlements: List[Settlement] = []
         self.released: List[str] = []

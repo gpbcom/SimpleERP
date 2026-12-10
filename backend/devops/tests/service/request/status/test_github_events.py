@@ -9,6 +9,7 @@ import pytest
 from erp_devops.service.request.exceptions import SERequestStatusReasonMissingError
 from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel
 from erp_models.schema.requests.request.intake.enums import GithubEventAction, GithubStateReason, IntakeRoute
@@ -155,12 +156,12 @@ class TestGithubEvents:
         event = self.event(changed_at, GithubEventAction.MILESTONED, milestone="1.2.0")
         await service.record(event)
         written = await statuses.list(101)
-        notices = await statuses.list_notices("Acme SARL", NoticeChannel.APP)
+        notices = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP)
 
         await service.record(event)
 
         assert await statuses.list(101) == written
-        assert await statuses.list_notices("Acme SARL", NoticeChannel.APP) == notices
+        assert await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP) == notices
         assert len(await statuses.list_webhooks(101)) == 1
 
     async def test_an_issue_that_no_reporter_filed_is_skipped_with_a_debug_log(

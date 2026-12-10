@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 from pathlib import Path
+
+import pytest
 
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
@@ -132,3 +135,21 @@ class TestDevOpsAgentRepositoryRights:
 
         assert runs_path.read_bytes() == b""
         assert await repository.list(None) == []
+
+    @pytest.mark.parametrize("operation", ["create_right", "read_right", "list_rights"])
+    async def test_the_first_record_of_each_public_method_is_an_info_start_line(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture, operation: str
+    ) -> None:
+        repository = self.a_repository(tmp_path)
+
+        with caplog.at_level(logging.DEBUG):
+            match operation:
+                case "create_right":
+                    await repository.create_right(self.a_right())
+                case "read_right":
+                    await repository.read_right(("acme/shop", AgentPermission.CONTENTS))
+                case _:
+                    await repository.list_rights("acme/shop")
+
+        assert caplog.records[0].levelno == logging.INFO
+        assert caplog.records[0].getMessage().startswith("Start ")

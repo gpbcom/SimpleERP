@@ -8,6 +8,8 @@ from typing import Optional
 from erp_devops.storage.request.request import RequestRepository
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.configuration.request.intake import IntakeConfig
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind, RequestState
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.intake.record import IntakeRecord
@@ -28,9 +30,11 @@ async def seed_record(
     modified: Optional[int] = None,
 ) -> IntakeRecord:
     private = route is IntakeRoute.PRIVATE_ADVISORY
-    request = BugOrFeatureRequest(company=company, reporter="Ada", kind=RequestKind.BUG, text="The total is wrong.")
+    request = BugOrFeatureRequest(
+        company=CompanyId(value=company), reporter="Ada", kind=RequestKind.BUG, text="The total is wrong."
+    )
     record = IntakeRecord(
-        submission=IntakeSubmission(submission_id=submission_id, request=request, security=private),
+        submission=IntakeSubmission(submission_id=RecordId(value=submission_id), request=request, security=private),
         route=route,
         ticket_number=ticket,
         advisory_id="GHSA-abcd-efgh-ijkl" if private else None,
@@ -46,7 +50,7 @@ async def seed_record(
 async def cast_vote(
     votes: RequestVoteRepository, now: datetime, request: int, company: str, state: VoteState = VoteState.COUNTED
 ) -> RequestVote:
-    return await votes.create(RequestVote(request=request, company=company, voted_at=now, state=state))
+    return await votes.create(RequestVote(request=request, company=CompanyId(value=company), voted_at=now, state=state))
 
 
 def make_change(

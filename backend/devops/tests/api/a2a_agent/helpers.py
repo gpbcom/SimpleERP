@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from logging import LogRecord
 from pathlib import Path
-from typing import Dict, Optional, Union
+from typing import Dict, List, Optional, Union
 
+import pytest
 from fastapi import FastAPI
 from httpx2 import Response
 from pydantic import JsonValue
@@ -127,3 +129,7 @@ def state_of(task: Dict[str, JsonValue]) -> str:
     status = task["status"]
     assert isinstance(status, dict)
     return str(status["state"])
+
+
+def records_of(caplog: pytest.LogCaptureFixture) -> List[LogRecord]:
+    return [record for record in caplog.records if record.name == "erp_devops.api.a2a_agent.a2a_agent"]

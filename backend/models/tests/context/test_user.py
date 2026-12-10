@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Union
 
 import pytest
 from pydantic import JsonValue, ValidationError
@@ -11,6 +11,8 @@ from erp_models.context.exceptions.user_context_exceptions import (
 )
 from erp_models.context.user import UserContext
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.ids.user_id import UserId
 
 
 class TestUserContext:
@@ -24,7 +26,7 @@ class TestUserContext:
 
     def test_full_valid_construction(self) -> None:
         context = UserContext(user_id="  U-1 ", company_id=CompanyId(value="C-12"))
-        assert context.user_id == "U-1"
+        assert context.user_id == UserId(value="U-1")
         assert context.company_id == CompanyId(value="C-12")
 
     def test_none_becomes_the_default(self) -> None:
@@ -62,3 +64,23 @@ class TestUserContext:
         context = UserContext(user_id="U-1", company_id=CompanyId(value="C-12"))
         with pytest.raises(ValidationError):
             context.user_id = "U-2"
+
+    @pytest.mark.parametrize("value", ["U-1", {"value": "U-1"}, UserId(value="U-1")])
+    def test_the_user_id_is_read_from_a_text_a_mapping_or_an_instance(self, value: Union[JsonValue, UserId]) -> None:
+        context = UserContext.model_validate({"user_id": value, "company_id": "C-12"})
+
+        assert isinstance(context.user_id, UserId)
+        assert context.user_id == UserId(value="U-1")
+        assert context.company_id == CompanyId(value="C-12")
+
+    def test_the_ids_are_written_as_their_text(self) -> None:
+        context = UserContext(user_id="U-1", company_id=CompanyId(value="C-12"))
+
+        assert context.model_dump(mode="json") == {"user_id": "U-1", "company_id": "C-12"}
+        assert context.model_dump_json() == '{"user_id":"U-1","company_id":"C-12"}'
+
+    def test_an_id_of_another_kind_is_refused(self) -> None:
+        with pytest.raises(SEUserContextInvalidUserId):
+            UserContext.model_validate({"user_id": RecordId(value="U-1"), "company_id": "C-12"})
+        with pytest.raises(SEUserContextInvalidCompanyId):
+            UserContext.model_validate({"user_id": "U-1", "company_id": UserId(value="C-12")})

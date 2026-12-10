@@ -17,11 +17,12 @@ from erp_devops.storage.request.exceptions import (
     SERequestIntakeRecordUnreadableError,
     SERequestIntakeRecordUnwritableError,
 )
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.intake.query import IntakeRecordQuery
 from erp_models.records.request.intake.record import IntakeRecord
 
 
-class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRecord, IntakeRecordQuery]):
+class RequestRepository(BaseRepository[IntakeRecord, RecordId, IntakeRecord, IntakeRecord, IntakeRecordQuery]):
     """Keep one JSON file per intake submission (UC-F25-01, UC-F25-02, BR-F25-02).
 
     Attributes:
@@ -53,16 +54,16 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
     # Internal Helpers Methods #
     ############################
 
-    def _path(self, submission_id: str) -> Path:
+    def _path(self, submission_id: RecordId) -> Path:
         """Give the file of a submission.
 
         Args:
-            submission_id (str): The submission identifier.
+            submission_id (RecordId): The submission identifier.
 
         Returns:
             Path: ``<records_dir>/<submission_id>.json``.
         """
-        return self.records_dir / f"{submission_id}.json"
+        return self.records_dir / f"{submission_id.value}.json"
 
     def _write_atomically(self, path: Path, content: str) -> None:
         """Write a file atomically.
@@ -74,7 +75,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         Raises:
             OSError: If the folder or the file cannot be written.
         """
-        self.logger.debug("Writing the file %s atomically.", path)
+        self.logger.debug("Writing one record file atomically.")
         self.records_dir.mkdir(parents=True, exist_ok=True)
         descriptor, temporary = tempfile.mkstemp(dir=self.records_dir, prefix=".record-", suffix=".tmp")
         try:
@@ -82,7 +83,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
                 stream.write(content)
             os.replace(temporary, path)
         except OSError as error:
-            self.logger.error("Cannot write the file %s: %s.", path, type(error).__name__)
+            self.logger.error("Cannot write one record file: %s.", type(error).__name__)
             Path(temporary).unlink(missing_ok=True)
             raise
 
@@ -99,24 +100,22 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
             SERequestIntakeRecordUnwritableError: If the record cannot be written.
         """
         submission_id = record.submission.submission_id
-        self.logger.debug("Saving the intake record of submission %s.", submission_id)
+        self.logger.debug("Saving one intake record.")
         try:
             self._write_atomically(self._path(submission_id), record.model_dump_json())
         except OSError as error:
-            self.logger.error(
-                "Cannot save the intake record of submission %s: %s.", submission_id, type(error).__name__
-            )
+            self.logger.error("Cannot save one intake record: %s.", type(error).__name__)
             raise SERequestIntakeRecordUnwritableError(
-                f"Cannot save the intake record of submission {submission_id!r}."
+                f"Cannot save the intake record of submission {submission_id.value!r}."
             ) from error
-        self.logger.info("Saved the intake record of submission %s.", submission_id)
+        self.logger.info("Saved one intake record.")
         return record
 
-    def _load(self, submission_id: str) -> Optional[IntakeRecord]:
+    def _load(self, submission_id: RecordId) -> Optional[IntakeRecord]:
         """Read the record of a submission, blocking.
 
         Args:
-            submission_id (str): The submission identifier.
+            submission_id (RecordId): The submission identifier.
 
         Returns:
             Optional[IntakeRecord]: The record, or ``None`` when there is none.
@@ -124,26 +123,24 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         Raises:
             SERequestIntakeRecordUnreadableError: If the file cannot be read or is not a valid record.
         """
-        self.logger.debug("Loading the intake record of submission %s.", submission_id)
+        self.logger.debug("Loading one intake record.")
         try:
             content = self._path(submission_id).read_text(encoding="utf-8")
             return IntakeRecord.model_validate_json(content)
         except FileNotFoundError:
-            self.logger.debug("No intake record for submission %s.", submission_id)
+            self.logger.debug("No intake record for the submission.")
             return None
         except (OSError, UnicodeDecodeError, ValidationError) as error:
-            self.logger.error(
-                "Cannot read the intake record of submission %s: %s.", submission_id, type(error).__name__
-            )
+            self.logger.error("Cannot read one intake record: %s.", type(error).__name__)
             raise SERequestIntakeRecordUnreadableError(
-                f"Cannot read the intake record of submission {submission_id!r}."
+                f"Cannot read the intake record of submission {submission_id.value!r}."
             ) from error
 
-    def _modified_at(self, submission_id: str) -> float:
+    def _modified_at(self, submission_id: RecordId) -> float:
         """Give the time a record file was last written.
 
         Args:
-            submission_id (str): The submission identifier.
+            submission_id (RecordId): The submission identifier.
 
         Returns:
             float: The modification time, in seconds since the epoch, or ``0.0`` when the file is gone.
@@ -151,7 +148,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         try:
             return self._path(submission_id).stat().st_mtime
         except FileNotFoundError:
-            self.logger.debug("No intake record for submission %s.", submission_id)
+            self.logger.debug("No intake record for the submission.")
             return 0.0
 
     def _list(self, recently_changed_first: bool) -> List[IntakeRecord]:
@@ -169,7 +166,7 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         if not self.records_dir.is_dir():
             self.logger.debug("No intake record folder yet.")
             return []
-        identifiers = sorted(path.stem for path in self.records_dir.glob("*.json"))
+        identifiers = [RecordId(value=stem) for stem in sorted(path.stem for path in self.records_dir.glob("*.json"))]
         if recently_changed_first:
             identifiers.sort(key=self._modified_at, reverse=True)
         records: List[IntakeRecord] = []
@@ -196,13 +193,14 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         Raises:
             SERequestIntakeRecordUnwritableError: If the record cannot be written.
         """
+        self.logger.info("Start creating one intake record.")
         return await asyncio.to_thread(self._save, payload)
 
-    async def read(self, key: str) -> Optional[IntakeRecord]:
+    async def read(self, key: RecordId) -> Optional[IntakeRecord]:
         """Read the record of a submission.
 
         Args:
-            key (str): The submission identifier.
+            key (RecordId): The submission identifier.
 
         Returns:
             Optional[IntakeRecord]: The record, or ``None`` when there is none.
@@ -210,13 +208,14 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         Raises:
             SERequestIntakeRecordUnreadableError: If the file cannot be read or is not a valid record.
         """
+        self.logger.info("Start reading one intake record.")
         return await asyncio.to_thread(self._load, key)
 
-    async def update(self, key: str, change: IntakeRecord) -> IntakeRecord:
+    async def update(self, key: RecordId, change: IntakeRecord) -> IntakeRecord:
         """Replace the stored record of a submission atomically.
 
         Args:
-            key (str): The submission identifier, which ``change`` carries too.
+            key (RecordId): The submission identifier, which ``change`` carries too.
             change (IntakeRecord): The record to store.
 
         Returns:
@@ -225,18 +224,19 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         Raises:
             SERequestIntakeRecordUnwritableError: If the record cannot be written.
         """
-        self.logger.debug("Updating the intake record of submission %s.", key)
+        self.logger.info("Start updating one intake record.")
         return await asyncio.to_thread(self._save, change)
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: RecordId) -> None:
         """Refuse: an intake record is kept.
 
         Args:
-            key (str): The submission identifier.
+            key (RecordId): The submission identifier.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting one intake record.")
         raise self._unsupported("delete")
 
     async def list(self, query: IntakeRecordQuery) -> List[IntakeRecord]:
@@ -251,4 +251,5 @@ class RequestRepository(BaseRepository[IntakeRecord, str, IntakeRecord, IntakeRe
         Raises:
             SERequestIntakeRecordUnreadableError: If a file cannot be read or is not a valid record.
         """
+        self.logger.info("Start listing the intake records.")
         return await asyncio.to_thread(self._list, query.recently_changed_first)

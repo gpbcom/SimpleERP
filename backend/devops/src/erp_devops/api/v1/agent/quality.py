@@ -39,6 +39,7 @@ async def report(
     Returns:
         QualitySummary: The figures, the figures per kind, ``enough`` and its message.
     """
+    logger.info("Start reporting the quality from %s to %s.", period_from, period_to)
     start = period_from
     end = period_to
     if start.tzinfo is None:

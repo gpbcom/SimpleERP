@@ -96,10 +96,13 @@ A `conftest.py` registers one [`TestingPlugin`](src/erp_testing/plugin/testing_p
    [`conf/catalogs/synthetic.yaml`](conf/catalogs/synthetic.yaml). The
    [`CompanyBuilder`](src/erp_testing/synthetic/company_builder.py) and
    [`UserBuilder`](src/erp_testing/synthetic/user_builder.py) draw from it with a generator seeded by the sector and the
-   seed.
+   seed. The builders return typed identifiers: a `CompanyId` `C-` and a `UserId` `U-`, each followed by 16 hexadecimal
+   digits, so a synthetic id is recognisable in a log and never looks like a real one
+   ([D591](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
 4. **`company_context`.** [`SyntheticCompanyContext`](src/erp_testing/context/synthetic_company_context.py) makes a
    synthetic company and user the current request context for the test, using the context of
-   [`erp_context`](../context/README.md), and restores the previous one afterwards.
+   [`erp_context`](../context/README.md): its `UserId` and `CompanyId` are those of the builders, and its `RequestId` is
+   `synthetic-` followed by the company id. It restores the previous context afterwards.
 5. **`log_capture`.** [`LogCapture`](src/erp_testing/logs/log_capture.py) is a handler that collects the records of a
    logger, with `messages()` and `contains()`, and detaches itself, restoring the level.
 
@@ -164,6 +167,8 @@ The library's own tests use its helpers. The PostgreSQL tests use a fake binarie
 
 ## 📖 Related documentation
 
+- [D591 Identifiers are typed](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md),
+  the typed ids of the synthetic data.
 - [D426 Testing strategy](../../../docs/specs/06-decisions/technical/d426-testing-strategy.md) and
   [Tests and traceability](../../../docs/technical/delivery/tests-and-traceability.md).
 - [Back end](../../../docs/technical/architecture/backend.md) and

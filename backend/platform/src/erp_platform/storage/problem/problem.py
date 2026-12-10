@@ -81,6 +81,7 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
         Raises:
             SEProblemCatalogUnreadableError: When the file cannot be read or is not a valid catalogue.
         """
+        self.logger.info("Start read of the error code catalogue %s.", self.path)
         return await asyncio.to_thread(self._load)
 
     async def create(self, payload: NoPayload) -> ErrorCatalog:
@@ -95,6 +96,7 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the error catalogue.", "create")
         raise self._unsupported("create")
 
     async def update(self, key: None, change: NoPayload) -> ErrorCatalog:
@@ -110,6 +112,7 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the error catalogue.", "update")
         raise self._unsupported("update")
 
     async def delete(self, key: None) -> None:
@@ -121,6 +124,7 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the error catalogue.", "delete")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> List[ErrorCatalog]:
@@ -135,4 +139,5 @@ class ProblemRepository(BaseRepository[ErrorCatalog, None, NoPayload, NoPayload,
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the error catalogue.", "list")
         raise self._unsupported("list")

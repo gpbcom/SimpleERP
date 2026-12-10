@@ -8,6 +8,7 @@ from typing import ClassVar, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import AuditKind
 from erp_models.schema.requests.platform.audit.exceptions import (
@@ -31,7 +32,7 @@ class AuditQuery(BaseModel):
         LIMIT_MAX (int): The largest page size.
         kind (Optional[AuditKind]): Keep only the entries of this kind.
         request (Optional[int]): Keep only the entries of this request.
-        run_id (Optional[str]): Keep only the entries of this agent run.
+        run_id (Optional[RecordId]): Keep only the entries of this agent run.
         since (Optional[datetime]): Keep only the entries from this date on, timezone-aware.
         until (Optional[datetime]): Keep only the entries up to this date, timezone-aware.
         offset (int): How many entries to skip.
@@ -51,7 +52,7 @@ class AuditQuery(BaseModel):
 
     kind: Optional[AuditKind] = Field(default=None, description="Keep only the entries of this kind.")
     request: Optional[int] = Field(default=None, description="Keep only the entries of this request.")
-    run_id: Optional[str] = Field(default=None, description="Keep only the entries of this agent run.")
+    run_id: Optional[RecordId] = Field(default=None, description="Keep only the entries of this agent run.")
     since: Optional[datetime] = Field(default=None, description="Keep only the entries from this date on.")
     until: Optional[datetime] = Field(default=None, description="Keep only the entries up to this date.")
     offset: int = Field(default=0, description="How many entries to skip.")
@@ -120,14 +121,15 @@ class AuditQuery(BaseModel):
         Raises:
             SEAuditQueryInvalidRunId: When it is not a non-empty text.
         """
+        text = RecordId.text_of(value)
         if value is None:
             return cls.model_fields["run_id"].get_default(call_default_factory=True)
-        if not isinstance(value, str) or not value.strip():
+        if not isinstance(text, str) or not text.strip():
             raise SEAuditQueryInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("since", mode="before")
     def validate_since(cls, value: JsonValue) -> Union[JsonValue, datetime]:

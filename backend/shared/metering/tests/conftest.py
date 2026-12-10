@@ -12,11 +12,20 @@ import pytest_asyncio
 
 # First-party imports
 from backend.shared.metering.tests.stand_in.stand_in_metering_server import StandInMeteringServer
+from erp_logging.context.log_context import LogContext
 from erp_models.events.envelope import EventEnvelope
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.user_id import UserId
 from erp_models.money.money import Money
 from erp_models.schema.metering.paid_call import PaidCall
 from erp_outbox.storage.sqlite.sqlite_outbox import SqliteOutboxStore
+
+
+@pytest.fixture(autouse=True)
+def clean_log_context() -> Iterator[None]:
+    LogContext.clear()
+    yield
+    LogContext.clear()
 
 
 @pytest.fixture
@@ -52,10 +61,11 @@ def outbox_events(outbox_writer: SqliteOutboxStore) -> Iterator[Callable[[], Lis
 
 @pytest.fixture
 def paid_call_factory() -> Callable[..., PaidCall]:
-    return lambda amount=Decimal("10.00"), legal_duty=False: PaidCall(
+    return lambda amount=Decimal("10.00"), legal_duty=False, user_id=None: PaidCall(
         company_id=CompanyId(value="C-TEST-1"),
         module="sales",
         feature="quotes",
         estimated_cost=Money(amount=amount, currency="EUR"),
+        user_id=UserId(value=user_id) if user_id else None,
         legal_duty=legal_duty,
     )

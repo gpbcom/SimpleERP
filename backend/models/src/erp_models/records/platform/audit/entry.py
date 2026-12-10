@@ -9,6 +9,7 @@ from typing import ClassVar, Optional, Pattern, Tuple, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 from erp_models.records.platform.audit.exceptions import (
     SEAuditEntryInvalidActor,
@@ -36,13 +37,13 @@ class AuditEntry(BaseModel):
         RUN_KINDS (Tuple[AuditKind, ...]): The kinds that name the run they belong to.
         SUBJECT_KINDS (Tuple[AuditKind, ...]): The kinds that name a subject.
         RIGHT_KINDS (Tuple[AuditKind, ...]): The kinds that name a repository and an actor.
-        entry_id (str): The identifier of the entry.
+        entry_id (RecordId): The identifier of the entry.
         at (datetime): When it happened, timezone-aware.
         kind (AuditKind): What the entry records.
         decision (AuditDecision): Whether the action was carried out.
         repository (Optional[str]): The repository concerned, as ``owner/name``.
         request (Optional[int]): The number of the request concerned.
-        run_id (Optional[str]): The agent run concerned.
+        run_id (Optional[RecordId]): The agent run concerned.
         subject (Optional[str]): What was read, written or changed.
         actor (Optional[ActorRole]): The role of the person who changed or was refused a right.
 
@@ -69,13 +70,13 @@ class AuditEntry(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    entry_id: str = Field(description="The identifier of the entry.")
+    entry_id: RecordId = Field(description="The identifier of the entry.")
     at: datetime = Field(description="When it happened, timezone-aware.")
     kind: AuditKind = Field(description="What the entry records.")
     decision: AuditDecision = Field(default=AuditDecision.ALLOWED, description="Whether the action was carried out.")
     repository: Optional[str] = Field(default=None, description="The repository concerned, as owner/name.")
     request: Optional[int] = Field(default=None, description="The number of the request concerned.")
-    run_id: Optional[str] = Field(default=None, description="The agent run concerned.")
+    run_id: Optional[RecordId] = Field(default=None, description="The agent run concerned.")
     subject: Optional[str] = Field(default=None, description="What was read, written or changed.")
     actor: Optional[ActorRole] = Field(default=None, description="The role of the person behind a rights entry.")
 
@@ -96,12 +97,13 @@ class AuditEntry(BaseModel):
         Raises:
             SEAuditEntryInvalidEntryId: When it is not 32 lowercase hexadecimal characters.
         """
-        if not isinstance(value, str) or not cls.ENTRY_ID_PATTERN.fullmatch(value):
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not cls.ENTRY_ID_PATTERN.fullmatch(text):
             raise SEAuditEntryInvalidEntryId(
                 f"Invalid entry_id: {value!r}. "  # noqa: E501
                 "Must be 32 lowercase hexadecimal characters."
             )
-        return value
+        return text
 
     @field_validator("at", mode="before")
     def validate_at(cls, value: JsonValue) -> Union[JsonValue, datetime]:
@@ -227,18 +229,19 @@ class AuditEntry(BaseModel):
         Raises:
             SEAuditEntryInvalidRunId: When it is not a text of ``RUN_ID_MAX`` characters at most, with no white space.
         """
+        text = RecordId.text_of(value)
         if value is None:
             return cls.model_fields["run_id"].get_default(call_default_factory=True)
         if (
-            not isinstance(value, str)
-            or not cls.TOKEN_PATTERN.fullmatch(value.strip())
-            or len(value.strip()) > cls.RUN_ID_MAX
+            not isinstance(text, str)
+            or not cls.TOKEN_PATTERN.fullmatch(text.strip())
+            or len(text.strip()) > cls.RUN_ID_MAX
         ):
             raise SEAuditEntryInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 f"Must be a text of {cls.RUN_ID_MAX} characters at most, with no white space."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("subject", mode="before")
     def validate_subject(cls, value: JsonValue) -> JsonValue:

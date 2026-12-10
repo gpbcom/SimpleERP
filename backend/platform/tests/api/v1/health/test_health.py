@@ -53,6 +53,18 @@ class TestHealth:
 
         assert response.status_code == 405
 
+    async def test_the_first_record_of_the_endpoint_is_an_info_start_line(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        with caplog.at_level(logging.DEBUG, logger="platform.tests.health"):
+            async with self.a_client() as client:
+                await client.get("/v1/health")
+
+        records = [record for record in caplog.records if record.name == "platform.tests.health"]
+        assert records
+        assert records[0].levelno == logging.INFO
+        assert records[0].getMessage().startswith("Start ")
+
     async def test_the_router_calls_get_with_no_key(self) -> None:
         self.recorder = RecordingHealthService()
         app = FastAPI()

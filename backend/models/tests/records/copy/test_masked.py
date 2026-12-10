@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from typing import Dict, Type
 
 import pytest
 from pydantic import BaseModel, JsonValue, ValidationError
 
+from erp_models.base.opaque_id import OpaqueId
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.exceptions import (
     SEInvalidMaskedCopyException,
     SEMaskedCopyContentNotReady,
@@ -60,7 +64,11 @@ class TestMaskedCopy:
 
     def test_full_valid_construction(self) -> None:
         built = MaskedCopy.model_validate(self.valid_fields())
-        assert (built.run_id, built.company_id, built.country) == ("run-1", "co-1", "FR")
+        assert (built.run_id, built.company_id, built.country) == (
+            RecordId(value="run-1"),
+            CompanyId(value="co-1"),
+            "FR",
+        )
         assert built.state is CopyState.READY
         assert built.records == {"customer": [{"name": "Masked"}]}
         assert built.logs == ["line"]
@@ -164,3 +172,50 @@ class TestMaskedCopy:
         assert MaskedCopy.model_validate(built.model_dump()) == built
         assert MaskedCopy.model_validate(built.model_dump(mode="json")) == built
         assert MaskedCopy.model_validate_json(built.model_dump_json()) == built
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("run_id", RecordId),
+            ("company_id", CompanyId),
+        ],
+    )
+    def test_an_id_is_built_from_a_text_a_record_or_an_instance(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        expected = kind(value=text)
+        for given in (text, {"value": text}, expected):
+            built = MaskedCopy.model_validate({**self.valid_fields(), field: given})
+            assert getattr(built, field) == expected
+            assert type(getattr(built, field)) is kind
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("run_id", RecordId),
+            ("company_id", CompanyId),
+        ],
+    )
+    def test_an_id_is_written_as_its_text(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        built = MaskedCopy.model_validate({**self.valid_fields(), field: text})
+        assert built.model_dump()[field] == text
+        assert built.model_dump(mode="json")[field] == text
+        assert json.loads(built.model_dump_json())[field] == text
+        assert MaskedCopy.model_validate_json(built.model_dump_json()) == built
+
+    @pytest.mark.parametrize(
+        ("field", "kind", "error"),
+        [
+            ("run_id", RecordId, SEMaskedCopyInvalidRunId),
+            ("company_id", CompanyId, SEMaskedCopyInvalidCompanyId),
+        ],
+    )
+    def test_an_id_of_another_kind_is_refused_with_the_field_exception(
+        self, field: str, kind: Type[OpaqueId], error: Type[Exception]
+    ) -> None:
+        other = RecordId if kind is CompanyId else CompanyId
+        with pytest.raises(error):
+            MaskedCopy.model_validate({**self.valid_fields(), field: other(value=self.sample_ids()[field])})
+
+    def sample_ids(self) -> Dict[str, str]:
+        return {"run_id": "run-7", "company_id": "C-7"}

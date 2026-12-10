@@ -11,14 +11,16 @@ from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
 from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 
 
 class CopyRefreshJobFactory(RunnableFactory[CopyRefreshJob]):
     """Build the job that refreshes the masked copy of one company for one run.
 
     Attributes:
-        run_id (str): The run the copy serves.
-        company_id (str): The company to copy.
+        run_id (RecordId): The run the copy serves.
+        company_id (CompanyId): The company to copy.
         copies (CopyRepository): Where the copy is saved.
         sources (CompanySourceRepository): Where the live data is read.
         guard (HealthDataGuard): The health-data check.
@@ -31,8 +33,8 @@ class CopyRefreshJobFactory(RunnableFactory[CopyRefreshJob]):
 
     def __init__(
         self,
-        run_id: str,
-        company_id: str,
+        run_id: RecordId,
+        company_id: CompanyId,
         copies: CopyRepository,
         sources: CompanySourceRepository,
         guard: HealthDataGuard,
@@ -42,8 +44,8 @@ class CopyRefreshJobFactory(RunnableFactory[CopyRefreshJob]):
         """Initialise the factory.
 
         Args:
-            run_id (str): The run the copy serves.
-            company_id (str): The company to copy.
+            run_id (RecordId): The run the copy serves.
+            company_id (CompanyId): The company to copy.
             copies (CopyRepository): Where the copy is saved.
             sources (CompanySourceRepository): Where the live data is read.
             guard (HealthDataGuard): The health-data check.

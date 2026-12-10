@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import json
 from typing import Dict, Type
 
 import pytest
 from pydantic import BaseModel, JsonValue, ValidationError
 
+from erp_models.base.opaque_id import OpaqueId
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.company.exceptions import (
     SECompanyProfileInvalidCompanyId,
     SECompanyProfileInvalidCountry,
@@ -26,11 +30,11 @@ class TestCompanyProfile:
 
     def test_defaults(self) -> None:
         built = CompanyProfile.model_validate(self.minimal_fields())
-        assert (built.company_id, built.country, built.sectors) == ("co-1", "FR", None)
+        assert (built.company_id, built.country, built.sectors) == (CompanyId(value="co-1"), "FR", None)
 
     def test_full_valid_construction(self) -> None:
         built = CompanyProfile.model_validate(self.valid_fields())
-        assert built.company_id == "co-1"
+        assert built.company_id == CompanyId(value="co-1")
         assert built.country == "FR"
         assert built.sectors == ["SC01", "SC12"]
 
@@ -52,7 +56,7 @@ class TestCompanyProfile:
     def test_a_company_id_is_stripped(self) -> None:
         values = self.minimal_fields()
         values["company_id"] = "  co-1 "
-        assert CompanyProfile.model_validate(values).company_id == "co-1"
+        assert CompanyProfile.model_validate(values).company_id == CompanyId(value="co-1")
 
     @pytest.mark.parametrize(
         ("name", "value", "error"),
@@ -101,3 +105,47 @@ class TestCompanyProfile:
         assert CompanyProfile.model_validate(built.model_dump()) == built
         assert CompanyProfile.model_validate(built.model_dump(mode="json")) == built
         assert CompanyProfile.model_validate_json(built.model_dump_json()) == built
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("company_id", CompanyId),
+        ],
+    )
+    def test_an_id_is_built_from_a_text_a_record_or_an_instance(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        expected = kind(value=text)
+        for given in (text, {"value": text}, expected):
+            built = CompanyProfile.model_validate({**self.valid_fields(), field: given})
+            assert getattr(built, field) == expected
+            assert type(getattr(built, field)) is kind
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("company_id", CompanyId),
+        ],
+    )
+    def test_an_id_is_written_as_its_text(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        built = CompanyProfile.model_validate({**self.valid_fields(), field: text})
+        assert built.model_dump()[field] == text
+        assert built.model_dump(mode="json")[field] == text
+        assert json.loads(built.model_dump_json())[field] == text
+        assert CompanyProfile.model_validate_json(built.model_dump_json()) == built
+
+    @pytest.mark.parametrize(
+        ("field", "kind", "error"),
+        [
+            ("company_id", CompanyId, SECompanyProfileInvalidCompanyId),
+        ],
+    )
+    def test_an_id_of_another_kind_is_refused_with_the_field_exception(
+        self, field: str, kind: Type[OpaqueId], error: Type[Exception]
+    ) -> None:
+        other = RecordId if kind is CompanyId else CompanyId
+        with pytest.raises(error):
+            CompanyProfile.model_validate({**self.valid_fields(), field: other(value=self.sample_ids()[field])})
+
+    def sample_ids(self) -> Dict[str, str]:
+        return {"company_id": "C-7"}

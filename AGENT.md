@@ -16,7 +16,7 @@ pnpm --filter ./frontend/<app> run lint
 pnpm --filter ./frontend/<app> run typecheck
 ```
 
-- `.github/workflows/ci.yml` runs on every push and pull request (`python.yml`, `typescript.yml`); all checks must pass.
+- `.github/workflows/ci.yml` runs on every push and pull request; all its checks must pass.
 - Format only the files you edited, never a whole folder.
 
 ## Layout
@@ -91,17 +91,11 @@ In this file, `src/` means every Python source folder (`backend/<service>/src/<s
 ## Models library
 
 `backend/models/src/erp_models/` is the one models library of the open product. Every Pydantic model, enum and model
-exception is defined there once, by kind, and never by the package that uses it. The kinds are:
+exception is defined there once, by kind, and never by the package that uses it. The kinds are `base`, `exceptions` (with `errors/`), `ids`, `money`, `times`, `idempotency`, `paging`, `events`,
+`catalogs/<domain>`, `configuration`, `context`, and `schema/requests|responses/<domain>`, `outputs/<domain>`,
+`records/<domain>` and `testing/<domain>`.
 
-- `base`, the base classes of the models;
-- `exceptions`, with `errors/` for the error families;
-- `ids`, `money`, `times`, `idempotency`, `paging` and `events`;
-- `catalogs/<domain>`, `configuration` and `context`;
-- `schema/requests/<domain>` and `schema/responses/<domain>`, `outputs/<domain>`, `records/<domain>` and
-  `testing/<domain>`.
-
-A new kind comes with a decision (D576, [D388](docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md) and
-[D438](docs/specs/06-decisions/technical/d438-repository-layout.md)), and the design is in
+A new kind comes with a decision (D576, D388, D438), and its design is in
 [the repository layout](docs/technical/architecture/repository-layout.md).
 
 - Each folder's enums are in one `enums.py`, and a model's exceptions in `exceptions/<model>_exceptions.py`.
@@ -121,51 +115,48 @@ SimpleERP is a mono-repo with the back end and the front end apart
 | `pyproject.toml`, `uv.lock` | The uv workspace root (Python 3.13), with one lock for every Python package |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | The pnpm workspace of the front ends, with one lock |
 | `backend/models/` | `erp_models`: the shared Pydantic models of every public contract, imported by the services, `plugins/` and `sdk/` |
-| `backend/shared/<lib>/` | The libraries the services share, with no business rules: lifecycle, logging, configuration, company context and rights, entities (`erp_entities`, the bases of the service and storage layers), event outbox, metering client, country-pack rules, test helpers |
+| `backend/shared/<lib>/` | The libraries the services share, with no business rules (`erp_entities` holds the service and storage bases) |
 | `backend/<service>/` | One back-end service, recognised by its `Dockerfile`: its `pyproject.toml`, `conf/`, `src/<service_pkg>/` (`erp_<service>`, or `erp_<service>_service`), `tests/` |
 | `frontend/backoffice/` | The back-office web app |
 | `frontend/portals/<portal>/` | The customer and supplier portals |
 | `frontend/mobile/` | The offline-first mobile app, a progressive web app |
-| `frontend/packages/<pkg>/` | The shared TypeScript packages: design tokens, components, API client |
+| `frontend/packages/<pkg>/` | The shared TypeScript packages |
 | `plugins/<plugin>/` | The first-party plugins, built on `backend/models/` |
 | `sdk/` | The plugin SDK ([D425](docs/specs/06-decisions/technical/d425-plugin-sdk-and-cli.md)), built on `backend/models/` |
-| `infra/compose/`, `infra/helm/`, `infra/terraform/` | The laptop and one-server Compose profiles, the Helm charts, the Terraform modules and cloud deployments |
-| `packs/countries/`, `packs/sectors/` | The country and sector packs, as data |
-| `qa/` | QA persona fleet: black-box agents testing SimpleERP, in its own uv project |
+| `infra/` | The Compose profiles, the Helm charts and the Terraform modules |
+| `packs/` | The country and sector packs, as data |
+| `qa/` | The QA personas, in their own uv project |
 | `tests/` | The repository-level tests: `tests/harness/`, `tests/ci/`, and `tests/conventions/`, the [rules a test enforces](#rules-a-test-enforces), run against every Python package |
 | `compose.e2e.yaml` | Starts the real images for Playwright |
 | `.github/workflows/` | The CI/CD pipeline |
 
 **Services**
 
-- The layers of [Layout](#layout) sit inside each service, under `backend/<service>/src/<service_pkg>/`.
+- The layers of [Layout](#layout) sit under `backend/<service>/src/<service_pkg>/`.
 - NEVER add a top-level `api`, `service`, `storage` or `models` package to a service: services share one uv environment.
 - A service never imports another service: shared code goes in `backend/shared/` (no business rules), shared contracts
   in `backend/models/`.
 - Services call each other through their HTTP API, and publish events through their outbox.
 - `plugins/` and `sdk/` import `erp_models`, never a service: a plugin reaches SimpleERP only through the public API.
 
-**Docker images:** each service and front end has one multi-stage `Dockerfile` in its folder, built from the root. A
-service's image runs uvicorn on its application factory, on `0.0.0.0`.
+**Docker images:** each service and front end has one multi-stage `Dockerfile`, built from the root; a service's image runs uvicorn on `0.0.0.0`.
 
 **Front ends**
 
 - Vue 3 with TypeScript and Vite, Pinia for state, and `frontend/packages/` components built on the design tokens ([D407](docs/specs/06-decisions/technical/d407-front-end.md)).
 - **Every npm package uses the `@simpleerp` scope** (`@simpleerp/backoffice`, `@simpleerp/ui`...), never `@simple-erp`.
-- Each screen follows its screen page and HTML mock-ups in `docs/specs/`.
+- Each screen follows its page and mock-ups in `docs/specs/`.
 - Playwright tests live in the app's `e2e/` folder and run against the real images started by `compose.e2e.yaml`,
   never a development server.
-- In an app's `api/`, `components/`, `composables/`, `stores/`, `views/` and `locales/`, every file sits in a sub-folder
-  named after one entity, or in `shared/`. No two files of one app's `src/` share a name, but for `index.ts`
-  ([D580](docs/specs/06-decisions/technical/d580-one-folder-per-entity.md)).
+- In an app's `api/`, `components/`, `composables/`, `stores/`, `views/` and `locales/`, each file sits in an entity
+  sub-folder or `shared/`, and no two files of one app's `src/` share a name, but for `index.ts` (D580).
 
 **CI/CD**
 
-Each step must pass before the next starts: (1) detect what changed, and run jobs only for those (a change in
-`backend/models/`, `backend/shared/`, `frontend/packages/`, `uv.lock` or `pnpm-lock.yaml` runs all of them); (2) lint,
-type-check and test each; (3) build each changed image; (4) run Playwright against those images when a front end or an
-`openapi.json` changed (TKT-6), uploading the HTML report on failure; (5) publish the images tagged with the commit SHA,
-from `develop` or `master` only.
+Each step must pass before the next starts: (1) detect what changed, and run only those jobs (a change in
+`backend/models/`, `backend/shared/`, `frontend/packages/`, `uv.lock` or `pnpm-lock.yaml` runs all); (2) lint,
+type-check and test; (3) build each changed image; (4) run Playwright against them when a front end or an
+`openapi.json` changed (TKT-6); (5) publish the images tagged with the commit SHA, from `develop` or `master` only.
 
 ## Rules a test enforces
 
@@ -296,11 +287,9 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
   `JsonTypes.Object`. Forced signatures are listed in `FORCED_ANNOTATIONS` of `tests/conventions/helpers.py`, only.
 - **No JSON dictionary in a public signature** ([D590](docs/specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md),
   which completes [D577](docs/specs/06-decisions/technical/d577-no-any-and-no-object-in-type-annotations.md)). No public
-  method of a class (a name without a leading underscore) and no FastAPI endpoint, in `backend/`, `plugins/` or `sdk/`,
-  takes or returns `Dict[str, JsonValue]`, or a `Mapping` or an alias of either, alone or nested in `Optional`, `List`
-  or `Union`, and no generic base class is typed with one. Use a model of `erp_models` instead: a body, a row or a
-  result with known fields is a model with those fields, and a free-form JSON document is a named `RootModel` (see
-  [Pydantic models](#pydantic-models)). Checked by `tests/conventions/signatures/`.
+  method of a class and no endpoint, in `backend/`, `plugins/` or `sdk/`, takes or returns `Dict[str, JsonValue]`, a
+  `Mapping` or an alias of either, alone or nested, and no generic base class is typed with one. Use a model of `erp_models`, or a named
+  `RootModel` for a free-form document ([Pydantic models](#pydantic-models)). Checked by `tests/conventions/signatures/`.
 
 ## Naming
 
@@ -312,6 +301,11 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 - Use `error` for a caught exception and `value` for a validator's input.
 - Values, codes and non-Python file names are kebab case (D583): `right-changed`, `error-codes.yaml`. Python names keep
   snake case.
+- An identifier of a company, a record, a user or a request is a `CompanyId`, `RecordId`, `UserId` or `RequestId` of
+  `erp_models/ids/`, never a `str`
+  ([D591](docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
+  The ids of other systems and the request numbers keep their own names and types. The raw text of a path or a query is
+  read only in `api/dependencies.py`.
 
 ## Docstrings and comments
 
@@ -367,18 +361,21 @@ raise SEDatabaseConfigInvalidPort(
 
 ## Logging
 
-Classes outside `models` that log take the logger as their last constructor argument:
-
-```python
-def __init__(self, config: DatabaseConfig, logger: Optional[Logger] = None) -> None:
-    self.config = config
-    self.logger = logger if logger else getLogger(__name__)
-```
+Classes outside `models` that log take `logger: Optional[Logger] = None` as last constructor argument, and set
+`self.logger = logger if logger else getLogger(__name__)`.
 
 - Use lazy arguments, never an f-string: `self.logger.info("Created customer %s in %d ms.", name, duration_ms)`.
 - Levels: `DEBUG` for decisions and small steps, `INFO` for what was done, `WARNING` for a degraded result the code
   recovers from, `ERROR` for a failure just before raising.
-- **Every endpoint of an `api/` layer logs at `INFO`, at least once, what it did.**
+- **The first statement of every endpoint, of every public method of a `<Entity>Service` and of every public method of a
+  `<Entity>Repository` is one `INFO` log, `Start <operation> ...`, with lazy arguments and non-secret ids.** A2A and
+  MCP endpoints included. Properties, abstract methods and constructors are left out. An unsupported operation logs
+  that line, then raises.
+- **Every `case` of a `match` holds one `INFO` log naming its branch**, or `DEBUG` in code marked
+  `- Runs for every event`. The `INFO` line of what was done stays at the end of the function.
+- **Each service mounts the request-context middleware of `erp_logging`**, and its `conf/logger.yaml` writes the
+  JSON-lines file with the context filter. The company is in the context tag, never in a message
+  ([D589](docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)).
 - **Every other function and method of `backend/`, `plugins/`, `sdk/` and the harness logs, at each level that applies,**
   through its class's logger. Every failure path has its `WARNING` or `ERROR`.
 - **The exempt kinds stay silent:** the Pydantic models and `models/` packages, `tests/`, one-line getters and
@@ -446,7 +443,7 @@ a ticket that changes a folder's code updates its README and graph (TKT-29). The
 ## Harness code
 
 The harness's Python (`.claude/scripts/`, `.claude/hooks/`, `.claude/skills/*/scripts/`, `.github/scripts/`)
-follows every rule of this file, written like the code of `backend/shared/`, with these differences (TKT-33):
+follows this file, with these differences (TKT-33):
 
 - **Its classes live in packages**: `erp_harness` in `.claude/scripts/erp_harness/` and `erp_ci` in
   `.github/scripts/erp_ci/`, one sub-package per concern (`specs`, `tickets`, `plans`, `github`...), with its command

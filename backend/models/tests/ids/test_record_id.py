@@ -40,7 +40,27 @@ class TestRecordId:
     def test_round_trip(self) -> None:
         record_id = RecordId(value="C-12")
 
-        assert record_id.model_dump(mode="json") == {"value": "C-12"}
-        assert record_id.model_dump_json() == '{"value":"C-12"}'
+        assert record_id.model_dump(mode="json") == "C-12"
+        assert record_id.model_dump_json() == '"C-12"'
         assert RecordId.model_validate(record_id.model_dump(mode="json")) == record_id
         assert RecordId.model_validate_json(record_id.model_dump_json()) == record_id
+
+    def test_it_is_read_from_a_plain_text_a_mapping_and_an_instance(self) -> None:
+        expected = RecordId(value="C-12")
+
+        assert RecordId.model_validate("C-12") == expected
+        assert RecordId.model_validate_json('"C-12"') == expected
+        assert RecordId.model_validate({"value": "C-12"}) == expected
+        assert RecordId.model_validate_json('{"value": "C-12"}') == expected
+        assert RecordId.model_validate(expected) == expected
+
+    @pytest.mark.parametrize("value", ["", "  ", True, 12, ["C-12"]])
+    def test_a_bad_plain_or_mapped_value_raises_the_exception_of_the_type(self, value: JsonValue) -> None:
+        with pytest.raises(SERecordIdInvalidValue):
+            RecordId.model_validate(value)
+        with pytest.raises(SERecordIdInvalidValue):
+            RecordId.model_validate({"value": value})
+
+    def test_str_gives_the_text_and_the_json_schema_is_a_string(self) -> None:
+        assert str(RecordId(value="C-12")) == "C-12"
+        assert RecordId.model_json_schema()["type"] == "string"

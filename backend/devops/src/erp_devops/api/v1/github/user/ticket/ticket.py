@@ -51,6 +51,7 @@ async def list_user_tickets(
         and the problem handlers the application
         factory registers answer them.
     """
+    logger.info("Start listing the USER tickets.")
     filters = request.filters
     logger.debug("Listing the USER tickets with %d filters.", len(filters))
     page = await service.list(request)
@@ -83,6 +84,7 @@ async def get_draft(
         - It is declared before the endpoint of an issue number, so that ``draft`` is never read as a number.
         - **A waiting security report is never a draft** (BR-F25-12).
     """
+    logger.info("Start answering the draft of the next USER ticket.")
     draft = await service.draft()
     if draft is None:
         logger.error("No request waits for a draft.")
@@ -112,6 +114,7 @@ async def get_user_ticket(
     Raises:
         SEReadNotFoundError: When there is no such filed USER ticket, answered with a 404 problem.
     """
+    logger.info("Start answering the USER ticket %d.", issue)
     detail = await service.get(issue)
     if detail is None:
         logger.error("A USER ticket that does not exist was asked for.")

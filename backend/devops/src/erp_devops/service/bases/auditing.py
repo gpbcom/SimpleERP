@@ -10,6 +10,7 @@ from uuid import uuid4
 # First-party imports
 from erp_devops.service.bases.base import BaseService
 from erp_devops.storage.platform.audit import AuditRepository
+from erp_models.ids.record_id import RecordId
 from erp_models.records.platform.audit.entry import AuditEntry
 from erp_models.records.platform.audit.enums import ActorRole, AuditDecision, AuditKind
 
@@ -46,7 +47,7 @@ class AuditingService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](
         self,
         kind: AuditKind,
         decision: AuditDecision,
-        run_id: Optional[str] = None,
+        run_id: Optional[RecordId] = None,
         request: Optional[int] = None,
         repository: Optional[str] = None,
         subject: Optional[str] = None,
@@ -57,7 +58,7 @@ class AuditingService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](
         Args:
             kind (AuditKind): What happened.
             decision (AuditDecision): Whether the action was carried out.
-            run_id (Optional[str]): The agent run concerned.
+            run_id (Optional[RecordId]): The agent run concerned.
             request (Optional[int]): The number of the request concerned.
             repository (Optional[str]): The repository concerned, as ``owner/name``.
             subject (Optional[str]): What was read, written or changed.
@@ -70,7 +71,7 @@ class AuditingService[ResourceT, KeyT: Hashable, CreateT, ChangeT, QueryT](
             The identifier and the time are given here, once for every service that audits.
         """
         entry = AuditEntry(
-            entry_id=uuid4().hex,
+            entry_id=RecordId(value=uuid4().hex),
             at=datetime.now(UTC),
             kind=kind,
             decision=decision,

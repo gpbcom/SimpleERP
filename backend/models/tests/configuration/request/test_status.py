@@ -35,6 +35,11 @@ class TestRequestStatusConfig:
         assert config.offer_choices_path == "data/request-offer-choices.jsonl"
         assert config.notice_catalog_path == "conf/catalogs/request-notices.yaml"
 
+    def test_the_vote_threshold_describes_when_a_declined_request_is_studied_again(self) -> None:
+        assert RequestStatusConfig.model_fields["vote_threshold"].description == (
+            "The votes past which a declined request, already public, is studied again."
+        )
+
     def test_the_model_is_strict_frozen_and_validates_its_defaults(self) -> None:
         assert RequestStatusConfig.model_config["extra"] == "forbid"
         assert RequestStatusConfig.model_config["validate_default"] is True

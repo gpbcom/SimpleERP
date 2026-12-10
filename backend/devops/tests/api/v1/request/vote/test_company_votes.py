@@ -133,3 +133,9 @@ class TestRequestVotesOfTheCompany:
     def test_a_missing_or_blank_company_is_refused_with_403(self, client: TestClient, company: str) -> None:
         headers = {"X-SimpleERP-Role": "owner", "X-SimpleERP-Company": company}
         assert client.get(self.VOTES, headers=headers).status_code == 403
+
+    @pytest.mark.parametrize("voter", ["", "   "])
+    def test_a_blank_company_filter_is_answered_422(self, client: TestClient, voter: str) -> None:
+        headers = {"X-SimpleERP-Role": "owner", "X-SimpleERP-Company": "Voter 01"}
+        response = client.get(self.VOTES, params={"company": voter}, headers=headers)
+        assert is_problem(response, 422)

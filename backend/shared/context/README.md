@@ -58,6 +58,9 @@ A company that shares one platform with others needs a proof that its data stays
 - **Company isolation.** A request names its company once. The library binds it for the whole request, so that
   storage code filters every query on that company and never reads the request object
   ([REQ-T01-02](../../../docs/specs/03-technical/t01-companies-and-data-isolation/requirements/req-t01-02-company-context-everywhere.md)).
+- **Identifiers are typed.** The user, the company, the request and the record of a decision are a `UserId`, a
+  `CompanyId`, a `RequestId` and a `RecordId`, never a plain text, so that a company id cannot be passed where a user id
+  is expected ([D591](../../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
 - **A record of another company is always refused,** whatever the policies say.
 - **Deny by default, and deny wins.** With no policy that allows the action, the answer is no. When one policy denies
   it, no other policy can allow it ([D414](../../../docs/specs/06-decisions/technical/d414-security-design.md)).
@@ -96,17 +99,22 @@ sequenceDiagram
 
 1. **Read the headers.** [`CompanyContextMiddleware`](src/erp_context/api/company_context/company_context.py)
    lets a path of `ContextConfig.public_paths` through, answers a websocket with a close, and otherwise reads the
-   company, user and request headers. A missing request id is replaced by a generated one.
+   company, user and request headers into a `CompanyId`, a `UserId` and a `RequestId`. A missing request id is replaced
+   by a generated one, so one request keeps one id from the first middleware to the problem document. A service that
+   also mounts the request-context middleware of `erp_logging` sends the same `X-Request-ID` header, so its log lines
+   carry that id too.
 2. **Refuse when the identity is missing.** No or invalid company raises `SEAccessNoCompanyError` (400), and no user
    raises `SEAccessNoUserError` (401). The middleware logs it and answers with the problem document.
 3. **Bind the context.** [`CompanyContextService.bind`](src/erp_context/service/company_context/company_context.py)
    stores a `RequestContext` in [`RequestContextStore`](src/erp_context/storage/request_context/request_context.py), a
    `ContextVar`, and `release` resets it when the request ends, even on failure.
 4. **Read it below the routes.** `CompanyContextService.current` returns the context, or raises
-   `SEAccessNoCompanyError` when none is bound. `peek` returns `None` instead.
+   `SEAccessNoCompanyError` when none is bound. `peek` returns `None` instead. Each public method starts with an
+   `INFO` line that names its ids, before its work.
 5. **Decide a right.** [`RightsService.decide`](src/erp_context/service/rights/rights.py) first compares the
-   company of the record with the user's (`other-company`). It then asks every [`Policy`](src/erp_context/service/policy/policy.py)
-   to vote `ALLOW`, `DENY` or `ABSTAIN`. A deny wins, an allow without a deny passes, and no vote at all is `no-policy`.
+   `CompanyId` of the record (its `RecordId` is the one it names) with the user's (`other-company`). It then asks every
+   [`Policy`](src/erp_context/service/policy/policy.py) to vote `ALLOW`, `DENY` or `ABSTAIN`, and logs each vote at
+   `INFO`. A deny wins, an allow without a deny passes, and no vote at all is `no-policy`.
 6. **Enforce in a route.** [`RightsGuard.check`](src/erp_context/api/rights/rights_guard.py) takes the user from the
    bound context and calls `RightsService.enforce`, which raises `SEAccessDeniedError`.
 7. **Answer the refusal.** [`RefusalHandler`](src/erp_context/api/refusal/refusal.py) turns an `SEAccessError`
@@ -116,7 +124,9 @@ sequenceDiagram
    error catalogue of `erp_models`, under the code `OPERATION-NOT-SUPPORTED-01`, and never quotes the message of the
    error. A service registers it once with `app.add_exception_handler(SEOperationNotSupportedError, handler)`.
 
-**Logs.** Each class logs its steps at `DEBUG`, each refused request at `INFO` or `WARNING`, and each refusal at `ERROR`
+**Logs.** Every public method of the service and the rights guard starts with an `INFO` line
+([D589](../../../docs/specs/06-decisions/technical/d589-logs-trace-every-entry-and-case.md)), and every policy vote is
+logged at `INFO`. Each class logs its steps at `DEBUG`, each refused request at `WARNING`, and each refusal at `ERROR`
 just before it is raised, with the code or the user id, never a secret or a header value.
 
 ## 🕸️ Code graph

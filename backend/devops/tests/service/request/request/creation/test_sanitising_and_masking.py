@@ -14,6 +14,7 @@ from erp_devops.service.request.exceptions import (
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.catalogs.request.sanitiser import SanitiserCatalog
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.screenshot.mask_region import MaskRegion
 from tests.service.request.request.helpers import (
     BLACK,
@@ -41,7 +42,7 @@ class TestSanitisingAndMasking:
         assert issubclass(SERequestScreenshotUnreadableError, SERequestScreenshotError)
 
     async def stored_image(self, requests: RequestRepository, submission_id: str) -> Image.Image:
-        record = await requests.read(submission_id)
+        record = await requests.read(RecordId(value=submission_id))
         assert record is not None
         assert record.submission.screenshot is not None
         return Image.open(BytesIO(record.submission.screenshot.png_bytes)).convert("RGB")
@@ -193,7 +194,7 @@ class TestSanitisingAndMasking:
 
         await service.create(a_submission("sub-0084", screenshot=a_screenshot(regions)))
 
-        record = await requests.read("sub-0084")
+        record = await requests.read(RecordId(value="sub-0084"))
         assert record is not None
         assert record.submission.screenshot is not None
         assert record.submission.screenshot.regions == regions
@@ -206,7 +207,7 @@ class TestSanitisingAndMasking:
 
         await service.create(a_submission("sub-0085", screenshot=screenshot))
 
-        record = await requests.read("sub-0085")
+        record = await requests.read(RecordId(value="sub-0085"))
         assert record is not None
         assert record.submission.screenshot is not None
         stored = record.submission.screenshot.png_bytes
@@ -224,4 +225,4 @@ class TestSanitisingAndMasking:
             await service.create(a_submission("sub-0086", screenshot=screenshot))
 
         assert github_server.requests == []
-        assert await requests.read("sub-0086") is None
+        assert await requests.read(RecordId(value="sub-0086")) is None

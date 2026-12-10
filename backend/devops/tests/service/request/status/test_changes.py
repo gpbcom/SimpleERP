@@ -13,6 +13,7 @@ from erp_devops.service.request.status import RequestStatusService
 from erp_devops.storage.request.status import RequestStatusRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel
 from erp_models.records.request.status import RequestStatus
@@ -161,14 +162,14 @@ class TestChanges:
             await service.create(change(101, RequestState.SHIPPED, release="1.2.0"))
         first = await service.get(101)
         changes = await statuses.list(101)
-        notices = await statuses.list_notices("Acme SARL", NoticeChannel.APP)
+        notices = await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP)
         webhooks = await statuses.list_webhooks(101)
 
         again = await service.create(change(101, wanted, release="1.2.0"))
 
         assert again == first
         assert await statuses.list(101) == changes
-        assert await statuses.list_notices("Acme SARL", NoticeChannel.APP) == notices
+        assert await statuses.list_notices(CompanyId(value="Acme SARL"), NoticeChannel.APP) == notices
         assert await statuses.list_webhooks(101) == webhooks
 
     async def test_a_planned_change_with_another_release_is_a_new_change(

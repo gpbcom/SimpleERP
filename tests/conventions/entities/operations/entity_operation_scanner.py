@@ -12,8 +12,9 @@ class EntityOperationScanner:
 
     A service writes its operations ``async def`` and names them ``create``, ``get``, ``update``, ``delete`` and
     ``list``. A repository does the same with ``read`` in place of ``get``. An operation an entity does not support
-    is exactly ``raise self._unsupported("<its name>")``. Classes are found by their name and their layer folder
-    (D579), never by the name of their file. Each rule returns its offenders as ``path:line reason`` texts, sorted,
+    is exactly an optional docstring, an optional INFO log, then ``raise self._unsupported("<its name>")``. Classes
+    are found by their name and their layer folder (D579), never by the name of their file. Each rule returns its
+    offenders as ``path:line reason`` texts, sorted,
     so that a test asserts the list is empty.
 
     Attributes:
@@ -140,11 +141,26 @@ class EntityOperationScanner:
                 return True
         return False
 
+    def _is_info_log(self, node: Optional[ast.stmt]) -> bool:
+        """Tell whether a statement is a call of ``.info`` on an object whose name ends in ``logger``."""
+        return (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Attribute)
+            and node.value.func.attr == "info"
+            and ast.unparse(node.value.func.value).endswith("logger")
+        )
+
     def _is_exact_body(self, method: Union[ast.FunctionDef, ast.AsyncFunctionDef]) -> bool:
-        """Tell whether a body is an optional docstring then ``raise self._unsupported("<its name>")``."""
+        """Tell whether a body is an optional docstring, an optional INFO log, then ``raise self._unsupported(...)``.
+
+        The raise names the operation: ``raise self._unsupported("<its name>")``.
+        """
         body = list(method.body)
         first = body[0] if body else None
         if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+            body = body[1:]
+        if body and self._is_info_log(body[0]):
             body = body[1:]
         if len(body) != 1 or not isinstance(body[0], ast.Raise):
             return False

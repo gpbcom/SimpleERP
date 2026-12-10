@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Union
 
 import pytest
 from pydantic import JsonValue, ValidationError
@@ -12,6 +12,8 @@ from erp_models.context.exceptions.request_context_exceptions import (
 from erp_models.context.request import RequestContext
 from erp_models.context.user import UserContext
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.ids.request_id import RequestId
 
 
 class TestRequestContext:
@@ -28,7 +30,7 @@ class TestRequestContext:
         user = UserContext(user_id="U-1", company_id=CompanyId(value="C-12"))
         context = RequestContext(user=user, request_id=" R-1 ")
         assert context.user == user
-        assert context.request_id == "R-1"
+        assert context.request_id == RequestId(value="R-1")
 
     def test_none_becomes_the_default(self) -> None:
         assert all(field.is_required() for field in RequestContext.model_fields.values())
@@ -73,3 +75,27 @@ class TestRequestContext:
         context = RequestContext(user=user, request_id="R-1")
         with pytest.raises(ValidationError):
             context.request_id = "R-2"
+
+    @pytest.mark.parametrize("value", ["R-1", {"value": "R-1"}, RequestId(value="R-1")])
+    def test_the_request_id_is_read_from_a_text_a_mapping_or_an_instance(
+        self, value: Union[JsonValue, RequestId]
+    ) -> None:
+        context = RequestContext.model_validate({"user": {"user_id": "U-1", "company_id": "C-12"}, "request_id": value})
+
+        assert isinstance(context.request_id, RequestId)
+        assert context.request_id == RequestId(value="R-1")
+
+    def test_the_ids_are_written_as_their_text(self) -> None:
+        user = UserContext(user_id="U-1", company_id=CompanyId(value="C-12"))
+        context = RequestContext(user=user, request_id="R-1")
+
+        assert context.model_dump(mode="json") == {
+            "user": {"user_id": "U-1", "company_id": "C-12"},
+            "request_id": "R-1",
+        }
+
+    def test_an_id_of_another_kind_is_refused(self) -> None:
+        with pytest.raises(SERequestContextInvalidRequestId):
+            RequestContext.model_validate(
+                {"user": {"user_id": "U-1", "company_id": "C-12"}, "request_id": RecordId(value="R-1")}
+            )

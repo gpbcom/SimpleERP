@@ -85,6 +85,7 @@ class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayl
         Raises:
             SEOpenApiDocumentUnreadableError: When the file is missing, is not UTF-8 JSON or is not an object.
         """
+        self.logger.info("Start read of the OpenAPI document %s.", key)
         return await asyncio.to_thread(self._read_file, key)
 
     async def create(self, payload: NoPayload) -> OpenApiDocument:
@@ -99,6 +100,7 @@ class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "create")
         raise self._unsupported("create")
 
     async def update(self, key: Path, change: NoPayload) -> OpenApiDocument:
@@ -114,6 +116,7 @@ class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "update")
         raise self._unsupported("update")
 
     async def delete(self, key: Path) -> None:
@@ -125,6 +128,7 @@ class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "delete")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> List[OpenApiDocument]:
@@ -139,4 +143,5 @@ class ContractRepository(BaseRepository[OpenApiDocument, Path, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start %s of the OpenAPI document.", "list")
         raise self._unsupported("list")

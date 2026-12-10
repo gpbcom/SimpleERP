@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from time import perf_counter
 from typing import Dict
 
@@ -75,3 +76,13 @@ class TestQuality:
     ) -> None:
         response = client_with_runs.get("/v1/quality", params=params, headers=as_role("maintainer"))
         assert is_problem(response.status_code, response.headers["content-type"], response.json(), 422)
+
+    def test_the_endpoint_logs_an_info_start_line(
+        self, client_with_runs: TestClient, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        with caplog.at_level(logging.DEBUG):
+            client_with_runs.get("/v1/quality", params=PERIOD, headers=as_role("maintainer"))
+
+        assert any(
+            record.levelno == logging.INFO and record.getMessage().startswith("Start ") for record in caplog.records
+        )

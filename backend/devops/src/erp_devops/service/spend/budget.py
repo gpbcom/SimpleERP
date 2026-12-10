@@ -171,6 +171,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Returns:
             RequestBudget: The version kept.
         """
+        self.logger.info("Start creating a budget version for request %d.", payload.request)
         self.logger.debug("Keeping a budget version for request %d.", payload.request)
         return await self.budget_repository.create(payload)
 
@@ -183,6 +184,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Returns:
             Optional[RequestBudget]: The last version saved, or ``None`` when there is none.
         """
+        self.logger.info("Start reading the budget of request %d.", key)
         self.logger.debug("Reading the budget of request %d.", key)
         return await self.budget_repository.read(key)
 
@@ -199,6 +201,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating the budget of request %d.", key)
         raise self._unsupported("update")
 
     async def delete(self, key: int) -> None:
@@ -210,6 +213,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting the budget of request %d.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: int) -> List[RequestBudget]:  # type: ignore[override]
@@ -221,6 +225,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Returns:
             List[RequestBudget]: The versions, empty when none was set.
         """
+        self.logger.info("Start listing the budget versions of request %d.", query)
         return await self.budget_repository.list(query)
 
     async def set_budget(self, request: int, amount_eur: Decimal, actor: ActorRole) -> RequestBudget:
@@ -237,6 +242,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Raises:
             SERequestBudgetInvalidAmountEur: If the amount is not a valid budget.
         """
+        self.logger.info("Start setting the budget of request %d as %s.", request, actor.value)
         budget = RequestBudget(request=request, amount_eur=amount_eur, set_by=actor.value, set_at=datetime.now(UTC))
         saved = await self.create(budget)
         self.logger.info("Set the budget of request %d to %s EUR as %s.", request, saved.amount_eur, actor.value)
@@ -251,6 +257,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Returns:
             List[BudgetNotice]: The notices of the request.
         """
+        self.logger.info("Start listing the notices of request %d.", request)
         newest = await self.budget_repository.list_notices((0, self.NOTICES_LIMIT))
         found = [notice for notice in reversed(newest) if notice.request == request]
         self.logger.debug("Found %d notices for request %d.", len(found), request)
@@ -268,6 +275,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Raises:
             SEBudgetRequestUnknownError: If ``request`` is not a request number.
         """
+        self.logger.info("Start giving the budget status of request %d.", request)
         try:
             costs = await self.costs.request_costs(request)
         except SECostRequestUnknownError as error:
@@ -293,6 +301,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Raises:
             SEBudgetRequestUnknownError: If ``request`` is not a request number.
         """
+        self.logger.info("Start evaluating the budget of request %d.", request)
         status = await self.status(request)
         if status.amount_eur is None:
             self.logger.debug("Request %d has no budget, so no notice is raised.", request)
@@ -317,12 +326,15 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         Raises:
             SEBudgetRequestUnknownError: If ``request`` is not a request number.
         """
+        self.logger.info("Start admitting the next %s run of request %d.", kind, request)
         status = await self.status(request)
         match status.state:
             case BudgetState.REACHED:
+                self.logger.info("Admission of request %d: stopped, its budget is reached.", request)
                 decision = AdmissionDecision.STOPPED
                 self.logger.warning("Stopped the next %s run of request %d: its budget is reached.", kind, request)
             case BudgetState.WARNED | BudgetState.WITHIN:
+                self.logger.info("Admission of request %d: allowed, its budget is within or warned.", request)
                 decision = AdmissionDecision.ALLOWED
                 self.logger.info("Allowed the next %s run of request %d.", kind, request)
         return RunAdmission(

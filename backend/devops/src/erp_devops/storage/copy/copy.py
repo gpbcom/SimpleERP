@@ -13,12 +13,13 @@ from pydantic import ValidationError
 from erp_devops.storage.bases.base import BaseRepository
 from erp_devops.storage.copy.exceptions import SECopyReadUnreadableError, SECopyStorageUnreadableError
 from erp_models.base.no_payload import NoPayload
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.exceptions import SEInvalidCopyReadException, SEInvalidMaskedCopyException
 from erp_models.records.copy.masked import MaskedCopy
 from erp_models.records.copy.read import CopyRead
 
 
-class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPayload]):
+class CopyRepository(BaseRepository[MaskedCopy, RecordId, MaskedCopy, NoPayload, NoPayload]):
     """Keep the masked copy of each run and the record of every read of a copy (D442, BR-F25-04).
 
     Attributes:
@@ -55,11 +56,11 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
     # Internal Helpers Methods #
     ############################
 
-    def _path(self, run_id: str) -> Path:
+    def _path(self, run_id: RecordId) -> Path:
         """Return the file of a run.
 
         Args:
-            run_id (str): The run.
+            run_id (RecordId): The run.
 
         Returns:
             Path: The file path.
@@ -67,10 +68,10 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SECopyStorageUnreadableError: When the run id is not a plain file name.
         """
-        if not run_id or Path(run_id).name != run_id:
-            self.logger.error("Refused the run id %r as a file name.", run_id)
-            raise SECopyStorageUnreadableError(f"Invalid run id: {run_id!r}. Must be a plain file name.")
-        return self.copies_dir / f"{run_id}.json"
+        if Path(run_id.value).name != run_id.value:
+            self.logger.error("Refused the run id %r as a file name.", run_id.value)
+            raise SECopyStorageUnreadableError(f"Invalid run id: {run_id.value!r}. Must be a plain file name.")
+        return self.copies_dir / f"{run_id.value}.json"
 
     def _save(self, copy: MaskedCopy) -> MaskedCopy:
         """Write the copy of a run, replacing any earlier one, blocking.
@@ -92,15 +93,15 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
             temporary.replace(path)
         except OSError as error:
             self.logger.error("Cannot write the copy of run %s: %s.", copy.run_id, type(error).__name__)
-            raise SECopyStorageUnreadableError(f"Cannot write the copy of run {copy.run_id!r}.") from error
+            raise SECopyStorageUnreadableError(f"Cannot write the copy of run {copy.run_id.value!r}.") from error
         self.logger.info("Saved the copy of run %s.", copy.run_id)
         return copy
 
-    def _load(self, run_id: str) -> Optional[MaskedCopy]:
+    def _load(self, run_id: RecordId) -> Optional[MaskedCopy]:
         """Read the copy of a run, blocking.
 
         Args:
-            run_id (str): The run.
+            run_id (RecordId): The run.
 
         Returns:
             Optional[MaskedCopy]: The copy, or ``None`` when the run never saved one.
@@ -116,7 +117,7 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
             copy = MaskedCopy.model_validate_json(path.read_text(encoding="utf-8"))
         except (OSError, ValueError, ValidationError, SEInvalidMaskedCopyException) as error:
             self.logger.error("Cannot read the copy of run %s: %s.", run_id, type(error).__name__)
-            raise SECopyStorageUnreadableError(f"Cannot read the copy of run {run_id!r}.") from error
+            raise SECopyStorageUnreadableError(f"Cannot read the copy of run {run_id.value!r}.") from error
         self.logger.debug("Read the copy of run %s.", run_id)
         return copy
 
@@ -142,11 +143,11 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         self.logger.info("Audited a %s read of run %s.", read.outcome, read.run_id)
         return read
 
-    def _load_reads(self, run_id: Optional[str]) -> List[CopyRead]:
+    def _load_reads(self, run_id: Optional[RecordId]) -> List[CopyRead]:
         """Read the recorded reads, in the order they were appended, blocking.
 
         Args:
-            run_id (Optional[str]): Keep only the reads of this run, or all when ``None``.
+            run_id (Optional[RecordId]): Keep only the reads of this run, or all when ``None``.
 
         Returns:
             List[CopyRead]: The reads, empty when there is no record file.
@@ -183,13 +184,14 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SECopyStorageUnreadableError: When the file cannot be written.
         """
+        self.logger.info("Start creating the copy of run %s.", payload.run_id.value)
         return await asyncio.to_thread(self._save, payload)
 
-    async def read(self, key: str) -> Optional[MaskedCopy]:
+    async def read(self, key: RecordId) -> Optional[MaskedCopy]:
         """Read the copy of a run.
 
         Args:
-            key (str): The run.
+            key (RecordId): The run.
 
         Returns:
             Optional[MaskedCopy]: The copy, or ``None`` when the run never saved one.
@@ -197,13 +199,14 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SECopyStorageUnreadableError: When the file is not a valid copy.
         """
+        self.logger.info("Start reading the copy of run %s.", key.value)
         return await asyncio.to_thread(self._load, key)
 
-    async def update(self, key: str, change: NoPayload) -> MaskedCopy:
+    async def update(self, key: RecordId, change: NoPayload) -> MaskedCopy:
         """Refuse: a copy is replaced by ``create``.
 
         Args:
-            key (str): The run.
+            key (RecordId): The run.
             change (NoPayload): Nothing.
 
         Returns:
@@ -212,17 +215,19 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating the copy of run %s.", key.value)
         raise self._unsupported("update")
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: RecordId) -> None:
         """Refuse: a copy is kept.
 
         Args:
-            key (str): The run.
+            key (RecordId): The run.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting the copy of run %s.", key.value)
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> List[MaskedCopy]:
@@ -237,6 +242,7 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start listing the copies.")
         raise self._unsupported("list")
 
     async def create_copy_read(self, payload: CopyRead) -> CopyRead:
@@ -251,13 +257,14 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SECopyReadUnreadableError: When the file cannot be written.
         """
+        self.logger.info("Start recording a read of run %s.", payload.run_id.value)
         return await asyncio.to_thread(self._append_read, payload)
 
-    async def read_copy_read(self, key: str) -> Optional[CopyRead]:
+    async def read_copy_read(self, key: RecordId) -> Optional[CopyRead]:
         """Find the first read recorded for a run.
 
         Args:
-            key (str): The run.
+            key (RecordId): The run.
 
         Returns:
             Optional[CopyRead]: The read, or ``None`` when the run was never read.
@@ -265,17 +272,18 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SECopyReadUnreadableError: When the file or a line is not readable.
         """
+        self.logger.info("Start reading the first read of run %s.", key.value)
         reads = await asyncio.to_thread(self._load_reads, key)
         if not reads:
             self.logger.debug("No read recorded for run %s.", key)
             return None
         return reads[0]
 
-    async def list_copy_reads(self, query: Optional[str]) -> List[CopyRead]:
+    async def list_copy_reads(self, query: Optional[RecordId]) -> List[CopyRead]:
         """Read the recorded reads, in the order they were appended.
 
         Args:
-            query (Optional[str]): Keep only the reads of this run, or all when ``None``.
+            query (Optional[RecordId]): Keep only the reads of this run, or all when ``None``.
 
         Returns:
             List[CopyRead]: The reads, empty when there is no record file.
@@ -283,4 +291,5 @@ class CopyRepository(BaseRepository[MaskedCopy, str, MaskedCopy, NoPayload, NoPa
         Raises:
             SECopyReadUnreadableError: When the file or a line is not readable.
         """
+        self.logger.info("Start listing the reads of %s.", query.value if query is not None else "every run")
         return await asyncio.to_thread(self._load_reads, query)

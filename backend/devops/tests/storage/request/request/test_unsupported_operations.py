@@ -7,6 +7,7 @@ import pytest
 
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.ids.record_id import RecordId
 from tests.storage.request.request.helpers import a_record
 
 
@@ -23,7 +24,7 @@ class TestUnsupportedOperations:
             caplog.at_level(logging.DEBUG, logger="tests.request_repository"),
             pytest.raises(SEOperationNotSupportedError),
         ):
-            await getattr(repository, operation)("sub-1")
+            await getattr(repository, operation)(RecordId(value="sub-1"))
 
         assert any(record.levelno == logging.ERROR for record in caplog.records)
 
@@ -33,6 +34,6 @@ class TestUnsupportedOperations:
         await repository.create(record)
 
         with pytest.raises(SEOperationNotSupportedError):
-            await repository.delete("sub-1")
+            await repository.delete(RecordId(value="sub-1"))
 
-        assert await repository.read("sub-1") == record
+        assert await repository.read(RecordId(value="sub-1")) == record

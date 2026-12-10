@@ -59,6 +59,7 @@ class CountryPackRepository:
             SECountryPackNotFoundError: If the country is not two ASCII letters, or has no pack file.
             SECountryPackUnreadable: If the pack file cannot be read or is invalid.
         """
+        self.logger.info("Start reading one country pack.")
         code = country.strip().upper()
         if not self.COUNTRY_PATTERN.fullmatch(code):
             self.logger.error("Refused a country that is not two ASCII letters.")

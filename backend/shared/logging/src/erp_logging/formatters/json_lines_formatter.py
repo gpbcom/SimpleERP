@@ -17,11 +17,21 @@ class JsonLinesFormatter(logging.Formatter):
     Notes:
         - ``json.dumps`` escapes every newline, so the output is always one line.
         - **Only the keys of ``FIELDS`` are written**, so an extra such as a ``_key`` entry never leaks (D240).
-        - The tags ``service``, ``company`` and ``request`` are read from the record and default to ``UNSET``.
+        - The tags after ``message`` are read from the record and default to ``UNSET``.
         - It stays silent because it runs for every event.
     """
 
-    FIELDS: ClassVar[Tuple[str, ...]] = ("time", "level", "logger", "message", "service", "company", "request")
+    FIELDS: ClassVar[Tuple[str, ...]] = (
+        "time",
+        "level",
+        "logger",
+        "message",
+        "service",
+        "company",
+        "request",
+        "feature",
+        "endpoint",
+    )
     UNSET: ClassVar[str] = "-"
 
     ############################

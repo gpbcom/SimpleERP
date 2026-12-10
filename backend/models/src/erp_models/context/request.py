@@ -13,6 +13,7 @@ from erp_models.context.exceptions.request_context_exceptions import (
     SERequestContextInvalidUser,
 )
 from erp_models.context.user import UserContext
+from erp_models.ids.request_id import RequestId
 
 
 class RequestContext(FrozenErpModel):
@@ -20,11 +21,11 @@ class RequestContext(FrozenErpModel):
 
     Attributes:
         user (UserContext): The user and company the request acts for.
-        request_id (str): The identifier of the request, stripped of surrounding spaces.
+        request_id (RequestId): The identifier of the request.
     """
 
     user: UserContext = Field(description="The user and company the request acts for.")
-    request_id: str = Field(description="The identifier of the request, a non-empty text.")
+    request_id: RequestId = Field(description="The identifier of the request, a non-empty text.")
 
     @field_validator("user", mode="before")
     def validate_user(cls, value: Union[JsonValue, UserContext]) -> Union[JsonValue, UserContext]:
@@ -47,11 +48,11 @@ class RequestContext(FrozenErpModel):
         return value
 
     @field_validator("request_id", mode="before")
-    def validate_request_id(cls, value: JsonValue) -> JsonValue:
+    def validate_request_id(cls, value: Union[JsonValue, RequestId]) -> JsonValue:
         """Validate ``request_id``.
 
         Args:
-            value (JsonValue): The raw input.
+            value (Union[JsonValue, RequestId]): The raw input, a text, a mapping or an id.
 
         Returns:
             JsonValue: The text, stripped.
@@ -59,9 +60,10 @@ class RequestContext(FrozenErpModel):
         Raises:
             SERequestContextInvalidRequestId: When it is not a text, or is empty.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RequestId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestContextInvalidRequestId(
                 f"Invalid request_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -19,6 +20,7 @@ from erp_devops.storage.bases.exceptions.json_lines_file_errors import (
     SEJsonLinesFileUnreadableError,
     SEJsonLinesFileUnwritableError,
 )
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
 from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
@@ -27,11 +29,11 @@ from erp_models.records.agent.devops_agent.run.write import DevOpsAgentWrite
 
 def a_run(run_id: str = "run-1", request: int = 7, reads: Optional[List[DevOpsAgentRead]] = None) -> DevOpsAgentRun:
     return DevOpsAgentRun(
-        run_id=run_id,
+        run_id=RecordId(value=run_id),
         repository="acme/shop",
         request=request,
         workflow="triage",
-        customer_ref="cust-1",
+        customer_ref=RecordId(value="cust-1"),
         started_at=datetime(2026, 1, 1, 10, 0, tzinfo=UTC),
         ended_at=datetime(2026, 1, 1, 10, 5, tzinfo=UTC),
         turns=3,
@@ -58,10 +60,10 @@ class TestDevOpsAgentRunRecords:
 
         await repository.create(run)
 
-        assert await repository.read("run-1") == run
+        assert await repository.read(RecordId(value="run-1")) == run
 
     async def test_an_unknown_run_is_not_found(self, tmp_path: Path) -> None:
-        assert await a_repository(tmp_path).read("run-1") is None
+        assert await a_repository(tmp_path).read(RecordId(value="run-1")) is None
 
     async def test_the_same_run_stored_twice_is_refused(self, tmp_path: Path) -> None:
         repository = a_repository(tmp_path)
@@ -84,24 +86,26 @@ class TestDevOpsAgentRunRecords:
         for run_id in ("run-3", "run-1", "run-2"):
             await repository.create(a_run(run_id=run_id))
 
-        assert [run.run_id for run in await repository.list(7)] == ["run-3", "run-1", "run-2"]
+        assert [run.run_id.value for run in await repository.list(7)] == ["run-3", "run-1", "run-2"]
 
     async def test_only_the_runs_of_the_request_asked_are_listed(self, tmp_path: Path) -> None:
         repository = a_repository(tmp_path)
         await repository.create(a_run(run_id="run-1", request=7))
         await repository.create(a_run(run_id="run-2", request=8))
 
-        assert [run.run_id for run in await repository.list(8)] == ["run-2"]
+        assert [run.run_id.value for run in await repository.list(8)] == ["run-2"]
 
     async def test_a_request_without_runs_lists_none(self, tmp_path: Path) -> None:
         assert await a_repository(tmp_path).list(7) == []
 
     async def test_reads_and_writes_survive_a_new_repository_on_the_same_file(self, tmp_path: Path) -> None:
-        reads = [DevOpsAgentRead(target=ReadTarget.MASKED_COPY, reference="copy-9", customer_ref="cust-1")]
+        reads = [
+            DevOpsAgentRead(target=ReadTarget.MASKED_COPY, reference="copy-9", customer_ref=RecordId(value="cust-1"))
+        ]
         run = a_run(reads=reads)
         await a_repository(tmp_path).create(run)
 
-        assert await a_repository(tmp_path).read("run-1") == run
+        assert await a_repository(tmp_path).read(RecordId(value="run-1")) == run
 
     async def test_the_stored_line_keeps_only_the_fields_of_a_run(self, tmp_path: Path) -> None:
         path = tmp_path / "runs.jsonl"
@@ -129,7 +133,7 @@ class TestDevOpsAgentRunRecords:
         path.write_text(line + "\n", encoding="utf-8")
 
         with pytest.raises(SEDevOpsAgentRunRecordUnreadableError):
-            await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read("run-1")
+            await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read(RecordId(value="run-1"))
 
     async def test_the_parent_folders_of_the_file_are_created(self, tmp_path: Path) -> None:
         path = tmp_path / "a" / "b" / "runs.jsonl"
@@ -155,7 +159,7 @@ class TestDevOpsAgentRunRecords:
 
         await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).create(run)
 
-        assert await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read("run-1") == run
+        assert await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read(RecordId(value="run-1")) == run
 
     async def test_empty_lines_are_left_out_when_reading(self, tmp_path: Path) -> None:
         path = tmp_path / "runs.jsonl"
@@ -183,14 +187,14 @@ class TestDevOpsAgentRunRecords:
         path.mkdir()
 
         with pytest.raises(SEJsonLinesFileUnreadableError):
-            await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read("run-1")
+            await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read(RecordId(value="run-1"))
 
     async def test_a_file_that_is_not_utf8_makes_the_read_refused(self, tmp_path: Path) -> None:
         path = tmp_path / "runs.jsonl"
         path.write_bytes(b"\xff\xfe\xfa\n")
 
         with pytest.raises(SEJsonLinesFileUnreadableError):
-            await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read("run-1")
+            await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read(RecordId(value="run-1"))
 
     async def test_a_run_holding_a_line_break_is_refused(self, tmp_path: Path) -> None:
         repository = DevOpsAgentRepository(tmp_path / "runs.jsonl", tmp_path / "rights.jsonl")
@@ -203,7 +207,41 @@ class TestDevOpsAgentRunRecords:
         await repository.create(a_run("run-1", request=1))
         await repository.create(a_run("run-2", request=2))
 
-        assert [run.run_id for run in await repository.list(None)] == ["run-1", "run-2"]
+        assert [run.run_id.value for run in await repository.list(None)] == ["run-1", "run-2"]
 
     async def test_no_run_lists_as_empty(self, tmp_path: Path) -> None:
         assert await a_repository(tmp_path).list(None) == []
+
+    async def test_a_run_is_stored_with_its_identifiers_as_plain_texts(self, tmp_path: Path) -> None:
+        path = tmp_path / "runs.jsonl"
+        await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).create(a_run())
+
+        stored = json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+
+        assert stored["run_id"] == "run-1"
+        assert stored["customer_ref"] == "cust-1"
+
+    async def test_a_line_written_before_the_typed_identifiers_is_read_back(self, tmp_path: Path) -> None:
+        path = tmp_path / "runs.jsonl"
+        run = a_run()
+        path.write_text(run.model_dump_json() + "\n", encoding="utf-8")
+
+        assert await DevOpsAgentRepository(path, path.with_name("rights.jsonl")).read(RecordId(value="run-1")) == run
+
+    @pytest.mark.parametrize("operation", ["create", "read", "list"])
+    async def test_the_first_record_of_each_public_method_is_an_info_start_line(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture, operation: str
+    ) -> None:
+        repository = a_repository(tmp_path)
+
+        with caplog.at_level(logging.DEBUG):
+            match operation:
+                case "create":
+                    await repository.create(a_run())
+                case "read":
+                    await repository.read(RecordId(value="run-1"))
+                case _:
+                    await repository.list(7)
+
+        assert caplog.records[0].levelno == logging.INFO
+        assert caplog.records[0].getMessage().startswith("Start ")

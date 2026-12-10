@@ -11,6 +11,7 @@ from erp_devops.storage.request.exceptions import (
     SERequestRatingRecordUnreadableError,
 )
 from erp_devops.storage.request.status import RequestStatusRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.comment import RequestComment
 from erp_models.records.request.offer.choice import RequestOfferChoice
 from erp_models.records.request.offer.enums import OfferChoice
@@ -51,7 +52,7 @@ class TestCustomerRecords:
         created = await customer_repository.create_comment(comment)
 
         assert created == comment
-        assert await customer_repository.list_comments(7, "company-secret-1") == [comment]
+        assert await customer_repository.list_comments(7, CompanyId(value="company-secret-1")) == [comment]
 
     async def test_comments_are_listed_oldest_first(
         self, customer_repository: RequestStatusRepository, a_comment: Callable[..., RequestComment]
@@ -61,7 +62,7 @@ class TestCustomerRecords:
         await customer_repository.create_comment(first)
         await customer_repository.create_comment(second)
 
-        assert await customer_repository.list_comments(7, "company-secret-1") == [first, second]
+        assert await customer_repository.list_comments(7, CompanyId(value="company-secret-1")) == [first, second]
 
     async def test_only_the_comments_of_that_company_on_that_request_are_listed(
         self, customer_repository: RequestStatusRepository, a_comment: Callable[..., RequestComment]
@@ -71,10 +72,10 @@ class TestCustomerRecords:
         await customer_repository.create_comment(a_comment(company="company-secret-2"))
         await customer_repository.create_comment(a_comment(request=8))
 
-        assert await customer_repository.list_comments(7, "company-secret-1") == [mine]
+        assert await customer_repository.list_comments(7, CompanyId(value="company-secret-1")) == [mine]
 
     async def test_no_comment_gives_an_empty_list(self, customer_repository: RequestStatusRepository) -> None:
-        assert await customer_repository.list_comments(7, "company-secret-1") == []
+        assert await customer_repository.list_comments(7, CompanyId(value="company-secret-1")) == []
 
     async def test_the_last_rating_of_a_company_is_the_one_read(
         self, customer_repository: RequestStatusRepository, a_rating: Callable[..., RequestRating]
@@ -83,10 +84,10 @@ class TestCustomerRecords:
         last = await customer_repository.create_rating(a_rating(minute=1, rating=5))
         await customer_repository.create_rating(a_rating(company="company-secret-2", minute=2, rating=1))
 
-        assert await customer_repository.read_rating(7, "company-secret-1") == last
+        assert await customer_repository.read_rating(7, CompanyId(value="company-secret-1")) == last
 
     async def test_no_rating_reads_as_none(self, customer_repository: RequestStatusRepository) -> None:
-        assert await customer_repository.read_rating(7, "company-secret-1") is None
+        assert await customer_repository.read_rating(7, CompanyId(value="company-secret-1")) is None
 
     async def test_the_first_offer_choice_of_a_company_is_the_one_read(
         self,
@@ -97,10 +98,10 @@ class TestCustomerRecords:
         await customer_repository.create_offer_choice(an_offer_choice(minute=1, choice=OfferChoice.DECLINED))
         await customer_repository.create_offer_choice(an_offer_choice(company="company-secret-2", minute=2))
 
-        assert await customer_repository.read_offer_choice(7, "company-secret-1") == first
+        assert await customer_repository.read_offer_choice(7, CompanyId(value="company-secret-1")) == first
 
     async def test_no_offer_choice_reads_as_none(self, customer_repository: RequestStatusRepository) -> None:
-        assert await customer_repository.read_offer_choice(7, "company-secret-1") is None
+        assert await customer_repository.read_offer_choice(7, CompanyId(value="company-secret-1")) is None
 
     @pytest.mark.parametrize("line", ["not json", "[]", '{"request": 7}'])
     async def test_a_damaged_comment_line_is_refused_with_its_cause(
@@ -109,7 +110,7 @@ class TestCustomerRecords:
         comments_path.write_text(line + "\n", encoding="utf-8")
 
         with pytest.raises(SERequestCommentRecordUnreadableError) as raised:
-            await customer_repository.list_comments(7, "company-secret-1")
+            await customer_repository.list_comments(7, CompanyId(value="company-secret-1"))
 
         assert raised.value.__cause__ is not None
 
@@ -120,7 +121,7 @@ class TestCustomerRecords:
         ratings_path.write_text(line + "\n", encoding="utf-8")
 
         with pytest.raises(SERequestRatingRecordUnreadableError) as raised:
-            await customer_repository.read_rating(7, "company-secret-1")
+            await customer_repository.read_rating(7, CompanyId(value="company-secret-1"))
 
         assert raised.value.__cause__ is not None
 
@@ -131,6 +132,6 @@ class TestCustomerRecords:
         offer_choices_path.write_text(line + "\n", encoding="utf-8")
 
         with pytest.raises(SERequestOfferChoiceRecordUnreadableError) as raised:
-            await customer_repository.read_offer_choice(7, "company-secret-1")
+            await customer_repository.read_offer_choice(7, CompanyId(value="company-secret-1"))
 
         assert raised.value.__cause__ is not None

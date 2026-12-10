@@ -8,6 +8,8 @@ from typing import Optional, Union
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import ReadOutcome
 from erp_models.records.copy.exceptions import (
     SECopyReadInvalidCompanyId,
@@ -24,8 +26,8 @@ class CopyRead(BaseModel):
     """One read of a masked copy by an agent, served or refused, kept as a reference (E-F25-07, BR-F25-04).
 
     Attributes:
-        run_id (str): The run that made the read.
-        company_id (str): The company whose copy was read.
+        run_id (RecordId): The run that made the read.
+        company_id (CompanyId): The company whose copy was read.
         tool (str): The tool the agent called.
         outcome (ReadOutcome): Whether the read was served or refused.
         read_at (datetime): When the read happened.
@@ -38,8 +40,8 @@ class CopyRead(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    run_id: str = Field(description="The run that made the read.")
-    company_id: str = Field(description="The company whose copy was read.")
+    run_id: RecordId = Field(description="The run that made the read.")
+    company_id: CompanyId = Field(description="The company whose copy was read.")
     tool: str = Field(description="The tool the agent called.")
     outcome: ReadOutcome = Field(description="Whether the read was served or refused.")
     read_at: datetime = Field(description="When the read happened.")
@@ -62,12 +64,13 @@ class CopyRead(BaseModel):
         Raises:
             SECopyReadInvalidRunId: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SECopyReadInvalidRunId(
                 f"Invalid run_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("company_id", mode="before")
     def validate_company_id(cls, value: JsonValue) -> JsonValue:
@@ -82,12 +85,13 @@ class CopyRead(BaseModel):
         Raises:
             SECopyReadInvalidCompanyId: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SECopyReadInvalidCompanyId(
                 f"Invalid company_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("tool", mode="before")
     def validate_tool(cls, value: JsonValue) -> JsonValue:

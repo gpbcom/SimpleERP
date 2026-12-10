@@ -7,6 +7,7 @@ from typing import ClassVar, Dict, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.request.vote.exceptions import (
     SERequestVoteQueryInvalidCompany,
     SERequestVoteQueryInvalidCursor,
@@ -25,13 +26,13 @@ class RequestVoteQuery(BaseModel):
         model_config (ConfigDict): Unknown keys are refused and the model is frozen.
         LIMIT_MIN (int): The smallest page size.
         LIMIT_MAX (int): The largest page size.
-        company (str): The caller's company, from the header.
+        company (CompanyId): The caller's company, from the header.
         cursor (Optional[str]): The opaque cursor of the next page.
         limit (int): The page size.
         view (Optional[str]): The saved view asked for.
         state (Optional[str]): The vote state to keep.
         request (Optional[str]): The request number to keep.
-        voter (Optional[str]): The voting company to keep, the ``company`` query parameter.
+        voter (Optional[CompanyId]): The voting company to keep, the ``company`` query parameter.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -39,13 +40,15 @@ class RequestVoteQuery(BaseModel):
     LIMIT_MIN: ClassVar[int] = 1
     LIMIT_MAX: ClassVar[int] = 50
 
-    company: str = Field(description="The caller's company, from the header.")
+    company: CompanyId = Field(description="The caller's company, from the header.")
     cursor: Optional[str] = Field(default=None, description="The opaque cursor of the next page.")
     limit: int = Field(default=50, description="The page size.")
     view: Optional[str] = Field(default=None, description="The saved view asked for.")
     state: Optional[str] = Field(default=None, description="The vote state to keep.")
     request: Optional[str] = Field(default=None, description="The request number to keep.")
-    voter: Optional[str] = Field(default=None, description="The voting company to keep, the company query parameter.")
+    voter: Optional[CompanyId] = Field(
+        default=None, description="The voting company to keep, the company query parameter."
+    )
 
     ##############
     # Validators #
@@ -64,12 +67,13 @@ class RequestVoteQuery(BaseModel):
         Raises:
             SERequestVoteQueryInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestVoteQueryInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("cursor", mode="before")
     def validate_cursor(cls, value: JsonValue) -> JsonValue:
@@ -194,14 +198,15 @@ class RequestVoteQuery(BaseModel):
         Raises:
             SERequestVoteQueryInvalidVoter: When it is not a non-empty text.
         """
+        text = CompanyId.text_of(value)
         if value is None:
             return cls.model_fields["voter"].get_default(call_default_factory=True)
-        if not isinstance(value, str) or not value.strip():
+        if not isinstance(text, str) or not text.strip():
             raise SERequestVoteQueryInvalidVoter(
                 f"Invalid voter: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     ############################
     # Publicly Exposed Methods #
@@ -214,5 +219,9 @@ class RequestVoteQuery(BaseModel):
         Returns:
             Dict[str, str]: The ``state``, ``request`` and ``company`` (from ``voter``), in that order.
         """
-        sent = {"state": self.state, "request": self.request, "company": self.voter}
+        sent = {
+            "state": self.state,
+            "request": self.request,
+            "company": self.voter.value if self.voter is not None else None,
+        }
         return {key: value for key, value in sent.items() if value is not None}

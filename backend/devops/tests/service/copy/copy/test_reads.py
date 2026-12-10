@@ -14,6 +14,8 @@ from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.configuration.copy.copies import CopiesConfig
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import ReadOutcome
 
 
@@ -25,12 +27,12 @@ class TestCopyService:
 
     async def test_copy_of_an_unknown_run_is_refused(self, copies: CopyRepository, masker: Masker) -> None:
         with pytest.raises(SECopyNotFoundError):
-            await CopyService(CopiesConfig(), copies, masker=masker).copy_of("R-none")
+            await CopyService(CopiesConfig(), copies, masker=masker).copy_of(RecordId(value="R-none"))
 
     async def refresh(
         self,
-        run_id: str,
-        company_id: str,
+        run_id: RecordId,
+        company_id: CompanyId,
         copies: CopyRepository,
         sources: CompanySourceRepository,
         guard: HealthDataGuard,
@@ -53,7 +55,7 @@ class TestCopyService:
         guard: HealthDataGuard,
         masker: Masker,
     ) -> CopyService:
-        await self.refresh("R-1", "C-laptop-seeded", copies, sources, guard, masker)
+        await self.refresh(RecordId(value="R-1"), CompanyId(value="C-laptop-seeded"), copies, sources, guard, masker)
         return CopyService(CopiesConfig(), copies, masker=masker)
 
     async def test_copy_of_returns_the_copy_of_a_run(
@@ -64,7 +66,7 @@ class TestCopyService:
         masker: Masker,
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        assert (await service.copy_of("R-1")).company_id == "C-laptop-seeded"
+        assert (await service.copy_of(RecordId(value="R-1"))).company_id == CompanyId(value="C-laptop-seeded")
 
     async def test_the_status_names_the_run_the_company_and_the_state(
         self,
@@ -75,7 +77,7 @@ class TestCopyService:
         personal_values: List[str],
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        answer = await service.get("R-1", "copy_status", "C-laptop-seeded")
+        answer = await service.get(RecordId(value="R-1"), "copy_status", CompanyId(value="C-laptop-seeded"))
         assert isinstance(answer, dict)
         assert answer["run_id"] == "R-1"
         assert answer["company_id"] == "C-laptop-seeded"
@@ -92,7 +94,7 @@ class TestCopyService:
         personal_values: List[str],
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        answer = await service.get("R-1", "copy_logs", "C-laptop-seeded")
+        answer = await service.get(RecordId(value="R-1"), "copy_logs", CompanyId(value="C-laptop-seeded"))
         assert isinstance(answer, list)
         assert len(answer) == 2
         assert "INV-42" in json.dumps(answer)
@@ -107,7 +109,7 @@ class TestCopyService:
         personal_values: List[str],
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        answer = await service.get("R-1", "copy_events", "C-laptop-seeded")
+        answer = await service.get(RecordId(value="R-1"), "copy_events", CompanyId(value="C-laptop-seeded"))
         assert isinstance(answer, list)
         assert len(answer) == 1
         assert "invoice.failed" in json.dumps(answer)
@@ -121,7 +123,7 @@ class TestCopyService:
         masker: Masker,
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        answer = await service.get("R-1", "copy_metrics", "C-laptop-seeded")
+        answer = await service.get(RecordId(value="R-1"), "copy_metrics", CompanyId(value="C-laptop-seeded"))
         assert isinstance(answer, dict)
         assert answer["error_rate"] == 0.02
         assert answer["http_requests_per_minute"] == 12.0
@@ -134,7 +136,7 @@ class TestCopyService:
         masker: Masker,
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        answer = await service.get("R-1", "copy_browse", "C-laptop-seeded")
+        answer = await service.get(RecordId(value="R-1"), "copy_browse", CompanyId(value="C-laptop-seeded"))
         assert isinstance(answer, list)
         assert sorted(answer) == ["customers", "users"]
 
@@ -147,7 +149,9 @@ class TestCopyService:
         personal_values: List[str],
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        answer = await service.get("R-1", "copy_browse", "C-laptop-seeded", "customers")
+        answer = await service.get(
+            RecordId(value="R-1"), "copy_browse", CompanyId(value="C-laptop-seeded"), "customers"
+        )
         assert isinstance(answer, list)
         assert len(answer) == 1
         assert "CU-1" in json.dumps(answer)
@@ -162,12 +166,12 @@ class TestCopyService:
         masker: Masker,
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        await service.get("R-1", "copy_logs", "C-laptop-seeded")
-        recorded = await copies.list_copy_reads("R-1")
+        await service.get(RecordId(value="R-1"), "copy_logs", CompanyId(value="C-laptop-seeded"))
+        recorded = await copies.list_copy_reads(RecordId(value="R-1"))
         assert len(recorded) == 1
         assert recorded[0].outcome == ReadOutcome.SERVED
         assert recorded[0].tool == "copy_logs"
-        assert recorded[0].company_id == "C-laptop-seeded"
+        assert recorded[0].company_id == CompanyId(value="C-laptop-seeded")
 
     @pytest.mark.parametrize("tool", ["write_record", "delete_copy", "exec", "something_else"])
     async def test_a_write_or_unknown_tool_is_refused_and_audited(
@@ -180,8 +184,8 @@ class TestCopyService:
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
         with pytest.raises(SECopyReadRefusedError):
-            await service.get("R-1", tool, "C-laptop-seeded")
-        recorded = await copies.list_copy_reads("R-1")
+            await service.get(RecordId(value="R-1"), tool, CompanyId(value="C-laptop-seeded"))
+        recorded = await copies.list_copy_reads(RecordId(value="R-1"))
         assert len(recorded) == 1
         assert recorded[0].outcome == ReadOutcome.REFUSED
         assert recorded[0].tool == tool
@@ -190,8 +194,8 @@ class TestCopyService:
     async def test_a_run_without_a_copy_is_refused_and_audited(self, copies: CopyRepository, masker: Masker) -> None:
         service = CopyService(CopiesConfig(), copies, masker=masker)
         with pytest.raises(SECopyReadRefusedError):
-            await service.get("R-none", "copy_logs", "C-laptop-seeded")
-        recorded = await copies.list_copy_reads("R-none")
+            await service.get(RecordId(value="R-none"), "copy_logs", CompanyId(value="C-laptop-seeded"))
+        recorded = await copies.list_copy_reads(RecordId(value="R-none"))
         assert len(recorded) == 1
         assert recorded[0].outcome == ReadOutcome.REFUSED
         assert recorded[0].reason
@@ -203,11 +207,11 @@ class TestCopyService:
         guard: HealthDataGuard,
         masker: Masker,
     ) -> None:
-        await self.refresh("R-2", "C-laptop-health", copies, sources, guard, masker)
+        await self.refresh(RecordId(value="R-2"), CompanyId(value="C-laptop-health"), copies, sources, guard, masker)
         service = CopyService(CopiesConfig(), copies, masker=masker)
         with pytest.raises(SECopyReadRefusedError):
-            await service.get("R-2", "copy_logs", "C-laptop-health")
-        recorded = await copies.list_copy_reads("R-2")
+            await service.get(RecordId(value="R-2"), "copy_logs", CompanyId(value="C-laptop-health"))
+        recorded = await copies.list_copy_reads(RecordId(value="R-2"))
         assert len(recorded) == 1
         assert recorded[0].outcome == ReadOutcome.REFUSED
 
@@ -220,8 +224,8 @@ class TestCopyService:
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
         with pytest.raises(SECopyReadRefusedError):
-            await service.get("R-1", "copy_logs", "C-other")
-        recorded = await copies.list_copy_reads("R-1")
+            await service.get(RecordId(value="R-1"), "copy_logs", CompanyId(value="C-other"))
+        recorded = await copies.list_copy_reads(RecordId(value="R-1"))
         assert len(recorded) == 1
         assert recorded[0].outcome == ReadOutcome.REFUSED
         assert recorded[0].reason
@@ -235,8 +239,8 @@ class TestCopyService:
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
         with pytest.raises(SECopyReadRefusedError):
-            await service.get("R-1", "copy_browse", "C-laptop-seeded", "metrics")
-        recorded = await copies.list_copy_reads("R-1")
+            await service.get(RecordId(value="R-1"), "copy_browse", CompanyId(value="C-laptop-seeded"), "metrics")
+        recorded = await copies.list_copy_reads(RecordId(value="R-1"))
         assert len(recorded) == 1
         assert recorded[0].outcome == ReadOutcome.REFUSED
 
@@ -248,9 +252,9 @@ class TestCopyService:
         masker: Masker,
     ) -> None:
         service = await self.ready_service(copies, sources, guard, masker)
-        await service.get("R-1", "copy_status", "C-laptop-seeded")
+        await service.get(RecordId(value="R-1"), "copy_status", CompanyId(value="C-laptop-seeded"))
         with pytest.raises(SECopyReadRefusedError):
-            await service.get("R-1", "exec", "C-laptop-seeded")
-        await service.get("R-1", "copy_metrics", "C-laptop-seeded")
-        outcomes = [read.outcome for read in await copies.list_copy_reads("R-1")]
+            await service.get(RecordId(value="R-1"), "exec", CompanyId(value="C-laptop-seeded"))
+        await service.get(RecordId(value="R-1"), "copy_metrics", CompanyId(value="C-laptop-seeded"))
+        outcomes = [read.outcome for read in await copies.list_copy_reads(RecordId(value="R-1"))]
         assert outcomes == [ReadOutcome.SERVED, ReadOutcome.REFUSED, ReadOutcome.SERVED]

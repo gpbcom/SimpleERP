@@ -8,6 +8,7 @@ import pytest
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.ids.record_id import RecordId
 from tests.storage.copy.copy.helpers import a_copy
 
 
@@ -19,8 +20,8 @@ class TestUnsupportedOperations:
         logger = logging.getLogger("tests.copy_repository")
         repository = CopyRepository(tmp_path / "copies", tmp_path / "audit.jsonl", logger)
         calls = {
-            "update": repository.update("run-1", NoPayload()),
-            "delete": repository.delete("run-1"),
+            "update": repository.update(RecordId(value="run-1"), NoPayload()),
+            "delete": repository.delete(RecordId(value="run-1")),
             "list": repository.list(NoPayload()),
         }
         for other, call in calls.items():
@@ -40,6 +41,6 @@ class TestUnsupportedOperations:
         await repository.create(a_copy())
 
         with pytest.raises(SEOperationNotSupportedError):
-            await repository.delete("run-1")
+            await repository.delete(RecordId(value="run-1"))
 
-        assert await repository.read("run-1") == a_copy()
+        assert await repository.read(RecordId(value="run-1")) == a_copy()

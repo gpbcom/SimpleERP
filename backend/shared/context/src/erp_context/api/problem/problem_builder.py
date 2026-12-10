@@ -7,6 +7,7 @@ from typing import Optional
 # First-party imports
 from erp_models.catalogs.refusal.catalog import RefusalCatalog
 from erp_models.exceptions.errors import SEAccessError
+from erp_models.ids.request_id import RequestId
 from erp_models.schema.problem.problem import Problem
 
 
@@ -36,12 +37,12 @@ class ProblemBuilder:
     # Publicly Exposed Methods #
     ############################
 
-    def build(self, error: SEAccessError, request_id: Optional[str]) -> Problem:
+    def build(self, error: SEAccessError, request_id: Optional[RequestId]) -> Problem:
         """Build the problem of one refusal.
 
         Args:
             error (SEAccessError): The refusal.
-            request_id (Optional[str]): The identifier of the request, used as the instance.
+            request_id (Optional[RequestId]): The identifier of the request, used as the instance.
 
         Returns:
             Problem: The problem, with the fields of the catalogue entry of the reason.
@@ -55,5 +56,5 @@ class ProblemBuilder:
             code=entry.code,
             action=entry.action_key,
             reference=entry.reference,
-            instance=request_id,
+            instance=str(request_id) if request_id else None,
         )

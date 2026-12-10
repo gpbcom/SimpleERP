@@ -8,6 +8,7 @@ from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.copy.copies import CopiesConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.ids.record_id import RecordId
 
 
 class TestUnsupportedOperations:
@@ -16,9 +17,9 @@ class TestUnsupportedOperations:
             case "create":
                 await service.create(NoPayload())
             case "update":
-                await service.update("R-1", NoPayload())
+                await service.update(RecordId(value="R-1"), NoPayload())
             case "delete":
-                await service.delete("R-1")
+                await service.delete(RecordId(value="R-1"))
             case _:
                 await service.list(NoPayload())
 

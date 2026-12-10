@@ -19,6 +19,8 @@ from erp_models.context.user import UserContext
 from erp_models.exceptions.errors import SEAccessError, SEAccessNoCompanyError, SEAccessNoUserError
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.exceptions.company_id_exceptions import SECompanyIdInvalidValue
+from erp_models.ids.request_id import RequestId
+from erp_models.ids.user_id import UserId
 
 
 class CompanyContextMiddleware:
@@ -122,8 +124,8 @@ class CompanyContextMiddleware:
         receive: Receive,
         send: Send,
         error: SEAccessError,
-        request_id: str,
-        user_id: Optional[str],
+        request_id: RequestId,
+        user_id: Optional[UserId],
     ) -> None:
         """Log a refusal and answer it in problem+json.
 
@@ -132,8 +134,8 @@ class CompanyContextMiddleware:
             receive (Receive): The ASGI receive channel.
             send (Send): The ASGI send channel.
             error (SEAccessError): The refusal.
-            request_id (str): The request identifier, used as the instance.
-            user_id (Optional[str]): The user id, when known.
+            request_id (RequestId): The request identifier, used as the instance.
+            user_id (Optional[UserId]): The user id, when known.
         """
         problem = self.builder.build(error, request_id)
         self.logger.warning(
@@ -142,7 +144,7 @@ class CompanyContextMiddleware:
             scope.get("path", "-"),
             problem.code,
             error.reason.value,
-            user_id if user_id else "unknown",
+            str(user_id) if user_id else "unknown",
         )
         await ProblemResponse.of(problem)(scope, receive, send)
 
@@ -176,8 +178,9 @@ class CompanyContextMiddleware:
             await self.app(scope, receive, send)
             return
         headers = self._headers(scope)
-        request_id = self._read(headers, self.config.request_header) or uuid4().hex
-        user_id = self._read(headers, self.config.user_header)
+        request_id = RequestId(value=self._read(headers, self.config.request_header) or uuid4().hex)
+        raw_user = self._read(headers, self.config.user_header)
+        user_id = UserId(value=raw_user) if raw_user is not None else None
         try:
             company_id = self._company(self._read(headers, self.config.company_header))
             if user_id is None:

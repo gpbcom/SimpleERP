@@ -36,6 +36,10 @@ class TestIdempotencyKey:
 
     def test_round_trip(self) -> None:
         key = IdempotencyKey(value="k-1")
+        assert key.model_dump(mode="json") == "k-1"
+        assert key.model_dump_json() == '"k-1"'
+        assert IdempotencyKey.model_validate("k-1") == key
+        assert IdempotencyKey.model_validate({"value": "k-1"}) == key
         assert IdempotencyKey.model_validate(key.model_dump(mode="json")) == key
         assert IdempotencyKey.model_validate_json(key.model_dump_json()) == key
 

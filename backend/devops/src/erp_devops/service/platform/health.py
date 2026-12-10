@@ -47,6 +47,7 @@ class HealthService(BaseService[HealthStatus, None, NoPayload, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation create of the health.")
         raise self._unsupported("create")
 
     async def get(self, key: None) -> Optional[HealthStatus]:
@@ -58,7 +59,7 @@ class HealthService(BaseService[HealthStatus, None, NoPayload, NoPayload, NoPayl
         Returns:
             Optional[HealthStatus]: The health, with the status ``OK``.
         """
-        self.logger.debug("Checking the health of the service.")
+        self.logger.info("Start checking the health of the service.")
         return HealthStatus(status=HealthState.OK)
 
     async def update(self, key: None, change: NoPayload) -> HealthStatus:
@@ -74,6 +75,7 @@ class HealthService(BaseService[HealthStatus, None, NoPayload, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation update of the health.")
         raise self._unsupported("update")
 
     async def delete(self, key: None) -> None:
@@ -85,6 +87,7 @@ class HealthService(BaseService[HealthStatus, None, NoPayload, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation delete of the health.")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> ListPage:
@@ -99,4 +102,5 @@ class HealthService(BaseService[HealthStatus, None, NoPayload, NoPayload, NoPayl
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation list of the health.")
         raise self._unsupported("list")

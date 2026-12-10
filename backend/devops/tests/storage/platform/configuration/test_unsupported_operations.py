@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pytest
@@ -27,3 +28,15 @@ class TestConfigurationRepositoryUnsupportedOperations:
 
         with pytest.raises(SEOperationNotSupportedError):
             await self.attempt(repository, operation)
+
+    @pytest.mark.parametrize("operation", ["create", "update", "delete", "list"])
+    async def test_an_unsupported_operation_logs_an_info_start_line_before_it_is_refused(
+        self, caplog: pytest.LogCaptureFixture, tmp_path: Path, operation: str
+    ) -> None:
+        repository = ConfigurationRepository(tmp_path / "app.yaml")
+
+        with caplog.at_level(logging.DEBUG), pytest.raises(SEOperationNotSupportedError):
+            await self.attempt(repository, operation)
+
+        assert caplog.records[0].levelno == logging.INFO
+        assert caplog.records[0].getMessage().startswith("Start ")

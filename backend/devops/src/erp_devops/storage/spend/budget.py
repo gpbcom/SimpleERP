@@ -171,6 +171,7 @@ class BudgetRepository(
         Raises:
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
+        self.logger.info("Start appending a budget version for request %d.", payload.request)
         self.logger.debug("Appending a budget version for request %d.", payload.request)
         await asyncio.to_thread(self._append, payload.model_dump_json())
         self.logger.info("Appended a budget version for request %d.", payload.request)
@@ -188,6 +189,7 @@ class BudgetRepository(
         Raises:
             SEBudgetRequestRecordUnreadableError: If a stored line is not a valid budget.
         """
+        self.logger.info("Start reading the latest budget of request %d.", key)
         versions = await self.list(key)
         if not versions:
             self.logger.debug("No budget for request %d.", key)
@@ -207,6 +209,7 @@ class BudgetRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating the budget of request %d.", key)
         raise self._unsupported("update")
 
     async def delete(self, key: int) -> None:
@@ -218,6 +221,7 @@ class BudgetRepository(
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting the budget of request %d.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: int) -> List[RequestBudget]:
@@ -232,6 +236,7 @@ class BudgetRepository(
         Raises:
             SEBudgetRequestRecordUnreadableError: If a stored line is not a valid budget.
         """
+        self.logger.info("Start listing the budget versions of request %d.", query)
         versions = [budget for budget in await self._all_budgets() if budget.request == query]
         self.logger.debug("Found %d budget versions for request %d.", len(versions), query)
         return versions
@@ -249,6 +254,7 @@ class BudgetRepository(
             SEBudgetNoticeRecordUnreadableError: If a stored line is not a valid notice.
             SEJsonLinesFileUnwritableError: If the line cannot be written.
         """
+        self.logger.info("Start storing a notice for request %d.", payload.request)
         if await self.read_notice(self._notice_key(payload)) is not None:
             self.logger.debug("Notice for request %d already stored.", payload.request)
             return payload
@@ -269,6 +275,7 @@ class BudgetRepository(
         Raises:
             SEBudgetNoticeRecordUnreadableError: If a stored line is not a valid notice.
         """
+        self.logger.info("Start reading the notice of request %d.", key[0])
         for notice in await self._all_notices():
             if self._notice_key(notice) == key:
                 return notice
@@ -287,6 +294,7 @@ class BudgetRepository(
         Raises:
             SEBudgetNoticeRecordUnreadableError: If a stored line is not a valid notice.
         """
+        self.logger.info("Start listing a page of notices at offset %d.", query[0])
         offset, limit = query
         stored = sorted(enumerate(await self._all_notices()), key=self._recency, reverse=True)
         page = [notice for _, notice in stored[offset : offset + limit]]

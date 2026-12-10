@@ -7,6 +7,7 @@ from typing import Callable
 import pytest
 
 from erp_devops.storage.request.vote import RequestVoteRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.vote import RequestVote
 
@@ -31,7 +32,7 @@ def build_vote(
 ) -> RequestVote:
     return RequestVote(
         request=request,
-        company=company,
+        company=CompanyId(value=company),
         voted_at=START + timedelta(minutes=minute),
         state=state,
     )

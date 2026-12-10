@@ -6,6 +6,7 @@ from typing import Dict, List, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from erp_models.ids.record_id import RecordId
 from erp_models.records.spend.cost.run import RunCost
 from erp_models.schema.responses.spend.cost.exceptions import (
     SEInvalidRequestCostsException,
@@ -65,7 +66,7 @@ class TestRequestCosts:
             runs=[RunCost(run_id="run-1", request_id=12, kind="triage", cost_eur=Decimal("50.00"), turns=3)],
         )
         assert costs.kinds[0].kind == "triage"
-        assert costs.runs[0].run_id == "run-1"
+        assert costs.runs[0].run_id == RecordId(value="run-1")
 
     @pytest.mark.parametrize("field", ["kinds", "runs"])
     def test_none_becomes_the_default(self, field: str) -> None:
@@ -92,7 +93,7 @@ class TestRequestCosts:
     def test_kinds_and_runs_are_validated_from_dictionaries(self) -> None:
         costs = RequestCosts.model_validate(self.valid_fields())
         assert costs.kinds == [KindCost(kind="triage", cost_eur=Decimal("50.00"), run_count=2)]
-        assert [run.run_id for run in costs.runs] == ["run-1", "run-2"]
+        assert [run.run_id for run in costs.runs] == [RecordId(value="run-1"), RecordId(value="run-2")]
 
     @pytest.mark.parametrize(
         ("field", "value", "error"),

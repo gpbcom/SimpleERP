@@ -10,7 +10,7 @@ from pydantic import Field, JsonValue, ValidationError, field_validator
 # First-party imports
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
-from erp_models.ids.exceptions.company_id_exceptions import SECompanyIdInvalidValue
+from erp_models.ids.user_id import UserId
 from erp_models.money.exceptions import SEInvalidMoneyException
 from erp_models.money.money import Money
 from erp_models.schema.metering.exceptions.paid_call_exceptions import (
@@ -32,7 +32,7 @@ class PaidCall(FrozenErpModel):
         module (str): The module that makes the call, a budget scope of D398.
         feature (str): The feature that makes the call, a budget scope of D398.
         connector (Optional[str]): The connector the call goes through, if any.
-        user_id (Optional[str]): The user the call is made for, if any.
+        user_id (Optional[UserId]): The user the call is made for, if any.
         estimated_cost (Money): The cost reserved before the call, never negative.
         legal_duty (bool): Whether the call is a legal duty, which a budget never stops (BR-F22-06).
     """
@@ -41,37 +41,30 @@ class PaidCall(FrozenErpModel):
     module: str = Field(description="The module that makes the call, a non-empty text.")
     feature: str = Field(description="The feature that makes the call, a non-empty text.")
     connector: Optional[str] = Field(default=None, description="The connector the call goes through, if any.")
-    user_id: Optional[str] = Field(default=None, description="The user the call is made for, if any.")
+    user_id: Optional[UserId] = Field(default=None, description="The user the call is made for, if any.")
     estimated_cost: Money = Field(description="The cost to reserve before the call, never negative.")
     legal_duty: bool = Field(default=False, description="Whether the call is a legal duty that a budget never stops.")
 
     @field_validator("company_id", mode="before")
-    def validate_company_id(cls, value: Union[JsonValue, CompanyId]) -> CompanyId:
+    def validate_company_id(cls, value: Union[JsonValue, CompanyId]) -> JsonValue:
         """Validate ``company_id``.
 
         Args:
-            value (Union[JsonValue, CompanyId]): The raw input, an id or its mapping.
+            value (Union[JsonValue, CompanyId]): The raw input, a text, a mapping or an id.
 
         Returns:
-            CompanyId: The company id.
+            JsonValue: The text, stripped.
 
         Raises:
-            SEPaidCallInvalidCompanyId: When it is not a company id.
+            SEPaidCallInvalidCompanyId: When it is not a text, or is empty.
         """
-        if isinstance(value, CompanyId):
-            return value
-        if isinstance(value, dict):
-            try:
-                return CompanyId.model_validate(value)
-            except (ValidationError, SECompanyIdInvalidValue) as error:
-                raise SEPaidCallInvalidCompanyId(
-                    f"Invalid company_id: {value!r}. "  # noqa: E501
-                    "Must be a company id."
-                ) from error
-        raise SEPaidCallInvalidCompanyId(
-            f"Invalid company_id: {value!r}. "  # noqa: E501
-            "Must be a company id."
-        )
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
+            raise SEPaidCallInvalidCompanyId(
+                f"Invalid company_id: {value!r}. "  # noqa: E501
+                "Must be a non-empty text."
+            )
+        return text.strip()
 
     @field_validator("module", mode="before")
     def validate_module(cls, value: JsonValue) -> JsonValue:
@@ -136,11 +129,11 @@ class PaidCall(FrozenErpModel):
         return value.strip()
 
     @field_validator("user_id", mode="before")
-    def validate_user_id(cls, value: JsonValue) -> JsonValue:
+    def validate_user_id(cls, value: Union[JsonValue, UserId]) -> JsonValue:
         """Validate ``user_id``.
 
         Args:
-            value (JsonValue): The raw input.
+            value (Union[JsonValue, UserId]): The raw input, a text, a mapping or an id.
 
         Returns:
             JsonValue: The text, stripped, or ``None``.
@@ -150,12 +143,13 @@ class PaidCall(FrozenErpModel):
         """
         if value is None:
             return None
-        if not isinstance(value, str) or not value.strip():
+        text = UserId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SEPaidCallInvalidUserId(
                 f"Invalid user_id: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("estimated_cost", mode="before")
     def validate_estimated_cost(cls, value: Union[JsonValue, Money]) -> Money:

@@ -6,6 +6,9 @@ import subprocess
 import urllib.request
 
 from erp_context.storage.request_context.request_context import RequestContextStore
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.request_id import RequestId
+from erp_models.ids.user_id import UserId
 from erp_models.testing.postgres.server_config import PostgresServerConfig
 from erp_models.testing.stand_in.answer import StandInAnswer
 from erp_models.testing.stand_in.enums import HttpMethod
@@ -76,6 +79,12 @@ class TestTestingPlugin:
     ) -> None:
         assert company_context.user.company_id == company_context.company.id
         assert company_context.company.id == company_context.context.user.company_id
+
+    def test_the_company_context_fixture_holds_typed_ids(self, company_context: SyntheticCompanyContext) -> None:
+        assert isinstance(company_context.company.id, CompanyId)
+        assert isinstance(company_context.user.id, UserId)
+        assert isinstance(company_context.context.user.user_id, UserId)
+        assert isinstance(company_context.context.request_id, RequestId)
 
     def test_the_log_capture_fixture_captures_a_line_logged_in_the_test(self, log_capture: LogCapture) -> None:
         logging.getLogger("erp_testing_plugin_test").warning("A synthetic line %d.", 7)

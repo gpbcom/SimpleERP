@@ -12,6 +12,8 @@ from pydantic import JsonValue
 from erp_logging.context.log_context import LogContext
 from erp_logging.setup.logging_setup import LoggingSetup
 from erp_models.exceptions.errors import SELoggingConfigInvalidError, SELoggingConfigUnreadableError
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.request_id import RequestId
 
 
 class TestLoggingSetup:
@@ -49,7 +51,7 @@ class TestLoggingSetup:
         self, output: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
         self.configure(tmp_path)
-        LogContext.bind("c-123", "r-456")
+        LogContext.bind(CompanyId(value="c-123"), RequestId(value="r-456"))
         getLogger("tests.setup").info("a tagged line")
         match output:
             case "console":
@@ -63,11 +65,19 @@ class TestLoggingSetup:
         for tag in ("platform", "c-123", "r-456"):
             assert tag in text
 
+    def test_the_json_lines_carry_the_feature_and_the_endpoint(self, tmp_path: Path) -> None:
+        self.configure(tmp_path)
+        LogContext.bind(CompanyId(value="c-123"), RequestId(value="r-456"), "customers", "list-customers")
+        getLogger("tests.setup").info("a traced line")
+        record = self.json_records(tmp_path)[-1]
+        assert record["feature"] == "customers"
+        assert record["endpoint"] == "list-customers"
+
     def test_an_unbound_context_writes_a_dash(self, tmp_path: Path) -> None:
         self.configure(tmp_path)
         getLogger("tests.setup").info("an untagged line")
         values = [value for record in self.json_records(tmp_path) for value in record.values()]
-        assert values.count("-") >= 2
+        assert values.count("-") >= 4
 
     def test_the_given_service_replaces_the_one_written_in_the_file(self, tmp_path: Path) -> None:
         config = tmp_path / "small.yaml"

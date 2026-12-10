@@ -12,6 +12,7 @@ from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknown
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.platform.store import StoreConfig
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 from erp_models.records.spend.cost.run import RunCost
 from erp_models.schema.responses.spend.cost.kind import KindCost
@@ -19,7 +20,7 @@ from erp_models.schema.responses.spend.cost.page import RequestCostsPage
 from erp_models.schema.responses.spend.cost.request import RequestCosts
 
 
-class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int]]):
+class CostService(BaseService[RunCost, RecordId, NoPayload, NoPayload, Tuple[int, int]]):
     """Give what the agents' runs cost, per run, per request and per kind of work (UC-F25-18, BR-F25-11).
 
     Attributes:
@@ -132,28 +133,30 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start creating a cost.")
         raise self._unsupported("create")
 
-    async def get(self, key: str) -> Optional[RunCost]:
+    async def get(self, key: RecordId) -> Optional[RunCost]:
         """Give the cost of one run.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
 
         Returns:
             Optional[RunCost]: Its request, kind of work, cost in euros and turns, or ``None`` when there is no run.
         """
+        self.logger.info("Start reading the cost of agent run %s.", key)
         run = await self.devops_agent_repository.read(key)
         if run is None:
             self.logger.debug("Agent run %s is unknown.", key)
             return None
         return self._to_run_cost(run)
 
-    async def update(self, key: str, change: NoPayload) -> RunCost:
+    async def update(self, key: RecordId, change: NoPayload) -> RunCost:
         """Refuse the change of a cost: it is computed from the runs.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
             change (NoPayload): Nothing.
 
         Returns:
@@ -162,24 +165,26 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start updating the cost of agent run %s.", key)
         raise self._unsupported("update")
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: RecordId) -> None:
         """Refuse the deletion of a cost: it is computed from the runs.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start deleting the cost of agent run %s.", key)
         raise self._unsupported("delete")
 
-    async def run_cost(self, run_id: str) -> RunCost:
+    async def run_cost(self, run_id: RecordId) -> RunCost:
         """Give the cost of one run.
 
         Args:
-            run_id (str): The run identifier.
+            run_id (RecordId): The run identifier.
 
         Returns:
             RunCost: Its request, kind of work, cost in euros and turns.
@@ -187,6 +192,7 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         Raises:
             SECostRunUnknownError: If no run has this identifier.
         """
+        self.logger.info("Start costing agent run %s.", run_id)
         cost = await self.get(run_id)
         if cost is None:
             self.logger.error("Agent run %s is unknown.", run_id)
@@ -206,6 +212,7 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         Raises:
             SECostRequestUnknownError: If ``request`` is not a request number.
         """
+        self.logger.info("Start costing request %d.", request)
         if request < RequestCosts.REQUEST_ID_MIN:
             self.logger.error("Request %d is not a request number.", request)
             raise SECostRequestUnknownError(
@@ -225,6 +232,7 @@ class CostService(BaseService[RunCost, str, NoPayload, NoPayload, Tuple[int, int
         Returns:
             RequestCostsPage: The requests of the page and how many there are in all.
         """
+        self.logger.info("Start costing page %d of requests.", query[0])
         page, size = query
         by_request: Dict[int, List[DevOpsAgentRun]] = {}
         for run in await self.devops_agent_repository.list(None):

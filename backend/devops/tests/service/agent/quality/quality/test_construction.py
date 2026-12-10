@@ -8,6 +8,7 @@ from erp_devops.service.agent.quality import QualityService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
 from erp_models.configuration.agent.quality import QualityConfig
 from erp_models.configuration.platform.store import StoreConfig
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 
 
@@ -20,7 +21,7 @@ class TestQualityConstruction:
         )
         await DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path)).create(
             DevOpsAgentRun(
-                run_id="run-1",
+                run_id=RecordId(value="run-1"),
                 repository="acme/erp",
                 request=313,
                 workflow="triage-and-fix",

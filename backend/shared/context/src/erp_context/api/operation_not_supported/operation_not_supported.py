@@ -63,6 +63,7 @@ class OperationNotSupportedHandler:
         Raises:
             SEErrorCatalogUnknownCode: If the code of the error is missing from the catalogue.
         """
+        self.logger.info("Start answering an unsupported operation with the code %s.", error.CODE)
         try:
             entry = self.catalog.resolve(error.CODE)
         except SEErrorCatalogUnknownCode:
@@ -76,7 +77,7 @@ class OperationNotSupportedHandler:
             code=error.CODE,
             action=entry.action,
             reference=entry.reference,
-            instance=current.request_id if current else None,
+            instance=str(current.request_id) if current else None,
         )
         self.logger.info("Answered an unsupported operation with the code %s.", error.CODE)
         return ProblemResponse.of(problem)

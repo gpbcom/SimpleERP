@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Callable
 
 from erp_devops.storage.request.vote import RequestVoteRepository
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.vote import RequestVote
 
@@ -19,14 +20,16 @@ class TestRequestVotes:
         await repository.create(a_vote(minute=0))
         await repository.create(a_vote(state=VoteState.WITHDRAWN, minute=1))
 
-        assert await repository.read((7, "company-secret-1")) == a_vote(state=VoteState.WITHDRAWN, minute=1)
+        assert await repository.read((7, CompanyId(value="company-secret-1"))) == a_vote(
+            state=VoteState.WITHDRAWN, minute=1
+        )
 
     async def test_a_company_that_never_voted_reads_as_none(
         self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
     ) -> None:
         await repository.create(a_vote(company="company-other"))
 
-        assert await repository.read((7, "company-secret-1")) is None
+        assert await repository.read((7, CompanyId(value="company-secret-1"))) is None
 
     async def test_a_missing_file_lists_no_vote(self, repository: RequestVoteRepository) -> None:
         assert await repository.list(7) == []
@@ -65,4 +68,4 @@ class TestRequestVotes:
 
         votes = await repository.list(7)
 
-        assert [vote.company for vote in votes] == ["company-a", "company-b"]
+        assert [str(vote.company) for vote in votes] == ["company-a", "company-b"]

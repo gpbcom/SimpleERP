@@ -7,6 +7,8 @@ from typing import ClassVar, List, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind, RequestState
 from erp_models.schema.responses.request.request.exceptions import (
     SERequestItemInvalidCaseState,
@@ -31,8 +33,8 @@ class RequestItem(BaseModel):
         ISSUE_MIN (int): The smallest ``issue``.
         STATES (Tuple[str, ...]): The lifecycle states of the list (E-F25-01).
         CASE_STATES (Tuple[str, ...]): The states of a security case (E-F25-12).
-        reference (str): The reference of the intake receipt.
-        company (str): The customer company that sent the request.
+        reference (RecordId): The reference of the intake receipt.
+        company (CompanyId): The customer company that sent the request.
         reporter (str): The person who reported it.
         kind (RequestKind): Whether it is a bug or a feature.
         text (Optional[str]): What the customer wrote, null for a private request.
@@ -56,8 +58,8 @@ class RequestItem(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    reference: str = Field(description="The reference of the intake receipt.")
-    company: str = Field(description="The customer company that sent the request.")
+    reference: RecordId = Field(description="The reference of the intake receipt.")
+    company: CompanyId = Field(description="The customer company that sent the request.")
     reporter: str = Field(description="The person who reported it.")
     kind: RequestKind = Field(description="Whether it is a bug or a feature.")
     text: Optional[str] = Field(default=None, description="What the customer wrote, null for a private request.")
@@ -91,12 +93,13 @@ class RequestItem(BaseModel):
         Raises:
             SERequestItemInvalidReference: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = RecordId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestItemInvalidReference(
                 f"Invalid reference: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("company", mode="before")
     def validate_company(cls, value: JsonValue) -> JsonValue:
@@ -111,12 +114,13 @@ class RequestItem(BaseModel):
         Raises:
             SERequestItemInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestItemInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("reporter", mode="before")
     def validate_reporter(cls, value: JsonValue) -> JsonValue:

@@ -12,6 +12,8 @@ from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
 from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.schema.responses.copy.enums import CopyState
 
 
@@ -26,8 +28,8 @@ class TestCopyRefreshJob:
         masker: Masker,
     ) -> CopyRefreshJob:
         return CopyRefreshJob(
-            run_id=run_id,
-            company_id=company_id,
+            run_id=RecordId(value=run_id),
+            company_id=CompanyId(value=company_id),
             copies=copies,
             sources=sources,
             guard=guard,
@@ -41,14 +43,14 @@ class TestCopyRefreshJob:
         await job.execute()
         assert job.state == CopyState.READY
         assert job.copy is not None
-        assert job.copy.run_id == "R-1"
-        assert job.copy.company_id == "C-laptop-seeded"
+        assert job.copy.run_id == RecordId(value="R-1")
+        assert job.copy.company_id == CompanyId(value="C-laptop-seeded")
 
     async def test_the_ready_copy_is_saved_for_the_run(
         self, copies: CopyRepository, sources: CompanySourceRepository, guard: HealthDataGuard, masker: Masker
     ) -> None:
         await self.job("R-1", "C-laptop-seeded", copies, sources, guard, masker).execute()
-        saved = await copies.read("R-1")
+        saved = await copies.read(RecordId(value="R-1"))
         assert saved is not None
         assert saved.state == CopyState.READY
 
@@ -88,7 +90,7 @@ class TestCopyRefreshJob:
         job = self.job("R-2", company_id, copies, sources, guard, masker)
         await job.execute()
         assert job.state == CopyState.HELD_FOR_PERSON
-        saved = await copies.read("R-2")
+        saved = await copies.read(RecordId(value="R-2"))
         assert saved is not None
         assert saved.state == CopyState.HELD_FOR_PERSON
         assert saved.records == {}
@@ -118,7 +120,7 @@ class TestCopyRefreshJob:
         job = self.job("R-3", "C-nowhere", copies, sources, guard, masker)
         with pytest.raises(SECopyRefreshFailedError):
             await job.execute()
-        saved = await copies.read("R-3")
+        saved = await copies.read(RecordId(value="R-3"))
         assert saved is not None
         assert saved.state == CopyState.FAILED
 
@@ -136,7 +138,7 @@ class TestCopyRefreshJob:
         await self.job("R-4", "C-laptop-seeded", copies, sources, guard, masker).execute()
         with pytest.raises(SECopyRunBoundToAnotherCompanyError):
             await self.job("R-4", "C-laptop-health", copies, sources, guard, masker).execute()
-        saved = await copies.read("R-4")
+        saved = await copies.read(RecordId(value="R-4"))
         assert saved is not None
         assert saved.state == CopyState.READY
-        assert saved.company_id == "C-laptop-seeded"
+        assert saved.company_id == CompanyId(value="C-laptop-seeded")

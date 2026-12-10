@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import json
 from typing import Dict, Type
 
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from erp_models.base.opaque_id import OpaqueId
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget
 from erp_models.schema.requests.github.read.exceptions import (
     SEInvalidReadRequestException,
@@ -29,9 +33,15 @@ class TestReadRequest:
             "reference": "gpbcom/SimpleERP@develop",
         }
 
+    def a_request_with(self, field: str, given: JsonValue) -> Dict[str, JsonValue]:
+        fields = self.a_read_request()
+        if field == "target_customer_ref":
+            fields["target"] = "masked-copy"
+        return {**fields, field: given}
+
     def test_defaults(self) -> None:
         read = ReadRequest.model_validate(self.a_read_request())
-        assert read.run_id == "run-2026-12-01-0001"
+        assert read.run_id == RecordId(value="run-2026-12-01-0001")
         assert read.repository == "gpbcom/SimpleERP"
         assert read.request == 12
         assert read.run_customer_ref is None
@@ -49,9 +59,9 @@ class TestReadRequest:
             reference="copy-17",
             target_customer_ref="cust-1",
         )
-        assert read.run_customer_ref == "cust-1"
+        assert read.run_customer_ref == RecordId(value="cust-1")
         assert read.target is ReadTarget.MASKED_COPY
-        assert read.target_customer_ref == "cust-1"
+        assert read.target_customer_ref == RecordId(value="cust-1")
 
     @pytest.mark.parametrize("field", ["run_customer_ref", "target_customer_ref"])
     def test_none_becomes_the_default(self, field: str) -> None:
@@ -170,3 +180,64 @@ class TestReadRequest:
         assert dumped["target"] == "masked-copy"
         assert ReadRequest.model_validate(dumped) == read
         assert ReadRequest.model_validate_json(read.model_dump_json()) == read
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("run_id", RecordId),
+            ("run_customer_ref", RecordId),
+            ("target_customer_ref", RecordId),
+        ],
+    )
+    def test_an_id_is_built_from_a_text_a_record_or_an_instance(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        expected = kind(value=text)
+        for given in (text, {"value": text}, expected):
+            built = ReadRequest.model_validate(self.a_request_with(field, given))
+            assert getattr(built, field) == expected
+            assert type(getattr(built, field)) is kind
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("run_id", RecordId),
+            ("run_customer_ref", RecordId),
+            ("target_customer_ref", RecordId),
+        ],
+    )
+    def test_an_id_is_written_as_its_text(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        built = ReadRequest.model_validate(self.a_request_with(field, text))
+        assert built.model_dump()[field] == text
+        assert built.model_dump(mode="json")[field] == text
+        assert json.loads(built.model_dump_json())[field] == text
+        assert ReadRequest.model_validate_json(built.model_dump_json()) == built
+
+    @pytest.mark.parametrize(
+        ("field", "kind", "error"),
+        [
+            ("run_id", RecordId, SEReadRequestInvalidRunId),
+            ("run_customer_ref", RecordId, SEReadRequestInvalidRunCustomerRef),
+            ("target_customer_ref", RecordId, SEReadRequestInvalidTargetCustomerRef),
+        ],
+    )
+    def test_an_id_of_another_kind_is_refused_with_the_field_exception(
+        self, field: str, kind: Type[OpaqueId], error: Type[Exception]
+    ) -> None:
+        other = RecordId if kind is CompanyId else CompanyId
+        with pytest.raises(error):
+            ReadRequest.model_validate(self.a_request_with(field, other(value=self.sample_ids()[field])))
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("run_customer_ref", RecordId),
+            ("target_customer_ref", RecordId),
+        ],
+    )
+    def test_an_absent_optional_id_stays_none(self, field: str, kind: Type[OpaqueId]) -> None:
+        built = ReadRequest.model_validate({**self.a_read_request(), field: None})
+        assert getattr(built, field) is None
+
+    def sample_ids(self) -> Dict[str, str]:
+        return {"run_id": "run-7", "run_customer_ref": "cust-7", "target_customer_ref": "cust-8"}

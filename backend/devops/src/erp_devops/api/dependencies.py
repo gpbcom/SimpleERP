@@ -2,15 +2,17 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger, getLogger
-from typing import Optional
+from typing import Annotated, Optional
 
 # Third-party imports
-from fastapi import HTTPException, Request, status
+from fastapi import Depends, HTTPException, Path, Query, Request, status
+from pydantic import ValidationError
 
 # First-party imports
 from erp_devops.service.agent.devops_agent import DevOpsAgentService
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.service.copy.copy import CopyService
+from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.github.user.feature import UserFeatureService
 from erp_devops.service.github.user.ticket.ticket import UserTicketService
 from erp_devops.service.github.vulnerability_case import VulnerabilityCaseService
@@ -21,6 +23,11 @@ from erp_devops.service.request.status import RequestStatusService
 from erp_devops.service.request.vote import RequestVoteService
 from erp_devops.service.spend.budget import BudgetService
 from erp_devops.service.spend.cost import CostService
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.schema.requests.platform.audit.exceptions import SEInvalidAuditQueryException
+from erp_models.schema.requests.platform.audit.query import AuditQuery
+from erp_models.schema.requests.request.vote.exceptions import SERequestVoteQueryInvalidVoter
 
 
 def get_logger(request: Request) -> Logger:
@@ -38,14 +45,14 @@ def get_logger(request: Request) -> Logger:
     return logger
 
 
-def get_company(request: Request) -> str:
+def get_company(request: Request) -> CompanyId:
     """Return the company of the caller, from the ``X-SimpleERP-Company`` header.
 
     Args:
         request (Request): The request being answered.
 
     Returns:
-        str: The company, stripped.
+        CompanyId: The company, stripped.
 
     Raises:
         HTTPException: 403 when the header is missing or blank.
@@ -59,7 +66,130 @@ def get_company(request: Request) -> str:
         logger.error("Refused a caller with no company.")
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="SECompanyMissing")
     logger.debug("Resolved the company of the caller.")
-    return company
+    return CompanyId(value=company)
+
+
+def get_run_id(run_id: Annotated[str, Path()], logger: Annotated[Logger, Depends(get_logger)]) -> RecordId:
+    """Return the identifier of the run of the path.
+
+    Args:
+        run_id (str): The raw text of the path.
+        logger (Logger): Logger instance.
+
+    Returns:
+        RecordId: The identifier, stripped.
+
+    Raises:
+        SEReadNotFoundError: When the text is blank.
+
+    Notes:
+        - **The text is never logged.**
+        - FastAPI refuses a model as a path scalar, so the text is read here and the endpoint gets the typed id.
+    """
+    if not run_id.strip():
+        logger.error("Refused a blank run identifier.")
+        raise SEReadNotFoundError("Run not found.")
+    logger.debug("Resolved the run identifier of the path.")
+    return RecordId(value=run_id)
+
+
+def get_reference(reference: Annotated[str, Path()], logger: Annotated[Logger, Depends(get_logger)]) -> RecordId:
+    """Return the reference of the path.
+
+    Args:
+        reference (str): The raw text of the path.
+        logger (Logger): Logger instance.
+
+    Returns:
+        RecordId: The reference, stripped.
+
+    Raises:
+        SEReadNotFoundError: When the text is blank.
+
+    Notes:
+        - **The text is never logged.**
+    """
+    if not reference.strip():
+        logger.error("Refused a blank reference.")
+        raise SEReadNotFoundError("Request not found.")
+    logger.debug("Resolved the reference of the path.")
+    return RecordId(value=reference)
+
+
+def get_voter(
+    logger: Annotated[Logger, Depends(get_logger)],
+    voter: Annotated[Optional[str], Query(alias="company", description="The voting company to keep.")] = None,
+) -> Optional[CompanyId]:
+    """Return the voting company of the query.
+
+    Args:
+        logger (Logger): Logger instance.
+        voter (Optional[str]): The raw text of the ``company`` query parameter.
+
+    Returns:
+        Optional[CompanyId]: The company, stripped, or ``None`` when the parameter is missing.
+
+    Raises:
+        SERequestVoteQueryInvalidVoter: When the text is blank.
+
+    Notes:
+        - **The text is never logged.**
+    """
+    if voter is None:
+        logger.debug("Resolved no voting company.")
+        return None
+    if not voter.strip():
+        logger.error("Refused a blank voting company.")
+        raise SERequestVoteQueryInvalidVoter("Invalid voter: a blank text. Must be a non-empty text.")
+    logger.debug("Resolved the voting company of the query.")
+    return CompanyId(value=voter)
+
+
+def get_audit_query(
+    logger: Annotated[Logger, Depends(get_logger)],
+    kind: Optional[str] = None,
+    request: Optional[int] = None,
+    run_id: Optional[str] = None,
+    since: Optional[str] = None,
+    until: Optional[str] = None,
+    offset: int = 0,
+    limit: int = 50,
+) -> AuditQuery:
+    """Return the audit query of the query parameters.
+
+    Args:
+        logger (Logger): Logger instance.
+        kind (Optional[str]): Keep only the entries of this kind.
+        request (Optional[int]): Keep only the entries of this request.
+        run_id (Optional[str]): Keep only the entries of this agent run.
+        since (Optional[str]): Keep only the entries from this ISO 8601 date on.
+        until (Optional[str]): Keep only the entries up to this ISO 8601 date.
+        offset (int): How many entries to skip.
+        limit (int): How many entries a page holds.
+
+    Returns:
+        AuditQuery: The validated query.
+
+    Raises:
+        HTTPException: With status 422, when ``AuditQuery`` refuses the query.
+    """
+    try:
+        query = AuditQuery.model_validate(
+            {
+                "kind": kind,
+                "request": request,
+                "run_id": run_id,
+                "since": since,
+                "until": until,
+                "offset": offset,
+                "limit": limit,
+            }
+        )
+    except (SEInvalidAuditQueryException, ValidationError) as error:
+        logger.error("Refused an invalid audit query: %s.", type(error).__name__)
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)) from error
+    logger.debug("Resolved the audit query.")
+    return query
 
 
 def get_health_service(request: Request) -> HealthService:

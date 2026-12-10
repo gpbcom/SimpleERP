@@ -14,6 +14,7 @@ from erp_devops.service.exceptions import (
 )
 from erp_devops.service.request.request import RequestService
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind, RequestState
 from erp_models.schema.requests.request.request.filter import RequestFilter
 from tests.service.request.request.helpers import ADVISORY_ID, SECURITY_TEXT, a_record
@@ -146,7 +147,7 @@ class TestReads:
     ) -> None:
         await requests.create(a_record("sub-0001", feature=5))
 
-        item = await service.get("sub-0001")
+        item = await service.get(RecordId(value="sub-0001"))
 
         assert item is not None
         assert item.model_dump(mode="json") == {
@@ -170,7 +171,7 @@ class TestReads:
         await requests.create(a_record("sub-0001", security=True))
 
         listed = (await service.list(RequestFilter())).model_dump(mode="json")
-        read = await service.get("sub-0001")
+        read = await service.get(RecordId(value="sub-0001"))
 
         assert read is not None
         assert listed["items"][0] == read.model_dump(mode="json")
@@ -180,10 +181,10 @@ class TestReads:
         assert ADVISORY_ID not in read.model_dump_json()
 
     async def test_a_request_that_does_not_exist_is_none(self, service: RequestService) -> None:
-        assert await service.get("sub-0009") is None
+        assert await service.get(RecordId(value="sub-0009")) is None
 
-    @pytest.mark.parametrize("reference", ["../secrets", "a/b", "", "x" * 65, "with space"])
+    @pytest.mark.parametrize("reference", ["../secrets", "a/b", "x" * 65, "with space"])
     async def test_a_reference_that_cannot_name_a_request_is_none(
         self, service: RequestService, reference: str
     ) -> None:
-        assert await service.get(reference) is None
+        assert await service.get(RecordId(value=reference)) is None

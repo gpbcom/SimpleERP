@@ -38,10 +38,10 @@ def whoami(calls: List[str], service: CompanyContextService, store: RequestConte
     seen_by_storage = store.get()
     return {
         "service_company": seen_by_service.user.company_id.value if seen_by_service else None,
-        "service_user": seen_by_service.user.user_id if seen_by_service else None,
-        "service_request": seen_by_service.request_id if seen_by_service else None,
+        "service_user": str(seen_by_service.user.user_id) if seen_by_service else None,
+        "service_request": str(seen_by_service.request_id) if seen_by_service else None,
         "storage_company": seen_by_storage.user.company_id.value if seen_by_storage else None,
-        "storage_user": seen_by_storage.user.user_id if seen_by_storage else None,
+        "storage_user": str(seen_by_storage.user.user_id) if seen_by_storage else None,
     }
 
 
@@ -49,7 +49,7 @@ def health(calls: List[str], store: RequestContextStore) -> Dict[str, Optional[s
     """Return a status and the request id of the context bound for the call, if any."""
     calls.append(PUBLIC_PATH)
     seen = store.get()
-    return {"status": "ok", "bound": None if seen is None else seen.request_id}
+    return {"status": "ok", "bound": None if seen is None else str(seen.request_id)}
 
 
 def build_app(logger: Optional[Logger] = None) -> FastAPI:

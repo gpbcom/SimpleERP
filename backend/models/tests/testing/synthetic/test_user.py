@@ -8,6 +8,7 @@ from pydantic import JsonValue, ValidationError
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
+from erp_models.ids.user_id import UserId
 from erp_models.testing.synthetic.exceptions import (
     SEInvalidSyntheticUserException,
     SESyntheticUserInvalidCompanyId,
@@ -19,9 +20,9 @@ from erp_models.testing.synthetic.user import SyntheticUser
 
 
 class TestSyntheticUser:
-    def valid(self) -> dict[str, Union[JsonValue, CompanyId, RecordId]]:
+    def valid(self) -> dict[str, Union[JsonValue, CompanyId, UserId]]:
         return {
-            "id": RecordId(value="U-1"),
+            "id": UserId(value="U-1"),
             "company_id": CompanyId(value="C-1"),
             "name": "Ada Martin",
             "email": "ada.martin@example.com",
@@ -37,7 +38,7 @@ class TestSyntheticUser:
 
         user = SyntheticUser(**values)  # type: ignore[arg-type]
 
-        assert user.id == RecordId(value="U-1")
+        assert user.id == UserId(value="U-1")
         assert user.company_id == CompanyId(value="C-1")
         assert user.name == "Ada Martin"
         assert user.email == "ada.martin@example.com"
@@ -119,10 +120,30 @@ class TestSyntheticUser:
         user = SyntheticUser(**self.valid())  # type: ignore[arg-type]
 
         assert user.model_dump(mode="json") == {
-            "id": {"value": "U-1"},
-            "company_id": {"value": "C-1"},
+            "id": "U-1",
+            "company_id": "C-1",
             "name": "Ada Martin",
             "email": "ada.martin@example.com",
         }
         assert SyntheticUser.model_validate(user.model_dump(mode="json")) == user
         assert SyntheticUser.model_validate_json(user.model_dump_json()) == user
+
+    @pytest.mark.parametrize("value", ["U-1", {"value": "U-1"}, UserId(value="U-1")])
+    def test_the_id_is_read_from_a_text_a_mapping_or_an_instance(self, value: Union[JsonValue, UserId]) -> None:
+        values = self.valid()
+        values["id"] = value
+        values["company_id"] = "C-1"
+
+        user = SyntheticUser(**values)  # type: ignore[arg-type]
+
+        assert isinstance(user.id, UserId)
+        assert user.id == UserId(value="U-1")
+        assert user.company_id == CompanyId(value="C-1")
+
+    @pytest.mark.parametrize("name", ["id", "company_id"])
+    def test_an_id_of_another_kind_is_refused(self, name: str) -> None:
+        values = self.valid()
+        values[name] = RecordId(value="X-1")
+
+        with pytest.raises((SESyntheticUserInvalidId, SESyntheticUserInvalidCompanyId)):
+            SyntheticUser(**values)  # type: ignore[arg-type]

@@ -12,9 +12,12 @@ from erp_devops.service.copy.exceptions import SECopyReadRefusedError
 from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
 from erp_models.configuration.copy.copies import CopiesConfig
 from erp_models.exceptions.errors import SEOperationNotSupportedError
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.schema.responses.copy.enums import CopyState
 
 COMPANY = "C-laptop-seeded"
+COMPANY_ID = CompanyId(value=COMPANY)
 EMAIL = "jeanne.martin@example.fr"
 
 
@@ -41,34 +44,39 @@ class TestCopyConstruction:
         )
 
     def test_the_refresh_factory_is_a_refresh_job_factory(self, config: CopiesConfig) -> None:
-        assert isinstance(CopyService(config).refresh_factory("R-1", COMPANY), CopyRefreshJobFactory)
+        assert isinstance(CopyService(config).refresh_factory(RecordId(value="R-1"), COMPANY_ID), CopyRefreshJobFactory)
 
     async def test_a_refreshed_copy_is_served_masked_by_the_built_service(self, config: CopiesConfig) -> None:
         service = CopyService(config)
-        job = service.refresh_factory("R-1", COMPANY).create()
+        job = service.refresh_factory(RecordId(value="R-1"), COMPANY_ID).create()
         await job.execute()
         assert job.state == CopyState.READY
 
-        answer = await service.get("R-1", "copy_logs", COMPANY)
+        answer = await service.get(RecordId(value="R-1"), "copy_logs", COMPANY_ID)
 
         assert "INV-42" in json.dumps(answer)
         assert EMAIL not in json.dumps(answer)
-        assert (await service.copy_of("R-1")).company_id == COMPANY
+        assert (await service.copy_of(RecordId(value="R-1"))).company_id == COMPANY_ID
 
     async def test_a_run_without_a_copy_is_refused(self, config: CopiesConfig) -> None:
         with pytest.raises(SECopyReadRefusedError):
-            await CopyService(config).get("R-none", "copy_logs", COMPANY)
+            await CopyService(config).get(RecordId(value="R-none"), "copy_logs", COMPANY_ID)
 
     async def test_a_refused_read_is_audited_in_the_audit_file_of_the_configuration(self, config: CopiesConfig) -> None:
         with pytest.raises(SECopyReadRefusedError):
-            await CopyService(config).get("R-none", "copy_logs", COMPANY)
+            await CopyService(config).get(RecordId(value="R-none"), "copy_logs", COMPANY_ID)
 
         assert config.audit_path.exists()
 
     @pytest.mark.parametrize("operation", ["create", "update", "delete", "list"])
     async def test_the_other_operations_are_not_supported(self, config: CopiesConfig, operation: str) -> None:
         service = CopyService(config)
-        arguments = {"create": (None,), "update": ("R-1", None), "delete": ("R-1",), "list": (None,)}[operation]
+        arguments = {
+            "create": (None,),
+            "update": (RecordId(value="R-1"), None),
+            "delete": (RecordId(value="R-1"),),
+            "list": (None,),
+        }[operation]
 
         with pytest.raises(SEOperationNotSupportedError):
             await getattr(service, operation)(*arguments)

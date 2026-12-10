@@ -44,8 +44,8 @@ class TestCompanyId:
     def test_round_trip(self) -> None:
         company_id = CompanyId(value="C-12")
 
-        assert company_id.model_dump(mode="json") == {"value": "C-12"}
-        assert company_id.model_dump_json() == '{"value":"C-12"}'
+        assert company_id.model_dump(mode="json") == "C-12"
+        assert company_id.model_dump_json() == '"C-12"'
         assert CompanyId.model_validate(company_id.model_dump(mode="json")) == company_id
         assert CompanyId.model_validate_json(company_id.model_dump_json()) == company_id
 
@@ -68,3 +68,23 @@ class TestCompanyId:
 
         with pytest.raises(ValidationError):
             company_id.value = "C-13"  # type: ignore[misc]
+
+    def test_it_is_read_from_a_plain_text_a_mapping_and_an_instance(self) -> None:
+        expected = CompanyId(value="C-12")
+
+        assert CompanyId.model_validate("C-12") == expected
+        assert CompanyId.model_validate_json('"C-12"') == expected
+        assert CompanyId.model_validate({"value": "C-12"}) == expected
+        assert CompanyId.model_validate_json('{"value": "C-12"}') == expected
+        assert CompanyId.model_validate(expected) == expected
+
+    @pytest.mark.parametrize("value", ["", "  ", True, 12, ["C-12"]])
+    def test_a_bad_plain_or_mapped_value_raises_the_exception_of_the_type(self, value: JsonValue) -> None:
+        with pytest.raises(SECompanyIdInvalidValue):
+            CompanyId.model_validate(value)
+        with pytest.raises(SECompanyIdInvalidValue):
+            CompanyId.model_validate({"value": value})
+
+    def test_str_gives_the_text_and_the_json_schema_is_a_string(self) -> None:
+        assert str(CompanyId(value="C-12")) == "C-12"
+        assert CompanyId.model_json_schema()["type"] == "string"

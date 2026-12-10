@@ -32,7 +32,7 @@ class TestAuditingService:
         second = await service.record_read("b")
 
         assert first.entry_id != second.entry_id
-        assert len(first.entry_id) == 32
+        assert len(first.entry_id.value) == 32
         assert before - timedelta(seconds=1) <= first.at <= datetime.now(UTC)
 
     async def test_the_operations_of_the_subclass_can_record(self, tmp_path: Path) -> None:

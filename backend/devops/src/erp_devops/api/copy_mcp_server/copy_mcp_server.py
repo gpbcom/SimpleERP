@@ -18,6 +18,8 @@ from starlette.types import ASGIApp
 from erp_devops.api.mcp_server.mcp_server import McpServer
 from erp_devops.service.copy.copy import CopyService
 from erp_devops.service.copy.exceptions import SECopyReadRefusedError
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import CopyTool
 from erp_models.schema.requests.assistant.tool_arguments import McpToolArguments
 
@@ -78,14 +80,14 @@ class CopyMcpServer(McpServer):
     # Internal Helpers Methods #
     ############################
 
-    def _run_of_request(self, headers: Optional[Mapping[str, str]]) -> str:
+    def _run_of_request(self, headers: Optional[Mapping[str, str]]) -> RecordId:
         """Read the run of the current request from its header.
 
         Args:
             headers (Optional[Mapping[str, str]]): The headers of the request, or none outside HTTP.
 
         Returns:
-            str: The run.
+            RecordId: The run.
 
         Raises:
             ToolError: When the request carries no run header.
@@ -94,14 +96,14 @@ class CopyMcpServer(McpServer):
         if run_id is None or not run_id.strip():
             self.logger.error("A call came without its run header.")
             raise ToolError(f"Refused: the {self.RUN_HEADER} header is missing.")
-        return run_id.strip()
+        return RecordId(value=run_id)
 
-    async def _refuse(self, name: str, company_id: str, headers: Optional[Mapping[str, str]]) -> NoReturn:
+    async def _refuse(self, name: str, company_id: CompanyId, headers: Optional[Mapping[str, str]]) -> NoReturn:
         """Send a call of an unknown tool to the copy service, which refuses and audits it.
 
         Args:
             name (str): The tool called.
-            company_id (str): The company asked for.
+            company_id (CompanyId): The company asked for.
             headers (Optional[Mapping[str, str]]): The headers of the request.
 
         Raises:
@@ -111,18 +113,18 @@ class CopyMcpServer(McpServer):
         try:
             await self.copy_service.get(run_id, name, company_id)
         except SECopyReadRefusedError as error:
-            self.logger.error("Refused the unknown tool %s for run %s.", name, run_id)
+            self.logger.error("Refused the unknown tool %s for run %s.", name, run_id.value)
             raise ToolError(str(error)) from error
-        self.logger.error("The unknown tool %s was served for run %s.", name, run_id)
+        self.logger.error("The unknown tool %s was served for run %s.", name, run_id.value)
         raise ToolError(f"Refused: {name!r} is not a read tool of the copy.")
 
-    async def _serve(self, context: Context, tool: CopyTool, company_id: str, page: Optional[str] = None) -> str:
+    async def _serve(self, context: Context, tool: CopyTool, company_id: CompanyId, page: Optional[str] = None) -> str:
         """Answer one call of a known tool from the copy service.
 
         Args:
             context (Context): The context of the call, which carries its request headers.
             tool (CopyTool): The tool called.
-            company_id (str): The company asked for.
+            company_id (CompanyId): The company asked for.
             page (Optional[str]): The record kind to browse.
 
         Returns:
@@ -135,9 +137,9 @@ class CopyMcpServer(McpServer):
         try:
             content = await self.copy_service.get(run_id, tool.value, company_id, page)
         except SECopyReadRefusedError as error:
-            self.logger.error("Refused the call of tool %s for run %s.", tool.value, run_id)
+            self.logger.error("Refused the call of tool %s for run %s.", tool.value, run_id.value)
             raise ToolError(str(error)) from error
-        self.logger.debug("Answered the call of tool %s for run %s.", tool.value, run_id)
+        self.logger.debug("Answered the call of tool %s for run %s.", tool.value, run_id.value)
         return json.dumps(content, ensure_ascii=False)
 
     ############################
@@ -173,6 +175,7 @@ class CopyMcpServer(McpServer):
         Raises:
             ToolError: When the tool is unknown, its arguments are invalid or the read is refused.
         """
+        self.logger.info("Start calling the tool %s.", name)
         result = await self.mcp.call_tool(name, dict(arguments.root))
         if not isinstance(result, CallToolResult):
             self.logger.error("The tool %s asked for more input.", name)
@@ -180,65 +183,70 @@ class CopyMcpServer(McpServer):
         self.logger.debug("Ran the tool %s through the SDK server.", name)
         return result.content
 
-    async def copy_status(self, company_id: str, context: Context) -> str:
+    async def copy_status(self, company_id: CompanyId, context: Context) -> str:
         """Read the state of the copy.
 
         Args:
-            company_id (str): The company of the run.
+            company_id (CompanyId): The company of the run.
             context (Context): The context of the call, given by the SDK.
 
         Returns:
             str: The answer, as JSON text.
         """
+        self.logger.info("Start reading the status of the copy.")
         return await self._serve(context, CopyTool.COPY_STATUS, company_id)
 
-    async def copy_logs(self, company_id: str, context: Context) -> str:
+    async def copy_logs(self, company_id: CompanyId, context: Context) -> str:
         """Read the logs of the copy.
 
         Args:
-            company_id (str): The company of the run.
+            company_id (CompanyId): The company of the run.
             context (Context): The context of the call, given by the SDK.
 
         Returns:
             str: The answer, as JSON text.
         """
+        self.logger.info("Start reading the logs of the copy.")
         return await self._serve(context, CopyTool.COPY_LOGS, company_id)
 
-    async def copy_events(self, company_id: str, context: Context) -> str:
+    async def copy_events(self, company_id: CompanyId, context: Context) -> str:
         """Read the events of the copy.
 
         Args:
-            company_id (str): The company of the run.
+            company_id (CompanyId): The company of the run.
             context (Context): The context of the call, given by the SDK.
 
         Returns:
             str: The answer, as JSON text.
         """
+        self.logger.info("Start reading the events of the copy.")
         return await self._serve(context, CopyTool.COPY_EVENTS, company_id)
 
-    async def copy_metrics(self, company_id: str, context: Context) -> str:
+    async def copy_metrics(self, company_id: CompanyId, context: Context) -> str:
         """Read the metrics of the copy.
 
         Args:
-            company_id (str): The company of the run.
+            company_id (CompanyId): The company of the run.
             context (Context): The context of the call, given by the SDK.
 
         Returns:
             str: The answer, as JSON text.
         """
+        self.logger.info("Start reading the metrics of the copy.")
         return await self._serve(context, CopyTool.COPY_METRICS, company_id)
 
-    async def copy_browse(self, company_id: str, context: Context, page: Optional[str] = None) -> str:
+    async def copy_browse(self, company_id: CompanyId, context: Context, page: Optional[str] = None) -> str:
         """Browse the records of the copy.
 
         Args:
-            company_id (str): The company of the run.
+            company_id (CompanyId): The company of the run.
             context (Context): The context of the call, given by the SDK.
             page (Optional[str]): The record kind to read, or none to list the kinds.
 
         Returns:
             str: The answer, as JSON text.
         """
+        self.logger.info("Start reading the browse of the copy.")
         return await self._serve(context, CopyTool.COPY_BROWSE, company_id, page)
 
     async def refuse_unknown_tool(self, ctx: ServerRequestContext, call_next: CallNext) -> HandlerResult:
@@ -259,11 +267,13 @@ class CopyMcpServer(McpServer):
         params = ctx.params or {}
         name = params.get("name")
         known: List[str] = [tool.value for tool in CopyTool]
+        if ctx.method == self.CALL_METHOD and isinstance(name, str):
+            self.logger.info("Start checking the call of the tool %s.", name)
         if ctx.method != self.CALL_METHOD or not isinstance(name, str) or name in known:
             return await call_next(ctx)
         arguments = params.get("arguments")
         company = arguments.get("company_id") if isinstance(arguments, dict) else None
-        company_id = company if isinstance(company, str) and company.strip() else self.UNKNOWN_COMPANY
+        company_id = CompanyId(value=company if isinstance(company, str) and company.strip() else self.UNKNOWN_COMPANY)
         try:
             await self._refuse(name, company_id, getattr(ctx.request, "headers", None))
         except ToolError as error:

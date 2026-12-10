@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # Standard library imports
 from datetime import UTC, datetime
-from logging import Logger
+from logging import Logger, getLogger
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -16,6 +16,7 @@ from erp_devops.storage.agent.exceptions import (
 from erp_devops.storage.platform.audit import AuditRepository
 from erp_models.base.no_payload import NoPayload
 from erp_models.configuration.platform.store import StoreConfig
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.right import DevOpsAgentRight
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WriteKind
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
@@ -26,7 +27,7 @@ from erp_models.schema.requests.agent.devops_agent.right_change import RightChan
 from erp_models.schema.requests.github.read.read import ReadRequest
 
 
-class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, NoPayload, int]):
+class DevOpsAgentService(AuditingService[DevOpsAgentRun, RecordId, DevOpsAgentRun, NoPayload, int]):
     """Keep one record per agent run, decide what an agent may read and write, change its rights, and audit it.
 
     Attributes:
@@ -80,6 +81,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         )
         audit_repository = audit_repository if audit_repository else AuditRepository(Path(store.audit_path))
         super().__init__(audit_repository, logger)
+        self.logger = logger if logger else getLogger(__name__)
 
     ############################
     # Internal Helpers Methods #
@@ -99,10 +101,13 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         """
         match kind:
             case WriteKind.BRANCH:
+                self.logger.info("A branch write needs the permission contents.")
                 return AgentPermission.CONTENTS
             case WriteKind.PULL_REQUEST:
+                self.logger.info("A pull request write needs the permission pull requests.")
                 return AgentPermission.PULL_REQUESTS
             case WriteKind.ISSUE | WriteKind.COMMENT:
+                self.logger.info("An issue or comment write needs the permission issues.")
                 return AgentPermission.ISSUES
 
     def _is_forbidden(self, permission: AgentPermission) -> bool:
@@ -121,8 +126,10 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
                 | AgentPermission.SET_READY
                 | AgentPermission.REMOVE_APPROVAL_LABEL
             ):
+                self.logger.info("The permission %s is forbidden to the agents.", permission.value)
                 return True
             case _:
+                self.logger.info("The permission %s may be granted to the agents.", permission.value)
                 return False
 
     async def _is_granted(self, repository: str, permission: AgentPermission) -> bool:
@@ -190,26 +197,29 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
     async def decide_read(
         self,
         repository: str,
-        run_customer_ref: Optional[str],
+        run_customer_ref: Optional[RecordId],
         target: ReadTarget,
-        target_customer_ref: Optional[str],
+        target_customer_ref: Optional[RecordId],
     ) -> AuditDecision:
         """Decide whether a read is allowed.
 
         Args:
             repository (str): The repository, as ``owner/name``.
-            run_customer_ref (Optional[str]): The customer the run serves.
+            run_customer_ref (Optional[RecordId]): The customer the run serves.
             target (ReadTarget): What is read.
-            target_customer_ref (Optional[str]): The customer whose masked copy is read.
+            target_customer_ref (Optional[RecordId]): The customer whose masked copy is read.
 
         Returns:
             AuditDecision: ALLOWED or REFUSED.
         """
+        self.logger.info("Start deciding a read of the target %s on %s.", target.value, repository)
         match target:
             case ReadTarget.REPOSITORY | ReadTarget.SPECS:
+                self.logger.info("The read of the repository or the specs is allowed.")
                 self.logger.debug("Read of %s allowed.", target.value)
                 return AuditDecision.ALLOWED
             case ReadTarget.MASKED_COPY:
+                self.logger.info("The read of a masked copy is checked against the customer and the rights.")
                 if run_customer_ref is None or run_customer_ref != target_customer_ref:
                     self.logger.debug("Masked copy read refused: not the customer of the run.")
                     return AuditDecision.REFUSED
@@ -229,6 +239,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Returns:
             AuditDecision: ALLOWED or REFUSED.
         """
+        self.logger.info("Start deciding a write of the kind %s on %s.", kind.value, repository)
         permission = self._permission_for(kind)
         if await self._is_granted(repository, permission):
             self.logger.debug("Write of kind %s allowed.", kind.value)
@@ -245,6 +256,9 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Returns:
             AuditEntry: The READ entry recorded.
         """
+        self.logger.info(
+            "Start authorising a read of the target %s for the run %s.", request.target.value, request.run_id
+        )
         decision = await self.decide_read(
             request.repository, request.run_customer_ref, request.target, request.target_customer_ref
         )
@@ -263,15 +277,16 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
             subject=request.reference,
         )
 
-    async def get(self, key: str) -> Optional[DevOpsAgentRun]:
+    async def get(self, key: RecordId) -> Optional[DevOpsAgentRun]:
         """Give one run.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
 
         Returns:
             Optional[DevOpsAgentRun]: The run, or ``None`` when no run has this identifier.
         """
+        self.logger.info("Start reading the agent run %s.", key)
         run = await self.devops_agent_repository.read(key)
         self.logger.debug("Looked for agent run %s: %s.", key, "found" if run is not None else "not found")
         return run
@@ -288,11 +303,12 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Raises:
             SEDevOpsAgentRunDuplicateError: If a run of the same run id is already recorded.
         """
+        self.logger.info("Start recording the agent run %s.", payload.run_id)
         try:
             await self.devops_agent_repository.create(payload)
         except SEDevOpsAgentRunAlreadyStoredError as error:
             self.logger.error("Agent run %s is already recorded.", payload.run_id)
-            raise SEDevOpsAgentRunDuplicateError(f"Agent run {payload.run_id!r} is already recorded.") from error
+            raise SEDevOpsAgentRunDuplicateError(f"Agent run {payload.run_id.value!r} is already recorded.") from error
         refused = await self._audit_run(payload)
         self.logger.info(
             "Recorded agent run %s: %d reads, %d writes, %d refused, %d turns, %d input tokens, %d output tokens, "
@@ -308,11 +324,11 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         )
         return payload
 
-    async def update(self, key: str, change: NoPayload) -> DevOpsAgentRun:
+    async def update(self, key: RecordId, change: NoPayload) -> DevOpsAgentRun:
         """Refuse the change of a run: a run is recorded once.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
             change (NoPayload): Nothing.
 
         Returns:
@@ -321,17 +337,19 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the update of the agent run %s.", key)
         raise self._unsupported("update")
 
-    async def delete(self, key: str) -> None:
+    async def delete(self, key: RecordId) -> None:
         """Refuse the deletion of a run: the records stay for the audit.
 
         Args:
-            key (str): The run identifier.
+            key (RecordId): The run identifier.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the deletion of the agent run %s.", key)
         raise self._unsupported("delete")
 
     async def list(self, query: int) -> List[DevOpsAgentRun]:  # type: ignore[override]
@@ -343,6 +361,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Returns:
             List[DevOpsAgentRun]: The runs, empty when there are none.
         """
+        self.logger.info("Start listing the agent runs of the request %d.", query)
         runs = await self.devops_agent_repository.list(query)
         self.logger.debug("Listed %d agent runs for request %d.", len(runs), query)
         return runs
@@ -356,6 +375,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Returns:
             List[DevOpsAgentRight]: The last saved right of each permission.
         """
+        self.logger.info("Start listing the rights of %s.", repository)
         found = await self.devops_agent_repository.list_rights(repository)
         self.logger.debug("Listed %d rights for %s.", len(found), repository)
         return found
@@ -369,6 +389,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Returns:
             Optional[DevOpsAgentRight]: The last right saved, or ``None`` when none was.
         """
+        self.logger.info("Start reading the right of a permission of %s.", key[0])
         return await self.devops_agent_repository.read_right(key)
 
     async def change_right(self, change: RightChange) -> DevOpsAgentRight:
@@ -383,6 +404,7 @@ class DevOpsAgentService(AuditingService[DevOpsAgentRun, str, DevOpsAgentRun, No
         Raises:
             SEDevOpsAgentRightForbiddenError: When a forbidden permission is granted.
         """
+        self.logger.info("Start changing the right %s of %s.", change.permission.value, change.repository)
         if change.action is RightAction.GRANT and self._is_forbidden(change.permission):
             await self._record(
                 AuditKind.RIGHT_REFUSED,

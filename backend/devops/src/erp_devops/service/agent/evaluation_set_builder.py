@@ -118,6 +118,7 @@ class EvaluationSetBuilder:
         Returns:
             List[EvaluationCase]: The cases, in order of the first run of each request.
         """
+        self.logger.info("Start building the evaluation cases of %d runs.", len(runs))
         cases: List[EvaluationCase] = []
         for (_repository, request), group in self._group(runs).items():
             case = self._case(request, group)

@@ -18,6 +18,8 @@ from erp_devops.service.copy.masker import Masker
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
 from erp_models.configuration.copy.copies import CopiesConfig
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.company.snapshot import CompanySnapshot
 from erp_models.records.copy.masked import MaskedCopy
 from erp_models.schema.responses.copy.enums import CopyState
@@ -58,12 +60,12 @@ def build_copy_service(folder: Path) -> CopyService:
     copies = CopyRepository(folder / "copies", audit_path_of(folder))
     snapshot = CompanySnapshot.model_validate_json((FIXTURES_DIR / "seeded-company.json").read_text(encoding="utf-8"))
     now = datetime(2027, 3, 1, 12, 0, tzinfo=UTC)
-    asyncio.run(copies.create(masker.mask(snapshot, READY_RUN, now)))
+    asyncio.run(copies.create(masker.mask(snapshot, RecordId(value=READY_RUN), now)))
     asyncio.run(
         copies.create(
             MaskedCopy(
-                run_id=HELD_RUN,
-                company_id=HELD_COMPANY,
+                run_id=RecordId(value=HELD_RUN),
+                company_id=CompanyId(value=HELD_COMPANY),
                 country="FR",
                 state=CopyState.HELD_FOR_PERSON,
                 refreshed_at=now,

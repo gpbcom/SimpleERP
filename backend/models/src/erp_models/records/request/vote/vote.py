@@ -8,6 +8,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.exceptions import (
     SERequestVoteInvalidCompany,
@@ -23,7 +24,7 @@ class RequestVote(BaseModel):
     Attributes:
         REQUEST_MIN (int): The smallest request number.
         request (int): The number of the request.
-        company (str): The voting company, never shown publicly.
+        company (CompanyId): The voting company, never shown publicly.
         voted_at (datetime): When the company voted, timezone-aware.
         state (VoteState): Whether the vote counts.
     """
@@ -33,7 +34,7 @@ class RequestVote(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     request: int = Field(description="The number of the request.")
-    company: str = Field(description="The voting company, never shown publicly.")
+    company: CompanyId = Field(description="The voting company, never shown publicly.")
     voted_at: datetime = Field(description="When the company voted, timezone-aware.")
     state: VoteState = Field(default=VoteState.COUNTED, description="Whether the vote counts.")
 
@@ -74,12 +75,13 @@ class RequestVote(BaseModel):
         Raises:
             SERequestVoteInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestVoteInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("voted_at", mode="before")
     def validate_voted_at(cls, value: JsonValue) -> JsonValue:

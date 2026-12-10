@@ -9,6 +9,7 @@ from erp_devops.storage.request.exceptions import (
     SERequestIntakeRecordUnwritableError,
 )
 from erp_devops.storage.request.request import RequestRepository
+from erp_models.ids.record_id import RecordId
 from tests.storage.request.request.helpers import a_record
 
 
@@ -23,7 +24,7 @@ class TestWrites:
         created = await repository.create(record)
 
         assert created == record
-        assert await repository.read("sub-1") == record
+        assert await repository.read(RecordId(value="sub-1")) == record
 
     async def test_a_record_is_written_as_utf8_json_named_after_its_submission(self, tmp_path: Path) -> None:
         record = a_record()
@@ -37,17 +38,17 @@ class TestWrites:
         await repository.create(a_record(text="First text."))
         second = a_record(text="Second text.", examples=[], with_screenshot=False)
 
-        updated = await repository.update("sub-1", second)
+        updated = await repository.update(RecordId(value="sub-1"), second)
 
         assert updated == second
-        assert await repository.read("sub-1") == second
+        assert await repository.read(RecordId(value="sub-1")) == second
         assert [path.name for path in tmp_path.iterdir()] == ["sub-1.json"]
 
     async def test_no_temporary_file_is_left_behind(self, tmp_path: Path) -> None:
         repository = RequestRepository(tmp_path)
 
         await repository.create(a_record("sub-1"))
-        await repository.update("sub-1", a_record("sub-1", text="Again."))
+        await repository.update(RecordId(value="sub-1"), a_record("sub-1", text="Again."))
         await repository.create(a_record("sub-2"))
 
         assert sorted(path.name for path in tmp_path.iterdir()) == ["sub-1.json", "sub-2.json"]
@@ -56,7 +57,7 @@ class TestWrites:
         record = a_record().model_copy(update={"feature_number": 7, "ticket_number": 8, "filed": True})
         await RequestRepository(tmp_path).create(record)
 
-        loaded = await RequestRepository(tmp_path).read("sub-1")
+        loaded = await RequestRepository(tmp_path).read(RecordId(value="sub-1"))
 
         assert loaded is not None
         assert (loaded.feature_number, loaded.ticket_number, loaded.filed) == (7, 8, True)
@@ -93,5 +94,5 @@ class TestWrites:
         with pytest.raises(SERequestIntakeRecordUnwritableError):
             await repository.create(a_record("sub-2"))
 
-        assert await repository.read("sub-1") == record
+        assert await repository.read(RecordId(value="sub-1")) == record
         assert sorted(path.name for path in tmp_path.iterdir()) == ["sub-1.json", "sub-2.json"]

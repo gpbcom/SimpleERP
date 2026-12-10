@@ -9,7 +9,7 @@ from pydantic import Field, JsonValue, field_validator
 # First-party imports
 from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
-from erp_models.ids.record_id import RecordId
+from erp_models.ids.user_id import UserId
 from erp_models.testing.synthetic.catalog import SyntheticCatalog
 from erp_models.testing.synthetic.exceptions import (
     SESyntheticUserInvalidCompanyId,
@@ -23,7 +23,7 @@ class SyntheticUser(FrozenErpModel):
     """One generated user of a generated company, with an invented name and a reserved e-mail address.
 
     Attributes:
-        id (RecordId): The identifier of the user.
+        id (UserId): The identifier of the user.
         company_id (CompanyId): The identifier of the user's company.
         name (str): The invented name, stripped of surrounding spaces.
         email (str): The e-mail address, on a reserved domain.
@@ -34,50 +34,52 @@ class SyntheticUser(FrozenErpModel):
         - ``None`` has no default to become, so it is refused with the field's exception.
     """
 
-    id: RecordId = Field(description="The identifier of the user.")
+    id: UserId = Field(description="The identifier of the user.")
     company_id: CompanyId = Field(description="The identifier of the user's company.")
     name: str = Field(description="The invented name of the user.")
     email: str = Field(description="The e-mail address, on a reserved domain.")
 
     @field_validator("id", mode="before")
-    def validate_id(cls, value: Union[JsonValue, RecordId]) -> Union[JsonValue, RecordId]:
+    def validate_id(cls, value: Union[JsonValue, UserId]) -> JsonValue:
         """Validate ``id``.
 
         Args:
-            value (Union[JsonValue, RecordId]): The raw input.
+            value (Union[JsonValue, UserId]): The raw input, a text, a mapping or an id.
 
         Returns:
-            Union[JsonValue, RecordId]: The identifier, unchanged.
+            JsonValue: The text, stripped.
 
         Raises:
-            SESyntheticUserInvalidId: When it is neither a ``RecordId`` nor its mapping.
+            SESyntheticUserInvalidId: When it is not a text, or is empty.
         """
-        if not isinstance(value, (RecordId, dict)):
+        text = UserId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SESyntheticUserInvalidId(
                 f"Invalid id: {value!r}. "  # noqa: E501
-                "Must be a RecordId."
+                "Must be a non-empty text."
             )
-        return value
+        return text.strip()
 
     @field_validator("company_id", mode="before")
-    def validate_company_id(cls, value: Union[JsonValue, CompanyId]) -> Union[JsonValue, CompanyId]:
+    def validate_company_id(cls, value: Union[JsonValue, CompanyId]) -> JsonValue:
         """Validate ``company_id``.
 
         Args:
-            value (Union[JsonValue, CompanyId]): The raw input.
+            value (Union[JsonValue, CompanyId]): The raw input, a text, a mapping or an id.
 
         Returns:
-            Union[JsonValue, CompanyId]: The identifier, unchanged.
+            JsonValue: The text, stripped.
 
         Raises:
-            SESyntheticUserInvalidCompanyId: When it is neither a ``CompanyId`` nor its mapping.
+            SESyntheticUserInvalidCompanyId: When it is not a text, or is empty.
         """
-        if not isinstance(value, (CompanyId, dict)):
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SESyntheticUserInvalidCompanyId(
                 f"Invalid company_id: {value!r}. "  # noqa: E501
-                "Must be a CompanyId."
+                "Must be a non-empty text."
             )
-        return value
+        return text.strip()
 
     @field_validator("name", mode="before")
     def validate_name(cls, value: JsonValue) -> JsonValue:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Dict, Type
@@ -7,6 +8,9 @@ from typing import Dict, Type
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from erp_models.base.opaque_id import OpaqueId
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget, WorkKind, WriteKind
 from erp_models.records.agent.devops_agent.run.exceptions import (
     SEDevOpsAgentReadInvalidReference,
@@ -54,7 +58,7 @@ class TestDevOpsAgentRun:
 
     def test_defaults(self) -> None:
         run = DevOpsAgentRun.model_validate(self.a_run())
-        assert run.run_id == "run-2026-12-01-0001"
+        assert run.run_id == RecordId(value="run-2026-12-01-0001")
         assert run.repository == "gpbcom/SimpleERP"
         assert run.request == 12
         assert run.workflow == "triage"
@@ -82,7 +86,7 @@ class TestDevOpsAgentRun:
             reads=[DevOpsAgentRead(target=ReadTarget.SPECS, reference="docs/specs")],
             writes=[DevOpsAgentWrite(kind=WriteKind.BRANCH, reference="agent/fix-3")],
         )
-        assert run.customer_ref == "cust-1"
+        assert run.customer_ref == RecordId(value="cust-1")
         assert run.reads[0].target is ReadTarget.SPECS
         assert run.writes[0].kind is WriteKind.BRANCH
 
@@ -407,3 +411,60 @@ class TestDevOpsAgentRun:
         assert dumped["writes"] == [{"kind": "pull-request", "reference": "gpbcom/SimpleERP#1006"}]
         assert DevOpsAgentRun.model_validate(dumped) == run
         assert DevOpsAgentRun.model_validate_json(run.model_dump_json()) == run
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("run_id", RecordId),
+            ("customer_ref", RecordId),
+        ],
+    )
+    def test_an_id_is_built_from_a_text_a_record_or_an_instance(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        expected = kind(value=text)
+        for given in (text, {"value": text}, expected):
+            built = DevOpsAgentRun.model_validate({**self.a_run(), field: given})
+            assert getattr(built, field) == expected
+            assert type(getattr(built, field)) is kind
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("run_id", RecordId),
+            ("customer_ref", RecordId),
+        ],
+    )
+    def test_an_id_is_written_as_its_text(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        built = DevOpsAgentRun.model_validate({**self.a_run(), field: text})
+        assert built.model_dump()[field] == text
+        assert built.model_dump(mode="json")[field] == text
+        assert json.loads(built.model_dump_json())[field] == text
+        assert DevOpsAgentRun.model_validate_json(built.model_dump_json()) == built
+
+    @pytest.mark.parametrize(
+        ("field", "kind", "error"),
+        [
+            ("run_id", RecordId, SEDevOpsAgentRunInvalidRunId),
+            ("customer_ref", RecordId, SEDevOpsAgentRunInvalidCustomerRef),
+        ],
+    )
+    def test_an_id_of_another_kind_is_refused_with_the_field_exception(
+        self, field: str, kind: Type[OpaqueId], error: Type[Exception]
+    ) -> None:
+        other = RecordId if kind is CompanyId else CompanyId
+        with pytest.raises(error):
+            DevOpsAgentRun.model_validate({**self.a_run(), field: other(value=self.sample_ids()[field])})
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("customer_ref", RecordId),
+        ],
+    )
+    def test_an_absent_optional_id_stays_none(self, field: str, kind: Type[OpaqueId]) -> None:
+        built = DevOpsAgentRun.model_validate({**self.a_run(), field: None})
+        assert getattr(built, field) is None
+
+    def sample_ids(self) -> Dict[str, str]:
+        return {"run_id": "run-7", "customer_ref": "cust-7"}

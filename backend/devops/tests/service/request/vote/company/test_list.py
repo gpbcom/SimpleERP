@@ -8,6 +8,7 @@ from pydantic import JsonValue
 
 from erp_devops.service.exceptions import SEReadInvalidCursorError, SEReadInvalidViewError
 from erp_devops.service.request.vote import RequestVoteService
+from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.request.vote.casting import VoteCasting
 from erp_models.schema.requests.request.vote.query import RequestVoteQuery
 from tests.service.request.vote.conftest import Decliner
@@ -26,7 +27,7 @@ class TestCompanyList:
         self, service: RequestVoteService, clock: FixedClock, request: int, company: str, moment: datetime
     ) -> None:
         clock.moment = moment
-        await service.create(VoteCasting(request=request, company=company))
+        await service.create(VoteCasting(request=request, company=CompanyId(value=company)))
 
     async def seed_votes(self, service: RequestVoteService, decline: Decliner, clock: FixedClock) -> None:
         for request in (101, 102, 103):
@@ -35,7 +36,7 @@ class TestCompanyList:
         await self.vote_on(service, clock, 102, "Beta SA", datetime(2026, 6, 1, 0, 30, tzinfo=UTC))
         await self.vote_on(service, clock, 103, "Beta SA", datetime(2026, 6, 2, 9, 0, tzinfo=UTC))
         await self.vote_on(service, clock, 101, "Gamma SA", datetime(2026, 6, 2, 10, 0, tzinfo=UTC))
-        await service.delete((102, "Beta SA"))
+        await service.delete((102, CompanyId(value="Beta SA")))
 
     async def test_a_row_holds_the_request_the_state_the_company_and_the_date_of_its_vote(
         self, service: RequestVoteService, decline: Decliner, clock: FixedClock
@@ -43,7 +44,7 @@ class TestCompanyList:
         await decline(101)
         await self.vote_on(service, clock, 101, "Beta SA", datetime(2026, 5, 31, 23, 30, tzinfo=UTC))
 
-        page = await service.list_company(RequestVoteQuery(company="Beta SA"))
+        page = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA")))
 
         assert page.items == [{"request": 101, "state": "counted", "company": "Beta SA", "date": "2026-05-31"}]
         assert page.total == 1
@@ -54,7 +55,7 @@ class TestCompanyList:
     ) -> None:
         await self.seed_votes(service, decline, clock)
 
-        page = await service.list_company(RequestVoteQuery(company="Beta SA"))
+        page = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA")))
 
         assert self.column(page.items, "company") == ["Beta SA", "Beta SA", "Beta SA"]
         assert self.column(page.items, "request") == [101, 103, 102]
@@ -65,7 +66,7 @@ class TestCompanyList:
     ) -> None:
         await self.seed_votes(service, decline, clock)
 
-        page = await service.list_company(RequestVoteQuery(company="Delta SA"))
+        page = await service.list_company(RequestVoteQuery(company=CompanyId(value="Delta SA")))
 
         assert page.items == []
         assert page.total == 0
@@ -76,8 +77,8 @@ class TestCompanyList:
     ) -> None:
         await self.seed_votes(service, decline, clock)
 
-        default = await service.list_company(RequestVoteQuery(company="Beta SA"))
-        everything = await service.list_company(RequestVoteQuery(company="Beta SA", view="all"))
+        default = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA")))
+        everything = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), view="all"))
 
         assert self.column(default.items, "request") == [101, 103, 102]
         assert everything.items == default.items
@@ -87,7 +88,7 @@ class TestCompanyList:
     ) -> None:
         await self.seed_votes(service, decline, clock)
 
-        page = await service.list_company(RequestVoteQuery(company="Beta SA", view="open-counted"))
+        page = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), view="open-counted"))
 
         assert self.column(page.items, "request") == [101, 103]
         assert set(self.column(page.items, "state")) == {"counted"}
@@ -97,7 +98,7 @@ class TestCompanyList:
     ) -> None:
         await self.seed_votes(service, decline, clock)
 
-        page = await service.list_company(RequestVoteQuery(company="Beta SA", view="recently-changed"))
+        page = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), view="recently-changed"))
 
         assert self.column(page.items, "request") == [102, 103, 101]
 
@@ -123,7 +124,7 @@ class TestCompanyList:
     ) -> None:
         await self.seed_votes(service, decline, clock)
 
-        page = await service.list_company(RequestVoteQuery(company="Beta SA", **filters))
+        page = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), **filters))
 
         assert self.column(page.items, "request") == requests
         assert page.total == len(requests)
@@ -133,8 +134,8 @@ class TestCompanyList:
     ) -> None:
         await self.seed_votes(service, decline, clock)
 
-        everything = await service.list_company(RequestVoteQuery(company="Beta SA"))
-        counted = await service.list_company(RequestVoteQuery(company="Beta SA", state="counted"))
+        everything = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA")))
+        counted = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), state="counted"))
 
         assert everything.facets == {
             "state": {"counted": 2, "withdrawn": 1},
@@ -153,8 +154,8 @@ class TestCompanyList:
         await self.seed_votes(service, decline, clock)
         clock.moment = datetime(2026, 6, 15, 12, 0, tzinfo=UTC)
 
-        everything = await service.list_company(RequestVoteQuery(company="Beta SA"))
-        counted = await service.list_company(RequestVoteQuery(company="Beta SA", state="counted"))
+        everything = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA")))
+        counted = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), state="counted"))
 
         assert everything.new_this_month == 2
         assert counted.new_this_month == 1
@@ -167,10 +168,10 @@ class TestCompanyList:
         await self.vote_on(service, clock, 101, "Beta SA", datetime(2026, 5, 31, 23, 30, tzinfo=UTC))
         await self.vote_on(service, clock, 102, "Beta SA", datetime(2026, 6, 1, 0, 30, tzinfo=UTC))
 
-        june = await service.list_company(RequestVoteQuery(company="Beta SA"))
+        june = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA")))
         clock.moment = datetime(2026, 5, 31, 23, 45, tzinfo=UTC)
-        may = await service.list_company(RequestVoteQuery(company="Beta SA"))
-        filtered = await service.list_company(RequestVoteQuery(company="Beta SA", request="101"))
+        may = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA")))
+        filtered = await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), request="101"))
 
         assert june.new_this_month == 1
         assert may.new_this_month == 1
@@ -178,8 +179,8 @@ class TestCompanyList:
 
     async def test_an_unknown_view_is_refused(self, service: RequestVoteService) -> None:
         with pytest.raises(SEReadInvalidViewError):
-            await service.list_company(RequestVoteQuery(company="Beta SA", view="not-a-view"))
+            await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), view="not-a-view"))
 
     async def test_a_bad_cursor_is_refused(self, service: RequestVoteService) -> None:
         with pytest.raises(SEReadInvalidCursorError):
-            await service.list_company(RequestVoteQuery(company="Beta SA", cursor="not-a-cursor"))
+            await service.list_company(RequestVoteQuery(company=CompanyId(value="Beta SA"), cursor="not-a-cursor"))

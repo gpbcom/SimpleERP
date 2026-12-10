@@ -97,6 +97,7 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation create of the configuration file.")
         raise self._unsupported("create")
 
     async def read(self, key: None) -> Optional[RawConfiguration]:
@@ -111,8 +112,8 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
         Raises:
             SEConfigurationFileUnreadableError: If the file is missing, is not valid YAML or is not a mapping.
         """
+        self.logger.info("Start reading the configuration file %s.", self.path)
         document = await asyncio.to_thread(self._read_file)
-        self.logger.debug("Read the configuration file.")
         return RawConfiguration(document)
 
     async def update(self, key: None, change: NoPayload) -> RawConfiguration:
@@ -128,6 +129,7 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation update of the configuration file.")
         raise self._unsupported("update")
 
     async def delete(self, key: None) -> None:
@@ -139,6 +141,7 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation delete of the configuration file.")
         raise self._unsupported("delete")
 
     async def list(self, query: NoPayload) -> List[RawConfiguration]:
@@ -153,4 +156,5 @@ class ConfigurationRepository(BaseRepository[RawConfiguration, None, NoPayload, 
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start refusing the operation list of the configuration file.")
         raise self._unsupported("list")

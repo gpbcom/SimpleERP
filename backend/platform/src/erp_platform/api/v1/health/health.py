@@ -34,6 +34,7 @@ async def get_health(
     Raises:
         HTTPException: With the status 404 when the service has no status to give.
     """
+    logger.info("Start GET /v1/health.")
     health = await service.get(None)
     if health is None:
         logger.error("Health has no status to answer.")

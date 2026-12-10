@@ -85,6 +85,7 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start create of a USER feature, which is not supported.")
         raise self._unsupported("create")
 
     async def get(self, key: int) -> Optional[UserFeatureItem]:
@@ -99,6 +100,7 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start get of a USER feature, which is not supported.")
         raise self._unsupported("get")
 
     async def update(self, key: int, change: NoPayload) -> UserFeatureItem:
@@ -114,6 +116,7 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start update of a USER feature, which is not supported.")
         raise self._unsupported("update")
 
     async def delete(self, key: int) -> None:
@@ -125,6 +128,7 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start delete of a USER feature, which is not supported.")
         raise self._unsupported("delete")
 
     async def list(self, query: IssueFilter) -> ListPage:
@@ -143,6 +147,7 @@ class UserFeatureService(UserIssueService[UserFeatureItem, int, NoPayload, NoPay
             SEReadSourceNotAnsweringError: When GitHub does not answer.
             SEReadSourceRefusedError: When GitHub refuses the read.
         """
+        self.logger.info("Start listing the USER features.")
         chosen = self._view_of(query.view)
         self._check_limit(query.limit)
         offset = self._offset_of(query.cursor)

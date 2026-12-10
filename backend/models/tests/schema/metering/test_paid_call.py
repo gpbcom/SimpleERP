@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Dict, Type
+from typing import Dict, Type, Union
 
 import pytest
 from pydantic import JsonValue, ValidationError
 
 from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
+from erp_models.ids.user_id import UserId
 from erp_models.money.money import Money
 from erp_models.schema.metering.exceptions.paid_call_exceptions import (
     SEInvalidPaidCallException,
@@ -49,7 +51,7 @@ class TestPaidCall:
         assert call.module == "sales"
         assert call.feature == "invoice-ocr"
         assert call.connector == "ocr-provider"
-        assert call.user_id == "U-7"
+        assert call.user_id == UserId(value="U-7")
         assert call.estimated_cost == Money(amount=Decimal("10.00"), currency="EUR")
         assert call.legal_duty is True
 
@@ -109,3 +111,21 @@ class TestPaidCall:
             legal_duty=True,
         )
         assert PaidCall.model_validate_json(call.model_dump_json()) == call
+
+    @pytest.mark.parametrize("value", ["U-7", {"value": "U-7"}, UserId(value="U-7")])
+    def test_the_user_id_is_read_from_a_text_a_mapping_or_an_instance(self, value: Union[JsonValue, UserId]) -> None:
+        call = PaidCall.model_validate({**self.VALID, "user_id": value})
+
+        assert isinstance(call.user_id, UserId)
+        assert call.user_id == UserId(value="U-7")
+
+    def test_the_ids_are_written_as_their_text(self) -> None:
+        call = PaidCall.model_validate({**self.VALID, "user_id": "U-7"})
+        dumped = call.model_dump(mode="json")
+
+        assert dumped["user_id"] == "U-7"
+        assert dumped["company_id"] == "C-12"
+
+    def test_an_id_of_another_kind_is_refused(self) -> None:
+        with pytest.raises(SEPaidCallInvalidUserId):
+            PaidCall.model_validate({**self.VALID, "user_id": RecordId(value="U-7")})

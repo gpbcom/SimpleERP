@@ -8,6 +8,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.exceptions import (
     SERequestRatingInvalidCompany,
     SERequestRatingInvalidRatedAt,
@@ -25,7 +26,7 @@ class RequestRating(BaseModel):
         RATING_MAX (int): The highest rating.
         model_config (ConfigDict): Unknown keys are refused and the model is frozen.
         request (int): The number of the request.
-        company (str): The rating company.
+        company (CompanyId): The rating company.
         rating (int): The rating given.
         rated_at (datetime): When the rating was given, timezone-aware.
     """
@@ -37,7 +38,7 @@ class RequestRating(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     request: int = Field(description="The number of the request.")
-    company: str = Field(description="The rating company.")
+    company: CompanyId = Field(description="The rating company.")
     rating: int = Field(description="The rating given.")
     rated_at: datetime = Field(description="When the rating was given, timezone-aware.")
 
@@ -78,12 +79,13 @@ class RequestRating(BaseModel):
         Raises:
             SERequestRatingInvalidCompany: When it is not a non-empty text.
         """
-        if not isinstance(value, str) or not value.strip():
+        text = CompanyId.text_of(value)
+        if not isinstance(text, str) or not text.strip():
             raise SERequestRatingInvalidCompany(
                 f"Invalid company: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
             )
-        return value.strip()
+        return text.strip()
 
     @field_validator("rating", mode="before")
     def validate_rating(cls, value: JsonValue) -> JsonValue:

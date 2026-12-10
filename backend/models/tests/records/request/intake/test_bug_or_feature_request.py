@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import json
 from typing import Dict, Type
 
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from erp_models.base.opaque_id import OpaqueId
+from erp_models.ids.company_id import CompanyId
+from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.intake.exceptions import (
@@ -22,7 +26,7 @@ class TestBugOrFeatureRequest:
 
     def test_defaults(self) -> None:
         request = BugOrFeatureRequest.model_validate(self.valid_fields())
-        assert request.company == "acme"
+        assert request.company == CompanyId(value="acme")
         assert request.reporter == "jane@acme.test"
         assert request.kind == RequestKind.BUG
         assert request.text == "The invoice total is wrong."
@@ -34,7 +38,7 @@ class TestBugOrFeatureRequest:
             kind=RequestKind.FEATURE,
             text="Let me export orders to a spreadsheet.",
         )
-        assert request.company == "globex"
+        assert request.company == CompanyId(value="globex")
         assert request.reporter == "sam@globex.test"
         assert request.kind is RequestKind.FEATURE
         assert request.text == "Let me export orders to a spreadsheet."
@@ -44,7 +48,7 @@ class TestBugOrFeatureRequest:
         fields = self.valid_fields()
         fields[field] = "  padded value  "
         request = BugOrFeatureRequest.model_validate(fields)
-        assert getattr(request, field) == "padded value"
+        assert str(getattr(request, field)) == "padded value"
 
     @pytest.mark.parametrize("field", ["company", "reporter", "kind", "text"])
     def test_none_is_refused_because_no_field_has_a_default(self, field: str) -> None:
@@ -98,3 +102,47 @@ class TestBugOrFeatureRequest:
         dumped = request.model_dump(mode="json")
         assert dumped["kind"] == "bug"
         assert BugOrFeatureRequest.model_validate(dumped) == request
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("company", CompanyId),
+        ],
+    )
+    def test_an_id_is_built_from_a_text_a_record_or_an_instance(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        expected = kind(value=text)
+        for given in (text, {"value": text}, expected):
+            built = BugOrFeatureRequest.model_validate({**self.valid_fields(), field: given})
+            assert getattr(built, field) == expected
+            assert type(getattr(built, field)) is kind
+
+    @pytest.mark.parametrize(
+        ("field", "kind"),
+        [
+            ("company", CompanyId),
+        ],
+    )
+    def test_an_id_is_written_as_its_text(self, field: str, kind: Type[OpaqueId]) -> None:
+        text = self.sample_ids()[field]
+        built = BugOrFeatureRequest.model_validate({**self.valid_fields(), field: text})
+        assert built.model_dump()[field] == text
+        assert built.model_dump(mode="json")[field] == text
+        assert json.loads(built.model_dump_json())[field] == text
+        assert BugOrFeatureRequest.model_validate_json(built.model_dump_json()) == built
+
+    @pytest.mark.parametrize(
+        ("field", "kind", "error"),
+        [
+            ("company", CompanyId, SEBugOrFeatureRequestInvalidCompany),
+        ],
+    )
+    def test_an_id_of_another_kind_is_refused_with_the_field_exception(
+        self, field: str, kind: Type[OpaqueId], error: Type[Exception]
+    ) -> None:
+        other = RecordId if kind is CompanyId else CompanyId
+        with pytest.raises(error):
+            BugOrFeatureRequest.model_validate({**self.valid_fields(), field: other(value=self.sample_ids()[field])})
+
+    def sample_ids(self) -> Dict[str, str]:
+        return {"company": "C-7"}

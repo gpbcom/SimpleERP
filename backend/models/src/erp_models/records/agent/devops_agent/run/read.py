@@ -8,6 +8,7 @@ from typing import ClassVar, Optional
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget
 from erp_models.records.agent.devops_agent.run.exceptions import (
     SEDevOpsAgentReadInvalidCustomerRef,
@@ -22,7 +23,7 @@ class DevOpsAgentRead(BaseModel):
     Attributes:
         target (ReadTarget): What was read.
         reference (str): The reference of what was read, such as a repository at a branch.
-        customer_ref (Optional[str]): The customer whose masked copy was read, only for a masked copy.
+        customer_ref (Optional[RecordId]): The customer whose masked copy was read, only for a masked copy.
         REFERENCE_MAX (int): The longest reference.
         REFERENCE_PATTERN (str): The shape of a reference, one word with no space.
         CUSTOMER_REF_MAX (int): The longest customer reference.
@@ -42,7 +43,7 @@ class DevOpsAgentRead(BaseModel):
 
     target: ReadTarget = Field(description="What was read.")
     reference: str = Field(description="The reference of what was read, never its content.")
-    customer_ref: Optional[str] = Field(
+    customer_ref: Optional[RecordId] = Field(
         default=None, description="The customer whose masked copy was read, only for a masked copy."
     )
 
@@ -109,18 +110,19 @@ class DevOpsAgentRead(BaseModel):
         Raises:
             SEDevOpsAgentReadInvalidCustomerRef: When it is not a reference without space.
         """
+        text = RecordId.text_of(value)
         if value is None:
             return None
         if (
-            not isinstance(value, str)
-            or len(value.strip()) > cls.CUSTOMER_REF_MAX
-            or re.fullmatch(cls.CUSTOMER_REF_PATTERN, value.strip()) is None
+            not isinstance(text, str)
+            or len(text.strip()) > cls.CUSTOMER_REF_MAX
+            or re.fullmatch(cls.CUSTOMER_REF_PATTERN, text.strip()) is None
         ):
             raise SEDevOpsAgentReadInvalidCustomerRef(
                 f"Invalid customer_ref: {value!r}. "  # noqa: E501
                 f"Must be a reference without space of at most {cls.CUSTOMER_REF_MAX} characters."
             )
-        return value.strip()
+        return text.strip()
 
     ####################
     # Model validators #

@@ -65,7 +65,7 @@ packages that import each module, the devops service among them. Each folder's e
 | Kind | Holds | Import path | Specification |
 | --- | --- | --- | --- |
 | `base` | `ErpModel`, a Pydantic model that forbids unknown keys, `FrozenErpModel`, the same and frozen, `OpaqueId`, the base of opaque texts, and `NoPayload`, the empty payload or query of an entity that takes none | `erp_models.base.erp_model.ErpModel`, `erp_models.base.frozen_erp_model.FrozenErpModel`, `erp_models.base.opaque_id.OpaqueId`, `erp_models.base.no_payload.NoPayload` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md), [D576 Repository layout](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md) |
-| `ids` | `RecordId`, the id of a record, and `CompanyId`, the opaque id of a company, each in its own file | `erp_models.ids.record_id.RecordId`, `erp_models.ids.company_id.CompanyId` | [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
+| `ids` | The four opaque ids, each in its own file: `CompanyId` (a company), `RecordId` (any record), `UserId` (a user) and `RequestId` (a request) | `erp_models.ids.company_id.CompanyId`, `erp_models.ids.record_id.RecordId`, `erp_models.ids.user_id.UserId`, `erp_models.ids.request_id.RequestId` | [D591 Typed identifiers](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md), [E-T01-01 Company](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md) |
 | `money` | `Money`, an exact `Decimal` with an ISO 4217 code, with `zero`, `add` and `total`, and its exceptions in `money/exceptions/` | `erp_models.money.money.Money`, `erp_models.money.exceptions` | [REQ-T10-03 Money decimals](../../docs/specs/03-technical/t10-translations-and-notifications/requirements/req-t10-03-money-decimals.md) |
 | `times` | `UtcTimestamp`, an aware instant converted to UTC, naive times being refused | `erp_models.times.utc_timestamp.UtcTimestamp` | [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) |
 | `paging` | `CursorPage[ItemT]`, with `items`, `next_cursor` and `has_more`; `ListPage`, the offset page; `PageFilter`, the paging query | `erp_models.paging.cursor_page.CursorPage`, `erp_models.paging.list_page.ListPage`, `erp_models.paging.page_filter.PageFilter` | [REQ-T05-02 Paging and idempotency](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md) |
@@ -96,6 +96,9 @@ Shared models enforce, in one place, the rules a company cannot afford to see di
   disagree about when something happened.
 - **A company is an opaque id.** `CompanyId` carries no meaning a caller could rely on, which keeps each company's
   data apart ([E-T01-01](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md)).
+- **An identifier is typed, never plain text.** A company, a record, a user and a request are each held as their own
+  opaque id, so one kind of id cannot be passed where another is expected
+  ([D591](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
 - **A list is paged by cursor and a command is safe to repeat.** `CursorPage` and `IdempotencyKey` are the API's
   contract ([REQ-T05-02](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-02-paging-and-idempotency.md)).
 - **An event that happened never changes.** `EventEnvelope` is frozen, and its payload schema belongs to the service
@@ -143,8 +146,11 @@ Shared models enforce, in one place, the rules a company cannot afford to see di
 flowchart TD
     ErpModel --> FrozenErpModel
     FrozenErpModel --> Money & CursorPage & EventEnvelope & ErrorCodeEntry & YamlCatalog & OpaqueId & NoPayload & Records[records/]
-    OpaqueId --> CompanyId & RecordId
+    OpaqueId --> CompanyId & RecordId & UserId & RequestId
     CompanyId & RecordId & UtcTimestamp --> EventEnvelope
+    CompanyId & UserId --> UserContext
+    RequestId --> RequestContext
+    CompanyId & RecordId --> RecordRef
     YamlCatalog --> ErrorCatalog & RefusalCatalog & CountryPack & ConfigSection
     ErrorCatalog -->|resolve code| ErrorCodeEntry
     SEException --> SEError & SEInvalidModelException
@@ -186,6 +192,40 @@ flowchart TD
    checks that it is up to date. CI's change detection and the start rule read it, so a change to one model selects only
    the packages that import it.
 
+### Opaque ids
+
+The four identifiers of the contracts are opaque ids, one type each, in [`ids/`](src/erp_models/ids/)
+([D591](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)):
+
+| Type | Names | File |
+| --- | --- | --- |
+| `CompanyId` | The company an operation belongs to ([E-T01-01](../../docs/specs/03-technical/t01-companies-and-data-isolation/data/e-t01-01-company.md)) | [`ids/company_id.py`](src/erp_models/ids/company_id.py) |
+| `RecordId` | Any record, such as an event, a run or a reservation | [`ids/record_id.py`](src/erp_models/ids/record_id.py) |
+| `UserId` | The user who calls | [`ids/user_id.py`](src/erp_models/ids/user_id.py) |
+| `RequestId` | The request of one call, as the request context carries it (D591 keeps a `X-Request-ID` only when it is valid) | [`ids/request_id.py`](src/erp_models/ids/request_id.py) |
+
+All four derive from [`OpaqueId`](src/erp_models/base/opaque_id.py), which holds one `value`, a non-empty text stripped
+of its surrounding spaces. Each subclass only sets its own `INVALID_VALUE` exception, in its `ids/exceptions/` folder.
+
+- **How an id is read.** It is read from a plain text (`"C-12"`), from the form `{"value": "C-12"}`, or from an instance
+  of the type. A mapping with other keys is passed on to the model, which refuses it, and an id of another type is
+  refused, so a `UserId` is never taken for a `RequestId`.
+- **How an id is written.** It is written as its text (`"C-12"`), in JSON and in Python, and its JSON schema is a plain
+  string. The API therefore answers the id as a text, never as an object.
+- **`OpaqueId.text_of`.** The validators of the models that hold an id start with it: it gives the text of an
+  instance, of a `{"value": ...}` mapping, or returns any other input unchanged, so each validator can then refuse a
+  non-text with its own exception.
+
+```python
+from erp_models.ids.record_id import RecordId
+
+RecordId.model_validate("C-12").value == "C-12"
+RecordId(value="C-12").model_dump(mode="json") == "C-12"
+```
+
+Some identifiers are not opaque ids and stay text: those of other systems, such as a GitHub login, an issue number or an
+advisory id, and a request number, which is an `int`. An id that names a file or a path keeps the checks it has.
+
 ### Request statuses, notices, votes and webhooks
 
 The T1.26 models follow a customer's request from its GitHub events to the notice it reads. Each is defined once, by
@@ -197,7 +237,7 @@ kind, in its folder here, and imported by the devops service.
 | Record | `RequestNotice` | [`records/request/notice/`](src/erp_models/records/request/notice/) | One notice to a reporter, on a `NoticeChannel` (app or email) and of a `NoticeKind`, with its text and its AI disclosure (E-F25-09) |
 | Record | `RequestVote` | [`records/request/vote/`](src/erp_models/records/request/vote/) | One vote of a company on a declined request, with its `VoteState` (E-F25-14) |
 | Record | `RequestWebhook` | [`records/request/webhook/`](src/erp_models/records/request/webhook/) | One "request status changed" webhook, of a `WebhookEvent`, for the outbox of the company |
-| Configuration | `RequestStatusConfig` | [`configuration/request/`](src/erp_models/configuration/request/) | The `vote_threshold`, the `studied_label` and the paths of the statuses, notices, webhooks, votes and notice catalogue |
+| Configuration | `RequestStatusConfig` | [`configuration/request/`](src/erp_models/configuration/request/) | The `vote_threshold`, the votes past which a declined request, already public, is studied again (BR-F25-17), the `studied_label` and the paths of the statuses, notices, webhooks, votes and notice catalogue |
 | Catalogue | `RequestNoticeCatalog` | [`catalogs/request/`](src/erp_models/catalogs/request/) | The texts of [`request-notices.yaml`](../devops/conf/catalogs/request-notices.yaml), read with `YamlCatalog` |
 | Request schema | `GithubRequestEvent` | [`schema/requests/request/intake/`](src/erp_models/schema/requests/request/intake/) | One GitHub event on a request: its action, label, milestone, state reason and time |
 | Request schema | `RequestStatusQuery` | [`schema/requests/request/status/`](src/erp_models/schema/requests/request/status/) | The company, cursor and limit of a page of statuses |
@@ -419,7 +459,7 @@ backend/models/
 ├── conf/catalogs/
 │   └── error-codes.yaml                 # The error-code catalogue: keys only
 ├── src/erp_models/
-│   ├── base/                            # ErpModel, FrozenErpModel, OpaqueId, NoPayload (no field, every key refused)
+│   ├── base/                            # ErpModel, FrozenErpModel, OpaqueId (the base of the ids), NoPayload (no field, every key refused)
 │   ├── catalogs/                        # yaml_catalog.py (YamlCatalog); assistant/tool/ (AssistantTool, ToolEffect, AssistantToolCatalog), copy/masking/, country/, refusal/, request/
 │   ├── configuration/                   # section.py (the base), context.py, country_rules.py; agent/, copy/, github/, platform/, request/ (triage/), spend/
 │   ├── context/                         # request.py, user.py, record_ref.py, rights_decision.py and enums.py
@@ -427,7 +467,7 @@ backend/models/
 │   ├── events/                          # envelope.py (EventEnvelope), usage.py (UsageEvent)
 │   ├── exceptions/                      # base_exceptions.py (SEException, SEError, SEInvalidModelException), errors/ (the error families)
 │   ├── idempotency/                     # key.py (IdempotencyKey)
-│   ├── ids/                             # record_id.py (RecordId), company_id.py (CompanyId)
+│   ├── ids/                             # company_id.py (CompanyId), record_id.py (RecordId), user_id.py (UserId), request_id.py (RequestId), exceptions/
 │   ├── money/                           # money.py (Money) and its exceptions/
 │   ├── outputs/                         # contract/ (ContractChange, ContractReport and their enums.py), assistant/ (AssistantToolOutcome, ToolOutcomeStatus)
 │   ├── paging/                          # cursor_page.py (CursorPage), list_page.py (ListPage), page_filter.py (PageFilter)
@@ -478,6 +518,7 @@ keys and a round trip.
   [D576 Repository layout after mega trends](../../docs/specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)
   for the models library and `importers.yaml`, and [D580 One folder per entity](../../docs/specs/06-decisions/technical/d580-one-folder-per-entity.md).
 - [D406 Back end](../../docs/specs/06-decisions/technical/d406-back-end.md) and the [API](../../docs/technical/interfaces/api.md) design page.
+- [D591 Every identifier is typed with its opaque id](../../docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md) and [BR-F25-17 Declined requests stay public as votes](../../docs/specs/02-functional/f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md).
 - [REQ-T05-03 Problem JSON](../../docs/specs/03-technical/t05-api-and-webhooks/requirements/req-t05-03-problem-json.md).
 
 <p align="center"><sub>Part of <a href="../../README.md">SimpleERP</a>, the open-source, self-hosted, AI-native ERP · AGPL-3.0</sub></p>

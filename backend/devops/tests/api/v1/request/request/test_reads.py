@@ -215,3 +215,9 @@ class TestRequestsReads:
     async def test_the_requests_routes_are_read_only(self, client: httpx.AsyncClient) -> None:
         for method in ("PUT", "PATCH", "DELETE"):
             assert (await client.request(method, f"{REQUESTS_PATH}/sub-0001")).status_code == 405
+
+    @pytest.mark.parametrize("reference", ["%20", "%20%20"])
+    async def test_a_blank_or_unusable_reference_is_a_404_problem(
+        self, client: httpx.AsyncClient, reference: str
+    ) -> None:
+        assert is_problem(await client.get(f"{REQUESTS_PATH}/{reference}"), 404)

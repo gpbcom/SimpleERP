@@ -7,6 +7,7 @@ import pytest
 from erp_devops.service.spend.cost import CostService
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_models.ids.record_id import RecordId
 from tests.service.spend.cost.helpers import a_costed_run
 
 
@@ -16,9 +17,9 @@ class TestCostService:
     ) -> None:
         await runs_repository.create(a_costed_run("run-1", 313, "triage-and-fix", "12.50", turns=7))
 
-        cost = await cost_service.run_cost("run-1")
+        cost = await cost_service.run_cost(RecordId(value="run-1"))
 
-        assert (cost.run_id, cost.request_id, cost.kind, cost.cost_eur, cost.turns) == (
+        assert (str(cost.run_id), cost.request_id, cost.kind, cost.cost_eur, cost.turns) == (
             "run-1",
             313,
             "triage-and-fix",

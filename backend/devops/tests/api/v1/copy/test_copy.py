@@ -96,6 +96,17 @@ class TestCopiesRouter:
         client.post("/v1/copies", json={"run_id": "run-2", "company_id": "C-laptop-health"})
         assert client.get("/v1/copies/run-2/mcp-config").status_code == 409
 
+    @pytest.mark.parametrize("run_id", ["%20", "%20%20"])
+    def test_a_blank_run_answers_404(self, client: TestClient, run_id: str) -> None:
+        assert client.get(f"/v1/copies/{run_id}").status_code == 404
+        assert client.get(f"/v1/copies/{run_id}/mcp-config").status_code == 404
+
+    def test_the_summary_holds_the_ids_as_plain_texts(self, client: TestClient) -> None:
+        client.post("/v1/copies", json={"run_id": "run-1", "company_id": "C-laptop-seeded"})
+        body = client.get("/v1/copies/run-1").json()
+        assert body["run_id"] == "run-1"
+        assert body["company_id"] == "C-laptop-seeded"
+
     def test_the_mcp_config_of_an_unknown_run_answers_404(self, client: TestClient) -> None:
         assert client.get("/v1/copies/run-unknown/mcp-config").status_code == 404
 

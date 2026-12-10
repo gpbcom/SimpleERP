@@ -97,8 +97,10 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         """
         match kind:
             case RequestKind.BUG:
+                self.logger.info("The request is a bug, labelled as a user reported bug.")
                 return UserTicketLabel.USER_REPORTED_BUG
             case RequestKind.FEATURE:
+                self.logger.info("The request is a feature, labelled as a user feature request.")
                 return UserTicketLabel.USER_FEATURE_REQUEST
 
     def _value_of(self, labels: List[str], prefix: str) -> Optional[str]:
@@ -194,6 +196,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start create of a USER ticket, which is not supported.")
         raise self._unsupported("create")
 
     async def get(self, key: int) -> Optional[UserTicketDetail]:
@@ -210,6 +213,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
             SEReadSourceNotAnsweringError: When GitHub does not answer.
             SEReadSourceRefusedError: When GitHub refuses the read.
         """
+        self.logger.info("Start reading the USER ticket %d.", key)
         try:
             issue = await self.user_tickets.read(key)
         except SEGithubError as error:
@@ -247,6 +251,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         Raises:
             SERequestIntakeRecordUnreadableError: When a stored record cannot be read.
         """
+        self.logger.info("Start building the draft of the next USER ticket.")
         for record in await self.requests.list(IntakeRecordQuery()):
             if record.filed or record.submission.security:
                 continue
@@ -275,6 +280,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start update of a USER ticket, which is not supported.")
         raise self._unsupported("update")
 
     async def delete(self, key: int) -> None:
@@ -286,6 +292,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         Raises:
             SEOperationNotSupportedError: Always.
         """
+        self.logger.info("Start delete of a USER ticket, which is not supported.")
         raise self._unsupported("delete")
 
     async def list(self, query: IssueFilter) -> ListPage:
@@ -304,6 +311,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
             SEReadSourceNotAnsweringError: When GitHub does not answer.
             SEReadSourceRefusedError: When GitHub refuses the read.
         """
+        self.logger.info("Start listing the USER tickets.")
         chosen = self._view_of(query.view)
         self._check_limit(query.limit)
         offset = self._offset_of(query.cursor)

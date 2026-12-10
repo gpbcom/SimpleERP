@@ -8,9 +8,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 # First-party imports
-from erp_devops.api.dependencies import get_logger, get_request_service
+from erp_devops.api.dependencies import get_logger, get_reference, get_request_service
 from erp_devops.service.exceptions import SEReadNotFoundError
 from erp_devops.service.request.request import RequestService
+from erp_models.ids.record_id import RecordId
 from erp_models.paging.list_page import ListPage
 from erp_models.schema.requests.request.intake.submission import IntakeSubmission
 from erp_models.schema.requests.request.request.filter import RequestFilter
@@ -47,8 +48,9 @@ async def submit(
         The endpoint holds no business rule: the service raises the failures, and the problem handlers the
         application factory registers answer them.
     """
-    logger.info("Received the intake request %s.", submission.submission_id)
+    logger.info("Start filing one request submission.")
     item = await service.create(submission)
+    logger.info("Filed one request submission.")
     return IntakeReceipt(reference=item.reference, status=item.status)
 
 
@@ -82,8 +84,8 @@ async def list_requests(
           event loop.
         - **A security report is answered as private, with no text and no issue** (BR-F25-12).
     """
+    logger.info("Start listing one page of requests.")
     filters = request.filters
-    logger.debug("Listing the requests with %d filters.", len(filters))
     page = await service.list(request)
     logger.info("Answered a page of requests with %d filters.", len(filters))
     return page
@@ -91,7 +93,7 @@ async def list_requests(
 
 @router.get("/{reference}", status_code=status.HTTP_200_OK, response_model=RequestItem)
 async def get_request(
-    reference: str,
+    reference: Annotated[RecordId, Depends(get_reference)],
     service: Annotated[RequestService, Depends(get_request_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> RequestItem:
@@ -100,7 +102,7 @@ async def get_request(
     \f
 
     Args:
-        reference (str): The reference of the intake receipt.
+        reference (RecordId): The reference of the intake receipt.
         service (RequestService): Reads the requests.
         logger (Logger): Logger instance.
 
@@ -115,9 +117,10 @@ async def get_request(
           event loop.
         - **A security report is answered as private, with no text and no issue** (BR-F25-12).
     """
+    logger.info("Start reading one request.")
     item = await service.get(reference)
     if item is None:
         logger.error("A request that does not exist was asked for.")
         raise SEReadNotFoundError("The request does not exist.")
-    logger.info("Answered the request %s.", reference)
+    logger.info("Answered one request.")
     return item
