@@ -17,7 +17,11 @@ A supplier's performance.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`purchasing.supplier_score`](../../../03-technical/data-model/tables/purchasing.md#purchasingsupplier_score).
+
+- **Refers to:**
+  [E-F7-01 Supplier record](../../../02-functional/f07-purchasing-and-stock/data/e-f07-01-supplier-record.md)
 
 ## Lifecycle
 

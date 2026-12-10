@@ -19,7 +19,10 @@ A floor plan and its tables.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.dining_table`](../../../03-technical/data-model/tables/pos.md#posdining_table).
+
+- **Referred to by:** [E-F10-12 Table booking](e-f10-12-table-booking.md),
+  [E-F10-21 Table QR code](e-f10-21-table-qr-code.md)
 
 ## Lifecycle
 

@@ -26,6 +26,8 @@ last used ([D522](../../../06-decisions/f03-assistant/d522-benchmark-gaps-f03-as
 
 ## Relations
 
+Its table is [`ai.addin_connection`](../../../03-technical/data-model/tables/ai.md#aiaddin_connection).
+
 ```mermaid
 erDiagram
   USER ||--o{ ADD_IN_CONNECTION : connects

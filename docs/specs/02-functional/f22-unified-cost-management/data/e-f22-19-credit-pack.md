@@ -30,6 +30,8 @@ monthly allowance and is never bought, while a pack is bought, drawn down and ex
 
 ## Relations
 
+Its table is [`billing.credit_pack`](../../../03-technical/data-model/tables/billing.md#billingcredit_pack).
+
 ```mermaid
 erDiagram
   CREDIT_PACK }o--|| PAID_PROVIDER : units_of

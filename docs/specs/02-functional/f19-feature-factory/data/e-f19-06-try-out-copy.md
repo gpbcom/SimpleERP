@@ -17,7 +17,9 @@ A copy of the company for trying.
 
 ## Relations
 
-As its use cases.
+Its table is [`platform.company_copy`](../../../03-technical/data-model/tables/platform.md#platformcompany_copy).
+
+It refers to no other entity.
 
 ## Lifecycle
 

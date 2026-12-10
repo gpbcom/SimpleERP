@@ -28,6 +28,8 @@ A lease of premises, a vehicle or equipment, with its payments and the way each 
 
 ## Relations
 
+Its table is [`accounting.lease`](../../../03-technical/data-model/tables/accounting.md#accountinglease).
+
 ```mermaid
 erDiagram
   LEASE }o--|| SUPPLIER : leased_from

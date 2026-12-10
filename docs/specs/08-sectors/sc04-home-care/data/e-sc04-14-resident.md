@@ -35,6 +35,8 @@ which wins over the earlier "required to be Admitted"
 
 ## Relations
 
+Its table is [`sc04.resident`](../../../03-technical/data-model/tables/sc04.md#sc04resident).
+
 ```mermaid
 erDiagram
   RESIDENT ||--|| CARE_RECIPIENT : is

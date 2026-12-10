@@ -30,6 +30,8 @@ the services and the deposit; it does not replace them
 
 ## Relations
 
+Its table is [`sc17.salon_booking`](../../../03-technical/data-model/tables/sc17.md#sc17salon_booking).
+
 ```mermaid
 erDiagram
   SALON_BOOKING }o--|| CUSTOMER : for

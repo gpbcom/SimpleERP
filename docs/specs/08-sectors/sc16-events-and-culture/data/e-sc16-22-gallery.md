@@ -29,6 +29,8 @@ the people shown have signed their releases.
 
 ## Relations
 
+Its table is [`sc16.gallery`](../../../03-technical/data-model/tables/sc16.md#sc16gallery).
+
 ```mermaid
 erDiagram
   GALLERY }o--|| CUSTOMER : "belongs to"

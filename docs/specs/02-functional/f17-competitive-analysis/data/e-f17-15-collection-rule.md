@@ -17,7 +17,10 @@ What may be read, how often, how long.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`competition.collection_rule`](../../../03-technical/data-model/tables/competition.md#competitioncollection_rule).
+
+- **Referred to by:** [E-F17-21 Ad record](e-f17-21-ad-record.md), [E-F17-22 Watched page](e-f17-22-watched-page.md)
 
 ## Lifecycle
 

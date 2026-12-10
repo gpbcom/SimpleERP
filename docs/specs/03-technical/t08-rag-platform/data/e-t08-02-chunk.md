@@ -19,7 +19,7 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+It has no table: vector store (chunks, vectors, text).
 
 ## Lifecycle
 

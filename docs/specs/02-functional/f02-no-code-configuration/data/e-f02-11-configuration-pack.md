@@ -21,6 +21,8 @@ A shareable bundle of configuration (D134, D135); sector packs are packs.
 
 ## Relations
 
+Its table is [`config.configuration_pack`](../../../03-technical/data-model/tables/config.md#configconfiguration_pack).
+
 A sector pack is a pack linked to a sector (08-sectors).
 
 ## Lifecycle

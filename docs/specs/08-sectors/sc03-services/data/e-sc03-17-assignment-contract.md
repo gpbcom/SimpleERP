@@ -33,6 +33,8 @@ here is the agency's employee, and it carries the staffing of a need
 
 ## Relations
 
+Its table is [`sc03.assignment_contract`](../../../03-technical/data-model/tables/sc03.md#sc03assignment_contract).
+
 ```mermaid
 erDiagram
   ASSIGNMENT_CONTRACT }o--|| EMPLOYEE : employs

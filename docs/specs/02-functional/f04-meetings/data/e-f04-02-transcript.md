@@ -20,6 +20,8 @@ What was said in a meeting, by whom and when.
 
 ## Relations
 
+Its table is [`meetings.transcript`](../../../03-technical/data-model/tables/meetings.md#meetingstranscript).
+
 Belongs to one [meeting](e-f04-01-meeting.md).
 
 ## Lifecycle

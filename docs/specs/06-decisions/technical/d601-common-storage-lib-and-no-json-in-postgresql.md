@@ -13,8 +13,8 @@
 - **Each package declares its own tables, engine and settings**: `devops` in its `storage/` layer, `erp_outbox` in its
   own. Each new service would do it again.
 - **Each repository converts its rows to models by hand.**
-- **The planned data model has 133 `jsonb` columns, in 116 tables**: 36 event payloads, 21 columns of custom fields and
-  76 others. The database can neither check nor index properly what they hold.
+- **The planned data model has 140 `jsonb` columns, in 123 tables**: the event payloads of 43 outbox tables (36
+  schemas, some of them in two databases), 21 columns of custom fields and 76 others. The database can neither check nor index properly what they hold.
 
 ## Options
 

@@ -18,7 +18,12 @@ A virtual or physical card.
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.company_card`](../../../03-technical/data-model/tables/accounting.md#accountingcompany_card).
+
+- **Refers to:** [E-F3-15 Agent](../../f03-assistant/data/e-f03-15-agent.md) (optional),
+  [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional)
+- **Lists it holds:** category
+- **Referred to by:** [E-F8-43 Trip](e-f08-43-trip.md)
 
 ## Lifecycle
 

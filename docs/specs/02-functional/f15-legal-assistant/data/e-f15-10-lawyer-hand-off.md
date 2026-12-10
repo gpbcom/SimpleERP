@@ -23,6 +23,8 @@ documents chosen by the asker.
 
 ## Relations
 
+Its table is [`legal.lawyer_handoff`](../../../03-technical/data-model/tables/legal.md#legallawyer_handoff).
+
 ```mermaid
 erDiagram
   LAWYER_HAND_OFF }o--|| CONVERSATION : from

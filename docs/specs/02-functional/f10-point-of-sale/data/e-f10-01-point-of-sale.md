@@ -21,7 +21,15 @@ A till or a group of tills with its settings.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.point_of_sale`](../../../03-technical/data-model/tables/pos.md#pospoint_of_sale).
+
+- **Refers to:** [E-F6-08 Sales price list](../../f06-customers-and-sales/data/e-f06-08-sales-price-list.md) (optional),
+  [E-F7-30 Item category](../../f07-purchasing-and-stock/data/e-f07-30-item-category.md) (optional)
+- **Lists it holds:** category, pricelist
+- **Referred to by:** [E-F10-03 Point of sale order](e-f10-03-point-of-sale-order.md),
+  [E-F10-21 Table QR code](e-f10-21-table-qr-code.md), [E-F10-22 Takeaway order](e-f10-22-takeaway-order.md),
+  [E-F10-02 Till session](e-f10-02-till-session.md),
+  [E-SC17-01 Cabin](../../../08-sectors/sc17-beauty-and-wellness/data/e-sc17-01-cabin.md)
 
 ## Lifecycle
 

@@ -28,6 +28,8 @@ One EDI message exchanged with a supplier: its type, direction, content and deli
 
 ## Relations
 
+Its table is [`purchasing.edi_message`](../../../03-technical/data-model/tables/purchasing.md#purchasingedi_message).
+
 ```mermaid
 erDiagram
   EDI_MESSAGE }o--|| SUPPLIER : exchanged_with

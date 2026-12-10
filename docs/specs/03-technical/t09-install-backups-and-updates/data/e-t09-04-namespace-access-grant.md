@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`platform.namespace_access_grant`](../../data-model/tables/platform.md#platformnamespace_access_grant).
+
+- **Refers to:** [E-T02-03 Service account](../../t02-identity-and-access/data/e-t02-03-service-account.md)
 
 ## Lifecycle
 

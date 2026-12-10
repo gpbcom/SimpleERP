@@ -18,7 +18,11 @@ A client filing due.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.filing`](../../../03-technical/data-model/tables/sc11.md#sc11filing).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
+- **Lists it holds:** evidence
 
 ## Lifecycle
 

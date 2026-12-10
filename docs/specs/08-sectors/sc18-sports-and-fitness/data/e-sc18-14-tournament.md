@@ -31,6 +31,8 @@ A tournament or an event of the club: its categories, dates, courts, entries, dr
 
 ## Relations
 
+Its table is [`sc18.tournament`](../../../03-technical/data-model/tables/sc18.md#sc18tournament).
+
 ```mermaid
 erDiagram
   TOURNAMENT ||--o{ COURT_BOOKING : plays on

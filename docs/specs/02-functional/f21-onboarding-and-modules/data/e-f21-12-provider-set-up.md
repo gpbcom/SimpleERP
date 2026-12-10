@@ -17,7 +17,12 @@ An IT provider's reusable set-up.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`onboarding.provider_setup`](../../../03-technical/data-model/tables/onboarding.md#onboardingprovider_setup).
+
+- **Refers to:** [E-F21-03 Set-up template](e-f21-03-set-up-template.md),
+  [E-F1-01 Company](../../f01-administration/data/e-f01-01-company.md) (optional)
+- **Lists it holds:** client
 
 ## Lifecycle
 

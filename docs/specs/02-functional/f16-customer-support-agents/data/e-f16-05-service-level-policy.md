@@ -21,6 +21,9 @@ The targets of a priority: first response and resolution, counted in business ho
 
 ## Relations
 
+Its table is
+[`support.service_level_policy`](../../../03-technical/data-model/tables/support.md#supportservice_level_policy).
+
 ```mermaid
 erDiagram
   SERVICE_LEVEL_POLICY ||--o{ CUSTOMER_REQUEST : times

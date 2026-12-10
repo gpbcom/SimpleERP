@@ -29,6 +29,8 @@ deadline and the meaning of silence.
 
 ## Relations
 
+Its table is [`sc20.citizen_request`](../../../03-technical/data-model/tables/sc20.md#sc20citizen_request).
+
 ```mermaid
 erDiagram
   CITIZEN_REQUEST }o--|| CITIZEN : is sent by

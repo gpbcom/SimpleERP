@@ -30,6 +30,8 @@ it brings are the association's gifts ([E-SC08-04 Gift](e-sc08-04-gift.md)).
 
 ## Relations
 
+Its table is [`sc08.fundraising_page`](../../../03-technical/data-model/tables/sc08.md#sc08fundraising_page).
+
 ```mermaid
 erDiagram
   FUNDRAISING_PAGE }o--|| CAMPAIGN : "belongs to"

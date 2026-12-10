@@ -31,6 +31,8 @@ adds what is particular to a class (the coach, the level, the capacity and the m
 
 ## Relations
 
+Its table is [`sc18.class_session`](../../../03-technical/data-model/tables/sc18.md#sc18class_session).
+
 ```mermaid
 erDiagram
   SPORTS_CLASS ||--o{ CLASS_BOOKING : "receives"

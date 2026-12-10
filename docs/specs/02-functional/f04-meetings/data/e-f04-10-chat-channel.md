@@ -19,7 +19,10 @@ A channel or direct conversation.
 
 ## Relations
 
-As its use cases.
+Its table is [`meetings.chat_channel`](../../../03-technical/data-model/tables/meetings.md#meetingschat_channel).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md) (optional)
+- **Lists it holds:** member
 
 ## Lifecycle
 

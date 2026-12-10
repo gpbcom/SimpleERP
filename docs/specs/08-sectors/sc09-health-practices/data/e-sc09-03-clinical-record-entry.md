@@ -18,7 +18,10 @@ A consultation or document.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.clinical_record_entry`](../../../03-technical/data-model/tables/sc09.md#sc09clinical_record_entry).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-SC09-02 Patient](e-sc09-02-patient.md)
 
 ## Lifecycle
 

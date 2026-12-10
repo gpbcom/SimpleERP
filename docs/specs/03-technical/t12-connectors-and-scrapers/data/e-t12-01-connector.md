@@ -23,7 +23,20 @@ A connection to one outside system (REQ-T12-01, REQ-T12-04).
 
 ## Relations
 
-See T12's architecture.
+Its table is [`connectors.connector`](../../data-model/tables/connectors.md#connectorsconnector).
+
+- **Refers to:**
+  [E-F24-11 Connector category](../../../02-functional/f24-integrations-hub/data/e-f24-11-connector-category.md)
+- **Referred to by:**
+  [E-F22-06 Cost budget](../../../02-functional/f22-unified-cost-management/data/e-f22-06-cost-budget.md),
+  [E-F24-15 Connector catalogue review](../../../02-functional/f24-integrations-hub/data/e-f24-15-connector-catalogue-review.md),
+  [E-F24-10 Connector incident](../../../02-functional/f24-integrations-hub/data/e-f24-10-connector-incident.md),
+  [E-F24-16 Connector request](../../../02-functional/f24-integrations-hub/data/e-f24-16-connector-request.md),
+  [E-T12-02 Credential](e-t12-02-credential.md), [E-T12-03 Generated connector](e-t12-03-generated-connector.md),
+  [E-F24-12 Integration icon](../../../02-functional/f24-integrations-hub/data/e-f24-12-integration-icon.md),
+  [E-F24-02 Tool connection](../../../02-functional/f24-integrations-hub/data/e-f24-02-tool-connection.md),
+  [E-SC02-12 Footfall count](../../../08-sectors/sc02-retail/data/e-sc02-12-footfall-count.md),
+  [E-F11-13 Channel listing](../../../02-functional/f11-online-shop/data/e-f11-13-channel-listing.md)
 
 The same item as [E-F24-01 Connector](../../../02-functional/f24-integrations-hub/data/e-f24-01-connector.md)
 ([D516](../../../06-decisions/foundations/d516-naming-rules-and-the-seven-classes-of-names.md), rule 4).

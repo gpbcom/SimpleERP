@@ -28,6 +28,8 @@ cancellation ([D534](../../../06-decisions/f15-legal-assistant/d534-benchmark-ga
 
 ## Relations
 
+Its table is [`legal.shareholding`](../../../03-technical/data-model/tables/legal.md#legalshareholding).
+
 ```mermaid
 erDiagram
   SHAREHOLDING }o--|| CORPORATE_DECISION : authorised_by

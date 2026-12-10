@@ -18,13 +18,20 @@ The agreement with the client.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.engagement_letter`](../../../03-technical/data-model/tables/sc11.md#sc11engagement_letter).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-SC11-05 Matter](e-sc11-05-matter.md)
+- **Lists it holds:** fee
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-SC11-03
+  [*] --> Draft : UC-SC11-03
+  Draft --> Sent : UC-SC11-03
+  Sent --> Signed : the client signs before work, UC-SC11-03
 ```
 
 ## Indexes and search

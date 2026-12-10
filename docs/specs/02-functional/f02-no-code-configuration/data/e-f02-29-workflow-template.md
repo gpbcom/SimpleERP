@@ -29,6 +29,8 @@ starts, [S-F2-09 Workflow designer](../screens/04-design-a-visual-workflow/s-f02
 
 ## Relations
 
+Its table is [`config.workflow_template`](../../../03-technical/data-model/tables/config.md#configworkflow_template).
+
 Starts new [workflows](e-f02-09-workflow.md), which take its trigger and blocks; the account rights are chosen on each
 workflow (BR-F2-12).
 

@@ -19,7 +19,12 @@ A project's own design.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.engineered_design`](../../../03-technical/data-model/tables/sc05.md#sc05engineered_design).
+
+- **Refers to:**
+  [E-F12-01 Bill of materials](../../../02-functional/f12-manufacturing/data/e-f12-01-bill-of-materials.md),
+  [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
 
 ## Lifecycle
 

@@ -38,6 +38,8 @@ whose rows also name processing that is not an AI use; the assessment of each AI
 
 ## Relations
 
+Its table is [`legal.impact_assessment`](../../../03-technical/data-model/tables/legal.md#legalimpact_assessment).
+
 ```mermaid
 erDiagram
   AI_USE ||--o| DATA_PROTECTION_IMPACT_ASSESSMENT : assessed_by

@@ -20,6 +20,9 @@ A product's digital passport with its fields and sources.
 
 ## Relations
 
+Its table is
+[`manufacturing.product_passport`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingproduct_passport).
+
 Reads the Compliance file (E-F12-14), the BOM and energy.
 
 ## Lifecycle

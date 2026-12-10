@@ -17,7 +17,9 @@ An import and its customs data.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc15.import_file`](../../../03-technical/data-model/tables/sc15.md#sc15import_file).
+
+It refers to no other entity.
 
 ## Lifecycle
 

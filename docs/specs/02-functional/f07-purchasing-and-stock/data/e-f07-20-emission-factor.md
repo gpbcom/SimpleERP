@@ -20,6 +20,9 @@ A factor turning spend or quantity into emissions, or a supplier's own figure.
 
 ## Relations
 
+Its table is
+[`accounting.emission_factor`](../../../03-technical/data-model/tables/accounting.md#accountingemission_factor).
+
 Applied to Supplier invoice lines.
 
 ## Lifecycle

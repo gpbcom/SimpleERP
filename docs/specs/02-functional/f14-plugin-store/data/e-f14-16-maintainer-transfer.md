@@ -21,6 +21,8 @@ The move of a plugin from its publisher to a new one, with the review and each i
 
 ## Relations
 
+Its table is [`store.maintainer_transfer`](../../../03-technical/data-model/tables/store.md#storemaintainer_transfer).
+
 ```mermaid
 erDiagram
   LISTING ||--o{ MAINTAINER_TRANSFER : moves_by

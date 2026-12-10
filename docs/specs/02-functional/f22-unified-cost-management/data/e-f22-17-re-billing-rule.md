@@ -20,6 +20,8 @@ How an IT provider re-bills one client's platform costs.
 
 ## Relations
 
+Its table is [`billing.rebilling_rule`](../../../03-technical/data-model/tables/billing.md#billingrebilling_rule).
+
 ```mermaid
 erDiagram
   RE_BILLING_RULE ||--o{ CLIENT_USAGE_STATEMENT : applied_in

@@ -18,7 +18,10 @@ A treatment and its withdrawal.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.veterinary_treatment`](../../../03-technical/data-model/tables/sc13.md#sc13veterinary_treatment).
+
+- **Refers to:** [E-SC13-05 Animal](e-sc13-05-animal.md),
+  [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
 
 ## Lifecycle
 

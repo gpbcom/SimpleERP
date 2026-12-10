@@ -27,6 +27,8 @@ The valuation of one period's count under the periodic method: the quantities, t
 
 ## Relations
 
+Its table is [`stock.periodic_count`](../../../03-technical/data-model/tables/stock.md#stockperiodic_count).
+
 ```mermaid
 erDiagram
   PERIODIC_COUNT }o--|| FISCAL_PERIOD : values

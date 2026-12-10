@@ -18,7 +18,9 @@ A training course.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.course`](../../../03-technical/data-model/tables/sc12.md#sc12course).
+
+- **Referred to by:** [E-SC12-02 Course session](e-sc12-02-course-session.md)
 
 ## Lifecycle
 

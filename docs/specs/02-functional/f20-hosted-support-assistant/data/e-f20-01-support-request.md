@@ -17,13 +17,26 @@ A customer's problem.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.support_request`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantsupport_request).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md),
+  [E-F20-12 Hosted offer](e-f20-12-support-plan.md)
+- **Referred to by:** [E-F20-20 Access grant](e-f20-20-access-grant.md),
+  [E-F20-05 Cluster reading](e-f20-05-cluster-reading.md),
+  [E-F20-18 Support conversation export](e-f20-18-support-conversation-export.md),
+  [E-F20-04 Diagnosis](e-f20-04-diagnosis.md), [E-F20-19 Engineer call](e-f20-19-engineer-call.md),
+  [E-F20-06 Fix proposal](e-f20-06-fix-proposal.md), [E-F20-10 Rating](e-f20-10-rating.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-F20-09
+  state "Waiting for you" as WaitingForYou
+  [*] --> Open : UC-F20-01
+  Open --> WaitingForYou : a question or an approval is asked, UC-F20-02
+  WaitingForYou --> Open : the customer answers, UC-F20-02
+  Open --> Fixed : the fix is checked, UC-F20-07
 ```
 
 ## Indexes and search

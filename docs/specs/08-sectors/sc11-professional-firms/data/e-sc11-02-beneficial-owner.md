@@ -17,7 +17,9 @@ A person behind a client.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.beneficial_owner`](../../../03-technical/data-model/tables/sc11.md#sc11beneficial_owner).
+
+- **Refers to:** [E-SC11-01 Client identity](e-sc11-01-client-identity.md)
 
 ## Lifecycle
 

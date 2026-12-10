@@ -20,6 +20,8 @@ An agreed schedule to pay a balance.
 
 ## Relations
 
+Its table is [`sales.instalment_plan`](../../../03-technical/data-model/tables/sales.md#salesinstalment_plan).
+
 Covers Invoices; payments are matched to instalments.
 
 ## Lifecycle

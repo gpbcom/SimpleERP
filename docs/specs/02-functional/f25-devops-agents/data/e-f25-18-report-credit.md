@@ -28,6 +28,9 @@ feature promoted to others, while this one rewards a confirmed report.
 
 ## Relations
 
+Its table is `devops.report_credit`, which the ticket that builds it adds to
+[the DevOps database](../../../03-technical/data-model/devops-database.md).
+
 ```mermaid
 erDiagram
   REPORT_CREDIT }o--|| USER_TICKET : earned_by

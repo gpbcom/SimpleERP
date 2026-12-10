@@ -18,7 +18,10 @@ What a configurator allows.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.configuration_rule`](../../../03-technical/data-model/tables/sc05.md#sc05configuration_rule).
+
+- **Refers to:** [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md)
+- **Lists it holds:** constraint, option
 
 ## Lifecycle
 

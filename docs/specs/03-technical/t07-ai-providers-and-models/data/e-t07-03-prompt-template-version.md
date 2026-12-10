@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`ai.prompt_template_version`](../../data-model/tables/ai.md#aiprompt_template_version).
+
+It refers to no other entity.
 
 ## Lifecycle
 

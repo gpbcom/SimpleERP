@@ -29,6 +29,8 @@ own life.
 
 ## Relations
 
+Its table is [`sc03.certificate`](../../../03-technical/data-model/tables/sc03.md#sc03certificate).
+
 ```mermaid
 erDiagram
   CERTIFICATE }o--|| CUSTOMER_RECORD : "issued to"

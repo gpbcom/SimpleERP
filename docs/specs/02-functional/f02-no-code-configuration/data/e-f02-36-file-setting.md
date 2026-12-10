@@ -27,6 +27,8 @@ link are not settings of the company. The storage used is not stored: it is the 
 
 ## Relations
 
+Its table is [`config.file_setting`](../../../03-technical/data-model/tables/config.md#configfile_setting).
+
 One per company ([E-F1-01 Company](../../f01-administration/data/e-f01-01-company.md)); it gives the limits that every
 [E-F2-13 Document](e-f02-13-document.md) is checked against.
 

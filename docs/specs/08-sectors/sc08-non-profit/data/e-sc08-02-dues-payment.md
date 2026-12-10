@@ -18,7 +18,9 @@ Dues for a period.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.dues_payment`](../../../03-technical/data-model/tables/sc08.md#sc08dues_payment).
+
+- **Refers to:** [E-SC08-01 Member](e-sc08-01-member.md)
 
 ## Lifecycle
 

@@ -27,6 +27,8 @@ the membership it checks is [E-SC18-01 Club membership](e-sc18-01-club-membershi
 
 ## Relations
 
+Its table is [`sc18.access_event`](../../../03-technical/data-model/tables/sc18.md#sc18access_event).
+
 ```mermaid
 erDiagram
   ACCESS_EVENT }o--|| CLUB_MEMBERSHIP : checks

@@ -22,6 +22,9 @@ A proposed change that would lower costs, with its expected and measured saving.
 
 ## Relations
 
+Its table is
+[`billing.savings_recommendation`](../../../03-technical/data-model/tables/billing.md#billingsavings_recommendation).
+
 ```mermaid
 erDiagram
   SAVINGS_RECOMMENDATION }o--|| BUDGET : affects

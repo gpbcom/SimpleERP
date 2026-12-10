@@ -25,6 +25,8 @@ One budgeted job in a department: its cost, start date and whether it is open or
 
 ## Relations
 
+Its table is [`hr.budgeted_position`](../../../03-technical/data-model/tables/hr.md#hrbudgeted_position).
+
 ```mermaid
 erDiagram
   DEPARTMENT ||--o{ POSITION : "has"

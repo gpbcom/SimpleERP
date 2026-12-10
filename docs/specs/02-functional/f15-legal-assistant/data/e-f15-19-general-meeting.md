@@ -27,6 +27,8 @@ A shareholders' general meeting: its convocation, its quorum, its resolutions an
 
 ## Relations
 
+Its table is [`legal.general_meeting`](../../../03-technical/data-model/tables/legal.md#legalgeneral_meeting).
+
 ```mermaid
 erDiagram
   GENERAL_MEETING ||--o{ CORPORATE_DECISION : produces

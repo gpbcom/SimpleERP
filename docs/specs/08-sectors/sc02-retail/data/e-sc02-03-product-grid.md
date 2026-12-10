@@ -19,7 +19,9 @@ Sizes and colours of a product.
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.item_variant`](../../../03-technical/data-model/tables/stock.md#stockitem_variant).
+
+It refers to no other entity.
 
 ## Lifecycle
 

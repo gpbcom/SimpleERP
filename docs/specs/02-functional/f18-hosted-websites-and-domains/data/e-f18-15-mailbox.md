@@ -21,6 +21,8 @@ A mailbox or a shared address on the company's domain.
 
 ## Relations
 
+Its table is [`websites.mailbox`](../../../03-technical/data-model/tables/websites.md#websitesmailbox).
+
 ```mermaid
 erDiagram
   USER ||--o{ MAILBOX : owns

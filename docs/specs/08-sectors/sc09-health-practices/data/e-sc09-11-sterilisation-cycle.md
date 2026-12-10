@@ -18,7 +18,10 @@ A cycle and its instruments.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.sterilisation_cycle`](../../../03-technical/data-model/tables/sc09.md#sc09sterilisation_cycle).
+
+- **Refers to:** [E-SC09-02 Patient](e-sc09-02-patient.md) (optional)
+- **Lists it holds:** instrument, patient
 
 ## Lifecycle
 

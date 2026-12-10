@@ -28,6 +28,8 @@ that no entity page describes ([stock service](../../../03-technical/data-model/
 
 ## Relations
 
+Its table is [`stock.stock_move`](../../../03-technical/data-model/tables/stock.md#stockstock_move).
+
 ```mermaid
 erDiagram
   STOCK_MOVE }o--|| TRANSFER : made_by

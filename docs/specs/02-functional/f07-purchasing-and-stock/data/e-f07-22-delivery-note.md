@@ -41,6 +41,8 @@ and the delivery date a warranty starts from
 
 ## Relations
 
+Its table is [`stock.delivery_note`](../../../03-technical/data-model/tables/stock.md#stockdelivery_note).
+
 ```mermaid
 erDiagram
   DELIVERY_NOTE }o--o| SUPPLIER_RECORD : from
@@ -67,7 +69,8 @@ erDiagram
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-F7-03
+  [*] --> Expected : the delivery is announced, UC-F7-03
+  Expected --> Active : the goods are received and the note no longer changes, UC-F7-03
 ```
 
 ## Indexes and search

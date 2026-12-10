@@ -18,13 +18,18 @@ Final pay and documents.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`payroll.end_of_contract_file`](../../../03-technical/data-model/tables/payroll.md#payrollend_of_contract_file).
+
+- **Refers to:** [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md)
+- **Lists it holds:** document
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : BR-F13-11
+  [*] --> Draft : the end of the contract is prepared, BR-F13-11
+  Draft --> Active : the documents are ready on the last day, BR-F13-11
 ```
 
 ## Indexes and search

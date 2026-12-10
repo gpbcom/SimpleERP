@@ -26,6 +26,8 @@ assumptions, and its range
 
 ## Relations
 
+Its table is [`simulation.valuation`](../../../03-technical/data-model/tables/simulation.md#simulationvaluation).
+
 ```mermaid
 erDiagram
   VALUATION }o--o| FORECAST_VERSION : based_on

@@ -17,7 +17,9 @@ Inputs ranked by effect.
 
 ## Relations
 
-As its use cases.
+Its table is [`simulation.sensitivity`](../../../03-technical/data-model/tables/simulation.md#simulationsensitivity).
+
+- **Refers to:** [E-F2-05 Record type](../../f02-no-code-configuration/data/e-f02-05-record-type.md)
 
 ## Lifecycle
 

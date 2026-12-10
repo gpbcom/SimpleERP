@@ -20,7 +20,10 @@ A VAT or other tax return.
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.tax_return`](../../../03-technical/data-model/tables/accounting.md#accountingtax_return).
+
+- **Referred to by:** [E-F8-21 Corporate tax computation](e-f08-21-corporate-tax-computation.md),
+  [E-SC05-15 Bonded stock](../../../08-sectors/sc05-manufacturing/data/e-sc05-15-bonded-stock.md)
 
 ## Lifecycle
 

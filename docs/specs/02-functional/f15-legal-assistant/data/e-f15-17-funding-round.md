@@ -27,6 +27,8 @@ A fundraising round simulated before it happens: its terms, its scenarios and th
 
 ## Relations
 
+Its table is [`legal.funding_round`](../../../03-technical/data-model/tables/legal.md#legalfunding_round).
+
 ```mermaid
 erDiagram
   FUNDING_ROUND }o--|| COMPANY : of

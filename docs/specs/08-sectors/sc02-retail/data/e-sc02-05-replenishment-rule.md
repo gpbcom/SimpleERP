@@ -18,7 +18,11 @@ Min and max of a product in a store.
 
 ## Relations
 
-As its use cases.
+Its table is [`stock.reordering_rule`](../../../03-technical/data-model/tables/stock.md#stockreordering_rule).
+
+- **Refers to:** [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F7-07 Location](../../../02-functional/f07-purchasing-and-stock/data/e-f07-07-location.md)
+- **Referred to by:** [E-F12-31 Kanban card](../../../02-functional/f12-manufacturing/data/e-f12-31-kanban-card.md)
 
 ## Lifecycle
 

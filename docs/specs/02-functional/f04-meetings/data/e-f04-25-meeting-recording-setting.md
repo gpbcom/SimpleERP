@@ -48,6 +48,9 @@ list [S-F4-L25](../screens/00-lists/s-f04-l25-meeting-recording-settings.md).
 
 ## Relations
 
+Its table is
+[`meetings.recording_setting`](../../../03-technical/data-model/tables/meetings.md#meetingsrecording_setting).
+
 Applies to the company, a [team](../../f03-assistant/data/e-f03-23-team.md) or a
 [user](../../f01-administration/data/e-f01-03-user.md), whose own default shows in My connections
 ([S-F3-06](../../f03-assistant/screens/06-use-an-outside-tool/s-f03-06-my-connections.md)); read by every

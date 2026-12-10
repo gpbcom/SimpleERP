@@ -36,6 +36,8 @@ shows.
 
 ## Relations
 
+Its table is [`legal.corporate_filing`](../../../03-technical/data-model/tables/legal.md#legalcorporate_filing).
+
 ```mermaid
 erDiagram
   COMPLIANCE_DUTY ||--o| CORPORATE_FILING : met_by

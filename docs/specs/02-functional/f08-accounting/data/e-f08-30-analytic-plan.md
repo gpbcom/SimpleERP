@@ -32,6 +32,9 @@ office), budgeted per plan and account ([FL-F8-04](../flows/fl-f08-04-tax-assets
 
 ## Relations
 
+Its table is
+[`accounting.analytic_plan`](../../../03-technical/data-model/tables/accounting.md#accountinganalytic_plan).
+
 ```mermaid
 erDiagram
   ANALYTIC_PLAN ||--o{ ACCOUNTING_BUDGET : budgeted_by

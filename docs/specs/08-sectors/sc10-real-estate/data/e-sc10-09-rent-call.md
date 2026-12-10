@@ -18,7 +18,9 @@ A monthly call and its payment.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.rent_call`](../../../03-technical/data-model/tables/sc10.md#sc10rent_call).
+
+- **Refers to:** [E-SC10-07 Lease](e-sc10-07-lease.md)
 
 ## Lifecycle
 

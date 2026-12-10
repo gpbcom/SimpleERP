@@ -20,7 +20,14 @@ A line of a bank statement.
 
 ## Relations
 
-As its use cases.
+Its table is [`accounting.bank_line`](../../../03-technical/data-model/tables/accounting.md#accountingbank_line).
+
+- **Refers to:** [E-F8-44 Bank account](e-f08-44-bank-account.md)
+- **Referred to by:** [E-F8-31 Closing checklist](e-f08-31-closing-checklist.md),
+  [E-F8-35 Remittance slip](e-f08-35-remittance-slip.md),
+  [E-F10-18 Card settlement](../../f10-point-of-sale/data/e-f10-18-card-settlement.md),
+  [E-F10-17 Cash movement](../../f10-point-of-sale/data/e-f10-17-cash-movement.md),
+  [E-F6-06 Customer payment](../../f06-customers-and-sales/data/e-f06-06-customer-payment.md)
 
 ## Lifecycle
 

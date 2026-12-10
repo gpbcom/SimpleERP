@@ -42,4 +42,4 @@ The columns are those of [Tables by service](../services/README.md#how-to-read-a
 
 ---
 
-⬅️ [Tables by service](../services/README.md) · ⬆️ [Up](../README.md)
+⬅️ [Tables by service](../services/README.md) · ⬆️ [Up](../README.md) · ➡️ [The tables, schema by schema](../tables/README.md)

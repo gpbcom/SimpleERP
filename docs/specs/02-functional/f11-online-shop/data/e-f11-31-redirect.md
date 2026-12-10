@@ -24,6 +24,8 @@ absorbs E-F18-14, so that a self-hosted company replacing its site has the same 
 
 ## Relations
 
+Its table is [`shop.redirect`](../../../03-technical/data-model/tables/shop.md#shopredirect).
+
 ```mermaid
 erDiagram
   WEBSITE ||--o{ REDIRECT : answers

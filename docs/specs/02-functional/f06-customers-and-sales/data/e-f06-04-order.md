@@ -37,6 +37,8 @@ An accepted quote to deliver or carry out.
 
 ## Relations
 
+Its table is [`sales.sales_order`](../../../03-technical/data-model/tables/sales.md#salessales_order).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD ||--o{ ORDER : places

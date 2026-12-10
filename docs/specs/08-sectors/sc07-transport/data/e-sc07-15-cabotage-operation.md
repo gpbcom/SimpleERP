@@ -18,7 +18,9 @@ A domestic job abroad after an international trip.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.cabotage_operation`](../../../03-technical/data-model/tables/sc07.md#sc07cabotage_operation).
+
+- **Refers to:** [E-SC07-02 Trip](e-sc07-02-trip.md)
 
 ## Lifecycle
 

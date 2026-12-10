@@ -20,6 +20,9 @@ A year's annual accounts with their approval and filing.
 
 ## Relations
 
+Its table is
+[`accounting.annual_accounts`](../../../03-technical/data-model/tables/accounting.md#accountingannual_accounts).
+
 One per Fiscal period (E-F8-10).
 
 ## Lifecycle

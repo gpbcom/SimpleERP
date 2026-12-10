@@ -17,7 +17,10 @@ An accounting entry of payroll.
 
 ## Relations
 
-As its use cases.
+Its table is [`payroll.payroll_entry`](../../../03-technical/data-model/tables/payroll.md#payrollpayroll_entry).
+
+- **Refers to:** [E-F8-01 Account](../../f08-accounting/data/e-f08-01-account.md),
+  [E-F13-06 Pay run](e-f13-06-pay-run.md)
 
 ## Lifecycle
 

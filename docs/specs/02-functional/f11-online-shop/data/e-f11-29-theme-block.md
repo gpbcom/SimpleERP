@@ -24,6 +24,8 @@ its website's active theme ([BR-F11-30](../business-rules/br-f11-30-a-page-uses-
 
 ## Relations
 
+Its table is [`shop.theme_block`](../../../03-technical/data-model/tables/shop.md#shoptheme_block).
+
 ```mermaid
 erDiagram
   THEME ||--o{ THEME_BLOCK : offers

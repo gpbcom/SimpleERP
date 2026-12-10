@@ -17,7 +17,10 @@ A connected component of an office suite.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`integrations.suite_component`](../../../03-technical/data-model/tables/integrations.md#integrationssuite_component).
+
+- **Refers to:** [E-F24-02 Tool connection](e-f24-02-tool-connection.md)
 
 ## Lifecycle
 

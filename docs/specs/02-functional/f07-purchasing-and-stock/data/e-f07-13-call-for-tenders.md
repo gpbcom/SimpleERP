@@ -19,7 +19,14 @@ Alternative quotes compared.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`purchasing.call_for_tenders`](../../../03-technical/data-model/tables/purchasing.md#purchasingcall_for_tenders).
+
+- **Refers to:** [E-F7-02 Purchase request](e-f07-02-purchase-request.md),
+  [E-F7-01 Supplier record](e-f07-01-supplier-record.md) (optional)
+- **Lists it holds:** answer
+- **Referred to by:**
+  [`purchasing.call_for_tenders_answer_line`](../../../03-technical/data-model/tables/purchasing.md#purchasingcall_for_tenders_answer_line)
 
 ## Lifecycle
 

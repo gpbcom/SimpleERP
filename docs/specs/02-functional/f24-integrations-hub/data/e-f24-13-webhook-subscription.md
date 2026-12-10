@@ -22,6 +22,9 @@ An outside endpoint that receives SimpleERP events, signed with a secret.
 
 ## Relations
 
+Its table is
+[`gateway.webhook_subscription`](../../../03-technical/data-model/tables/gateway.md#gatewaywebhook_subscription).
+
 ```mermaid
 erDiagram
   CONNECTION ||--o{ WEBHOOK_SUBSCRIPTION : sends

@@ -19,6 +19,9 @@ An eco-organisation's scale per material or category, and items' packaging.
 
 ## Relations
 
+Its table is
+[`stock.eco_contribution_scale`](../../../03-technical/data-model/tables/stock.md#stockeco_contribution_scale).
+
 Applied to Items with their packaging weights.
 
 ## Lifecycle

@@ -19,7 +19,10 @@ The built-in inbox or an outside helpdesk.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support.helpdesk_connection`](../../../03-technical/data-model/tables/support.md#supporthelpdesk_connection).
+
+It refers to no other entity.
 
 ## Lifecycle
 

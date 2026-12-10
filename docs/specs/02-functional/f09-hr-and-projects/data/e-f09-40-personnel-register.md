@@ -31,6 +31,8 @@ establishment, kept continuously in hiring order and never split by year (settle
 
 ## Relations
 
+Its table is [`hr.personnel_register`](../../../03-technical/data-model/tables/hr.md#hrpersonnel_register).
+
 ```mermaid
 erDiagram
   COMPANY_SITE ||--o{ PERSONNEL_REGISTER : "keeps"

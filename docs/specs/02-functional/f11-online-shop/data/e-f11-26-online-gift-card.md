@@ -29,6 +29,8 @@ tills; the balance is the same value.
 
 ## Relations
 
+Its table is [`shop.online_gift_card`](../../../03-technical/data-model/tables/shop.md#shoponline_gift_card).
+
 ```mermaid
 erDiagram
   GIFT_CARD }o--|| CUSTOMER_ACCOUNT : "was bought by"

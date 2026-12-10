@@ -19,6 +19,8 @@ A user's own folder of conversations (D180).
 
 ## Relations
 
+Its table is [`ai.conversation_folder`](../../../03-technical/data-model/tables/ai.md#aiconversation_folder).
+
 Holds [conversations](e-f03-01-conversation.md) of its owner.
 
 ## Lifecycle

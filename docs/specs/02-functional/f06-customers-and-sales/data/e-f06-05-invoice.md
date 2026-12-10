@@ -46,6 +46,8 @@ status is the platform's answer, and the two never mix.
 
 ## Relations
 
+Its table is [`sales.invoice`](../../../03-technical/data-model/tables/sales.md#salesinvoice).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD ||--o{ INVOICE : is_invoiced

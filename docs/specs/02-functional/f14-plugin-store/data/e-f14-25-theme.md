@@ -27,6 +27,8 @@ A website theme: its tokens, its price, its accessibility result and its state i
 
 ## Relations
 
+Its table is [`store.theme`](../../../03-technical/data-model/tables/store.md#storetheme).
+
 ```mermaid
 erDiagram
   THEME }o--|| STORE_LISTING : is

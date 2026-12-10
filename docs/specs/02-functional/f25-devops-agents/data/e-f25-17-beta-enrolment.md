@@ -28,6 +28,9 @@ serve a feature being sold or an extension being tested; an enrolment serves a p
 
 ## Relations
 
+Its table is `devops.beta_enrolment`, which the ticket that builds it adds to
+[the DevOps database](../../../03-technical/data-model/devops-database.md).
+
 ```mermaid
 erDiagram
   BETA_ENROLMENT }o--|| COMPANY : of

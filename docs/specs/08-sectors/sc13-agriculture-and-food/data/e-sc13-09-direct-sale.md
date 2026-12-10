@@ -17,7 +17,9 @@ A sale at the farm or market.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.direct_sale`](../../../03-technical/data-model/tables/sc13.md#sc13direct_sale).
+
+- **Refers to:** [E-F7-10 Lot or serial](../../../02-functional/f07-purchasing-and-stock/data/e-f07-10-lot-or-serial.md)
 
 ## Lifecycle
 

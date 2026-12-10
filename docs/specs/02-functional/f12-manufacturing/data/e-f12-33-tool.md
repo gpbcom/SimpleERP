@@ -26,6 +26,8 @@ A tool, mould, die or fixture with its life limit, count and services
 
 ## Relations
 
+Its table is [`manufacturing.tool`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingtool).
+
 ```mermaid
 erDiagram
   TOOL }o--o| WORK_CENTRE : "is mounted on"

@@ -37,6 +37,8 @@ employer cost and the net are what [S-F13-16 Simulations](../screens/04-events/s
 
 ## Relations
 
+Its table is [`payroll.pay_simulation`](../../../03-technical/data-model/tables/payroll.md#payrollpay_simulation).
+
 ```mermaid
 erDiagram
   PAY_SIMULATION }o--o{ PAY_SIMULATION : compared_with

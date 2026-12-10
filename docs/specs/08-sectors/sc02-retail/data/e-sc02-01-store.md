@@ -20,7 +20,25 @@ A shop of the company.
 
 ## Relations
 
-As its use cases.
+Its table is [`platform.company_site`](../../../03-technical/data-model/tables/platform.md#platformcompany_site).
+
+- **Refers to:** [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md)
+  (optional), [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
+- **Lists it holds:** opening hour
+- **Referred to by:**
+  [E-F9-34 Attendance kiosk](../../../02-functional/f09-hr-and-projects/data/e-f09-34-attendance-kiosk.md),
+  [E-F9-40 Personnel register](../../../02-functional/f09-hr-and-projects/data/e-f09-40-personnel-register.md),
+  [E-F9-42 Reception kiosk](../../../02-functional/f09-hr-and-projects/data/e-f09-42-reception-kiosk.md),
+  [E-F12-26 Risk assessment](../../../02-functional/f12-manufacturing/data/e-f12-26-risk-assessment.md),
+  [E-F1-04 Invitation](../../../02-functional/f01-administration/data/e-f01-04-invitation.md),
+  [E-F1-14 Provisioning setting](../../../02-functional/f01-administration/data/e-f01-14-provisioning-setting.md),
+  [E-F1-10 Single sign-on setting](../../../02-functional/f01-administration/data/e-f01-10-single-sign-on-setting.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F12-27 Safety register](../../../02-functional/f12-manufacturing/data/e-f12-27-safety-register.md),
+  [E-F12-15 Waste register line](../../../02-functional/f12-manufacturing/data/e-f12-15-waste-register-line.md),
+  [E-F12-02 Work centre](../../../02-functional/f12-manufacturing/data/e-f12-02-work-centre.md),
+  [E-F13-01 Payroll establishment](../../../02-functional/f13-payroll/data/e-f13-01-payroll-establishment.md) and 9
+  others, shown on the [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

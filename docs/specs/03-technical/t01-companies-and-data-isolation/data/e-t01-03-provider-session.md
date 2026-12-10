@@ -19,7 +19,11 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`platform.provider_session`](../../data-model/tables/platform.md#platformprovider_session).
+
+- **Refers to:** [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md),
+  [E-F1-01 Company](../../../02-functional/f01-administration/data/e-f01-01-company.md)
+- **Lists it holds:** action
 
 The same item as [E-F1-12 Provider session](../../../02-functional/f01-administration/data/e-f01-12-provider-session.md)
 ([D516](../../../06-decisions/foundations/d516-naming-rules-and-the-seven-classes-of-names.md), rule 4).

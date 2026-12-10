@@ -26,6 +26,8 @@ A free trial of a paid plugin by a company: its dates, its state and how it ende
 
 ## Relations
 
+Its table is [`store.trial`](../../../03-technical/data-model/tables/store.md#storetrial).
+
 ```mermaid
 erDiagram
   TRIAL }o--|| STORE_LISTING : tries

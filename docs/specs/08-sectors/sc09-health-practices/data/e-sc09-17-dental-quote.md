@@ -33,6 +33,8 @@ quote before.
 
 ## Relations
 
+Its table is [`sc09.dental_quote`](../../../03-technical/data-model/tables/sc09.md#sc09dental_quote).
+
 ```mermaid
 erDiagram
   DENTAL_QUOTE }o--|| PATIENT : "addressed to"

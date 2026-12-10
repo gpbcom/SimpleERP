@@ -17,7 +17,9 @@ An interactive tour.
 
 ## Relations
 
-As its use cases.
+Its table is [`onboarding.tour`](../../../03-technical/data-model/tables/onboarding.md#onboardingtour).
+
+- **Lists it holds:** step
 
 ## Lifecycle
 

@@ -35,6 +35,8 @@ rewards come from their balance, not from one referral.
 
 ## Relations
 
+Its table is [`hr.employee_referral`](../../../03-technical/data-model/tables/hr.md#hremployee_referral).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ EMPLOYEE_REFERRAL : "refers"

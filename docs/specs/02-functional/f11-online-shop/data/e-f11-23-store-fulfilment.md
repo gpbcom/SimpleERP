@@ -20,6 +20,8 @@ An online order assigned to a store for picking.
 
 ## Relations
 
+Its table is [`shop.store_fulfilment`](../../../03-technical/data-model/tables/shop.md#shopstore_fulfilment).
+
 Uses a Transfer or delivery of F7.
 
 ## Lifecycle

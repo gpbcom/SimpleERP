@@ -39,6 +39,8 @@ of each country of delivery serves the one-stop-shop sales
 
 ## Relations
 
+Its table is [`accounting.tax_rate`](../../../03-technical/data-model/tables/accounting.md#accountingtax_rate).
+
 ```mermaid
 erDiagram
   TAX_RATE }o--o| ACCOUNT : posts_to

@@ -21,6 +21,8 @@ One booking of one or more resources for a time, by someone, linked to a record.
 
 ## Relations
 
+Its table is [`config.resource_booking`](../../../03-technical/data-model/tables/config.md#configresource_booking).
+
 Points to resources and to the record it serves; may create an invoice line or a task.
 
 ## Lifecycle

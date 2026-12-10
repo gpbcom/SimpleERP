@@ -20,6 +20,8 @@ A machine running local models, with what it costs per hour.
 
 ## Relations
 
+Its table is [`billing.compute_machine`](../../../03-technical/data-model/tables/billing.md#billingcompute_machine).
+
 ```mermaid
 erDiagram
   COMPUTE_MACHINE ||--o{ USAGE_RECORD : serves

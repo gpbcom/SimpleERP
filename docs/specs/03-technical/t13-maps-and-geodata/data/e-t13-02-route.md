@@ -30,6 +30,8 @@ Travel times come from the road graph without live traffic in the first version.
 
 ## Relations
 
+Its table is [`maps.route`](../../data-model/tables/maps.md#mapsroute).
+
 ```mermaid
 erDiagram
   ROUTE }o--o{ GEOCODED_PLACE : "passes through"

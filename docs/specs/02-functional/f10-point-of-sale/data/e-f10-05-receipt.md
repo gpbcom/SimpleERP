@@ -20,7 +20,10 @@ The proof of a sale, with its signature in the chain.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.receipt`](../../../03-technical/data-model/tables/pos.md#posreceipt).
+
+- **Refers to:** [E-F10-03 Point of sale order](e-f10-03-point-of-sale-order.md)
+- **Referred to by:** [E-F10-20 Tax-free form](e-f10-20-tax-free-form.md)
 
 ## Lifecycle
 

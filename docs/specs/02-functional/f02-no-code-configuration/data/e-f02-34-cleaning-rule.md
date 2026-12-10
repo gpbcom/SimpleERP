@@ -28,6 +28,8 @@ A rule that finds duplicates or stale records of one record type and proposes me
 
 ## Relations
 
+Its table is [`config.cleaning_rule`](../../../03-technical/data-model/tables/config.md#configcleaning_rule).
+
 ```mermaid
 erDiagram
   RECORD_TYPE ||--o{ CLEANING_RULE : "is cleaned by"

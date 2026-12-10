@@ -22,7 +22,18 @@ A request from a customer, on any channel.
 
 ## Relations
 
-As its use cases. Each customer request becomes one
+Its table is [`support.customer_request`](../../../03-technical/data-model/tables/support.md#supportcustomer_request).
+
+- **Refers to:** [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional),
+  [E-F16-02 Intent](e-f16-02-intent.md) (optional), [E-F16-15 Outreach](e-f16-15-outreach.md) (optional),
+  [E-F16-06 Queue](e-f16-06-queue.md) (optional), [E-F16-05 Service-level policy](e-f16-05-service-level-policy.md)
+  (optional)
+- **Referred to by:** [E-SC05-11 8D report](../../../08-sectors/sc05-manufacturing/data/e-sc05-11-8d-report.md),
+  [E-SC14-16 Tracked feature](../../../08-sectors/sc14-it-and-software/data/e-sc14-16-tracked-feature.md),
+  [E-F16-14 Chat session](e-f16-14-chat-session.md), [E-F16-10 Intent candidate](e-f16-10-intent-candidate.md),
+  [E-F16-12 Work request](e-f16-12-work-request.md)
+
+Each customer request becomes one
 [E-F16-12 Work request](e-f16-12-work-request.md)
 ([BR-F16-13](../business-rules/br-f16-13-every-request-becomes-a-work-request.md)).
 

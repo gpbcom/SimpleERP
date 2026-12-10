@@ -17,7 +17,9 @@ Installs and activity.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.usage_metric`](../../../03-technical/data-model/tables/store.md#storeusage_metric).
+
+- **Refers to:** [E-F14-01 Store listing](e-f14-01-store-listing.md)
 
 ## Lifecycle
 

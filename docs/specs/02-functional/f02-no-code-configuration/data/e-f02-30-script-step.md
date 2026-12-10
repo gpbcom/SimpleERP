@@ -29,6 +29,8 @@ A short script of a rule or workflow step: its source, inputs, outputs, limits a
 
 ## Relations
 
+Its table is [`config.script_step`](../../../03-technical/data-model/tables/config.md#configscript_step).
+
 ```mermaid
 erDiagram
   WORKFLOW ||--o{ SCRIPT_STEP : contains

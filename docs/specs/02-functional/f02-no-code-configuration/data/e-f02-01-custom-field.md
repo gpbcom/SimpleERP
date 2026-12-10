@@ -24,6 +24,8 @@ A field a company adds to a record type (D94, D101).
 
 ## Relations
 
+Its table is [`config.custom_field`](../../../03-technical/data-model/tables/config.md#configcustom_field).
+
 Belongs to one record type; a link field points to another record type.
 
 ## Lifecycle

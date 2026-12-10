@@ -27,6 +27,8 @@ A proactive message to the customers a known cause affects, with its audience, c
 
 ## Relations
 
+Its table is [`support.outreach`](../../../03-technical/data-model/tables/support.md#supportoutreach).
+
 ```mermaid
 erDiagram
   OUTREACH }o--o{ CUSTOMER : reaches

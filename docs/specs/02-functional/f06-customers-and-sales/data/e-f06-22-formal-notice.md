@@ -36,6 +36,8 @@ last step ("Formal notice sent").
 
 ## Relations
 
+Its table is [`sales.formal_notice`](../../../03-technical/data-model/tables/sales.md#salesformal_notice).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD ||--o{ FORMAL_NOTICE : receives

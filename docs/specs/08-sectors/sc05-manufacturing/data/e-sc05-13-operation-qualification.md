@@ -18,7 +18,16 @@ A person's qualification for an operation.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.qualification`](../../../03-technical/data-model/tables/hr.md#hrqualification).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-F9-30 Qualification type](../../../02-functional/f09-hr-and-projects/data/e-f09-30-qualification-type.md),
+  [E-F9-31 Attribute reading](../../../02-functional/f09-hr-and-projects/data/e-f09-31-attribute-reading.md) (optional),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
+- **Referred to by:** [E-SC03-16 Staffing need](../../sc03-services/data/e-sc03-16-staffing-need.md),
+  [E-SC19-03 Check-up certificate](../../sc19-trades-and-home-services/data/e-sc19-03-check-up-certificate.md),
+  [E-SC19-09 Label](../../sc19-trades-and-home-services/data/e-sc19-09-label.md),
+  [E-SC19-10 Regulated record](../../sc19-trades-and-home-services/data/e-sc19-10-regulated-record.md)
 
 ## Lifecycle
 

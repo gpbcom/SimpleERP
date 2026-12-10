@@ -18,7 +18,10 @@ A sourced fact from a register or filing.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`competition.company_fact`](../../../03-technical/data-model/tables/competition.md#competitioncompany_fact).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md)
 
 ## Lifecycle
 

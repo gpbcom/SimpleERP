@@ -19,7 +19,11 @@ A label to print or update.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.shelf_label`](../../../03-technical/data-model/tables/pos.md#posshelf_label).
+
+- **Refers to:** [E-F10-08 Price promotion](../../../02-functional/f10-point-of-sale/data/e-f10-08-price-promotion.md)
+  (optional), [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional),
+  [E-F7-07 Location](../../../02-functional/f07-purchasing-and-stock/data/e-f07-07-location.md) (optional)
 
 ## Lifecycle
 

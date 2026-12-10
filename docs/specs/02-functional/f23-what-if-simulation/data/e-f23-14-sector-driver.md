@@ -20,6 +20,9 @@ A driver a sector pack adds, with its formula and data source.
 
 ## Relations
 
+Its table is
+[`simulation.sector_driver`](../../../03-technical/data-model/tables/simulation.md#simulationsector_driver).
+
 ```mermaid
 erDiagram
   SECTOR_DRIVER }o--o{ SCENARIO_CHANGE : used_in
@@ -32,6 +35,8 @@ stateDiagram-v2
   [*] --> Available : UC-F23-03
   Available --> Used : UC-F23-03
 ```
+
+No column holds this state: a driver is used once a scenario refers to it.
 
 ## Indexes and search
 

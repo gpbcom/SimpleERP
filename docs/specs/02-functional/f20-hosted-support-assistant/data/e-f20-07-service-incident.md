@@ -17,13 +17,20 @@ An incident affecting one or more customers.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.service_incident`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantservice_incident).
+
+- **Refers to:** [E-F1-01 Company](../../f01-administration/data/e-f01-01-company.md) (optional)
+- **Lists it holds:** customer
+- **Referred to by:** [E-F20-09 Breach record](e-f20-09-breach-record.md),
+  [E-F20-15 Incident report](e-f20-15-incident-report.md), [E-F20-17 NIS2 fact sheet](e-f20-17-nis2-fact-sheet.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : UC-F20-10
+  [*] --> Open : UC-F20-10
+  Open --> Resolved : the status page says so, UC-F20-10
 ```
 
 ## Indexes and search

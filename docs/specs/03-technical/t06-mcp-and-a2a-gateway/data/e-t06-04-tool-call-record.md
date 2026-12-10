@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`gateway.tool_call`](../../data-model/tables/gateway.md#gatewaytool_call).
+
+- **Refers to:** [E-T06-01 Tool](e-t06-01-tool.md)
 
 ## Lifecycle
 

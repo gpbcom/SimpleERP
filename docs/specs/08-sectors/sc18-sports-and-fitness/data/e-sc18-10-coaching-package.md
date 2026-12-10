@@ -29,6 +29,8 @@ coach, not a membership ([E-SC18-01 Club membership](e-sc18-01-club-membership.m
 
 ## Relations
 
+Its table is [`sc18.coaching_package`](../../../03-technical/data-model/tables/sc18.md#sc18coaching_package).
+
 ```mermaid
 erDiagram
   COACHING_PACKAGE }o--|| CUSTOMER : bought by

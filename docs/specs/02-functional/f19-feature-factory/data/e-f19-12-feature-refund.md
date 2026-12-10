@@ -21,6 +21,8 @@ A credit or a closing without charge for a feature that failed acceptance or was
 
 ## Relations
 
+Its table is [`factory.feature_refund`](../../../03-technical/data-model/tables/factory.md#factoryfeature_refund).
+
 ```mermaid
 erDiagram
   FEATURE_SUBSCRIPTION ||--o{ FEATURE_REFUND : credited_by

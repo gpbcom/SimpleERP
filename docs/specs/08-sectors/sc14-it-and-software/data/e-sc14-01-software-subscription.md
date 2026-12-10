@@ -19,7 +19,26 @@ A customer's subscription.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`sales.subscription_contract`](../../../03-technical/data-model/tables/sales.md#salessubscription_contract).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional),
+  [E-F6-29 Direct debit mandate](../../../02-functional/f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md)
+  (optional), [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** instalment, line
+- **Referred to by:**
+  [E-F8-14 Revenue schedule](../../../02-functional/f08-accounting/data/e-f08-14-revenue-schedule.md),
+  [E-F6-10 Rate plan and meter](../../../02-functional/f06-customers-and-sales/data/e-f06-10-rate-plan-and-meter.md),
+  [E-SC10-20 Membership](../../sc10-real-estate/data/e-sc10-20-membership.md),
+  [E-SC13-20 Basket subscription](../../sc13-agriculture-and-food/data/e-sc13-20-basket-subscription.md),
+  [E-SC14-06 Managed asset](e-sc14-06-managed-asset.md), [E-SC14-05 Service level](e-sc14-05-service-level.md),
+  [E-SC14-20 Sponsorship](e-sc14-20-sponsorship.md),
+  [E-SC14-02 Customer usage record](e-sc14-02-customer-usage-record.md),
+  [E-SC17-11 Rental contract](../../sc17-beauty-and-wellness/data/e-sc17-11-rental-contract.md),
+  [E-SC17-05 Salon membership](../../sc17-beauty-and-wellness/data/e-sc17-05-salon-membership.md),
+  [E-SC18-01 Club membership](../../sc18-sports-and-fitness/data/e-sc18-01-club-membership.md)
 
 ## Lifecycle
 

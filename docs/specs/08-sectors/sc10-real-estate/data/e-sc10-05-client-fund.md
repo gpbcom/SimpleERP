@@ -20,7 +20,11 @@ Money held for a client and its purpose (a sale deposit, rents to pass on); the 
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.client_money_ledger`](../../../03-technical/data-model/tables/accounting.md#accountingclient_money_ledger).
+
+- **Refers to:** [E-F8-44 Bank account](../../../02-functional/f08-accounting/data/e-f08-44-bank-account.md),
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md)
 
 ## Lifecycle
 

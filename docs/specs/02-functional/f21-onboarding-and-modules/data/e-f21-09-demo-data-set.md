@@ -17,7 +17,10 @@ Demo records and their mark.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`onboarding.demo_data_set`](../../../03-technical/data-model/tables/onboarding.md#onboardingdemo_data_set).
+
+It refers to no other entity.
 
 ## Lifecycle
 

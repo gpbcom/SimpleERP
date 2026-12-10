@@ -18,7 +18,14 @@ A learner on a session.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.enrolment`](../../../03-technical/data-model/tables/sc12.md#sc12enrolment).
+
+- **Refers to:** [E-F5-18 Contact](../../../02-functional/f05-social-media/data/e-f05-18-contact.md),
+  [E-SC12-02 Course session](e-sc12-02-course-session.md)
+- **Referred to by:** [E-SC12-20 Apprenticeship contract](e-sc12-20-apprenticeship-contract.md),
+  [E-SC12-06 Attendance sheet](e-sc12-06-attendance-sheet.md),
+  [E-SC12-08 Completion certificate](e-sc12-08-completion-certificate.md),
+  [E-SC12-09 Survey answer](e-sc12-09-survey-answer.md), [E-SC12-05 Training funding](e-sc12-05-training-funding.md)
 
 ## Lifecycle
 

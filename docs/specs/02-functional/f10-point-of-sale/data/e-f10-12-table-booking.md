@@ -20,7 +20,9 @@ A table booking.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.table_booking`](../../../03-technical/data-model/tables/pos.md#postable_booking).
+
+- **Refers to:** [E-F10-11 Floor and table](e-f10-11-floor-and-table.md) (optional)
 
 ## Lifecycle
 

@@ -29,6 +29,8 @@ the effect of silence.
 
 ## Relations
 
+Its table is [`sc20.permit_request`](../../../03-technical/data-model/tables/sc20.md#sc20permit_request).
+
 ```mermaid
 erDiagram
   PERMIT_REQUEST }o--|| APPLICANT : is filed by

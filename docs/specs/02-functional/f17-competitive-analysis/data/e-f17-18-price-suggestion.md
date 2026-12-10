@@ -21,6 +21,9 @@ A proposed change of a price in an F6 price list, drawn from the price index, wa
 
 ## Relations
 
+Its table is
+[`competition.price_suggestion`](../../../03-technical/data-model/tables/competition.md#competitionprice_suggestion).
+
 ```mermaid
 erDiagram
   PRICE_INDEX ||--o{ PRICE_SUGGESTION : leads_to

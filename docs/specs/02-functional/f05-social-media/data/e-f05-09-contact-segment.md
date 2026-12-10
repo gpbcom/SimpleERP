@@ -20,6 +20,9 @@ A set of contacts defined by conditions, static or dynamic.
 
 ## Relations
 
+Its table is
+[`marketing.contact_segment`](../../../03-technical/data-model/tables/marketing.md#marketingcontact_segment).
+
 Used by Campaigns, Journeys and event invitations.
 
 ## Lifecycle

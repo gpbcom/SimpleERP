@@ -27,6 +27,8 @@ How long one kind of record is kept, what happens at the end and what the law re
 
 ## Relations
 
+Its table is [`admin.retention_policy`](../../../03-technical/data-model/tables/admin.md#adminretention_policy).
+
 ```mermaid
 erDiagram
   RECORD_TYPE ||--o| RETENTION_POLICY : "is kept by"

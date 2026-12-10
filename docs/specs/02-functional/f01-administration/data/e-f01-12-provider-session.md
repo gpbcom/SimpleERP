@@ -20,6 +20,9 @@ A visit of the IT provider administrator inside a client company (BR-F1-20).
 
 ## Relations
 
+Its table is
+[`platform.provider_session`](../../../03-technical/data-model/tables/platform.md#platformprovider_session).
+
 Many per client company.
 
 The same item as

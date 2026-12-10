@@ -18,7 +18,9 @@ A document sent or received.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.health_exchange`](../../../03-technical/data-model/tables/sc09.md#sc09health_exchange).
+
+- **Refers to:** [E-SC09-02 Patient](e-sc09-02-patient.md)
 
 ## Lifecycle
 

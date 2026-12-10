@@ -35,6 +35,9 @@ refused record stays queued with its reason, a conflict the user must choose sho
 
 ## Relations
 
+Its table is
+[`config.offline_change_queue`](../../../03-technical/data-model/tables/config.md#configoffline_change_queue).
+
 One per [user](../../f01-administration/data/e-f01-03-user.md) and phone ([E-F2-20](e-f02-20-offline-form-setting.md):
 "phones keep a local queue per user"); each change follows the [offline form setting](e-f02-20-offline-form-setting.md)
 of its [record type](e-f02-05-record-type.md) and creates or updates one of its records, with its photos and signatures.

@@ -33,6 +33,8 @@ rent index, no deposit return and no notice period beyond the plan's.
 
 ## Relations
 
+Its table is [`sc10.membership`](../../../03-technical/data-model/tables/sc10.md#sc10membership).
+
 ```mermaid
 erDiagram
   MEMBERSHIP }o--|| CUSTOMER : held by

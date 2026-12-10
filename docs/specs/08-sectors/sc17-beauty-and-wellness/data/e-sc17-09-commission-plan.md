@@ -30,6 +30,8 @@ separating the rate on services from the rate on products and by excluding indep
 
 ## Relations
 
+Its table is [`sc17.salon_commission_plan`](../../../03-technical/data-model/tables/sc17.md#sc17salon_commission_plan).
+
 ```mermaid
 erDiagram
   COMMISSION_PLAN ||--|| SHARED_COMMISSION_PLAN : built on

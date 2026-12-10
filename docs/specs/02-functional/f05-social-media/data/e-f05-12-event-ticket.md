@@ -21,6 +21,8 @@ One sold ticket with its code, seat, session and scan.
 
 ## Relations
 
+Its table is [`marketing.event_ticket`](../../../03-technical/data-model/tables/marketing.md#marketingevent_ticket).
+
 Issued from a Ticket type; sold through an order (F6, F10).
 
 ## Lifecycle

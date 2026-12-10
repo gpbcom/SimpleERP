@@ -20,7 +20,12 @@ A request needing approval.
 
 ## Relations
 
-As its use cases, and:
+Its table is [`hr.approval_request`](../../../03-technical/data-model/tables/hr.md#hrapproval_request).
+
+- **Refers to:** [E-F9-54 Approval type](e-f09-54-approval-type.md),
+  [E-F9-01 Employee record](e-f09-01-employee-record.md), [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
+  (optional)
+- **Lists it holds:** approver
 
 - [E-F9-54 Approval type](e-f09-54-approval-type.md): the list value this record uses; a hidden value stays on the
   records that already use it

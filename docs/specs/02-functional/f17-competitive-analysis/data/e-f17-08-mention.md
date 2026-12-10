@@ -17,7 +17,9 @@ A news, social or corporate event.
 
 ## Relations
 
-As its use cases.
+Its table is [`competition.mention`](../../../03-technical/data-model/tables/competition.md#competitionmention).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md)
 
 ## Lifecycle
 

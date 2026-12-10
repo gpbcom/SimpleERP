@@ -30,6 +30,8 @@ the proof of delivery ([E-SC07-16 Proof of delivery](e-sc07-16-proof-of-delivery
 
 ## Relations
 
+Its table is [`sc07.parcel`](../../../03-technical/data-model/tables/sc07.md#sc07parcel).
+
 ```mermaid
 erDiagram
   PARCEL }o--|| TRIP : is in

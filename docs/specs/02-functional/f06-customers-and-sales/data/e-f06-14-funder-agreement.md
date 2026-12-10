@@ -22,6 +22,8 @@ A third party paying part of a beneficiary's services: share, cap and period.
 
 ## Relations
 
+Its table is [`sales.funder_agreement`](../../../03-technical/data-model/tables/sales.md#salesfunder_agreement).
+
 Several per beneficiary, in order; used when invoicing.
 
 ## Lifecycle

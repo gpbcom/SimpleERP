@@ -19,7 +19,10 @@ Visitors counted at a store's door.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc02.footfall_count`](../../../03-technical/data-model/tables/sc02.md#sc02footfall_count).
+
+- **Refers to:** [E-T12-01 Connector](../../../03-technical/t12-connectors-and-scrapers/data/e-t12-01-connector.md),
+  [E-F1-02 Company site](../../../02-functional/f01-administration/data/e-f01-02-company-site.md)
 
 ## Lifecycle
 

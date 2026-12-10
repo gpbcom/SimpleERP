@@ -21,7 +21,12 @@ A loyalty card, gift card or e-wallet.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.loyalty_card`](../../../03-technical/data-model/tables/pos.md#posloyalty_card).
+
+- **Refers to:** [E-F6-01 Customer record](../../f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional)
+- **Referred to by:**
+  [E-SC17-06 Gift voucher](../../../08-sectors/sc17-beauty-and-wellness/data/e-sc17-06-gift-voucher.md),
+  [E-F11-26 Online gift card](../../f11-online-shop/data/e-f11-26-online-gift-card.md)
 
 ## Lifecycle
 

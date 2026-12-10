@@ -23,7 +23,12 @@ An accounting book of a company.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.accounting_book`](../../../03-technical/data-model/tables/accounting.md#accountingaccounting_book).
+
+- **Refers to:** [E-F8-03 Journal entry](e-f08-03-journal-entry.md) (optional)
+- **Lists it holds:** adjustment
+- **Referred to by:** [E-F8-41 Lease](e-f08-41-lease.md)
 
 ## Lifecycle
 

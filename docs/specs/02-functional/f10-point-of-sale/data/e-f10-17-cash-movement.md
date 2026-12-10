@@ -21,6 +21,8 @@ Cash moved between a till, the safe, a deposit or the collector.
 
 ## Relations
 
+Its table is [`pos.cash_movement`](../../../03-technical/data-model/tables/pos.md#poscash_movement).
+
 Between Sessions, the safe and Bank lines.
 
 ## Lifecycle

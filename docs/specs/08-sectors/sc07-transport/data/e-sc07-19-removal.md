@@ -31,6 +31,8 @@ specific to a move.
 
 ## Relations
 
+Its table is [`sc07.removal`](../../../03-technical/data-model/tables/sc07.md#sc07removal).
+
 ```mermaid
 erDiagram
   REMOVAL }o--|| QUOTE : is based on

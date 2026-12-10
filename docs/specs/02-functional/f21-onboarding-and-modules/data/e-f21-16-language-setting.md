@@ -18,6 +18,9 @@ The company's default language and each user's interface language.
 
 ## Relations
 
+Its table is
+[`onboarding.language_setting`](../../../03-technical/data-model/tables/onboarding.md#onboardinglanguage_setting).
+
 ```mermaid
 erDiagram
   COMPANY ||--|| LANGUAGE_SETTING : defaults

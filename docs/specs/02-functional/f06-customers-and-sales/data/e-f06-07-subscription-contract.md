@@ -53,6 +53,9 @@ only what is special to it and never invoices itself
 
 ## Relations
 
+Its table is
+[`sales.subscription_contract`](../../../03-technical/data-model/tables/sales.md#salessubscription_contract).
+
 ```mermaid
 erDiagram
   CUSTOMER_RECORD ||--o{ SUBSCRIPTION_CONTRACT : holds

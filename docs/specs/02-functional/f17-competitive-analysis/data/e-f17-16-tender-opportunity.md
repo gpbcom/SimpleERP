@@ -24,6 +24,9 @@ A public tender notice matched to the company, with the decision to answer it or
 
 ## Relations
 
+Its table is
+[`competition.tender_opportunity`](../../../03-technical/data-model/tables/competition.md#competitiontender_opportunity).
+
 ```mermaid
 erDiagram
   TENDER_OPPORTUNITY |o--o| TENDER_AWARD : ends_in

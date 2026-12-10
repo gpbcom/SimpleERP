@@ -21,6 +21,8 @@ A location in purchasing and stock.
 
 ## Relations
 
+Its table is [`stock.location`](../../../03-technical/data-model/tables/stock.md#stocklocation).
+
 ```mermaid
 erDiagram
   LOCATION }o--|| WAREHOUSE : inside

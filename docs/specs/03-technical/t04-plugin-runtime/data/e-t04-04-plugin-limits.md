@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`plugins.plugin_limit`](../../data-model/tables/plugins.md#pluginsplugin_limit).
+
+- **Refers to:** [E-F14-01 Store listing](../../../02-functional/f14-plugin-store/data/e-f14-01-store-listing.md)
 
 ## Lifecycle
 

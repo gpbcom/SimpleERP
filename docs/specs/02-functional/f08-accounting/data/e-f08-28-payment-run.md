@@ -48,6 +48,8 @@ the payment run above: the transfer or cheque of each supplier is a payment orde
 
 ## Relations
 
+Its table is [`accounting.payment_run`](../../../03-technical/data-model/tables/accounting.md#accountingpayment_run).
+
 ```mermaid
 erDiagram
   PAYMENT_RUN }o--o{ SUPPLIER_INVOICE : pays

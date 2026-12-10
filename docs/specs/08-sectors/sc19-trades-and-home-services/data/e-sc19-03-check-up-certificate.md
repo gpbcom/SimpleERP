@@ -28,6 +28,8 @@ check-up of one customer's equipment.
 
 ## Relations
 
+Its table is [`sc19.checkup_certificate`](../../../03-technical/data-model/tables/sc19.md#sc19checkup_certificate).
+
 ```mermaid
 erDiagram
   CHECK_UP_CERTIFICATE ||--|| PLANNED_VISIT : proves

@@ -20,7 +20,12 @@ A till session from opening to closing.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.till_session`](../../../03-technical/data-model/tables/pos.md#postill_session).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md),
+  [E-F10-01 Point of sale](e-f10-01-point-of-sale.md)
+- **Referred to by:** [E-F10-18 Card settlement](e-f10-18-card-settlement.md),
+  [E-F10-17 Cash movement](e-f10-17-cash-movement.md), [E-F10-03 Point of sale order](e-f10-03-point-of-sale-order.md)
 
 ## Lifecycle
 

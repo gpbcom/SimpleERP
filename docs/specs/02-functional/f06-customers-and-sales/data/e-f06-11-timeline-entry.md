@@ -21,6 +21,8 @@ One event of an account's timeline: an email, call, meeting, document, order, in
 
 ## Relations
 
+Its table is [`sales.timeline_entry`](../../../03-technical/data-model/tables/sales.md#salestimeline_entry).
+
 Points to the record it shows; a Customer has many.
 
 ## Lifecycle

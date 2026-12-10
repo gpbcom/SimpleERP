@@ -20,6 +20,8 @@ mandate](../../../02-functional/f06-customers-and-sales/data/e-f06-29-direct-deb
 
 ## Relations
 
+Its table is [`sc08.debit_mandate`](../../../03-technical/data-model/tables/sc08.md#sc08debit_mandate).
+
 - [E-F6-29 Direct debit mandate](../../../02-functional/f06-customers-and-sales/data/e-f06-29-direct-debit-mandate.md):
   the mandate the gift is debited under.
 - [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md): the donor.

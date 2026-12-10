@@ -17,7 +17,12 @@ A named set of changes.
 
 ## Relations
 
-As its use cases.
+Its table is [`simulation.scenario`](../../../03-technical/data-model/tables/simulation.md#simulationscenario).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
+- **Referred to by:** [E-F23-08 Action proposal](e-f23-08-action-proposal.md),
+  [E-F23-12 Financing option](e-f23-12-financing-option.md), [E-F23-04 Simulation run](e-f23-04-simulation-run.md),
+  [E-F23-17 Valuation](e-f23-17-valuation.md)
 
 ## Lifecycle
 

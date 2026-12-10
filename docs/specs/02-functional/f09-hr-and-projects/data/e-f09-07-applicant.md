@@ -21,7 +21,14 @@ A candidate for a job.
 
 ## Relations
 
-As its use cases, and:
+Its table is [`hr.applicant`](../../../03-technical/data-model/tables/hr.md#hrapplicant).
+
+- **Refers to:** [E-F9-06 Job position](e-f09-06-job-position.md),
+  [E-F9-56 Recruitment stage](e-f09-56-recruitment-stage.md)
+- **Referred to by:** [E-F9-36 Employee referral](e-f09-36-employee-referral.md),
+  [E-F9-38 Job offer](e-f09-38-job-offer.md), [E-F9-45 Prospect](e-f09-45-prospect.md),
+  [E-F4-20 Human review request](../../f04-meetings/data/e-f04-20-human-review-request.md),
+  [E-F4-21 Interview debrief](../../f04-meetings/data/e-f04-21-interview-debrief.md)
 
 - [E-F9-56 Recruitment stage](e-f09-56-recruitment-stage.md): the list value this record uses; a hidden value stays on
   the records that already use it

@@ -19,7 +19,10 @@ A stay's bill.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc06.folio`](../../../03-technical/data-model/tables/sc06.md#sc06folio).
+
+- **Refers to:** [E-SC06-08 Room reservation](e-sc06-08-room-reservation.md)
+- **Lists it holds:** charge
 
 ## Lifecycle
 

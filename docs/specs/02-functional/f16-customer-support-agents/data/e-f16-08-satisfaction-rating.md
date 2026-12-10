@@ -20,6 +20,9 @@ A customer's score and comment on a resolved request.
 
 ## Relations
 
+Its table is
+[`support.satisfaction_rating`](../../../03-technical/data-model/tables/support.md#supportsatisfaction_rating).
+
 ```mermaid
 erDiagram
   CUSTOMER_REQUEST ||--o| SATISFACTION_RATING : rated_by
@@ -35,6 +38,8 @@ stateDiagram-v2
   Answered --> [*] : UC-F16-01
   Expired --> [*] : UC-F16-01
 ```
+
+No column holds this state: it is read from `asked_at` and `score`, which is empty until the customer answers.
 
 ## Indexes and search
 

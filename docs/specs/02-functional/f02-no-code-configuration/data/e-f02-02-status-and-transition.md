@@ -22,6 +22,8 @@ The statuses of a record type and the moves allowed between them (D105).
 
 ## Relations
 
+Its table is [`config.record_status`](../../../03-technical/data-model/tables/config.md#configrecord_status).
+
 Many statuses per record type; transitions link two statuses of the same type.
 
 ## Lifecycle
@@ -33,6 +35,8 @@ stateDiagram-v2
 ```
 
 Drafted and published with the record type's configuration (D97).
+
+No column holds this state: it is the one of the configuration it belongs to.
 
 ## Indexes and search
 

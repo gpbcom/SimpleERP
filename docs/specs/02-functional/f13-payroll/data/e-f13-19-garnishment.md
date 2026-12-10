@@ -24,6 +24,8 @@ remains due.
 
 ## Relations
 
+Its table is [`payroll.garnishment`](../../../03-technical/data-model/tables/payroll.md#payrollgarnishment).
+
 ```mermaid
 erDiagram
   EMPLOYEE_PAY_PROFILE ||--o{ GARNISHMENT : subject_to

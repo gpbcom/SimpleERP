@@ -19,7 +19,10 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`gateway.idempotency_key`](../../data-model/tables/gateway.md#gatewayidempotency_key).
+
+- **Refers to:** [E-T05-01 API client](e-t05-01-api-client.md)
+- **Lists it holds:** response value
 
 ## Lifecycle
 

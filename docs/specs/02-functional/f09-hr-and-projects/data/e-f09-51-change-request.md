@@ -27,6 +27,8 @@ A requested change to a project's scope, cost, days or date, with its decision a
 
 ## Relations
 
+Its table is [`projects.change_request`](../../../03-technical/data-model/tables/projects.md#projectschange_request).
+
 ```mermaid
 erDiagram
   PROJECT ||--o{ CHANGE_REQUEST : "is changed by"

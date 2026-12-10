@@ -37,6 +37,8 @@ reason and blocks the start. The state "Acknowledged" is the one the screen
 
 ## Relations
 
+Its table is [`hr.pre_hiring_declaration`](../../../03-technical/data-model/tables/hr.md#hrpre_hiring_declaration).
+
 ```mermaid
 erDiagram
   JOB_OFFER ||--o| PRE_HIRING_DECLARATION : "starts"

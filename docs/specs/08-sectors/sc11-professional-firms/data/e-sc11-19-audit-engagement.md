@@ -30,6 +30,8 @@ its years and the partners who sign.
 
 ## Relations
 
+Its table is [`sc11.audit_engagement`](../../../03-technical/data-model/tables/sc11.md#sc11audit_engagement).
+
 ```mermaid
 erDiagram
   AUDIT_ENGAGEMENT }o--|| CUSTOMER : for

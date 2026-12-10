@@ -18,7 +18,11 @@ A version's release note.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc14.software_release_note`](../../../03-technical/data-model/tables/sc14.md#sc14software_release_note).
+
+- **Refers to:** [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-SC14-16 Tracked feature](e-sc14-16-tracked-feature.md) (optional)
+- **Lists it holds:** feature
 
 ## Lifecycle
 

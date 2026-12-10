@@ -18,7 +18,9 @@ A fundraising campaign.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.fundraising_campaign`](../../../03-technical/data-model/tables/sc08.md#sc08fundraising_campaign).
+
+- **Referred to by:** [E-SC08-19 Fundraising page](e-sc08-19-fundraising-page.md), [E-SC08-04 Gift](e-sc08-04-gift.md)
 
 ## Lifecycle
 

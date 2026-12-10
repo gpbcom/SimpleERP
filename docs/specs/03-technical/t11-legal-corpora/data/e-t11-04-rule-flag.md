@@ -19,13 +19,17 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`legal.rule_flag`](../../data-model/tables/legal.md#legalrule_flag).
+
+- **Refers to:** [E-T11-03 Article version](e-t11-03-article-version.md),
+  [E-T11-02 Country rule](e-t11-02-country-rule.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
   [*] --> Open : REQ-T11-04
+  Open --> Fixed : REQ-T11-04
 ```
 
 ## Indexes and search

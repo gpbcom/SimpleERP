@@ -36,6 +36,8 @@ money is a bank account of the kind client money
 
 ## Relations
 
+Its table is [`accounting.bank_account`](../../../03-technical/data-model/tables/accounting.md#accountingbank_account).
+
 ```mermaid
 erDiagram
   BANK_ACCOUNT ||--o{ BANK_LINE : receives

@@ -18,13 +18,19 @@ The signed agreement.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.training_agreement`](../../../03-technical/data-model/tables/sc12.md#sc12training_agreement).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-SC12-02 Course session](e-sc12-02-course-session.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active : BR-SC12-03
+  [*] --> Draft : BR-SC12-03
+  Draft --> Sent : BR-SC12-03
+  Sent --> Signed : BR-SC12-03
 ```
 
 ## Indexes and search

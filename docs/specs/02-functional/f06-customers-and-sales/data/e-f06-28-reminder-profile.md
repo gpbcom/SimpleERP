@@ -36,6 +36,8 @@ whether the legal late penalties and the fixed recovery fee are added. Every cus
 
 ## Relations
 
+Its table is [`sales.reminder_profile`](../../../03-technical/data-model/tables/sales.md#salesreminder_profile).
+
 ```mermaid
 erDiagram
   REMINDER_PROFILE ||--o{ CUSTOMER_RECORD : applies_to

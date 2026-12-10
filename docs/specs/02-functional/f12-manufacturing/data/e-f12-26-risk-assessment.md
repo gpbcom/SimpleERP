@@ -36,6 +36,8 @@ with their main risks and actions, and the kept versions are what
 
 ## Relations
 
+Its table is [`hr.risk_assessment`](../../../03-technical/data-model/tables/hr.md#hrrisk_assessment).
+
 ```mermaid
 erDiagram
   RISK_ASSESSMENT }o--|| COMPANY_SITE : "assesses"

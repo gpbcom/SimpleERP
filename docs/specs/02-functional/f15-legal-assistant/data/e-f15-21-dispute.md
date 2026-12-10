@@ -28,6 +28,8 @@ A dispute the company is in: parties, court, amounts, risk, hearings and outcome
 
 ## Relations
 
+Its table is [`legal.dispute`](../../../03-technical/data-model/tables/legal.md#legaldispute).
+
 ```mermaid
 erDiagram
   DISPUTE ||--o{ DOCUMENT : holds

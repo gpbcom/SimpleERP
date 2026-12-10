@@ -20,6 +20,9 @@ An operation's instruction version and its acknowledgements.
 
 ## Relations
 
+Its table is
+[`manufacturing.work_instruction_version`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingwork_instruction_version).
+
 On a Routing operation (E-F12-03).
 
 ## Lifecycle

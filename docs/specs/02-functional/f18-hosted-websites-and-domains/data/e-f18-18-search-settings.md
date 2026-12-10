@@ -21,6 +21,8 @@ As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Relations
 
+Its table is [`shop.website`](../../../03-technical/data-model/tables/shop.md#shopwebsite).
+
 As [E-F11-01 Website](../../f11-online-shop/data/e-f11-01-website.md).
 
 ## Lifecycle

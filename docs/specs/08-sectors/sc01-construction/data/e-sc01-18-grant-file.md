@@ -30,6 +30,8 @@ the grant side.
 
 ## Relations
 
+Its table is [`sc01.grant_file`](../../../03-technical/data-model/tables/sc01.md#sc01grant_file).
+
 ```mermaid
 erDiagram
   GRANT_FILE }o--|| QUOTE : prepares

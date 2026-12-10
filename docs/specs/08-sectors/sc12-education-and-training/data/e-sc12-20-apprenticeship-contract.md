@@ -32,6 +32,9 @@ courses; this one is signed with an employer and drives the OPCO funding
 
 ## Relations
 
+Its table is
+[`sc12.apprenticeship_contract`](../../../03-technical/data-model/tables/sc12.md#sc12apprenticeship_contract).
+
 ```mermaid
 erDiagram
   APPRENTICESHIP_CONTRACT }o--|| ENROLMENT : of

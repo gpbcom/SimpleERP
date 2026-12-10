@@ -28,6 +28,9 @@ the approved result: a contribution is one owner's input to it, kept as the reco
 
 ## Relations
 
+Its table is
+[`simulation.budget_contribution`](../../../03-technical/data-model/tables/simulation.md#simulationbudget_contribution).
+
 ```mermaid
 erDiagram
   BUDGET_CONTRIBUTION }o--|| DEPARTMENT : made_by

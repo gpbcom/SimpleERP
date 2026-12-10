@@ -17,15 +17,21 @@ A proposal created in a capability.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.action_proposal`](../../../03-technical/data-model/tables/simulation.md#simulationaction_proposal).
+
+- **Refers to:** [E-F2-05 Record type](../../f02-no-code-configuration/data/e-f02-05-record-type.md),
+  [E-F23-02 Scenario](e-f23-02-scenario.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
   [*] --> Draft : UC-F23-17
-  Draft --> Waiting : UC-F23-17
+  Draft --> Waiting : sent for approval, UC-F23-17
   Waiting --> Draft : UC-F23-17
+  Waiting --> Applied : approved, BR-F23-10
+  Waiting --> Refused : refused, BR-F23-10
 ```
 
 ## Indexes and search

@@ -20,7 +20,10 @@ An order's items on a preparation station.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.preparation_ticket`](../../../03-technical/data-model/tables/pos.md#pospreparation_ticket).
+
+- **Refers to:** [E-F10-03 Point of sale order](e-f10-03-point-of-sale-order.md) (optional)
+- **Lists it holds:** item
 
 ## Lifecycle
 

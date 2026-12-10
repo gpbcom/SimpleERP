@@ -17,7 +17,10 @@ A status, log or metric excerpt.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.cluster_reading`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantcluster_reading).
+
+- **Refers to:** [E-F20-01 Support request](e-f20-01-support-request.md)
 
 ## Lifecycle
 

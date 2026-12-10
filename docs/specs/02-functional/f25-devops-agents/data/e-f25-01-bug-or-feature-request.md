@@ -17,7 +17,9 @@ A bug report or feature request.
 
 ## Relations
 
-As its use cases.
+Its table is [`devops.request`](../../../03-technical/data-model/devops-database.md#devopsrequest).
+
+It refers to no other entity.
 
 ## Lifecycle
 

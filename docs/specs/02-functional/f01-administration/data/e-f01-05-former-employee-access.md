@@ -20,6 +20,9 @@ A former employee's read-only access to their own payslips and HR papers (D74).
 
 ## Relations
 
+Its table is
+[`identity.former_employee_access`](../../../03-technical/data-model/tables/identity.md#identityformer_employee_access).
+
 One per former employee, on their deactivated user (E-F1-03).
 
 ## Lifecycle

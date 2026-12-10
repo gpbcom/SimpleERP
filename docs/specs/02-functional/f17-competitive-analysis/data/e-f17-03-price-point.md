@@ -17,7 +17,12 @@ A price read for a product.
 
 ## Relations
 
-As its use cases.
+Its table is [`competition.price_point`](../../../03-technical/data-model/tables/competition.md#competitionprice_point).
+
+- **Refers to:** [E-F17-01 Competitor](e-f17-01-competitor.md) (optional),
+  [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Referred to by:** [E-F17-17 Price index](e-f17-17-price-index.md),
+  [E-F17-18 Price suggestion](e-f17-18-price-suggestion.md)
 
 ## Lifecycle
 

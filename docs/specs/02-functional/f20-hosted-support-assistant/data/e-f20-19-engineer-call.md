@@ -30,6 +30,9 @@ the call is one way of treating it.
 
 ## Relations
 
+Its table is
+[`support_assistant.engineer_call`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantengineer_call).
+
 ```mermaid
 erDiagram
   ENGINEER_CALL }o--o| SUPPORT_REQUEST : about

@@ -34,6 +34,9 @@ has used it, it stays in the group accounts even if the subsidiary stops sharing
 
 ## Relations
 
+Its table is
+[`accounting.received_balance`](../../../03-technical/data-model/tables/accounting.md#accountingreceived_balance).
+
 ```mermaid
 erDiagram
   CONSOLIDATION_GROUP ||--o{ RECEIVED_BALANCE : holds

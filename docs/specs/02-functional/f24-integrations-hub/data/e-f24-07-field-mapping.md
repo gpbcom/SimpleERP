@@ -17,7 +17,12 @@ A field map with owners.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`integrations.field_mapping`](../../../03-technical/data-model/tables/integrations.md#integrationsfield_mapping).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md),
+  [E-F2-05 Record type](../../f02-no-code-configuration/data/e-f02-05-record-type.md) (optional),
+  [E-F24-17 Connector draft](e-f24-17-connector-draft.md) (optional)
 
 ## Lifecycle
 

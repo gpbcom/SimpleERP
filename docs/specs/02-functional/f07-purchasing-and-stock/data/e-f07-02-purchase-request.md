@@ -30,6 +30,9 @@ A purchase request in purchasing and stock.
 
 ## Relations
 
+Its table is
+[`purchasing.purchase_request`](../../../03-technical/data-model/tables/purchasing.md#purchasingpurchase_request).
+
 ```mermaid
 erDiagram
   PURCHASE_REQUEST }o--o| SUPPLIER_RECORD : suggests

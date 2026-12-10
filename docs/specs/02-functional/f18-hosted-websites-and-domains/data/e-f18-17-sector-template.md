@@ -20,6 +20,8 @@ A set of page designs for a sector with the mandatory information each page must
 
 ## Relations
 
+Its table is [`websites.sector_template`](../../../03-technical/data-model/tables/websites.md#websitessector_template).
+
 ```mermaid
 erDiagram
   SECTOR_TEMPLATE ||--o{ PAGE : shapes
@@ -33,6 +35,8 @@ stateDiagram-v2
   Published --> Updated : new version from the sector pack, UC-F18-25
   Updated --> Published : UC-F18-25
 ```
+
+No column holds this state: it comes with the version of its pack.
 
 ## Indexes and search
 

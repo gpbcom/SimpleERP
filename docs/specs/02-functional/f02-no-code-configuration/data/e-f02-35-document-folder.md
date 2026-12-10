@@ -29,6 +29,8 @@ The folder "Inbox" exists in every company and cannot be archived: it is where n
 
 ## Relations
 
+Its table is [`config.document_folder`](../../../03-technical/data-model/tables/config.md#configdocument_folder).
+
 ```mermaid
 erDiagram
   FOLDER ||--o{ FOLDER : contains

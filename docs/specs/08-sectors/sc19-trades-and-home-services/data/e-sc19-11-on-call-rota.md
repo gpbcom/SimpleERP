@@ -26,6 +26,8 @@ surcharge the customer is shown, and creates the shifts and the pay inputs.
 
 ## Relations
 
+Its table is [`sc19.on_call_rota`](../../../03-technical/data-model/tables/sc19.md#sc19on_call_rota).
+
 ```mermaid
 erDiagram
   ON_CALL_ROTA ||--o{ SHIFT : creates

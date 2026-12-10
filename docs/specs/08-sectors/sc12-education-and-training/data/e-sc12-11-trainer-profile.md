@@ -17,7 +17,14 @@ A trainer and their skills.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.trainer_profile`](../../../03-technical/data-model/tables/sc12.md#sc12trainer_profile).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
+  (optional),
+  [E-F7-01 Supplier record](../../../02-functional/f07-purchasing-and-stock/data/e-f07-01-supplier-record.md) (optional)
+- **Lists it holds:** availability
+- **Referred to by:** [E-SC12-02 Course session](e-sc12-02-course-session.md),
+  [E-SC12-21 Driving lesson](e-sc12-21-driving-lesson.md)
 
 ## Lifecycle
 

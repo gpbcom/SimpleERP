@@ -20,7 +20,11 @@ A price reduction and its reference price.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.price_promotion`](../../../03-technical/data-model/tables/pos.md#posprice_promotion).
+
+- **Refers to:** [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** product
+- **Referred to by:** [E-F10-23 Shelf label](e-f10-23-shelf-label.md)
 
 ## Lifecycle
 

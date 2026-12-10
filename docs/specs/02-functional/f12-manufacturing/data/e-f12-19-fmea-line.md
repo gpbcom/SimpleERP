@@ -21,6 +21,9 @@ A failure mode with its ratings and actions.
 
 ## Relations
 
+Its table is
+[`manufacturing.fmea_line`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingfmea_line).
+
 On a Bill of materials or Routing operation.
 
 ## Lifecycle

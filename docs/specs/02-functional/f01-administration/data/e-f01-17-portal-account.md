@@ -21,6 +21,8 @@ An outside person's account on a portal, linked to the records they may see.
 
 ## Relations
 
+Its table is [`identity.portal_account`](../../../03-technical/data-model/tables/identity.md#identityportal_account).
+
 Linked to one or more records (customer, supplier, or a sector record type of F2); never a User with roles.
 
 ## Lifecycle

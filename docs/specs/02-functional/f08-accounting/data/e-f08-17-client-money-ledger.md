@@ -20,6 +20,9 @@ A client's balance on a segregated account, with every movement.
 
 ## Relations
 
+Its table is
+[`accounting.client_money_ledger`](../../../03-technical/data-model/tables/accounting.md#accountingclient_money_ledger).
+
 Movements are Journal entries on the segregated account; reconciled with Bank lines.
 
 ## Lifecycle

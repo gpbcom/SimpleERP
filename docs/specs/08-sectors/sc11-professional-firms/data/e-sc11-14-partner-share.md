@@ -20,7 +20,11 @@ A partner's yearly target and profit share; the target itself is the shared
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.partner_share`](../../../03-technical/data-model/tables/sc11.md#sc11partner_share).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-F6-18 Commission plan and target](../../../02-functional/f06-customers-and-sales/data/e-f06-18-commission-plan-and-target.md)
+  (optional)
 
 ## Lifecycle
 

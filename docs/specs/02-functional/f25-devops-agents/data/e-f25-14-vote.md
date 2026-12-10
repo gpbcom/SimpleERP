@@ -21,6 +21,8 @@ owner or administrator
 
 ## Relations
 
+Its table is [`devops.request_vote`](../../../03-technical/data-model/devops-database.md#devopsrequest_vote).
+
 ```mermaid
 erDiagram
   USER_TICKET ||--o{ VOTE : receives

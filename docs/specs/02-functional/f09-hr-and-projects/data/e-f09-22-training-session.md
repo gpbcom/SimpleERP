@@ -21,6 +21,8 @@ A planned training with its trainees, cost and funding.
 
 ## Relations
 
+Its table is [`hr.training_session`](../../../03-technical/data-model/tables/hr.md#hrtraining_session).
+
 Updates Qualifications (E-F9-12).
 
 ## Lifecycle

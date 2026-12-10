@@ -19,7 +19,10 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`audit.ai_action_detail`](../../data-model/tables/audit.md#auditai_action_detail).
+
+- **Refers to:** [E-T07-01 Model](../../t07-ai-providers-and-models/data/e-t07-01-model.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
 
 ## Lifecycle
 

@@ -35,6 +35,9 @@ annotations" on the entries to review), and the owner from the reports drilled d
 
 ## Relations
 
+Its table is
+[`accounting.entry_annotation`](../../../03-technical/data-model/tables/accounting.md#accountingentry_annotation).
+
 ```mermaid
 erDiagram
   JOURNAL_ENTRY ||--o{ ENTRY_ANNOTATION : annotated_by

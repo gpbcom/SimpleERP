@@ -25,6 +25,9 @@ materials or a routing step ([D531](../../../06-decisions/f12-manufacturing/d531
 
 ## Relations
 
+Its table is
+[`manufacturing.cad_document`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingcad_document).
+
 ```mermaid
 erDiagram
   CAD_DOCUMENT }o--o| PRODUCT : "describes"

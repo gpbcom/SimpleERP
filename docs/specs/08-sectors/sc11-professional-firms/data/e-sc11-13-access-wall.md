@@ -18,7 +18,11 @@ A wall around a matter.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.access_wall`](../../../03-technical/data-model/tables/sc11.md#sc11access_wall).
+
+- **Refers to:** [E-SC11-05 Matter](e-sc11-05-matter.md),
+  [E-F1-03 User](../../../02-functional/f01-administration/data/e-f01-03-user.md) (optional)
+- **Lists it holds:** allowed person, view
 
 ## Lifecycle
 

@@ -22,6 +22,8 @@ One call of the AI assistant to an outside tool, for the log and the caps (D169,
 
 ## Relations
 
+Its table is [`ai.outside_call`](../../../03-technical/data-model/tables/ai.md#aioutside_call).
+
 Belongs to a conversation and a connection.
 
 ## Lifecycle

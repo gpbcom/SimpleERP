@@ -30,6 +30,8 @@ that only vines need.
 
 ## Relations
 
+Its table is [`sc13.vine_plot`](../../../03-technical/data-model/tables/sc13.md#sc13vine_plot).
+
 ```mermaid
 erDiagram
   VINE_PLOT }o--|| PLOT : is mapped as

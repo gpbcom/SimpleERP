@@ -17,7 +17,10 @@ A sector or provider template.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`onboarding.setup_template`](../../../03-technical/data-model/tables/onboarding.md#onboardingsetup_template).
+
+- **Referred to by:** [E-F21-12 Provider set-up](e-f21-12-provider-set-up.md)
 
 ## Lifecycle
 

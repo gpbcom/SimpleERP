@@ -23,6 +23,8 @@ purchases are reported by category.
 
 ## Relations
 
+Its table is [`stock.item_category`](../../../03-technical/data-model/tables/stock.md#stockitem_category).
+
 ```mermaid
 erDiagram
   ITEM_CATEGORY ||--o{ ITEM : groups

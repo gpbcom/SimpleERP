@@ -29,6 +29,8 @@ badge and RFID readers of the [integrations](../integrations.md) read.
 
 ## Relations
 
+Its table is [`hr.employee_badge`](../../../03-technical/data-model/tables/hr.md#hremployee_badge).
+
 ```mermaid
 erDiagram
   EMPLOYEE ||--o{ EMPLOYEE_BADGE : "is given"

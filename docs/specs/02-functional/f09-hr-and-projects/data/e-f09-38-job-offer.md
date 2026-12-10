@@ -37,6 +37,8 @@ signed 12 Nov", "46,000 EUR per year", "1 Dec 2026"); the title is the one the l
 
 ## Relations
 
+Its table is [`hr.job_offer`](../../../03-technical/data-model/tables/hr.md#hrjob_offer).
+
 ```mermaid
 erDiagram
   APPLICANT ||--o{ JOB_OFFER : "receives"

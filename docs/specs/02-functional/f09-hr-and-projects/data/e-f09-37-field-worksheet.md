@@ -41,6 +41,8 @@ phone and is sent when the network is back.
 
 ## Relations
 
+Its table is [`projects.field_worksheet`](../../../03-technical/data-model/tables/projects.md#projectsfield_worksheet).
+
 ```mermaid
 erDiagram
   PROJECT_AND_TASK ||--o| FIELD_WORKSHEET : "is reported in"

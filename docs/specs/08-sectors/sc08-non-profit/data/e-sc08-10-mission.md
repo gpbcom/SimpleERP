@@ -18,7 +18,11 @@ A volunteer mission.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc08.mission`](../../../03-technical/data-model/tables/sc08.md#sc08mission).
+
+- **Refers to:** [E-F5-18 Contact](../../../02-functional/f05-social-media/data/e-f05-18-contact.md) (optional)
+- **Lists it holds:** volunteer
+- **Referred to by:** [E-SC08-11 Volunteer hours](e-sc08-11-volunteer-hours.md)
 
 ## Lifecycle
 

@@ -18,7 +18,10 @@ Time or a disbursement.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc11.time_entry`](../../../03-technical/data-model/tables/sc11.md#sc11time_entry).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-SC11-05 Matter](e-sc11-05-matter.md)
 
 ## Lifecycle
 

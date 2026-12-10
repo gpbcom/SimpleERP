@@ -29,6 +29,8 @@ one act done under it.
 
 ## Relations
 
+Its table is [`sc19.regulated_record`](../../../03-technical/data-model/tables/sc19.md#sc19regulated_record).
+
 ```mermaid
 erDiagram
   REGULATED_RECORD }o--|| INSTALLATION : is for

@@ -32,6 +32,8 @@ property; the lease ([E-SC10-07 Lease](e-sc10-07-lease.md)) and the rent calls
 
 ## Relations
 
+Its table is [`sc10.furnished_property`](../../../03-technical/data-model/tables/sc10.md#sc10furnished_property).
+
 ```mermaid
 erDiagram
   FURNISHED_PROPERTY }o--|| PROPERTY_LISTING : of

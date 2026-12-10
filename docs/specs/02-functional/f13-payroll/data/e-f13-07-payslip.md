@@ -18,7 +18,11 @@ A clarified payslip.
 
 ## Relations
 
-As its use cases.
+Its table is [`payroll.payslip`](../../../03-technical/data-model/tables/payroll.md#payrollpayslip).
+
+- **Refers to:** [E-F9-01 Employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-F13-06 Pay run](e-f13-06-pay-run.md) (optional)
+- **Referred to by:** [E-F13-20 Pay advance](e-f13-20-pay-advance.md)
 
 ## Lifecycle
 

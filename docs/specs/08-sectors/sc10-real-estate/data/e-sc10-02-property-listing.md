@@ -18,7 +18,14 @@ A property advertised.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.property_listing`](../../../03-technical/data-model/tables/sc10.md#sc10property_listing).
+
+- **Refers to:** [E-SC10-01 Mandate](e-sc10-01-mandate.md)
+- **Lists it holds:** photo
+- **Referred to by:** [E-SC10-18 Commercial lease](e-sc10-18-commercial-lease.md),
+  [E-SC10-12 Diagnostic](e-sc10-12-diagnostic.md), [E-SC10-19 Furnished property](e-sc10-19-furnished-property.md),
+  [E-SC10-07 Lease](e-sc10-07-lease.md), [E-SC10-04 Offer](e-sc10-04-offer.md), [E-SC10-17 Stay](e-sc10-17-stay.md),
+  [E-SC10-03 Viewing](e-sc10-03-viewing.md)
 
 ## Lifecycle
 

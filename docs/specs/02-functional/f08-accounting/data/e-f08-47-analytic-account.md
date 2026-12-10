@@ -25,6 +25,9 @@ analytic accounts, and budgets are set on them
 
 ## Relations
 
+Its table is
+[`accounting.analytic_account`](../../../03-technical/data-model/tables/accounting.md#accountinganalytic_account).
+
 ```mermaid
 erDiagram
   ANALYTIC_PLAN ||--o{ ANALYTIC_ACCOUNT : holds

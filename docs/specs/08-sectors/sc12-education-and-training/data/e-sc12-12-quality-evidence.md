@@ -17,7 +17,9 @@ Evidence for a criterion.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.quality_evidence`](../../../03-technical/data-model/tables/sc12.md#sc12quality_evidence).
+
+- **Refers to:** [E-SC12-02 Course session](e-sc12-02-course-session.md)
 
 ## Lifecycle
 

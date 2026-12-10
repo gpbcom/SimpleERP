@@ -26,6 +26,8 @@ hosted companies: it absorbs the hosted site's identity of E-F18-03
 
 ## Relations
 
+Its table is [`shop.theme`](../../../03-technical/data-model/tables/shop.md#shoptheme).
+
 ```mermaid
 erDiagram
   WEBSITE ||--o{ THEME : has

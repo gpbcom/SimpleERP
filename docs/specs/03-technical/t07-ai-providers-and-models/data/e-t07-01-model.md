@@ -19,7 +19,12 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`ai.ai_model`](../../data-model/tables/ai.md#aiai_model).
+
+- **Referred to by:** [E-T03-02 AI action detail](../../t03-audit-trail/data/e-t03-02-ai-action-detail.md),
+  [E-F22-21 Routing rule](../../../02-functional/f22-unified-cost-management/data/e-f22-21-routing-rule.md),
+  [E-F9-31 Attribute reading](../../../02-functional/f09-hr-and-projects/data/e-f09-31-attribute-reading.md),
+  [E-F4-15 Accuracy measure](../../../02-functional/f04-meetings/data/e-f04-15-accuracy-measure.md)
 
 ## Lifecycle
 

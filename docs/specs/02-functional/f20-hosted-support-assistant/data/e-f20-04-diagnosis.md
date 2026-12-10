@@ -17,7 +17,10 @@ What the AI assistant read and concluded.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.diagnosis`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantdiagnosis).
+
+- **Refers to:** [E-F20-01 Support request](e-f20-01-support-request.md)
 
 ## Lifecycle
 

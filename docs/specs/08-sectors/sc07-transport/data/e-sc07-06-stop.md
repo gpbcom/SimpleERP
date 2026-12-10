@@ -19,7 +19,10 @@ A loading or delivery stop.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.trip_stop`](../../../03-technical/data-model/tables/sc07.md#sc07trip_stop).
+
+- **Referred to by:** [E-SC07-16 Proof of delivery](e-sc07-16-proof-of-delivery.md),
+  [E-SC07-07 Transport incident](e-sc07-07-transport-incident.md)
 
 ## Lifecycle
 
@@ -30,6 +33,8 @@ stateDiagram-v2
   Open --> Done : UC-SC07-06
   Done --> Closed : UC-SC07-07
 ```
+
+No column holds this state: it is read from `check_in_time` and `check_out_time`.
 
 ## Indexes and search
 

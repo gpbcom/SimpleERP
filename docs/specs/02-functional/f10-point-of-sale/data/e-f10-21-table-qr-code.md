@@ -31,6 +31,8 @@ open session, and the menu still shows ([BR-F10-11](../business-rules/br-f10-11-
 
 ## Relations
 
+Its table is [`pos.table_qr_code`](../../../03-technical/data-model/tables/pos.md#postable_qr_code).
+
 ```mermaid
 erDiagram
   TABLE ||--o| TABLE_QR_CODE : "carries"

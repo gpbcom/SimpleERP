@@ -23,6 +23,8 @@ chosen when it is packed ([UC-F7-06](../use-cases/04-pick-pack-and-ship/uc-f07-0
 
 ## Relations
 
+Its table is [`stock.carrier`](../../../03-technical/data-model/tables/stock.md#stockcarrier).
+
 ```mermaid
 erDiagram
   CARRIER ||--o{ TRANSFER : transports

@@ -19,7 +19,9 @@ The log of till events for audits.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.till_event`](../../../03-technical/data-model/tables/pos.md#postill_event).
+
+- **Refers to:** [E-F1-03 User](../../f01-administration/data/e-f01-03-user.md)
 
 ## Lifecycle
 

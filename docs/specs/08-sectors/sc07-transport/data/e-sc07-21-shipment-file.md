@@ -31,6 +31,8 @@ a domestic order does not have.
 
 ## Relations
 
+Its table is [`sc07.shipment_file`](../../../03-technical/data-model/tables/sc07.md#sc07shipment_file).
+
 ```mermaid
 erDiagram
   SHIPMENT_FILE ||--o{ CONSIGNMENT_NOTE : has legs

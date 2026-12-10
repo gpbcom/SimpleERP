@@ -19,7 +19,11 @@ A waste leaving a site.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.waste_register_line`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingwaste_register_line).
+
+- **Refers to:** [E-F1-02 Company site](../../f01-administration/data/e-f01-02-company-site.md),
+  [E-F6-23 Partner](../../f06-customers-and-sales/data/e-f06-23-partner.md)
 
 ## Lifecycle
 

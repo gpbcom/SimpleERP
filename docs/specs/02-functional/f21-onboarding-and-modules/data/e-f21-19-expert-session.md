@@ -30,6 +30,9 @@ company's own steps: the session is one piece of human help inside them.
 
 ## Relations
 
+Its table is
+[`onboarding.expert_session`](../../../03-technical/data-model/tables/onboarding.md#onboardingexpert_session).
+
 ```mermaid
 erDiagram
   EXPERT_SESSION }o--|| ONBOARDING_PROGRESS : helps

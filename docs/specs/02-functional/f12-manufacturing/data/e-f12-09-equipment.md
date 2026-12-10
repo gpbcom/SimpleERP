@@ -20,7 +20,15 @@ A machine or tool, with its checks.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.equipment`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingequipment).
+
+- **Refers to:** [E-F2-01 Custom field](../../f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional),
+  [E-F12-02 Work centre](e-f12-02-work-centre.md) (optional)
+- **Referred to by:** [E-F9-16 Shift](../../f09-hr-and-projects/data/e-f09-16-shift.md),
+  [E-F12-16 Calibration](e-f12-16-calibration.md), [E-F12-10 Maintenance request](e-f12-10-maintenance-request.md),
+  [E-F12-27 Safety register](e-f12-27-safety-register.md),
+  [E-SC13-18 Field job](../../../08-sectors/sc13-agriculture-and-food/data/e-sc13-18-field-job.md)
 
 ## Lifecycle
 

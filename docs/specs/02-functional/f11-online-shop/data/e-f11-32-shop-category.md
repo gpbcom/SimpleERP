@@ -28,6 +28,8 @@ stock categories serve the warehouse, the shop categories serve the shopper
 
 ## Relations
 
+Its table is [`shop.shop_category`](../../../03-technical/data-model/tables/shop.md#shopshop_category).
+
 ```mermaid
 erDiagram
   WEBSITE ||--o{ SHOP_CATEGORY : holds

@@ -30,6 +30,8 @@ performance ([E-SC16-01 Show](e-sc16-01-show.md)) nor its declaration
 
 ## Relations
 
+Its table is [`sc16.screening`](../../../03-technical/data-model/tables/sc16.md#sc16screening).
+
 ```mermaid
 erDiagram
   SCREENING }o--|| VENUE_ROOM : is shown in

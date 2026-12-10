@@ -18,7 +18,10 @@ A co-ownership call.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc10.call_for_funds`](../../../03-technical/data-model/tables/sc10.md#sc10call_for_funds).
+
+- **Refers to:** [E-SC10-16 Co-ownership](e-sc10-16-co-ownership.md)
+- **Lists it holds:** line
 
 ## Lifecycle
 

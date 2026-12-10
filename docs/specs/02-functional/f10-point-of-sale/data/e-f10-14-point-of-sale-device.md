@@ -19,7 +19,9 @@ A device of a point of sale.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.pos_device`](../../../03-technical/data-model/tables/pos.md#pospos_device).
+
+It refers to no other entity.
 
 ## Lifecycle
 

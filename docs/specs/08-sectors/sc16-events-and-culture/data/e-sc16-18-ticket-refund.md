@@ -38,6 +38,8 @@ read-only ([S-SC16-17 Refunds](../screens/02-ticketing/s-sc16-17-refunds.md)).
 
 ## Relations
 
+Its table is [`sc16.ticket_refund`](../../../03-technical/data-model/tables/sc16.md#sc16ticket_refund).
+
 ```mermaid
 erDiagram
   TICKET_REFUND }o--|| TICKET_ORDER : refunds

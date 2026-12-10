@@ -19,7 +19,9 @@ An archive of till data for a period.
 
 ## Relations
 
-As its use cases.
+Its table is [`pos.till_archive`](../../../03-technical/data-model/tables/pos.md#postill_archive).
+
+It refers to no other entity.
 
 ## Lifecycle
 

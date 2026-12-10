@@ -19,7 +19,16 @@ A patient's administrative file.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.patient`](../../../03-technical/data-model/tables/sc09.md#sc09patient).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md) (optional)
+- **Lists it holds:** consent, objection
+- **Referred to by:** [E-SC09-05 Care sheet](e-sc09-05-care-sheet.md),
+  [E-SC09-03 Clinical record entry](e-sc09-03-clinical-record-entry.md),
+  [E-SC09-17 Dental quote](e-sc09-17-dental-quote.md), [E-SC09-14 Dispensation](e-sc09-14-dispensation.md),
+  [E-SC09-15 Eyewear order](e-sc09-15-eyewear-order.md), [E-SC09-08 Health exchange](e-sc09-08-health-exchange.md),
+  [E-SC09-04 Prescription](e-sc09-04-prescription.md), [E-SC09-11 Sterilisation cycle](e-sc09-11-sterilisation-cycle.md)
 
 ## Lifecycle
 

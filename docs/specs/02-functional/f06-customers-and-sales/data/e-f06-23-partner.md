@@ -26,6 +26,8 @@ A partner company of the programme: its tier, territory, plan, portal user and t
 
 ## Relations
 
+Its table is [`sales.partner`](../../../03-technical/data-model/tables/sales.md#salespartner).
+
 ```mermaid
 erDiagram
   PARTNER ||--o{ LEAD : holds

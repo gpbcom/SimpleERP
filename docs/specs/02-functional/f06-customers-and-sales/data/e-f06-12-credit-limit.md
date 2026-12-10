@@ -31,6 +31,8 @@ merged here ([D516](../../../06-decisions/foundations/d516-naming-rules-and-the-
 
 ## Relations
 
+Its table is [`sales.credit_limit`](../../../03-technical/data-model/tables/sales.md#salescredit_limit).
+
 One per Customer or parent; holds point to Orders.
 
 ## Lifecycle

@@ -17,7 +17,16 @@ A farm machine.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.equipment`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingequipment).
+
+- **Refers to:** [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md)
+  (optional), [E-F12-02 Work centre](../../../02-functional/f12-manufacturing/data/e-f12-02-work-centre.md) (optional)
+- **Referred to by:** [E-F9-16 Shift](../../../02-functional/f09-hr-and-projects/data/e-f09-16-shift.md),
+  [E-F12-16 Calibration](../../../02-functional/f12-manufacturing/data/e-f12-16-calibration.md),
+  [E-F12-10 Maintenance request](../../../02-functional/f12-manufacturing/data/e-f12-10-maintenance-request.md),
+  [E-F12-27 Safety register](../../../02-functional/f12-manufacturing/data/e-f12-27-safety-register.md),
+  [E-SC13-18 Field job](e-sc13-18-field-job.md)
 
 ## Lifecycle
 

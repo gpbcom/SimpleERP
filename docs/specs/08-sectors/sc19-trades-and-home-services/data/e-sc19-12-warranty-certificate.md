@@ -29,6 +29,8 @@ company's proof of cover that the quotes check, and the document the customer ke
 
 ## Relations
 
+Its table is [`sc19.warranty_certificate`](../../../03-technical/data-model/tables/sc19.md#sc19warranty_certificate).
+
 ```mermaid
 erDiagram
   WARRANTY_CERTIFICATE }o--o| INSTALLATION : is delivered for

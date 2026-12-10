@@ -18,7 +18,9 @@ A note of a visit.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc04.care_log_entry`](../../../03-technical/data-model/tables/sc04.md#sc04care_log_entry).
+
+It refers to no other entity.
 
 ## Lifecycle
 

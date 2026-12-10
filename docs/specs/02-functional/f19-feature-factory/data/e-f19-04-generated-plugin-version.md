@@ -17,13 +17,23 @@ The generated code, tests and signature.
 
 ## Relations
 
-As its use cases.
+Its table is [`factory.plugin_version`](../../../03-technical/data-model/tables/factory.md#factoryplugin_version).
+
+- **Refers to:** [E-F19-01 Feature request](e-f19-01-feature-request.md)
+- **Referred to by:** [E-F19-13 Code handover](e-f19-13-code-handover.md),
+  [E-F19-05 Feature check report](e-f19-05-feature-check-report.md),
+  [E-F19-16 Feature defect](e-f19-16-feature-defect.md),
+  [E-F19-19 Feature maintenance plan](e-f19-19-feature-maintenance-plan.md),
+  [E-F19-14 Security and privacy review](e-f19-14-security-and-privacy-review.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Recorded : UC-F19-04
+  [*] --> Generated : UC-F19-04
+  Generated --> Checked : its tests pass in the sandbox, UC-F19-04
+  Checked --> Reviewed : a person reviews it, UC-F19-06
+  Reviewed --> Signed : it is signed and no longer changes, BR-F19-05
 ```
 
 ## Indexes and search

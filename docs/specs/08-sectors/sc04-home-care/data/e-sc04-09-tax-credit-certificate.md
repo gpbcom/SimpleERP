@@ -19,14 +19,18 @@ The yearly certificate of a client.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`sc04.tax_credit_certificate`](../../../03-technical/data-model/tables/sc04.md#sc04tax_credit_certificate).
+
+- **Refers to:** [E-SC04-01 Care recipient](e-sc04-01-care-recipient.md),
+  [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md) (optional)
+- **Lists it holds:** service
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Sent : UC-SC04-09
-  Sent --> Held : UC-SC04-09
+  [*] --> Held : generated, or an address is missing, UC-SC04-09
   Held --> Sent : UC-SC04-09
 ```
 

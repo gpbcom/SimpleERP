@@ -18,18 +18,25 @@ A submitted version.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.plugin_version`](../../../03-technical/data-model/tables/store.md#storeplugin_version).
+
+- **Refers to:** [E-F14-01 Store listing](e-f14-01-store-listing.md)
+- **Referred to by:** [E-F14-02 Plugin installation](e-f14-02-plugin-installation.md),
+  [E-F14-16 Maintainer transfer](e-f14-16-maintainer-transfer.md),
+  [E-F14-07 Plugin check report](e-f14-07-plugin-check-report.md),
+  [E-F14-21 Plugin security review](e-f14-21-plugin-security-review.md), [E-F14-17 Rollout](e-f14-17-rollout.md),
+  [E-F14-22 Test instance](e-f14-22-test-instance.md)
 
 ## Lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> New : UC-F14-03
-  New --> Submitted : UC-F14-08
-  Submitted --> Published : UC-F14-03
-  Published --> Approved : UC-F14-10
-  Approved --> Signed : UC-F14-10
-  Signed --> Running : UC-F14-03
+  [*] --> New : UC-F14-08
+  New --> Submitted : the publisher submits it, UC-F14-08
+  Submitted --> Approved : the store operator approves it and it no longer changes, UC-F14-10
+  Approved --> Signed : SimpleERP signs it, BR-F14-07
+  Signed --> Published : it is offered in the store, UC-F14-10
+  Published --> Running : a company installs it, UC-F14-03
 ```
 
 ## Indexes and search

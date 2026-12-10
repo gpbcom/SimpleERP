@@ -27,6 +27,8 @@ A deposit on returnable packaging for one party: what went out, what came back, 
 
 ## Relations
 
+Its table is [`stock.packaging_deposit`](../../../03-technical/data-model/tables/stock.md#stockpackaging_deposit).
+
 ```mermaid
 erDiagram
   PACKAGING_DEPOSIT }o--|| ITEM : of

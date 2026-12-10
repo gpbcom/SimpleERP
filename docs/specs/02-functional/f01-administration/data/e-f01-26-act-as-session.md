@@ -27,6 +27,8 @@ A request to act as a user and the short session it opens, with the consent of t
 
 ## Relations
 
+Its table is [`identity.act_as_session`](../../../03-technical/data-model/tables/identity.md#identityact_as_session).
+
 ```mermaid
 erDiagram
   USER ||--o{ ACT_AS_SESSION : "asks as"

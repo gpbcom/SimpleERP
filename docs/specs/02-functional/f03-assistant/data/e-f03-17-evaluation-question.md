@@ -20,6 +20,8 @@ A test question with its expected facts, sources and role.
 
 ## Relations
 
+Its table is [`ai.evaluation_question`](../../../03-technical/data-model/tables/ai.md#aievaluation_question).
+
 Scored in Evaluation runs.
 
 ## Lifecycle
@@ -27,7 +29,9 @@ Scored in Evaluation runs.
 ```mermaid
 stateDiagram-v2
   [*] --> Active : UC-F3-14
+  Active --> Stale : its facts no longer exist, UC-F3-14
   Active --> Archived : UC-F3-14
+  Stale --> Archived : UC-F3-14
 ```
 
 Active, stale when its facts no longer exist, archived.

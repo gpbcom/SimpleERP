@@ -17,7 +17,10 @@ One element changed.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.scenario_change`](../../../03-technical/data-model/tables/simulation.md#simulationscenario_change).
+
+- **Refers to:** [E-F2-05 Record type](../../f02-no-code-configuration/data/e-f02-05-record-type.md)
 
 ## Lifecycle
 

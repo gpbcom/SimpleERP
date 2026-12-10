@@ -18,7 +18,10 @@ A yearly review.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc05.management_review`](../../../03-technical/data-model/tables/sc05.md#sc05management_review).
+
+- **Refers to:** [E-SC05-09 Quality action](e-sc05-09-quality-action.md) (optional)
+- **Lists it holds:** decision, objective
 
 ## Lifecycle
 

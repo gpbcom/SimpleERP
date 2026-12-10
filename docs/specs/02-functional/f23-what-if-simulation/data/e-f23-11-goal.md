@@ -20,6 +20,8 @@ A target the owner wants to reach, with the levers allowed and their bounds.
 
 ## Relations
 
+Its table is [`simulation.goal`](../../../03-technical/data-model/tables/simulation.md#simulationgoal).
+
 ```mermaid
 erDiagram
   SCENARIO ||--o| GOAL : seeks

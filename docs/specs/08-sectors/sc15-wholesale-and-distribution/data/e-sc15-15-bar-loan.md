@@ -30,6 +30,8 @@ against the commitment and comes back with the contract.
 
 ## Relations
 
+Its table is [`sc15.bar_loan`](../../../03-technical/data-model/tables/sc15.md#sc15bar_loan).
+
 ```mermaid
 erDiagram
   BAR_LOAN }o--|| CUSTOMER : "is lent to"

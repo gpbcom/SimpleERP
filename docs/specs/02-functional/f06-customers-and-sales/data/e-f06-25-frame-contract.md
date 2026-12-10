@@ -27,6 +27,8 @@ A frame contract: the agreed prices, the commitment over a period and the balanc
 
 ## Relations
 
+Its table is [`sales.frame_contract`](../../../03-technical/data-model/tables/sales.md#salesframe_contract).
+
 ```mermaid
 erDiagram
   CUSTOMER ||--o{ FRAME_CONTRACT : signs

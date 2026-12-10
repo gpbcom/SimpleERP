@@ -28,6 +28,8 @@ is held by the company and rests on those qualifications.
 
 ## Relations
 
+Its table is [`sc19.environmental_label`](../../../03-technical/data-model/tables/sc19.md#sc19environmental_label).
+
 ```mermaid
 erDiagram
   LABEL }o--o{ QUALIFICATION : rests on

@@ -20,6 +20,8 @@ A sample record and the outcome a rule or workflow must give.
 
 ## Relations
 
+Its table is [`config.test_case`](../../../03-technical/data-model/tables/config.md#configtest_case).
+
 Belongs to one rule or workflow.
 
 ## Lifecycle

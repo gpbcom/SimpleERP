@@ -20,7 +20,15 @@ Where operations are done.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.work_centre`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingwork_centre).
+
+- **Refers to:** [E-F1-02 Company site](../../f01-administration/data/e-f01-02-company-site.md),
+  [E-F2-01 Custom field](../../f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional)
+- **Referred to by:** [E-F12-23 Energy reading](e-f12-23-energy-reading.md),
+  [E-F12-09 Equipment](e-f12-09-equipment.md), [E-F12-13 Machine signal](e-f12-13-machine-signal.md),
+  [E-F12-03 Routing operation](e-f12-03-routing-operation.md), [E-F12-18 Schedule slot](e-f12-18-schedule-slot.md),
+  [E-F12-28 Shop-floor terminal](e-f12-28-shop-floor-terminal.md), [E-F12-33 Tool](e-f12-33-tool.md)
 
 ## Lifecycle
 

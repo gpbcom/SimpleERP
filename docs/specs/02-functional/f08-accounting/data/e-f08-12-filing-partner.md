@@ -19,7 +19,10 @@ The EDI partner that files returns.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`accounting.filing_partner`](../../../03-technical/data-model/tables/accounting.md#accountingfiling_partner).
+
+It refers to no other entity.
 
 ## Lifecycle
 

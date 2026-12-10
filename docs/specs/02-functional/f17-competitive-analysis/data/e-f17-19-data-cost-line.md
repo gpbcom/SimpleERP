@@ -21,6 +21,9 @@ The spend on a paid data provider for a period, counted against its F22 budget.
 
 ## Relations
 
+Its table is
+[`competition.data_cost_line`](../../../03-technical/data-model/tables/competition.md#competitiondata_cost_line).
+
 ```mermaid
 erDiagram
   DATA_PROVIDER ||--o{ DATA_COST_LINE : costs

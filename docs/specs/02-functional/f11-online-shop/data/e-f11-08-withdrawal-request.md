@@ -20,7 +20,11 @@ A consumer's withdrawal.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.withdrawal_request`](../../../03-technical/data-model/tables/shop.md#shopwithdrawal_request).
+
+- **Refers to:** [E-F6-04 Order](../../f06-customers-and-sales/data/e-f06-04-order.md),
+  [E-F7-06 Item](../../f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** item
 
 ## Lifecycle
 

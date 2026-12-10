@@ -32,6 +32,9 @@ A supplier invoice in purchasing and stock.
 
 ## Relations
 
+Its table is
+[`purchasing.supplier_invoice`](../../../03-technical/data-model/tables/purchasing.md#purchasingsupplier_invoice).
+
 ```mermaid
 erDiagram
   SUPPLIER_INVOICE }o--|| SUPPLIER_RECORD : from

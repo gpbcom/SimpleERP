@@ -17,7 +17,10 @@ Automated check results.
 
 ## Relations
 
-As its use cases.
+Its table is [`store.plugin_check_report`](../../../03-technical/data-model/tables/store.md#storeplugin_check_report).
+
+- **Refers to:** [E-F14-03 Plugin version](e-f14-03-plugin-version.md)
+- **Referred to by:** [E-F14-21 Plugin security review](e-f14-21-plugin-security-review.md)
 
 ## Lifecycle
 

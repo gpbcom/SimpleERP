@@ -22,6 +22,8 @@ A public article of the help centre, in one or more languages.
 
 ## Relations
 
+Its table is [`support.help_article`](../../../03-technical/data-model/tables/support.md#supporthelp_article).
+
 ```mermaid
 erDiagram
   HELP_CENTRE_ARTICLE }o--o{ INTENT : explains

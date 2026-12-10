@@ -35,6 +35,9 @@ side is the member row of [E-F8-11 Consolidation group](e-f08-11-consolidation-g
 
 ## Relations
 
+Its table is
+[`accounting.sharing_consent`](../../../03-technical/data-model/tables/accounting.md#accountingsharing_consent).
+
 ```mermaid
 erDiagram
   SHARING_CONSENT }o--|| COMPANY : given_to

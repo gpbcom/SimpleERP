@@ -19,7 +19,9 @@ A code that unlocks a reduction online.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.promotion_code`](../../../03-technical/data-model/tables/shop.md#shoppromotion_code).
+
+It refers to no other entity.
 
 ## Lifecycle
 

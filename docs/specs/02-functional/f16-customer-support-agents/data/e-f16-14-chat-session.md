@@ -27,6 +27,8 @@ A live chat between a visitor and the AI agent or a person, from its first messa
 
 ## Relations
 
+Its table is [`support.chat_session`](../../../03-technical/data-model/tables/support.md#supportchat_session).
+
 ```mermaid
 erDiagram
   CHAT_SESSION }o--o| CUSTOMER_REQUEST : becomes

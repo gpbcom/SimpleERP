@@ -17,7 +17,12 @@ A school class.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc12.school_class`](../../../03-technical/data-model/tables/sc12.md#sc12school_class).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md)
+  (optional)
+- **Lists it holds:** teacher
+- **Referred to by:** [E-SC12-14 Student](e-sc12-14-student.md)
 
 ## Lifecycle
 

@@ -20,7 +20,11 @@ A check to run at an operation.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`manufacturing.quality_control_point`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingquality_control_point).
+
+- **Refers to:** [E-F12-03 Routing operation](e-f12-03-routing-operation.md)
+- **Referred to by:** [E-F12-20 Control chart](e-f12-20-control-chart.md)
 
 ## Lifecycle
 

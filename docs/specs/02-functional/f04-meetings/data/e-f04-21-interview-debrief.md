@@ -36,6 +36,9 @@ validation), [BR-F4-20](../business-rules/br-f04-20-scores-come-with-their-evide
 
 ## Relations
 
+Its table is
+[`meetings.interview_debrief`](../../../03-technical/data-model/tables/meetings.md#meetingsinterview_debrief).
+
 From one interview, a [meeting](e-f04-01-meeting.md); carries its validated [evaluation
 grid](e-f04-07-evaluation-grid.md); kept on the [applicant](../../f09-hr-and-projects/data/e-f09-07-applicant.md) for a
 [job position](../../f09-hr-and-projects/data/e-f09-06-job-position.md); sent to the hiring manager, a

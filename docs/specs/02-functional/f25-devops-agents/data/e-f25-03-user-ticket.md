@@ -17,7 +17,10 @@ Its single ticket.
 
 ## Relations
 
-As its use cases.
+Its table is [`devops.user_ticket`](../../../03-technical/data-model/devops-database.md#devopsuser_ticket).
+
+- **Referred to by:** [E-F25-18 Report credit](e-f25-18-report-credit.md),
+  [E-F25-16 Roadmap item](e-f25-16-roadmap-item.md)
 
 ## Lifecycle
 

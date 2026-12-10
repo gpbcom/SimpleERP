@@ -37,7 +37,13 @@ How usage is priced and measured.
 
 ## Relations
 
-As its use cases.
+Its table is [`sales.rate_plan`](../../../03-technical/data-model/tables/sales.md#salesrate_plan).
+
+- **Refers to:** [E-F6-01 Customer record](e-f06-01-customer-record.md),
+  [E-F6-07 Subscription contract](e-f06-07-subscription-contract.md) (optional)
+- **Lists it holds:** reading, tier
+- **Referred to by:**
+  [E-SC14-02 Customer usage record](../../../08-sectors/sc14-it-and-software/data/e-sc14-02-customer-usage-record.md)
 
 ## Lifecycle
 

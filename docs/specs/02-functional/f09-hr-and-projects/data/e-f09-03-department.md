@@ -27,7 +27,21 @@ the owner's confirmation.
 
 ## Relations
 
-As its use cases.
+Its table is [`hr.department`](../../../03-technical/data-model/tables/hr.md#hrdepartment).
+
+- **Refers to:** [E-F9-03 Department](e-f09-03-department.md) (optional),
+  [E-F9-01 Employee record](e-f09-01-employee-record.md) (optional)
+- **Referred to by:** [E-F3-01 Conversation](../../f03-assistant/data/e-f03-01-conversation.md),
+  [E-F22-09 Allocation rule](../../f22-unified-cost-management/data/e-f22-09-allocation-rule.md),
+  [E-F9-04 Activity plan](e-f09-04-activity-plan.md), [E-F9-49 Position](e-f09-49-position.md),
+  [E-F9-01 Employee record](e-f09-01-employee-record.md), [E-F9-32 Live position](e-f09-32-live-position.md),
+  [E-F9-39 Lunch order](e-f09-39-lunch-order.md),
+  [E-F9-33 Automatic scheduling setting](e-f09-33-automatic-scheduling-setting.md),
+  [E-F4-29 Note template](../../f04-meetings/data/e-f04-29-note-template.md),
+  [E-F7-17 Approved catalogue](../../f07-purchasing-and-stock/data/e-f07-17-approved-catalogue.md),
+  [E-F7-02 Purchase request](../../f07-purchasing-and-stock/data/e-f07-02-purchase-request.md),
+  [E-F6-18 Commission plan and target](../../f06-customers-and-sales/data/e-f06-18-commission-plan-and-target.md) and 2
+  others, shown on the [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

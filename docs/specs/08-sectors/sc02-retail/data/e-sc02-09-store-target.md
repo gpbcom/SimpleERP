@@ -19,7 +19,10 @@ A store's sales target split by day and staff member; the target and commission 
 
 ## Relations
 
-As its use cases.
+Its table is [`sc02.store_target`](../../../03-technical/data-model/tables/sc02.md#sc02store_target).
+
+- **Refers to:** [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md),
+  [E-F1-02 Company site](../../../02-functional/f01-administration/data/e-f01-02-company-site.md)
 
 ## Lifecycle
 

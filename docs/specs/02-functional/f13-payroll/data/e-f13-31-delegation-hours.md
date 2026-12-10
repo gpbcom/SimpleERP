@@ -26,6 +26,8 @@ The delegation hours of one staff representative for one month: credit, hours us
 
 ## Relations
 
+Its table is [`payroll.delegation_hours`](../../../03-technical/data-model/tables/payroll.md#payrolldelegation_hours).
+
 ```mermaid
 erDiagram
   DELEGATION_HOURS }o--|| EMPLOYEE_RECORD : belongs_to

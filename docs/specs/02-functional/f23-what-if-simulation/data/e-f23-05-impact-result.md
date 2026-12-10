@@ -17,7 +17,10 @@ An area's result against the baseline.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`simulation.impact_result`](../../../03-technical/data-model/tables/simulation.md#simulationimpact_result).
+
+It refers to no other entity.
 
 ## Lifecycle
 

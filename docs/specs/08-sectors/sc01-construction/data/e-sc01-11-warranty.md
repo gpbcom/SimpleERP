@@ -19,7 +19,10 @@ A builder's warranty running on a site.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc01.warranty`](../../../03-technical/data-model/tables/sc01.md#sc01warranty).
+
+- **Refers to:** [E-F9-18 Project](../../../02-functional/f09-hr-and-projects/data/e-f09-18-project-and-task.md)
+- **Lists it holds:** claim
 
 ## Lifecycle
 

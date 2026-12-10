@@ -18,6 +18,9 @@ The qualifications a work centre requires.
 
 ## Relations
 
+Its table is
+[`manufacturing.qualification_requirement`](../../../03-technical/data-model/tables/manufacturing.md#manufacturingqualification_requirement).
+
 Between Work centres and Qualifications (E-F9-12).
 
 ## Lifecycle

@@ -20,7 +20,14 @@ A document sent for signature.
 
 ## Relations
 
-As its use cases.
+Its table is [`config.signature_request`](../../../03-technical/data-model/tables/config.md#configsignature_request).
+
+- **Refers to:** [E-F2-13 Document](e-f02-13-document.md) (optional),
+  [E-F1-06 Role](../../f01-administration/data/e-f01-06-role.md) (optional),
+  [E-F5-18 Contact](../../f05-social-media/data/e-f05-18-contact.md) (optional)
+- **Lists it holds:** signer
+- **Referred to by:** [E-F9-38 Job offer](../../f09-hr-and-projects/data/e-f09-38-job-offer.md),
+  [E-SC05-17 Proof](../../../08-sectors/sc05-manufacturing/data/e-sc05-17-proof.md)
 
 ## Lifecycle
 

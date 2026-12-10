@@ -17,7 +17,10 @@ A paid source and its licence.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`competition.data_provider`](../../../03-technical/data-model/tables/competition.md#competitiondata_provider).
+
+- **Referred to by:** [E-F17-19 Data cost line](e-f17-19-data-cost-line.md), [E-F17-23 Keyword](e-f17-23-keyword.md)
 
 ## Lifecycle
 

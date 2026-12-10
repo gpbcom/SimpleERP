@@ -21,6 +21,9 @@ A published state of the whole configuration (D97, D131, D132).
 
 ## Relations
 
+Its table is
+[`config.configuration_version`](../../../03-technical/data-model/tables/config.md#configconfiguration_version).
+
 Every version is kept.
 
 ## Lifecycle
@@ -32,6 +35,8 @@ stateDiagram-v2
 ```
 
 Published, then superseded by the next version; never deleted.
+
+No column holds this state: the version in force is the one with the highest `number`.
 
 ## Indexes and search
 

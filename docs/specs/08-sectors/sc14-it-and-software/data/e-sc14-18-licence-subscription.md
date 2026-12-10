@@ -31,6 +31,8 @@ distributor's monthly statement.
 
 ## Relations
 
+Its table is [`sc14.licence_subscription`](../../../03-technical/data-model/tables/sc14.md#sc14licence_subscription).
+
 ```mermaid
 erDiagram
   LICENCE_SUBSCRIPTION }o--|| CUSTOMER : is held by

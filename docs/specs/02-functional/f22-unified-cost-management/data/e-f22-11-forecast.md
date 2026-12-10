@@ -17,7 +17,9 @@ The expected total of a period.
 
 ## Relations
 
-As its use cases.
+Its table is [`billing.cost_forecast`](../../../03-technical/data-model/tables/billing.md#billingcost_forecast).
+
+It refers to no other entity.
 
 ## Lifecycle
 

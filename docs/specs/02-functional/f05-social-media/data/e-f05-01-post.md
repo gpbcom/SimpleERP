@@ -22,7 +22,14 @@ A post prepared once and published on several networks.
 
 ## Relations
 
-As its use cases.
+Its table is [`marketing.post`](../../../03-technical/data-model/tables/marketing.md#marketingpost).
+
+- **Refers to:** [E-F5-02 Social account](e-f05-02-social-account.md) (optional),
+  [E-F5-19 Trigger event](e-f05-19-trigger-event.md) (optional)
+- **Lists it holds:** media, network, text
+- **Referred to by:** [E-F5-16 A/B test](e-f05-16-a-b-test.md),
+  [E-F6-20 Lead](../../f06-customers-and-sales/data/e-f06-20-lead.md),
+  [E-F11-02 Web page](../../f11-online-shop/data/e-f11-02-web-page.md)
 
 ## Lifecycle
 

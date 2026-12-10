@@ -18,7 +18,26 @@ An order from any channel.
 
 ## Relations
 
-As its use cases.
+Its table is [`sales.sales_order`](../../../03-technical/data-model/tables/sales.md#salessales_order).
+
+- **Refers to:**
+  [E-F6-01 Customer record](../../../02-functional/f06-customers-and-sales/data/e-f06-01-customer-record.md),
+  [E-F2-01 Custom field](../../../02-functional/f02-no-code-configuration/data/e-f02-01-custom-field.md) (optional),
+  [E-F6-25 Frame contract](../../../02-functional/f06-customers-and-sales/data/e-f06-25-frame-contract.md) (optional),
+  [E-F6-03 Quote](../../../02-functional/f06-customers-and-sales/data/e-f06-03-quote.md) (optional),
+  [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md) (optional)
+- **Lists it holds:** line
+- **Referred to by:** [E-F5-12 Event ticket](../../../02-functional/f05-social-media/data/e-f05-12-event-ticket.md),
+  [E-F5-22 Referral](../../../02-functional/f05-social-media/data/e-f05-22-referral.md),
+  [E-F6-12 Credit limit](../../../02-functional/f06-customers-and-sales/data/e-f06-12-credit-limit.md),
+  [E-F6-05 Invoice](../../../02-functional/f06-customers-and-sales/data/e-f06-05-invoice.md),
+  [E-F6-15 Pro-forma invoice](../../../02-functional/f06-customers-and-sales/data/e-f06-15-pro-forma-invoice.md),
+  [E-F6-09 Rental](../../../02-functional/f06-customers-and-sales/data/e-f06-09-rental.md),
+  [E-F6-27 Warranty](../../../02-functional/f06-customers-and-sales/data/e-f06-27-warranty.md),
+  [E-SC02-14 Furniture order](../../sc02-retail/data/e-sc02-14-furniture-order.md),
+  [E-SC05-17 Proof](../../sc05-manufacturing/data/e-sc05-17-proof.md), [E-SC15-14 Pallet](e-sc15-14-pallet.md),
+  [E-SC15-05 Pick wave](e-sc15-05-pick-wave.md), [E-SC15-07 Return authorisation](e-sc15-07-return-authorisation.md) and
+  4 others, shown on the [interactive page](../../../03-technical/data-model/data-model.html)
 
 ## Lifecycle
 

@@ -19,7 +19,9 @@ The main fields only; the rest is generated from the code (D406).
 
 ## Relations
 
-As its interfaces.
+Its table is [`platform.upgrade_run`](../../data-model/tables/platform.md#platformupgrade_run).
+
+It refers to no other entity.
 
 ## Lifecycle
 

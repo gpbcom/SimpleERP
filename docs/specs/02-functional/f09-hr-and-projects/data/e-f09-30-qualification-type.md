@@ -48,6 +48,8 @@ its dates and the restrictions, never a diagnosis
 
 ## Relations
 
+Its table is [`hr.qualification_type`](../../../03-technical/data-model/tables/hr.md#hrqualification_type).
+
 ```mermaid
 erDiagram
   QUALIFICATION_TYPE ||--o{ QUALIFICATION : types

@@ -18,6 +18,8 @@ As [E-F9-26](../../../02-functional/f09-hr-and-projects/data/e-f09-26-round.md#s
 
 ## Relations
 
+Its table is [`hr.round`](../../../03-technical/data-model/tables/hr.md#hrround).
+
 As [E-F9-26](../../../02-functional/f09-hr-and-projects/data/e-f09-26-round.md).
 
 ## Lifecycle

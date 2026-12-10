@@ -21,6 +21,8 @@ The announcement that a plugin stops being maintained, with its end date, the ex
 
 ## Relations
 
+Its table is [`store.end_of_life_notice`](../../../03-technical/data-model/tables/store.md#storeend_of_life_notice).
+
 ```mermaid
 erDiagram
   LISTING ||--o| END_OF_LIFE_NOTICE : has

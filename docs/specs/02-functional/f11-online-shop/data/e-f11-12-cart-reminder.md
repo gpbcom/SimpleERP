@@ -19,7 +19,9 @@ A reminder sent for an abandoned cart.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.cart_reminder`](../../../03-technical/data-model/tables/shop.md#shopcart_reminder).
+
+- **Refers to:** [E-F11-04 Cart](e-f11-04-cart.md)
 
 ## Lifecycle
 

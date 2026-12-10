@@ -19,6 +19,9 @@ Volunteer time valued for the notes of the accounts.
 
 ## Relations
 
+Its table is
+[`accounting.volunteer_contribution`](../../../03-technical/data-model/tables/accounting.md#accountingvolunteer_contribution).
+
 From F9 volunteer shifts or sheets.
 
 ## Lifecycle

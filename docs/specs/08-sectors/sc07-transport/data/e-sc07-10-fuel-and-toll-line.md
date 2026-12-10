@@ -18,7 +18,10 @@ A card or toll transaction.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc07.fuel_and_toll_line`](../../../03-technical/data-model/tables/sc07.md#sc07fuel_and_toll_line).
+
+- **Refers to:** [E-F9-13 Company vehicle](../../../02-functional/f09-hr-and-projects/data/e-f09-13-company-vehicle.md),
+  [E-SC07-02 Trip](e-sc07-02-trip.md) (optional)
 
 ## Lifecycle
 

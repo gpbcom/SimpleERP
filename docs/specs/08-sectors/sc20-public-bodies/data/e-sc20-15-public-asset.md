@@ -29,6 +29,8 @@ inventory number shared with the public accountant, the M57 durations and the gr
 
 ## Relations
 
+Its table is [`sc20.public_asset`](../../../03-technical/data-model/tables/sc20.md#sc20public_asset).
+
 ```mermaid
 erDiagram
   PUBLIC_ASSET }o--o| FIXED_ASSET : extends

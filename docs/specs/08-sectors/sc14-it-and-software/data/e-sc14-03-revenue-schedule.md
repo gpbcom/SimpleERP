@@ -19,6 +19,9 @@ As
 
 ## Relations
 
+Its table is
+[`accounting.revenue_schedule`](../../../03-technical/data-model/tables/accounting.md#accountingrevenue_schedule).
+
 As [E-F8-14](../../../02-functional/f08-accounting/data/e-f08-14-revenue-schedule.md).
 
 ## Lifecycle

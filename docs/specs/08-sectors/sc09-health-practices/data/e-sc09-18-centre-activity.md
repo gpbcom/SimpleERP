@@ -31,6 +31,8 @@ follow each practitioner and are not sent to the agency.
 
 ## Relations
 
+Its table is [`sc09.centre_activity`](../../../03-technical/data-model/tables/sc09.md#sc09centre_activity).
+
 ```mermaid
 erDiagram
   CENTRE_ACTIVITY }o--o{ APPOINTMENT : counts

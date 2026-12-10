@@ -18,7 +18,11 @@ A cost split between partners.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.shared_cost`](../../../03-technical/data-model/tables/sc09.md#sc09shared_cost).
+
+- **Refers to:** [`sc09.cost_key`](../../../03-technical/data-model/tables/sc09.md#sc09cost_key),
+  [E-F9-01 Employee record](../../../02-functional/f09-hr-and-projects/data/e-f09-01-employee-record.md) (optional)
+- **Lists it holds:** share
 
 ## Lifecycle
 

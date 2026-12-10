@@ -24,6 +24,8 @@ One piece of company knowledge the AI assistant can use (D173 to D175).
 
 ## Relations
 
+Its table is [`ai.knowledge_item`](../../../03-technical/data-model/tables/ai.md#aiknowledge_item).
+
 In one [folder](e-f03-10-knowledge-folder.md); may have [proposals](e-f03-11-knowledge-proposal.md).
 
 ## Lifecycle

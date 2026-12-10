@@ -28,6 +28,8 @@ itself and can never be erased or edited.
 
 ## Relations
 
+Its table is [`sc20.civil_record`](../../../03-technical/data-model/tables/sc20.md#sc20civil_record).
+
 ```mermaid
 erDiagram
   CIVIL_RECORD ||--o{ MARGIN_NOTE : carries

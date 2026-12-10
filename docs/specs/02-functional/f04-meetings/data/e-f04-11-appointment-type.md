@@ -20,7 +20,16 @@ What customers can book.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`meetings.appointment_type`](../../../03-technical/data-model/tables/meetings.md#meetingsappointment_type).
+
+- **Refers to:**
+  [E-F2-17 Bookable resource setting](../../f02-no-code-configuration/data/e-f02-17-bookable-resource-setting.md)
+  (optional)
+- **Referred to by:**
+  [E-SC17-06 Gift voucher](../../../08-sectors/sc17-beauty-and-wellness/data/e-sc17-06-gift-voucher.md),
+  [E-SC17-02 Salon booking](../../../08-sectors/sc17-beauty-and-wellness/data/e-sc17-02-salon-booking.md),
+  [E-SC17-04 Session package](../../../08-sectors/sc17-beauty-and-wellness/data/e-sc17-04-session-package.md)
 
 ## Lifecycle
 

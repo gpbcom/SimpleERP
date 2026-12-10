@@ -38,6 +38,8 @@ before a run.
 
 ## Relations
 
+Its table is [`hr.sourcing_search`](../../../03-technical/data-model/tables/hr.md#hrsourcing_search).
+
 ```mermaid
 erDiagram
   JOB_POSITION ||--o{ SOURCING_SEARCH : "is searched for"

@@ -22,6 +22,9 @@ A supplier agreement with its prices, rebates, validity and notice.
 
 ## Relations
 
+Its table is
+[`purchasing.supplier_contract`](../../../03-technical/data-model/tables/purchasing.md#purchasingsupplier_contract).
+
 One supplier has several over time; Purchase orders take its prices.
 
 ## Lifecycle

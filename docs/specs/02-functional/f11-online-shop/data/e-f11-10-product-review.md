@@ -20,7 +20,10 @@ A customer review of a product.
 
 ## Relations
 
-As its use cases.
+Its table is [`shop.product_review`](../../../03-technical/data-model/tables/shop.md#shopproduct_review).
+
+- **Refers to:** [E-F11-03 Online product](e-f11-03-online-product.md),
+  [E-F11-09 Customer account](e-f11-09-customer-account.md) (optional)
 
 ## Lifecycle
 

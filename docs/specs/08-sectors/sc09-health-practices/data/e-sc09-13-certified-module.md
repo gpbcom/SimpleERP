@@ -18,7 +18,9 @@ A module needing an approval.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc09.certified_module`](../../../03-technical/data-model/tables/sc09.md#sc09certified_module).
+
+- **Refers to:** [E-T04-01 Module](../../../03-technical/t04-plugin-runtime/data/e-t04-01-module.md)
 
 ## Lifecycle
 
@@ -28,6 +30,8 @@ stateDiagram-v2
   Approved --> Certified : UC-SC09-19
   Certified --> Expired : UC-SC09-19
 ```
+
+Expired is no value of the state: it is read from `valid_to`.
 
 ## Indexes and search
 

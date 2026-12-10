@@ -28,6 +28,8 @@ A public mention of the brand: where it was said, what, by whom in public, its t
 
 ## Relations
 
+Its table is [`marketing.brand_mention`](../../../03-technical/data-model/tables/marketing.md#marketingbrand_mention).
+
 ```mermaid
 erDiagram
   BRAND_MENTION }o--o| SOCIAL_MESSAGE : answered_by

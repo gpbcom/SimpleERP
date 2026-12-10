@@ -31,6 +31,9 @@ the health report sums up a month.
 
 ## Relations
 
+Its table is
+[`support_assistant.health_report`](../../../03-technical/data-model/tables/support-assistant.md#support_assistanthealth_report).
+
 ```mermaid
 erDiagram
   HEALTH_REPORT }o--|| COMPANY : about

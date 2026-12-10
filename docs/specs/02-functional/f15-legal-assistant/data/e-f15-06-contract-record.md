@@ -23,6 +23,8 @@ A contract the company signed (lease, insurance, supplier, maintenance) with its
 
 ## Relations
 
+Its table is [`legal.contract_record`](../../../03-technical/data-model/tables/legal.md#legalcontract_record).
+
 ```mermaid
 erDiagram
   CONTRACT_RECORD ||--o{ COMPLIANCE_DUTY : creates

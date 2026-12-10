@@ -23,6 +23,8 @@ the process ([D599](../../../06-decisions/foundations/d599-answers-of-2026-12-10
 
 ## Relations
 
+Its table is [`hr.recruitment_stage`](../../../03-technical/data-model/tables/hr.md#hrrecruitment_stage).
+
 ```mermaid
 erDiagram
   RECRUITMENT_STAGE ||--o{ APPLICANT : "holds"

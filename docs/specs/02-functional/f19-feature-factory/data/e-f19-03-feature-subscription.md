@@ -17,7 +17,12 @@ A feature billed monthly.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`factory.feature_subscription`](../../../03-technical/data-model/tables/factory.md#factoryfeature_subscription).
+
+- **Refers to:** [E-F19-01 Feature request](e-f19-01-feature-request.md)
+- **Referred to by:** [E-F19-16 Feature defect](e-f19-16-feature-defect.md),
+  [E-F19-12 Feature refund](e-f19-12-feature-refund.md)
 
 ## Lifecycle
 

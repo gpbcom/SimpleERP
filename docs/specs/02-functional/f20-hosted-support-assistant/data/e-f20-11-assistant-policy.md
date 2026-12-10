@@ -17,7 +17,10 @@ Rights and masking rules.
 
 ## Relations
 
-As its use cases.
+Its table is
+[`support_assistant.assistant_policy`](../../../03-technical/data-model/tables/support-assistant.md#support_assistantassistant_policy).
+
+It refers to no other entity.
 
 ## Lifecycle
 

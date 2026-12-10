@@ -21,6 +21,8 @@ A form message kept aside as suspected spam, with why.
 
 ## Relations
 
+Its table is [`websites.spam_hold`](../../../03-technical/data-model/tables/websites.md#websitesspam_hold).
+
 ```mermaid
 erDiagram
   FORM ||--o{ SPAM_HOLD : keeps

@@ -26,6 +26,9 @@ It is synced with the employee's own calendar when they connect one
 
 ## Relations
 
+Its table is
+[`meetings.employee_calendar`](../../../03-technical/data-model/tables/meetings.md#meetingsemployee_calendar).
+
 One per [employee record](../../f09-hr-and-projects/data/e-f09-01-employee-record.md); shows the
 [meetings](e-f04-01-meeting.md) the employee takes part in, with their [agendas](e-f04-22-meeting-agenda.md);
 kept in step with the employee's own calendar through a calendar sync.

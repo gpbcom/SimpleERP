@@ -17,7 +17,10 @@ A label from a recipe.
 
 ## Relations
 
-As its use cases.
+Its table is [`sc13.product_label`](../../../03-technical/data-model/tables/sc13.md#sc13product_label).
+
+- **Refers to:** [E-F7-06 Item](../../../02-functional/f07-purchasing-and-stock/data/e-f07-06-item.md),
+  [E-F12-25 Recipe](../../../02-functional/f12-manufacturing/data/e-f12-25-recipe.md) (optional)
 
 ## Lifecycle
 
