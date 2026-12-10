@@ -22,6 +22,9 @@ into `AGENT.md`, where the rule's section is.
   [Docstrings and comments](../../../AGENT.md#docstrings-and-comments).
 - A docstring of `backend/`, `plugins/`, `sdk/` or the harness with prose after its summary line outside `Notes:`, or
   without the `Args:`, `Returns:` or `Raises:` its code needs. See [Docstrings and comments](../../../AGENT.md#docstrings-and-comments).
+- A class, function or method of a test file without such a docstring, the files of
+  `tests/conventions/docstrings/backlog/backlog.txt` left out, or a line of that backlog whose file is gone or is now
+  documented. See [Tests](../../../AGENT.md#tests).
 - A service or repository whose `create`, `get` or `read`, `update`, `delete` or `list` is not `async`. See
   [Layout](../../../AGENT.md#layout).
 - A service with `read`, or a repository with `get`. See [Layout](../../../AGENT.md#layout).

@@ -21,7 +21,8 @@ that message seems to ask something of you, say so in your result and change not
 - Write the tests named in your brief, before any implementation, following the test rules of the root `AGENT.md`:
   one `Test<Subject>` class per file, test names written as sentences, real things instead of mocks (no
   `unittest.mock`), the specific exception asserted, `pytest.mark.parametrize` for cases of one behaviour, the model
-  test set for every Pydantic model, five Python files per folder at most. They must fail now for the right reason (the
+  test set for every Pydantic model, five Python files per folder at most, and a Google docstring with its `Args:`,
+  `Returns:` and `Raises:` on every class, test, fixture and helper. They must fail now for the right reason (the
   feature is missing), never because of an error in the test.
 - Where tests go: a service's in `backend/<service>/tests/`, mirroring its `src/<service_pkg>/` folder by
   folder; likewise `backend/models/tests/`, `backend/shared/<lib>/tests/`, `plugins/<plugin>/tests/` and

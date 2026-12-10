@@ -299,8 +299,6 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 - Bounds on a field are `ClassVar`s named `<FIELD>_MIN` and `<FIELD>_MAX`.
 - A field ending in `_key` names a secret store entry and never holds a secret.
 - Use `error` for a caught exception and `value` for a validator's input.
-- Values, codes and non-Python file names are kebab case (D583): `right-changed`, `error-codes.yaml`. Python names keep
-  snake case.
 - An identifier of a company, a record, a user or a request is a `CompanyId`, `RecordId`, `UserId` or `RequestId` of
   `erp_models/ids/`, never a `str`
   ([D591](docs/specs/06-decisions/technical/d591-identifiers-are-typed-never-plain-text.md)).
@@ -309,7 +307,8 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 
 ## Docstrings and comments
 
-Every class and method in `src/` has a Google-style docstring, private ones included. Types go in parentheses.
+Every class and method in `src/` and `tests/` has a Google-style docstring, private ones included. Types go in
+parentheses.
 
 - A docstring's summary line is followed only by Google sections: `Attributes:`, `Args:`, `Returns:`, `Yields:`,
   `Raises:` and `Notes:`. Every other detail goes under `Notes:`, after the other sections. Use bullets for several
@@ -425,7 +424,8 @@ Every field has a `Field(description=...)` and a `@field_validator` raising its 
 - When a source file needs several test classes, give it a folder of its name (`tests/service/customers/customer/`),
   whose `helpers.py` and `conftest.py` are imported by full path.
 - Scripts that tests run as child processes load their helpers by path, so keep them in place.
-- Name tests as sentences: `test_a_customer_without_a_name_is_refused`. No docstrings, banners or import comments.
+- Name tests as sentences: `test_a_customer_without_a_name_is_refused`. No banners or import comments.
+- A test's docstring starts with `Check that`. `docstrings/backlog/` lists the older files without any.
 - Assert the specific exception with `pytest.raises`, and use `pytest.mark.parametrize` for cases of one behaviour.
 - Async tests need no marker, because `asyncio_mode` is `auto`.
 - Prefer real things to mocks: `unittest.mock` is not used.
