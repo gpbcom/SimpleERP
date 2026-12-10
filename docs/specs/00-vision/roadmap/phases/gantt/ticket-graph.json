@@ -1558,6 +1558,18 @@
    "area": "backend/maps, backend/shared/planning",
    "size": "L"
   },
+  "T2.89": {
+   "deps": [
+    "T1.29",
+    "T1.30",
+    "T1.31",
+    "T2.05",
+    "T2.13"
+   ],
+   "external": [],
+   "area": "backend/gateway, backend/devops, backend/models, frontend/devops, infra/helm",
+   "size": "L"
+  },
   "T3.01": {
    "deps": [
     "T2.36",

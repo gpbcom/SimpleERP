@@ -55,3 +55,4 @@ The decisions of this theme, in number order.
 | 📜 | D589 | [Every endpoint, service and repository entry, and every case, logs at INFO, with the request's context](d589-logs-trace-every-entry-and-case.md) | ✅ |
 | 📜 | D590 | [No JSON dictionary in a public signature: every public method and endpoint takes and returns models](d590-no-json-dictionaries-in-public-signatures.md) | ✅ |
 | 📜 | D591 | [Every identifier is typed with its opaque id, never held as plain text](d591-identifiers-are-typed-never-plain-text.md) | ✅ |
+| 📜 | D592 | [The caller comes from a verified token, never from a header](d592-caller-from-a-verified-token-never-a-header.md) | ✅ |
