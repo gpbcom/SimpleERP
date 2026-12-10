@@ -3,7 +3,8 @@
 What each back-end service of `backend/<service>/` holds, which roadmap tickets build it, and where its state lives.
 Every service has the layers of [Architecture](architecture.md) (`api`, `service`, `storage`, `utils`), its models in
 `erp_models`, and one image of its own ([Repository layout](repository-layout.md)). The services are cut by business
-domain ([D405](../../specs/06-decisions/technical/d405-architecture-and-scalability.md)).
+domain, about 29 of them ([D405](../../specs/06-decisions/technical/d405-architecture-and-scalability.md)), and
+`planning` beside them ([D606](../../specs/06-decisions/technical/d606-a-planning-service-for-planning-calculation-and-scheduling.md)).
 
 The tickets named here are the rows of the roadmap's phase pages and of its ticket graph,
 `docs/specs/00-vision/roadmap/phases/gantt/ticket-graph.json`. A ticket that touches several folders is named under
