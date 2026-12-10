@@ -632,6 +632,11 @@
         "kind": "test",
         "path": "tests/harness/progress/test_progress_turns.py",
         "what": "the watch shows 🧱 capped at N turns for an agent that ended without its result at its file's maxTurns, and failed below it; an agent without a file is never capped (L-81)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/progress/report/test_runs_section.py",
+        "what": "the report shows a ⛔ deadlocked line for tasks that block each other, and ⚠️ for an agent whose transcript ended on its result that the journal has not recorded (L-88)"
       }
     ],
     "TKT-10": [
@@ -1182,6 +1187,16 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/owners/test_fixer_interfaces.py",
         "what": "a fixer is given the interfaces the plan pins for its tasks, and a check that contradicts one is a blocker that stops the run for a plan change, never sent back to the fixer as its own file (L-71)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/cycles/test_blocked_cycles.py",
+        "what": "tasks whose fixers block each other, each waiting on a file of the other, become one fixer owning all their files, given every problem of the cycle, instead of being retried until the run stops (L-88)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/continuation/test_merged_fixer_continuation.py",
+        "what": "ticket_tree.py start --task FIX-<members> carries the pending hand-off of each member into the merged fixer's worktree (L-88)"
       }
     ],
     "TKT-20": [

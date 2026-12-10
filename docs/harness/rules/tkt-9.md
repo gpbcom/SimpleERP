@@ -67,4 +67,7 @@ conversation shows the whole report at least every 2 minutes for the whole run.
 `tests/harness/progress/stopped/test_stopped_run.py` fails when a run recorded with `progress.py stopped` is
 still live, or when recording it again changes its journal (L-72). `tests/harness/progress/test_progress_turns.py`
 fails when an agent that ended without its result at its file's `maxTurns` is not shown 🧱 `capped at N turns`, or one
-below it is (L-81).
+below it is (L-81). `tests/harness/progress/report/test_runs_section.py` fails when tasks that block each other, each
+waiting on a file of the other, show no ⛔ deadlocked line, when a task blocked once and done later still counts, or
+when an agent whose transcript ended on its result three minutes ago, which the journal has not recorded, shows 🔄
+instead of ⚠️ (L-88).

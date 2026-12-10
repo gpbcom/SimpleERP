@@ -93,13 +93,17 @@ class WorkerTree:
     # Internal Helpers Methods #
     ############################
 
-    def _continue(self, top: Path, ticket: str, task: str) -> Optional[JsonTypes.Object]:
+    def _continue_task(
+        self, top: Path, ticket: str, task: str, copy_name: Optional[str] = None
+    ) -> Optional[JsonTypes.Object]:
         """Carry into this worker the work an earlier attempt of the task left, if any.
 
         Args:
             top (Path): The worker worktree, which recorded the tree it starts from.
             ticket (str): The ticket ID.
             task (str): The task ID.
+            copy_name (Optional[str]): The name of the copy of a hand-off that no longer applies, in the worker's git
+                directory. Defaults to ``WorkerContinuation.PREVIOUS_PATCH_FILE``.
 
         Returns:
             Optional[JsonTypes.Object]: ``None`` when no earlier attempt left work, else the continuation: whether it
@@ -115,7 +119,7 @@ class WorkerTree:
         if previous is not None and self.continuation.has_changes(previous):
             self.hand_off(previous, ticket, task)
             self.logger.debug("Handed off the earlier worker %s of %s again.", previous, task)
-        continued = self.continuation.apply_pending(top, ticket, task)
+        continued = self.continuation.apply_pending(top, ticket, task, copy_name)
         if previous is None:
             return continued
         if continued is not None and not continued.get(self.continuation.APPLIED):
@@ -124,6 +128,39 @@ class WorkerTree:
         self.integrator.remove_worktree(top, {"worktree": str(previous), "branch": self.git.current_branch(previous)})
         self.logger.info("Removed the earlier worker %s of %s.", previous, task)
         return {**continued, "previous_worktree": str(previous)} if continued is not None else None
+
+    def _continue(self, top: Path, ticket: str, task: str) -> Optional[JsonTypes.Object]:
+        """Carry into this worker the work an earlier attempt of the task left, or that of each task it is made of.
+
+        Args:
+            top (Path): The worker worktree, which recorded the tree it starts from.
+            ticket (str): The ticket ID.
+            task (str): The task ID, such as ``K01`` or ``FIX-K01+K02``.
+
+        Returns:
+            Optional[JsonTypes.Object]: ``None`` when no earlier attempt left work, else the continuation of the task,
+            or, for a fix task with no earlier attempt of its own, that of each of its members under ``members``.
+
+        Notes:
+            - **A fix task made of several tasks continues each of them** (L-88): on T1.53 (2026-12-10) K42 and the
+              fixers of K12 and K13 blocked each other, and the workflow merged them into one fixer. Its worktree
+              carries the pending hand-off of each member, in the order of its ID, so that it finishes their work
+              instead of starting again from the ticket's. A member's hand-off that no longer applies is copied
+              under its own name, ``erp-previous-<member>.patch``.
+        """
+        continued = self._continue_task(top, ticket, task)
+        if continued is not None:
+            return continued
+        carried: JsonTypes.Object = {}
+        for member in self.continuation.members(task):
+            copy_name = self.continuation.MEMBER_PATCH_FILE.format(member=self.states.slug(member))
+            one = self._continue_task(top, ticket, member, copy_name)
+            if one is not None:
+                carried[member] = one
+        if not carried:
+            return None
+        self.logger.info("Continued %s from the work of %d of its tasks.", task, len(carried))
+        return {"members": carried}
 
     ############################
     # Publicly Exposed Methods #
