@@ -389,6 +389,11 @@ class TestDevOpsAgentRun:
         with pytest.raises(ValidationError):
             run.turns = 9
 
+    def test_its_validation_and_serialization_schemas_are_equal(self) -> None:
+        assert DevOpsAgentRun.model_json_schema(mode="validation") == DevOpsAgentRun.model_json_schema(
+            mode="serialization"
+        )
+
     def test_round_trip(self) -> None:
         fields = self.a_run()
         fields["customer_ref"] = "cust-1"

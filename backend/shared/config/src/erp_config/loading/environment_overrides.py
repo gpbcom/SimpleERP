@@ -10,6 +10,7 @@ import yaml
 from pydantic import JsonValue
 
 # First-party imports
+from erp_models.configuration.raw import RawConfiguration
 from erp_models.exceptions.errors import SEAppConfigUnknownOverrideError
 
 
@@ -114,21 +115,21 @@ class EnvironmentOverrides:
         self.logger.debug("Found %d variables that apply.", len(names))
         return names
 
-    def apply(self, data: Dict[str, JsonValue]) -> Dict[str, JsonValue]:
+    def apply(self, data: RawConfiguration) -> RawConfiguration:
         """Apply every variable to a copy of the data.
 
         Args:
-            data (Dict[str, JsonValue]): The configuration read from the file, left unchanged.
+            data (RawConfiguration): The configuration read from the file, left unchanged.
 
         Returns:
-            Dict[str, JsonValue]: A deep copy with the variables' values in place.
+            RawConfiguration: A new model, built from a deep copy of the data, with the variables' values in place.
 
         Raises:
             SEAppConfigUnknownOverrideError: If a variable names a path the data does not hold.
         """
-        result = deepcopy(data)
+        result = deepcopy(data.root)
         names = self.variables()
         for name in names:
             self._replace(result, name)
         self.logger.info("Applied %d environment overrides.", len(names))
-        return result
+        return RawConfiguration(result)

@@ -265,6 +265,41 @@ stateDiagram-v2
 
 Each of these folders holds its own `exceptions/`, and the enums of a folder sit in its `enums.py`.
 
+### Free-form documents, request bodies and serialization
+
+Public signatures name their shapes, so no endpoint or contract takes a bare JSON dictionary
+([D590](../../docs/specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md)). A document whose
+shape the service does not own is a named `RootModel[Dict[str, JsonValue]]`, with one `root` field, its description
+and its validator. Pydantic refuses `extra="forbid"` on a `RootModel`, so it is left out there. These are the seven
+free-form models, each in the folder of its entity:
+
+| Model | Folder | What its `root` holds |
+| --- | --- | --- |
+| `OpenApiDocument` | [`outputs/contract/`](src/erp_models/outputs/contract/) | The OpenAPI document of a service |
+| `RawConfiguration` | [`configuration/`](src/erp_models/configuration/) | A configuration section read as it is written |
+| `LoggerConfiguration` | [`configuration/platform/`](src/erp_models/configuration/platform/) | The logging configuration of `logger.yaml` |
+| `CompanySource` | [`records/copy/company/`](src/erp_models/records/copy/company/) | The source document of a company copy |
+| `A2aAgentCard` | [`schema/responses/agent/`](src/erp_models/schema/responses/agent/) | The agent card of the A2A protocol |
+| `ToolInputSchema` | [`schema/responses/agent/`](src/erp_models/schema/responses/agent/) | The JSON Schema of an agent tool's input |
+| `McpToolArguments` | [`schema/requests/assistant/`](src/erp_models/schema/requests/assistant/) | The arguments of an MCP tool call |
+
+The request bodies of the devops features are named models of `schema/requests/`, one per operation, and refuse any
+key they do not know:
+
+- [`VulnerabilityCaseCreationBody`](src/erp_models/schema/requests/github/vulnerability_case/body/creation.py),
+  [`VulnerabilityCaseChangeBody`](src/erp_models/schema/requests/github/vulnerability_case/body/change.py) and
+  [`VulnerabilityCaseFixBody`](src/erp_models/schema/requests/github/vulnerability_case/body/fix.py) hold the fields
+  and validators of a vulnerability case's body. Their `VulnerabilityCaseCreation`, `VulnerabilityCaseChange` and
+  `VulnerabilityCaseFix` subclasses add only `changed_by`. A refused field raises the body's exception, which the base
+  exception of the subclass also catches.
+- [`VoteBallot`](src/erp_models/schema/requests/request/vote/ballot.py) is the ballot of a company on a declined
+  request.
+- [`BudgetSetting`](src/erp_models/schema/requests/spend/budget/setting.py) is the setting of a budget.
+
+`DevOpsAgentRun`, the record of one devops agent run in [`records/agent/devops_agent/run/run.py`](src/erp_models/records/agent/devops_agent/run/run.py),
+sets `json_schema_mode_override="serialization"` in its `model_config`. Its JSON Schema therefore describes what the
+service writes, and a request body that embeds it is documented with the same shape.
+
 ### Exceptions and error codes
 
 Every error raised by a shared contract derives from one of three bases in

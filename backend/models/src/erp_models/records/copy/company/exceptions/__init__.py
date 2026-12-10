@@ -16,6 +16,10 @@ from erp_models.records.copy.company.exceptions.company_snapshot_exceptions impo
     SECompanySnapshotInvalidSectors,
     SEInvalidCompanySnapshotException,
 )
+from erp_models.records.copy.company.exceptions.company_source_exceptions import (
+    SECompanySourceInvalidRoot,
+    SEInvalidCompanySourceException,
+)
 
 __all__ = [
     "SECompanyProfileInvalidCompanyId",
@@ -28,6 +32,8 @@ __all__ = [
     "SECompanySnapshotInvalidMetrics",
     "SECompanySnapshotInvalidRecords",
     "SECompanySnapshotInvalidSectors",
+    "SECompanySourceInvalidRoot",
     "SEInvalidCompanyProfileException",
     "SEInvalidCompanySnapshotException",
+    "SEInvalidCompanySourceException",
 ]

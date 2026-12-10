@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from erp_models.catalogs.assistant.tool.enums import ToolEffect
+from erp_models.schema.responses.agent.input_schema import ToolInputSchema
 from tests.api.tool_runner.helpers import ToolHarness
 
 
@@ -20,7 +21,7 @@ class TestSchema:
         harness = ToolHarness(tmp_path)
         tool = harness.catalog.tool("request-status-get")
         assert tool is not None
-        schema = harness.runner.input_schema(tool)
+        schema = harness.runner.input_schema(tool).root
         assert schema["type"] == "object"
         assert schema["additionalProperties"] is False
         assert "request_id" in schema["properties"]
@@ -31,7 +32,7 @@ class TestSchema:
         harness = ToolHarness(tmp_path)
         tool = harness.catalog.tool(name)
         assert tool is not None
-        schema = harness.runner.input_schema(tool)
+        schema = harness.runner.input_schema(tool).root
         assert "body" in schema["properties"]
         assert "body" in schema["required"]
 
@@ -39,10 +40,16 @@ class TestSchema:
         harness = ToolHarness(tmp_path)
         assert len(harness.catalog.tools) > 0
         for tool in harness.catalog.tools:
-            properties = harness.runner.input_schema(tool)["properties"]
+            properties = harness.runner.input_schema(tool).root["properties"]
             assert ("confirmed" in properties) is (tool.effect is not ToolEffect.READ)
 
     def test_no_reference_to_the_components_is_left_in_a_schema(self, tmp_path: Path) -> None:
         harness = ToolHarness(tmp_path)
         for tool in harness.catalog.tools:
-            assert "#/components/" not in json.dumps(harness.runner.input_schema(tool))
+            assert "#/components/" not in json.dumps(harness.runner.input_schema(tool).root)
+
+    def test_the_schema_is_a_tool_input_schema_model(self, tmp_path: Path) -> None:
+        harness = ToolHarness(tmp_path)
+        tool = harness.catalog.tool("request-status-get")
+        assert tool is not None
+        assert isinstance(harness.runner.input_schema(tool), ToolInputSchema)

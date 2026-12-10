@@ -2,11 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger
-from typing import Annotated, Dict, List, Optional
+from typing import Annotated, List, Optional
 
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.dependencies import get_company, get_logger, get_request_status_service
@@ -34,7 +33,7 @@ router = APIRouter(prefix="/v1/request-statuses", tags=["request-statuses"])
     summary="Record one GitHub event on a request.",
 )
 async def record_event(
-    payload: Annotated[Dict[str, JsonValue], Body(description="The GitHub event on a request.")],
+    payload: Annotated[GithubRequestEvent, Body(description="The GitHub event on a request.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> List[RequestStatus]:
@@ -43,19 +42,15 @@ async def record_event(
     \f
 
     Args:
-        payload (Dict[str, JsonValue]): The event, validated here with ``GithubRequestEvent``.
+        payload (GithubRequestEvent): The event, validated by FastAPI before the endpoint runs.
         service (RequestStatusService): Records the event.
         logger (Logger): Logger instance.
 
     Returns:
         List[RequestStatus]: The status changes the event made.
-
-    Raises:
-        SEInvalidGithubRequestEventException: If the event is not valid, answered 422 by the problem handler.
     """
-    event = GithubRequestEvent.model_validate(payload)
-    changes = await service.record(event)
-    logger.info("Recorded an event of request %d with %d changes.", event.request or 0, len(changes))
+    changes = await service.record(payload)
+    logger.info("Recorded an event of request %d with %d changes.", payload.request or 0, len(changes))
     return changes
 
 
@@ -253,7 +248,7 @@ async def factory_offer(
 async def choose_factory_offer(
     company: Annotated[str, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
-    payload: Annotated[Dict[str, JsonValue], Body(description="The choice: accepted or declined.")],
+    payload: Annotated[OfferChoosing, Body(description="The choice: accepted or declined.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> FactoryOffer:
@@ -264,7 +259,7 @@ async def choose_factory_offer(
     Args:
         company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
-        payload (Dict[str, JsonValue]): The choice, validated here with ``OfferChoosing``.
+        payload (OfferChoosing): The choice, validated by FastAPI before the endpoint runs.
         service (RequestStatusService): Stores the choice.
         logger (Logger): Logger instance.
 
@@ -272,11 +267,9 @@ async def choose_factory_offer(
         FactoryOffer: The offer with the choice, with 201.
 
     Raises:
-        SEInvalidOfferChoosingException: If the choice is not valid, answered 422.
         SERequestStatusOfferChoiceMadeError: If the company already chose, answered 409.
     """
-    choosing = OfferChoosing.model_validate(payload)
-    offer = await service.choose_factory_offer(company, request_id, choosing)
+    offer = await service.choose_factory_offer(company, request_id, payload)
     logger.info("Stored the choice on the factory offer of request %d.", request_id)
     return offer
 
@@ -322,7 +315,7 @@ async def list_comments(
 async def add_comment(
     company: Annotated[str, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
-    payload: Annotated[Dict[str, JsonValue], Body(description="The comment: its text.")],
+    payload: Annotated[CommentPosting, Body(description="The comment: its text.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> RequestComment:
@@ -333,7 +326,7 @@ async def add_comment(
     Args:
         company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
-        payload (Dict[str, JsonValue]): The comment, validated here with ``CommentPosting``.
+        payload (CommentPosting): The comment, validated by FastAPI before the endpoint runs.
         service (RequestStatusService): Stores the comment.
         logger (Logger): Logger instance.
 
@@ -341,11 +334,9 @@ async def add_comment(
         RequestComment: The comment, with 201.
 
     Raises:
-        SEInvalidCommentPostingException: If the comment is not valid, answered 422.
         SEReadNotFoundError: If the request is unknown or another company's, answered 404.
     """
-    posting = CommentPosting.model_validate(payload)
-    comment = await service.add_comment(company, request_id, posting)
+    comment = await service.add_comment(company, request_id, payload)
     logger.info("Stored a comment on request %d.", request_id)
     return comment
 
@@ -358,7 +349,7 @@ async def add_comment(
 async def rate(
     company: Annotated[str, Depends(get_company)],
     request_id: Annotated[int, Path(ge=1, description="The request number.")],
-    payload: Annotated[Dict[str, JsonValue], Body(description="The rating, from 1 to 5.")],
+    payload: Annotated[RatingGiving, Body(description="The rating, from 1 to 5.")],
     service: Annotated[RequestStatusService, Depends(get_request_status_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> RequestRating:
@@ -369,7 +360,7 @@ async def rate(
     Args:
         company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
         request_id (int): The request number.
-        payload (Dict[str, JsonValue]): The rating, validated here with ``RatingGiving``.
+        payload (RatingGiving): The rating, validated by FastAPI before the endpoint runs.
         service (RequestStatusService): Stores the rating.
         logger (Logger): Logger instance.
 
@@ -377,10 +368,8 @@ async def rate(
         RequestRating: The rating of the company.
 
     Raises:
-        SEInvalidRatingGivingException: If the rating is not valid, answered 422.
         SERequestStatusNotShippedError: If the request is not shipped, answered 409.
     """
-    giving = RatingGiving.model_validate(payload)
-    rating = await service.rate(company, request_id, giving)
+    rating = await service.rate(company, request_id, payload)
     logger.info("Stored a rating on request %d.", request_id)
     return rating

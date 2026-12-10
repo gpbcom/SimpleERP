@@ -3,10 +3,10 @@ from __future__ import annotations
 # Standard library imports
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
 # Third-party imports
-from pydantic import JsonValue, ValidationError
+from pydantic import ValidationError
 
 # First-party imports
 from erp_devops.service.bases.base import BaseService
@@ -81,8 +81,8 @@ class ConfigurationService(BaseService[DevOpsConfig, None, NoPayload, NoPayload,
         """
         self.logger.debug("Loading the configuration from %s.", self.path)
         try:
-            mapping: Optional[Dict[str, JsonValue]] = await self.configurations.read(None)
-            config = DevOpsConfig.model_validate(mapping)
+            raw = await self.configurations.read(None)
+            config = DevOpsConfig.model_validate(raw.root if raw is not None else {})
         except (SEConfigurationStorageError, ValidationError) as error:
             self.logger.error("Invalid configuration %s: %s.", self.path, type(error).__name__)
             raise SEConfigurationInvalidError(f"Invalid configuration file: {str(self.path)!r}.") from error

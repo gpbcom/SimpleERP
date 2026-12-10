@@ -18,6 +18,7 @@ from erp_devops.api.mounted_app.mounted_app import MountedApp
 from erp_devops.api.tool_runner.tool_runner import ToolRunner
 from erp_models.outputs.assistant.enums import ToolOutcomeStatus
 from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
+from erp_models.schema.responses.agent.card import A2aAgentCard
 
 
 class A2aAgent(MountedApp):
@@ -170,14 +171,14 @@ class A2aAgent(MountedApp):
     # Publicly Exposed Methods #
     ############################
 
-    def card(self, url: str) -> Dict[str, JsonValue]:
+    def card(self, url: str) -> A2aAgentCard:
         """Build the agent card.
 
         Args:
             url (str): The address of the agent.
 
         Returns:
-            Dict[str, JsonValue]: The card, with one skill per catalogued tool.
+            A2aAgentCard: The card, with one skill per catalogued tool.
         """
         skills: List[JsonValue] = [
             {
@@ -189,7 +190,7 @@ class A2aAgent(MountedApp):
             for tool in self.runner.catalog.tools
         ]
         self.logger.debug("Built the agent card with %d skills.", len(skills))
-        return {
+        document: Dict[str, JsonValue] = {
             "protocolVersion": self.PROTOCOL_VERSION,
             "name": self.NAME,
             "description": "The SimpleERP devops agents, which act with the rights of the caller.",
@@ -201,6 +202,7 @@ class A2aAgent(MountedApp):
             "defaultOutputModes": ["application/json"],
             "skills": skills,
         }
+        return A2aAgentCard(document)
 
     def asgi_app(self) -> ASGIApp:
         """Return the ASGI application to mount.
@@ -223,7 +225,7 @@ class A2aAgent(MountedApp):
         mount = str(request.scope.get("root_path", "")).removeprefix(str(request.scope.get("app_root_path", "")))
         card = self.card(f"{base}{mount}/")
         self.logger.info("Served the agent card with %d skills.", len(self.runner.catalog.tools))
-        return JSONResponse(card)
+        return JSONResponse(card.root)
 
     async def serve_rpc(self, request: Request) -> JSONResponse:
         """Answer one JSON-RPC request.

@@ -1,56 +1,59 @@
 # Graph Report - shared
 
 ## Corpus Check
-- 107 files · ~17,537 words
+- 107 files · ~17,549 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 888 nodes · 1305 edges · 117 communities (12 shown, 105 thin omitted)
+- 890 nodes · 1307 edges · 126 communities (12 shown, 114 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- Runnable
-- StandInHandler
+- country_rules.py
 - erp_testing/postgres/postgres_test_server.py
 - EnvironmentOverrides
-- country_rules.py
-- user_builder.py
 - LogCapture
 - BaseService
 - BaseRepository
-- testing_plugin.py
-- TestingPlugin
 - MeteringServerRepository
+- LogContext
+- OutboxStore
+- StandInHandler
 - SqliteOutboxStore
+- StandInServer
 - RightsService
 - LoggingSetup
-- StandInServer
-- OutboxStore
+- user_builder.py
+- testing_plugin.py
+- CompanyBuilder
+- MeteringClient
 - OutboxRelay
 - CompanyContextService
-- erp_models_exceptions_errors
-- ContextFilter
 - logger.yaml
-- MeteringClient
 - Publisher
-- api/company_context/company_context.py
 - ProblemResponse
+- erp_testing/stand_in/stand_in_server.py
+- erp_models_exceptions_errors
 - UsageEventWriter
 - SyntheticCompanyContext
 - rights.py
-- json_lines_formatter.py
 - entries
+- AsyncRunnable
+- Runnable
 - file
 - file
 - json
 - UserBuilder
+- runnables/runnable.py
 - typing
-- LogContext
+- CompanyContextMiddleware
+- factories/runnable.py
 - log_colors
 - console
 - console
 - synthetic.yaml
+- HelperFactory
 
 ## God Nodes (most connected - your core abstractions)
 1. `CompanyContextService` - 22 edges
@@ -79,73 +82,73 @@
 ## Import Cycles
 - None detected.
 
-## Communities (117 total, 105 thin omitted)
+## Communities (126 total, 114 thin omitted)
 
-### Community 0 - "Runnable"
+### Community 0 - "country_rules.py"
 Cohesion: 0.06
-Nodes (4): RunnableFactory, AsyncRunnable, BaseRunnable, Runnable
+Nodes (3): CountryRules, CountryPackRepository, JsonLinesFormatter
 
-### Community 9 - "testing_plugin.py"
-Cohesion: 0.16
-Nodes (4): HelperFactory, PostgresTestServerFactory, StandInServerFactory, PostgresTestServer
+### Community 15 - "testing_plugin.py"
+Cohesion: 0.20
+Nodes (3): PostgresTestServerFactory, TestingPlugin, PostgresTestServer
 
-### Community 17 - "OutboxRelay"
+### Community 18 - "OutboxRelay"
 Cohesion: 0.21
 Nodes (3): RelayFactory, SqliteRelayFactory, OutboxRelay
 
-### Community 22 - "logger.yaml"
+### Community 21 - "logger.yaml"
 Cohesion: 0.15
 Nodes (12): level, service, disable_existing_loggers, filters, context, handlers, loggers, asyncio (+4 more)
 
-### Community 35 - "entries"
+### Community 37 - "entries"
 Cohesion: 0.22
 Nodes (8): entries, action_key, code, reason, reference, status, title_key, why_key
 
-### Community 37 - "file"
+### Community 40 - "file"
 Cohesion: 0.22
 Nodes (9): backupCount, class, encoding, filename, filters, formatter, level, maxBytes (+1 more)
 
-### Community 38 - "file"
+### Community 41 - "file"
 Cohesion: 0.22
 Nodes (9): datefmt, force_color, format, secondary_log_colors, file, CRITICAL, ERROR, WARNING (+1 more)
 
-### Community 39 - "json"
+### Community 42 - "json"
 Cohesion: 0.22
 Nodes (9): json, backupCount, class, encoding, filename, filters, formatter, level (+1 more)
 
-### Community 46 - "log_colors"
+### Community 50 - "log_colors"
 Cohesion: 0.48
 Nodes (7): log_colors, log_colors, CRITICAL, DEBUG, ERROR, INFO, WARNING
 
-### Community 47 - "console"
+### Community 52 - "console"
 Cohesion: 0.33
 Nodes (6): class, filters, formatter, level, stream, console
 
-### Community 48 - "console"
+### Community 53 - "console"
 Cohesion: 0.33
 Nodes (6): datefmt, format, secondary_log_colors, formatters, console, json
 
-### Community 49 - "synthetic.yaml"
+### Community 54 - "synthetic.yaml"
 Cohesion: 0.33
 Nodes (5): company_words, email_domain, first_names, last_names, sectors
 
 ## Knowledge Gaps
-- **105 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **114 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CompanyContextService` connect `CompanyContextService` to `.bind`, `typing`, `erp_models_exceptions_errors`, `api/company_context/company_context.py`, `ProblemResponse`, `SyntheticCompanyContext`, `rights.py`, `.peek`?**
+- **Why does `CompanyContextService` connect `CompanyContextService` to `rights.py`, `.bind`, `typing`, `CompanyContextMiddleware`, `api/company_context/company_context.py`, `ProblemResponse`, `.__init__`, `erp_models_exceptions_errors`, `.peek`, `SyntheticCompanyContext`?**
   _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `CompanyContextService` (e.g. with `CompanyContextMiddleware` and `OperationNotSupportedHandler`) actually correct?**
   _`CompanyContextService` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Runnable` be split into smaller, more focused modules?**
-  _Cohesion score 0.05782312925170068 - nodes in this community are weakly interconnected._
-- **Why does `StandInServer` connect `StandInServer` to `Runnable`, `testing_plugin.py`, `TestingPlugin`, `StandInHandler`?**
+- **Should `country_rules.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.05758582502768549 - nodes in this community are weakly interconnected._
+- **Why does `StandInServer` connect `StandInServer` to `.__init__`, `.__init__`, `Runnable`, `StandInHandler`, `testing_plugin.py`, `CompanyBuilder`, `HelperFactory`, `erp_testing/stand_in/stand_in_server.py`?**
   _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `PostgresTestServer` (e.g. with `PostgresTestServerFactory` and `TestingPlugin`) actually correct?**
   _`PostgresTestServer` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `StandInHandler` be split into smaller, more focused modules?**
-  _Cohesion score 0.06382978723404255 - nodes in this community are weakly interconnected._
-- **Why does `PostgresTestServer` connect `testing_plugin.py` to `Runnable`, `erp_testing/postgres/postgres_test_server.py`, `TestingPlugin`, `._execute`, `.connection`, `.data_dir`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Should `erp_testing/postgres/postgres_test_server.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.0728744939271255 - nodes in this community are weakly interconnected._
+- **Why does `PostgresTestServer` connect `testing_plugin.py` to `erp_testing/postgres/postgres_test_server.py`, `.connection`, `.__init__`, `.data_dir`, `Runnable`, `._execute`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._

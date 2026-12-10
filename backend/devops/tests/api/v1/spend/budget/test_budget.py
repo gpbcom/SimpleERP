@@ -83,6 +83,16 @@ class TestBudget:
         assert is_problem(response.status_code, response.headers["content-type"], response.json(), 422)
         assert client.get("/v1/requests/313/budget", headers=as_role("maintainer")).json()["amount_eur"] is None
 
+    @pytest.mark.parametrize(
+        ("body", "field"),
+        [({"amount_eur": 1.5}, "amount_eur"), ({"amount_eur": 10, "extra": 1}, "extra")],
+    )
+    def test_a_refused_budget_names_its_field(self, client: TestClient, body: Dict[str, JsonValue], field: str) -> None:
+        response = client.put("/v1/requests/313/budget", json=body, headers=as_role("maintainer"))
+        assert is_problem(response.status_code, response.headers["content-type"], response.json(), 422)
+        assert response.json()["code"] == "DEVOPS-REQUEST-01"
+        assert response.json()["fields"] == [field]
+
     @pytest.mark.parametrize("request_id", ["0", "-1", "abc"])
     def test_a_bad_request_id_is_refused_with_a_problem(self, client: TestClient, request_id: str) -> None:
         response = client.get(f"/v1/requests/{request_id}/budget", headers=as_role("maintainer"))

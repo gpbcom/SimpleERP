@@ -54,6 +54,19 @@ class TestRequestStatusRating:
         ship_request(41)
         assert is_problem(client.put(self.RATING, json=body, headers=self.ACME), 422)
 
+    @pytest.mark.parametrize(
+        ("body", "field"),
+        [({}, "rating"), ({"rating": 0}, "rating"), ({"rating": True}, "rating"), ({"rating": 3, "extra": 1}, "extra")],
+    )
+    def test_a_bad_body_names_its_fields_and_never_what_was_sent(
+        self, client: TestClient, ship_request: Callable[[int], None], body: Dict[str, JsonValue], field: str
+    ) -> None:
+        ship_request(41)
+        response = client.put(self.RATING, json=body, headers=self.ACME)
+        assert is_problem(response, 422)
+        assert response.json()["code"] == "DEVOPS-REQUEST-01"
+        assert response.json()["fields"] == [field]
+
     @pytest.mark.parametrize("role", ["administrator", "maintainer", "hosting-engineer", "stranger", ""])
     def test_a_role_that_may_not_rate_is_refused_with_403(self, client: TestClient, role: str) -> None:
         headers = {"X-SimpleERP-Role": role, "X-SimpleERP-Company": "Acme"}

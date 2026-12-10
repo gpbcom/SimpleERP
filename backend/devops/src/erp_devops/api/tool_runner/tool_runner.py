@@ -17,6 +17,7 @@ from erp_models.catalogs.assistant.tool.tool import AssistantTool
 from erp_models.outputs.assistant.enums import ToolOutcomeStatus
 from erp_models.outputs.assistant.tool_outcome import AssistantToolOutcome
 from erp_models.schema.requests.assistant.tool_call import AssistantToolCall
+from erp_models.schema.responses.agent.input_schema import ToolInputSchema
 
 
 class ToolRunner:
@@ -227,7 +228,7 @@ class ToolRunner:
         if call.role is None or call.role not in tool.roles:
             self.logger.debug("The role of the call is not one of the tool's roles.")
             return self._outcome(call.tool, ToolOutcomeStatus.REFUSED, "Your role does not allow you to do this.")
-        schema = self.input_schema(tool)
+        schema = self.input_schema(tool).root
         properties = self._mapping(schema.get("properties"))
         unknown = sorted(key for key in call.arguments if key not in properties)
         missing = sorted(str(key) for key in self._sequence(schema.get("required")) if key not in call.arguments)
@@ -315,14 +316,14 @@ class ToolRunner:
                 return text.strip()
         return tool.name
 
-    def input_schema(self, tool: AssistantTool) -> Dict[str, JsonValue]:
+    def input_schema(self, tool: AssistantTool) -> ToolInputSchema:
         """Build the JSON schema of a tool's arguments.
 
         Args:
             tool (AssistantTool): The tool.
 
         Returns:
-            Dict[str, JsonValue]: An object schema with one property per parameter, ``body`` and ``confirmed``.
+            ToolInputSchema: An object schema with one property per parameter, ``body`` and ``confirmed``.
         """
         self.logger.debug("Building the input schema of tool %s.", tool.name)
         refs: Set[str] = set()
@@ -349,7 +350,7 @@ class ToolRunner:
         definitions = self._definitions(refs)
         if definitions:
             schema["$defs"] = definitions
-        return schema
+        return ToolInputSchema(schema)
 
     async def invoke(self, call: AssistantToolCall) -> AssistantToolOutcome:
         """Serve one tool call, within the caller's roles.

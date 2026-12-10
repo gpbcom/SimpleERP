@@ -43,6 +43,22 @@ class TestOpenapi:
         ("get", "/v1/copies/{run_id}", "200", "CopySummary", False),
         ("get", "/v1/copies/{run_id}/mcp-config", "200", "McpConfig", False),
     ]
+    REQUEST_BODIES: ClassVar[List[Tuple[str, str, str]]] = [
+        ("post", "/v1/agent-runs", "DevOpsAgentRun"),
+        ("post", "/v1/agent-runs/reads", "ReadRequest"),
+        ("post", "/v1/agent-rights", "RightChange"),
+        ("post", "/v1/copies", "RefreshRequest"),
+        ("post", "/v1/vulnerability-cases", "VulnerabilityCaseCreationBody"),
+        ("patch", "/v1/vulnerability-cases/{advisory}", "VulnerabilityCaseChangeBody"),
+        ("post", "/v1/vulnerability-cases/{advisory}/confirmation", "VulnerabilityCaseChangeBody"),
+        ("post", "/v1/vulnerability-cases/{advisory}/fix", "VulnerabilityCaseFixBody"),
+        ("post", "/v1/request-statuses/github-events", "GithubRequestEvent"),
+        ("post", "/v1/request-statuses/{request_id}/factory-offer/choice", "OfferChoosing"),
+        ("post", "/v1/request-statuses/{request_id}/comments", "CommentPosting"),
+        ("put", "/v1/request-statuses/{request_id}/rating", "RatingGiving"),
+        ("post", "/v1/request-votes", "VoteBallot"),
+        ("put", "/v1/requests/{request_id}/budget", "BudgetSetting"),
+    ]
     PROPERTIES: ClassVar[Dict[str, Set[str]]] = {
         "BudgetVersion": {"request_id", "amount_eur", "set_by", "set_at"},
         "BudgetStatus": {"request_id", "amount_eur", "spent_eur", "share_pct", "state", "thresholds_reached"},
@@ -88,6 +104,32 @@ class TestOpenapi:
             schema = schema["items"]
         assert "$ref" in schema
         assert schema["$ref"].rsplit("/", 1)[-1].removesuffix("-Output").endswith(model)
+
+    @pytest.mark.parametrize(("method", "path", "status", "model", "is_list"), ENDPOINTS)
+    def test_each_endpoint_response_ref_ends_exactly_in_its_model(
+        self, method: str, path: str, status: str, model: str, is_list: bool
+    ) -> None:
+        schema = self._document()["paths"][path][method]["responses"][status]["content"]["application/json"]["schema"]
+        if is_list:
+            schema = schema["items"]
+        assert schema["$ref"].rsplit("/", 1)[-1] == model
+
+    @pytest.mark.parametrize(("method", "path", "model"), REQUEST_BODIES)
+    def test_each_body_endpoint_names_its_request_model(self, method: str, path: str, model: str) -> None:
+        body = self._document()["paths"][path][method]["requestBody"]
+        schema = body["content"]["application/json"]["schema"]
+        assert schema["$ref"].rsplit("/", 1)[-1].removesuffix("-Input") == model
+
+    def test_no_request_body_is_an_untyped_object(self) -> None:
+        untyped: List[str] = []
+        for path, operations in self._document()["paths"].items():
+            for method, operation in operations.items():
+                if "requestBody" not in operation:
+                    continue
+                schema = operation["requestBody"].get("content", {}).get("application/json", {}).get("schema", {})
+                if "$ref" not in schema:
+                    untyped.append(f"{method.upper()} {path}")
+        assert untyped == []
 
     @pytest.mark.parametrize(("model", "keys"), list(PROPERTIES.items()))
     def test_each_new_model_has_the_former_keys(self, model: str, keys: Set[str]) -> None:

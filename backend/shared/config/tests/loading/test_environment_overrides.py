@@ -1,23 +1,25 @@
 from __future__ import annotations
 
 import logging
-from typing import Dict, List
+from typing import List
 
 import pytest
 from pydantic import JsonValue
 
 from erp_config.loading.environment_overrides import EnvironmentOverrides
+from erp_models.configuration.raw import RawConfiguration
 from erp_models.exceptions.errors import SEAppConfigUnknownOverrideError
 
 
 class TestEnvironmentOverrides:
-    def a_config(self) -> Dict[str, JsonValue]:
-        return {"server": {"port": 8000, "debug": False, "name": "erp", "db": {"pool": {"size": 5}}}}
+    def a_config(self) -> RawConfiguration:
+        return RawConfiguration({"server": {"port": 8000, "debug": False, "name": "erp", "db": {"pool": {"size": 5}}}})
 
     def test_an_environment_value_replaces_the_default(self) -> None:
         result = EnvironmentOverrides("erp", {"ERP__SERVER__PORT": "6543"}).apply(self.a_config())
-        assert result["server"]["port"] == 6543  # type: ignore[index]
-        assert isinstance(result["server"]["port"], int)  # type: ignore[index]
+        assert isinstance(result, RawConfiguration)
+        assert result.root["server"]["port"] == 6543  # type: ignore[index]
+        assert isinstance(result.root["server"]["port"], int)  # type: ignore[index]
 
     @pytest.mark.parametrize(
         ("field", "text", "expected"),
@@ -25,22 +27,26 @@ class TestEnvironmentOverrides:
     )
     def test_values_are_parsed_as_yaml(self, field: str, text: str, expected: JsonValue) -> None:
         result = EnvironmentOverrides("erp", {f"ERP__SERVER__{field.upper()}": text}).apply(self.a_config())
-        assert result["server"][field] == expected  # type: ignore[index]
+        assert result.root["server"][field] == expected  # type: ignore[index]
 
     def test_a_nested_path_is_replaced(self) -> None:
         result = EnvironmentOverrides("erp", {"ERP__SERVER__DB__POOL__SIZE": "20"}).apply(self.a_config())
-        assert result["server"]["db"]["pool"]["size"] == 20  # type: ignore[index]
+        assert result.root["server"]["db"]["pool"]["size"] == 20  # type: ignore[index]
 
     @pytest.mark.parametrize("name", ["OTHER__SERVER__PORT", "ERPX__SERVER__PORT"])
     def test_variables_of_another_prefix_are_ignored(self, name: str) -> None:
         overrides = EnvironmentOverrides("erp", {name: "1"})
         assert overrides.variables() == []
-        assert overrides.apply(self.a_config()) == self.a_config()
+        result = overrides.apply(self.a_config())
+        assert isinstance(result, RawConfiguration)
+        assert result == self.a_config()
 
     def test_the_input_data_is_not_mutated(self) -> None:
         data = self.a_config()
-        EnvironmentOverrides("erp", {"ERP__SERVER__PORT": "6543"}).apply(data)
+        result = EnvironmentOverrides("erp", {"ERP__SERVER__PORT": "6543"}).apply(data)
         assert data == self.a_config()
+        assert result is not data
+        assert isinstance(result, RawConfiguration)
 
     def test_variables_are_sorted(self) -> None:
         environ = {"ERP__SERVER__PORT": "1", "ERP__SERVER__DEBUG": "true", "ERP__SERVER__NAME": "x", "HOME": "/"}

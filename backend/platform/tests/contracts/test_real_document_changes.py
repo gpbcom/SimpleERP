@@ -7,6 +7,7 @@ from typing import Dict, List, Tuple
 
 from pydantic import JsonValue
 
+from erp_models.outputs.contract.document import OpenApiDocument
 from erp_models.outputs.contract.enums import ContractChangeKind
 from erp_platform.service.contract.contract import ContractService
 
@@ -35,7 +36,9 @@ class TestRealDocumentChanges:
         assert isinstance(properties, dict)
         properties["removed_field"] = {"type": "string"}
         report = await contract_service.check(
-            document, self.write(tmp_path / "committed.json", document), self.write(tmp_path / "base.json", baseline)
+            OpenApiDocument(document),
+            self.write(tmp_path / "committed.json", document),
+            self.write(tmp_path / "base.json", baseline),
         )
         assert not report.passed
         assert [(change.kind, change.location) for change in report.breaking_changes] == [
@@ -51,7 +54,9 @@ class TestRealDocumentChanges:
         assert isinstance(properties, dict)
         del properties[next(iter(properties))]
         report = await contract_service.check(
-            document, self.write(tmp_path / "committed.json", document), self.write(tmp_path / "base.json", baseline)
+            OpenApiDocument(document),
+            self.write(tmp_path / "committed.json", document),
+            self.write(tmp_path / "base.json", baseline),
         )
         changes: List[str] = [change.location for change in report.breaking_changes]
         assert report.passed, changes

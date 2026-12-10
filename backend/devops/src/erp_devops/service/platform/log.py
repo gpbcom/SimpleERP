@@ -14,10 +14,11 @@ from pydantic import JsonValue
 from erp_devops.service.bases.base import BaseService
 from erp_devops.service.platform.exceptions import SELoggingConfigInvalidError
 from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.platform.logger import LoggerConfiguration
 from erp_models.paging.list_page import ListPage
 
 
-class LogService(BaseService[Dict[str, JsonValue], None, NoPayload, NoPayload, NoPayload]):
+class LogService(BaseService[LoggerConfiguration, None, NoPayload, NoPayload, NoPayload]):
     """Apply the logging configuration of the service.
 
     Attributes:
@@ -101,35 +102,35 @@ class LogService(BaseService[Dict[str, JsonValue], None, NoPayload, NoPayload, N
             raise SELoggingConfigInvalidError(f"Invalid logger file: {str(self.path)!r}.") from error
         self.logger.info("Configured the logs from %s.", self.path)
 
-    async def create(self, payload: NoPayload) -> Dict[str, JsonValue]:
+    async def create(self, payload: NoPayload) -> LoggerConfiguration:
         """Refuse the operation ``create``.
 
         Args:
             payload (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned, the operation always raises.
+            LoggerConfiguration: Never returned, the operation always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
         raise self._unsupported("create")
 
-    async def get(self, key: None) -> Optional[Dict[str, JsonValue]]:
+    async def get(self, key: None) -> Optional[LoggerConfiguration]:
         """Refuse the operation ``get``.
 
         Args:
             key (None): There is a single configuration.
 
         Returns:
-            Optional[Dict[str, JsonValue]]: Never returned, the operation always raises.
+            Optional[LoggerConfiguration]: Never returned, the operation always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.
         """
         raise self._unsupported("get")
 
-    async def update(self, key: None, change: NoPayload) -> Dict[str, JsonValue]:
+    async def update(self, key: None, change: NoPayload) -> LoggerConfiguration:
         """Refuse the operation ``update``.
 
         Args:
@@ -137,7 +138,7 @@ class LogService(BaseService[Dict[str, JsonValue], None, NoPayload, NoPayload, N
             change (NoPayload): Nothing.
 
         Returns:
-            Dict[str, JsonValue]: Never returned, the operation always raises.
+            LoggerConfiguration: Never returned, the operation always raises.
 
         Raises:
             SEOperationNotSupportedError: Always.

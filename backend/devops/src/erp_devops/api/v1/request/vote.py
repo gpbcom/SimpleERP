@@ -2,11 +2,10 @@ from __future__ import annotations
 
 # Standard library imports
 from logging import Logger
-from typing import Annotated, Dict, Optional
+from typing import Annotated, Optional
 
 # Third-party imports
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.api.dependencies import get_company, get_logger, get_request_vote_service
@@ -14,8 +13,8 @@ from erp_devops.api.role_guard import RoleGuard
 from erp_devops.service.request.vote import RequestVoteService
 from erp_models.paging.list_page import ListPage
 from erp_models.schema.requests.request.status.query import RequestStatusQuery
+from erp_models.schema.requests.request.vote.ballot import VoteBallot
 from erp_models.schema.requests.request.vote.casting import VoteCasting
-from erp_models.schema.requests.request.vote.exceptions import SEVoteCastingInvalidRequest
 from erp_models.schema.requests.request.vote.query import RequestVoteQuery
 from erp_models.schema.responses.request.vote.page import RequestVotePage
 from erp_models.schema.responses.request.vote.receipt import RequestVoteReceipt
@@ -122,7 +121,7 @@ async def public(
 )
 async def cast(
     company: Annotated[str, Depends(get_company)],
-    payload: Annotated[Dict[str, JsonValue], Body(description="The vote: the number of the declined request.")],
+    payload: Annotated[VoteBallot, Body(description="The vote: the number of the declined request.")],
     votes: Annotated[RequestVoteService, Depends(get_request_vote_service)],
     logger: Annotated[Logger, Depends(get_logger)],
 ) -> RequestVoteReceipt:
@@ -132,7 +131,7 @@ async def cast(
 
     Args:
         company (str): The company of the caller, from the ``X-SimpleERP-Company`` header.
-        payload (Dict[str, JsonValue]): The body, ``{"request_id": ...}``.
+        payload (VoteBallot): The body, validated by FastAPI before the endpoint runs.
         votes (RequestVoteService): Counts the vote.
         logger (Logger): Logger instance.
 
@@ -140,18 +139,10 @@ async def cast(
         RequestVoteReceipt: The request, the state of the vote and when it was cast, with 201.
 
     Raises:
-        SEVoteCastingInvalidRequest: If the body is not exactly a request number, answered 422.
         SERequestVoteNotPublicError: If the request is not a declined one, answered 409.
         SERequestVoteDuplicateError: If the company already voted on it, answered 409.
     """
-    raw = payload.get("request_id")
-    if list(payload) != ["request_id"] or isinstance(raw, bool) or not isinstance(raw, int):
-        logger.error("Refused a vote body that is not a request number.")
-        raise SEVoteCastingInvalidRequest(
-            f"Invalid request: {raw!r}. "  # noqa: E501
-            "Must be the only key of the body, an issue number."
-        )
-    vote = await votes.create(VoteCasting(request=raw, company=company))
+    vote = await votes.create(VoteCasting(request=payload.request_id, company=company))
     logger.info("Counted a vote on request %d.", vote.request)
     return RequestVoteReceipt.from_vote(vote)
 

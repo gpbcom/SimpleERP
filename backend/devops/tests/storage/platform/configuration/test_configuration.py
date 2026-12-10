@@ -8,6 +8,7 @@ import pytest
 from erp_devops.storage.platform.configuration import ConfigurationRepository
 from erp_devops.storage.platform.exceptions import SEConfigurationFileUnreadableError, SEConfigurationStorageError
 from erp_models.base.no_payload import NoPayload
+from erp_models.configuration.raw import RawConfiguration
 from erp_models.exceptions.errors import SEOperationNotSupportedError
 
 
@@ -15,23 +16,25 @@ class TestConfigurationRepository:
     def test_the_refusal_is_a_storage_error(self) -> None:
         assert issubclass(SEConfigurationFileUnreadableError, SEConfigurationStorageError)
 
-    async def test_a_yaml_mapping_is_read(self, tmp_path: Path) -> None:
+    async def test_a_yaml_mapping_is_read_as_a_raw_configuration(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("alpha: 1\nbeta:\n  gamma: [one, two]\n", encoding="utf-8")
 
-        assert await ConfigurationRepository(path).read(None) == {"alpha": 1, "beta": {"gamma": ["one", "two"]}}
+        assert await ConfigurationRepository(path).read(None) == RawConfiguration(
+            root={"alpha": 1, "beta": {"gamma": ["one", "two"]}}
+        )
 
     async def test_text_in_utf8_is_read_as_written(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("label: café été\n", encoding="utf-8")
 
-        assert await ConfigurationRepository(path).read(None) == {"label": "café été"}
+        assert await ConfigurationRepository(path).read(None) == RawConfiguration(root={"label": "café été"})
 
     async def test_an_empty_file_gives_an_empty_mapping(self, tmp_path: Path) -> None:
         path = tmp_path / "app.yaml"
         path.write_text("", encoding="utf-8")
 
-        assert await ConfigurationRepository(path).read(None) == {}
+        assert await ConfigurationRepository(path).read(None) == RawConfiguration()
 
     async def test_a_missing_file_is_refused(self, tmp_path: Path) -> None:
         with pytest.raises(SEConfigurationFileUnreadableError):

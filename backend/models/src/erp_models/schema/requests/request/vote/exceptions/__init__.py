@@ -10,6 +10,10 @@ from erp_models.schema.requests.request.vote.exceptions.request_vote_query_excep
     SERequestVoteQueryInvalidView,
     SERequestVoteQueryInvalidVoter,
 )
+from erp_models.schema.requests.request.vote.exceptions.vote_ballot_exceptions import (
+    SEInvalidVoteBallotException,
+    SEVoteBallotInvalidRequestId,
+)
 from erp_models.schema.requests.request.vote.exceptions.vote_casting_exceptions import (
     SEInvalidVoteCastingException,
     SEVoteCastingInvalidCompany,
@@ -18,6 +22,7 @@ from erp_models.schema.requests.request.vote.exceptions.vote_casting_exceptions 
 
 __all__ = [
     "SEInvalidRequestVoteQueryException",
+    "SEInvalidVoteBallotException",
     "SEInvalidVoteCastingException",
     "SERequestVoteQueryInvalidCompany",
     "SERequestVoteQueryInvalidCursor",
@@ -26,6 +31,7 @@ __all__ = [
     "SERequestVoteQueryInvalidState",
     "SERequestVoteQueryInvalidView",
     "SERequestVoteQueryInvalidVoter",
+    "SEVoteBallotInvalidRequestId",
     "SEVoteCastingInvalidCompany",
     "SEVoteCastingInvalidRequest",
 ]

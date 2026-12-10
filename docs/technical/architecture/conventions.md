@@ -50,6 +50,12 @@ into `AGENT.md`, where the rule's section is.
   out of the rule. See
   [Layout](../../../AGENT.md#layout) and
   [D587](../../specs/06-decisions/technical/d587-endpoints-return-pydantic-models.md).
+- A public method (a name without a leading underscore) or an endpoint of `backend/`, `plugins/` or `sdk/` that takes
+  or returns `Dict[str, JsonValue]`, alone or nested in `Optional`, `List` or `Union`, and a generic base class typed
+  with it. Private methods, the validators of `erp_models`, the `RootModel` bases, `tests/` and the harness are left
+  out, and `FORCED_ANNOTATIONS` of `tests/conventions/helpers.py` is the only allow-list. Checked by
+  `tests/conventions/signatures/`, which holds the signature scanner. See
+  [D590](../../specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md).
 - A Python file of `backend/`, `plugins/` or `sdk/` whose name ends in `_service`, `_repository`, `_store`, `_response`,
   `_request`, `_router`, `_handler`, `_middleware`, `_lifespan` or `_factory`, but for the files listed in
   `tests/conventions/helpers.py`, named after an entity whose own name ends in that word. Checked by

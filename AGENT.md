@@ -16,8 +16,7 @@ pnpm --filter ./frontend/<app> run lint
 pnpm --filter ./frontend/<app> run typecheck
 ```
 
-- `.github/workflows/ci.yml` runs on every push and pull request, for what the change touches (`python.yml`,
-  `typescript.yml`). All of its checks must pass.
+- `.github/workflows/ci.yml` runs on every push and pull request (`python.yml`, `typescript.yml`); all checks must pass.
 - Format only the files you edited, never a whole folder.
 
 ## Layout
@@ -85,13 +84,9 @@ service and repository is built the way the `devops` service's are, as that page
   | Runs an operation a person starts (an import, a re-index) | An endpoint, behind the rights it needs, that starts the job's runnable |
   | Runs a CI or release step | A script of `.github/scripts/` |
 
-Elsewhere in this file:
-
-- `src/` means every Python source folder: `backend/<service>/src/<service_pkg>/`,
-  `backend/shared/<lib>/src/<lib_pkg>/`, `backend/models/src/erp_models/`, `plugins/<plugin>/src/` and `sdk/src/`.
-- `src/models/` means `erp_models`.
-- `from service.customers...` reads `from <service_pkg>.service.customers...`.
-- `tests/` means the tests folder of the package concerned, or the repository's `tests/`.
+In this file, `src/` means every Python source folder (`backend/<service>/src/<service_pkg>/`,
+`backend/shared/<lib>/src/<lib_pkg>/`, `backend/models/src/erp_models/`, `plugins/<plugin>/src/`, `sdk/src/`),
+`src/models/` means `erp_models`, and `tests/` means the tests folder of the package concerned.
 
 ## Models library
 
@@ -119,8 +114,7 @@ A new kind comes with a decision (D576, [D388](docs/specs/06-decisions/vision/d3
 ## Mono-repo
 
 SimpleERP is a mono-repo with the back end and the front end apart
-([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)): Python back-end micro-services and Vue front
-ends, each with its own Docker image. Phase P0's first tickets create this layout, which `tests/conventions/` enforces.
+([D438](docs/specs/06-decisions/technical/d438-repository-layout.md)), each service and front end with its own Docker image.
 
 | Path | Holds |
 | --- | --- |
@@ -137,12 +131,10 @@ ends, each with its own Docker image. Phase P0's first tickets create this layou
 | `sdk/` | The plugin SDK ([D425](docs/specs/06-decisions/technical/d425-plugin-sdk-and-cli.md)), built on `backend/models/` |
 | `infra/compose/`, `infra/helm/`, `infra/terraform/` | The laptop and one-server Compose profiles, the Helm charts, the Terraform modules and cloud deployments |
 | `packs/countries/`, `packs/sectors/` | The country and sector packs, as data |
-| `qa/` | QA persona fleet: black-box agents testing SimpleERP; own uv project, no monorepo import |
+| `qa/` | QA persona fleet: black-box agents testing SimpleERP, in its own uv project |
 | `tests/` | The repository-level tests: `tests/harness/`, `tests/ci/`, and `tests/conventions/`, the [rules a test enforces](#rules-a-test-enforces), run against every Python package |
 | `compose.e2e.yaml` | Starts the real images for Playwright |
 | `.github/workflows/` | The CI/CD pipeline |
-
-The Python rules apply to `backend/`, `plugins/` and `sdk/` only.
 
 **Services**
 
@@ -152,19 +144,15 @@ The Python rules apply to `backend/`, `plugins/` and `sdk/` only.
   in `backend/models/`.
 - Services call each other through their HTTP API, and publish events through their outbox.
 - `plugins/` and `sdk/` import `erp_models`, never a service: a plugin reaches SimpleERP only through the public API.
-- A new service needs no change to `tests/conventions/`, so its rules cover it automatically.
 
-**Docker images**
-
-- Each service and front end has exactly one multi-stage `Dockerfile` in its own folder, built from the repository root.
-- A service's image runs uvicorn on its application factory, listening on `0.0.0.0` inside the container. It has no
-  console script of its own.
+**Docker images:** each service and front end has one multi-stage `Dockerfile` in its folder, built from the root. A
+service's image runs uvicorn on its application factory, on `0.0.0.0`.
 
 **Front ends**
 
 - Vue 3 with TypeScript and Vite, Pinia for state, and `frontend/packages/` components built on the design tokens ([D407](docs/specs/06-decisions/technical/d407-front-end.md)).
 - **Every npm package uses the `@simpleerp` scope** (`@simpleerp/backoffice`, `@simpleerp/ui`...), never `@simple-erp`.
-- Each screen follows its screen page and its HTML mock-ups in `docs/specs/`.
+- Each screen follows its screen page and HTML mock-ups in `docs/specs/`.
 - Playwright tests live in the app's `e2e/` folder and run against the real images started by `compose.e2e.yaml`,
   never a development server.
 - In an app's `api/`, `components/`, `composables/`, `stores/`, `views/` and `locales/`, every file sits in a sub-folder
@@ -173,18 +161,16 @@ The Python rules apply to `backend/`, `plugins/` and `sdk/` only.
 
 **CI/CD**
 
-Each step must pass before the next one starts: (1) detect what changed, and run jobs only for those services,
-packages and front ends (a change in `backend/models/`, `backend/shared/`, `frontend/packages/`, `uv.lock` or
-`pnpm-lock.yaml` runs all of them); (2) lint, type-check and test each changed package and front end; (3) build each
-changed image; (4) run Playwright against those images when a front end or an `openapi.json` changed (TKT-6), uploading
-the HTML report on failure; (5) publish the images tagged with the commit SHA, from `develop` or `master` only.
+Each step must pass before the next starts: (1) detect what changed, and run jobs only for those (a change in
+`backend/models/`, `backend/shared/`, `frontend/packages/`, `uv.lock` or `pnpm-lock.yaml` runs all of them); (2) lint,
+type-check and test each; (3) build each changed image; (4) run Playwright against those images when a front end or an
+`openapi.json` changed (TKT-6), uploading the HTML report on failure; (5) publish the images tagged with the commit SHA,
+from `develop` or `master` only.
 
 ## Rules a test enforces
 
 `tests/conventions/` and the other tests fail on the rules listed in
-[the rules a test enforces](docs/technical/architecture/conventions.md), which holds every one with its test and its
-links. The router rules are enforced by `tests/conventions/routers/`, the tag rules by `tests/conventions/tags/` and
-the mirror of `service/` by `tests/conventions/api_mirror/`, and the response models by `tests/conventions/responses/`.
+[the rules a test enforces](docs/technical/architecture/conventions.md), with its test and links for each.
 
 ## File shape
 
@@ -265,8 +251,7 @@ Every runnable class except the nodes subclasses `Runnable` or `AsyncRunnable`, 
 | `close()` | Releases everything, and must be safe after a failed or partial `initialize` |
 
 - `execute()` on the base class calls all three, and closes whatever happens. Use it unless something runs alongside.
-- They take no arguments. Inputs go to the constructor, and results are read from attributes afterwards, such as
-  `ImportJob.imported_count`.
+- They take no arguments: inputs go to the constructor, results are read from attributes, as `ImportJob.imported_count`.
 - Runnables are created by an abstract factory in their layer's `factories/` package, with concrete ones in its
   sub-folders: `JobFactory` in `service/factories/`, and `ImportJobFactory` in `service/factories/imports/`. Do not
   call a runnable's constructor in `src/` outside a factory.
@@ -290,11 +275,9 @@ import yaml
 from models.customers.exceptions import SECustomerCatalogUnreadable
 ```
 
-- **Every import sits under the comment of its own group.** Standard library: a module of Python itself. Third-party:
-  a module installed from a package index (`pydantic`, `fastapi`, `yaml`). First-party: a module of this repository,
-  whichever package imports it: every workspace package (`erp_models`, `erp_outbox`, `erp_platform`...), `tests`,
-  the `backend` namespace of the packages' test helpers, and a relative import. `erp_models` imported from
-  `erp_country_rules` is first-party, never third-party.
+- **Every import sits under the comment of its own group.** Standard library: Python itself. Third-party: a package
+  index module (`pydantic`, `fastapi`). First-party: any module of this repository (`erp_models`, `tests`, `backend`),
+  even imported from another package.
 - ruff sorts the imports (`known-first-party = ["tests", "backend", "erp_*"]` in `pyproject.toml`) but moves a
   comment with the import below it: after `ruff check --fix`, check that each comment still heads its own group.
 - Imports are absolute, at the top of the file, never inside a function.
@@ -311,6 +294,13 @@ from models.customers.exceptions import SECustomerCatalogUnreadable
 - **Never write `Any` or `object` in a type annotation** (D577), in any Python file, the harness's included. Use
   `JsonValue`, a precise model, a generic, a `Protocol` or a `Union`. The harness uses `JsonTypes.Value` and
   `JsonTypes.Object`. Forced signatures are listed in `FORCED_ANNOTATIONS` of `tests/conventions/helpers.py`, only.
+- **No JSON dictionary in a public signature** ([D590](docs/specs/06-decisions/technical/d590-no-json-dictionaries-in-public-signatures.md),
+  which completes [D577](docs/specs/06-decisions/technical/d577-no-any-and-no-object-in-type-annotations.md)). No public
+  method of a class (a name without a leading underscore) and no FastAPI endpoint, in `backend/`, `plugins/` or `sdk/`,
+  takes or returns `Dict[str, JsonValue]`, or a `Mapping` or an alias of either, alone or nested in `Optional`, `List`
+  or `Union`, and no generic base class is typed with one. Use a model of `erp_models` instead: a body, a row or a
+  result with known fields is a model with those fields, and a free-form JSON document is a named `RootModel` (see
+  [Pydantic models](#pydantic-models)). Checked by `tests/conventions/signatures/`.
 
 ## Naming
 
@@ -362,7 +352,7 @@ sorted `__all__`.
 
 ## Messages
 
-**Use the `exception-and-log-messages` skill whenever you write a `raise` or a log call.** A message with two or more
+**Use the `exception-and-log-messages` skill for every `raise` and log call.** A message with two or more
 sentences has one sentence per source line, with no comma between them, and the first line ends with `# noqa: E501`:
 
 ```python
@@ -373,7 +363,7 @@ raise SEDatabaseConfigInvalidPort(
 ```
 
 - A field error reads `Invalid <field>: {value!r}.` then `Must be ...`
-- Write full sentences that end with a full stop, and no semicolons.
+- Write full sentences ending with a full stop, and no semicolons.
 
 ## Logging
 
@@ -390,12 +380,10 @@ def __init__(self, config: DatabaseConfig, logger: Optional[Logger] = None) -> N
   recovers from, `ERROR` for a failure just before raising.
 - **Every endpoint of an `api/` layer logs at `INFO`, at least once, what it did.**
 - **Every other function and method of `backend/`, `plugins/`, `sdk/` and the harness logs, at each level that applies,**
-  through its class's logger. Every failure path has its `WARNING` or `ERROR`; `raise self._unsupported(...)` is
-  covered by the helper's `ERROR` log.
+  through its class's logger. Every failure path has its `WARNING` or `ERROR`.
 - **The exempt kinds stay silent:** the Pydantic models and `models/` packages, `tests/`, one-line getters and
   predicates, constructors, abstract methods, data holders (dataclasses, `NamedTuple`, `TypedDict`, `Protocol`, enums,
   exceptions), and code that runs for every event, marked `- Runs for every event: <where its outcome is logged>.`
-- Keep `DEBUG` lines short.
 - **Never log a secret or a typed value.** If an error might quote one, log `type(error).__name__`.
 - `models` never logs. It raises.
 - Nothing in `src/` uses `print`: a service answers through its HTTP API and reports through its logs.
@@ -404,8 +392,7 @@ def __init__(self, config: DatabaseConfig, logger: Optional[Logger] = None) -> N
 
 Models live in `backend/models/src/erp_models/` ([Models library](#models-library)).
 
-Every field has a `Field(description=...)` and a `@field_validator` that raises its own exception. Fields with the same
-rule may share a validator.
+Every field has a `Field(description=...)` and a `@field_validator` raising its own exception.
 
 - Validators are named `validate_<field>`, use `mode="before"` and take `JsonValue` for raw input. Do not add
   `@classmethod`: ruff is configured for `field_validator`.
@@ -415,6 +402,14 @@ rule may share a validator.
 - Check rules across fields in `@model_validator(mode="after")`.
 - Use `extra="forbid"`. Configuration sections add `validate_default=True`. Models that must not change use
   `frozen=True`.
+- **An endpoint takes its body as a model** (D590): `payload: Annotated[<Model>, Body(...)]`, and the checks the endpoint
+  made by hand are the model's validators, which FastAPI runs before the endpoint.
+- **A repository's record is a model of `records/<domain>/`** (D590), never a dictionary.
+- **A free-form JSON document is a named `RootModel`** (D590), whose `root` is the dictionary, with a `root`
+  description and a validator, and without `extra="forbid"`, which Pydantic refuses on a `RootModel`. The placements of
+  T1.51 are `configuration/raw.py`, `configuration/platform/logger.py`, `outputs/contract/document.py`,
+  `records/copy/company/source.py`, `schema/requests/assistant/tool_arguments.py`, and `schema/responses/agent/card.py`
+  and `schema/responses/agent/input_schema.py`.
 
 ## Data and enums
 
@@ -422,13 +417,11 @@ rule may share a validator.
   which provides `load(path)` and raises the model's `UNREADABLE` exception.
 - A string that selects behaviour is a `StrEnum` with `@unique`, in its folder's `enums.py` (see
   [File shape](#file-shape)), with its members listed under `Attributes:`.
-- Enum values, string codes, the keys of `conf/catalogs/` and the message keys of the translation catalogues are
-  kebab case: `RIGHT_CHANGED = "right-changed"`, `errors.devops-intake-01.title`. The member names stay `UPPER_CASE`
+- Enum values, string codes, `conf/catalogs/` keys and translation keys are kebab case (`RIGHT_CHANGED = "right-changed"`),
+  and non-Python file names too (`error-codes.yaml`). Member names stay `UPPER_CASE`; Python names, configuration keys
+  and JSON field names keep snake case
   ([D583](docs/specs/06-decisions/technical/d583-hyphens-not-underscores-in-values-and-file-names.md)).
-- Non-Python file names are kebab case: `error-codes.yaml`, `openapi-before.json`. Python modules, packages and
-  identifiers, the configuration keys a Pydantic model reads and the JSON field names of the contracts keep snake case.
-- Use `match`/`case` to branch on an enum. Open files with `encoding="utf-8"`.
-- Secrets live in a secret store, never in configuration or logs.
+- Use `match`/`case` to branch on an enum. Open files with `encoding="utf-8"`. Secrets live in a secret store only.
 
 ## Tests
 
@@ -487,6 +480,5 @@ follows every rule of this file, written like the code of `backend/shared/`, wit
 
 ## Formatting and prose
 
-- Ruff handles formatting, with lines up to 120 characters and double quotes.
-- Write in plain British English (`Initialise`, `normalised`, `colour`). Identifiers use `catalog`.
-- Do not use em dashes.
+- Ruff formats, with lines up to 120 characters and double quotes.
+- Write in plain British English (`Initialise`, `normalised`). Identifiers use `catalog`. No em dashes.

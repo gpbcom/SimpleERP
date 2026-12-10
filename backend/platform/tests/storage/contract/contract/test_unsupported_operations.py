@@ -49,4 +49,6 @@ class TestUnsupportedOperations:
             await repository.delete(path)
 
         assert path.exists()
-        assert await repository.read(path) == self.DOCUMENT
+        document = await repository.read(path)
+        assert document is not None
+        assert document.root == self.DOCUMENT
