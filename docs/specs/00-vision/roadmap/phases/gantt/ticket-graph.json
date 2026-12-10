@@ -595,20 +595,6 @@
    "area": "frontend/devops",
    "size": "M"
   },
-  "T1.36": {
-   "deps": [
-    "T1.15",
-    "T1.19",
-    "T1.22",
-    "T1.23",
-    "T1.44",
-    "T1.45",
-    "T1.46"
-   ],
-   "external": [],
-   "area": "docs",
-   "size": "M"
-  },
   "T1.37": {
    "deps": [
     "T1.11"
@@ -1620,6 +1606,21 @@
    "external": [],
    "area": "backend/gateway, backend/devops, backend/models, frontend/devops, infra/helm",
    "size": "L"
+  },
+  "T2.90": {
+   "deps": [
+    "T1.15",
+    "T1.19",
+    "T1.22",
+    "T1.23",
+    "T1.44",
+    "T1.45",
+    "T1.46",
+    "T2.72"
+   ],
+   "external": [],
+   "area": "docs",
+   "size": "M"
   },
   "T3.01": {
    "deps": [
