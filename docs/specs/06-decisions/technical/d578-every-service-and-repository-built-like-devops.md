@@ -75,7 +75,8 @@ The third option: every service and every repository of SimpleERP, open and clos
   the repositories it builds. A service may call the repository of another entity, and never takes a collaborator
   class: every helper is a private method.
 - **Commands.** A command beyond the five operations is a named public method of the service, listed in the `Notes:`
-  of its docstring. A repository has no public method other than the five.
+  of its docstring. A repository has no public method other than the five, which
+  take typed options since [D602](d602-repositories-have-five-operations-only.md).
 - **Single resources and unused payloads.** A single resource answers `get(None)`, with `KeyT` `None`. `NoPayload`
   stands for a payload or a query the entity never takes.
 - **Blocking work** sits in private sync helpers called through `asyncio.to_thread`. None of the five operations is a

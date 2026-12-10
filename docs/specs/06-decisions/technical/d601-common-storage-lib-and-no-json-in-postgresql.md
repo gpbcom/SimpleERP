@@ -124,4 +124,5 @@ The library is created by [T1.57](../../00-vision/roadmap/phases/02-p1-devops-ag
 
 ---
 
-⬅️ [D600 One layout for the `api` layer](d600-one-layout-for-the-api-layer.md) · ⬆️ [Up](README.md)
+⬅️ [D600 One layout for the `api` layer](d600-one-layout-for-the-api-layer.md) · ⬆️ [Up](README.md) ·
+➡️ [D602 A repository has only `create`, `read`, `update`, `delete` and `list`](d602-repositories-have-five-operations-only.md)

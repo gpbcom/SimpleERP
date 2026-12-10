@@ -100,7 +100,8 @@ The rules are applied by [T1.75](../../00-vision/roadmap/phases/02-p1-devops-age
   `ai/` folder. The scanner of the endpoints' answers ([D587](d587-endpoints-return-pydantic-models.md)) leaves out
   `ai/` and `exception_handlers/` in place of the old MCP and A2A folders.
 - **The tests mirror the new tree**, with the same shorter names.
-- **T1.75 runs after T1.53**, which changes the same files, and before T1.55, T1.29, T1.30 and T1.31.
+- **T1.75 runs after T1.53**, which changes the same files, after T1.76
+  ([D602](d602-repositories-have-five-operations-only.md)), and before T1.55, T1.29, T1.30 and T1.31.
 - **`AGENT.md` and the documents** that name a moved file are updated with T1.75, and the READMEs and graphs of the
   folders changed are redrawn (TKT-29).
 - Rules out: a folder named after one class in an `api/` layer, and a class at its root beside the three files.

@@ -133,6 +133,15 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   [T1.57](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-57)), between the `storage` layer of every service
   and `erp_models`. It holds the tables, the database settings, the migrations and the adapters, and the closed `devops`
   service may import it ([D601](../../specs/06-decisions/technical/d601-common-storage-lib-and-no-json-in-postgresql.md)).
+- **A repository has only `create`, `read`, `update`, `delete` and `list`** (specified, not built yet:
+  [T1.76](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-76)). What else it did is a typed option of one of
+  the five, whose `TypedDict` is in the `internals/` folder beside the repository, as
+  `storage/agent/internals/devops_agent/list.py`
+  ([D602](../../specs/06-decisions/technical/d602-repositories-have-five-operations-only.md)).
+- **One layout for the `api` layer** (specified, not built yet:
+  [T1.75](../../specs/00-vision/roadmap/phases/02-p1-devops-agents.md#t1-75)): beside `app.py`, `dependencies.py`, `lifespan.py`
+  and `v1/`, it holds only `exception_handlers/`, `error_handlers/`, `middlewares/` and `ai/`
+  ([D600](../../specs/06-decisions/technical/d600-one-layout-for-the-api-layer.md)).
 - **One folder per entity, in the back end and the front ends** ([D580](../../specs/06-decisions/technical/d580-one-folder-per-entity.md)).
   Below each layer of a package (below each kind folder of `erp_models`), a folder is named after one entity and holds
   only that entity's files, each file's name starting with the entity's name. A folder's entity is its name made singular, and an entity folder is
@@ -143,7 +152,7 @@ compose.e2e.yaml     the real images for Playwright (AGENT.md)
   folders of `service/`, `storage/` and the `erp_models` kinds `records/`, `schema/requests/`, `schema/responses/`,
   `configuration/` and `catalogs/` sit under domain folders, which hold related entities and may hold sub-domain
   folders. A file is named after its entity without its folders' prefix (`request/triage.py`, not
-  `request/request_triage.py`). An entity folder may hold its own `utils/` for a helper that is not a service class, as
+  `request/request_triage.py`), in `utils/` too (`utils/log_context/context.py`). An entity folder may hold its own `utils/` for a helper that is not a service class, as
   `service/platform/utils/guard.py`, the health-data check of the `platform` domain. The target groups of `devops` are:
 
   ```text

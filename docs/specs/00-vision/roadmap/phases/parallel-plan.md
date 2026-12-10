@@ -7,12 +7,12 @@ markers below is written by `python3 .claude/scripts/reports/roadmap_gantt.py bu
 
 ## <a id="timeline"></a>📆 Timeline
 
-As of 8 Dec 2026: 65 of the 703 tickets are merged. The 638 software tickets left are scheduled in working days of 6 hours, without holidays. The [interactive Gantt chart](gantt/parallel-plan.html) shows every ticket.
+As of 8 Dec 2026: 65 of the 704 tickets are merged. The 639 software tickets left are scheduled in working days of 6 hours, without holidays. The [interactive Gantt chart](gantt/parallel-plan.html) shows every ticket.
 
 | Scenario | Lanes | Review time | Working days | Built by | Review load |
 | --- | --- | --- | --- | --- | --- |
-| One ticket at a time | 1 | full | 154 | 9 Jul 2027 | 52 % |
-| 2 tickets at once | 2 | full | 103 | 29 Apr 2027 | 78 % |
+| One ticket at a time | 1 | full | 154 | 12 Jul 2027 | 52 % |
+| 2 tickets at once | 2 | full | 103 | 29 Apr 2027 | 79 % |
 | 3 tickets at once | 3 | full | 105 | 3 May 2027 | 77 % |
 | 4 tickets at once | 4 | full | 105 | 3 May 2027 | 77 % |
 | 4 at once, lighter review | 4 | halved off the security-critical code | 72 | 18 Mar 2027 | 56 % |
@@ -24,7 +24,7 @@ gantt
     title Building the software tickets, by scenario
     dateFormat YYYY-MM-DD
     axisFormat %d %b
-    One ticket at a time :serial, 2026-12-08, 2027-07-09
+    One ticket at a time :serial, 2026-12-08, 2027-07-12
     2 tickets at once :k2, 2026-12-08, 2027-04-29
     3 tickets at once :k3, 2026-12-08, 2027-05-03
     4 tickets at once :k4, 2026-12-08, 2027-05-03
@@ -39,7 +39,7 @@ gantt
     title Phases, 4 tickets at once
     dateFormat YYYY-MM-DD
     axisFormat %d %b
-    P1 DevOps agents (17) :p1, 2026-12-08, 2026-12-23
+    P1 DevOps agents (18) :p1, 2026-12-08, 2026-12-24
     P2 Platform core (90) :p2, 2026-12-08, 2027-03-26
     P3 Platform features (96) :p3, 2026-12-17, 2027-04-08
     P4 Customers and sales (48) :p4, 2026-12-29, 2027-04-01
@@ -87,12 +87,12 @@ T2.01 › T2.12 › T2.30 › T2.40 › T2.51 › T2.60 › T3.06 › T3.16 › 
 | 5 | T1.51 T2.49 T2.50 T2.51 T2.55 T2.63 T2.67 T2.68 T2.69 T2.76 T2.77 T2.78 T2.80 T2.82 T2.87 T2.88 T3.02 T3.05 | 18 |
 | 6 | T1.50 T2.60 T2.61 T2.62 T2.65 T2.66 T2.75 T2.85 T3.03 T3.07 T3.15 T4.01 T4.03 T5.01 T6.02 T7.56 | 16 |
 | 7 | T1.53 T1.54 T2.83 T2.84 T3.06 T3.09 T3.13 T3.18 T3.24 T3.25 T3.36 T4.02 T5.02 T5.10 T6.03 T6.04 T6.08 T6.10 T6.12 T8.61 T11.01 | 21 |
-| 8 | T1.57 T1.75 T3.01 T3.08 T3.10 T3.11 T3.16 T3.17 T3.29 T3.30 T3.40 T3.41 T3.42 T3.48 T3.53 T3.54 T4.08 T5.04 T5.12 T6.06 T6.17 T6.24 T6.37 T7.09 T7.11 T8.62 T8.63 T8.65 T11.03 T11.06 | 30 |
-| 9 | T1.29 T1.31 T1.55 T3.12 T3.14 T3.19 T3.20 T3.21 T3.22 T3.23 T3.26 T3.27 T3.28 T3.33 T3.38 T3.39 T3.47 T3.49 T3.60 T3.64 T3.65 T3.66 T3.71 T3.96 T5.08 T8.64 T8.66 T8.67 T11.07 T11.12 | 30 |
-| 10 | T1.30 T1.56 T3.31 T3.32 T3.34 T3.35 T3.37 T3.44 T3.45 T3.46 T3.51 T3.52 T3.57 T3.59 T3.61 T3.63 T3.74 T3.82 T3.83 T3.85 T8.68 T8.69 T8.70 T11.20 T11.34 | 25 |
-| 11 | T2.89 T3.43 T3.50 T3.55 T3.56 T3.58 T3.62 T3.67 T3.69 T3.70 T3.75 T3.76 T3.77 T3.78 T3.80 T3.87 T3.90 T3.93 T5.19 T6.11 T7.05 T9.01 T9.05 T11.17 T11.21 T11.22 T11.35 | 27 |
-| 12 | T3.68 T3.72 T3.73 T3.79 T3.81 T3.86 T3.88 T3.89 T3.91 T3.92 T3.94 T7.06 T7.10 T7.13 T7.22 T7.31 T7.33 T7.36 T7.42 T7.44 T7.89 T9.03 T9.07 T9.17 | 24 |
-| 13 | T3.84 T4.05 T7.12 T7.15 T7.21 T7.23 T7.24 T7.27 T7.28 T7.37 T7.61 T9.06 T9.11 | 13 |
+| 8 | T1.57 T3.01 T3.08 T3.10 T3.11 T3.16 T3.17 T3.29 T3.30 T3.40 T3.41 T3.42 T3.48 T3.53 T3.54 T4.08 T5.04 T5.12 T6.06 T6.17 T6.24 T6.37 T7.09 T7.11 T8.62 T8.63 T8.65 T11.03 T11.06 | 29 |
+| 9 | T1.76 T3.12 T3.14 T3.19 T3.20 T3.21 T3.22 T3.23 T3.26 T3.27 T3.28 T3.33 T3.38 T3.39 T3.47 T3.49 T3.60 T3.64 T3.65 T3.66 T3.71 T3.96 T5.08 T8.64 T8.66 T8.67 T11.07 T11.12 | 28 |
+| 10 | T1.75 T3.31 T3.32 T3.34 T3.35 T3.37 T3.44 T3.45 T3.46 T3.51 T3.52 T3.57 T3.59 T3.61 T3.63 T3.74 T3.82 T3.83 T3.85 T8.68 T8.69 T8.70 T11.20 T11.34 | 24 |
+| 11 | T1.29 T1.31 T1.55 T3.43 T3.50 T3.55 T3.56 T3.58 T3.62 T3.67 T3.69 T3.70 T3.75 T3.76 T3.77 T3.78 T3.80 T3.87 T3.90 T3.93 T5.19 T6.11 T7.05 T9.01 T9.05 T11.17 T11.21 T11.22 T11.35 | 29 |
+| 12 | T1.30 T1.56 T3.68 T3.72 T3.73 T3.79 T3.81 T3.86 T3.88 T3.89 T3.91 T3.92 T3.94 T7.06 T7.10 T7.13 T7.22 T7.31 T7.33 T7.36 T7.42 T7.44 T7.89 T9.03 T9.07 T9.17 | 26 |
+| 13 | T2.89 T3.84 T4.05 T7.12 T7.15 T7.21 T7.23 T7.24 T7.27 T7.28 T7.37 T7.61 T9.06 T9.11 | 14 |
 | 14 | T3.95 T4.06 T4.07 T4.09 T4.12 T5.03 T5.09 T7.07 T7.08 T7.16 T7.18 T7.25 T7.29 T7.32 T7.35 T7.43 T7.45 T9.18 T9.19 T9.20 | 20 |
 | 15 | T4.10 T4.11 T4.13 T5.05 T5.23 T7.17 T7.30 T7.34 T7.38 T7.39 T7.41 T7.46 T7.47 T7.54 T7.57 | 15 |
 | 16 | T4.14 T4.18 T4.20 T5.06 T5.07 T5.13 T7.40 T7.48 T7.50 T7.58 | 10 |
@@ -134,7 +134,7 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %b %Y
     section Software
-    638 tickets, 4 at once :sw, 2026-12-08, 2027-05-03
+    639 tickets, 4 at once :sw, 2026-12-08, 2027-05-03
 ```
 
 | Item | Date | Tickets waiting for it | Tickets after it |
