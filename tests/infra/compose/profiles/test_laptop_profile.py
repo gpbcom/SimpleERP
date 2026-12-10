@@ -1,52 +1,30 @@
 from __future__ import annotations
 
-from pathlib import Path
-from typing import List
+from typing import ClassVar, Dict, List, Set, cast
 
 import pytest
+from pydantic import JsonValue
 
-from erp_harness.models.json_types import JsonTypes
-from tests.infra.compose.profiles.helpers import (
-    LAPTOP,
-    ONE_SERVER,
-    compose,
-    docker_available,
-    sandbox,
-    services_of,
-)
+from tests.infra.compose.images.helpers import COMPOSE, services
 
 
 class TestLaptopProfile:
-    def published(self) -> List[JsonTypes.Value]:
-        ports: List[JsonTypes.Value] = []
-        for service in services_of(LAPTOP).values():
-            ports.extend(service.get("ports") or [])
-        return ports
+    OWN_KEYS: ClassVar[Set[str]] = {"profiles", "ports", "networks", "depends_on"}
+    LAPTOP: ClassVar[Dict[str, Dict[str, JsonValue]]] = services(COMPOSE, "laptop")
+    SERVER: ClassVar[Dict[str, Dict[str, JsonValue]]] = services(COMPOSE, "server")
 
-    def test_the_override_sets_no_image_and_no_build(self) -> None:
-        assert LAPTOP.is_file()
-        for name, service in services_of(LAPTOP).items():
-            assert "image" not in service, name
-            assert "build" not in service, name
+    def test_it_starts_the_services_of_the_one_server_profile(self) -> None:
+        assert sorted(name.removesuffix("-laptop") for name in self.LAPTOP) == sorted(self.SERVER)
 
-    def test_the_override_only_names_services_of_the_one_server_profile(self) -> None:
-        assert LAPTOP.is_file()
-        assert set(services_of(LAPTOP)) <= set(services_of(ONE_SERVER))
+    @pytest.mark.parametrize("name", ["platform", "backoffice"])
+    def test_a_service_differs_from_the_one_server_profile_by_its_wiring_only(self, name: str) -> None:
+        laptop = {key: value for key, value in self.LAPTOP[f"{name}-laptop"].items() if key not in self.OWN_KEYS}
+        assert laptop == {key: value for key, value in self.SERVER[name].items() if key not in self.OWN_KEYS}
+
+    def test_the_back_office_reaches_the_platform_by_its_one_server_name(self) -> None:
+        assert self.LAPTOP["platform-laptop"]["networks"] == {"default": {"aliases": ["platform"]}}
 
     def test_every_published_port_is_bound_to_the_loopback_address(self) -> None:
-        assert LAPTOP.is_file()
-        for port in self.published():
-            if isinstance(port, dict):
-                assert port.get("host_ip") == "127.0.0.1", port
-            else:
-                assert str(port).startswith("127.0.0.1:"), port
-
-    def test_the_laptop_profile_runs_the_same_images_as_the_one_server_profile(self, tmp_path: Path) -> None:
-        if not docker_available():
-            pytest.skip("docker compose is not installed")
-        directory = sandbox(tmp_path)
-        alone = compose(directory, ["compose.yaml"], "config", "--images")
-        merged = compose(directory, ["compose.yaml", "compose.laptop.yaml"], "config", "--images")
-        assert alone.returncode == 0, alone.stderr
-        assert merged.returncode == 0, merged.stderr
-        assert sorted(merged.stdout.split()) == sorted(alone.stdout.split())
+        ports = [port for service in self.LAPTOP.values() for port in cast(List[str], service.get("ports", []))]
+        assert ports
+        assert all(port.startswith("127.0.0.1:") for port in ports), ports

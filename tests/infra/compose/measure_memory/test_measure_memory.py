@@ -6,7 +6,7 @@ from typing import Dict, List, Tuple
 
 import pytest
 
-from tests.infra.compose.helpers import COMPOSE_DIR, docker_calls, profile_settings, run_script, stand_in_machine
+from tests.infra.compose.helpers import COMPOSE_DIR, docker_calls, profiles_of, run_script, stand_in_machine
 
 VERBS = ("up", "ps", "stats", "down")
 THREE = {"backoffice": "20.5MiB / 15.5GiB", "platform": "300MiB / 15.5GiB", "postgres": "1.5GiB / 15.5GiB"}
@@ -59,23 +59,26 @@ class TestMeasureMemory:
         self.measure(tmp_path, THREE)
         assert self.verbs(docker_calls(tmp_path)) == ["up", "ps", "stats", "down"]
 
-    def test_up_uses_the_base_file_and_the_laptop_overlay_and_waits(self, tmp_path: Path) -> None:
+    def test_up_uses_the_one_compose_file_and_waits(self, tmp_path: Path) -> None:
         self.measure(tmp_path, THREE)
         calls = docker_calls(tmp_path)
         up = self.call_of(calls, "up")
-        base = str(COMPOSE_DIR / "compose.yaml")
-        laptop = str(COMPOSE_DIR / profile_settings()["LAPTOP_COMPOSE_FILE"])
         for call in [argv for argv in calls if "compose" in argv]:
             files = [call[i + 1] for i, word in enumerate(call) if word == "-f"]
-            assert [str(Path(f).resolve()) for f in files] == [str(Path(base).resolve()), str(Path(laptop).resolve())]
+            assert [Path(name).resolve() for name in files] == [(COMPOSE_DIR / "compose.yaml").resolve()]
         assert "--detach" in up
         assert "--wait" in up
 
-    def test_no_call_enables_the_ai_profile(self, tmp_path: Path) -> None:
+    def test_every_call_has_the_laptop_profile_alone(self, tmp_path: Path) -> None:
         self.measure(tmp_path, THREE)
         for argv in docker_calls(tmp_path):
-            assert "--profile" not in argv
-            assert "ai" not in argv
+            if "compose" in argv:
+                assert profiles_of(argv) == ["laptop"]
+
+    def test_only_the_containers_of_the_laptop_profile_are_measured(self, tmp_path: Path) -> None:
+        self.measure(tmp_path, THREE)
+        listed = self.call_of(docker_calls(tmp_path), "ps")
+        assert listed[listed.index("--quiet") + 1 :] == sorted(THREE)
 
     def test_a_stack_that_does_not_start_is_reported_and_taken_down(self, tmp_path: Path) -> None:
         _, stderr, code = self.measure(tmp_path, THREE, up_exit=1)

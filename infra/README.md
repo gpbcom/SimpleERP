@@ -19,7 +19,8 @@
 > [!NOTE]
 > **Status:** the Compose profiles, the laptop check and the Helm umbrella chart exist and install the `platform`
 > service and the back office (`T0.21`, `T0.25`, `T0.19`). The umbrella also lists the closed DevOps service, off by
-> default and never installed with a customer's SimpleERP. The Terraform modules are interfaces with no resource yet
+> default and never installed with a customer's SimpleERP. Its chart brings its own PostgreSQL server, for the DevOps
+> service only (`T1.52`). The Terraform modules are interfaces with no resource yet
 > (`T0.08`). The runners' cluster has its Terraform roots and its Helm chart (`T1.01`), with no cluster resource yet.
 > The full stack, backups, upgrades and the working Terraform deployment come in phase P2, epic
 > [E2.9](../docs/specs/00-vision/roadmap/phases/README.md).
@@ -93,11 +94,14 @@ flowchart LR
 
 1. **CI publishes the images.** [`images.yml`](../.github/workflows/images.yml) builds one image per service and front
    end and tags it with the commit SHA.
-2. **Compose installs on one machine.** [`compose.yaml`](compose/compose.yaml) starts PostgreSQL, the platform service
-   and the back office. The [laptop overlay](compose/compose.laptop.yaml) keeps the ports on the loopback address.
+2. **Compose installs on one machine.** [`compose.yaml`](compose/compose.yaml) is the one Compose file, and a profile
+   picks what runs. `server` starts PostgreSQL, the platform service and the back office. `laptop` starts the same on the
+   loopback address. `devops` starts the closed DevOps service, with its console and its database.
 3. **Helm installs on a cluster.** The [umbrella chart](helm/Chart.yaml) pulls one chart per image, with the same prefix
    and tag as Compose. Its [`devops`](helm/charts/devops) chart is off by default: it is the closed DevOps service, which
-   has no Kubernetes API right and reaches only the runners' namespace.
+   has no Kubernetes API right, and its NetworkPolicy lets it reach only DNS and its own PostgreSQL server, while only the
+   runners' namespace reaches it. Its chart brings that PostgreSQL server, on a lasting volume, unless it is pointed at
+   another server.
 4. **Terraform prepares the cloud.** The [roots](terraform/README.md) call six modules for network, cluster, storage,
    registry, DNS and the Helm release. The last one is meant to install the chart, once phase P2 fills the modules.
 5. **The same images are tested.** [`compose.e2e.yaml`](../compose.e2e.yaml) starts them for Playwright, so what is
@@ -115,8 +119,8 @@ flowchart LR
 
 The graph is drawn by [graphify](https://github.com/safishamsi/graphify) from the files of this folder: each node is a
 key of a YAML file or a script, each colour a community of files that work together, and a dashed edge a link graphify
-inferred rather than read. Its most connected nodes are `postgres`, `platform`, `backoffice` and their `healthcheck`
-keys, from the Compose files, then `image` and `dependencies` of the Helm charts, and the `egressProxy` of the runners.
+inferred rather than read. Its most connected nodes are `devops` of the Compose file, `database` of its Helm chart,
+then the keys that every healthcheck of the Compose file has.
 Its communities are the Helm `values.yaml` files, the Compose services, the charts, the runners' egress proxy and the
 two scripts. The [graph report](.graphify/GRAPH_REPORT.md) lists them all.
 

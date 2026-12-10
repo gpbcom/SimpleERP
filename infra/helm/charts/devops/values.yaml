@@ -39,6 +39,49 @@ networkPolicy:
   # Namespace of the runners, the only one allowed to reach the service. Set it to the runners namespace at install.
   runnersNamespace: runners
 
+database:
+  # Address of another PostgreSQL server. Empty makes the chart run its own.
+  host: ""
+  # NetworkPolicyPeer items saying where that other server is. Must not be empty when host is set.
+  peers: []
+  # Port of the PostgreSQL server.
+  port: 5432
+  # Name of the database.
+  name: devops
+  users:
+    # User that applies the migrations.
+    owner: devops-owner
+    # Restricted user the service works with.
+    service: devops-service
+    # User that loads the hosted companies' source data.
+    loader: devops-loader
+  # Existing Kubernetes Secret the operator creates before the install, never rendered by the chart.
+  # The passwords are only in it, as the entries owner-password, service-password and loader-password.
+  secretName: devops-database
+  # Image of the chart's own server, the one of infra/compose/compose.yaml.
+  image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+  storage:
+    # Size of the volume holding the data.
+    size: 10Gi
+    # Storage class of the volume. Empty uses the cluster's default class.
+    className: ""
+  # CPU and memory requests and limits of the database pod.
+  resources: {}
+  # Pod-level security context of the database pod, for the postgres user of the alpine image.
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 70
+    runAsGroup: 70
+    fsGroup: 70
+    seccompProfile:
+      type: RuntimeDefault
+  # Container-level security context of the database container.
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+
 # Environment variables that override conf/app.yaml.
 env: {}
 

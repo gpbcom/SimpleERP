@@ -9,38 +9,16 @@ from typing import Dict, List, Optional, cast
 import yaml
 from pydantic import JsonValue
 
-# First-party imports
-from erp_harness.models.json_types import JsonTypes
-
 ROOT = Path(__file__).resolve().parents[4]
 E2E = ROOT / "compose.e2e.yaml"
-ONE_SERVER = ROOT / "infra" / "compose" / "compose.yaml"
-LAPTOP = ROOT / "infra" / "compose" / "compose.laptop.yaml"
+COMPOSE = ROOT / "infra" / "compose" / "compose.yaml"
 PREFIX = "ghcr.io/gpbcom/simpleerp"
 TAG = "0123456789abcdef0123456789abcdef01234567"
 SERVICES = ["platform", "backoffice", "postgres"]
-# A service of the hosted edition (D388) carries this label in compose.e2e.yaml and ships in no profile.
+# A service of the hosted edition (D388) carries this label, and no profile of the open product runs it.
 EDITION_LABEL = "com.simpleerp.edition"
 HOSTED = "hosted"
 PATTERN = re.compile(r"\$\{(?P<name>[A-Za-z_][A-Za-z0-9_]*)(?:(?P<op>:-|:\?)(?P<arg>[^}]*))?\}")
-
-
-class ComposeLoader(yaml.SafeLoader):
-    """A safe YAML loader that reads the Compose ``!override`` and ``!reset`` tags as plain values."""
-
-
-def construct_tagged(loader: yaml.SafeLoader, node: yaml.Node) -> JsonTypes.Value:
-    """Return the value under a Compose merge tag, as if the tag were absent."""
-    if isinstance(node, yaml.MappingNode):
-        return loader.construct_mapping(node, deep=True)
-    if isinstance(node, yaml.SequenceNode):
-        return loader.construct_sequence(node, deep=True)
-    assert isinstance(node, yaml.ScalarNode)
-    return loader.construct_scalar(node)
-
-
-ComposeLoader.add_constructor("!override", construct_tagged)
-ComposeLoader.add_constructor("!reset", construct_tagged)
 
 
 def environment() -> Dict[str, str]:
@@ -70,22 +48,24 @@ def resolve(text: str, env: Dict[str, str]) -> str:
     return out + text[last:]
 
 
-def services(path: Path) -> Dict[str, Dict[str, JsonValue]]:
-    data = yaml.load(path.read_text(encoding="utf-8"), Loader=ComposeLoader)  # noqa: S506
+def services(path: Path, profile: Optional[str] = None) -> Dict[str, Dict[str, JsonValue]]:
+    """Return the services of a Compose file, all of them or those that one profile starts."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(data, dict), path
-    return cast(Dict[str, Dict[str, JsonValue]], data.get("services", {}))
+    found = cast(Dict[str, Dict[str, JsonValue]], data.get("services", {}))
+    if profile is None:
+        return found
+    return {name: service for name, service in found.items() if profile in cast(List[str], service["profiles"])}
 
 
-def merged_services(paths: List[Path]) -> Dict[str, Dict[str, JsonValue]]:
-    """Merge the services of several Compose files, a later file overriding an earlier one key by key."""
-    merged: Dict[str, Dict[str, JsonValue]] = {}
-    for path in paths:
-        for name, service in services(path).items():
-            merged.setdefault(name, {}).update(service)
-    return merged
+def is_hosted(service: Dict[str, JsonValue]) -> bool:
+    labels = service.get("labels")
+    return isinstance(labels, dict) and labels.get(EDITION_LABEL) == HOSTED
 
 
-def image_of(paths: List[Path], service: str, env: Dict[str, str]) -> str:
-    found = merged_services(paths)[service]["image"]
+def image_of(path: Path, profile: Optional[str], service: str, env: Dict[str, str]) -> str:
+    """Return the image of a service, named ``<service>-<profile>`` when the profile has its own copy of it."""
+    started = services(path, profile)
+    found = started.get(f"{service}-{profile}", started.get(service, {}))["image"]
     assert isinstance(found, str), service
     return resolve(found, env)

@@ -5,39 +5,37 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from typing import ClassVar, Dict, List
+from typing import ClassVar, Dict, List, Optional, Tuple
 
 # Third-party imports
 import pytest
 
 # First-party imports
 from tests.infra.compose.images.helpers import (
+    COMPOSE,
     E2E,
-    EDITION_LABEL,
-    HOSTED,
-    LAPTOP,
-    ONE_SERVER,
     PREFIX,
     ROOT,
     SERVICES,
     TAG,
     environment,
     image_of,
+    is_hosted,
     resolve,
     services,
 )
 
 
 class TestSameImages:
-    FILES: ClassVar[Dict[str, List[Path]]] = {
-        "e2e": [E2E],
-        "one-server": [ONE_SERVER],
-        "laptop": [ONE_SERVER, LAPTOP],
+    STACKS: ClassVar[Dict[str, Tuple[Path, Optional[str]]]] = {
+        "e2e": (E2E, None),
+        "server": (COMPOSE, "server"),
+        "laptop": (COMPOSE, "laptop"),
     }
 
     def images(self, service: str) -> Dict[str, str]:
         env = environment()
-        return {name: image_of(paths, service, env) for name, paths in self.FILES.items()}
+        return {name: image_of(path, profile, service, env) for name, (path, profile) in self.STACKS.items()}
 
     @pytest.mark.parametrize("service", SERVICES)
     def test_the_stages_and_the_profiles_resolve_a_service_to_the_same_image(self, service: str) -> None:
@@ -50,7 +48,7 @@ class TestSameImages:
             assert image.startswith(f"{PREFIX}-{service}:")
             assert image.endswith(f":{TAG}")
 
-    def test_the_postgresql_image_is_pinned_by_digest_in_every_file(self) -> None:
+    def test_the_postgresql_image_is_pinned_by_digest_in_every_stack(self) -> None:
         for image in self.images("postgres").values():
             assert "@sha256:" in image
 
@@ -69,22 +67,17 @@ class TestSameImages:
         with pytest.raises(KeyError):
             resolve("${MISSING:?must be set}", environment())
 
-    def test_docker_compose_lists_the_same_images_for_the_three_files(self) -> None:
+    def test_docker_compose_lists_the_same_images_for_the_three_stacks(self) -> None:
         if shutil.which("docker") is None:
             pytest.skip("docker is not on the PATH")
         env = {**os.environ, **environment()}
         listed: Dict[str, List[str]] = {}
-        for name, paths in self.FILES.items():
-            command = ["docker", "compose"]
-            for path in paths:
-                command += ["-f", str(path)]
+        for name, (path, profile) in self.STACKS.items():
+            command = ["docker", "compose", "-f", str(path)]
+            command += ["--profile", profile] if profile else []
             command += ["config", "--images"]
             result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, check=True)
             listed[name] = sorted(line for line in result.stdout.splitlines() if line)
-        hosted = {
-            resolve(str(definition["image"]), env)
-            for definition in services(E2E).values()
-            if isinstance(definition.get("labels"), dict) and definition["labels"].get(EDITION_LABEL) == HOSTED
-        }
+        hosted = {resolve(str(service["image"]), env) for service in services(E2E).values() if is_hosted(service)}
         listed["e2e"] = [image for image in listed["e2e"] if image not in hosted]
-        assert listed["e2e"] == listed["one-server"] == listed["laptop"]
+        assert listed["e2e"] == listed["server"] == listed["laptop"]
