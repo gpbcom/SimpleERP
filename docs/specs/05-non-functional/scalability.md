@@ -16,7 +16,10 @@ one company on one install:
 
 ## Measures
 
-⬜ To be specified.
+For the data, the rules of [Speed and scale](../03-technical/data-model/README.md#speed-and-scale)
+([D596](../06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
+
+⬜ The rest is to be specified.
 
 ## Open questions
 

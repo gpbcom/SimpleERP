@@ -11,12 +11,16 @@ references and rights decisions), `catalogs` (the refusal and country-pack catal
 health), `outputs` (contract reports) and `testing` (the test helpers' models). Each field with
 a description and a validator that raises its own exception, the exceptions of a model grouped in
 `exceptions/<model>_exceptions.py` (`AGENT.md`, "Pydantic models",
-[D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). No service holds a models layer,
-except the closed `devops` service.
+[D576](../../specs/06-decisions/technical/d576-repository-layout-after-mega-trends.md)). No service holds a models layer.
 
 ## Storage
 
-None yet. Each service stores an entity's data through one `<Entity>Repository`, in `storage/<entity>/<entity>.py`, named
+Which table holds each entity, and the rules of every table, are in the specifications:
+[Data model](../../specs/03-technical/data-model/README.md)
+([D596](../../specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)). No table is built yet: the first are
+those of [the DevOps database](../../specs/03-technical/data-model/devops-database.md), with T1.53.
+
+Each service stores an entity's data through one `<Entity>Repository`, in `storage/<entity>/<entity>.py`, named
 after its entity (D579), on the abstract base `BaseRepository` of `erp-entities`, with no `__init__`; a repository only
 reads and writes data, and refuses an unsupported operation through `_unsupported` (D576, D578).
 
@@ -41,4 +45,4 @@ series in the reporting store, events in the bus; each is rebuilt from the compa
 
 Decided in [D409](../../specs/06-decisions/technical/d409-storage-choices.md).
 
-Last reviewed: 2026-12-02 (T1.44, T1.42, GH-2, D576, D578, D579)
+Last reviewed: 2026-12-10 (D596, T1.44, T1.42, GH-2, D576, D578, D579)

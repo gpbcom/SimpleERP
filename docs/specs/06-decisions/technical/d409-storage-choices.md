@@ -34,7 +34,8 @@ The storage chapter's target design; [data model](../../../technical/data/data-m
 Clarified on 2026-11-12 after the review (R16, the owner's yes): Milvus is optional with the AI turned off (D22).
 
 Completed by [D593](d593-data-in-postgresql-never-in-files.md) on 2026-12-10: no service stores its data in files, and the
-closed `devops` service has its own PostgreSQL database.
+closed `devops` service has its own PostgreSQL database. Completed the same day by
+[D596](d596-one-data-model-enforced-by-the-repositories.md): the tables and their rules.
 
 ## Related
 

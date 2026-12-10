@@ -36,7 +36,7 @@ class DetectChangesCommand(CiCommand):
         - ``typescript``: a compact JSON list of the front-end projects to check (``frontend/<app>``,
           ``frontend/portals/<portal>``, ``frontend/packages/<package>``), each with a ``package.json``;
         - ``repository``: ``true`` when the repository tests must run (``tests/``, ``.claude/``, ``.githooks/``,
-          ``.github/``);
+          ``.github/``, ``qa/``, the data model and the entity pages of ``docs/specs/``);
         - ``images``: a compact JSON list of ``{"folder": ..., "name": ...}`` objects, one per folder with a
           ``Dockerfile`` that the change touches. The image is ``ghcr.io/<owner>/<repo>-<name>``;
         - ``terraform``: a compact JSON list of the ``infra/terraform/`` folders, at any depth, that hold a ``*.tf``
