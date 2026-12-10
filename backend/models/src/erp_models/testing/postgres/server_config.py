@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import ClassVar, List
+from typing import ClassVar
 
 # Third-party imports
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
@@ -9,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 # First-party imports
 from erp_models.testing.postgres.exceptions import (
     SEPostgresServerConfigInvalidDatabase,
-    SEPostgresServerConfigInvalidSearchDirs,
     SEPostgresServerConfigInvalidStartTimeoutS,
     SEPostgresServerConfigInvalidUser,
 )
@@ -22,7 +21,6 @@ class PostgresServerConfig(BaseModel):
         model_config (ConfigDict): Refuses unknown keys and validates defaults.
         START_TIMEOUT_S_MIN (float): The shortest start timeout, in seconds.
         START_TIMEOUT_S_MAX (float): The longest start timeout, in seconds.
-        search_dirs (List[str]): The folders searched for the PostgreSQL server binaries.
         database (str): The name of the database created for the tests.
         user (str): The name of the superuser of the test server.
         start_timeout_s (float): How long to wait for the server to accept connections, in seconds.
@@ -33,44 +31,11 @@ class PostgresServerConfig(BaseModel):
     START_TIMEOUT_S_MIN: ClassVar[float] = 0.1
     START_TIMEOUT_S_MAX: ClassVar[float] = 300.0
 
-    search_dirs: List[str] = Field(
-        default=["/usr/lib/postgresql"], description="The folders searched for the PostgreSQL server binaries."
-    )
     database: str = Field(default="erp_test", description="The name of the database created for the tests.")
     user: str = Field(default="erp_test", description="The name of the superuser of the test server.")
     start_timeout_s: float = Field(
         default=30.0, description="How long to wait for the server to accept connections, in seconds."
     )
-
-    @field_validator("search_dirs", mode="before")
-    def validate_search_dirs(cls, value: JsonValue) -> JsonValue:
-        """Validate ``search_dirs``.
-
-        Args:
-            value (JsonValue): The raw input.
-
-        Returns:
-            JsonValue: The folders, stripped, or the default when ``None``.
-
-        Raises:
-            SEPostgresServerConfigInvalidSearchDirs: If it is not a list of non-empty strings.
-        """
-        if value is None:
-            return cls.model_fields["search_dirs"].get_default(call_default_factory=True)
-        if not isinstance(value, list):
-            raise SEPostgresServerConfigInvalidSearchDirs(
-                f"Invalid search_dirs: {value!r}. "  # noqa: E501
-                "Must be a list of non-empty strings."
-            )
-        folders: List[JsonValue] = []
-        for item in value:
-            if not isinstance(item, str) or not item.strip():
-                raise SEPostgresServerConfigInvalidSearchDirs(
-                    f"Invalid search_dirs: {value!r}. "  # noqa: E501
-                    "Must be a list of non-empty strings."
-                )
-            folders.append(item.strip())
-        return folders
 
     @field_validator("database", mode="before")
     def validate_database(cls, value: JsonValue) -> JsonValue:

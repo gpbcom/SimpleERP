@@ -84,7 +84,7 @@ sequenceDiagram
 5. **Build through a factory.** [`RunnableFactory`](src/erp_lifecycle/factories/runnable.py) is generic over
    the kind of runnable. A concrete factory takes the runnable's inputs at its own constructor, so `create()` takes no
    argument and returns a runnable that is not yet initialised.
-   [`SqliteRelayFactory`](../outbox/src/erp_outbox/service/factories/sqlite/sqlite_relay.py) is an example.
+   [`PostgresRelayFactory`](../outbox/src/erp_outbox/service/factories/postgres/postgres_relay.py) is an example.
 
 ## 🕸️ Code graph
 
