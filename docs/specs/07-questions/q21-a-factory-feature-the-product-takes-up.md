@@ -2,7 +2,7 @@
 
 # ❓ Q21 A factory feature the product takes up
 
-**Status:** 🟡 open
+**Status:** ✅ answered
 
 ## Question
 
@@ -32,7 +32,9 @@ The owner of SimpleERP, with the lawyer's review of D443 for the subscription te
 
 ## Answer
 
-Open.
+The owner, 2026-12-10: option A, the product's feature replaces the plugin; the subscriptions end at the end of
+the month in which it reaches each installation, and the promoter's credit stops
+([D605](../06-decisions/f19-feature-factory/d605-the-product-feature-replaces-the-factory-plugin.md)).
 
 ---
 

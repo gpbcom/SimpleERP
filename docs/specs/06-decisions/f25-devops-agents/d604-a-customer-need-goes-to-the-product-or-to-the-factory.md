@@ -53,8 +53,9 @@ A written routing test, proposed by the DevOps agents and confirmed by a maintai
    the core by itself ([D389](../f19-feature-factory/d389-generated-features-are-plugins.md)); the same need reaches the
    product only through the product path above
    ([BR-F19-24](../../02-functional/f19-feature-factory/business-rules/br-f19-24-a-factory-feature-joins-the-product-only-through-a-product-request.md)).
-   What then happens to the plugin's subscribers and to the promoter's credit is
-   [Q21](../../07-questions/q21-a-factory-feature-the-product-takes-up.md), open.
+   The product's feature then replaces the plugin: its subscriptions end and the promoter's credit stops
+   ([D605](../f19-feature-factory/d605-the-product-feature-replaces-the-factory-plugin.md), answering
+   [Q21](../../07-questions/q21-a-factory-feature-the-product-takes-up.md)).
 
 ## Decided by
 
@@ -80,9 +81,11 @@ The owner, on 2026-12-10, in the session where the routing was explained, asking
 - [D390 Feature price and promotion credit](../f19-feature-factory/d390-feature-price-and-promotion-credit.md)
 - [D432 DevOps agents](d432-devops-agents-coverage.md)
 - [D482 F25 DevOps agents: gaps and improvements](d482-f25-gaps-and-improvements.md)
+- [D605 The product's feature replaces the factory plugin](../f19-feature-factory/d605-the-product-feature-replaces-the-factory-plugin.md)
 - [Q21 A factory feature the product takes up](../../07-questions/q21-a-factory-feature-the-product-takes-up.md)
 
 ---
 
 ⬅️ [D603 The tests run the same way locally and in the CI](../technical/d603-tests-run-the-same-way-locally-and-in-the-ci.md) ·
-⬆️ [Up](README.md)
+⬆️ [Up](README.md) ·
+➡️ [D605 The product's feature replaces the factory plugin](../f19-feature-factory/d605-the-product-feature-replaces-the-factory-plugin.md)

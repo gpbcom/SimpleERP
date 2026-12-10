@@ -56,7 +56,8 @@ No.
 
 ## Open questions
 
-[Q21 A factory feature the product takes up](../../../07-questions/q21-a-factory-feature-the-product-takes-up.md).
+None. What happens to a factory plugin once the product takes up its need is
+[D605](../../../06-decisions/f19-feature-factory/d605-the-product-feature-replaces-the-factory-plugin.md).
 
 ---
 

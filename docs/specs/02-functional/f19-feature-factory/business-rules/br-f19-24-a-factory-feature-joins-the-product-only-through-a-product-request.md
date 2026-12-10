@@ -14,7 +14,10 @@ the open product only through a product request of the DevOps agents, routed to 
 a change to the core, a legal obligation, or the vote threshold of
 [BR-F25-17](../../f25-devops-agents/business-rules/br-f25-17-declined-requests-stay-public-as-votes.md)) and approved
 by the maintainers like any other
-([D604](../../../06-decisions/f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md)).
+([D604](../../../06-decisions/f25-devops-agents/d604-a-customer-need-goes-to-the-product-or-to-the-factory.md));
+once the product's feature reaches an installation, it replaces the plugin there: the plugin's data moves into it, the
+subscription ends at the end of that month, and the promoter's credit stops with the last month other customers paid
+([D605](../../../06-decisions/f19-feature-factory/d605-the-product-feature-replaces-the-factory-plugin.md)).
 
 ## Why
 
@@ -33,6 +36,10 @@ says which one moves a need into the core.
 | A maintainer copies a factory plugin's code into the core, with no product request | fails: never |
 | A product request for the same need, voted past the threshold and approved | passes: built in the product, as any request |
 | A co-funded feature (UC-F19-29) | stays a plugin; its pledgers have it as pledged |
+| The product's feature reaches a subscriber's installation on 12 March | data moved, plugin removed, last charge for March |
+| A subscriber is charged for April after the product's feature arrived in March | fails: never |
+| The promoter's credits earned before the replacement | kept on their invoices |
+| Subscribers learn of the replacement only when the plugin disappears | fails: told when the product request is planned |
 
 ## Applies to
 
@@ -51,8 +58,7 @@ No.
 
 ## Open questions
 
-[Q21 A factory feature the product takes up](../../../07-questions/q21-a-factory-feature-the-product-takes-up.md): what
-happens to the plugin's subscribers and to the promoter's credit once the product has the same feature.
+None. [Q21](../../../07-questions/q21-a-factory-feature-the-product-takes-up.md) is answered by D605.
 
 ---
 
