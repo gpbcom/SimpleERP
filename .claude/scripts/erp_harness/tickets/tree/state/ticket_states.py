@@ -20,6 +20,7 @@ class TicketStates:
         STATE_FOLDER (str): The folder of the states, in the common git directory.
         STATE_FILE (str): The state of one ticket, in its folder.
         PATHS_KEY (str): The key of the state that lists the ticket's own files.
+        INTEGRATED_KEY (str): The key of the state that lists the integrated tasks, in the order of their hand-offs.
         PENDING (str): The folder of the hand-offs not integrated yet.
         APPLIED (str): The folder of the hand-offs integrated.
         REFUSED (str): The folder of the hand-offs refused as a whole, with a path out of their task's scope.
@@ -39,6 +40,7 @@ class TicketStates:
     STATE_FOLDER: ClassVar[str] = "erp"
     STATE_FILE: ClassVar[str] = "state.json"
     PATHS_KEY: ClassVar[str] = "paths"
+    INTEGRATED_KEY: ClassVar[str] = "integrated"
     PENDING: ClassVar[str] = "pending"
     APPLIED: ClassVar[str] = "applied"
     REFUSED: ClassVar[str] = "refused"
@@ -195,7 +197,7 @@ class TicketStates:
         """
         self.logger.debug("Integrated ids.")
         seen: List[str] = []
-        recorded = state.get("integrated") or []
+        recorded = state.get(self.INTEGRATED_KEY) or []
         for task in recorded if isinstance(recorded, list) else []:
             if isinstance(task, str) and task not in seen:
                 seen.append(task)

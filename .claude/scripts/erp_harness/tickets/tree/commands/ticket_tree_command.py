@@ -22,6 +22,7 @@ from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 from erp_harness.tickets.tree.refresh.commit_replay import CommitReplay
 from erp_harness.tickets.tree.refresh.ticket_refresh import TicketRefresh
+from erp_harness.tickets.tree.scope.task_prints import TaskPrints
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
 from erp_harness.tickets.tree.work.shared_branch import SharedBranch
@@ -42,6 +43,7 @@ class TicketTreeCommand(HarnessCommand):
         trees (GitTrees): Writes the trees and patches.
         states (TicketStates): Reads and writes the tickets' states.
         homes (TicketHomes): Finds the tickets' homes.
+        prints (TaskPrints): The prints of the tasks' briefs, and the tasks reopened by hand.
         shared (SharedBranch): Prepares the ticket and follows ``develop``.
         reads (TicketReads): Reads the status and the diff.
         worker (WorkerTree): Starts a worker and hands its work off.
@@ -57,10 +59,10 @@ class TicketTreeCommand(HarnessCommand):
     Notes:
         Carry the uncommitted work of a ticket between worktrees, and commit it once, when the ticket is done (TKT-5,
         TKT-16). Its usage, which ``--help`` prints, is ``USAGE``: ``prepare``, ``home``, ``status``, ``start``,
-        ``handoff``, ``integrate``, ``integrate-team``, ``track``, ``diff``, ``changes``, ``docs``, ``finish``,
-        ``refresh`` and ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or table asked
-        for) on stdout, and a failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2. The work is
-        done by the classes of ``erp_harness.tickets.tree``.
+        ``handoff``, ``integrate``, ``integrate-team``, ``reopen``, ``track``, ``diff``, ``changes``, ``docs``,
+        ``finish``, ``refresh`` and ``follow-develop``, each with ``--ticket <ID>``. Each prints JSON (or the diff or
+        table asked for) on stdout, and a failure on stderr with exit code 1; a ticket ID of the wrong shape exits 2.
+        The work is done by the classes of ``erp_harness.tickets.tree``.
 
         - The notes the classes report (a worktree that could not be removed, a pull request step that failed after
           the push, a lock not rebuilt) are printed on stderr once the work stops, in the order they arose, before
@@ -83,6 +85,7 @@ Usage (any command but start and handoff may run from the main checkout or from 
     python3 .claude/scripts/tickets/ticket_tree.py start     --ticket T0.07 [--task K01]    (worker worktree, first step)
     python3 .claude/scripts/tickets/ticket_tree.py handoff   --ticket T0.07 --task K01      (worker worktree, after each batch and last)
     python3 .claude/scripts/tickets/ticket_tree.py integrate --ticket T0.07 --task K01 [--task K02 ...] [--resolved]
+    python3 .claude/scripts/tickets/ticket_tree.py reopen    --ticket T0.07 --task K01 [--task K02 ...]
     python3 .claude/scripts/tickets/ticket_tree.py integrate-team --ticket T1.13 --contract <file> --handoff <file> [--handoff ...]
     python3 .claude/scripts/tickets/ticket_tree.py track     --ticket T0.07 --path <file> [--path ...]   (coordinator only)
     python3 .claude/scripts/tickets/ticket_tree.py diff      --ticket T0.07 [--from TREE] [--name-only]
@@ -101,6 +104,11 @@ the script uses git *trees* (``git write-tree`` on a temporary index), which nev
   ``docs/tickets/<ID>/`` into it from the checkout it runs in. Run again, it keeps the home and its work.
 - ``home`` prints the home's path. ``status`` prints the integrated tasks, the last integrated tree and the ticket's
   own files; with ``--brief``, as ``prepare --brief``, it prints their number (``path_count``) instead of the list.
+  A task whose ``brief`` or ``done_when`` changed in ``PLAN.md`` since its own work was integrated is no longer
+  integrated: it is listed under ``changed_briefs`` instead, and the next run does its work again (TKT-11, L-94).
+  ``integrate`` records the print of a task's brief when its own work is integrated, never on a fix.
+- ``reopen`` takes tasks out of the integrated ones by hand, for a task integrated before its print was recorded
+  whose brief changed since: the next run does their work again. Run again, it reopens nothing more.
 - ``start`` copies the home's uncommitted work into a fresh worker worktree, and records the tree it starts from in
   the worktree's git directory (``erp-base-tree``, also read by ``.claude/hooks/check_touched.py``). A worker created
   from another commit (``develop`` moved since the ticket started) is first moved to the home's commit. It first turns
@@ -182,6 +190,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         "handoff",
         "integrate",
         "integrate-team",
+        "reopen",
         "track",
         "diff",
         "changes",
@@ -203,9 +212,12 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         self.trees = GitTrees(self.git)
         self.states = TicketStates(self.git)
         self.homes = TicketHomes(self.git)
-        self.shared = SharedBranch(self.git, self.trees, self.states, self.homes)
-        self.reads = TicketReads(self.git, self.trees, self.states, self.homes)
-        self.integrator = TicketIntegrator(self.notes, self.git, self.trees, self.states, self.homes)
+        self.prints = TaskPrints(self.states)
+        self.shared = SharedBranch(self.git, self.trees, self.states, self.homes, prints=self.prints)
+        self.reads = TicketReads(self.git, self.trees, self.states, self.homes, prints=self.prints)
+        self.integrator = TicketIntegrator(
+            self.notes, self.git, self.trees, self.states, self.homes, scope=self.prints.scope, prints=self.prints
+        )
         self.worker = WorkerTree(self.git, self.trees, self.states, self.homes, integrator=self.integrator)
         self.tracker = TicketTracker(self.git, self.states, self.homes)
         self.table = ChangesTable(self.git, self.trees, self.states, self.homes)
@@ -247,7 +259,7 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
         for name in self.COMMANDS:
             command = commands.add_parser(name)
             command.add_argument("--ticket", required=True)
-            if name in ("handoff", "integrate"):
+            if name in ("handoff", "integrate", "reopen"):
                 command.add_argument("--task", action="append", required=True)
             if name == "start":
                 command.add_argument("--task")
@@ -345,6 +357,8 @@ Each command prints JSON (or the diff or table asked for) on stdout, and a failu
                 return self.worker.hand_off(top, ticket, args.task[-1]), 0
             case "integrate":
                 return self.integrator.integrate(top, ticket, args.task, args.resolved)
+            case "reopen":
+                return self.prints.reopen(self.homes.home_of(top, ticket), ticket, args.task), 0
             case "integrate-team":
                 handoffs = [Path(path).resolve() for path in args.handoff]
                 return self._integrate_team(top, ticket, Path(args.contract).resolve(), handoffs)
