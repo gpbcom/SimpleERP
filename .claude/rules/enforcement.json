@@ -441,6 +441,26 @@
         "kind": "test",
         "path": "tests/ci/workflows/checks/test_images_workflow.py",
         "what": "the images are built, scanned, pushed, signed and tested with Playwright before publishing, under one run tag that every attempt of the run shares, so a re-run of the failed jobs finds the images it kept"
+      },
+      {
+        "kind": "script",
+        "path": ".claude/scripts/tickets/verify/verdict.py",
+        "what": "prints the whole verdict of checks.py, written to tests-evidences/verdict.json, in pages a runner relays whole, so that the workflow routes every failure, never the part of the verdict the verifier read (L-93)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/verdict_file/test_checks_verdict_file.py",
+        "what": "checks.py writes the verdict it prints to verdict.json and removes the last one before its checks; the pages of a 160-failure verdict hold each failure once, each under its byte budget (L-93)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/checks/failures/test_checks_every_offence.py",
+        "what": "every file ruff or mypy names gets its own failure, beyond ten, and each failed test of a pytest output reaches the files its own report names, else its test file (L-93, T1.57's shapes)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/offenders/test_whole_verdict.py",
+        "what": "a failed verify routes the 80 failures of verdict.json when the verifier read 6, a page per runner call, a page relayed short is refused, and without a verdict file the verifier's failures are routed (L-93)"
       }
     ],
     "TKT-7": [

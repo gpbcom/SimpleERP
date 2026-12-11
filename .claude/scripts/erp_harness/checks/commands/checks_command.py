@@ -17,9 +17,11 @@ from erp_harness.checks.ticket_verifier import TicketVerifier
 from erp_harness.checks.trees.clean_trees import CleanTrees
 from erp_harness.checks.trees.develop_base import DevelopBase
 from erp_harness.checks.verdicts.verdict_key import VerdictKey
+from erp_harness.checks.verdicts.verdict_pages import VerdictPages
 from erp_harness.checks.verdicts.verdict_store import VerdictStore
 from erp_harness.commands.harness_command import HarnessCommand
 from erp_harness.layout.derived_files import DerivedFiles
+from erp_harness.models.json_types import JsonTypes
 
 
 class ChecksCommand(HarnessCommand):
@@ -37,6 +39,7 @@ class ChecksCommand(HarnessCommand):
         develop (DevelopBase): Fetches the ``origin/develop`` the ticket's changes are checked onto.
         keys (VerdictKey): The key of what the code checks judge.
         store (VerdictStore): Records and reuses the verdict that passed.
+        pages (VerdictPages): Writes the whole verdict to ``tests-evidences/verdict.json``, which the workflow reads.
         verifier (TicketVerifier): Runs the checks.
         derived (DerivedFiles): Writes again, in the clean tree, the files that belong to no ticket.
         slots (HeavySlots): The machine-wide queue the code checks wait in, at most ``ERP_HEAVY_SLOTS`` at once.
@@ -79,6 +82,10 @@ class ChecksCommand(HarnessCommand):
           ``backend/models/importers.yaml`` and the graphs of the container folders belong to no ticket, and
           ``finish`` commits them written from the ticket's own files, so the checks judge them as they will be
           committed.
+        - **The verdict it prints is also written whole to ``docs/tickets/<ID>/tests-evidences/verdict.json``**, and
+          the one of an earlier run is removed when it starts (L-93). The verifier's Bash tool cuts a long output, and
+          on T1.57 it returned 6 failures of more than 80: ``ticket-run.js`` routes the failures read from that file
+          (``verdict.py page``), never from the verifier's reading.
     """
 
     USAGE: ClassVar[
@@ -149,6 +156,7 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
         self.develop = DevelopBase(self.runner)
         self.keys = VerdictKey(self.runner, self.repository, self.trees)
         self.store = VerdictStore(self.repository)
+        self.pages = VerdictPages(self.repository.ROOT)
         self.verifier = TicketVerifier(self.runner)
         self.derived = DerivedFiles()
         self.slots = HeavySlots(self.repository)
@@ -181,6 +189,21 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
         for note in notes:
             self.logger.warning("A derived file is left as it is: %s", note)
         self.logger.debug("Wrote %d derived files in the clean tree.", len(written))
+
+    def _report(self, ticket: str, verdict: JsonTypes.Object) -> int:
+        """Write the verdict to ``verdict.json``, print it as the last line and return the exit code.
+
+        Args:
+            ticket (str): The ticket ID.
+            verdict (JsonTypes.Object): The verdict.
+
+        Returns:
+            int: 0 when it passed, else 1.
+        """
+        written = self.pages.write(ticket, verdict)
+        self.logger.debug("The verdict of %s is in %s too.", ticket, written)
+        print(json.dumps(verdict))
+        return 0 if verdict["passed"] else 1
 
     def _tree(self, ticket: str, changed: List[str], onto: CheckBase) -> Path:
         """Return the tree the checks run in: onto ``origin/develop`` when it moved, else ``HEAD`` with the changes.
@@ -233,22 +256,19 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
             print(self.USAGE, file=sys.stderr)
             return 2
         root = self.repository.ROOT
+        self.pages.forget(ticket)
         onto = self.develop.resolve()
         changed = self.repository.changed_files(base, ticket)
         self.trees.sweep_stale_trees()
         key = self.keys.verify_key(ticket, base, changed, develop=onto.develop)
         recorded = None if self.NO_REUSE_OPTION in args else self.store.recorded_verdict(ticket, key)
         if recorded is not None:
-            verdict = self.verifier.reused_checks(ticket, recorded)
-            print(json.dumps(verdict))
-            return 0 if verdict["passed"] else 1
+            return self._report(ticket, self.verifier.reused_checks(ticket, recorded))
         with self.slots.held(root, f"checks.py {ticket}"):
             try:
                 tree = self._tree(ticket, changed, onto)
             except SEDevelopConflictError as error:
-                verdict = self.verifier.conflict_checks(ticket, onto, error.files)
-                print(json.dumps(verdict))
-                return 1
+                return self._report(ticket, self.verifier.conflict_checks(ticket, onto, error.files))
             try:
                 if tree != root:
                     self._refresh_derived(tree, changed)
@@ -262,5 +282,4 @@ documents change between runs. ``--no-reuse`` runs every check whatever was reco
                     self.trees.remove_tree(tree)
         if verdict["passed"]:
             self.store.record_verdict(ticket, key, verdict, self.store.code_check_names(verdict))
-        print(json.dumps(verdict))
-        return 0 if verdict["passed"] else 1
+        return self._report(ticket, verdict)
