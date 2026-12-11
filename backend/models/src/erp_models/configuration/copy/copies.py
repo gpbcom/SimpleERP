@@ -10,12 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
 from erp_models.configuration.copy.exceptions.copies_config_exceptions import (
-    SECopiesConfigInvalidAuditPath,
-    SECopiesConfigInvalidCopiesDir,
     SECopiesConfigInvalidHdsCertifiedPath,
     SECopiesConfigInvalidHealthDataSectors,
     SECopiesConfigInvalidMaskingCatalogPath,
-    SECopiesConfigInvalidSourceDir,
 )
 
 
@@ -25,9 +22,6 @@ class CopiesConfig(BaseModel):
     Attributes:
         SECTOR_PATTERN (str): The form of a sector code, ``SC`` and two digits.
         model_config (ConfigDict): Unknown keys are refused, and defaults are validated.
-        source_dir (Path): The folder the company data to copy is read from.
-        copies_dir (Path): The folder the masked copies are written to.
-        audit_path (Path): The file the reads of a copy are audited in.
         masking_catalog_path (Path): The catalogue of what is masked.
         health_data_sectors (List[str]): The sector codes whose data is health data (BR-F25-13).
         hds_certified_path (bool): Whether the path is certified for health data hosting (BR-F25-13).
@@ -41,11 +35,6 @@ class CopiesConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid", validate_default=True)
 
-    source_dir: Path = Field(default=Path("data/sources"), description="The folder the company data is read from.")
-    copies_dir: Path = Field(default=Path("data/copies"), description="The folder the masked copies are written to.")
-    audit_path: Path = Field(
-        default=Path("data/audit/copy_reads.jsonl"), description="The file the reads of a copy are audited in."
-    )
     masking_catalog_path: Path = Field(
         default=Path("conf/catalogs/masking.yaml"), description="The catalogue of what is masked."
     )
@@ -55,78 +44,6 @@ class CopiesConfig(BaseModel):
     hds_certified_path: bool = Field(
         default=False, description="Whether the path is certified for health data hosting."
     )
-
-    @field_validator("source_dir", mode="before")
-    def validate_source_dir(cls, value: JsonValue) -> JsonValue:
-        """Validate ``source_dir``.
-
-        Args:
-            value (JsonValue): The raw input.
-
-        Returns:
-            JsonValue: The stripped folder, or the default when it is ``None``.
-
-        Raises:
-            SECopiesConfigInvalidSourceDir: When it is not a non-empty text.
-        """
-        if value is None:
-            return cls.model_fields["source_dir"].get_default(call_default_factory=True)
-        if isinstance(value, Path):
-            value = str(value)
-        if not isinstance(value, str) or not value.strip():
-            raise SECopiesConfigInvalidSourceDir(
-                f"Invalid source_dir: {value!r}. "  # noqa: E501
-                "Must be a non-empty path."
-            )
-        return value.strip()
-
-    @field_validator("copies_dir", mode="before")
-    def validate_copies_dir(cls, value: JsonValue) -> JsonValue:
-        """Validate ``copies_dir``.
-
-        Args:
-            value (JsonValue): The raw input.
-
-        Returns:
-            JsonValue: The stripped folder, or the default when it is ``None``.
-
-        Raises:
-            SECopiesConfigInvalidCopiesDir: When it is not a non-empty text.
-        """
-        if value is None:
-            return cls.model_fields["copies_dir"].get_default(call_default_factory=True)
-        if isinstance(value, Path):
-            value = str(value)
-        if not isinstance(value, str) or not value.strip():
-            raise SECopiesConfigInvalidCopiesDir(
-                f"Invalid copies_dir: {value!r}. "  # noqa: E501
-                "Must be a non-empty path."
-            )
-        return value.strip()
-
-    @field_validator("audit_path", mode="before")
-    def validate_audit_path(cls, value: JsonValue) -> JsonValue:
-        """Validate ``audit_path``.
-
-        Args:
-            value (JsonValue): The raw input.
-
-        Returns:
-            JsonValue: The stripped path, or the default when it is ``None``.
-
-        Raises:
-            SECopiesConfigInvalidAuditPath: When it is not a non-empty text.
-        """
-        if value is None:
-            return cls.model_fields["audit_path"].get_default(call_default_factory=True)
-        if isinstance(value, Path):
-            value = str(value)
-        if not isinstance(value, str) or not value.strip():
-            raise SECopiesConfigInvalidAuditPath(
-                f"Invalid audit_path: {value!r}. "  # noqa: E501
-                "Must be a non-empty path."
-            )
-        return value.strip()
 
     @field_validator("masking_catalog_path", mode="before")
     def validate_masking_catalog_path(cls, value: JsonValue) -> JsonValue:

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.erp_model import ErpModel
 from erp_models.records.github.issue.enums import UserFeatureLabel
 from erp_models.records.github.user.exceptions import (
     SEUserFeatureInvalidIssue,
@@ -12,7 +13,7 @@ from erp_models.records.github.user.exceptions import (
 )
 
 
-class UserFeature(BaseModel):
+class UserFeature(ErpModel):
     """The link between a customer's feature request and the one ticket that carries it (E-F25-02).
 
     Attributes:

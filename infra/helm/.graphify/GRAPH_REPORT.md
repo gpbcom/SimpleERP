@@ -1,17 +1,17 @@
 # Graph Report - helm
 
 ## Corpus Check
-- 30 files · ~3,901 words
+- 30 files · ~3,847 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 219 nodes · 209 edges · 16 communities (15 shown, 1 thin omitted)
+- 217 nodes · 207 edges · 16 communities (15 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- devops/values.yaml
 - backoffice/values.yaml
+- devops/values.yaml
 - egressProxy
 - platform/values.yaml
 - database
@@ -47,13 +47,13 @@
 
 ## Communities (16 total, 1 thin omitted)
 
-### Community 0 - "devops/values.yaml"
-Cohesion: 0.07
-Nodes (26): affinity, containerPort, enabled, env, global, image, image, name (+18 more)
-
-### Community 1 - "backoffice/values.yaml"
+### Community 0 - "backoffice/values.yaml"
 Cohesion: 0.08
 Nodes (25): affinity, clusterDomain, containerPort, enabled, env, global, image, image (+17 more)
+
+### Community 1 - "devops/values.yaml"
+Cohesion: 0.08
+Nodes (24): affinity, containerPort, enabled, env, global, image, image, name (+16 more)
 
 ### Community 2 - "egressProxy"
 Cohesion: 0.09
@@ -114,14 +114,14 @@ Nodes (4): flags, logLevel, watchSingleNamespace, replicaCount
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `database` connect `database` to `devops/values.yaml`, `podSecurityContext`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
-- **Should `devops/values.yaml` be split into smaller, more focused modules?**
-  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
-- **Why does `podSecurityContext` connect `podSecurityContext` to `database`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `backoffice/values.yaml` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
 - **Why does `template` connect `containers` to `runner-scale-set.yaml`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Should `devops/values.yaml` be split into smaller, more focused modules?**
+  _Cohesion score 0.08 - nodes in this community are weakly interconnected._
+- **Why does `podSecurityContext` connect `podSecurityContext` to `database`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `egressProxy` be split into smaller, more focused modules?**
   _Cohesion score 0.09 - nodes in this community are weakly interconnected._

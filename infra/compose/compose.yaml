@@ -91,6 +91,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: devops
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=builtin --locale=C.UTF-8 --builtin-locale=C.UTF-8"
       POSTGRES_USER: devops-owner
       POSTGRES_PASSWORD_FILE: /run/secrets/database/owner-password
       DATABASE_SERVICE_USER: devops-service
@@ -138,9 +139,6 @@ services:
         target: /run/secrets/database/owner-password
       - source: devops-service-password
         target: /run/secrets/database/service-password
-    volumes:
-      # The records are in files until T1.53 moves them to the database (D593).
-      - devops-data:/app/data
     ports:
       - "127.0.0.1:${ERP_DEVOPS_API_PORT:-8002}:8000"
     healthcheck:
@@ -184,4 +182,3 @@ secrets:
 volumes:
   postgres-data:
   devops-database:
-  devops-data:

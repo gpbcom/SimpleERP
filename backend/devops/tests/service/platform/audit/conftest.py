@@ -1,28 +1,34 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 from erp_devops.service.platform.audit import AuditService
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.platform.audit import AuditRepository
-from erp_models.configuration.platform.store import StoreConfig
 
 
 @pytest.fixture
-def store(tmp_path: Path) -> StoreConfig:
-    return StoreConfig(
-        runs_path=str(tmp_path / "runs.jsonl"),
-        rights_path=str(tmp_path / "rights.jsonl"),
-        audit_path=str(tmp_path / "audit.jsonl"),
-    )
+def audit_repository(database: Database) -> AuditRepository:
+    """Build the audit repository on the open database.
+
+    Args:
+        database (Database): The open database of the test.
+
+    Returns:
+        AuditRepository: The repository under test.
+    """
+    return AuditRepository(database)
 
 
 @pytest.fixture
-def audit_repository(store: StoreConfig) -> AuditRepository:
-    return AuditRepository(Path(store.audit_path))
+def audit_service(database: Database, audit_repository: AuditRepository) -> AuditService:
+    """Build the audit service on the open database and the audit repository.
 
+    Args:
+        database (Database): The open database of the test.
+        audit_repository (AuditRepository): The repository the service writes to.
 
-@pytest.fixture
-def audit_service(store: StoreConfig, audit_repository: AuditRepository) -> AuditService:
-    return AuditService(store, audit_repository)
+    Returns:
+        AuditService: The service under test.
+    """
+    return AuditService(database, audit_repository)

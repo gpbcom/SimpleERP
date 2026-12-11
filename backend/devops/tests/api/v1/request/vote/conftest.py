@@ -1,43 +1,38 @@
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Dict
+from typing import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import JsonValue
 
 from erp_devops.api.app import AppFactory
 from erp_models.configuration.platform.devops import DevOpsConfig
-from erp_models.configuration.platform.store import StoreConfig
-from erp_models.configuration.request.intake import IntakeConfig
 from tests.api.v1.request.status.seeder import RequestStatusSeeder
+from tests.api.v1.ticket_filing import TicketFiling
 
 
 @pytest.fixture
-def client(tmp_path: Path) -> TestClient:
-    store = StoreConfig(
-        runs_path=str(tmp_path / "runs.jsonl"),
-        rights_path=str(tmp_path / "rights.jsonl"),
-        audit_path=str(tmp_path / "audit.jsonl"),
-    )
-    status_paths: Dict[str, JsonValue] = {
-        "statuses_path": str(tmp_path / "statuses.jsonl"),
-        "notices_path": str(tmp_path / "notices.jsonl"),
-        "webhooks_path": str(tmp_path / "webhooks.jsonl"),
-        "votes_path": str(tmp_path / "votes.jsonl"),
-        "comments_path": str(tmp_path / "comments.jsonl"),
-        "ratings_path": str(tmp_path / "ratings.jsonl"),
-        "offer_choices_path": str(tmp_path / "offer-choices.jsonl"),
-    }
-    options: Dict[str, JsonValue] = {
-        "store": store,
-        "intake": IntakeConfig(records_dir=tmp_path / "intake"),
-        "request_status": status_paths,
-    }
-    return TestClient(AppFactory(DevOpsConfig(**options)).build())
+def client(devops_config: DevOpsConfig) -> Iterator[TestClient]:
+    """Serve a test client of the application for the duration of a test.
+
+    Args:
+        devops_config (DevOpsConfig): The configuration of the DevOps service.
+
+    Yields:
+        TestClient: The test client, inside its lifespan.
+    """
+    with TestClient(AppFactory(devops_config).build()) as test_client:
+        yield test_client
 
 
 @pytest.fixture
-def seed(tmp_path: Path) -> RequestStatusSeeder:
-    return RequestStatusSeeder(tmp_path / "intake")
+def seed(tickets: TicketFiling) -> RequestStatusSeeder:
+    """Build the seeder that files the submissions the requests come from.
+
+    Args:
+        tickets (TicketFiling): The fake filing of tickets.
+
+    Returns:
+        RequestStatusSeeder: The seeder.
+    """
+    return RequestStatusSeeder(tickets)

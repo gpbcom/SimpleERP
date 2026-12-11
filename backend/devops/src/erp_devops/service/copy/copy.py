@@ -14,6 +14,7 @@ from erp_devops.service.copy.exceptions import SECopyNotFoundError, SECopyReadRe
 from erp_devops.service.copy.masker import Masker
 from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
 from erp_devops.service.platform.utils.guard import HealthDataGuard
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
 from erp_models.base.no_payload import NoPayload
@@ -32,7 +33,8 @@ class CopyService(BaseService[JsonValue, RecordId, NoPayload, NoPayload, NoPaylo
     """Serve an agent the reads of the masked copy of its run, and build the job that refreshes it (BR-F25-04, D442).
 
     Attributes:
-        config (CopiesConfig): Where the data, the copies, the audit and the masking catalogue are.
+        config (CopiesConfig): Where the masking catalogue and the health-data files are.
+        database (Database): The open database the repositories read and write.
         copies (CopyRepository): Where the copies are read.
         sources (CompanySourceRepository): The reader of the live data.
         masker (Masker): The masking applied again to every answer.
@@ -56,6 +58,7 @@ class CopyService(BaseService[JsonValue, RecordId, NoPayload, NoPayload, NoPaylo
     def __init__(
         self,
         config: CopiesConfig,
+        database: Database,
         copy_repository: Optional[CopyRepository] = None,
         company_source_repository: Optional[CompanySourceRepository] = None,
         masker: Optional[Masker] = None,
@@ -66,10 +69,11 @@ class CopyService(BaseService[JsonValue, RecordId, NoPayload, NoPayload, NoPaylo
 
         Args:
             config (CopiesConfig): The configuration of the copies.
+            database (Database): The open database the default repositories read and write.
             copy_repository (Optional[CopyRepository]): Where the copies are read and every read is recorded.
-                By default, one on the copies folder and the audit file of the configuration.
+                By default, one on the database.
             company_source_repository (Optional[CompanySourceRepository]): The reader of the live data. By default,
-                one on the source folder of the configuration.
+                one on the database.
             masker (Optional[Masker]): The masking applied to every answer. By default, one on the masking catalogue
                 of the configuration.
             guard (Optional[HealthDataGuard]): The health-data check. By default, one on the sectors and the
@@ -77,11 +81,10 @@ class CopyService(BaseService[JsonValue, RecordId, NoPayload, NoPayload, NoPaylo
             logger (Optional[Logger]): Logger instance.
         """
         self.config = config
+        self.database = database
         self.logger = logger if logger else getLogger(__name__)
-        self.copies = copy_repository if copy_repository else CopyRepository(config.copies_dir, config.audit_path)
-        self.sources = (
-            company_source_repository if company_source_repository else CompanySourceRepository(config.source_dir)
-        )
+        self.copies = copy_repository if copy_repository else CopyRepository(database)
+        self.sources = company_source_repository if company_source_repository else CompanySourceRepository(database)
         self.masker = masker if masker else Masker(MaskingCatalog.load(config.masking_catalog_path))
         self.guard = guard if guard else HealthDataGuard(config.health_data_sectors, config.hds_certified_path)
 
@@ -219,7 +222,7 @@ class CopyService(BaseService[JsonValue, RecordId, NoPayload, NoPayload, NoPaylo
             called = CopyTool(tool)
         except ValueError:
             await self._refuse(run_id, tool, company_id, "The tool is not a read tool of the copy.")
-        copy = await self.copies.read(run_id)
+        copy = await self.copies.read_part(run_id, called, page)
         if copy is None:
             await self._refuse(run_id, tool, company_id, "The run has no copy.")
         if copy.state is not CopyState.READY:

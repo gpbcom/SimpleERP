@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar, Optional, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.status import RequestStatus
 from erp_models.schema.requests.request.intake.enums import GithubEventAction, GithubStateReason
 from erp_models.schema.requests.request.intake.exceptions import (
@@ -25,7 +26,7 @@ from erp_models.schema.requests.request.intake.exceptions import (
 )
 
 
-class GithubRequestEvent(BaseModel):
+class GithubRequestEvent(FrozenErpModel):
     """The part of a GitHub issue or release event that moves a request.
 
     Attributes:

@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from pathlib import Path
-from typing import List, Optional
+from typing import List
 
 import pytest
 
@@ -11,12 +10,26 @@ from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import ReadOutcome
 from erp_models.records.copy.read import CopyRead
+from tests.storage.copy.copy.helpers import a_copy
 
 
 class TestCopyReads:
+    """The tests of the trail of the reads of the copies."""
+
     def a_read(
         self, run_id: str = "run-1", minute: int = 0, tool: str = "copy_logs", refused: bool = False
     ) -> CopyRead:
+        """Build a read of a copy of the company ``C-laptop-seeded``, served or refused.
+
+        Args:
+            run_id (str): The identifier of the run that is read.
+            minute (int): The minute of 10:00 at which the copy is read.
+            tool (str): The name of the tool that reads.
+            refused (bool): Whether the read is refused, with a reason, instead of served.
+
+        Returns:
+            CopyRead: The read.
+        """
         return CopyRead(
             run_id=RecordId(value=run_id),
             company_id=CompanyId(value="C-laptop-seeded"),
@@ -26,78 +39,113 @@ class TestCopyReads:
             reason="Another company." if refused else None,
         )
 
-    def a_repository(self, tmp_path: Path, audit: str = "audit.jsonl") -> CopyRepository:
-        return CopyRepository(tmp_path / "copies", tmp_path / audit)
-
-    async def test_create_copy_read_gives_back_the_read_saved(self, tmp_path: Path) -> None:
+    async def test_create_copy_read_gives_back_the_read_saved(self, copies: CopyRepository) -> None:
+        """Check that saving a read returns the same read.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
         read = self.a_read()
 
-        assert await self.a_repository(tmp_path).create_copy_read(read) == read
+        assert await copies.create_copy_read(read) == read
 
-    async def test_no_audit_file_means_no_reads(self, tmp_path: Path) -> None:
-        assert await self.a_repository(tmp_path).list_copy_reads(None) == []
+    async def test_a_run_never_read_has_no_reads(self, copies: CopyRepository) -> None:
+        """Check that a run that was never read has an empty list of reads.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
+        assert await copies.list_copy_reads(RecordId(value="run-1")) == []
 
-    async def test_each_append_adds_one_json_line_to_audit_path(self, tmp_path: Path) -> None:
-        repository = self.a_repository(tmp_path)
-
-        await repository.create_copy_read(self.a_read(minute=0))
-        await repository.create_copy_read(self.a_read(minute=1))
-
-        assert len((tmp_path / "audit.jsonl").read_text(encoding="utf-8").splitlines()) == 2
-
-    async def test_an_append_never_rewrites_the_earlier_bytes(self, tmp_path: Path) -> None:
-        path = tmp_path / "audit.jsonl"
-        repository = self.a_repository(tmp_path)
-        await repository.create_copy_read(self.a_read(minute=0))
-        before = path.read_bytes()
-
-        await repository.create_copy_read(self.a_read(minute=1, refused=True))
-
-        assert path.read_bytes().startswith(before)
-        assert len(path.read_bytes()) > len(before)
-
-    async def test_the_reads_come_back_in_the_order_they_were_appended(self, tmp_path: Path) -> None:
-        repository = self.a_repository(tmp_path)
+    async def test_the_reads_of_a_run_come_back_oldest_first(self, copies: CopyRepository) -> None:
+        """Check that the reads of a run come back oldest first, whatever the order they were saved in.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
         reads = [self.a_read(minute=0), self.a_read(minute=1, tool="drop_table", refused=True), self.a_read(minute=2)]
-        for read in reads:
-            await repository.create_copy_read(read)
+        for read in reversed(reads):
+            await copies.create_copy_read(read)
 
-        assert await repository.list_copy_reads(None) == reads
+        assert await copies.list_copy_reads(RecordId(value="run-1")) == reads
 
-    @pytest.mark.parametrize(
-        ("run_id", "expected"),
-        [
-            (RecordId(value="run-1"), [0, 2]),
-            (RecordId(value="run-2"), [1]),
-            (RecordId(value="run-3"), []),
-            (None, [0, 1, 2]),
-        ],
-    )
-    async def test_the_reads_are_filtered_by_run(
-        self, tmp_path: Path, run_id: Optional[RecordId], expected: List[int]
+    @pytest.mark.parametrize(("run", "expected"), [("run-1", [0, 2]), ("run-2", [1]), ("run-3", [])])
+    async def test_the_reads_are_those_of_the_run_asked(
+        self, copies: CopyRepository, run: str, expected: List[int]
     ) -> None:
-        repository = self.a_repository(tmp_path)
-        await repository.create_copy_read(self.a_read("run-1", minute=0))
-        await repository.create_copy_read(self.a_read("run-2", minute=1))
-        await repository.create_copy_read(self.a_read("run-1", minute=2))
+        """Check that the reads listed for a run are its own, by minute.
 
-        assert [read.read_at.minute for read in await repository.list_copy_reads(run_id)] == expected
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+            run (str): The identifier of the run that is listed.
+            expected (List[int]): The minutes of the reads that must be listed.
+        """
+        await copies.create_copy_read(self.a_read("run-1", minute=0))
+        await copies.create_copy_read(self.a_read("run-2", minute=1))
+        await copies.create_copy_read(self.a_read("run-1", minute=2))
 
-    async def test_a_run_never_read_is_not_found(self, tmp_path: Path) -> None:
-        repository = self.a_repository(tmp_path)
-        await repository.create_copy_read(self.a_read("run-1"))
+        reads = await copies.list_copy_reads(RecordId(value=run))
 
-        assert await repository.read_copy_read(RecordId(value="run-9")) is None
+        assert [read.read_at.minute for read in reads] == expected
 
-    async def test_a_run_read_is_found_by_its_run(self, tmp_path: Path) -> None:
-        repository = self.a_repository(tmp_path)
-        first = self.a_read("run-1", minute=0)
-        await repository.create_copy_read(first)
-        await repository.create_copy_read(self.a_read("run-2", minute=1))
+    async def test_a_run_never_read_is_not_found(self, copies: CopyRepository) -> None:
+        """Check that the last read of a run that was never read is ``None``.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
+        await copies.create_copy_read(self.a_read("run-1"))
 
-        assert await repository.read_copy_read(RecordId(value="run-1")) == first
+        assert await copies.read_copy_read(RecordId(value="run-9")) is None
 
-    async def test_the_audit_folder_is_created_when_missing(self, tmp_path: Path) -> None:
-        await self.a_repository(tmp_path, "deep/audit.jsonl").create_copy_read(self.a_read())
+    async def test_the_last_read_of_a_run_is_found(self, copies: CopyRepository) -> None:
+        """Check that the last read of a run is the latest one of that run and not that of another run.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
+        await copies.create_copy_read(self.a_read("run-1", minute=0))
+        last = self.a_read("run-1", minute=5, refused=True)
+        await copies.create_copy_read(last)
+        await copies.create_copy_read(self.a_read("run-2", minute=9))
 
-        assert (tmp_path / "deep" / "audit.jsonl").is_file()
+        assert await copies.read_copy_read(RecordId(value="run-1")) == last
+
+    async def test_a_read_of_a_run_without_a_copy_is_kept(self, copies: CopyRepository) -> None:
+        """Check that a refused read of a run that has no copy is saved and listed.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
+        read = self.a_read("run-never-saved", refused=True)
+
+        await copies.create_copy_read(read)
+
+        assert await copies.read(RecordId(value="run-never-saved")) is None
+        assert await copies.list_copy_reads(RecordId(value="run-never-saved")) == [read]
+
+    async def test_the_reads_of_a_run_outlive_its_copy(self, copies: CopyRepository) -> None:
+        """Check that saving the copy of a run again leaves its reads as they were.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
+        await copies.create(a_copy())
+        read = self.a_read("run-1")
+        await copies.create_copy_read(read)
+
+        await copies.create(a_copy(logs=("again",)))
+
+        assert await copies.list_copy_reads(RecordId(value="run-1")) == [read]
+
+    async def test_a_run_id_of_600_characters_is_cut_to_512_in_the_trail(self, copies: CopyRepository) -> None:
+        """Check that a run identifier of 600 characters is cut to 512 in the saved read and listed under that one.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
+        saved = await copies.create_copy_read(self.a_read("r" * 600, refused=True))
+
+        assert saved.run_id == RecordId(value="r" * 512)
+        assert [read.run_id for read in await copies.list_copy_reads(RecordId(value="r" * 512))] == [saved.run_id]
+
+    async def test_a_run_id_of_512_characters_is_kept_whole(self, copies: CopyRepository) -> None:
+        """Check that a run identifier of 512 characters is saved with no change.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+        """
+        saved = await copies.create_copy_read(self.a_read("r" * 512))
+
+        assert saved.run_id == RecordId(value="r" * 512)

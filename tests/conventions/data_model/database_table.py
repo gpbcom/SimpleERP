@@ -13,6 +13,10 @@ class DatabaseTable(NamedTuple):
         rights (List[str]): What the service's database user may do.
         columns (Dict[str, str]): The type of each column.
         keys (List[Tuple[str, List[str], str]]): Each key or index: what it is, its columns and the query it serves.
+        cells (List[str]): The ``Columns`` cell of each key or index, as written, in the order of ``keys``.
+        empty (Dict[str, str]): The ``Empty`` cell of each column, ``yes`` or ``no``.
+        rules (Dict[str, str]): The ``Rule`` cell of each column, as written.
+        built_by (str): The ticket that builds the table, such as ``T1.53``, empty when the page names none.
     """
 
     page: str
@@ -20,6 +24,10 @@ class DatabaseTable(NamedTuple):
     rights: List[str]
     columns: Dict[str, str]
     keys: List[Tuple[str, List[str], str]]
+    cells: List[str]
+    empty: Dict[str, str]
+    rules: Dict[str, str]
+    built_by: str
 
     ####################################################################################################################
     # Publicly Exposed Methods

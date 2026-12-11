@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.offer.enums import OfferChoice
 from erp_models.records.request.offer.exceptions import (
@@ -18,7 +19,7 @@ from erp_models.records.request.offer.exceptions import (
 )
 
 
-class RequestOfferChoice(BaseModel):
+class RequestOfferChoice(FrozenErpModel):
     """The owner's choice on the feature-factory offer of one request (UC-F25-16, BR-F25-10).
 
     Attributes:

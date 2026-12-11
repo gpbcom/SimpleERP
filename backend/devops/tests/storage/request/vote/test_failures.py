@@ -1,65 +1,132 @@
 from __future__ import annotations
 
-from pathlib import Path
+import asyncio
 from typing import Callable
 
 import pytest
 
-from erp_devops.storage.bases.exceptions.json_lines_file_errors import (
-    SEJsonLinesFileUnreadableError,
-    SEJsonLinesFileUnwritableError,
+from erp_devops.storage.request.exceptions import (
+    SERequestVoteAlreadyStoredError,
+    SERequestVoteTicketMissingError,
 )
-from erp_devops.storage.request.exceptions import SERequestVoteRecordUnreadableError
 from erp_devops.storage.request.vote import RequestVoteRepository
 from erp_models.ids.company_id import CompanyId
+from erp_models.records.request.vote.enums import VoteState
 from erp_models.records.request.vote.vote import RequestVote
 from tests.support.logs.log_capture import LogCapture
 
 
 class TestRequestVoteFailures:
-    @pytest.mark.parametrize("line", ["not json", "[]", '{"request": 7}'])
-    async def test_a_damaged_vote_line_is_refused_with_its_cause(
-        self, repository: RequestVoteRepository, votes_path: Path, line: str
+    """The tests of the writes that ``RequestVoteRepository`` refuses."""
+
+    async def stop_after(self, repository: RequestVoteRepository, vote: RequestVote) -> None:
+        """Create a vote in a transaction, then fail before the transaction ends.
+
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            vote (RequestVote): The vote to create.
+
+        Raises:
+            RuntimeError: Always, once the vote is created.
+        """
+        async with repository.database.transaction():
+            await repository.create(vote)
+            raise RuntimeError("The transaction stops here.")
+
+    async def test_the_same_vote_cast_twice_is_refused_and_counts_once(
+        self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
     ) -> None:
-        votes_path.write_text(line + "\n", encoding="utf-8")
+        """Check that casting the same vote twice raises ``SERequestVoteAlreadyStoredError`` and counts it once.
 
-        with pytest.raises(SERequestVoteRecordUnreadableError) as raised:
-            await repository.list(7)
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            a_vote (Callable[..., RequestVote]): The builder of request votes.
+        """
+        await repository.create(a_vote(minute=0))
 
-        assert raised.value.__cause__ is not None
+        with pytest.raises(SERequestVoteAlreadyStoredError):
+            await repository.create(a_vote(minute=1))
 
-    async def test_a_damaged_vote_line_makes_the_read_refused(
-        self, repository: RequestVoteRepository, votes_path: Path
+        assert await repository.read_vote_count(7) == 1
+        assert await repository.read((7, CompanyId(value="company-secret-1"))) == a_vote(minute=0)
+
+    async def test_a_vote_withdrawn_twice_is_refused(
+        self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
     ) -> None:
-        votes_path.write_text("not json\n", encoding="utf-8")
+        """Check that withdrawing a vote twice raises ``SERequestVoteAlreadyStoredError``.
 
-        with pytest.raises(SERequestVoteRecordUnreadableError):
-            await repository.read((7, CompanyId(value="company-secret-1")))
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            a_vote (Callable[..., RequestVote]): The builder of request votes.
+        """
+        await repository.create(a_vote(minute=0))
+        await repository.create(a_vote(state=VoteState.WITHDRAWN, minute=1))
 
-    async def test_a_folder_at_the_votes_path_makes_the_read_refused(
-        self, repository: RequestVoteRepository, votes_path: Path
+        with pytest.raises(SERequestVoteAlreadyStoredError):
+            await repository.create(a_vote(state=VoteState.WITHDRAWN, minute=2))
+
+    async def test_two_votes_of_one_company_at_once_count_once(
+        self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
     ) -> None:
-        votes_path.mkdir()
+        """Check that two votes of one company made at once are stored once, the other being refused.
 
-        with pytest.raises(SEJsonLinesFileUnreadableError):
-            await repository.list(7)
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            a_vote (Callable[..., RequestVote]): The builder of request votes.
+        """
+        outcomes = await asyncio.gather(
+            repository.create(a_vote(minute=0)), repository.create(a_vote(minute=1)), return_exceptions=True
+        )
 
-    async def test_a_parent_that_is_a_file_makes_the_write_refused(
-        self, tmp_path: Path, a_vote: Callable[..., RequestVote]
+        refused = [outcome for outcome in outcomes if isinstance(outcome, BaseException)]
+        assert len(refused) == 1
+        assert isinstance(refused[0], SERequestVoteAlreadyStoredError)
+        assert await repository.read_vote_count(7) == 1
+        assert len(await repository.list(7)) == 1
+
+    async def test_a_vote_on_a_ticket_without_a_row_is_refused_and_writes_nothing(
+        self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
     ) -> None:
-        parent = tmp_path / "parent"
-        parent.write_text("not a folder", encoding="utf-8")
+        """Check that a vote on a ticket without a row raises ``SERequestVoteTicketMissingError`` and writes nothing.
 
-        with pytest.raises(SEJsonLinesFileUnwritableError):
-            await RequestVoteRepository(parent / "votes.jsonl").create(a_vote())
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            a_vote (Callable[..., RequestVote]): The builder of request votes.
+        """
+        with pytest.raises(SERequestVoteTicketMissingError):
+            await repository.create(a_vote(request=999))
 
-    async def test_no_company_reaches_the_logs_of_a_damaged_vote(
-        self, repository: RequestVoteRepository, votes_path: Path
+        assert await repository.read((999, CompanyId(value="company-secret-1"))) is None
+        assert await repository.read_vote_count(999) == 0
+
+    async def test_a_vote_and_its_history_are_written_together_or_not_at_all(
+        self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
     ) -> None:
-        votes_path.write_text("not json with company-secret-1\n", encoding="utf-8")
+        """Check that a transaction that fails after a vote leaves neither the vote nor its history.
 
-        with LogCapture() as capture, pytest.raises(SERequestVoteRecordUnreadableError):
-            await repository.read((7, CompanyId(value="company-secret-1")))
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            a_vote (Callable[..., RequestVote]): The builder of request votes.
+        """
+        with pytest.raises(RuntimeError):
+            await self.stop_after(repository, a_vote())
+
+        assert await repository.read((7, CompanyId(value="company-secret-1"))) is None
+        assert await repository.read_vote_count(7) == 0
+
+    async def test_no_company_reaches_the_logs_of_a_refused_vote(
+        self, repository: RequestVoteRepository, a_vote: Callable[..., RequestVote]
+    ) -> None:
+        """Check that the logs of a refused vote are written and hold no company.
+
+        Args:
+            repository (RequestVoteRepository): The vote repository of the test.
+            a_vote (Callable[..., RequestVote]): The builder of request votes.
+        """
+        await repository.create(a_vote())
+
+        with LogCapture() as capture, pytest.raises(SERequestVoteAlreadyStoredError):
+            await repository.create(a_vote(minute=1))
 
         assert capture.lines
         assert not capture.contains("company-secret")

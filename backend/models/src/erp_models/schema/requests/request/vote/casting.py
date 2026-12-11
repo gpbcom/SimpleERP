@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.schema.requests.request.vote.exceptions import (
     SEVoteCastingInvalidCompany,
@@ -14,7 +15,7 @@ from erp_models.schema.requests.request.vote.exceptions import (
 )
 
 
-class VoteCasting(BaseModel):
+class VoteCasting(FrozenErpModel):
     """What a vote takes to record one company's vote on a declined request.
 
     Attributes:

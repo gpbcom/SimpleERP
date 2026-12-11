@@ -7,9 +7,10 @@ from decimal import Decimal, InvalidOperation
 from typing import ClassVar, List, Optional, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import WorkKind
 from erp_models.records.agent.devops_agent.run.exceptions import (
@@ -41,7 +42,7 @@ from erp_models.records.agent.devops_agent.run.read import DevOpsAgentRead
 from erp_models.records.agent.devops_agent.run.write import DevOpsAgentWrite
 
 
-class DevOpsAgentRun(BaseModel):
+class DevOpsAgentRun(FrozenErpModel):
     """The record of one agent run, metered and audited (E-F25-10, BR-F25-11, UC-F25-17).
 
     Attributes:

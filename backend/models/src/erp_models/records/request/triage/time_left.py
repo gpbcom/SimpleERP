@@ -4,16 +4,17 @@ from __future__ import annotations
 from typing import Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.triage.exceptions import (
     SETriageTimeLeftInvalidAcknowledgeLeftS,
     SETriageTimeLeftInvalidResolveLeftS,
 )
 
 
-class TriageTimeLeft(BaseModel):
+class TriageTimeLeft(FrozenErpModel):
     """The seconds left before each target time of a triage.
 
     Attributes:

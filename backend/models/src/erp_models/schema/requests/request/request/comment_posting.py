@@ -4,15 +4,16 @@ from __future__ import annotations
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.schema.requests.request.request.exceptions import (
     SECommentPostingInvalidText,
 )
 
 
-class CommentPosting(BaseModel):
+class CommentPosting(FrozenErpModel):
     """The body of a comment posted on one request.
 
     Attributes:

@@ -8,8 +8,8 @@ from typing import Callable, Dict, Iterator, List
 import pytest
 from pydantic import JsonValue
 
-from erp_devops.utils.json_lines_formatter.json_lines_formatter import JsonLinesFormatter
-from erp_devops.utils.log_context.log_context_filter import LogContextFilter
+from erp_devops.utils.json_lines_formatter.formatter import JsonLinesFormatter
+from erp_devops.utils.log_context.filter import LogContextFilter
 from tests.api.request_context.helpers import read_lines
 
 

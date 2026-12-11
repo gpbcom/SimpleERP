@@ -175,13 +175,13 @@ async def change_right(
     Notes:
         - No business rule is here: the service refuses and audits a forbidden grant (BR-F25-05).
     """
-    logger.info("Start changing a right on %s.", body.repository)
+    logger.info("Start changing a right.")
     try:
         saved = await service.change_right(body)
     except SEDevOpsAgentRightForbiddenError as error:
-        logger.error("Refused a forbidden grant on %s.", body.repository)
+        logger.error("Refused a forbidden grant.")
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=type(error).__name__) from error
-    logger.info("Saved a change of right on %s.", body.repository)
+    logger.info("Saved a change of right.")
     return saved
 
 

@@ -1,0 +1,18 @@
+$ pnpm --filter ./frontend/devops run --if-present test
+(cwd ., on the ticket's own files only)
+
+> @simpleerp/devops@0.0.0 test /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4106410-ut_8on3f/frontend/devops
+> vitest run
+
+
+ RUN  v5.1.2 /home/guillaume/Documents/Projects/Others/.simple-erp-erp-checks/erp-checks-4106410-ut_8on3f/frontend/devops
+
+
+ Test Files  55 passed (55)
+      Tests  772 passed (772)
+   Start at  10:19:37
+   Duration  4.50s (environment 57%, transform 19%, tests 15%, import 9%, worker 1%)
+
+Environment  jsdom was created 55 times · 42.88s total, 57% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

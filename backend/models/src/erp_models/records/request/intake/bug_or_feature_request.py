@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.erp_model import ErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestKind
 from erp_models.records.request.intake.exceptions import (
@@ -14,7 +15,7 @@ from erp_models.records.request.intake.exceptions import (
 )
 
 
-class BugOrFeatureRequest(BaseModel):
+class BugOrFeatureRequest(ErpModel):
     """A bug or a feature a customer sends to the maintainers (E-F25-01).
 
     Attributes:

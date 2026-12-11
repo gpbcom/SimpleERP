@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar, Optional, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.configuration.request.triage.target import TriageTarget
 from erp_models.records.request.triage.enums import Severity, TriageStage, TriageState
 from erp_models.records.request.triage.exceptions import (
@@ -27,7 +28,7 @@ from erp_models.records.request.triage.exceptions import (
 from erp_models.records.request.triage.time_left import TriageTimeLeft
 
 
-class Triage(BaseModel):
+class Triage(FrozenErpModel):
     """The triage of one user ticket: its severity, priority and target times (E-F25-11).
 
     Attributes:

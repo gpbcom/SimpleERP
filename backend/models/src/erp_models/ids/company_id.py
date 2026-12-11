@@ -13,6 +13,7 @@ class CompanyId(OpaqueId):
 
     Attributes:
         INVALID_VALUE (Type[Exception]): The exception raised for an invalid ``value``.
+        VALUE_MAX (int): The longest ``value``, 128 characters.
         value (str): The identifier, stripped of surrounding spaces.
 
     Notes:
@@ -22,3 +23,4 @@ class CompanyId(OpaqueId):
     """
 
     INVALID_VALUE: ClassVar[Type[Exception]] = SECompanyIdInvalidValue
+    VALUE_MAX: ClassVar[int] = 128

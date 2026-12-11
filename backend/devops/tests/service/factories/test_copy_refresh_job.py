@@ -1,56 +1,93 @@
 from __future__ import annotations
 
-import shutil
-from pathlib import Path
-
 from erp_devops.service.copy.masker import Masker
 from erp_devops.service.factories.copy_refresh_job import CopyRefreshJobFactory
 from erp_devops.service.jobs.copy_refresh_job import CopyRefreshJob
 from erp_devops.service.platform.utils.guard import HealthDataGuard
 from erp_devops.storage.copy.company_source import CompanySourceRepository
 from erp_devops.storage.copy.copy import CopyRepository
-from erp_models.catalogs.copy.masking.catalog import MaskingCatalog
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.schema.responses.copy.enums import CopyState
 
 
 class TestCopyRefreshJobFactory:
-    def copies_of(self, tmp_path: Path) -> CopyRepository:
-        return CopyRepository(tmp_path / "copies", tmp_path / "audit.jsonl")
+    """The tests of the factory of the job that refreshes the copy of a company."""
 
-    def factory(self, tmp_path: Path) -> CopyRefreshJobFactory:
-        source_dir = tmp_path / "source"
-        source_dir.mkdir(exist_ok=True)
-        fixture = Path(__file__).resolve().parents[2] / "fixtures" / "companies" / "seeded-company.json"
-        shutil.copy(fixture, source_dir / "C-laptop-seeded.json")
-        catalog = MaskingCatalog.model_validate(
-            {"mask": "***", "default": {"personal_data_fields": ["name", "email"], "secret_fields": ["api_key"]}}
-        )
+    def factory(
+        self, copies: CopyRepository, sources: CompanySourceRepository, guard: HealthDataGuard, masker: Masker
+    ) -> CopyRefreshJobFactory:
+        """Build the factory for the run ``R-1`` and the company ``C-laptop-seeded``.
+
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+            sources (CompanySourceRepository): The repository of the company sources.
+            guard (HealthDataGuard): The guard of the health data.
+            masker (Masker): The masker of the copied values.
+
+        Returns:
+            CopyRefreshJobFactory: The factory of the test.
+        """
         return CopyRefreshJobFactory(
             run_id=RecordId(value="R-1"),
             company_id=CompanyId(value="C-laptop-seeded"),
-            copies=self.copies_of(tmp_path),
-            sources=CompanySourceRepository(source_dir),
-            guard=HealthDataGuard(["SC09"], False),
-            masker=Masker(catalog),
+            copies=copies,
+            sources=sources,
+            guard=guard,
+            masker=masker,
         )
 
-    def test_create_returns_a_refresh_job(self, tmp_path: Path) -> None:
-        assert isinstance(self.factory(tmp_path).create(), CopyRefreshJob)
+    def test_create_returns_a_refresh_job(
+        self, copies: CopyRepository, sources: CompanySourceRepository, guard: HealthDataGuard, masker: Masker
+    ) -> None:
+        """Check that the factory creates a ``CopyRefreshJob``.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+            sources (CompanySourceRepository): The repository of the company sources.
+            guard (HealthDataGuard): The guard of the health data.
+            masker (Masker): The masker of the copied values.
+        """
+        assert isinstance(self.factory(copies, sources, guard, masker).create(), CopyRefreshJob)
 
-    def test_create_returns_a_new_job_at_each_call(self, tmp_path: Path) -> None:
-        factory = self.factory(tmp_path)
+    def test_create_returns_a_new_job_at_each_call(
+        self, copies: CopyRepository, sources: CompanySourceRepository, guard: HealthDataGuard, masker: Masker
+    ) -> None:
+        """Check that two calls of ``create`` give two different jobs.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+            sources (CompanySourceRepository): The repository of the company sources.
+            guard (HealthDataGuard): The guard of the health data.
+            masker (Masker): The masker of the copied values.
+        """
+        factory = self.factory(copies, sources, guard, masker)
         assert factory.create() is not factory.create()
 
-    async def test_create_does_not_refresh_anything(self, tmp_path: Path) -> None:
-        self.factory(tmp_path).create()
-        assert await self.copies_of(tmp_path).read(RecordId(value="R-1")) is None
+    async def test_create_does_not_refresh_anything(
+        self, copies: CopyRepository, sources: CompanySourceRepository, guard: HealthDataGuard, masker: Masker
+    ) -> None:
+        """Check that creating the job does not save any copy of the run.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+            sources (CompanySourceRepository): The repository of the company sources.
+            guard (HealthDataGuard): The guard of the health data.
+            masker (Masker): The masker of the copied values.
+        """
+        self.factory(copies, sources, guard, masker).create()
+        assert await copies.read(RecordId(value="R-1")) is None
 
-    async def test_the_job_it_builds_refreshes_the_copy_of_its_run(self, tmp_path: Path) -> None:
-        job = self.factory(tmp_path).create()
+    async def test_the_job_it_builds_refreshes_the_copy_of_its_run(
+        self, copies: CopyRepository, sources: CompanySourceRepository, guard: HealthDataGuard, masker: Masker
+    ) -> None:
+        """Check that executing the job leaves the copy ``READY`` and saved for the company of the run.
+        Args:
+            copies (CopyRepository): The repository of the copies of the test database.
+            sources (CompanySourceRepository): The repository of the company sources.
+            guard (HealthDataGuard): The guard of the health data.
+            masker (Masker): The masker of the copied values.
+        """
+        job = self.factory(copies, sources, guard, masker).create()
         await job.execute()
         assert job.state == CopyState.READY
-        saved = await self.copies_of(tmp_path).read(RecordId(value="R-1"))
+        saved = await copies.read(RecordId(value="R-1"))
         assert saved is not None
         assert saved.company_id == CompanyId(value="C-laptop-seeded")

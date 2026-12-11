@@ -5,9 +5,10 @@ import re
 from typing import ClassVar, List, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.record_id import RecordId
 from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
 from erp_models.records.request.screenshot.masked import MaskedScreenshot
@@ -19,7 +20,7 @@ from erp_models.schema.requests.request.intake.exceptions import (
 )
 
 
-class IntakeSubmission(BaseModel):
+class IntakeSubmission(FrozenErpModel):
     """What the customer's SimpleERP sends to the intake API (UC-F25-01, UC-F25-02).
 
     Attributes:

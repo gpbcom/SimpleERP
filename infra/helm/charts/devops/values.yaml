@@ -31,10 +31,6 @@ probe:
   # Health endpoint of the devops service, used by the liveness and readiness probes.
   path: /v1/health
 
-source:
-  # Name of the PVC holding the masked export of the source, mounted read-only. Empty mounts an emptyDir.
-  claimName: ""
-
 networkPolicy:
   # Namespace of the runners, the only one allowed to reach the service. Set it to the runners namespace at install.
   runnersNamespace: runners

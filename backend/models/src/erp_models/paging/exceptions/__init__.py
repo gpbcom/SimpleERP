@@ -12,6 +12,19 @@ from erp_models.paging.exceptions.list_page_exceptions import (
     SEListPageInvalidNextCursor,
     SEListPageInvalidTotal,
 )
+from erp_models.paging.exceptions.listing_counts_exceptions import (
+    SEInvalidListingCountsException,
+    SEListingCountsInvalidFacets,
+    SEListingCountsInvalidTotal,
+)
+from erp_models.paging.exceptions.listing_query_exceptions import (
+    SEInvalidListingQueryException,
+    SEListingQueryInvalidCompany,
+    SEListingQueryInvalidFilters,
+    SEListingQueryInvalidLimit,
+    SEListingQueryInvalidOffset,
+    SEListingQueryInvalidView,
+)
 from erp_models.paging.exceptions.page_filter_exceptions import (
     SEInvalidIssueFilterException,
     SEInvalidPageFilterException,
@@ -31,6 +44,8 @@ __all__ = [
     "SEInvalidCursorPageException",
     "SEInvalidIssueFilterException",
     "SEInvalidListPageException",
+    "SEInvalidListingCountsException",
+    "SEInvalidListingQueryException",
     "SEInvalidPageFilterException",
     "SEInvalidRequestFilterException",
     "SEIssueFilterInvalidState",
@@ -38,6 +53,13 @@ __all__ = [
     "SEListPageInvalidItems",
     "SEListPageInvalidNextCursor",
     "SEListPageInvalidTotal",
+    "SEListingCountsInvalidFacets",
+    "SEListingCountsInvalidTotal",
+    "SEListingQueryInvalidCompany",
+    "SEListingQueryInvalidFilters",
+    "SEListingQueryInvalidLimit",
+    "SEListingQueryInvalidOffset",
+    "SEListingQueryInvalidView",
     "SEPageFilterInvalidCursor",
     "SEPageFilterInvalidLimit",
     "SEPageFilterInvalidView",

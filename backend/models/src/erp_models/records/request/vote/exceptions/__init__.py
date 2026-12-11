@@ -7,11 +7,21 @@ from erp_models.records.request.vote.exceptions.request_vote_exceptions import (
     SERequestVoteInvalidState,
     SERequestVoteInvalidVotedAt,
 )
+from erp_models.records.request.vote.exceptions.request_vote_tally_exceptions import (
+    SEInvalidRequestVoteTallyException,
+    SERequestVoteTallyInvalidRequest,
+    SERequestVoteTallyInvalidVoted,
+    SERequestVoteTallyInvalidVotes,
+)
 
 __all__ = [
     "SEInvalidRequestVoteException",
+    "SEInvalidRequestVoteTallyException",
     "SERequestVoteInvalidCompany",
     "SERequestVoteInvalidRequest",
     "SERequestVoteInvalidState",
     "SERequestVoteInvalidVotedAt",
+    "SERequestVoteTallyInvalidRequest",
+    "SERequestVoteTallyInvalidVoted",
+    "SERequestVoteTallyInvalidVotes",
 ]

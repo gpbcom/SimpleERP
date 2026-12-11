@@ -10,6 +10,7 @@ from erp_devops.service.request.exceptions import (
     SERequestIntakeSendFailedError,
 )
 from erp_devops.service.request.request import RequestService
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.request.request import RequestRepository
 from erp_models.configuration.github.app import GithubAppConfig
 from erp_models.configuration.request.intake import IntakeConfig
@@ -42,9 +43,17 @@ ISSUE = StandInAnswer(
 
 
 class TestFailedSends:
+    """The tests of an intake whose sends to GitHub fail, are refused or are repeated."""
+
     async def test_a_github_that_does_not_answer_is_tried_four_times_then_fails(
         self, service: RequestService, github_server: StandInServer
     ) -> None:
+        """Check that a GitHub answering 503 is called four times, then the creation raises a send failure.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+        """
         github_server.answer("POST", ISSUES_PATH, DOWN)
 
         with pytest.raises(SERequestIntakeSendFailedError):
@@ -53,16 +62,34 @@ class TestFailedSends:
         assert len(posts_to(github_server, ISSUES_PATH)) == 4
 
     async def test_the_failure_is_an_intake_error(self, service: RequestService, github_server: StandInServer) -> None:
+        """Check that a send failure is an ``SERequestIntakeError``.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+        """
         github_server.answer("POST", ISSUES_PATH, DOWN)
 
         with pytest.raises(SERequestIntakeError):
             await service.create(a_submission())
 
     async def test_the_waits_double_each_time(
-        self, intake_config: IntakeConfig, github_config: GithubAppConfig, github_server: StandInServer
+        self,
+        intake_config: IntakeConfig,
+        github_config: GithubAppConfig,
+        github_server: StandInServer,
+        database: Database,
     ) -> None:
+        """Check that the retries wait at least 20, 40 and 80 milliseconds, so the waits double each time.
+
+        Args:
+            intake_config (IntakeConfig): The intake configuration.
+            github_config (GithubAppConfig): The GitHub application configuration.
+            github_server (StandInServer): The stand-in server of GitHub.
+            database (Database): The open database of the test.
+        """
         slow = RequestService(
-            intake_config.model_copy(update={"retry_base_wait_ms": 20}), github_config, TriageTargetsConfig()
+            intake_config.model_copy(update={"retry_base_wait_ms": 20}), github_config, TriageTargetsConfig(), database
         )
         github_server.answer("POST", ISSUES_PATH, DOWN)
         started = monotonic()
@@ -73,10 +100,25 @@ class TestFailedSends:
         assert monotonic() - started >= 0.140
 
     async def test_a_success_waits_for_nothing(
-        self, intake_config: IntakeConfig, github_config: GithubAppConfig, github_server: StandInServer
+        self,
+        intake_config: IntakeConfig,
+        github_config: GithubAppConfig,
+        github_server: StandInServer,
+        database: Database,
     ) -> None:
+        """Check that a successful send does not wait for the retry delay, even a long one.
+
+        Args:
+            intake_config (IntakeConfig): The intake configuration.
+            github_config (GithubAppConfig): The GitHub application configuration.
+            github_server (StandInServer): The stand-in server of GitHub.
+            database (Database): The open database of the test.
+        """
         patient = RequestService(
-            intake_config.model_copy(update={"retry_base_wait_ms": 5000}), github_config, TriageTargetsConfig()
+            intake_config.model_copy(update={"retry_base_wait_ms": 5000}),
+            github_config,
+            TriageTargetsConfig(),
+            database,
         )
         github_server.answer("POST", ISSUES_PATH, ISSUE)
         started = monotonic()
@@ -88,6 +130,13 @@ class TestFailedSends:
     async def test_the_text_stays_in_the_stored_record_after_a_failure(
         self, service: RequestService, github_server: StandInServer, requests: RequestRepository
     ) -> None:
+        """Check that after a failed send the stored record keeps the text and is not marked filed.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+            requests (RequestRepository): The repository of the requests.
+        """
         github_server.answer("POST", ISSUES_PATH, DOWN)
 
         with pytest.raises(SERequestIntakeSendFailedError):
@@ -101,6 +150,13 @@ class TestFailedSends:
     async def test_the_record_is_saved_before_the_first_call_to_github(
         self, service: RequestService, github_server: StandInServer, requests: RequestRepository
     ) -> None:
+        """Check that the record is stored even when GitHub refuses the first call.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+            requests (RequestRepository): The repository of the requests.
+        """
         github_server.answer("POST", ISSUES_PATH, REFUSED)
 
         with pytest.raises(SERequestIntakeRefusedError):
@@ -109,6 +165,12 @@ class TestFailedSends:
         assert await requests.read(RecordId(value="sub-0074")) is not None
 
     async def test_a_refusal_is_not_retried(self, service: RequestService, github_server: StandInServer) -> None:
+        """Check that a 422 refusal raises the refusal error after a single call.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+        """
         github_server.answer("POST", ISSUES_PATH, REFUSED)
 
         with pytest.raises(SERequestIntakeRefusedError):
@@ -119,6 +181,12 @@ class TestFailedSends:
     async def test_a_refused_advisory_raises_the_refusal(
         self, service: RequestService, github_server: StandInServer
     ) -> None:
+        """Check that a refused private advisory raises the refusal error after a single call.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+        """
         github_server.answer("POST", ADVISORIES_PATH, REFUSED)
 
         with pytest.raises(SERequestIntakeRefusedError):
@@ -129,6 +197,13 @@ class TestFailedSends:
     async def test_a_resend_after_github_answers_again_files_one_feature_and_one_ticket(
         self, service: RequestService, github_server: StandInServer, requests: RequestRepository
     ) -> None:
+        """Check that a resend once GitHub answers files two issues, a feature and a ticket, and marks the record filed.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+            requests (RequestRepository): The repository of the requests.
+        """
         github_server.answer("POST", ISSUES_PATH, DOWN)
         with pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission("sub-0071"))
@@ -145,6 +220,13 @@ class TestFailedSends:
     async def test_a_resend_resumes_from_the_first_step_not_done(
         self, service: RequestService, github_server: StandInServer, requests: RequestRepository
     ) -> None:
+        """Check that a resend after a failed sub-issue link files no new issue and completes the link.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+            requests (RequestRepository): The repository of the requests.
+        """
         github_server.answer("POST", SUB_ISSUES_PATH, DOWN)
         with pytest.raises(SERequestIntakeSendFailedError):
             await service.create(a_submission("sub-0072"))
@@ -162,6 +244,12 @@ class TestFailedSends:
     async def test_a_resend_of_a_filed_submission_makes_no_request_and_returns_the_same_request(
         self, service: RequestService, github_server: StandInServer
     ) -> None:
+        """Check that sending a filed submission again calls GitHub no more and returns the same request.
+
+        Args:
+            service (RequestService): The request service under test.
+            github_server (StandInServer): The stand-in server of GitHub.
+        """
         first = await service.create(a_submission("sub-0073"))
         requests_before = len(github_server.requests)
 

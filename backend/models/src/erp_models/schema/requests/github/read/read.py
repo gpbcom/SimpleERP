@@ -5,9 +5,10 @@ import re
 from typing import ClassVar, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.enums import ReadTarget
 from erp_models.schema.requests.github.read.exceptions import (
@@ -21,7 +22,7 @@ from erp_models.schema.requests.github.read.exceptions import (
 )
 
 
-class ReadRequest(BaseModel):
+class ReadRequest(FrozenErpModel):
     """A request to read something, which the access guard decides and audits (E-F25-10, BR-F25-04, BR-F25-11).
 
     Attributes:

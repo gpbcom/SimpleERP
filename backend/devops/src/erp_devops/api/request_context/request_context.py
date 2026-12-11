@@ -12,7 +12,8 @@ from starlette.routing import BaseRoute, Match, Mount
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 # First-party imports
-from erp_devops.utils.log_context.log_context import LogContext
+from erp_devops.utils.log_context.context import LogContext
+from erp_models.context.log.tags import LogTags
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.request_id import RequestId
 
@@ -23,7 +24,7 @@ class RequestContextMiddleware:
     Attributes:
         REQUEST_HEADER (ClassVar[str]): The header that carries the identifier of the request.
         COMPANY_HEADER (ClassVar[str]): The header that carries the company of the caller.
-        STATE_KEY (ClassVar[str]): The key of the scope that holds the bound company, request, feature and endpoint.
+        STATE_KEY (ClassVar[str]): The key of the scope that holds the bound ``LogTags``.
         ACCEPTED_PATTERN (ClassVar[str]): The text a header must match in full to be accepted.
         app (ASGIApp): The application behind the middleware.
         logger (Logger): Logger instance.
@@ -178,8 +179,9 @@ class RequestContextMiddleware:
         company_text = self._accepted(scope, self.COMPANY_HEADER)
         company = CompanyId(value=company_text) if company_text else None
         feature, endpoint = self._locate(scope)
-        token = LogContext.enter(company, request, feature, endpoint)
-        scope[self.STATE_KEY] = (company, request, feature, endpoint)
+        tags = LogTags(company=company, request=request, feature=feature, endpoint=endpoint)
+        token = LogContext.enter(tags)
+        scope[self.STATE_KEY] = tags
         try:
             await self.app(self._scoped(scope, request), receive, partial(self._respond, send, request))
         except Exception as error:

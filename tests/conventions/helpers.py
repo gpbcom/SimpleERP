@@ -92,6 +92,11 @@ NO_ENTITY_FOLDERS: Dict[str, str] = {
     "backend/devops/tests/service/exceptions": "The tests of the service error families are about no entity.",
     "backend/devops/src/erp_devops/storage/exceptions": "The storage error families span entities, each by its domain.",
 }
+# The names an Alembic revision holds at module level, and the folder that alone may hold them (D596).
+MIGRATION_VERSIONS_PARTS: Tuple[str, ...] = ("storage", "migrations", "versions")
+REVISION_VARIABLES: FrozenSet[str] = frozenset({"revision", "down_revision", "branch_labels", "depends_on"})
+REVISION_FUNCTIONS: FrozenSet[str] = frozenset({"upgrade", "downgrade"})
+
 # The folders grouped by domain (D582), each relative to the root in posix form, with the names its direct sub-folders
 # may have: the entity-folder rules judge the entries below an area by their domain, not by D580. The ``tests/``
 # folders mirror their ``src/`` ones. The scanners fail on an area that names no folder and on a sub-folder not listed.
@@ -115,7 +120,9 @@ DOMAIN_AREAS: Dict[str, FrozenSet[str]] = {
         for area in ("backend/devops/src/erp_devops/service", "backend/devops/tests/service")
     },
     **{
-        area: frozenset({"github", "request", "agent", "spend", "copy", "platform", "bases", "exceptions"})
+        area: frozenset(
+            {"github", "request", "agent", "spend", "copy", "platform", "bases", "exceptions", "tables", "migrations"}
+        )
         for area in ("backend/devops/src/erp_devops/storage", "backend/devops/tests/storage")
     },
     **{
@@ -167,7 +174,7 @@ SERVICE_LAYERS: Tuple[str, ...] = ("api", "service", "storage")
 # The names a class has when it is a Pydantic model: ``BaseModel`` and ``RootModel``.
 PYDANTIC_BASES: FrozenSet[str] = frozenset({"BaseModel", "RootModel"})
 # Names a third-party protocol owns, which may start with an underscore.
-THIRD_PARTY_ATTRIBUTES: FrozenSet[str] = frozenset()
+THIRD_PARTY_ATTRIBUTES: FrozenSet[str] = frozenset({"__table_args__", "__tablename__"})
 RUNNABLE_BASES = {"Runnable", "AsyncRunnable", "Command"}
 # The exception to "nothing at module level" in a service's ``api`` layer (AGENT.md, "File shape"): a router module
 # holds ``router = APIRouter(...)`` and the endpoints it decorates, and ``api/dependencies.py`` the provider functions.
@@ -203,9 +210,14 @@ SKIPPED_FOLDERS: FrozenSet[str] = frozenset(
 def service_folders(root: Path) -> List[Path]:
     """Return the folder of every service of a tree, sorted.
 
-    A service is a folder of ``backend/`` that holds a ``Dockerfile`` (D576).
+    Args:
+        root (Path): The root of the tree.
+
+    Returns:
+        List[Path]: The folder of each service, sorted.
 
     Notes:
+        - A service is a folder of ``backend/`` that holds a ``Dockerfile`` (D576).
         - ``models``, ``shared``, hidden folders and ``_`` folders are never a service.
     """
     backend = root / BACKEND_FOLDER
@@ -222,29 +234,64 @@ def service_folders(root: Path) -> List[Path]:
 
 
 def service_source_folders(root: Path) -> List[Path]:
-    """Return the ``src/`` folder of every service of a tree that has one."""
+    """Return the ``src/`` folder of every service of a tree that has one.
+
+    Args:
+        root (Path): The root of the tree.
+
+    Returns:
+        List[Path]: The ``src/`` folder of each service that has one.
+    """
     return [source for folder in service_folders(root) if (source := folder / "src").is_dir()]
 
 
 def package_folders(root: Path) -> List[Path]:
-    """Return the folder of every Python package of a tree: the shared models, libraries, services, plugins and SDK."""
+    """Return the folder of every Python package of a tree.
+
+    Args:
+        root (Path): The root of the tree.
+
+    Returns:
+        List[Path]: The folder of each package, sorted: the shared models, libraries, services, plugins and SDK.
+    """
     others = [folder for pattern in PACKAGE_GLOBS for folder in root.glob(pattern) if folder.is_dir()]
     return sorted({*others, *service_folders(root)})
 
 
 def source_folders(root: Path) -> List[Path]:
-    """Return the ``src/`` folder of every Python package of a tree."""
+    """Return the ``src/`` folder of every Python package of a tree.
+
+    Args:
+        root (Path): The root of the tree.
+
+    Returns:
+        List[Path]: The ``src/`` folder of each package that has one.
+    """
     return [source for folder in package_folders(root) if (source := folder / "src").is_dir()]
 
 
 def package_test_folders(root: Path) -> List[Path]:
-    """Return the repository's ``tests/`` and the ``tests/`` folder of every Python package of a tree."""
+    """Return the repository's ``tests/`` and the ``tests/`` folder of every Python package of a tree.
+
+    Args:
+        root (Path): The root of the tree.
+
+    Returns:
+        List[Path]: The ``tests/`` folders that exist, sorted.
+    """
     folders = [root / "tests", *(folder / "tests" for folder in package_folders(root))]
     return sorted(folder for folder in folders if folder.is_dir())
 
 
 def distribution_name(package_folder: Path) -> Optional[str]:
-    """Return the distribution name in a package folder's ``pyproject.toml``, or None when it names none."""
+    """Return the distribution name in a package folder's ``pyproject.toml``.
+
+    Args:
+        package_folder (Path): The folder of the package.
+
+    Returns:
+        Optional[str]: The distribution name, or ``None`` when the folder has no manifest or the manifest names none.
+    """
     manifest = package_folder / "pyproject.toml"
     if not manifest.is_file():
         return None

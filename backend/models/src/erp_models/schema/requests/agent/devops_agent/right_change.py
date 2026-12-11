@@ -5,9 +5,10 @@ import re
 from typing import ClassVar, Dict, Pattern, Type
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.schema.requests.agent.devops_agent.enums import AgentPermission, RightAction
 from erp_models.schema.requests.agent.devops_agent.exceptions import (
@@ -19,7 +20,7 @@ from erp_models.schema.requests.agent.devops_agent.exceptions import (
 )
 
 
-class RightChange(BaseModel):
+class RightChange(FrozenErpModel):
     """The request to grant or revoke a permission of the agents on a repository (UC-F25-17).
 
     Attributes:

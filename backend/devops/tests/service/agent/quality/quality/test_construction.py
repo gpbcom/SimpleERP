@@ -2,24 +2,25 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from decimal import Decimal
-from pathlib import Path
 
 from erp_devops.service.agent.quality import QualityService
 from erp_devops.storage.agent.devops_agent import DevOpsAgentRepository
+from erp_devops.storage.bases.database import Database
 from erp_models.configuration.agent.quality import QualityConfig
-from erp_models.configuration.platform.store import StoreConfig
 from erp_models.ids.record_id import RecordId
 from erp_models.records.agent.devops_agent.run.run import DevOpsAgentRun
 
 
 class TestQualityConstruction:
-    async def test_the_runs_are_read_from_the_runs_file_of_the_store(self, tmp_path: Path) -> None:
-        store = StoreConfig(
-            runs_path=str(tmp_path / "runs.jsonl"),
-            rights_path=str(tmp_path / "rights.jsonl"),
-            audit_path=str(tmp_path / "audit.jsonl"),
-        )
-        await DevOpsAgentRepository(Path(store.runs_path), Path(store.rights_path)).create(
+    """The tests of how the quality service is built."""
+
+    async def test_the_runs_are_read_from_the_database_given(self, database: Database) -> None:
+        """Check that a service built from a database alone reports the run stored in that database.
+
+        Args:
+            database (Database): The open database of the test.
+        """
+        await DevOpsAgentRepository(database).create(
             DevOpsAgentRun(
                 run_id=RecordId(value="run-1"),
                 repository="acme/erp",
@@ -34,7 +35,7 @@ class TestQualityConstruction:
             )
         )
 
-        report = await QualityService(QualityConfig(), store).report(
+        report = await QualityService(QualityConfig(), database).report(
             datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 2, tzinfo=UTC)
         )
 

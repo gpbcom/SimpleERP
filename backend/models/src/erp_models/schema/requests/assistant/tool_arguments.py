@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import Dict
 
 # Third-party imports
-from pydantic import ConfigDict, Field, JsonValue, RootModel, field_validator
+from pydantic import ConfigDict, Field, JsonValue, RootModel, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.text_guard import TextGuard
 from erp_models.schema.requests.assistant.exceptions.mcp_tool_arguments_exceptions import SEMcpToolArgumentsInvalidRoot
 
 
@@ -42,3 +43,19 @@ class McpToolArguments(RootModel[Dict[str, JsonValue]]):
                 "Must be a mapping with text keys."
             )
         return value
+
+    @model_validator(mode="before")
+    @classmethod
+    def refuse_nul_character(cls, value: JsonValue) -> JsonValue:
+        """Refuse the NUL character in the raw input.
+
+        Args:
+            value (JsonValue): The raw input.
+
+        Returns:
+            JsonValue: The input, unchanged.
+
+        Raises:
+            SETextGuardNulCharacter: When a text of the input holds the NUL character.
+        """
+        return TextGuard.refuse_nul(value)

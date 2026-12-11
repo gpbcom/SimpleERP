@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import ClassVar, List
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.github.issue.enums import UserLabel
 from erp_models.records.github.issue.exceptions import (
     SEGithubIssueDraftInvalidBody,
@@ -15,7 +16,7 @@ from erp_models.records.github.issue.exceptions import (
 )
 
 
-class GithubIssueDraft(BaseModel):
+class GithubIssueDraft(FrozenErpModel):
     """What the intake sends to open an issue, with the labels of a user issue (D433).
 
     Attributes:

@@ -6,9 +6,10 @@ from datetime import datetime
 from typing import ClassVar, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.exceptions import (
     SERequestStatusDeclinedWithoutReason,
@@ -23,7 +24,7 @@ from erp_models.records.request.exceptions import (
 )
 
 
-class RequestStatus(BaseModel):
+class RequestStatus(FrozenErpModel):
     """What the customer is told about the progress of their request (E-F25-09).
 
     Attributes:

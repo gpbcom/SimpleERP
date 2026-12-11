@@ -4,7 +4,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from logging import Logger, getLogger
-from pathlib import Path
 from typing import ClassVar, List, Optional
 
 # First-party imports
@@ -12,15 +11,16 @@ from erp_devops.service.bases.base import BaseService
 from erp_devops.service.spend.cost import CostService
 from erp_devops.service.spend.exceptions.budget_errors import SEBudgetRequestUnknownError
 from erp_devops.service.spend.exceptions.cost_errors import SECostRequestUnknownError
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.spend.budget import BudgetRepository
 from erp_models.base.no_payload import NoPayload
-from erp_models.configuration.platform.store import StoreConfig
 from erp_models.configuration.spend.budgets import BudgetsConfig
 from erp_models.records.platform.audit.enums import ActorRole
 from erp_models.records.spend.budget.enums import BudgetNoticeKind
 from erp_models.records.spend.budget.notice import BudgetNotice
 from erp_models.records.spend.budget.request import RequestBudget
 from erp_models.schema.responses.spend.budget.enums import AdmissionDecision, BudgetState
+from erp_models.schema.responses.spend.budget.notice_page import BudgetNoticePage
 from erp_models.schema.responses.spend.budget.run_admission import RunAdmission
 from erp_models.schema.responses.spend.budget.status import BudgetStatus
 
@@ -31,15 +31,14 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
     Attributes:
         FULL_PCT (int): The share at which the budget is reached, in percent.
         SHARE_PLACES (Decimal): The quantum of a share, two decimals.
-        NOTICES_LIMIT (int): The most notices read at once.
         config (BudgetsConfig): The warning thresholds and the turn limits.
-        store (StoreConfig): Where the runs are stored, and so the budgets beside them.
+        database (Database): The database the budgets and the runs are stored in.
         budget_repository (BudgetRepository): Where the versions of the budgets are kept.
         costs (CostService): Where the spend of a request is read.
         logger (Logger): Logger instance.
 
     Notes:
-        - The commands are ``set_budget``, ``status``, ``notices``, ``evaluate`` and ``admit``.
+        - The commands are ``set_budget``, ``status``, ``notices``, ``list_notices``, ``evaluate`` and ``admit``.
         - ``admit`` answers whether the next run of a request may start, from its latest budget. **It only decides
           for the next run**: a run in progress and the recorded runs are never touched.
         - ``create`` appends a version of a budget, ``get`` gives the one in force on a request and ``list`` every
@@ -52,12 +51,11 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
 
     FULL_PCT: ClassVar[int] = 100
     SHARE_PLACES: ClassVar[Decimal] = Decimal("0.01")
-    NOTICES_LIMIT: ClassVar[int] = 1_000_000
 
     def __init__(
         self,
         config: BudgetsConfig,
-        store: StoreConfig,
+        database: Database,
         budget_repository: Optional[BudgetRepository] = None,
         cost_service: Optional[CostService] = None,
         logger: Optional[Logger] = None,
@@ -66,22 +64,17 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
 
         Args:
             config (BudgetsConfig): The warning thresholds and the turn limits.
-            store (StoreConfig): Where the runs are stored, and so the budgets beside them.
+            database (Database): The database the budgets and the runs are stored in.
             budget_repository (Optional[BudgetRepository]): Where the versions of the budgets are kept. By default,
-                one on the budget file beside the runs file of the store.
-            cost_service (Optional[CostService]): Where the spend of a request is read. By default, one on the store.
+                one on the database.
+            cost_service (Optional[CostService]): Where the spend of a request is read. By default, one on the database.
             logger (Optional[Logger]): Logger instance.
         """
         self.config = config
-        self.store = store
+        self.database = database
         self.logger = logger if logger else getLogger(__name__)
-        folder = Path(store.runs_path).parent
-        self.budget_repository = (
-            budget_repository
-            if budget_repository
-            else BudgetRepository(folder / "budgets.jsonl", folder / "budget_notices.jsonl")
-        )
-        self.costs = cost_service if cost_service else CostService(store)
+        self.budget_repository = budget_repository if budget_repository else BudgetRepository(database)
+        self.costs = cost_service if cost_service else CostService(database)
 
     ############################
     # Internal Helpers Methods #
@@ -129,16 +122,19 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             thresholds_reached=reached,
         )
 
-    async def _notify(self, status: BudgetStatus, amount: Decimal, kind: BudgetNoticeKind, threshold: int) -> None:
-        """Raise one notice for the maintainers, once.
+    def _notice(self, status: BudgetStatus, amount: Decimal, kind: BudgetNoticeKind, threshold: int) -> BudgetNotice:
+        """Build one notice for the maintainers.
 
         Args:
             status (BudgetStatus): Where the request stands.
             amount (Decimal): The budget, in euros.
             kind (BudgetNoticeKind): A warning or a budget reached.
             threshold (int): The threshold crossed, in percent.
+
+        Returns:
+            BudgetNotice: The notice, raised now.
         """
-        notice = BudgetNotice(
+        return BudgetNotice(
             request=status.request_id,
             notice_kind=kind,
             threshold_pct=threshold,
@@ -146,17 +142,6 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             amount_eur=amount,
             raised_at=datetime.now(UTC),
         )
-        key = (notice.request, kind, threshold, amount)
-        if await self.budget_repository.read_notice(key) is None:
-            await self.budget_repository.create_notice(notice)
-            self.logger.warning(
-                "Notified the maintainers: request %d, %s at %d%%, %s of %s EUR.",
-                status.request_id,
-                kind.value,
-                threshold,
-                status.spent_eur,
-                amount,
-            )
 
     ############################
     # Publicly Exposed Methods #
@@ -258,10 +243,25 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
             List[BudgetNotice]: The notices of the request.
         """
         self.logger.info("Start listing the notices of request %d.", request)
-        newest = await self.budget_repository.list_notices((0, self.NOTICES_LIMIT))
-        found = [notice for notice in reversed(newest) if notice.request == request]
+        found = await self.budget_repository.list_request_notices(request)
         self.logger.debug("Found %d notices for request %d.", len(found), request)
         return found
+
+    async def list_notices(self, page: int, size: int) -> BudgetNoticePage:
+        """Give one page of the notices raised on every request, newest first.
+
+        Args:
+            page (int): The number of the page, from the first.
+            size (int): How many notices a page holds at most.
+
+        Returns:
+            BudgetNoticePage: The notices of the page and how many there are in all.
+        """
+        self.logger.info("Start listing page %d of the budget notices.", page)
+        items = await self.budget_repository.list_notices(((page - 1) * size, size))
+        total = await self.budget_repository.read_notice_count()
+        self.logger.debug("Listed %d of %d notices.", len(items), total)
+        return BudgetNoticePage(items=items, page=page, size=size, total=total)
 
     async def status(self, request: int) -> BudgetStatus:
         """Give where a request stands against its budget.
@@ -277,7 +277,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         """
         self.logger.info("Start giving the budget status of request %d.", request)
         try:
-            costs = await self.costs.request_costs(request)
+            spent = await self.costs.request_total(request)
         except SECostRequestUnknownError as error:
             self.logger.error("Request %d is not a request number.", request)
             raise SEBudgetRequestUnknownError(
@@ -285,7 +285,7 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
                 f"Must be an integer of {RequestBudget.REQUEST_MIN} or more."
             ) from error
         budget = await self.get(request)
-        status = self._status_of(request, budget, costs.total_eur)
+        status = self._status_of(request, budget, spent)
         self.logger.info("Request %d is %s.", request, status.state.value)
         return status
 
@@ -306,10 +306,21 @@ class BudgetService(BaseService[RequestBudget, int, RequestBudget, NoPayload, in
         if status.amount_eur is None:
             self.logger.debug("Request %d has no budget, so no notice is raised.", request)
             return status
-        for threshold in status.thresholds_reached:
-            await self._notify(status, status.amount_eur, BudgetNoticeKind.WARNING, threshold)
+        earned = [
+            self._notice(status, status.amount_eur, BudgetNoticeKind.WARNING, threshold)
+            for threshold in status.thresholds_reached
+        ]
         if status.state == BudgetState.REACHED:
-            await self._notify(status, status.amount_eur, BudgetNoticeKind.REACHED, self.FULL_PCT)
+            earned.append(self._notice(status, status.amount_eur, BudgetNoticeKind.REACHED, self.FULL_PCT))
+        for notice in await self.budget_repository.create_notices(earned):
+            self.logger.warning(
+                "Notified the maintainers: request %d, %s at %d%%, %s of %s EUR.",
+                notice.request,
+                notice.notice_kind.value,
+                notice.threshold_pct,
+                notice.spent_eur,
+                notice.amount_eur,
+            )
         self.logger.info("Evaluated request %d, state %s.", request, status.state.value)
         return status
 

@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import os
-from pathlib import Path
+import asyncio
 from typing import List
 
 import httpx
 import pytest
 
-from erp_devops.storage.request.request import RequestRepository
 from tests.api.v1.helpers import (
     ADVISORY_ID,
     REQUESTS_PATH,
@@ -15,13 +13,29 @@ from tests.api.v1.helpers import (
     a_record,
     is_problem,
 )
+from tests.api.v1.record_filer import RecordFiler
 
 
 class TestRequestsReads:
+    """The tests of the reads of the requests list and of one request."""
+
     def references(self, response: httpx.Response) -> List[str]:
+        """Read the references of the items of a list response.
+
+        Args:
+            response (httpx.Response): The response of the list.
+
+        Returns:
+            List[str]: The reference of each item, in the order of the response.
+        """
         return [item["reference"] for item in response.json()["items"]]
 
     async def test_no_request_gives_an_empty_page_with_every_facet(self, client: httpx.AsyncClient) -> None:
+        """Check that with no request the list is an empty page with the three facets, all empty.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+        """
         response = await client.get(REQUESTS_PATH)
 
         assert response.status_code == 200
@@ -33,8 +47,14 @@ class TestRequestsReads:
         }
 
     async def test_the_first_page_has_a_cursor_that_gives_the_next_page(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that the cursor of the first page gives the second page, and that both pages give the same total.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         for number in range(1, 4):
             await repository.create(a_record(f"sub-000{number}"))
 
@@ -48,9 +68,13 @@ class TestRequestsReads:
         assert second.json()["next_cursor"] is None
         assert first.json()["total"] == second.json()["total"] == 3
 
-    async def test_the_server_page_size_is_fifty(
-        self, client: httpx.AsyncClient, repository: RequestRepository
-    ) -> None:
+    async def test_the_server_page_size_is_fifty(self, client: httpx.AsyncClient, repository: RecordFiler) -> None:
+        """Check that a list without a limit holds fifty items, and the next page holds the rest.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         for number in range(1, 52):
             await repository.create(a_record(f"sub-{number:04d}"))
 
@@ -64,21 +88,44 @@ class TestRequestsReads:
 
     @pytest.mark.parametrize("limit", ["0", "-1", "51", "many"])
     async def test_a_limit_outside_one_to_fifty_is_a_422_problem(self, client: httpx.AsyncClient, limit: str) -> None:
+        """Check that a limit that is not a number from one to fifty is answered with a 422 problem.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            limit (str): The limit sent in the query.
+        """
         assert is_problem(await client.get(REQUESTS_PATH, params={"limit": limit}), 422)
 
     async def test_a_cursor_the_service_did_not_give_is_a_422_problem(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that a cursor the service did not give is answered with a 422 problem.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0001"))
 
         assert is_problem(await client.get(REQUESTS_PATH, params={"cursor": "not-a-cursor"}), 422)
 
     async def test_a_view_the_list_does_not_name_is_a_422_problem(self, client: httpx.AsyncClient) -> None:
+        """Check that a view the list does not name is answered with a 422 problem.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+        """
         assert is_problem(await client.get(REQUESTS_PATH, params={"view": "needs-attention"}), 422)
 
     async def test_each_filter_and_the_facets_count_the_matching_requests(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that the kind, company and state filters keep the matching requests, and the facets count all of them.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0001", kind="bug", company="Acme"))
         await repository.create(a_record("sub-0002", kind="bug", company="Beta"))
         await repository.create(a_record("sub-0003", kind="feature", company="Acme"))
@@ -101,11 +148,17 @@ class TestRequestsReads:
         assert (closed.json()["items"], closed.json()["total"]) == ([], 0)
 
     async def test_the_recently_changed_view_puts_the_last_saved_request_first(
-        self, client: httpx.AsyncClient, repository: RequestRepository, records_dir: Path
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
-        for number, moment in ((1, 1_700_000_100), (2, 1_700_000_300), (3, 1_700_000_200)):
+        """Check that the recently changed view lists the last saved request first, and the all view in creation order.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
+        for number in (1, 3, 2):
             await repository.create(a_record(f"sub-000{number}"))
-            os.utime(records_dir / f"sub-000{number}.json", (moment, moment))
+            await asyncio.sleep(0.05)
 
         recent = await client.get(REQUESTS_PATH, params={"view": "recently-changed"})
         everything = await client.get(REQUESTS_PATH, params={"view": "all"})
@@ -114,8 +167,14 @@ class TestRequestsReads:
         assert self.references(everything) == ["sub-0001", "sub-0002", "sub-0003"]
 
     async def test_an_unknown_query_parameter_is_ignored(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that a query parameter the list does not know changes nothing.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0001"))
 
         response = await client.get(REQUESTS_PATH, params={"unknown": "1"})
@@ -124,8 +183,14 @@ class TestRequestsReads:
         assert self.references(response) == ["sub-0001"]
 
     async def test_an_empty_filter_is_sent_to_the_reader_as_it_is(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that an empty filter is applied as it is, so a request in no state matching it gives an empty page.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0001"))
 
         response = await client.get(REQUESTS_PATH, params={"state": ""})
@@ -134,8 +199,14 @@ class TestRequestsReads:
         assert (response.json()["items"], response.json()["total"]) == ([], 0)
 
     async def test_a_request_is_read_by_its_reference_with_exactly_the_fields_of_the_entity(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that a request read by its reference gives exactly the fields of the entity.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0001", feature=5, ticket=6))
 
         response = await client.get(f"{REQUESTS_PATH}/sub-0001")
@@ -156,11 +227,22 @@ class TestRequestsReads:
         }
 
     async def test_a_request_that_does_not_exist_is_a_404_problem(self, client: httpx.AsyncClient) -> None:
+        """Check that the reference of a request that does not exist is answered with a 404 problem.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+        """
         assert is_problem(await client.get(f"{REQUESTS_PATH}/sub-0009"), 404)
 
     async def test_a_security_report_is_listed_and_read_as_private_with_no_issue_and_no_text(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that a security report is private, with no issue, no text and no advisory, in the list and when read.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0001", security=True))
 
         listed = await client.get(REQUESTS_PATH)
@@ -178,8 +260,14 @@ class TestRequestsReads:
             assert "advisory" not in body.lower()
 
     async def test_a_security_report_never_gives_an_issue_even_beside_a_public_request(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that a security report gives no issue, while a public request filed beside it gives its own.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0001", feature=5, ticket=6))
         await repository.create(a_record("sub-0002", security=True))
 
@@ -191,8 +279,14 @@ class TestRequestsReads:
         ]
 
     async def test_a_security_report_is_read_with_exactly_the_keys_of_the_console(
-        self, client: httpx.AsyncClient, repository: RequestRepository
+        self, client: httpx.AsyncClient, repository: RecordFiler
     ) -> None:
+        """Check that a security report is read with exactly the keys the console shows.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            repository (RecordFiler): The repository the records are filed in.
+        """
         await repository.create(a_record("sub-0002", security=True))
 
         response = await client.get(f"{REQUESTS_PATH}/sub-0002")
@@ -213,6 +307,11 @@ class TestRequestsReads:
         }
 
     async def test_the_requests_routes_are_read_only(self, client: httpx.AsyncClient) -> None:
+        """Check that the routes of a request answer 405 to a PUT, a PATCH and a DELETE.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+        """
         for method in ("PUT", "PATCH", "DELETE"):
             assert (await client.request(method, f"{REQUESTS_PATH}/sub-0001")).status_code == 405
 
@@ -220,4 +319,10 @@ class TestRequestsReads:
     async def test_a_blank_or_unusable_reference_is_a_404_problem(
         self, client: httpx.AsyncClient, reference: str
     ) -> None:
+        """Check that a reference that is blank once decoded is answered with a 404 problem.
+
+        Args:
+            client (httpx.AsyncClient): The client of the application.
+            reference (str): The encoded blank reference of the path.
+        """
         assert is_problem(await client.get(f"{REQUESTS_PATH}/{reference}"), 404)

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 # Standard library imports
-from asyncio import Task, create_task
-from contextlib import AsyncExitStack, asynccontextmanager
+from asyncio import FIRST_COMPLETED, Event, Task, create_task, ensure_future, wait
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
 from logging import Logger, getLogger
 from typing import AsyncIterator, List, Optional
 
@@ -31,7 +31,8 @@ class AppLifespan:
         - **Each mounted application's lifespan is entered after the copy server's and left at the stop**, even when
           the application fails while it serves.
         - Each job is initialised at the start, runs as a task while the application serves, and is closed, then
-          awaited, at the stop. A job whose initialisation fails is closed and fails the start.
+          awaited, at the stop, **last job first, so the first job, the database, closes last**.
+          A job whose initialisation fails is closed and fails the start.
     """
 
     def __init__(
@@ -58,15 +59,63 @@ class AppLifespan:
     # Internal Helpers Methods #
     ############################
 
-    async def _stop(self, tasks: List[Task[None]]) -> None:
-        """Await the tasks of the jobs, once the jobs are closed.
+    async def _hold(self, context: AbstractAsyncContextManager[None], entered: Event, leave: Event) -> None:
+        """Enter a context, wait until it must be left, then leave it, all in this one task.
 
         Args:
-            tasks (List[Task[None]]): The tasks of the jobs.
+            context (AbstractAsyncContextManager[None]): The context of a mounted application.
+            entered (Event): Set once the context is entered.
+            leave (Event): Set when the context must be left.
         """
-        for task in tasks:
-            await task
-        self.logger.debug("The jobs ended.")
+        self.logger.debug("Holding a context.")
+        async with context:
+            entered.set()
+            await leave.wait()
+
+    async def _enter(self, stack: AsyncExitStack, context: AbstractAsyncContextManager[None]) -> None:
+        """Enter a context in a task of its own, and leave it, in the same task, when the stack closes.
+
+        Args:
+            stack (AsyncExitStack): The stack that leaves the context at the stop.
+            context (AbstractAsyncContextManager[None]): The context of a mounted application.
+
+        Notes:
+            - **The session managers of the MCP servers hold an ``anyio`` task group, which must be left by the task
+              that entered it.** The application may start and stop in different tasks, as a test fixture does, so
+              each context lives in its own task.
+        """
+        self.logger.debug("Entering a context in a task of its own.")
+        entered = Event()
+        leave = Event()
+        holder = create_task(self._hold(context, entered, leave))
+        waiter = ensure_future(entered.wait())
+        await wait({holder, waiter}, return_when=FIRST_COMPLETED)
+        waiter.cancel()
+        if holder.done():
+            await holder
+        stack.push_async_callback(self._release, holder, leave)
+
+    async def _release(self, holder: Task[None], leave: Event) -> None:
+        """Tell a held context to leave, then await its task.
+
+        Args:
+            holder (Task[None]): The task that holds the context.
+            leave (Event): Set to make the context leave.
+        """
+        self.logger.debug("Releasing a held context.")
+        leave.set()
+        await holder
+
+    async def _stop(self, job: AsyncRunnable, task: Task[None]) -> None:
+        """Close one job, then await its task.
+
+        Args:
+            job (AsyncRunnable): The job to close.
+            task (Task[None]): The task that runs the job.
+        """
+        await job.close()
+        await task
+        self.logger.debug("A job ended.")
 
     ############################
     # Publicly Exposed Methods #
@@ -89,13 +138,11 @@ class AppLifespan:
         try:
             async with AsyncExitStack() as stack:
                 if self.mcp_server is not None:
-                    await stack.enter_async_context(self.mcp_server.lifespan())
+                    await self._enter(stack, self.mcp_server.lifespan())
                     self.logger.debug("The MCP session manager runs.")
                 for app in self.mounted:
-                    await stack.enter_async_context(app.lifespan())
+                    await self._enter(stack, app.lifespan())
                     self.logger.debug("A mounted application runs.")
-                tasks: List[Task[None]] = []
-                stack.push_async_callback(self._stop, tasks)
                 for job in self.jobs:
                     try:
                         await job.initialize()
@@ -103,8 +150,7 @@ class AppLifespan:
                         self.logger.error("A job failed to initialise.")
                         await job.close()
                         raise
-                    stack.push_async_callback(job.close)
-                    tasks.append(create_task(job.run()))
+                    stack.push_async_callback(self._stop, job, create_task(job.run()))
                     self.logger.debug("A job runs.")
                 yield
         finally:

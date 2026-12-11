@@ -9,6 +9,7 @@ from zlib import compress, crc32
 
 from pydantic import JsonValue
 
+from erp_devops.storage.request.request import RequestRepository
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind
@@ -52,12 +53,29 @@ BLACK = (0, 0, 0)
 
 
 def png_chunk(kind: bytes, data: bytes) -> bytes:
-    """One PNG chunk: its length, its kind, its data and its CRC."""
+    """Build one PNG chunk: its length, its kind, its data and its CRC.
+
+    Args:
+        kind (bytes): The four-byte kind of the chunk.
+        data (bytes): The data of the chunk.
+
+    Returns:
+        bytes: The encoded chunk.
+    """
     return pack(">I", len(data)) + kind + data + pack(">I", crc32(kind + data))
 
 
 def png_bytes(width: int = 8, height: int = 8, text: str = "") -> bytes:
-    """A solid white RGB PNG, built with the standard library, with an optional text chunk."""
+    """Build a solid white RGB PNG with the standard library, with an optional text chunk.
+
+    Args:
+        width (int): The width in pixels.
+        height (int): The height in pixels.
+        text (str): The text of an optional ``tEXt`` chunk.
+
+    Returns:
+        bytes: The PNG file.
+    """
     row = b"\x00" + bytes(WHITE) * width
     header = pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     text_chunk = png_chunk(b"tEXt", text.encode("latin-1")) if text else b""
@@ -71,7 +89,15 @@ def png_bytes(width: int = 8, height: int = 8, text: str = "") -> bytes:
 
 
 def a_screenshot(regions: Optional[List[MaskRegion]] = None, data: bytes = b"") -> MaskedScreenshot:
-    """A screenshot with its regions to mask, four pixels wide at the corner by default."""
+    """Build a screenshot with its regions to mask, four pixels wide at the corner by default.
+
+    Args:
+        regions (Optional[List[MaskRegion]]): The regions to mask, or ``None`` for the default corner.
+        data (bytes): The PNG bytes, or empty for a default image.
+
+    Returns:
+        MaskedScreenshot: The screenshot.
+    """
     chosen = [MaskRegion(x_px=0, y_px=0, width_px=4, height_px=4)] if regions is None else regions
     return MaskedScreenshot(png_base64=b64encode(data or png_bytes()).decode("ascii"), regions=chosen)
 
@@ -85,7 +111,20 @@ def a_submission(
     company_sectors: Optional[List[str]] = None,
     screenshot: Optional[MaskedScreenshot] = None,
 ) -> IntakeSubmission:
-    """A submission of the customer Acme SARL."""
+    """Build a submission of the customer Acme SARL.
+
+    Args:
+        submission_id (str): The id of the submission.
+        kind (RequestKind): The kind of the request.
+        text (str): The text of the request.
+        examples (Optional[List[str]]): The examples, or ``None`` for none.
+        security (bool): Whether the reporter flagged a security report.
+        company_sectors (Optional[List[str]]): The sectors of the company, or ``None`` for none.
+        screenshot (Optional[MaskedScreenshot]): The screenshot, or ``None`` for none.
+
+    Returns:
+        IntakeSubmission: The submission.
+    """
     return IntakeSubmission(
         submission_id=RecordId(value=submission_id),
         request=BugOrFeatureRequest(company=CompanyId(value=COMPANY), reporter=REPORTER, kind=kind, text=text),
@@ -103,7 +142,18 @@ def a_record(
     feature: Optional[int] = None,
     security: bool = False,
 ) -> IntakeRecord:
-    """A stored record, public or a private security report."""
+    """Build a stored record, public or a private security report.
+
+    Args:
+        submission_id (str): The id of the submission.
+        kind (RequestKind): The kind of the request.
+        company (str): The company of the reporter.
+        feature (Optional[int]): The number of the feature issue, or ``None``.
+        security (bool): Whether the record is a private security report.
+
+    Returns:
+        IntakeRecord: The record, already filed.
+    """
     text = SECURITY_TEXT if security else "The total is wrong."
     request = BugOrFeatureRequest(company=CompanyId(value=company), reporter="Ada", kind=kind, text=text)
     submission = IntakeSubmission(submission_id=RecordId(value=submission_id), request=request, security=security)
@@ -117,26 +167,69 @@ def a_record(
 
 
 def posts_to(server: StandInServer, path: str) -> List[StandInCall]:
-    """The POST requests the stand-in received on one path."""
+    """Select the POST requests the stand-in received on one path.
+
+    Args:
+        server (StandInServer): The stand-in server.
+        path (str): The path of the requests.
+
+    Returns:
+        List[StandInCall]: The matching requests.
+    """
     return [request for request in server.requests if request.method == "POST" and request.path == path]
 
 
 def json_of(request: StandInCall) -> Dict[str, JsonValue]:
-    """The JSON body of one request."""
+    """Read the JSON body of one request.
+
+    Args:
+        request (StandInCall): The request received.
+
+    Returns:
+        Dict[str, JsonValue]: The decoded body.
+    """
     body: Dict[str, JsonValue] = loads(request.body)
     return body
 
 
 def labels_of(request: StandInCall) -> List[str]:
-    """The labels sent with one issue."""
+    """Read the labels sent with one issue.
+
+    Args:
+        request (StandInCall): The request that created the issue.
+
+    Returns:
+        List[str]: The labels.
+    """
     labels = json_of(request)["labels"]
     assert isinstance(labels, list)
     return [str(label) for label in labels]
 
 
 def text_sent(server: StandInServer) -> str:
-    """Every title and body sent to GitHub, as one text."""
+    """Join every title and body sent to GitHub as one text.
+
+    Args:
+        server (StandInServer): The stand-in server.
+
+    Returns:
+        str: The texts of the issue and advisory requests, one per line.
+    """
     sent: List[str] = []
     for request in posts_to(server, ISSUES_PATH) + posts_to(server, ADVISORIES_PATH):
         sent.extend(str(value) for value in json_of(request).values() if not isinstance(value, list))
     return "\n".join(sent)
+
+
+async def store(requests: RequestRepository, record: IntakeRecord) -> IntakeRecord:
+    """Create a record, then record its progress, as the service does step by step.
+
+    Args:
+        requests (RequestRepository): The repository of the requests.
+        record (IntakeRecord): The record to store.
+
+    Returns:
+        IntakeRecord: The record as updated.
+    """
+    await requests.create(record)
+    return await requests.update(record.submission.submission_id, record)

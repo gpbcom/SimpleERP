@@ -16,6 +16,8 @@ package = false
 erp-config = { workspace = true }
 erp-lifecycle = { workspace = true }
 erp-logging = { workspace = true }
+devops = { workspace = true }
+erp-testing = { workspace = true }
 
 [tool.uv.workspace]
 members = ["backend/models", "backend/shared/*", "backend/*", "plugins/*", "sdk"]
@@ -23,6 +25,8 @@ exclude = ["backend/shared"]
 
 [dependency-groups]
 dev = [
+    "devops",
+    "erp-testing",
     "mypy>=1.18.0",
     "pydantic>=2.9",
     "pytest>=8.4.0",

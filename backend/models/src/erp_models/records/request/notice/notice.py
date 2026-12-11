@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import ClassVar, Optional
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.records.request.enums import RequestState
 from erp_models.records.request.notice.enums import NoticeChannel, NoticeKind
@@ -28,7 +29,7 @@ from erp_models.records.request.notice.exceptions import (
 from erp_models.records.request.status import RequestStatus
 
 
-class RequestNotice(BaseModel):
+class RequestNotice(FrozenErpModel):
     """One notice to one recipient on one channel (BR-F25-09).
 
     Attributes:

@@ -14,8 +14,8 @@ class SEDevOpsConfigInvalidRequestStatus(SEInvalidDevOpsConfigException):
     """Exception raised when an invalid ``request_status`` is provided."""
 
 
-class SEDevOpsConfigInvalidStore(SEInvalidDevOpsConfigException):
-    """Exception raised when an invalid ``store`` is provided."""
+class SEDevOpsConfigInvalidDatabase(SEInvalidDevOpsConfigException):
+    """Exception raised when an invalid ``database`` is provided."""
 
 
 class SEDevOpsConfigInvalidTriageTargets(SEInvalidDevOpsConfigException):

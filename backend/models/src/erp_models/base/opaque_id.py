@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 # Standard library imports
-from typing import ClassVar, Type, Union
+from typing import ClassVar, Optional, Type, Union
 
 # Third-party imports
 from pydantic import BaseModel, Field, GetCoreSchemaHandler, GetJsonSchemaHandler, JsonValue, field_validator
@@ -18,6 +18,7 @@ class OpaqueId(FrozenErpModel):
 
     Attributes:
         INVALID_VALUE (Type[Exception]): The exception raised for an invalid ``value``.
+        VALUE_MAX (Optional[int]): The longest ``value``, or ``None`` for no bound.
         value (str): The identifier, stripped of surrounding spaces.
 
     Notes:
@@ -27,6 +28,7 @@ class OpaqueId(FrozenErpModel):
     """
 
     INVALID_VALUE: ClassVar[Type[Exception]] = SEOpaqueIdInvalidValue
+    VALUE_MAX: ClassVar[Optional[int]] = None
 
     value: str = Field(description="The identifier, a non-empty text.")
 
@@ -41,7 +43,7 @@ class OpaqueId(FrozenErpModel):
             JsonValue: The text, stripped.
 
         Raises:
-            Exception: ``INVALID_VALUE`` when it is not a text, or is empty.
+            Exception: ``INVALID_VALUE`` when it is not a text, is empty, or is longer than ``VALUE_MAX``.
         """
         if not isinstance(value, str):
             raise cls.INVALID_VALUE(
@@ -53,6 +55,11 @@ class OpaqueId(FrozenErpModel):
             raise cls.INVALID_VALUE(
                 f"Invalid value: {value!r}. "  # noqa: E501
                 "Must be a non-empty text."
+            )
+        if cls.VALUE_MAX is not None and len(stripped) > cls.VALUE_MAX:
+            raise cls.INVALID_VALUE(
+                f"Invalid value: {len(stripped)} characters. "  # noqa: E501
+                f"Must be at most {cls.VALUE_MAX} characters."
             )
         return stripped
 

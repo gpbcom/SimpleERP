@@ -10,6 +10,7 @@ from pydantic import JsonValue
 
 # First-party imports
 from erp_devops.service.bases.user_issue import UserIssueService
+from erp_devops.storage.bases.database import Database
 from erp_devops.storage.exceptions import SEGithubError
 from erp_devops.storage.github.user.ticket.ticket import UserTicketRepository
 from erp_devops.storage.request.request import RequestRepository
@@ -19,7 +20,6 @@ from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.paging.list_page import ListPage
 from erp_models.records.github.issue.enums import UserLabel, UserTicketLabel
 from erp_models.records.request.enums import RequestKind
-from erp_models.records.request.intake.query import IntakeRecordQuery
 from erp_models.records.request.triage.enums import TriageState
 from erp_models.schema.requests.github.issue.filter import IssueFilter
 from erp_models.schema.requests.github.read.enums import ReadView, TicketState, TriageSeverity
@@ -65,6 +65,7 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         self,
         intake: IntakeConfig,
         github: GithubAppConfig,
+        database: Database,
         user_tickets: Optional[UserTicketRepository] = None,
         requests: Optional[RequestRepository] = None,
         logger: Optional[Logger] = None,
@@ -74,13 +75,14 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         Args:
             intake (IntakeConfig): The intake configuration, which holds the records and the secrets folders.
             github (GithubAppConfig): How to reach GitHub.
+            database (Database): The open database the filings of the issues are read from.
             user_tickets (Optional[UserTicketRepository]): Reads the issues.
             requests (Optional[RequestRepository]): Where the intake keeps its records.
             logger (Optional[Logger]): Logger instance.
         """
         self.logger = logger if logger else getLogger(__name__)
         self.user_tickets = user_tickets if user_tickets else UserTicketRepository(github, Path(intake.secrets_dir))
-        self.requests = requests if requests else RequestRepository(Path(intake.records_dir))
+        self.requests = requests if requests else RequestRepository(database)
 
     ############################
     # Internal Helpers Methods #
@@ -225,17 +227,16 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         if component is None:
             self.logger.debug("The issue read is no USER ticket.")
             return None
-        filed = [record for record in await self._public_records() if record.ticket_number == key]
-        features = [record.feature_number for record in filed if record.feature_number is not None]
-        if not features:
+        filings = await self.requests.list_ticket_filings([key])
+        if not filings or filings[0].feature is None:
             self.logger.debug("No intake record gave the ticket a feature.")
             return None
         detail = UserTicketDetail(
             issue=key,
             component_label=component,
-            reporters=len(filed),
+            reporters=filings[0].reporters,
             state=self._state(issue.labels),
-            feature=self._feature(features[0], key),
+            feature=self._feature(filings[0].feature, key),
             triage=self._triage(issue.labels),
         )
         self.logger.info("Read one USER ticket.")
@@ -252,20 +253,19 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
             SERequestIntakeRecordUnreadableError: When a stored record cannot be read.
         """
         self.logger.info("Start building the draft of the next USER ticket.")
-        for record in await self.requests.list(IntakeRecordQuery()):
-            if record.filed or record.submission.security:
-                continue
-            request = record.submission.request
-            component = self._kind_label(request.kind)
-            self.logger.info("Built the draft of the next waiting request.")
-            return TicketDraft(
-                reference=record.submission.submission_id,
-                component_label=component,
-                labels=[component.value, UserLabel.NEEDS_MAINTAINER_APPROVAL.value],
-                reporter=request.reporter,
-            )
-        self.logger.debug("No public request waits to be filed.")
-        return None
+        record = await self.requests.read_waiting()
+        if record is None:
+            self.logger.debug("No public request waits to be filed.")
+            return None
+        request = record.submission.request
+        component = self._kind_label(request.kind)
+        self.logger.info("Built the draft of the next waiting request.")
+        return TicketDraft(
+            reference=record.submission.submission_id,
+            component_label=component,
+            labels=[component.value, UserLabel.NEEDS_MAINTAINER_APPROVAL.value],
+            reporter=request.reporter,
+        )
 
     async def update(self, key: int, change: NoPayload) -> UserTicketDetail:
         """Refuse: a USER ticket is changed on GitHub.
@@ -315,12 +315,11 @@ class UserTicketService(UserIssueService[UserTicketDetail, int, NoPayload, NoPay
         chosen = self._view_of(query.view)
         self._check_limit(query.limit)
         offset = self._offset_of(query.cursor)
-        reporters: Dict[int, int] = {}
-        for record in await self._public_records():
-            if record.ticket_number is not None:
-                reporters[record.ticket_number] = reporters.get(record.ticket_number, 0) + 1
+        issues = await self._issues([component.value for component in UserTicketLabel])
+        filings = await self.requests.list_ticket_filings([issue.number for issue in issues])
+        reporters: Dict[int, int] = {filing.ticket: filing.reporters for filing in filings if filing.ticket is not None}
         pairs: List[Tuple[Dict[str, JsonValue], str]] = []
-        for issue in await self._issues([component.value for component in UserTicketLabel]):
+        for issue in issues:
             component = self._component(issue.labels)
             state = self._state(issue.labels)
             if component is None or (chosen is ReadView.NEEDS_ATTENTION and state is not TicketState.OPEN):

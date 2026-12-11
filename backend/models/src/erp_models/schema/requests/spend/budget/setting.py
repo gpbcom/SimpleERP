@@ -4,13 +4,14 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.schema.requests.spend.budget.exceptions import SEBudgetSettingInvalidAmountEur
 
 
-class BudgetSetting(BaseModel):
+class BudgetSetting(FrozenErpModel):
     """The body of the request to set the monthly budget.
 
     Attributes:

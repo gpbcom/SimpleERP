@@ -1,13 +1,17 @@
 from __future__ import annotations
 
-from erp_devops.storage.bases.exceptions.json_lines_file_errors import (
-    SEJsonLinesFileError,
-    SEJsonLinesFileUnreadableError,
-    SEJsonLinesFileUnwritableError,
+from erp_devops.storage.bases.exceptions.database_errors import (
+    SEDatabaseError,
+    SEDatabaseMigrationError,
+    SEDatabaseNotAnsweringError,
+    SEDatabaseNotOpenError,
+    SEDatabaseRefusedError,
 )
 
 __all__ = [
-    "SEJsonLinesFileError",
-    "SEJsonLinesFileUnreadableError",
-    "SEJsonLinesFileUnwritableError",
+    "SEDatabaseError",
+    "SEDatabaseMigrationError",
+    "SEDatabaseNotAnsweringError",
+    "SEDatabaseNotOpenError",
+    "SEDatabaseRefusedError",
 ]

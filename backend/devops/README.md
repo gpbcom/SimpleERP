@@ -35,6 +35,9 @@
 > ([roadmap](../../docs/specs/00-vision/roadmap/phases/02-p1-devops-agents.md)). The bug job that reproduces a bug on a
 > copy comes with T1.21, the sources of hosted companies come later, and the country-specific lists with T11. The
 > workflow step that sends the records comes with T1.04 and T1.23. The platform's cost management comes with P3.
+>
+> The records are in the `devops` PostgreSQL database, and the migrations that create its tables run at startup
+> (T1.53, [D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)). See [Database](#database).
 
 ## 📑 Table of contents
 
@@ -80,9 +83,11 @@ Every HTTP request carries an `X-Request-ID`, and each line the service logs for
 request can be followed from its first line to its last in `logs/devops.jsonl`. The steps are in
 [Request context and logs](#request-context-and-logs), under How it works.
 
-**Database packages ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).**
-[`pyproject.toml`](pyproject.toml) names `sqlalchemy[asyncio]`, `alembic` and `psycopg[binary]`, added for T1.53. No
-module of `src/` imports them yet: the records are still written to the `.jsonl` files of the configuration.
+**Data in PostgreSQL ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md)).**
+Every record of the service is in one PostgreSQL database, `devops`, reached through SQLAlchemy with the `psycopg`
+driver ([`pyproject.toml`](pyproject.toml)). Nothing is kept in a file: the database gives the records their
+transactions, their indexes and their constraints, so that the service can run more than one copy. The schema is
+described in the [Database](#database) section, and it is checked by the tests of the repositories.
 
 It is staged in this repository under `backend/devops` because the ticket graph names it there. Its code is the closed
 hosted service of [D388](../../docs/specs/06-decisions/vision/d388-hosted-edition-open-core.md), and it belongs in a
@@ -308,7 +313,7 @@ ticket draft and the logs do.
 
 The bases are devops's own, and are not the `erp_entities` library of [`backend/shared/`](../shared/README.md):
 
-- [`EntityOperations`](src/erp_devops/utils/entities/entity_operations.py) is their abstract parent: it declares `create`,
+- [`EntityOperations`](src/erp_devops/utils/entities/operations.py) is their abstract parent: it declares `create`,
   `update`, `delete` and `list` and the single `_unsupported()` helper that every unsupported operation raises, so that
   the classes of the layer that share a public name share a base class (D576);
 - [`BaseService`](src/erp_devops/service/bases/base.py) and [`BaseRepository`](src/erp_devops/storage/bases/base.py)
@@ -431,7 +436,7 @@ flowchart TD
 
 ### Agent runs, rights and audit
 
-The agent layer keeps three append-only files, one JSON line per record: the runs, the rights and the audit trail. Its
+The agent layer keeps three append-only tables of the `devops` schema: the runs, the rights and the audit trail. Its
 services are the `DevOpsAgentService`, which records the runs and decides their reads and rights, and the
 `AuditService`. Both audit through the [`AuditingService`](src/erp_devops/service/bases/auditing.py) base, and their
 repositories are on `BaseRepository`. The application factory stores them on `app.state`, and their routers are mounted
@@ -447,20 +452,19 @@ flowchart LR
     AZ --> AU2["AuditingService: read, allowed or refused"]
     AU1 --> AUR["AuditRepository.create()"]
     AU2 --> AUR
-    AUR --> FILES[("runs, rights and audit .jsonl")]
-    RR --> FILES
+    AUR --> DB[("devops: agent_run, agent_right, audit_entry")]
+    RR --> DB
 ```
 
 1. **Building.** [`AppFactory.build()`](src/erp_devops/api/app.py) builds the
-   [`AuditService`](src/erp_devops/service/platform/audit.py) and the `DevOpsAgentService`, each with the `store` section of the
-   configuration. Each service builds, by default, the repositories it needs on the store's paths, and takes them as
-   optional parameters named after the entity, so that `api` never imports `storage`.
-2. **Files.** Each repository ([`DevOpsAgentRepository`](src/erp_devops/storage/agent/devops_agent.py) and
-   [`AuditRepository`](src/erp_devops/storage/platform/audit.py)) owns one file and subclasses
-   [`JsonLinesRepository`](src/erp_devops/storage/bases/json_lines.py), which holds the path and the single copy of the
-   private helpers that append one line and read every non-empty line back in the order written, in UTF-8, through
-   `asyncio.to_thread`. Nothing is rewritten or deleted. Their errors are the family of
-   [`json_lines_file_errors.py`](src/erp_devops/storage/bases/exceptions/json_lines_file_errors.py).
+   [`AuditService`](src/erp_devops/service/platform/audit.py) and the `DevOpsAgentService` on the database that the
+   [`DatabaseJob`](src/erp_devops/service/jobs/database_job.py) opened. Each service takes it as an optional parameter,
+   so that `api` never imports `storage`.
+2. **Tables.** Each repository ([`DevOpsAgentRepository`](src/erp_devops/storage/agent/devops_agent.py) and
+   [`AuditRepository`](src/erp_devops/storage/platform/audit.py)) reads and writes its tables through the pooled
+   connection of the service user, in one transaction per operation. The service user may add and read the runs and the
+   audit trail, and it has no right to change or delete a row of the audit trail, as [D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md) and the [Database](#database) section set out.
+   Their tables are described in the [Database](#database) section.
 3. **Record a run.** `POST /v1/agent-runs` takes an `AgentRun` and answers `201 Created`. `DevOpsAgentService.create()`
    refuses a second record of the same run identifier, stores the run, then writes one audit entry for the run, then one
    per read and per write, in that order, and counts the refused ones.
@@ -478,8 +482,8 @@ flowchart LR
 
 ### Masked copies
 
-A run gets its copy in six steps, then reads it through five tools. The copy is built from the company's source file,
-never written to, and the agent reaches it only through the MCP server of this service. The code of the copies is in
+A run gets its copy in six steps, then reads it through five tools. The copy is built from the company's source in the
+`source` schema, which the service only reads, and the agent reaches the copy only through the MCP server of this service. The code of the copies is in
 [`service/copy/`](src/erp_devops/service/copy/), [`service/jobs/`](src/erp_devops/service/jobs/),
 [`service/copy/`](src/erp_devops/service/copy/), [`service/platform/utils/`](src/erp_devops/service/platform/utils/),
 [`storage/copy/`](src/erp_devops/storage/copy/) and
@@ -495,7 +499,7 @@ flowchart LR
     Job --> Guard{"HealthDataGuard"}
     Guard -->|"health sector, not certified"| Held["Record held-for-person"]
     Guard -->|"allowed"| Masker["Masker.mask"]
-    Masker --> Copies["CopyRepository.create<br/>one file per run"]
+    Masker --> Copies["CopyRepository.create<br/>one row per run"]
     Agent -->|"GET /v1/copies/{run_id}/mcp-config"| Config["McpConfig"]
     Agent -->|"MCP tools at /mcp"| Server["CopyMcpServer"]
     Server --> Read["CopyService: read"]
@@ -507,8 +511,8 @@ flowchart LR
    refresh model inside the endpoint, so an invalid body is a `422` and never a `500`. [`CopyService`](src/erp_devops/service/copy/copy.py)
    then builds a [`CopyRefreshJobFactory`](src/erp_devops/service/factories/copy_refresh_job.py) for it.
 2. **The profile and the health-data check.** The job reads the company's profile from the
-   [`CompanySourceRepository`](src/erp_devops/storage/copy/company_source.py), which reads one JSON file per company
-   from `source_dir`. [`HealthDataGuard.allows`](src/erp_devops/service/platform/utils/guard.py) refuses a company
+   [`CompanySourceRepository`](src/erp_devops/storage/copy/company_source.py), which reads one JSON document per company
+   from the `source.company_source` table, and never writes to it. [`HealthDataGuard.allows`](src/erp_devops/service/platform/utils/guard.py) refuses a company
    whose sectors are unknown, and a company with a health sector while the path is not certified (`hds_certified_path`). A
    refused company gets a `held-for-person` record, and its snapshot is never read
    ([`CopyRefreshJob`](src/erp_devops/service/jobs/copy_refresh_job.py)). Before any of this, the job reads the run's existing
@@ -539,25 +543,25 @@ is an `AsyncRunnable`, created by a `RunnableFactory`, and the application's lif
 
 ### Costs, budgets and quality
 
-The costs, the budgets and the quality figures all read the run records of the runs file of the [`store`](conf/app.yaml).
-The budget versions and the notices are kept beside it, and every amount is a `Decimal`, never a float.
+The costs, the budgets and the quality figures all read the run records of the `devops.agent_run` table. The budget
+versions and the notices are kept in their own tables of the `devops` schema, and every amount is a `Decimal`, never a
+float.
 
 ```mermaid
 flowchart LR
-    RUNS[("agent_runs.jsonl")] --> CS["CostService: run cost, request costs, page"]
+    RUNS[("devops.agent_run")] --> CS["CostService: run cost, request costs, page"]
     CS --> BS["BudgetService.status(): spend, share, state"]
     POSTRUN["POST /v1/agent-runs"] --> EV["BudgetService.evaluate(): notices, once each"]
     BS --> EV
-    EV --> NOT[("budget_notices.jsonl")]
-    PUT["PUT /v1/requests/{id}/budget"] --> VER[("budgets.jsonl, a new version")]
+    EV --> NOT[("devops.budget_notice")]
+    PUT["PUT /v1/requests/{id}/budget"] --> VER[("devops.request_budget_history, a new version")]
     VER --> BS
     ADM["GET /v1/requests/{id}/run-admission"] --> AS["BudgetService.admit(): allowed or stopped"]
     AS --> BS
     RUNS --> QS["QualityService: evaluation cases, figures"]
 ```
 
-1. **Building.** The services are built, from the `store` and the `budgets` and `quality` sections, over the repositories on
-   the runs file's folder: the
+1. **Building.** The services are built, from the `budgets` and `quality` sections, over the database: the
    [`CostService`](src/erp_devops/service/spend/cost.py), the [`BudgetService`](src/erp_devops/service/spend/budget.py) and
    the [`QualityService`](src/erp_devops/service/agent/quality.py). The application factory stores them on `app.state`, so
    the `api` layer never imports storage.
@@ -672,7 +676,7 @@ already alerted is not alerted again. A failed pass logs a warning, and the next
 sequenceDiagram
   participant J as Deadline alert job
   participant S as VulnerabilityCaseService
-  participant R as Case and notice files
+  participant R as Case and notice tables
   loop every alert_interval_s
     J->>S: alert_deadlines()
     S->>R: read the cases and the notices
@@ -681,7 +685,7 @@ sequenceDiagram
   end
 ```
 
-The notices are written to a file, and nothing sends them yet.
+The notices are rows of the `devops` schema, and nothing sends them yet.
 
 #### GitHub advisory
 
@@ -776,16 +780,16 @@ flowchart LR
    refused header is never logged.
 2. **Company, feature and endpoint.** The same middleware reads the `X-SimpleERP-Company` header, and finds the
    route of the request to name its feature (its first tag) and its endpoint.
-   [`LogContext`](src/erp_devops/utils/log_context/log_context.py) binds the four tags to the task that answers, in a
+   [`LogContext`](src/erp_devops/utils/log_context/context.py) binds the four tags to the task that answers, in a
    `ContextVar`, so two requests running at once never see each other's tags.
 3. **The answer.** The application receives a copy of the request whose only `X-Request-ID` is the bound
    identifier, and the response carries the same header. The tool runner of the assistant
    ([`tool_runner.py`](src/erp_devops/api/tool_runner/tool_runner.py)) sends the bound identifier in the
    `X-Request-ID` header of each call it makes in-process, so the lines of a tool call share the request of the
    chat turn that asked for it.
-4. **Every line.** [`LogContextFilter`](src/erp_devops/utils/log_context/log_context_filter.py) puts `service`,
+4. **Every line.** [`LogContextFilter`](src/erp_devops/utils/log_context/filter.py) puts `service`,
    `company`, `request`, `feature` and `endpoint` on each record, and
-   [`JsonLinesFormatter`](src/erp_devops/utils/json_lines_formatter/json_lines_formatter.py) writes the time, the level,
+   [`JsonLinesFormatter`](src/erp_devops/utils/json_lines_formatter/formatter.py) writes the time, the level,
    the logger, the message, those five fields and any exception, as one JSON line.
 5. **The files.** [`conf/logger.yaml`](conf/logger.yaml) writes the JSON lines to `logs/devops.jsonl`, beside the
    coloured console and `logs/devops.log`. Both files rotate at 5 MB and keep five backups.
@@ -797,6 +801,51 @@ flowchart LR
    ```
 
    A line outside a request has `-` in its `company`, `request`, `feature` and `endpoint` fields.
+
+### Database
+
+Every record of the service is in one PostgreSQL database, `devops`, and nothing is kept in a file: the database gives
+the records their transactions, their constraints and their indexes ([D593](../../docs/specs/06-decisions/technical/d593-data-in-postgresql-never-in-files.md),
+on [D409](../../docs/specs/06-decisions/technical/d409-storage-choices.md)). The tables are described in
+[the DevOps database](../../docs/specs/03-technical/data-model/devops-database.md) page, which the code is checked against
+([D596](../../docs/specs/06-decisions/technical/d596-one-data-model-enforced-by-the-repositories.md)).
+
+The database has two schemas and three users:
+
+| Schema | Holds | Service user (`devops-service`) | Loader user (`devops-loader`) |
+| --- | --- | --- | --- |
+| `devops` | What the service writes: the requests, the tickets, the runs, the budgets, the copies and the audit trail | The rights given with each table, from read to delete | None |
+| `source` | The data of the hosted companies, from which the masked copies are made | Read | Read, add, change and delete |
+
+The owner (`devops-owner`) creates the schemas and the tables, runs the migrations and deletes what a retention ends, and
+no other code uses it. The history and audit tables give the service no right to change a row.
+
+```mermaid
+flowchart LR
+    Start["uvicorn starts AppFactory.create()"] --> Job["DatabaseJob.initialize()"]
+    Job -->|"owner connection"| Mig["Migrator: alembic revisions, one transaction"]
+    Mig --> Own[("devops and source schemas, 31 tables")]
+    Job -->|"then, once the owner's connection is closed"| Pool["Database: pooled connection of devops-service"]
+    Pool --> Services["services and repositories of the request"]
+    Services --> Own
+```
+
+1. **Configuration.** The `database` section of [`conf/app.yaml`](conf/app.yaml) holds the host, the port, the name, the
+   three user names, the names of the password entries of the secret store and the pool. The deployment overrides them
+   with the `ERP__DATABASE__<FIELD>` environment variables, as the Compose profile does (see [Configuration](#configuration)).
+2. **Migrations at startup.** [`DatabaseJob`](src/erp_devops/service/jobs/database_job.py) is the first job of the
+   [lifespan](src/erp_devops/api/lifespan.py). It connects as the owner, reads the owner's password from the secret store,
+   and runs the revisions of [`storage/migrations/`](src/erp_devops/storage/migrations/) through
+   [`Migrator`](src/erp_devops/storage/migrations/migrator.py), with Alembic run from the code: there is no `env.py` and
+   no command line. The revisions create the two schemas, the tables, their indexes and the rights of the two users.
+   An advisory lock lets one migration run at a time, and the migrations commit together, once they all apply.
+3. **The service pool.** Once the owner's connection is closed, the job opens the pool of the service user
+   ([`Database`](src/erp_devops/storage/bases/database.py)), which reads the service password without its line break and
+   keeps it in no field. The open transaction of each task is kept in a `ContextVar`, so two tasks never share a
+   connection. A connection that cannot be reached or does not answer raises
+   [`SEDatabaseNotAnsweringError`](src/erp_devops/storage/bases/exceptions/database_errors.py), and a refused statement
+   raises `SEDatabaseRefusedError`, both logged before they are raised.
+4. **Testing.** The tests start their own PostgreSQL, as described in [Testing](#testing).
 
 ### Lifecycle
 
@@ -930,7 +979,7 @@ python3 .claude/scripts/docs/readmes.py graph --folder backend/devops
 devops/
 ├── Dockerfile                        # Multi-stage image of the service, built from the repository root
 ├── pyproject.toml                    # The uv package, with the third-party dependencies and erp-models
-├── conf/                             # app.yaml (the intake, github, triage_targets, store, copies, budgets, quality and request_status sections), logger.yaml
+├── conf/                             # app.yaml (the database, intake, github, triage_targets, copies, budgets, quality, request_status and vulnerability_cases sections), logger.yaml
 │   └── catalogs/                     # assistant-tools, error-codes, masking, request-notices, sanitiser-patterns and security-terms
 ├── src/erp_devops/
 │   ├── api/                          # The FastAPI application: routers, dependencies and handlers, no business rule
@@ -960,13 +1009,15 @@ devops/
 │   │   ├── exceptions/               # read_errors.py: the read errors shared by the services
 │   │   ├── factories/                # RunnableFactory (abstract) and CopyRefreshJobFactory (concrete)
 │   │   ├── github/user/              # UserFeatureService and UserTicketService, with the ticket in ticket/
-│   │   ├── jobs/                     # CopyRefreshJob: the company-bound refresh of a copy
+│   │   ├── jobs/                     # CopyRefreshJob: the company-bound refresh of a copy; DatabaseJob: the migrations, then the pool; the deadline alert job
 │   │   ├── platform/                 # AuditService, ConfigurationService, HealthService and LogService, with their exceptions/; utils/guard.py: HealthDataGuard, which refuses the copy of a health-data company that is not certified
 │   │   ├── request/                  # RequestService, with its triage and its intake and screenshot errors, RequestStatusService and RequestVoteService
 │   │   ├── runnables/                # Runnable, AsyncRunnable and BaseRunnable: initialize, run, close
 │   │   └── spend/                    # BudgetService and CostService, with their exceptions/
 │   ├── storage/                      # Reading and writing data, one folder per domain, each with its SE errors in exceptions/
-│   │   ├── bases/                    # BaseRepository and JsonLinesRepository, the bases of the repositories
+│   │   ├── bases/                    # BaseRepository, SqlRepository and Database: the bases of the repositories and the pooled PostgreSQL connection
+│   │   ├── migrations/               # Migrator and versions/, the Alembic revisions that create the devops schema at startup
+│   │   ├── tables/                   # The SQLAlchemy tables of the devops and source schemas, one folder per domain
 │   │   ├── agent/                    # DevOpsAgentRepository: one record per run, and the rights
 │   │   ├── copy/                     # CopyRepository and CompanySourceRepository: the masked copies and the source of each company
 │   │   ├── exceptions/               # github_errors.py and secret_errors.py: the families several entities share
@@ -978,7 +1029,7 @@ devops/
 │       ├── clock/                    # clock.py: Clock, the given clock or the system time in UTC
 │       ├── json_lines_formatter/     # JsonLinesFormatter: one record as one JSON line of logs/devops.jsonl
 │       ├── log_context/              # LogContext and LogContextFilter: the tags of the request being answered
-│       └── entities/                 # entity_operations.py: create, update, delete, list and _unsupported()
+│       └── entities/                 # operations.py: create, update, delete, list and _unsupported()
 └── tests/                            # Mirrors src/erp_devops/, and boundary/ checks the open-core boundary
 ```
 
@@ -1068,19 +1119,37 @@ The image is built from the repository root, as every service's is:
 docker build -f backend/devops/Dockerfile -t simpleerp-devops .
 ```
 
+The service runs with its database in the one Compose file, [`infra/compose/compose.yaml`](../../infra/compose/compose.yaml),
+under the `devops` profile. The profile starts `devops-database`, a PostgreSQL 18 container with its three users created
+by [`create-users.sh`](../../infra/helm/charts/devops/files/create-users.sh), and then `devops`, which waits for the database
+to be healthy, runs the migrations and serves the API on the loopback address. The password files are created first, as
+[`infra/compose/README.md`](../../infra/compose/README.md) says:
+
+```bash
+ERP_IMAGE_TAG=<commit sha> docker compose -f infra/compose/compose.yaml --profile devops up -d --wait
+curl http://127.0.0.1:8002/v1/health
+```
+
 ## 🔧 Configuration
 
-[`conf/app.yaml`](conf/app.yaml) writes out the `intake` section (the settings of the intake), the `github` section (the
+[`conf/app.yaml`](conf/app.yaml) writes out the `database` section (the PostgreSQL connection), the `intake` section (the settings of the intake), the `github` section (the
 GitHub App's connection) and the `triage_targets` section (the target times of each severity), with every default written
 out. The host and the port are uvicorn's options, never the service's. The settings are modelled in `erp_models`: the
 intake's health sectors and the HDS certification of the model path, and the GitHub App's connection. Logging is set in
 [`conf/logger.yaml`](conf/logger.yaml): a coloured console and a coloured rotating file in `logs/`. Secrets, such as the
-GitHub App key, come from a secret store and never from this file.
+GitHub App key and the database passwords, come from a secret store and never from this file.
+
+The `database` section holds `host` (`localhost`), `port` (`5432`), `name` (`devops`), the three user names `owner_user`
+(`devops-owner`), `service_user` (`devops-service`) and `loader_user` (`devops-loader`), the keys of the two password
+entries `owner_password_key` and `service_password_key` (`database/owner-password` and `database/service-password`), and
+the pool: `pool_size` (`10`), `pool_timeout_s` (`10`) and `connect_timeout_s` (`10`). Each field is overridden by an
+environment variable `ERP__DATABASE__<FIELD>`, in upper case, as `ERP__DATABASE__HOST` and `ERP__DATABASE__SERVICE_USER`
+set by the Compose profile. The password entries are never values: a key names a file of the secret store, read at the
+start.
 
 The `request_status` section sets the vote threshold (`vote_threshold`, 25 by default), the `studied_label` that marks a
-request studied, and the four files the statuses, notices, webhooks and votes are kept in. `notice_catalog_path` points
-at [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml), whose texts are the plain words of the
-notices and whose `ai_disclosure` is the sentence that says an AI wrote them.
+request studied, and `notice_catalog_path`, which points at [`conf/catalogs/request-notices.yaml`](conf/catalogs/request-notices.yaml), whose texts are the plain words of the
+notices and whose `ai_disclosure` is the sentence that says an AI wrote them. The statuses, the notices, the webhooks and the votes are rows of the `devops` schema, not files.
 
 **Logging.** The service logs to the coloured console, to `logs/devops.log` and, as one JSON line per record, to
 `logs/devops.jsonl`. The two files rotate at 5 MB and keep five backups each. The root level is `DEBUG`, so every level is written by default, and `asyncio` is kept at `WARNING`. The levels
@@ -1088,7 +1157,7 @@ mean:
 
 | Level | What it holds |
 | --- | --- |
-| `DEBUG` | Decisions and small steps, such as a file read or a route chosen |
+| `DEBUG` | Decisions and small steps, such as a query sent or a route chosen |
 | `INFO` | What was actually done: each entry point starts with a `Start` line, each case leaves one line, and the start and the stop of the service are logged |
 | `WARNING` | A degraded result the service recovers from, such as a budget notice stored and logged |
 | `ERROR` | A failure, written just before it is raised |
@@ -1121,24 +1190,16 @@ The `budgets` section of [`conf/app.yaml`](conf/app.yaml) sets how the budgets w
 The `quality` section of [`conf/app.yaml`](conf/app.yaml) sets `min_runs` (`10` by default), the number of runs below which
 a quality figure is not reliable. It is a whole number of at least 1.
 
-The `vulnerability_cases` section of [`conf/app.yaml`](conf/app.yaml) holds the vulnerability case's settings:
+The `vulnerability_cases` section of [`conf/app.yaml`](conf/app.yaml) holds the vulnerability case's settings. Each version
+of a case and each notice to the reporter is a row of the `devops` schema:
 
-- `cases_path` (`data/vulnerability-cases.jsonl`), where each version of a case is appended;
-- `notices_path` (`data/vulnerability-notices.jsonl`), where the deadline alerts and the notices to the reporter are
-  appended;
 - `disclosure_delay_days` (`90`), the days from the confirmation to the disclosure deadline;
 - `alert_before_h` (`12`), the hours before a due time at which its alert starts;
 - `alert_interval_s` (`300`), the seconds between two passes of the deadline alert job.
 
-The `store` section of [`conf/app.yaml`](conf/app.yaml) gives the three files of the agent layer: `runs_path` (the agent
-runs, `data/agent_runs.jsonl`), `rights_path` (the rights of the agents, `data/agent_rights.jsonl`) and `audit_path` (the
-audit trail, `data/audit.jsonl`). Its paths must be non-empty and all distinct.
+The `copies` section of [`conf/app.yaml`](conf/app.yaml) gives the rules of the masked copies. A company's source is read
+from the `source.company_source` table, and each run's copy and every read of it are rows of the `devops` schema:
 
-The `copies` section of [`conf/app.yaml`](conf/app.yaml) gives the folders and the rules of the masked copies:
-
-- `source_dir` (`data/sources`), where each company's source is one JSON file, `<company_id>.json`, read and never written;
-- `copies_dir` (`data/copies`), where each run's copy is saved;
-- `audit_path` (`data/audit/copy_reads.jsonl`), where every read of a copy is appended;
 - `masking_catalog_path` (`conf/catalogs/masking.yaml`), the masking rules;
 - `health_data_sectors` (`SC09` by default), the sector codes that hold health data, and `hds_certified_path` (`false`),
   whether the path that makes the copy is certified for health data hosting. With `false`, a company in a health sector is
@@ -1169,6 +1230,14 @@ uv run mypy backend/devops/src
 
 The boundary test of [`tests/boundary/`](tests/boundary/) needs the open-source SimpleERP sources, given by
 `ERP_AGPL_SOURCES`, or run from inside the repository.
+
+**The tests start their own PostgreSQL.** The tests of the repositories need a real database, not a mock
+([`tests/support/postgres/`](tests/support/postgres/)). [`PostgresServer`](tests/support/postgres/postgres_server.py)
+starts a throw-away container of the PostgreSQL image that the Compose file pins, with Docker, on a published port of the
+loopback address, with its data in memory. It creates the three users with generated passwords and migrates one template
+database with the same [`Migrator`](src/erp_devops/storage/migrations/migrator.py) as the service. Each test then copies
+that template into a database of its own, so that tests do not share rows, and the container stops when the run ends.
+Docker must therefore be running on the machine that runs the tests.
 
 ## 📖 Related documentation
 

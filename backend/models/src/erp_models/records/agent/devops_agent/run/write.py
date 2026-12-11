@@ -5,9 +5,10 @@ import re
 from typing import ClassVar
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.agent.devops_agent.run.enums import WriteKind
 from erp_models.records.agent.devops_agent.run.exceptions import (
     SEDevOpsAgentWriteInvalidKind,
@@ -15,7 +16,7 @@ from erp_models.records.agent.devops_agent.run.exceptions import (
 )
 
 
-class DevOpsAgentWrite(BaseModel):
+class DevOpsAgentWrite(FrozenErpModel):
     """One write an agent made during a run, kept as a reference (E-F25-10, BR-F25-11, BR-F25-05).
 
     Attributes:

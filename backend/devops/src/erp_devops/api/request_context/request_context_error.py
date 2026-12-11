@@ -10,7 +10,8 @@ from starlette.responses import PlainTextResponse, Response
 
 # First-party imports
 from erp_devops.api.request_context.request_context import RequestContextMiddleware
-from erp_devops.utils.log_context.log_context import LogContext
+from erp_devops.utils.log_context.context import LogContext
+from erp_models.context.log.tags import LogTags
 
 
 class RequestContextErrorHandler:
@@ -51,17 +52,17 @@ class RequestContextErrorHandler:
         Returns:
             Response: The 500 answer, with ``X-Request-ID``.
         """
-        state = request.scope.get(RequestContextMiddleware.STATE_KEY)
-        if state is None:
+        tags: Optional[LogTags] = request.scope.get(RequestContextMiddleware.STATE_KEY)
+        if tags is None:
             self.logger.debug("The failed request holds no request context.")
             return PlainTextResponse(self.DEFAULT_BODY, status_code=500)
-        token = LogContext.enter(*state)
+        token = LogContext.enter(tags)
         try:
             self.logger.debug("Answering an unexpected failure of type %s.", type(error).__name__)
             return PlainTextResponse(
                 self.DEFAULT_BODY,
                 status_code=500,
-                headers={RequestContextMiddleware.REQUEST_HEADER: str(state[1])},
+                headers={RequestContextMiddleware.REQUEST_HEADER: str(tags.request)},
             )
         finally:
             LogContext.leave(token)

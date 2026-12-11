@@ -1,25 +1,32 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from pathlib import Path
 
 from erp_devops.service.request.status import RequestStatusService
-from erp_devops.storage.request.request import RequestRepository
-from erp_models.configuration.request.intake import IntakeConfig
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.records.request.enums import RequestKind, RequestState
-from erp_models.records.request.intake.bug_or_feature_request import BugOrFeatureRequest
-from erp_models.records.request.intake.record import IntakeRecord
 from erp_models.records.request.status import RequestStatus
 from erp_models.schema.requests.request.intake.enums import IntakeRoute
-from erp_models.schema.requests.request.intake.submission import IntakeSubmission
+from tests.support.postgres.ticket_filer import TicketFiler
 
 
 class Decliner:
+    """The filer that reports a feature request of one company, then declines it.
+
+    Attributes:
+        tickets (TicketFiler): The filer of the tickets.
+        statuses (RequestStatusService): The status service that stores the decline.
+        company (str): The company of the reporter.
+        reporter (str): The name of the reporter.
+        title (str): The title of the request.
+        reason (str): The reason of the decline.
+        declined_at (datetime): The base time of the declines.
+    """
+
     def __init__(
         self,
-        intake: IntakeConfig,
+        tickets: TicketFiler,
         statuses: RequestStatusService,
         company: str,
         reporter: str,
@@ -27,7 +34,18 @@ class Decliner:
         reason: str,
         declined_at: datetime,
     ) -> None:
-        self.intake = intake
+        """Keep what the declined requests are made with.
+
+        Args:
+            tickets (TicketFiler): The filer of the tickets.
+            statuses (RequestStatusService): The status service that stores the decline.
+            company (str): The company of the reporter.
+            reporter (str): The name of the reporter.
+            title (str): The title of the request.
+            reason (str): The reason of the decline.
+            declined_at (datetime): The base time of the declines.
+        """
+        self.tickets = tickets
         self.statuses = statuses
         self.company = company
         self.reporter = reporter
@@ -36,14 +54,23 @@ class Decliner:
         self.declined_at = declined_at
 
     async def __call__(self, request: int) -> RequestStatus:
-        submission = IntakeSubmission(
+        """Report one request and decline it, a minute later for each request number.
+
+        Args:
+            request (int): The number of the request.
+
+        Returns:
+            RequestStatus: The ``declined`` status stored.
+        """
+        await self.tickets.file(
+            number=request,
+            company=CompanyId(value=self.company),
+            reporter=self.reporter,
             submission_id=RecordId(value=f"sub-{request}"),
-            request=BugOrFeatureRequest(
-                company=CompanyId(value=self.company), reporter=self.reporter, kind=RequestKind.FEATURE, text=self.title
-            ),
+            route=IntakeRoute.PUBLIC_ISSUE,
+            kind=RequestKind.FEATURE,
+            feature=None,
         )
-        record = IntakeRecord(submission=submission, route=IntakeRoute.PUBLIC_ISSUE, ticket_number=request, filed=True)
-        await RequestRepository(Path(self.intake.records_dir)).create(record)
         change = RequestStatus(
             request=request,
             status=RequestState.DECLINED,

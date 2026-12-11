@@ -5,9 +5,10 @@ from datetime import datetime
 from typing import Optional, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.ids.company_id import CompanyId
 from erp_models.ids.record_id import RecordId
 from erp_models.records.copy.enums import ReadOutcome
@@ -22,7 +23,7 @@ from erp_models.records.copy.exceptions import (
 )
 
 
-class CopyRead(BaseModel):
+class CopyRead(FrozenErpModel):
     """One read of a masked copy by an agent, served or refused, kept as a reference (E-F25-07, BR-F25-04).
 
     Attributes:

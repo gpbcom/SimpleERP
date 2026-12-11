@@ -12,7 +12,6 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 from erp_models.configuration.request.exceptions.intake_config_exceptions import (
     SEIntakeConfigInvalidHdsCertifiedModelPath,
     SEIntakeConfigInvalidHealthSectors,
-    SEIntakeConfigInvalidRecordsDir,
     SEIntakeConfigInvalidRetryBaseWaitMs,
     SEIntakeConfigInvalidSanitiserCatalogPath,
     SEIntakeConfigInvalidSecretsDir,
@@ -28,7 +27,6 @@ class IntakeConfig(BaseModel):
         RETRY_BASE_WAIT_MS_MAX (int): The largest base wait before a retry, in milliseconds.
         SECTOR_PATTERN (str): The form of a sector code, ``SC`` and two digits.
         model_config (ConfigDict): Unknown keys are refused, and defaults are validated.
-        records_dir (Path): The folder the intake records are written to.
         secrets_dir (Path): The folder the secret store entries are read from.
         retry_base_wait_ms (int): The base wait before a retry, in milliseconds.
         health_sectors (List[str]): The sector codes whose reports are handled as health data.
@@ -47,7 +45,6 @@ class IntakeConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid", validate_default=True)
 
-    records_dir: Path = Field(default=Path("data/intake"), description="The folder the intake records are written to.")
     secrets_dir: Path = Field(default=Path("/run/secrets"), description="The folder the secret entries are read from.")
     retry_base_wait_ms: int = Field(default=1000, description="The base wait before a retry, in milliseconds.")
     health_sectors: List[str] = Field(
@@ -62,30 +59,6 @@ class IntakeConfig(BaseModel):
     security_terms_path: Path = Field(
         default=Path("conf/catalogs/security-terms.yaml"), description="The catalogue of the security terms."
     )
-
-    @field_validator("records_dir", mode="before")
-    def validate_records_dir(cls, value: JsonValue) -> JsonValue:
-        """Validate ``records_dir``.
-
-        Args:
-            value (JsonValue): The raw input.
-
-        Returns:
-            JsonValue: The stripped folder, or the default when it is ``None``.
-
-        Raises:
-            SEIntakeConfigInvalidRecordsDir: When it is not a non-empty text.
-        """
-        if value is None:
-            return cls.model_fields["records_dir"].get_default(call_default_factory=True)
-        if isinstance(value, Path):
-            value = str(value)
-        if not isinstance(value, str) or not value.strip():
-            raise SEIntakeConfigInvalidRecordsDir(
-                f"Invalid records_dir: {value!r}. "  # noqa: E501
-                "Must be a non-empty path."
-            )
-        return value.strip()
 
     @field_validator("secrets_dir", mode="before")
     def validate_secrets_dir(cls, value: JsonValue) -> JsonValue:

@@ -139,8 +139,6 @@ async def notices(
         BudgetNoticePage: The items, the page, the size and the total.
     """
     logger.info("Start answering a page of notices.")
-    every = await budgets.budget_repository.list_notices((0, BudgetService.NOTICES_LIMIT))
-    start = (page - 1) * size
-    items = every[start : start + size]
-    logger.info("Answered a page of %d notices.", len(items))
-    return BudgetNoticePage(items=items, page=page, size=size, total=len(every))
+    result = await budgets.list_notices(page, size)
+    logger.info("Answered a page of %d notices.", len(result.items))
+    return result

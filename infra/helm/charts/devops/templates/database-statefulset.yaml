@@ -43,6 +43,8 @@ spec:
               value: {{ .Values.database.users.owner | quote }}
             - name: POSTGRES_PASSWORD_FILE
               value: /run/secrets/database/owner-password
+            - name: POSTGRES_INITDB_ARGS
+              value: "--encoding=UTF8 --locale-provider=builtin --locale=C.UTF-8 --builtin-locale=C.UTF-8"
             - name: PGPORT
               value: {{ .Values.database.port | toString | quote }}
             - name: DATABASE_SERVICE_USER

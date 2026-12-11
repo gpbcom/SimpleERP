@@ -7,9 +7,10 @@ from decimal import Decimal, InvalidOperation
 from typing import ClassVar, Union
 
 # Third-party imports
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
+from pydantic import ConfigDict, Field, JsonValue, field_validator
 
 # First-party imports
+from erp_models.base.frozen_erp_model import FrozenErpModel
 from erp_models.records.spend.budget.exceptions import (
     SERequestBudgetInvalidAmountEur,
     SERequestBudgetInvalidRequest,
@@ -18,7 +19,7 @@ from erp_models.records.spend.budget.exceptions import (
 )
 
 
-class RequestBudget(BaseModel):
+class RequestBudget(FrozenErpModel):
     """The budget a maintainer sets on one request, in euros (D398, UC-F25-18).
 
     Attributes:

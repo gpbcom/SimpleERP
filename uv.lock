@@ -1151,6 +1151,8 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "devops" },
+    { name = "erp-testing" },
     { name = "mypy" },
     { name = "pydantic" },
     { name = "pytest" },
@@ -1171,6 +1173,8 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "devops", editable = "backend/devops" },
+    { name = "erp-testing", editable = "backend/shared/testing" },
     { name = "mypy", specifier = ">=1.18.0" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "pytest", specifier = ">=8.4.0" },
