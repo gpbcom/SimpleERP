@@ -101,6 +101,32 @@ class TestImagesWorkflow:
         env = cast(Dict[str, str], workflow(NAME)["env"])
         assert env["RUN_TAG"] == "run-${{ github.run_id }}"
 
+    @pytest.mark.parametrize(
+        ("name", "command"), [("Sign the image", "cosign sign"), ("Attach the SBOM", "cosign attest")]
+    )
+    def test_each_write_to_the_transparency_log_is_tried_again_before_the_job_fails(
+        self, name: str, command: str
+    ) -> None:
+        """Check that signing and attesting try again, waiting longer each time, before they fail the image job.
+
+        Args:
+            name (str): The name of the step that writes to the transparency log.
+            command (str): The cosign command the step runs.
+
+        Notes:
+            - **The public Sigstore transparency log failed for over an hour on 2026-12-11** (#1136, #1137): one
+              try per step failed every image job of a run, and retrying an upload is what Sigstore advises.
+        """
+        env = cast(Dict[str, str], workflow(NAME)["env"])
+        assert int(env["COSIGN_ATTEMPTS"]) > 1
+        assert int(env["COSIGN_BACKOFF_S"]) > 0
+        script = str(self.step_named("image", name)["run"])
+        assert 'for attempt in $(seq 1 "$COSIGN_ATTEMPTS"); do' in script
+        assert f"{command} --yes" in script
+        assert "&& exit 0" in script
+        assert "sleep $((attempt * COSIGN_BACKOFF_S))" in script
+        assert script.rstrip().endswith("exit 1")
+
     def test_no_image_job_step_tags_with_the_commit_sha(self) -> None:
         assert "GITHUB_SHA" not in runs(NAME, "image")
 

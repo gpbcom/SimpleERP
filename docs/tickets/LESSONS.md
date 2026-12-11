@@ -1057,6 +1057,7 @@ happened, so that each problem is closed once and never met twice
 - **Cause:** images.yml tagged each image run-<run id>-<attempt>, so each attempt of a run looked for its own tag, while
   a partial re-run pushes only the images it rebuilds.
 - **Fix:** RUN_TAG is run-<run id>: every attempt of a run shares one tag, a rebuilt image replaces its own, and e2e and
-  publish find the images an earlier attempt kept.
+  publish find the images an earlier attempt kept. cosign sign and cosign attest also try COSIGN_ATTEMPTS times, waiting
+  longer after each failure, as Sigstore advises during such an outage.
 - **Test:** `tests/ci/workflows/checks/test_images_workflow.py`
 - **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)

@@ -10,6 +10,8 @@ name: images
 # reach the image, while the build stages above it stay cached.
 # RUN_TAG is the run's id without its attempt: "Re-run failed jobs" rebuilds only the failed images, and e2e and
 # publish must still find, under the same tag, the images that passed in an earlier attempt of the run.
+# cosign sign and cosign attest write to the public Sigstore transparency log, which can fail for a while: each tries
+# COSIGN_ATTEMPTS times, waiting COSIGN_BACKOFF_S seconds longer after each failure, before the job fails.
 
 on:
   workflow_call:
@@ -39,6 +41,8 @@ env:
   TRIVY_VERSION: v0.76.2
   SIGNER: ^https://github\.com/gpbcom/SimpleERP/\.github/workflows/images\.yml@
   OIDC_ISSUER: https://token.actions.githubusercontent.com
+  COSIGN_ATTEMPTS: "5"
+  COSIGN_BACKOFF_S: "15"
 
 jobs:
   scan-dependencies:
@@ -122,9 +126,21 @@ jobs:
           echo "DIGEST=${digest}" >> "$GITHUB_ENV"
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the image
-        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+        run: |
+          for attempt in $(seq 1 "$COSIGN_ATTEMPTS"); do
+            cosign sign --yes "${IMAGE}@${DIGEST}" && exit 0
+            echo "::warning::cosign sign failed on attempt ${attempt} of ${COSIGN_ATTEMPTS}."
+            sleep $((attempt * COSIGN_BACKOFF_S))
+          done
+          exit 1
       - name: Attach the SBOM
-        run: cosign attest --yes --type cyclonedx --predicate "sbom/${NAME}.cdx.json" "${IMAGE}@${DIGEST}"
+        run: |
+          for attempt in $(seq 1 "$COSIGN_ATTEMPTS"); do
+            cosign attest --yes --type cyclonedx --predicate "sbom/${NAME}.cdx.json" "${IMAGE}@${DIGEST}" && exit 0
+            echo "::warning::cosign attest failed on attempt ${attempt} of ${COSIGN_ATTEMPTS}."
+            sleep $((attempt * COSIGN_BACKOFF_S))
+          done
+          exit 1
       - name: Verify the signature
         run: |
           cosign verify \
