@@ -11,6 +11,7 @@ from erp_harness.models.json_types import JsonTypes
 from erp_harness.tickets.tree.git.git_trees import GitTrees
 from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
+from erp_harness.tickets.tree.scope.task_prints import TaskPrints
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
 
@@ -24,6 +25,7 @@ class SharedBranch:
         states (TicketStates): Reads and writes the tickets' states.
         homes (TicketHomes): Finds the tickets' homes.
         derived (DerivedFiles): The files that belong to no ticket.
+        prints (TaskPrints): Leaves out of ``prepare``'s integrated tasks those whose brief changed since.
         logger (Logger): Logger instance.
         CONFLICT_MARKERS (Tuple[bytes, ...]): The lines git writes in a file it could not merge.
 
@@ -57,6 +59,7 @@ class SharedBranch:
         states: Optional[TicketStates] = None,
         homes: Optional[TicketHomes] = None,
         derived: Optional[DerivedFiles] = None,
+        prints: Optional[TaskPrints] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the access to the shared branch.
@@ -67,6 +70,7 @@ class SharedBranch:
             states (Optional[TicketStates]): Reads and writes the states. Defaults to new ones on ``git``.
             homes (Optional[TicketHomes]): Finds the homes. Defaults to new ones on ``git``.
             derived (Optional[DerivedFiles]): The files that belong to no ticket. Defaults to new ones.
+            prints (Optional[TaskPrints]): The prints of the briefs. Defaults to new ones on ``states``.
             logger (Optional[Logger]): Logger instance.
         """
         self.git = git if git else TicketGit()
@@ -74,6 +78,7 @@ class SharedBranch:
         self.states = states if states else TicketStates(self.git)
         self.homes = homes if homes else TicketHomes(self.git)
         self.derived = derived if derived else DerivedFiles()
+        self.prints = prints if prints else TaskPrints(self.states)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -221,7 +226,7 @@ class SharedBranch:
             "home": str(home),
             "base": state["base"],
             "tree": state["tree"],
-            "integrated": list(self.states.integrated_ids(state)),
+            "integrated": list(self.prints.current_of(home, ticket, state)),
             "paths": list(self.states.ticket_paths(state, ticket)),
         }
 

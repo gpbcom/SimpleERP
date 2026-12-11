@@ -720,12 +720,17 @@
       {
         "kind": "script",
         "path": ".claude/scripts/tickets/ticket_tree.py",
-        "what": "status lists the integrated tasks"
+        "what": "status lists the integrated tasks, without those whose brief changed since (changed_briefs); integrate records the print of a task's brief on its own work, never on a fix; reopen takes a task out by hand (L-94)"
       },
       {
         "kind": "test",
         "path": "tests/harness/ticket_tree/test_ticket_tree.py",
         "what": "status after a run"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/ticket_tree/brief_changes/test_changed_briefs.py",
+        "what": "a task whose brief or done_when changed since its own work was integrated is left out of status and prepare and runs again; its own work integrated again counts; a file added to it does not; reopen takes out, once, a task integrated before its print (L-94)"
       },
       {
         "kind": "test",

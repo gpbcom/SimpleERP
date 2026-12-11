@@ -93,6 +93,7 @@ happened, so that each problem is closed once and never met twice
 | [L-91](#l-91) | 2026-12-11 | A re-run of the failed image jobs left e2e without the images that had passed | 🟢 Closed |
 | [L-92](#l-92) | 2026-12-11 | A blocker's brace path or missing path stopped a ticket run for a plan change | 🟢 Closed |
 | [L-93](#l-93) | 2026-12-11 | The verifier routed 6 failures of a cut verdict, and checks.py kept 10 files per check | 🟢 Closed |
+| [L-94](#l-94) | 2026-12-11 | A task whose brief changed after its integration was never run again | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1110,3 +1111,18 @@ happened, so that each problem is closed once and never met twice
   110 pytest failures, every failed test reaching a file.
 - **Test:** `tests/harness/workflows/offenders/test_whole_verdict.py`
 - **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)
+
+### <a id="l-94"></a>L-94: A task whose brief changed after its integration was never run again
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.57
+- **What happened:** The approved fifth plan change of T1.57 gave K20 a new brief (wrap SEDatabaseError into
+  SEVulnerabilityCaseStorageError), but K20 was already listed as integrated: every later run skipped it (TKT-11), and
+  three verify rounds failed on the alert-job test that wanted the wrap.
+- **Cause:** ticket_tree.py status listed every task ever integrated, whatever its brief had become: nothing tied an
+  integration to the brief it was done under.
+- **Fix:** integrate records the print (SHA-256) of a task's brief and done_when when its own work is integrated, never
+  on a fix; status and prepare leave out a task whose print no longer matches PLAN.md (changed_briefs), so the next run
+  does its work again; ticket_tree.py reopen takes out by hand a task integrated before its print.
+- **Test:** `tests/harness/ticket_tree/brief_changes/test_changed_briefs.py`
+- **Rule:** [TKT-11](../../.claude/rules/tickets.md#tkt-11)

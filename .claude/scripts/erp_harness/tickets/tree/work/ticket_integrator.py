@@ -14,6 +14,7 @@ from erp_harness.tickets.tree.git.ticket_git import TicketGit
 from erp_harness.tickets.tree.models.exceptions import SETicketTreeError
 from erp_harness.tickets.tree.models.scope_verdict import ScopeVerdict
 from erp_harness.tickets.tree.scope.plan_additions import PlanAdditions
+from erp_harness.tickets.tree.scope.task_prints import TaskPrints
 from erp_harness.tickets.tree.scope.task_scope import TaskScope
 from erp_harness.tickets.tree.state.ticket_homes import TicketHomes
 from erp_harness.tickets.tree.state.ticket_states import TicketStates
@@ -30,6 +31,7 @@ class TicketIntegrator:
         homes (TicketHomes): Finds the tickets' homes.
         derived (DerivedFiles): The files that belong to no ticket, redrawn after the hand-offs.
         scope (TaskScope): Judges the files of a hand-off that its task does not list.
+        prints (TaskPrints): Records the print of a task's brief when its own work is integrated.
         additions (PlanAdditions): Records the paths added to a task in ``PLAN.md`` and in 📝 Events.
         logger (Logger): Logger instance.
 
@@ -64,6 +66,7 @@ class TicketIntegrator:
         derived: Optional[DerivedFiles] = None,
         scope: Optional[TaskScope] = None,
         additions: Optional[PlanAdditions] = None,
+        prints: Optional[TaskPrints] = None,
         logger: Optional[Logger] = None,
     ) -> None:
         """Create the integration.
@@ -77,6 +80,7 @@ class TicketIntegrator:
             derived (Optional[DerivedFiles]): The files that belong to no ticket. Defaults to new ones.
             scope (Optional[TaskScope]): Judges a hand-off's files. Defaults to a new one on ``git`` and ``states``.
             additions (Optional[PlanAdditions]): Records the paths added. Defaults to a new one on ``states``.
+            prints (Optional[TaskPrints]): Records the prints of the briefs. Defaults to new ones on ``states``.
             logger (Optional[Logger]): Logger instance.
         """
         self.notes = notes
@@ -87,6 +91,7 @@ class TicketIntegrator:
         self.derived = derived if derived else DerivedFiles()
         self.scope = scope if scope else TaskScope(self.git, self.states)
         self.additions = additions if additions else PlanAdditions(self.states)
+        self.prints = prints if prints else TaskPrints(self.states, self.scope)
         self.logger = logger if logger else getLogger(__name__)
 
     ############################
@@ -261,8 +266,9 @@ class TicketIntegrator:
             patch.replace(applied / f"{number:03d}-{self.states.slug(task)}.patch")
             if meta_path.is_file():
                 meta_path.replace(applied / f"{number:03d}-{self.states.slug(task)}.json")
-            integrated = state.get("integrated")
-            state["integrated"] = [*(integrated if isinstance(integrated, list) else []), task]
+            self.prints.record(state, task, self.scope.plan_tasks(top, ticket))
+            integrated = state.get(self.states.INTEGRATED_KEY)
+            state[self.states.INTEGRATED_KEY] = [*(integrated if isinstance(integrated, list) else []), task]
             paths = state.get(self.states.PATHS_KEY)
             if isinstance(paths, list):
                 state[self.states.PATHS_KEY] = list(sorted({*(str(path) for path in paths), *kept}))
