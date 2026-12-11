@@ -317,7 +317,7 @@ async function runTasks(tasks, phaseName, extra) {
   return limited(tasks, MAX_PARALLEL, t =>
     workerAgent(workerPrompt(t, extra), {
       agentType: t.agent, isolation: 'worktree', schema: RESULT, phase: phaseName, label: `${t.id} ${t.agent}`,
-    }).then(r => ({ task: t, result: ownedBlockersOf(t, r) })))
+    }).then(async r => ({ task: t, result: await settledBlockersOf(t, ownedBlockersOf(t, r), phaseName) })))
 }
 
 // LV-P0-05: ticket_tree.py integrate applies the hand-offs deterministically, and in P0 the sonnet integrator only ran
@@ -529,8 +529,8 @@ function ownedPathOf(f) {
 // and a blocker that names none of them stops the run for a plan change.
 function ownedBlockersOf(t, result) {
   if (!result || !Array.isArray(result.blocked_by)) return result
-  const owned = f => !ownedBy(t, f) && ownersOf({ file: f }).some(o => Number.isInteger(o.wave) && o !== t)
-  const blocked_by = result.blocked_by.flatMap(b => {
+  const owned = f => otherTaskOwns(t, f)
+  const blocked_by = result.blocked_by.flatMap(bracedBlockers).flatMap(b => {
     if (pathsOf(b).some(owned)) return [b]
     const named = detailPathsOf({ detail: b.problem }).filter(f => namesAFile(f) && owned(f))
     if (!named.length) return [b]
@@ -538,6 +538,94 @@ function ownedBlockersOf(t, result) {
     return named.map(f => ({ file: f, problem: `${b.problem} (found by ${pathsOf(b).join(', ') || b.file})` }))
   })
   return { ...result, blocked_by }
+}
+function otherTaskOwns(t, f) {
+  return !ownedBy(t, f) && ownersOf({ file: f }).some(o => Number.isInteger(o.wave) && o !== t)
+}
+// L-92: on T1.57 (2026-12-11) K21 named its blockers as a shell would, ".../tests/tables/{devops/copy/masked,
+// source/copy/company_source,outbox}/conftest.py": pathsOf split it at its commas into pieces no task owns, though K04
+// owns the three files through its globs, and the run stopped for a plan change. A brace group is expanded first, one
+// blocker per path, nested and several groups included; a group without a comma stays as it is written.
+function expandBraces(text) {
+  const s = String(text || '')
+  const open = s.indexOf('{')
+  if (open < 0) return [s]
+  const cuts = []
+  let depth = 0
+  let close = -1
+  for (let i = open; i < s.length && close < 0; i++) {
+    if (s[i] === '{') depth++
+    else if (s[i] === '}' && --depth === 0) close = i
+    else if (s[i] === ',' && depth === 1) cuts.push(i)
+  }
+  if (close < 0) return [s]
+  const head = s.slice(0, open)
+  if (!cuts.length) return expandBraces(s.slice(open + 1)).map(x => `${head}{${x}`)
+  const bounds = [open, ...cuts, close]
+  const rest = s.slice(close + 1)
+  return bounds.slice(1).flatMap((end, i) => expandBraces(s.slice(bounds[i] + 1, end) + rest).map(x => head + x))
+}
+function bracedBlockers(b) {
+  const files = [...new Set(expandBraces(b && b.file))]
+  if (files.length < 2) return [b]
+  log(`Blocker ${b.file} read as ${files.length} paths: ${files.join(', ')} (L-92)`)
+  return files.map(file => ({ ...b, file }))
+}
+// L-92: on the re-run of T1.57 K21 named .../tables/base.py, where the module is the package tables/base/, and two
+// migrations/*/versions/revision_0001.py, a name only a conventions-test fixture writes in tmp_path. No task owns a path
+// that does not exist, so the run stopped again for a plan change that could fix nothing. Before a blocker no task owns
+// can stop the run (L-44), the runner says which of its paths are missing from the main checkout (only then; when it
+// does not report, nothing changes). A missing path goes to the other task that owns its closest form (the package x/
+// for x.py, the module x.py for a path under x/); else it is set aside: the task's work is kept (counted done when
+// nothing else blocks it, as L-37 and L-90 do) and an assumption names the blocker for the reviewer (TKT-8). The Verify
+// step's failures then name the real files, which reach their owners, or a FIX-<file> fixer, as any failure does. A
+// blocker no task owns that names an existing file still stops the run (L-44), and so does a hand-off integrate refused
+// as a whole (blockHandOffs), whose paths are the worker's own changes and never pass here.
+const MISSING_MARK = 'ERP_MISSING='
+function unownedOfPlan(b) {
+  return !ownersOf({ file: b.file }).some(o => Number.isInteger(o.wave))
+}
+function closeOwnedPath(t, f) {
+  const candidates = []
+  if (/\.py$/.test(f)) {
+    const pkg = f.slice(0, -3)
+    candidates.push(`${pkg}/__init__.py`, ...tasks.flatMap(x => x.files).filter(x => x.startsWith(`${pkg}/`) && namesAFile(x) && !x.includes('*')))
+  }
+  const parent = f.replace(/\/[^/]+$/, '')
+  if (parent !== f && parent.includes('/')) candidates.push(`${parent}.py`)
+  return candidates.find(c => otherTaskOwns(t, c)) || ''
+}
+async function missingPathsOf(paths, label) {
+  const command = `for p in ${paths.map(shellQuote).join(' ')}; do test -e "$p" || echo "${MISSING_MARK}$p"; done`
+  const ran = await runExactly(HOME, command, { exit: 0, quiet: false }, { phase: label, label: `missing paths ${label}` })
+  if (!ran || !ran.passed) return new Set()
+  return new Set(ran.problems.map(String).filter(l => l.startsWith(MISSING_MARK)).map(l => l.slice(MISSING_MARK.length).trim()))
+}
+async function settledBlockersOf(t, result, label) {
+  if (!result || result.status !== 'blocked' || !Array.isArray(result.blocked_by)) return result
+  const unowned = result.blocked_by.filter(b => unownedOfPlan(b) && pathsOf(b).length > 0)
+  if (!unowned.length) return result
+  const missing = await missingPathsOf([...new Set(unowned.flatMap(pathsOf))], label)
+  const setAside = []
+  const blocked_by = result.blocked_by.flatMap(b => {
+    if (!unowned.includes(b) || !pathsOf(b).every(f => missing.has(f))) return [b]
+    const close = [...new Set(pathsOf(b).map(f => closeOwnedPath(t, f)).filter(Boolean))]
+    if (close.length) {
+      log(`${t.id}: its blocker ${b.file} does not exist, sent to the owner of ${close.join(', ')} (L-92)`)
+      return close.map(file => ({ file, problem: `${b.problem} (named as ${b.file}, which does not exist)` }))
+    }
+    setAside.push(b)
+    return []
+  })
+  if (!setAside.length) return { ...result, blocked_by }
+  const files = setAside.map(b => b.file).join(', ')
+  log(`${t.id}: ${files} does not exist and no task of the plan owns it: set aside, the run goes on (L-92)`)
+  note(`${label}: ${files} blocks ${t.id}, does not exist and no task owns it, set aside for the verifier`, 'workflow', '⚠️')
+  const assumptions = [...(result.assumptions || []), ...setAside.map(b =>
+    `Blocker set aside: ${b.file} does not exist and no task of the plan owns it (${String(b.problem || '').trim()}); the verifier checks the work (L-92)`)]
+  if (blocked_by.length) return { ...result, blocked_by, assumptions }
+  log(`${t.id}: blocked only by paths that do not exist, counted as done (L-92)`)
+  return { ...result, status: 'done', blocked_by, assumptions }
 }
 function offendersOf(failures) {
   const items = []
@@ -781,7 +869,7 @@ async function runFixers(groups, label, extra) {
     }
     return workerAgent(workerPrompt(g.task, `Fix only these problems, within your files: ${JSON.stringify(g.items)}\n${FIX_NEW_FILES}${fixKeeps(g.task)}${extra ? `\n${extra}` : ''}`), {
       agentType: g.task.agent, isolation: 'worktree', schema: RESULT, phase: label, label: `${g.task.id} ${g.task.agent} (fix)`,
-    }).then(r => ({ task: g.task, result: ownedBlockersOf(g.task, r) }))
+    }).then(async r => ({ task: g.task, result: await settledBlockersOf(g.task, ownedBlockersOf(g.task, r), label) }))
   })
 }
 // L-62: the stop of a task that ended without its result on its retry too, never an exception: its work stays in its

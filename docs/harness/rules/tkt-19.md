@@ -44,6 +44,12 @@ A rule of the SimpleERP ticket harness: [all the rules](README.md), and the inde
   path of a blocker's `file` belongs to a task of the plan (a convention test that found the problem), each file of
   the plan that its `problem` names becomes a blocker of its own, sent to its owner before the retry. Only a blocker
   whose problem names no file of the plan stops the run as above.
+- **A blocker is read as a path of the main checkout first** (L-92). A brace group (`a/{b,c}/d.py`) is one blocker
+  per path. A blocker no task owns whose paths are all missing from the main checkout (the runner checks them) is no
+  reason to stop: it goes to the other task that owns its closest form (the package `x/` for `x.py`, the module `x.py`
+  for a path under `x/`), else it is set aside, named as an assumption for the reviewer (TKT-8), and the task counts
+  as done when nothing else blocks it, so that the verifier's failures name the real files. An existing file no task
+  owns, and a path of a hand-off refused as a whole, still stop the run (L-44).
 - **A fixer keeps the interfaces the plan pins** (L-71): each fixer is given the `interface` of every task it works
   for, and never changes what they pin (a class, a method, a module, a folder) nor brings back what the plan removed
   to make a check pass. A check or a test it may not change that contradicts them is its blocker. A file the blocked
@@ -81,7 +87,8 @@ Later that day T1.12 broke twice because `integrate` applied a hand-off without 
 without the new module it imports, and a fixer's edits to the importers of `service/agent_run/` without the renames
 that made that folder. On 2026-12-03 the fixer of T1.45's K02 was blocked by four `erp_ci` folders no task owned, but
 only a refused hand-off stopped a fix round for a plan change: the Verify phase ran a second 22-minute verifier round
-that could only fail the same way, until the person stopped the run.
+that could only fail the same way, until the person stopped the run. On 2026-12-11 T1.57 stopped twice for a plan change nobody could make: K21 named
+three files K04 owns in one brace path, then a module by the name of its package and two files that exist nowhere.
 
 **Check:** `grep -n 'tkt-19' .claude/rules/tickets.md docs/harness/rules/tkt-19.md` finds the index entry and the
 heading; the wave of the workflow logs the blockers it sends before its retry, and so does `fixRound`;
@@ -116,3 +123,6 @@ for a plan change (L-71). `tests/harness/workflows/blockers/cycles/test_blocked_
 other are retried apart instead of merged into one fixer given every problem of the cycle, and
 `tests/harness/ticket_tree/continuation/test_merged_fixer_continuation.py` when that fixer's worktree does not carry
 the pending hand-off of each of its members (L-88).
+`tests/harness/workflows/blockers/paths/test_blocker_paths.py` fails when a brace path does not reach the owner of each
+of its paths, when a missing path no task owns stops the run or is not sent to the owner of its package, or when an
+existing file no task owns or a refused hand-off no longer stops it (L-92).
