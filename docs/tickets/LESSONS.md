@@ -91,6 +91,7 @@ happened, so that each problem is closed once and never met twice
 | [L-89](#l-89) | 2026-12-10 | A file at the repository root had no owner, and the run stopped for a plan change | 🟢 Closed |
 | [L-90](#l-90) | 2026-12-10 | A fix of a task whose own work had not run marked it integrated, and its wave never ran | 🟢 Closed |
 | [L-91](#l-91) | 2026-12-11 | A re-run of the failed image jobs left e2e without the images that had passed | 🟢 Closed |
+| [L-92](#l-92) | 2026-12-11 | A blocker's brace path or missing path stopped a ticket run for a plan change | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1061,3 +1062,25 @@ happened, so that each problem is closed once and never met twice
   longer after each failure, as Sigstore advises during such an outage.
 - **Test:** `tests/ci/workflows/checks/test_images_workflow.py`
 - **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)
+
+### <a id="l-92"></a>L-92: A blocker's brace path or missing path stopped a ticket run for a plan change
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.57
+- **What happened:** On 2026-12-11 K21 of T1.57 named
+  backend/shared/common-storage-lib/tests/tables/{devops/copy/masked,source/copy/company_source,outbox}/conftest.py as
+  its blocker. K04 owns the three files through its globs, but the run stopped for a plan change. On the re-run K21
+  named tables/base.py, where the module is the package tables/base/, and two migrations/*/versions/revision_0001.py, a
+  name only a conventions-test fixture writes in tmp_path: the run stopped again, for a plan change that could fix
+  nothing.
+- **Cause:** ticket-run.js read a blocker's file as it was written: pathsOf split the brace group at its commas into
+  pieces no task owns, and a path that does not exist has no owner, so both fell under the L-44 stop for a file no task
+  of the plan owns.
+- **Fix:** ownedBlockersOf expands brace groups into one blocker per path before it looks for owners (expandBraces).
+  Before a blocker no task owns can stop the run, settledBlockersOf asks the runner which of its paths are missing from
+  the main checkout: a missing path goes to the other task that owns its closest form (the package x/ for x.py, the
+  module x.py for a path under x/), else it is set aside as an assumption for the reviewer and the task counts as done
+  when nothing else blocks it, so that the verifier's failures name the real files. An existing file no task owns, and a
+  hand-off refused as a whole, still stop the run (L-44).
+- **Test:** `tests/harness/workflows/blockers/paths/test_blocker_paths.py`
+- **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)

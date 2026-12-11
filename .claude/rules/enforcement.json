@@ -1212,6 +1212,11 @@
         "kind": "test",
         "path": "tests/harness/workflows/blockers/unstarted/test_unstarted_owners.py",
         "what": "a fixer's blocking file whose owner has not done its own work (a later wave) is never sent to that owner, whose fix would mark it integrated, and the fixer counts as done (L-90)"
+      },
+      {
+        "kind": "test",
+        "path": "tests/harness/workflows/blockers/paths/test_blocker_paths.py",
+        "what": "a blocker's brace path reaches the owner of each of its paths, and a path missing from the main checkout that no task owns goes to the owner of its closest form or is set aside without stopping the run, while an existing file no task owns or a refused hand-off still stops it (L-92)"
       }
     ],
     "TKT-20": [
