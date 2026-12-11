@@ -436,6 +436,11 @@
         "kind": "test",
         "path": "tests/ci/export_openapi/test_export_openapi_check.py",
         "what": "a stale, reformatted or seed-dependent OpenAPI document fails the check"
+      },
+      {
+        "kind": "test",
+        "path": "tests/ci/workflows/checks/test_images_workflow.py",
+        "what": "the images are built, scanned, pushed, signed and tested with Playwright before publishing, under one run tag that every attempt of the run shares, so a re-run of the failed jobs finds the images it kept"
       }
     ],
     "TKT-7": [

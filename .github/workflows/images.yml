@@ -8,6 +8,8 @@ name: images
 # Each build passes OS_PACKAGES_REFRESH, new on every run, to the ARG declared just before the OS package upgrade of
 # each Dockerfile: that layer never comes from the actions cache, so the security fixes published since it was cached
 # reach the image, while the build stages above it stay cached.
+# RUN_TAG is the run's id without its attempt: "Re-run failed jobs" rebuilds only the failed images, and e2e and
+# publish must still find, under the same tag, the images that passed in an earlier attempt of the run.
 
 on:
   workflow_call:
@@ -31,7 +33,7 @@ permissions:
   contents: read
 
 env:
-  RUN_TAG: run-${{ github.run_id }}-${{ github.run_attempt }}
+  RUN_TAG: run-${{ github.run_id }}
   OS_PACKAGES_REFRESH: ${{ github.run_id }}-${{ github.run_attempt }}
   OSV_SCANNER: ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
   TRIVY_VERSION: v0.76.2

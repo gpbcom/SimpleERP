@@ -90,6 +90,17 @@ class TestImagesWorkflow:
         for job in ("image", "publish"):
             assert '--certificate-identity-regexp "$SIGNER"' in runs(NAME, job)
 
+    def test_the_run_tag_is_the_same_on_every_attempt_of_a_run(self) -> None:
+        """Check that the run tag leaves out the attempt, so a re-run of the failed jobs finds the images it kept.
+
+        Notes:
+            - **"Re-run failed jobs" rebuilds only the failed images, under the new attempt.** With the attempt in
+              the tag, e2e and publish then looked for the images that had passed under a tag never pushed, and
+              failed with ``not found`` (#1136, a Sigstore outage).
+        """
+        env = cast(Dict[str, str], workflow(NAME)["env"])
+        assert env["RUN_TAG"] == "run-${{ github.run_id }}"
+
     def test_no_image_job_step_tags_with_the_commit_sha(self) -> None:
         assert "GITHUB_SHA" not in runs(NAME, "image")
 

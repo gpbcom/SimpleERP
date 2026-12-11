@@ -90,6 +90,7 @@ happened, so that each problem is closed once and never met twice
 | [L-88](#l-88) | 2026-12-10 | Tasks that block each other were retried until the run stopped | 🟢 Closed |
 | [L-89](#l-89) | 2026-12-10 | A file at the repository root had no owner, and the run stopped for a plan change | 🟢 Closed |
 | [L-90](#l-90) | 2026-12-10 | A fix of a task whose own work had not run marked it integrated, and its wave never ran | 🟢 Closed |
+| [L-91](#l-91) | 2026-12-11 | A re-run of the failed image jobs left e2e without the images that had passed | 🟢 Closed |
 
 ## <a id="lessons"></a>📋 Lessons
 
@@ -1044,3 +1045,18 @@ happened, so that each problem is closed once and never met twice
   wave.
 - **Test:** `tests/harness/workflows/blockers/unstarted/test_unstarted_owners.py`
 - **Rule:** [TKT-19](../../.claude/rules/tickets.md#tkt-19)
+
+### <a id="l-91"></a>L-91: A re-run of the failed image jobs left e2e without the images that had passed
+
+- **Status:** 🟢 Closed
+- **Seen:** T1.53
+- **What happened:** On 2026-12-11 the Sigstore transparency log answered 500 to cosign sign, and three image jobs of
+  #1136 failed. "Re-run failed jobs" rebuilt only those images, under attempt 3, and e2e failed with not found on
+  ghcr.io/gpbcom/simpleerp-platform:run-48755552290-3: platform had passed in attempt 1 and was pushed as
+  run-48755552290-1 only. Only a full re-run, rebuilding every image, could pass.
+- **Cause:** images.yml tagged each image run-<run id>-<attempt>, so each attempt of a run looked for its own tag, while
+  a partial re-run pushes only the images it rebuilds.
+- **Fix:** RUN_TAG is run-<run id>: every attempt of a run shares one tag, a rebuilt image replaces its own, and e2e and
+  publish find the images an earlier attempt kept.
+- **Test:** `tests/ci/workflows/checks/test_images_workflow.py`
+- **Rule:** [TKT-6](../../.claude/rules/tickets.md#tkt-6)
